@@ -927,6 +927,39 @@ class TestModelReader:
 
     def test_a_qualifier_added_inside_the_span_is_accepted(self):
         fam = family(
+            "measured_quantity",
+            [
+                member(
+                    "measured_quantity_at_probe",
+                    description=(
+                        "Quantity averaged over a flux surface, excluding the "
+                        "bootstrap contribution, gives the mean."
+                    ),
+                ),
+                member(
+                    "measured_quantity_at_antenna",
+                    description="Quantity gives the mean.",
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "qualifier",
+                    "description",
+                    ["measured_quantity_at_antenna"],
+                    "Quantity",
+                    "Quantity averaged over a flux surface",
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert flag_cls(result.model_flags) == ["qualifier"]
+        (repair,) = result.repairs
+        assert "averaged over a flux surface" in repair.after
+
+    def test_removing_a_qualifier_the_members_name_carries_is_not_a_repair(self):
+        fam = family(
             "quantity",
             [
                 member(
@@ -956,7 +989,8 @@ class TestModelReader:
             ]
         )
         result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
-        assert flag_cls(result.model_flags) == ["qualifier"]
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["drops_member_words"]
 
     def test_an_operator_word_is_a_class_across_different_sentences(self):
         fam = family(
@@ -1048,6 +1082,54 @@ class TestModelReader:
         (differing,) = result.model_flags[0].differing
         # The recorded spans are the field's own spelling, not the reader's.
         assert differing[1] == "square root of the poloidal-flux fraction"
+
+    def test_a_repair_cannot_replace_the_members_own_selector(self):
+        fam = family(
+            "normalized_toroidal_flux_coordinate",
+            [
+                member(
+                    "coordinate_of_line_of_sight",
+                    documentation=(
+                        "The magnitude of this quantity is the minimum unsigned "
+                        "coordinate attained along the line of sight where that "
+                        "coordinate is defined."
+                    ),
+                ),
+                member(
+                    "coordinate_at_measurement_position",
+                    documentation=(
+                        "The quantity is the toroidal magnetic flux labeling the "
+                        "magnetic surface through that position."
+                    ),
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                ModelFlag(
+                    cls="operator",
+                    field="documentation",
+                    members=["coordinate_of_line_of_sight"],
+                    differing=[
+                        ModelDiffering(
+                            member="coordinate_of_line_of_sight",
+                            written=(
+                                "the minimum unsigned coordinate attained along the "
+                                "line of sight where that coordinate is defined"
+                            ),
+                            agreed=(
+                                "the toroidal magnetic flux labeling the magnetic "
+                                "surface through that position"
+                            ),
+                            agreed_member="coordinate_at_measurement_position",
+                        )
+                    ],
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["imports_sibling_locus"]
 
     def test_a_repair_keeps_the_copula_it_quoted_past(self):
         fam = family(

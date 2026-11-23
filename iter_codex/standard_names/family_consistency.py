@@ -1868,6 +1868,46 @@ _ID_STOP = frozenset(
 )
 
 
+def _member_branch_words(family: Family, member_id: str) -> set[str]:
+    """The id words that distinguish this member from its parent and siblings."""
+    own = set(family.parent.split("_"))
+    return {
+        word
+        for word in member_id.split("_")
+        if word not in own and word not in _ID_STOP and len(word) > 2
+    }
+
+
+def _word_present(word: str, tokens: set[str]) -> bool:
+    for token in tokens:
+        if token == word:
+            return True
+        if len(word) >= 4 and (token.startswith(word) or word.startswith(token)):
+            return True
+    return False
+
+
+def _keeps_member_words(
+    family: Family, member_id: str, before: str, after: str
+) -> bool:
+    """Whether the repaired field keeps the member's own words it already stated.
+
+    A member's id words that its parent's id lacks are the member's own
+    qualifier or locus. Where the field says one of them, the repair must not
+    delete it: swapping the line-of-sight selector for the parent quantity's
+    definition, or removing an "excluding bootstrap" clause the name carries,
+    leaves a field that contradicts the name it is filed under. A word the
+    field never stated is not required of it.
+    """
+    before_tokens = {token.lower() for token in tokenize(before)}
+    after_tokens = {token.lower() for token in tokenize(after)}
+    return all(
+        _word_present(word, after_tokens)
+        for word in _member_branch_words(family, member_id)
+        if _word_present(word, before_tokens)
+    )
+
+
 def _imports_sibling_locus(
     family: Family, member_id: str, sibling_id: str, written: str, agreed: str
 ) -> bool:
@@ -1882,11 +1922,7 @@ def _imports_sibling_locus(
     sibling's distinguishing words that the written span does not.
     """
     own = set(member_id.split("_")) | set(family.parent.split("_"))
-    branch = {
-        word
-        for word in sibling_id.split("_")
-        if word not in own and word not in _ID_STOP and len(word) > 2
-    }
+    branch = _member_branch_words(family, sibling_id) - own
     if not branch:
         return False
     here = {word.lower() for word in tokenize(written)}
@@ -2052,8 +2088,11 @@ def _validate_model_flag(
             # one form. An insertion or omission of words inside the span is
             # the qualifier-presence case and is allowed.
             return None, None, None, "rewording"
-        if substitute(text, written, agreed) is None:
+        after = substitute(text, written, agreed)
+        if after is None:
             return None, None, None, "quote_mismatch"
+        if not _keeps_member_words(family, member_id, text, after):
+            return None, None, None, "drops_member_words"
         differing.append((member_id, written, agreed))
     if not differing:
         return None, None, None, "quote_mismatch"
