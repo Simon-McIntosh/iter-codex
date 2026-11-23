@@ -1551,11 +1551,19 @@ MODEL_FIELD_ALIASES: dict[str, str] = {
 
 
 class ModelDiffering(BaseModel):
-    """One member's words beside the words the family agrees on."""
+    """One member's words beside the words the family agrees on.
+
+    ``agreed_member`` names the sibling that writes ``agreed`` verbatim in the
+    same field, so the agreed form is a form the family actually uses rather
+    than one the reader composed. It is optional in the payload because a
+    model may state only the two spans; the validator then locates the sibling
+    itself and rejects the flag when no sibling writes the agreed form.
+    """
 
     member: str
     written: str
     agreed: str
+    agreed_member: str = ""
 
 
 class ModelFlag(BaseModel):
@@ -1574,13 +1582,19 @@ class ModelFlag(BaseModel):
     differing: list[ModelDiffering] = Field(default_factory=list)
     written: str = ""
     agreed: str = ""
+    agreed_member: str = ""
 
     def quoted(self) -> list[ModelDiffering]:
         if self.differing:
             return self.differing
         if self.written.strip() and self.agreed.strip():
             return [
-                ModelDiffering(member=m, written=self.written, agreed=self.agreed)
+                ModelDiffering(
+                    member=m,
+                    written=self.written,
+                    agreed=self.agreed,
+                    agreed_member=self.agreed_member,
+                )
                 for m in self.members
                 if m.strip()
             ]
@@ -1609,8 +1623,11 @@ Each flag names: the class (`cls`), the field (`field`, one of name,
 description, documentation, unit), every member that states the divergent form
 (`members`), and for each of those members the words it writes (`written`) and
 the family's agreed words (`agreed`), both quoted EXACTLY as they appear in
-that member's field. The agreed words must be the form the rest of the family
-writes. Return {{"flags": []}} when the family is consistent.
+that member's field. The agreed words are not your own phrasing: they must be
+copied verbatim from the same field of another member that writes them, and
+`agreed_member` names that member. If no other member writes the agreed words
+in that field, there is no agreement to state and there is no flag. Return
+{{"flags": []}} when the family is consistent.
 
 The answer is JSON, one object with a `flags` list. One member's flag looks
 like this, and a flag naming two members carries one entry per member in
@@ -1618,7 +1635,8 @@ like this, and a flag naming two members carries one entry per member in
 
 {{"flags": [{{"cls": "qualifier", "field": "description",
   "members": ["a_member_id"], "differing": [{{"member": "a_member_id",
-  "written": "the words that member writes", "agreed": "the words the family agrees on"}}]}}]}}
+  "written": "the words that member writes", "agreed": "the words another member writes",
+  "agreed_member": "the_member_whose_words_these_are"}}]}}]}}
 
 The corpus follows. Members are separated by "== <member id>" lines.
 ----------
@@ -1707,6 +1725,52 @@ def _content_words(words: Sequence[str]) -> frozenset[str]:
     return frozenset(word for word in words if word not in _MODEL_FUNCTION_WORDS)
 
 
+def _grounded_agreement(
+    family: Family,
+    field_name: str,
+    agreed: str,
+    flagged: set[str],
+    named_member: str,
+) -> tuple[bool, str]:
+    """Whether the agreed words are a form a non-flagged sibling actually writes.
+
+    An agreement is evidence only when the family's own text states it. A
+    reader that composes a tidier phrasing, or that invents a name no member
+    carries, produces a repair that changes meaning the family never had, so
+    the words must be found verbatim in the same field of a member that is not
+    itself being flagged. When the reader names that member it is checked; when
+    it names none, the family is searched for one, which lets a payload that
+    states only the two spans still be grounded.
+    """
+    if named_member:
+        if named_member not in {member.id for member in family.members}:
+            return False, "agreed_member_not_in_family"
+        if named_member in flagged:
+            return False, "agreed_member_flagged"
+        source = _member_field(_member(family, named_member), field_name)
+        return (_writes_agreed(source, agreed, field_name), "agreed_not_written")
+    for member in family.members:
+        if member.id in flagged:
+            continue
+        if _writes_agreed(_member_field(member, field_name), agreed, field_name):
+            return True, ""
+    return False, "agreed_not_written"
+
+
+def _writes_agreed(source: str, agreed: str, field_name: str) -> bool:
+    """Whether ``source`` states ``agreed``.
+
+    A name and a unit are whole-field values, so a sibling writes the agreed
+    form only by carrying it exactly: a longer id that merely ends with the
+    shorter one is a different name, and ``m`` is not written by ``m.s^-1``.
+    Prose carries the form inside a sentence, so there a verbatim substring is
+    the evidence.
+    """
+    if field_name in {"name", "unit"}:
+        return source.strip() == agreed
+    return agreed in source
+
+
 def _validate_model_flag(
     family: Family, item: ModelFlag
 ) -> tuple[Flag | None, Repair | None, Unresolved | None, str]:
@@ -1757,6 +1821,11 @@ def _validate_model_flag(
                 # Two dimensions are two quantities; a family that states
                 # different quantities has no one unit basis to agree on.
                 return None, None, None, "different_dimension"
+        grounded, reason = _grounded_agreement(
+            family, field_name, agreed, set(members), entry.agreed_member.strip()
+        )
+        if not grounded:
+            return None, None, None, reason
         differing.append((member_id, written, agreed))
     if not differing:
         return None, None, None, "quote_mismatch"

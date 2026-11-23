@@ -772,3 +772,83 @@ class TestModelReader:
             repair.member == "perturbed_major_radius" and repair.after == "m"
             for repair in result.repairs
         )
+
+    def test_an_agreed_form_no_sibling_writes_is_rejected(self):
+        fam = family(
+            "current_density_due_to_wave_driven_current_drive",
+            [
+                member(
+                    "parallel_current_density_due_to_wave_driven_current_drive",
+                    description="Parallel current density driven by waves.",
+                ),
+                member(
+                    "flux_surface_averaged_current_density_due_to_wave_driven_current_drive",
+                    description="Current density averaged over a flux surface.",
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "naming_pattern",
+                    "name",
+                    [
+                        "flux_surface_averaged_current_density_due_to_wave_driven_current_drive"
+                    ],
+                    "flux_surface_averaged_current_density_due_to_wave_driven_current_drive",
+                    "current_density_due_to_wave_driven_current_drive",
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["agreed_not_written"]
+
+    def test_an_agreed_member_outside_the_family_is_rejected(self):
+        fam, written, agreed = operator_family()
+        flag = model_flag(
+            "operator",
+            "description",
+            ["flux_surface_averaged_quantity_at_x_point"],
+            written,
+            agreed,
+        )
+        flag.differing[0].agreed_member = "not_a_member"
+        result = read_family_with_model(
+            fam, ask=lambda _: (ModelAnswer(flags=[flag]), 0.0)
+        )
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["agreed_member_not_in_family"]
+
+    def test_an_agreed_member_that_is_itself_flagged_is_rejected(self):
+        fam, written, agreed = operator_family()
+        flag = model_flag(
+            "operator",
+            "description",
+            ["flux_surface_averaged_quantity_at_x_point"],
+            written,
+            agreed,
+        )
+        flag.differing[0].agreed_member = "flux_surface_averaged_quantity_at_x_point"
+        result = read_family_with_model(
+            fam, ask=lambda _: (ModelAnswer(flags=[flag]), 0.0)
+        )
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["agreed_member_flagged"]
+
+    def test_a_named_agreed_member_must_write_the_words(self):
+        fam, written, agreed = operator_family()
+        flag = model_flag(
+            "operator",
+            "description",
+            ["flux_surface_averaged_quantity_at_x_point"],
+            written,
+            agreed,
+        )
+        flag.differing[
+            0
+        ].agreed_member = "flux_surface_averaged_quantity_at_pedestal_top"
+        result = read_family_with_model(
+            fam, ask=lambda _: (ModelAnswer(flags=[flag]), 0.0)
+        )
+        assert flag_cls(result.model_flags) == ["operator"]

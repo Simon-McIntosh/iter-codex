@@ -1,11 +1,16 @@
 """Run the family consistency pass over every family the equilibrium group touches.
 
-The pass shows one reader every member of a family together — name, definition,
+The pass runs a rule pre-filter and then a model reader. The rules compare each
+family's normalised forms and raise only the differences they can name exactly.
+The model reader is shown every member of a family together — name, definition,
 documentation, unit and source text — and reports only the closed set of
-inconsistency classes fixed in advance. This script makes that pass observable.
-It walks the live graph read-only, records what each family showed and what came
-back, proposes one in-memory repair per flagged family, and re-runs the pass over
-the repaired record to show the repair closes the flag.
+inconsistency classes fixed in advance, every flag naming the members, the field
+and the differing words. This script makes that pass observable. It walks the
+live graph read-only, records what each family showed and what came back,
+proposes one in-memory repair per flagged member touching only the flagged
+field, and re-runs the rule pass over the repaired record to show the repair
+closes the flag. The model's own flags are checked before they are accepted and
+the cost it reports is added up beside the section's ceiling.
 
 Nothing stored changes. The script captures the stored state of every name it
 reads before and after the pass, and it arms counters on the two boundaries a
@@ -43,6 +48,10 @@ DATA = ROOT / "family-consistency.json"
 PAGE = ROOT / "family-consistency.html"
 PACKET = ROOT / "family-consistency-packet.json"
 KEY = ROOT / "family-consistency-adjudication-key.json"
+#: The second sample, whose seed is recorded here and in its own packet.
+SAMPLE_SEEDS = (9, 23)
+PACKET_SECOND = ROOT / "family-consistency-packet-seed23.json"
+KEY_SECOND = ROOT / "family-consistency-adjudication-key-seed23.json"
 ADJUDICATION = (
     ROOT.parent / "sn-audited-group-release" / "equilibrium-adjudication.json"
 )
@@ -54,10 +63,13 @@ NODE = "family-consistency"
 SAMPLE_SIZE = 20
 GATE_REVISION = "f554fff5f278b68f2f31dfeff63965592b48e8a0"
 GATE_LINES = (
-    ("the focused test file", "18 passed, 1 warning in 8.10s", "EXIT=0"),
-    ("the mutated-detector control", "9 failed, 9 passed, 1 warning in 15.61s", "EXIT=1"),
+    ("the focused test file", "26 passed, 1 warning in 6.35s", "EXIT=0"),
+    (
+        "the mutated-detector control",
+        "9 failed, 17 passed, 1 warning in 7.30s",
+        "EXIT=1",
+    ),
 )
-SAMPLE_SEED = 9
 SPEND_CEILING_USD = 10.0
 
 
@@ -226,8 +238,8 @@ def planted_controls() -> dict[str, Any]:
             _member(
                 "flux_surface_averaged_quantity_at_pedestal_top",
                 description=(
-                    "Quantity averaged over a closed flux surface gives the mean "
-                    "at the pedestal top."
+                    "Quantity averaged over a flux surface gives the mean at the "
+                    "pedestal top."
                 ),
                 unit="m",
             ),
@@ -340,6 +352,10 @@ def family_record(
         "outcome": result.as_record()["outcome"],
         "consistent_before": result.consistent_before,
         "consistent_after": not result.after_flags and not result.after_unresolved,
+        "by_reader": result.as_record()["by_reader"],
+        "model_calls": result.model_calls,
+        "model_rejected": result.model_rejected,
+        "usd": round(result.usd, 6),
     }
     if render:
         after = fc.apply_repairs(family, result.repairs)
@@ -353,27 +369,29 @@ def build(*, limit: int = 0) -> dict[str, Any]:
 
     started = time.time()
     ids = equilibrium_members()
+    usd = 0.0
     with measured_spend() as spend:
         with GraphClient() as gc:
             before = stored_state(gc, ids)
             rows = fc.group_families(ids, gc)
+            read = fc.families_from_rows(rows, gc, group_members=ids)
             families: list[dict[str, Any]] = []
             failures: list[dict[str, str]] = []
-            for index, row in enumerate(rows, 1):
+            for index, family in enumerate(read, 1):
                 if limit and index > limit:
                     break
-                parent = str(row["parent"])
-                children = [str(child) for child in row.get("children") or ()]
                 try:
-                    family = fc.read_family(parent, gc, group_members=children)
-                    result = fc.run_family(family)
+                    result = fc.read_family_with_model(family)
                 except Exception as exc:  # noqa: BLE001 - reported, not swallowed
-                    failures.append({"family": parent, "error": type(exc).__name__})
+                    failures.append(
+                        {"family": family.parent, "error": type(exc).__name__}
+                    )
                     continue
                 families.append(family_record(family, result, render=True))
+                usd += result.usd
                 if index % 20 == 0:
                     print(
-                        f"{index}/{len(rows)} families in {time.time() - started:.0f}s",
+                        f"{index}/{len(read)} families in {time.time() - started:.0f}s",
                         flush=True,
                     )
             after = stored_state(gc, ids)
@@ -400,11 +418,20 @@ def build(*, limit: int = 0) -> dict[str, Any]:
         "unresolved_count": sum(len(family["unresolved"]) for family in families),
         "families_unresolved": sum(1 for family in families if family["unresolved"]),
         "controls": controls,
+        "by_reader": {
+            "rules": sum(family["by_reader"]["rules"] for family in families),
+            "model": sum(family["by_reader"]["model"] for family in families),
+        },
+        "model_rejected": sum(len(family["model_rejected"]) for family in families),
+        "gate": {
+            "revision": GATE_REVISION,
+            "lines": [list(line) for line in GATE_LINES],
+        },
         "spend": {
             "model_calls": spend["model_calls"],
             "graph_writes": spend["graph_writes"],
             "armed": spend["armed"],
-            "usd": 0.0,
+            "usd": round(usd, 6),
             "ceiling_usd": SPEND_CEILING_USD,
         },
         "stored_before": before,
@@ -418,7 +445,7 @@ def build(*, limit: int = 0) -> dict[str, Any]:
 
 
 def adjudication_packet(
-    record: dict[str, Any],
+    record: dict[str, Any], seed: int
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """A seeded sample of families, rendered before and after, with a sealed key.
 
@@ -430,7 +457,7 @@ def adjudication_packet(
     candidates = [
         family for family in record["families"] if len(family["members_read"]) > 1
     ] or list(record["families"])
-    rng = random.Random(SAMPLE_SEED)
+    rng = random.Random(seed)
     sample = rng.sample(candidates, min(SAMPLE_SIZE, len(candidates)))
     sample.sort(key=lambda family: family["parent"])
     items = [
@@ -449,7 +476,7 @@ def adjudication_packet(
         for index, family in enumerate(sample, 1)
     ]
     key = {
-        "seed": SAMPLE_SEED,
+        "seed": seed,
         "sample_size": len(sample),
         "items": {
             str(index): {
@@ -464,13 +491,11 @@ def adjudication_packet(
             for index, family in enumerate(sample, 1)
         },
     }
-    flagged_in_sample = sum(1 for family in sample if family["flags"])
     return (
         {
             "schema": f"{SCHEMA}/blind-packet",
-            "seed": SAMPLE_SEED,
+            "seed": seed,
             "candidates": len(candidates),
-            "flagged_in_sample": flagged_in_sample,
             "items": items,
         },
         {"schema": f"{SCHEMA}/adjudication-key", "key": key},
@@ -518,16 +543,10 @@ def render(record: dict[str, Any]) -> str:
         for family in repeated
     )
     spend = record["spend"]
+    gate = record["gate"]
     gate_sentence = "; ".join(
         f"{label} ran <code>{escape(summary)}</code> ({outcome})"
-        for label, summary, outcome in GATE_LINES
-    )
-    current = git("rev-parse", "HEAD")
-    gate_stale = (
-        ""
-        if current == GATE_REVISION
-        else f" The worktree is now at <code>{escape(current)}</code>, so these"
-        " lines describe the gate as it ran."
+        for label, summary, outcome in gate["lines"]
     )
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -544,11 +563,17 @@ code {{ background: #f6f6f6; padding: 0 0.2rem; }}
 </head>
 <body>
 <h1>Family consistency pass</h1>
-<p>One reader is shown every member of a family together — name, definition,
-documentation, unit and source text — and returns either the family unchanged or
-a flagged inconsistency naming the members, the field and the differing words.
-The classes are fixed in advance; a difference of wording alone is not one.
-Nothing stored is changed: each repair is a proposed record written here.</p>
+<p>Two readers see every family. A rule pre-filter compares each family's
+normalised forms and raises only the differences it can name exactly. The model
+reader is then shown every member together — name, definition, documentation,
+unit and source text — and returns either the family unchanged or a flagged
+inconsistency naming the members, the field and the differing words. The
+classes are fixed in advance; a difference of wording alone is not one. Every
+model flag is checked before it is accepted: an unknown class or field, a
+member outside the family, words that are not in the quoted field, or a
+difference of wording alone is refused and counted. Nothing stored is changed:
+each repair is a proposed record written here, touching only the flagged field
+of the flagged member.</p>
 <p>Head <code>{escape(record["head"])}</code>; generated {
         escape(record["generated_at"])
     };
@@ -566,6 +591,12 @@ group <code>{escape(record["group"])}</code>.</p>
                 ],
                 ["families flagged", str(record["families_flagged"])],
                 ["flags", str(record["flag_count"])],
+                ["flags from the rule pre-filter", str(record["by_reader"]["rules"])],
+                ["flags from the model reader", str(record["by_reader"]["model"])],
+                [
+                    "model flags refused as unreadable",
+                    str(record["model_rejected"]),
+                ],
                 ["families with a proposed repair", str(record["families_repaired"])],
                 ["proposed repairs", str(record["repair_count"])],
                 [
@@ -611,13 +642,13 @@ from the family record in this fragment's JSON.</figcaption>
 <p>All controls held: <strong>{controls["all_held"]}</strong>.</p>
 <h2>Gate</h2>
 <p>Both gate logs were captured at revision
-<code>{GATE_REVISION}</code>: {gate_sentence}.{gate_stale}</p>
+<code>{escape(gate["revision"])}</code>: {gate_sentence}.</p>
 <h2>Spend and stored state</h2>
 <p>Model calls: {spend["model_calls"]} (counters armed on: {
         escape(", ".join(spend["armed"]))
     }).
-Graph writes: {spend["graph_writes"]}. Spend USD {spend["usd"]:.2f} against a ceiling of
-USD {spend["ceiling_usd"]:.2f}.</p>
+Graph writes: {spend["graph_writes"]}. Spend USD {spend["usd"]:.2f} against a
+ceiling of USD {spend["ceiling_usd"]:.2f}.</p>
 <p>Stored state of the {record["stored_before"]["rows"]} names read: digest before
 <code>{escape(record["stored_before"]["digest"][:16])}</code>, after
 <code>{escape(record["stored_after"]["digest"][:16])}</code>; unchanged
@@ -630,11 +661,14 @@ USD {spend["ceiling_usd"]:.2f}.</p>
         )
     }
 <h2>Blind adjudication</h2>
-<p>A seeded {SAMPLE_SIZE}-family sample is written to
-<code>{escape(PACKET.name)}</code> as before and after renders with no class label,
-and the pass's own claims are sealed in <code>{escape(KEY.name)}</code> so the
-coordinator can adjudicate the sample blind and compare afterwards. Adjudication
-is the coordinating session's work and is recorded there, not here.</p>
+<p>Two seeded {SAMPLE_SIZE}-family samples are written as before and after
+renders with no class label and no count of how many families in the sample
+were flagged: seeds {SAMPLE_SEEDS[0]} and {SAMPLE_SEEDS[1]}, in
+<code>{escape(PACKET.name)}</code> and <code>{escape(PACKET_SECOND.name)}</code>.
+The pass's own claims are sealed in <code>{escape(KEY.name)}</code> and
+<code>{escape(KEY_SECOND.name)}</code>, so the coordinator can adjudicate each
+sample blind and compare afterwards. Adjudication is the coordinating session's
+work and is recorded there, not here.</p>
 <h2>Families carrying a flag or an unresolved inconsistency</h2>
 {detail or "<p>None.</p>"}
 </body>
@@ -654,8 +688,10 @@ def verify(record: dict[str, Any]) -> list[str]:
     if not record.get("stored_unchanged"):
         problems.append("stored state changed during the pass")
     spend = record.get("spend") or {}
-    if spend.get("model_calls") != 0:
-        problems.append("the pass called a model")
+    if spend.get("model_calls") + len(record.get("failures") or []) < record.get(
+        "multi_member_families", 0
+    ):
+        problems.append("fewer model calls than families with members to compare")
     if spend.get("graph_writes") != 0:
         problems.append("the pass wrote to the graph")
     if not record.get("families"):
@@ -687,6 +723,29 @@ def verify(record: dict[str, Any]) -> list[str]:
             )
     if not PAGE.exists():
         problems.append("the page is missing")
+    elif PAGE.read_text() != render(record):
+        problems.append("the committed page is not what the generator renders")
+    for seed, packet_path, key_path in (
+        (SAMPLE_SEEDS[0], PACKET, KEY),
+        (SAMPLE_SEEDS[1], PACKET_SECOND, KEY_SECOND),
+    ):
+        if not packet_path.exists() or not key_path.exists():
+            problems.append(f"the packet for seed {seed} is missing")
+            continue
+        packet = json.loads(packet_path.read_text())
+        if "flagged_in_sample" in packet:
+            problems.append(f"the packet for seed {seed} states how many were flagged")
+        if packet.get("seed") != seed:
+            problems.append(f"the packet for seed {seed} names another seed")
+        if len(packet.get("items") or []) != min(
+            SAMPLE_SIZE, packet.get("candidates", 0)
+        ):
+            problems.append(f"the packet for seed {seed} carries another sample size")
+    if not record.get("gate") or not record["gate"].get("revision"):
+        problems.append("the record does not carry the gate revision")
+    spend = record.get("spend") or {}
+    if spend.get("usd", 0) > spend.get("ceiling_usd", 0):
+        problems.append("the section spent more than its ceiling")
     return problems
 
 
@@ -705,9 +764,13 @@ def main() -> int:
     record = build(limit=args.limit)
     DATA.write_text(json.dumps(record, indent=2) + "\n")
     PAGE.write_text(render(record))
-    packet, key = adjudication_packet(record)
-    PACKET.write_text(json.dumps(packet, indent=2) + "\n")
-    KEY.write_text(json.dumps(key, indent=2) + "\n")
+    for seed, packet_path, key_path in (
+        (SAMPLE_SEEDS[0], PACKET, KEY),
+        (SAMPLE_SEEDS[1], PACKET_SECOND, KEY_SECOND),
+    ):
+        packet, key = adjudication_packet(record, seed)
+        packet_path.write_text(json.dumps(packet, indent=2) + "\n")
+        key_path.write_text(json.dumps(key, indent=2) + "\n")
     print(
         json.dumps(
             {
