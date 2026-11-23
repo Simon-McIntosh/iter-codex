@@ -1793,6 +1793,24 @@ def _grounded_agreement(
     return "", "", "", "agreed_not_written"
 
 
+def _same_quantity_names(family: Family, member_id: str, sibling_id: str) -> bool:
+    """Whether two member ids name one measured quantity under different qualifiers.
+
+    Both names must end in the family's parent name, so the head noun is the
+    same quantity, and both must carry the same transformation words: a member
+    named for a square and a sibling named for a ratio state different
+    quantities however much of their wording they share.
+    """
+    head = tokenize(family.parent)
+    here = tokenize(member_id)
+    there = tokenize(sibling_id)
+    if not head or len(here) < len(head) or len(there) < len(head):
+        return False
+    if here[-len(head) :] != head or there[-len(head) :] != head:
+        return False
+    return (set(here) & _OPERATOR_WORDS) == (set(there) & _OPERATOR_WORDS)
+
+
 #: Words that name a transformation of the quantity, so a difference carrying
 #: one states a different value however differently the two sentences are built.
 _OPERATOR_WORDS: frozenset[str] = frozenset(
@@ -2078,18 +2096,30 @@ def _validate_model_flag(
             # whole of a definition is a rewrite: the class must identify words
             # inside the field.
             return None, None, None, "whole_field_rewrite"
+        dimension_moves = False
         if cls == "unit_basis":
             written_dim, _written_scale = parse_unit(written)
             agreed_dim, _agreed_scale = parse_unit(agreed)
-            if not written_dim or written_dim != agreed_dim:
-                # Two dimensions are two quantities; a family that states
-                # different quantities has no one unit basis to agree on.
+            if not written_dim:
                 return None, None, None, "different_dimension"
+            # A unit's dimension follows from the quantity a member names, so a
+            # change of dimension is only ever a basis statement between two
+            # members naming the same quantity. That is decided against the
+            # sibling once the agreed form is grounded.
+            dimension_moves = written_dim != agreed_dim
         agreed, sibling_id, sibling, reason = _grounded_agreement(
             family, field_name, agreed, set(members), entry.agreed_member.strip()
         )
         if not agreed:
+            if dimension_moves:
+                # A change of dimension needs a member of the same quantity
+                # writing the agreed form, and none does.
+                return None, None, None, "different_dimension"
             return None, None, None, reason
+        if dimension_moves and not _same_quantity_names(family, member_id, sibling_id):
+            # Two dimensions are two quantities; a family that states different
+            # quantities has no one unit basis to agree on.
+            return None, None, None, "different_dimension"
         if _imports_sibling_locus(family, member_id, sibling_id, written, agreed):
             return None, None, None, "imports_sibling_locus"
         if field_name in {"description", "documentation"}:

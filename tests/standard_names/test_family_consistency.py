@@ -773,6 +773,69 @@ class TestModelReader:
             for repair in result.repairs
         )
 
+    def test_a_dimension_change_between_two_names_of_one_quantity_is_a_basis(self):
+        fam = family(
+            "magnetic_field_magnitude",
+            [
+                member(
+                    "ratio_of_parallel_ion_velocity_to_magnetic_field_magnitude",
+                    unit="m.s^-1",
+                ),
+                member(
+                    "ratio_of_parallel_plasma_velocity_to_magnetic_field_magnitude",
+                    unit="T^-1.m.s^-1",
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "unit_basis",
+                    "unit",
+                    ["ratio_of_parallel_ion_velocity_to_magnetic_field_magnitude"],
+                    "m.s^-1",
+                    "T^-1.m.s^-1",
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert flag_cls(result.model_flags) == ["unit_basis"]
+        assert [
+            (repair.member, repair.before, repair.after) for repair in result.repairs
+        ] == [
+            (
+                "ratio_of_parallel_ion_velocity_to_magnetic_field_magnitude",
+                "m.s^-1",
+                "T^-1.m.s^-1",
+            )
+        ]
+
+    def test_a_dimension_change_across_two_transformations_is_not_a_basis(self):
+        fam = family(
+            "magnetic_field_magnitude",
+            [
+                member("square_of_magnetic_field_magnitude", unit="T^-2"),
+                member(
+                    "ratio_of_parallel_ion_velocity_to_magnetic_field_magnitude",
+                    unit="T^-1.m.s^-1",
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "unit_basis",
+                    "unit",
+                    ["square_of_magnetic_field_magnitude"],
+                    "T^-2",
+                    "T^-1.m.s^-1",
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["different_dimension"]
+
     def test_an_agreed_form_no_sibling_writes_is_rejected(self):
         fam = family(
             "current_density_due_to_wave_driven_current_drive",
