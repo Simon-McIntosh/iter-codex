@@ -1758,10 +1758,9 @@ def _agreed_in(source: str, agreed: str, field_name: str) -> str:
 
 
 def _grounded_agreement(
-    family: Family,
-    field_name: str, agreed: str, flagged: set[str], named_member: str
-) -> tuple[str, str, str]:
-    """The sibling text that writes the agreed form, else "" with a reason.
+    family: Family, field_name: str, agreed: str, flagged: set[str], named_member: str
+) -> tuple[str, str, str, str]:
+    """The sibling that writes the agreed form: span, member id, source, reason.
 
     An agreement is evidence only when the family's own text states it. A
     reader that composes a tidier phrasing, or that invents a name no member
@@ -1774,19 +1773,24 @@ def _grounded_agreement(
     """
     if named_member:
         if named_member not in {member.id for member in family.members}:
-            return "", "", "agreed_member_not_in_family"
+            return "", "", "", "agreed_member_not_in_family"
         if named_member in flagged:
-            return "", "", "agreed_member_flagged"
+            return "", "", "", "agreed_member_flagged"
         source = _member_field(_member(family, named_member), field_name)
-        return _agreed_in(source, agreed, field_name), source, "agreed_not_written"
+        return (
+            _agreed_in(source, agreed, field_name),
+            named_member,
+            source,
+            "agreed_not_written",
+        )
     for member in family.members:
         if member.id in flagged:
             continue
         source = _member_field(member, field_name)
         found = _agreed_in(source, agreed, field_name)
         if found:
-            return found, source, ""
-    return "", "", "agreed_not_written"
+            return found, member.id, source, ""
+    return "", "", "", "agreed_not_written"
 
 
 #: Words that name a transformation of the quantity, so a difference carrying
@@ -1819,6 +1823,77 @@ _OPERATOR_WORDS: frozenset[str] = frozenset(
 )
 
 _NEIGHBOUR_WORD = re.compile(r"[0-9A-Za-z_][0-9A-Za-z_'’-]*")
+_COPULA = frozenset(
+    {"is", "are", "was", "were", "be", "being", "becomes", "remains", "means"}
+)
+
+
+def _drop_leading_copula(written: str, agreed: str) -> str:
+    """The written span without a leading copula the agreed span does not carry.
+
+    A reader often quotes from the sentence's verb onwards, so substituting the
+    agreed phrase deletes the copula and leaves the definition without one:
+    ``... position locating the pedestal ...`` is not a sentence. The copula
+    belongs to the frame, not to the defect site, so it stays and only the
+    words after it are swapped.
+    """
+    words, agreed_words = tokenize(written), tokenize(agreed)
+    if not words or not agreed_words:
+        return written
+    if words[0].lower() in _COPULA and agreed_words[0].lower() not in _COPULA:
+        at = written.find(words[0])
+        rest = written[at + len(words[0]) :].lstrip()
+        if rest:
+            return rest
+    return written
+
+
+_ID_STOP = frozenset(
+    {
+        "the",
+        "and",
+        "of",
+        "at",
+        "in",
+        "to",
+        "for",
+        "with",
+        "from",
+        "on",
+        "by",
+        "as",
+        "a",
+        "an",
+    }
+)
+
+
+def _imports_sibling_locus(
+    family: Family, member_id: str, sibling_id: str, written: str, agreed: str
+) -> bool:
+    """Whether the agreed words name the sibling's own locus, not this member's.
+
+    A definition states which quantity the member is; the words in its id that
+    the sibling does not share are that member's locus or qualifier. A repair
+    that imports one of them into a different member makes the definition
+    contradict the name it is filed under — the reflectometer coordinate would
+    be defined at the pedestal, or a squared local gradient would be defined
+    as a flux-surface average. The family's agreed form must not carry a
+    sibling's distinguishing words that the written span does not.
+    """
+    own = set(member_id.split("_")) | set(family.parent.split("_"))
+    branch = {
+        word
+        for word in sibling_id.split("_")
+        if word not in own and word not in _ID_STOP and len(word) > 2
+    }
+    if not branch:
+        return False
+    here = {word.lower() for word in tokenize(written)}
+    there = {word.lower() for word in tokenize(agreed)}
+    return bool(branch & there) and not bool(branch & here)
+
+
 _WORD = re.compile(r"[0-9A-Za-z]+")
 
 
@@ -1881,8 +1956,6 @@ def _same_slot(member_text: str, written: str, agreed: str, sibling_text: str) -
     if here is None or there is None:
         return True
     return here == there or agreed in written or written in agreed
-
-
 
 
 def _validate_model_flag(
@@ -1949,11 +2022,27 @@ def _validate_model_flag(
                 # Two dimensions are two quantities; a family that states
                 # different quantities has no one unit basis to agree on.
                 return None, None, None, "different_dimension"
-        agreed, sibling, reason = _grounded_agreement(
+        agreed, sibling_id, sibling, reason = _grounded_agreement(
             family, field_name, agreed, set(members), entry.agreed_member.strip()
         )
         if not agreed:
             return None, None, None, reason
+        if _imports_sibling_locus(family, member_id, sibling_id, written, agreed):
+            return None, None, None, "imports_sibling_locus"
+        if field_name in {"description", "documentation"}:
+            trimmed = _drop_leading_copula(written, agreed)
+            if trimmed != written:
+                found = _agreed_in(text, trimmed, field_name)
+                if found:
+                    written = found
+        if cls == "qualifier":
+            here_words = _content_words(tokenize(written))
+            there_words = _content_words(tokenize(agreed))
+            if not (here_words <= there_words or there_words <= here_words):
+                # Qualifier presence is one member saying the words the other
+                # omits. When neither span contains the other, the difference
+                # is a different subject, not a missing qualifier.
+                return None, None, None, "rewording"
         if field_name in {"description", "documentation"} and not _same_slot(
             text, written, agreed, sibling
         ):

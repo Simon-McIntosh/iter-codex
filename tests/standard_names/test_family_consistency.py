@@ -1049,12 +1049,154 @@ class TestModelReader:
         # The recorded spans are the field's own spelling, not the reader's.
         assert differing[1] == "square root of the poloidal-flux fraction"
 
+    def test_a_repair_keeps_the_copula_it_quoted_past(self):
+        fam = family(
+            "normalized_poloidal_flux_coordinate",
+            [
+                member(
+                    "coordinate_at_reflectometer_cutoff_position",
+                    description=(
+                        "Normalized poloidal flux coordinate at the reflectometer "
+                        "cutoff position is the square root of the poloidal-flux "
+                        "fraction between the magnetic axis and the boundary."
+                    ),
+                ),
+                member(
+                    "coordinate_of_pedestal",
+                    description=(
+                        "Normalized poloidal flux coordinate locating the pedestal "
+                        "as a linear flux fraction, referenced to the magnetic axis."
+                    ),
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                ModelFlag(
+                    cls="operator",
+                    field="description",
+                    members=["coordinate_at_reflectometer_cutoff_position"],
+                    differing=[
+                        ModelDiffering(
+                            member="coordinate_at_reflectometer_cutoff_position",
+                            written="is the square root of the poloidal-flux fraction",
+                            agreed="a linear flux fraction",
+                            agreed_member="coordinate_of_pedestal",
+                        )
+                    ],
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert flag_cls(result.model_flags) == ["operator"]
+        (repair,) = result.repairs
+        assert " position is a linear flux fraction " in repair.after
+        (differing,) = result.model_flags[0].differing
+        assert differing[1] == "the square root of the poloidal-flux fraction"
+
+    def test_an_agreed_form_cannot_import_a_siblings_locus(self):
+        fam = family(
+            "normalized_poloidal_flux_coordinate",
+            [
+                member(
+                    "coordinate_at_reflectometer_cutoff_position",
+                    description=(
+                        "Normalized poloidal flux coordinate at the reflectometer "
+                        "cutoff position is the square root of the poloidal-flux "
+                        "fraction between the magnetic axis and the boundary."
+                    ),
+                ),
+                member(
+                    "coordinate_of_pedestal",
+                    description=(
+                        "Normalized poloidal flux coordinate locating the pedestal "
+                        "as a linear flux fraction, referenced to the magnetic axis."
+                    ),
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                ModelFlag(
+                    cls="operator",
+                    field="description",
+                    members=["coordinate_at_reflectometer_cutoff_position"],
+                    differing=[
+                        ModelDiffering(
+                            member="coordinate_at_reflectometer_cutoff_position",
+                            written="is the square root of the poloidal-flux fraction",
+                            agreed="locating the pedestal as a linear flux fraction",
+                            agreed_member="coordinate_of_pedestal",
+                        )
+                    ],
+                    agreed_member="coordinate_of_pedestal",
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["imports_sibling_locus"]
+
+    def test_a_substitution_cannot_swap_one_quantitys_subject_for_anothers(self):
+        fam = family(
+            "toroidal_flux_coordinate_gradient_magnitude",
+            [
+                member(
+                    "square_of_toroidal_flux_coordinate_gradient_magnitude",
+                    description=(
+                        "Squared toroidal-flux-coordinate gradient measuring local "
+                        "magnetic-flux-surface spacing through the contravariant "
+                        "metric coefficient."
+                    ),
+                ),
+                member(
+                    "flux_surface_averaged_toroidal_flux_coordinate_gradient_magnitude",
+                    description=(
+                        "Flux-surface-averaged toroidal-flux-coordinate gradient "
+                        "magnitude measures how rapidly the flux coordinate changes "
+                        "across neighboring magnetic surfaces."
+                    ),
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                ModelFlag(
+                    cls="qualifier",
+                    field="description",
+                    members=["square_of_toroidal_flux_coordinate_gradient_magnitude"],
+                    differing=[
+                        ModelDiffering(
+                            member="square_of_toroidal_flux_coordinate_gradient_magnitude",
+                            written=(
+                                "Squared toroidal-flux-coordinate gradient measuring "
+                                "local magnetic-flux-surface spacing"
+                            ),
+                            agreed=(
+                                "Flux-surface-averaged toroidal-flux-coordinate "
+                                "gradient magnitude measures how rapidly the flux "
+                                "coordinate changes across neighboring magnetic surfaces"
+                            ),
+                            agreed_member=(
+                                "flux_surface_averaged_toroidal_flux_coordinate_gradient_magnitude"
+                            ),
+                        )
+                    ],
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["rewording"]
+
     def test_a_rename_onto_a_siblings_id_is_not_a_pattern_repair(self):
         fam = family(
             "toroidal_flux_coordinate_gradient_magnitude",
             [
                 member("square_of_toroidal_flux_coordinate_gradient_magnitude"),
-                member("flux_surface_averaged_toroidal_flux_coordinate_gradient_magnitude"),
+                member(
+                    "flux_surface_averaged_toroidal_flux_coordinate_gradient_magnitude"
+                ),
             ],
         )
         answer = ModelAnswer(
