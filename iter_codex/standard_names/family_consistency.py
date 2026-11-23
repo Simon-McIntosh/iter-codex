@@ -1930,6 +1930,13 @@ def _validate_model_flag(
         written = _agreed_in(text, written, field_name)
         if not written:
             return None, None, None, "quote_mismatch"
+        if field_name == "name" and any(
+            agreed == other.id for other in family.members if other.id != member_id
+        ):
+            # A member id is unique, so a rename that adopts a sibling's own
+            # name would fold two quantities into one identifier. That is a
+            # duplicate to adjudicate, never a pattern repair.
+            return None, None, None, "agreed_duplicates_member"
         if field_name in {"description", "documentation"} and written == text.strip():
             # Replacing a whole definition is a named defect, but replacing the
             # whole of a definition is a rewrite: the class must identify words

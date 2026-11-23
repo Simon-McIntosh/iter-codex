@@ -1049,6 +1049,35 @@ class TestModelReader:
         # The recorded spans are the field's own spelling, not the reader's.
         assert differing[1] == "square root of the poloidal-flux fraction"
 
+    def test_a_rename_onto_a_siblings_id_is_not_a_pattern_repair(self):
+        fam = family(
+            "toroidal_flux_coordinate_gradient_magnitude",
+            [
+                member("square_of_toroidal_flux_coordinate_gradient_magnitude"),
+                member("flux_surface_averaged_toroidal_flux_coordinate_gradient_magnitude"),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                ModelFlag(
+                    cls="naming_pattern",
+                    field="name",
+                    members=["square_of_toroidal_flux_coordinate_gradient_magnitude"],
+                    differing=[
+                        ModelDiffering(
+                            member="square_of_toroidal_flux_coordinate_gradient_magnitude",
+                            written="square_of_toroidal_flux_coordinate_gradient_magnitude",
+                            agreed="flux_surface_averaged_toroidal_flux_coordinate_gradient_magnitude",
+                            agreed_member="flux_surface_averaged_toroidal_flux_coordinate_gradient_magnitude",
+                        )
+                    ],
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["agreed_duplicates_member"]
+
     def test_a_member_with_no_quoted_words_is_dropped_not_the_whole_flag(self):
         fam, written, agreed = operator_family()
         flag = ModelFlag(
