@@ -458,14 +458,23 @@ def _detect_qualifier(family: Family) -> tuple[list[Flag], list[Unresolved]]:
             continue
         modal, _count = _modal([form for form, ids in forms.items() for _ in ids])
         if not modal:
-            unresolved.append(
-                Unresolved(
-                    "qualifier",
-                    tuple(sorted(m for ids in forms.values() for m in ids)),
-                    "no_modal_form",
-                    f"{field_name}: {len(forms)} head forms, none a strict majority",
+            # Only forms whose non-qualifier words agree are deciding the same
+            # question. A family holding ratios, squares and magnitudes states
+            # different quantities, so those forms are not rival answers and
+            # their plurality is not an ambiguity.
+            bases: dict[tuple[str, ...], int] = {}
+            for form in forms:
+                base = tuple(token for token in form if token not in QUALIFIERS)
+                bases[base] = bases.get(base, 0) + 1
+            if any(count > 1 for count in bases.values()):
+                unresolved.append(
+                    Unresolved(
+                        "qualifier",
+                        tuple(sorted(m for ids in forms.values() for m in ids)),
+                        "no_modal_form",
+                        f"{field_name}: {len(forms)} head forms, none a strict majority",
+                    )
                 )
-            )
             continue
         flagged: list[str] = []
         differing: list[tuple[str, str, str]] = []
@@ -1737,6 +1746,17 @@ def _validate_model_flag(
         text = _member_field(member, field_name)
         if not text or substitute(text, written, agreed) is None:
             return None, None, None, "quote_mismatch"
+        if field_name in {"description", "documentation"} and written == text.strip():
+            # Replacing a whole definition is a rewrite, not a named defect
+            # site: the class must identify words inside the field.
+            return None, None, None, "whole_field_rewrite"
+        if cls == "unit_basis":
+            written_dim, _written_scale = parse_unit(written)
+            agreed_dim, _agreed_scale = parse_unit(agreed)
+            if not written_dim or written_dim != agreed_dim:
+                # Two dimensions are two quantities; a family that states
+                # different quantities has no one unit basis to agree on.
+                return None, None, None, "different_dimension"
         differing.append((member_id, written, agreed))
     if not differing:
         return None, None, None, "quote_mismatch"

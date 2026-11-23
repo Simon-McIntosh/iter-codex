@@ -675,3 +675,100 @@ class TestModelReader:
         result = read_family_with_model(fam, ask=lambda _: (answer, 0.0125))
         assert result.usd == 0.0125
         assert result.as_record()["usd"] == 0.0125
+
+    def test_a_whole_definition_rewrite_is_rejected(self):
+        fam = family(
+            "cross_sectional_area",
+            [
+                member(
+                    "area_of_flux_surface",
+                    description="Local geometric rate of change of the area.",
+                ),
+                member(
+                    "area_of_plasma_boundary",
+                    description=(
+                        "Rate at which the poloidal-plane area enclosed by a "
+                        "nested magnetic flux surface changes; it supplies a "
+                        "geometric metric for flux-surface averages."
+                    ),
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "qualifier",
+                    "description",
+                    ["area_of_plasma_boundary"],
+                    "Rate at which the poloidal-plane area enclosed by a nested "
+                    "magnetic flux surface changes; it supplies a geometric "
+                    "metric for flux-surface averages.",
+                    "Local geometric rate of change of the area.",
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["whole_field_rewrite"]
+
+    def test_a_unit_of_another_dimension_is_not_a_unit_basis_difference(self):
+        fam = family(
+            "derivative_of_volume",
+            [
+                member("volume_derivative_along_poloidal_flux", unit="Wb^-1.m^3"),
+                member("volume_derivative_along_toroidal_flux", unit="m^2"),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                ModelFlag(
+                    cls="unit_basis",
+                    field="unit",
+                    members=[
+                        "volume_derivative_along_poloidal_flux",
+                        "volume_derivative_along_toroidal_flux",
+                    ],
+                    differing=[
+                        ModelDiffering(
+                            member="volume_derivative_along_poloidal_flux",
+                            written="Wb^-1.m^3",
+                            agreed="m^2",
+                        ),
+                        ModelDiffering(
+                            member="volume_derivative_along_toroidal_flux",
+                            written="m^2",
+                            agreed="Wb^-1.m^3",
+                        ),
+                    ],
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["different_dimension"]
+
+    def test_a_unit_scale_difference_is_accepted(self):
+        fam = family(
+            "major_radius",
+            [
+                member("reference_major_radius", unit="m"),
+                member("perturbed_major_radius", unit="cm"),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "unit_basis",
+                    "unit",
+                    ["perturbed_major_radius"],
+                    "cm",
+                    "m",
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert flag_cls(result.model_flags) == ["unit_basis"]
+        assert any(
+            repair.member == "perturbed_major_radius" and repair.after == "m"
+            for repair in result.repairs
+        )
