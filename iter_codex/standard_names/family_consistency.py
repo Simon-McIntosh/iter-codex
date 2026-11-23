@@ -1960,6 +1960,41 @@ def _keeps_member_words(
     )
 
 
+_PROSE_FIELDS = ("name", "description", "documentation")
+
+
+def _member_elsewhere_states(
+    family: Family, member_id: str, field_name: str, written: str, agreed: str
+) -> bool:
+    """Whether another field of the same member still states the replaced words.
+
+    A member whose definition is repaired to say what another field of the same
+    member denies asserts both forms at once. The repair is a decision about
+    what the member measures, and a family that states it in one field and
+    contradicts it in another has not settled it.
+    """
+    removed = _content_words(tokenize(written)) - _content_words(tokenize(agreed))
+    if not removed:
+        return False
+    member = _member(family, member_id)
+    for other in _PROSE_FIELDS:
+        if other == field_name:
+            continue
+        source = member.id if other == "name" else getattr(member, other) or ""
+        if removed & _content_words(tokenize(source)):
+            return True
+    return False
+
+
+def _is_whole_sentence(text: str, span: str) -> bool:
+    """Whether ``span`` occupies a whole sentence of ``text``."""
+    at = text.find(span)
+    if at < 0 or span[-1:] not in ".!?":
+        return False
+    before = text[:at].rstrip()
+    return not before or before[-1] in ".!?:"
+
+
 def _imports_sibling_locus(
     family: Family, member_id: str, sibling_id: str, written: str, agreed: str
 ) -> bool:
@@ -2148,6 +2183,14 @@ def _validate_model_flag(
                 # omits. When neither span contains the other, the difference
                 # is a different subject, not a missing qualifier.
                 return None, None, None, "rewording"
+        if (
+            field_name in {"description", "documentation"}
+            and _is_whole_sentence(text, written)
+            and agreed[-1:] not in ".!?"
+        ):
+            # A whole sentence replaced by a phrase leaves the next sentence
+            # joined to it with no verb of its own.
+            return None, None, None, "sentence_fragment"
         if field_name in {"description", "documentation"} and not _same_slot(
             text, written, agreed, sibling
         ):
@@ -2162,6 +2205,14 @@ def _validate_model_flag(
             return None, None, None, "quote_mismatch"
         if not _keeps_member_words(family, member_id, text, after):
             return None, None, None, "drops_member_words"
+        if field_name in {"description", "documentation"} and _member_elsewhere_states(
+            family, member_id, field_name, written, agreed
+        ):
+            # The repair drops words the member states in another field, so
+            # the member would then assert the replaced form and its
+            # replacement at once. That is a decision about what the member
+            # measures, which the family does not settle for the pass.
+            return None, None, None, "member_contradicts_repair"
         differing.append((member_id, written, agreed))
     if not differing:
         return None, None, None, "quote_mismatch"

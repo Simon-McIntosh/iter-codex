@@ -1349,6 +1349,100 @@ class TestModelReader:
         assert result.model_flags == []
         assert rejected_reasons(result) == ["imports_sibling_locus"]
 
+    def test_a_whole_sentence_is_not_replaced_by_a_phrase(self):
+        fam = family(
+            "normalized_poloidal_flux_coordinate",
+            [
+                member(
+                    "coordinate_at_reflectometer_cutoff_position",
+                    documentation=(
+                        "This quantity is the square root of the flux fraction. "
+                        "It ranges from zero to one."
+                    ),
+                ),
+                member(
+                    "coordinate_of_plasma_boundary",
+                    documentation="The coordinate is defined by the linear fraction.",
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                ModelFlag(
+                    cls="operator",
+                    field="documentation",
+                    members=["coordinate_at_reflectometer_cutoff_position"],
+                    differing=[
+                        ModelDiffering(
+                            member="coordinate_at_reflectometer_cutoff_position",
+                            written=(
+                                "This quantity is the square root of the flux fraction."
+                            ),
+                            agreed="The coordinate is defined by",
+                            agreed_member="coordinate_of_plasma_boundary",
+                        )
+                    ],
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["sentence_fragment"]
+
+    def test_a_repair_cannot_leave_the_member_denying_itself(self):
+        fam = family(
+            "normalized_poloidal_flux_coordinate",
+            [
+                member(
+                    "coordinate_at_reflectometer_cutoff_position",
+                    description=(
+                        "Normalized poloidal flux coordinate at the reflectometer "
+                        "cutoff position is the square root of the poloidal-flux "
+                        "fraction between the magnetic axis and the last closed "
+                        "flux surface."
+                    ),
+                    documentation=(
+                        "This quantity is the square root of the linear normalized "
+                        "flux fraction."
+                    ),
+                ),
+                member(
+                    "coordinate_of_plasma_boundary",
+                    description=(
+                        "Normalized poloidal flux coordinate of the plasma boundary "
+                        "is the linear normalized poloidal flux value, increasing "
+                        "from zero at the magnetic axis to one at the separatrix."
+                    ),
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                ModelFlag(
+                    cls="operator",
+                    field="description",
+                    members=["coordinate_at_reflectometer_cutoff_position"],
+                    differing=[
+                        ModelDiffering(
+                            member="coordinate_at_reflectometer_cutoff_position",
+                            written=(
+                                "the square root of the poloidal-flux fraction between "
+                                "the magnetic axis and the last closed flux surface"
+                            ),
+                            agreed=(
+                                "the linear normalized poloidal flux value, increasing "
+                                "from zero at the magnetic axis to one at the separatrix"
+                            ),
+                            agreed_member="coordinate_of_plasma_boundary",
+                        )
+                    ],
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["member_contradicts_repair"]
+
     def test_a_substitution_cannot_swap_one_quantitys_subject_for_anothers(self):
         fam = family(
             "toroidal_flux_coordinate_gradient_magnitude",

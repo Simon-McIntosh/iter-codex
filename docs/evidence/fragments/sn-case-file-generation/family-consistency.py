@@ -61,12 +61,12 @@ NEGATIVE_LOG = (
 SCHEMA = "imas-codex.standard-name-family-consistency/1"
 NODE = "family-consistency"
 SAMPLE_SIZE = 20
-GATE_REVISION = "9a05d6467a23a686e95d6f2b8430e5a542d67573"
+GATE_REVISION = "de90c20f15062961902225b9eaaaeda8df8f14fe"
 GATE_LINES = (
-    ("the focused test file", "48 passed, 1 warning in 4.53s", "EXIT=0"),
+    ("the focused test file", "49 passed, 1 warning in 6.93s", "EXIT=0"),
     (
         "the mutated-detector control",
-        "9 failed, 39 passed, 1 warning in 5.91s",
+        "9 failed, 40 passed, 1 warning in 5.71s",
         "EXIT=1",
     ),
 )
@@ -537,7 +537,7 @@ def render(record: dict[str, Any]) -> str:
     repeated = [
         family
         for family in record["families"]
-        if family["flags"] or family["unresolved"]
+        if family["flags"] or family["unresolved"] or family["model_rejected"]
     ]
     detail = "".join(
         f"<h3>{escape(family['parent'])}</h3>"
@@ -560,6 +560,18 @@ def render(record: dict[str, Any]) -> str:
             f"&ldquo;{escape(repair['before'])}&rdquo; &rarr; "
             f"&ldquo;{escape(repair['after'])}&rdquo;</p>"
             for repair in family["repairs"]
+        )
+        + "".join(
+            f"<p>read but refused ({escape(item['class'])} · "
+            f"{escape(item['field'])} · {escape(item['reason'])}): "
+            + "; ".join(
+                f"<code>{escape(member)}</code> writes "
+                f"&ldquo;{escape(written)}&rdquo;, the family writes "
+                f"&ldquo;{escape(agreed)}&rdquo;"
+                for member, written, agreed in item["differing"]
+            )
+            + "</p>"
+            for item in family["model_rejected"]
         )
         + f"<pre>{escape(family['before_text'])}</pre>"
         for family in repeated
@@ -593,8 +605,10 @@ inconsistency naming the members, the field and the differing words. The
 classes are fixed in advance; a difference of wording alone is not one. Every
 model flag is checked before it is accepted: an unknown class or field, a
 member outside the family, words that are not in the quoted field, a
-difference of wording alone, an agreed form no other member writes, or a
-phrase lifted out of another member's sentence slot is refused and counted. Nothing stored is changed:
+difference of wording alone, an agreed form no other member writes, a phrase
+lifted out of another member's sentence slot, a whole sentence replaced by a
+phrase, or a repair that would leave the member denying it in another field is
+refused and counted, and each refusal is shown under its family. Nothing stored is changed:
 each repair is a proposed record written here, touching only the flagged field
 of the flagged member.</p>
 <p>Head <code>{escape(record["head"])}</code>; generated {
