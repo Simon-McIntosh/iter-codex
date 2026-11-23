@@ -315,6 +315,24 @@ def sentences(text: str) -> list[str]:
     return [part for part in re.split(r"(?<=[.!?])\s+|\n+", text or "") if part.strip()]
 
 
+_MATH_SPAN_RE = re.compile(r"\$\$.*?\$\$|\$[^$]*\$", re.DOTALL)
+_LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_LATEX_COMMAND_RE = re.compile(r"\\[A-Za-z]+")
+
+
+def plain_text(text: str) -> str:
+    """The prose of a field: math spans, link targets and LaTeX markup removed.
+
+    Stored documentation carries markdown links to related names and LaTeX
+    formulas. Neither is a word of the definition, so neither may enter a
+    comparison of definitions.
+    """
+    text = _MATH_SPAN_RE.sub(" ", text or "")
+    text = _LINK_RE.sub(r"\1", text)
+    text = _LATEX_COMMAND_RE.sub(" ", text)
+    return text
+
+
 def head_phrase(text: str) -> str:
     """The predicate noun phrase of the first sentence that carries one.
 
@@ -323,7 +341,7 @@ def head_phrase(text: str) -> str:
     induction"). Two members stating the same kind in the same words yield one
     head; a member that omits a qualifier yields a shorter one.
     """
-    for sentence in sentences(text):
+    for sentence in sentences(plain_text(text)):
         match = _COPULA_RE.search(sentence)
         if not match:
             continue
@@ -725,15 +743,21 @@ def _convention_uses(text: str) -> list[tuple[str, str, str]]:
     uses: list[tuple[str, str, str]] = []
     for axis, pattern in _CONVENTION_PATTERNS:
         for match in re.finditer(pattern, text, flags=re.IGNORECASE):
+            use_axis = axis
             if axis == "frame_order":
                 value = ",".join(
                     "z" if part.lower() in ("z",) else "r" for part in match.groups()
                 )
             elif axis == "direction":
-                value = f"{match.group(1).lower()} {match.group(2).lower().strip()}"
+                # Two members naming *different* axes are stating their own
+                # loci, not disagreeing about one convention. Only a different
+                # sense along the same named axis is a convention conflict.
+                target = " ".join(tokenize(match.group(2)))
+                use_axis = f"direction:{target}"
+                value = match.group(1).lower()
             else:
                 value = " ".join(tokenize(match.group(0)))
-            uses.append((axis, value, match.group(0).strip()))
+            uses.append((use_axis, value, match.group(0).strip()))
     return uses
 
 
@@ -1390,12 +1414,16 @@ def run_family(family: Family) -> FamilyResult:
     # as a proposed repair, so the evidence never overstates what it fixed.
     if after_flags:
         broken = {(flag.cls, member) for flag in after_flags for member in flag.members}
+        made = {(repair.cls, repair.member) for repair in repairs}
         repairs = [
             repair for repair in repairs if (repair.cls, repair.member) not in broken
         ]
         after = apply_repairs(family, repairs)
         after_flags, after_unresolved = check_family(after)
-        for cls, member in sorted(broken):
+        # Only a member a repair was actually proposed for can have a repair
+        # that left the flag; an unrepairable member is already reported with
+        # the reason its field could not be located.
+        for cls, member in sorted(broken & made):
             repair_unresolved.append(Unresolved(cls, (member,), "repair_leaves_flag"))
     return FamilyResult(
         family=family,

@@ -240,9 +240,66 @@ class TestConvention:
         flags, _ = check_family(fam)
         convention = [flag for flag in flags if flag.cls == "convention"]
         assert convention, "the differing sign convention was not flagged"
-        assert {name for flag in convention for name in flag.members} == {
-            "radial_coordinate_of_control_surface"
-        }
+        assert set(convention[0].members) == {"radial_coordinate_of_control_surface"}
+
+    def test_different_named_axes_are_not_a_convention_conflict(self):
+        fam = family(
+            "total_current_density",
+            [
+                member(
+                    "toroidal_total_current_density",
+                    documentation=(
+                        "The toroidal total current density is positive along "
+                        "increasing toroidal angle."
+                    ),
+                    unit="A.m^-2",
+                ),
+                member(
+                    "vertical_total_current_density",
+                    documentation=(
+                        "The vertical total current density is positive along "
+                        "increasing vertical height. It differs from the radial "
+                        "component, which resolves increasing major radius."
+                    ),
+                    unit="A.m^-2",
+                ),
+            ],
+        )
+        flags, unresolved = check_family(fam)
+        assert [flag for flag in flags if flag.cls == "convention"] == []
+        assert [item for item in unresolved if item.cls == "convention"] == []
+
+    def test_the_same_named_axis_with_opposite_sense_is_flagged(self):
+        fam = family(
+            "radial_coordinate",
+            [
+                member(
+                    "radial_coordinate_of_flux_surface",
+                    documentation=(
+                        "The coordinate grows along increasing major radius."
+                    ),
+                    unit="m",
+                ),
+                member(
+                    "radial_coordinate_of_vacuum_vessel",
+                    documentation=(
+                        "The coordinate grows along increasing major radius."
+                    ),
+                    unit="m",
+                ),
+                member(
+                    "radial_coordinate_of_control_surface",
+                    documentation=(
+                        "The coordinate grows along decreasing major radius."
+                    ),
+                    unit="m",
+                ),
+            ],
+        )
+        flags, _ = check_family(fam)
+        convention = [flag for flag in flags if flag.cls == "convention"]
+        assert convention, "the opposite sense along one axis was not flagged"
+        assert set(convention[0].members) == {"radial_coordinate_of_control_surface"}
 
 
 class TestUnitBasis:
