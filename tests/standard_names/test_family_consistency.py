@@ -1388,6 +1388,7 @@ class TestModelReader:
         result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
         assert result.model_flags == []
         assert rejected_reasons(result) == ["sentence_fragment"]
+        assert result.as_record()["outcome"] == "read, no accepted flag"
 
     def test_a_repair_cannot_leave_the_member_denying_itself(self):
         fam = family(

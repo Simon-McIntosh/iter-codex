@@ -61,12 +61,12 @@ NEGATIVE_LOG = (
 SCHEMA = "imas-codex.standard-name-family-consistency/1"
 NODE = "family-consistency"
 SAMPLE_SIZE = 20
-GATE_REVISION = "de90c20f15062961902225b9eaaaeda8df8f14fe"
+GATE_REVISION = "81e3d4997367c44feb56d182810bdd65a70f4fa1"
 GATE_LINES = (
-    ("the focused test file", "49 passed, 1 warning in 6.93s", "EXIT=0"),
+    ("the focused test file", "51 passed, 1 warning in 6.37s", "EXIT=0"),
     (
         "the mutated-detector control",
-        "9 failed, 40 passed, 1 warning in 5.71s",
+        "9 failed, 42 passed, 1 warning in 6.85s",
         "EXIT=1",
     ),
 )
@@ -530,6 +530,7 @@ def render(record: dict[str, Any]) -> str:
                 f"{item['class']}:{item['reason']}" for item in family["unresolved"]
             )
             or "none",
+            str(len(family["model_rejected"])),
             family["outcome"],
         ]
         for family in record["families"]
@@ -693,7 +694,15 @@ ceiling of USD {spend["ceiling_usd"]:.2f}.</p>
 <h2>Per family</h2>
 {
         _table(
-            ["family", "members", "flags", "repairs", "unresolved", "outcome"],
+            [
+                "family",
+                "members",
+                "flags",
+                "repairs",
+                "unresolved",
+                "refused",
+                "outcome",
+            ],
             family_rows,
         )
     }
@@ -706,7 +715,7 @@ The pass's own claims are sealed in <code>{escape(KEY.name)}</code> and
 <code>{escape(KEY_SECOND.name)}</code>, so the coordinator can adjudicate each
 sample blind and compare afterwards. Adjudication is the coordinating session's
 work and is recorded there, not here.</p>
-<h2>Families carrying a flag or an unresolved inconsistency</h2>
+<h2>Families carrying a flag, an unresolved inconsistency, or a refused finding</h2>
 {detail or "<p>None.</p>"}
 </body>
 </html>

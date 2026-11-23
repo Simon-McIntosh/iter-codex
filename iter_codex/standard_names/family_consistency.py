@@ -1477,9 +1477,9 @@ class FamilyResult:
             "model_calls": self.model_calls,
             "usd": round(self.usd, 6),
             "outcome": (
-                "unchanged"
-                if self.consistent_before
-                else ("proposed" if not self.unresolved_after else "unresolved")
+                ("unresolved" if self.unresolved_after else "proposed")
+                if not self.consistent_before
+                else ("read, no accepted flag" if self.model_rejected else "unchanged")
             ),
         }
 
