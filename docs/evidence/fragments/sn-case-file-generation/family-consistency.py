@@ -52,6 +52,11 @@ NEGATIVE_LOG = (
 SCHEMA = "imas-codex.standard-name-family-consistency/1"
 NODE = "family-consistency"
 SAMPLE_SIZE = 20
+GATE_REVISION = "f554fff5f278b68f2f31dfeff63965592b48e8a0"
+GATE_LINES = (
+    ("the focused test file", "18 passed, 1 warning in 8.10s", "EXIT=0"),
+    ("the mutated-detector control", "9 failed, 9 passed, 1 warning in 15.61s", "EXIT=1"),
+)
 SAMPLE_SEED = 9
 SPEND_CEILING_USD = 10.0
 
@@ -513,6 +518,17 @@ def render(record: dict[str, Any]) -> str:
         for family in repeated
     )
     spend = record["spend"]
+    gate_sentence = "; ".join(
+        f"{label} ran <code>{escape(summary)}</code> ({outcome})"
+        for label, summary, outcome in GATE_LINES
+    )
+    current = git("rev-parse", "HEAD")
+    gate_stale = (
+        ""
+        if current == GATE_REVISION
+        else f" The worktree is now at <code>{escape(current)}</code>, so these"
+        " lines describe the gate as it ran."
+    )
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -593,6 +609,9 @@ from the family record in this fragment's JSON.</figcaption>
         )
     }
 <p>All controls held: <strong>{controls["all_held"]}</strong>.</p>
+<h2>Gate</h2>
+<p>Both gate logs were captured at revision
+<code>{GATE_REVISION}</code>: {gate_sentence}.{gate_stale}</p>
 <h2>Spend and stored state</h2>
 <p>Model calls: {spend["model_calls"]} (counters armed on: {
         escape(", ".join(spend["armed"]))
