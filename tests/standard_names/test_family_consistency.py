@@ -852,3 +852,108 @@ class TestModelReader:
             fam, ask=lambda _: (ModelAnswer(flags=[flag]), 0.0)
         )
         assert flag_cls(result.model_flags) == ["operator"]
+
+    def test_an_opening_clause_is_not_a_qualifier_difference(self):
+            fam = family(
+                "poloidal_plane_cross_sectional_area_of_flux_surface",
+                [
+                    member(
+                        "area_derivative_along_poloidal_flux",
+                        description=(
+                            "Rate at which the poloidal-plane area enclosed by a "
+                            "nested magnetic flux surface changes with signed "
+                            "poloidal magnetic flux."
+                        ),
+                    ),
+                    member(
+                        "area_derivative_along_toroidal_flux",
+                        description=(
+                            "Local geometric rate of change of a flux surface's "
+                            "enclosed poloidal cross-sectional area as its "
+                            "toroidal-flux coordinate varies."
+                        ),
+                    ),
+                ],
+            )
+            answer = ModelAnswer(
+                flags=[
+                    model_flag(
+                        "qualifier",
+                        "description",
+                        ["area_derivative_along_toroidal_flux"],
+                        "Local geometric rate of change",
+                        "Rate at which",
+                    )
+                ]
+            )
+            result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+            assert result.model_flags == []
+            assert rejected_reasons(result) == ["rewording"]
+
+    def test_an_inserted_disclaimer_is_not_an_operator_difference(self):
+        fam = family(
+            "toroidal_flux_coordinate",
+            [
+                member(
+                    "coordinate_at_pedestal_top",
+                    documentation=(
+                        "It is a local flux-surface label, not a flux-surface "
+                        "or volume average, and it has no species aggregation."
+                    ),
+                ),
+                member(
+                    "coordinate_at_plasma_boundary",
+                    documentation=(
+                        "It is the value for the selected boundary, not a "
+                        "flux-surface average or an integral over a region."
+                    ),
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "operator",
+                    "documentation",
+                    ["coordinate_at_plasma_boundary"],
+                    "not a flux-surface average",
+                    "not a flux-surface or volume average",
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["rewording"]
+
+    def test_a_qualifier_added_inside_the_span_is_accepted(self):
+        fam = family(
+            "quantity",
+            [
+                member(
+                    "averaged_quantity_excluding_bootstrap",
+                    description=(
+                        "Quantity averaged over a flux surface, excluding the "
+                        "bootstrap contribution, gives the mean."
+                    ),
+                ),
+                member(
+                    "averaged_quantity",
+                    description=(
+                        "Quantity averaged over a flux surface gives the mean."
+                    ),
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "qualifier",
+                    "description",
+                    ["averaged_quantity_excluding_bootstrap"],
+                    "over a flux surface, excluding the bootstrap contribution",
+                    "over a flux surface",
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert flag_cls(result.model_flags) == ["qualifier"]

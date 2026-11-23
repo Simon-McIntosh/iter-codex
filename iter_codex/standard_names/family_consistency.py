@@ -1617,7 +1617,16 @@ Flag an inconsistency ONLY when it falls in exactly one of these fixed classes:
 
 A difference of wording alone is NOT an inconsistency, and it is not one of the
 classes. Do not flag a member because it describes the same thing in different
-words; flag it only when a class above applies.
+words; flag it only when a class above applies. The test is whether the two
+members measure the same quantity and produce the same value: if they do, the
+difference is wording, however unlike the sentences look.
+
+Members that name the same quantity at different locations (the same parent
+pattern with a different locus qualifier) must define that quantity the same
+way. Two of them that measure it differently — a member that takes a linear
+fraction where the family writes its square root, or a magnitude where the
+family writes a signed component — are an operator or qualifier difference and
+must be flagged.
 
 Each flag names: the class (`cls`), the field (`field`, one of name,
 description, documentation, unit), every member that states the divergent form
@@ -1725,6 +1734,19 @@ def _content_words(words: Sequence[str]) -> frozenset[str]:
     return frozenset(word for word in words if word not in _MODEL_FUNCTION_WORDS)
 
 
+def _writes_agreed_source(
+    family: Family, field_name: str, agreed: str, flagged: set[str]
+) -> str:
+    """The first non-flagged sibling's field that carries the agreed words."""
+    for member in family.members:
+        if member.id in flagged:
+            continue
+        text = _member_field(member, field_name)
+        if _writes_agreed(text, agreed, field_name):
+            return text
+    return ""
+
+
 def _grounded_agreement(
     family: Family,
     field_name: str,
@@ -1755,6 +1777,41 @@ def _grounded_agreement(
         if _writes_agreed(_member_field(member, field_name), agreed, field_name):
             return True, ""
     return False, "agreed_not_written"
+
+
+_NEIGHBOUR_WORD = re.compile(r"[0-9A-Za-z_][0-9A-Za-z_'’-]*")
+
+
+def _neighbour_words(text: str, span: str) -> tuple[str, str] | None:
+    at = text.find(span)
+    if at < 0:
+        return None
+    before = _NEIGHBOUR_WORD.findall(text[:at])
+    after = _NEIGHBOUR_WORD.findall(text[at + len(span) :])
+    return (
+        before[-1].lower() if before else "",
+        after[0].lower() if after else "",
+    )
+
+
+def _same_slot(member_text: str, written: str, agreed: str, sibling_text: str) -> bool:
+    """Whether the agreed words occupy the written words' place in the sentence.
+
+    A qualifier, operator or convention difference is a swap inside one slot,
+    so the word before and the word after the span are the same in both
+    readings. A phrase lifted from the opening of one definition into the
+    middle of another reads as a different sentence however plausible each
+    half is, which is the rewording the class rules out. Words added to or
+    removed from inside the span are the qualifier-presence case, where one
+    phrase contains the other, and those are allowed.
+    """
+    if not sibling_text:
+        return True
+    here = _neighbour_words(member_text, written)
+    there = _neighbour_words(sibling_text, agreed)
+    if here is None or there is None:
+        return True
+    return here == there or agreed in written or written in agreed
 
 
 def _writes_agreed(source: str, agreed: str, field_name: str) -> bool:
@@ -1814,6 +1871,18 @@ def _validate_model_flag(
             # Replacing a whole definition is a rewrite, not a named defect
             # site: the class must identify words inside the field.
             return None, None, None, "whole_field_rewrite"
+        if field_name in {"description", "documentation"} and not _same_slot(
+            text,
+            written,
+            agreed,
+            _writes_agreed_source(family, field_name, agreed, set(members)),
+        ):
+            # The agreed words must replace the written ones in the same
+            # sentence slot: a span swapped for a phrase that does not sit
+            # where it does produces a different sentence, not the family's
+            # one form. An insertion or omission of words inside the span is
+            # the qualifier-presence case and is allowed.
+            return None, None, None, "rewording"
         if cls == "unit_basis":
             written_dim, _written_scale = parse_unit(written)
             agreed_dim, _agreed_scale = parse_unit(agreed)
