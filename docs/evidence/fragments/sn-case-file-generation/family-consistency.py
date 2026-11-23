@@ -559,6 +559,14 @@ group <code>{escape(record["group"])}</code>.</p>
             ],
         )
     }
+<figure id="family-consistency-family-sizes">
+<img src="/imas-codex/figures/sn-case-file-generation/family-consistency/family-sizes.svg"
+  alt="Families per member-count band, split into the families left consistent and the families flagged">
+<figcaption>Families of the equilibrium group by member count, split by whether
+the pass left the family unchanged or flagged it. Drawn by
+<code>docs/figures/sn-case-file-generation/family-consistency/make_family_sizes.py</code>
+from the family record in this fragment's JSON.</figcaption>
+</figure>
 <h2>Flags by class</h2>
 {_table(["class", "count", "what it is"], class_rows) if class_rows else "<p>None.</p>"}
 <h2>Controls</h2>
