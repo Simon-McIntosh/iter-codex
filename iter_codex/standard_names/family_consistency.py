@@ -20,9 +20,11 @@ applied to nothing stored; the caller records it as evidence.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
+
+from pydantic import BaseModel, Field
 
 #: The closed set of inconsistency classes. Each entry is the change it
 #: catches, in the words the evidence reports it with.
@@ -59,6 +61,7 @@ UNRESOLVED_REASONS: tuple[str, ...] = (
     "field_not_locatable",  # the differing words could not be found in the field
     "repair_leaves_flag",  # the proposed repair still fails the same detector
     "no_shared_attribute",  # no other member carries the attribute at all
+    "no_proposed_repair",  # the model's quoted words could not be replaced
 )
 
 # ---------------------------------------------------------------------------
@@ -67,18 +70,6 @@ UNRESOLVED_REASONS: tuple[str, ...] = (
 
 #: Name stages that are not live members of a family.
 _DEAD_STAGES = ("superseded", "exhausted", "contested")
-
-_FAMILY_MEMBERS_QUERY = """
-// FAMILY_CONSISTENCY_MEMBERS
-MATCH (child:StandardName)-[:HAS_PARENT]->(parent:StandardName {id: $parent})
-WHERE NOT coalesce(child.name_stage, '') IN $dead
-RETURN child.id AS id,
-       coalesce(child.description, '') AS description,
-       coalesce(child.documentation, '') AS documentation,
-       child.unit AS unit,
-       coalesce(child.source_paths, []) AS source_paths
-ORDER BY child.id
-"""
 
 _FAMILY_DOMAIN_QUERY = """
 // FAMILY_CONSISTENCY_DOMAIN
@@ -94,22 +85,6 @@ WHERE n IS NOT NULL
 RETURN pid AS id,
        coalesce(n.documentation, '') AS documentation,
        coalesce(n.description, '') AS description
-"""
-
-#: The families of a group: every parent with a child in the group, or that is
-#: itself in the group. A family is never subdivided, so its members are all
-#: the parent's live children.
-_GROUP_FAMILIES_QUERY = """
-// FAMILY_CONSISTENCY_GROUP_FAMILIES
-MATCH (child:StandardName)-[:HAS_PARENT]->(parent:StandardName)
-WHERE NOT coalesce(child.name_stage, '') IN $dead
-  AND NOT coalesce(parent.name_stage, '') IN $dead
-WITH parent, collect(child.id) AS children
-WHERE any(id IN children WHERE id IN $ids) OR parent.id IN $ids
-RETURN parent.id AS parent,
-       coalesce(parent.physics_domain, '') AS domain,
-       children
-ORDER BY parent.id
 """
 
 
@@ -444,62 +419,90 @@ def _text_fields() -> tuple[str, str]:
 # ---------------------------------------------------------------------------
 
 
+def _qualifier_form(phrase: str) -> tuple[str, ...]:
+    """The head phrase with locus words dropped.
+
+    A locus is a different place, not a different qualifier: a member stating
+    "… parallel to the axis" and one stating no locus are deciding the same
+    qualifier question, so the masked locus token is left out of the form this
+    detector compares.
+    """
+    return tuple(token for token in normalize_head(phrase) if token != "_locus_")
+
+
 def _detect_qualifier(family: Family) -> tuple[list[Flag], list[Unresolved]]:
+    """Flag the members whose head phrase departs from the family's modal form.
+
+    The agreed form is the one a strict majority of the members write, counted
+    over members rather than over distinct wordings: a family of five is not
+    decided by the largest of two rival spellings when three members share a
+    third. A member is flagged when its phrase differs from the modal form in
+    qualifier tokens only — a qualifier omitted, added or replaced. A
+    different base noun names a different quantity, not this class, and no
+    strict majority leaves the family unresolved rather than repairing it to
+    whichever form happens to be longest.
+    """
     flags: list[Flag] = []
     unresolved: list[Unresolved] = []
     for field_name in _text_fields():
-        heads: dict[tuple[str, ...], list[str]] = {}
-        raw: dict[str, str] = {}
+        forms: dict[tuple[str, ...], list[str]] = {}
+        written: dict[tuple[str, ...], str] = {}
         for member in family.members:
             phrase = head_phrase(_field_text(member, field_name))
             if not phrase:
                 continue
-            normalized = normalize_head(phrase)
-            heads.setdefault(normalized, []).append(member.id)
-            raw[member.id] = phrase
-        if len(heads) < 2:
+            form = _qualifier_form(phrase)
+            forms.setdefault(form, []).append(member.id)
+            written.setdefault(form, phrase)
+        if len(forms) < 2:
             continue
-        cohorts = sorted(heads.items(), key=lambda item: -len(item[1]))
-        # A shorter head that is a longer head minus exactly one qualifier.
-        for shorter, short_members in cohorts:
-            for longer, _long_members in cohorts:
-                if shorter == longer or len(shorter) >= len(longer):
-                    continue
-                extra = _difference(longer, shorter)
-                if extra is None:
-                    continue
-                token = next(iter(extra))
-                if token not in QUALIFIERS or token == "_locus_":
-                    continue
-                agreed = " ".join(longer)
-                differing = tuple(
-                    (member, " ".join(shorter), agreed) for member in short_members
+        modal, _count = _modal([form for form, ids in forms.items() for _ in ids])
+        if not modal:
+            unresolved.append(
+                Unresolved(
+                    "qualifier",
+                    tuple(sorted(m for ids in forms.values() for m in ids)),
+                    "no_modal_form",
+                    f"{field_name}: {len(forms)} head forms, none a strict majority",
                 )
-                flags.append(
-                    Flag(
-                        cls="qualifier",
-                        field=field_name,
-                        members=tuple(short_members),
-                        differing=differing,
-                        expected=token,
-                    )
+            )
+            continue
+        flagged: list[str] = []
+        differing: list[tuple[str, str, str]] = []
+        for form, ids in sorted(forms.items()):
+            if form == modal:
+                continue
+            delta = _difference(modal, form) or _difference(form, modal)
+            if not delta or not set(delta) <= QUALIFIERS:
+                continue
+            for member_id in sorted(ids):
+                flagged.append(member_id)
+                differing.append((member_id, written[form], written[modal]))
+        if flagged:
+            flags.append(
+                Flag(
+                    cls="qualifier",
+                    field=field_name,
+                    members=tuple(flagged),
+                    differing=tuple(differing),
+                    expected=written[modal],
                 )
-                break
+            )
     return flags, unresolved
 
 
 def _repair_qualifier(
     family: Family, flag: Flag
 ) -> tuple[list[Repair], list[Unresolved]]:
+    """Rewrite the flagged members' head phrase to the family's modal form.
+
+    The two forms differ in qualifier tokens only, so replacing the phrase
+    changes only qualifiers; every other word of the member's definition is
+    left exactly as the member wrote it.
+    """
     repairs: list[Repair] = []
     unresolved: list[Unresolved] = []
-    agreed_tokens = flag.expected.split()
-    agreed = next(
-        (agreed for _member, _written, agreed in flag.differing),
-        "",
-    )
-    if not agreed_tokens:
-        agreed_tokens = [flag.expected]
+    accepted = _qualifier_form(flag.expected)
     for member_id in flag.members:
         member = _member(family, member_id)
         text = _field_text(member, flag.field)
@@ -509,24 +512,16 @@ def _repair_qualifier(
                 Unresolved(flag.cls, flag.members, "field_not_locatable", member_id)
             )
             continue
-        shorter = normalize_head(phrase)
-        longer = tuple(agreed.split())
-        extra = _difference(longer, shorter)
-        token = next(iter(extra)) if extra else flag.expected
-        # Place the missing token where the agreed form carries it, inside the
-        # head phrase rather than at the same index of the whole definition.
-        phrase_start = text.find(phrase)
-        spans = token_spans(phrase)
-        if phrase_start < 0 or not spans:
+        form = _qualifier_form(phrase)
+        delta = _difference(accepted, form) or _difference(form, accepted)
+        if not delta:
+            continue
+        if not set(delta) <= QUALIFIERS:
             unresolved.append(
                 Unresolved(flag.cls, flag.members, "field_not_locatable", member_id)
             )
             continue
-        if token in longer:
-            position = phrase_start + spans[min(longer.index(token), len(spans) - 1)][1]
-        else:
-            position = phrase_start + spans[-1][2]
-        new_text = f"{text[:position]}{token} {text[position:]}"
+        new_text = text.replace(phrase, flag.expected, 1)
         if new_text == text:
             unresolved.append(
                 Unresolved(flag.cls, flag.members, "repair_leaves_flag", member_id)
@@ -563,8 +558,24 @@ _NAME_OPERATOR_RES: tuple[tuple[str, re.Pattern[str]], ...] = tuple(
     for cls, pattern in _OPERATOR_NAME_PATTERNS
 )
 
-#: The verb of an operator in a definition, and the connector that introduces
-#: its operand.
+#: Where in a definition each operator's own phrase starts reading, so the
+#: operand that follows belongs to the operator the member's name carries. A
+#: definition can mention another operator earlier ("evaluated from the volume
+#: average before the flux-surface average of …"), and the operand must come
+#: from the named operator's phrase, not the first verb in the text.
+_OPERATOR_ANCHORS: dict[str, re.Pattern[str]] = {
+    "flux_surface_average": re.compile(r"flux[\s-]*surface", re.IGNORECASE),
+    "volume_average": re.compile(r"\bvolume\b", re.IGNORECASE),
+    "line_average": re.compile(r"\bline\b", re.IGNORECASE),
+    "time_average": re.compile(r"\btime\b", re.IGNORECASE),
+    "toroidal_average": re.compile(r"\btoroid\w*", re.IGNORECASE),
+    "poloidal_average": re.compile(r"\bpoloid\w*", re.IGNORECASE),
+    "spatial_maximum": re.compile(r"\b(?:maximum|max)\b", re.IGNORECASE),
+    "spatial_minimum": re.compile(r"\b(?:minimum|min)\b", re.IGNORECASE),
+}
+
+#: The verb of an operator in a definition, used when the definition names the
+#: operator's phrase without a noun anchor of its own.
 _OPERATOR_VERB_RE = re.compile(
     r"(?:averag\w*|maxim\w*|minim\w*|reduc\w*|integrat\w*)", re.IGNORECASE
 )
@@ -615,34 +626,89 @@ def _name_operator(name: str) -> str | None:
     return None
 
 
-def _operator_operand(text: str) -> tuple[str, int, int] | None:
-    """Return ``(head noun, start, end)`` of the operand the text states.
+def _singular(token: str) -> str:
+    """A simple plural folded to its singular, so ``surfaces`` equals ``surface``."""
+    lowered = token.lower()
+    if (
+        len(lowered) > 3
+        and lowered.endswith("s")
+        and not lowered.endswith(("ss", "us", "is"))
+    ):
+        return lowered[:-1]
+    return lowered
 
-    The operator's verb is followed by a connector (``over``, ``along``, …)
-    and then the thing operated on. Only the phrase's head noun is kept: it is
-    what the operand *is*, and it is what survives a member restating the same
-    operand in different words.
+
+#: Words that end the operand phrase: after one the member names something
+#: else ("... over the plasma at the pedestal").
+_OPERAND_BOUNDARIES: frozenset[str] = _OPERAND_STOPWORDS | {"before", "after"}
+
+#: Articles carry no content; two members differing only by one state the
+#: same operand.
+_OPERAND_ARTICLES: frozenset[str] = frozenset({"a", "an", "the"})
+
+
+def _operand_offset(text: str, start: int) -> int | None:
+    """The position just past the connector that introduces an operand.
+
+    The connector is looked for only before the first boundary word, so a
+    definition that mentions another operator earlier in the sentence cannot
+    hand over a connector from a later clause.
     """
-    verb = _OPERATOR_VERB_RE.search(text or "")
-    if not verb:
+    tail = text[start : start + 400]
+    limit = len(tail)
+    for token, token_start, _end in token_spans(tail):
+        if token in _OPERAND_BOUNDARIES:
+            limit = token_start
+            break
+    match = _OPERAND_CONNECTOR_RE.search(tail[:limit])
+    return start + match.end() if match else None
+
+
+def _operator_operand(text: str, operator: str) -> tuple[str, str, int, int] | None:
+    """Return ``(as written, normalised key, start, end)`` of the operand.
+
+    The operand follows a connector (``over``, ``of``...) introducing what the
+    operator acts on. The operator's own noun phrase is preferred as the place
+    to start reading, with the definition's operator verb as the fallback for
+    a definition that says only "averaged over ...". The key is every content
+    word of the operand phrase — articles and connectors dropped, simple
+    plurals folded, word order ignored — so two members restating one operand
+    in different words agree, while two naming different operands that merely
+    share a head noun ("a closed flux surface", "the plasma surface") do not.
+    The returned span is the phrase as written, so a repair replaces exactly
+    what the member wrote.
+    """
+    text = plain_text(text or "")
+    anchor = _OPERATOR_ANCHORS.get(operator)
+    found = anchor.search(text) if anchor else None
+    offset = _operand_offset(text, found.end()) if found else None
+    if offset is None:
+        verb = _OPERATOR_VERB_RE.search(text)
+        offset = _operand_offset(text, verb.end()) if verb else None
+    if offset is None:
         return None
-    window = text[verb.end() : verb.end() + 160]
-    connector = _OPERAND_CONNECTOR_RE.search(window)
-    if not connector:
-        return None
-    offset = verb.end() + connector.end()
-    tokens = token_spans(text[offset:])
     kept: list[tuple[str, int, int]] = []
-    for token, start, end in tokens:
+    for token, token_start, token_end in token_spans(text[offset:]):
+        if token in _OPERAND_ARTICLES:
+            continue
         if token in _OPERAND_STOPWORDS:
             if kept:
                 break
             continue
-        kept.append((token, offset + start, offset + end))
+        kept.append((token, offset + token_start, offset + token_end))
     if not kept:
         return None
-    head, start, end = kept[-1]
-    return head, start, end
+    words = sorted(
+        _singular(token) for token, _start, _end in kept if token not in _CONNECTORS
+    )
+    if not words:
+        return None
+    return (
+        text[kept[0][1] : kept[-1][2]],
+        " ".join(words),
+        kept[0][1],
+        kept[-1][2],
+    )
 
 
 def _detect_operator(family: Family) -> tuple[list[Flag], list[Unresolved]]:
@@ -650,16 +716,17 @@ def _detect_operator(family: Family) -> tuple[list[Flag], list[Unresolved]]:
     unresolved: list[Unresolved] = []
     for field_name in _text_fields():
         by_cls: dict[str, dict[str, list[str]]] = {}
-        operand_of: dict[tuple[str, str, str], tuple[str, int, int]] = {}
+        written_of: dict[tuple[str, str], str] = {}
         for member in family.members:
             operator = _name_operator(member.id)
             if not operator:
                 continue
-            operand = _operator_operand(_field_text(member, field_name))
+            operand = _operator_operand(_field_text(member, field_name), operator)
             if operand is None:
                 continue
-            by_cls.setdefault(operator, {}).setdefault(operand[0], []).append(member.id)
-            operand_of[(operator, member.id, field_name)] = operand
+            written, head, _start, _end = operand
+            by_cls.setdefault(operator, {}).setdefault(head, []).append(member.id)
+            written_of[(operator, member.id)] = written
         for operator, operands in by_cls.items():
             if len(operands) < 2:
                 continue
@@ -677,6 +744,7 @@ def _detect_operator(family: Family) -> tuple[list[Flag], list[Unresolved]]:
                     )
                 )
                 continue
+            agreed = written_of[(operator, sorted(operands[modal])[0])]
             flagged: list[str] = []
             differing: list[tuple[str, str, str]] = []
             for head, members in sorted(operands.items()):
@@ -684,7 +752,9 @@ def _detect_operator(family: Family) -> tuple[list[Flag], list[Unresolved]]:
                     continue
                 for member_id in sorted(members):
                     flagged.append(member_id)
-                    differing.append((member_id, head, modal))
+                    differing.append(
+                        (member_id, written_of[(operator, member_id)], agreed)
+                    )
             if flagged:
                 flags.append(
                     Flag(
@@ -692,7 +762,7 @@ def _detect_operator(family: Family) -> tuple[list[Flag], list[Unresolved]]:
                         field=field_name,
                         members=tuple(flagged),
                         differing=tuple(differing),
-                        expected=f"{operator} over {modal}",
+                        expected=f"{operator} over {agreed}",
                     )
                 )
     return flags, unresolved
@@ -704,16 +774,17 @@ def _repair_operator(
     repairs: list[Repair] = []
     unresolved: list[Unresolved] = []
     agreed = flag.expected.rsplit(" over ", 1)[-1]
+    operator = flag.expected.split(" over ", 1)[0]
     for member_id, written, _agreed in flag.differing:
         member = _member(family, member_id)
         text = _field_text(member, flag.field)
-        operand = _operator_operand(text)
+        operand = _operator_operand(text, operator)
         if operand is None or operand[0] != written:
             unresolved.append(
                 Unresolved(flag.cls, flag.members, "field_not_locatable", member_id)
             )
             continue
-        _head, start, end = operand
+        _written, _head, start, end = operand
         new_text = f"{text[:start]}{agreed}{text[end:]}"
         if new_text == text:
             unresolved.append(
@@ -1360,6 +1431,11 @@ class FamilyResult:
     unresolved: list[Unresolved]
     after_flags: list[Flag]
     after_unresolved: list[Unresolved]
+    rule_flags: list[Flag] = field(default_factory=list)
+    model_flags: list[Flag] = field(default_factory=list)
+    model_rejected: list[dict[str, str]] = field(default_factory=list)
+    model_calls: int = 0
+    usd: float = 0.0
 
     @property
     def consistent_before(self) -> bool:
@@ -1383,6 +1459,13 @@ class FamilyResult:
             "unresolved": [item.as_record() for item in self.unresolved],
             "after_flags": [flag.as_record() for flag in self.after_flags],
             "after_unresolved": [item.as_record() for item in self.after_unresolved],
+            "by_reader": {
+                "rules": len(self.rule_flags),
+                "model": len(self.model_flags),
+            },
+            "model_rejected": list(self.model_rejected),
+            "model_calls": self.model_calls,
+            "usd": round(self.usd, 6),
             "outcome": (
                 "unchanged"
                 if self.consistent_before
@@ -1432,6 +1515,335 @@ def run_family(family: Family) -> FamilyResult:
         unresolved=_dedupe_unresolved(repair_unresolved),
         after_flags=after_flags,
         after_unresolved=_dedupe_unresolved(after_unresolved),
+        rule_flags=flags,
+    )
+
+
+# ---------------------------------------------------------------------------
+# The model reader
+# ---------------------------------------------------------------------------
+
+#: The pyproject seat the reader's model is chosen from. The rule detectors
+#: stay as a cheap pre-filter; this seat reads each family whole.
+MODEL_SEAT = "sn-family-consistency"
+
+#: The fields a flag may name, as stored on a member.
+MODEL_FIELDS: tuple[str, ...] = ("name", "description", "documentation", "unit")
+
+#: The words a model may use for a field, mapped to the member attribute that
+#: stores it. The corpus labels the definition as "definition", so the model
+#: names it the same way it read it.
+MODEL_FIELD_ALIASES: dict[str, str] = {
+    "definition": "description",
+    "definitions": "description",
+    "docs": "documentation",
+    "doc": "documentation",
+}
+
+
+class ModelDiffering(BaseModel):
+    """One member's words beside the words the family agrees on."""
+
+    member: str
+    written: str
+    agreed: str
+
+
+class ModelFlag(BaseModel):
+    """One inconsistency the model reader reports.
+
+    A model states a single divergent form either per member, as
+    ``differing`` entries, or once for the whole flag in ``written`` and
+    ``agreed``. Both shapes describe the same finding, so both are accepted
+    and ``quoted`` unifies them; the validation then applies the same tests
+    to either.
+    """
+
+    cls: str
+    field: str
+    members: list[str] = Field(default_factory=list)
+    differing: list[ModelDiffering] = Field(default_factory=list)
+    written: str = ""
+    agreed: str = ""
+
+    def quoted(self) -> list[ModelDiffering]:
+        if self.differing:
+            return self.differing
+        if self.written.strip() and self.agreed.strip():
+            return [
+                ModelDiffering(member=m, written=self.written, agreed=self.agreed)
+                for m in self.members
+                if m.strip()
+            ]
+        return []
+
+
+class ModelAnswer(BaseModel):
+    """What the model returns for one family: no flags, or the flags it found."""
+
+    flags: list[ModelFlag] = Field(default_factory=list)
+
+
+MODEL_INSTRUCTIONS = """You read one family of standard names. Every member is a
+child of the same parent name, so the family should state one quantity in one
+form. Read every member whole: its name, definition, documentation, unit and
+source text, all given below.
+
+Flag an inconsistency ONLY when it falls in exactly one of these fixed classes:
+{classes}
+
+A difference of wording alone is NOT an inconsistency, and it is not one of the
+classes. Do not flag a member because it describes the same thing in different
+words; flag it only when a class above applies.
+
+Each flag names: the class (`cls`), the field (`field`, one of name,
+description, documentation, unit), every member that states the divergent form
+(`members`), and for each of those members the words it writes (`written`) and
+the family's agreed words (`agreed`), both quoted EXACTLY as they appear in
+that member's field. The agreed words must be the form the rest of the family
+writes. Return {{"flags": []}} when the family is consistent.
+
+The answer is JSON, one object with a `flags` list. One member's flag looks
+like this, and a flag naming two members carries one entry per member in
+`differing`:
+
+{{"flags": [{{"cls": "qualifier", "field": "description",
+  "members": ["a_member_id"], "differing": [{{"member": "a_member_id",
+  "written": "the words that member writes", "agreed": "the words the family agrees on"}}]}}]}}
+
+The corpus follows. Members are separated by "== <member id>" lines.
+----------
+{family}
+"""
+
+
+def _class_list() -> str:
+    return "\n".join(f"- {cls}: {text}" for cls, text in CLASSES)
+
+
+def model_messages(family: Family) -> list[dict[str, str]]:
+    """The two messages the reader sees: the classes, then the whole family."""
+    instructions = MODEL_INSTRUCTIONS.format(
+        classes=_class_list(), family=render_family(family)
+    )
+    return [
+        {"role": "system", "content": instructions},
+        {
+            "role": "user",
+            "content": (
+                "Read the family above and return the flags, or an empty list "
+                "if it is consistent."
+            ),
+        },
+    ]
+
+
+def ask_model(messages: list[dict[str, str]]) -> tuple[ModelAnswer, float]:
+    """Ask the local lane's model for one family's flags.
+
+    The seat is resolved through the shared call layer, so the endpoint and
+    credential are the ones every local-lane caller uses and the call is
+    tagged for spend. One call per family; the cost it returns is what the
+    evidence adds to the section's total.
+    """
+    from iter_codex.discovery.base.llm import call_llm_structured
+    from iter_codex.settings import get_model
+
+    result = call_llm_structured(
+        model=get_model(MODEL_SEAT),
+        messages=messages,
+        response_model=ModelAnswer,
+        timeout=600,
+        service="standard-names",
+    )
+    answer, cost, _tokens = result
+    return answer, float(cost or 0.0)
+
+
+def _member_field(member: FamilyMember, field_name: str) -> str:
+    if field_name == "name":
+        return member.id
+    return getattr(member, field_name) or ""
+
+
+#: Words that carry no claim, so two phrases of the same content words state
+#: the same thing and a difference between them is wording alone.
+_MODEL_FUNCTION_WORDS: frozenset[str] = frozenset(
+    {
+        "a",
+        "an",
+        "the",
+        "at",
+        "of",
+        "in",
+        "on",
+        "for",
+        "to",
+        "by",
+        "with",
+        "and",
+        "or",
+        "is",
+        "are",
+        "that",
+        "which",
+        "as",
+        "its",
+        "it",
+    }
+)
+
+
+def _content_words(words: Sequence[str]) -> frozenset[str]:
+    return frozenset(word for word in words if word not in _MODEL_FUNCTION_WORDS)
+
+
+def _validate_model_flag(
+    family: Family, item: ModelFlag
+) -> tuple[Flag | None, Repair | None, Unresolved | None, str]:
+    """Turn one model flag into the record types, or reject it with a reason."""
+    cls = item.cls.strip()
+    if cls not in CLASS_BY_ID:
+        return None, None, None, "unknown_class"
+    field_name = item.field.strip().lower()
+    field_name = MODEL_FIELD_ALIASES.get(field_name, field_name)
+    if field_name not in MODEL_FIELDS:
+        return None, None, None, "unknown_field"
+    entries = item.quoted()
+    members = tuple(
+        dict.fromkeys(
+            m.strip()
+            for m in [*item.members, *(entry.member for entry in entries)]
+            if m.strip()
+        )
+    )
+    known = {member.id for member in family.members}
+    if not members or not set(members) <= known:
+        return None, None, None, "member_not_in_family"
+    quoted = {d.member.strip(): d for d in entries}
+    differing: list[tuple[str, str, str]] = []
+    for member_id in members:
+        entry = quoted.get(member_id)
+        if entry is None:
+            return None, None, None, "member_not_quoted"
+        written, agreed = entry.written.strip(), entry.agreed.strip()
+        if not written or not agreed:
+            return None, None, None, "quote_mismatch"
+        written_words, agreed_words = tokenize(written), tokenize(agreed)
+        content = _content_words(written_words)
+        if not written_words or (content and content == _content_words(agreed_words)):
+            return None, None, None, "wording_only"
+        member = _member(family, member_id)
+        text = _member_field(member, field_name)
+        if not text or substitute(text, written, agreed) is None:
+            return None, None, None, "quote_mismatch"
+        differing.append((member_id, written, agreed))
+    if not differing:
+        return None, None, None, "quote_mismatch"
+    return (
+        Flag(
+            cls=cls,
+            field=field_name,
+            members=members,
+            differing=tuple(differing),
+            expected=differing[0][2],
+        ),
+        None,
+        None,
+        "",
+    )
+
+
+def _model_repairs(
+    family: Family, flags: Sequence[Flag]
+) -> tuple[list[Repair], list[Unresolved]]:
+    """A repair per model-flagged member, derived from its quoted words.
+
+    The model names the words it read and the words the family agrees on; the
+    repair replaces exactly that span in that field and nothing else, and is
+    refused as unresolved when the quoted words cannot be located.
+    """
+    repairs: list[Repair] = []
+    unresolved: list[Unresolved] = []
+    for flag in flags:
+        for member_id, written, agreed in flag.differing:
+            member = _member(family, member_id)
+            text = _member_field(member, flag.field)
+            after = substitute(text, written, agreed)
+            if after is None or after == text:
+                unresolved.append(
+                    Unresolved(flag.cls, flag.members, "no_proposed_repair", member_id)
+                )
+                continue
+            repairs.append(Repair(member_id, flag.field, flag.cls, text, after))
+    return repairs, unresolved
+
+
+def read_family_with_model(
+    family: Family,
+    ask: Callable[[list[dict[str, str]]], tuple[ModelAnswer, float]] | None = None,
+) -> FamilyResult:
+    """Run the rule pre-filter, then read the family whole with the model.
+
+    A family of one member has nothing to compare, so it is not sent to the
+    model. The returned flags, repairs and unresolved items are the two
+    readers together, and the model's own count and cost travel with them so
+    the evidence can state what the section spent.
+    """
+    ask = ask or ask_model
+    rule = run_family(family)
+    model_flags: list[Flag] = []
+    model_repairs: list[Repair] = []
+    model_unresolved: list[Unresolved] = []
+    rejected: list[dict[str, str]] = []
+    calls = 0
+    usd = 0.0
+    if len(family.members) > 1:
+        answer, cost = ask(model_messages(family))
+        calls, usd = 1, float(cost or 0.0)
+        for item in answer.flags:
+            flag, _repair, _unres, reason = _validate_model_flag(family, item)
+            if flag is None:
+                rejected.append(
+                    {"class": item.cls, "field": item.field, "reason": reason}
+                )
+                continue
+            model_flags.append(flag)
+        model_repairs, model_unresolved = _model_repairs(family, model_flags)
+    flags = _dedupe([*rule.flags, *model_flags])
+    repairs = [*rule.repairs, *model_repairs]
+    unresolved = _dedupe_unresolved([*rule.unresolved, *model_unresolved])
+    after = apply_repairs(family, repairs)
+    after_flags, after_unresolved = check_family(after)
+    if after_flags:
+        broken = {(flag.cls, member) for flag in after_flags for member in flag.members}
+        made = {
+            (repair.cls, repair.member)
+            for repair_set in (rule.repairs, model_repairs)
+            for repair in repair_set
+        }
+        kept = [
+            repair for repair in repairs if (repair.cls, repair.member) not in broken
+        ]
+        if len(kept) != len(repairs):
+            repairs = kept
+            after = apply_repairs(family, repairs)
+            after_flags, after_unresolved = check_family(after)
+        for cls, member in sorted(broken & made):
+            unresolved.append(Unresolved(cls, (member,), "repair_leaves_flag"))
+        unresolved = _dedupe_unresolved(unresolved)
+    return FamilyResult(
+        family=family,
+        flags=flags,
+        repairs=repairs,
+        unresolved=unresolved,
+        after_flags=after_flags,
+        after_unresolved=after_unresolved,
+        rule_flags=rule.flags,
+        model_flags=model_flags,
+        model_rejected=rejected,
+        model_calls=calls,
+        usd=usd,
     )
 
 
@@ -1440,72 +1852,96 @@ def run_family(family: Family) -> FamilyResult:
 # ---------------------------------------------------------------------------
 
 
-def family_members(parent: str, gc: Any) -> tuple[FamilyMember, ...]:
-    rows = [
-        dict(row)
-        for row in gc.query(
-            _FAMILY_MEMBERS_QUERY, parent=parent, dead=list(_DEAD_STAGES)
-        )
-    ]
-    paths = sorted({path for row in rows for path in row.get("source_paths") or ()})
+def _source_texts(paths: set[str], gc: Any) -> dict[str, str]:
+    """The DD source text of each path, documentation first and description after."""
     texts: dict[str, str] = {}
     if paths:
-        for row in gc.query(_SOURCE_TEXT_QUERY, paths=paths):
+        for row in gc.query(_SOURCE_TEXT_QUERY, paths=sorted(paths)):
             row = dict(row)
             text = " ".join(str(row.get("documentation") or "").split())
             if not text:
                 text = " ".join(str(row.get("description") or "").split())
             texts[str(row.get("id"))] = text
-    members = []
+    return texts
+
+
+def _members_from_rows(
+    rows: Sequence[dict[str, Any]], gc: Any, group: set[str]
+) -> tuple[FamilyMember, ...]:
+    paths = {str(path) for row in rows for path in (row.get("source_paths") or ())}
+    texts = _source_texts(paths, gc)
+    members: list[FamilyMember] = []
     for row in rows:
         member_paths = tuple(str(path) for path in row.get("source_paths") or ())
+        member_id = str(row.get("id"))
         members.append(
             FamilyMember(
-                id=str(row.get("id")),
+                id=member_id,
                 description=str(row.get("description") or ""),
                 documentation=str(row.get("documentation") or ""),
                 unit=(str(row["unit"]) if row.get("unit") is not None else None),
                 source_paths=member_paths,
                 source_text="\n".join(
-                    texts.get(path, "") for path in member_paths if texts.get(path)
+                    texts[path] for path in member_paths if texts.get(path)
                 ),
+                in_group=(not group) or member_id in group,
             )
         )
     return tuple(members)
 
 
+def family_members(parent: str, gc: Any) -> tuple[FamilyMember, ...]:
+    """One parent's live children, read through the shared parent-family reader."""
+    from iter_codex.standard_names.families import fetch_parent_family
+
+    rows = fetch_parent_family(parent, gc, dead_stages=_DEAD_STAGES)["members"]
+    return _members_from_rows(rows, gc, set())
+
+
 def read_family(parent: str, gc: Any, *, group_members: Iterable[str] = ()) -> Family:
+    """Read *parent*'s family whole; every live child is a member of it."""
+    from iter_codex.standard_names.families import fetch_parent_family
+
+    read = fetch_parent_family(parent, gc, dead_stages=_DEAD_STAGES)
     domain_rows = [dict(row) for row in gc.query(_FAMILY_DOMAIN_QUERY, parent=parent)]
     domain = str((domain_rows[0] if domain_rows else {}).get("domain") or "")
     group = set(group_members)
-    members = tuple(
-        FamilyMember(
-            id=member.id,
-            description=member.description,
-            documentation=member.documentation,
-            unit=member.unit,
-            source_paths=member.source_paths,
-            source_text=member.source_text,
-            in_group=(not group) or member.id in group,
-        )
-        for member in family_members(parent, gc)
-    )
     return Family(
         parent=parent,
         domain=domain,
-        members=members,
+        members=_members_from_rows(read["members"], gc, group),
         group_members=tuple(sorted(group)),
     )
 
 
 def group_families(group_ids: Iterable[str], gc: Any) -> list[dict[str, Any]]:
-    """The families of a group, each with all its live children."""
-    rows = [
-        dict(row)
-        for row in gc.query(
-            _GROUP_FAMILIES_QUERY,
-            ids=sorted(set(group_ids)),
-            dead=list(_DEAD_STAGES),
+    """The families of a group, each with all its live children.
+
+    The grouping is the parent family
+    :func:`iter_codex.standard_names.families.fetch_parent_families` and is not
+    restated here, so the two cannot disagree about what makes a family.
+    """
+    from iter_codex.standard_names.families import fetch_parent_families
+
+    return fetch_parent_families(group_ids, gc, dead_stages=_DEAD_STAGES)
+
+
+def families_from_rows(
+    rows: Sequence[dict[str, Any]], gc: Any, *, group_members: Iterable[str] = ()
+) -> list[Family]:
+    """Build families from shared-reader rows, reading each family's source text.
+
+    This is the bulk path: a caller that already holds the rows
+    :func:`group_families` returned pays one source-text read for the whole
+    population instead of one per family.
+    """
+    group = set(group_members)
+    return [
+        Family(
+            parent=str(row.get("parent") or ""),
+            domain=str(row.get("domain") or ""),
+            members=_members_from_rows(row.get("members") or (), gc, group),
+            group_members=tuple(sorted(group)),
         )
+        for row in rows
     ]
-    return rows

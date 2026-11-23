@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 from collections import defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -1394,3 +1394,88 @@ RETURN {", ".join(DOMAIN_FAMILY_SEGMENTS)}, members
                 }
             )
     return list(families.values())
+
+
+# ---------------------------------------------------------------------------
+# Parent families — the members that share one parent in the graph
+# ---------------------------------------------------------------------------
+
+#: The columns a parent-family reader returns for each member: what the
+#: consistency and documentation passes compare, and the DD paths each member
+#: was produced from (whose source text those passes read).
+_PARENT_MEMBER_COLUMNS = """child.id AS id,
+       coalesce(child.description, '') AS description,
+       coalesce(child.documentation, '') AS documentation,
+       child.unit AS unit,
+       coalesce(child.source_paths, []) AS source_paths"""
+
+_PARENT_FAMILY_QUERY = f"""
+// STANDARD_NAME_PARENT_FAMILY
+MATCH (child:StandardName)-[:HAS_PARENT]->(parent:StandardName {{id: $parent}})
+WHERE NOT coalesce(child.name_stage, '') IN $dead
+RETURN {_PARENT_MEMBER_COLUMNS}
+ORDER BY child.id
+"""
+
+_PARENT_FAMILIES_QUERY = """
+// STANDARD_NAME_PARENT_FAMILIES
+MATCH (child:StandardName)-[:HAS_PARENT]->(parent:StandardName)
+WHERE NOT coalesce(child.name_stage, '') IN $dead
+  AND NOT coalesce(parent.name_stage, '') IN $dead
+WITH parent, collect({
+       id: child.id,
+       description: coalesce(child.description, ''),
+       documentation: coalesce(child.documentation, ''),
+       unit: child.unit,
+       source_paths: coalesce(child.source_paths, [])
+     }) AS members
+WHERE any(member IN members WHERE member.id IN $ids) OR parent.id IN $ids
+RETURN parent.id AS parent,
+       coalesce(parent.physics_domain, '') AS domain,
+       members
+ORDER BY parent.id
+"""
+
+
+def fetch_parent_family(
+    parent: str, gc: Any, *, dead_stages: Sequence[str]
+) -> dict[str, Any]:
+    """Return one parent's live children, with the columns a family pass reads.
+
+    The family is the members sharing *parent* via ``HAS_PARENT`` and no other
+    grouping, so a parent with one child is a family of one. ``dead_stages``
+    names the lifecycle stages that are not live members. Read-only.
+    """
+    rows = [
+        dict(row)
+        for row in (
+            gc.query(_PARENT_FAMILY_QUERY, parent=parent, dead=list(dead_stages)) or []
+        )
+    ]
+    return {"parent": parent, "members": rows}
+
+
+def fetch_parent_families(
+    ids: Iterable[str], gc: Any, *, dead_stages: Sequence[str]
+) -> list[dict[str, Any]]:
+    """Return every parent family holding a member in *ids*, or itself in *ids*.
+
+    Each family carries all its live children, not only the members in *ids*:
+    a family is never subdivided by the population it was selected from, so a
+    pass that reads one sees the whole of it. ``domain`` is the parent's
+    dictionary of physics domain, ``""`` where the parent has none.
+    """
+    selected = sorted(set(ids))
+    if not selected:
+        return []
+    return [
+        dict(row)
+        for row in (
+            gc.query(
+                _PARENT_FAMILIES_QUERY,
+                ids=selected,
+                dead=list(dead_stages),
+            )
+            or []
+        )
+    ]

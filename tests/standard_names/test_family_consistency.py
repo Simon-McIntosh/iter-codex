@@ -13,10 +13,14 @@ from iter_codex.standard_names.family_consistency import (
     CLASSES,
     Family,
     FamilyMember,
+    ModelAnswer,
+    ModelDiffering,
+    ModelFlag,
     apply_repairs,
     check_family,
     head_phrase,
     parse_unit,
+    read_family_with_model,
     render_family,
     run_family,
 )
@@ -41,8 +45,12 @@ def member(
     )
 
 
-def classes(flags) -> list[str]:
+def flag_cls(flags) -> list[str]:
     return [flag.cls for flag in flags]
+
+
+def rejected_reasons(result) -> list[str]:
+    return [item["reason"] for item in result.model_rejected]
 
 
 # ---------------------------------------------------------------------------
@@ -129,8 +137,8 @@ class TestControls:
                 member(
                     "flux_surface_averaged_quantity_at_pedestal_top",
                     description=(
-                        "Quantity averaged over a closed flux surface gives the "
-                        "mean at the pedestal top."
+                        "Quantity averaged over a flux surface gives the mean "
+                        "at the pedestal top."
                     ),
                     unit="m",
                 ),
@@ -203,7 +211,12 @@ class TestQualifier:
         assert qualifier, "the omitted qualifier was not flagged"
         flagged = {name for flag in qualifier for name in flag.members}
         assert flagged == {"poloidal_magnetic_field"}
-        assert qualifier[0].expected == "total"
+        assert qualifier[0].expected == (
+            "the signed component of the local total magnetic induction"
+        )
+        assert qualifier[0].differing[0][1] == (
+            "the signed component of the local magnetic induction"
+        )
 
 
 class TestConvention:
@@ -373,6 +386,12 @@ class TestRepairs:
                     documentation="Vertical magnetic field is the signed component.",
                     unit="T",
                 ),
+                member(
+                    "toroidal_magnetic_field",
+                    description="Toroidal magnetic field is the total local field.",
+                    documentation="Toroidal magnetic field is the signed component.",
+                    unit="T",
+                ),
             ],
         )
         result = run_family(fam)
@@ -467,3 +486,192 @@ class TestUnits:
             )
             == "the signed component of the local field"
         )
+
+
+# ---------------------------------------------------------------------------
+# The model reader
+# ---------------------------------------------------------------------------
+
+
+def model_flag(
+    cls: str, field: str, members: list[str], written: str, agreed: str
+) -> ModelFlag:
+    return ModelFlag(
+        cls=cls,
+        field=field,
+        members=members,
+        differing=[
+            ModelDiffering(member=name, written=written, agreed=agreed)
+            for name in members
+        ],
+    )
+
+
+def operator_family() -> tuple[Family, str, str]:
+    """A family whose rules see one operator difference and no other."""
+    fam = family(
+        "quantity",
+        [
+            member(
+                "flux_surface_averaged_quantity_at_pedestal_top",
+                description=(
+                    "Quantity averaged over a flux surface gives the mean at "
+                    "the pedestal top."
+                ),
+            ),
+            member(
+                "flux_surface_averaged_quantity_at_magnetic_axis",
+                description=(
+                    "Quantity averaged over a flux surface gives the mean at "
+                    "the magnetic axis."
+                ),
+            ),
+            member(
+                "flux_surface_averaged_quantity_at_x_point",
+                description=(
+                    "Quantity averaged over the plasma volume gives the mean "
+                    "at the x-point."
+                ),
+            ),
+        ],
+    )
+    return fam, "over the plasma volume", "over a flux surface"
+
+
+class TestModelReader:
+    def test_a_valid_model_flag_becomes_a_flag_and_a_repair(self):
+        fam, written, agreed = operator_family()
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "operator",
+                    "definition",
+                    ["flux_surface_averaged_quantity_at_x_point"],
+                    written,
+                    agreed,
+                )
+            ]
+        )
+        seen = []
+
+        def ask(messages):
+            seen.append(messages)
+            return answer, 0.0
+
+        result = read_family_with_model(fam, ask=ask)
+        assert seen, "the model was not asked"
+        assert result.model_calls == 1
+        assert flag_cls(result.model_flags) == ["operator"]
+        assert result.model_flags[0].field == "description"
+        for repair in result.repairs:
+            assert repair.member == "flux_surface_averaged_quantity_at_x_point"
+            assert repair.field == "description"
+        assert result.as_record()["by_reader"]["model"] == 1
+
+    def test_a_single_member_family_is_not_sent_to_the_model(self):
+        fam = family(
+            "major_radius",
+            [member("reference_major_radius", unit="m")],
+        )
+        seen = []
+        result = read_family_with_model(
+            fam, ask=lambda m: seen.append(m) or (ModelAnswer(), 0.0)
+        )
+        assert seen == []
+        assert result.model_calls == 0
+
+    def test_an_unknown_class_is_rejected(self):
+        fam, written, agreed = operator_family()
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "tone",
+                    "description",
+                    ["flux_surface_averaged_quantity_at_x_point"],
+                    written,
+                    agreed,
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["unknown_class"]
+
+    def test_an_unknown_field_is_rejected(self):
+        fam, written, agreed = operator_family()
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "operator",
+                    "colours",
+                    ["flux_surface_averaged_quantity_at_x_point"],
+                    written,
+                    agreed,
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["unknown_field"]
+
+    def test_a_member_outside_the_family_is_rejected(self):
+        fam, written, agreed = operator_family()
+        answer = ModelAnswer(
+            flags=[
+                model_flag("operator", "description", ["not_a_member"], written, agreed)
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["member_not_in_family"]
+
+    def test_a_wording_only_difference_is_rejected(self):
+        fam, _written, _agreed = operator_family()
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "operator",
+                    "description",
+                    ["flux_surface_averaged_quantity_at_x_point"],
+                    "the mean at the x-point",
+                    "the x-point mean",
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["wording_only"]
+
+    def test_words_not_written_in_the_field_are_rejected(self):
+        fam, _written, _agreed = operator_family()
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "operator",
+                    "description",
+                    ["flux_surface_averaged_quantity_at_x_point"],
+                    "over a bean shape",
+                    "over a flux surface",
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["quote_mismatch"]
+
+    def test_the_cost_the_model_reports_is_recorded(self):
+        fam, written, agreed = operator_family()
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "operator",
+                    "description",
+                    ["flux_surface_averaged_quantity_at_x_point"],
+                    written,
+                    agreed,
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0125))
+        assert result.usd == 0.0125
+        assert result.as_record()["usd"] == 0.0125
