@@ -632,7 +632,7 @@ group <code>{escape(record["group"])}</code>.</p>
                 ["flags from the rule pre-filter", str(record["by_reader"]["rules"])],
                 ["flags from the model reader", str(record["by_reader"]["model"])],
                 [
-                    "model flags refused as unreadable",
+                    "model flags refused",
                     str(record["model_rejected"]),
                 ],
                 ["families with a proposed repair", str(record["families_repaired"])],
