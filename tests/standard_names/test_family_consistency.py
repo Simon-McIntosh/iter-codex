@@ -1005,6 +1005,50 @@ class TestModelReader:
             for repair in result.repairs
         )
 
+    def test_a_quote_that_differs_only_in_hyphenation_still_binds(self):
+        fam = family(
+            "normalized_poloidal_flux_coordinate",
+            [
+                member(
+                    "coordinate_at_reflectometer_cutoff_position",
+                    description=(
+                        "Normalized poloidal flux coordinate at the cutoff "
+                        "position is the square root of the poloidal-flux "
+                        "fraction between the magnetic axis and the boundary."
+                    ),
+                ),
+                member(
+                    "coordinate_of_poloidal_flux_radius",
+                    description=(
+                        "Normalized poloidal flux coordinate written as a "
+                        "linear fraction of the poloidal-flux range."
+                    ),
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                ModelFlag(
+                    cls="operator",
+                    field="description",
+                    members=["coordinate_at_reflectometer_cutoff_position"],
+                    differing=[
+                        ModelDiffering(
+                            member="coordinate_at_reflectometer_cutoff_position",
+                            written="square root of the poloidal flux fraction",
+                            agreed="a linear fraction",
+                            agreed_member="coordinate_of_poloidal_flux_radius",
+                        )
+                    ],
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert flag_cls(result.model_flags) == ["operator"]
+        (differing,) = result.model_flags[0].differing
+        # The recorded spans are the field's own spelling, not the reader's.
+        assert differing[1] == "square root of the poloidal-flux fraction"
+
     def test_a_member_with_no_quoted_words_is_dropped_not_the_whole_flag(self):
         fam, written, agreed = operator_family()
         flag = ModelFlag(

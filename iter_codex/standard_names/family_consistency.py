@@ -1743,49 +1743,50 @@ def _content_words(words: Sequence[str]) -> frozenset[str]:
     return frozenset(word for word in words if word not in _MODEL_FUNCTION_WORDS)
 
 
-def _writes_agreed_source(
-    family: Family, field_name: str, agreed: str, flagged: set[str]
-) -> str:
-    """The first non-flagged sibling's field that carries the agreed words."""
-    for member in family.members:
-        if member.id in flagged:
-            continue
-        text = _member_field(member, field_name)
-        if _writes_agreed(text, agreed, field_name):
-            return text
-    return ""
+def _agreed_in(source: str, agreed: str, field_name: str) -> str:
+    """The field's own spelling of ``agreed``, or "" when it is not written there.
+
+    A name and a unit are whole-field values, so a sibling writes the agreed
+    form only by carrying it exactly: a longer id that merely ends with the
+    shorter one is a different name, and ``m`` is not written by ``m.s^-1``.
+    Prose carries the form inside a sentence, so there it is located by its
+    words and returned in the field's own punctuation.
+    """
+    if field_name in {"name", "unit"}:
+        return agreed if source.strip() == agreed else ""
+    return _locate_span(source, agreed)
 
 
 def _grounded_agreement(
     family: Family,
-    field_name: str,
-    agreed: str,
-    flagged: set[str],
-    named_member: str,
-) -> tuple[bool, str]:
-    """Whether the agreed words are a form a non-flagged sibling actually writes.
+    field_name: str, agreed: str, flagged: set[str], named_member: str
+) -> tuple[str, str, str]:
+    """The sibling text that writes the agreed form, else "" with a reason.
 
     An agreement is evidence only when the family's own text states it. A
     reader that composes a tidier phrasing, or that invents a name no member
     carries, produces a repair that changes meaning the family never had, so
-    the words must be found verbatim in the same field of a member that is not
-    itself being flagged. When the reader names that member it is checked; when
-    it names none, the family is searched for one, which lets a payload that
-    states only the two spans still be grounded.
+    the words must be found in the same field of a member that is not itself
+    being flagged. When the reader names that member it is checked; when it
+    names none, the family is searched for one, which lets a payload that
+    states only the two spans still be grounded. The located form is the
+    sibling's own spelling, which is what the repair grafts in.
     """
     if named_member:
         if named_member not in {member.id for member in family.members}:
-            return False, "agreed_member_not_in_family"
+            return "", "", "agreed_member_not_in_family"
         if named_member in flagged:
-            return False, "agreed_member_flagged"
+            return "", "", "agreed_member_flagged"
         source = _member_field(_member(family, named_member), field_name)
-        return (_writes_agreed(source, agreed, field_name), "agreed_not_written")
+        return _agreed_in(source, agreed, field_name), source, "agreed_not_written"
     for member in family.members:
         if member.id in flagged:
             continue
-        if _writes_agreed(_member_field(member, field_name), agreed, field_name):
-            return True, ""
-    return False, "agreed_not_written"
+        source = _member_field(member, field_name)
+        found = _agreed_in(source, agreed, field_name)
+        if found:
+            return found, source, ""
+    return "", "", "agreed_not_written"
 
 
 #: Words that name a transformation of the quantity, so a difference carrying
@@ -1818,6 +1819,30 @@ _OPERATOR_WORDS: frozenset[str] = frozenset(
 )
 
 _NEIGHBOUR_WORD = re.compile(r"[0-9A-Za-z_][0-9A-Za-z_'’-]*")
+_WORD = re.compile(r"[0-9A-Za-z]+")
+
+
+def _locate_span(text: str, span: str) -> str:
+    """The field's own spelling of ``span``, or "" when it is not written there.
+
+    A reader quotes the words it read but not always their punctuation: it may
+    write ``poloidal flux fraction`` where the field hyphenates ``poloidal-flux
+    fraction``. Matching on the words alone and returning the field's own text
+    grounds the quote in what is stored rather than in the reader's rendering
+    of it.
+    """
+    at = text.find(span)
+    if at >= 0:
+        return span
+    wanted = [word.lower() for word in _WORD.findall(span)]
+    if not wanted:
+        return ""
+    matches = list(_WORD.finditer(text))
+    words = [m.group(0).lower() for m in matches]
+    for i in range(len(words) - len(wanted) + 1):
+        if words[i : i + len(wanted)] == wanted:
+            return text[matches[i].start() : matches[i + len(wanted) - 1].end()]
+    return ""
 
 
 def _neighbour_words(text: str, span: str) -> tuple[str, str] | None:
@@ -1858,18 +1883,6 @@ def _same_slot(member_text: str, written: str, agreed: str, sibling_text: str) -
     return here == there or agreed in written or written in agreed
 
 
-def _writes_agreed(source: str, agreed: str, field_name: str) -> bool:
-    """Whether ``source`` states ``agreed``.
-
-    A name and a unit are whole-field values, so a sibling writes the agreed
-    form only by carrying it exactly: a longer id that merely ends with the
-    shorter one is a different name, and ``m`` is not written by ``m.s^-1``.
-    Prose carries the form inside a sentence, so there a verbatim substring is
-    the evidence.
-    """
-    if field_name in {"name", "unit"}:
-        return source.strip() == agreed
-    return agreed in source
 
 
 def _validate_model_flag(
@@ -1912,24 +1925,16 @@ def _validate_model_flag(
             return None, None, None, "wording_only"
         member = _member(family, member_id)
         text = _member_field(member, field_name)
-        if not text or substitute(text, written, agreed) is None:
+        if not text:
+            return None, None, None, "quote_mismatch"
+        written = _agreed_in(text, written, field_name)
+        if not written:
             return None, None, None, "quote_mismatch"
         if field_name in {"description", "documentation"} and written == text.strip():
-            # Replacing a whole definition is a rewrite, not a named defect
-            # site: the class must identify words inside the field.
+            # Replacing a whole definition is a named defect, but replacing the
+            # whole of a definition is a rewrite: the class must identify words
+            # inside the field.
             return None, None, None, "whole_field_rewrite"
-        if field_name in {"description", "documentation"} and not _same_slot(
-            text,
-            written,
-            agreed,
-            _writes_agreed_source(family, field_name, agreed, set(members)),
-        ):
-            # The agreed words must replace the written ones in the same
-            # sentence slot: a span swapped for a phrase that does not sit
-            # where it does produces a different sentence, not the family's
-            # one form. An insertion or omission of words inside the span is
-            # the qualifier-presence case and is allowed.
-            return None, None, None, "rewording"
         if cls == "unit_basis":
             written_dim, _written_scale = parse_unit(written)
             agreed_dim, _agreed_scale = parse_unit(agreed)
@@ -1937,11 +1942,22 @@ def _validate_model_flag(
                 # Two dimensions are two quantities; a family that states
                 # different quantities has no one unit basis to agree on.
                 return None, None, None, "different_dimension"
-        grounded, reason = _grounded_agreement(
+        agreed, sibling, reason = _grounded_agreement(
             family, field_name, agreed, set(members), entry.agreed_member.strip()
         )
-        if not grounded:
+        if not agreed:
             return None, None, None, reason
+        if field_name in {"description", "documentation"} and not _same_slot(
+            text, written, agreed, sibling
+        ):
+            # The agreed words must replace the written ones in the same
+            # sentence slot: a span swapped for a phrase that does not sit
+            # where it does produces a different sentence, not the family's
+            # one form. An insertion or omission of words inside the span is
+            # the qualifier-presence case and is allowed.
+            return None, None, None, "rewording"
+        if substitute(text, written, agreed) is None:
+            return None, None, None, "quote_mismatch"
         differing.append((member_id, written, agreed))
     if not differing:
         return None, None, None, "quote_mismatch"
@@ -2010,7 +2026,15 @@ def read_family_with_model(
             flag, _repair, _unres, reason = _validate_model_flag(family, item)
             if flag is None:
                 rejected.append(
-                    {"class": item.cls, "field": item.field, "reason": reason}
+                    {
+                        "class": item.cls,
+                        "field": item.field,
+                        "reason": reason,
+                        "differing": [
+                            [entry.member, entry.written, entry.agreed]
+                            for entry in item.quoted()
+                        ],
+                    }
                 )
                 continue
             model_flags.append(flag)
