@@ -1083,6 +1083,50 @@ class TestModelReader:
         # The recorded spans are the field's own spelling, not the reader's.
         assert differing[1] == "square root of the poloidal-flux fraction"
 
+    def test_a_siblings_preposition_does_not_follow_the_copula(self):
+        fam = family(
+            "normalized_poloidal_flux_coordinate",
+            [
+                member(
+                    "coordinate_at_reflectometer_cutoff_position",
+                    description=(
+                        "Normalized poloidal flux coordinate at the reflectometer "
+                        "cutoff position is the square root of the poloidal-flux "
+                        "fraction between the magnetic axis and the boundary."
+                    ),
+                ),
+                member(
+                    "coordinate_of_pedestal",
+                    description=(
+                        "Normalized poloidal flux coordinate locating the pedestal "
+                        "as a linear flux fraction, referenced to the magnetic axis."
+                    ),
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                ModelFlag(
+                    cls="operator",
+                    field="description",
+                    members=["coordinate_at_reflectometer_cutoff_position"],
+                    differing=[
+                        ModelDiffering(
+                            member="coordinate_at_reflectometer_cutoff_position",
+                            written="the square root of the poloidal-flux fraction",
+                            agreed="as a linear flux fraction, referenced to the magnetic axis",
+                            agreed_member="coordinate_of_pedestal",
+                        )
+                    ],
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert flag_cls(result.model_flags) == ["operator"]
+        (repair,) = result.repairs
+        assert " position is a linear flux fraction, referenced" in repair.after
+        assert "is as a" not in repair.after
+
     def test_a_repair_cannot_replace_the_members_own_selector(self):
         fam = family(
             "normalized_toroidal_flux_coordinate",

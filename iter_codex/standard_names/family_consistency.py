@@ -1826,6 +1826,33 @@ _NEIGHBOUR_WORD = re.compile(r"[0-9A-Za-z_][0-9A-Za-z_'’-]*")
 _COPULA = frozenset(
     {"is", "are", "was", "were", "be", "being", "becomes", "remains", "means"}
 )
+_PREPOSITIONS = frozenset(
+    {"as", "in", "at", "on", "by", "for", "with", "from", "to", "of"}
+)
+_DETERMINERS = frozenset({"the", "a", "an", "this", "that", "its", "their"})
+
+
+def _drop_leading_preposition(agreed: str, written: str) -> str:
+    """The agreed span without a leading preposition the slot does not take.
+
+    A sibling writes its form after its own preposition — "locating the pedestal
+    as a linear flux fraction" — so a reader quoting from there carries the
+    ``as`` into a complement slot that already has the copula, and the repair
+    reads "is as a linear flux fraction". The written span shows which frame
+    the slot has: where it begins with a determiner, the preposition goes.
+    """
+    written_words, agreed_words = tokenize(written), tokenize(agreed)
+    if not written_words or not agreed_words:
+        return agreed
+    if (
+        written_words[0].lower() in _DETERMINERS
+        and agreed_words[0].lower() in _PREPOSITIONS
+    ):
+        at = agreed.find(agreed_words[0])
+        rest = agreed[at + len(agreed_words[0]) :].lstrip()
+        if rest:
+            return rest
+    return agreed
 
 
 def _drop_leading_copula(written: str, agreed: str) -> str:
@@ -2071,6 +2098,11 @@ def _validate_model_flag(
                 found = _agreed_in(text, trimmed, field_name)
                 if found:
                     written = found
+            cleaned = _drop_leading_preposition(agreed, written)
+            if cleaned != agreed:
+                found = _agreed_in(sibling, cleaned, field_name)
+                if found:
+                    agreed = found
         if cls == "qualifier":
             here_words = _content_words(tokenize(written))
             there_words = _content_words(tokenize(agreed))
