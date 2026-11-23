@@ -24,7 +24,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 #: The closed set of inconsistency classes. Each entry is the change it
 #: catches, in the words the evidence reports it with.
@@ -1560,6 +1560,8 @@ class ModelDiffering(BaseModel):
     itself and rejects the flag when no sibling writes the agreed form.
     """
 
+    model_config = ConfigDict(extra="allow")
+
     member: str
     written: str
     agreed: str
@@ -1575,6 +1577,8 @@ class ModelFlag(BaseModel):
     and ``quoted`` unifies them; the validation then applies the same tests
     to either.
     """
+
+    model_config = ConfigDict(extra="allow")
 
     cls: str
     field: str
@@ -1635,7 +1639,12 @@ the family's agreed words (`agreed`), both quoted EXACTLY as they appear in
 that member's field. The agreed words are not your own phrasing: they must be
 copied verbatim from the same field of another member that writes them, and
 `agreed_member` names that member. If no other member writes the agreed words
-in that field, there is no agreement to state and there is no flag. Return
+in that field, there is no agreement to state and there is no flag.
+
+Quote whole phrases, never a single word. The written span is replaced by the
+agreed span and the field must then read as a sentence, so carry the articles
+and the words the phrase attaches to. Quote the two spans so that swapping one
+for the other leaves the same words around them in place. Return
 {{"flags": []}} when the family is consistent.
 
 The answer is JSON, one object with a `flags` list. One member's flag looks
@@ -1779,6 +1788,35 @@ def _grounded_agreement(
     return False, "agreed_not_written"
 
 
+#: Words that name a transformation of the quantity, so a difference carrying
+#: one states a different value however differently the two sentences are built.
+_OPERATOR_WORDS: frozenset[str] = frozenset(
+    {
+        "absolute",
+        "average",
+        "averaged",
+        "derivative",
+        "differentiated",
+        "gradient",
+        "integral",
+        "inverse",
+        "linear",
+        "magnitude",
+        "maximum",
+        "mean",
+        "minimum",
+        "normalized",
+        "normalised",
+        "ratio",
+        "signed",
+        "square",
+        "squared",
+        "root",
+        "sum",
+        "summed",
+    }
+)
+
 _NEIGHBOUR_WORD = re.compile(r"[0-9A-Za-z_][0-9A-Za-z_'’-]*")
 
 
@@ -1806,6 +1844,12 @@ def _same_slot(member_text: str, written: str, agreed: str, sibling_text: str) -
     phrase contains the other, and those are allowed.
     """
     if not sibling_text:
+        return True
+    differing = _content_words(tokenize(written)) ^ _content_words(tokenize(agreed))
+    if differing & _OPERATOR_WORDS:
+        # Words that name a transformation state a different value even when
+        # the two sentences are built differently: a square root in one member
+        # and a linear fraction in another is the operator difference itself.
         return True
     here = _neighbour_words(member_text, written)
     there = _neighbour_words(sibling_text, agreed)
@@ -1851,6 +1895,9 @@ def _validate_model_flag(
     if not members or not set(members) <= known:
         return None, None, None, "member_not_in_family"
     quoted = {d.member.strip(): d for d in entries}
+    members = tuple(member_id for member_id in members if member_id in quoted)
+    if not members:
+        return None, None, None, "member_not_quoted"
     differing: list[tuple[str, str, str]] = []
     for member_id in members:
         entry = quoted.get(member_id)

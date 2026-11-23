@@ -854,41 +854,41 @@ class TestModelReader:
         assert flag_cls(result.model_flags) == ["operator"]
 
     def test_an_opening_clause_is_not_a_qualifier_difference(self):
-            fam = family(
-                "poloidal_plane_cross_sectional_area_of_flux_surface",
-                [
-                    member(
-                        "area_derivative_along_poloidal_flux",
-                        description=(
-                            "Rate at which the poloidal-plane area enclosed by a "
-                            "nested magnetic flux surface changes with signed "
-                            "poloidal magnetic flux."
-                        ),
+        fam = family(
+            "poloidal_plane_cross_sectional_area_of_flux_surface",
+            [
+                member(
+                    "area_derivative_along_poloidal_flux",
+                    description=(
+                        "Rate at which the poloidal-plane area enclosed by a "
+                        "nested magnetic flux surface changes with signed "
+                        "poloidal magnetic flux."
                     ),
-                    member(
-                        "area_derivative_along_toroidal_flux",
-                        description=(
-                            "Local geometric rate of change of a flux surface's "
-                            "enclosed poloidal cross-sectional area as its "
-                            "toroidal-flux coordinate varies."
-                        ),
+                ),
+                member(
+                    "area_derivative_along_toroidal_flux",
+                    description=(
+                        "Local geometric rate of change of a flux surface's "
+                        "enclosed poloidal cross-sectional area as its "
+                        "toroidal-flux coordinate varies."
                     ),
-                ],
-            )
-            answer = ModelAnswer(
-                flags=[
-                    model_flag(
-                        "qualifier",
-                        "description",
-                        ["area_derivative_along_toroidal_flux"],
-                        "Local geometric rate of change",
-                        "Rate at which",
-                    )
-                ]
-            )
-            result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
-            assert result.model_flags == []
-            assert rejected_reasons(result) == ["rewording"]
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "qualifier",
+                    "description",
+                    ["area_derivative_along_toroidal_flux"],
+                    "Local geometric rate of change",
+                    "Rate at which",
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert result.model_flags == []
+        assert rejected_reasons(result) == ["rewording"]
 
     def test_an_inserted_disclaimer_is_not_an_operator_difference(self):
         fam = family(
@@ -957,3 +957,75 @@ class TestModelReader:
         )
         result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
         assert flag_cls(result.model_flags) == ["qualifier"]
+
+    def test_an_operator_word_is_a_class_across_different_sentences(self):
+        fam = family(
+            "normalized_poloidal_flux_coordinate",
+            [
+                member(
+                    "coordinate_at_reflectometer_cutoff_position",
+                    description=(
+                        "Normalized poloidal flux coordinate at the cutoff "
+                        "position is the square root of the poloidal-flux "
+                        "fraction between the magnetic axis and the boundary."
+                    ),
+                ),
+                member(
+                    "coordinate_of_pedestal",
+                    description=(
+                        "Normalized poloidal flux coordinate locating the "
+                        "pedestal as a linear flux fraction, referenced to zero "
+                        "at the magnetic axis."
+                    ),
+                ),
+            ],
+        )
+        answer = ModelAnswer(
+            flags=[
+                ModelFlag(
+                    cls="operator",
+                    field="description",
+                    members=["coordinate_at_reflectometer_cutoff_position"],
+                    differing=[
+                        ModelDiffering(
+                            member="coordinate_at_reflectometer_cutoff_position",
+                            written="the square root of the poloidal-flux fraction",
+                            agreed="a linear flux fraction",
+                            agreed_member="coordinate_of_pedestal",
+                        )
+                    ],
+                )
+            ]
+        )
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0))
+        assert flag_cls(result.model_flags) == ["operator"]
+        assert any(
+            repair.member == "coordinate_at_reflectometer_cutoff_position"
+            and "a linear flux fraction" in repair.after
+            for repair in result.repairs
+        )
+
+    def test_a_member_with_no_quoted_words_is_dropped_not_the_whole_flag(self):
+        fam, written, agreed = operator_family()
+        flag = ModelFlag(
+            cls="operator",
+            field="description",
+            members=[
+                "flux_surface_averaged_quantity_at_x_point",
+                "flux_surface_averaged_quantity_at_pedestal_top",
+            ],
+            differing=[
+                ModelDiffering(
+                    member="flux_surface_averaged_quantity_at_x_point",
+                    written=written,
+                    agreed=agreed,
+                )
+            ],
+        )
+        result = read_family_with_model(
+            fam, ask=lambda _: (ModelAnswer(flags=[flag]), 0.0)
+        )
+        assert flag_cls(result.model_flags) == ["operator"]
+        assert list(result.model_flags[0].members) == [
+            "flux_surface_averaged_quantity_at_x_point"
+        ]
