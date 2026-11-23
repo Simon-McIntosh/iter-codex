@@ -61,12 +61,12 @@ NEGATIVE_LOG = (
 SCHEMA = "imas-codex.standard-name-family-consistency/1"
 NODE = "family-consistency"
 SAMPLE_SIZE = 20
-GATE_REVISION = "81e3d4997367c44feb56d182810bdd65a70f4fa1"
+GATE_REVISION = "cff24fc61e045fa3e0a6fa544b5da5775b567c56"
 GATE_LINES = (
-    ("the focused test file", "51 passed, 1 warning in 6.37s", "EXIT=0"),
+    ("the focused test file", "51 passed, 1 warning in 5.35s", "EXIT=0"),
     (
         "the mutated-detector control",
-        "9 failed, 42 passed, 1 warning in 6.85s",
+        "9 failed, 42 passed, 1 warning in 6.63s",
         "EXIT=1",
     ),
 )
@@ -646,9 +646,9 @@ group <code>{escape(record["group"])}</code>.</p>
     }
 <figure id="family-consistency-family-sizes">
 <img src="/imas-codex/figures/sn-case-file-generation/family-consistency/family-sizes.svg"
-  alt="Families per member-count band, split into the families left consistent and the families flagged">
+  alt="Families per member-count band, split into families with no accepted flag and families flagged">
 <figcaption>Families of the equilibrium group by member count, split by whether
-the pass left the family unchanged or flagged it. Drawn by
+the pass left the family with no accepted flag or flagged it. Drawn by
 <code>docs/figures/sn-case-file-generation/family-consistency/make_family_sizes.py</code>
 from the family record in this fragment's JSON.</figcaption>
 </figure>
@@ -797,9 +797,29 @@ def verify(record: dict[str, Any]) -> list[str]:
     return problems
 
 
+def write_artifacts(record: dict[str, Any], *, write_record: bool) -> None:
+    """Written from the record alone, so a wording change needs no new read."""
+    if write_record:
+        DATA.write_text(json.dumps(record, indent=2) + "\n")
+    PAGE.write_text(render(record))
+    for seed, packet_path, key_path in (
+        (SAMPLE_SEEDS[0], PACKET, KEY),
+        (SAMPLE_SEEDS[1], PACKET_SECOND, KEY_SECOND),
+    ):
+        packet, key = adjudication_packet(record, seed)
+        packet_path.write_text(json.dumps(packet, indent=2) + "\n")
+        key_path.write_text(json.dumps(key, indent=2) + "\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument(
+        "--render-only",
+        action="store_true",
+        help="Re-render the page and packets from the committed record, without "
+        "reading the families again.",
+    )
     parser.add_argument("--limit", type=int, default=0)
     args = parser.parse_args()
     if args.check:
@@ -809,16 +829,13 @@ def main() -> int:
             print(f"FAIL {problem}")
         print("check: OK" if not problems else f"check: {len(problems)} problem(s)")
         return 0 if not problems else 1
+    if args.render_only:
+        record = json.loads(DATA.read_text())
+        write_artifacts(record, write_record=False)
+        print("rendered from the committed record")
+        return 0
     record = build(limit=args.limit)
-    DATA.write_text(json.dumps(record, indent=2) + "\n")
-    PAGE.write_text(render(record))
-    for seed, packet_path, key_path in (
-        (SAMPLE_SEEDS[0], PACKET, KEY),
-        (SAMPLE_SEEDS[1], PACKET_SECOND, KEY_SECOND),
-    ):
-        packet, key = adjudication_packet(record, seed)
-        packet_path.write_text(json.dumps(packet, indent=2) + "\n")
-        key_path.write_text(json.dumps(key, indent=2) + "\n")
+    write_artifacts(record, write_record=True)
     print(
         json.dumps(
             {

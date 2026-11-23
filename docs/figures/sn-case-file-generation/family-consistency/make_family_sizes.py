@@ -72,7 +72,7 @@ def draw(families: list[dict], path: Path) -> None:
         color=POPULATION,
         width=0.6,
         zorder=2,
-        label=f"consistent, {int(consistent.sum())}",
+        label=f"not flagged, {int(consistent.sum())}",
     )
     axes.bar(
         positions,
