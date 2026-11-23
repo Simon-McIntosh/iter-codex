@@ -19,6 +19,7 @@ applied to nothing stored; the caller records it as evidence.
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
@@ -1536,6 +1537,12 @@ def run_family(family: Family) -> FamilyResult:
 #: stay as a cheap pre-filter; this seat reads each family whole.
 MODEL_SEAT = "sn-family-consistency"
 
+#: Reads per family. The reader finds a real defect on one family in some runs
+#: and not others, so each family is read this many times and the flags are
+#: unioned before validation; one read leaves most of a family's defects
+#: unadjudicated.
+MODEL_READS = 3
+
 #: The fields a flag may name, as stored on a member.
 MODEL_FIELDS: tuple[str, ...] = ("name", "description", "documentation", "unit")
 
@@ -2200,13 +2207,17 @@ def _model_repairs(
 def read_family_with_model(
     family: Family,
     ask: Callable[[list[dict[str, str]]], tuple[ModelAnswer, float]] | None = None,
+    reads: int = MODEL_READS,
 ) -> FamilyResult:
     """Run the rule pre-filter, then read the family whole with the model.
 
     A family of one member has nothing to compare, so it is not sent to the
-    model. The returned flags, repairs and unresolved items are the two
-    readers together, and the model's own count and cost travel with them so
-    the evidence can state what the section spent.
+    model. The reader's flag rate on one family varies from run to run, so each
+    family is read ``reads`` times and the flags are unioned: a defect any one
+    read names is adjudicated, and validation decides whether it stands. The
+    returned flags, repairs and unresolved items are the two readers together,
+    and the model's own count and cost travel with them so the evidence can
+    state what the section spent.
     """
     ask = ask or ask_model
     rule = run_family(family)
@@ -2217,24 +2228,43 @@ def read_family_with_model(
     calls = 0
     usd = 0.0
     if len(family.members) > 1:
-        answer, cost = ask(model_messages(family))
-        calls, usd = 1, float(cost or 0.0)
-        for item in answer.flags:
-            flag, _repair, _unres, reason = _validate_model_flag(family, item)
-            if flag is None:
-                rejected.append(
-                    {
-                        "class": item.cls,
-                        "field": item.field,
-                        "reason": reason,
-                        "differing": [
-                            [entry.member, entry.written, entry.agreed]
-                            for entry in item.quoted()
-                        ],
-                    }
-                )
-                continue
-            model_flags.append(flag)
+        seen_flags: set[tuple[str, str, tuple[str, ...]]] = set()
+        for _read in range(max(1, reads)):
+            answer, cost = ask(model_messages(family))
+            calls += 1
+            usd += float(cost or 0.0)
+            for item in answer.flags:
+                flag, _repair, _unres, reason = _validate_model_flag(family, item)
+                if flag is None:
+                    rejected.append(
+                        {
+                            "class": item.cls,
+                            "field": item.field,
+                            "reason": reason,
+                            "differing": [
+                                [entry.member, entry.written, entry.agreed]
+                                for entry in item.quoted()
+                            ],
+                        }
+                    )
+                    continue
+                key = (flag.cls, flag.field, flag.members)
+                if key in seen_flags:
+                    continue
+                seen_flags.add(key)
+                model_flags.append(flag)
+        # The same rejected payload arrives once per read that produced it; the
+        # record states each distinct rejection once.
+        deduped: dict[tuple[str, str, str, str], dict[str, str]] = {}
+        for item in rejected:
+            key2 = (
+                item["class"],
+                item["field"],
+                item["reason"],
+                json.dumps(item["differing"]),
+            )
+            deduped.setdefault(key2, item)
+        rejected = list(deduped.values())
         model_repairs, model_unresolved = _model_repairs(family, model_flags)
     flags = _dedupe([*rule.flags, *model_flags])
     repairs = [*rule.repairs, *model_repairs]

@@ -558,7 +558,7 @@ class TestModelReader:
             seen.append(messages)
             return answer, 0.0
 
-        result = read_family_with_model(fam, ask=ask)
+        result = read_family_with_model(fam, ask=ask, reads=1)
         assert seen, "the model was not asked"
         assert result.model_calls == 1
         assert flag_cls(result.model_flags) == ["operator"]
@@ -577,8 +577,31 @@ class TestModelReader:
         result = read_family_with_model(
             fam, ask=lambda m: seen.append(m) or (ModelAnswer(), 0.0)
         )
-        assert seen == []
+        assert seen == [], "a one-member family was sent to the model"
         assert result.model_calls == 0
+
+    def test_a_flag_any_one_read_names_is_adjudicated(self):
+        fam, written, agreed = operator_family()
+        answer = ModelAnswer(
+            flags=[
+                model_flag(
+                    "operator",
+                    "description",
+                    ["flux_surface_averaged_quantity_at_x_point"],
+                    written,
+                    agreed,
+                )
+            ]
+        )
+        reads = []
+
+        def ask(_):
+            reads.append(1)
+            return (ModelAnswer() if len(reads) < 2 else answer), 0.0
+
+        result = read_family_with_model(fam, ask=ask, reads=3)
+        assert result.model_calls == 3
+        assert flag_cls(result.model_flags) == ["operator"]
 
     def test_an_unknown_class_is_rejected(self):
         fam, written, agreed = operator_family()
@@ -672,7 +695,7 @@ class TestModelReader:
                 )
             ]
         )
-        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0125))
+        result = read_family_with_model(fam, ask=lambda _: (answer, 0.0125), reads=1)
         assert result.usd == 0.0125
         assert result.as_record()["usd"] == 0.0125
 

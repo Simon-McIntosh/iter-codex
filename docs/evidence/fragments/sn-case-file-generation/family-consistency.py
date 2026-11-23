@@ -61,12 +61,12 @@ NEGATIVE_LOG = (
 SCHEMA = "imas-codex.standard-name-family-consistency/1"
 NODE = "family-consistency"
 SAMPLE_SIZE = 20
-GATE_REVISION = "f554fff5f278b68f2f31dfeff63965592b48e8a0"
+GATE_REVISION = "9a05d6467a23a686e95d6f2b8430e5a542d67573"
 GATE_LINES = (
-    ("the focused test file", "26 passed, 1 warning in 6.35s", "EXIT=0"),
+    ("the focused test file", "48 passed, 1 warning in 4.53s", "EXIT=0"),
     (
         "the mutated-detector control",
-        "9 failed, 17 passed, 1 warning in 7.30s",
+        "9 failed, 39 passed, 1 warning in 5.91s",
         "EXIT=1",
     ),
 )
@@ -337,6 +337,8 @@ def family_record(
                 "member": repair.member,
                 "field": repair.field,
                 "class": repair.cls,
+                "before": repair.before,
+                "after": repair.after,
             }
             for repair in result.repairs
         ],
@@ -429,6 +431,7 @@ def build(*, limit: int = 0) -> dict[str, Any]:
         },
         "spend": {
             "model_calls": spend["model_calls"],
+            "reads_per_family": fc.MODEL_READS,
             "graph_writes": spend["graph_writes"],
             "armed": spend["armed"],
             "usd": round(usd, 6),
@@ -539,7 +542,26 @@ def render(record: dict[str, Any]) -> str:
     detail = "".join(
         f"<h3>{escape(family['parent'])}</h3>"
         f"<p>members read: {escape(', '.join(family['members_read']))}</p>"
-        f"<pre>{escape(family['before_text'])}</pre>"
+        + "".join(
+            f"<p><strong>{escape(flag['class'])} · "
+            f"{escape(flag['field'])}</strong>: "
+            + "; ".join(
+                f"<code>{escape(member)}</code> writes "
+                f"&ldquo;{escape(written)}&rdquo;, the family writes "
+                f"&ldquo;{escape(agreed)}&rdquo;"
+                for member, written, agreed in flag["differing"]
+            )
+            + "</p>"
+            for flag in family["flags"]
+        )
+        + "".join(
+            f"<p>proposed repair, <code>{escape(repair['member'])}</code> · "
+            f"{escape(repair['field'])}: "
+            f"&ldquo;{escape(repair['before'])}&rdquo; &rarr; "
+            f"&ldquo;{escape(repair['after'])}&rdquo;</p>"
+            for repair in family["repairs"]
+        )
+        + f"<pre>{escape(family['before_text'])}</pre>"
         for family in repeated
     )
     spend = record["spend"]
@@ -570,8 +592,9 @@ unit and source text — and returns either the family unchanged or a flagged
 inconsistency naming the members, the field and the differing words. The
 classes are fixed in advance; a difference of wording alone is not one. Every
 model flag is checked before it is accepted: an unknown class or field, a
-member outside the family, words that are not in the quoted field, or a
-difference of wording alone is refused and counted. Nothing stored is changed:
+member outside the family, words that are not in the quoted field, a
+difference of wording alone, an agreed form no other member writes, or a
+phrase lifted out of another member's sentence slot is refused and counted. Nothing stored is changed:
 each repair is a proposed record written here, touching only the flagged field
 of the flagged member.</p>
 <p>Head <code>{escape(record["head"])}</code>; generated {
@@ -710,6 +733,8 @@ def verify(record: dict[str, Any]) -> list[str]:
         for repair in family.get("repairs") or []:
             if repair["member"] not in members:
                 problems.append(f"{family['parent']}: repair names a non-member")
+            if repair.get("after") == repair.get("before"):
+                problems.append(f"{family['parent']}: a repair changes nothing")
         for item in family.get("unresolved") or []:
             if item["reason"] not in fc.UNRESOLVED_REASONS:
                 problems.append(
