@@ -2,15 +2,15 @@
   <h3>Regenerate the JT-60SA signal enrichment after the batch-order defect</h3>
   <p id="jt60sa-discovery-completion-s62-enrichment-population">
     Every one of the 15,111 JT-60SA <code>FacilitySignal</code> nodes carries an
-    <code>enriched_at</code> after the batch-order fix. The population written by
-    the regeneration spans <code>2026-10-13T12:00:02.305Z</code> to
-    <code>2026-10-13T17:12:54.894Z</code>, no row is earlier, and the plan's two
-    production examples now read their own coil's current:
-    <code>curEF1LKAT</code> is "EF1 Coil Current (LKAT2)" and
-    <code>curEF4LKAT</code> is "EF4 Coil Current (LKAT2)", both EF coil currents
-    through the LKAT2 chain. A scan for a numeric identifier that a generated
-    name carries but its own catalogue text and id both lack, while another
-    signal in the facility carries it, finds nothing anywhere in the 15,111.
+    <code>enriched_at</code> after the batch-order fix. The regeneration's own
+    write spans <code>2026-10-13T12:00:02.305Z</code> to
+    <code>2026-10-13T17:12:54.894Z</code>; the twenty signals repaired after it
+    carry 2026-11-23 timestamps, so the population's current maximum is their
+    last write, <code>2026-11-23T18:43:13.519Z</code>, and no row predates the
+    fix (<code>gate-census.log</code>). The plan's two production examples now
+    read their own coil's current: <code>curEF1LKAT</code> is "EF1 Coil Current
+    (LKAT2)" and <code>curEF4LKAT</code> is "EF4 Coil Current (LKAT2)", both EF
+    coil currents through the LKAT2 chain.
   </p>
 
   <p id="jt60sa-discovery-completion-s62-enrichment-residual">
@@ -34,18 +34,25 @@
   </p>
 
   <p id="jt60sa-discovery-completion-s62-enrichment-screens">
-    Two independent carriers of the leak were screened over all 15,111 rows. The
-    first reads a generated name whose numeric identifier is absent from its own
-    catalogue text and id but present in a sibling's; the second reads a
-    generated text that covers a same-batch sibling's catalogue text at 0.8 or
-    more while covering its own below half that. The numeric screen reports 16
-    hits — 14 of the 18 rotated signals, the other four carrying a sibling's
-    text that happens to share their own unit number — and the content screen
-    reports the remaining four, so both screens isolate the same twenty signals
-    and flag nothing else. The evidence the census rests on was taken before any
-    write: <code>enrichment-before-regeneration.jsonl</code> holds all 15,111
-    rows (id, name, description, source_description, enrichment_source,
-    enriched_at, status).
+    Two carriers of the leak were screened, and neither alone accounts for the
+    twenty. The numeric screen (<code>number-conflict.log</code>) reports 16
+    strict conflicts: the numeric rule finds both singletons above and 14 of the
+    18 rotated signals, and the rule is blind to the other four because the name
+    they borrowed carries the same unit number as their own
+    (<code>mstts4m</code>, <code>polu5</code>, <code>powu5omode</code>,
+    <code>modfrqu1</code>). Those four were identified by reading the batch's
+    stored text against each member's catalogue text, which also fixes the chain
+    recorded in <code>rotation-mapping.md</code>. The content screen
+    (<code>batch-leaks.log</code>) reports 16 within-batch leaks, but it is not a
+    confirmation of the set: 5 of them lie among the twenty while 11 lie outside
+    it, and none of the 11 is one of the four the numeric screen missed. Each of
+    those 11 was read against its own catalogue text and describes it correctly;
+    the hits are artefacts of the coverage rule on short or generic catalogue text — a description naming "plasma control" covers a probe whose
+    catalogue text reads "AT-PL15-SP (P09) for Plasma Control". The evidence the
+    census rests on was taken before any write:
+    <code>enrichment-before-regeneration.jsonl</code> holds all 15,111 rows (id,
+    name, description, source_description, enrichment_source, enriched_at,
+    status).
   </p>
 
   <p id="jt60sa-discovery-completion-s62-enrichment-repair">
