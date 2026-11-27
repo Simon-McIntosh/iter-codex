@@ -1,0 +1,56 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "The reviewed run records no baseline_suite or after_suite arms; its gate is the focused file tests/standard_names/test_family_consistency.py (51 passed, EXIT=0 at cff24fc6) plus a mutated-detector negative control (9 failed, 42 passed, EXIT=1), so no head-arm failure was added. I re-ran only the generator --check at the landed head (EXIT=0, and EXIT=1 after an injected page edit), which is not a suite arm.",
+  "call_sites": "docs/evidence/fragments/sn-case-file-generation/family-consistency.py",
+  "call_sites_note": "The only runtime importer of iter_codex.standard_names.family_consistency is the committed evidence generator; no module under iter_codex/ imports it and nothing in the CLI or pipeline reaches it, so the pass is inert until a caller is wired.",
+  "completed_at": "2026-11-27T11:26:07.013Z",
+  "dispatched_at": "2026-11-27T11:20:01Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/family_consistency.py",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "Eleven of the fourteen delivered files (this module, its test, the evidence JSON, both packets, both sealed keys, the evidence generator and figure script, iter_codex/settings.py, iter_codex/standard_names/families.py and pyproject.toml) sit outside the two declared write paths; the section's done_when requires all of them, so the change is in the section's expected scope, but a scope audit keyed on the declared paths alone would read this as a breach."
+    },
+    {
+      "file": "iter_codex/standard_names/family_consistency.py",
+      "line": 2400,
+      "severity": "non-blocking",
+      "text": "family_members, read_family, group_families, families_from_rows and the new iter_codex/standard_names/families.py:1440 fetch_parent_family have no test, so the graph read that actually populates a family (the HAS_PARENT query and the IMASNode source-text read) can regress without reddening any of the 51 tests; the gate exercises the detectors and the model validator over synthetic Family objects, not the read path."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/standard_names/test_family_consistency.py guards every detector and the model-flag validation with independent inputs, and the emptied-_DETECTORS control reddens 9 ids; but read_family/family_members/group_families/families_from_rows and the new families.py fetch_parent_family/show no test, so a broken HAS_PARENT or source-text read would not redden the gate.",
+    "evidence": "gate/head.log records 51 passed EXIT=0 at cff24fc6, gate/negative-control.log a mutated-detector 9 failed EXIT=1, and the committed record's gate lines and controls.all_held carry those results; I re-ran the generator --check at 71d7c435 (OK, and it fails when the page is drifted), but the done_when's blind 20-family adjudication is the coordinating session's and is not performed here.",
+    "fit": "the module follows the repo's frozen-dataclass and pydantic idiom, imports families lazily to avoid the standard_names cycle, and the naming checks over the three added Python files find no plan label, deliverable ID, changelog prose or version suffix.",
+    "goal_fidelity": "iter_codex/standard_names/family_consistency.py:1357 render_family shows every member's name, definition, documentation, unit and source text in one view, and :1376 check_family plus :2258 read_family_with_model flag only the five fixed classes with members, field and differing words.",
+    "reuse": "family reads delegate to the owner iter_codex/standard_names/families.py:1440 fetch_parent_family and :1458 fetch_parent_families (added there, not forked), and model calls go through the shared call_llm_structured with the seat registered in settings.py:172 and pyproject.toml:346.",
+    "scope_discipline": "eleven of the fourteen delivered files sit outside the two declared write paths, though every one (module, test, evidence JSON/HTML, both packets and keys, evidence generator, figure script, settings.seat and pyproject entry) is needed by the section's done_when."
+  },
+  "notes": "The done_when's acceptance measure (a blind adjudication of a seeded 20-family sample) is the coordinating session's work and is stated as such on the page and in the manifest; the node delivered both seeded blind packets and their sealed keys, so it did its part. The committed page's 'Head cff24fc6' line and the record's gate.revision name the revision the tests ran at, which is honest because no iter_codex/** file changed after it, but a reader comparing that line to the landed head 71d7c435 sees a mismatch that should be read as 'gate revision', not 'landed revision'. The 99 model calls at USD 0.00 reflect the local-lane seat; the spend counter is armed and reports it rather than assuming zero.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261127T111922820866-review-of-family-consistency-71d7c435cd66",
+  "reviewed_base_sha": "31e5fd71c37b5cb8fb440474ce71209f1a50dc46",
+  "reviewed_head_sha": "71d7c435cd66649a6c200e258af07a1287e65073",
+  "reviewed_run_id": "r-20261122T184543879763-family-consistency",
+  "scores": {
+    "durability": 15,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-27T11:26:15.039408+00:00",
+  "total": 99,
+  "verdicts": {
+    "diff": "read commit by commit from 31e5fd71c to 71d7c435: nineteen commits build the module (rule pre-filter, model reader, then ten fix commits tightening flags and repairs), its 51-test file, the settings/pyproject seat and the families.py reader, then four commits generate the evidence record, page, chart and two blind packets; the final two commits (5a4d64ab, 71d7c435) touch only the evidence page/record and generator, leaving iter_codex/** unchanged after the gate revision cff24fc6.",
+    "done_when": "the done_when names five fixed classes, a proposed repair of the flagged field only, typed unresolved reasons, planted controls and the coordinating session's blind 20-family adjudication; the gate (tests/standard_names/test_family_consistency.py 51 passed EXIT=0, the mutated-detector control 9 failed EXIT=1, and family-consistency.py --check OK EXIT=0) asserts all but the adjudication, which the page states is the coordinating session's and which the two seeded packets plus sealed keys enable.",
+    "goal": "the goal is a one-pass family reader that sees every member of a family whole and returns unchanged or flags naming members, field and differing words within five fixed classes; iter_codex/standard_names/family_consistency.py:1357/:1376/:2258 deliver exactly that over the 56 equilibrium families.",
+    "manifest": "read; it reports status complete, the 51-passed EXIT=0 head gate at cff24fc6, the 9-failed EXIT=1 mutated-detector control, the --check at 5a4d64ab, spend 99 calls USD 0.00 against USD 10.00, and honest follow-ons including the outstanding blind adjudication and the reader's partial recall.",
+    "write_paths": "two paths were declared (docs/evidence/fragments/sn-case-file-generation/family-consistency.html and docs/figures/sn-case-file-generation/family-consistency); the diff adds eleven files outside them (module, test, evidence JSON, both packets, both keys, evidence generator, figure script, iter_codex/settings.py, iter_codex/standard_names/families.py, pyproject.toml), all of which the section's done_when requires."
+  }
+}
