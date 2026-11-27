@@ -1,0 +1,68 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "The reviewed run records no baseline_suite or after_suite arm (both null in the ledger row) and gate 'not-run'; its only guard is the committed self-check flagged-repair.py --stage check, which I re-ran at head 9be4183d0 and which reports 'CHECK OK: 87 held-out, 33 classified' with EXIT=0, so no head-arm failure was added.",
+  "call_sites": "none",
+  "call_sites_note": "Every changed path is under docs/evidence/fragments/sn-case-file-generation/; grep over iter_codex/ and tests/ finds no importer of flagged-repair.py, so no runtime module can reach the change.",
+  "completed_at": "2026-11-27T11:27:01.838Z",
+  "dispatched_at": "2026-11-27T11:17:54Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/flagged-repair.py",
+      "line": 1630,
+      "severity": "non-blocking",
+      "text": "The Gate paragraph in render_html is hardcoded prose: flagged-repair.py:1632 emits the literal '5 passed in 21.78s' and 'CHECK OK: 87 held-out, 33 classified' and cites a node manifest that does not exist on disk (the reviewed run's directory holds only review-records/), while the run ledger records gate 'not-run'; the page therefore asserts a gate result no committed log supports and a reader cannot open."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/flagged-repair.py",
+      "line": 752,
+      "severity": "non-blocking",
+      "text": "wilson() re-implements the Wilson score interval that iter_codex/standard_names/benchmark.py:2372 already owns (identical formula and z), and :237/:247 re-declare read_jsonl/append_jsonl that the sibling docs/.../benchmark.py \u2014 already loaded as BENCH at :234 \u2014 owns; the file already calls BENCH.call_model, BENCH.source_blocks and BENCH.digest_text, so the fork is avoidable, and reference-set.py:261 carries the same wilson clone."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/flagged-repair-rows.jsonl",
+      "line": 181,
+      "severity": "non-blocking",
+      "text": "The committed qualifier flag on field_aligned_surface_tilt_angle_of_langmuir_probe carries \"rule\": \"I\", a truncated citation, and flagged-repair.html renders it verbatim in its 'rule cited' column; the flag's quote satisfies the done_when's 'words of the source or the rule', but the harness commits an unusable rule string without validating it, so any future score-mode read of that field gets a meaningless rule."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/flagged-repair.py",
+      "line": 1420,
+      "severity": "non-blocking",
+      "text": "\"stored_text_unchanged\": True and \"graph_writes\": False at flagged-repair.py:1420-1421 are hardcoded literals, not measured, so the done_when's 'No stored standard-name text and no graph property changes' is asserted rather than shown; this repeats the hardcoded-figure defect the plan's s8 close records as its fourth repaired defect, where the same zero model-call / zero graph-write figures had to be measured at their boundary."
+    }
+  ],
+  "justifications": {
+    "durability": "flagged-repair.py:1649 run_check carries a genuine planted guard that I confirmed fails on regression (a permissive apply_field_restriction yields 'CHECK FAILED - field restriction accepted a repair that changed the definition', exit 1), but it is not wired into tests/ and the committed page is not checked against render(record).",
+    "evidence": "flagged-repair.json reconciles with the page (9/15, 1/7, 0/6, 1/4; 12 attempts, 5 applied, 0 out-of-field, 4 name-collision, 3 still-flagged; control 0 flags), but flagged-repair.py:1632 hardcodes the gate lines '5 passed in 21.78s' and 'CHECK OK' with no committed log, and the manifest those lines cite is not on disk.",
+    "fit": "flagged-repair.py passes ruff check --no-cache unchanged and follows the pydantic/asyncio idiom of its sibling benchmark.py; the only plan label is the emitted 'section': 's7' data key, which is the evidence convention.",
+    "goal_fidelity": "flagged-repair.html:19-27 gives each of the four passes its per-class recall and sound-flag share with a Wilson 95 % interval, and :34-40 lists the 10 typed blockers, but the adjudication counts the done_when requires are 'pending' at this head (:68) and arrive only in the coordinator's later commit dde94fed0.",
+    "reuse": "flagged-repair.py:752 wilson re-implements iter_codex/standard_names/benchmark.py:2372 wilson_interval (identical formula) rather than calling the owner the module can already import, and :237/:247 re-declare read_jsonl/append_jsonl that the loaded sibling benchmark.py already owns.",
+    "scope_discipline": "all six files the diff adds sit inside the node's seven declared write paths; no file outside docs/evidence/fragments/sn-case-file-generation/ was touched."
+  },
+  "notes": "The reviewed run's manifest.md and its full row log (flagged-repair.py's RUN path) are gone from /home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T184533028047-flagged-repair/, which holds only review-records/; the review therefore rests on the landed artefacts and the ledger row rather than the worker's own report. The blind adjudication of the packet was committed after this head as dde94fed0, which is not an ancestor of 9be4183d0, so the evidence's 'pending' adjudication state is correct at the reviewed head.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261127T111713279099-review-of-flagged-repair-9be4183d0746",
+  "reviewed_base_sha": "31e5fd71c37b5cb8fb440474ce71209f1a50dc46",
+  "reviewed_head_sha": "9be4183d07461a9428de7e106329b14cffb09c51",
+  "reviewed_run_id": "r-20261122T184533028047-flagged-repair",
+  "scores": {
+    "durability": 13,
+    "evidence": 13,
+    "fit": 17,
+    "goal_fidelity": 17,
+    "reuse": 5,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-27T11:27:18.610647+00:00",
+  "total": 84,
+  "verdicts": {
+    "diff": "Read commit by commit from 31e5fd71c to 9be4183d0: 71b9c15fc adds the harness, rows, packet, key and page (1826+878+479+61+4+84 lines), and 9be4183d0 adds the Gate paragraph and regenerates the JSON timestamp; all files are new evidence artefacts.",
+    "done_when": "The done_when's per-class shares with 95 % intervals (flagged-repair.html:19-27), the single attempted field-restricted repair with out-of-field rejection counted (:34), the typed blockers (:47), the 10-name style control (0 flags) and spend USD 0.00/10 are recorded; the adjudication counts and the cited gate log are absent at this head.",
+    "goal": "The goal, read from the node definition and plan section s7 ('A flagged defect is repaired and an unflagged name is left alone'), is delivered: flagged-repair.py:439-520 define four single-class passes and :712 apply_field_restriction, and flagged-repair.json reports 12 flagged names, 5 applied, 0 sound names changed, 10 typed blockers and a 2-member blind packet.",
+    "manifest": "The reviewed manifest is not on disk \u2014 the run directory holds only review-records/ \u2014 so the delivered report cannot be read; the run ledger row records base 31e5fd71c, the single commit 9be4183d0, gate 'not-run' and null baseline_suite/after_suite.",
+    "write_paths": "The node declared seven write paths; the diff 31e5fd71c..9be4183d0 adds exactly six files and every one lies inside docs/evidence/fragments/sn-case-file-generation/ (flagged-repair.html, .json, .py, -rows.jsonl, -blind-packet.jsonl, -blind-key.json)."
+  }
+}
