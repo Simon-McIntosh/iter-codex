@@ -490,3 +490,82 @@ def test_a_derived_parent_whose_children_bind_no_source_reports_the_reason():
     assert "none of its 1 child name(s) binds one" in (
         receipt.channels["source_text"].reason
     )
+
+
+def _derived_context_with_child_text() -> dict:
+    """A stage context whose derived parent binds nothing and whose child holds the text."""
+    return {
+        "item": {
+            "id": "elongation_of_flux_surface",
+            "name": "elongation_of_flux_surface",
+            "kind": "scalar",
+            "derived_children": [
+                {
+                    "name": "inner_elongation",
+                    "description": "Elongation of the innermost flux surface.",
+                    "unit": "1",
+                    "sources": [
+                        {
+                            "id": "dd:equilibrium/time_slice/profiles_1d/elongation",
+                            "exists": True,
+                            "text": "Elongation of the flux surface.",
+                            "unit": "1",
+                            "coordinates": [],
+                            "enclosing": {
+                                "status": "ok",
+                                "statement": "1 enclosing statement(s)",
+                                "statements": [
+                                    {"path": "equilibrium", "text": "Equilibrium IDS."}
+                                ],
+                            },
+                            "via": "inner_elongation",
+                        }
+                    ],
+                }
+            ],
+        },
+        "anc": [{"path": "equilibrium", "text": "Equilibrium IDS."}],
+    }
+
+
+def test_a_live_context_child_text_reaches_a_derived_parents_receipt():
+    """A parent that binds no source is read from its child's text, not from a stub.
+
+    The production context gave every named target a source entry whether or
+    not the item bound one, so a derived parent looked like a name whose single
+    source carried no text and the child fallback was never consulted. The
+    parent must contribute no source of its own, and the receipt must record
+    both channels from the child.
+    """
+    context = _derived_context_with_child_text()
+
+    content = cr.content_from_prompt_context(
+        context, name="elongation_of_flux_surface"
+    )
+    receipt = cr.receipt_from_content(
+        "documentation", "elongation_of_flux_surface", content
+    )
+
+    assert content["sources"] == []
+    assert receipt.channels["source_text"].present is True
+    assert receipt.channels["enclosing_structure_text"].present is True
+    assert "child source" in receipt.channels["source_text"].reason
+
+
+def test_a_live_context_keeps_the_sources_that_ground_each_child():
+    """The children travel as rows carrying their sources, not as bare names.
+
+    A child reduced to its name reaches the stage's prompt as an empty row and
+    leaves the receipt with nothing to read, which is how the child text was
+    lost on the live path even once the parent stopped fabricating a source.
+    """
+    context = _derived_context_with_child_text()
+
+    content = cr.content_from_prompt_context(
+        context, name="elongation_of_flux_surface"
+    )
+
+    members = content["children"]["members"]
+    assert [member["name"] for member in members] == ["inner_elongation"]
+    assert members[0]["sources"][0]["text"] == "Elongation of the flux surface."
+    assert members[0]["sources"][0]["enclosing"]["status"] == "ok"
