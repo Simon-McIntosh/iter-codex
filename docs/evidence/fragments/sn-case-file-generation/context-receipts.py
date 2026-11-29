@@ -15,6 +15,20 @@ carrying every channel must report complete at every stage, and withholding
 one channel from one stage must make that stage report the omission and the
 census count it. ``--check`` re-verifies the committed JSON, including the
 negative control, and exits non-zero if either control has stopped holding.
+
+A name whose only producer is a provenance node binds no DD text of its own;
+the text that grounds it is what its children's sources carry, and the case
+file now reads those sources on each child it lists. The census reports, per
+name, why a text channel is still absent once that fallback is applied, so a
+name the graph cannot ground is listed with the reason rather than as an
+unexplained gap. Two further planted controls cover the fallback: a name whose
+source text is withheld must still report it missing, and a planted derived
+parent whose children hold enclosing-structure text must still report the
+channel missing when it is withheld.
+
+``CONTEXT_RECEIPT_DATA`` and ``CONTEXT_RECEIPT_PAGE`` redirect the JSON and the
+page, so a later re-run records its own report instead of overwriting an
+earlier one.
 """
 
 from __future__ import annotations
@@ -36,11 +50,12 @@ from pathlib import Path
 from typing import Any
 
 from iter_codex.standard_names import context_receipt as receipts
+from iter_codex.standard_names.case_file import child_sources
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[3]
-DATA = ROOT / "context-receipts.json"
-PAGE = ROOT / "context-receipts.html"
+DATA = Path(os.environ.get("CONTEXT_RECEIPT_DATA") or ROOT / "context-receipts.json")
+PAGE = Path(os.environ.get("CONTEXT_RECEIPT_PAGE") or ROOT / "context-receipts.html")
 RUN = Path(
     os.environ.get(
         "CONTEXT_RECEIPT_RUN",
@@ -152,6 +167,10 @@ def row_of(receipt_set: dict[str, Any]) -> dict[str, Any]:
             "complete": receipt.complete,
             "expected": list(receipt.expected),
             "missing": list(receipt.missing),
+            "reasons": {
+                channel: receipt.channels[channel].reason
+                for channel in receipt.missing
+            },
             "digest": receipt.prompt_digest[:12],
         }
     return stages
@@ -311,7 +330,124 @@ def controls(result: dict[str, Any]) -> dict[str, Any]:
             ],
             "rank": rank,
         },
+        "planted": planted_controls(),
     }
+
+
+def _planted_enclosing() -> dict[str, Any]:
+    return {
+        "status": "ok",
+        "statement": "1 enclosing statement, nearest first",
+        "statements": [{"path": "section", "text": "Section statement."}],
+        "chain": [{"path": "section", "depth": 1}],
+        "chain_to_root": True,
+        "root": "section",
+        "is_root": False,
+    }
+
+
+def _planted_source(*, via: str | None = None) -> dict[str, Any]:
+    source = {
+        "id": "dd:section/leaf",
+        "exists": True,
+        "text": "The quantity the source states.",
+        "unit": "1",
+        "ndim": 0,
+        "data_type": "FLT_0D",
+        "coordinates": [],
+        "enclosing": _planted_enclosing(),
+    }
+    if via:
+        source["via"] = via
+    return source
+
+
+def _planted_content(*, derived_parent: bool) -> dict[str, Any]:
+    """A minimal record that renders every stage's template and carries text."""
+    name = "planted_derived_parent" if derived_parent else "planted_name"
+    content: dict[str, Any] = {
+        "target": {"kind": "name", "id": name},
+        "incumbent": {"id": name, "name": name, "kind": "scalar", "unit": "1"},
+        "sources": [] if derived_parent else [_planted_source()],
+        "producer": (
+            {"status": "derived", "dd_paths": [], "derived": ["derived:planted"]}
+            if derived_parent
+            else {"status": "dd", "dd_paths": ["section/leaf"], "derived": []}
+        ),
+        "family": {"status": "none", "statement": "no sibling family"},
+        "neighbours": {
+            "by_subject": {"status": "none", "statement": "no neighbour in the catalog"},
+            "by_locus": {"status": "none", "statement": "no neighbour in the catalog"},
+        },
+        "grammar": {
+            "status": "unparsed",
+            "statement": "the name does not parse",
+            "segments": {},
+            "vocabulary": {"status": "none", "statement": "none", "entries": []},
+            "registry": {"status": "none", "statement": "none", "entries": []},
+            "conventions": {"status": "none", "statement": "none", "entries": []},
+        },
+        "children": {"status": "none", "statement": "no child name", "members": []},
+    }
+    if derived_parent:
+        content["children"] = {
+            "status": "members",
+            "statement": "1 child name(s)",
+            "members": [
+                {
+                    "name": "planted_child",
+                    "unit": "1",
+                    "description": "A child quantity.",
+                    "physics_domain": "equilibrium",
+                    "kind": "scalar",
+                    "sources": [_planted_source(via="planted_child")],
+                }
+            ],
+        }
+    return content
+
+
+def planted_controls() -> list[dict[str, Any]]:
+    """Show the text fallback refusing a withheld channel, and the plain case.
+
+    Each planted record is built here rather than read from the graph, so the
+    expected answer is fixed before the receipt is taken. The first is an
+    ordinary name whose source text is withheld; the second is a derived parent
+    whose children hold the text, with the enclosing channel withheld. Both must
+    report the omission, which is what the fallback must not erase.
+    """
+    cases = [
+        (
+            "planted name, source text withheld",
+            {"derived_parent": False},
+            "source_text",
+        ),
+        (
+            "planted derived parent, children hold the text, enclosing withheld",
+            {"derived_parent": True},
+            "enclosing_structure_text",
+        ),
+    ]
+    results: list[dict[str, Any]] = []
+    for label, shape, channel in cases:
+        content = _planted_content(**shape)
+        receipt = receipts.receipt_from_content(
+            "documentation",
+            str(content["incumbent"]["name"]),
+            content,
+            withhold=[channel],
+        )
+        results.append(
+            {
+                "control": label,
+                "stage": "documentation",
+                "channel": channel,
+                "reported_complete": receipt.complete,
+                "missing": list(receipt.missing),
+                "passed": (not receipt.complete) and receipt.missing == [channel],
+            }
+        )
+    return results
 
 
 def complete_receipts(record: Any) -> list[Any]:
@@ -329,6 +465,51 @@ def summarise_cohort(result: dict[str, Any], members: set[str]) -> dict[str, Any
     by_stage = cohort_receipts(result, members)
     flat = [receipt for group in by_stage.values() for receipt in group]
     return receipts.summarise(flat)
+
+
+_TEXT_CHANNELS = ("source_text", "enclosing_structure_text")
+
+
+def untexted_names(result: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every name a text channel is still absent for, with the reason stated.
+
+    The reason is the receipt's own, so a name the graph cannot ground is
+    listed as such rather than counted as an unexplained gap, and a name whose
+    text arrived through its children is not in the list at all.
+    """
+    seen: dict[tuple[str, str], dict[str, Any]] = {}
+    for row in result["rows"]:
+        for stage in receipts.STAGES:
+            entry = row.get(stage)
+            if not isinstance(entry, dict):
+                continue
+            reasons = entry.get("reasons") or {}
+            for channel in _TEXT_CHANNELS:
+                if channel not in (entry.get("missing") or ()):
+                    continue
+                seen.setdefault(
+                    (row["id"], channel),
+                    {
+                        "name": row["id"],
+                        "channel": channel,
+                        "reason": reasons.get(channel) or "(reason not recorded)",
+                    },
+                )
+    return [seen[key] for key in sorted(seen)]
+
+
+def text_grounding(result: dict[str, Any]) -> dict[str, Any]:
+    """How each name's text channels are grounded: its own source, or a child's."""
+    counts = {"own_source": 0, "child_sources": 0, "none": 0}
+    for record in result["records"].values():
+        content = record.content
+        if content.get("sources"):
+            counts["own_source"] += 1
+        elif child_sources(content):
+            counts["child_sources"] += 1
+        else:
+            counts["none"] += 1
+    return counts
 
 
 def cross_tabulation(
@@ -535,9 +716,53 @@ def document(report: dict[str, Any]) -> str:
                     f"census absent {controls['negative']['absent_before']} -> "
                     f"{controls['negative']['absent_after']}",
                 ),
+                *[
+                    (
+                        "planted",
+                        case["control"],
+                        f"reported complete={case['reported_complete']}, "
+                        f"missing={', '.join(case['missing'])}, passed={case['passed']}",
+                    )
+                    for case in controls.get("planted") or ()
+                ],
             ],
         )
     )
+
+    grounding = report.get("text_grounding")
+    if grounding is not None:
+        add(
+            "h2",
+            "grounding-head",
+            "Where each name's source and enclosing text comes from",
+        )
+        add(
+            "p",
+            "grounding",
+            f"{grounding['own_source']} names bind their own DD source; "
+            f"{grounding['child_sources']} are grounded by the sources their "
+            f"children bind, since their only producer is a provenance node; "
+            f"{grounding['none']} are grounded by neither, and each is listed "
+            "below with the reason the graph gives.",
+        )
+        untexted = report.get("untexted") or []
+        if untexted:
+            parts.append(
+                _table(
+                    f"{NODE}-untexted-table",
+                    ["Name", "Channel", "Reason"],
+                    [
+                        (row["name"], row["channel"], row["reason"])
+                        for row in untexted
+                    ],
+                )
+            )
+        else:
+            add(
+                "p",
+                "untexted-none",
+                "Every name that expects a text channel received one.",
+            )
 
     add(
         "h2",
@@ -732,6 +957,23 @@ def check(report: dict[str, Any]) -> list[str]:
             "negative control was not counted: absent "
             f"{negative.get('absent_before')} -> {negative.get('absent_after')}"
         )
+    planted = report["controls"].get("planted") or []
+    # A report generated before the text-grounding controls existed carries no
+    # `untexted` block; it is checked on its own terms, since re-deriving the
+    # planted cases for it would state a fact about a run that never took them.
+    if "untexted" in report and not planted:
+        problems.append("the planted controls are absent from the report")
+    for case in planted:
+        if not case.get("passed"):
+            problems.append(
+                f"planted control {case.get('control')!r} did not report "
+                f"{case.get('channel')} missing"
+            )
+    for row in report.get("untexted") or ():
+        if not str(row.get("reason") or "").strip():
+            problems.append(
+                f"{row.get('name')} is listed as untexted with no reason stated"
+            )
     if report["provenance"]["model_calls"] != 0:
         problems.append("the census reported a model call")
     if report["provenance"]["graph_writes"] != 0:
@@ -801,10 +1043,7 @@ def build_report(*, limit: int = 0) -> dict[str, Any]:
         "schema": SCHEMA,
         "node": NODE,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "command": (
-            "uv run --no-sync python "
-            "docs/evidence/fragments/sn-case-file-generation/context-receipts.py"
-        ),
+        "command": " ".join([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]]),
         "revision": revision,
         "tree": git("rev-parse", "HEAD^{tree}"),
         "inputs": {
@@ -830,6 +1069,8 @@ def build_report(*, limit: int = 0) -> dict[str, Any]:
         "populations": populations,
         "controls": controls(result),
         "cross_tab": cross_tabulation(result, defects, set(held)),
+        "text_grounding": text_grounding(result),
+        "untexted": untexted_names(result),
         "provenance": provenance,
         "elapsed_seconds": result["elapsed_seconds"],
         "failures": result["failures"],
@@ -877,6 +1118,7 @@ def main() -> int:
                     "revision": report["revision"],
                     "positive": report["controls"]["positive"],
                     "negative": report["controls"]["negative"],
+                    "planted": report["controls"].get("planted"),
                 },
                 sort_keys=True,
             )

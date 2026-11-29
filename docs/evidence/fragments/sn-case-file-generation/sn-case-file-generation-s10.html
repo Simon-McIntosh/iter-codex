@@ -1,0 +1,31 @@
+<section data-reckon="evidence">
+<h3 id="sn-case-file-generation-s10-defect">A derived parent had no text to read</h3>
+<p>Of the 251 names in the census population, 57 bind no DD source of their own: 42 accepted, 14 superseded and 1 exhausted. Every stage that expects source text reported the channel missing for all 57, so name composition and documentation were asked to write from nothing. The graph does hold text for most of them — not on the name itself, but on the child names it abstracts over. A derived parent is a name whose children carry <code>HAS_PARENT</code> to it and whose only producers are <code>derived:</code> provenance nodes, so it has no source of its own by construction.</p>
+<p>The case file now attaches each child's DD sources to that child in its <code>children</code> block, and the completeness verdict and the receipt probes consult those sources only when the name binds none of its own. The parent's own <code>sources</code> list stays empty: composition reads <code>items[0]["path"]</code> from it, and a child's DD path there would be a false attribution. Withholding <code>enclosing_structure_text</code> flows into the child-source read, so a derived parent whose children hold enclosing text still reports the channel missing when it is withheld.</p>
+<h4 id="sn-case-file-generation-s10-before-after">Before and after, same 251 names, same stages</h4>
+<div id="sn-case-file-generation-s10-census"><table><tr><th>measure</th><th>before</th><th>after</th></tr>
+<tr><td>names missing <code>source_text</code> at a stage that expects it</td><td>57</td><td>24</td></tr>
+<tr><td>names missing <code>enclosing_structure_text</code> at a stage that expects it</td><td>57</td><td>24</td></tr>
+<tr><td>names grounded by their own DD source</td><td>194</td><td>194</td></tr>
+<tr><td>names grounded by a child name's DD source</td><td>0</td><td>33</td></tr>
+<tr><td>names whose sources and children hold no such text</td><td>—</td><td>24</td></tr>
+</table></div>
+<p>The 24 that remain are listed with the reason the graph holds no text for them; every one of the 48 (name, channel) rows carries its reason. Each name is missing exactly the channels its absent text covers, and no name with a grounded child is reported missing.</p>
+<div id="sn-case-file-generation-s10-reasons"><table><tr><th>reason stated in the row</th><th>rows</th><th>names</th></tr>
+<tr><td>no source is bound to this name and it has no children</td><td>34</td><td>17</td></tr>
+<tr><td>no source is bound to this name and none of its 1 child name(s) binds one</td><td>8</td><td>4</td></tr>
+<tr><td>no source is bound to this name and none of its 2 child name(s) binds one</td><td>6</td><td>3</td></tr>
+</table></div>
+<h4 id="sn-case-file-generation-s10-controls">Planting a name the census must still report</h4>
+<p>Two controls are carried in every census run. Each plants a case file whose text is withheld and requires the completeness verdict to say so, naming exactly the withheld channel.</p>
+<div id="sn-case-file-generation-s10-planted"><table><tr><th>control</th><th>channel</th><th>reported complete</th><th>missing</th><th>passed</th></tr>
+<tr><td>plain name, source text withheld</td><td><code>source_text</code></td><td>false</td><td>[source_text]</td><td>true</td></tr>
+<tr><td>derived parent, children hold the text, enclosing withheld</td><td><code>enclosing_structure_text</code></td><td>false</td><td>[enclosing_structure_text]</td><td>true</td></tr>
+</table></div>
+<p>The second control is the one this change could have broken: it withholds only the enclosing channel on a parent whose children carry it, so a fix that piped child text straight into the parent's own channels would report the parent complete and fail the control. It reports the channel missing.</p>
+<h4 id="sn-case-file-generation-s10-provenance">What the run touched</h4>
+<p>The census read the graph and called no model: 1474 graph statements, 0 graph writes, 0 model calls. The stored standard-name text digest is identical before and after (251 rows), so no stored name text changed. The run is at revision <code>4262d0ac2</code> and its <code>--check</code> re-read of the written JSON passes.</p>
+<h4 id="sn-case-file-generation-s10-gate">The gate</h4>
+<p><code>tests/standard_names</code> runs as one job on <code>all_debug</code>, base arm from the base revision extracted into a node-local tree, head arm from this worktree. Base: 99 failed, 8864 passed, 12 skipped. Head: 99 failed, 8870 passed, 11 skipped. The failure sets are identical, so the head adds no failure; the six extra passes include the five tests this node adds.</p>
+<p id="sn-case-file-generation-s10-gate-ceiling">The 99 failures in both arms are the same fence artifact, not a repo condition: those tests drive the CLI, which writes its log to the fixed path <code>~/.local/share/iter-codex/logs</code>, and that path is read-only in this worker's sandbox, so the CLI exits with <code>OSError(30, 'Read-only file system')</code>. Both arms carry it equally, so the delta is still the honest measure, but the gate cannot detect a regression among those 99 in this environment.</p>
+</section>
