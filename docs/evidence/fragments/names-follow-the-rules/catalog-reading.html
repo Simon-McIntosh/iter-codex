@@ -1,0 +1,481 @@
+<article class="evidence-fragment" id="nftr-catalog-reading">
+  <header>
+    <h1 id="nftr-catalog-reading-title">Every live standard name, read against the rules</h1>
+    <p id="nftr-catalog-reading-meta">
+      Node <code>nftr-catalog-reading</code> · plan <code>names-follow-the-rules</code>
+      §2 · rules file at version <code>2.0</code> · 3149 live
+      names · spend USD 0.00 of a USD
+      10 ceiling · no graph write.
+    </p>
+  </header>
+
+  <section id="nftr-catalog-reading-result">
+    <h2>Result</h2>
+    <p id="nftr-catalog-reading-counts">
+      <strong>2850</strong> conform (90.5%),
+      <strong>289</strong> break a named rule
+      (9.2%), and <strong>10</strong> raise
+      an edge case the rules do not settle (0.3%). Every result
+      records rules version <code>2.0</code>.
+    </p>
+    <figure id="nftr-catalog-reading-figure">
+      <img src="/imas-codex/figures/names-follow-the-rules/nftr-catalog-reading/catalog-reading.svg"
+           alt="Counts by result and by rule across the 3149 live standard names.">
+      <figcaption>
+        Left: the three results, on a log scale so the 10
+        edge cases are visible beside the two larger groups. Right: the names
+        each rule breaks, and the cases it leaves open. Drawn by
+        <code>docs/figures/names-follow-the-rules/nftr-catalog-reading/catalog-reading.py</code>
+        from this fragment's own JSON.
+      </figcaption>
+    </figure>
+    <table id="nftr-catalog-reading-by-rule">
+      <thead><tr><th>Rule</th><th>Title</th><th>Breaks</th><th>Edge cases</th></tr></thead>
+      <tbody>
+        <tr><td>NR-1</td><td>Identity — a word that changes the number belongs in the name</td><td>237</td><td>0</td></tr>
+        <tr><td>NR-2</td><td>Specification — where and how a quantity is evaluated belongs in the definition</td><td>31</td><td>0</td></tr>
+        <tr><td>NR-3</td><td>Owner — a locus names its owner unless the term is unique</td><td>0</td><td>6</td></tr>
+        <tr><td>NR-4</td><td>Parent — a generic parent name names the general quantity</td><td>0</td><td>0</td></tr>
+        <tr><td>NR-5</td><td>Settled terms — a settled term is used only with that meaning</td><td>18</td><td>4</td></tr>
+        <tr><td>NR-6</td><td>Transfer — a transfer names both donor and recipient</td><td>17</td><td>0</td></tr>
+        <tr><td>NR-7</td><td>One name — one quantity has one name</td><td>0</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p id="nftr-catalog-reading-rule-note">
+      A name is counted under each rule that fired on it, so the by-rule breaks
+      can sum above the 289 names that break a rule.
+      <code>NR-4</code> and <code>NR-7</code> find nothing live: no live name is
+      carried by a parent while no live child carries its words, and the
+      duplicate pairs among the incumbents have already been retired from the
+      catalog.
+    </p>
+  </section>
+
+  <section id="nftr-catalog-reading-controls">
+    <h2>Controls</h2>
+    <table id="nftr-catalog-reading-control-table">
+      <thead><tr><th>Set</th><th>Flagged</th><th>Requirement</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>real defects</td><td>16 of 17</td><td>at least 15 of 17</td><td>met</td></tr>
+        <tr><td>not defects under the rules</td><td>0 of 13</td><td>at most 2 of 13</td><td>met</td></tr>
+      </tbody>
+    </table>
+    <p id="nftr-catalog-reading-control-note">
+      The 17 real defects and 13 not-defects come from
+      <code>incumbent-failures-under-codified-rules.json</code>. The reader was
+      calibrated on them before the catalog was read.
+    </p>
+    <table id="nftr-catalog-reading-borderline">
+      <thead><tr><th>Borderline incumbent</th><th>Reader</th><th>Rule</th><th>Live</th></tr></thead>
+      <tbody>
+        <tr><td><code>minimum_gas_flow</code></td><td>edge_case</td><td>NR-3</td><td>yes</td></tr>
+        <tr><td><code>radial_coordinate_at_inboard_midplane</code></td><td>edge_case</td><td>NR-3</td><td>yes</td></tr>
+        <tr><td><code>minor_length_of_plasma_filament</code></td><td>edge_case</td><td>NR-5</td><td>retired</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="nftr-catalog-reading-hand-sample">
+    <h2>Blind hand read by the coordinating session</h2>
+    <p id="nftr-catalog-reading-hand-sample-prose">
+      100 names drawn by seed <code>20261129</code> from the
+      3149 live names and read by <strong>the coordinating session</strong>
+      before it opened any reader verdict. That read is committed at
+      <code>docs/evidence/fragments/names-follow-the-rules/catalog-reading-coordinator-hand-read.json</code>
+      (commit <code>be82db44903511bd56cdb45f4db029bffb8a0c72</code>), and its agreement with
+      the reader is recorded beside it. The hand read and the reader agree on
+      <strong>79 of 100</strong>
+      (79%), Wilson 95% interval
+      [0.700, 0.858]. The worker's own read of the same 100 names, kept separate and not called the hand read, agrees with the reader on 94 of 100.
+    </p>
+    <table id="nftr-catalog-reading-disagreements">
+      <thead><tr><th>Name</th><th>Coordinator</th><th>Coordinator's rule</th>
+      <th>The coordinator's reason</th><th>Reader</th><th>Reader's rules</th></tr></thead>
+      <tbody>
+        <tr><td><code>area_of_correction_coil</code></td><td>breaks_a_rule</td><td>NR-1</td><td>the definition is the conductor cross-section area; area_of_rogowski_coil in the same catalog is the area one turn encloses, so the name does not say which area it is</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>beryllium_density_at_pedestal_top</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-1</td></tr>
+        <tr><td><code>diamagnetic_current_density_due_to_perpendicular_viscosity</code></td><td>edge_case</td><td>--</td><td>defined as the projection on a diamagnetic direction, which the grammar treats as a drift rather than an axis (NC-29); the DD edge convention uses that direction, so the rules do not settle it</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>electron_density_at_launching_position</code></td><td>breaks_a_rule</td><td>NR-3</td><td>a launching position belongs to a launcher (here a lower-hybrid antenna); EC and IC launchers have launching positions too</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_tritium_velocity_at_plasma_boundary</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-1</td></tr>
+        <tr><td><code>iron_density_at_internal_transport_barrier</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-1</td></tr>
+        <tr><td><code>line_averaged_xenon_density</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-1</td></tr>
+        <tr><td><code>neutral_internal_state_particle_flux_at_wall</code></td><td>breaks_a_rule</td><td>NR-1</td><td>the definition counts emitted particles; emitted versus incident changes the number and the name says neither</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>neutral_kinetic_energy_flux_at_wall_due_to_surface_emission</code></td><td>breaks_a_rule</td><td>NR-1</td><td>named an energy flux but carries the particle-flux unit m^-2.s^-1</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>nitrogen_density_at_divertor_target</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-1</td></tr>
+        <tr><td><code>normalized_perturbed_parallel_vector_potential_magnitude</code></td><td>edge_case</td><td>--</td><td>its definition is a placeholder, so the name cannot be read against what it denotes</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>radial_coordinate_of_geometric_axis</code></td><td>breaks_a_rule</td><td>NR-3</td><td>the geometric axis is not unique: one source is the per-flux-surface geometric axis (profiles_1d), another the boundary's</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>radius</code></td><td>breaks_a_rule</td><td>NR-5</td><td>a bare radius binding both arc curvature radii of iron-core segments and a polarizer aperture radius</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>radius_of_passive_loop</code></td><td>breaks_a_rule</td><td>NR-1</td><td>the definition is the conductor cross-section radius; the name reads as the loop's own radius</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>thermal_ion_charge_state_power</code></td><td>breaks_a_rule</td><td>NR-1</td><td>wave power absorbed by thermal ions; the name omits that it is wave-absorbed while the sibling states due_to_collisions</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>thermal_ion_charge_state_power_density_due_to_collisions</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-6</td></tr>
+        <tr><td><code>toroidal_beryllium_velocity_at_pedestal_top</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-1</td></tr>
+        <tr><td><code>toroidal_flux_limiter_coefficient</code></td><td>breaks_a_rule</td><td>NR-1</td><td>a momentum flux limiter named without the momentum it limits; its neutral-state sibling says momentum</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>total_gas_flow_due_to_pumping</code></td><td>conforms</td><td>--</td><td>--</td><td>edge_case</td><td>NR-3</td></tr>
+        <tr><td><code>vertical_coordinate_of_launching_position</code></td><td>breaks_a_rule</td><td>NR-3</td><td>a launching position without its owner (EC launcher beam)</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>vertical_outline</code></td><td>breaks_a_rule</td><td>NR-3</td><td>an outline coordinate with no owner, binding both PF-coil and iron-core outlines</td><td>conforms</td><td>--</td></tr>
+      </tbody>
+    </table>
+    <p id="nftr-catalog-reading-disagreement-note">
+      The reader was not changed to raise this agreement; whether it should be
+      tightened is the lead's decision. The open rules question the coordinator
+      raised about the extra reader findings is
+      six of the seven are species ion densities or velocities (beryllium, iron, xenon, nitrogen, tritium) whose names omit ion while the definitions exclude neutrals; NR-1 lists ions versus neutrals, so the reader may be right and the coordinator read missed them. Put to the lead as a rules question, since it reaches every summary species quantity.
+    </p>
+  </section>
+
+  <section id="nftr-catalog-reading-edge-cases">
+    <h2>Edge cases for the lead</h2>
+    <p id="nftr-catalog-reading-edge-prose">
+      A case the rules do not settle is listed here and never decided by the
+      reader. Each is reported as an edge case, not as a break.
+    </p>
+    <table id="nftr-catalog-reading-edge-table">
+      <thead><tr><th>Name</th><th>Rule</th><th>Why it is open</th></tr></thead>
+      <tbody>
+        <tr><td><code>gas_flow_due_to_pumping</code></td><td>NR-3</td><td>Pressure-volume throughput carried by gas removed through pumping, with direction following the exhaust flow.</td></tr>
+        <tr><td><code>maximum_gas_flow</code></td><td>NR-3</td><td>Maximum gas flow is the largest pressure-volume throughput that a gas injection valve can reliably deliver, defining the upper bound of its controllable range.</td></tr>
+        <tr><td><code>minimum_gas_flow</code></td><td>NR-3</td><td>Minimum gas flow is the smallest pressure-volume gas throughput that a gas injection valve can reliably deliver, defining the lower bound of its controllable range.</td></tr>
+        <tr><td><code>minor_length_of_antenna_strap</code></td><td>NR-5</td><td>Length of the side inclined at angle beta in the oblique cross-section of an ICRH antenna strap.</td></tr>
+        <tr><td><code>minor_length_of_conductor_cross_section</code></td><td>NR-5</td><td>Length of the parallelogram side inclined at angle beta with respect to the height axis, representing the minor oblique dimension of a conductor cross-section in the poloidal plane.</td></tr>
+        <tr><td><code>minor_length_of_iron_core_segment</code></td><td>NR-5</td><td>Minor length of an iron-core segment is the non-negative Euclidean length of the beta-side of the segment's oblique poloidal cross-section in the right-handed cylindrical (R, φ, Z) frame.</td></tr>
+        <tr><td><code>minor_length_of_passive_loop_element</code></td><td>NR-5</td><td>Length of the minor, beta-inclined side of a parallelogram-shaped cross-section in a passive conductor element.</td></tr>
+        <tr><td><code>radial_coordinate_at_inboard_midplane</code></td><td>NR-3</td><td>Major-radius coordinate of a magnetic flux surface at its inboard midplane intersection, locating the high-field-side point relative to the toroidal symmetry axis.</td></tr>
+        <tr><td><code>radial_coordinate_at_outboard_midplane</code></td><td>NR-3</td><td>Major-radius coordinate of a magnetic flux surface at the outboard midplane, locating the surface's low-field-side point relative to the toroidal symmetry axis.</td></tr>
+        <tr><td><code>total_gas_flow_due_to_pumping</code></td><td>NR-3</td><td>Total pressure-volume throughput of gas removed from the plasma vessel through a specified pumping duct, including all gas constituents.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="nftr-catalog-reading-breaks">
+    <h2>Names that break a rule</h2>
+    <table id="nftr-catalog-reading-break-table">
+      <thead><tr><th>Name</th><th>Rules</th><th>The definition's own words</th></tr></thead>
+      <tbody>
+        <tr><td><code>accumulated_deuterated_methane_count_due_to_gas_injection</code></td><td>NR-1</td><td>NR-1: cumulative equivalent-electron count of deuterated methane (cd4) delivered by gas injection after plasma breakdown, with ten counts assigned to each neutral molecule</td></tr>
+        <tr><td><code>accumulated_ethylene_count</code></td><td>NR-1</td><td>NR-1: cumulative ethylene (c2h4) gas injection since plasma breakdown, expressed as an equivalent-electron count where each ethylene molecule contributes 16 equivalent electrons (2 carbon atoms at z = 6 eac</td></tr>
+        <tr><td><code>accumulated_helium_4_count_due_to_gas_injection</code></td><td>NR-1</td><td>NR-1: cumulative equivalent-electron count of helium-4 delivered by gas injection during prefill before plasma breakdown, assigning two counts per injected atom</td></tr>
+        <tr><td><code>accumulated_hydrogen_prefill_count</code></td><td>NR-1</td><td>NR-1: cumulative equivalent-electron inventory of hydrogen atoms introduced by gas injection during prefill before plasma breakdown; hydrogen contributes one count per atom</td></tr>
+        <tr><td><code>accumulated_particle_count_at_pellet_path_due_to_pellet_injection</code></td><td>NR-2</td><td>NR-2: Cumulative number of particles released by ablation from an injected pellet up to a specified position along its trajectory.</td></tr>
+        <tr><td><code>accumulated_prefill_gas_count</code></td><td>NR-1</td><td>NR-1: accumulated prefill gas count injected from all valves near the top of the vacuum chamber, expressed in equivalent electrons</td></tr>
+        <tr><td><code>accumulated_tritium_count_due_to_gas_injection</code></td><td>NR-1</td><td>NR-1: cumulative number of tritium atoms delivered by gas injection since plasma breakdown, expressed as an equivalent-electron count where each tritium atom corresponds to one equivalent electron</td></tr>
+        <tr><td><code>accumulated_tritium_prefill_count</code></td><td>NR-1</td><td>NR-1: tritium prefill count is the amount of tritium introduced by gas injection before plasma breakdown, expressed as one equivalent electron per tritium atom</td></tr>
+        <tr><td><code>argon_density</code></td><td>NR-1</td><td>NR-1: number density of argon ions across all charged ionization states, excluding neutral argon</td></tr>
+        <tr><td><code>argon_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of argon ions at the divertor target is the local particle count per volume at the sheath entrance, summed over positive ionization states and excluding neutral argon</td></tr>
+        <tr><td><code>argon_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: particle number density of argon ions evaluated on the flux surface assigned to an internal transport barrier, summed over all argon ion charge states and excluding neutral argon</td></tr>
+        <tr><td><code>argon_density_at_limiter</code></td><td>NR-1</td><td>NR-1: argon ion number density in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all positive ionization states and excluding neutral argon atoms</td></tr>
+        <tr><td><code>argon_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of argon ions evaluated at the magnetic axis is the local argon-ion count per physical volume at that location, summed over all argon ionic charge states</td></tr>
+        <tr><td><code>argon_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: charge-state-summed local number density of argon ions at the h-mode edge pedestal top, excluding neutral argon</td></tr>
+        <tr><td><code>argon_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: charge-state-summed number density of argon ions, excluding neutral argon, evaluated locally on the magnetic separatrix</td></tr>
+        <tr><td><code>back_surface_neutron_flux</code></td><td>NR-5</td><td>NR-5: unit W.m^-2 is an energy flux; a neutron flux counts neutrons</td></tr>
+        <tr><td><code>beryllium_density</code></td><td>NR-1</td><td>NR-1: number density of beryllium ions across all positive charge states, excluding neutral beryllium, expressing their concentration per physical plasma volume</td></tr>
+        <tr><td><code>beryllium_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of beryllium ions at the divertor target is the local particle count per volume at the sheath entrance immediately upstream of the target-facing plasma boundary, summed over all positiv</td></tr>
+        <tr><td><code>beryllium_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: particle number density of beryllium ions evaluated on the flux surface assigned to an internal transport barrier, summed over all beryllium ion charge states and excluding neutral beryllium</td></tr>
+        <tr><td><code>beryllium_density_at_limiter</code></td><td>NR-1</td><td>NR-1: beryllium ion number density in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all beryllium ionization states from be1+ through be4+</td></tr>
+        <tr><td><code>beryllium_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the beryllium ion population evaluated at the magnetic axis is the local beryllium-ion count per physical volume there, summed over all beryllium ionization states</td></tr>
+        <tr><td><code>beryllium_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: local number density of ionized beryllium at the top of the h-mode edge pedestal, summed over all beryllium ion charge states and excluding neutral beryllium</td></tr>
+        <tr><td><code>beryllium_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: number density of beryllium ions at the plasma boundary, evaluated locally on the last closed magnetic flux surface and summed over all ionization states</td></tr>
+        <tr><td><code>boron_density</code></td><td>NR-1</td><td>NR-1: number density of boron ions in all positive charge states, counting each ion once and excluding neutral boron atoms</td></tr>
+        <tr><td><code>boron_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: boron density at the divertor target is the local number density of boron ions immediately upstream of the electrostatic sheath at the target-facing plasma boundary</td></tr>
+        <tr><td><code>boron_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: number density of boron ions at the radial location of the internal transport barrier, where suppressed cross-field turbulent transport enables steep impurity density gradients to develop</td></tr>
+        <tr><td><code>boron_density_at_limiter</code></td><td>NR-1</td><td>NR-1: boron ion number density in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all positive ionization states and excluding neutral boron atoms</td></tr>
+        <tr><td><code>boron_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the boron ion population evaluated at the magnetic axis is the local boron-ion count per physical volume, summed over all boron ionic charge states</td></tr>
+        <tr><td><code>boron_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: boron ion number density at the top of the h-mode edge pedestal, summed over all boron ionization states and excluding neutral boron</td></tr>
+        <tr><td><code>boron_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: number density of boron ions at the plasma boundary, summed over all positive charge states and excluding neutrals, specified locally or as a flux-surface average</td></tr>
+        <tr><td><code>carbon_density</code></td><td>NR-1</td><td>NR-1: number density of carbon ions across all positive charge states, with each ion counted once and neutral carbon atoms excluded</td></tr>
+        <tr><td><code>carbon_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of the carbon species at the divertor target is the local particle count per volume for carbon ions at the sheath entrance immediately upstream of the target-facing plasma boundary</td></tr>
+        <tr><td><code>carbon_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: number density of carbon ions at the radial location of the internal transport barrier, where suppressed cross-field turbulent transport enables steep impurity density gradients to develop</td></tr>
+        <tr><td><code>carbon_density_at_limiter</code></td><td>NR-1</td><td>NR-1: carbon ion number density in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all carbon ionization states and excluding neutral carbon atoms</td></tr>
+        <tr><td><code>carbon_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the carbon-ion population evaluated at the magnetic axis is the local carbon-ion count per physical volume, summed over all carbon ion charge states</td></tr>
+        <tr><td><code>carbon_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: carbon ion number density at the top of the h-mode edge pedestal is the local concentration of carbon ions, summed over all ionization states and excluding neutral carbon</td></tr>
+        <tr><td><code>co_passing_fast_ion_charge_state_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer per unit volume from co-passing fast particles to fast ions of one specified species and charge state</td></tr>
+        <tr><td><code>co_passing_fast_ion_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer from co-passing fast particles to a specified fast-ion species, summed over all of that species’ ionic charge states</td></tr>
+        <tr><td><code>co_passing_thermal_electron_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer rate per unit volume from co-passing fast particles to bulk thermal electrons</td></tr>
+        <tr><td><code>co_passing_thermal_ion_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer from co-passing nonthermal particles to thermal ions of a specified species, summed over all ionic charge states</td></tr>
+        <tr><td><code>co_passing_thermal_power_density_due_to_coulomb_collisions_with_ion_state</code></td><td>NR-6</td><td>NR-6: transfer per unit volume from co-passing distribution particles to thermal ions of one specified species and charge state</td></tr>
+        <tr><td><code>coolant_transit_time_of_plant_component_port</code></td><td>NR-2</td><td>NR-2: Elapsed time for coolant to traverse the associated plant component from inlet to outlet, defining the thermal delay between the two coolant states.</td></tr>
+        <tr><td><code>counter_passing_fast_ion_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer from counter-passing particles to fast ions of a specified species, summed over ionic charge states</td></tr>
+        <tr><td><code>counter_passing_thermal_electron_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer per unit volume from counter-passing nonthermal particles to bulk thermal electrons, resolved locally or as a flux-surface average</td></tr>
+        <tr><td><code>counter_passing_thermal_ion_charge_state_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer per unit volume from counter-passing fast particles to thermal ions of one specified species and charge state</td></tr>
+        <tr><td><code>counter_passing_thermal_ion_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer rate per volume from counter-passing nonthermal particles to thermal ions of a specified species, summed over all ionic charge states</td></tr>
+        <tr><td><code>curvature_inverse_of_arc_of_circle_center</code></td><td>NR-2</td><td>NR-2: Radius of curvature of an arc of circle defining an iron-core segment boundary.</td></tr>
+        <tr><td><code>deuterium_density</code></td><td>NR-1</td><td>NR-1: number density of deuterium ions gives the deuteron concentration per physical volume in the plasma fuel population</td></tr>
+        <tr><td><code>deuterium_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of deuterium ions at the divertor target is the local particle count per volume at the sheath entrance immediately upstream of the target-facing plasma boundary</td></tr>
+        <tr><td><code>deuterium_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: number density of deuterium ions at the radial location of the internal transport barrier, where suppressed turbulent cross-field transport enables steep fuel-species density gradients to develop</td></tr>
+        <tr><td><code>deuterium_density_at_limiter</code></td><td>NR-1</td><td>NR-1: deuterium ion number density in the boundary plasma immediately adjacent to a plasma-facing limiter surface, evaluated on the plasma side of the magnetic presheath or sheath entrance</td></tr>
+        <tr><td><code>deuterium_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the deuterium ion population evaluated at the magnetic axis is the local deuterium-ion count per physical volume there, summed over all deuterium ionic charge states</td></tr>
+        <tr><td><code>deuterium_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: deuterium ion number density at the top of the h-mode edge pedestal is the local concentration of deuterium ions, summed over all charge states, at the transport-barrier shoulder</td></tr>
+        <tr><td><code>deuterium_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: number density of deuterium ions at the plasma boundary, evaluated locally on the last closed magnetic flux surface, summed over all ionic charge states, and excluding neutral deuterium</td></tr>
+        <tr><td><code>deuterium_prefill_count</code></td><td>NR-1</td><td>NR-1: deuterium prefill count is the total amount of neutral deuterium introduced before plasma breakdown, expressed as an equivalent-electron count with one count unit per atom</td></tr>
+        <tr><td><code>deuterium_source_rate_due_to_injection</code></td><td>NR-1</td><td>NR-1: instantaneous rate of deuterium particles supplied by active injection, expressed on a common equivalent-electron basis</td></tr>
+        <tr><td><code>electron_source_rate_due_to_surface_emission</code></td><td>NR-1</td><td>NR-1: particle flux from the wall corresponding to the conversion into various neutral types (first dimension: 1: cold; 2: thermal; 3: fast), in equivalent electrons</td></tr>
+        <tr><td><code>equilibrium_weight_of_interferometer_beam</code></td><td>NR-5</td><td>NR-5: <re.Match object; span=(0, 165), match='Dimensionless factor controlling the relative con></td></tr>
+        <tr><td><code>first_local_tangential_back_surface_radius_of_optical_element</code></td><td>NR-5</td><td>NR-5: <re.Match object; span=(0, 155), match="Signed radius of curvature of an optical element'></td></tr>
+        <tr><td><code>first_local_tangential_front_surface_radius_of_optical_element</code></td><td>NR-5</td><td>NR-5: <re.Match object; span=(0, 156), match="Signed radius of curvature of an optical element'></td></tr>
+        <tr><td><code>first_local_tangential_radius_of_reflector</code></td><td>NR-5</td><td>NR-5: <re.Match object; span=(0, 175), match="Radius of curvature of the reflector surface alon></td></tr>
+        <tr><td><code>flux_surface_averaged_argon_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of argon ions averaged over the plasma boundary, summed over all argon ion charge states and excluding neutral argon; NR-2: Number density of argon ions averaged over the plasma boundary, summed over all argon ion charge states and excluding neutral argon.</td></tr>
+        <tr><td><code>flux_surface_averaged_beryllium_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of beryllium ions averaged over the plasma boundary, summed over all beryllium ion charge states and excluding neutral beryllium; NR-2: Number density of beryllium ions averaged over the plasma boundary, summed over all beryllium ion charge states and excluding neutral beryllium.</td></tr>
+        <tr><td><code>flux_surface_averaged_boron_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of boron ions averaged over the plasma boundary, summed over all positive charge states with each ion counted once and neutral boron excluded; NR-2: Number density of boron ions averaged over the plasma boundary, summed over all positive charge states with each ion counted once and neutral boron excluded.</td></tr>
+        <tr><td><code>flux_surface_averaged_carbon_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of carbon ions averaged over the plasma boundary, summed over all carbon ion charge states and excluding neutral carbon; NR-2: Number density of carbon ions averaged over the plasma boundary, summed over all carbon ion charge states and excluding neutral carbon.</td></tr>
+        <tr><td><code>flux_surface_averaged_deuterium_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of deuterium ions averaged over the plasma boundary, summed over all deuterium ion charge states and excluding neutral deuterium; NR-2: Number density of deuterium ions averaged over the plasma boundary, summed over all deuterium ion charge states and excluding neutral deuterium.</td></tr>
+        <tr><td><code>flux_surface_averaged_deuterium_tritium_density_at_separatrix</code></td><td>NR-2</td><td>NR-2: Number density of the effective single deuterium–tritium fuel-ion species averaged over the separatrix, summed over all ionic charge states and excluding neutral fuel.</td></tr>
+        <tr><td><code>flux_surface_averaged_electron_density_at_plasma_boundary</code></td><td>NR-2</td><td>NR-2: Number density of free electrons averaged over the entire plasma boundary, excluding electrons bound in atoms, ions, or molecules.</td></tr>
+        <tr><td><code>flux_surface_averaged_helium_3_density_at_plasma_boundary</code></td><td>NR-2</td><td>NR-2: Number density of helium-3 ions averaged over the plasma boundary, summed over all ionic charge states and excluding neutral helium-3.</td></tr>
+        <tr><td><code>flux_surface_averaged_helium_4_density_at_plasma_boundary</code></td><td>NR-2</td><td>NR-2: Number density of helium-4 ions averaged over the plasma boundary, summed over all ionic charge states and excluding neutral helium-4.</td></tr>
+        <tr><td><code>flux_surface_averaged_hydrogen_density_at_plasma_boundary</code></td><td>NR-2</td><td>NR-2: Number density of hydrogen (protium) ions averaged over the plasma boundary, summed over all ionic charge states and excluding neutral hydrogen.</td></tr>
+        <tr><td><code>flux_surface_averaged_ion_density_at_plasma_boundary</code></td><td>NR-2</td><td>NR-2: Number density of ions of a specified species averaged over the plasma boundary, summed over all positive charge states and excluding neutral atoms and molecules.</td></tr>
+        <tr><td><code>flux_surface_averaged_iron_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of iron ions averaged over the plasma boundary, summed over all ionic charge states and excluding neutral iron; NR-2: Number density of iron ions averaged over the plasma boundary, summed over all ionic charge states and excluding neutral iron.</td></tr>
+        <tr><td><code>flux_surface_averaged_krypton_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of krypton ions averaged over the plasma boundary, summed over all ionic charge states and excluding neutral krypton; NR-2: Number density of krypton ions averaged over the plasma boundary, summed over all ionic charge states and excluding neutral krypton.</td></tr>
+        <tr><td><code>flux_surface_averaged_lithium_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of lithium ions averaged over the plasma boundary, summed over all lithium ion charge states and excluding neutral lithium; NR-2: Number density of lithium ions averaged over the plasma boundary, summed over all lithium ion charge states and excluding neutral lithium.</td></tr>
+        <tr><td><code>flux_surface_averaged_neon_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of neon ions averaged over the plasma boundary, summed over all neon ion charge states and excluding neutral neon; NR-2: Number density of neon ions averaged over the plasma boundary, summed over all neon ion charge states and excluding neutral neon.</td></tr>
+        <tr><td><code>flux_surface_averaged_nitrogen_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of nitrogen ions averaged over the plasma boundary, summed over all ionic charge states and excluding neutral nitrogen; NR-2: Number density of nitrogen ions averaged over the plasma boundary, summed over all ionic charge states and excluding neutral nitrogen.</td></tr>
+        <tr><td><code>flux_surface_averaged_normalized_toroidal_flux_coordinate_at_plasma_boundary</code></td><td>NR-2</td><td>NR-2: Dimensionless toroidal-flux surface label evaluated on the last closed magnetic surface, serving as the outer reference for the normalized flux coordinate.</td></tr>
+        <tr><td><code>flux_surface_averaged_oxygen_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of oxygen ions averaged over the plasma boundary, summed over all ionic charge states and excluding neutral and molecular oxygen; NR-2: Number density of oxygen ions averaged over the plasma boundary, summed over all ionic charge states and excluding neutral and molecular oxygen.</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_argon_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of argon ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_beryllium_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of beryllium ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_carbon_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of carbon ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_deuterium_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of deuterium ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_hydrogen_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of hydrogen ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_iron_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of iron ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_krypton_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of krypton ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_lithium_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of lithium ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_neon_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of neon ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_nitrogen_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of nitrogen ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_oxygen_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of oxygen ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_tritium_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of tritium ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_tungsten_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of tungsten ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_xenon_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of xenon ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary</td></tr>
+        <tr><td><code>flux_surface_averaged_total_ion_density_at_plasma_boundary</code></td><td>NR-2</td><td>NR-2: Number density of ions averaged over the plasma boundary, summed over all ion species and positive charge states, with each ion counted once and neutrals excluded.</td></tr>
+        <tr><td><code>flux_surface_averaged_tritium_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of tritium ions averaged over the plasma boundary, summed over all positive charge states with each ion counted once and neutral tritium excluded; NR-2: Number density of tritium ions averaged over the plasma boundary, summed over all positive charge states with each ion counted once and neutral tritium excluded.</td></tr>
+        <tr><td><code>flux_surface_averaged_tungsten_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of tungsten ions averaged over the plasma boundary, summed over all positive charge states with each ion counted once and neutral tungsten excluded; NR-2: Number density of tungsten ions averaged over the plasma boundary, summed over all positive charge states with each ion counted once and neutral tungsten excluded.</td></tr>
+        <tr><td><code>flux_surface_averaged_xenon_density_at_plasma_boundary</code></td><td>NR-1, NR-2</td><td>NR-1: number density of xenon ions averaged over the plasma boundary, summed over all positive charge states with each ion counted once and neutral xenon excluded; NR-2: Number density of xenon ions averaged over the plasma boundary, summed over all positive charge states with each ion counted once and neutral xenon excluded.</td></tr>
+        <tr><td><code>flux_surface_normal_non_axisymmetric_vacuum_magnetic_field_fourier_coefficient_at_control_surface</code></td><td>NR-5</td><td>NR-5: Fourier coefficients of the normal component of the non-axisymmetric vacuum magnetic field on control surfaces</td></tr>
+        <tr><td><code>hydrogen_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of the hydrogen species at the divertor target is the local particle count per volume for hydrogen ions at the sheath entrance, summed over positive charge states and excluding neutral </td></tr>
+        <tr><td><code>hydrogen_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: particle number density of hydrogen ions evaluated on the flux surface assigned to an internal transport barrier, summed over all protium ion charge states and excluding neutral hydrogen</td></tr>
+        <tr><td><code>hydrogen_density_at_limiter</code></td><td>NR-1</td><td>NR-1: local particle number density of hydrogen ions in the boundary plasma immediately adjacent to a plasma-facing limiter surface, evaluated on the plasma side of the magnetic presheath or sheath entrance</td></tr>
+        <tr><td><code>hydrogen_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the hydrogen ion population evaluated at the magnetic axis is the local hydrogen-ion count per physical volume at that location, summed over all hydrogen ionic charge states</td></tr>
+        <tr><td><code>hydrogen_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: local number density of hydrogen ions at the core-side shoulder of the h-mode edge pedestal, summed over all hydrogen ion charge states and excluding neutral hydrogen</td></tr>
+        <tr><td><code>hydrogen_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: number density of hydrogen ions at the plasma boundary, evaluated locally on the last closed magnetic flux surface and summed over all hydrogen ion charge states</td></tr>
+        <tr><td><code>hydrogen_source_rate_due_to_gas_injection</code></td><td>NR-1, NR-1</td><td>NR-1: instantaneous equivalent-electron hydrogen source rate delivered to the plasma vessel by gas injection systems; each hydrogen atom contributes one equivalent-electron count; NR-1: instantaneous equivalent-electron hydrogen source rate delivered to the plasma vessel by gas injection systems; each hydrogen atom contributes one equivalent-electron count</td></tr>
+        <tr><td><code>incident_electron_particle_rate_at_wall</code></td><td>NR-1</td><td>NR-1: particle flux from the plasma (in equivalent electrons)</td></tr>
+        <tr><td><code>ipb98y2_confinement_time</code></td><td>NR-1</td><td>NR-1: ipb98(y,2) empirical-scaling reference for global energy confinement time, providing the denominator for the h98 confinement enhancement factor</td></tr>
+        <tr><td><code>iron_density</code></td><td>NR-1</td><td>NR-1: number density of iron ions summed over positive charge states, with each ion counted once and neutral iron excluded</td></tr>
+        <tr><td><code>iron_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of the iron species at the divertor target is the particle count per volume for iron ions at the sheath entrance immediately upstream of the target-facing plasma boundary</td></tr>
+        <tr><td><code>iron_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: particle number density of iron ions evaluated on the flux surface assigned to an internal transport barrier, summed over all iron ion charge states and excluding neutral iron</td></tr>
+        <tr><td><code>iron_density_at_limiter</code></td><td>NR-1</td><td>NR-1: iron ion number density in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all ionization stages and excluding neutral iron atoms</td></tr>
+        <tr><td><code>iron_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the iron ion population evaluated at the magnetic axis is the local iron-ion count per physical volume at that location, summed over all iron ionic charge states</td></tr>
+        <tr><td><code>iron_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: local number density of iron ions, summed over all ionization states, evaluated at the core-side top of the h-mode edge pedestal</td></tr>
+        <tr><td><code>krypton_density</code></td><td>NR-1</td><td>NR-1: number density of krypton ions across all positive charge states, excluding neutral krypton, expressed as their concentration per physical plasma volume</td></tr>
+        <tr><td><code>krypton_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of the krypton species at the divertor target is the local particle count per volume for krypton ions at the sheath entrance, summed over positive ionization states and excluding neutra</td></tr>
+        <tr><td><code>krypton_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: particle number density of krypton ions evaluated on the flux surface assigned to an internal transport barrier, summed over krypton charge states and excluding neutral krypton</td></tr>
+        <tr><td><code>krypton_density_at_limiter</code></td><td>NR-1</td><td>NR-1: krypton ion number density in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all krypton ionization states</td></tr>
+        <tr><td><code>krypton_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the krypton ion population evaluated at the magnetic axis is the local krypton-ion count per physical volume at that location</td></tr>
+        <tr><td><code>krypton_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: charge-state-summed number density of krypton ions at the top of the h-mode pedestal, with neutral krypton excluded</td></tr>
+        <tr><td><code>krypton_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: number density of krypton ions at the plasma boundary, evaluated as the local, intensive particle count per physical volume on the last closed magnetic flux surface</td></tr>
+        <tr><td><code>line_averaged_argon_density</code></td><td>NR-1</td><td>NR-1: number density of argon ions averaged along a specified plasma chord, including all positive charge states and excluding neutral argon atoms</td></tr>
+        <tr><td><code>line_averaged_beryllium_density</code></td><td>NR-1</td><td>NR-1: number density of beryllium ions averaged along a specified plasma chord, including all positive charge states and excluding neutral beryllium atoms</td></tr>
+        <tr><td><code>line_averaged_boron_density</code></td><td>NR-1</td><td>NR-1: number density of boron ions averaged along a specified plasma chord, combining all positive charge states and excluding neutral boron atoms</td></tr>
+        <tr><td><code>line_averaged_carbon_density</code></td><td>NR-1</td><td>NR-1: number density of carbon ions averaged along a specified plasma chord, summed over c1+ through c6+ and excluding neutral carbon atoms</td></tr>
+        <tr><td><code>line_averaged_deuterium_density</code></td><td>NR-1</td><td>NR-1: number density of deuterium ions averaged along a specified plasma chord, including all positive charge states and excluding neutral deuterium atoms</td></tr>
+        <tr><td><code>line_averaged_iron_density</code></td><td>NR-1</td><td>NR-1: number density of iron ions averaged along a specified plasma chord, including all positive charge states and excluding neutral iron atoms</td></tr>
+        <tr><td><code>line_averaged_krypton_density</code></td><td>NR-1</td><td>NR-1: number density of krypton ions averaged along a specified plasma chord, summed over all ionized charge states and excluding neutral krypton atoms</td></tr>
+        <tr><td><code>line_averaged_lithium_density</code></td><td>NR-1</td><td>NR-1: number density of lithium ions averaged along a specified plasma chord, including all positive charge states and excluding neutral lithium atoms</td></tr>
+        <tr><td><code>line_averaged_nitrogen_density</code></td><td>NR-1</td><td>NR-1: number density of nitrogen ions averaged along a specified plasma chord, summed over positive charge states and excluding neutral nitrogen atoms</td></tr>
+        <tr><td><code>line_averaged_oxygen_density</code></td><td>NR-1</td><td>NR-1: number density of oxygen ions averaged along a specified plasma chord, summed over all positive charge states and excluding neutral oxygen atoms</td></tr>
+        <tr><td><code>line_averaged_tritium_density</code></td><td>NR-1</td><td>NR-1: number density of tritium ions averaged along a specified plasma chord, including its sole positive charge state and excluding neutral tritium atoms</td></tr>
+        <tr><td><code>line_averaged_tungsten_density</code></td><td>NR-1</td><td>NR-1: number density of tungsten ions averaged along a specified plasma chord, summed over all charge states and excluding neutral tungsten atoms</td></tr>
+        <tr><td><code>line_averaged_xenon_density</code></td><td>NR-1</td><td>NR-1: number density of xenon ions averaged along a specified plasma chord, including all positive charge states and excluding neutral xenon atoms</td></tr>
+        <tr><td><code>linear_electron_decay_time_at_magnetic_axis_due_to_disruption</code></td><td>NR-1</td><td>NR-1: linear 20–80% decay time of electron temperature at the magnetic axis during disruption</td></tr>
+        <tr><td><code>linear_thermal_electron_decay_time_volume_averaged_due_to_disruption</code></td><td>NR-1</td><td>NR-1: linear-extrapolated decay time of the volume-averaged thermal electron temperature during a disruption, defined from custom fractional thresholds or the fixed 20–80% interval</td></tr>
+        <tr><td><code>lithium_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: local number density of lithium ions at the internal transport barrier reference radius, where reduced cross-field transport can produce steep impurity density gradients</td></tr>
+        <tr><td><code>lithium_density_at_limiter</code></td><td>NR-1</td><td>NR-1: local number density of lithium ions in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all positive ionization states and excluding neutral lithium atoms</td></tr>
+        <tr><td><code>lithium_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the lithium ion population evaluated at the magnetic axis is the local lithium-ion count per physical volume at that location, summed over all lithium ionic charge states</td></tr>
+        <tr><td><code>lithium_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: local number density of charged lithium ions at the top of the h-mode edge pedestal, summed over all lithium ionization states and excluding neutral lithium</td></tr>
+        <tr><td><code>lithium_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: number density of lithium ions at the plasma boundary, evaluated locally on the last closed magnetic flux surface and summed over all ionization states</td></tr>
+        <tr><td><code>maximum_of_back_surface_neutron_flux</code></td><td>NR-5</td><td>NR-5: unit W.m^-2 is an energy flux; a neutron flux counts neutrons</td></tr>
+        <tr><td><code>maximum_surface_temperature</code></td><td>NR-1</td><td>NR-1: maximum apparent temperature assigned from infrared radiation to a plasma-facing material surface within a defined viewing region at one observation time</td></tr>
+        <tr><td><code>methane_carbon_13_prefill_count</code></td><td>NR-1</td><td>NR-1: methane carbon-13 prefill count is the cumulative amount of neutral 13ch4 introduced before plasma breakdown, expressed as an equivalent-electron count with ten equivalent electrons per molecule</td></tr>
+        <tr><td><code>methane_source_rate</code></td><td>NR-1</td><td>NR-1: instantaneous rate of neutral methane-molecule delivery into the plasma vessel by gas injection, counted per molecule rather than as an equivalent-electron or elemental source</td></tr>
+        <tr><td><code>neon_density</code></td><td>NR-1</td><td>NR-1: number density of neon ions across all positive charge states, excluding neutral neon, evaluated locally or with a specified spatial average</td></tr>
+        <tr><td><code>neon_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of neon ions at the divertor target is the local particle count per volume at the sheath entrance, summed over ne1+ through ne10+ and excluding neutral neon</td></tr>
+        <tr><td><code>neon_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: particle number density of neon ions evaluated on the flux surface assigned to an internal transport barrier, summed over ionization states and excluding neutral neon</td></tr>
+        <tr><td><code>neon_density_at_limiter</code></td><td>NR-1</td><td>NR-1: neon ion number density in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all neon ionization stages</td></tr>
+        <tr><td><code>neon_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the neon ion population evaluated at the magnetic axis is the local neon-ion count per physical volume at that location, summed over all ionic charge states</td></tr>
+        <tr><td><code>neon_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: neon ion number density at the top of the h-mode edge pedestal, summed over all ionization states</td></tr>
+        <tr><td><code>neon_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: number density of neon ions at the plasma boundary, evaluated locally on the last closed magnetic flux surface and summed over all ionization stages</td></tr>
+        <tr><td><code>neutral_gas_pressure_of_gauge</code></td><td>NR-2</td><td>NR-2: Neutral gas pressure of a gage is the pressure indicated by a barometry gage for residual neutral gas in the vacuum vessel or surrounding vacuum system.</td></tr>
+        <tr><td><code>neutral_internal_state_momentum_flux_limiter_coefficient_over_edge_region</code></td><td>NR-2</td><td>NR-2: Nonnegative coefficient setting the free-streaming cap on diffusive momentum flux carried by neutral particles in one specified internal state in the edge region.</td></tr>
+        <tr><td><code>neutron_flux_at_first_wall</code></td><td>NR-5</td><td>NR-5: unit W.m^-2 is an energy flux; a neutron flux counts neutrons</td></tr>
+        <tr><td><code>neutron_flux_maximum_at_first_wall</code></td><td>NR-5</td><td>NR-5: unit W.m^-2 is an energy flux; a neutron flux counts neutrons</td></tr>
+        <tr><td><code>nitrogen_density</code></td><td>NR-1</td><td>NR-1: number density of nitrogen ions at a plasma location, summed over positive charge states from singly ionized to fully stripped, with neutral atoms excluded</td></tr>
+        <tr><td><code>nitrogen_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of the nitrogen species at the divertor target is the local particle count per volume for nitrogen ions at the sheath entrance immediately upstream of the target-facing plasma boundary</td></tr>
+        <tr><td><code>nitrogen_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: number density of nitrogen ions evaluated at the radial position of the internal transport barrier, where locally reduced cross-field turbulent transport sustains steep impurity density gradients with</td></tr>
+        <tr><td><code>nitrogen_density_at_limiter</code></td><td>NR-1</td><td>NR-1: nitrogen ion number density in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all ionization states and excluding neutral nitrogen</td></tr>
+        <tr><td><code>nitrogen_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the nitrogen ion population evaluated at the magnetic axis is the local nitrogen-ion count per physical volume at that location, summed over all nitrogen ionic charge states</td></tr>
+        <tr><td><code>nitrogen_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: local number density of nitrogen ions at the h-mode pedestal top, summed over all ionization states and excluding neutral nitrogen</td></tr>
+        <tr><td><code>nitrogen_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: number density of nitrogen ions at the plasma boundary, evaluated as the local, intensive particle count per physical volume on the last closed magnetic flux surface</td></tr>
+        <tr><td><code>normalized_toroidal_displacement_of_pellet_due_to_e_cross_b_drift</code></td><td>NR-5</td><td>NR-5: <re.Match object; span=(0, 155), match='Shift of pellet-material deposition relative to i></td></tr>
+        <tr><td><code>oxygen_count_accumulated_due_to_gas_injection</code></td><td>NR-1</td><td>NR-1: cumulative post-breakdown oxygen inventory delivered by gas injection, expressed as an equivalent-electron count with eight count units per neutral oxygen atom</td></tr>
+        <tr><td><code>oxygen_density</code></td><td>NR-1</td><td>NR-1: number density of oxygen ions summed over positive charge states, with each ion counted once and neutral oxygen atoms excluded</td></tr>
+        <tr><td><code>oxygen_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of the oxygen species at the divertor target is the local particle count per volume for oxygen ions at the sheath entrance, summed over all positive ionization states and excluding neut</td></tr>
+        <tr><td><code>oxygen_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: particle number density of oxygen ions at the internal transport barrier, the flux-surface location where locally reduced cross-field turbulent transport permits steep radial impurity density gradient</td></tr>
+        <tr><td><code>oxygen_density_at_limiter</code></td><td>NR-1</td><td>NR-1: oxygen density at a limiter is the local number density of oxygen ions in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all oxygen ionization states from o+ </td></tr>
+        <tr><td><code>oxygen_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the oxygen ion population evaluated at the magnetic axis is the local oxygen-ion count per physical volume at that location, summed over all oxygen ionic charge states</td></tr>
+        <tr><td><code>oxygen_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: local number density of oxygen ions at the h-mode pedestal top, summed over all positively charged ionization states</td></tr>
+        <tr><td><code>oxygen_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: number density of oxygen ions at the plasma boundary, evaluated as the local, intensive particle count per physical volume on the last closed magnetic flux surface and summed over all charged oxygen i</td></tr>
+        <tr><td><code>parallel_ion_momentum_damping_rate</code></td><td>NR-1</td><td>NR-1: effective inverse relaxation time for collisional or neoclassical decay of magnetic-field-aligned bulk-flow momentum in an ion species, including all its ionic charge states</td></tr>
+        <tr><td><code>parity</code></td><td>NR-5</td><td>NR-5: orientation indicator that retains only the sign of a selected equilibrium magnetic-field component in local gyrokinetic geometry</td></tr>
+        <tr><td><code>plasma_decay_time_due_to_disruption</code></td><td>NR-1</td><td>NR-1: plasma current decay time during disruption, defined as (t(20%)-t(80%))/0</td></tr>
+        <tr><td><code>prefill_count</code></td><td>NR-1</td><td>NR-1: cumulative equivalent-electron inventory of neutral atomic and molecular gas introduced during prefill before plasma breakdown, weighted by bound-electron count</td></tr>
+        <tr><td><code>radius_of_coil_conductor_element</code></td><td>NR-5</td><td>NR-5: <re.Match object; span=(0, 128), match='Radius of curvature of an individual circular arc></td></tr>
+        <tr><td><code>radius_of_poloidal_field_coil</code></td><td>NR-5</td><td>NR-5: <re.Match object; span=(0, 131), match='Non-negative curvature radius of one arc-of-circl></td></tr>
+        <tr><td><code>ratio_of_helium_confinement_time_to_hydrogenic_confinement_time</code></td><td>NR-1</td><td>NR-1: ratio of helium-4 ash particle confinement time to fuel-ion particle confinement time, comparing the global retention timescales of ash and fuel</td></tr>
+        <tr><td><code>ratio_of_iron_density_to_electron_density</code></td><td>NR-1</td><td>NR-1: ratio of charge-state-summed iron-ion number density to free-electron number density, expressing the local abundance of ionized iron relative to plasma electrons</td></tr>
+        <tr><td><code>ratio_of_tritium_density_to_deuterium_density</code></td><td>NR-1</td><td>NR-1: local ratio of tritium-ion to deuterium-ion number densities, expressing fuel-isotope composition independently of the total fuel-ion density</td></tr>
+        <tr><td><code>ratio_of_volume_averaged_argon_density_to_volume_averaged_electron_density</code></td><td>NR-1</td><td>NR-1: ratio of volume-averaged argon-ion number density to volume-averaged free-electron number density, expressing charge-state-summed argon abundance in the confined plasma</td></tr>
+        <tr><td><code>ratio_of_volume_averaged_beryllium_density_to_volume_averaged_electron_density</code></td><td>NR-1</td><td>NR-1: ratio of volume-averaged beryllium-ion number density to volume-averaged free-electron number density, expressing confined-plasma beryllium abundance summed over positive charge states</td></tr>
+        <tr><td><code>ratio_of_volume_averaged_boron_density_to_volume_averaged_electron_density</code></td><td>NR-1</td><td>NR-1: ratio of volume-averaged boron-ion number density to volume-averaged free-electron number density inside the last closed flux surface, with boron summed over positive charge states and neutral boron e</td></tr>
+        <tr><td><code>ratio_of_volume_averaged_carbon_density_to_volume_averaged_electron_density</code></td><td>NR-1</td><td>NR-1: ratio of volume-averaged carbon-ion density, summed over positive charge states, to volume-averaged free-electron density in the confined plasma</td></tr>
+        <tr><td><code>ratio_of_volume_averaged_deuterium_density_to_volume_averaged_electron_density</code></td><td>NR-1</td><td>NR-1: ratio of volume-averaged deuterium-ion number density to volume-averaged free-electron number density in the confined plasma, evaluated at the time of peak electron density</td></tr>
+        <tr><td><code>ratio_of_volume_averaged_neon_density_to_volume_averaged_electron_density</code></td><td>NR-1</td><td>NR-1: ratio of volume-averaged neon-ion number density, summed over positive charge states, to volume-averaged free-electron number density in the confined plasma</td></tr>
+        <tr><td><code>ratio_of_volume_averaged_nitrogen_density_to_volume_averaged_electron_density</code></td><td>NR-1</td><td>NR-1: ratio of charge-state-summed nitrogen-ion number density averaged over the plasma volume inside the last closed flux surface to free-electron number density averaged over that same volume</td></tr>
+        <tr><td><code>ratio_of_volume_averaged_oxygen_density_to_volume_averaged_electron_density</code></td><td>NR-1</td><td>NR-1: ratio of plasma-volume-averaged oxygen-ion number density, summed over positive charge states, to plasma-volume-averaged free-electron number density</td></tr>
+        <tr><td><code>ratio_of_volume_averaged_tritium_density_to_volume_averaged_electron_density</code></td><td>NR-1</td><td>NR-1: ratio of plasma-volume-averaged tritium-ion number density to plasma-volume-averaged free-electron number density, comparing the tritium-ion and free-electron particle populations in the same plasma v</td></tr>
+        <tr><td><code>ratio_of_volume_averaged_tungsten_density_to_volume_averaged_electron_density</code></td><td>NR-1</td><td>NR-1: ratio of volume-averaged tungsten-ion number density to volume-averaged free-electron number density, expressing confined-plasma tungsten abundance summed over all positive charge states</td></tr>
+        <tr><td><code>runaway_electron_decay_time_due_to_disruption</code></td><td>NR-1</td><td>NR-1: a characteristic time for the decrease of total toroidal runaway-electron current during a disruption</td></tr>
+        <tr><td><code>second_local_tangential_back_surface_radius_of_optical_element</code></td><td>NR-5</td><td>NR-5: <re.Match object; span=(0, 156), match="Signed radius of curvature of an optical element'></td></tr>
+        <tr><td><code>second_local_tangential_front_surface_radius_of_optical_element</code></td><td>NR-5</td><td>NR-5: <re.Match object; span=(0, 157), match="Signed radius of curvature of an optical element'></td></tr>
+        <tr><td><code>silane_prefill_count</code></td><td>NR-1</td><td>NR-1: accumulated equivalent-electron count of silane (sih4) gas injected during the prefill phase before plasma breakdown, where each sih4 molecule contributes 18 equivalent electrons</td></tr>
+        <tr><td><code>source_rate_due_to_gas_injection</code></td><td>NR-1, NR-1</td><td>NR-1: instantaneous equivalent-electron source rate delivered to the plasma vessel by gas injection systems, where each injected atom contributes z equivalent electrons per second according to its atomic nu; NR-1: instantaneous equivalent-electron source rate delivered to the plasma vessel by gas injection systems, where each injected atom contributes z equivalent electrons per second according to its atomic nu</td></tr>
+        <tr><td><code>spectral_etendue_of_soft_xray_detector</code></td><td>NR-2</td><td>NR-2: Response-weighted optical phase-space acceptance of a spectrometer channel, combining collecting area and accepted ray directions across its wavelength response.</td></tr>
+        <tr><td><code>spectral_rate_of_spectrometer_channel</code></td><td>NR-1</td><td>NR-1: detected photoelectron rate assigned to each wavelength pixel of a spectrometer channel after electronic gain compensation and relative calibration, but before absolute radiometric calibration</td></tr>
+        <tr><td><code>surface_temperature</code></td><td>NR-1</td><td>NR-1: processed image in apparent temperature</td></tr>
+        <tr><td><code>thermal_electron_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer from nonthermal particles to bulk thermal electrons, including all source-particle orbit classes</td></tr>
+        <tr><td><code>thermal_ion_charge_state_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer from fast or non-Maxwellian particles to thermal ions of one specified species and charge state, including all donor orbit classes</td></tr>
+        <tr><td><code>thermal_ion_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer rate per unit volume from nonthermal particles to thermal ions of a specified species, summed over all ionic charge states</td></tr>
+        <tr><td><code>toroidal_argon_velocity_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: signed toroidal bulk-flow velocity of argon ions, density-weighted over charge states and evaluated at the radial location of an internal transport barrier</td></tr>
+        <tr><td><code>toroidal_argon_velocity_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal bulk-flow velocity of argon ions at the magnetic axis, combining all ionization states in the right-handed cylindrical (r, φ, z) frame</td></tr>
+        <tr><td><code>toroidal_argon_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal component in the right-handed cylindrical (r, φ, z) frame of the argon-ion bulk-flow velocity at the last closed flux surface</td></tr>
+        <tr><td><code>toroidal_beryllium_velocity_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal bulk-flow velocity of beryllium ions at the internal transport barrier, combining all beryllium ionization states</td></tr>
+        <tr><td><code>toroidal_beryllium_velocity_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: toroidal beryllium-ion bulk velocity at the magnetic axis, density-weighted over all beryllium ionization states in the right-handed (r, φ, z) frame</td></tr>
+        <tr><td><code>toroidal_beryllium_velocity_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of beryllium ions at the core-side shoulder of the h-mode edge transport barrier, density-weighted over all ionization states</td></tr>
+        <tr><td><code>toroidal_beryllium_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: signed toroidal bulk-flow velocity of beryllium ions at the separatrix, defined as the density-weighted mean over all ionic charge states and excluding neutral beryllium</td></tr>
+        <tr><td><code>toroidal_deuterium_velocity_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: signed deuterium-ion fluid velocity along the geometric toroidal direction, evaluated at the radial location assigned to the internal transport barrier</td></tr>
+        <tr><td><code>toroidal_deuterium_velocity_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: toroidal component of deuterium ion bulk velocity at the magnetic axis, density-weighted over all deuterium ionization states</td></tr>
+        <tr><td><code>toroidal_deuterium_velocity_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: toroidal deuterium-ion fluid velocity at the core-side shoulder of the h-mode edge transport barrier, averaged over deuterium ion charge states</td></tr>
+        <tr><td><code>toroidal_deuterium_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal bulk-flow velocity of deuterium ions at the last closed flux surface, resolved along increasing toroidal angle</td></tr>
+        <tr><td><code>toroidal_hydrogen_velocity_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: toroidal bulk-flow velocity of hydrogen ions evaluated at the radial location identified with the internal transport barrier</td></tr>
+        <tr><td><code>toroidal_hydrogen_velocity_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal component of hydrogen-ion bulk velocity, averaged over ionization states at the magnetic axis in the right-handed cylindrical (r, φ, z) frame</td></tr>
+        <tr><td><code>toroidal_hydrogen_velocity_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: toroidal fluid velocity of hydrogen ions at the core-side shoulder of the h-mode edge transport barrier, resolved along increasing toroidal angle in the right-handed cylindrical (r, φ, z) frame</td></tr>
+        <tr><td><code>toroidal_hydrogen_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: local toroidal component of the hydrogen-ion bulk-flow velocity at the plasma boundary, density-weighted over all hydrogen charge states</td></tr>
+        <tr><td><code>toroidal_iron_velocity_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: density-weighted iron-ion bulk-flow velocity along increasing toroidal angle, averaged over all ionization charge states at the internal transport barrier</td></tr>
+        <tr><td><code>toroidal_krypton_velocity_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal bulk-flow velocity of krypton ions, averaged over charge states at the radial location of an internal transport barrier</td></tr>
+        <tr><td><code>toroidal_krypton_velocity_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: toroidal component, in the right-handed cylindrical (r, φ, z) frame, of the krypton ion bulk-flow velocity at the magnetic axis, defined as the density-weighted mean over all krypton ionization states</td></tr>
+        <tr><td><code>toroidal_krypton_velocity_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: toroidal krypton velocity at the pedestal top is the toroidal component of the density-weighted mean krypton ion bulk-flow velocity at the h-mode pedestal top, taken over all krypton charge states</td></tr>
+        <tr><td><code>toroidal_lithium_velocity_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal lithium velocity at an internal transport barrier is the signed toroidal component of the lithium ion fluid velocity, evaluated at the barrier flux-surface location</td></tr>
+        <tr><td><code>toroidal_lithium_velocity_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal fluid velocity of lithium impurity ions at the magnetic axis, taken as the density-weighted mean over lithium ion charge states li+, li2+, and li3+</td></tr>
+        <tr><td><code>toroidal_lithium_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal component of the lithium ion velocity evaluated at the separatrix</td></tr>
+        <tr><td><code>toroidal_neon_velocity_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal flow velocity of neon ions, averaged over ionic charge states and evaluated at the radial location of the internal transport barrier</td></tr>
+        <tr><td><code>toroidal_neon_velocity_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: toroidal component of the density-weighted bulk velocity of neon ions at the magnetic axis, averaged over all neon ionization states</td></tr>
+        <tr><td><code>toroidal_neon_velocity_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: toroidal component of the density-weighted neon-ion fluid velocity at the core-side top of the h-mode edge transport barrier</td></tr>
+        <tr><td><code>toroidal_nitrogen_velocity_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: signed nitrogen-ion fluid velocity component along the geometric toroidal direction, evaluated at the radial location of the internal transport barrier</td></tr>
+        <tr><td><code>toroidal_nitrogen_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal bulk-flow velocity of nitrogen ions, evaluated on the last closed magnetic flux surface at the plasma boundary</td></tr>
+        <tr><td><code>toroidal_oxygen_velocity_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: toroidal component of the oxygen ion bulk velocity, evaluated at the radial location of the internal transport barrier in the right-handed cylindrical (r, φ, z) frame</td></tr>
+        <tr><td><code>toroidal_oxygen_velocity_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal bulk velocity of oxygen ions at the magnetic axis, averaged over all oxygen ionization states</td></tr>
+        <tr><td><code>toroidal_parity</code></td><td>NR-5</td><td>NR-5: orientation indicator equal to the sign of the toroidal magnetic-field component on a flux surface in local gyrokinetic geometry</td></tr>
+        <tr><td><code>toroidal_thermal_ion_torque_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer per unit volume from counter-passing particles to bulk thermal ions through Coulomb collisions</td></tr>
+        <tr><td><code>toroidal_tritium_velocity_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: density-weighted mean toroidal fluid-velocity component of all tritium ion charge states at the internal transport barrier, directed along increasing toroidal angle</td></tr>
+        <tr><td><code>toroidal_tritium_velocity_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: signed toroidal fluid velocity of the tritium-ion population evaluated at the magnetic axis and resolved in the direction of increasing toroidal angle</td></tr>
+        <tr><td><code>toroidal_tritium_velocity_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: signed toroidal bulk-flow velocity of tritium ions at the h-mode pedestal top, defined as the density-weighted mean over all tritium ion charge states</td></tr>
+        <tr><td><code>toroidal_tritium_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: signed toroidal component of the local bulk flow of tritium ions at the separatrix, with neutral tritium excluded</td></tr>
+        <tr><td><code>toroidal_tungsten_velocity_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: density-weighted mean toroidal velocity of tungsten impurity ions at the h-mode pedestal top, averaged over all tungsten ion charge states</td></tr>
+        <tr><td><code>toroidal_xenon_velocity_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal flow velocity of xenon ions at the radial location assigned to the internal transport barrier, averaged over all xenon ionization states</td></tr>
+        <tr><td><code>toroidal_xenon_velocity_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal flow velocity of xenon ions at the magnetic axis, averaged over all xenon ionization states and signed by the toroidal direction</td></tr>
+        <tr><td><code>toroidal_xenon_velocity_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: density-weighted toroidal bulk-flow velocity of xenon ions, averaged over all ionization states at the core-side shoulder of the h-mode edge transport barrier</td></tr>
+        <tr><td><code>toroidal_xenon_velocity_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: toroidal component of the xenon-ion bulk-flow velocity evaluated on the plasma boundary, the last closed flux surface</td></tr>
+        <tr><td><code>total_particle_source_rate_at_wall_due_to_gas_injection</code></td><td>NR-1, NR-1</td><td>NR-1: total equivalent-electron source rate at the wall from gas injection, summed over injected species and injection sources using nuclear-charge weighting; NR-1: total equivalent-electron source rate at the wall from gas injection, summed over injected species and injection sources using nuclear-charge weighting</td></tr>
+        <tr><td><code>total_power_at_separatrix</code></td><td>NR-2</td><td>NR-2: Net energy power leaving the confined plasma through the last closed magnetic flux surface and entering the scrape-off layer.</td></tr>
+        <tr><td><code>total_upper_gas_source_rate_of_vacuum_vessel_due_to_gas_injection</code></td><td>NR-1</td><td>NR-1: instantaneous total gas source rate into the vacuum vessel through valves near its top, summed over all injected species using equivalent-electron counts</td></tr>
+        <tr><td><code>trapped_fast_ion_charge_state_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer from trapped fast particles to fast ions of one specified species and charge state</td></tr>
+        <tr><td><code>trapped_fast_ion_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer per unit volume from a specified ion collision-partner species to trapped fast ions</td></tr>
+        <tr><td><code>trapped_thermal_electron_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer rate per unit volume from trapped nonthermal particles to bulk thermal electrons, positive for net electron heating</td></tr>
+        <tr><td><code>trapped_thermal_ion_power_density_due_to_collisions</code></td><td>NR-6</td><td>NR-6: transfer per unit volume from trapped nonthermal particles to a thermal ion species, summed over all ionic charge states, in local or flux-surface-averaged form</td></tr>
+        <tr><td><code>tritium_density</code></td><td>NR-1</td><td>NR-1: number density of tritium ions is the number of positively charged tritium nuclei per physical volume of plasma</td></tr>
+        <tr><td><code>tritium_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of the tritium species at the divertor target is the local particle count per volume for tritium ions at the sheath entrance immediately upstream of the target-facing plasma boundary</td></tr>
+        <tr><td><code>tritium_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: particle number density of tritium ions at the internal transport barrier, the flux-surface location where locally reduced cross-field turbulent transport permits steep radial fuel-ion density gradien</td></tr>
+        <tr><td><code>tritium_density_at_limiter</code></td><td>NR-1</td><td>NR-1: local particle number density of tritium ions evaluated in the boundary plasma immediately adjacent to a plasma-facing limiter surface, on the plasma side of the magnetic presheath or sheath entrance</td></tr>
+        <tr><td><code>tritium_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the tritium ion population evaluated at the magnetic axis is the local tritium-ion count per physical volume at that location, summed over all tritium ionic charge states</td></tr>
+        <tr><td><code>tritium_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: tritium ion number density at the top of the h-mode edge pedestal, summed over all tritium charge states</td></tr>
+        <tr><td><code>tritium_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: number density of tritium ions at the plasma boundary, evaluated as the local, intensive particle count per physical volume on the last closed magnetic flux surface</td></tr>
+        <tr><td><code>tritium_source_rate_due_to_gas_injection</code></td><td>NR-1, NR-1</td><td>NR-1: instantaneous equivalent-electron tritium source rate delivered to the plasma vessel by gas injection, with each injected tritium atom contributing one equivalent-electron count; NR-1: instantaneous equivalent-electron tritium source rate delivered to the plasma vessel by gas injection, with each injected tritium atom contributing one equivalent-electron count</td></tr>
+        <tr><td><code>tungsten_density</code></td><td>NR-1</td><td>NR-1: number density of tungsten ions summed over all positive ionization states, excluding neutral tungsten, at a specified location or spatial average</td></tr>
+        <tr><td><code>tungsten_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of tungsten ions at the divertor target is the local particle count per volume at the sheath entrance immediately upstream of the target-facing plasma boundary, summed over positive ion</td></tr>
+        <tr><td><code>tungsten_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: particle number density of tungsten ions evaluated on the flux surface assigned to an internal transport barrier, summed over all tungsten ion charge states and excluding neutral tungsten</td></tr>
+        <tr><td><code>tungsten_density_at_limiter</code></td><td>NR-1</td><td>NR-1: local particle number density of tungsten ions evaluated in the boundary plasma immediately adjacent to the plasma-facing limiter surface, summed over ionization states and excluding neutral tungsten</td></tr>
+        <tr><td><code>tungsten_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the tungsten ion population evaluated at the magnetic axis is the local tungsten-ion count per physical volume at that location, summed over all positive ionic charge states</td></tr>
+        <tr><td><code>tungsten_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: tungsten ion number density at the top of the h-mode edge pedestal is the local concentration of ionized tungsten, summed over all tungsten charge states</td></tr>
+        <tr><td><code>tungsten_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: tungsten-ion number density on the last closed magnetic flux surface, summed over all positive ionization states and distinguished from its flux-surface average</td></tr>
+        <tr><td><code>vertical_front_surface_radius_of_optical_element</code></td><td>NR-5</td><td>NR-5: <re.Match object; span=(0, 217), match="Radius of curvature of an optical element's beam-></td></tr>
+        <tr><td><code>volume_averaged_argon_density</code></td><td>NR-1</td><td>NR-1: number density of argon ions summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral argon</td></tr>
+        <tr><td><code>volume_averaged_beryllium_density</code></td><td>NR-1</td><td>NR-1: number density of beryllium ions summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral beryllium</td></tr>
+        <tr><td><code>volume_averaged_boron_density</code></td><td>NR-1</td><td>NR-1: number density of boron ions in all positive charge states, averaged over the confined plasma volume inside the last closed flux surface, with neutral atoms excluded</td></tr>
+        <tr><td><code>volume_averaged_carbon_density</code></td><td>NR-1</td><td>NR-1: number density of carbon ions summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral carbon atoms</td></tr>
+        <tr><td><code>volume_averaged_deuterium_density</code></td><td>NR-1</td><td>NR-1: number density of deuterium ions summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral deuterium</td></tr>
+        <tr><td><code>volume_averaged_iron_density</code></td><td>NR-1</td><td>NR-1: number density of iron ions summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral iron</td></tr>
+        <tr><td><code>volume_averaged_krypton_density</code></td><td>NR-1</td><td>NR-1: number density of krypton ions summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral krypton atoms</td></tr>
+        <tr><td><code>volume_averaged_lithium_density</code></td><td>NR-1</td><td>NR-1: number density of lithium ions summed over all ionic charge states, excluding neutral atoms, and averaged over the confined plasma volume inside the last closed flux surface</td></tr>
+        <tr><td><code>volume_averaged_neon_density</code></td><td>NR-1</td><td>NR-1: number density of neon ions summed over positive charge states, excluding neutral atoms, and averaged over the confined plasma volume inside the last closed flux surface</td></tr>
+        <tr><td><code>volume_averaged_nitrogen_density</code></td><td>NR-1</td><td>NR-1: number density of nitrogen ions summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral nitrogen atoms</td></tr>
+        <tr><td><code>volume_averaged_oxygen_density</code></td><td>NR-1</td><td>NR-1: number density of oxygen ions, summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral oxygen</td></tr>
+        <tr><td><code>volume_averaged_ratio_of_lithium_density_to_electron_density</code></td><td>NR-1</td><td>NR-1: ratio of charge-state-summed lithium-ion density to free-electron density, volume averaged over confined plasma at the time of peak electron density</td></tr>
+        <tr><td><code>volume_averaged_tritium_density</code></td><td>NR-1</td><td>NR-1: number density of tritium ions summed over positive charge states, excluding neutral atoms, averaged over the confined plasma volume inside the last closed flux surface</td></tr>
+        <tr><td><code>volume_averaged_tungsten_density</code></td><td>NR-1</td><td>NR-1: number density of tungsten ions in all positive charge states, excluding neutral atoms, averaged over the confined plasma volume inside the last closed flux surface</td></tr>
+        <tr><td><code>volume_averaged_xenon_density</code></td><td>NR-1</td><td>NR-1: number density of xenon ions summed over all charge states, excluding neutral atoms, and averaged over the confined plasma volume inside the last closed flux surface</td></tr>
+        <tr><td><code>weight_of_interferometer_beam</code></td><td>NR-5</td><td>NR-5: <re.Match object; span=(0, 224), match="Weight of an interferometer beam is the scalar fa></td></tr>
+        <tr><td><code>x_first_measurement_direction_unit_vector_of_strain_gauge</code></td><td>NR-2</td><td>NR-2: Signed direction cosine of a sensor’s unit measurement-direction vector along the x axis of the right-handed Cartesian (x, y, z) frame.</td></tr>
+        <tr><td><code>xenon_density</code></td><td>NR-1</td><td>NR-1: number density of xenon ions across all positive charge states, excluding neutral xenon, expressing their concentration per physical plasma volume</td></tr>
+        <tr><td><code>xenon_density_at_divertor_target</code></td><td>NR-1</td><td>NR-1: number density of the xenon species at the divertor target is the local particle count per volume for xenon ions at the sheath entrance immediately upstream of the target-facing plasma boundary</td></tr>
+        <tr><td><code>xenon_density_at_internal_transport_barrier</code></td><td>NR-1</td><td>NR-1: particle number density of xenon ions at the internal transport barrier, the flux-surface location where locally reduced cross-field turbulent transport permits steep radial impurity-density gradients</td></tr>
+        <tr><td><code>xenon_density_at_limiter</code></td><td>NR-1</td><td>NR-1: xenon ion number density in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all positive charge states and excluding neutral xenon atoms</td></tr>
+        <tr><td><code>xenon_density_at_magnetic_axis</code></td><td>NR-1</td><td>NR-1: particle number density of the xenon ion population evaluated at the magnetic axis is the local xenon-ion count per physical volume at that location, summed over all xenon ionization states</td></tr>
+        <tr><td><code>xenon_density_at_pedestal_top</code></td><td>NR-1</td><td>NR-1: xenon ion number density at the top of the h-mode edge pedestal, summed over all xenon ionization states</td></tr>
+        <tr><td><code>xenon_density_at_plasma_boundary</code></td><td>NR-1</td><td>NR-1: number density of xenon ions at the plasma boundary, evaluated locally on the last closed magnetic flux surface and summed over all ionization stages</td></tr>
+        <tr><td><code>y_unit_vector_of_pellet_injector</code></td><td>NR-2</td><td>NR-2: Cartesian y component of the unit vector aligned with the unshattered pellet velocity direction immediately before shattering.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="nftr-catalog-reading-code">
+    <h2>Where the reader lives</h2>
+    <p id="nftr-catalog-reading-code-prose">
+      The seven rules are checks in the existing audit family,
+      <code>audits.run_audits</code>, and the whole-catalog read is
+      <code>read_live_names_against_rules</code> over
+      <code>LIVE_NAME_STAGES</code>. Each result is one of
+      <code>conforms</code>, <code>breaks_a_rule</code> or
+      <code>edge_case</code>, and records the rules version it was read at, so a
+      ruling that raises the version re-reads the names it affects. The reader
+      is calibrated against the controls and scored against the blind sample in
+      <code>tests/standard_names/test_naming_rule_reading.py</code>.
+    </p>
+  </section>
+
+  <section id="nftr-catalog-reading-suite">
+    <h2>Suite, base against head</h2>
+    <p id="nftr-catalog-reading-suite-prose">
+      <code>tests/standard_names/</code> run twice in one job, once from an
+      archive of the base revision and once at the head the change was gated at, so the two
+      arms differ only by this change. Base
+      <code>e742ac33df208831916005c2c2ae58a658b80fce</code>: <strong>99</strong>
+      failures, exit 1. Head
+      <code>1e851ee9e6a3d28e7fcc85be7c7517c3d05e9f6c</code>: <strong>99</strong>
+      failures, exit 1. no failure id is added by this change.
+    </p>
+    <table id="nftr-catalog-reading-suite-table">
+      <thead><tr><th>Arm</th><th>Revision</th><th>Failures</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>base</td><td><code>e742ac33df20</code></td><td>99</td><td>exit 1</td></tr>
+        <tr><td>head</td><td><code>1e851ee9e6a3</code></td><td>99</td><td>exit 1</td></tr>
+      </tbody>
+    </table>
+  </section>
+</article>
