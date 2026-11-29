@@ -27,7 +27,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
-from iter_codex.standard_names.case_file import CaseFile
+from iter_codex.standard_names.case_file import CaseFile, child_sources
 
 logger = logging.getLogger(__name__)
 
@@ -166,25 +166,54 @@ def is_parent(content: Mapping[str, Any]) -> bool:
     return str((content.get("children") or {}).get("status") or "") == "members"
 
 
-def _source_text(content: Mapping[str, Any]) -> tuple[bool, int, str]:
+def _text_sources(content: Mapping[str, Any]) -> tuple[list[Mapping[str, Any]], str]:
+    """The sources a text channel reads, and what to call them.
+
+    A name's own bound sources are read first. A name that binds none — a
+    derived parent, whose only producer is a provenance node — is grounded by
+    its children's sources instead, which the case file carries on each child
+    it lists.
+    """
     sources = list(content.get("sources") or ())
+    if sources:
+        return sources, "source"
+    children = list(child_sources(content))
+    if children:
+        return children, "child source"
+    return [], "source"
+
+
+def _no_text_reason(content: Mapping[str, Any]) -> str:
+    """Name why no source text exists, so a listing can carry the reason."""
+    children = content.get("children") or {}
+    members = list(children.get("members") or ())
+    if children.get("status") == "members" and members:
+        return (
+            f"no source is bound to this name and none of its {len(members)} "
+            f"child name(s) binds one"
+        )
+    return "no source is bound to this name and it has no children"
+
+
+def _source_text(content: Mapping[str, Any]) -> tuple[bool, int, str]:
+    sources, label = _text_sources(content)
     if not sources:
-        return False, 0, "no source is bound to this name"
+        return False, 0, _no_text_reason(content)
     missing = [s.get("id") for s in sources if not str(s.get("text") or "").strip()]
     size = sum(len(str(s.get("text") or "")) for s in sources)
     if missing:
         return (
             False,
             size,
-            f"source text absent for {len(missing)} of {len(sources)} source(s)",
+            f"{label} text absent for {len(missing)} of {len(sources)} {label}(s)",
         )
-    return True, size, f"{len(sources)} source(s) with text"
+    return True, size, f"{len(sources)} {label}(s) with text"
 
 
 def _enclosing_text(content: Mapping[str, Any]) -> tuple[bool, int, str]:
-    sources = list(content.get("sources") or ())
+    sources, label = _text_sources(content)
     if not sources:
-        return False, 0, "no source is bound to this name"
+        return False, 0, _no_text_reason(content)
     absent = [
         s.get("id")
         for s in sources
@@ -197,9 +226,9 @@ def _enclosing_text(content: Mapping[str, Any]) -> tuple[bool, int, str]:
         return (
             False,
             size,
-            f"enclosing text absent for {len(absent)} of {len(sources)} source(s)",
+            f"enclosing text absent for {len(absent)} of {len(sources)} {label}(s)",
         )
-    return True, size, f"enclosing structures present for {len(sources)} source(s)"
+    return True, size, f"enclosing structures present for {len(sources)} {label}(s)"
 
 
 def _unit(content: Mapping[str, Any]) -> tuple[bool, int, str]:
