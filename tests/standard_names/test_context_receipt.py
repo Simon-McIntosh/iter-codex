@@ -380,3 +380,192 @@ def test_a_description_only_item_reports_source_text_absent():
 
     assert receipt.channels["source_text"].present is False
     assert "source_text" in receipt.missing
+
+
+def _planted_derived_parent(*, enclosing_status: str = "ok") -> dict:
+    """A derived parent record whose children hold the source and enclosing text.
+
+    The parent binds no DD source of its own, so the text that grounds it is
+    the children's — the case-file shape a live build produces for a name
+    whose only producer is a provenance node.
+    """
+    return {
+        "target": {"kind": "name", "id": "planted_derived_parent"},
+        "incumbent": {
+            "id": "planted_derived_parent",
+            "name": "planted_derived_parent",
+            "kind": "scalar",
+            "unit": "1",
+        },
+        "sources": [],
+        "producer": {"status": "derived", "dd_paths": [], "derived": ["derived:x"]},
+        "children": {
+            "status": "members",
+            "statement": "1 child name(s)",
+            "members": [
+                {
+                    "name": "planted_child",
+                    "unit": "1",
+                    "description": "A child quantity.",
+                    "kind": "scalar",
+                    "sources": [
+                        {
+                            "id": "dd:section/leaf",
+                            "exists": True,
+                            "text": "The source statement of the child.",
+                            "unit": "1",
+                            "ndim": 0,
+                            "data_type": "FLT_0D",
+                            "coordinates": [],
+                            "via": "planted_child",
+                            "enclosing": {
+                                "status": enclosing_status,
+                                "statement": "1 enclosing statement",
+                                "statements": [
+                                    {"path": "section", "text": "Section statement."}
+                                ],
+                                "chain": [{"path": "section", "depth": 1}],
+                                "chain_to_root": True,
+                                "root": "section",
+                                "is_root": False,
+                            },
+                        }
+                    ],
+                }
+            ],
+        },
+        "family": {"status": "none", "statement": "no sibling family"},
+        "neighbours": {
+            "by_subject": {"status": "none", "statement": "no neighbour"},
+            "by_locus": {"status": "none", "statement": "no neighbour"},
+        },
+        "grammar": {
+            "status": "unparsed",
+            "segments": {},
+            "vocabulary": {"status": "none", "statement": "none", "entries": []},
+            "registry": {"status": "none", "statement": "none", "entries": []},
+            "conventions": {"status": "none", "statement": "none", "entries": []},
+        },
+    }
+
+
+def test_a_derived_parent_receives_its_childrens_source_and_enclosing_text():
+    """A name with no source of its own is judged on the text its children hold."""
+    content = _planted_derived_parent()
+
+    receipt = cr.receipt_from_content(
+        "name_composition", "planted_derived_parent", content
+    )
+
+    assert receipt.complete is True, receipt.missing
+    assert receipt.channels["source_text"].present is True
+    assert "child source" in receipt.channels["source_text"].reason
+    assert receipt.channels["enclosing_structure_text"].present
+
+
+def test_a_planted_derived_parent_still_reports_a_withheld_enclosing_channel():
+    """The children hold the text, and withholding the channel still refuses it."""
+    content = _planted_derived_parent()
+
+    receipt = cr.receipt_from_content(
+        "name_composition",
+        "planted_derived_parent",
+        content,
+        withhold=["enclosing_structure_text"],
+    )
+
+    assert receipt.missing == ["enclosing_structure_text"]
+    assert receipt.channels["source_text"].present is True
+    assert "withheld" in receipt.channels["enclosing_structure_text"].reason
+
+
+def test_a_derived_parent_whose_children_bind_no_source_reports_the_reason():
+    """A name with text nowhere is reported missing, with the reason stated."""
+    content = _planted_derived_parent()
+    content["children"]["members"][0]["sources"] = []
+
+    receipt = cr.receipt_from_content("extraction", "planted_derived_parent", content)
+
+    assert "source_text" in receipt.missing
+    assert "none of its 1 child name(s) binds one" in (
+        receipt.channels["source_text"].reason
+    )
+
+
+def _derived_context_with_child_text() -> dict:
+    """A stage context whose derived parent binds nothing and whose child holds the text."""
+    return {
+        "item": {
+            "id": "elongation_of_flux_surface",
+            "name": "elongation_of_flux_surface",
+            "kind": "scalar",
+            "derived_children": [
+                {
+                    "name": "inner_elongation",
+                    "description": "Elongation of the innermost flux surface.",
+                    "unit": "1",
+                    "sources": [
+                        {
+                            "id": "dd:equilibrium/time_slice/profiles_1d/elongation",
+                            "exists": True,
+                            "text": "Elongation of the flux surface.",
+                            "unit": "1",
+                            "coordinates": [],
+                            "enclosing": {
+                                "status": "ok",
+                                "statement": "1 enclosing statement(s)",
+                                "statements": [
+                                    {"path": "equilibrium", "text": "Equilibrium IDS."}
+                                ],
+                            },
+                            "via": "inner_elongation",
+                        }
+                    ],
+                }
+            ],
+        },
+        "anc": [{"path": "equilibrium", "text": "Equilibrium IDS."}],
+    }
+
+
+def test_a_live_context_child_text_reaches_a_derived_parents_receipt():
+    """A parent that binds no source is read from its child's text, not from a stub.
+
+    The production context gave every named target a source entry whether or
+    not the item bound one, so a derived parent looked like a name whose single
+    source carried no text and the child fallback was never consulted. The
+    parent must contribute no source of its own, and the receipt must record
+    both channels from the child.
+    """
+    context = _derived_context_with_child_text()
+
+    content = cr.content_from_prompt_context(
+        context, name="elongation_of_flux_surface"
+    )
+    receipt = cr.receipt_from_content(
+        "documentation", "elongation_of_flux_surface", content
+    )
+
+    assert content["sources"] == []
+    assert receipt.channels["source_text"].present is True
+    assert receipt.channels["enclosing_structure_text"].present is True
+    assert "child source" in receipt.channels["source_text"].reason
+
+
+def test_a_live_context_keeps_the_sources_that_ground_each_child():
+    """The children travel as rows carrying their sources, not as bare names.
+
+    A child reduced to its name reaches the stage's prompt as an empty row and
+    leaves the receipt with nothing to read, which is how the child text was
+    lost on the live path even once the parent stopped fabricating a source.
+    """
+    context = _derived_context_with_child_text()
+
+    content = cr.content_from_prompt_context(
+        context, name="elongation_of_flux_surface"
+    )
+
+    members = content["children"]["members"]
+    assert [member["name"] for member in members] == ["inner_elongation"]
+    assert members[0]["sources"][0]["text"] == "Elongation of the flux surface."
+    assert members[0]["sources"][0]["enclosing"]["status"] == "ok"

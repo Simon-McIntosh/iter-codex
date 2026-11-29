@@ -452,3 +452,74 @@ def test_a_derived_parent_carries_its_children_as_members():
     assert [member["name"] for member in block["members"]] == ["volume_of_flux_surface"]
     assert block["members"][0]["unit"] == "m^3"
     assert "children" not in record.completeness["missing"]
+
+
+_DERIVED_TARGET = dict(
+    _TARGET,
+    # The only producer is the provenance node a composed name is written by,
+    # so the name binds no DD text of its own.
+    source_ids=["derived:elongation_of_flux_surface"],
+)
+
+_DERIVED_CHILDREN = [
+    {
+        "name": "poloidal_beta",
+        "unit": "1",
+        "description": "Ratio of plasma pressure to poloidal magnetic pressure.",
+        "physics_domain": "equilibrium",
+        "kind": "scalar",
+    }
+]
+
+_DERIVED_CHILD_SOURCES = [
+    {"name": "poloidal_beta", "source_ids": [_TARGET["source_ids"][0]]}
+]
+
+
+def _derived_parent(**kwargs):
+    return build_name_case_file(
+        "elongation_of_flux_surface",
+        gc=_FakeGraph(
+            **{
+                "CASE_FILE_TARGET": [_DERIVED_TARGET],
+                "CASE_FILE_CHILDREN": _DERIVED_CHILDREN,
+                "CASE_FILE_CHILD_SOURCES": _DERIVED_CHILD_SOURCES,
+            }
+        ),
+        compose_context=_CONTEXT,
+        family_reader=_family,
+        neighbour_reader=_neighbours,
+        locus_reader=_locus,
+        **kwargs,
+    )
+
+
+def test_a_derived_parent_is_grounded_by_its_childrens_sources():
+    """A name binding no DD text is grounded by the sources its children bind."""
+    record = _derived_parent()
+
+    # The name's own source list stays empty: the text is the children's.
+    assert record.content["sources"] == []
+    member = record.content["children"]["members"][0]
+    source = member["sources"][0]
+    assert source["id"] == _TARGET["source_ids"][0]
+    assert source["text"]
+    assert source["via"] == "poloidal_beta"
+    assert source["enclosing"]["status"] == "ok"
+    # The text arrived, so the record no longer refuses for a missing source.
+    assert "bound_source" not in record.completeness["missing"]
+    assert record.completeness["usable"] is True
+    assert "(via child poloidal_beta)" in render_case_file(record)
+
+
+def test_a_derived_parent_withholds_its_children_s_enclosing_text():
+    """Withholding the channel leaves the children's enclosing text absent."""
+    record = _derived_parent(withhold=["enclosing_structure_text"])
+
+    member = record.content["children"]["members"][0]
+    assert member["sources"][0]["enclosing"]["status"] == "absent"
+    assert any(
+        entry.startswith("enclosing_structure_text:")
+        for entry in record.completeness["missing"]
+    )
+    assert record.completeness["usable"] is False

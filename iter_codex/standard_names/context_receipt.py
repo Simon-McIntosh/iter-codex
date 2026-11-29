@@ -27,7 +27,7 @@ from typing import Any
 
 from pydantic import BaseModel, ConfigDict
 
-from iter_codex.standard_names.case_file import CaseFile
+from iter_codex.standard_names.case_file import CaseFile, child_sources
 
 logger = logging.getLogger(__name__)
 
@@ -166,25 +166,54 @@ def is_parent(content: Mapping[str, Any]) -> bool:
     return str((content.get("children") or {}).get("status") or "") == "members"
 
 
-def _source_text(content: Mapping[str, Any]) -> tuple[bool, int, str]:
+def _text_sources(content: Mapping[str, Any]) -> tuple[list[Mapping[str, Any]], str]:
+    """The sources a text channel reads, and what to call them.
+
+    A name's own bound sources are read first. A name that binds none — a
+    derived parent, whose only producer is a provenance node — is grounded by
+    its children's sources instead, which the case file carries on each child
+    it lists.
+    """
     sources = list(content.get("sources") or ())
+    if sources:
+        return sources, "source"
+    children = list(child_sources(content))
+    if children:
+        return children, "child source"
+    return [], "source"
+
+
+def _no_text_reason(content: Mapping[str, Any]) -> str:
+    """Name why no source text exists, so a listing can carry the reason."""
+    children = content.get("children") or {}
+    members = list(children.get("members") or ())
+    if children.get("status") == "members" and members:
+        return (
+            f"no source is bound to this name and none of its {len(members)} "
+            f"child name(s) binds one"
+        )
+    return "no source is bound to this name and it has no children"
+
+
+def _source_text(content: Mapping[str, Any]) -> tuple[bool, int, str]:
+    sources, label = _text_sources(content)
     if not sources:
-        return False, 0, "no source is bound to this name"
+        return False, 0, _no_text_reason(content)
     missing = [s.get("id") for s in sources if not str(s.get("text") or "").strip()]
     size = sum(len(str(s.get("text") or "")) for s in sources)
     if missing:
         return (
             False,
             size,
-            f"source text absent for {len(missing)} of {len(sources)} source(s)",
+            f"{label} text absent for {len(missing)} of {len(sources)} {label}(s)",
         )
-    return True, size, f"{len(sources)} source(s) with text"
+    return True, size, f"{len(sources)} {label}(s) with text"
 
 
 def _enclosing_text(content: Mapping[str, Any]) -> tuple[bool, int, str]:
-    sources = list(content.get("sources") or ())
+    sources, label = _text_sources(content)
     if not sources:
-        return False, 0, "no source is bound to this name"
+        return False, 0, _no_text_reason(content)
     absent = [
         s.get("id")
         for s in sources
@@ -197,9 +226,9 @@ def _enclosing_text(content: Mapping[str, Any]) -> tuple[bool, int, str]:
         return (
             False,
             size,
-            f"enclosing text absent for {len(absent)} of {len(sources)} source(s)",
+            f"enclosing text absent for {len(absent)} of {len(sources)} {label}(s)",
         )
-    return True, size, f"enclosing structures present for {len(sources)} source(s)"
+    return True, size, f"enclosing structures present for {len(sources)} {label}(s)"
 
 
 def _unit(content: Mapping[str, Any]) -> tuple[bool, int, str]:
@@ -537,6 +566,23 @@ def _shared_context() -> dict[str, Any]:
         return {}
 
 
+def _child_rows(children: Any) -> list[dict[str, Any]]:
+    """Each child as a row carrying the sources that ground it.
+
+    A prompt context may list a child by name alone or as the row a stage
+    already prepared. Both are accepted, and a row's sources are kept so a
+    parent that binds no source of its own still carries its children's text
+    into the prompt and into the receipt.
+    """
+    rows: list[dict[str, Any]] = []
+    for child in children or ():
+        row = dict(child) if isinstance(child, Mapping) else {"name": str(child)}
+        row["name"] = str(row.get("name") or row.get("id") or "")
+        row["sources"] = [dict(source) for source in row.get("sources") or ()]
+        rows.append(row)
+    return rows
+
+
 def _name_context(content: Mapping[str, Any]) -> dict[str, Any]:
     """The per-name half of a stage's prompt context, from a case file.
 
@@ -559,6 +605,7 @@ def _name_context(content: Mapping[str, Any]) -> dict[str, Any]:
     members = list(family.get("members") or ())
     neighbours = dict(content.get("neighbours") or {})
     children = list((content.get("children") or {}).get("members") or ())
+    child_rows = _child_rows(children)
     grammar = dict(content.get("grammar") or {})
     name = incumbent.get("name") or target.get("id") or ""
     enclosing = [
@@ -581,7 +628,7 @@ def _name_context(content: Mapping[str, Any]) -> dict[str, Any]:
             str(source.get("text") or "") for source in sources
         ),
         "dd_units": unit,
-        "derived_children": [str(child.get("name") or "") for child in children],
+        "derived_children": child_rows,
     }
     sibling_family = {
         "parent": family.get("parent"),
@@ -690,7 +737,7 @@ def _name_context(content: Mapping[str, Any]) -> dict[str, Any]:
         # module inventing a diagnostic the stage did not have.
         "diagnostics": [],
         "anc": enclosing,
-        "children": [str(child.get("name") or "") for child in children],
+        "children": child_rows,
         "sib": [str(member.get("name") or "") for member in members],
         "cl": [str(member.get("name") or "") for member in members],
         "sibling_family": sibling_family,
@@ -863,6 +910,7 @@ def content_from_prompt_context(
         or ()
     )
     dd_text = str(item.get("dd_description") or "")
+    bound = bool(dd_text.strip()) or bool(item.get("source_paths"))
     source = {
         "id": name,
         "exists": bool(dd_text),
@@ -898,10 +946,11 @@ def content_from_prompt_context(
     grammar_block = context.get("grammar")
     vocabulary_sections = list(context.get("vocabulary_sections") or ())
     children = list(item.get("derived_children") or context.get("children") or ())
+    child_rows = _child_rows(children)
     return {
         "target": {"id": name, "kind": item.get("kind")},
         "incumbent": item or None,
-        "sources": [source] if name else [],
+        "sources": [source] if name and bound else [],
         "family": {
             "status": "members" if siblings else "none",
             "statement": (f"{len(siblings)} sibling(s)" if siblings else "no family"),
@@ -932,7 +981,7 @@ def content_from_prompt_context(
             "statement": (
                 f"{len(children)} child name(s)" if children else "no child name"
             ),
-            "members": [{"name": str(child)} for child in children],
+            "members": child_rows,
         },
         "producer": {
             "status": "dd" if dd_text else ("derived" if name else "none"),

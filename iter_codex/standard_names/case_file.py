@@ -162,6 +162,18 @@ RETURN child.id AS name,
 ORDER BY child.id
 """
 
+_CHILD_SOURCE_QUERY = (
+    """
+// CASE_FILE_CHILD_SOURCES
+MATCH (child:StandardName)-[:HAS_PARENT]->(sn:StandardName {id: $id})
+WHERE NOT coalesce(child.name_stage, '') IN ['superseded', 'exhausted', 'contested']
+RETURN child.id AS name, """
+    + source_paths_projection("child")
+    + """ AS source_ids
+ORDER BY child.id
+"""
+)
+
 
 class CaseFile(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -211,6 +223,23 @@ def estimate_tokens(text: str) -> int:
 # ---------------------------------------------------------------------------
 
 
+def child_sources(content: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Return the DD sources a derived parent's children bring.
+
+    A name whose only producer is a derived node binds no DD text of its own;
+    the text that grounds it is the children's. The list is empty for a name
+    that is not a parent, and for a parent whose children bind no DD source.
+    """
+    children = content.get("children") or {}
+    if children.get("status") != "members":
+        return []
+    return [
+        dict(source)
+        for member in children.get("members") or ()
+        for source in member.get("sources") or ()
+    ]
+
+
 def completeness_verdict(content: Mapping[str, Any]) -> dict[str, Any]:
     """Judge one case file's content, naming every channel that is missing.
 
@@ -244,7 +273,9 @@ def completeness_verdict(content: Mapping[str, Any]) -> dict[str, Any]:
 
     sources = list(content.get("sources") or ())
     if kind == "name" and not sources:
-        missing.append("bound_source")
+        sources = child_sources(content)
+        if not sources:
+            missing.append("bound_source")
     if kind == "source" and not sources:
         missing.append("sources")
 
@@ -315,8 +346,10 @@ def completeness_verdict(content: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def _render_source(source: Mapping[str, Any], lines: list[str]) -> None:
+    via = source.get("via")
     lines.append(
-        f"  source {source.get('id')}: unit="
+        f"  source {source.get('id')}"
+        f"{f' (via child {via})' if via else ''}: unit="
         f"{source.get('unit') or '(none declared)'} ndim={source.get('ndim')} "
         f"coordinates={list(source.get('coordinates') or ())}"
     )
@@ -421,6 +454,20 @@ def render_case_file(record: CaseFile | Mapping[str, Any]) -> str:
         lines.append(f"  {channel}: {block.get('statement') or '(not assembled)'}")
         for entry in block.get("entries") or ():
             lines.append(f"    {json.dumps(entry, ensure_ascii=False, sort_keys=True)}")
+
+    children = content.get("children") or {}
+    if children.get("members") or children.get("statement"):
+        lines.append("")
+        lines.append("Children (the instances a derived parent abstracts over):")
+        lines.append(f"  {children.get('statement') or '(not assembled)'}")
+        for member in children.get("members") or ():
+            lines.append(
+                f"  {member.get('name')}: "
+                f"{member.get('description') or '(no definition)'} "
+                f"[{member.get('unit') or 'no unit declared'}]"
+            )
+            for source in member.get("sources") or ():
+                _render_source(source, lines)
 
     verdict = completeness_verdict(content)
     lines.append("")
@@ -639,7 +686,16 @@ def _read_sources(
     reader: _Reader,
     paths: Sequence[str],
     withheld: Sequence[str],
+    *,
+    via: Mapping[str, str] | None = None,
 ) -> list[dict[str, Any]]:
+    """Read each path's text, declared unit and enclosing chain.
+
+    ``via`` maps a path to the child name it was gathered through, which marks
+    a source read on a derived parent's behalf rather than one bound to the
+    target itself. An unmarked source carries no ``via`` key, so a record whose
+    text came from the ordinary producer edges digests as it always did.
+    """
     wanted = list(paths)
     if not wanted:
         return []
@@ -658,25 +714,26 @@ def _read_sources(
     sources: list[dict[str, Any]] = []
     for path in wanted:
         row = texts.get(path) or {}
-        sources.append(
-            {
-                "id": f"dd:{path}",
-                "exists": bool(row.get("exists")),
-                "text": "" if "source_text" in withheld else _source_text(row),
-                "unit": _plain(row.get("unit")) or None,
-                "ndim": _plain(row.get("ndim")),
-                "data_type": _plain(row.get("data_type")),
-                "coordinates": [
-                    _plain(coordinate) for coordinate in row.get("coordinates") or ()
-                ],
-                "enclosing": _enclosing_block(
-                    path,
-                    chains.get(path) or [],
-                    roots.get(path) or [],
-                    withheld="enclosing_structure_text" in withheld,
-                ),
-            }
-        )
+        source: dict[str, Any] = {
+            "id": f"dd:{path}",
+            "exists": bool(row.get("exists")),
+            "text": "" if "source_text" in withheld else _source_text(row),
+            "unit": _plain(row.get("unit")) or None,
+            "ndim": _plain(row.get("ndim")),
+            "data_type": _plain(row.get("data_type")),
+            "coordinates": [
+                _plain(coordinate) for coordinate in row.get("coordinates") or ()
+            ],
+            "enclosing": _enclosing_block(
+                path,
+                chains.get(path) or [],
+                roots.get(path) or [],
+                withheld="enclosing_structure_text" in withheld,
+            ),
+        }
+        if via and path in via:
+            source["via"] = via[path]
+        sources.append(source)
     return sources
 
 
@@ -1148,8 +1205,18 @@ def _children_block(
     name: str | None,
     reader: _Reader | None,
     withheld: Sequence[str],
+    *,
+    read_sources: bool = False,
 ) -> dict[str, Any]:
-    """Read the live children a derived parent abstracts over."""
+    """Read the live children a derived parent abstracts over.
+
+    ``read_sources`` attaches each child's DD sources with their text and
+    enclosing structures, which is the text that grounds a derived parent: a
+    name whose only producer is a derived node binds no DD text of its own, and
+    the quantity it abstracts over is attested by the children's sources. The
+    read is asked for only when the target has no DD source, so a name that
+    binds its own text carries its children as names and no more.
+    """
     if "children" in withheld:
         return _withheld_answer("the children")
     if not name:
@@ -1175,6 +1242,8 @@ def _children_block(
         }
         for row in rows
     ]
+    if read_sources and members:
+        _attach_child_sources(reader, name, members, withheld)
     if members:
         return {
             "status": "members",
@@ -1186,6 +1255,29 @@ def _children_block(
         "statement": "no live child name points at this name",
         "members": [],
     }
+
+
+def _attach_child_sources(
+    reader: _Reader,
+    name: str,
+    members: list[dict[str, Any]],
+    withheld: Sequence[str],
+) -> None:
+    """Read every child's DD sources once and hand each child its own.
+
+    One read serves the whole family: the paths are unioned, so two children
+    bound to the same source still cost one text and one chain query.
+    """
+    origin: dict[str, str] = {}
+    for row in reader.query(_CHILD_SOURCE_QUERY, id=name):
+        child = str(row.get("name") or "")
+        for path in _bound_paths(row.get("source_ids") or ()):
+            origin.setdefault(path, child)
+    read: dict[str, list[dict[str, Any]]] = {}
+    for source in _read_sources(reader, sorted(origin), withheld, via=origin):
+        read.setdefault(origin[str(source["id"])[3:]], []).append(dict(source))
+    for member in members:
+        member["sources"] = read.get(str(member.get("name") or ""), [])
 
 
 def _open_client(gc: Any) -> tuple[Any, bool]:
@@ -1357,7 +1449,7 @@ def build_name_case_file(
             family=family,
             neighbours=neighbours,
             grammar=grammar,
-            children=_children_block(name, reader, withheld),
+            children=_children_block(name, reader, withheld, read_sources=not paths),
             producer=(
                 _withheld_answer("the producer")
                 if "producer" in withheld
