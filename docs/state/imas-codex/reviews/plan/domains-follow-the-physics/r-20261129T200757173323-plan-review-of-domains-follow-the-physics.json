@@ -1,0 +1,68 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-29T20:17:09.818Z",
+  "dispatched_at": "2026-11-29T20:08:28Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/domains-follow-the-physics.html:49",
+      "id": "done_when-1",
+      "reason": "a worker on \u00a71 either fails its own done-when or edits the IDS map outside \u00a71's stated remit, and the circular dependency means the plan as written can never reach \u00a71 complete on its own terms.",
+      "text": "the \"search of codex's definitions ... finds none of the three removed values\" arm cannot be satisfied by \u00a71 as written: iter_codex/definitions/physics/ids_domains.json (physically under definitions) carries 4 core_plasma_physics and 4 computational_workflow mappings, while \u00a71's prose at :45 assigns that table to \u00a73, and s3 depends-on [s1, s2], so the section that would clear the search hit depends on the section whose done-when the hit fails.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/domains-follow-the-physics.html:52",
+      "id": "reasoning-1",
+      "reason": "the done-when measures the sibling checkout's revision while claiming to measure the pin, so it can pass while the candidate is untested and can never show the release candidate is what supplies the 30 values; the endpoint needs a check that reads the resolved distribution and its path.",
+      "text": "\"Both imas-codex pins name the release candidate ... An environment synced from them reports the 30 values\" is contradicted by [tool.uv.sources] at pyproject.toml:1246, which resolves imas-standard-names from the editable sibling checkout ../imas-standard-names; uv takes the path source over the version requirement, so bumping the two pins to a candidate does not change what a synced environment imports, and the stated result would be produced by the checkout rather than by the pin.",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/domains-follow-the-physics.html:24",
+      "id": "wiring-1",
+      "reason": "batch dispatch is the house rule, so both nodes would be queued for the same graph and the first to run would invalidate the other's read-back and digest comparison; the plan must declare the exclusion, either as s4 depends-on s3 or as a recorded serialization.",
+      "text": "s4 declares depends-on [s1] only, so once s1 lands both s3 (path-domain rerun) and s4 (1,042 name writes) are implementable together, yet \u00a73's done-when at :95 and \u00a74's at :128 each require that no other graph writer runs at the same time; the plan's own declarations release the two writers concurrently.",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/domains-follow-the-physics.html:23",
+      "id": "wiring-2",
+      "reason": "the worker would either pick a scope the lead has not ruled or stall, and the elevated-risk graph write would be attempted on a guess the review exists to prevent; s3 should be declared as awaiting the ruling, or s2's completion should carry the ruling as part of its done-when.",
+      "text": "s3 is declared implementable, but its prose at :79 says it \"runs only once the lead has ruled on \u00a72's recommendation, and that ruling is recorded here\"; the lead's decision (full rerun versus moving only the eight removed-value paths) is a dependency the DAG does not carry, so a batch dispatch after s2 lands launches a worker whose write scope is undecided.",
+      "type": "wiring",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "f7ec45c23a1f60bdd4b9eeab9fb587bca34722e4",
+  "plan_fingerprint": "e019757f8c78df2a473cb2d15902ac254282fa356b42f0788a0f79574235e9f8",
+  "plan_slug": "domains-follow-the-physics",
+  "plan_version": 9,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261129T200757173323-plan-review-of-domains-follow-the-physics",
+  "reviewed_blob_sha": "ecbce1b6a51f242d5ad636f8d4cc6ae0df9a343d",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 imas-standard-names:physics-domain-vocabulary#s1 and #s2 exist, sn-audited-group-release#s6 exists and descopes into domains-follow-the-physics#s4, transport-physics-placement.json exists and its per-domain counts (587/310/103/18/12/4/4/4, total 1042) match the plan's table exactly, and both imas-codex pins exist at pyproject.toml:18 and :185.",
+    "done_when": "a finding \u2014 s1's \"search of codex's definitions finds none of the three removed values\" cannot pass while the IDS-to-domain table under iter_codex/definitions/physics still carries core_plasma_physics (4) and computational_workflow (4), and s1's own prose assigns that table to \u00a73, which depends on \u00a71. s2's control is a positive control rather than a negative one, but its independent-second-statement equality can fail, so s2 alone is not a finding.",
+    "evidence_paths": "pass \u2014 \u00a72 and \u00a73 commit their evidence under docs/evidence/fragments/domains-follow-the-physics/, which is durable and already carries the placement file; no scratchpad or node-local path is named.",
+    "naming": "pass \u2014 the plan text names no symbol, file or code path that would carry a plan label into source, and no section carries changelog prose into code.",
+    "reasoning": "a finding \u2014 \u00a71 claims that naming the release candidate in both imas-codex pins makes a synced environment report the 30 values, but [tool.uv.sources] at pyproject.toml:1246 overrides that pin with an editable sibling path, so the check cannot show the pinned candidate is what supplies the vocabulary.",
+    "single_goal": "pass \u2014 each section names one deliverable: \u00a71 codex definitions on the ruled vocabulary, \u00a72 a path-domain census with a recommendation, \u00a73 the rerun of the domain step, \u00a74 the 1,042-name placement.",
+    "wiring": "a finding \u2014 s4 depends on s1 alone, so it releases in parallel with s3 although both sections require that no other graph writer runs concurrently; and s3 is declared implementable although its scope (full rerun versus the eight removed-value paths) is undecided until the lead rules on \u00a72's recommendation, a gate the DAG does not carry."
+  },
+  "section_digests": {
+    "_document": "fa2f9090d76762ecd61ca246d3f33c8be8495d73bf5b2dde1c82398e2e7d472d",
+    "s1": "e3aad0158b4e5f602f8c9faa3d2f740fda220918fc0b3046fba457dc6451ea75",
+    "s2": "def827d137598139dd452de42919dcf164d2ef98c420bbd3b97a3c82d36bdece",
+    "s3": "924c6e5e7d802485b3e240d8f926888433a44d8c5511567a5b48fbd983d322c1",
+    "s4": "1bff552efd7e0fd43dbf40217a359623e3c4a66db329196d973b07ec12b9af4f"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T20:16:06.548780+00:00",
+  "total": null
+}
