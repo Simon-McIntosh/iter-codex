@@ -1,0 +1,56 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "Derived from the reviewed run's own arms: baseline_suite (31e5fd71c, 99 failed) and after_suite (1c5adfe69, 99 failed) share the same failing ids, so set(after) - set(baseline) is empty and set(baseline) - set(after) is empty; the log tails are EXIT=1 and each carries 99 FAILED lines. tests/standard_names/test_source_reads.py::test_every_touch_of_the_copied_list_is_classified, the prior added id, is absent from the after arm and green in gate/fix-focus.log.",
+  "call_sites": "iter_codex/standard_names/families.py:fetch_parent_family, iter_codex/standard_names/families.py:fetch_parent_families, iter_codex/standard_names/family_consistency.py:family_members, iter_codex/standard_names/family_consistency.py:read_family, iter_codex/standard_names/family_consistency.py:group_families, docs/evidence/fragments/sn-case-file-generation/family-consistency.py",
+  "call_sites_note": "git grep at 1c5adfe693 finds the two fetch functions called only by family_consistency.family_members/read_family/group_families, and the pass itself is driven by the committed evidence generator; no CLI or pipeline path imports family_consistency, so the change is inert outside those readers.",
+  "completed_at": "2026-11-29T14:38:32.687Z",
+  "dispatched_at": "2026-11-29T14:30:02Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_source_reads.py",
+      "line": 470,
+      "severity": "non-blocking",
+      "text": "Three COPIED_LIST_SITES entries (lines 470-472, for family_consistency._members_from_rows, apply_repairs and render_family) were added to a file outside the node's declared write paths; the entries are needed to keep test_every_touch_of_the_copied_list_is_classified honest, but a scope audit keyed on the declared paths alone reads the edit as a breach."
+    },
+    {
+      "file": "iter_codex/standard_names/families.py",
+      "line": 1441,
+      "severity": "non-blocking",
+      "text": "The gained commit fixes the static routing of the source read but still adds no test that executes the HAS_PARENT query, so fetch_parent_family's graph read can regress without reddening any test beyond the static package_touches scan; this leaves the prior review's durability finding (family_consistency.py:2400) partly open."
+    }
+  ],
+  "justifications": {
+    "durability": "test_every_touch_of_the_copied_list_is_classified reddens on the very regression it guards: reverting families.py to `coalesce(child.source_paths, [])` produces `child.source_paths`, which _QUALIFIED_REFERENCE matches and package_touches adds to the `unlisted` set asserted empty at tests/standard_names/test_source_reads.py:747-753; the `stale` arm at :755-760 reddens if a registered family_consistency touch disappears.",
+    "evidence": "tests/standard_names/test_source_reads.py::test_every_touch_of_the_copied_list_is_classified was the one added failing id at the prior review's head; gate/fix-focus.log records 61 passed EXIT-not-appended but the manifest's tests line records EXIT=0, and the full-suite arms hold at 99 failed both sides (0 added, 0 fixed) with EXIT=1 each.",
+    "fit": "The two query constants become f-strings interpolating source_paths_projection, the same form used across iter_codex/standard_names/search.py:258 and iter_codex/standard_names/context.py:1058, and the new import is a plain module-level import with no plan label or version name.",
+    "goal_fidelity": "The gained commit 1c5adfe693 routes both parent-family queries through the shared projection at iter_codex/standard_names/families.py:1411 and :1431, so a member's sources come from the PRODUCED_NAME edges rather than the copied list, exactly what its subject and body state.",
+    "reuse": "The change extends the one owner of the capability, iter_codex/standard_names/source_reads.py:28 source_paths_projection, and adds no second enumeration of the producer-edge read; the search over iter_codex/standard_names found that projection already used by search.py, context.py, promote.py, catalog_import.py and others.",
+    "scope_discipline": "iter_codex/standard_names/families.py is a declared write path, but the three COPIED_LIST_SITES entries at tests/standard_names/test_source_reads.py:470-472 sit outside the declared set; the edit is minimal and needed to keep the guard honest, yet a declared-path audit reads it as a breach."
+  },
+  "notes": "The gained commit is one commit, 1c5adfe693, and resolves the failing id the prior review left open by routing the copied-list read through the owner. The manifest's gate/fix-focus.log does not append an EXIT= line, though its summary line reads '61 passed ... in 11.93s'; the authoritative arms (baseline_suite/after_suite) both end with EXIT=1 and carry 99 FAILED lines each, which is where added_failure_count is read. Durability was confirmed by reading package_touches (tests/standard_names/test_source_reads.py:714-728) and _QUALIFIED_REFERENCE (:666) against both the pre-fix and post-fix query text under git show, not by modifying the node.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261129T142932545792-review-of-family-consistency-1c5adfe69323",
+  "reviewed_base_sha": "71d7c435cd66649a6c200e258af07a1287e65073",
+  "reviewed_head_sha": "1c5adfe6932344b5a92e8a7e85ed21c2fbae28b4",
+  "reviewed_run_id": "r-20261122T184543879763-family-consistency",
+  "scores": {
+    "durability": 18,
+    "evidence": 18,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T14:38:54.213613+00:00",
+  "total": 108,
+  "verdicts": {
+    "diff": "Read the single gained commit 71d7c435..1c5adfe693: iter_codex/standard_names/families.py (+10/-6) swaps the two query projections for the owner expression and adds its import; tests/standard_names/test_source_reads.py (+3) adds three COPIED_LIST_SITES runtime entries; nothing else changed.",
+    "done_when": "The section done_when demands a one-pass family reader with five fixed classes, proposed repairs, typed unresolved reasons, planted controls and a blind 20-family adjudication; the gained commit's own gate is the focused source-reads and family-consistency test run (gate/fix-focus.log: 61 passed) plus the whole-suite delta recorded at after_suite 99 failed vs baseline 99 failed (0 added, 0 fixed, both EXIT=1).",
+    "goal": "The source node record exposes no separate goal key, so the gain is judged against the gained commit's own stated goal; iter_codex/standard_names/families.py:1411 and :1431 replace the copied-list projection with source_paths_projection(\"child\"), and the five in-memory touches it left behind are registered at tests/standard_names/test_source_reads.py:470-472.",
+    "manifest": "Read; it records status complete, the after_suite at 1c5adfe69 (99 failed, 0 added, 0 fixed), the check-at-1c5adfe69 log EXIT=0, and states the fix routes the two queries through source_paths_projection and registers the three in-memory touches as runtime.",
+    "write_paths": "iter_codex/standard_names/families.py is declared; tests/standard_names/test_source_reads.py is outside the declared set, which the dispatch already flags, and the diff there is exactly the three role entries the guard requires."
+  }
+}
