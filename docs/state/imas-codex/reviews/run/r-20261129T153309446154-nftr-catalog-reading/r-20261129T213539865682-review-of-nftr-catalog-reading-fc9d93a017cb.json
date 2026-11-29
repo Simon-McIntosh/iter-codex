@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-11-29T21:48:36.954Z",
+  "dispatched_at": "2026-11-29T21:36:48Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/catalog-reading.py",
+      "line": 427,
+      "severity": "non-blocking",
+      "text": "docs/evidence/fragments/names-follow-the-rules/catalog-reading.py:427 non-blocking: `if log.exists():` wraps the whole arm-validation block, so when a suite log is absent the check reports no problem and a committed report passes `--check` away from the run directory without verifying any arm."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/catalog-reading.py",
+      "line": 699,
+      "severity": "non-blocking",
+      "text": "docs/evidence/fragments/names-follow-the-rules/catalog-reading.py:699 non-blocking: the disagreement note is spliced as '...the extra reader findings is {note}', so the committed page renders 'findings is six of the seven are species ion densities...', an ungrammatical sentence in the deliverable."
+    },
+    {
+      "file": "tests/standard_names/test_naming_rule_reading.py",
+      "line": 264,
+      "severity": "non-blocking",
+      "text": "tests/standard_names/test_naming_rule_reading.py:264 non-blocking: the increment deleted the as_dict serialization assertion (still passing at head) while leaving the tautological set-membership assertion the prior review flagged; the commit body describes removing a tautology but removed the only as_dict check instead."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the reviewed increment carries the \u00a72 node's goal (read every live standard name against the seven rules at one recorded version, three results, committed counts) further by re-scoring the hand sample against the coordinating session's committed blind read and recording the suite arms; docs/evidence/fragments/names-follow-the-rules/catalog-reading.json reads 3149 names at version 2.0 into 2850 conform, 289 break and 10 edge cases.\nVERDICT done_when: every clause is present in catalog-reading.json \u2014 counts_by_result, counts_by_rule (each name carries rules_version 2.0), controls (16/17 real defects flagged, 0/13 not-defects, both within the \u226515 and \u22642 bounds), hand_sample 79/100 with Wilson 95% [0.700,0.858] attributable to the coordinating session, edge cases listed, spend USD 0.00 of a USD 10 ceiling, graph_write false \u2014 and I re-derived the counts and sample from the run-directory snapshot with `--check --rows` (EXIT=0).\nVERDICT write_paths: the two declared paths name docs/evidence/fragments/names-follow-the-rules/nftr-catalog-reading.html and the figure directory; the increment wrote docs/evidence/fragments/names-follow-the-rules/catalog-reading.{html,json,py} (the plan's \u00a72 named artifact), iter_codex/standard_names/audits.py (required by the brief) and tests/standard_names/test_naming_rule_reading.py, so five paths sit outside the literal declaration while staying inside the section's expected scope.\nVERDICT manifest: read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T153309446154-nftr-catalog-reading/manifest.md; it records status complete, the 21-passed focused gate, both suite arms from one Slurm job (1349289: base e742ac33 99 failed/8929 passed, head 1e851ee9 99 failed/8951 passed, zero added ids), the snapshot at live-names.jsonl, and spend USD 0.00 of 10.\nVERDICT diff: read commits fa11397af, 1e851ee9e, 20a0b9343 and fc9d93a0 against 37fa7982; the increment scores the hand sample against the coordinator's committed blind read (79/100), narrows the owner rule so only a gas flow naming no owner stays an edge case, re-runs the read to 2850/289/10, redraws the figure from the report, renders the two suite arms with a log-checking guard, and removes one assertion from the rule-finding test; all six changed paths serve the goal.\nCALL_SITES: iter_codex/standard_names/worker_tasks/worker_compose_batches.py:1071, iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:1386\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/names-follow-the-rules/catalog-reading.json hand_sample.read_by now names the coordinating session and the source/recorded agreement are cross-checked, which is the done_when clause the prior increment supported with the worker's own read.\nSCORE evidence: 19\nJUSTIFICATION evidence: `catalog-reading.py --check --rows live-names.jsonl` regenerated the committed counts and sample (EXIT=0), the recorded sha256 of the hand-read and agreement files match the committed files, and I recomputed the suite delta from baseline-suite.log and after-suite.log as 0 added; one mark off because catalog-reading.py:427 skips arm validation when a log is absent.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: every changed path serves \u00a72, but the node's declared write paths named nftr-catalog-reading.html while the plan names catalog-reading.html/.json, so the diff reads as outside the declaration on five paths though inside the section's expected scope.\nSCORE durability: 15\nJUSTIFICATION durability: tests/standard_names/test_naming_rule_reading.py:95 reddens when the owner condition is reverted to the old `if \"gas_flow\" in name` (verified FAILED in a scratch copy), but the new read_by and suite-arm guards at catalog-reading.py:389 and :427 have no test that drives them red, and the increment deleted the as_dict assertion at test_naming_rule_reading.py:265 while leaving the tautological set-membership assertion the prior review flagged.\nSCORE fit: 17\nJUSTIFICATION fit: the commits follow conventional subject-and-body form with no plan identifiers or attribution, and the added `_worker_read`/`_suite_html` follow the surrounding `_finding_rows`/`render_html` idiom in catalog-reading.py; one malformed generated sentence at catalog-reading.py:699 is the only blemish.\nSCORE reuse: 17\nJUSTIFICATION reuse: the increment adds only node-specific helpers (_worker_read, _suite_html) with no repository owner for suite-arm rendering; the local `wilson` in catalog-reading.py predates this increment and duplicates iter_codex/standard_names/benchmark.py:2372 wilson_interval, already recorded by the prior review rather than newly forked here.\nFINDING docs/evidence/fragments/names-follow-the-rules/catalog-reading.py:427 non-blocking: `if log.exists():` wraps the whole arm-validation block, so when a suite log is absent the check reports no problem and a committed report passes `--check` away from the run directory without verifying any arm, which is exactly the evidence the suite section claims.\nFINDING docs/evidence/fragments/names-follow-the-rules/catalog-reading.py:699 non-blocking: the disagreement note is spliced as \"...the extra reader findings is {note}\", so the committed page renders \"findings is six of the seven are species ion densities...\" \u2014 an ungrammatical sentence in the deliverable.\nFINDING tests/standard_names/test_naming_rule_reading.py:264 non-blocking: the increment deleted the `read.as_dict()[\"findings\"][0][\"rule\"] in audits.NAMING_RULES` assertion (verified it still passed at head), which was the only check of as_dict serialization, while leaving the `(rule, finding.verdict, finding.evidence) in { ... for item in read.findings }` assertion that the prior review already found tautological; the commit body describes removing a tautology but removed the serialization check instead.",
+  "review_run_id": "r-20261129T213539865682-review-of-nftr-catalog-reading-fc9d93a017cb",
+  "reviewed_base_sha": "37fa79821ce52a702e9a763d1f9cc35b7fcb3cd6",
+  "reviewed_commits": [
+    "fa11397af7dac0003409869dcaca0bb8f5cc2a95",
+    "1e851ee9e6a3d28e7fcc85be7c7517c3d05e9f6c",
+    "20a0b9343b643f07e1f410fd5f126b2953cad8e3",
+    "fc9d93a017cbb7bd834e691888bd0098995a2f7d"
+  ],
+  "reviewed_head_sha": "fc9d93a017cbb7bd834e691888bd0098995a2f7d",
+  "reviewed_run_id": "r-20261129T153309446154-nftr-catalog-reading",
+  "scores": {
+    "durability": 15,
+    "evidence": 19,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 17,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T21:56:09.445316+00:00",
+  "total": 102
+}
