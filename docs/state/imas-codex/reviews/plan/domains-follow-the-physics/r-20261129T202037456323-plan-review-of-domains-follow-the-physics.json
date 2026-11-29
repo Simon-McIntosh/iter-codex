@@ -1,0 +1,44 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-29T20:31:24.359Z",
+  "dispatched_at": "2026-11-29T20:21:12Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/domains-follow-the-physics.html:49",
+      "id": "done_when-1",
+      "reason": "this is the same circularity the previous round raised for the data file, only partially closed; the plan must exclude the IDS-map/DD-path-domain test files from \u00a71's search (or route them to \u00a73) or a \u00a71 worker either fails its own done-when or edits tests outside its remit and turns them red.",
+      "text": "\u00a71's search over \"codex's definitions, prompts, package code and tests\" finds removed values in test files it cannot legitimately clear: `tests/core/test_ids_domain_map.py` pins the shipped `ids_domains.json` as a literal table (core_instant_changes/core_profiles/plasma_profiles/radiation \u2192 `core_plasma_physics`, amns_data \u2192 `computational_workflow`), and `tests/graph/test_refresh_physics_domains.py, tests/graph/test_dd_path_domain_upsert.py, tests/graph/test_dd_domain_classifier.py` carry the same values as fixtures; \u00a71's exclusion covers only the IDS-to-domain data file (which the \u00a71 brief assigns to \u00a73), not the tests that read it, so editing those tests to ruled values before \u00a73 changes the map makes them fail \u2014 the search is unsatisfiable at \u00a71 completion",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "64c5df366db9ddd2ed6cd862cc47e3e3504a77f5",
+  "plan_fingerprint": "43391d00760343bd7182395b192f52ebd58fdcca0b2c901ecbb7e985e064ff43",
+  "plan_slug": "domains-follow-the-physics",
+  "plan_version": 12,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261129T202037456323-plan-review-of-domains-follow-the-physics",
+  "reviewed_blob_sha": "75578aa3c264424396852006336078207e1162de",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `docs/evidence/fragments/domains-follow-the-physics/transport-physics-placement.json` resolves and its `total` is 1042 with per-domain counts matching \u00a74's table exactly (587/310/103/18/12/4/4/4); `sn-audited-group-release#s6` resolves; the sibling `physics-domain-vocabulary` \u00a71/\u00a72 resolve in project `imas-standard-names`; the not-yet-written `.html`/`.json` `.html` outputs are deliverables, not stale anchors.",
+    "done_when": "a finding \u2014 \u00a71's search bullet (docs/plans/domains-follow-the-physics.html:49) requires no removed value in `tests`, but the IDS-map tests pin the shipped `ids_domains.json` that \u00a71 excludes and \u00a73 owns, so the search cannot be cleared at \u00a71 completion.",
+    "evidence_paths": "pass \u2014 every section commits to `docs/evidence/fragments/domains-follow-the-physics/` (review/rerun/name-placement `.html` and `.json`), all durable repo paths; \u00a72's positive control and \u00a73's rerun are read from the live graph in one run.",
+    "naming": "pass \u2014 the plan text names vocabulary values and evidence paths only; it carries no code symbol, plan label, ticket number or version tag, and no changelog prose (the \u00a74 descope sentence states the mechanism, not a tracker entry).",
+    "reasoning": "pass \u2014 the three checks hold: \u00a71's \"IDS-to-domain table written by a model run\" matches `ids_domains.json` carrying 4 `core_plasma_physics` and 4 `computational_workflow` with no generator in the package; \u00a72's \"most paths carry a domain, infrastructure paths without\" matches the live graph (53,705 with a domain vs 7,661 without); every section's endpoint is reachable (live counts confirm it \u2014 see below), and none prescribes a code path, formula or function.",
+    "single_goal": "pass \u2014 each of the four sections names one deliverable state (codex definitions on the ruled vocabulary; a path-domain census; the path-domain rerun; names placed by physics).",
+    "wiring": "pass \u2014 every depends-on in the meta resolves: s1 waits on `imas-standard-names:physics-domain-vocabulary#s1`/`#s2` (a plan that exists, docs-project `imas-standard-names`, both sections implementable), s2\u2192s1, s3\u2192[s1,s2], s4\u2192[s1,s3], so the two exclusive graph writers (\u00a73 and \u00a74) are now serialised; s4's `data-links` to `sn-audited-group-release#s6` resolves, and that section is present and `descoped` with a descope-reason pointing back to \u00a74."
+  },
+  "section_digests": {
+    "_document": "fa2f9090d76762ecd61ca246d3f33c8be8495d73bf5b2dde1c82398e2e7d472d",
+    "s1": "1db1b8cec96f9ce7cbd8c5bd3de90e9df72dc064c2a56efe939c57ee45438b90",
+    "s2": "def827d137598139dd452de42919dcf164d2ef98c420bbd3b97a3c82d36bdece",
+    "s3": "924c6e5e7d802485b3e240d8f926888433a44d8c5511567a5b48fbd983d322c1",
+    "s4": "5f9674cc06cd70d739206997d85e55be10703437954751d53acfce14aa5ba05c"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T20:36:35.548783+00:00",
+  "total": null
+}
