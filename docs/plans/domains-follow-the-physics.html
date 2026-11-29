@@ -21,11 +21,11 @@
 <meta name="plan-tags" content="standard-names,physics-domains">
 <meta name="plan-blocks" content="sn-audited-group-release">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;implementable&quot;}">
-<meta name="plan-section-depends-on" content="{&quot;s1&quot;:[&quot;imas-standard-names:physics-domain-vocabulary#s1&quot;,&quot;imas-standard-names:physics-domain-vocabulary#s2&quot;],&quot;s2&quot;:[&quot;domains-follow-the-physics#s1&quot;],&quot;s3&quot;:[&quot;domains-follow-the-physics#s1&quot;,&quot;domains-follow-the-physics#s2&quot;],&quot;s4&quot;:[&quot;domains-follow-the-physics#s1&quot;]}">
+<meta name="plan-section-depends-on" content="{&quot;s1&quot;:[&quot;imas-standard-names:physics-domain-vocabulary#s1&quot;,&quot;imas-standard-names:physics-domain-vocabulary#s2&quot;],&quot;s2&quot;:[&quot;domains-follow-the-physics#s1&quot;],&quot;s3&quot;:[&quot;domains-follow-the-physics#s1&quot;,&quot;domains-follow-the-physics#s2&quot;],&quot;s4&quot;:[&quot;domains-follow-the-physics#s1&quot;,&quot;domains-follow-the-physics#s3&quot;]}">
 <title>Domains Follow The Physics | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="10">
+<meta name="plan-version" content="12">
 <meta name="plan-modified" content="2026-11-29">
 </head>
 <body>
@@ -46,10 +46,10 @@
 <p><strong>Done when:</strong></p>
 <ul>
 <li>Every codex domain definition, path override, gold-set entry, prompt and test fixture names only values of the ruled vocabulary.</li>
-<li>A search of codex's definitions, prompts, package code and tests finds none of the three removed values. The vendored data-dictionary resources are excluded from the search because they are inputs.</li>
+<li>A search of codex's definitions, prompts, package code and tests finds none of the three removed values. The vendored data-dictionary resources are excluded from the search because they are inputs, and the IDS-to-domain table is excluded because §3 brings it onto the ruled values after the path domains are rerun.</li>
 <li>The domain guidance gives <code>plasma_state</code> and <code>transport</code> the scopes ruled above, with the rule that a source whose name states its origin belongs to that origin's domain.</li>
 <li>The domain precedence is an exact permutation of the 30 values. The core band's umbrella is <code>plasma_state</code>. The diagnostics band carries no umbrella, so no first-stage option names a retired value, and a quantity reaches a diagnostics domain only through that domain's own scope.</li>
-<li>Both imas-codex pins name the release candidate of <code>physics-domain-vocabulary</code> §2. An environment synced from them reports the 30 values.</li>
+<li>Both imas-codex pins name the release candidate of <code>physics-domain-vocabulary</code> §2. An environment synced from them with the project's path sources ignored reports the candidate's version, an import path outside any checkout, and the 30 values, so the result comes from the pinned release rather than from the sibling checkout.</li>
 <li>The domain-guidance test and the domain-classifier tests pass, and removing <code>plasma_state</code> from the guidance in a copy makes the guidance test fail.</li>
 <li>The whole <code>tests/standard_names</code> directory and <code>tests/graph</code> add no failure at head against base, run as one job on <code>all_debug</code>.</li>
 </ul>
