@@ -1475,3 +1475,22 @@ def load_prompt_config(name: str) -> dict:
 
     with open(config_path) as f:
         return yaml.safe_load(f)
+
+
+@lru_cache(maxsize=8)
+def load_prompt_config_cached(name: str) -> dict:
+    """Load a prompt config once per process.
+
+    The config is a build-time constant, so a stage that stamps its version on
+    every record it writes must not re-read the file per record.
+    """
+    return load_prompt_config(name)
+
+
+def composition_rules_version() -> str:
+    """Return the version of the naming-rules file the pipeline loaded.
+
+    Recorded on every name a stage writes and every review it writes, so a
+    later read can tell which rule set produced the name.
+    """
+    return str(load_prompt_config_cached("sn_composition_rules").get("version", ""))

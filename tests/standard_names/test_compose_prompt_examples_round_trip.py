@@ -182,6 +182,21 @@ _SEMANTIC_NEGATIVE_EXAMPLES = {
     ("NC-28", "plasma_current_reference_waveform"),
     ("NC-30", "emissivity_of_infrared_camera"),
     ("NC-30", "radiance_of_visible_camera"),
+    # Naming-rule incumbents: valid public-grammar names whose rejection is
+    # semantic (they break a naming rule, not the grammar).
+    ("NR-1", "accumulated_tritium_prefill_count"),
+    ("NR-1", "ethylene_source_rate"),
+    ("NR-1", "surface_temperature"),
+    ("NR-1", "hydrogen_density_at_limiter"),
+    ("NR-1", "spectral_rate_of_spectrometer_channel"),
+    ("NR-1", "decay_time_due_to_disruption"),
+    ("NR-3", "minimum_gas_flow"),
+    ("NR-5", "back_surface_neutron_flux"),
+    ("NR-5", "toroidal_parity"),
+    ("NR-5", "radius_of_poloidal_field_coil"),
+    ("NR-6", "electron_particle_flux_at_wall_due_to_pumping"),
+    ("NR-7", "accumulated_total_gas_count"),
+    ("NR-7", "accumulated_total_prefill_gas_count"),
 }
 
 

@@ -304,6 +304,7 @@ def write_standard_names(
                 sn.dd_version = coalesce(b.dd_version, sn.dd_version),
                 sn.isn_version = coalesce(b.isn_version, sn.isn_version),
                 sn.codex_version = coalesce(b.codex_version, sn.codex_version),
+                sn.rules_version = coalesce(b.rules_version, sn.rules_version),
                 sn.model = coalesce(b.model, sn.model),
                 sn.generated_at = coalesce(b.generated_at, sn.generated_at),
                 sn.review_tier = coalesce(b.review_tier, sn.review_tier),
@@ -383,6 +384,7 @@ def write_standard_names(
                     "dd_version": n.get("dd_version"),
                     "isn_version": n.get("isn_version"),
                     "codex_version": n.get("codex_version"),
+                    "rules_version": n.get("rules_version"),
                     "model": n.get("model"),
                     "generated_at": n.get("generated_at"),
                     "review_tier": n.get("review_tier"),
@@ -782,7 +784,7 @@ def write_reviews(
     ``llm_model`` (str), ``llm_at`` (str), ``llm_service`` (str).
 
     Version provenance (auto-injected if not provided):
-    ``codex_version`` (str), ``isn_version`` (str).
+    ``codex_version`` (str), ``isn_version`` (str), ``rules_version`` (str).
 
     MERGE-by-``id`` semantics make re-runs idempotent when the same
     model reviews the same name at the same timestamp.
@@ -846,9 +848,13 @@ def write_reviews(
         _codex_ver = importlib.metadata.version("iter-codex")
     except Exception:
         _codex_ver = None
+    from iter_codex.llm.prompt_loader import composition_rules_version
+
+    _rules_ver = composition_rules_version()
     for r in valid:
         r.setdefault("isn_version", _isn_ver)
         r.setdefault("codex_version", _codex_ver)
+        r.setdefault("rules_version", _rules_ver)
 
     with services.GraphClient() as gc:
         gc.query(
@@ -893,7 +899,8 @@ def write_reviews(
                 END,
                 r.llm_service = b.llm_service,
                 r.codex_version = b.codex_version,
-                r.isn_version = b.isn_version
+                r.isn_version = b.isn_version,
+                r.rules_version = b.rules_version
             WITH r, b
             MATCH (sn:StandardName {id: b.standard_name_id})
             MERGE (sn)-[:HAS_REVIEW]->(r)
@@ -957,6 +964,7 @@ def write_reviews(
                     "llm_service": r.get("llm_service"),
                     "codex_version": r.get("codex_version"),
                     "isn_version": r.get("isn_version"),
+                    "rules_version": r.get("rules_version"),
                 }
                 for r in valid
             ],
@@ -2245,11 +2253,16 @@ def persist_generated_name_winners(
     except Exception:
         _codex_ver = None
 
+    from iter_codex.llm.prompt_loader import composition_rules_version
+
+    _rules_ver = composition_rules_version()
+
     for entry in candidates:
         entry.setdefault("model", compose_model)
         entry.setdefault("dd_version", dd_version)
         entry.setdefault("isn_version", _isn_ver)
         entry.setdefault("codex_version", _codex_ver)
+        entry.setdefault("rules_version", _rules_ver)
         # validation_status is set upstream by audit logic (run_audits +
         # _is_quarantined) in the pool path or validate_worker in the
         # legacy linear path.  When neither has run (e.g. dry-run paths

@@ -105,6 +105,13 @@ when the position token itself is unregistered or the value is non-numeric.
 
 Flag and dock points whenever any segment would require an unregistered token. The base slot is itself a **controlled vocabulary** — the grammar rejects an unregistered base token (a made-up compound base does not parse), so a token cannot migrate into `physical_base` to bypass the registry; when no registered base fits, the composer must emit a `vocab_gap`.
 
+## Name-generation rules
+
+A name this review scores is judged against the same naming rules the generator
+was given. Apply them when scoring the semantic and convention dimensions.
+
+{% include "sn/_nc_rules.md" %}
+
 ## Scoring Dimensions
 
 Rate each dimension from 0 to 20. The total score is the sum (0–80).
