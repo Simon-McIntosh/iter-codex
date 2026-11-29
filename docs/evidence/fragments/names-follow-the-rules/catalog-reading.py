@@ -442,14 +442,15 @@ def render_html(document: dict) -> str:
     )
 
     figure = (
-        "docs/figures/names-follow-the-rules/nftr-catalog-reading/catalog-reading.svg"
+        "/imas-codex/figures/names-follow-the-rules/nftr-catalog-reading/"
+        "catalog-reading.svg"
     )
     return f"""<article class="evidence-fragment" id="nftr-catalog-reading">
   <header>
     <h1 id="nftr-catalog-reading-title">Every live standard name, read against the rules</h1>
     <p id="nftr-catalog-reading-meta">
       Node <code>nftr-catalog-reading</code> · plan <code>names-follow-the-rules</code>
-      section 2 · rules file at version <code>{version}</code> · {population} live
+      §2 · rules file at version <code>{version}</code> · {population} live
       names · spend USD {document["spend"]["usd"]:.2f} of a USD
       {document["spend"]["ceiling_usd"]:.0f} ceiling · no graph write.
     </p>
@@ -464,8 +465,17 @@ def render_html(document: dict) -> str:
       an edge case the rules do not settle ({pct[RESULT_EDGE]:.1f}%). Every result
       records rules version <code>{version}</code>.
     </p>
-    <img id="nftr-catalog-reading-figure" src="/{figure}"
-         alt="Counts by result and by rule across the live catalog.">
+    <figure id="nftr-catalog-reading-figure">
+      <img src="{figure}"
+           alt="Counts by result and by rule across the {population} live standard names.">
+      <figcaption>
+        Left: the three results, on a log scale so the twelve edge cases are
+        visible beside the two larger groups. Right: the names each rule breaks,
+        and the cases it leaves open. Drawn by
+        <code>docs/figures/names-follow-the-rules/nftr-catalog-reading/catalog-reading.py</code>
+        from this fragment's own JSON.
+      </figcaption>
+    </figure>
     <table id="nftr-catalog-reading-by-rule">
       <thead><tr><th>Rule</th><th>Title</th><th>Breaks</th><th>Edge cases</th></tr></thead>
       <tbody>
