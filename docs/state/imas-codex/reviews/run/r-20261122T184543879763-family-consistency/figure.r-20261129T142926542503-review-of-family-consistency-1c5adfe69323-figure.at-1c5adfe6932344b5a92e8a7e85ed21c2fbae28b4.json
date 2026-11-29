@@ -1,0 +1,39 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "A figure review runs no suite; 0 added failures and no ids.",
+  "completed_at": "2026-11-29T14:36:32.365Z",
+  "dispatched_at": "2026-11-29T14:30:28Z",
+  "figures_reviewed": [
+    "docs/figures/sn-case-file-generation/family-consistency/family-sizes.svg"
+  ],
+  "findings": [
+    {
+      "file": "docs/figures/sn-case-file-generation/family-consistency/family-sizes.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The stacked split is drawn as two states only, 'not flagged' (grey) and 'flagged' (green), so the 5 families whose outcome is 'unresolved' fall into the grey series and read as clean. At the reviewed head the evidence records 56 families with outcomes unchanged 45, proposed 1, unresolved 5 and read-no-accepted-flag 5, and because the draw tests only family['flags'] (make_family_sizes.py:62-65) the five unresolved families (current_density, electron_density, magnetic_field, radial_coordinate, safety_factor) are counted in the 55 'not flagged'. The legend wording is literally accurate and the evidence page's Result table reports 'families with an unresolved inconsistency 5', so nothing is misstated; but a reader of the figure alone takes 55 as families the pass left consistent, and the section's third state is invisible in the picture."
+    }
+  ],
+  "notes": "No blocking finding. The figure is legible, undecorated, high-contrast and free of clipped or overlapping labels, and its bar totals and legend counts reconcile exactly with the committed family record at the reviewed head, so the picture a reader sees is not drifted from the data it claims to draw. The one recorded finding is a non-blocking encoding gap: the unresolved state is reported in the page table but is not a series in the figure.",
+  "project": "imas-codex",
+  "review_method": "Judged only the rendered PNG attached to this review run (1399x720). The figure's numbers were reconciled against docs/evidence/fragments/sn-case-file-generation/family-consistency.json at the reviewed head: 23/19/6/3/4/1 sum to 56 families with exactly one flagged, in the 7-10 band, matching the drawn bars, the '3' annotation over the 7-10 stack and the legend counts 'not flagged, 55' / 'flagged, 1'. Findings are anchored to the figure's repository path; the script line cited in the finding is the drawing code the run's own diff added.",
+  "review_rubric": "figure",
+  "review_run_id": "r-20261129T142926542503-review-of-family-consistency-1c5adfe69323-figure",
+  "reviewed_base_sha": "31e5fd71c37b5cb8fb440474ce71209f1a50dc46",
+  "reviewed_head_sha": "1c5adfe6932344b5a92e8a7e85ed21c2fbae28b4",
+  "reviewed_run_id": "r-20261122T184543879763-family-consistency",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass: the near-black value annotations (#333333), the axis labels, the tick labels and the frameless legend text all read at high contrast on white; the green flagged segment (#2e8b57) is distinguishable from the grey population (#929292) both by hue and by lightness.",
+    "data_ink": "pass: solid grey and green bars carry the whole visual weight; there is no gradient, no fill band and no outline competing with the bars, and the value annotations sit 4 points above each bar top without crowding it.",
+    "decoration": "pass: no gridlines, no background fill, no shading and no styled theme; the top and right spines are removed, leaving only the left scale and the bottom band axis.",
+    "label_collision": "pass: no label is clipped at any edge (the 1399x720 render carries the full canvas and both axis labels), no two value annotations overlap, and the upper-right legend sits clear of the tallest bars and of the low 21+ bar.",
+    "legibility": "pass: at a glance the six size bands read left to right (1, 2-3, 4-6, 7-10, 11-20, 21+), each bar carries its total above it (23, 19, 6, 3, 4, 1) and the axis labels 'families' and 'members in the family' name both quantities, so a reader gets the shape of the distribution and the one large 53-member family's band immediately.",
+    "table_form": "pass: the picture is a distribution of 56 families over size bands, not a table rendered as bars; the band-and-count data would be a table only at the cost of hiding the long-tail shape the figure exists to show."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T14:36:43.168614+00:00",
+  "total": null
+}
