@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Grammar repair rules — reading the whole dictionary</title>
+<meta name="plan" content="sn-case-file-generation">
+<meta name="plan-section" content="s5">
+</head>
+<body>
+<h1>The grammar gains what the whole dictionary needs, once</h1>
+<p>Equilibrium is one physics group of twenty-nine. The grammar gaps its repair
+met are therefore a lower bound on what the dictionary needs, and a gap that
+recurs across the other groups is one the grammar must carry for the whole
+dictionary rather than patch for one group. This reading draws 200 live names
+across the other 28 groups under one recorded seed, in proportion to each
+group's size, and runs the four detection passes of the repair round over every
+one of them in reporting mode: a pass reports what it sees, and nothing is
+repaired, stored or written to the graph. The passes, their prompts, and the
+context each pass may read are the ones the repair round committed, loaded from
+that file rather than restated, so a flag here means the same thing it meant
+there.</p>
+
+<h2 id="grammar-repair-rules-sample">What was read</h2>
+<p>Seed <code>20261130</code>. The live catalog holds 3149 names across all 29
+groups; 2928 of them are outside equilibrium, and 200 were drawn from those in
+proportion to group size with every group guaranteed one seat, so the three
+smallest groups (one, two and three names) are seen rather than crowded out.
+Each drawn name got a full case file, built from the graph the same way the
+repair round built them, and four detections — one per pass — ran against it on
+<code>local/deepseek-v4.1-flash</code>. Eight hundred of the 800 detections
+completed; 70 calls failed transiently over the run and were retried until every
+(name, pass) pair had a result. The case files are regenerable and stay in the
+run directory; the sample, the flags, the proposal, the checks and the augmented
+run are committed beside this page.</p>
+<p>A proportional split without the one-seat floor gives the three smallest
+groups no sample at all, which would leave the reading silent about them.</p>
+
+<h2 id="grammar-repair-rules-figure">Where the flags fall</h2>
+<figure id="grammar-repair-rules-figure-panel"><img src="/imas-codex/figures/sn-case-file-generation/grammar-repair-rules/grammar-repair-rules.svg" alt="Left: names flagged by each of the four detection passes out of 200 sampled. Right: names flagged in each of the nine physics groups that produced one, with that group's sample size."><figcaption>The catalog reading's 21 flags. Left: flags by detection pass. Right: the nine groups that produced a flag, each with its count and the number of that group's names sampled — a group's raw count tracks how many of its names were drawn. Drawn by <code>docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py</code> from <code>grammar-reading-flags.json</code> and <code>grammar-reading-sample.json</code>.</figcaption></figure>
+<p>Twenty-one flags over fourteen names. Left: the qualifier and multiplicity
+passes each flagged six names, the term pass five, the subject pass four. Right:
+the nine groups that produced a flag, with the count and that group's sample
+size, because a group's raw count tracks how many of its names were drawn —
+transport is 1042 of the 2928 names and 62 of the 200 sampled, so its leading
+count is expected. The flags themselves, listed below, are the reading's finding.</p>
+
+<h2 id="grammar-repair-rules-flags">The 21 flags</h2>
+<p>Every flag a pass raised, with the words from the bound source that caused
+it. A pass reports a name only with such a quote, or with the catalog rule it
+applied.</p>
+<table>
+<thead><tr><th>member</th><th>pass</th><th>group</th><th>source words or rule</th></tr></thead>
+<tbody>
+<tr><td>accumulated_coolant_absorbed_energy_of_calorimetry_component</td><td>multiplicity</td><td>mechanical_measurement_diagnostics</td><td>Energy extracted from the component since the start of the pulse; Energy extracted from the component on the whole plasma discharge, including the return to thermal equilibrium of the component in the post-pulse phase</td></tr>
+<tr><td>accumulated_tritium_prefill_count</td><td>qualifier</td><td>fueling</td><td>expressed as an equivalent-electron count</td></tr>
+<tr><td>duration</td><td>subject</td><td>electromagnetic_wave_diagnostics</td><td>duration</td></tr>
+<tr><td>electron_source_rate_due_to_surface_emission</td><td>multiplicity</td><td>plasma_wall_interactions</td><td>Particle flux from the wall corresponding to the conversion into various neutral types (first dimension: 1: cold; 2: thermal; 3: fast), in equivalent electrons</td></tr>
+<tr><td>electron_source_rate_due_to_surface_emission</td><td>qualifier</td><td>plasma_wall_interactions</td><td>P</td></tr>
+<tr><td>electron_source_rate_due_to_surface_emission</td><td>subject</td><td>plasma_wall_interactions</td><td>electron_source_rate_due_to_surface_emission</td></tr>
+<tr><td>electron_source_rate_due_to_surface_emission</td><td>term</td><td>plasma_wall_interactions</td><td>particle_flux_from_wall</td></tr>
+<tr><td>fast_neutron_flux_of_toroidal_field_coil</td><td>qualifier</td><td>magnetic_field_systems</td><td>Fast neutron flux arriving on the inboard side of this coil</td></tr>
+<tr><td>ion_charge_state_charge_number</td><td>multiplicity</td><td>transport</td><td>Average charge profile of the charge state bundle ... = sum (Z*x_z) ... Average square charge profile of the charge state bundle ... = sum (Z^2*x_z) ... Average Z of the charge state bundle, volume averaged over the plasma radius</td></tr>
+<tr><td>normalized_fluctuating_electron_density</td><td>qualifier</td><td>electromagnetic_wave_diagnostics</td><td>at the reflectometer cutoff layer</td></tr>
+<tr><td>permeability_normalized_of_iron_core_segment</td><td>term</td><td>magnetic_field_systems</td><td>permeability_normalized_of_iron_core_segment</td></tr>
+<tr><td>radial_momentum_diffusion_coefficient</td><td>qualifier</td><td>transport</td><td>Transport coefficients for total momentum equation</td></tr>
+<tr><td>radial_momentum_diffusion_coefficient</td><td>subject</td><td>transport</td><td>radial_momentum_diffusion_coefficient</td></tr>
+<tr><td>radius_of_antenna_strap</td><td>multiplicity</td><td>auxiliary_heating</td><td>Cur</td></tr>
+<tr><td>radius_of_antenna_strap</td><td>term</td><td>auxiliary_heating</td><td>radius_of_antenna_strap</td></tr>
+<tr><td>runaway_electron_decay_time_due_to_disruption</td><td>multiplicity</td><td>magnetohydrodynamics</td><td>The decay-time convention may be custom linear, fixed 20–80% linear, or exponential.</td></tr>
+<tr><td>total_thermal_ion_heat_flux</td><td>qualifier</td><td>transport</td><td>Total</td></tr>
+<tr><td>total_thermal_ion_heat_flux</td><td>term</td><td>transport</td><td>thermal</td></tr>
+<tr><td>vertical_momentum_flux_limiter_coefficient</td><td>subject</td><td>transport</td><td>vertical_momentum_flux_limiter_coefficient</td></tr>
+<tr><td>vertical_momentum_flux_limiter_coefficient</td><td>term</td><td>transport</td><td>vertical_momentum_flux_limiter_coefficient</td></tr>
+<tr><td>volumetric_fraction_of_passive_structure</td><td>multiplicity</td><td>structural_components</td><td>Fraction of the volume of each material in this unit</td></tr>
+</tbody>
+</table>
+
+<h2 id="grammar-repair-rules-classes">What the flags say the grammar needs</h2>
+<p>The flags sort into two kinds. Some record a word the source states and the
+name drops, which a repair can supply from the source itself and which needs
+nothing from the grammar. The rest record a shape the grammar cannot express at
+all, and these are what a grammar change is for. Each shape below is carried as
+a rule or a convention in the proposal, with the flags and the second benchmark
+round's findings that evidence it.</p>
+<h3>Rules — the identity of a name</h3>
+<ul>
+<li><strong>A derived locus or a bare quantity names its owner</strong> unless the
+term belongs to one object only. Evidenced by the subject and multiplicity flags
+above — <code>duration</code>, <code>radial_momentum_diffusion_coefficient</code>,
+<code>vertical_momentum_flux_limiter_coefficient</code> — and by the second
+benchmark round, which found repair could not invent an owner that the source
+did not state.</li>
+<li><strong>A count or rate states its counting basis.</strong> Evidenced by
+<code>accumulated_tritium_prefill_count</code> and
+<code>electron_source_rate_due_to_surface_emission</code>, whose sources state an
+equivalent-electron basis the names omit, and by the catalog reading, where
+equivalent-electron is the single commonest omitted qualifier.</li>
+<li><strong>A name states its subject.</strong> Evidenced by the three
+subject-flagged names above.</li>
+<li><strong>A shape parameter names the locus it is measured relative to</strong>
+when the source measures it relative to one — <code>lower_triangularity_of_flux_surface</code>
+strict-parses, while the form whose source states a relative locus does not.</li>
+</ul>
+<h3>Conventions — where the identity rule sends the gap to the definition</h3>
+<p>Six of equilibrium's gaps are not terms at all: the name is right and the
+definition must say how the quantity is normalised or weighted. A convention is
+listed separately from a term so the grammar library never grows a token for
+something that is a property of one definition.</p>
+<ul>
+<li>Parallel current density averaged over a flux surface is normalised to a
+stated reference magnetic field, and the definition names the field.</li>
+<li>Toroidal current density averaged over a flux surface is weighted by the
+reciprocal major radius, and the definition states the weighting.</li>
+<li>Internal inductance is reported under the li(3) normalisation, and the
+definition states it.</li>
+<li>Magnetic shear is reported in its toroidal-flux-coordinate form, and the
+definition states the coordinate.</li>
+<li>A position derived from several collectors is the mean of their positions,
+stated in the definition; the name does not qualify the position as a mean.</li>
+<li>A decay time whose evaluation window is set by convention names the window
+in the definition.</li>
+</ul>
+
+<h2 id="grammar-repair-rules-terms">The three additions</h2>
+<p>One addition, not a family of spellings. Each is a token the closed
+vocabulary lacks, each is unreachable by composing tokens it already has, and
+each was re-tested against the installed grammar immediately before it was
+kept.</p>
+<table>
+<thead><tr><th>term</th><th>segment</th><th>defining sentence</th><th>nearest existing term, and why it does not serve</th><th>alternative considered and refused</th></tr></thead>
+<tbody>
+<tr>
+<td><code>effective_plasma_boundary</code></td>
+<td>locus, position</td>
+<td>The plasma boundary a source selects for a quantity when it is not the last closed flux surface: the flux surface the source names as its boundary, which may be a computational or fitted boundary rather than the outermost closed field line.</td>
+<td><code>plasma_boundary</code>, which is ruled to mean the last closed flux surface exactly. A source selecting a different boundary would be made to assert the last closed flux surface, which is the defect the term exists to prevent.</td>
+<td>Reuse <code>separatrix</code>. Refused: the separatrix is the surface through the primary X-point, which is a different surface in a diverted plasma and absent in a limited one.</td>
+</tr>
+<tr>
+<td><code>safety_factor_minimum_position</code></td>
+<td>locus, position</td>
+<td>The flux surface on which the signed safety factor reaches its minimum, at the minimum of q rather than of its absolute value.</td>
+<td><code>minimum_absolute_safety_factor</code>, defined at the minimum of |q|. Where q is negative the two are different surfaces.</td>
+<td><code>minimum_safety_factor</code>. Refused on the collision check: it is already a live name for the value, and <code>minimum_of_safety_factor</code> parses today as the quantity under the minimum operator, so one spelling would name two kinds of thing.</td>
+</tr>
+<tr>
+<td><code>flux_expansion_factor</code></td>
+<td>base, quantity</td>
+<td>The ratio of poloidal magnetic-field strength at one stated location to that at another, expressing the local expansion of the flux bundle between them.</td>
+<td><code>magnetic_field</code>, a field value at one locus. Flux expansion is a ratio between two loci, so a field token cannot carry it without the second locus moving into the definition, where it changes the number.</td>
+<td>Spell it as a ratio of two field terms, as the live <code>ratio_of_poloidal_magnetic_field_at_outboard_midplane_separatrix_to_poloidal_magnetic_field_at_strike_point</code> does. Refused as the general answer: admissible for a one-off, but every flux-expansion name would carry two loci and no token would carry the concept.</td>
+</tr>
+</tbody>
+</table>
+<p>Spellings each addition unblocks: <code>pressure_at_effective_plasma_boundary</code>
+and <code>density_at_effective_plasma_boundary</code>;
+<code>safety_factor_at_safety_factor_minimum_position</code> and
+<code>normalized_poloidal_flux_coordinate_at_safety_factor_minimum_position</code>;
+<code>flux_expansion_factor_at_limiter</code> and
+<code>flux_expansion_factor_of_divertor_target</code>.</p>
+
+<h3>Withdrawn: <code>main_x_point</code></h3>
+<p>This reading first proposed a <code>main_x_point</code> locus, on the
+equilibrium repair's refused spelling
+<code>radial_coordinate_of_main_x_point</code>. Re-testing against grammar 0.11.1
+withdrew it: <code>x_point</code> is registered with <code>qualifiable: true</code>
+and <code>primary</code> is a locus qualifier, so
+<code>pressure_at_primary_x_point</code>,
+<code>pressure_at_secondary_x_point</code> and
+<code>radial_coordinate_at_primary_x_point</code> all strict-parse today. The
+repair's spelling was refused for its <code>of</code> relation and its
+<code>main</code> adjective, not for a missing token; the admissible replacement
+is <code>radial_coordinate_at_primary_x_point</code>. The collision check now
+reports <code>main_x_point</code> as a second spelling of the registered
+<code>primary_x_point</code> meaning, and it is one of the check's three
+controls.</p>
+
+<h2 id="grammar-repair-rules-check">Collision check</h2>
+<p>Every proposed token is compared against all 3149 live names and every
+registered term in all 23 closed segments plus the 198-token locus registry,
+for three defects: collision with an existing term, collision with a live name,
+and a second spelling of an existing meaning. The second-spelling test has three
+arms — the same words in a different order, an advisory alias, and a token that
+compounds a qualifiable locus with a locus qualifier, which is how
+<code>main_x_point</code> was caught — over a short curated synonym map
+(<code>main→primary</code>, <code>inboard→inner</code>,
+<code>outboard→outer</code>, <code>q→safety_factor</code>,
+<code>li→internal_inductance</code>).</p>
+<p>The check also re-proves that every spelling an addition claims to unblock
+still fails strict parsing, so an addition is never proposed for a gap the
+grammar has already closed. Three controls run on every invocation and all three
+must fire, or the run fails:</p>
+<table>
+<thead><tr><th>control</th><th>planted token</th><th>expected finding</th><th>reported</th></tr></thead>
+<tbody>
+<tr><td>live-name collision</td><td><code>plasma_current</code></td><td>already a live standard name</td><td>collision_live_name</td></tr>
+<tr><td>respelling</td><td><code>inductance_internal</code></td><td>same words as <code>internal_inductance</code></td><td>second_spelling</td></tr>
+<tr><td>withdrawn candidate</td><td><code>main_x_point</code></td><td>compounds qualifiable <code>x_point</code> with the qualifier <code>primary</code></td><td>second_spelling</td></tr>
+</tbody>
+</table>
+<p>Result: the three proposed terms are clear — no collision, no second
+spelling — every unblocked spelling is still refused by the installed grammar,
+and the three controls are reported. Run:
+<code>uv run python docs/evidence/fragments/sn-case-file-generation/grammar-reading-checks.py</code>;
+output in <code>grammar-reading-checks.json</code>.</p>
+
+<h2 id="grammar-repair-rules-augmented">A blocked name, generated with the addition</h2>
+<p>The additions are not in the installed grammar, so their names are refused
+today. To show the additions are sufficient and that nothing else is needed, the
+augmented run copies the grammar package into scratch, inserts the three tokens
+into the copy's vocabulary, and regenerates the copy's model enums — the same
+step a grammar release performs, because the parser's accepted loci and bases
+are generated enums and not the YAML read at run time. Against that copy, and
+against the unmodified install, the same six calls are made: strict-parse each
+spelling, generate it from a structured request through the library's own
+composer, and round-trip the generated name back through the parser.</p>
+<table>
+<thead><tr><th>spelling</th><th>installed grammar</th><th>augmented grammar</th><th>generated name</th></tr></thead>
+<tbody>
+<tr><td><code>pressure_at_effective_plasma_boundary</code></td><td>refused</td><td>parses</td><td>matches</td></tr>
+<tr><td><code>density_at_effective_plasma_boundary</code></td><td>refused</td><td>parses</td><td>matches</td></tr>
+<tr><td><code>safety_factor_at_safety_factor_minimum_position</code></td><td>refused</td><td>parses</td><td>matches</td></tr>
+<tr><td><code>normalized_poloidal_flux_coordinate_at_safety_factor_minimum_position</code></td><td>refused</td><td>parses</td><td>matches</td></tr>
+<tr><td><code>flux_expansion_factor_at_limiter</code></td><td>refused</td><td>parses</td><td>matches</td></tr>
+<tr><td><code>flux_expansion_factor_of_divertor_target</code></td><td>refused</td><td>parses</td><td>matches</td></tr>
+</tbody>
+</table>
+<p>The shared grammar repository is never written: the copy lives under
+<code>$TMPDIR</code> and is removed before the run exits. Run:
+<code>uv run python docs/evidence/fragments/sn-case-file-generation/grammar-reading-augmented.py</code>;
+output in <code>grammar-reading-augmented.json</code>.</p>
+
+<h2 id="grammar-repair-rules-ruling">The choice per addition, and its state</h2>
+<p>The proposal is put to the lead as one choice per addition: add it, or refuse
+it and name the spelling the catalog should use instead. The three choices, the
+recommendation this reading makes, and the ruling as it stands:</p>
+<table>
+<thead><tr><th>addition</th><th>recommendation</th><th>the alternative if refused</th><th>ruling</th></tr></thead>
+<tbody>
+<tr><td><code>effective_plasma_boundary</code></td><td>add as a position locus</td><td>keep <code>plasma_boundary</code> only and send every non-LCFS boundary to its definition as a convention</td><td>awaiting the lead</td></tr>
+<tr><td><code>safety_factor_minimum_position</code></td><td>add as a position locus</td><td>keep only <code>minimum_absolute_safety_factor</code> and state the signed case in the definition</td><td>awaiting the lead</td></tr>
+<tr><td><code>flux_expansion_factor</code></td><td>add as a base quantity</td><td>keep the two-locus ratio spelling and add no token</td><td>awaiting the lead</td></tr>
+</tbody>
+</table>
+<p>No ruling is recorded yet. A worker cannot obtain the lead's decision, so the
+three additions are proposed and unruled, and the release that would ship them
+is held with them.</p>
+
+<h2 id="grammar-repair-rules-outside">What this node does not do</h2>
+<p>Four steps of the section sit outside a worker's write fence, and they are
+recorded here rather than attempted:</p>
+<ol>
+<li><strong>The grammar library release.</strong> The additions ship in one
+release of <code>imas-standard-names</code>, which is a separate repository
+(<code>~/Code/imas-standard-names</code>) and outside this worktree.</li>
+<li><strong>This repository's pin.</strong> <code>pyproject.toml</code> pins
+<code>imas-standard-names==0.11.1</code> at lines 18 and 185, and the pin moves
+to the released version only after the release exists.</li>
+<li><strong>The graph's grammar snapshot</strong> is brought to the released
+grammar by the same follow-up work that moves the pin.</li>
+<li><strong>The lead's ruling</strong> on each addition, above.</li>
+</ol>
+<p>The augmented run in the previous section is the evidence that the additions
+are sufficient: the release, the pin move and the snapshot resync are mechanical
+once the lead rules, and the six spellings parse and generate the moment the
+tokens are present.</p>
+
+<h2 id="grammar-repair-rules-reproduce">Reproduce</h2>
+<pre>
+uv run python docs/evidence/fragments/sn-case-file-generation/grammar-reading.py --stage sample
+uv run python docs/evidence/fragments/sn-case-file-generation/grammar-reading.py --stage context
+uv run python docs/evidence/fragments/sn-case-file-generation/grammar-reading.py --stage detect
+uv run python docs/evidence/fragments/sn-case-file-generation/grammar-reading.py --stage analyse
+uv run python docs/evidence/fragments/sn-case-file-generation/grammar-reading-checks.py
+uv run python docs/evidence/fragments/sn-case-file-generation/grammar-reading-augmented.py
+uv run python docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py
+</pre>
+<p>The sample and detection stages read the live graph; the check and augmented
+stages need only the installed grammar and the committed live-name list.</p>
+</body>
+</html>
