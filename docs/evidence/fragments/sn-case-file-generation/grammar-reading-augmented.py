@@ -123,7 +123,11 @@ def package_dir() -> Path:
 
 def build_copy() -> tuple[Path, Path]:
     """Copy the installed package into scratch and insert the additions."""
-    scratch = Path(tempfile.mkdtemp(prefix="grammar-augmented-", dir=os.environ.get("TMPDIR", "/tmp")))
+    scratch = Path(
+        tempfile.mkdtemp(
+            prefix="grammar-augmented-", dir=os.environ.get("TMPDIR", "/tmp")
+        )
+    )
     target = scratch / "imas_standard_names"
     shutil.copytree(package_dir(), target, symlinks=False)
     vocab = target / "grammar" / "vocabularies"
@@ -190,23 +194,52 @@ def requests_from(additions: dict) -> list[dict]:
     """
     specs = {
         "pressure_at_effective_plasma_boundary": (
-            "effective_plasma_boundary", "pressure", "effective_plasma_boundary", "at", [], "position"
+            "effective_plasma_boundary",
+            "pressure",
+            "effective_plasma_boundary",
+            "at",
+            [],
+            "position",
         ),
         "density_at_effective_plasma_boundary": (
-            "effective_plasma_boundary", "density", "effective_plasma_boundary", "at", [], "position"
+            "effective_plasma_boundary",
+            "density",
+            "effective_plasma_boundary",
+            "at",
+            [],
+            "position",
         ),
         "safety_factor_at_safety_factor_minimum_position": (
-            "safety_factor_minimum_position", "safety_factor", "safety_factor_minimum_position", "at", [], "position"
+            "safety_factor_minimum_position",
+            "safety_factor",
+            "safety_factor_minimum_position",
+            "at",
+            [],
+            "position",
         ),
         "normalized_poloidal_flux_coordinate_at_safety_factor_minimum_position": (
-            "safety_factor_minimum_position", "normalized_poloidal_flux_coordinate",
-            "safety_factor_minimum_position", "at", [], "position"
+            "safety_factor_minimum_position",
+            "normalized_poloidal_flux_coordinate",
+            "safety_factor_minimum_position",
+            "at",
+            [],
+            "position",
         ),
         "flux_expansion_factor_at_limiter": (
-            "flux_expansion_factor", "flux_expansion_factor", "limiter", "at", [], "position"
+            "flux_expansion_factor",
+            "flux_expansion_factor",
+            "limiter",
+            "at",
+            [],
+            "position",
         ),
         "flux_expansion_factor_of_divertor_target": (
-            "flux_expansion_factor", "flux_expansion_factor", "divertor_target", "of", [], "position"
+            "flux_expansion_factor",
+            "flux_expansion_factor",
+            "divertor_target",
+            "of",
+            [],
+            "position",
         ),
     }
     requests: list[dict] = []
@@ -245,7 +278,9 @@ def main(argv: list[str] | None = None) -> int:
         shutil.rmtree(scratch)
 
     rows = []
-    for before, after, request in zip(baseline["names"], augmented["names"], requests):
+    for before, after, request in zip(
+        baseline["names"], augmented["names"], requests, strict=True
+    ):
         rows.append(
             {
                 "addition": request["addition"],
@@ -255,7 +290,8 @@ def main(argv: list[str] | None = None) -> int:
                 "augmented_parses": after["parsed_strict"],
                 "generated": after.get("generated", ""),
                 "generated_parses": after.get("generated_parses_strict", False),
-                "generated_matches_target": after.get("generated", "") == request["target"],
+                "generated_matches_target": after.get("generated", "")
+                == request["target"],
                 "generated_error": after.get("generated_error", ""),
             }
         )
@@ -276,10 +312,15 @@ def main(argv: list[str] | None = None) -> int:
         "regeneration": transcript,
         "names": rows,
         "ok": ok,
-        "verdict": "each addition unblocks and generates its names" if ok else "findings",
+        "verdict": "each addition unblocks and generates its names"
+        if ok
+        else "findings",
     }
     args.json.write_text(json.dumps(document, indent=1, sort_keys=True) + "\n")
-    print(json.dumps({"ok": ok, "verdict": document["verdict"]}, indent=1), file=sys.stderr)
+    print(
+        json.dumps({"ok": ok, "verdict": document["verdict"]}, indent=1),
+        file=sys.stderr,
+    )
     for row in rows:
         print(
             f"{'ok  ' if row['installed_refuses'] and row['generated_parses'] and row['generated_matches_target'] else 'FAIL'} "

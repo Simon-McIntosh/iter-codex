@@ -170,9 +170,7 @@ def largest_remainder(sizes: dict[str, int], total: int) -> dict[str, int]:
     floors = dict.fromkeys(sizes, 1)
     remaining = total - len(sizes)
     population = sum(sizes.values())
-    exact = {
-        group: remaining * size / population for group, size in sizes.items()
-    }
+    exact = {group: remaining * size / population for group, size in sizes.items()}
     for group, value in exact.items():
         floors[group] += int(value)
     remainder = total - sum(floors.values())
@@ -418,7 +416,7 @@ def expressible_words(text: str, tokens: set[str]) -> tuple[list[str], list[str]
     which of a flag's quoted words the grammar can already spell, so a gap that
     the vocabulary cannot spell stands out from one a repair could supply.
     """
-    words = [word for word in re.findall(r"[a-zA-Z][a-zA-Z0-9\-]*", text or "")]
+    words = list(re.findall(r"[a-zA-Z][a-zA-Z0-9\-]*", text or ""))
     covered: list[str] = []
     missing: list[str] = []
     for index, word in enumerate(words):
@@ -440,9 +438,7 @@ def stage_analyse() -> int:
     vocab = vocabulary()
     tokens = all_tokens(vocab)
     latest = latest_flags()
-    errors = [
-        row for row in read_jsonl(DETECT_ROWS) if row.get("error")
-    ]
+    errors = [row for row in read_jsonl(DETECT_ROWS) if row.get("error")]
     flags: list[dict[str, Any]] = []
     per_pass: Counter[str] = Counter()
     flagged_names: set[str] = set()

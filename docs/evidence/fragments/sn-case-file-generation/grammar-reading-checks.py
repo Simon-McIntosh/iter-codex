@@ -121,9 +121,7 @@ def grammar_vocabulary() -> dict[str, Any]:
         for token, body in (raw.get("loci") or {}).items()
         if isinstance(body, dict) and body.get("qualifiable")
     }
-    qualifiers: set[str] = {
-        str(token) for token in raw.get("locus_qualifiers") or []
-    }
+    qualifiers: set[str] = {str(token) for token in raw.get("locus_qualifiers") or []}
     qualifiers |= segments.get("locus_qualifier", set())
     aliases: dict[str, str] = {}
     for segment_aliases in (
@@ -162,16 +160,12 @@ def build_index(vocab: dict[str, Any]) -> dict[str, Any]:
             # of the term it abbreviates.
             if canonical(token) == normalise(token):
                 by_words[word_multiset(token)].add(token)
-    qualifiable = {
-        word_multiset(token): token for token in vocab["qualifiable_loci"]
-    }
+    qualifiable = {word_multiset(token): token for token in vocab["qualifiable_loci"]}
     return {
         "by_token": dict(by_token),
         "by_words": dict(by_words),
         "qualifiable_loci": qualifiable,
-        "locus_qualifiers": {
-            normalise(token) for token in vocab["locus_qualifiers"]
-        },
+        "locus_qualifiers": {normalise(token) for token in vocab["locus_qualifiers"]},
     }
 
 
@@ -239,11 +233,7 @@ def check_token(
     words = word_multiset(key)
     same_words = index["by_words"].get(words, set()) - {key}
     for existing in sorted(same_words):
-        via = (
-            " (through a curated synonym)"
-            if canonical(key) != key
-            else ""
-        )
+        via = " (through a curated synonym)" if canonical(key) != key else ""
         findings.append(
             {
                 "kind": "second_spelling",

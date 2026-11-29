@@ -20,8 +20,12 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[4]
-FLAGS = ROOT / "docs/evidence/fragments/sn-case-file-generation/grammar-reading-flags.json"
-SAMPLE = ROOT / "docs/evidence/fragments/sn-case-file-generation/grammar-reading-sample.json"
+FLAGS = (
+    ROOT / "docs/evidence/fragments/sn-case-file-generation/grammar-reading-flags.json"
+)
+SAMPLE = (
+    ROOT / "docs/evidence/fragments/sn-case-file-generation/grammar-reading-sample.json"
+)
 OUT = Path(__file__).resolve().parent / "grammar-repair-rules.svg"
 
 STYLE = Path("/home/ITER/mcintos/.config/matplotlib/stylelib/data-ink.mplstyle")
@@ -63,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     bars = left.barh(names, counts, color=FEATURE, height=0.6, zorder=2)
     left.set_xlabel("names flagged [of 200]")
     left.set_xlim(0, 8)
-    for bar, count in zip(bars, counts):
+    for bar, count in zip(bars, counts, strict=True):
         left.annotate(
             str(count),
             xy=(count, bar.get_y() + bar.get_height() / 2),
@@ -83,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     bars = right.barh(labels, counts_by_group, color=FEATURE, height=0.6, zorder=2)
     right.set_xlabel("names flagged [of the group's sample]")
     right.set_xlim(0, 8)
-    for bar, count in zip(bars, counts_by_group):
+    for bar, count in zip(bars, counts_by_group, strict=True):
         right.annotate(
             str(count),
             xy=(count, bar.get_y() + bar.get_height() / 2),
