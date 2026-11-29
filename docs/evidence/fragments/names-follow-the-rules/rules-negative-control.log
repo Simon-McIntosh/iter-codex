@@ -1,0 +1,65 @@
+# revision: 952412434d63d3dfd873437a91b794d9ad8e97e7
+# tree: /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/nftr-rules-file
+# module: iter_codex/llm/config/sn_composition_rules.yaml (NR-4 removed)
+# command: PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/nftr-rules-file /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_naming_rules_file.py -k 'NR-4'
+
+============================= test session starts ==============================
+collected 37 items / 32 deselected / 5 selected
+
+tests/standard_names/test_naming_rules_file.py FFFFF                     [100%]
+
+=================================== FAILURES ===================================
+_________________ test_rule_is_present_and_states_a_rule[NR-4] _________________
+tests/standard_names/test_naming_rules_file.py:58: in test_rule_is_present_and_states_a_rule
+    assert rule is not None, f"{rule_id} is missing from sn_composition_rules.yaml"
+E   AssertionError: NR-4 is missing from sn_composition_rules.yaml
+E   assert None is not None
+_________ test_rule_carries_a_worked_example_from_the_incumbents[NR-4] _________
+tests/standard_names/test_naming_rules_file.py:65: in test_rule_carries_a_worked_example_from_the_incumbents
+    rule = _rules_by_id()[rule_id]
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'NR-4'
+__________ test_rule_renders_in_prompt[NR-4-sn/generate_name_system] ___________
+tests/standard_names/test_naming_rules_file.py:122: in test_rule_renders_in_prompt
+    rule = _rules_by_id()[rule_id]
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'NR-4'
+___________ test_rule_renders_in_prompt[NR-4-sn/refine_name_system] ____________
+tests/standard_names/test_naming_rules_file.py:122: in test_rule_renders_in_prompt
+    rule = _rules_by_id()[rule_id]
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'NR-4'
+___________ test_rule_renders_in_prompt[NR-4-sn/review_names_system] ___________
+tests/standard_names/test_naming_rules_file.py:122: in test_rule_renders_in_prompt
+    rule = _rules_by_id()[rule_id]
+           ^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'NR-4'
+=============================== warnings summary ===============================
+../../../../imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+3.51s setup    tests/standard_names/test_naming_rules_file.py::test_rule_is_present_and_states_a_rule[NR-4]
+0.22s setup    tests/standard_names/test_naming_rules_file.py::test_rule_renders_in_prompt[NR-4-sn/generate_name_system]
+0.03s call     tests/standard_names/test_naming_rules_file.py::test_rule_is_present_and_states_a_rule[NR-4]
+0.03s call     tests/standard_names/test_naming_rules_file.py::test_rule_carries_a_worked_example_from_the_incumbents[NR-4]
+0.03s call     tests/standard_names/test_naming_rules_file.py::test_rule_renders_in_prompt[NR-4-sn/refine_name_system]
+0.03s call     tests/standard_names/test_naming_rules_file.py::test_rule_renders_in_prompt[NR-4-sn/generate_name_system]
+0.03s call     tests/standard_names/test_naming_rules_file.py::test_rule_renders_in_prompt[NR-4-sn/review_names_system]
+
+(3 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/standard_names/test_naming_rules_file.py::test_rule_is_present_and_states_a_rule[NR-4]
+FAILED tests/standard_names/test_naming_rules_file.py::test_rule_carries_a_worked_example_from_the_incumbents[NR-4]
+FAILED tests/standard_names/test_naming_rules_file.py::test_rule_renders_in_prompt[NR-4-sn/generate_name_system]
+FAILED tests/standard_names/test_naming_rules_file.py::test_rule_renders_in_prompt[NR-4-sn/refine_name_system]
+FAILED tests/standard_names/test_naming_rules_file.py::test_rule_renders_in_prompt[NR-4-sn/review_names_system]
+================= 5 failed, 32 deselected, 2 warnings in 5.95s =================
+EXIT=1
