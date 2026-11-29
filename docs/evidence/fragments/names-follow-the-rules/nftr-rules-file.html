@@ -24,10 +24,15 @@
         incumbent names are used as semantic negatives.
       </li>
       <li id="nftr-rules-file-edge-cases">
-        A new top-level <code>edge_case_rulings</code> log records three dated
-        cases (2026-11-23): <code>minimum_gas_flow</code>,
+        Two top-level lists carry edge cases. <code>edge_case_rulings</code> is
+        the lead's ruling log and ships empty. Three dated cases (2026-11-23) —
+        <code>minimum_gas_flow</code>,
         <code>radial_coordinate_at_inboard_midplane</code> and
-        <code>minor_length_of_plasma_filament</code>.
+        <code>minor_length_of_plasma_filament</code> — sit in
+        <code>open_edge_cases</code>, each with the coordinating session's
+        <code>proposed_disposition</code> and
+        <code>status: awaiting lead ruling</code>; a case moves to the rulings
+        list only when the lead rules on it.
       </li>
       <li id="nftr-rules-file-review-prompt">
         <code>sn/review_names_system.md</code> now renders the same
@@ -78,8 +83,9 @@
     <p id="nftr-rules-file-ambiguity-prose">
       The plan says each edge case is put to the lead and recorded with its
       ruling. No lead ruling exists beyond the plan text for the three
-      borderline incumbents, so the log records the case-file disposition
-      instead of a ruling. The transfer rule has no clean incumbent defect;
+      borderline incumbents, so they stand in <code>open_edge_cases</code> with
+      a <code>proposed_disposition</code> apiece and are not recorded as
+      rulings. The transfer rule has no clean incumbent defect;
       <code>electron_particle_flux_at_wall_due_to_pumping</code> is used as its
       nearest example. Both are raised in the manifest rather than settled here.
     </p>

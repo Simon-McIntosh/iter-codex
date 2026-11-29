@@ -83,15 +83,36 @@ def test_version_is_declared() -> None:
     assert composition_rules_version() == str(cfg["version"])
 
 
-def test_edge_case_rulings_carry_a_date_and_example() -> None:
+def test_rulings_list_starts_empty_and_cases_await_a_ruling() -> None:
+    """`edge_case_rulings` holds the lead's rulings; it begins with none.
+
+    Cases the coordinating session has a disposition for but the lead has not
+    ruled on belong in `open_edge_cases`, each dated, named by an incumbent
+    example, and marked as awaiting a ruling.
+    """
     cfg = _rules_config()
-    rulings = cfg.get("edge_case_rulings") or []
-    assert rulings, "sn_composition_rules.yaml has no edge_case_rulings log"
-    for ruling in rulings:
+    assert cfg.get("edge_case_rulings") == [], (
+        "edge_case_rulings is the lead's ruling log and starts empty; an "
+        "unruled case belongs in open_edge_cases"
+    )
+    for ruling in cfg.get("edge_case_rulings") or []:
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(ruling.get("date", ""))), (
             f"edge-case ruling has no ISO date: {ruling!r}"
         )
         assert ruling.get("example"), f"edge-case ruling names no example: {ruling!r}"
+
+    cases = cfg.get("open_edge_cases") or []
+    for case in cases:
+        assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(case.get("date", ""))), (
+            f"open edge case has no ISO date: {case!r}"
+        )
+        assert case.get("example"), f"open edge case names no example: {case!r}"
+        assert case.get("proposed_disposition"), (
+            f"open edge case has no proposed disposition: {case!r}"
+        )
+        assert case.get("status") == "awaiting lead ruling", (
+            f"open edge case is not awaiting a ruling: {case!r}"
+        )
 
 
 @pytest.fixture(scope="module")

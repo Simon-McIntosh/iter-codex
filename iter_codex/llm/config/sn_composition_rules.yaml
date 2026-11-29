@@ -718,7 +718,8 @@ composition_rules:
   # worked example from the held-out incumbents (docs/evidence/fragments/
   # sn-case-file-generation/incumbent-failures-under-codified-rules.json). The
   # rule text is the lead's ruling carried verbatim; disputes belong in
-  # edge_case_rulings below, never in a silent rewording here.
+  # edge_case_rulings (a lead ruling) or open_edge_cases (awaiting one) below,
+  # never in a silent rewording here.
 
   - id: "NR-1"
     title: "Identity — a word that changes the number belongs in the name"
@@ -869,28 +870,37 @@ composition_rules:
     affects:
       - "name"
 
+# Two lists carry edge cases. `edge_case_rulings` is the log of the lead's
+# rulings and starts empty; a ruling is added here with its date and the
+# incumbent example, and the rule prose changes only when a ruling changes a
+# rule, at which point the file version rises.
+edge_case_rulings: []
+
 # Cases the rules did not settle on their first reading, with the date and the
-# incumbent example each was raised against. A new case is added here with the
-# lead's ruling when one is given; the rule prose changes only when the ruling
-# changes a rule, and the file version then rises.
-edge_case_rulings:
+# incumbent example each was raised against. These carry a coordinating
+# session's proposed disposition and await the lead's ruling; a case moves to
+# `edge_case_rulings` only when the lead rules on it.
+open_edge_cases:
   - date: "2026-11-23"
     rule: "NR-3"
     example: "minimum_gas_flow"
-    ruling: >-
+    status: "awaiting lead ruling"
+    proposed_disposition: >-
       Left as written. The unit is a pressure-volume throughput and "gas flow"
       is conventional usage; the owner, the valve, is unnamed. The case is
       recorded rather than repaired.
   - date: "2026-11-23"
     rule: "NR-3"
     example: "radial_coordinate_at_inboard_midplane"
-    ruling: >-
+    status: "awaiting lead ruling"
+    proposed_disposition: >-
       Left as written. The owner is a flux surface, and the sibling
       radial_coordinate_at_outboard_midplane follows the same form, so the
       family reads consistently either way.
   - date: "2026-11-23"
     rule: "NR-5"
     example: "minor_length_of_plasma_filament"
-    ruling: >-
+    status: "awaiting lead ruling"
+    proposed_disposition: >-
       Left as written. "Minor length" for one side of a parallelogram
       cross-section is not a settled term, and no settled term replaces it.
