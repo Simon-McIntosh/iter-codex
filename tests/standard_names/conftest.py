@@ -207,6 +207,27 @@ def _bound_synthetic_model_exposure(monkeypatch):
     monkeypatch.setattr(dispatcher, "model_provider_exposure", _bounded)
 
 
+@pytest.fixture(autouse=True)
+def _redirect_context_receipts(tmp_path, monkeypatch):
+    """Keep a stage's context receipt out of the operator's real log.
+
+    Every model-calling standard-name stage appends a context receipt when no
+    sink is configured, resolving the default under the user's home. A test
+    that drives such a stage must not write there: the operator's log is not
+    test output, and a home that is read-only — as it is under the worker
+    fence — turns the write into an ``OSError`` that reads as a code fault.
+    Point the sink at this test's own temporary directory through the
+    documented override, so production behaviour is untouched and the write
+    lands where the test can inspect it.
+    """
+    from iter_codex.standard_names import context_receipt
+
+    monkeypatch.setenv(
+        context_receipt.RECEIPT_SINK_ENV,
+        str(tmp_path / "context-receipts.jsonl"),
+    )
+
+
 @pytest.fixture(scope="session")
 def _synthetic_dd_resolution_rows():
     """Load the deliberately minimal mock-only authority once per session."""
