@@ -242,6 +242,7 @@ def build(
     version: str,
     hand_read: dict | None = None,
     worker_verdicts: dict[str, str] | None = None,
+    suite: dict | None = None,
 ) -> dict:
     result = build_rules_read(rows, rules_version=version)
     population = sorted(str(row["sn_id"]) for row in rows)
@@ -316,6 +317,7 @@ def build(
             "rows": sample_rows,
         },
         "worker_read": _worker_read(sample_rows, worker_verdicts),
+        "suite": suite,
         "spend": {
             "usd": 0.0,
             "ceiling_usd": CEILING_USD,
@@ -414,6 +416,35 @@ def check(document: dict, rows: list[dict] | None = None) -> list[str]:
             for row in sample["rows"]
         ):
             problems.append("a break the coordinator records names no rule")
+    suite = document.get("suite")
+    for label, arm in (suite or {}).items():
+        if arm["failure_count"] != len(arm["failure_ids"]):
+            problems.append(
+                f"the {label} arm counts {arm['failure_count']} failures and "
+                f"lists {len(arm['failure_ids'])}"
+            )
+        log = Path(arm["log_path"])
+        if log.exists():
+            lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+            if not lines or f"revision {arm['revision']} tree" not in lines[0]:
+                problems.append(
+                    f"the {label} arm's log does not open with the revision "
+                    f"{arm['revision']} it is recorded at"
+                )
+            if not lines or lines[-1].strip() != f"EXIT={arm['exit_status']}":
+                problems.append(
+                    f"the {label} arm's log does not end with EXIT={arm['exit_status']}"
+                )
+            listed = {
+                line.split(" ", 1)[1].split(" - ")[0].strip()
+                for line in lines
+                if line.startswith("FAILED ")
+            }
+            if listed != set(arm["failure_ids"]):
+                problems.append(
+                    f"the {label} arm's log lists {len(listed)} failed tests, the "
+                    f"record lists {len(arm['failure_ids'])}"
+                )
     if document["spend"]["usd"] > document["spend"]["ceiling_usd"]:
         problems.append("spend exceeds the ceiling")
     if document["graph_write"]:
@@ -479,6 +510,48 @@ def _edge_rows(document: dict) -> str:
             f"<td>{', '.join(item['rules'])}</td><td>{evidence}</td></tr>"
         )
     return "\n".join(rows)
+
+
+def _suite_html(document: dict) -> str:
+    suite = document.get("suite")
+    if not suite:
+        return ""
+    base, head = suite["base"], suite["head"]
+    added = sorted(set(head["failure_ids"]) - set(base["failure_ids"]))
+    fixed = sorted(set(base["failure_ids"]) - set(head["failure_ids"]))
+    arm_rows = "\n".join(
+        f"        <tr><td>{label}</td><td><code>{arm['revision'][:12]}</code></td>"
+        f"<td>{arm['failure_count']}</td><td>exit {arm['exit_status']}</td></tr>"
+        for label, arm in (("base", base), ("head", head))
+    )
+    if added:
+        verdict = (
+            f"{len(added)} failure{'s' if len(added) != 1 else ''} added by this "
+            f"change: {', '.join(added)}"
+        )
+    else:
+        verdict = "no failure id is added by this change" + (
+            f" and {len(fixed)} are fixed" if fixed else ""
+        )
+    return f"""  <section id="nftr-catalog-reading-suite">
+    <h2>Suite, base against head</h2>
+    <p id="nftr-catalog-reading-suite-prose">
+      <code>tests/standard_names/</code> run twice in one job, once from an
+      archive of the base revision and once at the head the change was gated at, so the two
+      arms differ only by this change. Base
+      <code>{base["revision"]}</code>: <strong>{base["failure_count"]}</strong>
+      failures, exit {base["exit_status"]}. Head
+      <code>{head["revision"]}</code>: <strong>{head["failure_count"]}</strong>
+      failures, exit {head["exit_status"]}. {verdict}.
+    </p>
+    <table id="nftr-catalog-reading-suite-table">
+      <thead><tr><th>Arm</th><th>Revision</th><th>Failures</th><th>Result</th></tr></thead>
+      <tbody>
+{arm_rows}
+      </tbody>
+    </table>
+  </section>
+"""
 
 
 def render_html(document: dict) -> str:
@@ -667,7 +740,8 @@ def render_html(document: dict) -> str:
       <code>tests/standard_names/test_naming_rule_reading.py</code>.
     </p>
   </section>
-</article>
+
+{_suite_html(document)}</article>
 """
 
 
@@ -686,6 +760,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--worker-read", type=Path, help="the worker's own read, kept apart"
+    )
+    parser.add_argument(
+        "--suite", type=Path, help="the two suite arms as {base, head} records"
     )
     parser.add_argument("--json", type=Path, help="write the report here")
     parser.add_argument("--html", type=Path, help="write the fragment here")
@@ -772,6 +849,9 @@ def main(argv: list[str] | None = None) -> int:
         rules_version(),
         hand_read=hand_read,
         worker_verdicts=worker_verdicts,
+        suite=json.loads(args.suite.read_text(encoding="utf-8"))
+        if args.suite
+        else None,
     )
 
     problems = check(document)
