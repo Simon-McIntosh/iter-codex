@@ -1,0 +1,66 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/context_receipt.py:record_stage_receipt",
+    "iter_codex/standard_names/worker_tasks/worker_enrich_parents.py:record_stage_receipt",
+    "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:record_stage_receipt",
+    "iter_codex/standard_names/worker_tasks/worker_extraction_and_enrichment.py:record_stage_receipt",
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:record_stage_receipt"
+  ],
+  "call_sites_count": 5,
+  "completed_at": "2026-11-29T18:11:56.546Z",
+  "dispatched_at": "2026-11-29T18:04:02Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/context_receipt.py",
+      "line": 933,
+      "severity": "blocking",
+      "text": "content_from_prompt_context (line 933) gives every named target a synthetic sources entry and (line 964) maps children to bare names, so the new _text_sources child-source fallback can never engage on the production record_stage_receipt path: a derived parent with no dd_description still reports source_text and enclosing_structure_text absent where its children hold them, which is the condition this section exists to remove. Reproduced at head 0ee7b0200 by building content from a context whose child carries text: sources is non-empty, children members carry no sources, and the receipt returns missing ['source_text','enclosing_structure_text','unit'] with reason 'source text absent for 1 of 1 source(s)'."
+    },
+    {
+      "file": "iter_codex/standard_names/case_file.py",
+      "line": 1275,
+      "severity": "non-blocking",
+      "text": "origin.setdefault(path, child) attributes a DD source bound by two children to only the first child, so the second child's sources list omits it although its docstring says the union serves the whole family; the parent-level flatten still grounds the name, but render_case_file credits the shared source to one child only."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/source-context-census.json",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "The 547 kB census document was committed in b93f1ba07 and deleted in b0b2cfaf3, so the head tree is clean but merging these commits as they stand lands the blob in main's history; the worker disclosed this and a squash would avoid it."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read commit by commit over 87f8e5135..0ee7b0200: six commits, 9 files, two package modules, two test modules, the census script and four evidence files; the last four commits touch docs only, so the head recorded in after_suite predates only documentation.",
+    "done_when": "The done_when is the census: source-context-census.html records 57 to 24 names, 194 own-source plus 33 child-source plus 24 none over the same 251 names, both planted controls passing in source-context-census-controls.json, and an identical 99-failure set across the two suite arms in suite.log.",
+    "goal": "The section goal is that every model-calling stage receives the source and enclosing-structure text it expects for a derived parent; iter_codex/standard_names/case_file.py:1260 reads children sources for the case file, but no production stage builds its context from the case file, so the delivery the goal names is not made.",
+    "manifest": "The manifest states complete, cites the five added tests and the 99/8864/12 base versus 99/8870/11 head arms, discloses the discarded first suite job and the oversized-blob repair, and points test_logs at suite.log, which I read.",
+    "write_paths": "Declared write paths were the section's evidence fragment and figure directory; the diff also lands package code, tests and the census script, which the reviewed dispatch's fence states is writable and does not block - all of it is implied by a section whose done_when is a census that must change."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_case_file.py:483 fails if completeness_verdict stops consulting child_sources, but no test drives content_from_prompt_context with a derived parent, so the production regression the change should guard is unguarded.",
+    "evidence": "docs/evidence/fragments/sn-case-file-generation/source-context-census.html carries the before/after counts and both planted controls, and suite.log shows base 99 failed/8864 passed against head 99/8870 with byte-identical failure ids - a real measurement of the builder, not of what a stage receives.",
+    "fit": "iter_codex/standard_names/case_file.py:165 follows the existing CASE_FILE_CHILDREN query shape and reuses source_paths_projection; names are mechanism names with no plan or node identifiers.",
+    "goal_fidelity": "iter_codex/standard_names/context_receipt.py:933 synthesises a sources entry for every named target and line 964 maps children to bare names, so the fallback in _text_sources is unreachable from the production record_stage_receipt path.",
+    "reuse": "child_sources reuses _bound_paths, _read_sources and source_paths_projection, and context_receipt imports the helper rather than re-deriving it; the closest existing owner, the shadow-source admission probe in iter_codex/standard_names/graph_store/graph_lineage.py:601, collects only source ids for a different decision and is not forked.",
+    "scope_discipline": "Every changed path serves the section's census, but docs/evidence/fragments/sn-case-file-generation/source-context-census.json:1 was committed once as a 547 kB blob and deleted in the next commit, so the merge history would carry it."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261129T180250198047-review-of-sn-case-file-generation-s10-0ee7b0200634",
+  "reviewed_base_sha": "87f8e5135d37260ff586a1fb4fd4a897ba31ebec",
+  "reviewed_head_sha": "0ee7b02006348fe83f4b0802107541b008f31e5a",
+  "reviewed_run_id": "r-20261129T162515549191-sn-case-file-generation-s10",
+  "scores": {
+    "durability": 13,
+    "evidence": 13,
+    "fit": 18,
+    "goal_fidelity": 9,
+    "reuse": 18,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T18:43:53.667381+00:00",
+  "total": 86
+}
