@@ -54,6 +54,7 @@ from iter_codex.standard_names.case_file import child_sources
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parents[3]
+DATA_CEILING = 300_000
 DATA = Path(os.environ.get("CONTEXT_RECEIPT_DATA") or ROOT / "context-receipts.json")
 PAGE = Path(os.environ.get("CONTEXT_RECEIPT_PAGE") or ROOT / "context-receipts.html")
 RUN = Path(
@@ -1107,6 +1108,14 @@ def main() -> int:
         return 0
     report = build_report(limit=args.limit)
     text = json.dumps(report, ensure_ascii=False, indent=1, sort_keys=True)
+    if len(text) > DATA_CEILING and REPO in DATA.resolve().parents:
+        print(
+            f"refusing to write {len(text)} bytes to {DATA}: a repository data "
+            f"file carries at most {DATA_CEILING} bytes, so point "
+            "CONTEXT_RECEIPT_DATA at a path under the run directory",
+            file=sys.stderr,
+        )
+        return 2
     DATA.write_text(text + "\n")
     PAGE.write_text(document(report))
     NEGATIVE_LOG.parent.mkdir(parents=True, exist_ok=True)
