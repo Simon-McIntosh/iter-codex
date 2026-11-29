@@ -1,0 +1,69 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_extraction_and_enrichment.py:_self_refine_candidate",
+    "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:_compose_batch_body",
+    "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:compose_batch",
+    "iter_codex/standard_names/worker_tasks/worker_review_names.py:process_review_name_batch",
+    "iter_codex/standard_names/worker_tasks/worker_refine_names.py:process_refine_name_batch",
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:process_generate_docs_batch",
+    "iter_codex/standard_names/worker_tasks/worker_enrich_parents.py:process_enrich_parents_batch",
+    "iter_codex/standard_names/worker_tasks/worker_review_docs.py:prepare_docs_review_request"
+  ],
+  "completed_at": "2026-11-29T14:48:25.514Z",
+  "dispatched_at": "2026-11-29T14:40:36Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/conftest.py",
+      "line": 210,
+      "severity": "non-blocking",
+      "text": "non-blocking: the autouse fixture redirects only the context-receipt sink, so the brief's clause \"no test in tests/standard_names writes ... anywhere under the user's home\" is not delivered; 142 tests still fail identically at base and head on a read-only home from the cascade audit log and CLI run-log paths, correctly recorded under outside_scope rather than fixed here."
+    },
+    {
+      "file": "tests/standard_names/test_context_receipt.py",
+      "line": 295,
+      "severity": "non-blocking",
+      "text": "non-blocking: the guard docstring says it writes \"through the production entry point\" but calls cr.record_receipt, while iter_codex/standard_names/context_receipt.py:946 documents record_stage_receipt as the production entry point; both share receipt_sink() today, so the guard covers the redirection it was added for, but a regression that made record_stage_receipt bypass receipt_sink would leave it green."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T140919971042-receipt-sink-in-tests/manifest.md",
+      "line": 23,
+      "severity": "non-blocking",
+      "text": "non-blocking: the writable-HOME probe in evidence_inputs (base wrote a 4030-byte receipt file under HOME, head wrote none) is the measurement that most directly proves the absence, and no log under test_logs records it; the read-only arm alone cannot show it because record_receipt swallows the OSError at context_receipt.py:816."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "Checked the eight production callers of record_stage_receipt that resolve the sink this change redirects; each imports the function and calls it in place, so the fixture's env override is the same resolution path they use at runtime.",
+    "diff": "Read commit by commit: one commit 5494facb4 against 88077211 touching two files (+55 -6), adding the autouse redirect fixture, the guard test, and rewriting the default-sink test to use a temporary HOME instead of monkeypatching DEFAULT_RECEIPT_SINK.",
+    "done_when": "Read each clause: the guard test exists and is shown red with the fixture removed (negative-control.log), the production default is asserted against a temporary HOME at test_context_receipt.py:253-277, and the whole-directory base/head counts are logged with EXIT lines and identical failure sets; the \"or anywhere under the user's home\" clause is unmet and is recorded under outside_scope, and the \"no failure names the receipt sink\" clause is satisfied partly vacuously because record_receipt catches OSError at context_receipt.py:816.",
+    "goal": "The node goal as titled is that no test in tests/standard_names writes a context receipt to the operator's home; conftest.py:210 achieves it by pointing RECEIPT_SINK_ENV at each test's tmp_path, and the head whole-directory run passes with the receipt test file fully green.",
+    "manifest": "Read; it states status complete, names commit 5494facb4, records base 142 failed / 8769 passed and head 142 failed / 8770 passed with EXIT=1, and points at the negative-control log; its evidence_inputs claim about a writable-HOME probe has no log path.",
+    "write_paths": "Read the declared paths against the diff: every changed path (conftest.py, test_context_receipt.py) is declared, and the declared context_receipt.py was not modified, which the done-when requires."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_context_receipt.py:301 fails with `written != default` when the conftest fixture is removed (negative-control.log, EXIT=1), and both added assertions compare a value returned by record_receipt against DEFAULT_RECEIPT_SINK-derived expectations rather than against an input the test itself passed; the guard calls record_receipt rather than record_stage_receipt, so a bypass introduced in the documented production entry point would not redden it.",
+    "evidence": "The gate named in the manifest is the whole tests/standard_names directory at base 88077211 and head 5494facb4, and I recomputed the failure-id diff from base-readonly.log and head-readonly.log directly: 142 failures each, an empty diff, no OSError and no receipt-sink failure in either log; the writable-HOME probe that most directly shows the absence is recorded only as prose in the manifest.",
+    "fit": "tests/standard_names/conftest.py:210 sits with the other autouse isolation fixtures in that file and follows their lazy-import and docstring style; the fixture and test names describe the behaviour and carry no plan labels.",
+    "goal_fidelity": "tests/standard_names/conftest.py:210 redirects RECEIPT_SINK_ENV for every test in the directory and tests/standard_names/test_context_receipt.py:253 keeps the production default covered against a temporary HOME, so the receipt-specific goal is met; the brief's wider clause \"anywhere under the user's home\" is not, since the 142 read-only-home failures present identically at both arms come from other home-writing surfaces the brief lists.",
+    "reuse": "Searching tests/ and tests/conftest.py for an existing HOME or log-directory redirect found none (only tests/llm/test_signal_load_recipe.py sets HOME for its own purpose), so no owner exists; the fixture redirects through the production owner's documented override RECEIPT_SINK_ENV in iter_codex/standard_names/context_receipt.py:782 rather than forking sink resolution.",
+    "scope_discipline": "The diff is two files, tests/standard_names/conftest.py and tests/standard_names/test_context_receipt.py, both inside the declared write paths; iter_codex/standard_names/context_receipt.py is declared but untouched, which is what the done-when's \"production default is unchanged\" requires."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261129T144006369601-review-of-receipt-sink-in-tests-5494facb4309",
+  "reviewed_base_sha": "88077211375e09401cbcf4a7bf957bb0757cd421",
+  "reviewed_head_sha": "5494facb43092e3f1d7d00a184fdeb7ed885ac06",
+  "reviewed_run_id": "r-20261129T140919971042-receipt-sink-in-tests",
+  "scores": {
+    "durability": 17,
+    "evidence": 16,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T16:05:00.000000+00:00",
+  "total": 110
+}
