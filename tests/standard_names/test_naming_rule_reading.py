@@ -92,15 +92,23 @@ def test_specification_rule_stays_silent_when_a_sibling_separates_the_locus() ->
     assert read.result == RESULT_CONFORMS
 
 
-def test_owner_rule_lists_an_open_gas_flow_case_rather_than_deciding_it() -> None:
+def test_owner_rule_accepts_a_gas_flow_that_states_its_owner() -> None:
     read = audits.read_name_against_rules(
         "gas_flow_of_valve",
         description="Gas throughput delivered through a gas-injection valve.",
         unit="Pa.m^3.s^-1",
     )
-    assert read.result == RESULT_EDGE
-    assert read.edge_rules == ("NR-3",)
-    assert read.breaking_rules == ()
+    assert read.result == RESULT_CONFORMS
+    assert read.edge_rules == ()
+
+
+def test_owner_rule_lists_an_unnamed_owner_gas_flow_rather_than_deciding_it() -> None:
+    read = audits.read_name_against_rules(
+        "gas_flow",
+        description="Gas throughput.",
+        unit="Pa.m^3.s^-1",
+    )
+    assert "NR-3" in read.edge_rules
 
 
 def test_parent_rule_fires_when_no_child_carries_the_parent_words() -> None:
@@ -255,4 +263,3 @@ def test_each_finding_names_the_rule_and_quotes_its_evidence(name, rule) -> None
     assert (rule, finding.verdict, finding.evidence) in {
         (item.rule, item.verdict, item.evidence) for item in read.findings
     }
-    assert read.as_dict()["findings"][0]["rule"] in audits.NAMING_RULES

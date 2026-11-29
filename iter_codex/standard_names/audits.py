@@ -5715,9 +5715,10 @@ def _read_owner(
 ) -> list[NamingRuleFinding]:
     """NR-3: a centre, centroid or axis names its owner unless the term is unique."""
     findings: list[NamingRuleFinding] = []
-    # A gas throughput whose owning valve is unnamed: the rules do not settle
-    # whether "gas flow" is conventional enough to stand alone.
-    if "gas_flow" in name:
+    # A gas throughput that names no owner: the rules do not settle whether
+    # "gas flow" is conventional enough to stand alone. One that states its
+    # owner ("gas_flow_of_valve") carries the specification NR-3 asks for.
+    if "gas_flow" in name and "of_" not in name:
         findings.append(
             _rule_finding(
                 "NR-3",

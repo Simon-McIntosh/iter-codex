@@ -3,13 +3,16 @@
 The evidence driver for the catalog reading. It reads every live standard name
 (the four non-superseded stages) against the seven rules at one recorded
 version, calibrates the reader on the 33 held-out incumbents whose verdicts are
-already recorded, and scores it against a blind 100-name sample read by hand
-before the reader saw the sample.
+already recorded, and scores it against the blind 100-name sample the
+coordinating session read by hand before the reader ran on it.
 
 Usage::
 
     uv run python docs/evidence/fragments/names-follow-the-rules/catalog-reading.py \\
-        --rows live-names.jsonl --hand hand-verdicts.json \\
+        --rows live-names.jsonl \\
+        --hand catalog-reading-coordinator-hand-read.json --hand-commit <sha> \\
+        --agreement catalog-reading-coordinator-agreement.json \\
+        --agreement-commit <sha> \\
         --json catalog-reading.json --html catalog-reading.html
 
     # re-derive every count from the committed report and refuse on a mismatch
@@ -21,15 +24,18 @@ unit, DD source descriptions and live children per name). It is written to the
 run directory rather than the repository because it carries every definition at
 full length. Without ``--rows`` the names are read from the graph, read-only.
 
-``--hand`` is the recorded hand read of the drawn sample, taken before the
-reader ran on it. Its verdicts are copied into the report, so the record does
-not depend on the scratch file surviving.
+``--hand`` is the coordinating session's blind read of the drawn sample, taken
+before it opened any reader verdict and committed with it. Its rows are copied
+into the report, so the record does not depend on any scratch file surviving.
+``--worker-read`` is optional and kept apart: it is the worker's own read, and
+the report labels it as such rather than calling it the hand read.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import html
 import json
 import math
 import random
@@ -207,8 +213,35 @@ def _finding_rows(state) -> list[dict]:
     ]
 
 
+def _worker_read(
+    sample_rows: list[dict], verdicts: dict[str, str] | None
+) -> dict | None:
+    """The worker's own read of the sample, scored for comparison only.
+
+    It is kept apart from the hand read on purpose: the hand read is the
+    coordinating session's, taken blind before any reader verdict existed.
+    """
+    if not verdicts:
+        return None
+    agreed = sum(1 for row in sample_rows if verdicts.get(row["name"]) == row["reader"])
+    total = len(sample_rows)
+    return {
+        "label": "the worker's own read of the same names, scored against the "
+        "reader for comparison; this is not the hand read",
+        "agreement": agreed,
+        "total": total,
+        "agreement_fraction": round(agreed / total, 4),
+        "wilson_95": wilson(agreed, total),
+    }
+
+
 def build(
-    rows: list[dict], drawn: list[str], hand: dict[str, dict], version: str
+    rows: list[dict],
+    drawn: list[str],
+    hand: dict[str, dict],
+    version: str,
+    hand_read: dict | None = None,
+    worker_verdicts: dict[str, str] | None = None,
 ) -> dict:
     result = build_rules_read(rows, rules_version=version)
     population = sorted(str(row["sn_id"]) for row in rows)
@@ -219,13 +252,14 @@ def build(
     for name in sorted(drawn):
         hand_row = hand[name]
         reader = by_name[name]
-        same = hand_row["result"] == reader.result
+        same = hand_row["verdict"] == reader.result
         agree += same
         sample_rows.append(
             {
                 "name": name,
-                "hand": hand_row["result"],
-                "hand_rule": hand_row.get("rule"),
+                "coordinator": hand_row["verdict"],
+                "coordinator_rule": hand_row.get("rule"),
+                "coordinator_reason": hand_row.get("reason"),
                 "reader": reader.result,
                 "reader_rules": list(reader.breaking_rules) + list(reader.edge_rules),
                 "agree": same,
@@ -273,12 +307,15 @@ def build(
                 "\n".join(sorted(drawn)).encode()
             ).hexdigest(),
             "read_before_reader": True,
+            "read_by": (hand_read or {}).get("reader"),
+            "source": hand_read,
             "agreement": agree,
             "total": len(drawn),
             "agreement_fraction": round(agree / len(drawn), 4),
             "wilson_95": wilson(agree, len(drawn)),
             "rows": sample_rows,
         },
+        "worker_read": _worker_read(sample_rows, worker_verdicts),
         "spend": {
             "usd": 0.0,
             "ceiling_usd": CEILING_USD,
@@ -340,11 +377,43 @@ def check(document: dict, rows: list[dict] | None = None) -> list[str]:
         problems.append(
             f"hand sample recounts {agreed}, report says {sample['agreement']}"
         )
-    if any(row["agree"] != (row["hand"] == row["reader"]) for row in sample["rows"]):
+    if any(
+        row["agree"] != (row["coordinator"] == row["reader"]) for row in sample["rows"]
+    ):
         problems.append("a sample row's agree flag disagrees with its verdicts")
     expected = wilson(sample["agreement"], sample["total"])
     if expected != sample["wilson_95"]:
         problems.append(f"Wilson interval recomputes to {expected}")
+    read_by = (sample.get("read_by") or "").lower()
+    if not read_by or "worker" in read_by:
+        problems.append(
+            "the hand sample does not name the coordinating session that read it"
+        )
+    recorded = (sample.get("source") or {}).get("recorded_agreement")
+    if recorded:
+        disagreements = sum(1 for row in sample["rows"] if not row["agree"])
+        if recorded["agreement"] != sample["agreement"]:
+            problems.append(
+                f"the recorded agreement is {recorded['agreement']}, this read "
+                f"gives {sample['agreement']}"
+            )
+        if [round(value, 3) for value in recorded["wilson_95"]] != [
+            round(value, 3) for value in sample["wilson_95"]
+        ]:
+            problems.append(
+                f"the recorded interval is {recorded['wilson_95']}, this read "
+                f"gives {sample['wilson_95']}"
+            )
+        if recorded["disagreement_count"] != disagreements:
+            problems.append(
+                f"the recorded disagreement count is "
+                f"{recorded['disagreement_count']}, this read gives {disagreements}"
+            )
+        if any(
+            row["coordinator"] == RESULT_BREAKS and not row["coordinator_rule"]
+            for row in sample["rows"]
+        ):
+            problems.append("a break the coordinator records names no rule")
     if document["spend"]["usd"] > document["spend"]["ceiling_usd"]:
         problems.append("spend exceeds the ceiling")
     if document["graph_write"]:
@@ -358,7 +427,11 @@ def check(document: dict, rows: list[dict] | None = None) -> list[str]:
 
     if rows is not None:
         hand = {
-            row["name"]: {"result": row["hand"], "rule": row["hand_rule"]}
+            row["name"]: {
+                "verdict": row["coordinator"],
+                "rule": row["coordinator_rule"],
+                "reason": row["coordinator_reason"],
+            }
             for row in sample["rows"]
         }
         reread = build(
@@ -366,6 +439,7 @@ def check(document: dict, rows: list[dict] | None = None) -> list[str]:
             [row["name"] for row in sample["rows"]],
             hand,
             document["rules_version"],
+            hand_read=sample.get("source"),
         )
         for key in ("counts_by_result", "counts_by_rule"):
             if reread[key] != document[key]:
@@ -428,11 +502,25 @@ def render_html(document: dict) -> str:
     disagreements = [row for row in sample["rows"] if not row["agree"]]
     diff_rows = (
         "\n".join(
-            f"        <tr><td><code>{r['name']}</code></td><td>{r['hand']}</td>"
-            f"<td>{r['reader']}</td></tr>"
+            f"        <tr><td><code>{r['name']}</code></td>"
+            f"<td>{r['coordinator']}</td>"
+            f"<td>{r['coordinator_rule'] or '--'}</td>"
+            f"<td>{r['coordinator_reason'] or '--'}</td>"
+            f"<td>{r['reader']}</td>"
+            f"<td>{', '.join(r['reader_rules']) or '--'}</td></tr>"
             for r in disagreements
         )
-        or "        <tr><td colspan='3'>none</td></tr>"
+        or "        <tr><td colspan='6'>none</td></tr>"
+    )
+    source = sample.get("source") or {}
+    recorded = source.get("recorded_agreement") or {}
+    worker = document.get("worker_read")
+    worker_line = (
+        f" The worker's own read of the same {worker['total']} names, kept "
+        f"separate and not called the hand read, agrees with the reader on "
+        f"{worker['agreement']} of {worker['total']}."
+        if worker
+        else ""
     )
     borderline_rows = "\n".join(
         f"        <tr><td><code>{b['name']}</code></td><td>{b['reader']}</td>"
@@ -469,9 +557,9 @@ def render_html(document: dict) -> str:
       <img src="{figure}"
            alt="Counts by result and by rule across the {population} live standard names.">
       <figcaption>
-        Left: the three results, on a log scale so the twelve edge cases are
-        visible beside the two larger groups. Right: the names each rule breaks,
-        and the cases it leaves open. Drawn by
+        Left: the three results, on a log scale so the {counts[RESULT_EDGE]}
+        edge cases are visible beside the two larger groups. Right: the names
+        each rule breaks, and the cases it leaves open. Drawn by
         <code>docs/figures/names-follow-the-rules/nftr-catalog-reading/catalog-reading.py</code>
         from this fragment's own JSON.
       </figcaption>
@@ -514,25 +602,30 @@ def render_html(document: dict) -> str:
   </section>
 
   <section id="nftr-catalog-reading-hand-sample">
-    <h2>Blind hand read</h2>
+    <h2>Blind hand read by the coordinating session</h2>
     <p id="nftr-catalog-reading-hand-sample-prose">
       {sample["size"]} names drawn by seed <code>{sample["seed"]}</code> from the
-      {population} live names and read by hand before the reader saw them. The
-      hand read and the reader agree on <strong>{sample["agreement"]} of
-      {sample["total"]}</strong>
+      {population} live names and read by <strong>the coordinating session</strong>
+      before it opened any reader verdict. That read is committed at
+      <code>{source.get("path", "")}</code>
+      (commit <code>{source.get("commit", "")}</code>), and its agreement with
+      the reader is recorded beside it. The hand read and the reader agree on
+      <strong>{sample["agreement"]} of {sample["total"]}</strong>
       ({100 * sample["agreement"] / sample["total"]:.0f}%), Wilson 95% interval
-      [{sample["wilson_95"][0]:.3f}, {sample["wilson_95"][1]:.3f}].
+      [{sample["wilson_95"][0]:.3f}, {sample["wilson_95"][1]:.3f}].{worker_line}
     </p>
     <table id="nftr-catalog-reading-disagreements">
-      <thead><tr><th>Name</th><th>Hand</th><th>Reader</th></tr></thead>
+      <thead><tr><th>Name</th><th>Coordinator</th><th>Coordinator's rule</th>
+      <th>The coordinator's reason</th><th>Reader</th><th>Reader's rules</th></tr></thead>
       <tbody>
 {diff_rows}
       </tbody>
     </table>
     <p id="nftr-catalog-reading-disagreement-note">
-      Every disagreement is a name the hand read flags and the reader passes, so
-      the reader raises no false accusation on the sample. The gaps are named in
-      the landing record.
+      The reader was not changed to raise this agreement; whether it should be
+      tightened is the lead's decision. The open rules question the coordinator
+      raised about the extra reader findings is
+      {html.escape(str(recorded.get("note_on_reader_extra") or "not recorded"))}
     </p>
   </section>
 
@@ -581,7 +674,19 @@ def render_html(document: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rows", type=Path, help="live-name snapshot as JSON lines")
-    parser.add_argument("--hand", type=Path, help="recorded blind hand read")
+    parser.add_argument(
+        "--hand", type=Path, help="the coordinating session's blind hand read"
+    )
+    parser.add_argument("--hand-commit", default="", help="commit holding --hand")
+    parser.add_argument(
+        "--agreement", type=Path, help="the coordinator's recorded agreement"
+    )
+    parser.add_argument(
+        "--agreement-commit", default="", help="commit holding --agreement"
+    )
+    parser.add_argument(
+        "--worker-read", type=Path, help="the worker's own read, kept apart"
+    )
     parser.add_argument("--json", type=Path, help="write the report here")
     parser.add_argument("--html", type=Path, help="write the fragment here")
     parser.add_argument("--check", type=Path, help="re-derive a committed report")
@@ -608,15 +713,66 @@ def main(argv: list[str] | None = None) -> int:
     rows = load_rows(args.rows) if args.rows else pull_rows()
     if not args.hand:
         raise SystemExit("--hand is required when generating a report")
-    hand_all = json.loads(args.hand.read_text(encoding="utf-8"))["verdicts"]
-    drawn = draw([str(row["sn_id"]) for row in rows])
-    missing = sorted(set(drawn) - set(hand_all))
-    if missing:
+    hand_bytes = args.hand.read_bytes()
+    hand_doc = json.loads(hand_bytes)
+    if "rows" not in hand_doc or "reader" not in hand_doc:
         raise SystemExit(
-            f"the drawn sample is not the one the hand read covers: {missing[:3]}"
+            "--hand must be the coordinating session's blind hand read: a "
+            "document with a reader and a rows array"
         )
-    hand = {name: hand_all[name] for name in drawn}
-    document = build(rows, drawn, hand, rules_version())
+    drawn = draw([str(row["sn_id"]) for row in rows])
+    hand = {
+        row["name"]: {
+            "verdict": row["hand"],
+            "rule": row.get("hand_rule"),
+            "reason": row.get("reason"),
+        }
+        for row in hand_doc["rows"]
+    }
+    missing = sorted(set(drawn) - set(hand))
+    extra = sorted(set(hand) - set(drawn))
+    if missing or extra:
+        raise SystemExit(
+            "the drawn sample is not the one the hand read covers: "
+            f"{len(missing)} missing, {len(extra)} extra, e.g. {(missing + extra)[:3]}"
+        )
+    hand_read = {
+        "reader": hand_doc["reader"],
+        "path": "docs/evidence/fragments/names-follow-the-rules/"
+        "catalog-reading-coordinator-hand-read.json",
+        "commit": args.hand_commit,
+        "sha256": hashlib.sha256(hand_bytes).hexdigest(),
+    }
+    if args.agreement:
+        agreement_bytes = args.agreement.read_bytes()
+        agreement = json.loads(agreement_bytes)
+        hand_read["recorded_agreement"] = {
+            "path": "docs/evidence/fragments/names-follow-the-rules/"
+            "catalog-reading-coordinator-agreement.json",
+            "commit": args.agreement_commit,
+            "sha256": hashlib.sha256(agreement_bytes).hexdigest(),
+            "agreement": agreement["agreement"],
+            "total": agreement["total"],
+            "wilson_95": agreement["wilson_95"],
+            "disagreement_count": len(agreement["disagreements"]),
+            "note_on_reader_extra": agreement.get("note_on_reader_extra"),
+        }
+    worker_verdicts = None
+    if args.worker_read:
+        worker_all = json.loads(args.worker_read.read_text(encoding="utf-8"))[
+            "verdicts"
+        ]
+        worker_verdicts = {
+            name: worker_all[name]["result"] for name in drawn if name in worker_all
+        }
+    document = build(
+        rows,
+        drawn,
+        hand,
+        rules_version(),
+        hand_read=hand_read,
+        worker_verdicts=worker_verdicts,
+    )
 
     problems = check(document)
     if problems:

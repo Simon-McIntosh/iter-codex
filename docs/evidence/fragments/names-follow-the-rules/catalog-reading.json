@@ -43,9 +43,9 @@
     }
   ],
   "counts_by_result": {
-    "conforms": 2848,
+    "conforms": 2850,
     "breaks_a_rule": 289,
-    "edge_case": 12
+    "edge_case": 10
   },
   "counts_by_rule": {
     "NR-1": {
@@ -58,7 +58,7 @@
     },
     "NR-3": {
       "breaking": 0,
-      "edge_case": 8
+      "edge_case": 6
     },
     "NR-4": {
       "breaking": 0,
@@ -5155,40 +5155,6 @@
       ]
     },
     {
-      "name": "gas_flow_of_pellet_injector",
-      "name_stage": "accepted",
-      "rules_version": "2.0",
-      "rules": [
-        "NR-3"
-      ],
-      "findings": [
-        {
-          "rule": "NR-3",
-          "words": [
-            "gas_flow"
-          ],
-          "evidence": "Pressure-volume throughput of propellant gas delivered at the supply exit of a shattered pellet injector for disruption mitigation."
-        }
-      ]
-    },
-    {
-      "name": "gas_flow_of_valve",
-      "name_stage": "accepted",
-      "rules_version": "2.0",
-      "rules": [
-        "NR-3"
-      ],
-      "findings": [
-        {
-          "rule": "NR-3",
-          "words": [
-            "gas_flow"
-          ],
-          "evidence": "Pressure-volume throughput of gas crossing an injection-valve exit, representing delivered gas flow for plasma fueling, impurity seeding, and density control."
-        }
-      ]
-    },
-    {
       "name": "maximum_gas_flow",
       "name_stage": "accepted",
       "rules_version": "2.0",
@@ -5410,180 +5376,221 @@
     "size": 100,
     "drawn_sha256": "fae284e93d3598ee4293405ee577b0a71b6d9877384a7be919cc926397fecc58",
     "read_before_reader": true,
-    "agreement": 94,
+    "read_by": "coordinating session 8e101d1f-e306-47cb-a56a-48cba5e5c742, read from each name, unit, definition and source paths in the live graph before opening any reader verdict for these names",
+    "source": {
+      "reader": "coordinating session 8e101d1f-e306-47cb-a56a-48cba5e5c742, read from each name, unit, definition and source paths in the live graph before opening any reader verdict for these names",
+      "path": "docs/evidence/fragments/names-follow-the-rules/catalog-reading-coordinator-hand-read.json",
+      "commit": "be82db44903511bd56cdb45f4db029bffb8a0c72",
+      "sha256": "76a3a3f240382f7c59375fdd982b2cc3676ae6935d12e38cb74e7a8f2fcda3c9",
+      "recorded_agreement": {
+        "path": "docs/evidence/fragments/names-follow-the-rules/catalog-reading-coordinator-agreement.json",
+        "commit": "cf5121d27ec1238bafb89cba55dfe4c6b5a8f521",
+        "sha256": "2bcda4b75163e2180caf8e0d6aed3b536d79e4c397a5d80e4c47a2449b3583d2",
+        "agreement": 79,
+        "total": 100,
+        "wilson_95": [
+          0.7,
+          0.858
+        ],
+        "disagreement_count": 21,
+        "note_on_reader_extra": "six of the seven are species ion densities or velocities (beryllium, iron, xenon, nitrogen, tritium) whose names omit ion while the definitions exclude neutrals; NR-1 lists ions versus neutrals, so the reader may be right and the coordinator read missed them. Put to the lead as a rules question, since it reaches every summary species quantity."
+      }
+    },
+    "agreement": 79,
     "total": 100,
-    "agreement_fraction": 0.94,
+    "agreement_fraction": 0.79,
     "wilson_95": [
-      0.8752,
-      0.9722
+      0.7002,
+      0.8583
     ],
     "rows": [
       {
         "name": "absorbed_power_of_plant_system",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "accumulated_ethane_equivalent_electron_count",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "accumulated_hydrogen_equivalent_electron_count_due_to_gas_injection",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "alpha_angle_of_coil_conductor_element",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "area_of_correction_coil",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-1",
+        "coordinator_reason": "the definition is the conductor cross-section area; area_of_rogowski_coil in the same catalog is the area one turn encloses, so the name does not say which area it is",
         "reader": "conforms",
         "reader_rules": [],
-        "agree": true
+        "agree": false
       },
       {
         "name": "area_of_rogowski_coil",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "atomic_number",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "average_external_loop_voltage",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "average_external_magnetic_flux",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "beryllium_density_at_pedestal_top",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-1",
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "breaks_a_rule",
         "reader_rules": [
           "NR-1"
         ],
-        "agree": true
+        "agree": false
       },
       {
         "name": "co_passing_fast_electron_torque_density_due_to_collisions",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "cold_neutral_fraction",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "core_atomic_count_of_pellet",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "counter_passing_fast_particle_density",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "cumulative_inside_flux_surface_ion_charge_state_source_rate",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "cumulative_inside_flux_surface_ion_power",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "current_density_due_to_non_inductive_current_drive",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "diamagnetic_current_density_due_to_perpendicular_viscosity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "edge_case",
+        "coordinator_rule": null,
+        "coordinator_reason": "defined as the projection on a diamagnetic direction, which the grammar treats as a drift rather than an axis (NC-29); the DD edge convention uses that direction, so the rules do not settle it",
         "reader": "conforms",
         "reader_rules": [],
-        "agree": true
+        "agree": false
       },
       {
         "name": "effective_neutral_diffusivity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "electron_density_at_launching_position",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-3",
+        "coordinator_reason": "a launching position belongs to a launcher (here a lower-hybrid antenna); EC and IC launchers have launching positions too",
         "reader": "conforms",
         "reader_rules": [],
-        "agree": true
+        "agree": false
       },
       {
         "name": "first_local_tangential_radius_of_reflector",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-5",
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-5",
+        "coordinator_reason": "a radius of curvature named as a radius",
         "reader": "breaks_a_rule",
         "reader_rules": [
           "NR-5"
@@ -5592,42 +5599,47 @@
       },
       {
         "name": "flux_surface_averaged_counter_passing_power_density",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "flux_surface_averaged_toroidal_ion_velocity_at_plasma_boundary",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "flux_surface_averaged_toroidal_total_plasma_momentum_at_plasma_boundary",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "flux_surface_averaged_toroidal_tritium_velocity_at_plasma_boundary",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-1",
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "breaks_a_rule",
         "reader_rules": [
           "NR-1"
         ],
-        "agree": true
+        "agree": false
       },
       {
         "name": "hydrogen_source_rate_due_to_gas_injection",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-1",
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-1",
+        "coordinator_reason": "an equivalent-electron rate named as a hydrogen rate, where the accumulated sibling carries equivalent_electron (same shape as the incumbent tritium prefill count)",
         "reader": "breaks_a_rule",
         "reader_rules": [
           "NR-1",
@@ -5637,532 +5649,597 @@
       },
       {
         "name": "ion_average_temperature_at_pedestal_top",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "ion_kinetic_energy_density",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "ion_power_due_to_collisions",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "ion_state_energy_diffusivity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "ion_state_source_rate",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "iron_density_at_internal_transport_barrier",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-1",
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "breaks_a_rule",
         "reader_rules": [
           "NR-1"
         ],
-        "agree": true
+        "agree": false
       },
       {
         "name": "line_averaged_toroidal_plasma_velocity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "line_averaged_xenon_density",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-1",
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "breaks_a_rule",
         "reader_rules": [
           "NR-1"
         ],
-        "agree": true
+        "agree": false
       },
       {
         "name": "linear_thermal_energy_lower_bound_fraction",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "neutral_energy_diffusion_coefficient",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "neutral_internal_state_particle_flux_at_wall",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-1",
+        "coordinator_reason": "the definition counts emitted particles; emitted versus incident changes the number and the name says neither",
         "reader": "conforms",
         "reader_rules": [],
-        "agree": true
+        "agree": false
       },
       {
         "name": "neutral_kinetic_energy_flux_at_wall_due_to_surface_emission",
-        "hand": "edge_case",
-        "hand_rule": "NR-1",
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-1",
+        "coordinator_reason": "named an energy flux but carries the particle-flux unit m^-2.s^-1",
         "reader": "conforms",
         "reader_rules": [],
         "agree": false
       },
       {
         "name": "neutral_momentum_flux_limiter_coefficient",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "neutral_velocity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "nitrogen_density_at_divertor_target",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-1",
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "breaks_a_rule",
         "reader_rules": [
           "NR-1"
         ],
-        "agree": true
+        "agree": false
       },
       {
         "name": "normalized_perturbed_parallel_vector_potential_magnitude",
-        "hand": "edge_case",
-        "hand_rule": "NR-1",
+        "coordinator": "edge_case",
+        "coordinator_rule": null,
+        "coordinator_reason": "its definition is a placeholder, so the name cannot be read against what it denotes",
         "reader": "conforms",
         "reader_rules": [],
         "agree": false
       },
       {
         "name": "outer_squareness_of_plasma_boundary",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "parallel_electron_velocity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "parallel_ion_charge_state_energy_diffusion_coefficient",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "parallel_neutral_internal_state_momentum_convection_velocity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "perpendicular_trapped_fast_particle_pressure",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "plasma_pressure_imaginary_part",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "poloidal_angle_of_plasma_boundary_gap",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "poloidal_angle_of_toroidal_magnetic_field_probe",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "poloidal_neutral_state_energy_convection_velocity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "poloidal_neutral_state_momentum_convection_velocity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "poloidal_neutral_state_momentum_diffusivity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "poloidal_suprathermal_electron_angle_perturbed_at_ece_channel_emission_position",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "power_at_divertor_target_due_to_conduction",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "power_due_to_convection",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "power_of_lower_hybrid_antenna",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "radial_coordinate_of_geometric_axis",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-3",
+        "coordinator_reason": "the geometric axis is not unique: one source is the per-flux-surface geometric axis (profiles_1d), another the boundary's",
         "reader": "conforms",
         "reader_rules": [],
-        "agree": true
+        "agree": false
       },
       {
         "name": "radial_ion_charge_state_diffusivity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "radial_mode_number",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "radial_neutral_state_momentum_flux_limiter_coefficient",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "radial_perturbed_vacuum_magnetic_vector_potential_real_part",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "radial_plasma_velocity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "radial_surface_normal_of_control_surface",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "radius",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-4",
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-5",
+        "coordinator_reason": "a bare radius binding both arc curvature radii of iron-core segments and a polarizer aperture radius",
         "reader": "conforms",
         "reader_rules": [],
         "agree": false
       },
       {
         "name": "radius_of_passive_loop",
-        "hand": "conforms",
-        "hand_rule": null,
-        "reader": "conforms",
-        "reader_rules": [],
-        "agree": true
-      },
-      {
-        "name": "ratio_of_volume_averaged_deuterium_tritium_density_to_volume_averaged_electron_density",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-1",
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-1",
+        "coordinator_reason": "the definition is the conductor cross-section radius; the name reads as the loop's own radius",
         "reader": "conforms",
         "reader_rules": [],
         "agree": false
       },
       {
+        "name": "ratio_of_volume_averaged_deuterium_tritium_density_to_volume_averaged_electron_density",
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
+        "reader": "conforms",
+        "reader_rules": [],
+        "agree": true
+      },
+      {
         "name": "runaway_electron_diffusivity",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "spectral_wavelength_of_optical_element",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "suprathermal_neutral_internal_state_pressure",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "thermal_ion_charge_state_power",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-1",
+        "coordinator_reason": "wave power absorbed by thermal ions; the name omits that it is wave-absorbed while the sibling states due_to_collisions",
         "reader": "conforms",
         "reader_rules": [],
-        "agree": true
+        "agree": false
       },
       {
         "name": "thermal_ion_charge_state_power_density_due_to_collisions",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-6",
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "breaks_a_rule",
         "reader_rules": [
           "NR-6"
         ],
-        "agree": true
+        "agree": false
       },
       {
         "name": "thermal_particle_source_rate",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "thermal_plasma_energy",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "toroidal_beryllium_velocity_at_pedestal_top",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-1",
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "breaks_a_rule",
         "reader_rules": [
           "NR-1"
         ],
-        "agree": true
+        "agree": false
       },
       {
         "name": "toroidal_coordinate_of_filter_window",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "toroidal_counter_passing_torque_density_due_to_j_cross_b_force",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "toroidal_cumulative_inside_flux_surface_torque",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "toroidal_current_due_to_wave_driven_current_drive",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "toroidal_flux_limiter_coefficient",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-1",
+        "coordinator_reason": "a momentum flux limiter named without the momentum it limits; its neutral-state sibling says momentum",
         "reader": "conforms",
         "reader_rules": [],
-        "agree": true
+        "agree": false
       },
       {
         "name": "toroidal_ion_charge_state_rotation_frequency",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "toroidal_ion_momentum_damping_rate",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "toroidal_launched_wave_index_of_lower_hybrid_antenna",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "toroidal_momentum_velocity_due_to_convection",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "toroidal_torque_density_due_to_j_cross_b_force",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "torque_density_due_to_collisions",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "total_gas_flow_due_to_pumping",
-        "hand": "edge_case",
-        "hand_rule": "NR-3",
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "edge_case",
         "reader_rules": [
           "NR-3"
         ],
-        "agree": true
+        "agree": false
       },
       {
         "name": "total_launched_power_due_to_electron_cyclotron_heating",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "total_plasma_momentum",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "total_plasma_radiated_power",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "total_upper_gas_source_rate_of_vacuum_vessel_due_to_gas_injection",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-1",
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-1",
+        "coordinator_reason": "an equivalent-electron source rate named as a gas source rate",
         "reader": "breaks_a_rule",
         "reader_rules": [
           "NR-1"
@@ -6171,76 +6248,95 @@
       },
       {
         "name": "vertical_coordinate_of_launching_position",
-        "hand": "conforms",
-        "hand_rule": null,
-        "reader": "conforms",
-        "reader_rules": [],
-        "agree": true
-      },
-      {
-        "name": "vertical_magnetization_of_iron_core_segment",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-5",
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-3",
+        "coordinator_reason": "a launching position without its owner (EC launcher beam)",
         "reader": "conforms",
         "reader_rules": [],
         "agree": false
       },
       {
-        "name": "vertical_outline",
-        "hand": "conforms",
-        "hand_rule": null,
+        "name": "vertical_magnetization_of_iron_core_segment",
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
+        "name": "vertical_outline",
+        "coordinator": "breaks_a_rule",
+        "coordinator_rule": "NR-3",
+        "coordinator_reason": "an outline coordinate with no owner, binding both PF-coil and iron-core outlines",
+        "reader": "conforms",
+        "reader_rules": [],
+        "agree": false
+      },
+      {
         "name": "vertical_velocity_at_current_center",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "voltage_of_mass_spectrometer",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "voltage_of_valve",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "volume_averaged_hydrogen_density",
-        "hand": "breaks_a_rule",
-        "hand_rule": "NR-1",
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
-        "agree": false
+        "agree": true
       },
       {
         "name": "width_of_passive_structure",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       },
       {
         "name": "z_major_axis_unit_vector_of_shatter_cone",
-        "hand": "conforms",
-        "hand_rule": null,
+        "coordinator": "conforms",
+        "coordinator_rule": null,
+        "coordinator_reason": null,
         "reader": "conforms",
         "reader_rules": [],
         "agree": true
       }
+    ]
+  },
+  "worker_read": {
+    "label": "the worker's own read of the same names, scored against the reader for comparison; this is not the hand read",
+    "agreement": 94,
+    "total": 100,
+    "agreement_fraction": 0.94,
+    "wilson_95": [
+      0.8752,
+      0.9722
     ]
   },
   "spend": {

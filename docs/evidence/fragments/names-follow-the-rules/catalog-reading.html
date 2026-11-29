@@ -12,19 +12,19 @@
   <section id="nftr-catalog-reading-result">
     <h2>Result</h2>
     <p id="nftr-catalog-reading-counts">
-      <strong>2848</strong> conform (90.4%),
+      <strong>2850</strong> conform (90.5%),
       <strong>289</strong> break a named rule
-      (9.2%), and <strong>12</strong> raise
-      an edge case the rules do not settle (0.4%). Every result
+      (9.2%), and <strong>10</strong> raise
+      an edge case the rules do not settle (0.3%). Every result
       records rules version <code>2.0</code>.
     </p>
     <figure id="nftr-catalog-reading-figure">
       <img src="/imas-codex/figures/names-follow-the-rules/nftr-catalog-reading/catalog-reading.svg"
            alt="Counts by result and by rule across the 3149 live standard names.">
       <figcaption>
-        Left: the three results, on a log scale so the twelve edge cases are
-        visible beside the two larger groups. Right: the names each rule breaks,
-        and the cases it leaves open. Drawn by
+        Left: the three results, on a log scale so the 10
+        edge cases are visible beside the two larger groups. Right: the names
+        each rule breaks, and the cases it leaves open. Drawn by
         <code>docs/figures/names-follow-the-rules/nftr-catalog-reading/catalog-reading.py</code>
         from this fragment's own JSON.
       </figcaption>
@@ -34,7 +34,7 @@
       <tbody>
         <tr><td>NR-1</td><td>Identity — a word that changes the number belongs in the name</td><td>237</td><td>0</td></tr>
         <tr><td>NR-2</td><td>Specification — where and how a quantity is evaluated belongs in the definition</td><td>31</td><td>0</td></tr>
-        <tr><td>NR-3</td><td>Owner — a locus names its owner unless the term is unique</td><td>0</td><td>8</td></tr>
+        <tr><td>NR-3</td><td>Owner — a locus names its owner unless the term is unique</td><td>0</td><td>6</td></tr>
         <tr><td>NR-4</td><td>Parent — a generic parent name names the general quantity</td><td>0</td><td>0</td></tr>
         <tr><td>NR-5</td><td>Settled terms — a settled term is used only with that meaning</td><td>18</td><td>4</td></tr>
         <tr><td>NR-6</td><td>Transfer — a transfer names both donor and recipient</td><td>17</td><td>0</td></tr>
@@ -76,30 +76,50 @@
   </section>
 
   <section id="nftr-catalog-reading-hand-sample">
-    <h2>Blind hand read</h2>
+    <h2>Blind hand read by the coordinating session</h2>
     <p id="nftr-catalog-reading-hand-sample-prose">
       100 names drawn by seed <code>20261129</code> from the
-      3149 live names and read by hand before the reader saw them. The
-      hand read and the reader agree on <strong>94 of
-      100</strong>
-      (94%), Wilson 95% interval
-      [0.875, 0.972].
+      3149 live names and read by <strong>the coordinating session</strong>
+      before it opened any reader verdict. That read is committed at
+      <code>docs/evidence/fragments/names-follow-the-rules/catalog-reading-coordinator-hand-read.json</code>
+      (commit <code>be82db44903511bd56cdb45f4db029bffb8a0c72</code>), and its agreement with
+      the reader is recorded beside it. The hand read and the reader agree on
+      <strong>79 of 100</strong>
+      (79%), Wilson 95% interval
+      [0.700, 0.858]. The worker's own read of the same 100 names, kept separate and not called the hand read, agrees with the reader on 94 of 100.
     </p>
     <table id="nftr-catalog-reading-disagreements">
-      <thead><tr><th>Name</th><th>Hand</th><th>Reader</th></tr></thead>
+      <thead><tr><th>Name</th><th>Coordinator</th><th>Coordinator's rule</th>
+      <th>The coordinator's reason</th><th>Reader</th><th>Reader's rules</th></tr></thead>
       <tbody>
-        <tr><td><code>neutral_kinetic_energy_flux_at_wall_due_to_surface_emission</code></td><td>edge_case</td><td>conforms</td></tr>
-        <tr><td><code>normalized_perturbed_parallel_vector_potential_magnitude</code></td><td>edge_case</td><td>conforms</td></tr>
-        <tr><td><code>radius</code></td><td>breaks_a_rule</td><td>conforms</td></tr>
-        <tr><td><code>ratio_of_volume_averaged_deuterium_tritium_density_to_volume_averaged_electron_density</code></td><td>breaks_a_rule</td><td>conforms</td></tr>
-        <tr><td><code>vertical_magnetization_of_iron_core_segment</code></td><td>breaks_a_rule</td><td>conforms</td></tr>
-        <tr><td><code>volume_averaged_hydrogen_density</code></td><td>breaks_a_rule</td><td>conforms</td></tr>
+        <tr><td><code>area_of_correction_coil</code></td><td>breaks_a_rule</td><td>NR-1</td><td>the definition is the conductor cross-section area; area_of_rogowski_coil in the same catalog is the area one turn encloses, so the name does not say which area it is</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>beryllium_density_at_pedestal_top</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-1</td></tr>
+        <tr><td><code>diamagnetic_current_density_due_to_perpendicular_viscosity</code></td><td>edge_case</td><td>--</td><td>defined as the projection on a diamagnetic direction, which the grammar treats as a drift rather than an axis (NC-29); the DD edge convention uses that direction, so the rules do not settle it</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>electron_density_at_launching_position</code></td><td>breaks_a_rule</td><td>NR-3</td><td>a launching position belongs to a launcher (here a lower-hybrid antenna); EC and IC launchers have launching positions too</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>flux_surface_averaged_toroidal_tritium_velocity_at_plasma_boundary</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-1</td></tr>
+        <tr><td><code>iron_density_at_internal_transport_barrier</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-1</td></tr>
+        <tr><td><code>line_averaged_xenon_density</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-1</td></tr>
+        <tr><td><code>neutral_internal_state_particle_flux_at_wall</code></td><td>breaks_a_rule</td><td>NR-1</td><td>the definition counts emitted particles; emitted versus incident changes the number and the name says neither</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>neutral_kinetic_energy_flux_at_wall_due_to_surface_emission</code></td><td>breaks_a_rule</td><td>NR-1</td><td>named an energy flux but carries the particle-flux unit m^-2.s^-1</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>nitrogen_density_at_divertor_target</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-1</td></tr>
+        <tr><td><code>normalized_perturbed_parallel_vector_potential_magnitude</code></td><td>edge_case</td><td>--</td><td>its definition is a placeholder, so the name cannot be read against what it denotes</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>radial_coordinate_of_geometric_axis</code></td><td>breaks_a_rule</td><td>NR-3</td><td>the geometric axis is not unique: one source is the per-flux-surface geometric axis (profiles_1d), another the boundary's</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>radius</code></td><td>breaks_a_rule</td><td>NR-5</td><td>a bare radius binding both arc curvature radii of iron-core segments and a polarizer aperture radius</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>radius_of_passive_loop</code></td><td>breaks_a_rule</td><td>NR-1</td><td>the definition is the conductor cross-section radius; the name reads as the loop's own radius</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>thermal_ion_charge_state_power</code></td><td>breaks_a_rule</td><td>NR-1</td><td>wave power absorbed by thermal ions; the name omits that it is wave-absorbed while the sibling states due_to_collisions</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>thermal_ion_charge_state_power_density_due_to_collisions</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-6</td></tr>
+        <tr><td><code>toroidal_beryllium_velocity_at_pedestal_top</code></td><td>conforms</td><td>--</td><td>--</td><td>breaks_a_rule</td><td>NR-1</td></tr>
+        <tr><td><code>toroidal_flux_limiter_coefficient</code></td><td>breaks_a_rule</td><td>NR-1</td><td>a momentum flux limiter named without the momentum it limits; its neutral-state sibling says momentum</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>total_gas_flow_due_to_pumping</code></td><td>conforms</td><td>--</td><td>--</td><td>edge_case</td><td>NR-3</td></tr>
+        <tr><td><code>vertical_coordinate_of_launching_position</code></td><td>breaks_a_rule</td><td>NR-3</td><td>a launching position without its owner (EC launcher beam)</td><td>conforms</td><td>--</td></tr>
+        <tr><td><code>vertical_outline</code></td><td>breaks_a_rule</td><td>NR-3</td><td>an outline coordinate with no owner, binding both PF-coil and iron-core outlines</td><td>conforms</td><td>--</td></tr>
       </tbody>
     </table>
     <p id="nftr-catalog-reading-disagreement-note">
-      Every disagreement is a name the hand read flags and the reader passes, so
-      the reader raises no false accusation on the sample. The gaps are named in
-      the landing record.
+      The reader was not changed to raise this agreement; whether it should be
+      tightened is the lead's decision. The open rules question the coordinator
+      raised about the extra reader findings is
+      six of the seven are species ion densities or velocities (beryllium, iron, xenon, nitrogen, tritium) whose names omit ion while the definitions exclude neutrals; NR-1 lists ions versus neutrals, so the reader may be right and the coordinator read missed them. Put to the lead as a rules question, since it reaches every summary species quantity.
     </p>
   </section>
 
@@ -113,8 +133,6 @@
       <thead><tr><th>Name</th><th>Rule</th><th>Why it is open</th></tr></thead>
       <tbody>
         <tr><td><code>gas_flow_due_to_pumping</code></td><td>NR-3</td><td>Pressure-volume throughput carried by gas removed through pumping, with direction following the exhaust flow.</td></tr>
-        <tr><td><code>gas_flow_of_pellet_injector</code></td><td>NR-3</td><td>Pressure-volume throughput of propellant gas delivered at the supply exit of a shattered pellet injector for disruption mitigation.</td></tr>
-        <tr><td><code>gas_flow_of_valve</code></td><td>NR-3</td><td>Pressure-volume throughput of gas crossing an injection-valve exit, representing delivered gas flow for plasma fueling, impurity seeding, and density control.</td></tr>
         <tr><td><code>maximum_gas_flow</code></td><td>NR-3</td><td>Maximum gas flow is the largest pressure-volume throughput that a gas injection valve can reliably deliver, defining the upper bound of its controllable range.</td></tr>
         <tr><td><code>minimum_gas_flow</code></td><td>NR-3</td><td>Minimum gas flow is the smallest pressure-volume gas throughput that a gas injection valve can reliably deliver, defining the lower bound of its controllable range.</td></tr>
         <tr><td><code>minor_length_of_antenna_strap</code></td><td>NR-5</td><td>Length of the side inclined at angle beta in the oblique cross-section of an ICRH antenna strap.</td></tr>
