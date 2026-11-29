@@ -14,6 +14,7 @@ from imas_standard_names.grammar.model_types import Component, GeometricBase
 from iter_codex.standard_names.defaults import (
     DETERMINISTIC_PARENT_DESCRIPTION_PLACEHOLDER,
 )
+from iter_codex.standard_names.source_reads import source_paths_projection
 
 # Right-handed cylindrical coordinate ordering: R̂ × φ̂ = Ẑ
 # This is the standard tokamak convention. NOT alphabetical (R, Z, φ).
@@ -1403,11 +1404,11 @@ RETURN {", ".join(DOMAIN_FAMILY_SEGMENTS)}, members
 #: The columns a parent-family reader returns for each member: what the
 #: consistency and documentation passes compare, and the DD paths each member
 #: was produced from (whose source text those passes read).
-_PARENT_MEMBER_COLUMNS = """child.id AS id,
+_PARENT_MEMBER_COLUMNS = f"""child.id AS id,
        coalesce(child.description, '') AS description,
        coalesce(child.documentation, '') AS documentation,
        child.unit AS unit,
-       coalesce(child.source_paths, []) AS source_paths"""
+       {source_paths_projection("child")} AS source_paths"""
 
 _PARENT_FAMILY_QUERY = f"""
 // STANDARD_NAME_PARENT_FAMILY
@@ -1417,18 +1418,18 @@ RETURN {_PARENT_MEMBER_COLUMNS}
 ORDER BY child.id
 """
 
-_PARENT_FAMILIES_QUERY = """
+_PARENT_FAMILIES_QUERY = f"""
 // STANDARD_NAME_PARENT_FAMILIES
 MATCH (child:StandardName)-[:HAS_PARENT]->(parent:StandardName)
 WHERE NOT coalesce(child.name_stage, '') IN $dead
   AND NOT coalesce(parent.name_stage, '') IN $dead
-WITH parent, collect({
+WITH parent, collect({{
        id: child.id,
        description: coalesce(child.description, ''),
        documentation: coalesce(child.documentation, ''),
        unit: child.unit,
-       source_paths: coalesce(child.source_paths, [])
-     }) AS members
+       source_paths: {source_paths_projection("child")}
+     }}) AS members
 WHERE any(member IN members WHERE member.id IN $ids) OR parent.id IN $ids
 RETURN parent.id AS parent,
        coalesce(parent.physics_domain, '') AS domain,
