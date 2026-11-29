@@ -70,7 +70,10 @@ ADJUDICATION = (
 REFERENCE = ROOT / "reference-set.json"
 DEFECTS = ROOT / "benchmark-second-round-incumbent-defects.json"
 SCHEMA = "imas-codex.standard-name-context-receipts/1"
-NODE = "context-receipts"
+NODE = os.environ.get("CONTEXT_RECEIPT_PREFIX") or "context-receipts"
+FIGURE = os.environ.get("CONTEXT_RECEIPT_FIGURE") or (
+    "/imas-codex/figures/sn-case-file-generation/context-receipts/channel-coverage.svg"
+)
 NEGATIVE_STAGE = "documentation"
 NEGATIVE_CHANNEL = "enclosing_structure_text"
 NEGATIVE_LOG = Path(
@@ -653,18 +656,18 @@ def document(report: dict[str, Any]) -> str:
             "p", "omissions-none", "No stage was expected a channel it did not receive."
         )
 
-    parts.append(
-        '<figure id="context-receipts-channel-coverage">'
-        '<img src="/imas-codex/figures/sn-case-file-generation/context-receipts/'
-        'channel-coverage.svg" '
-        'alt="A stage by channel matrix of the share of names that carried each '
-        'expected channel, drawn from context-receipts.json">'
-        "<figcaption>Share of the names that expected each channel and carried it, "
-        "per stage. A blank cell is a channel the stage does not expect. Drawn by "
-        "<code>docs/figures/sn-case-file-generation/context-receipts/"
-        "make_channel_coverage.py</code> from "
-        "<code>context-receipts.json</code>.</figcaption></figure>"
-    )
+    if FIGURE != "none":
+        parts.append(
+            f'<figure id="{NODE}-channel-coverage">'
+            f'<img src="{FIGURE}" '
+            'alt="A stage by channel matrix of the share of names that carried each '
+            'expected channel, drawn from context-receipts.json">'
+            "<figcaption>Share of the names that expected each channel and carried "
+            "it, per stage. A blank cell is a channel the stage does not expect. "
+            "Drawn by <code>docs/figures/sn-case-file-generation/context-receipts/"
+            "make_channel_coverage.py</code> from "
+            "<code>context-receipts.json</code>.</figcaption></figure>"
+        )
 
     add("h2", "cohorts-head", "Each cohort on its own")
     for key, label in (
