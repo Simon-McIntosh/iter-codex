@@ -566,6 +566,23 @@ def _shared_context() -> dict[str, Any]:
         return {}
 
 
+def _child_rows(children: Any) -> list[dict[str, Any]]:
+    """Each child as a row carrying the sources that ground it.
+
+    A prompt context may list a child by name alone or as the row a stage
+    already prepared. Both are accepted, and a row's sources are kept so a
+    parent that binds no source of its own still carries its children's text
+    into the prompt and into the receipt.
+    """
+    rows: list[dict[str, Any]] = []
+    for child in children or ():
+        row = dict(child) if isinstance(child, Mapping) else {"name": str(child)}
+        row["name"] = str(row.get("name") or row.get("id") or "")
+        row["sources"] = [dict(source) for source in row.get("sources") or ()]
+        rows.append(row)
+    return rows
+
+
 def _name_context(content: Mapping[str, Any]) -> dict[str, Any]:
     """The per-name half of a stage's prompt context, from a case file.
 
@@ -588,6 +605,7 @@ def _name_context(content: Mapping[str, Any]) -> dict[str, Any]:
     members = list(family.get("members") or ())
     neighbours = dict(content.get("neighbours") or {})
     children = list((content.get("children") or {}).get("members") or ())
+    child_rows = _child_rows(children)
     grammar = dict(content.get("grammar") or {})
     name = incumbent.get("name") or target.get("id") or ""
     enclosing = [
@@ -610,7 +628,7 @@ def _name_context(content: Mapping[str, Any]) -> dict[str, Any]:
             str(source.get("text") or "") for source in sources
         ),
         "dd_units": unit,
-        "derived_children": [str(child.get("name") or "") for child in children],
+        "derived_children": child_rows,
     }
     sibling_family = {
         "parent": family.get("parent"),
@@ -719,7 +737,7 @@ def _name_context(content: Mapping[str, Any]) -> dict[str, Any]:
         # module inventing a diagnostic the stage did not have.
         "diagnostics": [],
         "anc": enclosing,
-        "children": [str(child.get("name") or "") for child in children],
+        "children": child_rows,
         "sib": [str(member.get("name") or "") for member in members],
         "cl": [str(member.get("name") or "") for member in members],
         "sibling_family": sibling_family,
@@ -892,6 +910,7 @@ def content_from_prompt_context(
         or ()
     )
     dd_text = str(item.get("dd_description") or "")
+    bound = bool(dd_text.strip()) or bool(item.get("source_paths"))
     source = {
         "id": name,
         "exists": bool(dd_text),
@@ -927,10 +946,11 @@ def content_from_prompt_context(
     grammar_block = context.get("grammar")
     vocabulary_sections = list(context.get("vocabulary_sections") or ())
     children = list(item.get("derived_children") or context.get("children") or ())
+    child_rows = _child_rows(children)
     return {
         "target": {"id": name, "kind": item.get("kind")},
         "incumbent": item or None,
-        "sources": [source] if name else [],
+        "sources": [source] if name and bound else [],
         "family": {
             "status": "members" if siblings else "none",
             "statement": (f"{len(siblings)} sibling(s)" if siblings else "no family"),
@@ -961,7 +981,7 @@ def content_from_prompt_context(
             "statement": (
                 f"{len(children)} child name(s)" if children else "no child name"
             ),
-            "members": [{"name": str(child)} for child in children],
+            "members": child_rows,
         },
         "producer": {
             "status": "dd" if dd_text else ("derived" if name else "none"),
