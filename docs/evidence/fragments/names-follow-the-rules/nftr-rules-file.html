@@ -1,0 +1,82 @@
+<article class="evidence-fragment" id="nftr-rules-file">
+  <header>
+    <h1 id="nftr-rules-file-title">The seven naming rules live in the versioned rules file</h1>
+    <p id="nftr-rules-file-meta">
+      Node <code>nftr-rules-file</code> · plan
+      <code>names-follow-the-rules</code> §1 · rules file
+      <code>sn_composition_rules.yaml</code> at version 2.0.
+    </p>
+  </header>
+
+  <section id="nftr-rules-file-what">
+    <h2>What changed</h2>
+    <ul>
+      <li id="nftr-rules-file-rules">
+        <code>sn_composition_rules.yaml</code> gains the seven adopted rules as
+        <code>NR-1</code>–<code>NR-7</code> (identity, specification, owner,
+        parent, settled terms, transfer, one name) with the lead's ruling
+        carried verbatim, and rises from version 1.0 to 2.0.
+      </li>
+      <li id="nftr-rules-file-examples">
+        Every rule carries worked examples drawn from the 33 held-out
+        incumbents in
+        <code>incumbent-failures-under-codified-rules.json</code>; 13 of the
+        incumbent names are used as semantic negatives.
+      </li>
+      <li id="nftr-rules-file-edge-cases">
+        A new top-level <code>edge_case_rulings</code> log records three dated
+        cases (2026-11-23): <code>minimum_gas_flow</code>,
+        <code>radial_coordinate_at_inboard_midplane</code> and
+        <code>minor_length_of_plasma_filament</code>.
+      </li>
+      <li id="nftr-rules-file-review-prompt">
+        <code>sn/review_names_system.md</code> now renders the same
+        <code>sn/_nc_rules.md</code> block the generation and refinement prompts
+        already rendered, so all three see one rule set from one file.
+      </li>
+      <li id="nftr-rules-file-version-record">
+        <code>composition_rules_version()</code> is stamped as
+        <code>rules_version</code> on every composed <code>StandardName</code>
+        and every <code>StandardNameReview</code>; both graph writers and the
+        schema carry the slot.
+      </li>
+    </ul>
+  </section>
+
+  <section id="nftr-rules-file-guard">
+    <h2>The guard, shown firing</h2>
+    <p id="nftr-rules-file-guard-prose">
+      <code>tests/standard_names/test_naming_rules_file.py</code> asserts each of
+      the seven rules exists, carries an incumbent example, and renders into the
+      generation, refinement and review prompts. Removing <code>NR-4</code> from
+      a copy of the rules file made five assertions fail —
+      <code>test_rule_is_present_and_states_a_rule[NR-4]</code>, the
+      example test, and the render test for each of the three prompts — with
+      <code>EXIT=1</code>, recorded in
+      <code>rules-negative-control.log</code>.
+    </p>
+  </section>
+
+  <section id="nftr-rules-file-gate">
+    <h2>Suite gate</h2>
+    <p id="nftr-rules-file-gate-prose">
+      The whole <code>tests/standard_names</code> directory was run as one
+      <code>all_debug</code> job at the base revision and at head; the failure
+      counts and node ids are recorded in the manifest's
+      <code>baseline_suite</code> and <code>after_suite</code> fields and in the
+      two gate logs beside this fragment's run directory.
+    </p>
+  </section>
+
+  <section id="nftr-rules-file-ambiguity">
+    <h2>Ambiguity left to the lead</h2>
+    <p id="nftr-rules-file-ambiguity-prose">
+      The plan says each edge case is put to the lead and recorded with its
+      ruling. No lead ruling exists beyond the plan text for the three
+      borderline incumbents, so the log records the case-file disposition
+      instead of a ruling. The transfer rule has no clean incumbent defect;
+      <code>electron_particle_flux_at_wall_due_to_pumping</code> is used as its
+      nearest example. Both are raised in the manifest rather than settled here.
+    </p>
+  </section>
+</article>
