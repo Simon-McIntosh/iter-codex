@@ -1,0 +1,60 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/context_receipt.py:record_stage_receipt",
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:record_stage_receipt",
+    "iter_codex/standard_names/worker_tasks/worker_review_docs.py:record_stage_receipt",
+    "iter_codex/standard_names/worker_tasks/worker_extraction_and_enrichment.py:record_stage_receipt",
+    "iter_codex/standard_names/worker_tasks/worker_enrich_parents.py:record_stage_receipt",
+    "iter_codex/standard_names/worker_tasks/worker_review_names.py:record_stage_receipt"
+  ],
+  "completed_at": "2026-11-29T20:41:07.856Z",
+  "dispatched_at": "2026-11-29T20:31:59Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/production-path-probe.py",
+      "line": 63,
+      "severity": "non-blocking",
+      "text": "The committed probe calls cr._name_context, a private module helper, so a rename or signature change in context_receipt.py silently breaks the evidence script a reader is told to re-run, and the repair's after arm then cannot be reproduced from the committed artefact. It reproduces correctly at head today (derived: sources=0 child_sources=1 source_text=True, prompt_names_child True), so this does not hold the node."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T162515549191-sn-case-file-generation-s10/production-path-negative-control.log",
+      "line": 64,
+      "severity": "non-blocking",
+      "text": "The log the manifest names as its negative control ends with a terminal EXIT=0 line carrying the wrapper's status, while the failing before arm sits inside it. Reckon's admission reader _terminal_exit_status takes the final EXIT= line and would read this run as one that passed, so the named log does not by itself discharge a negative-control admission; the two FAILED ids and the '2 failed' summary inside it are sound and the pre-repair/post-repair arms are legible, but a mechanical reader is misled. The node is exempt from that check, so this does not hold the node."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read commit by commit over 46fe00e1b..f253948f9: 94342a91d adds the two tests and the committed probe and rewords the page paragraph, db77f43f0 names each suite arm's revision, f253948f9 quotes each arm's totals line; three files, no production code, all in the section's evidence and test surface.",
+    "done_when": "The \u00a710 done_when (census over the same 251 names, two planted controls, no added failure in tests/standard_names, no stored text change) is unchanged by this increment; the increment's own measure is a negative control replayed against the pre-repair revision, which the control log records as 2 failed before and 2 passed after and which the manifest's after_suite records at 94342a91d with 99/8872/11.",
+    "goal": "The increment's job is to answer the prior review of the child-source receipt repair: guard it with a test that fails without the repair, scope the evidence page's live-stage claim, and commit the probe. All three land in 46fe00e1b..f253948f9: two tests at tests/standard_names/test_context_receipt.py:495-571, the corrected page paragraph at docs/evidence/fragments/sn-case-file-generation/sn-case-file-generation-s10.html, and docs/evidence/fragments/sn-case-file-generation/production-path-probe.py; the tests target context_receipt.content_from_prompt_context and receipt_from_content, which record_stage_receipt composes at iter_codex/standard_names/context_receipt.py:1014-1016.",
+    "manifest": "Read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T162515549191-sn-case-file-generation-s10/manifest.md: status complete, cites production-path-negative-control.log, records base 87f8e513 as 99 failed/8864 passed/12 skipped and head 94342a91d as 99/8872/11 with an identical failure-id set, and names the two later commits as docs-only.",
+    "write_paths": "The node declared docs/evidence/fragments/sn-case-file-generation/sn-case-file-generation-s10.html, docs/figures/sn-case-file-generation/sn-case-file-generation-s10 and iter_codex/standard_names/context_receipt.py; the increment touches the first plus tests/standard_names/test_context_receipt.py and the probe under the same evidence directory, both inside the section's expected scope and required by the prior review's findings."
+  },
+  "justifications": {
+    "durability": "Reverting iter_codex/standard_names/context_receipt.py:953 to 'if name else []', and children to bare names, reddens tests/standard_names/test_context_receipt.py:530 and :560, as production-path-negative-control.log shows with 2 failed on the pre-repair tree.",
+    "evidence": "suite-base-arm.log and suite-head-gate.log agree at 99 failures with an empty two-way comm, and production-path-negative-control.log replays the two new tests as 2 failed at 0ee7b0200 and 2 passed at head; the named control log's terminal EXIT=0 is a packaging flaw, not an absence of evidence.",
+    "fit": "The new tests follow the file's existing pytest idiom and the probe's docstring and helper names describe the mechanism with no plan, node or ticket identifier.",
+    "goal_fidelity": "tests/standard_names/test_context_receipt.py:495-571 now holds content_from_prompt_context to the child-source fallback, the page at sn-case-file-generation-s10.html:36 states the live-stage gap instead of overclaiming, and the probe is committed beside it.",
+    "reuse": "The increment adds only tests and an evidence script; it reuses case_file.child_sources through context_receipt._text_sources at iter_codex/standard_names/context_receipt.py:180 and forks no production capability.",
+    "scope_discipline": "Every path in 46fe00e1b..f253948f9 is inside the section's evidence and test surface (the page, the probe beside it, and the receipt module's test file) and carries nothing the prior findings did not ask for."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261129T203133027540-review-of-sn-case-file-generation-s10-f253948f9c3f",
+  "reviewed_base_sha": "46fe00e1b5c041f8b6d7073f8d5ab3d2e18c3cc6",
+  "reviewed_head_sha": "f253948f9c3fe17b4d30e5ec974131ea401f0d04",
+  "reviewed_run_id": "r-20261129T162515549191-sn-case-file-generation-s10",
+  "scores": {
+    "durability": 19,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T20:48:45.693737+00:00",
+  "total": 110
+}
