@@ -1,0 +1,54 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-11-29T20:40:21.685Z",
+  "dispatched_at": "2026-11-29T20:26:03Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/audits.py",
+      "line": 5720,
+      "severity": "non-blocking",
+      "text": "iter_codex/standard_names/audits.py:5720 non-blocking: _read_owner raises an NR-3 edge case for every name containing gas_flow, including names that already name their owner (gas_flow_of_valve, gas_flow_of_pellet_injector), so 3 of the 8 NR-3 edge cases committed in catalog-reading.json are names the owner rule settles rather than leaves open; tests/standard_names/test_naming_rule_reading.py:95 asserts the owner-named gas_flow_of_valve is an edge case, so the over-listing is fixed in the suite rather than caught by it."
+    },
+    {
+      "file": "tests/standard_names/test_naming_rule_reading.py",
+      "line": 255,
+      "severity": "non-blocking",
+      "text": "tests/standard_names/test_naming_rule_reading.py:255 non-blocking: the assertion that (rule, finding.verdict, finding.evidence) is in a set built from the same read.findings list is tautological \u2014 finding was drawn from read.findings two lines earlier \u2014 so it is true for any finding and fails for no regression; the three assertions above it already carry the evidence check."
+    },
+    {
+      "file": "iter_codex/standard_names/audits.py",
+      "line": 6116,
+      "severity": "non-blocking",
+      "text": "iter_codex/standard_names/audits.py:6116 non-blocking: _LIVE_NAMES_FOR_RULES_QUERY is a third live-standard-name query beside domain_audit.py:82 _LIVE_NAMES_QUERY and audits.py:5226 LIVE_NAME_CENSUS_QUERY; it repeats the population enumeration rather than extending the owner the brief pointed at (domain_audit.LIVE_NAME_STAGES and its query), leaving three queries to keep in step when the live-name predicate changes."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/catalog-reading.py",
+      "line": 583,
+      "severity": "non-blocking",
+      "text": "docs/evidence/fragments/names-follow-the-rules/catalog-reading.py:583 non-blocking: the --rows snapshot the 3149-name read consumed is neither committed nor left in the run directory (the delivered manifest's rubric.evidence line claims the report is re-derivable with `--check <report> --rows <snapshot>`, and its durable-write note claims the run directory holds the snapshot; neither is true), so only the arithmetic self-check can be re-run and the break set cannot be re-derived from any recorded artefact."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node goal is to read every live standard name against the seven adopted rules at one recorded version with three results and committed counts; the landed change adds the seven rule readers at iter_codex/standard_names/audits.py:5461-6162 and the report at docs/evidence/fragments/names-follow-the-rules/catalog-reading.json reads 3149 names at rules version 2.0 into 2848 conforms, 289 breaks and 12 edge cases.\nVERDICT done_when: each done_when clause appears in docs/evidence/fragments/names-follow-the-rules/catalog-reading.json \u2014 counts_by_result, counts_by_rule, controls (16/17 real defects, 0/13 not-defects), hand_sample 94/100 with Wilson 95% 0.8752-0.9722, borderline edge cases, spend USD 0.00 of a 10.00 ceiling and graph_write false \u2014 and the controls are asserted at tests/standard_names/test_naming_rule_reading.py:166.\nVERDICT write_paths: the declared fragment path names nftr-catalog-reading.html while the plan's done_when names catalog-reading.html and .json and that is what landed under docs/evidence/fragments/names-follow-the-rules/, with the figure inside the declared docs/figures/names-follow-the-rules/nftr-catalog-reading directory; iter_codex/standard_names/audits.py and tests/standard_names/test_naming_rule_reading.py are outside the declared list yet are explicitly required by the brief in steering.md.\nVERDICT manifest: read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T153309446154-nftr-catalog-reading/manifest.md; it reports status complete, a 523-passed gate over tests/standard_names/test_naming_rule_reading.py plus test_audits.py, and a whole-suite arm of 99 failed/8950 passed against a 99 failed/8929 passed base, attributing all 99 to a read-only home log path under the worker fence.\nVERDICT diff: read both commits (e930bed6e and 37fa79821) against base e742ac33; seven paths and 10083 insertions add the seven rule readers and their wiring into run_audits, 20 tests, the report driver, the committed JSON and HTML fragment, and the figure SVG, with no file unrelated to the goal.\nCALL_SITES: iter_codex/standard_names/audits.py:3763 (run_audits calls naming_rule_check)\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/names-follow-the-rules/catalog-reading.json commits the three result counts and the per-rule counts over 3149 names at version 2.0, which is the goal's deliverable.\nSCORE evidence: 15\nJUSTIFICATION evidence: the base and head suite logs at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T153309446154-nftr-catalog-reading/baseline-suite.log and after-suite.log differ by zero failure ids, but neither names a partition and the live-name snapshot behind the committed counts is not recorded anywhere.\nSCORE scope_discipline: 15\nJUSTIFICATION scope_discipline: every path in the diff serves the goal, but iter_codex/standard_names/audits.py and the test module sit outside the two declared paths even though steering.md requires them.\nSCORE durability: 17\nJUSTIFICATION durability: tests/standard_names/test_naming_rule_reading.py:186 (test_run_audits_tags_a_naming_rule_finding) reddens if naming_rule_check is removed from run_audits at iter_codex/standard_names/audits.py:3763, and the two load-bearing tests redden if the species vocabulary or the transfer detector is disabled.\nSCORE fit: 17\nJUSTIFICATION fit: the readers follow the audit family's dataclass-and-check idiom and the NR-1..NR-7 ids are the committed identifiers in iter_codex/llm/config/sn_composition_rules.yaml:724 rather than plan labels.\nSCORE reuse: 13\nJUSTIFICATION reuse: the rule readers extend run_audits as the brief directs, but iter_codex/standard_names/audits.py:6116 re-enumerates the live-name population that domain_audit.py:82 and audits.py:5226 already own.\nFINDING iter_codex/standard_names/audits.py:5720 non-blocking: _read_owner raises an NR-3 edge case for every name containing gas_flow, including names that name their owner (gas_flow_of_valve, gas_flow_of_pellet_injector), so 3 of the 8 NR-3 edge cases committed in catalog-reading.json are names the rule settles rather than leaves open.\nFINDING tests/standard_names/test_naming_rule_reading.py:255 non-blocking: the assertion that a finding drawn from read.findings is in a set built from the same read.findings list is tautological and fails for no regression.\nFINDING iter_codex/standard_names/audits.py:6116 non-blocking: _LIVE_NAMES_FOR_RULES_QUERY adds a third live-standard-name query beside domain_audit.py:82 and audits.py:5226 instead of extending the owner of that population read.\nFINDING docs/evidence/fragments/names-follow-the-rules/catalog-reading.py:583 non-blocking: the --rows snapshot behind the 3149-name read is neither committed nor in the run directory, so the committed break set cannot be re-derived and the manifest's re-derivability claim does not hold.",
+  "review_run_id": "r-20261129T202525100135-review-of-nftr-catalog-reading-37fa79821ce5",
+  "reviewed_base_sha": "e742ac33df208831916005c2c2ae58a658b80fce",
+  "reviewed_commits": [
+    "e930bed6e6a4bb66727b9854a01d2f6719c390bd",
+    "37fa79821ce52a702e9a763d1f9cc35b7fcb3cd6"
+  ],
+  "reviewed_head_sha": "37fa79821ce52a702e9a763d1f9cc35b7fcb3cd6",
+  "reviewed_run_id": "r-20261129T153309446154-nftr-catalog-reading",
+  "scores": {
+    "durability": 17,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 17,
+    "reuse": 13,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T20:48:19.332177+00:00",
+  "total": 94
+}
