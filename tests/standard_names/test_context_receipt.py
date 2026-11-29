@@ -258,11 +258,13 @@ def test_record_receipt_writes_to_the_default_sink_when_none_is_given(
     The default sink is what makes a live stage's record exist without the
     pipeline being wired to produce one; a receipt written only when an
     explicit sink or an environment override is supplied is one no stage
-    writes in the course of its run.
+    writes in the course of its run. The home is temporary so the production
+    path is exercised without touching the operator's real log.
     """
     monkeypatch.delenv(cr.RECEIPT_SINK_ENV, raising=False)
-    target = tmp_path / "default.jsonl"
-    monkeypatch.setattr(cr, "DEFAULT_RECEIPT_SINK", target)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    default = cr.DEFAULT_RECEIPT_SINK.expanduser()
+    assert default.is_relative_to(tmp_path)
 
     written = cr.record_receipt(
         cr.receipt_from_content(
@@ -270,9 +272,35 @@ def test_record_receipt_writes_to_the_default_sink_when_none_is_given(
         )
     )
 
-    assert written == target
-    assert target.exists()
-    assert len(target.read_text(encoding="utf-8").splitlines()) == 1
+    assert written == default
+    assert default.exists()
+    assert len(default.read_text(encoding="utf-8").splitlines()) == 1
+
+
+def test_a_stage_receipt_never_reaches_the_default_sink_under_the_suite(
+    tmp_path, monkeypatch
+):
+    """The suite redirects a stage's receipt away from the default sink.
+
+    With a temporary home, a write through the production entry point must land
+    in the suite's redirected sink rather than the default path under home. If
+    the redirection is removed the write resolves under this temporary home and
+    this assertion fails, which is what the guard exists to catch: no test in
+    this directory may append a receipt to the operator's real log.
+    """
+    monkeypatch.setenv("HOME", str(tmp_path))
+    default = cr.DEFAULT_RECEIPT_SINK.expanduser()
+    assert default.is_relative_to(tmp_path)
+
+    written = cr.record_receipt(
+        cr.receipt_from_content(
+            "name_composition", "redirect_probe", {"target": {"id": "redirect_probe"}}
+        )
+    )
+
+    assert written != default
+    assert written.is_relative_to(tmp_path)
+    assert not default.exists()
 
 
 def _case_file(name, path, text, unit="eV"):
