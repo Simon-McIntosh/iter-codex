@@ -1,0 +1,258 @@
+"""Every adopted naming rule reads a name and gives it one of three results.
+
+The reader is calibrated against the 33 held-out incumbents whose verdicts
+under the codified rules are already recorded: it must flag at least 15 of the
+17 real defects and at most 2 of the 13 names read as not defects. Each rule's
+detector is exercised on a name that breaks it and on one that does not, and
+the checks are shown to be load-bearing — disabling the idiom or the detector
+that carries a verdict changes that verdict.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from iter_codex.standard_names import audits
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+FRAGMENT = REPO_ROOT / "docs/evidence/fragments/sn-case-file-generation"
+FAILURES = FRAGMENT / "incumbent-failures-under-codified-rules.json"
+PACKET = FRAGMENT / "benchmark-second-round-packet.jsonl"
+
+RESULT_CONFORMS = audits.RESULT_CONFORMS
+RESULT_BREAKS = audits.RESULT_BREAKS
+RESULT_EDGE = audits.RESULT_EDGE
+
+
+def _packet() -> dict[str, dict]:
+    rows = (
+        json.loads(line) for line in PACKET.read_text(encoding="utf-8").splitlines()
+    )
+    return {row["name"]: row for row in rows}
+
+
+def _read(name: str, *, existing=(), **overrides):
+    row = _packet().get(name, {})
+    fields = {
+        "description": row.get("definition", ""),
+        "documentation": row.get("documentation", ""),
+        "unit": row.get("unit"),
+        "source_descriptions": row.get("source_descriptions") or (),
+        "existing_names": tuple(existing),
+    }
+    fields.update(overrides)
+    return audits.read_name_against_rules(name, **fields)
+
+
+def test_seven_rules_are_read() -> None:
+    assert audits.NAMING_RULES == tuple(f"NR-{n}" for n in range(1, 8))
+
+
+def test_a_conforming_name_conforms() -> None:
+    read = audits.read_name_against_rules(
+        "electron_temperature",
+        description="Temperature of the free electrons.",
+        unit="eV",
+    )
+    assert read.result == RESULT_CONFORMS
+    assert read.findings == ()
+
+
+def test_identity_rule_fires_on_a_bare_species_density() -> None:
+    read = audits.read_name_against_rules(
+        "argon_density",
+        description="Number density of argon ions across all charge states, excluding neutral argon.",
+        unit="m^-3",
+    )
+    assert read.result == RESULT_BREAKS
+    assert "NR-1" in read.breaking_rules
+
+
+def test_identity_rule_fires_on_an_equivalent_electron_count() -> None:
+    read = audits.read_name_against_rules(
+        "accumulated_prefill_gas_count",
+        description="Accumulated prefill gas count, expressed as an equivalent-electron count.",
+        unit="1",
+    )
+    assert "NR-1" in read.breaking_rules
+
+
+def test_specification_rule_stays_silent_when_a_sibling_separates_the_locus() -> None:
+    read = audits.read_name_against_rules(
+        "electron_density_at_outboard_midplane",
+        description="Electron density at the outboard midplane.",
+        existing_names=(
+            "electron_density_at_outboard_midplane",
+            "electron_density_at_inboard_midplane",
+        ),
+    )
+    assert read.result == RESULT_CONFORMS
+
+
+def test_owner_rule_lists_an_open_gas_flow_case_rather_than_deciding_it() -> None:
+    read = audits.read_name_against_rules(
+        "gas_flow_of_valve",
+        description="Gas throughput delivered through a gas-injection valve.",
+        unit="Pa.m^3.s^-1",
+    )
+    assert read.result == RESULT_EDGE
+    assert read.edge_rules == ("NR-3",)
+    assert read.breaking_rules == ()
+
+
+def test_parent_rule_fires_when_no_child_carries_the_parent_words() -> None:
+    read = audits.read_name_against_rules(
+        "coefficient",
+        description="A dimensionless coefficient.",
+        children=("upper_triangularity", "lower_triangularity"),
+    )
+    assert "NR-4" in read.breaking_rules
+
+
+def test_settled_term_rule_fires_on_a_curvature_radius_named_as_a_radius() -> None:
+    read = audits.read_name_against_rules(
+        "radius_of_poloidal_field_coil",
+        description="Radius of curvature of one contour arc of the coil.",
+        unit="m",
+    )
+    assert "NR-5" in read.breaking_rules
+
+
+def test_transfer_rule_fires_when_the_donor_population_is_missing() -> None:
+    read = audits.read_name_against_rules(
+        "co_passing_fast_ion_charge_state_power_density_due_to_collisions",
+        description=(
+            "Rate of collisional energy transfer per unit volume from co-passing "
+            "fast particles to fast ions of one specified charge state."
+        ),
+        unit="W.m^-3",
+    )
+    assert "NR-6" in read.breaking_rules
+
+
+def test_one_name_rule_fires_on_an_accounting_word_duplicate() -> None:
+    read = audits.read_name_against_rules(
+        "accumulated_total_gas_count",
+        description="Cumulative gas count.",
+        unit="1",
+        existing_names=(
+            "accumulated_total_gas_count",
+            "accumulated_total_gas_equivalent_electron_count",
+        ),
+    )
+    assert "NR-7" in read.breaking_rules
+
+
+def test_each_read_records_the_rules_version() -> None:
+    from iter_codex.llm.prompt_loader import composition_rules_version
+
+    read = audits.read_name_against_rules("electron_temperature", description="x")
+    assert read.rules_version == composition_rules_version()
+    assert (
+        audits.build_rules_read(
+            [{"sn_id": "electron_temperature", "description": "x"}],
+            rules_version="9.9",
+        ).rules_version
+        == "9.9"
+    )
+
+
+def test_the_controls_are_met() -> None:
+    """At least 15 of 17 real defects, at most 2 of 13 not-defects."""
+    data = json.loads(FAILURES.read_text(encoding="utf-8"))
+    packet = _packet()
+    population = set(packet)
+    real = [row["member"] for row in data["real_defects"]]
+    not_defects = [row["member"] for row in data["not_defects_under_the_rules"]]
+
+    caught = [
+        name
+        for name in real
+        if _read(name, existing=population).result == RESULT_BREAKS
+    ]
+    flagged = [
+        name
+        for name in not_defects
+        if _read(name, existing=population).result == RESULT_BREAKS
+    ]
+
+    assert len(caught) >= 15, f"only {len(caught)}/17 real defects flagged: {caught}"
+    assert len(flagged) <= 2, f"{len(flagged)}/13 not-defects flagged: {flagged}"
+
+
+def test_the_three_recorded_borderline_cases_read_as_edge_cases() -> None:
+    data = json.loads(FAILURES.read_text(encoding="utf-8"))
+    population = set(_packet())
+    for row in data["borderline"]:
+        read = _read(row["member"], existing=population)
+        assert read.result == RESULT_EDGE, (
+            f"{row['member']} should be listed for the lead, not decided: {read.result}"
+        )
+
+
+def test_run_audits_tags_a_naming_rule_finding(monkeypatch) -> None:
+    candidate = {
+        "id": "argon_density",
+        "description": "Number density of argon ions, excluding neutral argon.",
+        "documentation": "",
+        "unit": "m^-3",
+    }
+    issues = audits.run_audits(candidate)
+    assert any(issue.startswith("audit:NR-1:") for issue in issues), issues
+
+
+def test_the_species_idiom_is_load_bearing(monkeypatch) -> None:
+    """Disabling the element vocabulary alone drops the bare-species verdict."""
+    name = "hydrogen_density_at_limiter"
+    before = _read(name)
+    assert before.result == RESULT_BREAKS
+    monkeypatch.setattr(audits, "_SPECIES_TOKENS", ())
+    assert _read(name).result == RESULT_CONFORMS
+
+
+def test_the_transfer_detector_is_load_bearing(monkeypatch) -> None:
+    name = "co_passing_fast_ion_charge_state_power_density_due_to_collisions"
+    assert _read(name).result == RESULT_BREAKS
+    monkeypatch.setattr(audits, "_read_transfer", lambda *args, **kwargs: [])
+    assert _read(name).result == RESULT_CONFORMS
+
+
+def test_an_edge_case_never_reports_a_broken_rule() -> None:
+    """A case the rules do not settle is listed, never decided."""
+    result = audits.build_rules_read(
+        [
+            {
+                "sn_id": "minimum_gas_flow",
+                "description": "Smallest pressure-volume gas throughput a valve delivers.",
+                "unit": "Pa.m^3.s^-1",
+                "name_stage": "accepted",
+            }
+        ]
+    )
+    (state,) = result.states
+    assert state.result == RESULT_EDGE
+    assert state.breaking_rules == ()
+    assert result.counts_by_result()[RESULT_EDGE] == 1
+    assert result.checks["NR-3"].edge_cases == ("minimum_gas_flow",)
+
+
+@pytest.mark.parametrize(
+    ("name", "rule"),
+    (
+        ("hydrogen_density_at_limiter", "NR-1"),
+        ("radius_of_poloidal_field_coil", "NR-5"),
+        ("co_passing_fast_ion_charge_state_power_density_due_to_collisions", "NR-6"),
+    ),
+)
+def test_each_finding_names_the_rule_and_quotes_its_evidence(name, rule) -> None:
+    read = _read(name)
+    finding = next(item for item in read.findings if item.rule == rule)
+    assert finding.words
+    assert finding.evidence
+    assert (rule, finding.verdict, finding.evidence) in {
+        (item.rule, item.verdict, item.evidence) for item in read.findings
+    }
+    assert read.as_dict()["findings"][0]["rule"] in audits.NAMING_RULES

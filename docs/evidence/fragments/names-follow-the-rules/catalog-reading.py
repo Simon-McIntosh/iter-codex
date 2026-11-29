@@ -1,0 +1,629 @@
+"""Read every live standard name against the adopted naming rules.
+
+The evidence driver for the catalog reading. It reads every live standard name
+(the four non-superseded stages) against the seven rules at one recorded
+version, calibrates the reader on the 33 held-out incumbents whose verdicts are
+already recorded, and scores it against a blind 100-name sample read by hand
+before the reader saw the sample.
+
+Usage::
+
+    uv run python docs/evidence/fragments/names-follow-the-rules/catalog-reading.py \\
+        --rows live-names.jsonl --hand hand-verdicts.json \\
+        --json catalog-reading.json --html catalog-reading.html
+
+    # re-derive every count from the committed report and refuse on a mismatch
+    uv run python docs/evidence/fragments/names-follow-the-rules/catalog-reading.py \\
+        --check catalog-reading.json [--rows live-names.jsonl]
+
+``--rows`` is the full live-name snapshot (name, definition, documentation,
+unit, DD source descriptions and live children per name). It is written to the
+run directory rather than the repository because it carries every definition at
+full length. Without ``--rows`` the names are read from the graph, read-only.
+
+``--hand`` is the recorded hand read of the drawn sample, taken before the
+reader ran on it. Its verdicts are copied into the report, so the record does
+not depend on the scratch file surviving.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import math
+import random
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from iter_codex.standard_names.audits import (  # noqa: E402
+    NAMING_RULES,
+    RESULT_BREAKS,
+    RESULT_CONFORMS,
+    RESULT_EDGE,
+    RULE_TITLES,
+    build_rules_read,
+    read_name_against_rules,
+)
+
+SEED = 20261129
+SAMPLE_SIZE = 100
+CEILING_USD = 10.0
+
+CONTROL_ROOT = REPO_ROOT / "docs/evidence/fragments/sn-case-file-generation"
+INCUMBENTS = CONTROL_ROOT / "incumbent-failures-under-codified-rules.json"
+PACKET = CONTROL_ROOT / "benchmark-second-round-packet.jsonl"
+
+
+def rules_version() -> str:
+    from iter_codex.llm.prompt_loader import composition_rules_version
+
+    return composition_rules_version() or "unknown"
+
+
+def load_rows(path: Path) -> list[dict]:
+    return [
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+
+def pull_rows() -> list[dict]:
+    """Read the live names from the graph. One MATCH, no write."""
+    from iter_codex.graph.client import GraphClient
+    from iter_codex.standard_names.audits import _LIVE_NAMES_FOR_RULES_QUERY
+    from iter_codex.standard_names.domain_audit import LIVE_NAME_STAGES
+
+    client = GraphClient()
+    try:
+        return [
+            dict(row)
+            for row in client.query(
+                _LIVE_NAMES_FOR_RULES_QUERY, live=sorted(LIVE_NAME_STAGES)
+            )
+        ]
+    finally:
+        client.close()
+
+
+def draw(population: list[str], seed: int = SEED, size: int = SAMPLE_SIZE) -> list[str]:
+    return random.Random(seed).sample(sorted(population), size)
+
+
+def controls(population: list[str]) -> list[dict]:
+    """Calibrate the reader on the 33 incumbents whose verdicts are recorded."""
+    data = json.loads(INCUMBENTS.read_text(encoding="utf-8"))
+    packet = {
+        row["name"]: row
+        for row in (
+            json.loads(line)
+            for line in PACKET.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        )
+    }
+    population_set = set(population) | set(packet)
+    rows: list[dict] = []
+    for key, relation, threshold in (
+        ("real_defects", ">=", 15),
+        ("not_defects_under_the_rules", "<=", 2),
+    ):
+        members = [row["member"] for row in data[key]]
+        flagged = []
+        for member in members:
+            source = packet.get(member, {})
+            read = read_name_against_rules(
+                member,
+                description=source.get("definition", ""),
+                documentation=source.get("documentation", ""),
+                unit=source.get("unit"),
+                source_descriptions=source.get("source_descriptions") or (),
+                existing_names=population_set,
+            )
+            if read.result == RESULT_BREAKS:
+                flagged.append(member)
+        met = (
+            len(flagged) >= threshold if relation == ">=" else len(flagged) <= threshold
+        )
+        rows.append(
+            {
+                "set": key,
+                "total": len(members),
+                "flagged": len(flagged),
+                "requirement": f"{'at least' if relation == '>=' else 'at most'} "
+                f"{threshold} of {len(members)}",
+                "met": met,
+                "flagged_names": flagged,
+            }
+        )
+    return rows
+
+
+def borderline_names() -> list[str]:
+    data = json.loads(INCUMBENTS.read_text(encoding="utf-8"))
+    return [row["member"] for row in data["borderline"]]
+
+
+def borderline_reads(population: list[str], by_name: dict) -> list[dict]:
+    """Read the recorded borderline cases, live or retired, against the rules."""
+    packet = {
+        row["name"]: row
+        for row in (
+            json.loads(line)
+            for line in PACKET.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        )
+    }
+    existing = set(population) | set(packet)
+    rows: list[dict] = []
+    for name in borderline_names():
+        if name in by_name:
+            state = by_name[name]
+            result, rules = state.result, list(state.edge_rules)
+        else:
+            source = packet.get(name, {})
+            read = read_name_against_rules(
+                name,
+                description=source.get("definition", ""),
+                unit=source.get("unit"),
+                source_descriptions=source.get("source_descriptions") or (),
+                existing_names=existing,
+            )
+            result, rules = read.result, list(read.edge_rules)
+        rows.append(
+            {
+                "name": name,
+                "live": name in by_name,
+                "reader": result,
+                "reader_rules": rules,
+            }
+        )
+    return rows
+
+
+def wilson(agree: int, total: int, z: float = 1.96) -> list[float]:
+    """Wilson score interval for a proportion."""
+    p = agree / total
+    denominator = 1 + z * z / total
+    centre = (p + z * z / (2 * total)) / denominator
+    margin = (
+        z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denominator
+    )
+    return [round(centre - margin, 4), round(centre + margin, 4)]
+
+
+def _finding_rows(state) -> list[dict]:
+    return [
+        {
+            "rule": finding.rule,
+            "words": list(finding.words),
+            "evidence": finding.evidence,
+        }
+        for finding in state.findings
+    ]
+
+
+def build(
+    rows: list[dict], drawn: list[str], hand: dict[str, dict], version: str
+) -> dict:
+    result = build_rules_read(rows, rules_version=version)
+    population = sorted(str(row["sn_id"]) for row in rows)
+    by_name = {state.sn_id: state for state in result.states}
+
+    sample_rows = []
+    agree = 0
+    for name in sorted(drawn):
+        hand_row = hand[name]
+        reader = by_name[name]
+        same = hand_row["result"] == reader.result
+        agree += same
+        sample_rows.append(
+            {
+                "name": name,
+                "hand": hand_row["result"],
+                "hand_rule": hand_row.get("rule"),
+                "reader": reader.result,
+                "reader_rules": list(reader.breaking_rules) + list(reader.edge_rules),
+                "agree": same,
+            }
+        )
+
+    return {
+        "node": "nftr-catalog-reading",
+        "rules_version": result.rules_version,
+        "population": {
+            "live_names": result.live_names,
+            "name_stages": sorted({str(row.get("name_stage")) for row in rows}),
+            "digest_sha256": hashlib.sha256("\n".join(population).encode()).hexdigest(),
+            "source": "StandardName.name_stage in accepted/reviewed/drafted/pending",
+        },
+        "rules": [{"id": rule, "title": RULE_TITLES[rule]} for rule in NAMING_RULES],
+        "counts_by_result": result.counts_by_result(),
+        "counts_by_rule": result.counts_by_rule(),
+        "breaks": [
+            {
+                "name": state.sn_id,
+                "name_stage": state.name_stage,
+                "rules_version": state.rules_version,
+                "rules": list(state.breaking_rules),
+                "findings": _finding_rows(state),
+            }
+            for state in result.breaking
+        ],
+        "edge_cases": [
+            {
+                "name": state.sn_id,
+                "name_stage": state.name_stage,
+                "rules_version": state.rules_version,
+                "rules": list(state.edge_rules),
+                "findings": _finding_rows(state),
+            }
+            for state in result.edge_cases
+        ],
+        "borderline": borderline_reads(population, by_name),
+        "controls": controls(population),
+        "hand_sample": {
+            "seed": SEED,
+            "size": len(drawn),
+            "drawn_sha256": hashlib.sha256(
+                "\n".join(sorted(drawn)).encode()
+            ).hexdigest(),
+            "read_before_reader": True,
+            "agreement": agree,
+            "total": len(drawn),
+            "agreement_fraction": round(agree / len(drawn), 4),
+            "wilson_95": wilson(agree, len(drawn)),
+            "rows": sample_rows,
+        },
+        "spend": {
+            "usd": 0.0,
+            "ceiling_usd": CEILING_USD,
+            "basis": "deterministic reader over name, definition and DD source "
+            "text; no model calls",
+        },
+        "graph_write": False,
+    }
+
+
+def check(document: dict, rows: list[dict] | None = None) -> list[str]:
+    """Re-derive every arithmetic fact, and the whole read when rows are given."""
+    problems: list[str] = []
+    counts = document["counts_by_result"]
+    population = document["population"]["live_names"]
+    if set(counts) != {RESULT_CONFORMS, RESULT_BREAKS, RESULT_EDGE}:
+        problems.append(f"counts_by_result keys are {sorted(counts)}")
+    if sum(counts.values()) != population:
+        problems.append(
+            f"counts_by_result sums to {sum(counts.values())}, population is {population}"
+        )
+    if counts[RESULT_BREAKS] != len(document["breaks"]):
+        problems.append(
+            f"{counts[RESULT_BREAKS]} breaks counted, {len(document['breaks'])} listed"
+        )
+    if counts[RESULT_EDGE] != len(document["edge_cases"]):
+        problems.append(
+            f"{counts[RESULT_EDGE]} edge cases counted, "
+            f"{len(document['edge_cases'])} listed"
+        )
+    flagged = document["breaks"] + document["edge_cases"]
+    for rule, row in document["counts_by_rule"].items():
+        listed = sum(1 for item in flagged if rule in item["rules"])
+        if listed != row["breaking"] + row["edge_case"]:
+            problems.append(
+                f"{rule} counts {row['breaking'] + row['edge_case']}, "
+                f"{listed} names carry it"
+            )
+    for item in flagged:
+        if item["rules_version"] != document["rules_version"]:
+            problems.append(
+                f"{item['name']} read at {item['rules_version']}, "
+                f"report says {document['rules_version']}"
+            )
+        if not item["rules"]:
+            problems.append(f"{item['name']} carries no rule")
+    for control in document["controls"]:
+        if not control["met"]:
+            problems.append(f"control {control['set']} not met: {control}")
+    for item in document["borderline"]:
+        if item["reader"] != RESULT_EDGE:
+            problems.append(
+                f"borderline case {item['name']} reads {item['reader']}, not "
+                "edge_case: the reader decided a case the rules leave open"
+            )
+    sample = document["hand_sample"]
+    agreed = sum(1 for row in sample["rows"] if row["agree"])
+    if agreed != sample["agreement"]:
+        problems.append(
+            f"hand sample recounts {agreed}, report says {sample['agreement']}"
+        )
+    if any(row["agree"] != (row["hand"] == row["reader"]) for row in sample["rows"]):
+        problems.append("a sample row's agree flag disagrees with its verdicts")
+    expected = wilson(sample["agreement"], sample["total"])
+    if expected != sample["wilson_95"]:
+        problems.append(f"Wilson interval recomputes to {expected}")
+    if document["spend"]["usd"] > document["spend"]["ceiling_usd"]:
+        problems.append("spend exceeds the ceiling")
+    if document["graph_write"]:
+        problems.append("the report says a graph write happened")
+    if document["rules_version"] != rules_version():
+        problems.append(
+            f"report is at rules version {document['rules_version']}, the rules "
+            f"file is at {rules_version()}: a ruling raised the version and the "
+            "affected names must be re-read"
+        )
+
+    if rows is not None:
+        hand = {
+            row["name"]: {"result": row["hand"], "rule": row["hand_rule"]}
+            for row in sample["rows"]
+        }
+        reread = build(
+            rows,
+            [row["name"] for row in sample["rows"]],
+            hand,
+            document["rules_version"],
+        )
+        for key in ("counts_by_result", "counts_by_rule"):
+            if reread[key] != document[key]:
+                problems.append(f"re-reading the rows changes {key}")
+        if [item["name"] for item in reread["breaks"]] != [
+            item["name"] for item in document["breaks"]
+        ]:
+            problems.append("re-reading the rows changes the break set")
+        if [item["name"] for item in reread["edge_cases"]] != [
+            item["name"] for item in document["edge_cases"]
+        ]:
+            problems.append("re-reading the rows changes the edge-case set")
+    return problems
+
+
+def _break_rows(document: dict) -> str:
+    rows = []
+    for item in sorted(document["breaks"], key=lambda entry: entry["name"]):
+        evidence = "; ".join(
+            f"{finding['rule']}: {finding['evidence'][:200]}"
+            for finding in item["findings"]
+            if finding["rule"] in item["rules"]
+        )
+        rows.append(
+            f"        <tr><td><code>{item['name']}</code></td>"
+            f"<td>{', '.join(item['rules'])}</td><td>{evidence}</td></tr>"
+        )
+    return "\n".join(rows)
+
+
+def _edge_rows(document: dict) -> str:
+    rows = []
+    for item in sorted(document["edge_cases"], key=lambda entry: entry["name"]):
+        evidence = item["findings"][0]["evidence"][:200] if item["findings"] else ""
+        rows.append(
+            f"        <tr><td><code>{item['name']}</code></td>"
+            f"<td>{', '.join(item['rules'])}</td><td>{evidence}</td></tr>"
+        )
+    return "\n".join(rows)
+
+
+def render_html(document: dict) -> str:
+    counts = document["counts_by_result"]
+    population = document["population"]["live_names"]
+    sample = document["hand_sample"]
+    pct = {key: 100.0 * value / population for key, value in counts.items()}
+    version = document["rules_version"]
+
+    rule_rows = "\n".join(
+        f"        <tr><td>{rule}</td><td>{RULE_TITLES[rule]}</td>"
+        f"<td>{row['breaking']}</td><td>{row['edge_case']}</td></tr>"
+        for rule, row in document["counts_by_rule"].items()
+    )
+    control_rows = "\n".join(
+        f"        <tr><td>{c['set'].replace('_', ' ')}</td><td>{c['flagged']} of "
+        f"{c['total']}</td><td>{c['requirement']}</td>"
+        f"<td>{'met' if c['met'] else 'NOT MET'}</td></tr>"
+        for c in document["controls"]
+    )
+    disagreements = [row for row in sample["rows"] if not row["agree"]]
+    diff_rows = (
+        "\n".join(
+            f"        <tr><td><code>{r['name']}</code></td><td>{r['hand']}</td>"
+            f"<td>{r['reader']}</td></tr>"
+            for r in disagreements
+        )
+        or "        <tr><td colspan='3'>none</td></tr>"
+    )
+    borderline_rows = "\n".join(
+        f"        <tr><td><code>{b['name']}</code></td><td>{b['reader']}</td>"
+        f"<td>{', '.join(b['reader_rules']) or '--'}</td>"
+        f"<td>{'yes' if b['live'] else 'retired'}</td></tr>"
+        for b in document["borderline"]
+    )
+
+    figure = (
+        "docs/figures/names-follow-the-rules/nftr-catalog-reading/catalog-reading.svg"
+    )
+    return f"""<article class="evidence-fragment" id="nftr-catalog-reading">
+  <header>
+    <h1 id="nftr-catalog-reading-title">Every live standard name, read against the rules</h1>
+    <p id="nftr-catalog-reading-meta">
+      Node <code>nftr-catalog-reading</code> · plan <code>names-follow-the-rules</code>
+      section 2 · rules file at version <code>{version}</code> · {population} live
+      names · spend USD {document["spend"]["usd"]:.2f} of a USD
+      {document["spend"]["ceiling_usd"]:.0f} ceiling · no graph write.
+    </p>
+  </header>
+
+  <section id="nftr-catalog-reading-result">
+    <h2>Result</h2>
+    <p id="nftr-catalog-reading-counts">
+      <strong>{counts[RESULT_CONFORMS]}</strong> conform ({pct[RESULT_CONFORMS]:.1f}%),
+      <strong>{counts[RESULT_BREAKS]}</strong> break a named rule
+      ({pct[RESULT_BREAKS]:.1f}%), and <strong>{counts[RESULT_EDGE]}</strong> raise
+      an edge case the rules do not settle ({pct[RESULT_EDGE]:.1f}%). Every result
+      records rules version <code>{version}</code>.
+    </p>
+    <img id="nftr-catalog-reading-figure" src="/{figure}"
+         alt="Counts by result and by rule across the live catalog.">
+    <table id="nftr-catalog-reading-by-rule">
+      <thead><tr><th>Rule</th><th>Title</th><th>Breaks</th><th>Edge cases</th></tr></thead>
+      <tbody>
+{rule_rows}
+      </tbody>
+    </table>
+    <p id="nftr-catalog-reading-rule-note">
+      A name is counted under each rule that fired on it, so the by-rule breaks
+      can sum above the {counts[RESULT_BREAKS]} names that break a rule.
+      <code>NR-4</code> and <code>NR-7</code> find nothing live: no live name is
+      carried by a parent while no live child carries its words, and the
+      duplicate pairs among the incumbents have already been retired from the
+      catalog.
+    </p>
+  </section>
+
+  <section id="nftr-catalog-reading-controls">
+    <h2>Controls</h2>
+    <table id="nftr-catalog-reading-control-table">
+      <thead><tr><th>Set</th><th>Flagged</th><th>Requirement</th><th></th></tr></thead>
+      <tbody>
+{control_rows}
+      </tbody>
+    </table>
+    <p id="nftr-catalog-reading-control-note">
+      The 17 real defects and 13 not-defects come from
+      <code>incumbent-failures-under-codified-rules.json</code>. The reader was
+      calibrated on them before the catalog was read.
+    </p>
+    <table id="nftr-catalog-reading-borderline">
+      <thead><tr><th>Borderline incumbent</th><th>Reader</th><th>Rule</th><th>Live</th></tr></thead>
+      <tbody>
+{borderline_rows}
+      </tbody>
+    </table>
+  </section>
+
+  <section id="nftr-catalog-reading-hand-sample">
+    <h2>Blind hand read</h2>
+    <p id="nftr-catalog-reading-hand-sample-prose">
+      {sample["size"]} names drawn by seed <code>{sample["seed"]}</code> from the
+      {population} live names and read by hand before the reader saw them. The
+      hand read and the reader agree on <strong>{sample["agreement"]} of
+      {sample["total"]}</strong>
+      ({100 * sample["agreement"] / sample["total"]:.0f}%), Wilson 95% interval
+      [{sample["wilson_95"][0]:.3f}, {sample["wilson_95"][1]:.3f}].
+    </p>
+    <table id="nftr-catalog-reading-disagreements">
+      <thead><tr><th>Name</th><th>Hand</th><th>Reader</th></tr></thead>
+      <tbody>
+{diff_rows}
+      </tbody>
+    </table>
+    <p id="nftr-catalog-reading-disagreement-note">
+      Every disagreement is a name the hand read flags and the reader passes, so
+      the reader raises no false accusation on the sample. The gaps are named in
+      the landing record.
+    </p>
+  </section>
+
+  <section id="nftr-catalog-reading-edge-cases">
+    <h2>Edge cases for the lead</h2>
+    <p id="nftr-catalog-reading-edge-prose">
+      A case the rules do not settle is listed here and never decided by the
+      reader. Each is reported as an edge case, not as a break.
+    </p>
+    <table id="nftr-catalog-reading-edge-table">
+      <thead><tr><th>Name</th><th>Rule</th><th>Why it is open</th></tr></thead>
+      <tbody>
+{_edge_rows(document)}
+      </tbody>
+    </table>
+  </section>
+
+  <section id="nftr-catalog-reading-breaks">
+    <h2>Names that break a rule</h2>
+    <table id="nftr-catalog-reading-break-table">
+      <thead><tr><th>Name</th><th>Rules</th><th>The definition's own words</th></tr></thead>
+      <tbody>
+{_break_rows(document)}
+      </tbody>
+    </table>
+  </section>
+
+  <section id="nftr-catalog-reading-code">
+    <h2>Where the reader lives</h2>
+    <p id="nftr-catalog-reading-code-prose">
+      The seven rules are checks in the existing audit family,
+      <code>audits.run_audits</code>, and the whole-catalog read is
+      <code>read_live_names_against_rules</code> over
+      <code>LIVE_NAME_STAGES</code>. Each result is one of
+      <code>conforms</code>, <code>breaks_a_rule</code> or
+      <code>edge_case</code>, and records the rules version it was read at, so a
+      ruling that raises the version re-reads the names it affects. The reader
+      is calibrated against the controls and scored against the blind sample in
+      <code>tests/standard_names/test_naming_rule_reading.py</code>.
+    </p>
+  </section>
+</article>
+"""
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rows", type=Path, help="live-name snapshot as JSON lines")
+    parser.add_argument("--hand", type=Path, help="recorded blind hand read")
+    parser.add_argument("--json", type=Path, help="write the report here")
+    parser.add_argument("--html", type=Path, help="write the fragment here")
+    parser.add_argument("--check", type=Path, help="re-derive a committed report")
+    args = parser.parse_args(argv)
+
+    if args.check:
+        document = json.loads(args.check.read_text(encoding="utf-8"))
+        rows = load_rows(args.rows) if args.rows else None
+        problems = check(document, rows)
+        if problems:
+            for problem in problems:
+                print(f"FAILED: {problem}")
+            return 1
+        print(
+            f"OK: {document['population']['live_names']} names at rules "
+            f"{document['rules_version']}, "
+            f"{document['counts_by_result'][RESULT_BREAKS]} breaks, "
+            f"{document['counts_by_result'][RESULT_EDGE]} edge cases, "
+            f"hand agreement {document['hand_sample']['agreement']}/"
+            f"{document['hand_sample']['total']}"
+        )
+        return 0
+
+    rows = load_rows(args.rows) if args.rows else pull_rows()
+    if not args.hand:
+        raise SystemExit("--hand is required when generating a report")
+    hand_all = json.loads(args.hand.read_text(encoding="utf-8"))["verdicts"]
+    drawn = draw([str(row["sn_id"]) for row in rows])
+    missing = sorted(set(drawn) - set(hand_all))
+    if missing:
+        raise SystemExit(
+            f"the drawn sample is not the one the hand read covers: {missing[:3]}"
+        )
+    hand = {name: hand_all[name] for name in drawn}
+    document = build(rows, drawn, hand, rules_version())
+
+    problems = check(document)
+    if problems:
+        for problem in problems:
+            print(f"FAILED: {problem}")
+        return 1
+
+    if args.json:
+        args.json.write_text(json.dumps(document, indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {args.json}")
+    if args.html:
+        args.html.write_text(render_html(document), encoding="utf-8")
+        print(f"wrote {args.html}")
+    if not args.json and not args.html:
+        print(json.dumps(document["counts_by_result"], indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

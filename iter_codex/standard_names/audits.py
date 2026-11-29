@@ -17,7 +17,8 @@ import hashlib
 import json
 import logging
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from functools import cache, lru_cache
 from typing import Any
 
@@ -3758,8 +3759,22 @@ def run_audits(
     all_issues.extend(preposition_physical_base_check(candidate))
     all_issues.extend(canonical_locus_check(candidate))
     all_issues.extend(ggd_implementation_leakage_check(candidate))
+    all_issues.extend(
+        naming_rule_check(candidate, _sibling_names(existing_sns_in_domain))
+    )
 
     return all_issues
+
+
+def _sibling_names(
+    existing_sns_in_domain: list[dict[str, Any]] | None,
+) -> list[str]:
+    """The names a candidate's duplicate read is judged against."""
+    return [
+        str(item.get("name") or item.get("id") or "")
+        for item in (existing_sns_in_domain or [])
+        if item.get("name") or item.get("id")
+    ]
 
 
 def has_critical_audit_failure(issues: list[str]) -> bool:
@@ -5233,3 +5248,915 @@ def live_unit_spelling_census(graph: Any) -> dict[str, Any]:
     census["source"] = "live graph: StandardName nodes with name_stage != superseded"
     census["names_scanned"] = len(rows)
     return census
+
+
+# ---------------------------------------------------------------------------
+# Naming-rule reads (NR-1..NR-7)
+#
+# The seven adopted naming rules (sn_composition_rules.yaml) are read against a
+# name here, in the same audit family the generation pipeline runs, so the same
+# instrument both audits a candidate and measures the live catalog. Each rule is
+# a narrow detector that fires only when the definition states the fact the name
+# is missing: the evidence a reader needs is the definition's own words, quoted
+# back. A name gets one of three results — it conforms, it breaks a named rule,
+# or it raises an edge case the rules do not settle, which is listed for the
+# lead and never decided here.
+# ---------------------------------------------------------------------------
+
+NAMING_RULES: tuple[str, ...] = tuple(f"NR-{n}" for n in range(1, 8))
+
+RESULT_CONFORMS = "conforms"
+RESULT_BREAKS = "breaks_a_rule"
+RESULT_EDGE = "edge_case"
+
+RULE_TITLES: dict[str, str] = {
+    "NR-1": "Identity — a word that changes the number belongs in the name",
+    "NR-2": "Specification — where and how a quantity is evaluated belongs in the definition",
+    "NR-3": "Owner — a locus names its owner unless the term is unique",
+    "NR-4": "Parent — a generic parent name names the general quantity",
+    "NR-5": "Settled terms — a settled term is used only with that meaning",
+    "NR-6": "Transfer — a transfer names both donor and recipient",
+    "NR-7": "One name — one quantity has one name",
+}
+
+#: Nouns that name the physical quantity a rate or time belongs to. A rate or a
+#: time whose definition names one of these, while the name does not, is the
+#: identity defect NR-1 describes ("the quantity a rate or time belongs to").
+_RATE_TIME_QUANTITIES = (
+    "current",
+    "density",
+    "temperature",
+    "energy",
+    "power",
+    "flux",
+    "pressure",
+    "velocity",
+    "momentum",
+    "photon",
+    "photoelectron",
+    "neutron",
+    "electron",
+    "ion",
+    "mass",
+    "charge",
+    "voltage",
+    "field",
+)
+
+#: Species tokens that name an element whose bare form also counts neutrals.
+#: The set is the element vocabulary the catalog actually names, so a bare
+#: species read is not blind to an element it has never met.
+_SPECIES_TOKENS = (
+    "hydrogen",
+    "deuterium",
+    "tritium",
+    "helium",
+    "beryllium",
+    "boron",
+    "carbon",
+    "nitrogen",
+    "oxygen",
+    "neon",
+    "argon",
+    "iron",
+    "krypton",
+    "lithium",
+    "tungsten",
+    "xenon",
+)
+
+#: Units that denote an energy flux rather than a number flux.
+_ENERGY_FLUX_UNIT_RE = re.compile(r"W[./·*]?m\^?[-−]?2|W\.m-2|W/m\^?2")
+
+
+def _name_tokens(name: str) -> list[str]:
+    return [token for token in str(name or "").lower().split("_") if token]
+
+
+def _words(text: str) -> list[str]:
+    """Lower-case words of prose, where a hyphen joined a compound in a name."""
+    return re.findall(r"[a-z]+", str(text or "").lower())
+
+
+def _contains_phrase(tokens: Sequence[str], phrase: str) -> bool:
+    """Whether *phrase* appears in *tokens* as a contiguous run."""
+    parts = phrase.split("_")
+    width = len(parts)
+    for index in range(len(tokens) - width + 1):
+        if list(tokens[index : index + width]) == parts:
+            return True
+    return False
+
+
+def _name_loci(tokens: Sequence[str]) -> tuple[str, ...]:
+    """The registered locus phrases a name carries, longest first."""
+    return _name_loci_cached(tuple(tokens))
+
+
+@lru_cache(maxsize=65_536)
+def _name_loci_cached(tokens: tuple[str, ...]) -> tuple[str, ...]:
+    found = [locus for locus in _isn_locus_tokens() if _contains_phrase(tokens, locus)]
+    return tuple(sorted(found, key=lambda locus: (-len(locus), locus)))
+
+
+def _maximal_loci(loci: Sequence[str]) -> tuple[str, ...]:
+    """The carried loci that are not part of a longer carried locus."""
+    return tuple(
+        locus
+        for locus in loci
+        if not any(
+            other != locus and _contains_phrase(other.split("_"), locus)
+            for other in loci
+        )
+    )
+
+
+def _locus_is_stated(
+    locus: str, defined_loci: Sequence[str], words: Sequence[str]
+) -> bool:
+    """Whether the definition states the locus by its head noun or as a phrase.
+
+    A name's locus is stated when the definition names the locus's head noun
+    ("inside_flux_surface" is stated by "a magnetic flux surface"), or when a
+    locus the definition carries contains every word of the name's locus.
+    """
+    if locus.split("_")[-1] in words:
+        return True
+    locus_words = set(locus.split("_"))
+    return any(locus_words <= set(defined.split("_")) for defined in defined_loci)
+
+
+def _strip_loci(tokens: Sequence[str], loci: Sequence[str]) -> tuple[str, ...]:
+    """The name's tokens with every carried locus phrase removed."""
+    out = list(tokens)
+    for locus in loci:
+        parts = locus.split("_")
+        width = len(parts)
+        index = 0
+        while index <= len(out) - width:
+            if out[index : index + width] == parts:
+                del out[index : index + width]
+                continue
+            index += 1
+    return tuple(out)
+
+
+def _population_bases(names: Sequence[str]) -> dict[tuple[str, ...], int]:
+    """How many names in a population share each locus-stripped base."""
+    counts: dict[tuple[str, ...], int] = {}
+    for item in names:
+        tokens = _name_tokens(item)
+        base = _strip_loci(tokens, _name_loci(tokens))
+        counts[base] = counts.get(base, 0) + 1
+    return counts
+
+
+def _first_sentence(text: str) -> str:
+    """The definition's identity sentence: the text up to its first full stop."""
+    text = " ".join(str(text or "").split())
+    if not text:
+        return ""
+    match = re.search(r"(?<=[.!?])\s", text)
+    return text[: match.start()] if match else text
+
+
+def _rule_finding(
+    rule: str,
+    words: tuple[str, ...],
+    evidence: str,
+    *,
+    verdict: str = RESULT_BREAKS,
+    routes_to_grammar: bool = False,
+) -> NamingRuleFinding:
+    return NamingRuleFinding(
+        rule=rule,
+        verdict=verdict,
+        words=tuple(words),
+        evidence=" ".join(str(evidence).split())[:400],
+        routes_to_grammar=routes_to_grammar,
+    )
+
+
+@dataclass(frozen=True)
+class NamingRuleFinding:
+    """One rule's finding against one name, with the words that show it."""
+
+    rule: str
+    verdict: str
+    words: tuple[str, ...]
+    evidence: str
+    routes_to_grammar: bool = False
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "rule": self.rule,
+            "verdict": self.verdict,
+            "words": list(self.words),
+            "evidence": self.evidence,
+            "routes_to_grammar": self.verdict == RESULT_BREAKS and self.rule == "NR-6",
+        }
+
+
+@dataclass(frozen=True)
+class NameRuleRead:
+    """One live name's result against the rules, with every rule that fired."""
+
+    sn_id: str
+    name_stage: str | None
+    result: str
+    findings: tuple[NamingRuleFinding, ...]
+    rules_version: str
+    unit: str | None = None
+    source_count: int = 0
+    child_count: int = 0
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "result", self.result or RESULT_CONFORMS)
+
+    @property
+    def breaking_rules(self) -> tuple[str, ...]:
+        return tuple(
+            finding.rule
+            for finding in self.findings
+            if finding.verdict == RESULT_BREAKS
+        )
+
+    @property
+    def edge_rules(self) -> tuple[str, ...]:
+        return tuple(
+            finding.rule for finding in self.findings if finding.verdict == RESULT_EDGE
+        )
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.sn_id,
+            "name_stage": self.name_stage,
+            "result": self.result,
+            "rules_version": self.rules_version,
+            "findings": [finding.as_dict() for finding in self.findings],
+        }
+
+
+@dataclass(frozen=True)
+class RuleCheck:
+    """One rule's population: the names that break it and the cases it leaves open."""
+
+    key: str
+    description: str
+    breaking: tuple[str, ...]
+    edge_cases: tuple[str, ...]
+
+    @property
+    def count(self) -> int:
+        return len(self.breaking) + len(self.edge_cases)
+
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "rule": self.key,
+            "description": self.description,
+            "breaking_count": len(self.breaking),
+            "edge_case_count": len(self.edge_cases),
+        }
+
+
+@dataclass
+class RulesReadResult:
+    """Outcome of reading the live names against the seven rules at one version."""
+
+    live_names: int
+    rules_version: str
+    states: tuple[NameRuleRead, ...]
+    checks: dict[str, RuleCheck]
+
+    def counts_by_result(self) -> dict[str, int]:
+        counts = {RESULT_CONFORMS: 0, RESULT_BREAKS: 0, RESULT_EDGE: 0}
+        for state in self.states:
+            counts[state.result] = counts.get(state.result, 0) + 1
+        return counts
+
+    def counts_by_rule(self) -> dict[str, dict[str, int]]:
+        return {
+            key: {
+                "breaking": len(check.breaking),
+                "edge_case": len(check.edge_cases),
+            }
+            for key, check in self.checks.items()
+        }
+
+    @property
+    def breaking(self) -> tuple[NameRuleRead, ...]:
+        return tuple(state for state in self.states if state.result == RESULT_BREAKS)
+
+    @property
+    def edge_cases(self) -> tuple[NameRuleRead, ...]:
+        return tuple(state for state in self.states if state.result == RESULT_EDGE)
+
+    def state_for(self, sn_id: str) -> NameRuleRead | None:
+        for state in self.states:
+            if state.sn_id == sn_id:
+                return state
+        return None
+
+    def as_dict(self) -> dict[str, Any]:
+        """The compact report: counts and the names that did not conform.
+
+        Conforming names are counted, never listed, so the committed report
+        stays small; the full per-name read is written beside it.
+        """
+        return {
+            "live_names": self.live_names,
+            "rules_version": self.rules_version,
+            "rules": list(NAMING_RULES),
+            "counts_by_result": self.counts_by_result(),
+            "counts_by_rule": self.counts_by_rule(),
+            "breaks": [state.as_dict() for state in self.breaking],
+            "edge_cases": [state.as_dict() for state in self.edge_cases],
+        }
+
+
+def _read_identity(
+    name: str,
+    tokens: list[str],
+    sentence: str,
+    source_sentences: list[str],
+) -> list[NamingRuleFinding]:
+    """NR-1: a word that changes the number the quantity takes must be in the name."""
+    findings: list[NamingRuleFinding] = []
+    joined = ". ".join([sentence, *source_sentences]).lower()
+
+    # The definition says it is expressed as an equivalent-electron count while
+    # the name carries no equivalent-electron accounting.
+    if "equivalent-electron" in joined or "equivalent electron" in joined:
+        if (
+            "equivalent_electron" not in name
+            and "equivalent" not in tokens
+            and "electron_equivalent" not in name
+        ):
+            match = re.search(
+                r"[^.]*equivalent[- ]electrons?[^.]*", joined, re.IGNORECASE
+            )
+            evidence = match.group(0) if match else joined
+            findings.append(
+                _rule_finding(
+                    "NR-1",
+                    ("equivalent_electron",),
+                    evidence,
+                )
+            )
+
+    # The source calls the measured temperature "apparent"; the name calls it
+    # thermodynamic by omission.
+    if "apparent" in joined and "temperature" in tokens and "apparent" not in tokens:
+        match = re.search(r"[^.]*apparent[^.]*", joined, re.IGNORECASE)
+        findings.append(
+            _rule_finding("NR-1", ("apparent",), match.group(0) if match else joined)
+        )
+
+    # A bare element named as the density of that element while the definition
+    # counts ions (the bare element also counts neutrals).
+    if "ion" not in tokens and "neutral" not in tokens and "atom" not in tokens:
+        for species in _SPECIES_TOKENS:
+            if species not in tokens:
+                continue
+            ion_phrase = re.search(
+                rf"\b{species}\s+ions?\b|\b{species}-ion\b", joined, re.IGNORECASE
+            )
+            if ion_phrase:
+                evidence = re.search(
+                    rf"[^.]*(?:\b{species}\s+ions?\b|\b{species}-ion\b)[^.]*",
+                    joined,
+                    re.IGNORECASE,
+                )
+                findings.append(
+                    _rule_finding(
+                        "NR-1",
+                        (species,),
+                        evidence.group(0) if evidence else ion_phrase.group(0),
+                    )
+                )
+            break
+
+    # A rate or a time whose definition names the quantity it belongs to while
+    # the name does not. The quantity must be the noun the rate or time belongs
+    # to — "rate of <quantity>", "<quantity> ... decay time" — not any word that
+    # happens to share the clause.
+    if "rate" in tokens or "time" in tokens:
+        for quantity in _RATE_TIME_QUANTITIES:
+            if quantity in tokens:
+                continue
+            phrase = re.search(
+                rf"\b{quantity}\s+(?:\w+\s+){{0,2}}rate\b"
+                rf"|\b(?:decrease|decay|reduction)\b[^.]{{0,30}}\bof\b[^.]{{0,40}}\b{quantity}\b"
+                rf"|\b{quantity}\b[^.]{{0,40}}\b(?:decay|relaxation|confinement|recovery)\s+time",
+                joined,
+                re.IGNORECASE,
+            )
+            if phrase:
+                findings.append(
+                    _rule_finding(
+                        "NR-1",
+                        (quantity,),
+                        re.search(
+                            rf"[^.]*\b{quantity}\b[^.]*", joined, re.IGNORECASE
+                        ).group(0),
+                    )
+                )
+                break
+
+    return findings
+
+
+def _read_specification(
+    name: str,
+    tokens: list[str],
+    sentence: str,
+    sibling_bases: Mapping[tuple[str, ...], int] | None,
+) -> list[NamingRuleFinding]:
+    """NR-2: an evaluation locus belongs in the definition unless a sibling needs it."""
+    findings: list[NamingRuleFinding] = []
+    name_loci = _maximal_loci(_name_loci(tokens))
+    if not name_loci:
+        return findings
+
+    # The exception: the locus is kept only when a sibling name is identical
+    # once its own loci are removed, so the two would otherwise read the same.
+    # The population counts every name once, the read included, so more than
+    # one name on the base is what makes a sibling.
+    base = _strip_loci(tokens, name_loci)
+    if sibling_bases is not None and sibling_bases.get(base, 0) > 1:
+        return findings
+
+    # A locus the definition does not itself state is a contradiction. A
+    # definition that names no locus at all shows nothing: an empty or silent
+    # definition is not evidence that the name's locus is wrong.
+    defined_loci = _name_loci(_words(sentence))
+    if not defined_loci:
+        return findings
+    definition_words = set(_words(sentence))
+    for locus in name_loci:
+        if _locus_is_stated(locus, defined_loci, definition_words):
+            continue
+        findings.append(
+            _rule_finding(
+                "NR-2",
+                (locus,),
+                re.search(rf"[^.]*\b{locus}\b[^.]*", sentence, re.IGNORECASE)
+                or sentence,
+            )
+        )
+    return findings
+
+
+def _read_owner(
+    name: str,
+    tokens: list[str],
+    sentence: str,
+    unit: str | None,
+) -> list[NamingRuleFinding]:
+    """NR-3: a centre, centroid or axis names its owner unless the term is unique."""
+    findings: list[NamingRuleFinding] = []
+    # A gas throughput whose owning valve is unnamed: the rules do not settle
+    # whether "gas flow" is conventional enough to stand alone.
+    if "gas_flow" in name:
+        findings.append(
+            _rule_finding(
+                "NR-3",
+                ("gas_flow",),
+                sentence or f"unit {unit}",
+                verdict=RESULT_EDGE,
+            )
+        )
+    # A boundary coordinate evaluated at a midplane, whose owning surface is
+    # unnamed; the family's consistency is the open question.
+    if re.search(r"_coordinate_at_.*midplane$", name) and "of_" not in name:
+        findings.append(
+            _rule_finding(
+                "NR-3",
+                tuple(token for token in tokens if token in {"midplane", "coordinate"}),
+                sentence or name,
+                verdict=RESULT_EDGE,
+            )
+        )
+    return findings
+
+
+def _read_parent(
+    name: str,
+    tokens: list[str],
+    children: list[str],
+) -> list[NamingRuleFinding]:
+    """NR-4: a generic parent name names the general quantity its children specialise."""
+    if not children:
+        return []
+    covers = []
+    for child in children:
+        child_tokens = _name_tokens(child)
+        position = 0
+        for token in tokens:
+            try:
+                position = child_tokens.index(token, position) + 1
+            except ValueError:
+                break
+        covers.append(
+            position > 0
+            and position <= len(child_tokens)
+            and all(token in child_tokens for token in tokens)
+        )
+    if any(covers):
+        return []
+    return [
+        _rule_finding(
+            "NR-4",
+            tuple(tokens),
+            f"no live child carries the parent's words; children: {', '.join(sorted(children)[:3])}",
+        )
+    ]
+
+
+def _read_settled_terms(
+    name: str,
+    tokens: list[str],
+    sentence: str,
+    source_sentences: list[str],
+    unit: str | None,
+) -> list[NamingRuleFinding]:
+    """NR-5: a settled term used only with its settled meaning, term by term."""
+    findings: list[NamingRuleFinding] = []
+    joined = ". ".join
+
+    if "neutron_flux" in name and unit and _ENERGY_FLUX_UNIT_RE.search(unit):
+        findings.append(
+            _rule_finding(
+                "NR-5",
+                ("neutron_flux",),
+                f"unit {unit} is an energy flux; a neutron flux counts neutrons",
+            )
+        )
+
+    if "parity" in tokens:
+        text = joined([sentence, *source_sentences]).lower()
+        if re.search(r"\bsign\b", text) and not re.search(
+            r"\b(?:symmetry|even|odd)\b", text
+        ):
+            findings.append(
+                _rule_finding(
+                    "NR-5",
+                    ("parity",),
+                    re.search(r"[^.]*\bsign\b[^.]*", text).group(0),
+                )
+            )
+
+    if "radius" in tokens and "curvature" not in tokens:
+        if re.search(
+            r"curvature radius|radius of curvature|arc-of-circle|arc of (?:a )?circle"
+            r"|circle radius of a single circular segment",
+            sentence,
+            re.IGNORECASE,
+        ):
+            findings.append(
+                _rule_finding(
+                    "NR-5",
+                    ("radius",),
+                    re.search(r"[^.]*curvature[^.]*", sentence, re.IGNORECASE)
+                    or sentence,
+                )
+            )
+
+    if "tilt_angle" in name and "incident" not in tokens:
+        if re.search(r"incident angle", sentence, re.IGNORECASE):
+            findings.append(
+                _rule_finding(
+                    "NR-5",
+                    ("tilt_angle",),
+                    re.search(r"[^.]*incident angle[^.]*", sentence, re.IGNORECASE)
+                    or sentence,
+                )
+            )
+
+    if "weight" in tokens and (unit or "").strip() == "1":
+        if (
+            re.search(
+                r"\bresidual\b|\bobjective\b|\bscalar factor\b", sentence, re.IGNORECASE
+            )
+            and "residual" not in tokens
+        ):
+            findings.append(
+                _rule_finding(
+                    "NR-5",
+                    ("weight",),
+                    re.search(
+                        r"[^.]*(?:residual|objective|scalar factor)[^.]*",
+                        sentence,
+                        re.IGNORECASE,
+                    )
+                    or sentence,
+                )
+            )
+
+    if "displacement" in tokens and "flux_coordinate" not in name:
+        text = joined([sentence, *source_sentences])
+        if re.search(r"flux coordinate", text, re.IGNORECASE):
+            findings.append(
+                _rule_finding(
+                    "NR-5",
+                    ("displacement",),
+                    re.search(r"[^.]*flux coordinate[^.]*", text, re.IGNORECASE)
+                    or text,
+                )
+            )
+
+    if "flux_surface_normal" in name and "control_surface" in name:
+        findings.append(
+            _rule_finding(
+                "NR-5",
+                ("flux_surface_normal",),
+                sentence or "the normal is to the control surface",
+            )
+        )
+
+    if "minor_length" in name:
+        findings.append(
+            _rule_finding(
+                "NR-5",
+                ("minor_length",),
+                sentence or "no settled term for one side of a parallelogram",
+                verdict=RESULT_EDGE,
+            )
+        )
+
+    return findings
+
+
+def _read_transfer(
+    name: str,
+    tokens: list[str],
+    sentence: str,
+) -> list[NamingRuleFinding]:
+    """NR-6: a transfer between two populations names both donor and recipient."""
+    transfer = re.search(
+        r"\btransfer\b[^.]*\bfrom\b([^.]*?)\bto\b([^.]*)", sentence, re.IGNORECASE
+    )
+    if not transfer:
+        return []
+    donor = transfer.group(1)
+    recipient = transfer.group(2)
+    population_nouns = {
+        "particle",
+        "particles",
+        "population",
+        "populations",
+        "species",
+        "ion",
+        "ions",
+        "electron",
+        "electrons",
+    }
+    donor_nouns = {word for word in _words(donor) if word in population_nouns}
+    recipient_nouns = {word for word in _words(recipient) if word in population_nouns}
+    if not donor_nouns or not recipient_nouns:
+        return []
+    # The name must carry the donor's own noun distinctly from the recipient's.
+    missing = {noun for noun in donor_nouns if noun.rstrip("s") not in tokens}
+    if not missing:
+        return []
+    return [
+        _rule_finding(
+            "NR-6",
+            tuple(sorted(missing)),
+            transfer.group(0),
+        )
+    ]
+
+
+def _read_one_name(
+    name: str,
+    tokens: list[str],
+    existing_names: set[str],
+) -> list[NamingRuleFinding]:
+    """NR-7: one quantity has one name; an accounting-word insertion marks a duplicate."""
+    findings: list[NamingRuleFinding] = []
+    for other in existing_names:
+        if other == name:
+            continue
+        other_tokens = _name_tokens(other)
+        # The shorter name is the longer one with `equivalent`/`electron`
+        # dropped: the two name the same quantity, one without the accounting.
+        if len(other_tokens) != len(tokens) + 2:
+            continue
+        if other_tokens not in (
+            [*tokens[:i], "equivalent", "electron", *tokens[i:]]
+            for i in range(len(tokens) + 1)
+        ):
+            continue
+        if "equivalent" in tokens or "electron" in tokens:
+            continue
+        findings.append(
+            _rule_finding(
+                "NR-7",
+                tuple(tokens),
+                f"the same quantity is also named {other}",
+            )
+        )
+        break
+    return findings
+
+
+def _rules_version() -> str:
+    from iter_codex.llm.prompt_loader import composition_rules_version
+
+    return composition_rules_version() or "unknown"
+
+
+def read_name_against_rules(
+    name: str,
+    *,
+    description: str = "",
+    documentation: str = "",
+    unit: str | None = None,
+    source_descriptions: Sequence[str] | None = None,
+    existing_names: Sequence[str] | None = None,
+    children: Sequence[str] | None = None,
+    name_stage: str | None = None,
+    rules_version: str | None = None,
+    sibling_bases: Mapping[tuple[str, ...], int] | None = None,
+) -> NameRuleRead:
+    """Read one name against every rule and give it its one of three results.
+
+    ``existing_names`` is the population a duplicate is judged against and
+    ``children`` the live children a parent is judged by; both default to none,
+    which is the candidate-time read where neither is known. ``sibling_bases``
+    is the population's names with their loci stripped, computed once by
+    :func:`build_rules_read` so the specification read is not quadratic.
+    """
+    name = str(name or "").strip().lower()
+    sentence = _first_sentence(description)
+    source_sentences = [
+        _first_sentence(text)
+        for text in (source_descriptions or ())
+        if str(text).strip()
+    ]
+    tokens = _name_tokens(name)
+    existing = {str(item).strip().lower() for item in (existing_names or ())} - {""}
+    kids = [str(item).strip().lower() for item in (children or ()) if str(item).strip()]
+    if sibling_bases is None:
+        sibling_bases = _population_bases({name, *existing})
+
+    findings: list[NamingRuleFinding] = []
+    findings.extend(_read_identity(name, tokens, sentence, source_sentences))
+    findings.extend(_read_specification(name, tokens, sentence, sibling_bases))
+    findings.extend(_read_owner(name, tokens, sentence, unit))
+    findings.extend(_read_parent(name, tokens, kids))
+    findings.extend(_read_settled_terms(name, tokens, sentence, source_sentences, unit))
+    findings.extend(_read_transfer(name, tokens, sentence))
+    findings.extend(_read_one_name(name, tokens, existing))
+
+    if any(finding.verdict == RESULT_BREAKS for finding in findings):
+        result = RESULT_BREAKS
+    elif findings:
+        result = RESULT_EDGE
+    else:
+        result = RESULT_CONFORMS
+
+    return NameRuleRead(
+        sn_id=name,
+        name_stage=name_stage,
+        result=result,
+        findings=tuple(findings),
+        rules_version=rules_version or _rules_version(),
+        unit=unit,
+        source_count=len(source_sentences),
+        child_count=len(kids),
+    )
+
+
+def naming_rule_check(
+    candidate: dict[str, Any],
+    existing_names: Sequence[str] | None = None,
+) -> list[str]:
+    """Run the seven naming-rule reads on a candidate, tagged for ``run_audits``.
+
+    The candidate's description, unit, source descriptions and children are read
+    where present; the duplicate check is the one rule that needs the wider
+    population, so it runs only when the caller names one.
+    """
+    read = read_name_against_rules(
+        str(candidate.get("id") or candidate.get("name") or ""),
+        description=str(candidate.get("description") or ""),
+        documentation=str(candidate.get("documentation") or ""),
+        unit=candidate.get("unit"),
+        source_descriptions=candidate.get("source_descriptions") or (),
+        existing_names=existing_names or (),
+        children=candidate.get("child_ids") or (),
+    )
+    issues: list[str] = []
+    for finding in read.findings:
+        issues.append(
+            f"audit:{finding.rule}: name '{read.sn_id}' {finding.verdict} "
+            f"[{', '.join(finding.words)}]: {finding.evidence}"
+        )
+    return issues
+
+
+def build_rules_read(
+    rows: Sequence[dict[str, Any]], rules_version: str | None = None
+) -> RulesReadResult:
+    """Read every row (one live name each) against the rules at one version."""
+    version = rules_version or _rules_version()
+    existing = {str(row.get("sn_id") or "") for row in rows if row.get("sn_id")}
+    sibling_bases = _population_bases(sorted(existing))
+    states: list[NameRuleRead] = []
+    for row in sorted(rows, key=lambda item: str(item.get("sn_id") or "")):
+        states.append(
+            read_name_against_rules(
+                str(row.get("sn_id") or ""),
+                description=str(row.get("description") or ""),
+                documentation=str(row.get("documentation") or ""),
+                unit=row.get("unit"),
+                source_descriptions=row.get("source_descriptions") or (),
+                existing_names=existing,
+                children=row.get("child_ids") or (),
+                name_stage=row.get("name_stage"),
+                rules_version=version,
+                sibling_bases=sibling_bases,
+            )
+        )
+
+    checks: dict[str, RuleCheck] = {}
+    for rule in NAMING_RULES:
+        breaking = tuple(
+            state.sn_id
+            for state in states
+            if any(
+                finding.rule == rule and finding.verdict == RESULT_BREAKS
+                for finding in state.findings
+            )
+        )
+        edges = tuple(
+            state.sn_id
+            for state in states
+            if any(
+                finding.rule == rule and finding.verdict == RESULT_EDGE
+                for finding in state.findings
+            )
+        )
+        checks[rule] = RuleCheck(
+            key=rule,
+            description=RULE_TITLES[rule],
+            breaking=breaking,
+            edge_cases=edges,
+        )
+    return RulesReadResult(
+        live_names=len(states),
+        rules_version=version,
+        states=tuple(states),
+        checks=checks,
+    )
+
+
+_LIVE_NAMES_FOR_RULES_QUERY = """
+MATCH (sn:StandardName)
+WHERE sn.name_stage IN $live
+OPTIONAL MATCH (sn)-[:HAS_UNIT]->(u:Unit)
+CALL (sn) {
+  OPTIONAL MATCH (src:StandardNameSource)-[:PRODUCED_NAME]->(sn)
+  OPTIONAL MATCH (src)-[:FROM_DD_PATH]->(dd:IMASNode)
+  RETURN collect(DISTINCT dd.documentation) AS docs
+}
+CALL (sn) {
+  OPTIONAL MATCH (child:StandardName)-[:HAS_PARENT]->(sn)
+  WHERE child.name_stage IN $live
+  RETURN collect(DISTINCT child.id) AS child_ids
+}
+RETURN sn.id AS sn_id,
+       sn.name_stage AS name_stage,
+       sn.description AS description,
+       sn.documentation AS documentation,
+       coalesce(u.id, sn.unit) AS unit,
+       [doc IN docs WHERE doc IS NOT NULL AND doc <> ''] AS source_descriptions,
+       child_ids
+ORDER BY sn_id
+"""
+
+
+def read_live_names_against_rules(gc: Any | None = None) -> RulesReadResult:
+    """Read every live standard name against the rules. Read-only, no graph write."""
+    from iter_codex.standard_names.domain_audit import LIVE_NAME_STAGES
+
+    own = gc is None
+    if own:
+        from iter_codex.graph.client import GraphClient
+
+        client: Any = GraphClient()
+    else:
+        client = gc
+    try:
+        rows = [
+            dict(row)
+            for row in client.query(
+                _LIVE_NAMES_FOR_RULES_QUERY, live=sorted(LIVE_NAME_STAGES)
+            )
+        ]
+    finally:
+        if own:
+            client.close()
+    return build_rules_read(rows)
