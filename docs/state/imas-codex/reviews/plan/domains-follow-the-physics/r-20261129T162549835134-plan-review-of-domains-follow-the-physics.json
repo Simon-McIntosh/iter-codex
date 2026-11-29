@@ -105,6 +105,13 @@
       "note": "Recorded in the \u00a73 and \u00a74 briefs: their read-backs re-run \u00a72's committed census statement rather than restating the counts. The plan keeps naming only the endpoints; the worker settles the method.",
       "reason": "",
       "when": "2026-11-29T20:07:33.190787+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "finding": "thin_wrapper-1",
+      "reason": "The per-name write is deliberate: each of the 1,042 names gets its own change record through the pipeline's domain write path, one writer at a time, as \u00a74 states. A worker may extend the writer to take a placement map provided each name still gets its own change record; the done-when checks the endpoint, not the loop.",
+      "when": "2026-11-29T20:07:37.464435+00:00"
     }
   ],
   "responses": {
@@ -143,6 +150,12 @@
       "note": "Plan v9 (f7ec45c23): \u00a71 now says the table was written by a model run; \u00a73's endpoint is that the table names only ruled values, with each changed entry listed old-to-new and how each new value was chosen. No graph-driven generator is required.",
       "reason": "",
       "when": "2026-11-29T20:07:29.251701+00:00"
+    },
+    "thin_wrapper-1": {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "reason": "The per-name write is deliberate: each of the 1,042 names gets its own change record through the pipeline's domain write path, one writer at a time, as \u00a74 states. A worker may extend the writer to take a placement map provided each name still gets its own change record; the done-when checks the endpoint, not the loop.",
+      "when": "2026-11-29T20:07:37.464435+00:00"
     }
   },
   "review_path": "/home/ITER/mcintos/Code/imas-codex/docs/state/imas-codex/reviews/plan/domains-follow-the-physics/r-20261129T162549835134-plan-review-of-domains-follow-the-physics.json",
