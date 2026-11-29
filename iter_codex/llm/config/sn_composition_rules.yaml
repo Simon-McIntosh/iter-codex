@@ -1,4 +1,4 @@
-version: "1.0"
+version: "2.0"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -712,3 +712,195 @@ composition_rules:
       - "safety_factor_profile"
     affects:
       - "name"
+
+  # The seven naming rules adopted as the standard. Each rule states what the
+  # name must carry, what belongs in the definition instead, and at least one
+  # worked example from the held-out incumbents (docs/evidence/fragments/
+  # sn-case-file-generation/incumbent-failures-under-codified-rules.json). The
+  # rule text is the lead's ruling carried verbatim; disputes belong in
+  # edge_case_rulings (a lead ruling) or open_edge_cases (awaiting one) below,
+  # never in a silent rewording here.
+
+  - id: "NR-1"
+    title: "Identity — a word that changes the number belongs in the name"
+    category: "identity"
+    severity: "soft"
+    rule: |
+      A word that changes the number a quantity takes belongs in the name.
+      Examples are energy versus number, ions versus neutrals, equivalent
+      electrons versus particles, apparent versus thermodynamic temperature,
+      and the quantity a rate or time belongs to.
+
+      An incumbent example: `accumulated_tritium_prefill_count` names an
+      equivalent-electron count as a tritium count, where the sibling names
+      carry `equivalent_electron`; `surface_temperature` names an apparent
+      infrared temperature as a thermodynamic one.
+    examples_good:
+      - "accumulated_total_gas_equivalent_electron_count"
+    examples_bad:
+      - "accumulated_tritium_prefill_count"
+      - "ethylene_source_rate"
+      - "surface_temperature"
+      - "hydrogen_density_at_limiter"
+      - "spectral_rate_of_spectrometer_channel"
+      - "decay_time_due_to_disruption"
+    affects:
+      - "name"
+
+  - id: "NR-2"
+    title: "Specification — where and how a quantity is evaluated belongs in the definition"
+    category: "specification"
+    severity: "soft"
+    rule: |
+      Where and how a quantity is evaluated belongs in the definition.
+      Examples are a location such as the midplane, a reconstruction context,
+      a component sub-unit and the species pair of a collisionality. The
+      exception is when two catalog names would otherwise read the same; then
+      the name carries the least that separates them.
+
+      Incumbent examples that conform: `thickness_of_breeder_blanket_layer`
+      leaves the midplane to the definition; `normalized_collisionality`
+      leaves the species pair to the definition.
+    examples_good:
+      - "thickness_of_breeder_blanket_layer"
+      - "normalized_collisionality"
+      - "polarization_angle_at_constraint_position"
+      - "wave_phase_of_wave_beam"
+    examples_bad: []
+    affects:
+      - "name"
+      - "description"
+
+  - id: "NR-3"
+    title: "Owner — a locus names its owner unless the term is unique"
+    category: "ownership"
+    severity: "soft"
+    rule: |
+      A centre, centroid, axis or similar locus names its owner unless the
+      term is unique in the catalog.
+
+      Incumbent example: `minimum_gas_flow` names a throughput of gas and does
+      not state the valve that owns it. `vertical_coordinate_of_current_center`
+      conforms because the current centre is unique to the plasma current.
+    examples_good:
+      - "vertical_coordinate_of_current_center"
+      - "radial_coordinate_of_current_center"
+    examples_bad:
+      - "minimum_gas_flow"
+    affects:
+      - "name"
+
+  - id: "NR-4"
+    title: "Parent — a generic parent name names the general quantity"
+    category: "hierarchy"
+    severity: "soft"
+    rule: |
+      A generic parent name is right when it names the general quantity its
+      children specialise.
+
+      Incumbent examples that conform: `coefficient_of_flux_surface` is the
+      generic parent of the shape coefficients; `particle_energy` is the
+      generic parent of the energy forms.
+    examples_good:
+      - "coefficient_of_flux_surface"
+      - "particle_energy"
+      - "vertical_coordinate_of_coordinate_system"
+      - "vertical_coordinate_of_measurement_position"
+    examples_bad: []
+    affects:
+      - "name"
+
+  - id: "NR-5"
+    title: "Settled terms — a term with a settled meaning is used only with that meaning"
+    category: "terminology"
+    severity: "soft"
+    rule: |
+      A term with a settled meaning is used only with that meaning. Neutron
+      flux counts neutrons; parity is not a sign; a coil's radius is not an
+      arc's curvature radius.
+
+      Incumbent examples: `back_surface_neutron_flux` names an energy flux in
+      W.m^-2 a neutron flux; `toroidal_parity` names the sign of B_phi parity;
+      `radius_of_poloidal_field_coil` names one contour arc's curvature radius
+      as the coil's radius.
+    examples_good: []
+    examples_bad:
+      - "back_surface_neutron_flux"
+      - "toroidal_parity"
+      - "radius_of_poloidal_field_coil"
+    affects:
+      - "name"
+
+  - id: "NR-6"
+    title: "Transfer — a transfer names both donor and recipient"
+    category: "transfer"
+    severity: "soft"
+    rule: |
+      A transfer between two populations names both donor and recipient. The
+      grammar has no form for this today, so such names go to the grammar work
+      rather than to repair.
+
+      Incumbent example: `electron_particle_flux_at_wall_due_to_pumping` names
+      the recipient surface and the mechanism but not the donating
+      population.
+    examples_good: []
+    examples_bad:
+      - "electron_particle_flux_at_wall_due_to_pumping"
+    affects:
+      - "name"
+
+  - id: "NR-7"
+    title: "One name — one quantity has one name"
+    category: "uniqueness"
+    severity: "soft"
+    rule: |
+      One quantity has one name. A repair that collides with an existing name
+      marks a duplicate. Which name is retired is put to the lead.
+
+      Incumbent example: `accumulated_total_gas_count` duplicates
+      `accumulated_total_gas_equivalent_electron_count`, and
+      `accumulated_total_prefill_gas_count` duplicates
+      `accumulated_total_prefill_gas_equivalent_electron_count`.
+    examples_good:
+      - "accumulated_total_gas_equivalent_electron_count"
+      - "accumulated_total_prefill_gas_equivalent_electron_count"
+    examples_bad:
+      - "accumulated_total_gas_count"
+      - "accumulated_total_prefill_gas_count"
+    affects:
+      - "name"
+
+# Two lists carry edge cases. `edge_case_rulings` is the log of the lead's
+# rulings and starts empty; a ruling is added here with its date and the
+# incumbent example, and the rule prose changes only when a ruling changes a
+# rule, at which point the file version rises.
+edge_case_rulings: []
+
+# Cases the rules did not settle on their first reading, with the date and the
+# incumbent example each was raised against. These carry a coordinating
+# session's proposed disposition and await the lead's ruling; a case moves to
+# `edge_case_rulings` only when the lead rules on it.
+open_edge_cases:
+  - date: "2026-11-23"
+    rule: "NR-3"
+    example: "minimum_gas_flow"
+    status: "awaiting lead ruling"
+    proposed_disposition: >-
+      Left as written. The unit is a pressure-volume throughput and "gas flow"
+      is conventional usage; the owner, the valve, is unnamed. The case is
+      recorded rather than repaired.
+  - date: "2026-11-23"
+    rule: "NR-3"
+    example: "radial_coordinate_at_inboard_midplane"
+    status: "awaiting lead ruling"
+    proposed_disposition: >-
+      Left as written. The owner is a flux surface, and the sibling
+      radial_coordinate_at_outboard_midplane follows the same form, so the
+      family reads consistently either way.
+  - date: "2026-11-23"
+    rule: "NR-5"
+    example: "minor_length_of_plasma_filament"
+    status: "awaiting lead ruling"
+    proposed_disposition: >-
+      Left as written. "Minor length" for one side of a parallelogram
+      cross-section is not a settled term, and no settled term replaces it.
