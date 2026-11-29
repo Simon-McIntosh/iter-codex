@@ -1,0 +1,60 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-29T21:00:20.700Z",
+  "dispatched_at": "2026-11-29T20:54:12Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/domains-follow-the-physics.html:49",
+      "id": "reasoning-1",
+      "reason": "the table must be brought onto ruled values before the rerun, so the deferral order in \u00a71 and the ordering in \u00a73 must both change or the node reruns into its own removed values.",
+      "text": "\u00a71 defers the IDS-to-domain table \"onto the ruled values after the path domains are rerun\" and \u00a73 lists the table requirement after the rerun, but the DD build's domain step takes each path's default from that table (`refresh_physics_domains` sets `physics_domain` from `physics_categorizer.get_domain_for_ids`, and `tests/core/test_ids_domain_map.py` pins `core_profiles`, `plasma_profiles`, `radiation` to `core_plasma_physics` and `amns_data` to `computational_workflow`), so a rerun with the table unfixed writes removed values onto those IDSs' paths and \u00a73's acceptance \"none carries a removed value\" fails on its own output",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/domains-follow-the-physics.html:89",
+      "id": "reasoning-2",
+      "reason": "the plan must state that the rerun records a mechanism per moved path (or that the mechanism field is written separately), otherwise the node cannot satisfy its gate without an unstated code change.",
+      "text": "\u00a73 requires \"every moved path records the mechanism that moved it\", but the build's domain refresh writes only `physics_domain` and leaves `domain_source` unchanged, so a rerun through that step moves paths with no recorded mechanism and \u00a72's mechanism buckets and \u00a73's own mechanism check fail",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/domains-follow-the-physics.html:79",
+      "id": "wiring-1",
+      "reason": "an implementable declaration on a section gated by an unrecorded human ruling dispatches a node that cannot start, so the declaration (or a modelled dependency on the ruling) must change.",
+      "text": "\u00a73 says it \"runs only once the lead has ruled on \u00a72's recommendation, and that ruling is recorded here\", yet `plan-section-declarations` marks `s3` `implementable` and the only declared dependency is `s2`, whose deliverable is the recommendation rather than the ruling, so the queue releases \u00a73 before any ruling exists",
+      "type": "wiring",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "4a26bae71124f4377214905ccae031605972885c",
+  "plan_fingerprint": "380a32b58263e10395e13c3c77cb70e9a2739aa89d26dfeb24df4ca6dce9c65b",
+  "plan_slug": "domains-follow-the-physics",
+  "plan_version": 14,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261129T205338897935-plan-review-of-domains-follow-the-physics",
+  "reviewed_blob_sha": "279b0ca41d8d1488d7e695a5ea6107c0ff35fe1b",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `sn-audited-group-release#s6` and `imas-standard-names:physics-domain-vocabulary#s1/#s2` resolve, `transport-physics-placement.json` exists and sums to 1042 matching the table, and the deliverable `.html`/`.json` paths sit in an existing directory.",
+    "done_when": "pass \u2014 each section names a control that can fail: \u00a71 removes `plasma_state` from the guidance in a copy to make the guidance test fail, \u00a72 asserts the removed-value path count is above zero and equals an independent second statement, \u00a73 plants a removed value and an unchanged value on a disposable graph, and \u00a74 checks a name that must keep its domain.",
+    "evidence_paths": "pass \u2014 evidence pages and data files are committed under `docs/evidence/fragments/domains-follow-the-physics/`, a durable in-repo path, and every heavy gate names `all_debug` or a compute partition.",
+    "naming": "pass \u2014 the plan prescribes no code symbol, and the section prose names no plan label, ticket number or version tag other than its own section references.",
+    "reasoning": "a finding \u2014 \u00a71 and \u00a73 order the IDS-to-domain table onto ruled values \"after the path domains are rerun\", but the DD build reads that table to assign each path its default domain, so rerunning first reassigns `core_plasma_physics` and `computational_workflow` to paths and \u00a73's own \"no path carries a removed value\" gate cannot hold.",
+    "single_goal": "pass \u2014 \u00a71 brings codex's definitions and pins onto the ruled vocabulary, \u00a72 reviews the DD path domains, \u00a73 reruns the domain step, \u00a74 places the live names; each closes on one verdict.",
+    "wiring": "a finding \u2014 \u00a73 is declared `implementable` in `plan-section-declarations` while its own text requires a lead ruling on \u00a72's recommendation that is not yet recorded and is modelled by no dependency, so a dispatcher would release \u00a73 as soon as \u00a72 lands without the ruling."
+  },
+  "section_digests": {
+    "_document": "fa2f9090d76762ecd61ca246d3f33c8be8495d73bf5b2dde1c82398e2e7d472d",
+    "s1": "d20fb8b64225cfb03006cd5fe22f35e8bf256a2feb881207150fbc0e2179d176",
+    "s2": "def827d137598139dd452de42919dcf164d2ef98c420bbd3b97a3c82d36bdece",
+    "s3": "91aebaf3f3e1c670a1488cf98116286837b5a2ff77eefb3db4002cecfdebb8f5",
+    "s4": "5f9674cc06cd70d739206997d85e55be10703437954751d53acfce14aa5ba05c"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T20:59:53.719417+00:00",
+  "total": null
+}
