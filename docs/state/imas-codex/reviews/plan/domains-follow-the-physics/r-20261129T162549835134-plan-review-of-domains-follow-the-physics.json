@@ -1,0 +1,90 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-29T16:33:23.148Z",
+  "dispatched_at": "2026-11-29T16:27:23Z",
+  "findings": [
+    {
+      "anchor": "iter_codex/standard_names/domain_decision.py:172",
+      "id": "reuse_search-1",
+      "reason": "the brief must point the node at this function as the mechanism to reuse, or the census is re-derived with a second, drifting definition of \"candidate\".",
+      "text": "\u00a72's fourth census arm (\"live names whose stored domain equals a candidate drawn from their sources' IDS through the IDS-to-domain table, beside the count that matches no such candidate\") is already implemented as candidate_domains()/ids_domain_map()/path_counts() in the same module that owns the name domain write; a node briefed from \u00a72 alone would rewrite it",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/evidence/fragments/sn-catalog-grouping/scg-dd-domain-diagnosis-run.py:31",
+      "id": "reuse_search-2",
+      "reason": "the brief should extend the existing census statement rather than compose a third one, and the existing script already shows which columns exist.",
+      "text": "a DD path-domain census reading dd.physics_domain and dd.domain_source per path already exists (and scg-domain-path-measure-run.py measures the same paths per domain); \u00a72 asks for the mechanism buckets as if new",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/definitions/physics/ids_domains.json:1",
+      "id": "reuse_search-3",
+      "reason": "\u00a73's done-when is unimplementable as written until the plan says whether the table is regenerated from paths (new machinery) or re-authored by a model run (existing machinery), which changes the section's endpoint and its cost.",
+      "text": "\u00a73 requires the IDS-to-domain table to be \"regenerated from the rerun path domains\", but no writer for that file exists in iter_codex/ or tests/: grep for a write path finds none, and the file's own metadata (created 2025-12-17, model google/gemini-3-pro-preview, 87 IDS) shows it was produced by a model run through docs/evidence/fragments/sn-catalog-grouping/scg-ids-map-jev-run.py; \u00a71's premise that the table \"is generated from the domains on the graph's DD paths\" is not what the code does",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "\u2014",
+      "id": "deep_module-1",
+      "reason": "",
+      "text": "\u00a72, \u00a73's read-back and \u00a74's read-back each restate the same three graph reads (per-domain path counts, present removed values, and the digest/unchanged check), so the design hands three nodes three separate surfaces over one piece of state \u2014 WOULD_CHANGE_THE_PLAN: yes \u2014 REASON: one census artifact emitted by \u00a72 and read by \u00a73 and \u00a74 hides the complexity once and makes \u00a73/\u00a74's read-back cheap; three restatements invite three divergent definitions of the same count.",
+      "type": "deep_module",
+      "would_change": null
+    },
+    {
+      "anchor": "iter_codex/standard_names/graph_store/graph_foundation.py:315",
+      "id": "thin_wrapper-1",
+      "reason": "either the writer is extended to a cohort call (one transaction per placed name, or a batch with a per-name change record) or the plan states the per-name loop is deliberate and accounts for 1,042 change records.",
+      "text": "\u00a74 moves 1,042 names through a writer whose signature is one name, one domain, one reason, with no statement of why it cannot take a placement map; the prior measurement already records the same plan as \"move the 950 names with sn reclassify, one writer per name\" (docs/evidence/fragments/sn-audited-group-release/sagr-transport-parts-write.py:291)",
+      "type": "thin_wrapper",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/definitions/physics/__init__.py:63",
+      "id": "duplicate_owner-1",
+      "reason": "\u00a71 silently changes the band structure and precedence that both domain_ranking and dd_domain_classifier read, so it must say what replaces the diagnostics band umbrella and that the permutation is re-based, or \u00a71 alters the set of names \u00a72 and \u00a74 then count.",
+      "text": "\u00a71 retires plasma_measurement_diagnostics and renames core_plasma_physics, but both are band umbrellas in domains.yaml's precedence block (lines 22 and 58), and load_domain_precedence refuses any order that is not an exact permutation of the ISN vocabulary; \u00a71's done-when names only the scopes of plasma_state and transport",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/graph/dd_domain_classifier.py:210",
+      "id": "duplicate_owner-2",
+      "reason": "a direct write bypasses the recorded mechanism \u00a72's census is built to read, so \u00a73 must state that the moved paths carry a ruled domain_source, or \u00a72's mechanism buckets cannot be compared before and after.",
+      "text": "\u00a73 reruns \"the build's domain step\" and moves paths carrying a removed value, but the classifier module already owns tiered assignment (llm_classified, deterministic_override, inherited_from_parent, jev_tree, none_metadata) and the path upsert; the section does not say whether the move is a forced re-classification through classify_domains or a direct property write, which is the difference between a rerun and a fork of the owner",
+      "type": "duplicate_owner",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "f5d49893b3d9a30aa39430ef8685954a5905fbd1",
+  "plan_fingerprint": "4fd7157d0479a574d08c5e68df0e1fe026b0bdd186656cadf4828a567e5a0768",
+  "plan_slug": "domains-follow-the-physics",
+  "plan_version": 8,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261129T162549835134-plan-review-of-domains-follow-the-physics",
+  "reviewed_blob_sha": "42ab168b3481ac4c11cf82126d840fd4f38e6451",
+  "rubric": "design",
+  "rubric_items": {
+    "deep_module": "a finding \u2014 the design puts no single domain-state census behind one interface: \u00a72 emits a census, \u00a73 re-reads the same graph state for its read-back, and \u00a74 re-reads it again, so the same per-domain counts and removed-value checks are restated three times instead of hidden behind one reusable reader.",
+    "duplicate_owner": "a finding \u2014 \u00a71 rebases the vocabulary but leaves the band-umbrella and precedence structure in iter_codex/definitions/physics/domains.yaml, whose permutation is validated against the ISN vocabulary, unaccounted for, and \u00a73 proposes a path-domain write that duplicates the owner in iter_codex/graph/dd_domain_classifier.py.",
+    "interface_budget": "pass \u2014 with public_definitions 0, cli_options 0, mcp_views 0 and refusal_families 0, no section adds surface as written; \u00a74 applies the placement through the existing single-name write path rather than a new command.",
+    "reuse_search": "a finding \u2014 \u00a72's domain census and \u00a73's IDS-to-domain regeneration each assume machinery that already exists elsewhere (a DD path/domain-source census in docs/evidence/fragments/sn-catalog-grouping/, and candidate_domains/path_counts in iter_codex/standard_names/domain_decision.py), and the claimed IDS-table generator does not exist in package code at all.",
+    "thin_wrapper": "a finding \u2014 \u00a74 applies a 1,042-entry placement through the one-name writer (iter_codex/standard_names/graph_store/graph_foundation.py:315) with no statement of why that writer cannot be extended to a cohort call."
+  },
+  "section_digests": {
+    "_document": "fa2f9090d76762ecd61ca246d3f33c8be8495d73bf5b2dde1c82398e2e7d472d",
+    "s1": "604504dc654d7a9d910a96aafc2705234c5d3dae8dc110fcd980807eccb3a214",
+    "s2": "def827d137598139dd452de42919dcf164d2ef98c420bbd3b97a3c82d36bdece",
+    "s3": "7514b34e1983a07c057add81d38ad09738115c341a868d8f5cc169c78d13f047",
+    "s4": "1bff552efd7e0fd43dbf40217a359623e3c4a66db329196d973b07ec12b9af4f"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T16:39:41.595119+00:00",
+  "total": null
+}
