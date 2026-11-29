@@ -1,0 +1,65 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-29T15:29:00.723Z",
+  "dispatched_at": "2026-11-29T15:26:12Z",
+  "findings": [
+    {
+      "anchor": "iter_codex/llm/config/sn_composition_rules.yaml:1",
+      "id": "duplicate_owner-1",
+      "reason": "the plan should state that the seven rules extend sn_composition_rules.yaml and its include sites, or say why they cannot; otherwise the node builds a parallel file that drifts from every loader.",
+      "text": "\u00a71 asks for \"one versioned file\" that the generation and review prompts render, but that file already exists and is already versioned (version: \"1.0\"): it is loaded by load_prompt_config (iter_codex/llm/prompt_loader.py:1466) and rendered into iter_codex/llm/prompts/shared/sn/_nc_rules.md, which generate_name_system.md:499 and refine_name_system.md:100 include; five sites load it (iter_codex/standard_names/context.py:163, worker_compose_and_validate.py:180, worker_refine_names.py:576, benchmark_roles.py:659, campaign_pricing.py:433). The worked-example requirement also exists (examples_good/examples_bad rendered at _nc_rules.md:4-9, round-tripped by tests/standard_names/test_compose_prompt_examples_round_trip.py:148,164), and \u00a71's \"a test fails when a rule is removed and a prompt still renders\" is the same guard tests/standard_names/test_anti_patterns_yaml.py already applies to anti_patterns.yaml. A fifth rules file forks a render path with five loaders and two golden tests.",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/standard_names/domain_audit.py:365",
+      "id": "reuse_search-1",
+      "reason": "the node brief should extend domain_audit's report shape and reuse benchmark-failure-read.py's seed/check pattern rather than invent a second reading harness and its own control arithmetic.",
+      "text": "\u00a72's per-name three-way verdict with counts by result and by rule is the shape domain_audit.py already provides (audit_domains: read-only audit of every live name, counts, \"its counts now are the before figure\"); the same pass already has owners to extend at iter_codex/standard_names/attachment_audit.py:941 (rename worklist repair with `sn edit --rename`) and :1011, iter_codex/standard_names/near_duplicates.py:1 (duplicate worklist over live names), and iter_codex/standard_names/audits.py:3694 (run_audits, 43 named checks). \u00a72's controls also re-specify a mechanism already shipped: docs/evidence/fragments/sn-case-file-generation/benchmark-failure-read.py draws from a recorded seed, writes verdicts blind, and `--check` re-derives every number and refuses an altered verdict \u2014 exactly \u00a72's recorded-seed 100-name sample and \u00a73's blind adjudication. A prior catalog-reading evidence family also exists (docs/evidence/fragments/sn-name-definition-catalog-reading/, sn-name-definition-second-reading).",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/standard_names/domain_audit.py:365",
+      "id": "thin_wrapper-1",
+      "reason": "the honest change is an extension of the existing audit family; the plan should either say so or justify a separate reader.",
+      "text": "the plan's \u00a72 \"reader\" adds a layer that reads every live name and applies the rules, but the graph read, the live-name set (LIVE_NAME_STAGES, domain_audit.py:58) and the check-dispatch loop already exist; the plan nowhere says why the seven rules cannot be seven more entries in audits.run_audits (audits.py:3694) surfaced through the existing whole-catalog audit, so the new layer would forward to the same machinery without adding depth.",
+      "type": "thin_wrapper",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/standard_names/near_duplicates.py:1",
+      "id": "duplicate_owner-2",
+      "reason": "the brief should extend the existing collision refusal and near_duplicates worklist rather than have the repair section keep its own duplicate ledger.",
+      "text": "\u00a73's \"a repair whose new name collides with an existing name is not applied, it is listed as a duplicate\" duplicates two existing owners: edit.py's rename already performs an id-collision check against the live graph and refuses (_apply_rename, edit.py:3946, refusal text at edit.py:4026 and :4043), and near_duplicates.py already produces the duplicate worklist (delegating to audits.synonym_matches, near_duplicates.py:11, used at :150). Listing duplicates in a third place splits the duplicate decision across three code paths that must agree.",
+      "type": "duplicate_owner",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "23910ce7f67adfa4b2c28c1da4eae4c64e9a5621",
+  "plan_fingerprint": "d6682777a276bad8c88d1d86dbdacd71487c42caf205b0e4a9c7819feceba082",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 4,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261129T152540962140-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "c328245cbbff8502c5334b0c0c6b092b9ad8f2d9",
+  "rubric": "design",
+  "rubric_items": {
+    "deep_module": "pass \u2014 the design is one rules file (\u00a71), one catalog pass (\u00a72) whose per-name verdicts are consumed by \u00a73, and one repair pass over the existing edit path; three endpoints, one record shape (rule, verdict, evidence) carried between them, not a spread of wrappers.",
+    "duplicate_owner": "a finding \u2014 \u00a71 adds a versioned rules file beside the existing iter_codex/llm/config/sn_composition_rules.yaml, and \u00a73 adds a duplicate list beside near_duplicates.py.",
+    "interface_budget": "pass \u2014 supplied counts public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0; no section adds a CLI option, MCP view, public definition or refusal family in its own text, and \u00a73 explicitly routes repairs through \"the pipeline's own edit path\" rather than new surface.",
+    "reuse_search": "a finding \u2014 the plan's whole-catalog reader re-specifies machinery that already exists at iter_codex/standard_names/domain_audit.py:365 (audit_domains, \"the measuring instrument the repair node runs against\"), and its seeded-blind-sample + re-derive check re-specifies docs/evidence/fragments/sn-case-file-generation/benchmark-failure-read.py.",
+    "thin_wrapper": "a finding \u2014 \u00a72's \"reader\" is a new pass over live names that forwards to the same graph read and the same rule set \u00a71 defines; it does not say why iter_codex/standard_names/domain_audit.py or audits.run_audits cannot be extended instead."
+  },
+  "section_digests": {
+    "_document": "fe2c6adb48fa4461ec55a6fc6c07b170dcd0009f485a47c1a4a7985688b46da6",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "027647aa72fcaaf436f63cc18b47d4472b9c27b7b70bea829f2bd240551d9dee"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-29T15:29:04.560522+00:00",
+  "total": null
+}
