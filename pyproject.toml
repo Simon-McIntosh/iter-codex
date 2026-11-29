@@ -343,6 +343,16 @@ reasoning-effort = "high"
 # affordable on the many family parents that reach it.
 model = "openrouter/anthropic/claude-sonnet-5.5"
 
+[tool.iter-codex.sn-family-consistency]
+# Reads one standard-name family whole — every member's name, definition,
+# documentation, unit and source text in one context. The rule detectors stay
+# as the cheap pre-filter; this seat is the section's only spend, and it runs
+# on the local lane.
+model = "local/deepseek-v4.1-flash"
+model-route = "ambix-local"
+api-key-env = "AMBIX_API_KEY"
+endpoint-class = "local-free"
+
 [tool.iter-codex.sn-parent-enrich]
 # Derived-parent description synthesis. A derived parent (e.g.
 # ``magnetic_field``, ``area_at_plasma_boundary``) abstracts over its accepted

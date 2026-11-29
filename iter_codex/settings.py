@@ -169,6 +169,7 @@ MODEL_SECTIONS = frozenset(
         "sn-domain-tree",
         "sn-prose-adjudicator",
         "sn-release-notes",
+        "sn-family-consistency",
     }
 )
 
@@ -237,6 +238,10 @@ _MODEL_DEFAULTS: dict[str, str] = {
     # message, the frozen batch artifact, and the per-domain catalog diff to
     # write a concise human summary. Summarisation task — language tier.
     "sn-release-notes": "openrouter/anthropic/claude-sonnet-5.5",
+    # Reads one standard-name family whole and flags inconsistencies within the
+    # closed classes. A local lane seat: the rule detectors pre-filter, and the
+    # model call is the section's only spend.
+    "sn-family-consistency": "local/deepseek-v4.1-flash",
 }
 
 # Environment variable names per section
@@ -260,6 +265,7 @@ _MODEL_ENV_VARS: dict[str, str] = {
     "sn-classifier": "ITER_CODEX_SN_CLASSIFIER_MODEL",
     "sn-prose-adjudicator": "ITER_CODEX_SN_PROSE_ADJUDICATOR_MODEL",
     "sn-release-notes": "ITER_CODEX_SN_RELEASE_NOTES_MODEL",
+    "sn-family-consistency": "ITER_CODEX_SN_FAMILY_CONSISTENCY_MODEL",
 }
 
 
