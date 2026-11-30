@@ -1016,6 +1016,12 @@ def test_the_closing_check_passes_over_this_repository() -> None:
     arrive after the cutover, in files the rename never saw. Running the search
     over the repository this test lives in makes a planted old-name reference
     fail here, which no temporary copy would.
+
+    The tree this file lives in is checked, not whatever checkout git resolves
+    from it. A landing gate runs the suite from an archive extraction, where
+    ``tracked_files`` walks the extracted files because the directory is not
+    checked out on its own; the guards below still require that zero files or
+    zero kept hits cannot pass silently.
     """
     report = check_tree(REPOSITORY_ROOT)
 
