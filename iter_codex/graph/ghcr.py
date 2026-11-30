@@ -608,12 +608,20 @@ def list_package_versions(
     token: str | None = None,
     pkg_name: str = "iter-codex-graph",
 ) -> list[dict]:
-    """Return the registry's package-version records for one exact package."""
+    """Return the registry's package-version records for one exact package.
+
+    A registry that holds no package under the name answers with an empty
+    list, the same way ``get_package_visibility`` reads absence in this
+    module. Callers that must tell absence from an error therefore read the
+    empty list as "no such package" rather than catching an exception.
+    """
     resolved = resolve_token(token)
     owner, api_type = get_ghcr_owner_and_type(registry, resolved)
     path = f"/{api_type}/{owner}/packages/container/{pkg_name}/versions"
     status, data = github_api_paginated(path, resolved)
 
+    if status == 404:
+        return []
     if status == 403:
         message = ""
         if data and isinstance(data[0], dict):

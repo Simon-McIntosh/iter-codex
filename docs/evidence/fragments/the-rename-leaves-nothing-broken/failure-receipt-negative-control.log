@@ -1,0 +1,46 @@
+# revision: c7e0f4b4ff46efdf6c85fff5367300fbd57db423 (base extraction)
+# tree: /tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev
+# command: env -C /tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev PYTHONPATH=/tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev:/tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev/tests /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/core/test_offsite_push.py::test_a_check_that_cannot_read_currency_still_writes_a_failed_receipt tests/cli/test_graph_offsite_push.py::test_cycle_writes_a_failed_receipt_when_the_registry_answers_an_error
+# module: /tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev/iter_codex/graph/offsite.py
+# cwd: /tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev
+============================= test session starts ==============================
+collected 3 items
+
+tests/core/test_offsite_push.py FF                                       [ 66%]
+tests/cli/test_graph_offsite_push.py F                                   [100%]
+
+=================================== FAILURES ===================================
+_ test_a_check_that_cannot_read_currency_still_writes_a_failed_receipt[registry-error] _
+tests/core/test_offsite_push.py:199: in test_a_check_that_cannot_read_currency_still_writes_a_failed_receipt
+    from iter_codex.graph.offsite import OffsiteCheckFailed
+E   ImportError: cannot import name 'OffsiteCheckFailed' from 'iter_codex.graph.offsite' (/tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev/iter_codex/graph/offsite.py)
+_ test_a_check_that_cannot_read_currency_still_writes_a_failed_receipt[unreachable-registry] _
+tests/core/test_offsite_push.py:199: in test_a_check_that_cannot_read_currency_still_writes_a_failed_receipt
+    from iter_codex.graph.offsite import OffsiteCheckFailed
+E   ImportError: cannot import name 'OffsiteCheckFailed' from 'iter_codex.graph.offsite' (/tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev/iter_codex/graph/offsite.py)
+____ test_cycle_writes_a_failed_receipt_when_the_registry_answers_an_error _____
+tests/cli/test_graph_offsite_push.py:160: in test_cycle_writes_a_failed_receipt_when_the_registry_answers_an_error
+    assert len(receipts) == 1
+E   assert 0 == 1
+E    +  where 0 = len([])
+=============================== warnings summary ===============================
+../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+0.01s setup    tests/core/test_offsite_push.py::test_a_check_that_cannot_read_currency_still_writes_a_failed_receipt[registry-error]
+
+(8 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/core/test_offsite_push.py::test_a_check_that_cannot_read_currency_still_writes_a_failed_receipt[registry-error]
+FAILED tests/core/test_offsite_push.py::test_a_check_that_cannot_read_currency_still_writes_a_failed_receipt[unreachable-registry]
+FAILED tests/cli/test_graph_offsite_push.py::test_cycle_writes_a_failed_receipt_when_the_registry_answers_an_error
+======================== 3 failed, 2 warnings in 1.66s =========================
+EXIT=1

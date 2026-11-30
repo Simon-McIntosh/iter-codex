@@ -107,6 +107,27 @@ class OffsitePushFailed(RuntimeError):
         self.result = result
 
 
+class OffsiteCheckFailed(RuntimeError):
+    """Registry currency could not be measured; a failed receipt was written."""
+
+    def __init__(self, result: OffsitePushResult, error: str):
+        super().__init__(
+            f"offsite check could not read registry currency: {error}; "
+            f"receipt: {result.receipt_path}"
+        )
+        self.result = result
+
+
+def push_cycle_decision(currency: OffsiteCurrency) -> str:
+    """State what a cycle will do for one measured currency."""
+    if currency.status == "current":
+        return "no-op: live graph has not changed since the newest offsite copy"
+    if currency.status == "no_offsite":
+        return "push: no full-graph offsite copy exists"
+    days = (currency.age_seconds or 0.0) / 86_400
+    return f"push: newest full-graph offsite copy is {days:.3f} days stale"
+
+
 def live_graph_census() -> GraphCensus:
     """Measure nodes, relationships, and labels through the graph client."""
     from iter_codex.graph.client import GraphClient
@@ -192,7 +213,7 @@ def _receipt_payload(
     archive_ref: str | None,
     archive_path: Path | None,
     archive_bytes: int,
-    currency: OffsiteCurrency,
+    currency: OffsiteCurrency | None,
     live_census: GraphCensus | None,
     archive_census: GraphCensus | None,
     error: str | None = None,
@@ -208,22 +229,7 @@ def _receipt_payload(
         "archive_ref": archive_ref,
         "archive_path": str(archive_path) if archive_path else None,
         "archive_bytes": archive_bytes,
-        "currency": {
-            "status": currency.status,
-            "offsite_ref": currency.offsite_ref,
-            "offsite_modified_at": (
-                currency.offsite_modified_at.isoformat()
-                if currency.offsite_modified_at
-                else None
-            ),
-            "live_path": str(currency.live_path) if currency.live_path else None,
-            "live_modified_at": (
-                currency.live_modified_at.isoformat()
-                if currency.live_modified_at
-                else None
-            ),
-            "age_seconds": currency.age_seconds,
-        },
+        "currency": _currency_payload(currency),
         "live_census": asdict(live_census) if live_census else None,
         "archive_census": asdict(archive_census) if archive_census else None,
         "counts_match": (
@@ -233,6 +239,26 @@ def _receipt_payload(
         ),
         "error": error,
         "activity": ({**asdict(activity), "busy": activity.busy} if activity else None),
+    }
+
+
+def _currency_payload(currency: OffsiteCurrency | None) -> dict[str, Any] | None:
+    """Describe a measured currency, or ``None`` when none could be read."""
+    if currency is None:
+        return None
+    return {
+        "status": currency.status,
+        "offsite_ref": currency.offsite_ref,
+        "offsite_modified_at": (
+            currency.offsite_modified_at.isoformat()
+            if currency.offsite_modified_at
+            else None
+        ),
+        "live_path": str(currency.live_path) if currency.live_path else None,
+        "live_modified_at": (
+            currency.live_modified_at.isoformat() if currency.live_modified_at else None
+        ),
+        "age_seconds": currency.age_seconds,
     }
 
 
@@ -282,28 +308,57 @@ def _write_receipt(
 
 def run_offsite_push_cycle(
     *,
-    currency: OffsiteCurrency,
+    read_currency: Callable[[], OffsiteCurrency],
     export_archive: Callable[[str], Path],
     push_archive: Callable[[Path, str], str],
     census: Callable[[], GraphCensus] = live_graph_census,
     activity: Callable[[], GraphActivity] = live_graph_activity,
     push_interval_seconds: float = PUSH_INTERVAL_SECONDS,
-    receipt_dir: Path = OFFSITE_RECEIPTS_DIR,
+    receipt_dir: Path | None = None,
     now: Callable[[], datetime] | None = None,
     monotonic: Callable[[], float] = time.monotonic,
 ) -> OffsitePushResult:
-    """Run one no-op, not-due, deferred or push cycle and write its receipt.
+    """Run one check cycle and write exactly one receipt for its outcome.
 
     The timer fires daily. A push falls due once the newest offsite copy is
     ``push_interval_seconds`` old, and a due push waits for a day on which
     no other client is working on the graph: exporting stops the database,
     and writes landing between the census and the stop make the archive
     disagree with the census, so a busy graph could never pass anyway.
+
+    Reading the registry is part of the cycle rather than the caller's
+    business, so a registry that answers an error, or cannot be reached at
+    all, still leaves a failed receipt behind: a check that ends without a
+    record looks the same as one that never ran.
     """
+    receipt_dir = receipt_dir if receipt_dir is not None else OFFSITE_RECEIPTS_DIR
     clock = now or (lambda: datetime.now(UTC))
     started_at = clock()
-    started = monotonic()
     stamp = graph_archive_stamp(created_at=started_at)
+    started = monotonic()
+
+    try:
+        currency = read_currency()
+    except Exception as exc:
+        elapsed = monotonic() - started
+        error = f"{type(exc).__name__}: {exc}"
+        payload = _receipt_payload(
+            outcome="failed",
+            stamp=stamp,
+            started_at=started_at,
+            completed_at=clock(),
+            wall_time_seconds=elapsed,
+            archive_ref=None,
+            archive_path=None,
+            archive_bytes=0,
+            currency=None,
+            live_census=None,
+            archive_census=None,
+            error=error,
+        )
+        receipt = _write_receipt(receipt_dir, stamp, payload)
+        result = OffsitePushResult("failed", receipt, None, 0, elapsed)
+        raise OffsiteCheckFailed(result, error) from exc
 
     if currency.status == "current":
         completed_at = clock()

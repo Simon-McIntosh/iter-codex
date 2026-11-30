@@ -1,0 +1,29 @@
+# host: 98dci4-srv-1006.iter.org
+# date: 2026-11-30T15:30:40Z
+# what: read-only probes for the receipt gap, 2026-11-12 to 2026-11-21
+# nothing here exports or pushes: the registry is only listed, and the
+# deployed check is run with --dry-run.
+
+## A. The registry, both package names, read today
+# method: GitHub packages API through iter_codex.graph.ghcr, token resolved
+#         from the environment; only status, counts and dates printed.
+registry: ghcr.io/simon-mcintosh owner: simon-mcintosh type: users token: yes
+iter-codex-graph status 404 rows 1 msg Package not found.
+imas-codex-graph status 200 rows 32 msg 
+   oldest 2026-01-30T12:53:29Z newest 2026-11-11T19:22:25Z
+   newest tags None
+
+## B. The deployed check, as the timer runs it, against the new package name
+# command: cd /home/ITER/mcintos/Code/imas-codex && /home/ITER/mcintos/bin/uv run --no-sync --project /home/ITER/mcintos/Code/imas-codex iter-codex graph push --cycle --dry-run
+Error: Failed to query package versions (HTTP 404): Package not found.
+EXIT=1
+
+## C. The timer's own record of the last run
+disabled
+enabled
+Result=exit-code
+ExecMainExitTimestamp=Mon 2026-11-30 00:00:07 CET
+ExecMainStatus=1
+ActiveState=failed
+Tue 2026-12-01 00:00:00 CET 7h left       Mon 2026-11-30 00:00:01 CET 16h ago            iter-codex-graph-push.timer  iter-codex-graph-push.service
+Thu Nov 12 18:08:54 2026
