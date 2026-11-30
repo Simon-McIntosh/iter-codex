@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="plan">
+<meta name="plan-slug" content="the-rename-leaves-nothing-broken">
+<meta name="plan-title" content="The Rename Leaves Nothing Broken">
+<meta name="plan-summary" content="The weekly offsite graph backup runs again under the new name, the rename check passes and is held by the suite, and the first new copy checks consistent.">
+<meta name="plan-status" content="active">
+<meta name="plan-roi" content="high">
+<meta name="plan-effort-hours" content="7.0">
+<meta name="plan-capability-version" content="1.0">
+<meta name="plan-capability-class" content="general">
+<meta name="plan-capability-reasoning" content="deep">
+<meta name="plan-capability-verification" content="strict">
+<meta name="plan-capability-risk" content="elevated">
+<meta name="plan-owner" content="Simon McIntosh">
+<meta name="plan-sprint" content="S20">
+<meta name="plan-tags" content="graph,rename">
+<meta name="plan-after" content="codac-uda-signals">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-depends-on" content="{&quot;s3&quot;:[&quot;the-rename-leaves-nothing-broken#s1&quot;]}">
+<title>The Rename Leaves Nothing Broken | imas-codex</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/dashboard.css">
+</head>
+<body>
+<main class="plan-doc">
+
+<p>The rename from imas-codex to iter-codex was cut over on 2026-11-21 and 22 and recorded in <code>codac-uda-signals</code> §10 and §11. Three things it left behind were found on 2026-11-30:</p>
+<ul>
+<li><strong>No offsite graph backup since 2026-11-11.</strong> The login-node timer runs a check every night. The check pushes a full-graph archive once the newest offsite copy is a week old and the graph is idle. Since the rename, the check asks the registry for the package under the new name, <code>iter-codex-graph</code>. No copy has been pushed under that name yet, so the registry answers <em>package not found</em> and the check exits with status 1 and writes no receipt. A dry run on <code>98dci4-srv-1006</code> shows it. The newest full copy is still <code>ghcr.io/simon-mcintosh/imas-codex-graph</code>, dated 2026-11-11. The receipts also stop on 2026-11-12, about ten days before the rename, and nothing yet explains 12–21 November.</li>
+<li><strong>The rename's closing check fails again.</strong> <code>python -m scripts.rename check</code> exits 1 with five old-name hits in three files added after the cutover: <code>iter_codex/graph/plant_ontology_migration.py</code>, and <code>physics-domain-review.py</code> and <code>sagr-transport-parts-write.py</code> under <code>docs/evidence/fragments/sn-audited-group-release/</code>. Nothing in the test suite runs the check, so nothing caught them.</li>
+<li><strong>The offline consistency check of the moved store never ran.</strong> At cutover the checker refused this account, and the export path needed the running server, so equal node and relationship counts stood in for it.</li>
+</ul>
+
+<h2 id="s1">The nightly check records every outcome, and pushes when no copy exists under the new name</h2>
+<section data-reckon="section" data-id="s1" data-effort-hours="3.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links=""></section>
+<p>A backup check that ends without a record looks the same as one that never ran. That is how nineteen days went unnoticed.</p>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>When the registry has no full-graph package under the configured name, the check reads that as no offsite copy and decides a push is due. It does not fail. A test drives the check against a registry answering <em>package not found</em> and asserts both the decision and the receipt. The same test run against the base revision fails, and that run's log is committed at <code>docs/evidence/fragments/the-rename-leaves-nothing-broken/no-package-negative-control.log</code>.</li>
+<li>Every check that ends writes a receipt, whatever its outcome. A check that fails writes one with a failed outcome and the error text. A test drives a registry error other than <em>not found</em>, and an unreachable registry, and asserts a receipt for each. The same tests run against the base revision fail, and that log is committed at <code>docs/evidence/fragments/the-rename-leaves-nothing-broken/failure-receipt-negative-control.log</code>.</li>
+<li>A dry run of the check on <code>98dci4-srv-1006</code> at head prints a push-due decision rather than an error, and its output is committed beside the logs.</li>
+<li>The gap in receipts from 2026-11-12 to 2026-11-21 is explained in <code>docs/evidence/fragments/the-rename-leaves-nothing-broken/receipt-gap.html</code>, with the record each cause is read from. Where no record survives, the page says what was looked at and that the cause is unknown.</li>
+<li>The tests that cover the changed files add no failure at head against base, run on <code>all_debug</code>.</li>
+</ul>
+
+<h2 id="s2">The rename check passes, and the default test tier holds it</h2>
+<section data-reckon="section" data-id="s2" data-effort-hours="1.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p><strong>Done when:</strong></p>
+<ul>
+<li><code>python -m scripts.rename check</code> exits 0 on the repository at head. Each old-name hit is resolved, either by the new name or by an entry in the kept-name list that states why it is kept.</li>
+<li>A test in the default tier runs the closing check over the repository tree and fails when an old-name reference is planted in a covered file. The planted-reference run fails, and its log is committed at <code>docs/evidence/fragments/the-rename-leaves-nothing-broken/rename-check-negative-control.log</code>.</li>
+<li>The default test tier adds no failure at head against base, run as one job on <code>all_debug</code>.</li>
+</ul>
+
+<h2 id="s3">The first backup under the new name is pushed, and its store checks consistent</h2>
+<section data-reckon="section" data-id="s3" data-effort-hours="2.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p>The nightly timer makes the push once §1 has landed. This section reads what that push left, and checks the store it holds without stopping the live graph.</p>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>A receipt records a pushed outcome to <code>ghcr.io/simon-mcintosh/iter-codex-graph</code>, with the archive's node and relationship counts equal to the live counts taken at export.</li>
+<li>That archive is restored into a scratch store on <code>rigel</code> or <code>all_debug</code>, away from the live graph, and the database's own offline consistency check runs over it and reports no inconsistency. Its report is committed at <code>docs/evidence/fragments/the-rename-leaves-nothing-broken/store-consistency.log</code>.</li>
+<li>The same check, run on a copy of that scratch store with one store file damaged, reports an inconsistency, and that log is committed beside it.</li>
+<li>The live graph is not stopped or written by this section.</li>
+</ul>
+
+<section data-reckon="followups" id="followups" class="r-followups">
+<h2><span class="sec">§</span> Followups</h2>
+<article class="r-fu" data-id="f-trlnb-001" data-status="open" data-capability-version="1.0" data-capability-class="general" data-written-by="reckon-create" data-written-at="2026-11-30" data-recommends-skill="" data-resolved-at="" data-resolved-by="">
+    <h4 class="r-fu-title">Restore the backup, hold the rename check, and verify the first new copy</h4>
+    <div class="r-fu-body"><p>Build §1 and §2 together. §3 follows the first push after §1 lands.</p></div>
+    <pre class="r-fu-prompt">/reckon-build the-rename-leaves-nothing-broken</pre>
+    </article>
+</section>
+
+<section data-reckon="comments" id="comments" class="r-comments">
+</section>
+</main>
+</body>
+</html>
