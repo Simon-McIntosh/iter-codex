@@ -430,13 +430,12 @@ def _refinement_messages(
         ),
     }
     try:
-        composition_rules = load_prompt_config("sn_composition_rules").get(
-            "composition_rules", []
-        )
+        rules_config = load_prompt_config("sn_composition_rules")
     except Exception as exc:
         raise CampaignPricingUnknown(
             "refinement composition rules unavailable"
         ) from exc
+    composition_rules = rules_config.get("composition_rules", [])
     context = {
         **build_compose_context(),
         "item": refine_item,
@@ -448,6 +447,7 @@ def _refinement_messages(
         "vocab_gap_detail": item.get("vocab_gap_detail"),
         "validation_issues": item.get("validation_issues") or None,
         "composition_rules": composition_rules,
+        "composition_rules_version": str(rules_config.get("version", "")),
     }
     system_prompt = render_prompt("sn/refine_name_system", context)
     user_prompt = render_prompt("sn/refine_name_user", context)

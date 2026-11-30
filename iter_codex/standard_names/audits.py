@@ -5328,6 +5328,77 @@ _SPECIES_TOKENS = (
 #: Units that denote an energy flux rather than a number flux.
 _ENERGY_FLUX_UNIT_RE = re.compile(r"W[./·*]?m\^?[-−]?2|W\.m-2|W/m\^?2")
 
+#: Population quantities a species token can be the subject of. A bare species
+#: named with one of these, and with neither an ion, neutral or atom qualifier,
+#: is the species charge-class defect NR-1 records as ruled on 2026-11-30.
+_SPECIES_QUANTITIES = (
+    "density",
+    "velocity",
+    "temperature",
+    "count",
+    "rate",
+    "flux",
+    "pressure",
+    "source",
+    "energy",
+    "power",
+    "mass",
+    "concentration",
+)
+
+#: Species pairs that name a fusion population, not one species. A name carrying
+#: one asks a charge-class question the rules leave open, so it is listed.
+_SPECIES_PAIRS = ("deuterium_tritium", "deuterium_deuterium")
+
+
+def _species_quantity_findings(
+    name: str, tokens: list[str], joined: str
+) -> list[NamingRuleFinding]:
+    """NR-1: a name for one species states whether it counts ions or neutrals.
+
+    A bare element that is the subject of a population quantity, with no ion,
+    neutral or atom qualifier, breaks the identity rule. An equivalent-electron
+    accounting names electrons rather than the species particles, and a device's
+    material (`iron_core_segment`) is not a plasma species, so neither is read.
+    A pair of species is not one species and is listed rather than decided.
+    """
+    if any(qualifier in tokens for qualifier in ("ion", "neutral", "atom")):
+        return []
+    species_found = [species for species in _SPECIES_TOKENS if species in tokens]
+    if (
+        not species_found
+        or "equivalent_electron" in name
+        or "iron_core_segment" in name
+    ):
+        return []
+
+    pair = len(species_found) >= 2 or any(
+        compound in name for compound in _SPECIES_PAIRS
+    )
+    if pair:
+        return [
+            _rule_finding(
+                "NR-1",
+                tuple(species_found),
+                "the name carries a species pair; whether each species counts "
+                "ions or neutrals is open",
+                verdict=RESULT_EDGE,
+            )
+        ]
+    if not any(quantity in tokens for quantity in _SPECIES_QUANTITIES):
+        return []
+
+    species = species_found[0]
+    ion_phrase = re.compile(
+        rf"[^.]*(?:\b{species}\s+ions?\b|\b{species}-ion\b)[^.]*", re.IGNORECASE
+    ).search(joined)
+    evidence = (
+        ion_phrase.group(0)
+        if ion_phrase
+        else f"the name counts {species} without stating ions or neutrals"
+    )
+    return [_rule_finding("NR-1", (species,), evidence)]
+
 
 def _name_tokens(name: str) -> list[str]:
     return [token for token in str(name or "").lower().split("_") if token]
@@ -5612,29 +5683,10 @@ def _read_identity(
             _rule_finding("NR-1", ("apparent",), match.group(0) if match else joined)
         )
 
-    # A bare element named as the density of that element while the definition
-    # counts ions (the bare element also counts neutrals).
-    if "ion" not in tokens and "neutral" not in tokens and "atom" not in tokens:
-        for species in _SPECIES_TOKENS:
-            if species not in tokens:
-                continue
-            ion_phrase = re.search(
-                rf"\b{species}\s+ions?\b|\b{species}-ion\b", joined, re.IGNORECASE
-            )
-            if ion_phrase:
-                evidence = re.search(
-                    rf"[^.]*(?:\b{species}\s+ions?\b|\b{species}-ion\b)[^.]*",
-                    joined,
-                    re.IGNORECASE,
-                )
-                findings.append(
-                    _rule_finding(
-                        "NR-1",
-                        (species,),
-                        evidence.group(0) if evidence else ion_phrase.group(0),
-                    )
-                )
-            break
+    # A bare element that is the subject of a population quantity: the species
+    # charge-class ruling (2026-11-30) requires the name to state ions or
+    # neutrals, whether or not the definition happens to say so.
+    findings.extend(_species_quantity_findings(name, tokens, joined))
 
     # A rate or a time whose definition names the quantity it belongs to while
     # the name does not. The quantity must be the noun the rate or time belongs
@@ -5715,27 +5767,24 @@ def _read_owner(
 ) -> list[NamingRuleFinding]:
     """NR-3: a centre, centroid or axis names its owner unless the term is unique."""
     findings: list[NamingRuleFinding] = []
-    # A gas throughput that names no owner: the rules do not settle whether
-    # "gas flow" is conventional enough to stand alone. One that states its
-    # owner ("gas_flow_of_valve") carries the specification NR-3 asks for.
-    if "gas_flow" in name and "of_" not in name:
+    # NR-3 gas-flow ruling (2026-11-30): a valve's flow rating names its owner,
+    # or a flow states its cause (`_due_to_`). One that does neither breaks it.
+    if "gas_flow" in name and "of_" not in name and "due_to_" not in name:
         findings.append(
             _rule_finding(
                 "NR-3",
                 ("gas_flow",),
                 sentence or f"unit {unit}",
-                verdict=RESULT_EDGE,
             )
         )
-    # A boundary coordinate evaluated at a midplane, whose owning surface is
-    # unnamed; the family's consistency is the open question.
+    # NR-3 midplane ruling (2026-11-30): a midplane coordinate names its
+    # owning flux surface, so the name carries `_of_`.
     if re.search(r"_coordinate_at_.*midplane$", name) and "of_" not in name:
         findings.append(
             _rule_finding(
                 "NR-3",
                 tuple(token for token in tokens if token in {"midplane", "coordinate"}),
                 sentence or name,
-                verdict=RESULT_EDGE,
             )
         )
     return findings
@@ -5876,14 +5925,30 @@ def _read_settled_terms(
         )
 
     if "minor_length" in name:
-        findings.append(
-            _rule_finding(
-                "NR-5",
-                ("minor_length",),
-                sentence or "no settled term for one side of a parallelogram",
-                verdict=RESULT_EDGE,
+        text = ". ".join([sentence, *source_sentences])
+        # NR-5 minor-length ruling (2026-11-30): `minor` is reserved for the
+        # minor radius. A name whose definition is a side of an oblique
+        # cross-section breaks it; any other name is re-read and listed.
+        if re.search(
+            r"oblique|parallelogram|beta[- ]side|inclined at angle",
+            text,
+        ):
+            findings.append(
+                _rule_finding(
+                    "NR-5",
+                    ("minor_length",),
+                    sentence or text,
+                )
             )
-        )
+        else:
+            findings.append(
+                _rule_finding(
+                    "NR-5",
+                    ("minor_length",),
+                    sentence or "no settled term for one side of a parallelogram",
+                    verdict=RESULT_EDGE,
+                )
+            )
 
     return findings
 

@@ -1,4 +1,4 @@
-version: "2.0"
+version: "3.0"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -735,10 +735,17 @@ composition_rules:
       equivalent-electron count as a tritium count, where the sibling names
       carry `equivalent_electron`; `surface_temperature` names an apparent
       infrared temperature as a thermodynamic one.
+
+      A name for one species states whether it counts the ions or the
+      neutrals, as in `beryllium_ion_density`. A pair of species, such as
+      `deuterium_tritium_density`, is not one species and is left open.
     examples_good:
       - "accumulated_total_gas_equivalent_electron_count"
+      - "beryllium_ion_density"
     examples_bad:
       - "accumulated_tritium_prefill_count"
+      - "beryllium_density"
+      - "nitrogen_density_at_divertor_target"
       - "ethylene_source_rate"
       - "surface_temperature"
       - "hydrogen_density_at_limiter"
@@ -782,9 +789,18 @@ composition_rules:
       Incumbent example: `minimum_gas_flow` names a throughput of gas and does
       not state the valve that owns it. `vertical_coordinate_of_current_center`
       conforms because the current centre is unique to the plasma current.
+
+      A rating that bounds a throughput names its owner the same way.
+      `gas_flow_of_valve` conforms; `minimum_gas_flow` and `maximum_gas_flow`
+      do not. A flow that states its cause, as in `gas_flow_due_to_pumping`,
+      conforms. A midplane coordinate names the flux surface it belongs to,
+      as `radial_coordinate_of_flux_surface_at_outboard_midplane`, because the
+      coordinate is defined for every flux surface; without the owner it reads
+      as one point, which is a different quantity.
     examples_good:
       - "vertical_coordinate_of_current_center"
       - "radial_coordinate_of_current_center"
+      - "gas_flow_of_valve"
     examples_bad:
       - "minimum_gas_flow"
     affects:
@@ -823,9 +839,15 @@ composition_rules:
       W.m^-2 a neutron flux; `toroidal_parity` names the sign of B_phi parity;
       `radius_of_poloidal_field_coil` names one contour arc's curvature radius
       as the coil's radius.
+
+      `minor` is reserved for the minor radius. A length that is one side of
+      an oblique cross-section is named for that side, not as a minor length:
+      `minor_length_of_conductor_cross_section` reads as a minor radius and
+      does not say which side it is.
     examples_good: []
     examples_bad:
       - "back_surface_neutron_flux"
+      - "minor_length_of_conductor_cross_section"
       - "toroidal_parity"
       - "radius_of_poloidal_field_coil"
     affects:
@@ -871,36 +893,52 @@ composition_rules:
       - "name"
 
 # Two lists carry edge cases. `edge_case_rulings` is the log of the lead's
-# rulings and starts empty; a ruling is added here with its date and the
-# incumbent example, and the rule prose changes only when a ruling changes a
-# rule, at which point the file version rises.
-edge_case_rulings: []
-
-# Cases the rules did not settle on their first reading, with the date and the
-# incumbent example each was raised against. These carry a coordinating
-# session's proposed disposition and await the lead's ruling; a case moves to
-# `edge_case_rulings` only when the lead rules on it.
-open_edge_cases:
-  - date: "2026-11-23"
+# rulings; a ruling is added here with its date and the incumbent example, and
+# the rule prose changes only when a ruling changes a rule, at which point the
+# file version rises. `open_edge_cases` holds cases a reading left open, each
+# dated, named by an incumbent example, and marked as awaiting a ruling; the
+# lead's ruling moves a case out of it.
+edge_case_rulings:
+  - date: "2026-11-30"
+    rule: "NR-1"
+    example: "beryllium_density"
+    ruling: >-
+      Species charge class. A name for one species states whether it counts
+      the ions or the neutrals. `beryllium_density` becomes
+      `beryllium_ion_density`, `nitrogen_density_at_divertor_target` becomes
+      `nitrogen_ion_density_at_divertor_target`, and
+      `toroidal_beryllium_velocity_at_pedestal_top` becomes
+      `toroidal_beryllium_ion_velocity_at_pedestal_top`. The grammar gains the
+      form in the physics-domain vocabulary. A pair of species, as in
+      `deuterium_tritium_density`, is not one species and stays open.
+  - date: "2026-11-30"
     rule: "NR-3"
     example: "minimum_gas_flow"
-    status: "awaiting lead ruling"
-    proposed_disposition: >-
-      Left as written. The unit is a pressure-volume throughput and "gas flow"
-      is conventional usage; the owner, the valve, is unnamed. The case is
-      recorded rather than repaired.
-  - date: "2026-11-23"
+    ruling: >-
+      Gas-flow limits. A valve's flow rating names the valve, as
+      `gas_flow_of_valve` already does: `minimum_gas_flow` becomes
+      `minimum_gas_flow_of_valve`, and likewise the maximum. A flow that
+      states its cause, such as `gas_flow_due_to_pumping`, conforms.
+  - date: "2026-11-30"
     rule: "NR-3"
     example: "radial_coordinate_at_inboard_midplane"
-    status: "awaiting lead ruling"
-    proposed_disposition: >-
-      Left as written. The owner is a flux surface, and the sibling
-      radial_coordinate_at_outboard_midplane follows the same form, so the
-      family reads consistently either way.
-  - date: "2026-11-23"
+    ruling: >-
+      Midplane coordinates. `radial_coordinate_at_inboard_midplane` and its
+      outboard sibling name the flux surface they belong to, for example
+      `radial_coordinate_of_flux_surface_at_outboard_midplane`, or the nearest
+      spelling the grammar accepts that names the flux surface. Each is
+      defined for every flux surface, as a profile. Without the owner the name
+      reads as one point, like the separatrix's or the plasma boundary's
+      midplane radius, which are different quantities.
+  - date: "2026-11-30"
     rule: "NR-5"
     example: "minor_length_of_plasma_filament"
-    status: "awaiting lead ruling"
-    proposed_disposition: >-
-      Left as written. "Minor length" for one side of a parallelogram
-      cross-section is not a settled term, and no settled term replaces it.
+    ruling: >-
+      Minor length. `minor` is reserved for the minor radius. A
+      `minor_length_of_...` name whose definition is a side of an oblique
+      cross-section, such as `minor_length_of_conductor_cross_section`, is
+      renamed to describe that side. The four live oblique-cross-section names
+      and the retired `minor_length_of_plasma_filament` break this ruling; any
+      other `minor_length` name is re-read under it.
+
+open_edge_cases: []

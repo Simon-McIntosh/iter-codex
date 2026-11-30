@@ -577,8 +577,12 @@ async def process_refine_name_batch(
                 prompt_context["composition_rules"] = _rules_cfg.get(
                     "composition_rules", []
                 )
+                prompt_context["composition_rules_version"] = str(
+                    _rules_cfg.get("version", "")
+                )
             except Exception:
                 prompt_context["composition_rules"] = []
+                prompt_context["composition_rules_version"] = ""
 
             user_prompt = render_prompt("sn/refine_name_user", prompt_context)
             try:

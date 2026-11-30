@@ -1,11 +1,12 @@
 """Every adopted naming rule reads a name and gives it one of three results.
 
 The reader is calibrated against the 33 held-out incumbents whose verdicts
-under the codified rules are already recorded: it must flag at least 15 of the
-17 real defects and at most 2 of the 13 names read as not defects. Each rule's
+under the codified rules are already recorded: it must flag at least 16 of the
+17 real defects and none of the 13 names read as not defects. Each rule's
 detector is exercised on a name that breaks it and on one that does not, and
-the checks are shown to be load-bearing — disabling the idiom or the detector
-that carries a verdict changes that verdict.
+the checks are shown to be load-bearing, so disabling the idiom or the detector
+that carries a verdict changes that verdict. The cases the lead ruled on take
+the ruled verdict.
 """
 
 from __future__ import annotations
@@ -102,13 +103,13 @@ def test_owner_rule_accepts_a_gas_flow_that_states_its_owner() -> None:
     assert read.edge_rules == ()
 
 
-def test_owner_rule_lists_an_unnamed_owner_gas_flow_rather_than_deciding_it() -> None:
+def test_owner_rule_breaks_an_unnamed_owner_gas_flow() -> None:
     read = audits.read_name_against_rules(
         "gas_flow",
         description="Gas throughput.",
         unit="Pa.m^3.s^-1",
     )
-    assert "NR-3" in read.edge_rules
+    assert "NR-3" in read.breaking_rules
 
 
 def test_parent_rule_fires_when_no_child_carries_the_parent_words() -> None:
@@ -169,7 +170,7 @@ def test_each_read_records_the_rules_version() -> None:
 
 
 def test_the_controls_are_met() -> None:
-    """At least 15 of 17 real defects, at most 2 of 13 not-defects."""
+    """At least 16 of 17 real defects flagged, none of 13 not-defects."""
     data = json.loads(FAILURES.read_text(encoding="utf-8"))
     packet = _packet()
     population = set(packet)
@@ -187,18 +188,91 @@ def test_the_controls_are_met() -> None:
         if _read(name, existing=population).result == RESULT_BREAKS
     ]
 
-    assert len(caught) >= 15, f"only {len(caught)}/17 real defects flagged: {caught}"
-    assert len(flagged) <= 2, f"{len(flagged)}/13 not-defects flagged: {flagged}"
+    assert len(caught) >= 16, f"only {len(caught)}/17 real defects flagged: {caught}"
+    assert len(flagged) <= 0, f"{len(flagged)}/13 not-defects flagged: {flagged}"
 
 
-def test_the_three_recorded_borderline_cases_read_as_edge_cases() -> None:
-    data = json.loads(FAILURES.read_text(encoding="utf-8"))
-    population = set(_packet())
-    for row in data["borderline"]:
-        read = _read(row["member"], existing=population)
-        assert read.result == RESULT_EDGE, (
-            f"{row['member']} should be listed for the lead, not decided: {read.result}"
+def test_the_ruled_cases_take_the_ruled_verdict() -> None:
+    """The lead's rulings decide the cases the rules left open."""
+    ruled_break = {
+        "minimum_gas_flow": (
+            "NR-3",
+            "Smallest pressure-volume gas throughput a gas injection valve "
+            "can reliably deliver.",
+        ),
+        "maximum_gas_flow": (
+            "NR-3",
+            "Largest pressure-volume throughput a gas injection valve can "
+            "reliably deliver.",
+        ),
+        "radial_coordinate_at_inboard_midplane": (
+            "NR-3",
+            "Major-radius coordinate of a magnetic flux surface at its inboard "
+            "midplane intersection.",
+        ),
+        "radial_coordinate_at_outboard_midplane": (
+            "NR-3",
+            "Major-radius coordinate of a magnetic flux surface at the outboard "
+            "midplane.",
+        ),
+        "beryllium_density": (
+            "NR-1",
+            "Number density of beryllium ions across all positive charge states.",
+        ),
+        "nitrogen_density_at_divertor_target": (
+            "NR-1",
+            "Number density of the nitrogen species at the divertor target.",
+        ),
+        "minor_length_of_antenna_strap": (
+            "NR-5",
+            "Length of the side inclined at angle beta in the oblique "
+            "cross-section of an ICRH antenna strap.",
+        ),
+        "minor_length_of_conductor_cross_section": (
+            "NR-5",
+            "Length of the parallelogram side inclined at angle beta in the "
+            "oblique cross-section of a conductor.",
+        ),
+        "minor_length_of_iron_core_segment": (
+            "NR-5",
+            "Length of the beta-side of the segment's oblique poloidal cross-section.",
+        ),
+        "minor_length_of_passive_loop_element": (
+            "NR-5",
+            "Length of the minor, beta-inclined side of a parallelogram-shaped "
+            "cross-section in a passive conductor element.",
+        ),
+    }
+    for name, (rule, description) in ruled_break.items():
+        read = audits.read_name_against_rules(name, description=description, unit="1")
+        assert read.result == RESULT_BREAKS, (
+            f"{name} is ruled breaking under {rule}: {read.result}"
         )
+        assert rule in read.breaking_rules, (name, read.findings)
+
+    for name in (
+        "gas_flow_due_to_pumping",
+        "total_gas_flow_due_to_pumping",
+        "gas_flow_of_valve",
+    ):
+        read = audits.read_name_against_rules(
+            name,
+            description="Gas throughput delivered through a gas-injection valve.",
+            unit="Pa.m^3.s^-1",
+        )
+        assert read.result == RESULT_CONFORMS, (
+            f"{name} states what the ruling requires and conforms: {read.result}"
+        )
+
+
+def test_a_species_pair_stays_open() -> None:
+    read = audits.read_name_against_rules(
+        "deuterium_tritium_density",
+        description="Number density of the deuterium-tritium mixture.",
+        unit="m^-3",
+    )
+    assert read.result == RESULT_EDGE
+    assert "NR-1" in read.edge_rules
 
 
 def test_run_audits_tags_a_naming_rule_finding(monkeypatch) -> None:
@@ -233,9 +307,9 @@ def test_an_edge_case_never_reports_a_broken_rule() -> None:
     result = audits.build_rules_read(
         [
             {
-                "sn_id": "minimum_gas_flow",
-                "description": "Smallest pressure-volume gas throughput a valve delivers.",
-                "unit": "Pa.m^3.s^-1",
+                "sn_id": "deuterium_tritium_density",
+                "description": "Number density of the deuterium-tritium mixture.",
+                "unit": "m^-3",
                 "name_stage": "accepted",
             }
         ]
@@ -244,7 +318,7 @@ def test_an_edge_case_never_reports_a_broken_rule() -> None:
     assert state.result == RESULT_EDGE
     assert state.breaking_rules == ()
     assert result.counts_by_result()[RESULT_EDGE] == 1
-    assert result.checks["NR-3"].edge_cases == ("minimum_gas_flow",)
+    assert result.checks["NR-1"].edge_cases == ("deuterium_tritium_density",)
 
 
 @pytest.mark.parametrize(

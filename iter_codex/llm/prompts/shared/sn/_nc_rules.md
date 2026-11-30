@@ -1,5 +1,7 @@
 ### Naming Consistency
 
+Rules version: {{ composition_rules_version }}
+
 {% for rule in composition_rules %}
 **{{ rule.id }} {{ rule.title }}{% if rule.severity == 'hard' %} — HARD PROHIBITION{% endif %}.** {{ rule.rule | trim }}
 {% if rule.examples_good %}

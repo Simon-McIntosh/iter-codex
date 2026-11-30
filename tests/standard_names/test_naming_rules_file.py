@@ -83,23 +83,29 @@ def test_version_is_declared() -> None:
     assert composition_rules_version() == str(cfg["version"])
 
 
-def test_rulings_list_starts_empty_and_cases_await_a_ruling() -> None:
-    """`edge_case_rulings` holds the lead's rulings; it begins with none.
+def test_rulings_are_logged_with_a_date_and_an_example() -> None:
+    """`edge_case_rulings` is the lead's ruling log.
 
-    Cases the coordinating session has a disposition for but the lead has not
-    ruled on belong in `open_edge_cases`, each dated, named by an incumbent
-    example, and marked as awaiting a ruling.
+    Every ruling carries an ISO date, the rule it settles, an incumbent
+    example, and the disposition text. A case the coordinating session has a
+    disposition for but the lead has not ruled on belongs in
+    `open_edge_cases`, each dated, named by an incumbent example, and marked
+    as awaiting a ruling.
     """
     cfg = _rules_config()
-    assert cfg.get("edge_case_rulings") == [], (
-        "edge_case_rulings is the lead's ruling log and starts empty; an "
-        "unruled case belongs in open_edge_cases"
+    assert cfg.get("edge_case_rulings"), (
+        "edge_case_rulings is the lead's ruling log; a ruled case belongs here "
+        "and an unruled one in open_edge_cases"
     )
-    for ruling in cfg.get("edge_case_rulings") or []:
+    for ruling in cfg.get("edge_case_rulings"):
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(ruling.get("date", ""))), (
             f"edge-case ruling has no ISO date: {ruling!r}"
         )
         assert ruling.get("example"), f"edge-case ruling names no example: {ruling!r}"
+        assert ruling.get("rule"), f"edge-case ruling names no rule: {ruling!r}"
+        assert str(ruling.get("ruling", "")).strip(), (
+            f"edge-case ruling carries no disposition: {ruling!r}"
+        )
 
     cases = cfg.get("open_edge_cases") or []
     for case in cases:
@@ -145,4 +151,25 @@ def test_rule_renders_in_prompt(
     assert f"{rule_id} {rule['title']}" in rendered, (
         f"{rule_id} did not render into {prompt_name}: the rule is not reaching "
         "the prompt from sn_composition_rules.yaml"
+    )
+
+
+@pytest.mark.parametrize(
+    "prompt_name",
+    (
+        "sn/generate_name_system",
+        "sn/refine_name_system",
+        "sn/review_names_system",
+    ),
+)
+def test_the_prompt_states_the_rules_version(prompt_name: str, compose_context) -> None:
+    """A rendered prompt says which version of the rules it carries."""
+    from iter_codex.llm.prompt_loader import composition_rules_version, render_prompt
+
+    version = composition_rules_version()
+    assert version, "sn_composition_rules.yaml declares no version"
+    rendered = render_prompt(prompt_name, dict(compose_context))
+    assert f"Rules version: {version}" in rendered, (
+        f"{prompt_name} renders no rules version: a reader cannot tell which "
+        "version of the rules the prompt carries"
     )
