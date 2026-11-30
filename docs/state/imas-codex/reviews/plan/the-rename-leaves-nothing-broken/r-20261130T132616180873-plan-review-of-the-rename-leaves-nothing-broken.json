@@ -1,0 +1,51 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T13:53:46.380Z",
+  "dispatched_at": "2026-11-30T13:26:48Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/the-rename-leaves-nothing-broken/r-20261130T132616180873-plan-review-of-the-rename-leaves-nothing-broken/plan.html:47",
+      "id": "single_goal-1",
+      "reason": "the node's one verdict would then have to carry two unrelated outcomes, and the investigation belongs in its own section or followup so each can be closed on its own evidence.",
+      "text": "\u00a71's fourth done-when item asks for a historical postmortem (`receipt-gap.html`, explaining 2026-11-12..2026-11-21) alongside the check repair; the gap predates the 2026-11-21 cutover and so is not caused by the not-found defect this section fixes, and it can fail on its own while the repair is complete",
+      "type": "single_goal",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/the-rename-leaves-nothing-broken/r-20261130T132616180873-plan-review-of-the-rename-leaves-nothing-broken/plan.html:66",
+      "id": "reasoning-1",
+      "reason": "if the account is still refused, the section's measure cannot be produced at all and the node blocks after the restore work, so the plan needs a declared arm (where the check runs, or what stands in for it) before it is dispatched.",
+      "text": "\u00a73's gate presumes the database's offline consistency check now runs over a restored scratch store, while the plan's own cited record (codac-uda-signals \u00a710) says the checker refused this account at cutover and that is why the check never ran; \u00a73 states no arm for the case where that refusal still holds",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "56c9c0fe4f663f59b66d7ea46415113ae2f0da2a",
+  "plan_fingerprint": "b7cf034af9893280b438306fa4246fe041bb5d20a8c2df044875d7fe7c8eeed0",
+  "plan_slug": "the-rename-leaves-nothing-broken",
+  "plan_version": 0,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261130T132616180873-plan-review-of-the-rename-leaves-nothing-broken",
+  "reviewed_blob_sha": "defc9d1ba1004bcc07884921b7a0341fa076e6ea",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `iter_codex/graph/plant_ontology_migration.py`, `docs/evidence/fragments/sn-audited-group-release/physics-domain-review.py`, `.../sagr-transport-parts-write.py`, `scripts/rename` and the `kept_names.json` list all exist; `codac-uda-signals` resolves and its \u00a710/\u00a711 carry the cited cutover record, including the consistency-check refusal the intro quotes; the evidence directory for this plan does not exist yet, which is a target to write, not a citation.",
+    "done_when": "pass \u2014 every section carries a negative control that can fail at base: \u00a71's not-found and registry-error tests fail at base because `list_package_versions` raises `ClickException` on any non-200 (verified: `iter_codex/graph/ghcr.py:624-630`), \u00a72's planted-reference run fails, \u00a73's damaged-store run fails; each gate is a count or an assertion, not an intention.",
+    "evidence_paths": "pass \u2014 gates and negative controls land under `docs/evidence/fragments/the-rename-leaves-nothing-broken/`, which is a durable repo path the docs surface serves; the `*.log` extension is gitignored repo-wide (`.gitignore:80`), but seven such evidence logs are already tracked, so the path is usable with the repo's established force-add.",
+    "naming": "pass \u2014 the plan's own labels are section ids in plan text (allowed in a record), and every artifact name it asks for (`no-package-negative-control.log`, `rename-check-negative-control.log`, `store-consistency.log`, `receipt-gap.html`) names what it shows rather than which plan item it serves; no ticket ids or version tags reach a symbol.",
+    "reasoning": "a finding \u2014 \u00a73's measure rests on a consistency checker the plan's own cited record says refused this account, and it declares no arm for that refusal.",
+    "single_goal": "a finding \u2014 \u00a71 (plan.html:47) adds explaining the 2026-11-12..21 receipt gap as a fourth deliverable beside the check repair.",
+    "wiring": "pass \u2014 `plan-section-depends-on` declares `s3 -> the-rename-leaves-nothing-broken#s1` and that is the only real ordering (\u00a72 is the rename check, independent; \u00a73 reads the push \u00a71 unblocks); `plan-after: codac-uda-signals` resolves to a plan that exists and whose \u00a710/\u00a711 carry the rename record the intro cites."
+  },
+  "section_digests": {
+    "_document": "799206930eb481fed2665e476aa81e2e9ad732512ee9882aa9a7fb0e29c03195",
+    "s1": "6fa04ff7167cd45fc98c827aeefc12312296f29db419f69f65a11e98b0237fa6",
+    "s2": "fd1d9f959b1d35bd3f2a791ba8d3b8089407d414ccfe5a1999875d8e0be86322",
+    "s3": "e94e9e6f78ff52207a850003ea384666b179f5be55a5e4a043d57349770d1661"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T13:52:53.595143+00:00",
+  "total": null
+}
