@@ -10,7 +10,7 @@ import pytest
 
 from scripts.rename.__main__ import main
 from scripts.rename.apply import apply_rename, tree_digest
-from scripts.rename.check import check_tree
+from scripts.rename.check import check_tree, format_report
 from scripts.rename.cutover import check_cutover
 from scripts.rename.rules import protect, rename_text, restore
 from scripts.rename.tree import load_kept_list
@@ -1003,3 +1003,22 @@ def test_the_roots_that_move_the_url_and_the_import_are_renamed(
 
     assert renamed == expected
     assert counts == {}, f"a shipped context claimed a surface that moves: {counts}"
+
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.mark.timeout(180)
+def test_the_closing_check_passes_over_this_repository() -> None:
+    """Hold the rename in the default tier, over the real checkout.
+
+    A unit tree cannot hold this: the references that break the closing check
+    arrive after the cutover, in files the rename never saw. Running the search
+    over the repository this test lives in makes a planted old-name reference
+    fail here, which no temporary copy would.
+    """
+    report = check_tree(REPOSITORY_ROOT)
+
+    assert report.files_scanned > 0, "the closing search read no file"
+    assert report.kept_hits > 0, "the kept paths were not read, so the search is blind"
+    assert report.ok, format_report(report)
