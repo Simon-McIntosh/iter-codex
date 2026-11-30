@@ -25,8 +25,8 @@
 <title>The Rename Leaves Nothing Broken | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="4">
-<meta name="plan-modified" content="2026-11-30">
+<meta name="plan-version" content="5">
+<meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
 <main class="plan-doc">
@@ -84,10 +84,13 @@
     <div class="r-comment-body"><p>Independent review of r-20261130T135948773002-trlnb-backup-check at head e959e89e5 against base c7e0f4b4 scores goal_fidelity 19, evidence 18, scope_discipline 13, durability 19, fit 19, reuse 19 with 0 added failures derived from the reviewed run's own gate logs (both arms 0); the change is correct and on-goal, and the only findings are non-blocking: the node's declared expected write paths (docs fragment and figures dir) do not cover the three source modules and three test files it changed, and the declared evidence filename trlnb-backup-check.html differs from the delivered receipt-gap.html that the plan names.</p></div>
 </div>
 <div class="r-comment" data-section="s1" data-id="c-run-r-20261130T135948773002-trlnb-backup-check" data-who="reckon-build" data-when="2026-11-30T16:03:31.222Z">
-    <div class="r-comment-body"><p>The nightly offsite check writes a receipt for every outcome and reads a registry that holds no package under the configured name as no offsite copy rather than failing: against a registry answering package not found it records a pushed receipt instead of exiting 1 with no record, a registry error or an unreachable registry records a failed receipt carrying the error text, and the deployed head on 98dci4-srv-1006 prints &quot;Decision: push: no full-graph offsite copy exists&quot;; the covering gate ran 24 passed at head against 19 passed at base with no added failures.</p></div>
+    <div class="r-comment-body"><p>The nightly offsite check writes a receipt for every outcome and reads a registry that holds no package under the configured name as no offsite copy rather than failing: against a registry answering package not found it records a pushed receipt instead of exiting 1 with no record, a registry error or an unreachable registry records a failed receipt carrying the error text, and the deployed head on 98dci4-srv-1006 prints "Decision: push: no full-graph offsite copy exists"; the covering gate ran 24 passed at head against 19 passed at base with no added failures.</p></div>
 </div>
 <div class="r-comment" data-section="s2" data-id="c-run-r-20261130T153447370589-review-of-trlnb-rename-check-568c918a7f0b" data-who="reckon-build" data-when="2026-11-30T16:18:11.462Z">
     <div class="r-comment-body"><p>Independent review of trlnb-rename-check at 568c918a: goal met (closing check EXIT=0, leftover 0), durability demonstrated by a planted-reference run that fails EXIT=1, but the default-tier head arm records 2 added failure ids (including the node's own new test, attributed to a git-archive extraction and re-verified separately) and every delivered path sits outside the declared write paths. Three non-blocking findings; scores goal_fidelity 18, evidence 13, scope_discipline 12, durability 18, fit 18, reuse 20.</p></div>
+</div>
+<div class="r-comment" data-section="s2" data-id="c-run-r-20261130T181117721142-review-of-trlnb-rename-check-f4971e4ade82" data-who="reckon-build" data-when="2026-11-30T22:59:30.985Z">
+    <div class="r-comment-body"><p>Independent review of trlnb-rename-check at f4971e4ad against base 568c918a7 scores goal_fidelity 19, evidence 17, scope_discipline 13, durability 12, fit 19, reuse 19 with added_failure_count 2 derived from the run&#x27;s own suite-base.log (107) and suite-head.log (109) arms, both head-only ids attributed and re-measured; the extraction fix is demonstrated by rename-check-archive-arm.log passing at the fixed head and failing at b0709b924:38&#x27;s pre-fix revision, and the three findings are non-blocking: the _own_checkout guard has no suite test, every delivered path lies outside the declared write paths, and no full-suite arm exists at the delivered head.</p></div>
 </div>
 </section>
 </main>

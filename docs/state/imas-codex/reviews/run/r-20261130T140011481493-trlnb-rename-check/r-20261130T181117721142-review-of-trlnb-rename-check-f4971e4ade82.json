@@ -1,0 +1,67 @@
+{
+  "added_failure_count": 2,
+  "added_failure_ids": [
+    "tests/scripts/test_rename.py::test_the_closing_check_passes_over_this_repository",
+    "tests/ids/test_mapping_e2e.py::TestIntegrationMappingPipeline::test_persist_and_load_roundtrip"
+  ],
+  "call_sites": [
+    "scripts/rename/check.py:91",
+    "scripts/rename/apply.py:140"
+  ],
+  "completed_at": "2026-11-30T22:59:30.985Z",
+  "dispatched_at": "2026-11-30T22:43:25Z",
+  "findings": [
+    {
+      "file": "scripts/rename/tree.py",
+      "line": "30",
+      "severity": "non-blocking",
+      "text": "non-blocking: the extraction branch added by ea6bc8e94 has no test in the suite; tmp trees are not git repositories and the real checkout is its own top level, so removing the _own_checkout guard leaves every test green and the fix is held only by the one-off rename-check-archive-arm.log measurement. Fold into a follow-up node that reproduces a nested extraction in a test."
+    },
+    {
+      "file": "docs/evidence/fragments/the-rename-leaves-nothing-broken/rename-check-negative-control.log",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: every delivered path lies outside the declared write paths (trlnb-rename-check.html and docs/figures/.../trlnb-rename-check), and neither declared path was produced; the edits are goal-implied but declaration and delivery disagree."
+    },
+    {
+      "file": "docs/evidence/fragments/the-rename-leaves-nothing-broken/rename-check-archive-arm.log",
+      "line": "3",
+      "severity": "non-blocking",
+      "text": "non-blocking: the fixed-head extraction arm ran at b0709b924 and the last full-suite arm at 11e684f86, so no suite run exists at the reviewed head f4971e4ad; the no-added-failure measure rests on those arms plus the two targeted re-runs rather than a suite at the delivered head."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "scripts/rename/check.py:91 and scripts/rename/apply.py:140 both call tracked_files, so the changed walk reaches the check and apply commands.",
+    "diff": "Read commit by commit from 568c918a7 to f4971e4ad: ea6bc8e94 guards tracked_files with _own_checkout, b0709b924 corrects the negative-control revision header, and f4971e4ad commits three measurement logs; no assertion was added.",
+    "done_when": "The done_when's default-tier measure is substantiated by suite-base.log (107) against suite-head.log (109) with Doo head-only ids attributed, and by the extraction arm; exit 0 and the planted-reference failure at tests/scripts/test_rename.py:1028 are recorded.",
+    "goal": "The node goal is that the rename closing check passes and the default tier holds it; scripts/rename/tree.py:30 and the extraction gate in docs/evidence/fragments/the-rename-leaves-nothing-broken/rename-check-archive-arm.log carry that through the gained commits.",
+    "manifest": "Read; it records commits 11e684f86, 568c918a7, ea6bc8e94, b0709b924, f4971e4ad, a 107-vs-109 arm delta with both head-only ids attributed, and cites suite-base.log and suite-head.log.",
+    "write_paths": "Read the two declared paths trlnb-rename-check.html and docs/figures/.../trlnb-rename-check; neither was produced and all six delivered files lie outside them."
+  },
+  "justifications": {
+    "durability": "scripts/rename/tree.py:53 _own_checkout has no test; deleting the guard at scripts/rename/tree.py:30 leaves every suite test green because the tmp trees are not git repositories and the real checkout is its own top level.",
+    "evidence": "rename-check-archive-arm.log records the same extraction test passing at the fixed head and failing at scripts/rename/tree.py's pre-fix revision b0709b924:38; no full-suite arm exists at the delivered head f4971e4ad, so the no-added-failure measure rests on the 11e684f86 suite plus targeted re-runs.",
+    "fit": "scripts/rename/tree.py:53 follows the module's docstring-and-swallow idiom established by tracked_files at scripts/rename/tree.py:37, and introduces no plan, ticket or version identifier.",
+    "goal_fidelity": "scripts/rename/tree.py:30 walks an extracted tree from its own files, so the default-tier closing test at tests/scripts/test_rename.py:1028 now passes in the extraction gate that previously failed it.",
+    "reuse": "The change extends tracked_files at scripts/rename/tree.py:16 rather than forking it; a search of scripts/rename, tests/scripts and iter_codex for rev-parse --show-toplevel found no shared owner for the own-checkout predicate (catalog_release.py:209, release_notes.py:412, export.py:110, label_cache.py:406 each resolve it for an unrelated purpose).",
+    "scope_discipline": "Every delivered path (scripts/rename/tree.py, tests/scripts/test_rename.py and four logs) is outside the two declared write paths docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-rename-check.html and docs/figures/the-rename-leaves-nothing-broken/trlnb-rename-check, though all are implied by section 2's done_when."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261130T181117721142-review-of-trlnb-rename-check-f4971e4ade82",
+  "reviewed_at": "2026-11-30T23:00:00Z",
+  "reviewed_base_sha": "568c918a7f0b3af926cf1f06b34d87f529765a46",
+  "reviewed_head_sha": "f4971e4ade82a43eab9a6944d45c2e155cfa468e",
+  "reviewed_run_id": "r-20261130T140011481493-trlnb-rename-check",
+  "scores": {
+    "durability": 12,
+    "evidence": 17,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 19,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T23:06:09.408012+00:00",
+  "total": 99
+}
