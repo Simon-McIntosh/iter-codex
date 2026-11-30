@@ -14,11 +14,9 @@ from iter_codex.graph.neo4j_ops import OffsiteCurrency, get_offsite_currency
 from iter_codex.graph.offsite import (
     GraphActivity,
     GraphCensus,
-    OffsiteCheckFailed,
     OffsiteCountMismatch,
     OffsitePushFailed,
     live_graph_activity,
-    push_cycle_decision,
     run_offsite_push_cycle,
 )
 
@@ -198,6 +196,8 @@ def _failing_currency(error: Exception):
 def test_a_check_that_cannot_read_currency_still_writes_a_failed_receipt(
     tmp_path, monkeypatch, error, expected
 ):
+    from iter_codex.graph.offsite import OffsiteCheckFailed
+
     monkeypatch.setattr(
         "iter_codex.graph.offsite.graph_archive_stamp", lambda created_at: "stamp"
     )
@@ -226,6 +226,8 @@ def test_a_registry_without_the_package_decides_a_push_and_records_it(
     tmp_path, monkeypatch
 ):
     """The check reads a missing package as no copy and pushes, not fails."""
+    from iter_codex.graph.offsite import push_cycle_decision
+
     monkeypatch.setattr(
         "iter_codex.graph.offsite.graph_archive_stamp", lambda created_at: "stamp"
     )
