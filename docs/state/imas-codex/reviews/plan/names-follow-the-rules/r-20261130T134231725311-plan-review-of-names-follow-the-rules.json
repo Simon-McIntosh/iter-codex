@@ -1,0 +1,68 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T14:25:15.002Z",
+  "dispatched_at": "2026-11-30T14:06:07Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:24",
+      "id": "wiring-1",
+      "reason": "without the declaration \u00a73 is released and fails on every species rename, and the fix is one added depends-on target, so the plan is wrong in a way that costs a whole node.",
+      "text": "\u00a73's depends-on is `[names-follow-the-rules#s4, sn-case-file-generation#s10, domains-follow-the-physics#s1]`, but the repairs \u00a73 performs include the species renames \u00a74 ruled on (`beryllium_density` becomes `beryllium_ion_density`, names-follow-the-rules.html:101), and the form those spellings need is added by `imas-standard-names:physics-domain-vocabulary#s5`, which is still `implementable`; the followup at line 107 says \u00a73 repairs \"once imas-codex is on the release candidate carrying the species charge class\", so the plan knows the prerequisite but declares it nowhere the queue reads, and the queue will release \u00a73 against a grammar that refuses the new spellings",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:101",
+      "id": "done_when-1",
+      "reason": "the node's own rulings are the change under test, and a control set that omits every ruled name cannot show the guard fires; adding the ruled names (a breaking verdict on each, a conforming verdict on `gas_flow_due_to_pumping`) is a one-sentence change to the done-when.",
+      "text": "\u00a74's controls are \"at least 16 of the 17 incumbent real defects and none of the 13 not-defects\", and none of the names the rulings settle appears in either arm: `minimum_gas_flow`, `maximum_gas_flow`, `total_gas_flow_due_to_pumping`, `gas_flow_due_to_pumping`, `radial_coordinate_at_inboard_midplane`, `radial_coordinate_at_outboard_midplane` and four `minor_length_*` names are edge cases at rules version 2.0, and `minor_length_of_plasma_filament` is in neither the breaks nor the edge-case list; so a tightened reader that implements none of the rulings still passes both arms, and the only measures that would catch it are the 90-of-100 hand agreement and the re-read counts",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:101",
+      "id": "reasoning-1",
+      "reason": "a worker applying this ruling must choose a surface the definitions do not name and the plan does not state, which is exactly the guess the ruling exists to remove, and it will be made once per name across both midplane coordinates.",
+      "text": "the midplane ruling says `radial_coordinate_at_inboard_midplane` and its outboard sibling \"name the flux surface they belong to. Otherwise they could equally mean the separatrix's or the boundary's midplane radius\", but the evidence the \u00a72 read recorded for those two names (docs/evidence/fragments/names-follow-the-rules/catalog-reading.json, `edge_cases`) gives \"Major-radius coordinate of a magnetic flux surface at its inboard midplane intersection\" \u2014 an unspecified surface, so the names do not mean the separatrix's or the boundary's radius and the ruling's stated ambiguity is not the one its evidence shows; the ruling also states no resulting spelling, although \u00a74's own first done-when requires each ruling in the edge-case log to carry \"an example\"",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:101",
+      "id": "reasoning-2",
+      "reason": "\u00a73's ceiling and its sample-based acceptance (\"at least half of the sampled names that break a rule are right after\") were sized for 289 names and will bind or fail at roughly 570, so the plan should raise the ceiling or split the species repairs out.",
+      "text": "the species ruling moves names from conforming to breaking at a scale the plan does not carry into \u00a73: `imas-standard-names:physics-domain-vocabulary#s5` records that \"About 290 live imas-codex names \u2026 are defined as ions summed over every positive charge state with neutrals excluded\", while \u00a72's reader flagged only the seven species names the hand read caught, so the re-read will report roughly 290 names newly breaking against \u00a72's 289 \u2014 about a doubling of \u00a73's repair set, whose effort estimate stays at 16 hours and whose spend ceiling stays at USD 90 (lines 76 and 95)",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "355fff0559c9bf775525e82bd6ba916d8b7ac8db",
+  "plan_fingerprint": "7410fdec8cd1f9a3f9624f3caa336c5c66da6c936073c3fca186a53d0a340e70",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 18,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261130T134231725311-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "8910dc357b714da47976e008109bc5644b904b39",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `imas-standard-names:physics-domain-vocabulary#s5` resolves in project `imas-standard-names` (`/home/ITER/mcintos/Code/imas-standard-names/docs/plans/physics-domain-vocabulary.html`, `<h2 id=\"s5\">A species name can say ion or neutral</h2>`, and it lists the same `beryllium_ion_density` and `toroidal_beryllium_ion_velocity_at_pedestal_top` spellings \u00a74 does); `sn-case-file-generation#s10` and `domains-follow-the-physics#s1` exist in this repository; the cited incumbent evidence file exists and its 17/13 counts match.",
+    "done_when": "a finding \u2014 \u00a74's two incumbent control arms (17 real defects, 13 not-defects) contain none of the names its rulings settle, so a reader that ignores the rulings entirely still passes them.",
+    "evidence_paths": "pass \u2014 the re-read lands at `docs/evidence/fragments/names-follow-the-rules/catalog-rereading.html` and `.json`, in the evidence directory that already exists and holds `catalog-reading.html`/`.json`, and the suite is named for an `all_debug` job rather than a scratch tree.",
+    "naming": "pass \u2014 \u00a74 carries no plan labels, stage names or ticket numbers into prose that a worker would copy into code, and the rule identifiers stay in the evidence records rather than in plan text.",
+    "reasoning": "a finding \u2014 the midplane ruling's stated ambiguity is not the one its own evidence shows: the definitions name no particular flux surface.",
+    "single_goal": "pass \u2014 \u00a74 names one endpoint, a reader that agrees with an independent hand read at the ruled version and then re-reads every live name; the rules-file entry is the input that makes that verdict possible, not a second deliverable.",
+    "wiring": "a finding \u2014 `plan-section-depends-on` (docs/plans/names-follow-the-rules.html:24) gives \u00a73 no dependency on the grammar section that makes the species spellings parse, although \u00a74:101 sends the new form to `imas-standard-names:physics-domain-vocabulary#s5` and the followup already states \u00a73 waits on the release candidate carrying it."
+  },
+  "section_digests": {
+    "_document": "b9745d9a04d2409010cd31c8826417f45731815885ed4354f8f0065b51e22aa5",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "32d78e08bfb9f0559ea2230acd970cba6e0bea1f34dbda03214def5874cdc8fe",
+    "s4": "84d1903ea9afc9f619a22ca580c8371570247fc686d3ac5e8e5b692403219011"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T14:25:20.448430+00:00",
+  "total": null
+}
