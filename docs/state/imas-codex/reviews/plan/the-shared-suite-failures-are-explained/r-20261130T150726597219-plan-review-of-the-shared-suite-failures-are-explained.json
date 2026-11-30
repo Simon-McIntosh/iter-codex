@@ -1,0 +1,58 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T15:49:56.876Z",
+  "dispatched_at": "2026-11-30T15:31:49Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/the-shared-suite-failures-are-explained.html:40",
+      "id": "reasoning-1",
+      "reason": "",
+      "text": "\u2014 \u00a71 makes exact reproduction of the 99 a hard stop, but 114 commits have landed since 1e851ee9e with several touching tests/standard_names and iter_codex/standard_names, so the current failure set plausibly differs; on even a one-id drift the section aborts and \u00a72, which depends on \u00a71, has nothing to build on. WOULD_CHANGE_THE_PLAN: yes \u2014 REASON: attributing the current base arm's actual shared failures and cross-referencing the 99 reaches the same endpoint, whereas the stop makes it unreachable and wastes the node.",
+      "type": "reasoning",
+      "would_change": null
+    },
+    {
+      "anchor": "docs/plans/the-shared-suite-failures-are-explained.html:51",
+      "id": "done_when-1",
+      "reason": "",
+      "text": "\u2014 \u00a72's done-when covers only ids \u00a71 assigns to a class; ids \u00a71 lists as unexplained are neither cleared in \u00a72 nor escalated to the lead alongside product defects, so the section can close with part of the 99 neither cleared nor surfaced. WOULD_CHANGE_THE_PLAN: yes \u2014 REASON: without a disposition for unexplained ids the plan can close while some of the failures it set out to explain stay hidden and unowned, defeating its own purpose.",
+      "type": "done_when",
+      "would_change": null
+    },
+    {
+      "anchor": "docs/plans/the-shared-suite-failures-are-explained.html:53",
+      "id": "done_when-2",
+      "reason": "",
+      "text": "\u2014 \u00a72's directory-level gate \"the whole tests/standard_names directory adds no failure at head against base\" is delta-zero and is satisfied by the unfixed tree (base 99, head 99), so it measures nothing on its own. WOULD_CHANGE_THE_PLAN: no \u2014 REASON: bullet 1 already requires each artefact and stale-test id to pass at head, which carries the proof; strengthening the delta line would be redundant.",
+      "type": "done_when",
+      "would_change": null
+    }
+  ],
+  "plan_commit": "6365a630f028bc1725ee6d227171f1bc63840548",
+  "plan_fingerprint": "d75f2f102351ff295fade07f694c20e721c0fcd4e38233e300efdb26162a255d",
+  "plan_slug": "the-shared-suite-failures-are-explained",
+  "plan_version": 0,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261130T150726597219-plan-review-of-the-shared-suite-failures-are-explained",
+  "reviewed_blob_sha": "7653203c1f2949cf22b41dec4f63d27bb9286bf3",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the cited commits e742ac33 and 1e851ee9e resolve; catalog-reading.html and sib-red-suite-diagnosis.html both exist and carry the claimed content (99 failures at both revisions; home writable under the fence). The only citation without a resolvable target is the unnamed \"landing record from 2026-11-29\", which the plan explicitly discards, so no reader depends on it.",
+    "done_when": "a finding \u2014 \u00a72's directory-level gate \"adds no failure at head against base\" is satisfied on the unfixed tree, and \u00a72 routes ids \u00a71 lists as unexplained to no owner.",
+    "evidence_paths": "pass \u2014 \u00a71 writes attribution.html/.json plus every arm log, and \u00a72 writes suite-base.log/suite-head.log, all under docs/evidence/fragments/the-shared-suite-failures-are-explained/, with each arm its own job on all_debug.",
+    "naming": "pass \u2014 the sections name causes and outcome classes, not symbols or functions; no plan, ticket or version labels are carried into code, and the evidence directory is named for the plan as every evidence fragment is.",
+    "reasoning": "a finding \u2014 \u00a71 makes exact reproduction of the recorded 99 a hard precondition (\"stops there\"), so its endpoint is unreachable if the set has drifted, which the 114 commits since 1e851ee9e make likely.",
+    "single_goal": "pass \u2014 \u00a71 is the attribution and \u00a72 is the disposition of its findings; the product-defect listing is a reporting outcome of \u00a71's classification, not a second deliverable.",
+    "wiring": "pass \u2014 s2's declared depends-on resolves to s1, and the plan's supersedes (cli-logs-survive-a-read-only-home) and informs (names-follow-the-rules) targets both exist and are the right nodes."
+  },
+  "section_digests": {
+    "_document": "4f058e3bd422179d3213265f7deb6bcc1ba872d4b5ea0181727fbd6c045233a3",
+    "s1": "d201f1fa4f3246ca6a4160a7d9f70c5f48388d28f7dda057ac6d3864424350a4",
+    "s2": "cfa1423feefa242f805229a405f7ec32e57c81227f90ca2e8e84d6127e53446c"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T15:49:12.771186+00:00",
+  "total": null
+}
