@@ -1,0 +1,164 @@
+<section id="trlnb-backup-check-receipt-gap">
+  <h3>What the records show about 2026-11-12 to 2026-11-21</h3>
+
+  <p>The receipts stop at the run that began at
+  <code>2026-11-11T23:00:15Z</code> and completed at
+  <code>2026-11-11T23:00:16Z</code>, which is <code>2026-11-12 00:00</code>
+  local time on the host that runs the check. That receipt is:</p>
+
+  <p>receipt <code>dev-ce31e56-20261111T230015Z.json</code>, outcome
+  <code>not_due</code>, currency <code>status: stale</code> with age
+  <code>12492.473231</code> s, newest offsite copy
+  <code>ghcr.io/simon-mcintosh/imas-codex-graph:5.3.0rc7.dev13414-ga207c8e09.d20261111-r1</code>
+  written <code>2026-11-11T19:22:25Z</code>, and the live store read at
+  <code>/home/ITER/mcintos/.local/share/imas-codex/neo4j/data/transactions/neo4j/neostore.transaction.db.189</code>,
+  written <code>2026-11-11T22:50:37Z</code>.</p>
+
+  <p>So on the last night before the gap the check ran, reached the registry and
+  wrote a receipt; thirty-seven receipts exist in the directory, that one
+  among them. No receipt of any outcome is written after it. The receipts
+  directory holds nothing written between <code>2026-11-12 00:00</code> and
+  today: no <code>not_due</code>, <code>deferred</code>, <code>pushed</code>,
+  <code>failed</code> or <code>refused</code> record. The check writes a receipt
+  for every outcome, and a run that ends before the cycle starts cannot, so the
+  absence says the check did not complete a cycle. It does not say why.</p>
+</section>
+
+<section id="trlnb-backup-check-receipt-gap-timeline">
+  <h3>The surviving records</h3>
+
+  <table>
+    <thead><tr><th>When</th><th>What the record shows</th><th>Read from</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>2026-11-12 00:00</code></td>
+        <td>Last receipt: <code>not_due</code>, currency read successfully, the
+        live store and the registry both read</td>
+        <td><code>dev-ce31e56-20261111T230015Z.json</code></td>
+      </tr>
+      <tr>
+        <td><code>2026-11-12 18:08:54</code></td>
+        <td>The user systemd manager on <code>98dci4-srv-1006</code> was
+        restarted. It has run continuously since, and the account lingers there
+        (<code>Linger=yes</code>, <code>State=active</code>)</td>
+        <td>start time of the running <code>systemd --user</code> process,
+        <code>loginctl show-user</code></td>
+      </tr>
+      <tr>
+        <td><code>2026-11-21 21:31</code></td>
+        <td>The project and its package were renamed from
+        <code>imas-codex</code> to <code>iter-codex</code></td>
+        <td>commit <code>187843a6d</code></td>
+      </tr>
+      <tr>
+        <td><code>2026-11-22 02:37</code>, <code>02:54</code></td>
+        <td>The share directory moved from <code>share/imas-codex</code> to
+        <code>share/iter-codex</code>, and the new unit pair was written and
+        enabled. The old timer now reads <code>disabled</code> and has no
+        <code>timers.target.wants</code> entry, which the new timer holds, dated
+        <code>2026-11-22 02:54</code></td>
+        <td>directory times under <code>~/.local/share</code>;
+        <code>systemctl --user is-enabled</code> and <code>list-timers --all</code></td>
+      </tr>
+      <tr>
+        <td><code>2026-11-30 00:00</code></td>
+        <td>The new timer fired on <code>98dci4-srv-1006</code>, the service ran
+        and exited with status 1; no receipt was written by it</td>
+        <td><code>systemctl --user list-timers</code>,
+        <code>systemctl --user show ... -p ExecMainExitTimestamp</code>; the
+        receipts directory</td>
+      </tr>
+      <tr>
+        <td><code>2026-11-30</code></td>
+        <td>The old package still answers with 32 versions, whose newest is
+        <code>2026-11-11T19:22:25Z</code>; nothing has been pushed to it since.
+        <code>iter-codex-graph</code>, the new name, answers
+        <em>package not found</em></td>
+        <td><code>receipt-gap-probe.log</code>, section A</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The check is a user-timer unit,
+  <code>ConditionHost=98dci4-srv-1006.iter.org</code>, <code>OnCalendar=daily</code>,
+  <code>Persistent=true</code>, running <code>graph push --cycle</code>. Two things follow from that
+  and the table. First, the restart of 2026-11-12 18:08 is the only event in the
+  window that can stop an already-loaded timer firing: a restarted manager
+  re-reads enablement
+  from disk and loads what it finds there. Second, the check's own unit and
+  command were unchanged through the window: the same unit pair, written
+  <code>2026-10-12</code>, still names the old package
+  <code>imas-codex-graph</code> and the old console script, and the
+  <code>iter-codex</code> pair was written after the gap, on
+  <code>2026-11-22</code>, so nothing in the check's own definition can explain
+  it.</p>
+</section>
+
+<section id="trlnb-backup-check-receipt-gap-what-was-eliminated">
+  <h3>What was looked at and ruled out</h3>
+
+  <ul>
+    <li><strong>A dirty checkout.</strong> The deployment repository is dirty today
+    and can have been dirty then, but <code>require_clean_git</code> is not on the
+    cycle path: the command branch that runs the cycle returns before it, so a
+    dirty tree cannot have stopped the check.</li>
+    <li><strong>A moved share directory.</strong> The path the receipt records,
+    <code>~/.local/share/imas-codex</code>, was renamed at <code>2026-11-22
+    02:37</code> and was the path in use through the window, so the rename cannot
+    have stopped it.</li>
+    <li><strong>A registry that no longer carries the package.</strong> It still
+    does: the <code>imas-codex-graph</code> package answers with 32 versions and
+    its newest is the same version the last receipt named. This does not rule out
+    an outage, a rate limit or an authentication failure during the window &mdash;
+    a failed read leaves no local mark either &mdash; but there is no evidence of
+    one.</li>
+    <li><strong>A command log that would hold the error.</strong> The
+    <code>graph</code> command never sets up a command log
+    (<code>setup_logging</code> is called by the <code>sn</code> and
+    <code>iter-codex log</code> families, not on this path), so no log file can
+    have existed for these runs, and the absence of one is not evidence the
+    service failed to run.</li>
+    <li><strong>The user journal.</strong> This is the record that would have held
+    the timer's starts and the service's error, and it does not survive: on
+    <code>98dci4-srv-1006</code> there is no <code>/var/log/journal</code>
+    (journald keeps no persistent store there), and a <code>--user</code> journal
+    query from this account returns
+    <em>No journal files were opened due to insufficient permissions</em>.</li>
+  </ul>
+</section>
+
+<section id="trlnb-backup-check-receipt-gap-conclusion">
+  <h3>Conclusion: the cause of the 2026-11-12 to 2026-11-21 gap is unknown</h3>
+
+  <p>The gap is explained in shape and not in cause. The surviving records place
+  the last good run at <code>2026-11-11T23:00:16Z</code>, show the check's
+  scheduler and unit untouched through the window, and show the one recorded
+  event of the window that could silence a loaded timer: the user manager
+  restart at <code>2026-11-12 18:08:54</code>. That is consistent with a timer
+  that stopped firing when its manager restarted while the enabled link was
+  absent. It cannot be established, because the enable link's removal leaves no
+  record and the journal does not survive. The alternative, that the service did
+  start on those nights and failed before the receipt writer was reached, leaves
+  no record either; the only path that could fail so is the currency read, and
+  nothing records a failed read in that window.</p>
+
+  <p>What would settle it is the user journal for <code>2026-11-13</code> to
+  <code>2026-11-21</code> or the manager's timer state at
+  <code>2026-11-12 18:08</code>; neither survived. The attempt to read both is
+  in <code>receipt-gap-probe.log</code>, sections B (the deployed check, which
+  answers with its error text rather than a receipt) and C (the timer and
+  manager state as they read today).</p>
+
+  <p>One thing the records do settle, which is why this node writes the receipt
+  inside the cycle: from <code>2026-11-12</code> the check produced no receipt
+  for the rest of the month, eighteen nights, and nothing on disk said so. The
+  same silence continued after the rename for a different and recorded reason:
+  from <code>2026-11-22</code> the check asks the registry for
+  <code>iter-codex-graph</code>, that package does not exist, and the pre-fix
+  code raised on <em>package not found</em> before any receipt could be written.
+  The last firing, on <code>2026-11-30 00:00</code>, exited with status 1 and
+  wrote nothing; the same checkout run with <code>--dry-run</code> prints
+  <code>Failed to query package versions (HTTP 404): Package not found.</code> and
+  exits 1. That is the failure this node's receipt owner and its no-package
+  reading repair.</p>
+</section>

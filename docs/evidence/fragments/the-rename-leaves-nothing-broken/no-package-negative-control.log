@@ -1,0 +1,45 @@
+# revision: c7e0f4b4ff46efdf6c85fff5367300fbd57db423 (base extraction)
+# tree: /tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev
+# command: env -C /tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev PYTHONPATH=/tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev:/tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev/tests /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/core/test_backup_currency.py::test_registry_answering_package_not_found_reads_as_no_offsite_copy tests/core/test_offsite_push.py::test_a_registry_without_the_package_decides_a_push_and_records_it
+# module: /tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev/iter_codex/__init__.py
+# cwd: /tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev
+============================= test session starts ==============================
+collected 2 items
+
+tests/core/test_backup_currency.py F                                     [ 50%]
+tests/core/test_offsite_push.py F                                        [100%]
+
+=================================== FAILURES ===================================
+______ test_registry_answering_package_not_found_reads_as_no_offsite_copy ______
+tests/core/test_backup_currency.py:172: in test_registry_answering_package_not_found_reads_as_no_offsite_copy
+    result = neo4j_ops.get_offsite_currency("ghcr.io/example", "token")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/graph/neo4j_ops.py:642: in get_offsite_currency
+    versions = list_package_versions(
+iter_codex/graph/ghcr.py:628: in list_package_versions
+    raise click.ClickException(
+E   click.exceptions.ClickException: Failed to query package versions (HTTP 404): Package not found
+______ test_a_registry_without_the_package_decides_a_push_and_records_it _______
+tests/core/test_offsite_push.py:229: in test_a_registry_without_the_package_decides_a_push_and_records_it
+    from iter_codex.graph.offsite import push_cycle_decision
+E   ImportError: cannot import name 'push_cycle_decision' from 'iter_codex.graph.offsite' (/tmp/reckon-crew-scratch/r-20261130T135948773002-trlnb-backup-check/base-rev/iter_codex/graph/offsite.py)
+=============================== warnings summary ===============================
+../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+0.01s setup    tests/core/test_backup_currency.py::test_registry_answering_package_not_found_reads_as_no_offsite_copy
+
+(5 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/core/test_backup_currency.py::test_registry_answering_package_not_found_reads_as_no_offsite_copy
+FAILED tests/core/test_offsite_push.py::test_a_registry_without_the_package_decides_a_push_and_records_it
+======================== 2 failed, 2 warnings in 1.31s =========================
+EXIT=1
