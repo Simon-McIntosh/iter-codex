@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="plan">
+<meta name="plan-slug" content="cli-logs-survive-a-read-only-home">
+<meta name="plan-title" content="CLI Logs Survive A Read-Only Home">
+<meta name="plan-summary" content="Command-line logging keeps working when the home directory is read-only, so worker suite runs stop carrying 99 shared failures.">
+<meta name="plan-status" content="active">
+<meta name="plan-roi" content="medium">
+<meta name="plan-effort-hours" content="2.0">
+<meta name="plan-capability-version" content="1.0">
+<meta name="plan-capability-class" content="general">
+<meta name="plan-capability-reasoning" content="standard">
+<meta name="plan-capability-verification" content="strict">
+<meta name="plan-capability-risk" content="moderate">
+<meta name="plan-owner" content="Simon McIntosh">
+<meta name="plan-sprint" content="S20">
+<meta name="plan-tags" content="testing">
+<meta name="plan-informs" content="names-follow-the-rules">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;implementable&quot;}">
+<title>CLI Logs Survive A Read-Only Home | imas-codex</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/dashboard.css">
+</head>
+<body>
+<main class="plan-doc">
+
+<p>Every whole-directory <code>tests/standard_names</code> run made by a fenced worker since at least 2026-11-29 fails the same 99 tests at both base and head. The cause recorded by those runs is command-line code writing its log under <code>~/.local/share/iter-codex/logs/</code>, which the worker fence mounts read-only. Each landing is judged by its delta against those 99, so the failures hide nothing yet, but they cost every comparison a list to carry and would mask a real failure among them. Lead decision, 2026-11-30: fix it.</p>
+
+<h2 id="s1">Command-line logging works when the home directory is read-only</h2>
+<section data-reckon="section" data-id="s1" data-effort-hours="2.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>A command whose log directory under home cannot be written still runs, and logs to a writable location, which it names once on standard error. Where home is writable, the location is unchanged.</li>
+<li>A test drives a command with an unwritable log directory and asserts that it succeeds and that its log is written to the named location. The same test against the base revision fails, and that run's log is committed at <code>docs/evidence/fragments/cli-logs-survive-a-read-only-home/read-only-home-negative-control.log</code>.</li>
+<li>The whole <code>tests/standard_names</code> directory, run by a fenced worker as one job on <code>all_debug</code>, shows none of the 99 shared failures at head, and adds no failure against base. Both arms' logs are committed beside the control.</li>
+<li>The MCP log tools still read the logs a command writes in the ordinary, writable case.</li>
+</ul>
+
+<section data-reckon="followups" id="followups" class="r-followups">
+<h2><span class="sec">§</span> Followups</h2>
+<article class="r-fu" data-id="f-clsroh-001" data-status="open" data-capability-version="1.0" data-capability-class="general" data-written-by="reckon-create" data-written-at="2026-11-30" data-recommends-skill="" data-resolved-at="" data-resolved-by="">
+    <h4 class="r-fu-title">Make command-line logging survive a read-only home</h4>
+    <div class="r-fu-body"><p>Build §1.</p></div>
+    <pre class="r-fu-prompt">/reckon-build cli-logs-survive-a-read-only-home</pre>
+    </article>
+</section>
+
+<section data-reckon="comments" id="comments" class="r-comments">
+</section>
+</main>
+</body>
+</html>
