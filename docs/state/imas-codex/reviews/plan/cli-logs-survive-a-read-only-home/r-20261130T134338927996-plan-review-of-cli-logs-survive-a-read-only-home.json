@@ -1,0 +1,57 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T15:02:14.560Z",
+  "dispatched_at": "2026-11-30T14:43:33Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/cli-logs-survive-a-read-only-home.html:31",
+      "id": "reasoning-1",
+      "reason": "a builder that reroutes CLI logging may clear none of the 99, so the plan must either gate the fix on the builder first confirming the base arm reproduces the 99 for the stated reason, or name the measured cause (the fence's read-only `/tmp` and archive-tree metadata) before prescribing the reroute.",
+      "text": "The plan asserts \"the cause recorded by those runs is command-line code writing its log under `~/.local/share/iter-codex/logs/`, which the worker fence mounts read-only\", but the cited record `docs/evidence/fragments/names-follow-the-rules/catalog-reading.html` (lines 468-477) records only the 99 failure ids and count at each revision and states no cause, and the repository's own diagnosis `docs/evidence/fragments/sn-integrity-backlog/sib-red-suite-diagnosis.html` (section `sib-red-suite-diagnosis-setting`, lines 22-27) measured `$HOME` writable under the worker fence and found that mounting a read-only tmpfs over the cited log directory left the suite green \u2014 so the mechanism is both uncited and contradicted for the nearest measured failure set.",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/cli-logs-survive-a-read-only-home.html:39",
+      "id": "done_when-1",
+      "reason": "a whole-suite arm that passes for the wrong reason, because it never reproduces the defects it exists to show gone, lets the node close without demonstrating the change works; the plan must require the base arm to be red on the 99 (as the design brief states, but the plan omits).",
+      "text": "Bullet 3 runs the whole `tests/standard_names` suite \"by a fenced worker\" and asks that head show \"none of the 99 shared failures\" and add none against base, but it never requires the base arm to actually reproduce the 99; where the fence leaves home writable (as the diagnosis measured) both arms show zero of the 99 and the arm passes trivially, proving nothing about the fix.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/cli-logs-survive-a-read-only-home.html:40",
+      "id": "done_when-2",
+      "reason": "a later node can verify it with an MCP-tool test; leaving it as prose does not send the builder to a wrong mechanism.",
+      "text": "Bullet 4 (\"The MCP log tools still read the logs a command writes in the ordinary, writable case\") names a property but no test or check, so nothing in the plan shows the reader path (`list_logs`/`get_logs`/`tail_logs` in `iter_codex/llm/server.py:3794-3876`) still works after the writer path changes.",
+      "type": "done_when",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "525018268d09b3c83ddce9e80a86ac40966b959a",
+  "plan_fingerprint": "bb1f37f5a6bce2ef59116b1d40e729b21cc31710d38d1c187b56ec326a5c8c5d",
+  "plan_slug": "cli-logs-survive-a-read-only-home",
+  "plan_version": 0,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261130T134338927996-plan-review-of-cli-logs-survive-a-read-only-home",
+  "reviewed_blob_sha": "7ce58c06d872901f4848568487eec9c839140d47",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the negative-control path `docs/evidence/fragments/cli-logs-survive-a-read-only-home/read-only-home-negative-control.log` sits in an existing directory, the log directory `~/.local/share/iter-codex/logs/` is the real `LOG_DIR` in `iter_codex/cli/logging.py:47`, and `names-follow-the-rules.html` exists.",
+    "done_when": "a finding \u2014 \u00a71 bullet 3 (line 39) runs the whole `tests/standard_names` suite \"by a fenced worker\" and demands head shows none of the 99 and adds none against base, but never requires the base arm to reproduce the 99, so on a writable-home fence both arms show zero of the 99 and the arm passes without demonstrating the fix.",
+    "evidence_paths": "pass \u2014 both arms' logs and the negative control are committed under `docs/evidence/fragments/cli-logs-survive-a-read-only-home/` (an existing durable repo directory, `briefs/` already present), not a session scratchpad or node-local tmp.",
+    "naming": "pass \u2014 no plan labels, stage names, ticket numbers or version tags reach any symbol or comment (line 22 and the body carry none into code).",
+    "reasoning": "a finding \u2014 the stated root cause (line 31: CLI code writing under `~/.local` logs \"recorded by those runs\" as read-only under the fence) is not recorded by the cited evidence and is contradicted by the repository's own measured diagnosis.",
+    "single_goal": "pass \u2014 \u00a71 has one deliverable: command-line logging works when the home directory is read-only.",
+    "wiring": "pass \u2014 the plan declares `plan-informs: names-follow-the-rules`, which resolves to `docs/plans/names-follow-the-rules.html` (line 22); it has one implementable section `s1` and no cross-node dependency it needs and omits."
+  },
+  "section_digests": {
+    "_document": "21d1b42407e70f64b2fba3baeaeb340a5874dec234d31b6528c8846d0c5fb724",
+    "s1": "d68ac9752cfd2a452e0c8440f0c1980f1f4363a0d51c7b0cf96e9c5ef43673d0"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T15:02:18.432135+00:00",
+  "total": null
+}
