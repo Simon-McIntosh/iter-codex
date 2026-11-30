@@ -1,0 +1,68 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T16:21:03.843Z",
+  "dispatched_at": "2026-11-30T15:56:53Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:24",
+      "id": "wiring-1",
+      "reason": "the reading shows 17 live names break NR-6, so without the edge those 17 have no wired destination, \u00a73 can close with them neither repaired nor routed, and the grammar section that declares it waits on this reading never sees the list.",
+      "text": "\u00a73's `plan-section-depends-on` lists `sn-case-file-generation#s10` (context receipts, already `done`) but the repair list at line 80 states that every transfer-rule name \"is listed for the grammar section of `sn-case-file-generation`\", which is that plan's \u00a75 \"The grammar gains what the whole dictionary needs, once\" and not \u00a710, and no `informs` edge carries the list to \u00a75",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:102",
+      "id": "reasoning-1",
+      "reason": "the count and the repaired set are not reproducible from the written rule, so two workers repair different sets and the 9-in-10 acceptance gate cannot be interpreted the same way twice.",
+      "text": "\u00a74's species ruling is stated by two examples only (`beryllium_density`, one toroidal velocity), with no rule for a name that counts both charge classes or for the multi-species and accumulated forms, yet \u00a74 requires the count of \"the names the species ruling moves from conforming to breaking\" and \u00a73 renames \"about 290\" names under it; the plan's own reading already holds `ratio_of_tritium_density_to_deuterium_density` and the five `ratio_of_volume_averaged_<species>_density_to_..._electron_density` names, plus `accumulated_tritium_prefill_count` and the other `total`/`count` species names of the same list, where \"states whether it counts the ions or the neutrals\" settles neither member of the ratio nor a count of all states",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:87",
+      "id": "done_when-1",
+      "reason": "s2 states its sample as a fixed 100 drawn by a recorded seed (line 69); s3 states a rate with no denominator, so the node can pass on a blind read of 14 names and no reader can say afterwards whether the acceptance meant anything.",
+      "text": "\u00a73's acceptance is \"at least 9 in 10 of the sampled species charge-class renames, and at least 3 in 4 of the other sampled repairs, conform\", but the blind sample is never given a size: \"a seeded sample of the repaired names\" (line 87) and \"drawn from each set separately\" (line 95) leave the fraction open, so a 10-name species sample and a 4-name other sample satisfy both ratios across a node that renames roughly 579 names",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:102",
+      "id": "single_goal-1",
+      "reason": "as one node nothing closes until the reader target (measured at 79 of 100 on 2026-11-29) is met, so an unreached tightening holds the five rulings unlanded behind a verdict that is not about them.",
+      "text": "\u00a74 carries two deliverables in one node: recording five lead rulings in the rules file at a new version with both prompts rendering that version, and tightening the reader to at least 90 of 100 agreement with a fresh 100-name hand read, then re-reading the whole catalog with it; the title states both, and the ruling recording is independently reviewable and is what the species grammar form in `physics-domain-vocabulary#s5` waits on",
+      "type": "single_goal",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "0a950f98e3ec768609210249e022a51698e5829c",
+  "plan_fingerprint": "576f34321a2ce841035c6e35b5c02842c506d70db59e213a5a8aeacb3fd731fa",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 24,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261130T152340225150-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "441f7b8eb20618e0d3a81c2fe0803dcd11b3998e",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the cited evidence files exist, the four cross-plan section anchors (`sn-case-file-generation#s10`, `domains-follow-the-physics#s1`, `physics-domain-vocabulary#s5`, `#s2`) resolve with their ids present, and the extensionless plan and evidence hrefs resolve once `.html` is appended; the absent `repairs.*` and `catalog-rereading.*` are declared outputs of the two unbuilt sections rather than citations.",
+    "done_when": "a finding \u2014 \u00a73's blind-sample acceptance states a ratio with no sample size, so it can pass on 14 adjudicated names (names-follow-the-rules.html:87).",
+    "evidence_paths": "pass \u2014 every gate and evidence output lands under `docs/evidence/fragments/names-follow-the-rules/` on the repository, the s1 negative-control log is present at its declared path, and no section writes to a scratchpad or a node-local path.",
+    "naming": "pass \u2014 the section text names no plan label, gate id, ticket number or version tag, the seven rules are stated as prose mechanisms rather than as `NR-n` symbols in the plan body, and the landing comments read as a record of what was measured rather than as changelog prose in code.",
+    "reasoning": "a finding \u2014 the species charge-class ruling at names-follow-the-rules.html:102 has no boundary for names that count both classes or for multi-species ratios, while \u00a74 requires a count of the names it moves and \u00a73 repairs about 290 of them under a rule that cannot be applied consistently.",
+    "single_goal": "a finding \u2014 \u00a74 bundles the rulings recording with the reader tightening and the full re-read, and its title names both deliverables (names-follow-the-rules.html:102).",
+    "wiring": "a finding \u2014 \u00a73 sends 17 transfer-rule names to `sn-case-file-generation` \u00a75 but declares no `informs` edge, and its only declaration to that plan is a `depends-on` of the unrelated, already-done \u00a710 (names-follow-the-rules.html:24)."
+  },
+  "section_digests": {
+    "_document": "b9745d9a04d2409010cd31c8826417f45731815885ed4354f8f0065b51e22aa5",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "80848696dbd99834f135d13a1d71742f3117ca62798a7bdfe11da13a4e9afbf9",
+    "s4": "83a6f799812f699d9ef7aeac503065f10801988e6b45041a10da9acece29108d"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T16:21:10.238129+00:00",
+  "total": null
+}
