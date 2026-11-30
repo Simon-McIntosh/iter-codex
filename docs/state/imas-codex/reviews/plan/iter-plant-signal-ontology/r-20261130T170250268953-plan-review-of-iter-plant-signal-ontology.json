@@ -1,0 +1,54 @@
+{
+  "absent_items": [
+    "naming"
+  ],
+  "completed_at": "2026-11-30T23:00:40.653Z",
+  "dispatched_at": "2026-11-30T22:43:49Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/iter-plant-signal-ontology.html:69",
+      "id": "reasoning-1",
+      "reason": "the endpoint names record content the class section 3 landed cannot hold, so the implementing node would guess at an additive schema change (as s3's done-when required) or silently violate the \"carries both\" rule.",
+      "text": "s5 delivers \"A code defined differently by two conventions carries both, each with its domain\" and keeps the 28 pilot readings \"as instance context beside the generic meaning\", but the migrated `ArchiveFieldCode` (iter_codex/schemas/facility.yaml:1943-1977) has a single-valued `meaning`, a single-valued `meaning_source`, no domain attribute and no instance-context slot; s5 states no schema addition, so the node must either flatten both meanings into one string (which is the pilot-context-meaning defect the section exists to fix) or change the schema without it being declared",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/iter-plant-signal-ontology.html:70",
+      "id": "done_when-1",
+      "reason": "a done-when that a plausible data outcome makes unsatisfiable sends the node into a deviation it must report, when one clause (a top-ten code with no convention definition is recorded among the undefined codes) would settle it.",
+      "text": "the hand-check line fixes the twenty meanings as \"chosen before the run across conventions and including the ten codes carrying the most signals\", but the section itself states 225 of 259 codes have no meaning and carry 25,593 of 30,031 signals, so if any of the ten most common codes is among them there is no meaning to check and the gate cannot be met as written; the section names no fallback",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "ab3f81c2afc8d8e430a32e69752442730f1b7f63",
+  "plan_fingerprint": "c2aa91e691017ad27725114d17bb259246b0cd9d84dbe9ca97cdce8be65c9063",
+  "plan_slug": "iter-plant-signal-ontology",
+  "plan_version": 11,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261130T170250268953-plan-review-of-iter-plant-signal-ontology",
+  "reviewed_blob_sha": "3223625af327579471a0f07e51d8d61891a9492f",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the census path resolves and holds the 13 documents s5 describes, and the record's dated citations (`docs/research/iter-plant-signal-ontology-review.html`, `~/.cache/imas-codex-codac-uda/ontology-migration/20261123T190518Z/`, heads `47b6c833`/`2a1ee290`, `refs/keep/ontology-s3-alternative`) all resolve.",
+    "done_when": "a finding \u2014 s5's hand-check clause requires the ten codes carrying the most signals among the twenty checked meanings, but 225 of the 259 codes have no meaning, so the gate can be unsatisfiable on data the node cannot change.",
+    "evidence_paths": "pass \u2014 the census is `~/.cache/imas-codex-codac-uda/document-census/naming-conventions.tsv` (present, written 2026-11-30) and the hand checks are named under a durable private path beside it.",
+    "reasoning": "a finding \u2014 s5 requires one code to carry two domain-scoped meanings plus document identity, version and section, and to keep the 28 pilot readings as instance context beside the meaning, while `ArchiveFieldCode` as section 3 landed it holds a single `meaning`, a single `meaning_source` and no domain or instance slot, so the endpoint is not obtainable from the record the plan describes.",
+    "single_goal": "pass \u2014 s5 carries one deliverable, a generic meaning for each field code the conventions define.",
+    "wiring": "pass \u2014 s5 declares `iter-plant-signal-ontology#s3` both in the plan's `plan-section-depends-on` meta and in its own `data-links`, which is the section that created `ArchiveFieldCode`; no other dependency is needed because the naming-convention census is its own input and not s4's catalogue."
+  },
+  "section_digests": {
+    "_document": "b6748d9e6c9093ee0656d15f660e2d584e9cd990d2f04038841be51082a0d0db",
+    "s1": "5a379093a3af688baa00b2dd56c7697cc8abfff3e4eadd31cd85c809aad0899e",
+    "s2": "8e9aae343260c6840b5a7f2acb98c0aafb4b9ee0441f11417281b4d4962e9a41",
+    "s3": "c3ca8d5036fe3480c5c2ff305867abe1690ea0110ad3734309f44c8da17956d2",
+    "s4": "9b174bf623670caea967426da8f22cec47e4336765a763c8e90096b8aa7b3798",
+    "s5": "3639b88e4387edb721e42cbe0eb0ddd190bed27fb367b473c6cfa3d899d09102"
+  },
+  "status": "incomplete",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T22:53:49.547928+00:00",
+  "total": null
+}
