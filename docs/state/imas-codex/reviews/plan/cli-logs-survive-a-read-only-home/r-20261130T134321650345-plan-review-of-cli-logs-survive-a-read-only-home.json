@@ -1,0 +1,47 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T14:33:01.476Z",
+  "dispatched_at": "2026-11-30T14:07:10Z",
+  "findings": [
+    {
+      "anchor": "iter_codex/cli/logging.py:47",
+      "id": "duplicate_owner-1",
+      "reason": "done-when #3 requires the whole `tests/standard_names` suite at head to show none of the 99 failures, and the standard-names commands reach `cascade.py` and `context_receipt.py` directly, so a fallback that lives only in `cli/logging.py` leaves those failures in place and the node's own gate red.",
+      "text": "five writers/owners of the log directory exist and only one (`LOG_DIR`/`get_log_dir`) is the shared owner; under a fix confined to `get_log_dir()` the duplicates still hit the unwritable path, so the suite cannot clear: `iter_codex/standard_names/cascade.py:406` (`_audit_log_path` hardcodes `root/\"iter-codex\"/\"logs\"`, `mkdir` at `:411`); `iter_codex/standard_names/context_receipt.py:826` (`DEFAULT_RECEIPT_SINK` hardcodes the same path, `mkdir` at `:870`, and on failure silently drops the receipt); `iter_codex/cli/tunnel.py:1140` (systemd `ExecStart` autossh log target hardcodes the dir) and `iter_codex/cli/tunnel.py:1857` (`mkdir` at `:1859`); `iter_codex/llm/server.py:3811` (reader message names the fixed path) \u2014 each must route through the one resolver or be shown why it is exempt",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/cli/logging.py:110",
+      "id": "deep_module-1",
+      "reason": "done-when #4 (\"the MCP log tools still read the logs a command writes\") fails for the read-only case unless the read path resolves the same fallback without an unconditional `mkdir`, which is a design constraint the plan's text does not imply on its own.",
+      "text": "`get_log_dir()` (`:110`\u2013`:113`) unconditionally `mkdir`s, and the three readers `list_log_files` (`:195`), `read_log` (`:227`), `tail_log` (`:317`) all call `get_log_dir()`/`get_log_file()`, so a design that catches the write failure inside `configure_cli_logging` (`:159`\u2013`:187`) fixes only the writer while the read path still raises before it can look in the fallback; the resolver must separate \"resolve a writable directory\" from \"create it\", and the readers must consult the resolved location without creating under home",
+      "type": "deep_module",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "525018268d09b3c83ddce9e80a86ac40966b959a",
+  "plan_fingerprint": "bb1f37f5a6bce2ef59116b1d40e729b21cc31710d38d1c187b56ec326a5c8c5d",
+  "plan_slug": "cli-logs-survive-a-read-only-home",
+  "plan_version": 0,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261130T134321650345-plan-review-of-cli-logs-survive-a-read-only-home",
+  "reviewed_blob_sha": "7ce58c06d872901f4848568487eec9c839140d47",
+  "rubric": "design",
+  "rubric_items": {
+    "deep_module": "a finding \u2014 `get_log_dir()` (`iter_codex/cli/logging.py:110`) fuses \"resolve path\" and \"create directory\", and every reader calls it, so a fallback bolted onto the creator cannot implement the read path.",
+    "duplicate_owner": "a finding \u2014 four modules resolve/own the log directory independently of `iter_codex/cli/logging.py:47`, and a fix confined to the owner leaves them writing to the unwritable home.",
+    "interface_budget": "pass \u2014 supplied counts this week are public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0; \u00a71 adds no member of any family (its stderr notice and writable-fallback location introduce no new CLI option, MCP view, refusal family, or public definition).",
+    "reuse_search": "pass \u2014 the closest existing mechanisms are `get_log_dir()`/`get_log_file()` (`iter_codex/cli/logging.py:110`, `:116`) and the XDG-aware resolver in `_audit_log_path` (`iter_codex/standard_names/cascade.py:406`); the endpoint is met by one resolved-log-dir owner rather than new machinery, and `record_receipt` (`iter_codex/standard_names/context_receipt.py:856`) already demonstrates the graceful-degradation-on-unwritable-sink shape the endpoint extends.",
+    "thin_wrapper": "pass \u2014 no wrapper is proposed; the honest change extends `get_log_dir()` (`iter_codex/cli/logging.py:110`) in place, and a parallel `fallback_log_dir()` helper beside it would split the writer's path from the readers' and is not justified."
+  },
+  "section_digests": {
+    "_document": "21d1b42407e70f64b2fba3baeaeb340a5874dec234d31b6528c8846d0c5fb724",
+    "s1": "d68ac9752cfd2a452e0c8440f0c1980f1f4363a0d51c7b0cf96e9c5ef43673d0"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T14:33:03.397949+00:00",
+  "total": null
+}
