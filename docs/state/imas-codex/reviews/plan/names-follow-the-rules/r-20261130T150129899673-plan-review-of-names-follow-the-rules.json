@@ -1,0 +1,52 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T15:20:28.378Z",
+  "dispatched_at": "2026-11-30T15:08:02Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:97",
+      "id": "done_when-1",
+      "reason": "a worker following the literal gate runs the default-marker command and passes with the rename's graph effects untested; the plan must name a marker set that includes the graph tests (or a separate graph-state control) for the guard to fire.",
+      "text": "\u00a73's gate \"The whole tests/standard_names directory adds no failure at head against base\" does not run the graph-marked tests that cover the surface \u00a73 changes: pyproject.toml:1140-1145 sets addopts `-m \"not slow and not graph\"`, so the documented whole-directory command (`uv run pytest tests/standard_names/`, AGENTS.md:286, ~3300 tests) deselects every test marked `graph`, the marker used 380 times under tests/standard_names/ (e.g. tests/standard_names/test_reclaim_superseded_spelling.py:19, test_structural_edge_reconcile_graph.py). \u00a73's work is a graph rewrite \u2014 its own done-when requires \"a verified graph checkpoint ... before the first write\" \u2014 so the gate confirms the non-graph suite is green while the graph-state tests never execute.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:91",
+      "id": "done_when-2",
+      "reason": "the acceptance bar is the section's only measure of whether repairs actually fixed the names, and a floor of one half lets a largely failed repair close green; the plan should bound the names still breaking a rule after repair (near-total, or a stated maximum), not floor the successes at half.",
+      "text": "\u00a73 accepts the repairs when \"at least half of the sampled names that break a rule are right after\", so a repair set in which up to half of the repaired names still break a rule passes, for a section that rewrites about 579 live names at elevated risk. The sibling condition (no sound name read as wrong after) bounds damage to sound names but says nothing about names the repair was meant to fix and did not.",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "3661cfe441b28a50351c2d6db3420643f40ec36d",
+  "plan_fingerprint": "53d061873e33a85ec1d007d0d1d63bd4fc53e151696405504c7e68afd14c9cde",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 22,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261130T150129899673-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "2816963202896516fb708ab163378214d7169e1e",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the cited plan (\u00a74), the sn-case-file-generation grammar section (\u00a75) and the evidence directory all resolve; the repairs.html/.json targets are the section's declared outputs, not pre-existing anchors.",
+    "done_when": "a finding \u2014 \u00a73's added suite gate (line 97) is stated as \"the whole tests/standard_names directory\" but the project's default marker set deselects the graph tests that observe the graph \u00a73 rewrites, and its acceptance bar (line 91) tolerates half the repaired names still breaking a rule.",
+    "evidence_paths": "pass \u2014 the section's records are committed at docs/evidence/fragments/names-follow-the-rules/repairs.html and .json, a durable repository path beside the landed fragment directory.",
+    "naming": "pass \u2014 \u00a73 names no symbol, file or function, and its one near-label (\"\u00a74's re-reading\") cites a plan section, not a stage name carried into code.",
+    "reasoning": "a finding \u2014 the added gate is claimed to cover \"the whole directory\" yet measures only the non-graph portion, so the guard against a rename corrupting graph state cannot fire.",
+    "single_goal": "pass \u2014 \u00a73 carries one deliverable: repair each name \u00a74's re-reading reads as breaking a rule, with duplicates, documentation links and the blind sample as facets of that one goal.",
+    "wiring": "pass \u2014 \u00a73's depends-on at docs/plans/names-follow-the-rules.html:24 resolves (s4 in this plan, sn-case-file-generation#s10 at line 64, domains-follow-the-physics#s1, the two physics-domain-vocabulary sections), and the grammar section \u00a73 names for transfer-rule names resolves to sn-case-file-generation \u00a75 (\"The grammar gains what the whole dictionary needs, once\")."
+  },
+  "section_digests": {
+    "_document": "b9745d9a04d2409010cd31c8826417f45731815885ed4354f8f0065b51e22aa5",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "ee1efe5fb892ab2fd438316f6edf885536614d9ff582e0b60b59a503e95c0ea4",
+    "s4": "83a6f799812f699d9ef7aeac503065f10801988e6b45041a10da9acece29108d"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T15:22:30.502033+00:00",
+  "total": null
+}
