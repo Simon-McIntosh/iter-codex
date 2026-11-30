@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="plan">
+<meta name="plan-slug" content="the-shared-suite-failures-are-explained">
+<meta name="plan-title" content="The Shared Suite Failures Are Explained">
+<meta name="plan-summary" content="Attribute the 99 standard-names suite failures every worker arm shares to measured causes, then clear the ones that are artefacts of how gates run.">
+<meta name="plan-status" content="active">
+<meta name="plan-roi" content="medium">
+<meta name="plan-effort-hours" content="5.0">
+<meta name="plan-capability-version" content="1.0">
+<meta name="plan-capability-class" content="general">
+<meta name="plan-capability-reasoning" content="deep">
+<meta name="plan-capability-verification" content="strict">
+<meta name="plan-capability-risk" content="moderate">
+<meta name="plan-owner" content="Simon McIntosh">
+<meta name="plan-sprint" content="S20">
+<meta name="plan-tags" content="testing">
+<meta name="plan-informs" content="names-follow-the-rules">
+<meta name="plan-supersedes" content="cli-logs-survive-a-read-only-home">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;the-shared-suite-failures-are-explained#s1&quot;]}">
+<title>The Shared Suite Failures Are Explained | imas-codex</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/dashboard.css">
+</head>
+<body>
+<main class="plan-doc">
+
+<p>Every whole-directory <code>tests/standard_names</code> run in recent landings fails the same 99 ids at both base and head. The record is <code>docs/evidence/fragments/names-follow-the-rules/catalog-reading.html</code>, at <code>e742ac33</code> and <code>1e851ee9e</code>. Each landing is judged by its delta against those 99, so they hide nothing yet. They would mask a real failure among them, though, and every comparison has to carry the list. Lead decision, 2026-11-30: fix it.</p>
+<p>A landing record from 2026-11-29 attributed the 99 to command-line logging writing under a home directory the worker fence mounts read-only. That attribution was a worker's statement and was never measured. The nearest measured diagnosis contradicts it: <code>docs/evidence/fragments/sn-integrity-backlog/sib-red-suite-diagnosis.html</code>, on an earlier failure set of the same suite. That diagnosis found home writable under the fence. Mounting the log directory read-only left the suite green there. The shared failures came from the fence's read-only <code>/tmp</code>, from gate trees extracted by <code>git archive</code> without <code>.git</code>, and from stale tests. This plan replaces <code>cli-logs-survive-a-read-only-home</code>, which was written on the unmeasured attribution.</p>
+
+<h2 id="s1">Each of the 99 failures has a measured cause</h2>
+<section data-reckon="section" data-id="s1" data-effort-hours="2.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>A base arm at current <code>main</code>, run the way recent landings ran their gates, reproduces the shared failures. Its failing ids are compared with the 99 recorded at <code>1e851ee9e</code>, and the overlap and both differences are listed. If it does not reproduce them, the section says so and stops there.</li>
+<li>Each reproduced id is assigned one cause, using the classes of the earlier diagnosis where they fit: a sandbox artefact, a measurement-tree artefact, a stale test or a product defect. Each assignment carries the arm that shows it: a run where only that one factor changes and the id passes, or for a stale test or product defect, the assertion and the code it disagrees with.</li>
+<li>Ids whose cause no arm shows are listed as unexplained, not assigned.</li>
+<li>The attribution is committed at <code>docs/evidence/fragments/the-shared-suite-failures-are-explained/attribution.html</code> and <code>.json</code>, with every arm's log beside it. Every arm runs as its own job on <code>all_debug</code>.</li>
+<li>No product or test code changes in this section.</li>
+</ul>
+
+<h2 id="s2">The artefact failures are cleared, and product defects are listed for the lead</h2>
+<section data-reckon="section" data-id="s2" data-effort-hours="2.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>Every id §1 assigns to a sandbox or measurement-tree artefact, or to a stale test, passes at head in a gate run the way workers run theirs. For each, the change is in the test or the gate setup, not a weakening of what the test asserts. Where a stale test's assertion is re-pinned, the evidence names the commit that moved the behaviour it pins.</li>
+<li>Every id §1 assigns to a product defect is listed with its failing assertion and the code it reaches, for the lead to rule on. It is not fixed in this section.</li>
+<li>The whole <code>tests/standard_names</code> directory adds no failure at head against base, with one log per arm, run as one job each on <code>all_debug</code>. The logs are committed at <code>docs/evidence/fragments/the-shared-suite-failures-are-explained/suite-base.log</code> and <code>suite-head.log</code>.</li>
+</ul>
+
+<section data-reckon="followups" id="followups" class="r-followups">
+<h2><span class="sec">§</span> Followups</h2>
+<article class="r-fu" data-id="f-tssfae-001" data-status="open" data-capability-version="1.0" data-capability-class="general" data-written-by="reckon-create" data-written-at="2026-11-30" data-recommends-skill="" data-resolved-at="" data-resolved-by="">
+    <h4 class="r-fu-title">Attribute the 99 shared failures, then clear the artefacts</h4>
+    <div class="r-fu-body"><p>Build §1, then §2.</p></div>
+    <pre class="r-fu-prompt">/reckon-build the-shared-suite-failures-are-explained</pre>
+    </article>
+</section>
+
+<section data-reckon="comments" id="comments" class="r-comments">
+</section>
+</main>
+</body>
+</html>

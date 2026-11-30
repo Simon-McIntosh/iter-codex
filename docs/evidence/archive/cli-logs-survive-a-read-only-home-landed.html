@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-slug" content="cli-logs-survive-a-read-only-home-landed">
+<meta name="plan-title" content="CLI Logs Survive A Read-Only Home: Superseded Before Build">
+<meta name="plan-status" content="historical">
+<meta name="plan-evidence-for" content="cli-logs-survive-a-read-only-home">
+<title>CLI Logs Survive A Read-Only Home: Superseded Before Build | imas-codex</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/dashboard.css">
+</head>
+<body>
+<main class="plan-doc">
+<h2 id="outcome">Superseded before any node was built</h2>
+<p>The plan was written on 2026-11-30 to clear the 99 <code>tests/standard_names</code> failures that every recent worker arm shares. It assumed they came from command-line logging writing under a home directory the worker fence mounts read-only. That came from a worker's statement in a landing record and was never measured.</p>
+<p>Its design review mapped the five places that resolve the log directory. Its content review then found the premise contradicted by the measured diagnosis in <a href="/imas-codex/evidence/fragments/sn-integrity-backlog/sib-red-suite-diagnosis.html">the earlier red-suite diagnosis</a>. That diagnosis found home writable under the fence, and a read-only log directory left the suite green. The shared failures there came from the fence's read-only <code>/tmp</code>, from gate trees without <code>.git</code>, and from stale tests.</p>
+<p>The one queued run was dropped before it started, and no code changed. The work continues in <a href="/imas-codex/plans/the-shared-suite-failures-are-explained">The Shared Suite Failures Are Explained</a>, which attributes the 99 by measurement before changing anything.</p>
+</main>
+</body>
+</html>
