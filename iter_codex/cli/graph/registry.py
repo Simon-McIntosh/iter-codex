@@ -50,8 +50,10 @@ from iter_codex.graph.neo4j_ops import (
 )
 from iter_codex.graph.offsite import (
     GraphCensus,
+    OffsiteCheckFailed,
     OffsiteCountMismatch,
     OffsitePushFailed,
+    push_cycle_decision,
     read_archive_manifest,
     run_offsite_push_cycle,
 )
@@ -464,15 +466,6 @@ def _push_cycle_archive(
     return f"{registry}/iter-codex-graph:{version_tag}"
 
 
-def _push_cycle_decision(status: str, age_seconds: float | None) -> str:
-    if status == "current":
-        return "no-op: live graph has not changed since the newest offsite copy"
-    if status == "no_offsite":
-        return "push: no full-graph offsite copy exists"
-    days = (age_seconds or 0.0) / 86_400
-    return f"push: newest full-graph offsite copy is {days:.3f} days stale"
-
-
 def _read_offsite_currency(
     registry: str, token: str | None
 ) -> tuple[OffsiteCurrency, str | None]:
@@ -504,12 +497,10 @@ def _run_offsite_cycle(
     dry_run: bool,
 ) -> None:
     target_registry = get_registry(get_git_info(), registry)
-    currency, token = _read_offsite_currency(target_registry, token)
-    click.echo(
-        f"Decision: {_push_cycle_decision(currency.status, currency.age_seconds)}"
-    )
 
     if dry_run:
+        currency, _ = _read_offsite_currency(target_registry, token)
+        click.echo(f"Decision: {push_cycle_decision(currency)}")
         click.echo(
             f"Archive stamp: {graph_archive_stamp()} "
             "(a fresh UTC stamp is generated when the cycle runs)"
@@ -517,18 +508,25 @@ def _run_offsite_cycle(
         click.echo("\n[DRY RUN] No archive was exported or pushed.")
         return
 
+    used_token = token
+
+    def read_currency() -> OffsiteCurrency:
+        nonlocal used_token
+        currency, used_token = _read_offsite_currency(target_registry, token)
+        return currency
+
     try:
         result = run_offsite_push_cycle(
-            currency=currency,
+            read_currency=read_currency,
             export_archive=_export_cycle_archive,
             push_archive=lambda archive, stamp: _push_cycle_archive(
                 archive,
                 stamp,
                 registry=target_registry,
-                token=token,
+                token=used_token,
             ),
         )
-    except (OffsiteCountMismatch, OffsitePushFailed) as exc:
+    except (OffsiteCheckFailed, OffsiteCountMismatch, OffsitePushFailed) as exc:
         raise click.ClickException(str(exc)) from exc
 
     if result.outcome == "no_op":

@@ -6,16 +6,19 @@ import json
 import tarfile
 from datetime import UTC, datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from iter_codex.graph.neo4j_ops import OffsiteCurrency
+from iter_codex.graph.neo4j_ops import OffsiteCurrency, get_offsite_currency
 from iter_codex.graph.offsite import (
     GraphActivity,
     GraphCensus,
+    OffsiteCheckFailed,
     OffsiteCountMismatch,
     OffsitePushFailed,
     live_graph_activity,
+    push_cycle_decision,
     run_offsite_push_cycle,
 )
 
@@ -64,7 +67,7 @@ def test_current_copy_records_no_op_without_export(tmp_path, monkeypatch):
         raise AssertionError(stamp)
 
     result = run_offsite_push_cycle(
-        currency=_currency("current"),
+        read_currency=lambda: _currency("current"),
         export_archive=export,
         push_archive=lambda archive, stamp: "unreachable",
         census=lambda: GraphCensus(1, 1, {"Facility": 1}),
@@ -88,7 +91,7 @@ def test_matching_archive_is_pushed_and_receipted(tmp_path, monkeypatch):
     pushed: list[tuple[Path, str]] = []
 
     result = run_offsite_push_cycle(
-        currency=_currency("stale"),
+        read_currency=lambda: _currency("stale"),
         export_archive=lambda stamp: archive,
         push_archive=lambda path, stamp: (
             pushed.append((path, stamp)) or "ghcr.io/example/iter-codex-graph:stamp"
@@ -121,7 +124,7 @@ def test_count_mismatch_refuses_push_and_records_receipt(tmp_path, monkeypatch):
 
     with pytest.raises(OffsiteCountMismatch) as caught:
         run_offsite_push_cycle(
-            currency=_currency("stale"),
+            read_currency=lambda: _currency("stale"),
             export_archive=lambda stamp: archive,
             push_archive=push,
             census=lambda: GraphCensus(11, 7, {"Facility": 2}),
@@ -151,7 +154,7 @@ def test_upload_failure_records_archive_and_error_receipt(tmp_path, monkeypatch)
 
     with pytest.raises(OffsitePushFailed) as caught:
         run_offsite_push_cycle(
-            currency=_currency("stale"),
+            read_currency=lambda: _currency("stale"),
             export_archive=lambda stamp: archive,
             push_archive=fail_upload,
             census=lambda: counts,
@@ -171,14 +174,113 @@ def test_upload_failure_records_archive_and_error_receipt(tmp_path, monkeypatch)
     )
 
 
+def _failing_currency(error: Exception):
+    def read_currency() -> OffsiteCurrency:
+        raise error
+
+    return read_currency
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (
+            RuntimeError("Failed to query package versions (HTTP 500): server error"),
+            "RuntimeError: Failed to query package versions (HTTP 500): server error",
+        ),
+        (
+            ConnectionError("Failed to reach ghcr.io: connection refused"),
+            "ConnectionError: Failed to reach ghcr.io: connection refused",
+        ),
+    ],
+    ids=["registry-error", "unreachable-registry"],
+)
+def test_a_check_that_cannot_read_currency_still_writes_a_failed_receipt(
+    tmp_path, monkeypatch, error, expected
+):
+    monkeypatch.setattr(
+        "iter_codex.graph.offsite.graph_archive_stamp", lambda created_at: "stamp"
+    )
+
+    with pytest.raises(OffsiteCheckFailed) as caught:
+        run_offsite_push_cycle(
+            read_currency=_failing_currency(error),
+            export_archive=_not_reached,
+            push_archive=_not_reached,
+            census=_not_reached,
+            activity=_not_reached,
+            receipt_dir=tmp_path / "receipts",
+        )
+
+    receipt = json.loads(caught.value.result.receipt_path.read_text())
+    assert receipt["outcome"] == "failed"
+    assert receipt["archive_stamp"] == "stamp"
+    assert receipt["archive_ref"] is None
+    assert receipt["archive_bytes"] == 0
+    assert receipt["currency"] is None
+    assert receipt["error"] == expected
+    assert caught.value.result.receipt_path.exists()
+
+
+def test_a_registry_without_the_package_decides_a_push_and_records_it(
+    tmp_path, monkeypatch
+):
+    """The check reads a missing package as no copy and pushes, not fails."""
+    monkeypatch.setattr(
+        "iter_codex.graph.offsite.graph_archive_stamp", lambda created_at: "stamp"
+    )
+    live_dir = tmp_path / "neo4j"
+    live_store = live_dir / "data" / "store"
+    live_store.parent.mkdir(parents=True)
+    live_store.write_bytes(b"live")
+    monkeypatch.setattr(
+        "iter_codex.graph.profiles.resolve_neo4j",
+        lambda: SimpleNamespace(data_dir=live_dir),
+    )
+    monkeypatch.setattr("iter_codex.graph.ghcr.resolve_token", lambda token: "token")
+    monkeypatch.setattr(
+        "iter_codex.graph.ghcr.get_ghcr_owner_and_type",
+        lambda registry, token: ("example", "users"),
+    )
+    monkeypatch.setattr(
+        "iter_codex.graph.ghcr.github_api_paginated",
+        lambda path, token: (404, [{"message": "Package not found"}]),
+    )
+
+    currency = get_offsite_currency("ghcr.io/example", "token")
+    assert currency.status == "no_offsite"
+    assert push_cycle_decision(currency) == "push: no full-graph offsite copy exists"
+
+    counts = GraphCensus(11, 7, {"Facility": 2})
+    archive = _archive(tmp_path, counts)
+    pushed: list[Path] = []
+
+    result = run_offsite_push_cycle(
+        read_currency=lambda: get_offsite_currency("ghcr.io/example", "token"),
+        export_archive=lambda stamp: archive,
+        push_archive=lambda path, stamp: (
+            pushed.append(path) or "ghcr.io/example/iter-codex-graph:stamp"
+        ),
+        census=lambda: counts,
+        activity=lambda: IDLE,
+        receipt_dir=tmp_path / "receipts",
+    )
+
+    assert result.outcome == "pushed"
+    assert pushed == [archive]
+    receipt = json.loads(result.receipt_path.read_text())
+    assert receipt["outcome"] == "pushed"
+    assert receipt["currency"]["status"] == "no_offsite"
+    assert receipt["counts_match"] is True
+
+
 def _not_reached(*_args):
     raise AssertionError("the cycle went past the guard")
 
 
 def test_a_copy_under_a_week_old_is_not_due_and_leaves_the_graph_running(tmp_path):
-    currency = _currency("stale")
     result = run_offsite_push_cycle(
-        currency=currency,
+        read_currency=lambda: _currency("stale"),
         export_archive=_not_reached,
         push_archive=_not_reached,
         census=_not_reached,
@@ -200,7 +302,7 @@ def test_a_due_push_defers_while_other_clients_work_on_the_graph(tmp_path):
         open_queries=["MATCH (s:FacilitySignal) SET s.status = $status"],
     )
     result = run_offsite_push_cycle(
-        currency=_currency("stale"),
+        read_currency=lambda: _currency("stale"),
         export_archive=_not_reached,
         push_archive=_not_reached,
         census=_not_reached,

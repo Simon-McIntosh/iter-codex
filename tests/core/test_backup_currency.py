@@ -151,3 +151,27 @@ def test_offsite_currency_reports_no_offsite_copy(tmp_path, monkeypatch):
     assert result.offsite_ref is None
     assert result.live_path == live_file
     assert result.age_seconds is None
+
+
+def test_registry_answering_package_not_found_reads_as_no_offsite_copy(
+    tmp_path, monkeypatch
+):
+    data_dir = tmp_path / "neo4j"
+    live_file = _file_with_mtime(data_dir / "data" / "store", 200.0)
+    _configure_paths(monkeypatch, tmp_path / "backups", data_dir)
+    monkeypatch.setattr("iter_codex.graph.ghcr.resolve_token", lambda token: "token")
+    monkeypatch.setattr(
+        "iter_codex.graph.ghcr.get_ghcr_owner_and_type",
+        lambda registry, token: ("example", "users"),
+    )
+    monkeypatch.setattr(
+        "iter_codex.graph.ghcr.github_api_paginated",
+        lambda path, token: (404, [{"message": "Package not found"}]),
+    )
+
+    result = neo4j_ops.get_offsite_currency("ghcr.io/example", "token")
+
+    assert result.status == "no_offsite"
+    assert result.offsite_ref is None
+    assert result.live_path == live_file
+    assert result.age_seconds is None

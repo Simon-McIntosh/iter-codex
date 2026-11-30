@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime
 from pathlib import Path
 from subprocess import CompletedProcess
@@ -136,3 +137,30 @@ def test_cycle_reports_success_receipt(monkeypatch, tmp_path):
     assert result.exit_code == 0
     assert "2434869050 bytes in 91.250 s" in result.output
     assert f"Receipt: {receipt}" in result.output
+
+
+def test_cycle_writes_a_failed_receipt_when_the_registry_answers_an_error(
+    monkeypatch, tmp_path
+):
+    _common(monkeypatch)
+    monkeypatch.setattr(
+        "iter_codex.graph.offsite.OFFSITE_RECEIPTS_DIR", tmp_path / "receipts"
+    )
+    monkeypatch.setattr(
+        "iter_codex.cli.graph.registry.get_offsite_currency",
+        lambda registry, token: (_ for _ in ()).throw(
+            click.ClickException("Failed to query package versions (HTTP 500): boom")
+        ),
+    )
+
+    result = CliRunner().invoke(graph_push, ["--cycle"])
+
+    assert result.exit_code != 0
+    receipts = list((tmp_path / "receipts").glob("*.json"))
+    assert len(receipts) == 1
+    receipt = json.loads(receipts[0].read_text())
+    assert receipt["outcome"] == "failed"
+    assert receipt["error"] == (
+        "ClickException: Failed to query package versions (HTTP 500): boom"
+    )
+    assert str(receipts[0]) in result.output
