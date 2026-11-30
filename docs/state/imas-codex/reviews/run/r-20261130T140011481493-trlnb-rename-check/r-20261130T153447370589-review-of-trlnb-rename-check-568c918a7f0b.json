@@ -1,0 +1,68 @@
+{
+  "added_failure_count": 2,
+  "added_failure_ids": [
+    "tests/scripts/test_rename.py::test_the_closing_check_passes_over_this_repository",
+    "tests/ids/test_mapping_e2e.py::TestIntegrationMappingPipeline::test_persist_and_load_roundtrip"
+  ],
+  "call_sites": [
+    "scripts/rename/__main__.py:71",
+    "scripts/rename/check.py:254",
+    "iter_codex/graph/plant_ontology_migration.py:692"
+  ],
+  "completed_at": "2026-11-30T16:18:11.462Z",
+  "dispatched_at": "2026-11-30T15:57:01Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/the-rename-leaves-nothing-broken/rename-check-negative-control.log",
+      "line": "3",
+      "severity": "non-blocking",
+      "text": "non-blocking: the header records revision c7e0f4b4 (base) but the run scanned the head worktree, since it reports leftover 1, not the base's 5, and the test it exercises exists only after 11e684f86; the provenance of the negative control is therefore misstated even though the control itself is valid."
+    },
+    {
+      "file": "tests/scripts/test_rename.py",
+      "line": "1009",
+      "severity": "non-blocking",
+      "text": "non-blocking: the test resolves REPOSITORY_ROOT and calls check_tree over the real checkout, so in a git-archive extraction tracked_files reads the enclosing repository's index; this made the recorded head arm report the node's own new test as FAILED, and the fix is only demonstrated in a separate corrected re-run rather than in the suite arm the done_when names."
+    },
+    {
+      "file": "iter_codex/graph/plant_ontology_migration.py",
+      "line": "692",
+      "severity": "non-blocking",
+      "text": "non-blocking: every delivered path lies outside the declared write paths (trlnb-rename-check.html and docs/figures/.../trlnb-rename-check), so the brief's scope did not name the files the done_when required; the edits are goal-implied and stay inside the repository, but declaration and delivery disagree."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "scripts/rename/__main__.py:71 dispatches to check_tree at scripts/rename/check.py:254, and iter_codex/graph/plant_ontology_migration.py:692 is reached by python -m iter_codex.graph.plant_ontology_migration.",
+    "diff": "Read commit by commit against c7e0f4b4: two commits, five files, three string renames, one default-tier test, and one committed negative-control log header.",
+    "done_when": "The done_when names python -m scripts.rename check exit 0 and a default-tier repository-tree test with a planted-reference negative log; the manifest records both, the suite arm only given a separate corrected re-run.",
+    "goal": "The node's goal is that the rename check passes and the default tier holds it; scripts/rename/check.py:47 and the committed test at tests/scripts/test_* carry that through.",
+    "manifest": "Read; it states EXIT=0 at head and a 107-vs-109 base/head delta with two attributed head-only ids and cites suite-base.log and suite-head.log.",
+    "write_paths": "Read the declared paths trlnb-rename-check.html and docs/figures/.../trlnb-rename-check; no delivered file matches them and no evidence page was written."
+  },
+  "justifications": {
+    "durability": "tests/scripts/test_rename.py:1009-1023 asserts report.ok from check_tree over the real tree, and rename-check-negative-control.log shows a planted reference at iter_codex/zz_rename_plant_probe.py makes it FAILED with EXIT=1, so the guard fires on the defect it names rather than merely passing.",
+    "evidence": "The done_when's second measure is only partially met: suite-head.log ends '109 failed ... EXIT=1' against suite-base.log's '107 failed', and the two head-only ids include the node's own new test, attributed to a git-archive extraction and re-verified separately rather than shown passing in the recorded arm.",
+    "fit": "tests/scripts/test_rename.py:1006-1023 follows the module's pytest style, reuses format_report, and introduces no plan, ticket or version identifiers in symbols or filenames.",
+    "goal_fidelity": "scripts/rename/check.py:47-48 defines ok as no violations and the manifest artifacts record the closing check at head with leftover 0 and EXIT=0; the five leftovers in iter_codex/graph/plant_ontology_migration.py:692 and the two evidence generators are resolved to the new name.",
+    "reuse": "The change extends the existing owner scripts/rename/check.py:63 check_tree and adds no new capability; a search of scripts/rename and tests/scripts found no competing closing-check implementation.",
+    "scope_discipline": "All five changed paths (plant_ontology_migration.py, the two sn-audited-group-release generators, test_rename.py, the committed log) fall outside the declared write paths trlnb-rename-check.html and docs/figures/.../trlnb-rename-check, although each is implied by the goal; no declared evidence page was produced."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261130T153447370589-review-of-trlnb-rename-check-568c918a7f0b",
+  "reviewed_at": "2026-11-30T16:05:00Z",
+  "reviewed_base_sha": "c7e0f4b4ff46efdf6c85fff5367300fbd57db423",
+  "reviewed_head_sha": "568c918a7f0b3af926cf1f06b34d87f529765a46",
+  "reviewed_run_id": "r-20261130T140011481493-trlnb-rename-check",
+  "scores": {
+    "durability": 18,
+    "evidence": 13,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 12
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T16:18:25.736188+00:00",
+  "total": 99
+}
