@@ -26,6 +26,17 @@ delivered. These instructions add the inputs, the reuse map and the rules.
   `iter_codex/discovery/signals/field_codes.py`, `field_codes_graph.py` and
   `iter_codex/remote/field_code_table.py`.
 
+## The schema change this needs
+
+The migrated `ArchiveFieldCode` holds one `meaning` and one `meaning_source`, with
+no domain and no instance context. Section 5 requires an ITER-only, additive
+change: a code holds more than one definition (meaning, domain or plant-wide,
+source document identity, version and section), and instance context (a reading
+from one signal's own source, such as the 28 pilot readings) is held apart from
+definitions. Choose the form consistent with the shared schema (a definition
+node linked to the code, or multivalued slots), say why in the evidence, and
+migrate the existing 28 meanings to instance context with a before-image.
+
 ## What the lead has said
 
 - Keep every code node; a code no source defines stays, with an unestablished
