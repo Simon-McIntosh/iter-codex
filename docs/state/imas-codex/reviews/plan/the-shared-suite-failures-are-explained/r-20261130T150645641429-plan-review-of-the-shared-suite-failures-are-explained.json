@@ -1,0 +1,80 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T15:49:05.957Z",
+  "dispatched_at": "2026-11-30T15:31:49Z",
+  "findings": [
+    {
+      "anchor": "docs/evidence/fragments/names-follow-the-rules/catalog-reading.py:515",
+      "id": "reuse_search-1",
+      "reason": "the brief should tell the node to extend this arm record (adding only the per-id cause field) and reuse the `--suite` validator, instead of inventing a new record shape.",
+      "text": "the endpoint's comparison machinery already exists and is validated: `_suite_html` renders the base-vs-head verdict including \"no failure id is added by this change\", `:520-521` computes the added/fixed delta, `:419-447` validates each arm's log (revision on line 1, bare `EXIT=` last line, FAILED ids equal to the record), and `docs/evidence/fragments/names-follow-the-rules/catalog-reading.json` already holds the 99 ids at both `e742ac33` and `1e851ee9e`; a parallel attribution record would fork this schema and lose its log-check",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/evidence/fragments/sn-pipeline-hygiene/recycled-source-names.json:763",
+      "id": "reuse_search-2",
+      "reason": "the node should populate the existing suite-comparison shape so the landing gate and the evidence fragment read the same fields, rather than adding a third record vocabulary.",
+      "text": "a second, independent instance of the same base/head arm record already exists as `suite_comparison` with `baseline_suite`/`after_suite` and `added_failure_ids` at `:1307`, matching the landing-gate fields the plan's \"run the way recent landings ran their gates\" refers to; the plan's `suite-base.log`/`suite-head.log` naming is a third spelling of one record",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/evidence/fragments/sn-integrity-backlog/sib-red-suite-diagnosis.html:1",
+      "id": "reuse_search-3",
+      "reason": "\u00a71 can state its arms as an extension of that measured method (with the strict-subset property as the acceptance test) rather than describing arms generically, which also gives the node a falsifiable check on its own attribution.",
+      "text": "the single-factor arm method \u00a71 asks for is already established and measured here (three nested arms: read-only `/tmp`, archive without `.git`, real checkout; each a strict subset of the previous), and the per-arm outcome table with log files is reproduced in `sib-red-residual-census.html`",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/evidence/imas-codex-s10/gate-instrument-failures.md:90",
+      "id": "deep_module-1",
+      "reason": "\u00a71's \"only that one factor changes\" is unfalsifiable unless one interface owns the arm setup and each arm is a parameter to it; the plan should require that, or the attribution can be an artefact of differing setups.",
+      "text": "the arm mechanics the design depends on are substantial and already enumerated as nine measured instrument failures (exit 97/98/96 preconditions at `:90-101`, archive `.git`-loss and `SOURCE_DATE_EPOCH` remedy, log-header reading, the `Failed: Timeout` vs assertion split at `:444-448`, cold-tree timeout at `:163`); a design that runs each arm as its own job with no shared runner hands that list to the worker as folklore to re-derive per arm",
+      "type": "deep_module",
+      "would_change": true
+    },
+    {
+      "anchor": "tests/standard_names/conftest.py:35",
+      "id": "duplicate_owner-1",
+      "reason": "\u00a71 should require the node to classify the 99 against these already-landed fixtures first, and \u00a72 should repair only classes not already covered, or it will double-fix and mask the real cause of the 99.",
+      "text": "the sandbox and archive artefact classes the plan's \u00a71/\u00a72 name as candidate causes were already cleared by landed test scaffolding: `pinned_export_provenance` (`conftest.py:35-45`) supplies `SOURCE_DATE_EPOCH` for the `.git`-less archive class (S1/S2 in `sib-red-sandbox.html`), and the per-test `staging` fixture at `tests/standard_names/test_cli_export.py:68` removes the shared literal `/tmp/stg` (S1); a node told to \"clear the artefact failures\" would re-implement a clearance that already exists",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/evidence/imas-codex-s10/gate-instrument-failures.md:90",
+      "id": "duplicate_owner-2",
+      "reason": "the brief should name this recipe and the export module as the mechanism to extend, so arms differ by their tested factor and not by how they were set up.",
+      "text": "the isolation/provenance/exit-code gate recipe is the owner of arm setup, and `iter_codex/standard_names/export.py:3411` owns the `SOURCE_DATE_EPOCH` resolution it probes; a new arm runner that re-implements the archive extraction, import-isolation check and EXIT mapping forks the owner",
+      "type": "duplicate_owner",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "6365a630f028bc1725ee6d227171f1bc63840548",
+  "plan_fingerprint": "d75f2f102351ff295fade07f694c20e721c0fcd4e38233e300efdb26162a255d",
+  "plan_slug": "the-shared-suite-failures-are-explained",
+  "plan_version": 0,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261130T150645641429-plan-review-of-the-shared-suite-failures-are-explained",
+  "reviewed_blob_sha": "7653203c1f2949cf22b41dec4f63d27bb9286bf3",
+  "rubric": "design",
+  "rubric_items": {
+    "deep_module": "a finding \u2014 \u00a71 requires \"a run where only that one factor changes\", which is only achievable if every arm shares one parameterised setup; the plan instead lists each arm as an independent job, so the arm mechanics (archive build, isolation and provenance probes, EXIT codes, timeout-vs-assertion split, delta) are spread across ad-hoc shells instead of hidden behind one runner.",
+    "duplicate_owner": "a finding \u2014 the artefact classes \u00a71/\u00a72 would clear are already owned and repaired by tests/standard_names/conftest.py:35 and the `staging` fixture at tests/standard_names/test_cli_export.py:68, and the arm setup is owned by docs/evidence/imas-codex-s10/gate-instrument-failures.md:90 with iter_codex/standard_names/export.py:3411.",
+    "interface_budget": "pass \u2014 public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0; no section adds a public definition, CLI option, MCP view or refusal family, so there is no surface to retire or justify.",
+    "reuse_search": "a finding \u2014 the suite-arm record, the base/head failure-id delta and the log validator the endpoint needs already exist in docs/evidence/fragments/names-follow-the-rules/catalog-reading.py:419-447 and :515-554, and the 99 ids themselves are already stored in catalog-reading.json, so the design should extend that record rather than define a second one.",
+    "thin_wrapper": "pass \u2014 neither section proposes a new thin layer over an existing callable; \u00a72 edits test scaffolding and gate setup, and the only new artifact is a record, whose shape is covered by the reuse finding."
+  },
+  "section_digests": {
+    "_document": "4f058e3bd422179d3213265f7deb6bcc1ba872d4b5ea0181727fbd6c045233a3",
+    "s1": "d201f1fa4f3246ca6a4160a7d9f70c5f48388d28f7dda057ac6d3864424350a4",
+    "s2": "cfa1423feefa242f805229a405f7ec32e57c81227f90ca2e8e84d6127e53446c"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T15:49:12.852857+00:00",
+  "total": null
+}
