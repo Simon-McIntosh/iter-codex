@@ -14,8 +14,8 @@
 <meta name="plan-status" content="active">
 <meta name="plan-roi" content="high">
 <meta name="plan-after" content="sn-audited-group-release">
-<meta name="plan-version" content="61">
-<meta name="plan-modified" content="2026-11-29">
+<meta name="plan-version" content="62">
+<meta name="plan-modified" content="2026-11-30">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;deferred&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;deferred&quot;,&quot;s7&quot;:&quot;descoped&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[],&quot;s3&quot;:[&quot;sn-case-file-generation#s1&quot;,&quot;sn-case-file-generation#s2&quot;],&quot;s4&quot;:[&quot;sn-case-file-generation#s3&quot;],&quot;s5&quot;:[&quot;names-follow-the-rules#s2&quot;],&quot;s6&quot;:[&quot;sn-case-file-generation#s3&quot;,&quot;sn-case-file-generation#s4&quot;,&quot;sn-case-file-generation#s5&quot;,&quot;sn-audited-group-release#s3&quot;],&quot;s7&quot;:[&quot;sn-case-file-generation#s8&quot;],&quot;s9&quot;:[&quot;sn-case-file-generation#s8&quot;],&quot;s10&quot;:[&quot;sn-case-file-generation#s8&quot;]}">
 <meta name="plan-effort-hours" content="93.0">
@@ -168,6 +168,9 @@
 </div>
 <div class="r-comment" data-section="s9" data-id="c-close-s9" data-who="reckon-build" data-when="2026-11-29T15:40:00Z">
     <div class="r-comment-body"><p>§9 landed at merge <code>894bc1396</code>, from reviewed head <code>1c5adfe69</code>. The family consistency pass is a rule pre-filter plus a model reader that reads each family whole, three times, on the local lane.</p><p>Over the equilibrium group it repairs the three ion-velocity-to-field-magnitude units (from <code>m.s^-1</code> to <code>T^-1.m.s^-1</code>). It lists the other breaks as unresolved: <code>current_density</code>, <code>radial_coordinate</code>, <code>electron_density</code> and <code>magnetic_field</code>. It records the reflectometer square-root convention as read but refused.</p><p>The coordinating session's blind read accepts it under the section's rule on seed 9 (10 inconsistencies before, 7 after) and on the fresh seed 23 (11 before, 8 after), with no member broken. The seed-9 read is not fully blind, because the plan comment recording the lead's ruling named the earlier misses.</p><p>The whole <code>tests/standard_names</code> suite adds no failing id against the base: 99 failures shared, from the receipt sink since repaired. The landing waived only the literal suite-command match, because the jobs ran the declared command behind per-job temporary-directory prefixes. Spend was USD 0 of 10. <a href="/imas-codex/evidence/fragments/sn-case-file-generation/family-consistency.html">evidence</a></p></div>
+</div>
+<div class="r-comment" data-section="s5" data-id="c-s5-grammar-ruling" data-who="coordinator" data-when="2026-11-30">
+    <div class="r-comment-body"><p><strong>Ruling recorded, 2026-11-30.</strong> The lead ruled to add all three proposed terms: <code>effective_plasma_boundary</code> and <code>safety_factor_minimum_position</code> as position loci, and <code>flux_expansion_factor</code> as a physical base, each with the defining sentence in the proposal. No term was refused, so no alternative spelling is named. The grammar change and its release are built in imas-standard-names as <code>physics-domain-vocabulary#s3</code>, and they ship in the same release candidate as the physics-domain vocabulary (<code>physics-domain-vocabulary#s2</code>). This section's run (<code>r-20261122T184546390181-grammar-repair-rules</code>) resumes once this repository's pin has moved to that candidate. It then records the ruling on its page, resyncs the graph's grammar snapshot and generates a name blocked on one of the added terms.</p></div>
 </div>
 </section>
 </main>
