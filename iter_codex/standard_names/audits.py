@@ -5357,18 +5357,50 @@ def _species_quantity_findings(
     """NR-1: a name for one species states whether it counts ions or neutrals.
 
     A bare element that is the subject of a population quantity, with no ion,
-    neutral or atom qualifier, breaks the identity rule. An equivalent-electron
-    accounting names electrons rather than the species particles, and a device's
-    material (`iron_core_segment`) is not a plasma species, so neither is read.
-    A pair of species is not one species and is listed rather than decided.
+    neutral or atom qualifier, breaks the identity rule. A bare species means
+    every particle of that species, so a name whose definition counts all of
+    them keeps the bare species; every member of a ratio states its class. An
+    equivalent-electron accounting names electrons rather than the species
+    particles, and a device's material (`iron_core_segment`) is not a plasma
+    species, so neither is read. A pair of species is not one species and is
+    listed rather than decided.
     """
-    if any(qualifier in tokens for qualifier in ("ion", "neutral", "atom")):
-        return []
     species_found = [species for species in _SPECIES_TOKENS if species in tokens]
     if (
         not species_found
         or "equivalent_electron" in name
         or "iron_core_segment" in name
+    ):
+        return []
+
+    # Every species in a ratio states its class, member by member. The `_to_`
+    # connector counts only when it joins the pair, not in `due_to_<process>`.
+    if "ratio" in tokens or re.search(r"(?<!due)_to_", name):
+        findings = []
+        for species in species_found:
+            if re.search(
+                rf"(?:^|_){re.escape(species)}_(?:ion|neutral|atom)(?:_|$)", name
+            ):
+                continue
+            findings.append(
+                _rule_finding(
+                    "NR-1",
+                    (species,),
+                    f"the name gives {species} no charge class; every member of "
+                    "a ratio states one",
+                )
+            )
+        return findings
+
+    if any(qualifier in tokens for qualifier in ("ion", "neutral", "atom")):
+        return []
+
+    # A count that takes every particle of the species keeps the bare species.
+    if any(quantity in tokens for quantity in ("count", "rate", "flux")) and re.search(
+        r"\bions? and neutrals?\b|\bevery particle\b|\ball particles\b"
+        r"|\btotal nuclear charge\b|\bequivalent[- ]electrons?\b",
+        joined,
+        re.IGNORECASE,
     ):
         return []
 

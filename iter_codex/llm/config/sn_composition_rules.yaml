@@ -1,4 +1,4 @@
-version: "3.0"
+version: "3.1"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -738,8 +738,15 @@ composition_rules:
 
       A name for one species states whether it counts the ions or the
       neutrals; the form that carries the charge class is recorded in the
-      rulings until the grammar accepts it. A pair of species, such as
-      `deuterium_tritium_density`, is not one species and is left open.
+      rulings until the grammar accepts it. A bare species means every
+      particle of that species, ions and neutrals together, so a name whose
+      definition counts all of them keeps the bare species, as
+      `accumulated_tritium_prefill_count` does. Every species in a name states
+      its class, including each member of a ratio:
+      `ratio_of_tritium_density_to_deuterium_density`, defined over ions, is
+      `ratio_of_tritium_ion_density_to_deuterium_ion_density`. A pair of
+      species, such as `deuterium_tritium_density`, is not one species and is
+      left open.
     examples_good:
       - "accumulated_total_gas_equivalent_electron_count"
     examples_bad:
@@ -912,6 +919,17 @@ edge_case_rulings:
       form in the physics-domain vocabulary. A pair of species, as in
       `deuterium_tritium_density`, is not one species and stays open.
   - date: "2026-11-30"
+    rule: "NR-1"
+    example: "ratio_of_tritium_density_to_deuterium_density"
+    ruling: >-
+      Species charge class in counts and ratios. A bare species means every
+      particle of that species, ions and neutrals together, so a name whose
+      definition counts all of them keeps the bare species, as
+      `accumulated_tritium_prefill_count` does. Every species in a name states
+      its class, including each member of a ratio:
+      `ratio_of_tritium_density_to_deuterium_density`, defined over ions,
+      becomes `ratio_of_tritium_ion_density_to_deuterium_ion_density`.
+  - date: "2026-11-30"
     rule: "NR-3"
     example: "minimum_gas_flow"
     ruling: >-
@@ -941,4 +959,28 @@ edge_case_rulings:
       and the retired `minor_length_of_plasma_filament` break this ruling; any
       other `minor_length` name is re-read under it.
 
-open_edge_cases: []
+open_edge_cases:
+  - date: "2026-12-01"
+    rule: "NR-1"
+    example: "deuterium_tritium_density"
+    awaiting: >-
+      A pair of species is not one species. This density is defined over ions
+      only, yet `deuterium_tritium` is a reaction pair the grammar gives no
+      charge class, so the species ruling does not say how a fuel-mix density
+      is spelled.
+    proposed_disposition: >-
+      The reader lists the name as an edge case and gives it no verdict until
+      the lead rules.
+    status: awaiting lead ruling
+  - date: "2026-12-01"
+    rule: "NR-5"
+    example: "minor_angle_of_pellet_injector"
+    awaiting: >-
+      `minor` is reserved for the minor radius, and this ruling was stated for
+      lengths of oblique cross-sections. `minor_angle` is the half-opening of
+      the elliptic cone along its minor axis, which the ruling does not
+      settle.
+    proposed_disposition: >-
+      The reader lists the name as an edge case and gives it no verdict until
+      the lead rules.
+    status: awaiting lead ruling

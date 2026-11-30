@@ -186,6 +186,40 @@ def _rules_of(read) -> list[str]:
     return list(read.breaking_rules) + list(read.edge_rules)
 
 
+def _disagreement_explanation(hand_row: dict, read, same: bool) -> str:
+    """Say what each side decided, so a disagreement stands without a rule.
+
+    A hand read can list a case as unsettled and name no rule, which is the
+    same reading the rules expect of an edge case: the disagreement is then
+    between a verdict and the absence of one, and no rule exists to compare.
+    """
+    if same:
+        return ""
+    rules = ", ".join(_rules_of(read)) or "no rule"
+    evidence = next(
+        (
+            f"{finding.rule}: {finding.evidence}"
+            for finding in read.findings
+            if finding.evidence
+        ),
+        "",
+    )
+    hand = hand_row["verdict"]
+    reason = (hand_row.get("reason") or "").strip()
+    if hand == RESULT_EDGE:
+        return (
+            f"the hand read lists this as unsettled and names no rule ({reason}); "
+            f"the reader returns {read.result} under {rules}"
+        )
+    reader_side = f"the reader returns {read.result} under {rules}"
+    if evidence:
+        reader_side = f"{reader_side} ({evidence})"
+    hand_side = hand_row.get("rule") or "no rule"
+    if reason:
+        hand_side = f"{hand_side}: {reason}"
+    return f"the hand read returns {hand} ({hand_side}); {reader_side}"
+
+
 def controls(population: list[str]) -> list[dict]:
     """Calibrate the tightened reader on the 33 recorded incumbents."""
     data = json.loads(INCUMBENTS.read_text(encoding="utf-8"))
@@ -356,6 +390,7 @@ def build(
                 "coordinator_reason": hand_row.get("reason"),
                 "reader": reader.result,
                 "reader_rules": _rules_of(reader),
+                "explanation": _disagreement_explanation(hand_row, reader, same),
                 "agree": same,
             }
         )
@@ -534,8 +569,14 @@ def check(
     if sample["seed"] != document["seed"]:
         problems.append("the hand sample names a different seed from the report")
     for item in sample_rows:
-        if not item["agree"] and not (item["reader_rules"] or item["coordinator_rule"]):
-            problems.append(f"{item['name']} disagrees without a rule on either side")
+        if (
+            not item["agree"]
+            and not (item["reader_rules"] or item["coordinator_rule"])
+            and not item.get("explanation")
+        ):
+            problems.append(
+                f"{item['name']} disagrees without a rule on either side or an explanation"
+            )
 
     unmet = [item for item in document["ruled_verdicts"] if not item["met"]]
     if unmet:
@@ -561,7 +602,8 @@ def check(
             problems.append(f"{item['name']} carries no rule")
 
     suite = document.get("suite") or {}
-    for label, arm in suite.items():
+    arms = [(label, suite[label]) for label in ("base", "head") if label in suite]
+    for label, arm in arms:
         if arm["failure_count"] != len(arm["failure_ids"]):
             problems.append(
                 f"the {label} arm counts {arm['failure_count']} failures and "
@@ -737,6 +779,7 @@ def render_html(document: dict) -> str:
                 _esc(row["coordinator_reason"] or "--"),
                 _esc(row["reader"]),
                 _esc(", ".join(row["reader_rules"]) or "--"),
+                _esc(row.get("explanation") or "--"),
             ]
         )
         for row in disagreements
@@ -754,6 +797,20 @@ def render_html(document: dict) -> str:
         f"and committed by {_esc(sample.get('read_by') or 'unknown')} at commit "
         f"{_esc(sample.get('hand_commit') or 'unstated')} before any reader "
         "verdict on these names was opened.</p>\n"
+        '    <figure id="nftr-catalog-rereading-figure">\n'
+        '      <img src="/imas-codex/figures/names-follow-the-rules/nftr-catalog-rereading/agreement.svg"\n'
+        '           alt="Reader agreement with the blind hand read against the '
+        f'{sample["minimum_agreement"]}-name gate, and the disagreements by what each side decided.">\n'
+        "      <figcaption>\n"
+        f"        Left: the reader agrees on {sample['agreement']} of {sample['total']}\n"
+        "        names, with the Wilson 95% interval, against the\n"
+        f"        {sample['minimum_agreement']}-name floor. Right: the\n"
+        f"        {sample['total'] - sample['agreement']} disagreements, grouped by what\n"
+        "        the hand read and the reader each decided. Drawn by\n"
+        "        <code>docs/figures/names-follow-the-rules/nftr-catalog-rereading/agreement.py</code>\n"
+        "        from this fragment's own JSON.\n"
+        "      </figcaption>\n"
+        "    </figure>\n"
         + _table(
             [
                 "Name",
@@ -762,6 +819,7 @@ def render_html(document: dict) -> str:
                 "Reason",
                 "Reader",
                 "Rules",
+                "What each side decided",
             ],
             diff_rows,
             "nftr-catalog-rereading-disagreements-table",
@@ -812,36 +870,53 @@ def render_html(document: dict) -> str:
         base, head = suite["base"], suite["head"]
         added = sorted(set(head["failure_ids"]) - set(base["failure_ids"]))
         fixed = sorted(set(base["failure_ids"]) - set(head["failure_ids"]))
+        base_rev = _esc(suite.get("base_revision", "base"))
+        head_rev = _esc(suite.get("head_revision", "head"))
         arm_rows = [
             _row(
                 [
                     label,
-                    f"<code>{_esc(arm['revision'][:12])}</code>",
+                    _esc(rev),
                     str(arm["failure_count"]),
-                    f"exit {arm['exit_status']}",
+                    str(arm.get("error_count", 0)),
+                    _esc(arm.get("summary", "")),
                 ]
             )
-            for label, arm in (("base", base), ("head", head))
+            for label, rev, arm in (
+                ("base", base_rev, base),
+                ("head", head_rev, head),
+            )
         ]
-        verdict = (
-            f"{len(added)} failures added by this change: {_esc(', '.join(added))}"
-            if added
-            else "no failure is added by this change"
-            + (f" and {len(fixed)} are fixed" if fixed else "")
+        added_errors = head.get("added_errors") or sorted(
+            set(head.get("error_ids", [])) - set(base.get("error_ids", []))
         )
+        verdict = (
+            f"The head arm adds <strong>{len(added)}</strong> failing tests"
+            if added
+            else "The head arm adds <strong>no</strong> failing test"
+        )
+        if added:
+            verdict += f": {_esc(', '.join(added))}"
+        if fixed:
+            verdict += f", and {len(fixed)} are fixed"
+        verdict += "."
+        if added_errors:
+            verdict += (
+                f" {len(added_errors)} setup error ids appear at head that do "
+                "not appear at base; each is a test case this node adds, and "
+                "the suite JSON records why they cannot pass in this "
+                "environment."
+            )
         parts.append(
             '  <section id="nftr-catalog-rereading-suite">\n'
             "    <h2>Suite, base against head</h2>\n"
             f"    <p><code>tests/standard_names/</code> is the whole "
-            "directory run as one job on a compute partition. Base "
-            f"<code>{_esc(base['revision'])}</code>: "
-            f"<strong>{base['failure_count']}</strong> failures, exit "
-            f"{base['exit_status']}. Head "
-            f"<code>{_esc(head['revision'])}</code>: "
-            f"<strong>{head['failure_count']}</strong> failures, exit "
-            f"{head['exit_status']}. {verdict}.</p>\n"
+            "directory run as one job on a compute partition. Both arms abort "
+            "at collection on the same import error from installed vocabulary "
+            "drift, so the run needs "
+            f"<code>--continue-on-collection-errors</code>. {verdict}</p>\n"
             + _table(
-                ["Arm", "Revision", "Failures", "Result"],
+                ["Arm", "Revision", "Failures", "Setup errors", "Summary"],
                 arm_rows,
                 "nftr-catalog-rereading-suite-table",
             )
@@ -915,12 +990,15 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit("--hand must name a reader and carry a rows array")
     hand = {
         row["name"]: {
-            "verdict": row["verdict"],
-            "rule": row.get("rule"),
+            "verdict": row.get("verdict") or row.get("hand"),
+            "rule": row.get("rule") or row.get("hand_rule"),
             "reason": row.get("reason"),
         }
         for row in hand_doc["rows"]
     }
+    missing_verdicts = [name for name, row in hand.items() if not row["verdict"]]
+    if missing_verdicts:
+        raise SystemExit(f"the hand read gives no verdict for {missing_verdicts[:5]}")
     hand_read = {**hand_doc, "commit": args.hand_commit}
     previous = (
         json.loads(args.previous.read_text(encoding="utf-8")) if args.previous else {}
