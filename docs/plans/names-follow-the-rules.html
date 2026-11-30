@@ -20,13 +20,13 @@
 <meta name="plan-sprint" content="S20">
 <meta name="plan-tags" content="standard-names">
 <meta name="plan-blocks" content="sn-audited-group-release">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;}">
-<meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;names-follow-the-rules#s1&quot;],&quot;s3&quot;:[&quot;names-follow-the-rules#s2&quot;,&quot;sn-case-file-generation#s10&quot;]}">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;names-follow-the-rules#s1&quot;],&quot;s3&quot;:[&quot;names-follow-the-rules#s4&quot;,&quot;sn-case-file-generation#s10&quot;,&quot;domains-follow-the-physics#s1&quot;],&quot;s4&quot;:[&quot;names-follow-the-rules#s2&quot;]}">
 <title>Names Follow The Rules | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="16">
-<meta name="plan-modified" content="2026-11-29">
+<meta name="plan-version" content="18">
+<meta name="plan-modified" content="2026-11-30">
 </head>
 <body>
 <main class="plan-doc">
@@ -77,7 +77,7 @@
 <p>Repairs go through the pipeline's own edit path. A rename carries its documentation links with it.</p>
 <p><strong>Done when:</strong></p>
 <ul>
-<li>Each name §2 reads as breaking a rule is repaired once, changing only what its rule names. Edge cases are not repaired until the lead has ruled and §2 has re-read them. A name that breaks the transfer rule is listed for the grammar section of <code>sn-case-file-generation</code> rather than repaired.</li>
+<li>Each name §4's re-reading reads as breaking a rule is repaired once, changing only what its rule names. Edge cases are not repaired until the lead has ruled and the name has been read again under that ruling. A name that breaks the transfer rule is listed for the grammar section of <code>sn-case-file-generation</code> rather than repaired.</li>
 <li>A repair whose new name collides with an existing name is not applied. It is listed as a duplicate, with the name proposed to keep, for the lead to rule on which is retired.</li>
 <li>After the repairs:
 <ul>
@@ -90,17 +90,21 @@
 <li>no name the sample reads as sound before is read as wrong after;</li>
 <li>at least half of the sampled names that break a rule are right after.</li>
 </ul></li>
-<li>A name §2 found conforming is unchanged, compared by digest before and after.</li>
+<li>A name §4's re-reading found conforming is unchanged, compared by digest before and after.</li>
 <li>A verified graph checkpoint is taken before the first write, and no other graph writer runs at the same time.</li>
 <li>Spend is stated beside a ceiling of USD 90.</li>
 <li>The evidence is committed at <code>docs/evidence/fragments/names-follow-the-rules/repairs.html</code> and <code>.json</code>.</li>
 </ul>
 
+<h2 id="s4">The rulings are in the rules file, and the reader is tightened before it drives repair</h2>
+<section data-reckon="section" data-id="s4" data-effort-hours="8.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p>Lead rulings, 2026-11-30, on the questions §2 left open:</p><ul><li><strong>Species charge class (identity rule).</strong> A name for one species states whether it counts the ions or the neutrals: <code>beryllium_density</code> becomes <code>beryllium_ion_density</code>, and <code>toroidal_beryllium_velocity_at_pedestal_top</code> becomes <code>toroidal_beryllium_ion_velocity_at_pedestal_top</code>. The grammar gains the form in <code>imas-standard-names:physics-domain-vocabulary#s5</code>.</li><li><strong>Gas-flow limits (owner rule).</strong> A valve's flow rating names the valve, as <code>gas_flow_of_valve</code> already does: <code>minimum_gas_flow</code> becomes <code>minimum_gas_flow_of_valve</code>, and likewise the maximum. A flow that states its cause, such as <code>gas_flow_due_to_pumping</code>, conforms.</li><li><strong>Midplane coordinates (owner rule).</strong> <code>radial_coordinate_at_inboard_midplane</code> and its outboard sibling name the flux surface they belong to. Otherwise they could equally mean the separatrix's or the boundary's midplane radius.</li><li><strong>Minor length (settled-terms rule).</strong> <code>minor</code> is reserved for the minor radius. A <code>minor_length_of_…</code> name whose definition is a side of an oblique cross-section, such as <code>minor_length_of_conductor_cross_section</code>, is renamed to describe that side. Any other <code>minor_length</code> name is re-read under this ruling.</li><li><strong>Reader.</strong> The reader that drives repair must reach a stated agreement with an independent hand read first. On 2026-11-29 it agreed on 79 of 100, and 11 of the 21 disagreements were defects it passed.</li></ul><p><strong>Done when:</strong></p><ul><li>The rules file carries each ruling above in its edge-case log with the date and an example, at a new version, and the generation and review prompts render that version.</li><li>The coordinating session hand-reads a fresh sample of 100 live names, drawn by a recorded seed other than 20261129, and commits that read before any reader verdict on those names is opened. The tightened reader agrees on at least 90 of the 100. It still flags at least 16 of the 17 incumbent real defects and none of the 13 not-defects. Agreement is reported with its 95 % interval, and every disagreement is listed beside both verdicts.</li><li>Every live name is read again at the new rules version with the tightened reader. The counts by result and by rule, and the names the species ruling moves from conforming to breaking, are committed at <code>docs/evidence/fragments/names-follow-the-rules/catalog-rereading.html</code> and <code>.json</code>.</li><li>Spend is stated beside a ceiling of USD 10, and there is no graph write.</li><li>The whole <code>tests/standard_names</code> directory adds no failure at head against base, run as one job on <code>all_debug</code>.</li></ul>
+
 <section data-reckon="followups" id="followups" class="r-followups">
 <h2><span class="sec">§</span> Followups</h2>
 <article class="r-fu" data-id="f-nftr-001" data-status="open" data-capability-version="1.0" data-capability-class="general" data-written-by="reckon-create" data-written-at="2026-11-27" data-recommends-skill="" data-resolved-at="" data-resolved-by="">
     <h4 class="r-fu-title">Fix the rules, read the catalog, repair what breaks them</h4>
-    <div class="r-fu-body"><p>Build §1, then §2, then §3.</p></div>
+    <div class="r-fu-body"><p>§1 and §2 have landed. Build §4, which records the lead's rulings and tightens the reader, then §3, which repairs from §4's re-reading once imas-codex is on the release candidate carrying the species charge class.</p></div>
     <pre class="r-fu-prompt">/reckon-build names-follow-the-rules</pre>
     </article>
 </section>
