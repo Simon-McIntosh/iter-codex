@@ -1,0 +1,52 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T14:56:16.450Z",
+  "dispatched_at": "2026-11-30T14:44:13Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:24",
+      "id": "wiring-1",
+      "reason": "the plan's own followup says \u00a73 waits for \"the release candidate carrying the species charge class\"; wiring it to s5 alone lets the queue release a 24 h / USD 150 node that cannot apply its largest repair set.",
+      "text": "\u00a73 depends on `physics-domain-vocabulary#s5` (the grammar source change) but not on `physics-domain-vocabulary#s2`, the node that tags the release candidate carrying those forms; since imas-codex consumes a pinned `imas-standard-names==0.11.1`, the ~290 `beryllium_ion_density`-style renames \u00a73 now carries would be refused by the installed grammar if \u00a73 is released when only s5 has landed",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:95",
+      "id": "done_when-1",
+      "reason": "renaming twice as many live names widens the surface where a test pins a name, and without a suite gate that breakage lands unreviewed; adding the gate is one line in the done-when.",
+      "text": "the species split raises \u00a73 from 289 to about 579 live renames, yet \u00a73's done-when carries no `tests/standard_names` head-against-base gate, unlike \u00a71 (line 53) and \u00a74 (line 101)",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "2b1e0d3666bbb76997ffa31cb31671715862bb12",
+  "plan_fingerprint": "3035cbc3375e12f1039d03f8c3aa04ff3d30d57dbfbc21b47cad9f5bdf6ef7d1",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 20,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261130T143108961007-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "9d3b7dc510e82a5d66b4c31f7b99c8ddf460e76a",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the four depends-on targets resolve (`names-follow-the-rules#s4`, `sn-case-file-generation#s10`, `domains-follow-the-physics#s1`, and `physics-domain-vocabulary#s5`, whose \u00a75 does carry the species charge-class ruling); the cited evidence fragment paths follow the repository convention and the extensionless plan hrefs resolve as `<path>.html`.",
+    "done_when": "a finding \u2014 \u00a73's done-when has no repository suite gate after renaming 579 live names (\u00a71 and \u00a74 both require `tests/standard_names` to add no failure at head against base; \u00a73 does not), so a rename that breaks a test that pins a live name would land silently.",
+    "evidence_paths": "pass \u2014 the gate writes to `docs/evidence/fragments/names-follow-the-rules/repairs.html` and `.json`, a durable repository path, and the checkpoint/write-exclusion conditions name no temporary location.",
+    "naming": "pass \u2014 the added sentence names the mechanism (\"species charge-class renames and all others\") rather than a plan label, and introduces no ticket number or version tag.",
+    "reasoning": "pass \u2014 the counts hold against their cited evidence: \"289 \u00a72 found\" matches \u00a72's landed reading (289 breaking, line 138), and \"about 290\" matches physics-domain-vocabulary \u00a75's \"About 290 live imas-codex names \u2026 defined as ions summed over every positive charge state\"; the two-set partition is checkable and the per-set acceptance is measured by the same blind adjudication the section already states.",
+    "single_goal": "pass \u2014 \u00a73 delivers one thing: the names its rules mark as breaking are repaired, with the duplicate and transfer-rule cases excluded to other owners.",
+    "wiring": "a finding \u2014 \u00a73's depends-on names `imas-standard-names:physics-domain-vocabulary#s5` (the grammar source amendment), but the ~290 species repairs it now carries cannot run until the tagged release candidate that carries those forms exists. imas-codex pins `imas-standard-names==0.11.1` (pyproject.toml:18,185), and the plan's own followup (line 107) says \u00a73 is built \"once imas-codex is on the release candidate carrying the species charge class\" \u2014 that release candidate is `physics-domain-vocabulary#s2`, whose done-when verifies `beryllium_ion_density` parses in a clean install."
+  },
+  "section_digests": {
+    "_document": "b9745d9a04d2409010cd31c8826417f45731815885ed4354f8f0065b51e22aa5",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "805a90b51af54938015a6ce238ffd3bcd35d3432c43fb0cac9a0b41a295e6fef",
+    "s4": "83a6f799812f699d9ef7aeac503065f10801988e6b45041a10da9acece29108d"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T14:57:05.649078+00:00",
+  "total": null
+}
