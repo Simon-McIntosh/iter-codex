@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,7 @@ from scripts.rename.apply import apply_rename, tree_digest
 from scripts.rename.check import check_tree, format_report
 from scripts.rename.cutover import check_cutover
 from scripts.rename.rules import protect, rename_text, restore
-from scripts.rename.tree import load_kept_list
+from scripts.rename.tree import load_kept_list, tracked_files
 
 INVENTORY = Path(
     "docs/evidence/fragments/codac-uda-signals/current-name-consumer-inventory.html"
@@ -1028,3 +1029,65 @@ def test_the_closing_check_passes_over_this_repository() -> None:
     assert report.files_scanned > 0, "the closing search read no file"
     assert report.kept_hits > 0, "the kept paths were not read, so the search is blind"
     assert report.ok, format_report(report)
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(repo),
+            "-c",
+            "user.email=test@example.invalid",
+            "-c",
+            "user.name=test",
+            *args,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+
+
+@pytest.fixture
+def nested_extraction(tmp_path: Path) -> Path:
+    """An extracted tree inside a checkout that ignores it.
+
+    A landing gate stages from an archive extraction, so the extracted tree is
+    not the top level of its own checkout, and the directory it was extracted
+    into is untracked or ignored by the checkout that contains it.
+    """
+    enclosing = tmp_path / "enclosing"
+    enclosing.mkdir()
+    _git(enclosing, "init", "-q")
+    (enclosing / ".gitignore").write_text("extracted/\n")
+    (enclosing / "unrelated.txt").write_text("the enclosing checkout's own file\n")
+    _git(enclosing, "add", ".gitignore", "unrelated.txt")
+    _git(enclosing, "commit", "-qm", "an enclosing checkout")
+
+    extracted = enclosing / "extracted"
+    (extracted / "imas_codex").mkdir(parents=True)
+    (extracted / "imas_codex" / "__init__.py").write_text("")
+    (extracted / "README.md").write_text("The renamed package.\n")
+    return extracted
+
+
+def test_the_closing_search_walks_an_extraction_inside_another_checkout(
+    nested_extraction: Path, kept_list: Path
+) -> None:
+    """The extracted tree is checked from its own files, not its parent's index.
+
+    git searches parent directories for a repository, and the enclosing
+    checkout ignores the extracted directory, so a listing through git finds
+    nothing at all. The closing search must walk the extracted tree instead,
+    which is the file set a landing gate stages from.
+    """
+    files = tracked_files(nested_extraction)
+
+    assert "README.md" in files, files
+    assert "imas_codex/__init__.py" in files, files
+    assert not any("unrelated" in name for name in files), files
+
+    report = check_tree(nested_extraction, kept_list=kept_list)
+
+    assert report.files_scanned == 2, format_report(report)
