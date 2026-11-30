@@ -1,0 +1,73 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "c7e0f4b4ff46efdf6c85fff5367300fbd57db423",
+  "call_site_count": 4,
+  "call_sites": [
+    "iter_codex/cli/graph/registry.py:493 _run_offsite_cycle",
+    "iter_codex/cli/graph/registry.py:740 graph_push -> _run_offsite_cycle",
+    "iter_codex/cli/graph/registry.py:469 _read_offsite_currency",
+    "iter_codex/graph/neo4j_ops.py:642 get_offsite_currency -> list_package_versions"
+  ],
+  "completed_at": "2026-11-30T16:58:16.768Z",
+  "dispatched_at": "2026-11-30T16:12:47Z",
+  "findings": [
+    {
+      "file": "iter_codex/graph/offsite.py",
+      "line": "309",
+      "severity": "non-blocking",
+      "text": "the declared expected write paths name only the docs fragment and a figures directory, but the delivered diff changes this module plus two more source modules and three test files, so a coordinator reading only the declared paths would see the capability change pass unremarked."
+    },
+    {
+      "file": "docs/evidence/fragments/the-rename-leaves-nothing-broken/receipt-gap.html",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "the declared evidence path was trlnb-backup-check.html while the delivered evidence is receipt-gap.html, which the plan section 1 done_when names, so the declaration is the stale one."
+    }
+  ],
+  "head_log_revision": "171b7331afe6795b3b2ec167e56f2671c5c49b7a",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "iter_codex/cli/graph/registry.py:493 _run_offsite_cycle, iter_codex/cli/graph/registry.py:740 graph_push -> _run_offsite_cycle, iter_codex/cli/graph/registry.py:469 _read_offsite_currency, iter_codex/graph/neo4j_ops.py:642 get_offsite_currency -> list_package_versions",
+    "diff": "read all three commits against base c7e0f4b4: 9f2f006db moves the decision helper into offsite.py, adds OffsiteCheckFailed and the failed-read receipt, resolves receipt_dir at call time, and returns an empty list on a 404; 171b7331a moves two test imports local to their cases; e959e89e5 adds receipt-gap.html and the four logs.",
+    "done_when": "the done_when names a covering pytest gate adding no failure at head against base on all_debug; the manifest records head 24 passed (logs/head-gate.log, rev 171b7331a) and base 19 passed (logs/base-gate.log, rev c7e0f4b4), both EXIT=0, the missing-package control 2 failed and the failed-receipt control 3 failed at base while passing at head, and the dry-run log prints a push-due decision EXIT=0.",
+    "goal": "the source node's goal is that the nightly offsite check records every outcome and pushes when no copy exists under the new name; iter_codex/graph/offsite.py:340-361 writes a failed receipt on any currency-read error and raises OffsiteCheckFailed, and iter_codex/graph/ghcr.py:620-621 returns an empty list on a 404 so iter_codex/graph/neo4j_ops.py:642 reports no_offsite and the cycle pushes.",
+    "manifest": "read; status complete, commits 9f2f006db, 171b7331a and e959e89e5; changed_paths lists the three source, three test and five evidence paths; tests names the covering pytest command; baseline_suite c7e0f4b4 and after_suite 171b7331a each record 0 failures; every rubric line is present.",
+    "write_paths": "the declared expected paths are the docs fragment trlnb-backup-check.html and the figures directory trlnb-backup-check; the delivered diff also changes iter_codex/graph/offsite.py, iter_codex/graph/ghcr.py, iter_codex/cli/graph/registry.py and three test files, which the goal requires and the writable fence permits but the declaration does not list."
+  },
+  "justifications": {
+    "durability": "tests/core/test_offsite_push.py:203 fails if the failed-read path is removed, and tests/core/test_offsite_push.py:255 exercises the real get_offsite_currency so it reddens if the 404-to-empty read is reverted; both negative controls show base red and head green.",
+    "evidence": "logs/head-gate.log (rev 171b7331a) reads 24 passed EXIT=0 against logs/base-gate.log (rev c7e0f4b4) 19 passed EXIT=0, both negative controls read EXIT=1, and the dry-run log reads EXIT=0.",
+    "fit": "iter_codex/graph/offsite.py:110 OffsiteCheckFailed mirrors the existing OffsitePushFailed and OffsiteCountMismatch idiom and push_cycle_decision at :121 carries no plan, version or ticket identifier.",
+    "goal_fidelity": "iter_codex/graph/offsite.py:340-361 writes a failed receipt on any currency-read error and raises OffsiteCheckFailed, and iter_codex/graph/ghcr.py:620-621 returns an empty list on a 404 so the cycle reads no_offsite and pushes.",
+    "reuse": "push_cycle_decision moved out of iter_codex/cli/graph/registry.py into iter_codex/graph/offsite.py:121 so CLI and cycle share one owner, and ghcr.py:620-621 reuses the get_package_visibility 404 idiom already in that module.",
+    "scope_discipline": "the delivered diff changes iter_codex/graph/offsite.py, iter_codex/graph/ghcr.py, iter_codex/cli/graph/registry.py and three test files, none of which the declared expected docs-fragment and figures paths list."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the source node's goal is that the nightly offsite check records every outcome and pushes when no copy exists under the new name; iter_codex/graph/offsite.py:340-361 writes a failed receipt on any currency-read error and raises OffsiteCheckFailed, and iter_codex/graph/ghcr.py:620-621 returns an empty list on a 404 so iter_codex/graph/neo4j_ops.py:642 reports no_offsite and the cycle pushes.\nVERDICT done_when: the done_when names a covering pytest gate adding no failure at head against base on all_debug; the manifest records head 24 passed (logs/head-gate.log, rev 171b7331a) and base 19 passed (logs/base-gate.log, rev c7e0f4b4), both EXIT=0, the missing-package control 2 failed and the failed-receipt control 3 failed at base while passing at head, and the dry-run log prints a push-due decision EXIT=0.\nVERDICT write_paths: the declared expected paths are the docs fragment trlnb-backup-check.html and the figures directory trlnb-backup-check; the delivered diff also changes iter_codex/graph/offsite.py, iter_codex/graph/ghcr.py, iter_codex/cli/graph/registry.py and three test files, which the goal requires and the writable fence permits but the declaration does not list.\nVERDICT manifest: read; status complete, commits 9f2f006db, 171b7331a and e959e89e5; changed_paths lists the three source, three test and five evidence paths; tests names the covering pytest command; baseline_suite c7e0f4b4 and after_suite 171b7331a each record 0 failures; every rubric line is present.\nVERDICT diff: read all three commits against base c7e0f4b4: 9f2f006db moves the decision helper into offsite.py, adds OffsiteCheckFailed and the failed-read receipt, resolves receipt_dir at call time, and returns an empty list on a 404; 171b7331a moves two test imports local to their cases; e959e89e5 adds receipt-gap.html and the four logs.\nCALL_SITES: iter_codex/cli/graph/registry.py:493 _run_offsite_cycle, iter_codex/cli/graph/registry.py:740 graph_push -> _run_offsite_cycle, iter_codex/cli/graph/registry.py:469 _read_offsite_currency, iter_codex/graph/neo4j_ops.py:642 get_offsite_currency -> list_package_versions\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: iter_codex/graph/offsite.py:340-361 writes a failed receipt on any currency-read error and raises OffsiteCheckFailed, and iter_codex/graph/ghcr.py:620-621 returns an empty list on a 404 so the cycle reads no_offsite and pushes.\nSCORE evidence: 18\nJUSTIFICATION evidence: logs/head-gate.log (rev 171b7331a) reads 24 passed EXIT=0 against logs/base-gate.log (rev c7e0f4b4) 19 passed EXIT=0, both negative controls read EXIT=1, and the dry-run log reads EXIT=0.\nSCORE scope_discipline: 13\nJUSTIFICATION scope_discipline: the delivered diff changes iter_codex/graph/offsite.py, iter_codex/graph/ghcr.py, iter_codex/cli/graph/registry.py and three test files, none of which the declared expected docs-fragment and figures paths list.\nSCORE durability: 19\nJUSTIFICATION durability: tests/core/test_offsite_push.py:203 fails if the failed-read path is removed, and tests/core/test_offsite_push.py:255 exercises the real get_offsite_currency so it reddens if the 404-to-empty read is reverted; both negative controls show base red and head green.\nSCORE fit: 19\nJUSTIFICATION fit: iter_codex/graph/offsite.py:110 OffsiteCheckFailed mirrors the existing OffsitePushFailed and OffsiteCountMismatch idiom and push_cycle_decision at :121 carries no plan, version or ticket identifier.\nSCORE reuse: 19\nJUSTIFICATION reuse: push_cycle_decision moved out of iter_codex/cli/graph/registry.py into iter_codex/graph/offsite.py:121 so CLI and cycle share one owner, and ghcr.py:620-621 reuses the get_package_visibility 404 idiom already in that module.\nFINDING iter_codex/graph/offsite.py:309 non-blocking: the declared expected write paths name only the docs fragment and a figures directory, but the delivered diff changes this module plus two more source modules and three test files, so a coordinator reading only the declared paths would see the capability change pass unremarked.\nFINDING docs/evidence/fragments/the-rename-leaves-nothing-broken/receipt-gap.html:1 non-blocking: the declared evidence path was trlnb-backup-check.html while the delivered evidence is receipt-gap.html, which the plan section 1 done_when names, so the declaration is the stale one.",
+  "review_run_id": "r-20261130T160436233537-review-of-trlnb-backup-check-e959e89e594a",
+  "reviewed_base_sha": "c7e0f4b4ff46efdf6c85fff5367300fbd57db423",
+  "reviewed_head_sha": "e959e89e594aee1fdba1edb705de4a7d684d71b9",
+  "reviewed_run_id": "r-20261130T135948773002-trlnb-backup-check",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261130T160436233537-review-of-trlnb-backup-check-e959e89e594a"
+  },
+  "reviewer_run_id": "r-20261130T160436233537-review-of-trlnb-backup-check-e959e89e594a",
+  "scores": {
+    "durability": 19,
+    "evidence": 18,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 19,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T16:58:30.844840+00:00",
+  "total": 107
+}
