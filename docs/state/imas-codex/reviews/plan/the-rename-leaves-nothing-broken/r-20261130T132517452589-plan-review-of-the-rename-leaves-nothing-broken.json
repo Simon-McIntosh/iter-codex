@@ -1,0 +1,65 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T13:44:53.035Z",
+  "dispatched_at": "2026-11-30T13:25:55Z",
+  "findings": [
+    {
+      "anchor": "iter_codex/graph/ghcr.py:624",
+      "id": "reuse_search-1",
+      "reason": "\u00a71's first bullet reduces to making one registry reader treat 404 as absence, and \u00a73's first bullet needs no new machinery; a brief naming ghcr.py:606/neo4j_ops.py:642/offsite.py:412 stops a worker rebuilding a decision, a receipt and a test that already exist.",
+      "text": "`list_package_versions` raises a ClickException on any status other than 200, so a registry with no package yet under `iter-codex-graph` reaches `neo4j_ops.get_offsite_currency` (neo4j_ops.py:642) as an exception instead of an empty version list, and neither the \"push is due\" branch (offsite.py:327-343) nor the \"no full-graph offsite copy exists\" decision text (registry.py:470) is ever reached \u2014 which is the whole defect the plan describes as new decision logic. Second instance of the same type, \u00a73: the pushed receipt the plan asks for (outcome `pushed`, `live_census`/`archive_census`/`counts_match`) is already written at offsite.py:410-426. Third instance, \u00a72: the planted-old-name negative control already exists (tests/scripts/test_rename.py:187 drives `check_tree` over a tree with a planted hit and asserts failure), and `check_tree` already carries the instrument controls the plan's absence claim needs (empty-scan and kept-search-blind, scripts/rename/check.py:140-149).",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/graph/offsite.py:270",
+      "id": "duplicate_owner-1",
+      "reason": "a second receipt writer or a third decision site must be refused in the brief, which should require extending `offsite.run_offsite_push_cycle` so one owner writes the receipt for every outcome.",
+      "text": "the receipt schema and writer are owned by one private module (`_receipt_payload` offsite.py:185, `_write_receipt` offsite.py:270, `OFFSITE_RECEIPTS_DIR` offsite.py:17); \u00a71's \"every check that ends writes a receipt, whatever its outcome\" cannot be met where the check currently fails because the currency read happens first, in `_run_offsite_cycle` (cli/graph/registry.py:507), outside any receipt path, and the cheap fix is a second receipt writer in the CLI that forks the schema. Two further duplicate-owner sites the brief must name: registry presence is read two ways \u2014 `list_package_versions` raises on non-200 (ghcr.py:606-631) while `get_package_visibility` returns `None` on 404 (ghcr.py:720-747); and the push decision already exists twice \u2014 `_push_cycle_decision` (registry.py:467-473) and the status branches in `run_offsite_push_cycle` (offsite.py:308-343).",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/graph/temp_neo4j.py:646",
+      "id": "duplicate_owner-2",
+      "reason": "the brief must hand \u00a73 the existing scratch-restore path to extend; the plan's done-when (\"restored into a scratch store on rigel or all_debug\") is otherwise open to a fresh launcher that duplicates partition resolution and container setup.",
+      "text": "\u00a73 needs a dump restored into a scratch store on `rigel`/`all_debug` and checked offline; the restore-and-launch machinery already has an owner in `temp_neo4j.py` (`start_temp_neo4j` at 229, the SLURM script builder `_build_filter_script` at 646, `_run_filter_via_slurm` at 871, `_should_use_slurm` at 593) and a second launcher exists in `iter_codex/graph/remote.py` (load at 552 and 854, dump at 921 and 1146). `neo4j-admin database check` appears nowhere in the tree (grep over iter_codex/, scripts/), so it is genuinely new, but it must be added to the existing script builder so the load and the check run in one SLURM job \u2014 a third launcher would fork the partition selection and the container invocation.",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/graph/offsite.py:283",
+      "id": "deep_module-1",
+      "reason": "the plan's receipt-for-every-outcome endpoint is satisfied by changing one parameter's type in the existing owner, and the brief must hand that design instead of leaving a worker to wrap `_run_offsite_cycle` in another try/except.",
+      "text": "`run_offsite_push_cycle` takes an already-measured `OffsiteCurrency` (offsite.py:284), so every outcome before that call \u2014 an unreachable registry (a `URLError` escaping `_github_request`, ghcr.py:488-501) or a registry error other than not-found \u2014 raises before any receipt is written; the deep interface the section needs is one function that takes a currency *reader* and owns decision, receipt and failure, hiding the ordering behind a single call.",
+      "type": "deep_module",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "56c9c0fe4f663f59b66d7ea46415113ae2f0da2a",
+  "plan_fingerprint": "b7cf034af9893280b438306fa4246fe041bb5d20a8c2df044875d7fe7c8eeed0",
+  "plan_slug": "the-rename-leaves-nothing-broken",
+  "plan_version": 0,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261130T132517452589-plan-review-of-the-rename-leaves-nothing-broken",
+  "reviewed_blob_sha": "defc9d1ba1004bcc07884921b7a0341fa076e6ea",
+  "rubric": "design",
+  "rubric_items": {
+    "deep_module": "a finding \u2014 \u00a71's \"every check ends with a receipt\" is only deep if the registry read moves inside `run_offsite_push_cycle`; leaving it outside splits decision and receipt across registry.py:500-532 and offsite.py:283-326.",
+    "duplicate_owner": "a finding \u2014 receipts have one owner (`offsite._write_receipt`, offsite.py:270) and the push-due decision already has two sites (registry.py:467, offsite.py:308); the brief must extend these rather than add a third.",
+    "interface_budget": "pass \u2014 public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0; no section adds to any family. \u00a71 reuses the existing outcome vocabulary (`no_op|not_due|deferred|pushed|refused|failed`, offsite.py:82) and the existing `no_offsite` status (neo4j_ops.py:500), \u00a72 adds a test, \u00a73 adds evidence artifacts.",
+    "reuse_search": "a finding \u2014 \u00a71's \"decide a push is due when no copy exists\" and \u00a73's pushed receipt already exist (`offsite.run_offsite_push_cycle` offsite.py:308-343, `_push_cycle_decision` registry.py:467-473, receipt census fields offsite.py:412-426); the only blocking defect is `ghcr.list_package_versions` raising on HTTP 404, and \u00a72's planted-reference negative control already exists at tests/scripts/test_rename.py:187.",
+    "thin_wrapper": "pass \u2014 no section proposes a new layer over existing machinery; \u00a71 changes behaviour at the existing currency reader and \u00a73 adds a step to the existing scratch-restore path, both extensions rather than wrappers."
+  },
+  "section_digests": {
+    "_document": "799206930eb481fed2665e476aa81e2e9ad732512ee9882aa9a7fb0e29c03195",
+    "s1": "6fa04ff7167cd45fc98c827aeefc12312296f29db419f69f65a11e98b0237fa6",
+    "s2": "fd1d9f959b1d35bd3f2a791ba8d3b8089407d414ccfe5a1999875d8e0be86322",
+    "s3": "e94e9e6f78ff52207a850003ea384666b179f5be55a5e4a043d57349770d1661"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T13:52:53.677330+00:00",
+  "total": null
+}
