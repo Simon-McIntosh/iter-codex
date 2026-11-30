@@ -1,0 +1,53 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-11-30T23:24:00.976Z",
+  "dispatched_at": "2026-11-30T23:06:38Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/iter-plant-signal-ontology.html:70",
+      "id": "done_when-1",
+      "reason": "the 28 readings are the only recorded meanings the migration produced, and the section makes retaining them as instance context an explicit deliverable, so without a count of readings carried across (28 before, 28 after) the node's whole verifiable outcome omits one of its two declared products.",
+      "text": "the done-when records the number of field codes with a generic meaning before and after and that \"no code's node count changes\", but nothing measures that the 28 pilot readings are present as instance context after the run; a run that deletes them and sets every code to a convention-derived definition, or to no definition, satisfies every line and both negative controls",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/iter-plant-signal-ontology.html:69",
+      "id": "reasoning-1",
+      "reason": "a worker told the change is additive must decide whether to leave the existing meaning slot populated, and leaving it populated reproduces the exact defect the section exists to remove while every done-when line still passes.",
+      "text": "the section states the additive change \"lets a field code hold more than one definition ... apart from any definition\" but never states what the code's existing single meaning slot holds after the change, so the endpoint admits two holders of a code's meaning and the instruction to make the pilot readings \"stop being presented as the code's meaning\" is not checkable; the only measure is \"no code's node count changes\", which is silent on slot content",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "a0cd6aff02f85ffbed8f3861fe4aa79c5e136989",
+  "plan_fingerprint": "c377a4683eb3f020378557b11c238450d7c4068d14b392c6e06046b1b61e3d99",
+  "plan_slug": "iter-plant-signal-ontology",
+  "plan_version": 11,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261130T230554939714-plan-review-of-iter-plant-signal-ontology",
+  "reviewed_blob_sha": "daa139aaafb8910c36e94e72dbdf21364bf50b4b",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the one file anchor in s5 resolves and holds the run-named conventions (19-line census dated 2026-11-30, plant-wide plus diagnostics, electrical networks, buildings and utilities, cryogenics, vacuum, electrical equipment and CODAC), the landing commit a0cd6aff0 exists, and `data-links` to s3 resolves to a section that exists.",
+    "done_when": "a finding \u2014 s5's done-when measures generic-meaning counts and idempotency but never measures that the 28 pilot readings survive as instance context, which the Delivers paragraph makes a deliverable.",
+    "evidence_paths": "pass \u2014 the hand checks are recorded privately under `~/.cache/imas-codex-codac-uda/field-code-meanings/hand-checks/` (a durable path under home, not a session scratchpad), and the cited census `~/.cache/imas-codex-codac-uda/document-census/naming-conventions.tsv` exists and is where the section says the conventions' identities live.",
+    "naming": "pass \u2014 no plan label, stage name, ticket number or version tag enters a symbol or comment; the terms used (`unestablished`, instance context, definition) are mechanism names.",
+    "reasoning": "a finding \u2014 the additive change adds a definitions collection but leaves unstated what the code's existing single-valued meaning slot holds afterwards, so the section's own \"stop being presented as the code's meaning\" can be violated by a node that adds the collection and leaves the old slot populated.",
+    "single_goal": "pass \u2014 the additive schema change and the instance-context move are the enabling form of the section's one goal, each archive field code carrying a generic meaning from a naming convention, and one landing verdict covers both.",
+    "wiring": "pass \u2014 s5 declares `depends-on: iter-plant-signal-ontology#s3` and `data-links` to s3 only; the landed \u00a73 schema is what the new schema change extends, and no undeclared upstream (\u00a74's census is a different document set from the naming-conventions census) is consumed."
+  },
+  "section_digests": {
+    "_document": "b6748d9e6c9093ee0656d15f660e2d584e9cd990d2f04038841be51082a0d0db",
+    "s1": "5a379093a3af688baa00b2dd56c7697cc8abfff3e4eadd31cd85c809aad0899e",
+    "s2": "8e9aae343260c6840b5a7f2acb98c0aafb4b9ee0441f11417281b4d4962e9a41",
+    "s3": "c3ca8d5036fe3480c5c2ff305867abe1690ea0110ad3734309f44c8da17956d2",
+    "s4": "9b174bf623670caea967426da8f22cec47e4336765a763c8e90096b8aa7b3798",
+    "s5": "7d5030becd800adee7b823b464fae4b4f4be635f990c48729ed027b62cc18c0d"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-11-30T23:26:29.164589+00:00",
+  "total": null
+}
