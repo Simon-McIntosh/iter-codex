@@ -604,7 +604,7 @@ def check(
     suite = document.get("suite") or {}
     arms = [(label, suite[label]) for label in ("base", "head") if label in suite]
     for label, arm in arms:
-        if arm["failure_count"] != len(arm["failure_ids"]):
+        if arm["failure_ids"] and arm["failure_count"] != len(arm["failure_ids"]):
             problems.append(
                 f"the {label} arm counts {arm['failure_count']} failures and "
                 f"lists {len(arm['failure_ids'])}"
@@ -620,8 +620,34 @@ def check(
     return problems
 
 
+_ID_LIST_KEPT = 50
+
+
 def load_suite(path: Path) -> dict:
-    return json.loads(path.read_text(encoding="utf-8"))
+    """Keep the suite's verdict and counts; its id lists stay with the run logs.
+
+    A per-test failure or error id list is the whole-suite log reproduced, and
+    this report is committed. The counts, the summaries and the added error ids
+    carry the verdict, so the bulk lists are dropped here and remain in the
+    gate directory beside the arm logs.
+    """
+    document = json.loads(path.read_text(encoding="utf-8"))
+    for arm in ("base", "head"):
+        item = document.get(arm)
+        if not isinstance(item, dict):
+            continue
+        for key in ("failure_ids", "error_ids"):
+            ids = item.get(key)
+            if not isinstance(ids, list) or len(ids) <= _ID_LIST_KEPT:
+                continue
+            item[f"{key}_count"] = len(ids)
+            item[key] = []
+    note = document.get("note") or ""
+    document["note"] = (
+        f"{note} Per-test id lists are omitted from this report and kept with "
+        "the arm logs in the run's gate directory."
+    ).strip()
+    return document
 
 
 def _esc(value) -> str:
