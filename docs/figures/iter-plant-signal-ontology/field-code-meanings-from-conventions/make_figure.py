@@ -20,11 +20,12 @@ from iter_codex.plotting.style import CANVAS, REFERENCE, SUBJECT, use_style
 
 STATES = ["unestablished", "established", "conflicting"]
 BEFORE = [225, 28, 6]
-AFTER = [231, 22, 6]
+AFTER = [227, 26, 6]
 COVERAGE = [
     ("2UT8SH\nplant-wide", 3889),
+    ("9AZUQP\nnaming utility", 2326),
     ("C67FEV\nSSEN and PPEN", 9193),
-    ("no convention", 20245),
+    ("no convention", 19558),
 ]
 
 
@@ -55,7 +56,7 @@ def main() -> None:
     right.barh(
         range(len(COVERAGE)),
         [value for _, value in COVERAGE],
-        color=[SUBJECT, SUBJECT, REFERENCE],
+        color=[SUBJECT, SUBJECT, SUBJECT, REFERENCE],
         height=0.55,
     )
     right.set_yticks(range(len(COVERAGE)), [name for name, _ in COVERAGE])
