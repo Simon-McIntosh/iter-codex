@@ -1,0 +1,29 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T04:39:13.970Z",
+  "dispatched_at": "2026-12-01T04:11:44Z",
+  "findings": [
+    "non-blocking: docs/evidence/fragments/the-rename-leaves-nothing-broken/nested-extraction-negative-control.log:2 - the section heading reads \"extracted-tree test holds the own-checkout guard\" while the arm recorded beneath it deleted that guard and is expected to fail, so the committed evidence mislabels what it demonstrates.",
+    "non-blocking: docs/evidence/fragments/the-rename-leaves-nothing-broken/rename-check-negative-control.log:1 - four of the five changed paths fall outside the node's declared write paths; the brief requires each of them, so the declaration was under-specified rather than the worker out of scope, but a reviewer comparing diff to declaration sees an unbounded change.",
+    "non-blocking: docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-rename-check-reapply.html:27 - the fragment reports a focused 67-test arm as the head-vs-base measure, so the plan's \"default test tier adds no failure\" clause is evidenced only on tests/scripts/test_rename.py and an added failure elsewhere in the default tier would not have been seen."
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read the node goal \"Re-apply the rename closing-check change on current main without committing any whole-suite log\" against the diff; the five brief-named files were already identical at base, the 190,805-line log is deleted at head; the goal is met.\nVERDICT done_when: the done_when names `python -m scripts.rename check` exits 0, a planted-reference red log, and a default-tier head-vs-base arm; the manifest records the first two and a focused-file (67-test) head-vs-base arm, not the full default tier.\nVERDICT write_paths: read the declared paths docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-rename-check-reapply.html and docs/figures/the-rename-leaves-nothing-broken/trlnb-rename-check-reapply; four of the five changed paths (the three logs and the deleted whole-suite log) are outside them.\nVERDICT manifest: read; it reports status complete, both gate arms 67 passed on all_debug jobs 1352341/1352354, a negative control EXIT=1, and an EXIT=0 closing check at d42ab743c, all of which the on-disk logs and sacct corroborate.\nVERDICT diff: read commit by commit from aebbe3af4 to 1938b75fe; seven commits touching five evidence files, +185/-191083 lines, all inside docs/evidence/fragments/the-rename-leaves-nothing-broken/.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: commit b73b79b5c removes docs/evidence/fragments/the-rename-leaves-nothing-broken/default-tier-head.log, and the five brief-named source files are byte-identical at aebbe3af4 and reference 3fb6a9e8a, so nothing needed re-applying.\nSCORE evidence: 14\nJUSTIFICATION evidence: I reproduced `python -m scripts.rename check` at d42ab743c and at 1938b75fe (9361 files, 198166 hits, 0 leftover, EXIT=0), but the plan's \"default test tier adds no failure\" clause is measured only by tests/scripts/test_rename.py (67 tests), recorded at gate-head.log and gate-base.log.\nSCORE scope_discipline: 14\nJUSTIFICATION scope_discipline: the diff changes docs/evidence/fragments/the-rename-leaves-nothing-broken/rename-check-negative-control.log:1 and three siblings that the declared write paths do not name, though the brief's \"What to carry over\" requires them.\nSCORE durability: 14\nJUSTIFICATION durability: tests/scripts/test_rename.py:1031 asserts report.ok and the committed rename-check-negative-control.log shows it reddening on a planted reference, but nothing fails if the removed 14 MB whole-suite log is committed again.\nSCORE fit: 16\nJUSTIFICATION fit: the fragment docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-rename-check-reapply.html follows the sibling fragment's id-prefixed section style, but nested-extraction-negative-control.log:2 carries a stale heading.\nSCORE reuse: 20\nJUSTIFICATION reuse: the diff adds no definition or helper; it deletes a log and re-records existing evidence, so there is no capability to duplicate.\nFINDING docs/evidence/fragments/the-rename-leaves-nothing-broken/nested-extraction-negative-control.log:2 non-blocking: the section heading reads \"extracted-tree test holds the own-checkout guard\" while the arm recorded beneath it deleted that guard and is expected to fail, so the committed evidence mislabels what it demonstrates.\nFINDING docs/evidence/fragments/the-rename-leaves-nothing-broken/rename-check-negative-control.log:1 non-blocking: four of the five changed paths fall outside the node's declared write paths; the brief requires each of them, so the declaration was under-specified rather than the worker out of scope, but a reviewer comparing diff to declaration sees an unbounded change.\nFINDING docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-rename-check-reapply.html:27 non-blocking: the fragment reports a focused 67-test arm as the head-vs-base measure, so the plan's \"default test tier adds no failure\" clause is evidenced only on tests/scripts/test_rename.py and an added failure elsewhere in the default tier would not have been seen.\n",
+  "review_run_id": "r-20261201T033651999492-review-of-trlnb-rename-check-reapply-1938b75fe43a",
+  "reviewed_base_sha": "aebbe3af493d35d7edc38265f3ab6481013d2855",
+  "reviewed_head_sha": "1938b75fe43a7b43fcb0a6772c30042c5b0eff8a",
+  "reviewed_run_id": "r-20261201T024740697612-trlnb-rename-check-reapply",
+  "scores": {
+    "durability": 14,
+    "evidence": 14,
+    "fit": 16,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T04:39:32.131479+00:00",
+  "total": 97
+}
