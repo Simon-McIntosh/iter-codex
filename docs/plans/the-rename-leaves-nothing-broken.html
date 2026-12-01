@@ -20,12 +20,12 @@
 <meta name="plan-sprint" content="S20">
 <meta name="plan-tags" content="graph,rename">
 <meta name="plan-after" content="codac-uda-signals">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;}">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s3&quot;:[&quot;the-rename-leaves-nothing-broken#s1&quot;]}">
 <title>The Rename Leaves Nothing Broken | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="10">
+<meta name="plan-version" content="11">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -51,7 +51,7 @@
 </ul>
 
 <h2 id="s2">The rename check passes, and the default test tier holds it</h2>
-<section data-reckon="section" data-id="s2" data-effort-hours="1.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="moderate" data-status="done" data-links=""></section>
+<section data-reckon="section" data-id="s2" data-effort-hours="1.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
 <p><strong>Done when:</strong></p>
 <ul>
 <li><code>python -m scripts.rename check</code> exits 0 on the repository at head. Each old-name hit is resolved, either by the new name or by an entry in the kept-name list that states why it is kept.</li>
@@ -102,7 +102,10 @@
     <div class="r-comment-body"><p>§3 reviewed at cf01406c..25fbac898: the first push under ghcr.io/simon-mcintosh/iter-codex-graph is recorded by the receipt (byte-identical to the production receipt, outcome pushed, counts_match true at 1960198 nodes and 5357929 relationships across 86 identical labels), the registry-fetched archive was restored on all_debug node 98dci4-clu-3141 (job 1351989) and the offline check exited 0, and the same check on a truncated copy exited 1 with 373009 errors; five dimensions strong, three non-blocking findings on the fragment's own text (a 62-hex misquoted hash, an unsupported "never stopped" sentence) plus one on the missing declared figure.</p></div>
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261130T140014201502-trlnb-first-copy" data-who="reckon-build" data-when="2026-12-01T00:40:38.129Z">
-    <div class="r-comment-body"><p>The first offsite push under the renamed registry was captured as a receipt and fetched back from the tag it names; the registry-served archive was restored into a scratch Neo4j store on all_debug and its census matched the live counts taken at export, the database&#x27;s offline check exited 0 with no inconsistency, and the same check on a copy with its relationship store truncated 8 MiB exited 1 with &quot;Inconsistencies found&quot;. The live graph was not stopped or written. Evidence at docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html.</p></div>
+    <div class="r-comment-body"><p>The first offsite push under the renamed registry was captured as a receipt and fetched back from the tag it names; the registry-served archive was restored into a scratch Neo4j store on all_debug and its census matched the live counts taken at export, the database's offline check exited 0 with no inconsistency, and the same check on a copy with its relationship store truncated 8 MiB exited 1 with "Inconsistencies found". The live graph was not stopped or written. Evidence at docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html.</p></div>
+</div>
+<div class="r-comment" data-section="_top" data-id="c-s2-not-landed" data-who="reckon-build" data-when="2026-12-01T01:00:00Z">
+    <div class="r-comment-body"><p>§2 is not landed, although the ledger reads its first run, r-20261130T140011481493-trlnb-rename-check, as promoted. Its reviewed head <code>ce23df90c</code> commits a 14 MB default-tier log, 190,805 lines of collection errors caused by a skew in the shared environment, at <code>docs/evidence/fragments/the-rename-leaves-nothing-broken/default-tier-head.log</code>. Merging it would put that log into the primary branch's history permanently. The merge was refused, and the change is re-applied by a new node on current <code>main</code> without that log. The run's code is right: its focused gate is 67 passed at head against 65 at base, and its review raised no blocking finding.</p></div>
 </div>
 </section>
 </main>
