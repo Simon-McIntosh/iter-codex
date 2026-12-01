@@ -20,11 +20,11 @@ from iter_codex.definitions.physics import IDS_DOMAINS_FILE
 # IDS names whose domain was set by review, and the domain each must carry.
 # Kept as a literal table so a change to the map is visible as a change here.
 RULED_DOMAINS = {
-    "amns_data": "computational_workflow",
+    "amns_data": "data_management",
     "calorimetry": "mechanical_measurement_diagnostics",
     "charge_exchange": "spectroscopy",
-    "core_instant_changes": "core_plasma_physics",
-    "core_profiles": "core_plasma_physics",
+    "core_instant_changes": "plasma_state",
+    "core_profiles": "plasma_state",
     "distribution_sources": "fast_particles",
     "distributions": "fast_particles",
     "ece": "radiation_measurement_diagnostics",
@@ -35,8 +35,8 @@ RULED_DOMAINS = {
     "neutron_diagnostic": "neutronics",
     "pellets": "fueling",
     "plasma_initiation": "plasma_initiation",
-    "plasma_profiles": "core_plasma_physics",
-    "radiation": "core_plasma_physics",
+    "plasma_profiles": "plasma_state",
+    "radiation": "plasma_state",
     "runaway_electrons": "runaway_electrons",
     "spectrometer_mass": "spectroscopy",
     "spectrometer_uv": "spectroscopy",

@@ -18,7 +18,7 @@ class _DomainCompletingClient(RecordingGraphClient):
         super().__init__()
         self.nodes = {
             "core_profiles/classified": {
-                "physics_domain": "core_plasma_physics",
+                "physics_domain": "plasma_state",
                 "domain_source": "llm",
                 "domain_model": "classifier",
                 "domain_classified_at": "2026-06-18T00:00:00Z",
@@ -75,6 +75,6 @@ def test_path_upsert_keeps_classified_domain_and_defaults_unclassified_path() ->
 
     assert client.upsert
     assert client.nodes["core_profiles/classified"] == classified_before
-    assert client.nodes["core_profiles/unclassified"]["physics_domain"] == "transport"
+    assert client.nodes["core_profiles/unclassified"]["physics_domain"] == "plasma_state"
     for property_name in ("domain_source", "domain_model", "domain_classified_at"):
         assert f"path.{property_name} =" not in client.upsert

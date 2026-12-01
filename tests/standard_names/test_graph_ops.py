@@ -37,7 +37,7 @@ def test_graph_composition_root_has_no_transitional_forwarders() -> None:
 #: that is not a PhysicsDomain member.  These tests exercise the write path and
 #: its Cypher, so they need a valid, fitting domain rather than an IDS name.
 _DOMAIN_REPLACEMENTS = {
-    "core_profiles": "core_plasma_physics",
+    "core_profiles": "plasma_state",
     "magnetics": "magnetic_field_diagnostics",
 }
 

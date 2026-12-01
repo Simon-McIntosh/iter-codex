@@ -52,8 +52,8 @@ path, choose the one earliest in the domain precedence below.
 ## Classification Heuristics (priority order)
 
 1. **Path structure** is the strongest signal — e.g. `equilibrium/time_slice/boundary/*` → `equilibrium`, `nbi/unit/power_launched` → `auxiliary_heating`
-2. **Units constrain domains** — W → heating, T → magnetics, m⁻³ → density (`core_plasma_physics`), Pa → equilibrium/transport
-3. **Classify by what the quantity *is*, not by the parent that carries it** — a kinetic profile of the core plasma, such as `temperature` under `core_profiles/profiles_1d/electrons`, belongs to `core_plasma_physics`; a flux, diffusivity or confinement time belongs to `transport`; `temperature` under `wall/description_2d` belongs to `plasma_wall_interactions`
+2. **Units constrain domains** — W → heating, T → magnetics, m⁻³ → density (`plasma_state`), Pa → equilibrium/transport
+3. **Classify by what the quantity *is*, not by the parent that carries it** — a kinetic profile of the core plasma, such as `temperature` under `core_profiles/profiles_1d/electrons`, belongs to `plasma_state`; a flux, diffusivity or confinement time belongs to `transport`; `temperature` under `wall/description_2d` belongs to `plasma_wall_interactions`
 4. **Sibling coherence** — paths at the same structural level usually share a domain
 5. **IDS name is informational, NOT the decision driver** — many IDSs span multiple domains; classify by what the path *measures*, not where it lives
 

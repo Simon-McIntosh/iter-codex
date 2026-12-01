@@ -397,7 +397,7 @@ class TestRoundTripByteStability:
                 "description": "Temperature profile",
                 "documentation": "A temperature measurement.",
                 "unit": "eV",
-                "physics_domain": "core_plasma_physics",
+                "physics_domain": "plasma_state",
                 "links": [],
             },
         ]
@@ -449,7 +449,7 @@ class TestRoundTripIdempotence:
                 "description": "Electron temperature",
                 "documentation": "Te from Thomson scattering.",
                 "unit": "eV",
-                "physics_domain": "core_plasma_physics",
+                "physics_domain": "plasma_state",
                 "links": ["name:ion_temperature"],
                 "constraints": ["T_e > 0"],
                 "validity_domain": "core plasma",
@@ -581,7 +581,7 @@ class TestCheckCatalogListRoot:
 
         # The reviewable entry no longer carries physics_domain; the manifest
         # sidecar's per-name mapping supplies it before model validation.
-        manifest = {"names": {"temperature": {"physics_domain": "core_plasma_physics"}}}
+        manifest = {"names": {"temperature": {"physics_domain": "plasma_state"}}}
         (catalog_dir / "catalog.yml").write_text(yaml.safe_dump(manifest))
 
         from iter_codex.standard_names.catalog_import import check_catalog
@@ -615,16 +615,16 @@ class TestEdgeModelVersionGuard:
         staging.mkdir()
         sn_dir = staging / "standard_names"
         sn_dir.mkdir()
-        (sn_dir / "core_plasma_physics.yml").write_text(
+        (sn_dir / "plasma_state.yml").write_text(
             yaml.safe_dump([_stage_entry("electron_temperature")])
         )
 
         _stage_manifest(
             staging,
             "electron_temperature",
-            "core_plasma_physics",
+            "plasma_state",
             export_scope="full",
-            domains_included=["core_plasma_physics"],
+            domains_included=["plasma_state"],
             edge_model_version="v0",
         )
 
@@ -650,15 +650,15 @@ class TestEdgeModelVersionGuard:
         staging.mkdir()
         sn_dir = staging / "standard_names"
         sn_dir.mkdir()
-        (sn_dir / "core_plasma_physics.yml").write_text(
+        (sn_dir / "plasma_state.yml").write_text(
             yaml.safe_dump([_stage_entry("electron_temperature")])
         )
         _stage_manifest(
             staging,
             "electron_temperature",
-            "core_plasma_physics",
+            "plasma_state",
             export_scope="full",
-            domains_included=["core_plasma_physics"],
+            domains_included=["plasma_state"],
             edge_model_version="v0",
         )
 

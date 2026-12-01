@@ -13,7 +13,7 @@
     },
     "domains": [
       "equilibrium",
-      "core_plasma_physics",
+      "plasma_state",
       "magnetic_field_diagnostics",
       "transport",
       "waves",
@@ -81,7 +81,7 @@
     },
     {
       "dd_path": "core_profiles/profiles_1d/electrons/temperature",
-      "physics_domain": "core_plasma_physics",
+      "physics_domain": "plasma_state",
       "expected_name": "electron_temperature",
       "expected_unit": "eV",
       "source": "isn_catalog",
@@ -89,7 +89,7 @@
     },
     {
       "dd_path": "core_profiles/profiles_1d/electrons/density",
-      "physics_domain": "core_plasma_physics",
+      "physics_domain": "plasma_state",
       "expected_name": "electron_density",
       "expected_unit": "m^-3",
       "source": "isn_catalog",
@@ -97,7 +97,7 @@
     },
     {
       "dd_path": "core_profiles/profiles_1d/electrons/pressure",
-      "physics_domain": "core_plasma_physics",
+      "physics_domain": "plasma_state",
       "expected_name": "electron_pressure",
       "expected_unit": "Pa",
       "source": "isn_catalog",
@@ -105,7 +105,7 @@
     },
     {
       "dd_path": "core_profiles/profiles_1d/ion/temperature",
-      "physics_domain": "core_plasma_physics",
+      "physics_domain": "plasma_state",
       "expected_name": "ion_temperature",
       "expected_unit": "eV",
       "source": "isn_catalog",
@@ -465,7 +465,7 @@
     {
       "candidate_name": "ion_cumulative_ionization_potential_at_ion_state",
       "dd_path": "core_profiles/profiles_2d/ion/state/ionisation_potential",
-      "physics_domain": "core_plasma_physics",
+      "physics_domain": "plasma_state",
       "anti_pattern_category": "wrong_transformation",
       "rejection_reason": "'cumulative_' prefix misuse — DD '_inside' quantities must use suffix 'inside_flux_surface' after the quantity, not a 'cumulative_' prefix on the base."
     },
@@ -479,14 +479,14 @@
     {
       "candidate_name": "electron_temperature_ev",
       "dd_path": "core_profiles/profiles_1d/electrons/temperature",
-      "physics_domain": "core_plasma_physics",
+      "physics_domain": "plasma_state",
       "anti_pattern_category": "llm_supplied_unit",
       "rejection_reason": "Unit suffix in name — unit is authoritative from HAS_UNIT and must never appear in SN id."
     },
     {
       "candidate_name": "t_e",
       "dd_path": "core_profiles/profiles_1d/electrons/temperature",
-      "physics_domain": "core_plasma_physics",
+      "physics_domain": "plasma_state",
       "anti_pattern_category": "symbol_leakage",
       "rejection_reason": "Symbol/abbreviation — SN must use descriptive snake_case controlled vocabulary."
     },
@@ -500,21 +500,21 @@
     {
       "candidate_name": "te",
       "dd_path": "core_profiles/profiles_1d/electrons/temperature",
-      "physics_domain": "core_plasma_physics",
+      "physics_domain": "plasma_state",
       "anti_pattern_category": "symbol_leakage",
       "rejection_reason": "Symbol 'te' lifts the variable shorthand; SN must be the descriptive electron_temperature."
     },
     {
       "candidate_name": "ne",
       "dd_path": "core_profiles/profiles_1d/electrons/density",
-      "physics_domain": "core_plasma_physics",
+      "physics_domain": "plasma_state",
       "anti_pattern_category": "symbol_leakage",
       "rejection_reason": "Symbol 'ne' for electron density; SN must be electron_density."
     },
     {
       "candidate_name": "electron_density_per_cubic_metre",
       "dd_path": "core_profiles/profiles_1d/electrons/density",
-      "physics_domain": "core_plasma_physics",
+      "physics_domain": "plasma_state",
       "anti_pattern_category": "llm_supplied_unit",
       "rejection_reason": "Unit 'per_cubic_metre' baked into the name; units are authoritative from HAS_UNIT and must never appear."
     },
@@ -563,7 +563,7 @@
     {
       "candidate_name": "electron_temperature",
       "dd_path": "core_profiles/profiles_1d/ion/temperature",
-      "physics_domain": "core_plasma_physics",
+      "physics_domain": "plasma_state",
       "anti_pattern_category": "wrong_identity",
       "rejection_reason": "Wrong species: the DD path is ion temperature, but the name says electron — identity mismatch."
     },
@@ -577,7 +577,7 @@
     {
       "candidate_name": "thomson_scattering_electron_temperature",
       "dd_path": "core_profiles/profiles_1d/electrons/temperature",
-      "physics_domain": "core_plasma_physics",
+      "physics_domain": "plasma_state",
       "anti_pattern_category": "measurement_method",
       "rejection_reason": "Measurement method 'thomson_scattering' embedded in the name; SN must be method-agnostic electron_temperature."
     }

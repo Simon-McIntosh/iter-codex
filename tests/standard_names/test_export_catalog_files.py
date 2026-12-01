@@ -57,7 +57,7 @@ def _catalog_manifest(
         name: {
             "kind": "scalar",
             "status": "draft",
-            "physics_domain": "core_plasma_physics",
+            "physics_domain": "plasma_state",
             "links": [],
             **({"sources": sources} if sources is not None else {}),
         }
@@ -157,7 +157,7 @@ class TestEmittedFilesCarryEntriesOnly:
     def test_fresh_export_file_has_no_comment_line(self, tmp_path: Path) -> None:
         _write_domain_yaml(
             tmp_path,
-            "core_plasma_physics",
+            "plasma_state",
             [_entry("electron_temperature"), _entry("ion_temperature")],
         )
         files = _emitted_files(tmp_path)
@@ -172,10 +172,10 @@ class TestEmittedFilesCarryEntriesOnly:
         approved_root = tmp_path / "approved"
         staging_root = tmp_path / "staging"
         _write_domain_yaml(
-            approved_root, "core_plasma_physics", [_entry("electron_temperature")]
+            approved_root, "plasma_state", [_entry("electron_temperature")]
         )
         _write_domain_yaml(
-            staging_root, "core_plasma_physics", [_entry("ion_temperature")]
+            staging_root, "plasma_state", [_entry("ion_temperature")]
         )
 
         assemble_review_catalog(
@@ -197,10 +197,10 @@ class TestEmittedFilesCarryEntriesOnly:
         approved_root = tmp_path / "approved"
         staging_root = tmp_path / "staging"
         _write_domain_yaml(
-            approved_root, "core_plasma_physics", [_entry("electron_temperature")]
+            approved_root, "plasma_state", [_entry("electron_temperature")]
         )
         _write_domain_yaml(
-            staging_root, "core_plasma_physics", [_entry("ion_temperature")]
+            staging_root, "plasma_state", [_entry("ion_temperature")]
         )
 
         assemble_review_catalog(
@@ -212,7 +212,7 @@ class TestEmittedFilesCarryEntriesOnly:
         import yaml
 
         entries = yaml.safe_load(
-            (staging_root / "standard_names" / "core_plasma_physics.yml").read_text(
+            (staging_root / "standard_names" / "plasma_state.yml").read_text(
                 encoding="utf-8"
             )
         )

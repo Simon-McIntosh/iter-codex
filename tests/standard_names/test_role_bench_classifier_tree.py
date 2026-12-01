@@ -20,7 +20,7 @@ from iter_codex.standard_names.benchmark_roles import run_classifier_bench
 GOLD = [
     {
         "path": "core_profiles/profiles_1d/electrons/temperature",
-        "expected_domain": "core_plasma_physics",
+        "expected_domain": "plasma_state",
     },
     {
         "path": "equilibrium/time_slice/global_quantities/ip",

@@ -62,7 +62,7 @@ def _fake_batch(payload: Any) -> Any:
     return decide
 
 
-IDS_MAP = {"equilibrium": "equilibrium", "core_profiles": "core_plasma_physics"}
+IDS_MAP = {"equilibrium": "equilibrium", "core_profiles": "plasma_state"}
 
 
 def test_candidate_domains_carry_umbrella_and_general() -> None:
@@ -70,9 +70,29 @@ def test_candidate_domains_carry_umbrella_and_general() -> None:
     sources = {"dd:equilibrium/time_slice/profiles_1d/psi": "equilibrium"}
     found = dd.candidate_domains(sources, IDS_MAP)
     assert "equilibrium" in found
-    assert "core_plasma_physics" in found  # the core_physics band umbrella
-    assert found[-1] == "general"
-    assert dd.band_umbrella("equilibrium") == "core_plasma_physics"
+    assert "plasma_state" in found  # the core_physics band umbrella
+    assert "general" in found
+    assert dd.band_umbrella("equilibrium") == "plasma_state"
+
+
+def test_a_band_without_an_umbrella_offers_no_first_stage_option() -> None:
+    """The diagnostics band covers no domain with an umbrella, so it offers none.
+
+    A diagnostic domain is reached only through its own scope, so no
+    first-stage widened option names one domain as covering the rest of the
+    band, and no option falls outside the vocabulary.
+    """
+    from iter_codex.core.physics_domain import PhysicsDomain
+
+    assert dd.band_umbrella("spectroscopy") is None
+    assert dd.band_umbrella("neutronics") is None
+    options = dd.domain_bands()
+    assert "spectroscopy" not in options and "neutronics" not in options
+    assert set(options) <= {member.value for member in PhysicsDomain}
+    for umbrella in options:
+        assert umbrella in dd.band_domains(umbrella), (
+            f"{umbrella} is offered as a band's umbrella but is not in that band"
+        )
 
 
 def test_question_carries_each_options_scope_text() -> None:
@@ -208,7 +228,7 @@ def test_writer_sets_the_three_together_on_a_disposable_graph(graph: Any) -> Non
                                  source_domains: null})
         CREATE (src:StandardNameSource {id: 'src:1'})
         CREATE (dd:IMASNode {id: 'dd:core_profiles/profiles_1d/electrons/temperature',
-                             physics_domain: 'core_plasma_physics'})
+                             physics_domain: 'plasma_state'})
         CREATE (stale:PhysicsDomain {id: 'general'})
         CREATE (src)-[:PRODUCED_NAME]->(sn)
         CREATE (src)-[:FROM_DD_PATH]->(dd)
@@ -217,15 +237,15 @@ def test_writer_sets_the_three_together_on_a_disposable_graph(graph: Any) -> Non
     )
     decision = dd.DomainDecision(
         name="electron_temperature",
-        candidates=("core_plasma_physics", "general"),
-        choice="core_plasma_physics",
+        candidates=("plasma_state", "general"),
+        choice="plasma_state",
         probability=0.97,
         model="test-model",
         decided_at="2026-10-20T00:00:00+00:00",
     )
     written = dd.write_name_domain(graph, "sn:e_temp", decision)
-    assert written.physics_domain == "core_plasma_physics"
-    assert set(written.source_domains) == {"core_plasma_physics"}
+    assert written.physics_domain == "plasma_state"
+    assert set(written.source_domains) == {"plasma_state"}
 
     rows = graph.query(
         """
@@ -240,10 +260,10 @@ def test_writer_sets_the_three_together_on_a_disposable_graph(graph: Any) -> Non
     )
     assert len(rows) == 1, "the fixture name must still be in the graph"
     row = rows[0]
-    assert row["physics_domain"] == "core_plasma_physics"
-    assert set(row["source_domains"]) == {"core_plasma_physics"}
-    assert set(row["edge_domains"]) == {"core_plasma_physics"}, (
+    assert row["physics_domain"] == "plasma_state"
+    assert set(row["source_domains"]) == {"plasma_state"}
+    assert set(row["edge_domains"]) == {"plasma_state"}, (
         "the stale general edge must be rewritten to source_domains"
     )
-    assert row["choice"] == "core_plasma_physics"
+    assert row["choice"] == "plasma_state"
     assert row["probability"] == pytest.approx(0.97)

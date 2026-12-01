@@ -133,7 +133,7 @@ def test_generation_and_refinement_prompts_enforce_normative_boundary() -> None:
                 "name": "thermal_plasma_energy",
                 "unit": "J",
                 "kind": "scalar",
-                "physics_domain": "core_plasma_physics",
+                "physics_domain": "plasma_state",
             },
             "nearby_existing_names": [],
         },

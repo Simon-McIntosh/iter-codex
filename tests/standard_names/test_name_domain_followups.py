@@ -93,7 +93,7 @@ def test_several_source_domains_stay_unset_and_undecided(
     with GraphClient() as gc:
         plant_name_with_dd_source(gc, sn_id, "dd:multi/one", dd_domain="equilibrium")
         plant_name_with_dd_source(
-            gc, sn_id, "dd:multi/two", dd_domain="core_plasma_physics"
+            gc, sn_id, "dd:multi/two", dd_domain="plasma_state"
         )
         write_standard_names(
             [
@@ -108,7 +108,7 @@ def test_several_source_domains_stay_unset_and_undecided(
         )
         settled = domain_state(gc, sn_id)
 
-    expected = {"equilibrium", "core_plasma_physics"}
+    expected = {"equilibrium", "plasma_state"}
     assert settled["physics_domain"] is None, (
         "several source domains were collapsed onto one; the choice that "
         "settles the ambiguity was never made"
@@ -130,7 +130,7 @@ def test_an_undecided_stored_decision_keeps_its_candidates(
     )
 
     sn_id = "electron_temperature"
-    candidates = ["equilibrium", "core_plasma_physics", "general"]
+    candidates = ["equilibrium", "plasma_state", "general"]
     with GraphClient() as gc:
         plant_name_with_dd_source(gc, sn_id, "dd:followups/candidates")
         gc.query(

@@ -1222,7 +1222,7 @@ class TestGoldSet:
         # Use the same domains discovered from gold set (avoids import dependency)
         known_domains = {
             "auxiliary_heating",
-            "computational_workflow",
+            "data_management",
             "data_management",
             "divertor_physics",
             "edge_plasma_physics",
@@ -1398,7 +1398,7 @@ class TestPathDomainOverride:
     """Deterministic path → domain overrides guard known LLM mis-assignments."""
 
     def test_gyrocenter_orbit_frequency_pins_transport(self):
-        # These were mis-classified as computational_workflow by the tier-1 LLM,
+        # These were mis-classified as data_management by the tier-1 LLM,
         # overriding the correct distributions→transport IDS default.
         assert (
             apply_path_domain_override(
@@ -1450,7 +1450,7 @@ class TestPathDomainOverride:
         llm_result = DomainBatchResult(
             classifications=[
                 DomainClassification(
-                    path_index=1, physics_domain="computational_workflow"
+                    path_index=1, physics_domain="data_management"
                 ),
                 DomainClassification(path_index=2, physics_domain="equilibrium"),
             ]
@@ -1469,7 +1469,7 @@ class TestPathDomainOverride:
                 batch,
                 model="test-model",
                 service="test",
-                valid_domains={"computational_workflow", "equilibrium", "transport"},
+                valid_domains={"data_management", "equilibrium", "transport"},
             )
         by_id = {r["id"]: r for r in results}
         overridden = by_id["distributions/distribution/ggd/orbit_frequency_pol/values"]
