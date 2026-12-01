@@ -1,0 +1,62 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/cli/discover/common.py:236",
+    "iter_codex/cli/discover/sequence.py:1007",
+    "iter_codex/cli/imas_dd.py:1225",
+    "iter_codex/cli/map.py:737",
+    "iter_codex/standard_names/cascade.py:413",
+    "iter_codex/standard_names/context_receipt.py:845",
+    "iter_codex/llm/server.py:3807"
+  ],
+  "completed_at": "2026-12-01T10:06:51.988Z",
+  "dispatched_at": "2026-12-01T09:59:45Z",
+  "findings": [
+    {
+      "file": "iter_codex/cli/logging.py",
+      "line": 146,
+      "severity": "non-blocking",
+      "text": "The repair is a product-code fallback in writable_log_dir, while the plan's section-2 done_when scopes each cleared id's change to 'the test, or in the gate setup' and states product defects are not fixed in this section; it does turn the fenced gate green and is coherent, but it widens the section and changes CLI logging behaviour in every environment where home is unwritable."
+    },
+    {
+      "file": "tests/standard_names/test_cli_logging_read_only.py",
+      "line": 82,
+      "severity": "non-blocking",
+      "text": "test_an_existing_directory_without_write_permission_is_also_avoided skips itself whenever the process writes through mode bits (the gate arm runs as root in a user namespace), so the existing-but-unwritable branch of _is_writable has no executing unit assertion in the gate; the read-only-mount branch is covered only by the suite arms."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read commit by commit from 11274c2f to 6aa3bd7b: 417fe249c fixes the logging resolver, 6b0a8beb9 hardens the test to exercise the fallback anywhere, three commits record the arm logs, and three record the fragment and its figures.",
+    "done_when": "The done_when asks for a base and head arm under the same reconstructed conditions, logged at suite-base.log and suite-head.log; both logs exist with the fence proof, 99 failed at base and 0 failed at head, and the fragment states the product-defect list is empty.",
+    "goal": "The node goal in node.json is to clear the ids section 1 assigned to sandbox/measurement-tree artefacts and list product defects for the lead; iter_codex/cli/logging.py:153 implements the fallback and the fragment states no product defect, matching section 1's all-sandbox attribution.",
+    "manifest": "The reviewed manifest records status complete, the head-arm suite result as 9060 passed/0 failed with EXIT=0, the base arm as 99 failed, and the negative control as 3 failed/1 passed at the base revision.",
+    "write_paths": "The declared write paths name only the evidence fragment and the figure directory, but the landed diff also changes four source modules, a test file and three evidence logs."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_cli_logging_read_only.py:53 asserts a real 'sn approve' run exits 0 and its log lands in the named fallback; the committed negative control at the base revision (read-only-home-negative-control.log) shows the same test failing with NotADirectoryError, so reverting get_log_dir reddens it.",
+    "evidence": "docs/evidence/fragments/the-shared-suite-failures-are-explained/suite-base.log:1902 carries its own summary line '= 99 failed, 8958 passed' then EXIT=1 and suite-head.log:1179 carries '== 9060 passed, 12 skipped' then EXIT=0, both with fence-proof header lines.",
+    "fit": "iter_codex/cli/logging.py:113-174 follows the module's existing resolver idiom with private helpers and a public writer/reader pair, and the added names are mechanism descriptions with no plan or version identifiers.",
+    "goal_fidelity": "iter_codex/cli/logging.py:146 makes an unwritable home log directory fall back to a temp location, and the head arm log records 9060 passed / 0 failed against the base arm's 99 failed, so all 99 sandbox-artefact ids are cleared and the fragment lists no product defect because section 1 assigned none.",
+    "reuse": "The capability is log-directory resolution, owned by iter_codex/cli/logging.py; the change extends that owner and routes cascade.py:413, context_receipt.py:845 and llm/server.py:3811 through it, and a search for an existing writable-directory fallback found none.",
+    "scope_discipline": "The diff changes nine paths outside the two declared (the fragment and the figure directory), including iter_codex/cli/logging.py and a new test file; the section's done_when requires a change that turns the next landing's gate green, but places it in 'the test, or in the gate setup', whereas this node changed product code."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: node.json's goal is to clear the ids section 1 assigned to sandbox/measurement-tree artefacts and list product defects; iter_codex/cli/logging.py:153 implements the fallback and the fragment reports no product defect, matching section 1's all-sandbox attribution.\nVERDICT done_when: the done_when asks for base and head arms under the same reconstructed conditions; the two logs at docs/evidence/fragments/the-shared-suite-failures-are-explained/ carry the fence proof, 99 failed at base and 0 failed at head.\nVERDICT write_paths: the declared paths are the evidence fragment and the figure directory; the diff also changes four source modules, a test file and three evidence logs, which the section's need implies but the declaration did not name.\nVERDICT manifest: the manifest records complete status, the head-arm suite result as 9060 passed/0 failed with EXIT=0, the base arm as 99 failed, and the negative control as 3 failed/1 passed at the base revision.\nVERDICT diff: read commit by commit from 11274c2f to 6aa3bd7b; 417fe249c fixes the resolver, 6b0a8beb9 hardens the test, and the remaining commits record the arm logs and the fragment.\nCALL_SITES: iter_codex/cli/discover/common.py:236, iter_codex/cli/discover/sequence.py:1007, iter_codex/cli/imas_dd.py:1225, iter_codex/cli/map.py:737, iter_codex/standard_names/cascade.py:413, iter_codex/standard_names/context_receipt.py:845, iter_codex/llm/server.py:3807\nSCORE goal_fidelity: 18\nSCORE evidence: 17\nSCORE scope_discipline: 13\nSCORE durability: 18\nSCORE fit: 17\nSCORE reuse: 20\n",
+  "review_run_id": "r-20261201T095855179073-review-of-the-shared-suite-failures-are-explained-s2-6aa3bd7b9780",
+  "reviewed_base_sha": "11274c2f70e2560db450afd7000f9b3cc3f88f82",
+  "reviewed_head_sha": "6aa3bd7b9780137d25ec5df91e318dfe81a08b39",
+  "reviewed_run_id": "r-20261201T033259244947-the-shared-suite-failures-are-explained-s2",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T10:07:08.718985+00:00",
+  "total": 103
+}
