@@ -1,0 +1,32 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T05:23:25.548Z",
+  "dispatched_at": "2026-12-01T05:09:28Z",
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s4/agreement.py",
+      "line": 63,
+      "severity": "non-blocking",
+      "summary": "The inter-panel gap is too narrow for the two longest category labels. Measured on the rendered PNG, the labels 'hand edge case, reader conforms' and 'hand conforms, reader edge case' begin at x 483, which is 54 px inside the left panel's plotting extent (its x-axis line ends at x 537), because subplots_adjust(... wspace=0.62) leaves less room than the 407 px these labels need. Nothing is obscured: those two rows are empty in the left panel, the left panel's only ink on its 'agreement' row stops at x 480, and the labels read cleanly, so a reader can still take the figure in. A wider inter-panel gap, or shorter category wording, would keep the labels inside the right panel and remove the visual ambiguity about which panel they annotate."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261201T050816200344-review-of-names-follow-the-rules-s4-3904026f8d54-figure",
+  "reviewed_base_sha": "031de978c56a4c152af93ee27477c36909231318",
+  "reviewed_head_sha": "3904026f8d54b45d897ab6424cf0d98781706450",
+  "reviewed_run_id": "r-20261130T143148101216-names-follow-the-rules-s4",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes: all text is #52514e, measured at 7.94:1 against the white background, well above the 4.5:1 floor; the bars are #2878a5 at 4.86:1, above both the 3:1 non-text floor and the 4.5:1 text floor even though the added value labels sit on white beside them.",
+    "data_ink": "passes: one coloured point with its interval and four solid bars carry the visual weight; the left panel's plotting area is otherwise empty rather than decorated, and no mark is drawn without carrying a value.",
+    "decoration": "passes: white background, no gridlines, no gradients or fills, top and right spines removed on both axes; the only non-data marks are the axis lines, ticks and their labels.",
+    "label_collision": "passes: no label is clipped, no label overlaps another label, and no label overlaps data - the two longest category labels end 37 px short of the left panel's error bar, which sits above them on the 'agreement' row; two labels do begin left of the left panel's right edge (x 483 against the axes ending at x 537), but they run over empty plotting space, recorded below as a non-blocking layout finding rather than a collision.",
+    "legibility": "passes: at 1399x720 every label reads at a glance - the 'agreement' tick and the 78/100 estimate with its Wilson interval at 14 pt, four category labels in full, four value labels (17, 2, 2, 1), and both axis labels ('names of 100', 'names'); all ink sits inside x 35-1358 and y 85-695, so nothing is clipped at a canvas edge.",
+    "table_form": "passes: the left panel is a single estimate with a confidence interval and the right panel is a four-category count bar chart on a continuous axis; both encode magnitude as position, which a table would not show at a glance, and the per-name detail the reader needs is carried by the disagreements table beside the figure."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T05:24:33.884132+00:00",
+  "total": null
+}
