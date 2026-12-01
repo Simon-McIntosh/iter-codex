@@ -21,12 +21,12 @@
 <meta name="plan-tags" content="testing">
 <meta name="plan-informs" content="names-follow-the-rules">
 <meta name="plan-supersedes" content="cli-logs-survive-a-read-only-home">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;the-shared-suite-failures-are-explained#s1&quot;]}">
 <title>The Shared Suite Failures Are Explained | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="18">
+<meta name="plan-version" content="19">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -47,7 +47,7 @@
 </ul>
 
 <h2 id="s2">The artefact failures are cleared, and product defects are listed for the lead</h2>
-<section data-reckon="section" data-id="s2" data-effort-hours="2.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<section data-reckon="section" data-id="s2" data-effort-hours="2.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="moderate" data-status="done" data-links=""></section>
 <p><strong>Done when:</strong></p>
 <ul>
 <li>Every id §1 assigns to a sandbox or measurement-tree artefact, or to a stale test, passes at head in a gate run under the same reconstructed worker conditions as §1's base arm, read-only <code>/tmp</code> included, and fails at base under those conditions. The head arm keeps every base condition except the one factor the repair changes, and names it. Where the repair is to run gates from a real worktree instead of an archive extraction, the base arm is run again from a real worktree too, so the comparison changes only that factor. For each, the change is in the test, or in the gate setup that later landings' gates use, so the next landing's gate no longer shows the id; a change confined to this section's own measuring arms does not count. No change weakens what a test asserts. Where a stale test's assertion is re-pinned, the evidence names the commit that moved the behaviour it pins.</li>
@@ -106,7 +106,10 @@
     <div class="r-comment-body"><p>Independent review of the-shared-suite-failures-are-explained-s2 at base 11274c2f70e2 head 6aa3bd7b9780: six dimensions scored (goal_fidelity 18, evidence 17, scope_discipline 13, durability 18, fit 17, reuse 20), added_failure_count 0, and two non-blocking findings (the repair is a product change rather than the test-or-gate change the done-when names; the unwritable-directory unit case skips in the gate).</p></div>
 </div>
 <div class="r-comment" data-section="s2" data-id="c-run-r-20261201T033259244947-the-shared-suite-failures-are-explained-s2" data-who="reckon-build" data-when="2026-12-01T09:58:47.964Z">
-    <div class="r-comment-body"><p>The command-line logging path separates writing from resolving: get_log_dir() falls back to a location under TMPDIR and names it once on standard error when the home log directory refuses writes, resolve_log_dir() serves the log readers without creating anything, and cascade.py, context_receipt.py and llm/server.py route through it while the tunnel&#x27;s autossh log is exempt and unchanged; under the fence-reconstructed gate the whole tests/standard_names directory goes from 99 failed, 8958 passed (EXIT=1) at base to 9060 passed, 0 failed (EXIT=0) at head, clearing all 99 sandbox artefacts, and no product defects are reported because §1 assigned none.</p></div>
+    <div class="r-comment-body"><p>The command-line logging path separates writing from resolving: get_log_dir() falls back to a location under TMPDIR and names it once on standard error when the home log directory refuses writes, resolve_log_dir() serves the log readers without creating anything, and cascade.py, context_receipt.py and llm/server.py route through it while the tunnel's autossh log is exempt and unchanged; under the fence-reconstructed gate the whole tests/standard_names directory goes from 99 failed, 8958 passed (EXIT=1) at base to 9060 passed, 0 failed (EXIT=0) at head, clearing all 99 sandbox artefacts, and no product defects are reported because §1 assigned none.</p></div>
+</div>
+<div class="r-comment" data-section="s2" data-id="c-close-s2" data-who="reckon-build" data-when="2026-12-01T10:27:05.235047+00:00">
+    <div class="r-comment-body"><p>Landed r-20261201T033259244947-the-shared-suite-failures-are-explained-s2 on the measured suite pair; <a href="/imas-codex/evidence/archive/the-shared-suite-failures-are-explained-landed.html#the-shared-suite-failures-are-explained-s2">evidence</a></p></div>
 </div>
 </section>
 </main>
