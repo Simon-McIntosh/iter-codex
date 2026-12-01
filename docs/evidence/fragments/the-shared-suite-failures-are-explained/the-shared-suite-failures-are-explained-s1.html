@@ -22,6 +22,16 @@ only <code>~/.local/share/iter-codex/logs</code> mounted writable, the suite is
 the 99: a writable <code>/tmp</code> clears none, and a <code>git archive</code> measurement tree
 clears none.</p>
 
+<h2 id="the-shared-suite-failures-are-explained-s1-measured">What the two bounding arms measured</h2>
+<p>Both arms ran <code>tests/standard_names/</code> at <code>d4d6491d49c872d2fc0923f4c60686ed5231edff</code>,
+each as its own <code>all_debug</code> job, under the reconstructed fence. The base arm prints
+<code>99 failed, 8958 passed, 11 skipped, 578 deselected, 44 warnings in 894.35s (0:14:54)</code>
+at <code>d4d6491d4</code>; the gate arm, with only the CLI log directory writable under an otherwise
+read-only home, prints <code>9057 passed, 11 skipped, 578 deselected, 44 warnings in 916.06s (0:15:16)</code>
+at <code>d4d6491d4</code>. The negative control is the writable-<code>/tmp</code> arm, which
+clears none of the 99 and prints <code>100 failed, 8957 passed, 11 skipped, 578 deselected, 44 warnings in 940.18s (0:16:53)</code>
+at <code>d4d6491d4</code>.</p>
+
 <h2 id="the-shared-suite-failures-are-explained-s1-environment">The shared environment cannot collect this tree</h2>
 <p>From both the main checkout and a worktree, default-tier collection aborts identically with
 <code>EXIT=2</code>, 17899 of 19055 collected and the same 19 collection errors. The shared

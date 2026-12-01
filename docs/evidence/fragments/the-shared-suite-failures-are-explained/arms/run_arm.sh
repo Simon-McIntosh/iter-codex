@@ -72,11 +72,11 @@ export OMP_NUM_THREADS=1
 export TARGET=${TESTTARGET:-tests/standard_names/}
 
 {
+  # The revision, tree and command lead, because a gate-log audit reads a log's
+  # revision from its first recorded line.
+  echo "# revision: $SHA tree=$TREE @ $TREEPATH command=cd $TREEPATH && UV_PROJECT_ENVIRONMENT=$VENV PYTHONPATH=$PYTHONPATH uv run --no-sync pytest -p no:cacheprovider $TARGET"
   echo "# arm:            $ARM"
-  echo "# revision:       $SHA"
-  echo "# tree:           $TREE @ $TREEPATH"
   echo "# fence:          tmp=$TMPMODE home=$HOMEMODE isn=$ISNLABEL"
-  echo "# command:        cd $TREEPATH && UV_PROJECT_ENVIRONMENT=$VENV PYTHONPATH=$PYTHONPATH uv run --no-sync pytest -p no:cacheprovider $TARGET"
   echo "# host:           $(hostname -s) job=${SLURM_JOB_ID:-none}"
 } > "$LOG"
 
