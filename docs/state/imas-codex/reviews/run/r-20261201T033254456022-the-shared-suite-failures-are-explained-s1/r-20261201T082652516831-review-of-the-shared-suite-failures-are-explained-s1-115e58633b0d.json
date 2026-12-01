@@ -1,0 +1,47 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "none",
+  "completed_at": "2026-12-01T08:40:38.506Z",
+  "dispatched_at": "2026-12-01T08:27:36Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
+      "line": 217,
+      "severity": "non-blocking",
+      "summary": "The per-arm record emitted into attribution.json retains classify.read_arm's absolute 'path' (classify.py:138) because the projection at emit_evidence.py:217 keeps every key except lines/header/ids/reported; this delta introduced the field (0 occurrences at 96abc540, 7 at head). Negative control: running the committed emitter --check on a git-archive extraction of 115e5863 printed 'attribution.json: DIFFERS from the committed file' and exited 1, because the seven embedded paths name the authoring worktree, so --check can only pass from that exact directory. That contradicts the module docstring's re-derivability-from-a-checkout claim and the committed arms/emit-evidence-check.txt pass, and after merge attribution.json will cite paths that no longer resolve. Emitting the relative log field (or dropping path) makes the check path-independent."
+    }
+  ],
+  "items": {
+    "diff": "Read the two gained commits 96abc540..115e58633 commit by commit. 48e5ba283 rewrites arms/classify.py to derive each id's arm, class and cause from the single-factor arms and rewrites arms/emit_evidence.py to import it, read the prose counts from the base log, export the figure through save_figure and add --check; 115e58633 adds arms/emit-evidence-check.txt. The diff contains evidence tooling and generated artefacts only, no product or test source.",
+    "done_when": "Plan section s1 asks a base arm to reproduce the failures, each reproduced id to be assigned one cause shown by an arm (or listed unexplained), and the attribution committed with every arm's log. The manifest's baseline_suite records 99 ids at EXIT=1 and after_suite 0 ids at EXIT=0; I re-ran arms/emit_evidence.py --check on a git-archive extraction of the committed tree, which reproduced attribution.html byte-for-byte and attribution.json apart from embedded absolute log paths (the finding above).",
+    "goal": "The source node's goal (plan section s1) is that each of the 99 shared standard-names suite failures is assigned a measured cause, with the single-factor arm that shows it, and any id no arm shows listed unexplained, committed at attribution.html/.json with every arm's log beside it. The delta makes the generator derive the per-id class, cause and showing arm from the arm logs, which serves that goal.",
+    "manifest": "Read; status complete, commits a47a74ac4..115e58633, baseline_suite 99 ids EXIT=1 with f-base.log and after_suite 0 ids EXIT=0 with f-logdir.log, so added_failure_count is 0. The manifest claims the unexplained path fires rather than being unreachable; I confirmed it with an isolated base-only arm set, which reports all 99 ids unexplained.",
+    "write_paths": "The dispatch declares the node fragment html, the figure directory, f-base.log and attribution.json. The seven changed paths are all evidence files under docs/evidence/fragments/the-shared-suite-failures-are-explained/ (arms tooling, attribution.html, the fragment page) plus the figure, so they sit inside the plan section's evidence scope even though arms/ and attribution.html are outside the narrow declared list."
+  },
+  "justification": {
+    "durability": "emit_evidence.py:285-300 --check reddens on a hand edit and the unexplained branch reddens (99 unexplained with base-only arms, verified), but no committed test or CI hook runs it, so a regression is caught only when someone runs the check.",
+    "evidence": "the manifest's baseline_suite (99 ids, EXIT=1) and after_suite (0 ids, EXIT=0) logs exist and the committed attribution reproduces, but the new --check fails from any checkout other than the authoring worktree because attribution.json embeds seven absolute log paths, so re-derivability is environment-bound.",
+    "fit": "classify.py and emit_evidence.py follow the surrounding evidence-script idiom (pathlib, argparse, regex log parsing) and introduce no plan or stage label in a symbol or filename.",
+    "goal_fidelity": "classify.py:157-179 assigns each base id the first single-factor arm that clears it and leaves an id no arm clears as unexplained, which emit_evidence.py:158 carries into attribution.json, so the attribution is derived rather than asserted; the class/cause text remains per-arm metadata in classify.py:39-87.",
+    "reuse": "emit_evidence.py:49 imports classify for the reading and classification and emit_evidence.py:589 exports through iter_codex/plotting/style.py:107 save_figure, resolving the prior forked capabilities; no repository owner exists for arm-log attribution itself.",
+    "scope_discipline": "every changed path is an evidence file under docs/evidence/fragments/the-shared-suite-failures-are-explained/ or its figure, within plan section s1's evidence scope, although arms/ and attribution.html are not in the node's narrow declared write list."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261201T082652516831-review-of-the-shared-suite-failures-are-explained-s1-115e58633b0d",
+  "reviewed_base_sha": "96abc540a2d6098b479a58677bfa192c7f060cc0",
+  "reviewed_head_sha": "115e58633b0d013341bc8569266313652a3f2ac3",
+  "reviewed_run_id": "r-20261201T033254456022-the-shared-suite-failures-are-explained-s1",
+  "scores": {
+    "durability": 12,
+    "evidence": 15,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T08:40:52.088519+00:00",
+  "total": 98
+}
