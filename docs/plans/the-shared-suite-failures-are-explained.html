@@ -26,7 +26,7 @@
 <title>The Shared Suite Failures Are Explained | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="17">
+<meta name="plan-version" content="18">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -104,6 +104,9 @@
 </div>
 <div class="r-comment" data-section="s2" data-id="c-run-r-20261201T095855179073-review-of-the-shared-suite-failures-are-explained-s2-6aa3bd7b9780" data-who="reckon-build" data-when="2026-12-01T10:06:51.988Z">
     <div class="r-comment-body"><p>Independent review of the-shared-suite-failures-are-explained-s2 at base 11274c2f70e2 head 6aa3bd7b9780: six dimensions scored (goal_fidelity 18, evidence 17, scope_discipline 13, durability 18, fit 17, reuse 20), added_failure_count 0, and two non-blocking findings (the repair is a product change rather than the test-or-gate change the done-when names; the unwritable-directory unit case skips in the gate).</p></div>
+</div>
+<div class="r-comment" data-section="s2" data-id="c-run-r-20261201T033259244947-the-shared-suite-failures-are-explained-s2" data-who="reckon-build" data-when="2026-12-01T09:58:47.964Z">
+    <div class="r-comment-body"><p>The command-line logging path separates writing from resolving: get_log_dir() falls back to a location under TMPDIR and names it once on standard error when the home log directory refuses writes, resolve_log_dir() serves the log readers without creating anything, and cascade.py, context_receipt.py and llm/server.py route through it while the tunnel&#x27;s autossh log is exempt and unchanged; under the fence-reconstructed gate the whole tests/standard_names directory goes from 99 failed, 8958 passed (EXIT=1) at base to 9060 passed, 0 failed (EXIT=0) at head, clearing all 99 sandbox artefacts, and no product defects are reported because §1 assigned none.</p></div>
 </div>
 </section>
 </main>
