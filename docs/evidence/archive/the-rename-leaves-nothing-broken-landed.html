@@ -1,29 +1,271 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="docs-project" content="imas-codex">
-<meta name="reckon-type" content="evidence">
-<meta name="plan-slug" content="the-rename-leaves-nothing-broken-landed">
-<meta name="plan-title" content="The Rename Leaves Nothing Broken: Landed">
-<meta name="plan-status" content="historical">
-<meta name="plan-evidence-for" content="the-rename-leaves-nothing-broken">
-<title>The Rename Leaves Nothing Broken: Landed | imas-codex</title>
-<link rel="stylesheet" href="/_shared/foundation.css">
-<link rel="stylesheet" href="/_shared/dashboard.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="docs-project" content="imas-codex">
+  <meta name="reckon-type" content="evidence">
+  <meta name="plan-slug" content="the-rename-leaves-nothing-broken-landed">
+  <meta name="plan-title" content="The Rename Leaves Nothing Broken — landed record">
+  <meta name="plan-summary" content="Closure synthesis for The Rename Leaves Nothing Broken: 10 committed run(s), 12 section-anchored comment(s), and 4 landed commit(s).">
+  <meta name="plan-evidence-for" content="the-rename-leaves-nothing-broken">
+  <meta name="plan-verdict" content="pass">
+  <meta name="plan-recorded-at" content="2026-12-01T04:39:13.970Z">
+  <meta name="plan-commits" content="e959e89e594aee1fdba1edb705de4a7d684d71b9,ce23df90c9fd9f31582e2adc25d835bd6122e1af,25fbac898f175b129123881ad6cd9bb677207c3c,1938b75fe43a7b43fcb0a6772c30042c5b0eff8a">
+  <meta name="plan-sprint" content="S20">
+  <meta name="plan-href" content="/imas-codex/plans/the-rename-leaves-nothing-broken.html">
+  <title>The Rename Leaves Nothing Broken — landed record | imas-codex</title>
+  <link rel="stylesheet" href="/_shared/foundation.css">
+  <link rel="stylesheet" href="/_shared/dashboard.css">
 </head>
 <body>
-<main class="plan-doc">
-<h2 id="outcome">What landed</h2>
-<table>
-<thead><tr><th>Section</th><th>Run</th><th>Outcome</th><th>Evidence</th></tr></thead>
-<tbody>
-<tr><td>§1</td><td><code>r-20261130T135948773002-trlnb-backup-check</code></td><td>The nightly offsite check reads a registry with no package under the new name as no offsite copy and decides a push, and writes a receipt for every outcome, including a failed receipt for a registry error or an unreachable registry. The covering tests pass 24 against base 19. The receipts stop at 2026-11-12 00:00 local, and the surviving records cannot say why.</td><td><a href="/imas-codex/evidence/fragments/the-rename-leaves-nothing-broken/receipt-gap.html">receipt gap</a></td></tr>
-<tr><td>§2</td><td><code>r-20261130T140011481493-trlnb-rename-check</code>, then <code>r-20261201T024740697612-trlnb-rename-check-reapply</code></td><td>The rename closing check exits 0. A default-tier test runs it over the tree it runs from, so it passes in a git-archive extraction and in a worktree. <code>tests/scripts/test_rename.py</code> passes 67 at base and head. The first run's landing (merge <code>657aa133f</code>) brought a 14 MB default-tier log onto <code>main</code>. The second run removed it from the tree, but it stays in history.</td><td><a href="/imas-codex/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-rename-check-reapply.html">re-apply</a></td></tr>
-<tr><td>§3</td><td><code>r-20261130T140014201502-trlnb-first-copy</code></td><td>The first push, <code>ghcr.io/simon-mcintosh/iter-codex-graph:dev-6de65b1-20261130T230003Z-r1</code>, holds 1,960,198 nodes and 5,357,929 relationships, matching the live counts. It was restored on <code>all_debug</code> and passed <code>neo4j-admin database check</code> (exit 0). A copy with a truncated relationship store failed the same check (exit 1).</td><td><a href="/imas-codex/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html">first copy</a></td></tr>
-</tbody>
-</table>
-</main>
+ <main class="plan-doc">
+  <h1>The Rename Leaves Nothing Broken — landed record</h1>
+  <p class="report-identity">This record documents <a href="/imas-codex/plans/the-rename-leaves-nothing-broken.html">The Rename Leaves Nothing Broken</a> <span class="source" data-source="the-rename-leaves-nothing-broken" data-source-kind="plan">plan</span>. The plan ran in sprint <a href="/imas-codex/sprints/S20.html">S20</a> <span class="source" data-source="S20" data-source-kind="sprint">S20</span>.</p>
+  <p>Closure synthesis for The Rename Leaves Nothing Broken: 10 committed run(s), 12 section-anchored comment(s), and 4 landed commit(s). <span class="source" data-source="imas-codex" data-source-kind="ledger">10 run(s)</span></p>
+
+  <section id="overview" data-evidence-origin="overview">
+    <h2>Sections</h2>
+    <p class="section-summary" data-section="s1"><strong>The nightly check records every outcome, and pushes when no copy exists under the new name</strong> set out to <q class="done-when">Done when:</q> <span class="source" data-source="the-rename-leaves-nothing-broken#s1" data-source-kind="plan">plan</span>. Landed: <q>The nightly offsite check writes a receipt for every outcome and reads a registry that holds no package under the configured name as no offsite copy rather than failing: against a registry answering package not found it records a pushed receipt instead of exiting 1 with no record, a registry error or an unreachable registry records a failed receipt carrying the error text, and the deployed head on 98dci4-srv-1006 prints &quot;Decision: push: no full-graph offsite copy exists&quot;; the covering gate ran 24 passed at head against 19 passed at base with no added failures.</q> <span class="source" data-source="c-run-r-20261130T135948773002-trlnb-backup-check" data-source-kind="comment">landed</span>. Measured: no gate command recorded, unrecorded tests added, unrecorded suite failures <span class="source" data-source="r-20261130T160436233537-review-of-trlnb-backup-check-e959e89e594a" data-source-kind="run">run r-20261130T160436233537-review-of-trlnb-backup-check-e959e89e594a</span>, after 1 earlier attempt <span class="source" data-source="the-rename-leaves-nothing-broken#s1" data-source-kind="section">s1</span>.</p>
+    <p class="section-summary" data-section="s2"><strong>The rename check passes, and the default test tier holds it</strong> set out to <q class="done-when">Done when:</q> <span class="source" data-source="the-rename-leaves-nothing-broken#s2" data-source-kind="plan">plan</span>. Landed: <q>The closing-check delivery is re-applied on current main without the 14 MB whole-suite log: python -m scripts.rename check exits 0 at head d42ab743c with 198166 old-name hits, 197985 kept + 181 protected + 0 leftover; the default-tier planted-reference run fails EXIT=1 naming iter_codex/zz_rename_plant_probe.py, and tests/scripts/test_rename.py passes 67 tests on both the base arm (aebbe3af493d, git-archive extraction) and the head arm (d42ab743c), each its own all_debug job on 98dci4-clu-3141, adding no failure against base.</q> <span class="source" data-source="c-run-r-20261201T024740697612-trlnb-rename-check-reapply" data-source-kind="comment">landed</span>. Measured: no gate command recorded, unrecorded tests added, unrecorded suite failures <span class="source" data-source="r-20261201T033651999492-review-of-trlnb-rename-check-reapply-1938b75fe43a" data-source-kind="run">run r-20261201T033651999492-review-of-trlnb-rename-check-reapply-1938b75fe43a</span>, after 5 earlier attempts <span class="source" data-source="the-rename-leaves-nothing-broken#s2" data-source-kind="section">s2</span>.</p>
+    <p class="section-summary" data-section="s3"><strong>The first backup under the new name is pushed, and its store checks consistent</strong> set out to <q class="done-when">Done when:</q> <span class="source" data-source="the-rename-leaves-nothing-broken#s3" data-source-kind="plan">plan</span>. Landed: <q>The first offsite push under the renamed registry was captured as a receipt and fetched back from the tag it names; the registry-served archive was restored into a scratch Neo4j store on all_debug and its census matched the live counts taken at export, the database&#x27;s offline check exited 0 with no inconsistency, and the same check on a copy with its relationship store truncated 8 MiB exited 1 with &quot;Inconsistencies found&quot;. The live graph was not stopped or written. Evidence at docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html.</q> <span class="source" data-source="c-run-r-20261130T140014201502-trlnb-first-copy" data-source-kind="comment">landed</span>. Measured: no gate command recorded, unrecorded tests added, unrecorded suite failures <span class="source" data-source="r-20261201T004123391697-review-of-trlnb-first-copy-25fbac898f17" data-source-kind="run">run r-20261201T004123391697-review-of-trlnb-first-copy-25fbac898f17</span>, after 1 earlier attempt <span class="source" data-source="the-rename-leaves-nothing-broken#s3" data-source-kind="section">s3</span>.</p>
+    <p class="section-summary" data-section="top"><strong>top</strong> set out to <span class="source" data-source="the-rename-leaves-nothing-broken#top" data-source-kind="plan">plan</span> and is declared undeclared; nothing landed <span class="source" data-source="the-rename-leaves-nothing-broken#top" data-source-kind="plan">declaration</span>.</p>
+  </section>
+  <section id="landed-nodes" data-evidence-origin="overview">
+    <h2>Landed nodes</h2>
+    <table>
+      <thead><tr><th>Node</th><th>Section</th><th>Attempts</th><th>Gate</th><th>Commits</th><th>Worker time</th><th>Source</th><th>Fragment</th></tr></thead>
+      <tbody>
+      <tr><td>trlnb-backup-check</td><td>s1</td><td>1 attempt</td><td>passed</td><td>e959e89e594aee1fdba1edb705de4a7d684d71b9</td><td>116m 5s</td><td><span class="source" data-source="r-20261130T135948773002-trlnb-backup-check" data-source-kind="run">r-20261130T135948773002-trlnb-backup-check</span></td><td>—</td></tr>
+      <tr><td>review-of-trlnb-backup-check-e959e89e594a</td><td>s1</td><td>1 attempt</td><td>not-run</td><td>—</td><td>44m 33s</td><td><span class="source" data-source="r-20261130T160436233537-review-of-trlnb-backup-check-e959e89e594a" data-source-kind="run">r-20261130T160436233537-review-of-trlnb-backup-check-e959e89e594a</span></td><td>—</td></tr>
+      <tr><td>review-of-trlnb-rename-check-568c918a7f0b</td><td>s2</td><td>1 attempt</td><td>not-run</td><td>—</td><td>19m 38s</td><td><span class="source" data-source="r-20261130T153447370589-review-of-trlnb-rename-check-568c918a7f0b" data-source-kind="run">r-20261130T153447370589-review-of-trlnb-rename-check-568c918a7f0b</span></td><td>—</td></tr>
+      <tr><td>review-of-trlnb-rename-check-f4971e4ade82</td><td>s2</td><td>1 attempt</td><td>not-run</td><td>—</td><td>15m 2s</td><td><span class="source" data-source="r-20261130T181117721142-review-of-trlnb-rename-check-f4971e4ade82" data-source-kind="run">r-20261130T181117721142-review-of-trlnb-rename-check-f4971e4ade82</span></td><td>—</td></tr>
+      <tr><td>review-of-trlnb-rename-check-ce23df90c9fd</td><td>s2</td><td>1 attempt</td><td>not-run</td><td>—</td><td>17m 52s</td><td><span class="source" data-source="r-20261130T235937631391-review-of-trlnb-rename-check-ce23df90c9fd" data-source-kind="run">r-20261130T235937631391-review-of-trlnb-rename-check-ce23df90c9fd</span></td><td>—</td></tr>
+      <tr><td>trlnb-rename-check</td><td>s2</td><td>1 attempt</td><td>passed</td><td>ce23df90c9fd9f31582e2adc25d835bd6122e1af</td><td>243m 15s</td><td><span class="source" data-source="r-20261130T140011481493-trlnb-rename-check" data-source-kind="run">r-20261130T140011481493-trlnb-rename-check</span></td><td>—</td></tr>
+      <tr><td>trlnb-rename-check-reapply</td><td>s2</td><td>1 attempt</td><td>passed</td><td>1938b75fe43a7b43fcb0a6772c30042c5b0eff8a</td><td>44m 32s</td><td><span class="source" data-source="r-20261201T024740697612-trlnb-rename-check-reapply" data-source-kind="run">r-20261201T024740697612-trlnb-rename-check-reapply</span></td><td><a class="node-fragment" href="/imas-codex/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-rename-check-reapply.html">fragment</a></td></tr>
+      <tr><td>review-of-trlnb-rename-check-reapply-1938b75fe43a</td><td>s2</td><td>1 attempt</td><td>not-run</td><td>—</td><td>26m 33s</td><td><span class="source" data-source="r-20261201T033651999492-review-of-trlnb-rename-check-reapply-1938b75fe43a" data-source-kind="run">r-20261201T033651999492-review-of-trlnb-rename-check-reapply-1938b75fe43a</span></td><td>—</td></tr>
+      <tr><td>trlnb-first-copy</td><td>s3</td><td>1 attempt</td><td>passed</td><td>25fbac898f175b129123881ad6cd9bb677207c3c</td><td>72m 26s</td><td><span class="source" data-source="r-20261130T140014201502-trlnb-first-copy" data-source-kind="run">r-20261130T140014201502-trlnb-first-copy</span></td><td><a class="node-fragment" href="/imas-codex/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html">fragment</a></td></tr>
+      <tr><td>review-of-trlnb-first-copy-25fbac898f17</td><td>s3</td><td>1 attempt</td><td>not-run</td><td>—</td><td>14m 52s</td><td><span class="source" data-source="r-20261201T004123391697-review-of-trlnb-first-copy-25fbac898f17" data-source-kind="run">r-20261201T004123391697-review-of-trlnb-first-copy-25fbac898f17</span></td><td>—</td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section id="figures" data-evidence-origin="overview">
+    <h2>Figures</h2>
+    <p>No run named a figure. <span class="source" data-source="imas-codex" data-source-kind="ledger">ledger</span>.</p>
+  </section>
+  <section id="totals" data-evidence-origin="overview">
+    <h2>Totals</h2>
+    <p class="overview-totals">10 run(s) across 3 landed section(s) and 10 attempt(s), 614m 48s of worker time against 7.0 declared hour(s) <span class="source" data-source="imas-codex" data-source-kind="ledger">ledger</span>. Reviews: 6 finding(s) raised across 2 stored review(s), 0 folded, 0 exempted and 6 open <span class="source" data-source="r-20261130T132517452589-plan-review-of-the-rename-leaves-nothing-broken" data-source-kind="review">r-20261130T132517452589-plan-review-of-the-rename-leaves-nothing-broken</span><span class="source" data-source="r-20261130T132616180873-plan-review-of-the-rename-leaves-nothing-broken" data-source-kind="review">r-20261130T132616180873-plan-review-of-the-rename-leaves-nothing-broken</span>; by review: r-20261130T132517452589-plan-review-of-the-rename-leaves-nothing-broken raised 4 (0 folded, 0 exempted, 4 open); r-20261130T132616180873-plan-review-of-the-rename-leaves-nothing-broken raised 2 (0 folded, 0 exempted, 2 open).</p>
+  </section>
+
+  <section id="s1">
+    <h2>The nightly check records every outcome, and pushes when no copy exists under the new name</h2>
+    <article class="landed-comment" data-comment-id="c-run-r-20261130T160436233537-review-of-trlnb-backup-check-e959e89e594a">
+      <p><small>reckon-build · 2026-11-30T16:58:16.768Z</small></p>
+      <div class="r-comment-body"><p>Independent review of r-20261130T135948773002-trlnb-backup-check at head e959e89e5 against base c7e0f4b4 scores goal_fidelity 19, evidence 18, scope_discipline 13, durability 19, fit 19, reuse 19 with 0 added failures derived from the reviewed run's own gate logs (both arms 0); the change is correct and on-goal, and the only findings are non-blocking: the node's declared expected write paths (docs fragment and figures dir) do not cover the three source modules and three test files it changed, and the declared evidence filename trlnb-backup-check.html differs from the delivered receipt-gap.html that the plan names.</p></div>
+    </article>
+    <article class="landed-comment" data-comment-id="c-run-r-20261130T135948773002-trlnb-backup-check">
+      <p><small>reckon-build · 2026-11-30T16:03:31.222Z</small></p>
+      <div class="r-comment-body"><p>The nightly offsite check writes a receipt for every outcome and reads a registry that holds no package under the configured name as no offsite copy rather than failing: against a registry answering package not found it records a pushed receipt instead of exiting 1 with no record, a registry error or an unreachable registry records a failed receipt carrying the error text, and the deployed head on 98dci4-srv-1006 prints "Decision: push: no full-graph offsite copy exists"; the covering gate ran 24 passed at head against 19 passed at base with no added failures.</p></div>
+    </article>
+    <table>
+      <thead>
+        <tr><th>Run</th><th>Node</th><th>Commits</th><th>Gate</th><th>Tests added</th><th>Worker time</th><th>Changed lines</th><th>Scope</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td><code>r-20261130T135948773002-trlnb-backup-check</code></td>
+        <td>trlnb-backup-check</td>
+        <td><code>e959e89e594aee1fdba1edb705de4a7d684d71b9</code></td>
+        <td><strong>passed</strong></td>
+        <td>5</td>
+        <td>116m 5s</td>
+        <td><code>{&quot;added&quot;:295,&quot;files&quot;:5,&quot;removed&quot;:0}</code></td>
+        <td>unchanged</td>
+      </tr>
+      <tr>
+        <td><code>r-20261130T160436233537-review-of-trlnb-backup-check-e959e89e594a</code></td>
+        <td>review-of-trlnb-backup-check-e959e89e594a</td>
+        <td>—</td>
+        <td><strong>not-run</strong></td>
+        <td>—</td>
+        <td>44m 33s</td>
+        <td><code>—</code></td>
+        <td>unchanged</td>
+      </tr>
+      </tbody>
+    </table>
+    <article class="landed-report landed-report-unreadable" data-run-id="r-20261130T160436233537-review-of-trlnb-backup-check-e959e89e594a">
+      <h3>review-of-trlnb-backup-check-e959e89e594a &mdash; no record composed</h3>
+      <p>This run landed no commits and its manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T160436233537-review-of-trlnb-backup-check-e959e89e594a/manifest.md names no readable report path, so no section could be composed from a report. The absence is recorded here rather than left as an anchored section with no content.</p>
+    </article>
+  </section>
+
+  <section id="s2">
+    <h2>The rename check passes, and the default test tier holds it</h2>
+    <article class="landed-comment" data-comment-id="c-run-r-20261130T153447370589-review-of-trlnb-rename-check-568c918a7f0b">
+      <p><small>reckon-build · 2026-11-30T16:18:11.462Z</small></p>
+      <div class="r-comment-body"><p>Independent review of trlnb-rename-check at 568c918a: goal met (closing check EXIT=0, leftover 0), durability demonstrated by a planted-reference run that fails EXIT=1, but the default-tier head arm records 2 added failure ids (including the node's own new test, attributed to a git-archive extraction and re-verified separately) and every delivered path sits outside the declared write paths. Three non-blocking findings; scores goal_fidelity 18, evidence 13, scope_discipline 12, durability 18, fit 18, reuse 20.</p></div>
+    </article>
+    <article class="landed-comment" data-comment-id="c-run-r-20261130T181117721142-review-of-trlnb-rename-check-f4971e4ade82">
+      <p><small>reckon-build · 2026-11-30T22:59:30.985Z</small></p>
+      <div class="r-comment-body"><p>Independent review of trlnb-rename-check at f4971e4ad against base 568c918a7 scores goal_fidelity 19, evidence 17, scope_discipline 13, durability 12, fit 19, reuse 19 with added_failure_count 2 derived from the run's own suite-base.log (107) and suite-head.log (109) arms, both head-only ids attributed and re-measured; the extraction fix is demonstrated by rename-check-archive-arm.log passing at the fixed head and failing at b0709b924:38's pre-fix revision, and the three findings are non-blocking: the _own_checkout guard has no suite test, every delivered path lies outside the declared write paths, and no full-suite arm exists at the delivered head.</p></div>
+    </article>
+    <article class="landed-comment" data-comment-id="c-run-r-20261130T235937631391-review-of-trlnb-rename-check-ce23df90c9fd">
+      <p><small>reckon-build · 2026-12-01T00:18:35.237Z</small></p>
+      <div class="r-comment-body"><p>Independent review of r-20261130T140011481493-trlnb-rename-check at head ce23df90c9fd9f31582e2adc25d835bd6122e1af against base f4971e4ade82a43eab9a6944d45c2e155cfa468e scores goal_fidelity 19, evidence 17, scope_discipline 14, durability 19, fit 19, reuse 17 with 4 added failures derived from the reviewed run's own baseline_suite (107) and after_suite (111) gate logs; the increment closes the prior durability gap with a test whose guard-removed arm fails (EXIT=1), and the only findings are non-blocking: the after_suite gate header omits its module line, its recorded command carries placeholders, the new test's _git duplicates an existing helper, the declared write paths were not produced, and the two suite id lists differ in one parametrized test's rendering.</p></div>
+    </article>
+    <article class="landed-comment" data-comment-id="c-run-r-20261130T140011481493-trlnb-rename-check">
+      <p><small>reckon-build · 2026-12-01T00:32:13Z</small></p>
+      <div class="r-comment-body"><p>Resolved the five leftover old-name references the closing check reported and added a default-tier gate that runs the check over the repository tree; `python -m scripts.rename` exits 0 at head (violations: none, leftover 0), the planted-reference run fails EXIT=1, and the default tier adds no change-caused failure at head against base (107 failed base vs 109 head; both head-only ids are now measured as non-change causes: the rename test passes in an extraction at the fixed head, and the mapping test passes running alone at both revisions). The review's extraction finding is fixed in scripts/rename/tree.py: a tree that is not the top level of its own checkout is walked, not listed from the enclosing checkout's index.</p></div>
+    </article>
+    <article class="landed-comment" data-comment-id="c-run-r-20261201T033651999492-review-of-trlnb-rename-check-reapply-1938b75fe43a">
+      <p><small>reckon-build · 2026-12-01T04:39:13.970Z</small></p>
+      <div class="r-comment-body"><p>none — this node reviews r-20261201T024740697612-trlnb-rename-check-reapply at head 1938b75fe43a7b43fcb0a6772c30042c5b0eff8a and stores a parsed review record; goal_fidelity 19, evidence 14, scope_discipline 14, durability 14, fit 16, reuse 20; three non-blocking findings</p></div>
+    </article>
+    <article class="landed-comment" data-comment-id="c-run-r-20261201T024740697612-trlnb-rename-check-reapply">
+      <p><small>reckon-build · 2026-12-01T03:36:21.761Z</small></p>
+      <div class="r-comment-body"><p>The closing-check delivery is re-applied on current main without the 14 MB whole-suite log: python -m scripts.rename check exits 0 at head d42ab743c with 198166 old-name hits, 197985 kept + 181 protected + 0 leftover; the default-tier planted-reference run fails EXIT=1 naming iter_codex/zz_rename_plant_probe.py, and tests/scripts/test_rename.py passes 67 tests on both the base arm (aebbe3af493d, git-archive extraction) and the head arm (d42ab743c), each its own all_debug job on 98dci4-clu-3141, adding no failure against base.</p></div>
+    </article>
+    <table>
+      <thead>
+        <tr><th>Run</th><th>Node</th><th>Commits</th><th>Gate</th><th>Tests added</th><th>Worker time</th><th>Changed lines</th><th>Scope</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td><code>r-20261130T153447370589-review-of-trlnb-rename-check-568c918a7f0b</code></td>
+        <td>review-of-trlnb-rename-check-568c918a7f0b</td>
+        <td>—</td>
+        <td><strong>not-run</strong></td>
+        <td>—</td>
+        <td>19m 38s</td>
+        <td><code>—</code></td>
+        <td>unchanged</td>
+      </tr>
+      <tr>
+        <td><code>r-20261130T181117721142-review-of-trlnb-rename-check-f4971e4ade82</code></td>
+        <td>review-of-trlnb-rename-check-f4971e4ade82</td>
+        <td>—</td>
+        <td><strong>not-run</strong></td>
+        <td>—</td>
+        <td>15m 2s</td>
+        <td><code>—</code></td>
+        <td>unchanged</td>
+      </tr>
+      <tr>
+        <td><code>r-20261130T235937631391-review-of-trlnb-rename-check-ce23df90c9fd</code></td>
+        <td>review-of-trlnb-rename-check-ce23df90c9fd</td>
+        <td>—</td>
+        <td><strong>not-run</strong></td>
+        <td>—</td>
+        <td>17m 52s</td>
+        <td><code>—</code></td>
+        <td>unchanged</td>
+      </tr>
+      <tr>
+        <td><code>r-20261130T140011481493-trlnb-rename-check</code></td>
+        <td>trlnb-rename-check</td>
+        <td><code>ce23df90c9fd9f31582e2adc25d835bd6122e1af</code></td>
+        <td><strong>passed</strong></td>
+        <td>2</td>
+        <td>243m 15s</td>
+        <td><code>{&quot;added&quot;:190898,&quot;files&quot;:2,&quot;removed&quot;:0}</code></td>
+        <td>unchanged</td>
+      </tr>
+      <tr>
+        <td><code>r-20261201T024740697612-trlnb-rename-check-reapply</code></td>
+        <td>trlnb-rename-check-reapply</td>
+        <td><code>1938b75fe43a7b43fcb0a6772c30042c5b0eff8a</code></td>
+        <td><strong>passed</strong></td>
+        <td>0</td>
+        <td>44m 32s</td>
+        <td><code>{&quot;added&quot;:7,&quot;files&quot;:1,&quot;removed&quot;:0}</code></td>
+        <td>unchanged</td>
+      </tr>
+      <tr>
+        <td><code>r-20261201T033651999492-review-of-trlnb-rename-check-reapply-1938b75fe43a</code></td>
+        <td>review-of-trlnb-rename-check-reapply-1938b75fe43a</td>
+        <td>—</td>
+        <td><strong>not-run</strong></td>
+        <td>—</td>
+        <td>26m 33s</td>
+        <td><code>—</code></td>
+        <td>unchanged</td>
+      </tr>
+      </tbody>
+    </table>
+    <article class="landed-report landed-report-unreadable" data-run-id="r-20261130T153447370589-review-of-trlnb-rename-check-568c918a7f0b">
+      <h3>review-of-trlnb-rename-check-568c918a7f0b &mdash; no record composed</h3>
+      <p>This run landed no commits and its manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T153447370589-review-of-trlnb-rename-check-568c918a7f0b/manifest.md names no readable report path, so no section could be composed from a report. The absence is recorded here rather than left as an anchored section with no content.</p>
+    </article>
+    <article class="landed-report landed-report-unreadable" data-run-id="r-20261130T181117721142-review-of-trlnb-rename-check-f4971e4ade82">
+      <h3>review-of-trlnb-rename-check-f4971e4ade82 &mdash; no record composed</h3>
+      <p>This run landed no commits and its manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T181117721142-review-of-trlnb-rename-check-f4971e4ade82/manifest.md names no readable report path, so no section could be composed from a report. The absence is recorded here rather than left as an anchored section with no content.</p>
+    </article>
+    <article class="landed-report landed-report-unreadable" data-run-id="r-20261130T235937631391-review-of-trlnb-rename-check-ce23df90c9fd">
+      <h3>review-of-trlnb-rename-check-ce23df90c9fd &mdash; no record composed</h3>
+      <p>This run landed no commits and its manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T235937631391-review-of-trlnb-rename-check-ce23df90c9fd/manifest.md names no readable report path, so no section could be composed from a report. The absence is recorded here rather than left as an anchored section with no content.</p>
+    </article>
+    <article class="landed-report landed-report-unreadable" data-run-id="r-20261201T033651999492-review-of-trlnb-rename-check-reapply-1938b75fe43a">
+      <h3>review-of-trlnb-rename-check-reapply-1938b75fe43a &mdash; no record composed</h3>
+      <p>This run landed no commits and its manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033651999492-review-of-trlnb-rename-check-reapply-1938b75fe43a/manifest.md names no readable report path, so no section could be composed from a report. The absence is recorded here rather than left as an anchored section with no content.</p>
+    </article>
+  </section>
+
+  <section id="s3">
+    <h2>The first backup under the new name is pushed, and its store checks consistent</h2>
+    <article class="landed-comment" data-comment-id="c-run-r-20261201T004123391697-review-of-trlnb-first-copy-25fbac898f17">
+      <p><small>reckon-build · 2026-12-01T00:57:49.848Z</small></p>
+      <div class="r-comment-body"><p>§3 reviewed at cf01406c..25fbac898: the first push under ghcr.io/simon-mcintosh/iter-codex-graph is recorded by the receipt (byte-identical to the production receipt, outcome pushed, counts_match true at 1960198 nodes and 5357929 relationships across 86 identical labels), the registry-fetched archive was restored on all_debug node 98dci4-clu-3141 (job 1351989) and the offline check exited 0, and the same check on a truncated copy exited 1 with 373009 errors; five dimensions strong, three non-blocking findings on the fragment's own text (a 62-hex misquoted hash, an unsupported "never stopped" sentence) plus one on the missing declared figure.</p></div>
+    </article>
+    <article class="landed-comment" data-comment-id="c-run-r-20261130T140014201502-trlnb-first-copy">
+      <p><small>reckon-build · 2026-12-01T00:40:38.129Z</small></p>
+      <div class="r-comment-body"><p>The first offsite push under the renamed registry was captured as a receipt and fetched back from the tag it names; the registry-served archive was restored into a scratch Neo4j store on all_debug and its census matched the live counts taken at export, the database's offline check exited 0 with no inconsistency, and the same check on a copy with its relationship store truncated 8 MiB exited 1 with "Inconsistencies found". The live graph was not stopped or written. Evidence at docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html.</p></div>
+    </article>
+    <table>
+      <thead>
+        <tr><th>Run</th><th>Node</th><th>Commits</th><th>Gate</th><th>Tests added</th><th>Worker time</th><th>Changed lines</th><th>Scope</th></tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td><code>r-20261130T140014201502-trlnb-first-copy</code></td>
+        <td>trlnb-first-copy</td>
+        <td><code>25fbac898f175b129123881ad6cd9bb677207c3c</code></td>
+        <td><strong>passed</strong></td>
+        <td>0</td>
+        <td>72m 26s</td>
+        <td><code>{&quot;added&quot;:266,&quot;files&quot;:3,&quot;removed&quot;:0}</code></td>
+        <td>unchanged</td>
+      </tr>
+      <tr>
+        <td><code>r-20261201T004123391697-review-of-trlnb-first-copy-25fbac898f17</code></td>
+        <td>review-of-trlnb-first-copy-25fbac898f17</td>
+        <td>—</td>
+        <td><strong>not-run</strong></td>
+        <td>—</td>
+        <td>14m 52s</td>
+        <td><code>—</code></td>
+        <td>unchanged</td>
+      </tr>
+      </tbody>
+    </table>
+    <article class="landed-report landed-report-unreadable" data-run-id="r-20261201T004123391697-review-of-trlnb-first-copy-25fbac898f17">
+      <h3>review-of-trlnb-first-copy-25fbac898f17 &mdash; no record composed</h3>
+      <p>This run landed no commits and its manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T004123391697-review-of-trlnb-first-copy-25fbac898f17/manifest.md names no readable report path, so no section could be composed from a report. The absence is recorded here rather than left as an anchored section with no content.</p>
+    </article>
+  </section>
+
+  <section id="top">
+    <h2>top</h2>
+    <article class="landed-comment" data-comment-id="c-s2-not-landed">
+      <p><small>reckon-build · 2026-12-01T01:00:00Z</small></p>
+      <div class="r-comment-body"><p>§2 is not landed, although the ledger reads its first run, r-20261130T140011481493-trlnb-rename-check, as promoted. Its reviewed head <code>ce23df90c</code> commits a 14 MB default-tier log, 190,805 lines of collection errors caused by a skew in the shared environment, at <code>docs/evidence/fragments/the-rename-leaves-nothing-broken/default-tier-head.log</code>. Merging it would put that log into the primary branch's history permanently. The merge was refused, and the change is re-applied by a new node on current <code>main</code> without that log. The run's code is right: its focused gate is 67 passed at head against 65 at base, and its review raised no blocking finding.</p></div>
+    </article>
+    <article class="landed-comment" data-comment-id="c-s2-correction-landed">
+      <p><small>reckon-build · 2026-12-01T03:40:00Z</small></p>
+      <div class="r-comment-body"><p>Correction to c-s2-not-landed: the first run did land. The landing pass finished its interrupted landing at 2026-12-01 03:47 local, merging the reviewed head <code>ce23df90c</code> (merge <code>657aa133f</code>, pushed to origin). The rename check's code is on <code>main</code>, and so is the 14 MB <code>default-tier-head.log</code>, which now sits in the primary branch's history. The coordinator had stated that nothing could merge it; that was wrong. Removing it from history would need a rewrite and force-push of the shared branch, which is the lead's call and is not planned. The re-apply run r-20261201T024740697612-trlnb-rename-check-reapply removes the file from the current tree and keeps only the small evidence logs.</p></div>
+    </article>
+  </section>
+ </main>
 </body>
 </html>
