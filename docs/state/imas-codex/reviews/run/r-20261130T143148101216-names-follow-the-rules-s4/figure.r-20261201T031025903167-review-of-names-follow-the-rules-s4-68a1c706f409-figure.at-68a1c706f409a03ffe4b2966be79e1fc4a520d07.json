@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T04:05:56.951Z",
+  "dispatched_at": "2026-12-01T03:40:25Z",
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s4/agreement.py",
+      "line": 64,
+      "severity": "non-blocking",
+      "summary": "The inter-panel gap set at line 64 is not wide enough for the longest category labels. Measured on the rendered PNG, the right panel's two longest labels ('hand edge case, reader conforms' and 'hand conforms, reader edge case') start at x 483, which is 54 px left of the left panel's right edge (x 537) and 15 px left of its dotted gate rule (x 498), so the gate rule is drawn through the first word 'hand' of both. The text stays legible because the labels are drawn over a recessive #929292 rule and no glyph is obscured, but a label extends into the neighbouring panel's data area; a slightly wider inter-panel gap or shorter category labels clears it."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s4/agreement.py",
+      "line": 81,
+      "severity": "non-blocking",
+      "summary": "The 'gate 90' annotation is drawn in the reference grey #929292 (the annotate call's color=REFERENCE at line 86), measured at 3.1:1 against white in the rendered PNG, below the 4.5:1 AA floor for its 14 pt size, and below the 7.9:1 of every other label on the figure. It remains readable, but it is the only text naming the threshold the sample is measured against, so it is the label a reader with reduced contrast sensitivity most needs and least easily sees; a darker grey for the text while the rule stays light would clear it."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261201T031025903167-review-of-names-follow-the-rules-s4-68a1c706f409-figure",
+  "reviewed_base_sha": "031de978c56a4c152af93ee27477c36909231318",
+  "reviewed_head_sha": "68a1c706f409a03ffe4b2966be79e1fc4a520d07",
+  "reviewed_run_id": "r-20261130T143148101216-names-follow-the-rules-s4",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "fails on one label: the 'gate 90' annotation is drawn at #929292 and measures 3.1:1 against white, below the 4.5:1 floor for 14 pt text; the axis, tick and value labels are #52514e at about 7.9:1 and pass, and the bars at #2878a5 clear the 3:1 non-text floor.",
+    "data_ink": "passes: four solid bars and one coloured sample point with its Wilson interval carry the visual weight; no gradient, shadow or fill competes with them.",
+    "decoration": "passes: no gradient, background fill, gridline or styling beyond the data; the only non-data marks are the dotted gate rule and its label, which name a threshold the figure exists to show.",
+    "label_collision": "fails on one overlap: the two longest right-panel labels ('hand edge case, reader conforms' and 'hand conforms, reader edge case') begin at x 483 in the rendered PNG, left of the left panel's right edge at x 537 and 15 px left of its dotted gate rule at x 498, so the rule is drawn through the first word of both; no label is clipped, and no label overlaps another label or a bar.",
+    "legibility": "passes: every label reads at a glance at 14-16 pt on the 1399x720 render - the 78/100 point with its Wilson interval, the 90-gate rule and its label, four directly labelled bar counts, and both axis labels; nothing is clipped, with all ink inside x 35-1358 and y 85-695.",
+    "table_form": "passes: the figure compares a measured rate and its interval against a threshold, which is not tabular; the four-category breakdown is a small count-ordered bar chart with the values directly labelled, and the per-name detail is carried by the disagreements table beside it."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T04:08:44.818273+00:00",
+  "total": null
+}

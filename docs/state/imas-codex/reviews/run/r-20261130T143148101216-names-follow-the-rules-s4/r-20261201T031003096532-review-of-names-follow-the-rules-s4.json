@@ -1,0 +1,87 @@
+{
+  "added_failure_count": 11,
+  "added_failure_ids": [
+    "tests/standard_names/test_compose_prompt_examples_round_trip.py::test_nc_rule_bad_example_has_declared_public_oracle_disposition[NR-1-beryllium_density]",
+    "tests/standard_names/test_compose_prompt_examples_round_trip.py::test_nc_rule_bad_example_has_declared_public_oracle_disposition[NR-1-nitrogen_density_at_divertor_target]",
+    "tests/standard_names/test_compose_prompt_examples_round_trip.py::test_nc_rule_bad_example_has_declared_public_oracle_disposition[NR-5-minor_length_of_conductor_cross_section]",
+    "tests/standard_names/test_compose_prompt_examples_round_trip.py::test_nc_rule_good_example_round_trips[NR-3-gas_flow_of_valve]",
+    "tests/standard_names/test_naming_rule_reading.py::test_a_species_pair_stays_open",
+    "tests/standard_names/test_naming_rule_reading.py::test_owner_rule_breaks_an_unnamed_owner_gas_flow",
+    "tests/standard_names/test_naming_rule_reading.py::test_the_ruled_cases_take_the_ruled_verdict",
+    "tests/standard_names/test_naming_rules_file.py::test_rulings_are_logged_with_a_date_and_an_example",
+    "tests/standard_names/test_naming_rules_file.py::test_the_prompt_states_the_rules_version[sn/generate_name_system]",
+    "tests/standard_names/test_naming_rules_file.py::test_the_prompt_states_the_rules_version[sn/refine_name_system]",
+    "tests/standard_names/test_naming_rules_file.py::test_the_prompt_states_the_rules_version[sn/review_names_system]"
+  ],
+  "completed_at": "",
+  "dispatched_at": "2026-11-30T14:43:44Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/audits.py",
+      "id": "f9d90891349",
+      "line": 5378,
+      "severity": "blocking",
+      "text": "the ratio branch returns per-member breaking findings before the pair check at audits.py:5378, so ratio_of_volume_averaged_deuterium_tritium_density_to_volume_averaged_electron_density is recorded breaking under NR-1 twice while the rules file's NR-1 states a species pair is left open and its bare form is recorded as an edge case; section 3 repairs names read as breaking, so it would repair a case the lead has not ruled."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/catalog-rereading.py",
+      "id": "f5b91d6d694",
+      "line": 961,
+      "severity": "non-blocking",
+      "text": "the committed evidence page asserts the plan states maximum_gaes_flow and gas_a_flow_of_valve, names the plan does not contain, so the page cites a source that does not say what it claims."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/catalog-rereading.py",
+      "id": "fc554e550f4",
+      "line": 61,
+      "severity": "non-blocking",
+      "text": "the report, its HTML at line 138 and the figure still print a 90-name floor as a gate although the plan revision of 2026-12-01 moved that bar to section 5 and section 4 reports the interval only."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s4/agreement.py",
+      "id": "ff8bdc20e31",
+      "line": 5,
+      "severity": "non-blocking",
+      "text": "the docstring's run path docs/figures/names-follow-the-rules/nftr-catalog-rereading/ does not exist; the script is beside it in names-follow-the-rules-s4/, so the instruction cannot be followed as written."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/catalog-rereading.html",
+      "id": "fa9f805946d",
+      "line": 220,
+      "severity": "non-blocking",
+      "text": "the Method paragraph repeats the nonexistent plan names maximum_gaes_flow and gas_a_flow_of_valve from the generator at catalog-rereading.py:961."
+    },
+    {
+      "file": "iter_codex/llm/config/sn_composition_rules.yaml",
+      "id": "fe4a884c3ef",
+      "line": 753,
+      "severity": "non-blocking",
+      "text": "the species rule's examples_bad gained beryllium_density and nitrogen_density_at_divertor_target but no example_good shows the ruled ion spelling, so the prompt teaches the defect without the corrected form beside it."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read all six commits from 031de978c to 68a1c706f; code changes are rules file, prompt version line, reader, two call sites and three test files, with generated evidence and one figure.",
+    "done_when": "the rules file, prompt-version render, controls, ruled verdicts and re-read are gated and recorded; the whole-directory suite clause is not demonstrated (8883 and 8891 setup errors).",
+    "goal": "plan section 4 asks the rulings be carried in the rules file and the reader tightened before it drives repair; sn_composition_rules.yaml rises to 3.1 with five dated rulings and audits.py:5328 adds the readers.",
+    "manifest": "records head 68a1c706f and the focused arms, but its 0-FAILED suite line omits the 11 added setup-error ids and it carries no structured baseline_suite or after_suite.",
+    "write_paths": "the declared names-follow-the-rules-s4.html was not written, and thirteen changed files outside the declaration are required by plan section 4."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: plan sections 4 asks that the 2026-11-30 rulings be carried in the rules file and the reader tightened before it drives repair; sn_composition_rules.yaml rises to version 3.1 with five dated edge-case rulings and iter_codex/standard_names/audits.py:5328 adds the species, gas-flow, midplane and minor-length readers.\nVERDICT done_when: the rules file and prompt-version render are gated by tests/standard_names/test_naming_rules_file.py, the 16-of-17 and 0-of-13 controls and the thirteen ruled verdicts by tests/standard_names/test_naming_rule_reading.py and catalog-rereading.json, and the 3149-name re-read by catalog-rereading.json; the whole-directory suite clause is not demonstrated because gate/base-suite-continue.log and gate/head-suite-continue.log end with 8883 and 8891 setup errors.\nVERDICT write_paths: the declared evidence path docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s4.html was never written (the evidence is at catalog-rereading.html and .json), and thirteen further changed files are outside the declaration although plan section 4 requires every one of them.\nVERDICT manifest: the delivered manifest records head 68a1c706f, the focused arms and a 0-FAILED suite line, but that line omits the eleven added setup-error ids its own gate/suite.json records and the manifest carries no structured baseline_suite or after_suite.\nVERDICT diff: read all six commits from base 031de978c to head 68a1c706f; the code changes are the rules file, the version line in _nc_rules.md, the reader in audits.py, two version-passing call sites and three test files, with five generated evidence files and one figure.\nCALL_SITES: iter_codex/standard_names/context.py:165, iter_codex/standard_names/campaign_pricing.py:387, iter_codex/standard_names/campaign_pricing.py:452, iter_codex/standard_names/worker_tasks/worker_refine_names.py:589, iter_codex/standard_names/worker_tasks/worker_review_names.py:1357, iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:186\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: iter_codex/llm/config/sn_composition_rules.yaml:1 carries the four dated rulings and the clarified species ruling at 3.1, and iter_codex/standard_names/audits.py:5378 implements each, though the ratio-of-pair case at audits.py:5378 is decided against the file's own pair ruling.\nSCORE evidence: 13\nJUSTIFICATION evidence: catalog-rereading.json records the counts, controls, ruled verdicts and re-read, but the done-when's suite arm in gate/head-suite-continue.log is 8891 setup errors and cannot show an added-failure delta, and the manifest states 0 FAILED without the 11 added error ids.\nSCORE scope_discipline: 12\nJUSTIFICATION scope_discipline: iter_codex/standard_names/audits.py and the rules file are required by plan section 4, but the declared evidence file names-follow-the-rules-s4.html was not produced and the evidence landed at catalog-rereading.* instead.\nSCORE durability: 15\nJUSTIFICATION durability: tests/standard_names/test_naming_rule_reading.py:188 asserts the 16-of-17 and 0-of-13 controls and :203 the thirteen ruled verdicts, while the added ratio branch at audits.py:5378 and the all-particles exemption at audits.py:5395 have no independent assertion.\nSCORE fit: 16\nJUSTIFICATION fit: the reader follows the surrounding style of iter_codex/standard_names/audits.py:5328, though audits.py:5361 exempts the literal name iron_core_segment and docs/figures/names-follow-the-rules/names-follow-the-rules-s4/agreement.py:5 cites a directory that does not exist.\nSCORE reuse: 16\nJUSTIFICATION reuse: iter_codex/standard_names/audits.py is the sole owner of read_name_against_rules and _SPECIES_TOKENS, which the change extends, while docs/evidence/fragments/names-follow-the-rules/catalog-rereading.py re-implements the small wilson() and load_rows() helpers already present in catalog-reading.py:74 of the same directory.\nFINDING iter_codex/standard_names/audits.py:5378 blocking: the ratio branch returns per-member breaking findings before the pair check at audits.py:5407, so ratio_of_volume_averaged_deuterium_tritium_density_to_volume_averaged_electron_density is recorded breaking under NR-1 twice in catalog-rereading.json while the rules file (sn_composition_rules.yaml, NR-1) states a species pair is not one species and is left open and its bare form deuterium_tritium_density is recorded as an edge case; section 3 repairs names read as breaking, so this name would be repaired under a ruling the lead has not made.\nFINDING docs/evidence/fragments/names-follow-the-rules/catalog-rereading.py:961 non-blocking: the committed evidence page asserts the plan states maximum_gaes_flow and gas_a_flow_of_valve, names the plan does not contain, so the page cites a source that does not say what it claims.\nFINDING docs/evidence/fragments/names-follow-the-rules/catalog-rereading.py:61 non-blocking: the report and the figure still print a 90-name floor as a gate at MINIMUM_AGREEMENT = 90 and catalog-rereading.html line 138, although the plan revision of 2026-12-01 moved that bar to section 5 and section 4 reports the interval only.\nFINDING docs/figures/names-follow-the-rules/names-follow-the-rules-s4/agreement.py:5 non-blocking: the docstring's run path docs/figures/names-follow-the-rules/nftr-catalog-rereading/ does not exist; the committed script is beside it in names-follow-the-rules-s4/, so the instruction cannot be followed as written.\nFINDING docs/evidence/fragments/names-follow-the-rules/catalog-rereading.html:220 non-blocking: the Method paragraph repeats the nonexistent plan names maximum_gaes_flow and gas_a_flow_of_valve from the generator at catalog-rereading.py:961.\nFINDING iter_codex/llm/config/sn_composition_rules.yaml:753 non-blocking: the species rule's examples_bad gained beryllium_density and nitrogen_density_at_divertor_target but no example_good shows the ruled ion spelling, so the prompt teaches the defect without the corrected form beside it.\n",
+  "review_run_id": "r-20261201T031003096532-review-of-names-follow-the-rules-s4",
+  "reviewed_base_sha": "031de978c56a4c152af93ee27477c36909231318",
+  "reviewed_head_sha": "68a1c706f409a03ffe4b2966be79e1fc4a520d07",
+  "reviewed_run_id": "r-20261130T143148101216-names-follow-the-rules-s4",
+  "scores": {
+    "durability": 15,
+    "evidence": 13,
+    "fit": 16,
+    "goal_fidelity": 16,
+    "reuse": 16,
+    "scope_discipline": 12
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T03:58:15.561787+00:00",
+  "total": 88
+}
