@@ -20,8 +20,15 @@ def tracked_files(tree: Path) -> list[str]:
     does not ignore, so ignored build outputs (generated models, environments,
     secrets) are never considered while a file the branch has not staged yet
     still moves with the rename.  A plain directory - the tests' temporary
-    trees - is walked instead.
+    trees, and an archive extraction - is walked instead.
+
+    The tree must be the top level of its own checkout.  ``git -C`` searches
+    parent directories, so an extracted copy of the repository placed inside
+    another repository would otherwise be listed from that enclosing index,
+    which names paths the extracted tree does not contain.
     """
+    if not _own_checkout(tree):
+        return _walk(tree)
     try:
         out = subprocess.run(
             [
@@ -41,6 +48,27 @@ def tracked_files(tree: Path) -> list[str]:
     except (OSError, subprocess.CalledProcessError):
         return _walk(tree)
     return sorted({p for p in out.split("\0") if p})
+
+
+def _own_checkout(tree: Path) -> bool:
+    """Whether ``tree`` is the top level of the checkout git resolves for it.
+
+    git walks up to find a repository, so a tree nested inside another one
+    answers with that parent's top level.  An extracted copy inside a home
+    checkout is exactly that case, and its files are not in the parent's index.
+    """
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(tree), "rev-parse", "--show-toplevel"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return False
+    if not out:
+        return False
+    return Path(out).resolve() == tree.resolve()
 
 
 def _walk(tree: Path) -> list[str]:

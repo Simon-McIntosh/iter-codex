@@ -282,13 +282,13 @@ def measure(plant_vocabulary: bool = False) -> dict[str, Any]:
             "imas-standard-names: regenerate PhysicsDomain and "
             "PHYSICS_DOMAIN_DESCRIPTIONS in "
             "imas_standard_names/grammar/tag_types.py",
-            "imas-standard-names: cut a release and bump both imas-codex pins "
+            "imas-standard-names: cut a release and bump both iter-codex pins "
             "in pyproject.toml",
-            "imas-codex: add the five domains to "
+            "iter-codex: add the five domains to "
             "iter_codex/definitions/physics/domains.yaml with scope, includes, "
             "excludes and a precedence band, which "
             "tests/graph/test_physics_domain_guidance.py enforces",
-            "imas-codex: move the 950 names with sn reclassify, one writer per "
+            "iter-codex: move the 950 names with sn reclassify, one writer per "
             "name, then read the counts back",
         ],
         "write_plan": {

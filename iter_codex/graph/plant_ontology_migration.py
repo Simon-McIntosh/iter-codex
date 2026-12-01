@@ -689,7 +689,7 @@ def migrate(
         if directory is None:
             directory = (
                 Path.home()
-                / ".cache/imas-codex-codac-uda/ontology-migration"
+                / ".cache/iter-codex-codac-uda/ontology-migration"
                 / datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
             )
         image = str(capture(graph, facility, directory))

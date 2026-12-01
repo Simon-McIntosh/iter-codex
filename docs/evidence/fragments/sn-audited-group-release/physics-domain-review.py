@@ -1003,7 +1003,7 @@ def render_html(payload: dict[str, Any]) -> str:
 
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="docs-project" content="imas-codex">
+<meta name="docs-project" content="iter-codex">
 <meta name="reckon-type" content="evidence-fragment">
 <title>Physics-domain review: one proposed list against the IDS sources</title>
 <style>

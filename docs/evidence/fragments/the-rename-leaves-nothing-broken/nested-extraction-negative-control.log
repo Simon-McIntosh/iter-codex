@@ -1,0 +1,93 @@
+# ===== extracted-tree test holds the own-checkout guard =====
+# command: cd /tmp/mcintos-nested-tier-yeVi/head && PYTHONPATH=/tmp/mcintos-nested-tier-yeVi/head /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider -o addopts="" tests/scripts/test_rename.py::test_the_closing_search_walks_an_extraction_inside_another_checkout
+# revision: fba11485f081a6039bb02933c82bf1dd106ec4cd
+# tree: /tmp/mcintos-nested-tier-yeVi/head
+# tree built: git -C <worktree> archive fba11485f | tar -x -C <tree>, then the five generated model files and .env copied from the main checkout
+# expected: passed
+============================= test session starts ==============================
+platform linux -- Python 3.12.11, pytest-9.0.3, pluggy-1.6.0
+benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /tmp/mcintos-nested-tier-yeVi/head
+configfile: pyproject.toml
+plugins: benchmark-4.0.0, asyncio-1.3.0, timeout-2.4.0, xdist-3.8.0, anyio-4.12.1, cov-7.0.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=session, asyncio_default_test_loop_scope=function
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 1 item
+
+tests/scripts/test_rename.py .                                           [100%]
+
+=============================== warnings summary ===============================
+../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 1 passed, 2 warnings in 0.68s =========================
+EXIT=0
+
+# ===== extracted-tree test with the own-checkout guard removed =====
+# command: cd /tmp/mcintos-nested-tier-yeVi/guardless && PYTHONPATH=/tmp/mcintos-nested-tier-yeVi/guardless /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider -o addopts="" tests/scripts/test_rename.py::test_the_closing_search_walks_an_extraction_inside_another_checkout
+# revision: fba11485f081a6039bb02933c82bf1dd106ec4cd
+# tree: /tmp/mcintos-nested-tier-yeVi/guardless
+# tree built: git -C <worktree> archive fba11485f | tar -x -C <tree>, the five generated model files and .env copied from the main checkout, then the two lines "if not _own_checkout(tree):" and "return _walk(tree)" deleted from scripts/rename/tree.py
+# expected: failed
+============================= test session starts ==============================
+platform linux -- Python 3.12.11, pytest-9.0.3, pluggy-1.6.0
+benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /tmp/mcintos-nested-tier-yeVi/guardless
+configfile: pyproject.toml
+plugins: benchmark-4.0.0, asyncio-1.3.0, timeout-2.4.0, xdist-3.8.0, anyio-4.12.1, cov-7.0.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=session, asyncio_default_test_loop_scope=function
+timeout: 30.0s
+timeout method: signal
+timeout func_only: False
+collected 1 item
+
+tests/scripts/test_rename.py F                                           [100%]
+
+=================================== FAILURES ===================================
+_____ test_the_closing_search_walks_an_extraction_inside_another_checkout ______
+
+nested_extraction = PosixPath('/tmp/mcintos-nested-tier-yeVi/pytest-of-mcintos/pytest-1/test_the_closing_search_walks_0/enclosing/extracted')
+kept_list = PosixPath('/tmp/mcintos-nested-tier-yeVi/pytest-of-mcintos/pytest-1/test_the_closing_search_walks_0/kept_names.json')
+
+    def test_the_closing_search_walks_an_extraction_inside_another_checkout(
+        nested_extraction: Path, kept_list: Path
+    ) -> None:
+        """The extracted tree is checked from its own files, not its parent's index.
+    
+        git searches parent directories for a repository, and the enclosing
+        checkout ignores the extracted directory, so a listing through git finds
+        nothing at all. The closing search must walk the extracted tree instead,
+        which is the file set a landing gate stages from.
+        """
+        files = tracked_files(nested_extraction)
+    
+>       assert "README.md" in files, files
+E       AssertionError: []
+E       assert 'README.md' in []
+
+tests/scripts/test_rename.py:1087: AssertionError
+=============================== warnings summary ===============================
+../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/scripts/test_rename.py::test_the_closing_search_walks_an_extraction_inside_another_checkout
+======================== 1 failed, 2 warnings in 1.16s =========================
+EXIT=1
+
