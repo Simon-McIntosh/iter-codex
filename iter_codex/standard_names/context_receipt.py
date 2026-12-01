@@ -834,11 +834,17 @@ def receipt_sink() -> Path:
 
     ``ITER_CODEX_CONTEXT_RECEIPT_SINK`` wins when it is set; otherwise the
     module's own log file is used, so no stage has to be told where to write.
+    The default's directory falls back to a writable location when home is
+    mounted read-only, so a sandboxed run still records its receipts.
     """
+    from iter_codex.cli.logging import writable_log_dir
+
     raw = os.environ.get(RECEIPT_SINK_ENV)
     if raw:
         return Path(raw).expanduser()
-    return DEFAULT_RECEIPT_SINK.expanduser()
+    return writable_log_dir(DEFAULT_RECEIPT_SINK.expanduser().parent) / (
+        DEFAULT_RECEIPT_SINK.name
+    )
 
 
 def record_receipt(receipt: ContextReceipt, *, sink: Path | None = None) -> Path:

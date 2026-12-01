@@ -32,7 +32,10 @@ which automatically route to local or remote based on configuration.
 from __future__ import annotations
 
 import logging
+import os
 import re
+import sys
+import tempfile
 import time
 from datetime import UTC, datetime, timedelta
 from logging.handlers import RotatingFileHandler
@@ -107,10 +110,78 @@ _LOG_LEVELS = {
 }
 
 
+def _fallback_log_dir() -> Path:
+    """Return the stand-in log directory used when home cannot be written."""
+    return Path(tempfile.gettempdir()) / "iter-codex" / "logs"
+
+
+def _is_writable(directory: Path) -> bool:
+    """Report whether *directory* can be written here, without creating it.
+
+    ``os.access`` answers False on a read-only mount even though the mode bits
+    still read writable, which is why the check is not a permission test.
+    """
+    if directory.exists():
+        return directory.is_dir() and os.access(directory, os.W_OK | os.X_OK)
+    ancestor = directory.parent
+    while not ancestor.exists() and ancestor != ancestor.parent:
+        ancestor = ancestor.parent
+    return ancestor.is_dir() and os.access(ancestor, os.W_OK | os.X_OK)
+
+
+_announced: set[Path] = set()
+
+
+def _announce_fallback(preferred: Path, fallback: Path) -> None:
+    """Name the fallback log location once per process on standard error."""
+    if fallback in _announced:
+        return
+    _announced.add(fallback)
+    print(
+        f"iter-codex: {preferred} is not writable; writing logs under {fallback}",
+        file=sys.stderr,
+    )
+
+
+def writable_log_dir(preferred: Path) -> Path:
+    """Return *preferred* created and writable, or a writable fallback.
+
+    Writers call this.  Handing back a directory that merely exists is not
+    enough: a read-only mount accepts ``mkdir`` on a directory it already has
+    and then refuses the file the caller is about to create in it.
+    """
+    if _is_writable(preferred):
+        try:
+            preferred.mkdir(parents=True, exist_ok=True)
+            return preferred
+        except OSError:
+            pass
+    fallback = _fallback_log_dir()
+    fallback.mkdir(parents=True, exist_ok=True)
+    _announce_fallback(preferred, fallback)
+    return fallback
+
+
+def resolve_log_dir() -> Path:
+    """Return the CLI log directory, without creating anything.
+
+    Readers call this.  It resolves to the home location while that is
+    writable, and otherwise names the temp location a command running here
+    wrote to, so a reader in the same sandbox finds that command's log.
+    """
+    if _is_writable(LOG_DIR):
+        return LOG_DIR
+    return _fallback_log_dir()
+
+
 def get_log_dir() -> Path:
     """Return the CLI log directory, creating it if needed."""
-    LOG_DIR.mkdir(parents=True, exist_ok=True)
-    return LOG_DIR
+    return writable_log_dir(LOG_DIR)
+
+
+def _log_file_in(directory: Path, command: str, facility: str | None) -> Path:
+    stem = f"{command}_{facility}" if facility else command
+    return directory / f"{stem}.log"
 
 
 def get_log_file(command: str, facility: str | None = None) -> Path:
@@ -122,8 +193,12 @@ def get_log_file(command: str, facility: str | None = None) -> Path:
             ``<command>_<facility>.log`` so parallel facility runs don't
             clobber each other.
     """
-    stem = f"{command}_{facility}" if facility else command
-    return get_log_dir() / f"{stem}.log"
+    return _log_file_in(get_log_dir(), command, facility)
+
+
+def resolve_log_file(command: str, facility: str | None = None) -> Path:
+    """Return where a command's log was or would be written, creating nothing."""
+    return _log_file_in(resolve_log_dir(), command, facility)
 
 
 def configure_cli_logging(
@@ -157,7 +232,6 @@ def configure_cli_logging(
         Path to the log directory
     """
     log_file = get_log_file(command, facility=facility)
-    log_file.parent.mkdir(parents=True, exist_ok=True)
 
     # Root logger gets file handler at DEBUG level
     root_logger = logging.getLogger("iter_codex")
@@ -204,7 +278,7 @@ def list_log_files() -> list[dict[str, str | int | float]]:
     if ssh_host:
         return _remote_list_log_files(ssh_host)
 
-    log_dir = get_log_dir()
+    log_dir = resolve_log_dir()
     results = []
     for path in sorted(log_dir.glob("*.log*")):
         if not path.is_file():
@@ -261,7 +335,7 @@ def read_log(
             since=since,
         )
 
-    log_file = get_log_file(command, facility=facility)
+    log_file = resolve_log_file(command, facility=facility)
     if not log_file.exists():
         # Try with rotated backup
         for suffix in [".1", ".2", ".3"]:
@@ -340,7 +414,7 @@ def tail_log(
             ssh_host, command=command, facility=facility, lines=lines
         )
 
-    log_file = get_log_file(command, facility=facility)
+    log_file = resolve_log_file(command, facility=facility)
     if not log_file.exists():
         return f"Log file not found: {log_file}"
 
