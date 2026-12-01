@@ -1,0 +1,41 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T07:52:34.605Z",
+  "dispatched_at": "2026-12-01T07:42:43Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
+      "line": 512,
+      "severity": "non-blocking",
+      "summary": "The highlight colour is applied to a zero-length bar and so is invisible on the one arm that carries the result. The script builds its colour list from highlight = {'logdir', 'home-rw'} and paints those bars #2e8b57, but the logdir arm's count is 0, so its bar has no length to paint. Measured on the rendered PNG, the row band y=440-510 contains zero green pixels (its only ink is the tick label, the left spine and the '0' value label), against 11502 green pixels in the home-writable band y=357-410. A reader therefore sees exactly one coloured bar, on the arm that still fails 22 tests, and none on the arm that clears the whole suite; the figure's emphasis points away from its decisive measurement. The caption (line 381-382) states that two arms 'are drawn in the highlight colour', which the render does not show. Values remain fully legible as direct labels, so this does not block; a visible mark for the zero arm, or a stated selection rule for the colour, would fix it."
+    },
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
+      "line": 384,
+      "severity": "non-blocking",
+      "summary": "The caption names two arms by their evidence-log slugs, 'home-rw' and 'open', while the plotted rows beside it read 'home writable' and 'no fence'. A reader moving between the caption and the axis has to infer the mapping. The arms table further down the same page does display those slugs in monospace, so the terms are not undefined, and every value stays readable; this is a vocabulary mismatch rather than an obstruction, hence non-blocking. Using the axis labels in the caption, or the slugs on the axis, would remove the inference."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261201T074156058697-review-of-the-shared-suite-failures-are-explained-s1-96abc540a2d6-figure",
+  "reviewed_base_sha": "d4d6491d49c872d2fc0923f4c60686ed5231edff",
+  "reviewed_figures": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T074156058697-review-of-the-shared-suite-failures-are-explained-s1-96abc540a2d6-figure/image-0.png"
+  ],
+  "reviewed_head_sha": "96abc540a2d6098b479a58677bfa192c7f060cc0",
+  "reviewed_run_id": "r-20261201T033254456022-the-shared-suite-failures-are-explained-s1",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. All six category labels sit in dark text left of the axis and all six value labels in #333333, both on pure white; the axis shows no text on a coloured or shaded ground. The grey bars (#929292 on white) and the one green bar both separate clearly from the canvas, and no text is set on a bar.",
+    "data_ink": "Pass. The #929292 bars are the data and carry essentially all the ink: per row the non-white pixel count is ~52-54k for a bar reaching ~99-100 units, ~12.6k for the 22/23 arms, and 1.1k in the zero arm (its value label alone, with no bar ink). Value labels are the only plot text; only the left and bottom spines are drawn (left spine x=251-252, bottom spine y=618). No gridline, fill band, gradient or shadow competes with the data.",
+    "decoration": "Pass. Sampled corners are pure white (255,255,255) with alpha 255; there is no background fill, gradient, shading, drop shadow or themed styling, and the top and right spines are absent. The single green bar (#2e8b57, measured 11502 green pixels) is a data mark colouring an arm, not decoration.",
+    "label_collision": "Pass. No label is clipped and none overlaps another label or the data. Category labels are right-aligned to the axis with 99-160 px of left margin (leftmost glyph x=99 for 'git-archive tree'); each value label sits about 15 px right of its bar end in its own row band (base '99' ends x=1255, /tmp '100' ends x=1277, git-archive '99' ends x=1255, home writable '22' ends x=503, no fence '23' ends x=513). The zero arm's '0' is the only ink in its band beyond the spine and tick label (x=268-277, a 16 px gap from the axis at x=251), so nothing is hidden behind a missing bar. Rightmost plot ink ends at x=1277 and the 'failing ids' axis title sits at y~660, both well inside the 1400x720 canvas.",
+    "legibility": "Pass. The rendered PNG (1400x720) reads at a glance as six horizontally barred arms against an x axis titled 'failing ids' with ticks 0, 20, 40, 60, 80, 100. Every arm is direct-labelled with its count at the bar end: base (fenced) 99, /tmp writable 100, git-archive tree 99, home writable 22, log dir writable 0, no fence 23. The collapse from three ~100-failure arms to 22/0/23 is visible without consulting the table, which is the comparison the figure exists to make.",
+    "table_form": "Pass (borderline). Six arms with one count each could equally be a two-column table, and the same numbers do appear in the attribution table below the figure. What the bar form adds is the visible collapse from the ~100-unit arms to the 22/0/23 group, which a table of numbers does not convey at a glance; on that ground the chart form is justified over a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T07:53:55.665592+00:00",
+  "total": null
+}

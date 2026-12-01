@@ -1,0 +1,76 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "none",
+  "completed_at": "",
+  "dispatched_at": "2026-12-01T07:41:56Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
+      "id": "f31556fdb9d",
+      "line": 165,
+      "severity": "blocking",
+      "summary": "The per-id class ('sandbox artefact', line 165) and cause ('read-only $HOME under the worker fence', line 166) are constants, not derived from the arms; showing_arm defaults to 'home-rw' at line 173 for an id that home-rw does not clear, and because line 183 computes unexplained from showing_arm it can never be non-empty. Negative control: appending one base failing id to f-logdir, f-home-rw, f-tmp-rw, f-archive and f-open still yields class 'sandbox artefact', showing_arm 'home-rw', also_cleared_by [] and unexplained 0, although no arm clears that id. The plan requires ids whose cause no arm shows to be listed as unexplained, not assigned, and the committed generator now presenting attribution.json therefore cannot discover such an id."
+    },
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
+      "id": "f121020799a",
+      "line": 369,
+      "severity": "non-blocking",
+      "summary": "The rendered attribution prose hardcodes the counts '94 failure sections', '83 carry the read-only-file-system signature' and 'the other 11', and the parameterised-id count, rather than reading them from the base log; they currently match f-base.log (measured 94 sections, 83 with the signature, 99 ids), but they would go stale silently if the base arm is regenerated, contradicting the manifest's claim that every number in the attribution is read from a log."
+    },
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
+      "id": "fe655c34124",
+      "line": 528,
+      "severity": "non-blocking",
+      "summary": "draw_figure saves with fig.savefig directly instead of the repository's owner for figure export, iter_codex/plotting/style.py:107 save_figure, so the clipped-text, overlapping-text and label-over-data checks do not run on a regenerated figure; line 529 also writes a PNG to the fixed path /tmp/attribution-figure-check.png, which fails under the read-only /tmp the base arm reconstructs, so --figure cannot succeed in the environment the evidence describes."
+    },
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
+      "id": "fe5a2c911c3",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "The added emitter duplicates the arm classification that arms/classify.py already performs in the same fragment (read each arm log, compute what each id clears in, attribute, reconcile against catalog-reading.json), leaving two engines with divergent logic; attribution.html's Reproduction paragraph still says classify.py recomputes the attribution from the logs, while the committed generator is emit_evidence.py, and classify.py hardcodes run-directory and worktree paths so it is not re-derivable from a checkout."
+    },
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/attribution.json",
+      "id": "f8c0d1d30b1",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "No test or check ties the committed attribution.json and attribution.html to the committed emitter: emit-evidence-reproduces.txt is a static record, so hand-editing either artefact leaves every check in the tree green. A check that regenerates to a temporary path and compares would make the reproduction durable rather than a one-off observation."
+    }
+  ],
+  "items": {
+    "diff": "read the gained commits 7525cadb7..96abc540a commit by commit: 952873220 adds arms/emit_evidence.py (547 lines) and edits the Reproduction paragraph of attribution.html and the evidence list of the node fragment; 96abc540a adds arms/emit-evidence-reproduces.txt (26 lines) and links it. The diff contains no product or test source.",
+    "done_when": "the done_when requires every reproduced id to be assigned one cause with the arm that shows it and any id no arm shows to be listed as unexplained; the gained commits add the generator for that record, but the generator cannot emit an unexplained id and assigns every id the same cause, so it asserts only that all 99 clear in logdir, which I confirmed by running it on the committed logs.",
+    "goal": "the source node's goal is that each of the 99 recorded suite failures has a measured cause; the two gained commits (952873220, 96abc540a) add the emitter that regenerates attribution.json/.html from the committed logs and a log recording the reproduction, which serves the goal's re-derivability but inherits an attribution whose class and cause fields are constants rather than measurements.",
+    "manifest": "read; status complete, commits a47a74ac4, fe16c5894, 9d4e005f0, 7525cadb7, 952873220, 96abc540a, baseline_suite 99 ids EXIT=1 and after_suite 0 ids EXIT=0 with logs named, so added_failure_count is 0; the manifest's evidence_inputs claims every number in the attribution is read from a log, which emit_evidence.py:369 does not do.",
+    "write_paths": "the declared paths are the node fragment html, the figure directory and attribution.json; the gained commits add arms/emit_evidence.py and arms/emit-evidence-reproduces.txt and edit attribution.html, so two added files and one edited file sit outside the declared list while inside the plan section's evidence directory."
+  },
+  "justification": {
+    "durability": "nothing in tests/ or in the fragment fails if attribution.json is edited without rerunning arms/emit_evidence.py, and the negative control at emit_evidence.py:183 shows the unexplained guard cannot redden; the reproduction log is a static record, not a guard.",
+    "evidence": "I re-ran the committed emitter on a git-archive extraction of 96abc540a's committed logs and it produced attribution.json sha256 f3483e79 and attribution.html sha256 c4295f6e, matching the committed files and the before/after checksums at arms/emit-evidence-reproduces.txt:9-17, so the reproduction claim is independently true; the same run shows the generator's unexplained list is structurally zero.",
+    "fit": "the module follows the surrounding evidence-script idiom (pathlib, argparse, regex log parsing) and introduces no plan or stage label in a symbol, though the fragment directory name necessarily appears as a data path at emit_evidence.py:44.",
+    "goal_fidelity": "emit_evidence.py:110-200 regenerates the attribution that names each of the 99 ids, and the id set and reconciliation (99 common, 0/0 differences) reproduce the recorded set, but the per-id cause at line 166 is a constant, so only the arm membership is measured.",
+    "reuse": "emit_evidence.py:499 draw_figure re-implements figure export that iter_codex/plotting/style.py:107 owns without calling it, and emit_evidence.py:150-200 duplicates the arm classification in arms/classify.py:80-110, so the addition forks two capabilities rather than extending either owner.",
+    "scope_discipline": "arms/emit_evidence.py and arms/emit-evidence-reproduces.txt are added and attribution.html is edited, none of which is in the declared write paths listed for this node, although all are evidence files under the plan's fragment directory."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261201T074123681490-review-of-the-shared-suite-failures-are-explained-s1-96abc540a2d6",
+  "reviewed_base_sha": "7525cadb7ede7f4bf3a0a3a395a24d0b54403687",
+  "reviewed_head_sha": "96abc540a2d6098b479a58677bfa192c7f060cc0",
+  "reviewed_run_id": "r-20261201T033254456022-the-shared-suite-failures-are-explained-s1",
+  "scores": {
+    "durability": 8,
+    "evidence": 13,
+    "fit": 16,
+    "goal_fidelity": 14,
+    "reuse": 5,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T07:53:47.114060+00:00",
+  "total": 70
+}
