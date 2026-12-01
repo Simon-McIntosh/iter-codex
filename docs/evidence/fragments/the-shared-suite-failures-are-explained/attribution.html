@@ -260,10 +260,13 @@ probe that measures the skew itself is <code>arms/isn-current.log</code>: it col
 exits 2.</p>
 
 <h2 id="attr-reproduce">Reproduction</h2>
-<p>Each arm is <code>bash arms/run_arm.sh &lt;arm&gt; &lt;checkout|archive&gt; &lt;tmp:ro|rw&gt;
-&lt;home:ro|rw|logdir&gt; faithful</code> inside its own <code>all_debug</code> job, and
-<code>arms/classify.py f-</code> recomputes the attribution from the logs. The full run directory
-holds the scratch trees, the pre-refactor package and every arm's unfiltered log.</p>
+<p><code>arms/emit_evidence.py</code> regenerates <code>attribution.json</code> and
+<code>attribution.html</code> from the committed logs beside it, and rewrites both byte for byte
+when the logs are unchanged. Each arm is <code>bash arms/run_arm.sh &lt;arm&gt;
+&lt;checkout|archive&gt; &lt;tmp:ro|rw&gt; &lt;home:ro|rw|logdir&gt; faithful</code> inside its own
+<code>all_debug</code> job, and <code>arms/classify.py f-</code> recomputes the attribution from the
+logs. The full run directory holds the scratch trees, the pre-refactor package and every arm's
+unfiltered log.</p>
 </section>
 </body>
 </html>
