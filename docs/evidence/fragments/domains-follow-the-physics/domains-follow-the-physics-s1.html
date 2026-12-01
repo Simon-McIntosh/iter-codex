@@ -73,6 +73,9 @@
     <tr><td>guidance</td><td><code>plasma_state</code> popped from the domain guidance</td><td>3 of 12</td><td>1</td></tr>
     <tr><td>IDS map</td><td><code>core_profiles</code> back to <code>core_plasma_physics</code></td><td>3 of 27</td><td>1</td></tr>
   </tbody></table>
+  <p>The controls' own summary lines: the guidance mutation gave
+  <code>3 failed, 9 passed, 2 warnings in 3.63s</code>, and the map mutation
+  gave <code>3 failed, 24 passed, 2 warnings in 0.31s</code>.</p>
 
   <h4>The suite gate: three arms, judged by the failure-set delta</h4>
   <p>Both arms ran as one job each on <code>all_debug</code>
@@ -93,6 +96,11 @@
   with the vocabulary release it was written against (v0.11.1) placed ahead of
   the shared install on <code>PYTHONPATH</code>, so the base tree actually
   runs.</p>
+  <p>Each arm's summary line, quoted from its log:</p>
+  <ul>
+    <li>base-coherent: <code>111 failed, 10665 passed, 14 skipped, 999 deselected, 48 warnings in 944.26s (0:15:44)</code></li>
+    <li>head: <code>108 failed, 10675 passed, 14 skipped, 999 deselected, 48 warnings in 1009.44s (0:16:49)</code></li>
+  </ul>
   <p>Against that base, head adds <strong>2</strong> failures and fixes
   <strong>5</strong>. Both added failures are ISN-grammar effects in files this
   node did not touch, and neither is a regression from the change:</p>
