@@ -20,12 +20,12 @@
 <meta name="plan-sprint" content="S20">
 <meta name="plan-tags" content="graph,rename">
 <meta name="plan-after" content="codac-uda-signals">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s3&quot;:[&quot;the-rename-leaves-nothing-broken#s1&quot;]}">
 <title>The Rename Leaves Nothing Broken | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="7">
+<meta name="plan-version" content="8">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -51,7 +51,7 @@
 </ul>
 
 <h2 id="s2">The rename check passes, and the default test tier holds it</h2>
-<section data-reckon="section" data-id="s2" data-effort-hours="1.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<section data-reckon="section" data-id="s2" data-effort-hours="1.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="moderate" data-status="done" data-links=""></section>
 <p><strong>Done when:</strong></p>
 <ul>
 <li><code>python -m scripts.rename check</code> exits 0 on the repository at head. Each old-name hit is resolved, either by the new name or by an entry in the kept-name list that states why it is kept.</li>
@@ -60,7 +60,7 @@
 </ul>
 
 <h2 id="s3">The first backup under the new name is pushed, and its store checks consistent</h2>
-<section data-reckon="section" data-id="s3" data-effort-hours="2.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<section data-reckon="section" data-id="s3" data-effort-hours="2.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="done" data-links=""></section>
 <p>The nightly timer makes the push once §1 has landed. This section reads what that push left, and checks the store it holds without stopping the live graph.</p>
 <p><strong>Done when:</strong></p>
 <ul>
@@ -96,7 +96,7 @@
     <div class="r-comment-body"><p>Independent review of r-20261130T140011481493-trlnb-rename-check at head ce23df90c9fd9f31582e2adc25d835bd6122e1af against base f4971e4ade82a43eab9a6944d45c2e155cfa468e scores goal_fidelity 19, evidence 17, scope_discipline 14, durability 19, fit 19, reuse 17 with 4 added failures derived from the reviewed run's own baseline_suite (107) and after_suite (111) gate logs; the increment closes the prior durability gap with a test whose guard-removed arm fails (EXIT=1), and the only findings are non-blocking: the after_suite gate header omits its module line, its recorded command carries placeholders, the new test's _git duplicates an existing helper, the declared write paths were not produced, and the two suite id lists differ in one parametrized test's rendering.</p></div>
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261201T004123391697-review-of-trlnb-first-copy-25fbac898f17" data-who="reckon-build" data-when="2026-12-01T00:57:49.848Z">
-    <div class="r-comment-body"><p>§3 reviewed at cf01406c..25fbac898: the first push under ghcr.io/simon-mcintosh/iter-codex-graph is recorded by the receipt (byte-identical to the production receipt, outcome pushed, counts_match true at 1960198 nodes and 5357929 relationships across 86 identical labels), the registry-fetched archive was restored on all_debug node 98dci4-clu-3141 (job 1351989) and the offline check exited 0, and the same check on a truncated copy exited 1 with 373009 errors; five dimensions strong, three non-blocking findings on the fragment&#x27;s own text (a 62-hex misquoted hash, an unsupported &quot;never stopped&quot; sentence) plus one on the missing declared figure.</p></div>
+    <div class="r-comment-body"><p>§3 reviewed at cf01406c..25fbac898: the first push under ghcr.io/simon-mcintosh/iter-codex-graph is recorded by the receipt (byte-identical to the production receipt, outcome pushed, counts_match true at 1960198 nodes and 5357929 relationships across 86 identical labels), the registry-fetched archive was restored on all_debug node 98dci4-clu-3141 (job 1351989) and the offline check exited 0, and the same check on a truncated copy exited 1 with 373009 errors; five dimensions strong, three non-blocking findings on the fragment's own text (a 62-hex misquoted hash, an unsupported "never stopped" sentence) plus one on the missing declared figure.</p></div>
 </div>
 </section>
 </main>
