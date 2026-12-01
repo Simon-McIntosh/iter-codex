@@ -25,7 +25,7 @@
 <title>The Rename Leaves Nothing Broken | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="11">
+<meta name="plan-version" content="12">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -80,6 +80,12 @@
 </section>
 
 <section data-reckon="comments" id="comments" class="r-comments">
+<div class="r-comment" data-section="_top" data-id="c-s2-not-landed" data-who="reckon-build" data-when="2026-12-01T01:00:00Z">
+    <div class="r-comment-body"><p>§2 is not landed, although the ledger reads its first run, r-20261130T140011481493-trlnb-rename-check, as promoted. Its reviewed head <code>ce23df90c</code> commits a 14 MB default-tier log, 190,805 lines of collection errors caused by a skew in the shared environment, at <code>docs/evidence/fragments/the-rename-leaves-nothing-broken/default-tier-head.log</code>. Merging it would put that log into the primary branch's history permanently. The merge was refused, and the change is re-applied by a new node on current <code>main</code> without that log. The run's code is right: its focused gate is 67 passed at head against 65 at base, and its review raised no blocking finding.</p></div>
+</div>
+<div class="r-comment" data-section="_top" data-id="c-s2-correction-landed" data-who="reckon-build" data-when="2026-12-01T03:40:00Z">
+    <div class="r-comment-body"><p>Correction to c-s2-not-landed: the first run did land. The landing pass finished its interrupted landing at 2026-12-01 03:47 local, merging the reviewed head <code>ce23df90c</code> (merge <code>657aa133f</code>, pushed to origin). The rename check's code is on <code>main</code>, and so is the 14 MB <code>default-tier-head.log</code>, which now sits in the primary branch's history. The coordinator had stated that nothing could merge it; that was wrong. Removing it from history would need a rewrite and force-push of the shared branch, which is the lead's call and is not planned. The re-apply run r-20261201T024740697612-trlnb-rename-check-reapply removes the file from the current tree and keeps only the small evidence logs.</p></div>
+</div>
 <div class="r-comment" data-section="s1" data-id="c-run-r-20261130T160436233537-review-of-trlnb-backup-check-e959e89e594a" data-who="reckon-build" data-when="2026-11-30T16:58:16.768Z">
     <div class="r-comment-body"><p>Independent review of r-20261130T135948773002-trlnb-backup-check at head e959e89e5 against base c7e0f4b4 scores goal_fidelity 19, evidence 18, scope_discipline 13, durability 19, fit 19, reuse 19 with 0 added failures derived from the reviewed run's own gate logs (both arms 0); the change is correct and on-goal, and the only findings are non-blocking: the node's declared expected write paths (docs fragment and figures dir) do not cover the three source modules and three test files it changed, and the declared evidence filename trlnb-backup-check.html differs from the delivered receipt-gap.html that the plan names.</p></div>
 </div>
@@ -103,9 +109,6 @@
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261130T140014201502-trlnb-first-copy" data-who="reckon-build" data-when="2026-12-01T00:40:38.129Z">
     <div class="r-comment-body"><p>The first offsite push under the renamed registry was captured as a receipt and fetched back from the tag it names; the registry-served archive was restored into a scratch Neo4j store on all_debug and its census matched the live counts taken at export, the database's offline check exited 0 with no inconsistency, and the same check on a copy with its relationship store truncated 8 MiB exited 1 with "Inconsistencies found". The live graph was not stopped or written. Evidence at docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html.</p></div>
-</div>
-<div class="r-comment" data-section="_top" data-id="c-s2-not-landed" data-who="reckon-build" data-when="2026-12-01T01:00:00Z">
-    <div class="r-comment-body"><p>§2 is not landed, although the ledger reads its first run, r-20261130T140011481493-trlnb-rename-check, as promoted. Its reviewed head <code>ce23df90c</code> commits a 14 MB default-tier log, 190,805 lines of collection errors caused by a skew in the shared environment, at <code>docs/evidence/fragments/the-rename-leaves-nothing-broken/default-tier-head.log</code>. Merging it would put that log into the primary branch's history permanently. The merge was refused, and the change is re-applied by a new node on current <code>main</code> without that log. The run's code is right: its focused gate is 67 passed at head against 65 at base, and its review raised no blocking finding.</p></div>
 </div>
 </section>
 </main>
