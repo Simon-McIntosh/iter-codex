@@ -26,6 +26,8 @@
 <title>The Shared Suite Failures Are Explained | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
+<meta name="plan-version" content="1">
+<meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
 <main class="plan-doc">
@@ -37,7 +39,7 @@
 <section data-reckon="section" data-id="s1" data-effort-hours="2.5" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
 <p><strong>Done when:</strong></p>
 <ul>
-<li>A base arm at current <code>main</code>, run the way recent landings ran their gates, reproduces the shared failures. Its failing ids are compared with the 99 recorded at <code>1e851ee9e</code>, and the overlap and both differences are listed. If it does not reproduce them, the section says so and stops there.</li>
+<li>A base arm at current <code>main</code>, run the way recent landings ran their gates, records the failures it shows. Those failing ids are compared with the 99 recorded at <code>1e851ee9e</code>, and the overlap and both differences are listed. The attribution below covers the base arm's own failures, whether or not they equal the 99.</li>
 <li>Each reproduced id is assigned one cause, using the classes of the earlier diagnosis where they fit: a sandbox artefact, a measurement-tree artefact, a stale test or a product defect. Each assignment carries the arm that shows it: a run where only that one factor changes and the id passes, or for a stale test or product defect, the assertion and the code it disagrees with.</li>
 <li>Ids whose cause no arm shows are listed as unexplained, not assigned.</li>
 <li>The attribution is committed at <code>docs/evidence/fragments/the-shared-suite-failures-are-explained/attribution.html</code> and <code>.json</code>, with every arm's log beside it. Every arm runs as its own job on <code>all_debug</code>.</li>
@@ -49,7 +51,7 @@
 <p><strong>Done when:</strong></p>
 <ul>
 <li>Every id §1 assigns to a sandbox or measurement-tree artefact, or to a stale test, passes at head in a gate run the way workers run theirs. For each, the change is in the test or the gate setup, not a weakening of what the test asserts. Where a stale test's assertion is re-pinned, the evidence names the commit that moved the behaviour it pins.</li>
-<li>Every id §1 assigns to a product defect is listed with its failing assertion and the code it reaches, for the lead to rule on. It is not fixed in this section.</li>
+<li>Every id §1 assigns to a product defect, and every id §1 leaves unexplained, is listed with its failing assertion and the code it reaches, for the lead to rule on. Neither kind is fixed in this section.</li>
 <li>The whole <code>tests/standard_names</code> directory adds no failure at head against base, with one log per arm, run as one job each on <code>all_debug</code>. The logs are committed at <code>docs/evidence/fragments/the-shared-suite-failures-are-explained/suite-base.log</code> and <code>suite-head.log</code>.</li>
 </ul>
 
@@ -62,8 +64,7 @@
     </article>
 </section>
 
-<section data-reckon="comments" id="comments" class="r-comments">
-</section>
+
 </main>
 </body>
 </html>
