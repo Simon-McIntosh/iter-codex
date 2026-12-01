@@ -1,0 +1,61 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "none",
+  "completed_at": "2026-12-01T07:27:46.790Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "the-shared-suite-failures-are-explained-s1",
+      "recorded_at": "2026-12-01T07:29:40.643519+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-01T07:18:12Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/attribution.html",
+      "line": 11,
+      "severity": "non-blocking",
+      "summary": "The gained commit changes attribution.html, which the dispatch did not declare among the node's write paths (attribution.json is declared, attribution.html is not), although the plan section names it as the published evidence artefact; recorded as a scope note rather than a defect."
+    },
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/attribution.json",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "The commit message says both files were regenerated from the log by arms/emit_evidence.py, but that generator still exists only in the run directory and is not committed beside the artefacts, so the derivation of the reconciliation numbers from the landed logs cannot be checked from the tree; the same defect was recorded at the earlier review and remains open."
+    }
+  ],
+  "items": {
+    "call_sites": "none",
+    "diff": "read the gained commit 9d4e005f0..7525cadb7 commit by commit; it changes base_arm.revision/host/summary and arms.base.revision/host/summary in attribution.json plus the base-arm row and base-revision paragraph in attribution.html, and nothing else.",
+    "done_when": "the done_when requires a base arm at current main recording its failures, a comparison against the 99 at 1e851ee9e with both differences listed, each id attributed to an arm, and the fence reconstruction shown; the base log records 99 failed/EXIT=1 at fe16c5894 with 0/0 differences, and the repair makes the published record cite that run rather than the superseded one.",
+    "goal": "the reviewed node's goal is that each of the 99 recorded suite failures has a measured cause; attribution.json at 7525cadb7 carries 99 attributions, class_counts {\"sandbox artefact\": 99} and unexplained [], unchanged by the repair.",
+    "manifest": "read; status complete, baseline_suite 99 ids at fe16c5894 with log_path arms/logs/f-base.log and EXIT=1, after_suite 0 ids EXIT=0 at the logdir arm, added_failure_count 0.",
+    "write_paths": "the declared paths include attribution.json but not attribution.html; the gained commit touches both, so one of its two files sits outside the declared fence while inside the plan section's expected evidence scope."
+  },
+  "justification": {
+    "durability": "no test in tests/ references attribution.json or the arm logs, so nothing reddens if a future arm re-run again leaves the record citing the superseded revision, which is the exact regression this commit repairs.",
+    "evidence": "arms/f-base.log:1 records revision fe16c5894 and :1906-:1907 the 99-failed summary and EXIT=1, and an independent comparison of that log's ids against catalog-reading.json gives 99 common, 0/0 differences; the numbers reconcile.",
+    "fit": "attribution.json:8-16 follows the existing field layout and the html row style at attribution.html:63, and no plan, stage or version identifier is introduced.",
+    "goal_fidelity": "attribution.json:8-16 now records base_arm revision fe16c589443d7ba8f23c647c7575c90e37ee0369, host 98dci4-clu-3141 job=1352549 and summary 980.69s, matching the log it names.",
+    "reuse": "the gained commit adds no function, class or module, so no capability is forked; the search over tests/ and docs/evidence found no committed owner of the generation step.",
+    "scope_discipline": "attribution.html:11 is changed but is absent from the declared write paths, while attribution.json:8 is declared; the change itself carries nothing else."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261201T071728486550-review-of-the-shared-suite-failures-are-explained-s1-7525cadb7ede",
+  "reviewed_base_sha": "9d4e005f0f39108ca1b4ef424ab621595aa982b5",
+  "reviewed_head_sha": "7525cadb7ede7f4bf3a0a3a395a24d0b54403687",
+  "reviewed_run_id": "r-20261201T033254456022-the-shared-suite-failures-are-explained-s1",
+  "scores": {
+    "durability": 6,
+    "evidence": 17,
+    "fit": 19,
+    "goal_fidelity": 20,
+    "reuse": 20,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T07:30:32.577155+00:00",
+  "total": 98
+}
