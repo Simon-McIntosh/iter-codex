@@ -1,0 +1,58 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T03:27:24.845Z",
+  "dispatched_at": "2026-12-01T03:06:18Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/the-shared-suite-failures-are-explained.html:42",
+      "id": "reasoning-1",
+      "reason": "without the fence's read-only `/tmp` reconstructed inside the arm (the earlier diagnosis did it in a private mount namespace), 16 of the 99 are green at base and are never attributed, so the node can finish having cleared none of the gate artefacts that motivated the plan.",
+      "text": "\u00a71 requires the base arm to be \"run the way recent landings ran their gates\" (line 42) while every arm runs \"as its own job on all_debug\" (line 45); the 99 recorded at 1e851ee9e was measured inside the worker fence, whose read-only `/tmp` is the measured cause of the 16 `test_cli_export.py` ids it contains (the earlier diagnosis records all 14 of its S1 ids passing once `/tmp` is writable, and those 14 are a subset of the 99's 16 from that file). A plain `all_debug` job has a writable `/tmp`, so the arm as described reproduces neither those 16 ids nor the artefact class the plan exists to clear.",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/the-shared-suite-failures-are-explained.html:53",
+      "id": "done_when-1",
+      "reason": "the node is gated on a measure that cannot fail where the artefact lives, so the section closes without showing its own repair works.",
+      "text": "\u00a72's clearance proof is \"every id \u00a71 assigns to a sandbox or measurement-tree artefact, or to a stale test, passes at head\", whose only negative control is \u00a71's base arm failing it; but \u00a72 declares its own arms solely as a delta (\"adds no failure at head against base\", line 55), run one per job on `all_debug`. In an unfenced arm the 16 `test_cli_export` ids already pass at base, so \"passes at head\" holds before any repair and the delta is zero on both trees; the section can close with the artefact class unproven.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/the-shared-suite-failures-are-explained.html:36",
+      "id": "reasoning-2",
+      "reason": "\u00a71's done-when measures each id's cause at current main and explicitly says its attribution covers the base arm's own failures whether or not they equal the 99, so the overstated framing does not steer the work.",
+      "text": "the introduction asserts as fact that \"the shared failures came from the fence's read-only `/tmp`, from gate trees extracted by `git archive` without `.git`, and from stale tests\", but the cited diagnosis measured a different set (92 ids at `b4254dfbf`, 56 of them non-artefact); the 99's largest clusters \u2014 `test_cli_release.py` 15, `test_harmonize_command.py` 13, `test_edit_cli.py` 12 \u2014 appear nowhere in that diagnosis's stale-test causes, so the stated cause distribution does not cover the ids the plan is about.",
+      "type": "reasoning",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "1d247cf8bb4411b9061b82298d727dd40332c39a",
+  "plan_fingerprint": "b455d72b64ff9ebcdaa677a330fa3996561baac88f3a62cfe0b8a9ccfaf393a4",
+  "plan_slug": "the-shared-suite-failures-are-explained",
+  "plan_version": 1,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261201T025007094562-plan-review-of-the-shared-suite-failures-are-explained",
+  "reviewed_blob_sha": "0be111b1e1ac9cd580e5c3accb9c765bdfbd3ae1",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `catalog-reading.html`, `sib-red-suite-diagnosis.html`, `cli-logs-survive-a-read-only-home.html`, `names-follow-the-rules.html` and commits `e742ac33` / `1e851ee9e` all resolve; the 99 ids the plan compares against are in the `catalog-reading.json` twin beside the cited HTML, which carries only the counts.",
+    "done_when": "a finding \u2014 \u00a72's clearance of the artefact ids rests on a base arm it does not declare in the environment where those ids fail, so the section's negative control cannot fire.",
+    "evidence_paths": "pass \u2014 the attribution, its `.json`, each arm's log, and the two suite logs are all committed under `docs/evidence/fragments/the-shared-suite-failures-are-explained/`, and every arm is a job on `all_debug` rather than the fleet node.",
+    "naming": "pass \u2014 the plan introduces no symbols, and the fragment directory named by the plan slug matches the house convention already used by `names-follow-the-rules/catalog-reading.html`.",
+    "reasoning": "a finding \u2014 \u00a71's base arm cannot simultaneously be \"run the way recent landings ran their gates\" and \"its own job on all_debug\", and the difference between those environments is exactly the cause it must attribute.",
+    "single_goal": "pass \u2014 \u00a71 delivers the attribution and \u00a72 delivers the clearance plus the lead disposition for what the plan deliberately does not fix; each closes on one verdict.",
+    "wiring": "pass \u2014 `depends-on` s2\u2192s1 is correct, `informs names-follow-the-rules` matches the plan whose evidence fragments hold the 99, and the superseded `cli-logs-survive-a-read-only-home` is already `plan-status: superseded`."
+  },
+  "section_digests": {
+    "_document": "4f058e3bd422179d3213265f7deb6bcc1ba872d4b5ea0181727fbd6c045233a3",
+    "s1": "755b5171731bd36b92401e2fe544f292cc46ae53c075a13290b8b088ff9d6b85",
+    "s2": "e0ab6ed4fed571458ab32db565b8cdb594fe89447020a747e42423daf38a71c8"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T03:27:27.539628+00:00",
+  "total": null
+}
