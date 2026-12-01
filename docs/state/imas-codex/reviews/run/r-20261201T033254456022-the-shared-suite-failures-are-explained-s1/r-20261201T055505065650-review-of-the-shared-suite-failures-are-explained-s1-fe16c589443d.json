@@ -1,0 +1,67 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "none",
+  "completed_at": "2026-12-01T06:10:24.982Z",
+  "dispatched_at": "2026-12-01T05:55:47Z",
+  "durability": 8,
+  "evidence": 11,
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/f-base.log",
+      "line": 1,
+      "severity": "blocking",
+      "summary": "The base-arm log header records none of the fence proof the plan's section 1 done-when requires: no findmnt output for /tmp, no demonstration that a write to /tmp itself fails read-only, and no demonstration that a write under the writable scratch succeeds. Its writable scratch is /tmp/scratch, not the run's /tmp/reckon-crew-scratch/<run>, and the node's own probe (arms/probe-1352396.log) measured 'writable /tmp' on the fenced job, so the 'tmp ro' reconstruction is asserted rather than shown to match the fence it claims to reproduce."
+    },
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "The manifest's evidence_inputs says attribution.html and attribution.json were generated from the arm logs by arms/emit_evidence.py, but that generator exists only in the run directory and is not committed beside the artefacts it produced, so the derivation of the published numbers from the logs cannot be checked from the landed tree."
+    },
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/attribution.json",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "arms/ and attribution.html/.json were delivered outside the dispatch-declared write paths (the section fragment html and the figure directory), although the plan's section 1 done-when names them explicitly, so the scope went past its declared fence while remaining inside the plan's expected evidence scope."
+    }
+  ],
+  "fit": 17,
+  "goal_fidelity": 17,
+  "items": {
+    "call_sites": "none",
+    "diff": "read both commits against d4d6491d4: a47a74ac4 adds the arms, classifier, attribution and figure, and fe16c5894 rewrites only log headers plus a header-fixer, all within the plan's evidence directory.",
+    "done_when": "the done-when's base-arm clause requires the log header to record findmnt for /tmp, a refused write to /tmp, and a successful write under the scratch; f-base.log:1 records only '# fence: tmp=ro home=ro', so that clause is not asserted.",
+    "goal": "the goal is that each of the 99 recorded failures has a measured cause; attribution.json carries 99 attributions with class_counts {'sandbox artefact': 99} and unexplained [].",
+    "manifest": "read; status complete, reviewed_base d4d6491d4, baseline 99 failures EXIT=1 and after 0 failures EXIT=0; its tests field is a prose block carrying a command rather than the literal command text.",
+    "write_paths": "read the manifest's declared paths; 2 of the 22 delivered paths are inside them, and the other 20 (arms/, attribution.*) are required by the plan's done-when but outside the dispatch fence."
+  },
+  "justification": {
+    "durability": "no test or assertion exists anywhere in the diff; the re-runnable arms/run_arm.sh and arms/classify.py at docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/ are the only regression surface and nothing checks them.",
+    "evidence": "arms/f-base.log:1's header omits the findmnt and scratch-write proof the plan requires, and arms/probe-1352396.log records 'writable /tmp' against the arm's 'tmp ro' claim.",
+    "fit": "the scripts and fragment layout at docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/ follow the per-fragment evidence idiom already used by docs/evidence/fragments/sn-integrity-backlog/.",
+    "goal_fidelity": "attribution.json assigns all 99 reproduced ids one measured cause and lists unexplained [] at docs/evidence/fragments/the-shared-suite-failures-are-explained/attribution.json:1, with f-logdir.log showing 9057 passed and EXIT=0.",
+    "reuse": "no repository owner of arm-vs-record failure classification exists; a search over docs/ and iter_codex/ for failure_ids and unexplained classification found only per-fragment scripts such as docs/evidence/fragments/names-follow-the-rules/catalog-reading.py.",
+    "scope_discipline": "the diff's arms/ and attribution.* paths at docs/evidence/fragments/the-shared-suite-failures-are-explained/ sit outside the dispatch-declared write paths although the plan's done-when names them."
+  },
+  "project": "imas-codex",
+  "reuse": 19,
+  "review_run_id": "r-20261201T055505065650-review-of-the-shared-suite-failures-are-explained-s1-fe16c589443d",
+  "reviewed_base_sha": "d4d6491d49c872d2fc0923f4c60686ed5231edff",
+  "reviewed_head_sha": "fe16c589443d7ba8f23c647c7575c90e37ee0369",
+  "reviewed_run_id": "r-20261201T033254456022-the-shared-suite-failures-are-explained-s1",
+  "rubric": "text",
+  "scope_discipline": 15,
+  "scores": {
+    "durability": 8,
+    "evidence": 11,
+    "fit": 17,
+    "goal_fidelity": 17,
+    "reuse": 19,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T06:10:40.890516+00:00",
+  "total": 87
+}
