@@ -67,6 +67,13 @@
   <code>EXIT=0</code>.</p>
 
   <p>Both jobs ran on <code>all_debug</code> node <code>98dci4-clu-3141</code>.
+  The two extraction arms were re-run at revision <code>2e2a9f6c05ab</code>:
+  the archive arm, the repository-tree test run from an extraction inside an
+  unrelated checkout, reports <code>1 passed, 2 warnings in 32.11s</code> with
+  <code>EXIT=0</code>; the nested control, the same extraction with the
+  own-checkout guard deleted from <code>scripts/rename/tree.py</code>, reports
+  <code>1 failed, 2 warnings in 1.35s</code> with <code>EXIT=1</code> and
+  <code>assert 'README.md' in []</code>, which is the guard's own absence.</p>
   The base arm read a tree extracted from the base revision into the run
   directory, carrying the five generated model files and the main checkout's
   <code>.env</code>, because an archive extraction has neither.</p>
