@@ -25,7 +25,7 @@
 <title>The Rename Leaves Nothing Broken | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="9">
+<meta name="plan-version" content="10">
 <meta name="plan-modified" content="2026-12-01">
 </head>
 <body>
@@ -96,10 +96,13 @@
     <div class="r-comment-body"><p>Independent review of r-20261130T140011481493-trlnb-rename-check at head ce23df90c9fd9f31582e2adc25d835bd6122e1af against base f4971e4ade82a43eab9a6944d45c2e155cfa468e scores goal_fidelity 19, evidence 17, scope_discipline 14, durability 19, fit 19, reuse 17 with 4 added failures derived from the reviewed run's own baseline_suite (107) and after_suite (111) gate logs; the increment closes the prior durability gap with a test whose guard-removed arm fails (EXIT=1), and the only findings are non-blocking: the after_suite gate header omits its module line, its recorded command carries placeholders, the new test's _git duplicates an existing helper, the declared write paths were not produced, and the two suite id lists differ in one parametrized test's rendering.</p></div>
 </div>
 <div class="r-comment" data-section="s2" data-id="c-run-r-20261130T140011481493-trlnb-rename-check" data-who="reckon-build" data-when="2026-12-01T00:32:13Z">
-    <div class="r-comment-body"><p>Resolved the five leftover old-name references the closing check reported and added a default-tier gate that runs the check over the repository tree; `python -m scripts.rename` exits 0 at head (violations: none, leftover 0), the planted-reference run fails EXIT=1, and the default tier adds no change-caused failure at head against base (107 failed base vs 109 head; both head-only ids are now measured as non-change causes: the rename test passes in an extraction at the fixed head, and the mapping test passes running alone at both revisions). The review&#x27;s extraction finding is fixed in scripts/rename/tree.py: a tree that is not the top level of its own checkout is walked, not listed from the enclosing checkout&#x27;s index.</p></div>
+    <div class="r-comment-body"><p>Resolved the five leftover old-name references the closing check reported and added a default-tier gate that runs the check over the repository tree; `python -m scripts.rename` exits 0 at head (violations: none, leftover 0), the planted-reference run fails EXIT=1, and the default tier adds no change-caused failure at head against base (107 failed base vs 109 head; both head-only ids are now measured as non-change causes: the rename test passes in an extraction at the fixed head, and the mapping test passes running alone at both revisions). The review's extraction finding is fixed in scripts/rename/tree.py: a tree that is not the top level of its own checkout is walked, not listed from the enclosing checkout's index.</p></div>
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261201T004123391697-review-of-trlnb-first-copy-25fbac898f17" data-who="reckon-build" data-when="2026-12-01T00:57:49.848Z">
     <div class="r-comment-body"><p>§3 reviewed at cf01406c..25fbac898: the first push under ghcr.io/simon-mcintosh/iter-codex-graph is recorded by the receipt (byte-identical to the production receipt, outcome pushed, counts_match true at 1960198 nodes and 5357929 relationships across 86 identical labels), the registry-fetched archive was restored on all_debug node 98dci4-clu-3141 (job 1351989) and the offline check exited 0, and the same check on a truncated copy exited 1 with 373009 errors; five dimensions strong, three non-blocking findings on the fragment's own text (a 62-hex misquoted hash, an unsupported "never stopped" sentence) plus one on the missing declared figure.</p></div>
+</div>
+<div class="r-comment" data-section="s3" data-id="c-run-r-20261130T140014201502-trlnb-first-copy" data-who="reckon-build" data-when="2026-12-01T00:40:38.129Z">
+    <div class="r-comment-body"><p>The first offsite push under the renamed registry was captured as a receipt and fetched back from the tag it names; the registry-served archive was restored into a scratch Neo4j store on all_debug and its census matched the live counts taken at export, the database&#x27;s offline check exited 0 with no inconsistency, and the same check on a copy with its relationship store truncated 8 MiB exited 1 with &quot;Inconsistencies found&quot;. The live graph was not stopped or written. Evidence at docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html.</p></div>
 </div>
 </section>
 </main>
