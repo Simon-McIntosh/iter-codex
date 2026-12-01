@@ -1,0 +1,35 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T08:36:26.516Z",
+  "dispatched_at": "2026-12-01T08:27:44Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
+      "line": 578,
+      "severity": "non-blocking",
+      "summary": "The zero arm's highlight point is drawn flush against the category label it belongs to. The script marks a zero-height highlighted arm with a marker at data x=0 (ax.plot([0], [y], marker='o', markersize=9, color=SUBJECT, clip_on=False)), and because clip_on is False the 9 pt marker reaches about 6 px outside the axes, into the margin the y tick labels occupy. Measured on the rendered PNG, the point spans x=245-257 while the final glyph of 'log dir writable' ends at x=244: the mark and the label have no white gap, so at a glance the blue dot reads as a bullet appended to the word rather than as the position of a zero bar, and the label 'log dir writable' is crowded at its last character. Every glyph remains legible and the '0' value label sits 10 px to the right of the point, so a reader can still recover both the arm's name and its value; this is a typographic defect, not an obstruction, hence non-blocking. Drawing the marker inside the axes (clip_on=True, or a smaller marker), or reserving tick-label padding wide enough for it, would remove the adjacency."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261201T082656726894-review-of-the-shared-suite-failures-are-explained-s1-115e58633b0d-figure",
+  "reviewed_base_sha": "d4d6491d49c872d2fc0923f4c60686ed5231edff",
+  "reviewed_figures": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T082656726894-review-of-the-shared-suite-failures-are-explained-s1-115e58633b0d-figure/image-0.png"
+  ],
+  "reviewed_head_sha": "115e58633b0d013341bc8569266313652a3f2ac3",
+  "reviewed_run_id": "r-20261201T033254456022-the-shared-suite-failures-are-explained-s1",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. Tick labels measure (82,81,78) on pure white, about 7.9:1; value labels are set in #333333, about 12.6:1; the axis title is near-black. No text is set on a coloured or shaded ground, and both the grey bars (#929292, about 3:1 on white) and the blue bar separate clearly from the canvas.",
+    "data_ink": "Pass. The bars carry essentially all the ink: 167625 pixels of #929292 for the four reference arms and 11614 of #2878a5 for the two highlighted arms, against 3405 pixels of tick-label text and 1207 total in the zero arm's row band (its label, the spine and the point, with no bar ink). No gridline, fill band, gradient or shadow competes with the data; the only non-data ink is the axis scale and the labels that let it be read.",
+    "decoration": "Pass. The canvas is pure white (255,255,255) over 812118 of 1007280 pixels with no background fill, gradient, shading, drop shadow or themed styling. Only the left and bottom spines are drawn (bottom spine spans x=251-1343 at y=618); the top and right spines are absent and tick marks have zero length. The blue is a data colour marking the arm that carries the result, not decoration.",
+    "label_collision": "Defect, non-blocking. No label is clipped: ink spans x=99-1344 and y=56-670 inside the 1399x720 canvas, giving margins of 99 px left, 54 right, 56 top and 49 bottom, and every category label and value label is fully drawn. No value label overlaps a bar: each sits about 10-15 px beyond its bar end in its own row band. The one collision is the zero arm's highlight point, which is drawn at data x=0 with clip_on=False and therefore reaches 8 px outside the axes into the tick-label margin: measured on the rendered PNG the point spans x=245-257 while the last glyph of 'log dir writable' ends at x=244, so the mark and the final 'e' of the category label are flush with no white gap between them and the two read as one run. Every glyph remains legible and the point stays distinguishable by colour with its '0' label 10 px to its right, so nothing is hidden or unreadable.",
+    "legibility": "Pass. The rendered PNG (1399x720) reads at a glance as six horizontal bars against an x axis titled 'failing ids' with ticks at 0, 20, 40, 60, 80 and 100. Every arm is direct-labelled with its count at the bar end: base (fenced) 99, /tmp writable 100, git-archive tree 99, home writable 22, log dir writable 0, no fence 23. The collapse from the three ~100-failure arms to the 22/0/23 group is visible without reading any numbers, which is the comparison the figure exists to make. The zero arm is drawn with a point at the axis plus its '0' label, so a zero-length bar is still legible as a data point rather than a gap.",
+    "table_form": "Pass (borderline). Six arms carrying one count each could equally be a two-column table, and the same numbers appear in the attribution table below the figure on the page. What the bar form adds is the visible collapse from three ~100-failure arms to 22/0/23, which a column of numbers does not deliver at a glance; on that ground the chart form is justified rather than decorative."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T08:36:37.986453+00:00",
+  "total": null
+}
