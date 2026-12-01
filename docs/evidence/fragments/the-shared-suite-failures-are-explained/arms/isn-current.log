@@ -1,0 +1,442 @@
+# revision: d4d6491d49c872d2fc0923f4c60686ed5231edff tree=checkout @ /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1 command=cd /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1 && UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1 uv run --no-sync pytest -p no:cacheprovider tests/standard_names/
+# arm: isn-current
+# fence: tmp=ro home=ro isn=current
+# host: 98dci4-clu-3142 job=1352445
+ITER_MODULE=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/iter_codex/__init__.py
+CWD=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1
+ISN_MODULE=/home/ITER/mcintos/Code/imas-standard-names/imas_standard_names/__init__.py
+============================= test session starts ==============================
+collected 9447 items / 18 errors / 577 deselected / 8870 selected
+
+==================================== ERRORS ====================================
+___ ERROR collecting tests/standard_names/review/test_docs_target_filter.py ____
+tests/standard_names/review/test_docs_target_filter.py:20: in <module>
+    from iter_codex.standard_names.review.pipeline import extract_review_worker
+iter_codex/standard_names/review/pipeline.py:29: in <module>
+    from iter_codex.standard_names.review.audits import AuditReport, LintFinding
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+_ ERROR collecting tests/standard_names/test_audit_findings_reach_the_prompt.py _
+tests/standard_names/test_audit_findings_reach_the_prompt.py:3: in <module>
+    from iter_codex.standard_names.review.audits import (
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+________ ERROR collecting tests/standard_names/test_cascade_veto_cap.py ________
+tests/standard_names/test_cascade_veto_cap.py:16: in <module>
+    from iter_codex.standard_names.review.audits import AuditReport
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+__ ERROR collecting tests/standard_names/test_contradiction_veto_question.py ___
+tests/standard_names/test_contradiction_veto_question.py:28: in <module>
+    from iter_codex.standard_names.review.audits import AuditReport
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+___ ERROR collecting tests/standard_names/test_coordinate_decision_owner.py ____
+tests/standard_names/test_coordinate_decision_owner.py:14: in <module>
+    from iter_codex.standard_names.review.audits import run_documentation_gate_checks
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+_____ ERROR collecting tests/standard_names/test_docs_hold_dd_bindings.py ______
+tests/standard_names/test_docs_hold_dd_bindings.py:18: in <module>
+    from iter_codex.standard_names.review import pipeline
+iter_codex/standard_names/review/pipeline.py:29: in <module>
+    from iter_codex.standard_names.review.audits import AuditReport, LintFinding
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+________ ERROR collecting tests/standard_names/test_domain_priority.py _________
+tests/standard_names/test_domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_priority
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+_________ ERROR collecting tests/standard_names/test_domain_ranking.py _________
+tests/standard_names/test_domain_ranking.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking as dr
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+________ ERROR collecting tests/standard_names/test_domain_selector.py _________
+tests/standard_names/test_domain_selector.py:16: in <module>
+    from iter_codex.standard_names import domain_priority, domain_ranking
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+_______ ERROR collecting tests/standard_names/test_house_style_checks.py _______
+tests/standard_names/test_house_style_checks.py:27: in <module>
+    from iter_codex.standard_names.review.audits import (
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+________ ERROR collecting tests/standard_names/test_jev_docs_review.py _________
+tests/standard_names/test_jev_docs_review.py:10: in <module>
+    from iter_codex.standard_names.review.audits import AuditReport, LintFinding
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+________ ERROR collecting tests/standard_names/test_jev_name_review.py _________
+tests/standard_names/test_jev_name_review.py:16: in <module>
+    from iter_codex.standard_names.review.audits import AuditReport, LintFinding
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+__________ ERROR collecting tests/standard_names/test_judge_stage.py ___________
+tests/standard_names/test_judge_stage.py:32: in <module>
+    from iter_codex.standard_names.review import pipeline as pl
+iter_codex/standard_names/review/pipeline.py:29: in <module>
+    from iter_codex.standard_names.review.audits import AuditReport, LintFinding
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+_ ERROR collecting tests/standard_names/test_quarantine_instrument_agreement.py _
+tests/standard_names/test_quarantine_instrument_agreement.py:18: in <module>
+    from iter_codex.standard_names.review.audits import (
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+___ ERROR collecting tests/standard_names/test_review_catalog_comparators.py ___
+tests/standard_names/test_review_catalog_comparators.py:9: in <module>
+    from iter_codex.standard_names.review.enrichment import build_neighborhood_context
+iter_codex/standard_names/review/enrichment.py:18: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+____ ERROR collecting tests/standard_names/test_review_comparator_budget.py ____
+tests/standard_names/test_review_comparator_budget.py:5: in <module>
+    from iter_codex.standard_names.review.enrichment import build_neighborhood_context
+iter_codex/standard_names/review/enrichment.py:18: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+__________ ERROR collecting tests/standard_names/test_review_cost.py ___________
+tests/standard_names/test_review_cost.py:20: in <module>
+    from iter_codex.standard_names.review.pipeline import _build_review_record
+iter_codex/standard_names/review/pipeline.py:29: in <module>
+    from iter_codex.standard_names.review.audits import AuditReport, LintFinding
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+_______ ERROR collecting tests/standard_names/test_veto_all_bindings.py ________
+tests/standard_names/test_veto_all_bindings.py:17: in <module>
+    from iter_codex.standard_names.review.audits import AuditReport
+iter_codex/standard_names/review/audits.py:27: in <module>
+    from iter_codex.standard_names.domain_priority import domain_key
+iter_codex/standard_names/domain_priority.py:5: in <module>
+    from iter_codex.standard_names import domain_ranking
+iter_codex/standard_names/domain_ranking.py:14: in <module>
+    FALLBACK_RANK_TABLE: tuple[str, ...] = tuple(load_domain_precedence())
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/definitions/physics/__init__.py:94: in load_domain_precedence
+    _refuse_invalid_precedence(order, load_isn_physics_domains())
+iter_codex/definitions/physics/__init__.py:79: in _refuse_invalid_precedence
+    raise ValueError(
+E   ValueError: domain precedence does not match the ISN vocabulary: missing=['plasma_state'] unknown=['computational_workflow', 'core_plasma_physics', 'plasma_measurement_diagnostics'] repeated=[]
+=============================== warnings summary ===============================
+../../../../imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestGrammarTokensBySegment::test_physical_base_view_uses_the_lightweight_canonical_accessor without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestGrammarTokensBySegment::test_carries_the_operator_class without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestGrammarTokensBySegment::test_carries_every_isn_operator without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestGrammarTokensBySegment::test_carries_every_segment_vocabulary without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestGrammarTokensBySegment::test_reverse_index_resolves_operators without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestGrammarTokensBySegment::test_degrades_to_empty_without_isn without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestOperatorComposition::test_recognises_expressible_compounds without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestOperatorComposition::test_reports_the_operators_it_found without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestOperatorComposition::test_single_operator_morphological_variant without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestOperatorComposition::test_requires_at_least_one_operator without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestOperatorComposition::test_containing_an_operator_word_is_not_enough without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestOperatorComposition::test_unknown_residual_is_not_composable without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestOperatorComposition::test_atomic_compounds_are_not_decomposed without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestClassifyGapOperatorAware::test_never_absent_for_operator_expressible without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestClassifyGapOperatorAware::test_not_actionable_for_operator_expressible without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestClassifyGapOperatorAware::test_operator_slot_is_named_in_the_verdict without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestClassifyGapOperatorAware::test_single_operator_still_wrong_slot without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestClassifyGapOperatorAware::test_genuinely_absent_token_still_absent without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestClassifyGapOperatorAware::test_documented_boundary_of_the_rule without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestClassifyGapOperatorAware::test_novel_physics_still_asks_for_a_token without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestRatioSpelling::test_ratio_is_composable without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestRatioSpelling::test_guidance_names_the_binary_operator_and_both_operands without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestRatioSpelling::test_a_ratio_with_an_unregistered_operand_stays_absent without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestInfixOperatorSpelling::test_infix_operator_is_composable without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestInfixOperatorSpelling::test_reports_the_whole_registered_operator without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestInfixOperatorSpelling::test_a_split_operator_needs_both_halves_present without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestInfixOperatorSpelling::test_the_residue_must_still_be_registered without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestDescribeGap::test_names_the_operators_and_the_slot without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestDescribeGap::test_single_operator_guidance_names_the_registered_class without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestDescribeGap::test_absent_token_guidance_states_the_deficiency without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestDescribeGap::test_guidance_is_a_single_nonempty_line without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+tests/standard_names/test_operator_aware_gap_classification.py:1
+  /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/tests/standard_names/test_operator_aware_gap_classification.py:1: PytestWarning: usefixtures() in tests/standard_names/test_operator_aware_gap_classification.py::TestDescribeGap::test_category_agrees_with_classify_gap without arguments has no effect
+    """Operator awareness across every consumer of the grammar token vocabulary.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+ERROR tests/standard_names/review/test_docs_target_filter.py - ValueError: do...
+ERROR tests/standard_names/test_audit_findings_reach_the_prompt.py - ValueErr...
+ERROR tests/standard_names/test_cascade_veto_cap.py - ValueError: domain prec...
+ERROR tests/standard_names/test_contradiction_veto_question.py - ValueError: ...
+ERROR tests/standard_names/test_coordinate_decision_owner.py - ValueError: do...
+ERROR tests/standard_names/test_docs_hold_dd_bindings.py - ValueError: domain...
+ERROR tests/standard_names/test_domain_priority.py - ValueError: domain prece...
+ERROR tests/standard_names/test_domain_ranking.py - ValueError: domain preced...
+ERROR tests/standard_names/test_domain_selector.py - ValueError: domain prece...
+ERROR tests/standard_names/test_house_style_checks.py - ValueError: domain pr...
+ERROR tests/standard_names/test_jev_docs_review.py - ValueError: domain prece...
+ERROR tests/standard_names/test_jev_name_review.py - ValueError: domain prece...
+ERROR tests/standard_names/test_judge_stage.py - ValueError: domain precedenc...
+ERROR tests/standard_names/test_quarantine_instrument_agreement.py - ValueErr...
+ERROR tests/standard_names/test_review_catalog_comparators.py - ValueError: d...
+ERROR tests/standard_names/test_review_comparator_budget.py - ValueError: dom...
+ERROR tests/standard_names/test_review_cost.py - ValueError: domain precedenc...
+ERROR tests/standard_names/test_veto_all_bindings.py - ValueError: domain pre...
+!!!!!!!!!!!!!!!!!!! Interrupted: 18 errors during collection !!!!!!!!!!!!!!!!!!!
+=============== 577 deselected, 34 warnings, 18 errors in 41.18s ===============
+EXIT=2
