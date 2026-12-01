@@ -1,0 +1,81 @@
+{
+  "added_failure_count": 4,
+  "added_failure_ids": [
+    "tests/cli/test_release.py::TestGitHubReadsUseTheSharedTransport::test_ci_check_reads_check_runs_for_head",
+    "tests/cli/test_release.py::TestGitHubReadsUseTheSharedTransport::test_missing_token_skips_the_ci_check_instead_of_failing",
+    "tests/core/test_offsite_push.py::test_a_copy_under_a_week_old_is_not_due_and_leaves_the_graph_running",
+    "tests/core/test_offsite_push.py::test_a_due_push_defers_while_other_clients_work_on_the_graph"
+  ],
+  "call_sites": [
+    "scripts/rename/check.py:91",
+    "scripts/rename/apply.py:140"
+  ],
+  "completed_at": "2026-12-01T00:18:35.237Z",
+  "dispatched_at": "2026-12-01T00:00:11Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/the-rename-leaves-nothing-broken/default-tier-head.log",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the scratch-tree gate header omits the required # module: (module.__file__) line, so the module under test is inferable only from PYTHONPATH and the header names the tree but not what it imported."
+    },
+    {
+      "file": "manifest.md",
+      "line": "20",
+      "severity": "non-blocking",
+      "text": "non-blocking: after_suite.command carries <head-extraction> placeholders instead of the literal command, contrary to the receipt contract; the literal command appears only in default-tier-head.log's own header."
+    },
+    {
+      "file": "tests/scripts/test_rename.py",
+      "line": "1034",
+      "severity": "non-blocking",
+      "text": "non-blocking: _git re-implements the temp-git-repo helper already present at tests/standard_names/conftest.py:47; no shared fixture owns it, so a later change to git invocation must be made in two places."
+    },
+    {
+      "file": "docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-rename-check.html",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: neither declared write path (this file and docs/figures/the-rename-leaves-nothing-broken/trlnb-rename-check) was produced; every delivered path lies outside them, so declaration and delivery disagree even though the edits are goal-implied."
+    },
+    {
+      "file": "manifest.md",
+      "line": "19",
+      "severity": "non-blocking",
+      "text": "non-blocking: the recorded baseline_suite and after_suite failure_ids encode one parametrized test as stage[ in the base arm and stage[- in the head arm, so a naive id set-difference reports 5 added and 1 resolved instead of the true 4 added; the count must be read semantically."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "scripts/rename/check.py:91 (check_tree) and scripts/rename/apply.py:140 both call tracked_files, so the changed walk reaches the check and apply commands.",
+    "diff": "Read commit by commit from f4971e4ad to ce23df90c: fba11485f adds the nested-extraction test and fixture, ce23df90c commits the two evidence logs; the tree.py change under review was already in scripts/rename/tree.py:30-31 and :53 from the prior range.",
+    "done_when": "The done_when's measure that the default tier adds no change-caused failure is asserted by default-tier-head.log (111 failed vs 107 at base, EXIT=1, completed) with the four added ids attributed by new-failures-alone.log (4 passed at ce23df90).",
+    "goal": "The node goal is to hold the closing check in the default tier over the real checkout and an extraction; tests/scripts/test_rename.py:1013 and :1075 with nested-extraction-negative-control.log carry that through the gained commits fba11485f and ce23df90c.",
+    "manifest": "Read; status complete, commits fba11485f and ce23df90c in the gained range, baseline_suite 107 and after_suite 111 with failure_ids and EXIT sentinels recorded.",
+    "write_paths": "Read the two declared paths trlnb-rename-check.html and docs/figures/.../trlnb-rename-check; neither exists and all three delivered paths lie outside them."
+  },
+  "justifications": {
+    "durability": "tests/scripts/test_rename.py:1087-1093 assert against files the fixture created and a file count derived from the walk, not values passed into tracked_files, and the guard-removed arm of nested-extraction-negative-control.log fails on an empty list (EXIT=1), so the test reddens on the regression it guards.",
+    "evidence": "docs/evidence/fragments/the-rename-leaves-nothing-broken/default-tier-head.log records the default tier at fba11485f to its summary line (111 failed, 8778 passed, EXIT=1) against suite-base.log's 107, and new-failures-alone.log shows the four added ids passing alone at ce23df90, but the manifest's after_suite.command carries <head-extraction> placeholders and default-tier-head.log lacks the required # module: header line.",
+    "fit": "scripts/rename/tree.py:53 _own_checkout follows the module's swallow-and-fallback idiom and neither the added test nor the helper names any plan, ticket, version or deliverable identifier.",
+    "goal_fidelity": "The increment closes the prior review's durability gap: tests/scripts/test_rename.py:1075 adds the extracted-tree test and docs/evidence/fragments/the-rename-leaves-nothing-broken/nested-extraction-negative-control.log shows it passing as committed and failing with the guard removed, which is the section measure the node gained.",
+    "reuse": "scripts/rename/tree.py:53 adds a predicate with no shared owner (catalog_release.py:209, release_notes.py:412, export.py:110 and label_cache.py:406 each run rev-parse --show-toplevel for an unrelated purpose), but tests/scripts/test_rename.py:1034 _git re-implements the temp-git-repo helper at tests/standard_names/conftest.py:47 rather than sharing one.",
+    "scope_discipline": "The increment is confined to tests/scripts/test_rename.py and two docs/evidence logs, yet neither declared write path (trlnb-rename-check.html or docs/figures/.../trlnb-rename-check) was produced and every delivered path lies outside them."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261130T235937631391-review-of-trlnb-rename-check-ce23df90c9fd",
+  "reviewed_at": "2026-12-01T00:35:00Z",
+  "reviewed_base_sha": "f4971e4ade82a43eab9a6944d45c2e155cfa468e",
+  "reviewed_head_sha": "ce23df90c9fd9f31582e2adc25d835bd6122e1af",
+  "reviewed_run_id": "r-20261130T140011481493-trlnb-rename-check",
+  "scores": {
+    "durability": 19,
+    "evidence": 17,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 17,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T00:18:47.993096+00:00",
+  "total": 105
+}
