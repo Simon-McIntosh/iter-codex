@@ -1,0 +1,61 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T03:26:02.164Z",
+  "dispatched_at": "2026-12-01T03:06:32Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:24",
+      "id": "wiring-1",
+      "reason": "\u00a73 would either repair from the wrong evidence or drop the dependency the plan intends, and which one is decided nowhere in the plan.",
+      "text": "`s3`'s `plan-section-depends-on` was changed from `names-follow-the-rules#s4` to `names-follow-the-rules#s5`, but \u00a73 at line 80 still directs the repair from \"\u00a74's re-reading\" (committed at `catalog-rereading.html`), while \u00a75 commits `catalog-model-reading.html`; a \u00a73 worker following the plan text repairs from the superseded string reader's verdicts, and one following the dependency graph uses a different artifact \u2014 the two cannot both be right, and no text says which",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:102",
+      "id": "done_when-1",
+      "reason": "a one-sided control lets the reader that drives a 579-name repair over-flag the ruling's explicit conforming case, which is the failure the control exists to catch.",
+      "text": "the species ruling states a bare species is kept where the definition counts ions and neutrals together, citing `accumulated_tritium_prefill_count`, and adds `ratio_of_tritium_density_to_deuterium_density` as its ratio form, but the ruled-verdict control list names only the break side (`beryllium_density`, `nitrogen_density_at_divertor_target`) and no species name on the conform side \u2014 the control is one-sided, so a reader that flags every bare-species name passes every listed control while \u00a73 renames about 290 names that should keep their bare species",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:100",
+      "id": "reasoning-1",
+      "reason": "\u00a74's done-when as written accepts a reader at 0 % agreement, and its stated purpose (driving repair) is no longer the one \u00a75 assigns it, so the node can close on a measure that proves nothing.",
+      "text": "the \u00a74 heading \"the reader is tightened before it drives repair\" and its Reader ruling \"The reader that drives repair must reach a stated agreement\" are contradicted by \u00a75 at line 106, which states \u00a74's reader is string matching alone and the reader that drives repair includes a model pass, and by \u00a75's own done-when which holds the 90-of-100 bar; the \u00a74 done-when at line 102 therefore reports the agreement with an interval but sets no threshold, so its second condition cannot fail whatever the agreement is",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "21c62f99913a0de1b29fe23f489396b73c4f9239",
+  "plan_fingerprint": "84c1bcf79fab0506ef0d1d9af5ff28e02bba0f1ff35d873289c180216a16e60f",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 27,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261201T030256246951-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "876ba8b6d905b32cce1dc7a1871673dfafd03b70",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `sn-case-file-generation#s9` resolves to \"A family is made consistent in one reader's view\" and `#s5` to \"The grammar gains what the whole dictionary needs, once\", matching how \u00a74 and \u00a75 cite them, and the extensionless evidence links are in-tree paths the surface resolves as `<path>.html`.",
+    "done_when": "a finding \u2014 \u00a74's control list at line 102 gives ruled verdicts for the break side of the species ruling but omits the ruling's own conforming example, `accumulated_tritium_prefill_count`, and its ratio example, `ratio_of_tritium_density_to_deuterium_density`, so nothing in the gate shows the reader leaves a bare-species total alone.",
+    "evidence_paths": "pass \u2014 both units commit their evidence under `docs/evidence/fragments/names-follow-the-rules/` (`catalog-rereading.html/.json`, `catalog-model-reading.html/.json`), a durable in-repository path, with gate logs run as one job on `all_debug`.",
+    "naming": "pass \u2014 the changed units carry no plan labels, stage names, ticket numbers or version tags into a file or symbol; \"version\" names the rules file's own data version, which is the object under test.",
+    "reasoning": "a finding \u2014 \u00a74's heading (line 100) and Reader bullet (line 102) still assert that \"the reader that drives repair must reach a stated agreement\" and that tightening it makes it drive repair, while \u00a75 (line 106) makes the model pass the repair reader and moves the 90-of-100 bar to \u00a75, leaving \u00a74's own gate with no threshold on the measure it exists for.",
+    "single_goal": "pass \u2014 \u00a74 names one deliverable (the string reader tightened and measured) and \u00a75 names one (every live name read by a model pass against the rules), each closing on one verdict.",
+    "wiring": "a finding \u2014 line 24 now declares `s3` depends on `names-follow-the-rules#s5`, but \u00a73's own done-when at line 80 still says each repaired name is the one \"\u00a74's re-reading reads as breaking a rule\", so the declared edge and the node's instructions name different readers."
+  },
+  "section_digests": {
+    "_document": "e62a916f6cfcb2cac1159e77471f17a1191f43d56e2cfe5f48e6e7dce5454680",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "e507afe30d9553dda1c803585e00e32731a66f030cc83e3d130b6916c5a7ed12",
+    "s4": "c866d20938c6bd01f3a1171831f71fab8738a58cdaac60ce78b05fd159d98521",
+    "s5": "c6d6f29eaaf1912a413a348b902afef1e9388888357d0e88a153cfa36f586fc6"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T03:16:13.456627+00:00",
+  "total": null
+}
