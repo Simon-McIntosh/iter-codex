@@ -1,0 +1,66 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T04:34:18.536Z",
+  "dispatched_at": "2026-12-01T04:18:47Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/the-shared-suite-failures-are-explained.html:45",
+      "id": "reasoning-1",
+      "reason": "without the writable scratch subtree the base arm measures a condition no gate ever runs under, so its attribution would assign sandbox causes for the plan to clear that are absent from the real gate.",
+      "text": "\u00a71's base arm is specified as \"mounting `/tmp` read-only in a private mount namespace\", but the worker fence it is reproducing is not read-only throughout: on a fenced node `findmnt -o FSTYPE,OPTIONS /tmp` reports `/tmp` as `ro,nosuid,nodev` twice together with a `rw` mount for `/tmp/reckon-crew-scratch/<run>`, matching the earlier diagnosis's own wording \"with only the run's scratch subtree writable\", so an arm with `/tmp` wholly read-only fails `pytest` basetemps, `TMPDIR` and the uv cache that the real fence permits, and any id it turns red there is assigned to the sandbox without the fence causing it",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/the-shared-suite-failures-are-explained.html:45",
+      "id": "reasoning-2",
+      "reason": "stating the condition the arm must satisfy, with the write-failure header control that already proves it, leaves the worker free to reach it by any available means and removes the one step in this plan a worker can get stuck on.",
+      "text": "\u00a71 states it as a method rather than an endpoint: \"reconstructed inside the job by mounting `/tmp` read-only in a private mount namespace\" is a step the worker must follow, and a node that follows it literally and finds the mount refused in its `all_debug` job blocks on a mechanism the plan chose rather than on the condition the plan needs",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/the-shared-suite-failures-are-explained.html:53",
+      "id": "reasoning-3",
+      "reason": "the section would then close on a repair that no later gate consumes, leaving the stated outcome of the plan unachieved while the done-when reads satisfied.",
+      "text": "\u00a72 permits a repair to be \"the gate setup\" and only constrains the arms' symmetry (\"the base arm is run again from a real worktree too\"), so an implementer can satisfy the section by changing nothing but the two measuring arms' own commands; the landings whose delta against the 99 the plan exists to clean up would still run their gates from an archive extraction and still carry the 22 provenance ids",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/evidence/fragments/names-follow-the-rules/catalog-reading.html:396",
+      "id": "anchors_resolve-1",
+      "reason": "the ids resolve in the fragment directory the plan already cites, so a worker finds them without a plan change, though naming the JSON would save the round trip.",
+      "text": "the plan names `catalog-reading.html` at `e742ac33` and `1e851ee9e` as \"the record\", and \u00a71 compares the base arm's ids \"with the 99 recorded at `1e851ee9e`\", but that HTML records only `99 failures, exit 1` at each revision; the failure ids are in the sibling `catalog-reading.json` under `suite.base.failure_ids` and `suite.head.failure_ids`",
+      "type": "anchors_resolve",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "39a7ddeeb8659005d52c386b6536cc3bac9aa703",
+  "plan_fingerprint": "431dccc359db1ebdff398498574c0230b76798758a40b1c7e01993b213fe24ed",
+  "plan_slug": "the-shared-suite-failures-are-explained",
+  "plan_version": 3,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261201T041804909585-plan-review-of-the-shared-suite-failures-are-explained",
+  "reviewed_blob_sha": "b548d781ff6e94cca753be01105cc0e11438b093",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 `catalog-reading.html` at `1e851ee9e` carries the 99 as a count and an exit status only; the failure ids the section compares against live in the sibling `.json`.",
+    "done_when": "pass \u2014 \u00a71's control (the base arm's log header records a write to /tmp failing read-only) plus its per-id factor-change arm, and \u00a72's \"fails at base under those conditions\", are each able to fail; the whole-directory delta in \u00a72's third bullet is a second measure rather than the only one.",
+    "evidence_paths": "pass \u2014 the attribution (`.html`/`.json`) and the two suite logs sit under `docs/evidence/fragments/the-shared-suite-failures-are-explained/`, and every arm runs as its own `all_debug` job writing beside them; nothing lands in a session scratchpad or node-local temporary directory.",
+    "naming": "pass \u2014 the plan introduces no symbol, file or comment, and carries no plan label, ticket number or version tag into code.",
+    "reasoning": "a finding \u2014 \u00a71 reconstructs the fence's read-only `/tmp` without the writable per-run scratch subtree a fenced worker actually has, so the base arm reproduces a stricter condition than the fence and would attribute fence-absent failures to the sandbox; \u00a71 also prescribes the reconstruction method; and \u00a72 admits a gate-setup repair with no stated durable home, so the artefact failures would recur in every later landing gate.",
+    "single_goal": "pass \u2014 \u00a71 delivers the attribution, \u00a72 delivers the cleared artefact ids; the product-defect and unexplained lists \u00a72 carries are readouts of \u00a71's classification rather than a second deliverable, and \u00a72 closes on one verdict.",
+    "wiring": "pass \u2014 `plan-informs` names `names-follow-the-rules`; `plan-supersedes` names `cli-logs-survive-a-read-only-home`, which itself carries `plan-status: superseded`; `plan-section-depends-on` resolves `s2` to `the-shared-suite-failures-are-explained#s1`, a section that exists; no plan in this repository declares `plan-gates`, so its absence is house convention rather than a missing edge."
+  },
+  "section_digests": {
+    "_document": "4f058e3bd422179d3213265f7deb6bcc1ba872d4b5ea0181727fbd6c045233a3",
+    "s1": "d10bbc9739b0b4c35c40e5f9ea566bb6d96a2258c98d2630ef7f26a69a2fd742",
+    "s2": "f53308ac5a69c15fd1e2e22c398656abe47e30162ac97321de2d86c8b5be9698"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T04:34:48.997382+00:00",
+  "total": null
+}
