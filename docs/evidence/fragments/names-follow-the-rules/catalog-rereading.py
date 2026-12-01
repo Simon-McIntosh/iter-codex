@@ -798,7 +798,7 @@ def render_html(document: dict) -> str:
         f"{_esc(sample.get('hand_commit') or 'unstated')} before any reader "
         "verdict on these names was opened.</p>\n"
         '    <figure id="nftr-catalog-rereading-figure">\n'
-        '      <img src="/imas-codex/figures/names-follow-the-rules/nftr-catalog-rereading/agreement.svg"\n'
+        '      <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s4/agreement.svg"\n'
         '           alt="Reader agreement with the blind hand read against the '
         f'{sample["minimum_agreement"]}-name gate, and the disagreements by what each side decided.">\n'
         "      <figcaption>\n"
@@ -807,7 +807,7 @@ def render_html(document: dict) -> str:
         f"        {sample['minimum_agreement']}-name floor. Right: the\n"
         f"        {sample['total'] - sample['agreement']} disagreements, grouped by what\n"
         "        the hand read and the reader each decided. Drawn by\n"
-        "        <code>docs/figures/names-follow-the-rules/nftr-catalog-rereading/agreement.py</code>\n"
+        "        <code>docs/figures/names-follow-the-rules/names-follow-the-rules-s4/agreement.py</code>\n"
         "        from this fragment's own JSON.\n"
         "      </figcaption>\n"
         "    </figure>\n"
