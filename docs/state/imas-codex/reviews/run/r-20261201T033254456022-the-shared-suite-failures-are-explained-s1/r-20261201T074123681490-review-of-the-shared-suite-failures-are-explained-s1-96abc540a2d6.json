@@ -2,40 +2,35 @@
   "added_failure_count": 0,
   "added_failure_ids": [],
   "call_sites": "none",
-  "completed_at": "",
+  "completed_at": "2026-12-01T07:52:44.705Z",
   "dispatched_at": "2026-12-01T07:41:56Z",
   "findings": [
     {
       "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
-      "id": "f31556fdb9d",
       "line": 165,
       "severity": "blocking",
       "summary": "The per-id class ('sandbox artefact', line 165) and cause ('read-only $HOME under the worker fence', line 166) are constants, not derived from the arms; showing_arm defaults to 'home-rw' at line 173 for an id that home-rw does not clear, and because line 183 computes unexplained from showing_arm it can never be non-empty. Negative control: appending one base failing id to f-logdir, f-home-rw, f-tmp-rw, f-archive and f-open still yields class 'sandbox artefact', showing_arm 'home-rw', also_cleared_by [] and unexplained 0, although no arm clears that id. The plan requires ids whose cause no arm shows to be listed as unexplained, not assigned, and the committed generator now presenting attribution.json therefore cannot discover such an id."
     },
     {
       "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
-      "id": "f121020799a",
       "line": 369,
       "severity": "non-blocking",
       "summary": "The rendered attribution prose hardcodes the counts '94 failure sections', '83 carry the read-only-file-system signature' and 'the other 11', and the parameterised-id count, rather than reading them from the base log; they currently match f-base.log (measured 94 sections, 83 with the signature, 99 ids), but they would go stale silently if the base arm is regenerated, contradicting the manifest's claim that every number in the attribution is read from a log."
     },
     {
       "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
-      "id": "fe655c34124",
       "line": 528,
       "severity": "non-blocking",
       "summary": "draw_figure saves with fig.savefig directly instead of the repository's owner for figure export, iter_codex/plotting/style.py:107 save_figure, so the clipped-text, overlapping-text and label-over-data checks do not run on a regenerated figure; line 529 also writes a PNG to the fixed path /tmp/attribution-figure-check.png, which fails under the read-only /tmp the base arm reconstructs, so --figure cannot succeed in the environment the evidence describes."
     },
     {
       "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/emit_evidence.py",
-      "id": "fe5a2c911c3",
       "line": 1,
       "severity": "non-blocking",
       "summary": "The added emitter duplicates the arm classification that arms/classify.py already performs in the same fragment (read each arm log, compute what each id clears in, attribute, reconcile against catalog-reading.json), leaving two engines with divergent logic; attribution.html's Reproduction paragraph still says classify.py recomputes the attribution from the logs, while the committed generator is emit_evidence.py, and classify.py hardcodes run-directory and worktree paths so it is not re-derivable from a checkout."
     },
     {
       "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/attribution.json",
-      "id": "f8c0d1d30b1",
       "line": 1,
       "severity": "non-blocking",
       "summary": "No test or check ties the committed attribution.json and attribution.html to the committed emitter: emit-evidence-reproduces.txt is a static record, so hand-editing either artefact leaves every check in the tree green. A check that regenerates to a temporary path and compares would make the reproduction durable rather than a one-off observation."
@@ -71,6 +66,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-01T07:53:47.114060+00:00",
+  "timestamp": "2026-12-01T07:54:07.131027+00:00",
   "total": 70
 }
