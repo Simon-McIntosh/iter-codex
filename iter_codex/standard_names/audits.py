@@ -5346,10 +5346,6 @@ _SPECIES_QUANTITIES = (
     "concentration",
 )
 
-#: Species pairs that name a fusion population, not one species. A name carrying
-#: one asks a charge-class question the rules leave open, so it is listed.
-_SPECIES_PAIRS = ("deuterium_tritium", "deuterium_deuterium")
-
 
 def _species_quantity_findings(
     name: str, tokens: list[str], joined: str
@@ -5372,6 +5368,25 @@ def _species_quantity_findings(
         or "iron_core_segment" in name
     ):
         return []
+
+    # A pair of species is the case the rules leave open, so it is listed
+    # before any per-member reading: whether either member counts ions or
+    # neutrals is the unanswered question, and answering it would turn a case
+    # awaiting a ruling into a repair.
+    pair = any(
+        left in species_found and right in species_found
+        for left, right in zip(tokens, tokens[1:], strict=False)
+    )
+    if pair:
+        return [
+            _rule_finding(
+                "NR-1",
+                tuple(species_found),
+                "the name carries a species pair; whether each species counts "
+                "ions or neutrals is open",
+                verdict=RESULT_EDGE,
+            )
+        ]
 
     # Every species in a ratio states its class, member by member. The `_to_`
     # connector counts only when it joins the pair, not in `due_to_<process>`.
@@ -5404,19 +5419,6 @@ def _species_quantity_findings(
     ):
         return []
 
-    pair = len(species_found) >= 2 or any(
-        compound in name for compound in _SPECIES_PAIRS
-    )
-    if pair:
-        return [
-            _rule_finding(
-                "NR-1",
-                tuple(species_found),
-                "the name carries a species pair; whether each species counts "
-                "ions or neutrals is open",
-                verdict=RESULT_EDGE,
-            )
-        ]
     if not any(quantity in tokens for quantity in _SPECIES_QUANTITIES):
         return []
 

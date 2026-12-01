@@ -266,13 +266,18 @@ def test_the_ruled_cases_take_the_ruled_verdict() -> None:
 
 
 def test_a_species_pair_stays_open() -> None:
-    read = audits.read_name_against_rules(
+    for name in (
         "deuterium_tritium_density",
-        description="Number density of the deuterium-tritium mixture.",
-        unit="m^-3",
-    )
-    assert read.result == RESULT_EDGE
-    assert "NR-1" in read.edge_rules
+        "ratio_of_volume_averaged_deuterium_tritium_density_to_volume_averaged_electron_density",
+    ):
+        read = audits.read_name_against_rules(
+            name,
+            description="Number density of the deuterium-tritium mixture.",
+            unit="m^-3",
+        )
+        assert read.result == RESULT_EDGE, (name, read.result, read.findings)
+        assert "NR-1" in read.edge_rules
+        assert not read.breaking_rules, (name, read.findings)
 
 
 def test_run_audits_tags_a_naming_rule_finding(monkeypatch) -> None:
