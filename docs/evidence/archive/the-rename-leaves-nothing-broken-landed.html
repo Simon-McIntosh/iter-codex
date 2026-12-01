@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-slug" content="the-rename-leaves-nothing-broken-landed">
+<meta name="plan-title" content="The Rename Leaves Nothing Broken: Landed">
+<meta name="plan-status" content="historical">
+<meta name="plan-evidence-for" content="the-rename-leaves-nothing-broken">
+<title>The Rename Leaves Nothing Broken: Landed | imas-codex</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/dashboard.css">
+</head>
+<body>
+<main class="plan-doc">
+<h2 id="outcome">What landed</h2>
+<table>
+<thead><tr><th>Section</th><th>Run</th><th>Outcome</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><td>§1</td><td><code>r-20261130T135948773002-trlnb-backup-check</code></td><td>The nightly offsite check reads a registry with no package under the new name as no offsite copy and decides a push, and writes a receipt for every outcome, including a failed receipt for a registry error or an unreachable registry. The covering tests pass 24 against base 19. The receipts stop at 2026-11-12 00:00 local, and the surviving records cannot say why.</td><td><a href="/imas-codex/evidence/fragments/the-rename-leaves-nothing-broken/receipt-gap.html">receipt gap</a></td></tr>
+<tr><td>§2</td><td><code>r-20261130T140011481493-trlnb-rename-check</code>, then <code>r-20261201T024740697612-trlnb-rename-check-reapply</code></td><td>The rename closing check exits 0. A default-tier test runs it over the tree it runs from, so it passes in a git-archive extraction and in a worktree. <code>tests/scripts/test_rename.py</code> passes 67 at base and head. The first run's landing (merge <code>657aa133f</code>) brought a 14 MB default-tier log onto <code>main</code>. The second run removed it from the tree, but it stays in history.</td><td><a href="/imas-codex/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-rename-check-reapply.html">re-apply</a></td></tr>
+<tr><td>§3</td><td><code>r-20261130T140014201502-trlnb-first-copy</code></td><td>The first push, <code>ghcr.io/simon-mcintosh/iter-codex-graph:dev-6de65b1-20261130T230003Z-r1</code>, holds 1,960,198 nodes and 5,357,929 relationships, matching the live counts. It was restored on <code>all_debug</code> and passed <code>neo4j-admin database check</code> (exit 0). A copy with a truncated relationship store failed the same check (exit 1).</td><td><a href="/imas-codex/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html">first copy</a></td></tr>
+</tbody>
+</table>
+</main>
+</body>
+</html>
