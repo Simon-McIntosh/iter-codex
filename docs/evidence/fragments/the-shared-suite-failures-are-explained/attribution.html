@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>attribution: every one of the recorded failing ids has a measured cause</title>
+</head>
+<body>
+<section id="the-shared-suite-failures-are-explained-attribution">
+<h1>attribution: every one of the recorded failing ids has a measured cause</h1>
+
+<p>A base arm at current <code>main</code> (<code>d4d6491d49c872d2fc0923f4c60686ed5231edff</code>) reproduces the
+recorded 99 failing ids exactly: <strong>99 of
+99 in common, 0 ids only in the base arm,
+0 ids only in the recorded set.</strong> Every one of the
+99 clears when exactly one condition changes — the worker fence's
+read-only <code>$HOME</code> becomes writable — and no other single factor clears any of them.
+sandbox artefact: 99. <strong>0 ids remain unexplained.</strong></p>
+
+<p>The sharpest arm changes the writability of one path: the real home stays read-only, with its
+contents unchanged, and only <code>~/.local/share/iter-codex/logs</code> is mounted writable. That
+arm <strong>passes the whole suite</strong> —
+<code>9057 passed, 11 skipped, 578 deselected, 44 warnings in 916.06s (0:15:16)</code>, <code>EXIT=0</code>
+— so every one of the 99 ids clears there.</p>
+
+<p>The mechanism is the CLI's own log directory. <code>iter_codex.cli.logging.get_log_dir()</code>
+resolves <code>$HOME/.local/share/iter-codex/logs</code> and calls
+<code>mkdir(parents=True, exist_ok=True)</code> whenever a command runs. With <code>/home</code>
+mounted read-only the call raises <code>OSError(30, 'Read-only file system')</code>, which
+<code>CliRunner</code> reports as exit code 1 before the command body runs; the tests then see an
+empty output and an uncalled mock. Of the 94 failure sections pytest emitted in the base arm, 83
+carry the read-only-file-system signature directly and the other 11 are its downstream assertions
+(an unpack of a <code>call_args</code> that is <code>None</code>, an audit that was called zero times, and
+a report file the command never reached); the five parameterised ids without a traceback section
+clear in the same arm. That the whole suite passes with the log directory writable is what makes
+the assignment a measurement rather than a reading of the traceback: one path changed, every id
+clears.</p>
+
+<figure>
+<img style="width:100%" src="/imas-codex/figures/the-shared-suite-failures-are-explained/failing-ids-by-arm.svg"
+ alt="failing ids by arm: the fenced base arm and the arms that leave every condition in place fail 99 or more; making the CLI log directory writable, or home writable, drops the count to the arm's own artefacts">
+<figcaption>Failing ids per arm of <code>tests/standard_names/</code>, served from the
+evidence fragment's logs. The two arms that change the writability of
+<code>$HOME</code> are drawn in the highlight colour; every other arm is the
+population. An arm's height is its whole failure count, including failures that
+are not in the recorded set — that is why the <code>home-rw</code> and
+<code>open</code> arms do not read zero.</figcaption>
+</figure>
+
+<h2 id="attr-setting">The arms and their one factor</h2>
+
+<p>Every arm is its own job on <code>all_debug</code>, reconstructs the fenced worker's gate
+conditions (a private mount namespace, a read-only tmpfs <code>/tmp</code> with a writable nested
+scratch, and the inherited read-only <code>/home</code>), and differs from the base arm in exactly
+one factor. All arms hold the installed <code>imas-standard-names</code> package at the
+pre-refactor revision (<code>7eaf707^</code>, extracted read-only from that repository's history)
+because the shared environment's current install cannot import this tree at all — see
+<a href="#attr-environment">the environment measurement</a>.</p>
+
+<table id="attr-arms">
+<caption>Each log's last line is its own bare <code>EXIT=</code> line.</caption>
+<thead><tr><th>arm</th><th>factor changed from base</th><th>failing ids</th><th>summary</th><th>exit</th><th>log</th></tr></thead>
+<tbody>
+<tr id="attr-arm-base"><td><code>base</code></td><td>none (fenced base)</td><td>99</td><td>99 failed, 8958 passed, 11 skipped, 578 deselected, 44 warnings in 894.35s (0:14:54)</td><td><code>EXIT=1</code></td><td><a href="arms/f-base.log"><code>f-base.log</code></a></td></tr><tr id="attr-arm-tmp-rw"><td><code>tmp-rw</code></td><td><code>/tmp</code> writable</td><td>100</td><td>100 failed, 8957 passed, 11 skipped, 578 deselected, 44 warnings in 940.18s (0:15:40)</td><td><code>EXIT=1</code></td><td><a href="arms/f-tmp-rw.log"><code>f-tmp-rw.log</code></a></td></tr><tr id="attr-arm-archive"><td><code>archive</code></td><td><code>git archive</code> tree</td><td>99</td><td>99 failed, 8958 passed, 11 skipped, 578 deselected, 44 warnings in 896.17s (0:14:56)</td><td><code>EXIT=1</code></td><td><a href="arms/f-archive.log"><code>f-archive.log</code></a></td></tr><tr id="attr-arm-home-rw"><td><code>home-rw</code></td><td><code>$HOME</code> writable (empty home)</td><td>22</td><td>22 failed, 9035 passed, 11 skipped, 578 deselected, 44 warnings in 920.55s (0:15:20)</td><td><code>EXIT=1</code></td><td><a href="arms/f-home-rw.log"><code>f-home-rw.log</code></a></td></tr><tr id="attr-arm-logdir"><td><code>logdir</code></td><td>CLI log directory writable</td><td>0</td><td>9057 passed, 11 skipped, 578 deselected, 44 warnings in 916.06s (0:15:16)</td><td><code>EXIT=0</code></td><td><a href="arms/f-logdir.log"><code>f-logdir.log</code></a></td></tr><tr id="attr-arm-open"><td><code>open</code></td><td>no fence</td><td>23</td><td>23 failed, 9034 passed, 11 skipped, 578 deselected, 44 warnings in 1013.79s (0:16:53)</td><td><code>EXIT=1</code></td><td><a href="arms/f-open.log"><code>f-open.log</code></a></td></tr><tr id="attr-arm-isn-current"><td><code>isn-current</code></td><td>installed ISN vocabulary</td><td>not collected</td><td>collection aborted</td><td><code>EXIT=2</code></td><td><a href="arms/isn-current.log"><code>isn-current.log</code></a></td></tr>
+</tbody>
+</table>
+
+<h2 id="attr-reconciliation">Reconciliation with the recorded set</h2>
+
+<p>The recorded set is the <code>suite.head</code> block of
+<code>docs/evidence/fragments/names-follow-the-rules/catalog-reading.json</code> at
+<code>1e851ee9e6a3d28e7fcc85be7c7517c3d05e9f6c</code>: 99 ids, exit 1,
+completed. The base arm at <code>d4d6491d49c872d2fc0923f4c60686ed5231edff</code> reports
+<code>99 failed, 8958 passed, 11 skipped, 578 deselected, 44 warnings in 894.35s (0:14:54)</code> with <code>EXIT=1</code> on
+<code>98dci4-clu-3141 job=1352457</code>.</p>
+
+<p><strong>Only in the base arm: 0.</strong> The base arm is run with the
+faithful pre-refactor ISN package, and its failing set is identical to the recorded one; the earlier
+mixed shadow (current package code, pre-refactor vocabulary file only) added nine ids, all of them
+vocabulary-reconciliation assertions, and they are recorded in the run directory's
+<code>arms/classification.json</code> rather than here.</p>
+
+<p><strong>Only in the recorded set: 0.</strong> No recorded id fails
+to reproduce.</p>
+
+<p>A calibration family of arms (<code>arms/calibration-*.log</code>,
+<code>arms/calibration-classification.json</code>) was run first with a mixed shadow — the current
+package's code with only its vocabulary file reverted. It reproduced the same 99 ids and added nine
+vocabulary-reconciliation ids (<code>test_declared_order_covers_vocabulary</code>,
+<code>test_export_catalog_files.py</code>, <code>test_catalog_layout_hierarchy.py</code>,
+<code>test_compose_prompt_examples_round_trip.py</code>, <code>test_export_determinism.py</code>).
+Those nine are the shadow's own inconsistency, not the tree's, and they disappear when the whole
+pre-refactor package is held instead. The family is kept because it is the measurement that
+identified the skew; the attribution above uses only the faithful family.</p>
+
+<h2 id="attr-ids">Every id, with its cause and the arm that shows it</h2>
+
+<table id="attr-idtable">
+<thead><tr><th>id</th><th>class</th><th>cause</th><th>arm where the id passes</th><th>base-arm evidence</th></tr></thead>
+<tbody>
+<tr id="attr-id-tests-standard-names-test-benchmark-banner-py-test-banner-names-the-fixture-the-extractor-reads-in-each-mode"><td><code>tests/standard_names/test_benchmark_banner.py::test_banner_names_the_fixture_the_extractor_reads_in_each_mode</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-approve-py-test-sn-approve-forwards-flags-and-reports"><td><code>tests/standard_names/test_cli_approve.py::test_sn_approve_forwards_flags_and_reports</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-approve-py-test-sn-approve-names-refused-promotions-and-exits-nonzero"><td><code>tests/standard_names/test_cli_approve.py::test_sn_approve_names_refused_promotions_and_exits_nonzero</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+      where '' = &lt;Result OSError(30, 'Read-only file system')&gt;.output</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-approve-py-test-sn-approve-nonzero-exit-on-blocked"><td><code>tests/standard_names/test_cli_approve.py::test_sn_approve_nonzero_exit_on_blocked</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+      where '' = &lt;Result OSError(30, 'Read-only file system')&gt;.output</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-approve-py-test-sn-approve-undo-reports-both-lifecycle-reversals"><td><code>tests/standard_names/test_cli_approve.py::test_sn_approve_undo_reports_both_lifecycle_reversals</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportGateFailure-test-failure-message"><td><code>tests/standard_names/test_cli_export.py::TestExportGateFailure::test_failure_message</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportInternalError-test-exit-three-on-internal"><td><code>tests/standard_names/test_cli_export.py::TestExportInternalError::test_exit_three_on_internal</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportMissingArgs-test-defaults-to-cache-dir"><td><code>tests/standard_names/test_cli_export.py::TestExportMissingArgs::test_defaults_to_cache_dir</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportPreconditionError-test-exit-two-on-file-exists"><td><code>tests/standard_names/test_cli_export.py::TestExportPreconditionError::test_exit_two_on_file_exists</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportSuccess-test-custom-min-score"><td><code>tests/standard_names/test_cli_export.py::TestExportSuccess::test_custom_min_score</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportSuccess-test-default-min-score"><td><code>tests/standard_names/test_cli_export.py::TestExportSuccess::test_default_min_score</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportSuccess-test-domain-forwarded"><td><code>tests/standard_names/test_cli_export.py::TestExportSuccess::test_domain_forwarded</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportSuccess-test-exit-zero"><td><code>tests/standard_names/test_cli_export.py::TestExportSuccess::test_exit_zero</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportSuccess-test-gate-only-forwarded"><td><code>tests/standard_names/test_cli_export.py::TestExportSuccess::test_gate_only_forwarded</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportSuccess-test-gate-scope-forwarded"><td><code>tests/standard_names/test_cli_export.py::TestExportSuccess::test_gate_scope_forwarded</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportSuccess-test-include-unreviewed-forwarded"><td><code>tests/standard_names/test_cli_export.py::TestExportSuccess::test_include_unreviewed_forwarded</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportSuccess-test-override-edits-forwarded-as-list"><td><code>tests/standard_names/test_cli_export.py::TestExportSuccess::test_override_edits_forwarded_as_list</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportSuccess-test-override-edits-none-when-not-provided"><td><code>tests/standard_names/test_cli_export.py::TestExportSuccess::test_override_edits_none_when_not_provided</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportSuccess-test-staging-passed-as-path"><td><code>tests/standard_names/test_cli_export.py::TestExportSuccess::test_staging_passed_as_path</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportSummaryOutput-test-exported-count-in-output"><td><code>tests/standard_names/test_cli_export.py::TestExportSummaryOutput::test_exported_count_in_output</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-export-py-TestExportSummaryOutput-test-gate-results-in-output"><td><code>tests/standard_names/test_cli_export.py::TestExportSummaryOutput::test_gate_results_in_output</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-preview-py-TestReviewPreview-test-dry-run-builds-plan-without-catalog-audit"><td><code>tests/standard_names/test_cli_preview.py::TestReviewPreview::test_dry_run_builds_plan_without_catalog_audit</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-preview-py-TestReviewPreview-test-live-review-still-runs-catalog-audit"><td><code>tests/standard_names/test_cli_preview.py::TestReviewPreview::test_live_review_still_runs_catalog_audit</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestBatchTargetAuto-test-explicit-target-overrides-auto"><td><code>tests/standard_names/test_cli_release.py::TestBatchTargetAuto::test_explicit_target_overrides_auto</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestBatchTargetAuto-test-final-batch-targets-upstream"><td><code>tests/standard_names/test_cli_release.py::TestBatchTargetAuto::test_final_batch_targets_upstream</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestBatchTargetAuto-test-rc-batch-targets-fork"><td><code>tests/standard_names/test_cli_release.py::TestBatchTargetAuto::test_rc_batch_targets_fork</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestBatchVersionVisibility-test-batch-label-and-labelled-version-are-reported"><td><code>tests/standard_names/test_cli_release.py::TestBatchVersionVisibility::test_batch_label_and_labelled_version_are_reported</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestBatchVersionVisibility-test-status-flags-a-batch-rc"><td><code>tests/standard_names/test_cli_release.py::TestBatchVersionVisibility::test_status_flags_a_batch_rc</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestBatchVersionVisibility-test-status-of-a-plain-rc-shows-no-batch-line"><td><code>tests/standard_names/test_cli_release.py::TestBatchVersionVisibility::test_status_of_a_plain_rc_shows_no_batch_line</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestReleaseInternalError-test-exit-three-on-internal"><td><code>tests/standard_names/test_cli_release.py::TestReleaseInternalError::test_exit_three_on_internal</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestReleaseMissingIsnc-test-no-isnc-exits"><td><code>tests/standard_names/test_cli_release.py::TestReleaseMissingIsnc::test_no_isnc_exits</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestReleaseMissingMessage-test-no-message-exits"><td><code>tests/standard_names/test_cli_release.py::TestReleaseMissingMessage::test_no_message_exits</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestReleaseReportErrors-test-exit-two-on-report-errors"><td><code>tests/standard_names/test_cli_release.py::TestReleaseReportErrors::test_exit_two_on_report_errors</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestReleaseStatus-test-status-displays"><td><code>tests/standard_names/test_cli_release.py::TestReleaseStatus::test_status_displays</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestReleaseSuccess-test-dry-run-forwarded"><td><code>tests/standard_names/test_cli_release.py::TestReleaseSuccess::test_dry_run_forwarded</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestReleaseSuccess-test-exit-zero"><td><code>tests/standard_names/test_cli_release.py::TestReleaseSuccess::test_exit_zero</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestReleaseSuccess-test-skip-export-forwarded"><td><code>tests/standard_names/test_cli_release.py::TestReleaseSuccess::test_skip_export_forwarded</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-cli-release-py-TestReleaseUnknownAction-test-bad-action"><td><code>tests/standard_names/test_cli_release.py::TestReleaseUnknownAction::test_bad_action</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-cli-py-test-blank-reason-is-usage-error"><td><code>tests/standard_names/test_edit_cli.py::test_blank_reason_is_usage_error</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where '' = &lt;Result OSError(30, 'Read-only file system')&gt;.output</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-cli-py-test-blocked-plan-exits-2-with-message"><td><code>tests/standard_names/test_edit_cli.py::test_blocked_plan_exits_2_with_message</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-cli-py-test-cascade-table-rendered-for-family-scope"><td><code>tests/standard_names/test_edit_cli.py::test_cascade_table_rendered_for_family_scope</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-cli-py-test-default-scope-is-none"><td><code>tests/standard_names/test_edit_cli.py::test_default_scope_is_none</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-cli-py-test-dry-run-banner-rendered"><td><code>tests/standard_names/test_edit_cli.py::test_dry_run_banner_rendered</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-cli-py-test-missing-reason-is-usage-error"><td><code>tests/standard_names/test_edit_cli.py::test_missing_reason_is_usage_error</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where '' = &lt;Result OSError(30, 'Read-only file system')&gt;.output</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-cli-py-test-no-mode-flag-is-usage-error"><td><code>tests/standard_names/test_edit_cli.py::test_no_mode_flag_is_usage_error</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+      where '' = &lt;Result OSError(30, 'Read-only file system')&gt;.output</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-cli-py-test-scope-family-and-subtree-pass-through"><td><code>tests/standard_names/test_edit_cli.py::test_scope_family_and_subtree_pass_through</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-cli-py-test-scope-self-maps-to-only-self"><td><code>tests/standard_names/test_edit_cli.py::test_scope_self_maps_to_only_self</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-cli-py-test-successful-apply-prints-successor-and-followthrough-hint"><td><code>tests/standard_names/test_edit_cli.py::test_successful_apply_prints_successor_and_followthrough_hint</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-cli-py-test-two-mode-flags-is-usage-error"><td><code>tests/standard_names/test_edit_cli.py::test_two_mode_flags_is_usage_error</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+      where '' = &lt;Result OSError(30, 'Read-only file system')&gt;.output</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-cli-py-test-value-error-from-engine-becomes-usage-error"><td><code>tests/standard_names/test_edit_cli.py::test_value_error_from_engine_becomes_usage_error</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where '' = &lt;Result OSError(30, 'Read-only file system')&gt;.output</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-inline-review-py-TestCliInlineWiring-test-blocked-exits-2-before-review"><td><code>tests/standard_names/test_edit_inline_review.py::TestCliInlineWiring::test_blocked_exits_2_before_review</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-inline-review-py-TestCliInlineWiring-test-cost-limit-passthrough"><td><code>tests/standard_names/test_edit_inline_review.py::TestCliInlineWiring::test_cost_limit_passthrough</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-inline-review-py-TestCliInlineWiring-test-default-invokes-inline-review"><td><code>tests/standard_names/test_edit_inline_review.py::TestCliInlineWiring::test_default_invokes_inline_review</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-inline-review-py-TestCliInlineWiring-test-dry-run-does-not-review"><td><code>tests/standard_names/test_edit_inline_review.py::TestCliInlineWiring::test_dry_run_does_not_review</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-inline-review-py-TestCliInlineWiring-test-failed-inline-review-exits-3"><td><code>tests/standard_names/test_edit_inline_review.py::TestCliInlineWiring::test_failed_inline_review_exits_3</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-inline-review-py-TestCliInlineWiring-test-no-review-alias"><td><code>tests/standard_names/test_edit_inline_review.py::TestCliInlineWiring::test_no_review_alias</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-edit-inline-review-py-TestCliInlineWiring-test-stage-only-skips-inline-review"><td><code>tests/standard_names/test_edit_inline_review.py::TestCliInlineWiring::test_stage_only_skips_inline_review</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-export-empty-refusal-py-test-export-over-empty-candidate-set-exits-non-zero"><td><code>tests/standard_names/test_export_empty_refusal.py::test_export_over_empty_candidate_set_exits_non_zero</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>FileNotFoundError: [Errno 2] No such file or directory: '/tmp/scratch/basetemp/test_export_over_empty_candida0/.export_report.json'</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-apply-py-test-apply-report-names-member-in-cli-output"><td><code>tests/standard_names/test_harmonize_apply.py::test_apply_report_names_member_in_cli_output</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-apply-py-test-dry-run-counts-both-families-under-force"><td><code>tests/standard_names/test_harmonize_apply.py::test_dry_run_counts_both_families_under_force</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-apply-py-test-dry-run-counts-calls-for-a-forced-recommended-member"><td><code>tests/standard_names/test_harmonize_apply.py::test_dry_run_counts_calls_for_a_forced_recommended_member</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-apply-py-test-dry-run-prints-the-plan-and-writes-nothing"><td><code>tests/standard_names/test_harmonize_apply.py::test_dry_run_prints_the_plan_and_writes_nothing</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-apply-py-test-dry-run-refuses-a-family-holding-a-recommended-member"><td><code>tests/standard_names/test_harmonize_apply.py::test_dry_run_refuses_a_family_holding_a_recommended_member</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-apply-py-test-dry-run-reports-the-whole-apply-refused"><td><code>tests/standard_names/test_harmonize_apply.py::test_dry_run_reports_the_whole_apply_refused</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-all-scope-enumerates-every-family"><td><code>tests/standard_names/test_harmonize_command.py::test_all_scope_enumerates_every_family</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-batch-scope-reports-the-roster-families"><td><code>tests/standard_names/test_harmonize_command.py::test_batch_scope_reports_the_roster_families</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-concept-scope-reports-its-families"><td><code>tests/standard_names/test_harmonize_command.py::test_concept_scope_reports_its_families</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-domain-scoped-finding-is-attributed-and-counted-once"><td><code>tests/standard_names/test_harmonize_command.py::test_domain_scoped_finding_is_attributed_and_counted_once</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-family-scope-reports-members-drift-anchor-and-total"><td><code>tests/standard_names/test_harmonize_command.py::test_family_scope_reports_members_drift_anchor_and_total</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-harmonize-calls-none-of-the-apply-helpers"><td><code>tests/standard_names/test_harmonize_command.py::test_harmonize_calls_none_of_the_apply_helpers</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-human-report-prints-a-row-per-family-and-a-scope-total"><td><code>tests/standard_names/test_harmonize_command.py::test_human_report_prints_a_row_per_family_and_a_scope_total</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-report-flag-is-accepted-as-the-default-mode"><td><code>tests/standard_names/test_harmonize_command.py::test_report_flag_is_accepted_as_the_default_mode</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-report-never-runs-the-writing-preflight"><td><code>tests/standard_names/test_harmonize_command.py::test_report_never_runs_the_writing_preflight</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-scope-must-be-exactly-one-argv0"><td><code>tests/standard_names/test_harmonize_command.py::test_scope_must_be_exactly_one[argv0]</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-scope-must-be-exactly-one-argv1"><td><code>tests/standard_names/test_harmonize_command.py::test_scope_must_be_exactly_one[argv1]</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-scope-must-be-exactly-one-argv2"><td><code>tests/standard_names/test_harmonize_command.py::test_scope_must_be_exactly_one[argv2]</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-command-py-test-the-ban-is-live-when-the-report-is-pointed-at-the-full-audit"><td><code>tests/standard_names/test_harmonize_command.py::test_the_ban_is_live_when_the_report_is_pointed_at_the_full_audit</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where False = isinstance(OSError(30, 'Read-only file system'), AssertionError)</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-estimate-py-test-cli-apply-wires-a-measuring-cost-fn"><td><code>tests/standard_names/test_harmonize_estimate.py::test_cli_apply_wires_a_measuring_cost_fn</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-estimate-py-test-estimate-matches-applied-cost-from-recorded-calls"><td><code>tests/standard_names/test_harmonize_estimate.py::test_estimate_matches_applied_cost_from_recorded_calls</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-estimate-py-test-estimate-states-no-measurement-when-none-recorded"><td><code>tests/standard_names/test_harmonize_estimate.py::test_estimate_states_no_measurement_when_none_recorded</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-harmonize-guard-py-test-cli-refuses-recommended-member-without-force"><td><code>tests/standard_names/test_harmonize_guard.py::test_cli_refuses_recommended_member_without_force</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where '' = &lt;Result OSError(30, 'Read-only file system')&gt;.output</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-manifest-drain-py-test-inner-bounded-run-disables-embedding-preflight-and-monitor"><td><code>tests/standard_names/test_manifest_drain.py::test_inner_bounded_run_disables_embedding_preflight_and_monitor</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>OSError: [Errno 30] Read-only file system: '/home/ITER/mcintos/.local/share/iter-codex/logs/sn_sn-compose.log'</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-review-pipeline-py-test-review-cli-dry-run"><td><code>tests/standard_names/test_review_pipeline.py::test_review_cli_dry_run</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-review-release-py-test-release-cli-forwards-body-file-bytes"><td><code>tests/standard_names/test_review_release.py::test_release_cli_forwards_body_file_bytes</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-review-release-preview-link-py-test-release-command-exits-nonzero-for-missing-preview-link"><td><code>tests/standard_names/test_review_release_preview_link.py::test_release_command_exits_nonzero_for_missing_preview_link</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where '' = &lt;Result OSError(30, 'Read-only file system')&gt;.output</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-review-report-only-py-test-report-only-refuses-dry-run-combination"><td><code>tests/standard_names/test_review_report_only.py::test_report_only_refuses_dry_run_combination</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-review-report-only-py-test-report-only-refuses-skipping-the-audit-layer"><td><code>tests/standard_names/test_review_report_only.py::test_report_only_refuses_skipping_the_audit_layer</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-review-report-only-py-test-report-only-runs-every-layer-without-creating-review-nodes"><td><code>tests/standard_names/test_review_report_only.py::test_report_only_runs_every_layer_without_creating_review_nodes</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>OSError: [Errno 30] Read-only file system: '/home/ITER/mcintos/.local/share/iter-codex/logs/sn_sn-review.log'</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-scoped-edit-keeps-its-scope-py-test-sn-edit-launch-reaches-the-pool-orchestrator-without-global-maintenance"><td><code>tests/standard_names/test_scoped_edit_keeps_its_scope.py::test_sn_edit_launch_reaches_the_pool_orchestrator_without_global_maintenance</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-sn-approve-contested-provenance-py-test-approval-keeps-frozen-review-artifact-byte-exact"><td><code>tests/standard_names/test_sn_approve_contested_provenance.py::test_approval_keeps_frozen_review_artifact_byte_exact</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-sn-approve-preflight-py-test-ineligible-edit-exits-before-graph-or-catalog-mutation"><td><code>tests/standard_names/test_sn_approve_preflight.py::test_ineligible_edit_exits_before_graph_or_catalog_mutation</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where '' = &lt;Result OSError(30, 'Read-only file system')&gt;.output</code></td></tr>
+<tr id="attr-id-tests-standard-names-test-sn-approve-tag-py-TestApprovalCliLabelledVersion-test-approval-locates-the-labelled-artifact-and-tags-the-version"><td><code>tests/standard_names/test_sn_approve_tag.py::TestApprovalCliLabelledVersion::test_approval_locates_the_labelled_artifact_and_tags_the_version</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-sn-approve-tag-py-TestApprovalCliLabelledVersion-test-second-fold-back-of-a-labelled-rc-is-refused"><td><code>tests/standard_names/test_sn_approve_tag.py::TestApprovalCliLabelledVersion::test_second_fold_back_of_a_labelled_rc_is_refused</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-sn-approve-tag-py-TestApprovalCliTag-test-approval-creates-the-contract-tag"><td><code>tests/standard_names/test_sn_approve_tag.py::TestApprovalCliTag::test_approval_creates_the_contract_tag</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-sn-approve-tag-py-TestApprovalCliTag-test-approval-refuses-when-already-folded-back"><td><code>tests/standard_names/test_sn_approve_tag.py::TestApprovalCliTag::test_approval_refuses_when_already_folded_back</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-sn-approve-tag-py-TestApprovalCliTag-test-existing-rc-tag-does-not-block-approval"><td><code>tests/standard_names/test_sn_approve_tag.py::TestApprovalCliTag::test_existing_rc_tag_does_not_block_approval</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-sn-approve-tag-py-TestApprovalCliTag-test-undo-removes-the-contract-tag"><td><code>tests/standard_names/test_sn_approve_tag.py::TestApprovalCliTag::test_undo_removes_the_contract_tag</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-sn-approve-tag-py-TestApprovalCliTag-test-undo-restores-the-exact-rc-tag"><td><code>tests/standard_names/test_sn_approve_tag.py::TestApprovalCliTag::test_undo_restores_the_exact_rc_tag</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code></code></td></tr>
+<tr id="attr-id-tests-standard-names-test-sn-edit-kind-py-test-cli-kind-mode-is-preview-first-and-requires-apply-to-mutate"><td><code>tests/standard_names/test_sn_edit_kind.py::test_cli_kind_mode_is_preview_first_and_requires_apply_to_mutate</code></td><td>sandbox artefact</td><td>read-only $HOME under the worker fence</td><td><code>logdir</code></td><td><code>+  where 1 = &lt;Result OSError(30, 'Read-only file system')&gt;.exit_code</code></td></tr>
+</tbody>
+</table>
+
+<h2 id="attr-unexplained">Unexplained ids</h2>
+<p>None. Every reproduced id clears in an arm that changes one factor.</p>
+
+<h2 id="attr-residuals">Failures the arms show that are not in the recorded set</h2>
+
+<p><strong>The <code>home-rw</code> arm reports 22
+failures, of which 21 are not in the reproduced
+set.</strong> Making <code>$HOME</code> writable also replaces its contents with an empty directory,
+and those failures name the configuration that substitution removes: <em>“no catalog checkout
+resolved, so the reviewing guide has no reviewable address”</em>. They are the arm's own artefact,
+they do not fail in the base arm, and none is in the recorded set. The <code>open</code> arm shows
+the same set plus the one transient id below.</p>
+
+<p><strong>One extra id fails only in the arms whose <code>/tmp</code> is writable</strong>:
+<code>tests/standard_names/test_export_sidecar_surface.py::TestPublishGateMovesWithTheShape::test_the_current_shape_stamp_passes_the_gate</code>.
+Its assertion is <code>report.errors == []</code>, and the error it reports is “ISNC working tree
+has uncommitted changes first” — the sibling grammar checkout was dirty during that arm. It is a
+state artefact of a peer checkout, transient, and not one of the 99.</p>
+
+<h2 id="attr-environment">Does the shared environment collect the default tier cleanly?</h2>
+
+<p><strong>No — identically from the main checkout and from a worktree.</strong>
+<code>pytest --collect-only</code> on the default markers aborts in both with
+<strong>EXIT=2, 17899 of 19055 tests collected, and the same 19 collection errors</strong>
+(<code>arms/collect-main.tail</code>, <code>arms/collect-worktree.tail</code>). Two trees producing
+the same 19 errors rules the trees out and the shared environment in.</p>
+
+<p>The shared environment's editable <code>imas-standard-names</code> install is at main
+<code>2a30e11</code>. Its physics-domain vocabulary was refactored to name only physics
+(<code>plasma_state</code>); this tree's <code>domains.yaml</code> still pins the retired names
+(<code>core_plasma_physics</code>, <code>plasma_measurement_diagnostics</code>,
+<code>computational_workflow</code>). <code>iter_codex.definitions.physics</code> refuses the
+mismatch at import time, before any test runs:</p>
+<ul>
+<li><code>tests/graph/test_domain_precedence.py</code></li>
+<li><code>tests/standard_names/review/test_docs_target_filter.py</code></li>
+<li><code>tests/standard_names/test_audit_findings_reach_the_prompt.py</code></li>
+<li><code>tests/standard_names/test_cascade_veto_cap.py</code></li>
+<li><code>tests/standard_names/test_contradiction_veto_question.py</code></li>
+<li><code>tests/standard_names/test_coordinate_decision_owner.py</code></li>
+<li><code>tests/standard_names/test_docs_hold_dd_bindings.py</code></li>
+<li><code>tests/standard_names/test_domain_priority.py</code></li>
+<li><code>tests/standard_names/test_domain_ranking.py</code></li>
+<li><code>tests/standard_names/test_domain_selector.py</code></li>
+<li><code>tests/standard_names/test_house_style_checks.py</code></li>
+<li><code>tests/standard_names/test_jev_docs_review.py</code></li>
+<li><code>tests/standard_names/test_jev_name_review.py</code></li>
+<li><code>tests/standard_names/test_judge_stage.py</code></li>
+<li><code>tests/standard_names/test_quarantine_instrument_agreement.py</code></li>
+<li><code>tests/standard_names/test_review_catalog_comparators.py</code></li>
+<li><code>tests/standard_names/test_review_comparator_budget.py</code></li>
+<li><code>tests/standard_names/test_review_cost.py</code></li>
+<li><code>tests/standard_names/test_veto_all_bindings.py</code></li>
+</ul>
+<p>The environment was not synced and the line stops here. Every arm above therefore measures the
+tree, not the skew: the pre-refactor package is held at <code>7eaf707^</code> on
+<code>PYTHONPATH</code>, shadowing the installed copy without writing to that repository. The
+probe that measures the skew itself is <code>arms/isn-current.log</code>: it collects nothing and
+exits 2.</p>
+
+<h2 id="attr-reproduce">Reproduction</h2>
+<p>Each arm is <code>bash arms/run_arm.sh &lt;arm&gt; &lt;checkout|archive&gt; &lt;tmp:ro|rw&gt;
+&lt;home:ro|rw|logdir&gt; faithful</code> inside its own <code>all_debug</code> job, and
+<code>arms/classify.py f-</code> recomputes the attribution from the logs. The full run directory
+holds the scratch trees, the pre-refactor package and every arm's unfiltered log.</p>
+</section>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>the-shared-suite-failures-are-explained-s1: every recorded failing id has a measured cause</title>
+</head>
+<body>
+<section id="the-shared-suite-failures-are-explained-s1">
+<h1>the-shared-suite-failures-are-explained-s1: every recorded failing id has a measured cause</h1>
+
+<p>At current <code>main</code> (<code>d4d6491d4</code>), under the worker fence's
+gate conditions, <code>tests/standard_names/</code> fails exactly the 99 ids recorded at
+<code>1e851ee9e</code>: 99 in common, none only in the base arm, none only in the recorded set.
+<strong>Every one of the 99 is a sandbox artefact of the fence's read-only
+<code>/home</code></strong> — the CLI creates its log directory under <code>$HOME</code> and
+<code>mkdir</code> raises <code>OSError(30, 'Read-only file system')</code> before any command
+body runs. No id is a stale test or a product defect, and no id is left unexplained.</p>
+
+<p>A single-factor arm proves it: with the real home left read-only and its contents unchanged,
+only <code>~/.local/share/iter-codex/logs</code> mounted writable, the suite is
+<strong>9057 passed, 0 failed, <code>EXIT=0</code></strong>. No other single factor clears any of
+the 99: a writable <code>/tmp</code> clears none, and a <code>git archive</code> measurement tree
+clears none.</p>
+
+<h2 id="the-shared-suite-failures-are-explained-s1-environment">The shared environment cannot collect this tree</h2>
+<p>From both the main checkout and a worktree, default-tier collection aborts identically with
+<code>EXIT=2</code>, 17899 of 19055 collected and the same 19 collection errors. The shared
+environment's editable <code>imas-standard-names</code> install is at main <code>2a30e11</code>,
+whose physics-domain vocabulary was refactored to name-only physics (<code>plasma_state</code>),
+while this tree's <code>domains.yaml</code> pins the retired names;
+<code>iter_codex.definitions.physics</code> refuses the mismatch at import. The skew is the
+environment, not the tree; it was measured, not changed, and the arms hold the pre-refactor
+package (<code>7eaf707^</code>) on <code>PYTHONPATH</code> to measure the tree itself.</p>
+
+<h2 id="the-shared-suite-failures-are-explained-s1-evidence">Evidence</h2>
+<ul>
+<li><a href="attribution.html">attribution.html</a> — the arms, the reconciliation, and every id
+with its cause and the arm that shows it.</li>
+<li><a href="attribution.json">attribution.json</a> — the same attribution, machine-readable.</li>
+<li><a href="arms/run_arm.sh">arms/run_arm.sh</a> and <a href="arms/classify.py">arms/classify.py</a>
+— the arm runner and the classifier; every arm is its own <code>all_debug</code> job.</li>
+<li><code>arms/*.log</code> — every arm's unfiltered log, including the calibration family and the
+environment-skew probe.</li>
+</ul>
+
+<p>No product or test code changed in this node.</p>
+</section>
+</body>
+</html>
