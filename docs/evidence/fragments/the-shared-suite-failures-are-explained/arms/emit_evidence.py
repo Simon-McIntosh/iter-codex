@@ -24,7 +24,16 @@ options:
     --figure          also redraw ``docs/figures/.../failing-ids-by-arm.svg``.
                       Off by default: the SVG layout depends on the matplotlib
                       version, so redrawing on a different version rewrites the
-                      committed figure.
+                      committed figure. The figure is exported through
+                      ``iter_codex.plotting.style.save_figure``, which refuses
+                      clipped or overlapping labels.
+    --check           build both files in memory and a temporary path, compare
+                      bytes with the committed files, and exit non-zero on any
+                      difference. This catches a hand edit; it writes nothing.
+
+The per-id class, cause and showing arm come from ``classify.py`` beside this
+file, which reads the same logs; an id no factor arm clears is reported as
+unexplained rather than assigned a default.
 """
 from __future__ import annotations
 
@@ -34,21 +43,19 @@ import json
 import pathlib
 import re
 import shutil
+import sys
+import tempfile
 
-ARMS = pathlib.Path(__file__).resolve().parent
-LOG_DIR = ARMS / "logs" if (ARMS / "logs").is_dir() else ARMS
+import classify
+
+ARMS = classify.ARMS
+LOG_DIR = classify.LOG_DIR
 FIG_NAME = "failing-ids-by-arm.svg"
+find_docs_root = classify.find_docs_root
 
 FRAG: pathlib.Path
 FIG_DIR: pathlib.Path
 RECORD: pathlib.Path
-
-
-def find_docs_root(start: pathlib.Path) -> pathlib.Path | None:
-    for parent in (start, *start.parents):
-        if (parent / "docs/evidence/fragments").is_dir():
-            return parent / "docs"
-    return None
 
 ARMS_META = [
     ("f-base", "base", "none — the fenced conditions reconstructed",
@@ -67,51 +74,47 @@ ARMS_META = [
      "tmp ro, home ro", "the environment-skew probe; it does not collect"),
 ]
 
-SUMMARY_RE = re.compile(r"^=+ (.*) =+$")
-
-
 def arm_log(name: str) -> pathlib.Path:
     return LOG_DIR / f"{name}.log"
 
 
-def read_summary(path: pathlib.Path) -> dict:
-    text = path.read_text(errors="replace").splitlines()
-    summary = None
-    for ln in text:
-        m = SUMMARY_RE.match(ln)
-        if m and re.search(r"\b(passed|failed|error|no tests ran)\b", m.group(1)):
-            summary = m.group(1)
-    ids = re.findall(r"^(?:FAILED|ERROR) (\S+)", "\n".join(text), flags=re.M)
-    exit_line = next((ln.strip() for ln in reversed(text) if ln.strip()), None)
-    header = {ln.split(":", 1)[0].lstrip("# ").strip(): ln.split(":", 1)[1].strip()
-              for ln in text[:8] if ln.startswith("# ") and ":" in ln}
-    revision = header.get("revision")
-    if revision and " " in revision:
-        # The leading line carries the revision, the tree and the command; the
-        # revision is its first token and the other two are its other fields.
-        header["revision"] = revision.split()[0]
-        for key in ("tree", "command"):
-            match = re.search(rf"\b{key}=(.+?)(?=\s(?:tree|command)=|$)", revision)
-            if match and key not in header:
-                header[key] = match.group(1)
-    return {"summary": summary, "ids": ids, "exit": exit_line, "header": header, "lines": text}
-
-
-def section_evidence(lines: list[str]) -> dict[str, str]:
-    """Map a test name to its first decisive error line from a base-arm log."""
-    hdr = re.compile(r"^_{5,} (.+?) _{5,}$")
+def section_bodies(lines: list[str]) -> dict[str, list[str]]:
+    """Map each pytest failure section's test name to the lines of its traceback."""
+    # pytest pads a section header with underscores to the terminal width and
+    # truncates the padding rather than the name, so a long name leaves one
+    hdr = re.compile(r"^_+ (.+?) _+$")
     out, name, body = {}, None, []
     for ln in lines:
         m = hdr.match(ln)
         if m:
             if name:
-                out[name] = _pick(body)
+                out[name] = body
             name, body = m.group(1), []
         elif name is not None:
             body.append(ln)
     if name:
-        out[name] = _pick(body)
+        out[name] = body
     return out
+
+
+def section_evidence(lines: list[str]) -> dict[str, str]:
+    """Map a pytest section name to its first decisive error line."""
+    return {name: _pick(body) for name, body in section_bodies(lines).items()}
+
+
+def evidence_for(fid: str, evidence: dict[str, str]) -> str:
+    """Look up an id's section evidence under pytest's section-naming forms.
+
+    A section header names a class-based test as ``TestClass.test_method`` and a
+    module-level test as ``test_method``, while the failing id carries the whole
+    node path. Match on the class-and-method suffix first, then on the method.
+    """
+    parts = fid.split("::")
+    keys = [".".join(parts[1:]), parts[-1]] if len(parts) > 1 else [fid]
+    for key in keys:
+        if key in evidence:
+            return evidence[key].strip()
+    return ""
 
 
 def _pick(body: list[str]) -> str:
@@ -127,7 +130,7 @@ def _pick(body: list[str]) -> str:
     return ""
 
 
-def main(docs_root: pathlib.Path, draw: bool = False) -> int:
+def main(docs_root: pathlib.Path, draw: bool = False, check: bool = False) -> int:
     global FRAG, FIG_DIR, RECORD
     FRAG = docs_root / "evidence/fragments/the-shared-suite-failures-are-explained"
     FIG_DIR = (docs_root / "figures/the-shared-suite-failures-are-explained"
@@ -137,10 +140,12 @@ def main(docs_root: pathlib.Path, draw: bool = False) -> int:
     recorded = json.loads(RECORD.read_text())["suite"]["head"]
     rec_ids = [i for i in recorded["failure_ids"] if i]
 
+    base, classified = classify.load_arms("f-")
     arms = {}
     for log_name, key, factor, fence, note in ARMS_META:
         path = arm_log(log_name)
-        arms[key] = read_summary(path) | {
+        arm = classified[key] if key in classified else classify.read_arm(path)
+        arms[key] = arm | {
             "log": f"arms/{path.name}",
             "factor": factor,
             "fence": fence,
@@ -148,45 +153,45 @@ def main(docs_root: pathlib.Path, draw: bool = False) -> int:
             "log_name": log_name,
         }
 
-    base_ids = set(arms["base"]["ids"])
+    base_ids = set(base["ids"])
     rec_set = set(rec_ids)
-    cleared_by_home = base_ids - set(arms["home-rw"]["ids"])
-    cleared_by_logdir = base_ids - set(arms["logdir"]["ids"])
-    cleared_by_tmp = base_ids - set(arms["tmp-rw"]["ids"])
-    cleared_by_archive = base_ids - set(arms["archive"]["ids"])
-    cleared_by_open = base_ids - set(arms["open"]["ids"])
+    classified_ids = classify.classify_ids(base, classified)
 
-    evidence = section_evidence(arms["base"]["lines"])
+    evidence = section_evidence(base["lines"])
     attribution = []
     for fid in sorted(base_ids):
-        tail = fid.split("::", 1)[1] if "::" in fid else fid
+        entry = classified_ids[fid]
         attribution.append({
             "id": fid,
-            "class": "sandbox artefact",
-            "cause": "read-only $HOME under the worker fence",
-            "mechanism": (
-                "iter_codex.cli.logging.get_log_dir() calls Path.mkdir() on "
-                "$HOME/.local/share/iter-codex/logs; with /home mounted read-only "
-                "that raises OSError(30, 'Read-only file system') and CliRunner "
-                "reports exit code 1 before the command body runs"
-            ),
-            "showing_arm": "logdir" if fid in cleared_by_logdir else "home-rw",
-            "also_cleared_by": sorted(
-                name for name, s in (("home-rw", cleared_by_home), ("logdir", cleared_by_logdir),
-                                     ("tmp-rw", cleared_by_tmp), ("archive", cleared_by_archive),
-                                     ("open", cleared_by_open)) if fid in s
-            ),
-            "evidence": evidence.get(tail, "").strip(),
+            "class": entry["class"],
+            "cause": entry["cause"],
+            "mechanism": entry["mechanism"],
+            "showing_arm": entry["arm"],
+            "also_cleared_by": sorted(entry["clears_in"]),
+            "evidence": evidence_for(fid, evidence),
         })
 
     attribution.sort(key=lambda a: a["id"])
-    unexplained = [a["id"] for a in attribution if a["showing_arm"] is None]
+    unexplained = classify.unexplained_ids(classified_ids)
     classes = {}
     for a in attribution:
         classes[a["class"]] = classes.get(a["class"], 0) + 1
 
+    # Counts the prose quotes, read from the base arm's own log rather than
+    # stated: pytest emits one failure section per failing test with a
+    # traceback, and a parameterised id can fail without one.
+    bodies = section_bodies(base["lines"])
+    prose = {
+        "failure_sections": len(bodies),
+        "signature_sections": sum(
+            1 for body in bodies.values()
+            if any("Read-only file system" in ln for ln in body)
+        ),
+        "parameterised_without_section": len(base_ids) - len(bodies),
+    }
+    prose["downstream_sections"] = prose["failure_sections"] - prose["signature_sections"]
+
     collect_main = (LOG_DIR / "collect-main.tail").read_text(errors="replace")
-    collect_wt = (LOG_DIR / "collect-worktree.tail").read_text(errors="replace")
     collect_errors = sorted(set(re.findall(r"^ERROR (\S+)", collect_main, flags=re.M)))
 
     result = {
@@ -206,10 +211,12 @@ def main(docs_root: pathlib.Path, draw: bool = False) -> int:
             "failure_count": len(base_ids),
             "log": arms["base"]["log"],
         },
+        "prose_counts": prose,
         "arms": {
-            k: {kk: vv for kk, vv in v.items() if kk not in {"lines", "header", "ids"}}
+            k: {kk: vv for kk, vv in v.items()
+                if kk not in {"lines", "header", "ids", "reported"}}
             | {"revision": v["header"].get("revision"), "host": v["header"].get("host"),
-               "failure_count": len(v["ids"])}
+               "failure_count": len(v["reported"])}
             for k, v in arms.items()
         },
         "reconciliation": {
@@ -223,18 +230,18 @@ def main(docs_root: pathlib.Path, draw: bool = False) -> int:
         "attribution": attribution,
         "residual_observations": {
             "home_rw_arm": {
-                "failure_count": len(arms["home-rw"]["ids"]),
+                "failure_count": len(arms["home-rw"]["reported"]),
                 "not_in_reproduced_set": sorted(set(arms["home-rw"]["ids"]) - base_ids),
                 "note": (
                     "The arm that makes $HOME writable also substitutes an empty home. "
-                    "Its 22 residual failures name a missing catalog checkout configuration "
-                    "('no catalog checkout is resolved, so the reviewing guide has no "
-                    "reviewable address'); none of them is in the reproduced 99, and none "
-                    "fails in the base arm."
+                    f"Its {len(arms['home-rw']['reported'])} failing lines name a missing "
+                    "catalog checkout configuration ('no catalog checkout is resolved, so "
+                    "the reviewing guide has no reviewable address'); none of their ids is "
+                    f"in the reproduced {len(base_ids)}, and none fails in the base arm."
                 ),
             },
             "open_arm": {
-                "failure_count": len(arms["open"]["ids"]),
+                "failure_count": len(arms["open"]["reported"]),
                 "not_in_reproduced_set": sorted(set(arms["open"]["ids"]) - base_ids),
             },
             "tmp_rw_arm": {
@@ -270,6 +277,28 @@ def main(docs_root: pathlib.Path, draw: bool = False) -> int:
         },
     }
 
+    payload = {
+        "attribution.json": json.dumps(result, indent=2) + "\n",
+        "attribution.html": render_html(result),
+    }
+
+    if check:
+        with tempfile.TemporaryDirectory(prefix="emit-evidence-") as tmp:
+            tmpdir = pathlib.Path(tmp)
+            ok = True
+            for name, text in payload.items():
+                (tmpdir / name).write_text(text)
+                committed = FRAG / name
+                if not committed.exists():
+                    print(f"{name}: no committed file to compare with")
+                    ok = False
+                    continue
+                same = committed.read_bytes() == text.encode()
+                print(f"{name}: {'matches' if same else 'DIFFERS from'} the committed file")
+                ok = ok and same
+        print(f"check: {'passed' if ok else 'FAILED'} ({len(payload)} files); wrote nothing")
+        return 0 if ok else 1
+
     FRAG.mkdir(parents=True, exist_ok=True)
     (FRAG / "arms").mkdir(exist_ok=True)
     if LOG_DIR != ARMS:
@@ -284,8 +313,8 @@ def main(docs_root: pathlib.Path, draw: bool = False) -> int:
         shutil.copy2(ARMS / "run_arm.sh", FRAG / "arms" / "run_arm.sh")
         shutil.copy2(ARMS / "classify.py", FRAG / "arms" / "classify.py")
 
-    (FRAG / "attribution.json").write_text(json.dumps(result, indent=2) + "\n")
-    (FRAG / "attribution.html").write_text(render_html(result))
+    for name, text in payload.items():
+        (FRAG / name).write_text(text)
     if draw:
         draw_figure(result)
     print(f"arms := {ARMS}")
@@ -336,6 +365,12 @@ def render_html(res: dict) -> str:
     residual = res["residual_observations"]
     class_line = ", ".join(f"{k}: {v}" for k, v in sorted(res["class_counts"].items()))
     errs = "\n".join(f"<li><code>{esc(m)}</code></li>" for m in env["collection_error_modules"])
+    prose = res["prose_counts"]
+    unsectioned = (
+        f"The {prose['parameterised_without_section']} ids without a traceback section clear in "
+        "the same arm." if prose["parameterised_without_section"] else
+        "Every id has a traceback section in that log."
+    )
 
     return f"""<!doctype html>
 <html lang="en">
@@ -350,9 +385,9 @@ def render_html(res: dict) -> str:
 <p>A base arm at current <code>main</code> (<code>{esc(b['revision'])}</code>) reproduces the
 recorded {res['recorded']['failure_count']} failing ids exactly: <strong>{rec['overlap_count']} of
 {res['recorded']['failure_count']} in common, {len(rec['only_in_base'])} ids only in the base arm,
-{len(rec['only_in_recorded'])} ids only in the recorded set.</strong> Every one of the
-{res['recorded']['failure_count']} clears when exactly one condition changes — the worker fence's
-read-only <code>$HOME</code> becomes writable — and no other single factor clears any of them.
+{len(rec['only_in_recorded'])} ids only in the recorded set.</strong> Each id is assigned the
+single-factor arm in which it passes while the base arm fails it, in the order
+<code>classify.py</code> tests the factors; no arm is assumed. Classes assigned:
 {class_line}. <strong>{len(res['unexplained'])} ids remain unexplained.</strong></p>
 
 <p>The sharpest arm changes the writability of one path: the real home stays read-only, with its
@@ -366,23 +401,24 @@ resolves <code>$HOME/.local/share/iter-codex/logs</code> and calls
 <code>mkdir(parents=True, exist_ok=True)</code> whenever a command runs. With <code>/home</code>
 mounted read-only the call raises <code>OSError(30, 'Read-only file system')</code>, which
 <code>CliRunner</code> reports as exit code 1 before the command body runs; the tests then see an
-empty output and an uncalled mock. Of the 94 failure sections pytest emitted in the base arm, 83
-carry the read-only-file-system signature directly and the other 11 are its downstream assertions
-(an unpack of a <code>call_args</code> that is <code>None</code>, an audit that was called zero times, and
-a report file the command never reached); the five parameterised ids without a traceback section
-clear in the same arm. That the whole suite passes with the log directory writable is what makes
-the assignment a measurement rather than a reading of the traceback: one path changed, every id
-clears.</p>
+empty output and an uncalled mock. Of the {prose['failure_sections']} failure sections pytest
+emitted in the base arm, {prose['signature_sections']} carry the read-only-file-system signature
+directly and the other {prose['downstream_sections']} are its downstream assertions (an unpack of
+a <code>call_args</code> that is <code>None</code>, an audit that was called zero times, and a
+report file the command never reached). {unsectioned} That the whole suite passes with the log
+directory writable is what makes the assignment a measurement rather than a reading of the
+traceback: one path changed, every id clears.</p>
 
 <figure>
 <img style="width:100%" src="/imas-codex/figures/the-shared-suite-failures-are-explained/the-shared-suite-failures-are-explained-s1/{FIG_NAME}"
- alt="failing ids by arm: the fenced base arm and the arms that leave every condition in place fail 99 or more; making the CLI log directory writable, or home writable, drops the count to the arm's own artefacts">
+ alt="failing ids by arm: base (fenced) has {res['arms']['base']['failure_count']}, /tmp writable {res['arms']['tmp-rw']['failure_count']} and git-archive tree {res['arms']['archive']['failure_count']}; log dir writable drops to {res['arms']['logdir']['failure_count']} and home writable to {res['arms']['home-rw']['failure_count']} of its own artefacts">
 <figcaption>Failing ids per arm of <code>tests/standard_names/</code>, served from the
-evidence fragment's logs. The two arms that change the writability of
-<code>$HOME</code> are drawn in the highlight colour; every other arm is the
-population. An arm's height is its whole failure count, including failures that
-are not in the recorded set — that is why the <code>home-rw</code> and
-<code>open</code> arms do not read zero.</figcaption>
+evidence fragment's logs. <code>log dir writable</code> and <code>home writable</code>
+are drawn in the highlight colour; every other arm is the population. An arm's
+height is its whole failure count, including failures that are not in the recorded
+set — that is why <code>home writable</code> and <code>no fence</code> do not read
+zero. <code>log dir writable</code> carries the result, so its zero is marked with a
+point at the axis: a zero-length bar cannot carry the highlight colour.</figcaption>
 </figure>
 
 <h2 id="attr-setting">The arms and their one factor</h2>
@@ -441,7 +477,7 @@ identified the skew; the attribution above uses only the faithful family.</p>
 </table>
 
 <h2 id="attr-unexplained">Unexplained ids</h2>
-<p>{'None. Every reproduced id clears in an arm that changes one factor.' if not res['unexplained'] else ', '.join('<code>%s</code>' % esc(i) for i in res['unexplained'])}</p>
+<p>{'None. Every reproduced id clears in an arm that changes one factor.' if not res['unexplained'] else ', '.join(f'<code>{esc(i)}</code>' for i in res['unexplained'])}</p>
 
 <h2 id="attr-residuals">Failures the arms show that are not in the recorded set</h2>
 
@@ -483,13 +519,19 @@ probe that measures the skew itself is <code>arms/isn-current.log</code>: it col
 exits 2.</p>
 
 <h2 id="attr-reproduce">Reproduction</h2>
-<p><code>arms/emit_evidence.py</code> regenerates <code>attribution.json</code> and
-<code>attribution.html</code> from the committed logs beside it, and rewrites both byte for byte
-when the logs are unchanged. Each arm is <code>bash arms/run_arm.sh &lt;arm&gt;
-&lt;checkout|archive&gt; &lt;tmp:ro|rw&gt; &lt;home:ro|rw|logdir&gt; faithful</code> inside its own
-<code>all_debug</code> job, and <code>arms/classify.py f-</code> recomputes the attribution from the
-logs. The full run directory holds the scratch trees, the pre-refactor package and every arm's
-unfiltered log.</p>
+<p><code>arms/emit_evidence.py</code> regenerates <code>attribution.html</code> and
+<code>attribution.json</code> from the committed logs beside it, and rewrites both byte for byte
+when the logs are unchanged. <code>arms/classify.py</code> owns the reading and the classification:
+<code>emit_evidence.py</code> imports it and derives each id's class, cause and showing arm from the
+single-factor arm in which that id passes while the base arm fails it, so nothing about an id is
+stated and an id no arm clears would be reported unexplained. Each arm is <code>bash
+arms/run_arm.sh &lt;arm&gt; &lt;checkout|archive&gt; &lt;tmp:ro|rw&gt; &lt;home:ro|rw|logdir&gt;
+faithful</code> inside its own <code>all_debug</code> job, and <code>arms/classify.py f-</code>
+recomputes the same attribution from the logs. <code>--check</code> rebuilds both files in a
+temporary directory, compares them with the committed ones without writing, and exits non-zero on
+any difference, so a hand edit to either file is caught;
+<code>arms/emit-evidence-check.txt</code> records its run. The full run directory holds the scratch
+trees, the pre-refactor package and every arm's unfiltered log.</p>
 </section>
 </body>
 </html>
@@ -497,15 +539,28 @@ unfiltered log.</p>
 
 
 def draw_figure(res: dict) -> None:
+    """Redraw the failing-ids figure through the repository's checked export."""
+    # locate the repository from this file, not from --docs-root, which may
+    # point at a scratch tree for a comparison run
+    repo_root = find_docs_root(ARMS).parent
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
     import matplotlib
 
     matplotlib.use("Agg")
+
     import matplotlib.pyplot as plt
 
-    style = pathlib.Path.home() / ".config/matplotlib/stylelib/data-ink.mplstyle"
-    plt.style.use(style if style.exists() else "data-ink")
-    plt.rcParams["svg.hashsalt"] = "shared-suite-attribution"
-    order = ["base", "tmp-rw", "archive", "home-rw", "logdir", "open"] # arms with a count
+    from iter_codex.plotting.style import (
+        REFERENCE,
+        STYLE,
+        SUBJECT,
+        save_figure,
+        use_style,
+    )
+
+    use_style(**STYLE)
+    order = ["base", "tmp-rw", "archive", "home-rw", "logdir", "open"]
     labels = {"base": "base (fenced)", "tmp-rw": "/tmp writable", "archive": "git-archive tree",
               "home-rw": "home writable", "logdir": "log dir writable", "open": "no fence"}
     counts = [res["arms"][k]["failure_count"] for k in order]
@@ -513,21 +568,28 @@ def draw_figure(res: dict) -> None:
 
     fig, ax = plt.subplots(figsize=(14, 7.2))
     pos = list(range(len(order)))[::-1]
-    colours = ["#2e8b57" if k in highlight else "#929292" for k in order]
+    colours = [SUBJECT if k in highlight else REFERENCE for k in order]
     ax.barh(pos, counts, height=0.6, color=colours, zorder=2)
-    for y, k, c in zip(pos, order, counts):
+    for y, k, c in zip(pos, order, counts, strict=True):
         ax.text(c + 1.5, y, str(c), va="center", ha="left", fontsize=14, color="#333333")
+        if k in highlight and c == 0:
+            # a zero-length bar cannot carry the highlight colour, so the arm
+            # that carries the result is marked at the axis instead
+            ax.plot([0], [y], marker="o", markersize=9, color=SUBJECT,
+                    clip_on=False, zorder=3)
     ax.set_yticks(pos)
     ax.set_yticklabels([labels[k] for k in order])
     ax.set_xlabel("failing ids")
+    ax.set_xticks(range(0, max(counts) + 1, 20))
     ax.set_xlim(0, max(counts) * 1.12)
     ax.spines[["top", "right"]].set_visible(False)
     ax.tick_params(axis="both", length=0)
     fig.subplots_adjust(left=0.18, right=0.96, top=0.92, bottom=0.14)
     FIG_DIR.mkdir(parents=True, exist_ok=True)
-    fig.savefig(FIG_DIR / FIG_NAME, format="svg", metadata={"Date": None})
-    fig.savefig("/tmp/attribution-figure-check.png", dpi=100)
+    receipt = save_figure(fig, FIG_DIR / FIG_NAME)
     plt.close(fig)
+    print(f"figure -> {receipt['path']} ({receipt['bytes']} bytes, "
+          f"{receipt['declared_cm'][0]:g}x{receipt['declared_cm'][1]:g} cm)")
 
 
 def _cli() -> int:
@@ -536,11 +598,13 @@ def _cli() -> int:
                         help="the repository's docs directory (default: located from this file)")
     parser.add_argument("--figure", action="store_true",
                         help="also redraw the failing-ids SVG (depends on the matplotlib version)")
+    parser.add_argument("--check", action="store_true",
+                        help="compare regenerated files with the committed ones; write nothing")
     args = parser.parse_args()
     docs_root = args.docs_root or find_docs_root(ARMS)
     if docs_root is None:
         parser.error("no docs/evidence/fragments above this file; pass --docs-root")
-    return main(docs_root, draw=args.figure)
+    return main(docs_root, draw=args.figure, check=args.check)
 
 
 if __name__ == "__main__":
