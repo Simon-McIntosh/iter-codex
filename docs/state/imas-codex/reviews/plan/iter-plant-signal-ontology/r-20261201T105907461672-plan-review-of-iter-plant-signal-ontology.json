@@ -1,0 +1,61 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T11:07:07.654Z",
+  "dispatched_at": "2026-12-01T10:59:56Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/iter-plant-signal-ontology.html:70",
+      "id": "done_when-1",
+      "reason": "without a stated control that the field-code table still returns a non-zero meaning count after the slot is retired, a run can migrate the data correctly and still silently empty the only consumer of it, which is precisely the class of failure the section's own negative controls are meant to catch.",
+      "text": "the section retires the field code's `meaning` and `meaning_source` slots yet its done-when runs no control over their reader, and the reader is a Cypher query (`iter_codex/discovery/signals/field_codes_graph.py:146-151`, `WHERE a.meaning IS NOT NULL \u2026 RETURN a.meaning`) that returns zero rows for a property no node carries, so the field-code table builder (`iter_codex/remote/field_code_table.py:37-39`) would report zero declared meanings and every stated measure would still pass",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/iter-plant-signal-ontology.html:69",
+      "id": "reasoning-1",
+      "reason": "the two readings produce different schemas, and the preserving reading reintroduces the second holder of a code's meaning that a prior finding was answered by removing.",
+      "text": "the Delivers sentence begins \"The schema, in an ITER-only and additive change, lets a field code hold more than one definition\" and then states that the code's \"former single meaning and meaning-source slots are retired\", so the section asks for a change it also declares additive, and a worker who honours the additivity constraint leaves the old slots in place while a worker who honours the retirement removes them",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/iter-plant-signal-ontology.html:69",
+      "id": "reasoning-2",
+      "reason": "the endpoint has no state for an unresolved scope, so the run either asserts a scope the evidence does not state or cannot satisfy its own Delivers sentence.",
+      "text": "each definition must carry \"the domain it applies to (or plant-wide)\", but the census the section cites as its sole input lists a document whose scope column is literally `unknown` (uid `42T3L6`, \"Variable Naming\"), so a worker must either record plant-wide for a document the census does not say is plant-wide or leave the domain empty in breach of the stated form",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "38a6366af849e24ec265adfa83f338229b6f9e04",
+  "plan_fingerprint": "d42c28d0e1aa260c1c24e92ffb53158dc3231e5b23a09de04234583563ceb4b7",
+  "plan_slug": "iter-plant-signal-ontology",
+  "plan_version": 11,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261201T105907461672-plan-review-of-iter-plant-signal-ontology",
+  "reviewed_blob_sha": "764b1b5895518612d6a933893a6f32d86be685da",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the cited census resolves and holds thirteen naming-convention rows; the \u00a73 dependency anchor resolves.",
+    "done_when": "a finding \u2014 the done-when at line 70 retires two properties but runs no control that the graph reader and writer of those properties still answer, and a Cypher read of a removed property returns zero rows silently.",
+    "evidence_paths": "pass \u2014 the census at `~/.cache/imas-codex-codac-uda/document-census/naming-conventions.tsv` exists and the hand checks are placed under `~/.cache/imas-codex-codac-uda/field-code-meanings/hand-checks/`, both on a durable private path rather than a scratchpad.",
+    "naming": "pass \u2014 no plan label, stage name, ticket number or version tag reaches a symbol or comment, and the section states mechanisms rather than tracker entries.",
+    "reasoning": "a finding \u2014 the section calls the schema change \"additive\" and in the same paragraph retires two properties, so the endpoint admits both a change that removes slots and one that must preserve them.",
+    "single_goal": "pass \u2014 s5 carries one deliverable, meanings for every field code a convention defines, with the pilot readings reclassified as context only.",
+    "wiring": "pass \u2014 s5 declares `depends-on` and `data-links` on `iter-plant-signal-ontology#s3`, both of which resolve to \u00a73, the section that created `ArchiveFieldCode`; each finding below sits on the section's own content."
+  },
+  "section_digests": {
+    "_document": "b6748d9e6c9093ee0656d15f660e2d584e9cd990d2f04038841be51082a0d0db",
+    "s1": "5a379093a3af688baa00b2dd56c7697cc8abfff3e4eadd31cd85c809aad0899e",
+    "s2": "8e9aae343260c6840b5a7f2acb98c0aafb4b9ee0441f11417281b4d4962e9a41",
+    "s3": "c3ca8d5036fe3480c5c2ff305867abe1690ea0110ad3734309f44c8da17956d2",
+    "s4": "9b174bf623670caea967426da8f22cec47e4336765a763c8e90096b8aa7b3798",
+    "s5": "78b66c6e1d60f3c42929928d05b4cc3d9358ba164292ed025e60b8a3980435c6"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T11:07:15.525880+00:00",
+  "total": null
+}
