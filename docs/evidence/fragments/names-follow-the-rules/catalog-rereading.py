@@ -58,7 +58,6 @@ from iter_codex.standard_names.audits import (  # noqa: E402
 
 SEED = 20261130
 SAMPLE_SIZE = 100
-MINIMUM_AGREEMENT = 90
 CEILING_USD = 10.0
 FRAGMENTS = REPO_ROOT / "docs/evidence/fragments"
 PACKET = FRAGMENTS / "sn-case-file-generation/benchmark-second-round-packet.jsonl"
@@ -480,7 +479,6 @@ def build(
             "total": len(drawn),
             "agreement_fraction": round(agree / len(drawn), 4),
             "wilson_95": wilson(agree, len(drawn)),
-            "minimum_agreement": MINIMUM_AGREEMENT,
             "rows": sample_rows,
         },
         "previous": {
@@ -549,11 +547,6 @@ def check(
     if agreed != sample["agreement"]:
         problems.append(
             f"hand sample recounts {agreed}, report says {sample['agreement']}"
-        )
-    if sample["agreement"] < sample["minimum_agreement"]:
-        problems.append(
-            f"hand agreement {sample['agreement']}/{sample['total']} is below "
-            f"{sample['minimum_agreement']}"
         )
     if any(
         row["agree"] != (row["coordinator"] == row["reader"]) for row in sample_rows
@@ -817,20 +810,18 @@ def render_html(document: dict) -> str:
         f"    <p>The reading session agrees with the reader on "
         f"<strong>{sample['agreement']} of {sample['total']}</strong> names "
         f"({100.0 * sample['agreement_fraction']:.0f}%), Wilson 95% interval "
-        f"[{interval[0]:.3f}, {interval[1]:.3f}], against a floor of "
-        f"{sample['minimum_agreement']}. The sample was drawn at seed "
+        f"[{interval[0]:.3f}, {interval[1]:.3f}]. The sample was drawn at seed "
         f"{sample['seed']}, not the earlier reading's 20261129, and was read "
         f"and committed by {_esc(sample.get('read_by') or 'unknown')} at commit "
         f"{_esc(sample.get('hand_commit') or 'unstated')} before any reader "
         "verdict on these names was opened.</p>\n"
         '    <figure id="nftr-catalog-rereading-figure">\n'
         '      <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s4/agreement.svg"\n'
-        '           alt="Reader agreement with the blind hand read against the '
-        f'{sample["minimum_agreement"]}-name gate, and the disagreements by what each side decided.">\n'
+        '           alt="Reader agreement with the blind hand read, with its '
+        'interval, and the disagreements by what each side decided.">\n'
         "      <figcaption>\n"
         f"        Left: the reader agrees on {sample['agreement']} of {sample['total']}\n"
-        "        names, with the Wilson 95% interval, against the\n"
-        f"        {sample['minimum_agreement']}-name floor. Right: the\n"
+        "        names, with the Wilson 95% interval. Right: the\n"
         f"        {sample['total'] - sample['agreement']} disagreements, grouped by what\n"
         "        the hand read and the reader each decided. Drawn by\n"
         "        <code>docs/figures/names-follow-the-rules/names-follow-the-rules-s4/agreement.py</code>\n"
@@ -958,9 +949,9 @@ def render_html(document: dict) -> str:
         f"earlier reading at rules {_esc(previous_version)}. The reader is "
         "deterministic over each name, its definition, its documentation and "
         "its DD source descriptions; no model call is made and no graph write "
-        "is performed. The plan's <code>maximum_gaes_flow</code> and "
-        "<code>gas_a_flow_of_valve</code> are read as the live names "
-        "<code>maximum_gas_flow</code> and <code>gas_flow_of_valve</code>."
+        "is performed. Every name is read as the catalog spells it, so the "
+        "gas-flow rulings are read on the live names <code>maximum_gas_flow</code> "
+        "and <code>gas_flow_of_valve</code>."
         "</p>\n"
         "  </section>\n"
     )

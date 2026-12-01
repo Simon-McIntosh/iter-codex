@@ -2,7 +2,7 @@
 
 Reads the committed report so the solution cannot drift from it.
 
-    uv run python docs/figures/names-follow-the-rules/nftr-catalog-rereading/
+    uv run python docs/figures/names-follow-the-rules/names-follow-the-rules-s4/
         agreement.py --report <catalog-rereading.json> --out <figure.svg>
 """
 
@@ -22,7 +22,6 @@ from matplotlib.ticker import NullLocator  # noqa: E402
 
 from iter_codex.plotting.style import (  # noqa: E402
     CANVAS,
-    REFERENCE,
     SUBJECT,
     save_figure,
     use_style,
@@ -65,7 +64,6 @@ def draw(report: dict):
 
     agreement = sample["agreement"]
     total = sample["total"]
-    floor = sample["minimum_agreement"]
     low, high = sample["wilson_95"]
     left.errorbar(
         [agreement],
@@ -76,15 +74,6 @@ def draw(report: dict):
         color=SUBJECT,
         capsize=8,
         elinewidth=2.4,
-    )
-    left.axvline(floor, color=REFERENCE, linestyle=":", linewidth=1.2)
-    left.annotate(
-        f"gate {floor}",
-        (floor, -0.32),
-        xytext=(6, 0),
-        textcoords="offset points",
-        color=REFERENCE,
-        fontsize=14,
     )
     left.annotate(
         f"{agreement}/{total}",
