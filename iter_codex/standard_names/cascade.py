@@ -400,15 +400,17 @@ def _audit_log_path() -> Path:
 
     Honours ``XDG_DATA_HOME`` (falls back to ``~/.local/share``) so the
     log lands in the same directory as ``sn run``'s rotating logs.  The
-    directory is created if missing.
+    directory is created if missing, or resolved to a writable stand-in when
+    home is mounted read-only.
     """
+    from iter_codex.cli.logging import writable_log_dir
+
     base = os.environ.get("XDG_DATA_HOME")
     if base:
         root = Path(base)
     else:
         root = Path.home() / ".local" / "share"
-    log_dir = root / "iter-codex" / "logs"
-    log_dir.mkdir(parents=True, exist_ok=True)
+    log_dir = writable_log_dir(root / "iter-codex" / "logs")
     return log_dir / "parents_rename.log"
 
 

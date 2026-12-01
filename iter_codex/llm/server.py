@@ -3804,11 +3804,11 @@ class AgentsServer:
                     size (B/KB/MB), last-modified ISO timestamp, and age in
                     hours. Returns a message if no log files exist.
                 """
-                from iter_codex.cli.logging import list_log_files
+                from iter_codex.cli.logging import list_log_files, resolve_log_dir
 
                 files = list_log_files()
                 if not files:
-                    return "No log files found in ~/.local/share/iter-codex/logs/"
+                    return f"No log files found in {resolve_log_dir()}/"
 
                 lines = ["Available log files:", ""]
                 for f in files:
