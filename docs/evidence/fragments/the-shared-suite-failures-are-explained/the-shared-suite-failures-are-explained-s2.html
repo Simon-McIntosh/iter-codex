@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>the-shared-suite-failures-are-explained-s2: the 99 artefact failures are cleared</title>
+</head>
+<body>
+<section id="the-shared-suite-failures-are-explained-s2">
+<h1>the-shared-suite-failures-are-explained-s2: the 99 artefact failures are cleared</h1>
+
+<p>Under the same reconstructed worker conditions as §1's base arm — read-only <code>/tmp</code>
+beside a writable <code>/tmp/scratch</code>, read-only <code>/home</code>, a tree extracted by
+<code>git archive</code>, and the held pre-refactor <code>imas-standard-names</code> on
+<code>PYTHONPATH</code> — the whole <code>tests/standard_names</code> directory at head prints
+<strong><code>9060 passed, 12 skipped, 578 deselected, 44 warnings in 884.92s (0:14:44)</code></strong>
+and <code>EXIT=0</code>, against the base arm's
+<code>99 failed, 8958 passed, 11 skipped, 578 deselected, 44 warnings in 838.17s (0:13:58)</code>
+and <code>EXIT=1</code>. Nothing is added: the head arm's four extra tests are this node's new
+test file, one of which skips itself in the reconstruction (below).</p>
+
+<p>The repair is in the product, so the two arms differ in the revision only; no arm factor
+changed between them, and no change is confined to the measuring arms.</p>
+
+<h2 id="the-shared-suite-failures-are-explained-s2-mechanism">What changed, and why resolution is separate from creation</h2>
+<p><code>iter_codex/cli/logging.py</code> now separates two questions the old code answered with
+one call. <code>get_log_dir()</code> answers "where may we write": it tests the preferred directory
+with <code>os.access(W_OK|X_OK)</code>, creates it when it can, and otherwise returns a fallback
+under <code>tempfile.gettempdir()</code>, announcing that location once on standard error.
+<code>resolve_log_dir()</code> answers "where would we write": it performs the same test and
+returns the same location but creates nothing, so a reader — the MCP log tools'
+<code>list_log_files</code>, <code>read_log</code> and <code>tail_log</code> — never creates a
+directory under a read-only home merely by looking.</p>
+
+<p>Three of the four hardcoded sites now route through the writer resolver:
+<code>iter_codex/standard_names/cascade.py</code>'s audit log,
+<code>iter_codex/standard_names/context_receipt.py</code>, whose default receipt sink is
+redirected to the fallback so a receipt is written to the fallback rather than dropped, and
+<code>iter_codex/llm/server.py</code>'s no-logs message, which now names the resolved directory.
+<code>iter_codex/cli/tunnel.py</code> is exempt and unchanged: its autossh log is the target of a
+systemd unit that starts later, under a service manager, where a process-local temporary fallback
+is not a path that unit can be pointed at, and its service-directory <code>mkdir</code> is a
+home write by nature — creating that directory is the service's job, not logging's.</p>
+
+<p>No new settings key or environment variable was added. The fallback is not a preference to
+configure; it is what remains when the configured location refuses writes, so
+<code>[tool.iter-codex.logs]</code> continues to express the ordinary location alone.</p>
+
+<h2 id="the-shared-suite-failures-are-explained-s2-control">The defect reproduces before the repair</h2>
+<p>The control is the node's own test file, run against a tree extracted at the base revision
+<code>11274c2f70e</code>: <code>3 failed, 1 passed</code>, <code>EXIT=1</code>. The three reds are
+what the repair removes — a real command exits 1 with
+<code>NotADirectoryError(20, 'Not a directory')</code> raised inside its log handler, the resolver
+<code>resolve_log_dir</code> does not exist to import, and an existing but unwritable log
+directory is still chosen over the fallback. At head the same file passes, and the command's log
+lands under the announced fallback. The mode-bit case skips itself inside the gate, where the
+process is root in a user namespace and writes through a chmod'd directory's mode bits; the
+read-only mount is what the other cases rely on, and it is present in the gate.</p>
+
+<h2 id="the-shared-suite-failures-are-explained-s2-defects">Product defects for the lead</h2>
+<p>None. §1 assigned all 99 ids a single cause, <code>sandbox artefact</code>
+(<code>attribution.json</code> <code>class_counts</code>), and left
+<code>unexplained: []</code>; no id was assigned to a product defect or to a stale test. So there
+is no failing assertion or reached code to list for a ruling.</p>
+
+<h2 id="the-shared-suite-failures-are-explained-s2-evidence">Evidence</h2>
+<ul>
+<li><a href="suite-base.log">suite-base.log</a> and <a href="suite-head.log">suite-head.log</a> —
+the two arms, each its own <code>all_debug</code> job, each logging its revision, tree, command,
+module path, working directory and fence proof before pytest runs.</li>
+<li><a href="../cli-logs-survive-a-read-only-home/read-only-home-negative-control.log">read-only-home-negative-control.log</a>
+— the same test file against the base tree, red.</li>
+<li><a href="arms/run_logging_arm.sh">arms/run_logging_arm.sh</a> — the arm runner; both arms run
+it unchanged.</li>
+</ul>
+</section>
+</body>
+</html>
