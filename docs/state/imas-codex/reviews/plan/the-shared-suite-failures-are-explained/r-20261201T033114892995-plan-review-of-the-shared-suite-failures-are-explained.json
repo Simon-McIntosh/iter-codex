@@ -1,0 +1,50 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-01T03:56:31.805Z",
+  "dispatched_at": "2026-12-01T03:42:49Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/the-shared-suite-failures-are-explained.html:45",
+      "id": "done_when-1",
+      "reason": "without a base arm that actually reproduces the fence's read-only mount, the 14-odd sandbox ids are attributed against the wrong environment and s2 then \"repairs\" tests that were never broken under head conditions.",
+      "text": "s1's base arm is specified as reconstructing the read-only `/tmp` \"as the earlier diagnosis did in a private mount namespace\", but `sib-red-suite-diagnosis.html` used its private namespace to place a writable tmpfs over `/tmp` (arms 2 and 3) and observed the read-only condition only inside the real worker fence (arm 1), so following the cited method produces the opposite of the condition the base arm must reproduce and every sandbox attribution in s1 would rest on a base arm that never had a read-only `/tmp`",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/the-shared-suite-failures-are-explained.html:53",
+      "id": "reasoning-1",
+      "reason": "the plan must say the head arm reproduces every base condition except the single factor under repair, or name which of the two measurement-tree remedies it accepts, otherwise the node either blocks at its gate or records a pass that does not match its own stated conditions.",
+      "text": "s2 requires each artefact id to pass at head \"under the same reconstructed worker conditions as \u00a71's base arm\", and s1's base arm runs the way recent landings ran their gates, from a `git archive` extraction without `.git`, while s2 permits the repair to be a change in \"the gate setup\", one of whose two named remedies is to run gates in a real worktree \u2014 a remedy that necessarily changes the measurement-tree condition, so a worker taking it cannot produce the head log s2's done-when demands and a worker taking it without noticing would report a pass under conditions the done-when forbids",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "47ea12a7e21cb5562b7969442abbf03eae981dbd",
+  "plan_fingerprint": "0f503045196d2f789a10808c214e3c72179f053288de6a3bd0149c84a09f3277",
+  "plan_slug": "the-shared-suite-failures-are-explained",
+  "plan_version": 2,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261201T033114892995-plan-review-of-the-shared-suite-failures-are-explained",
+  "reviewed_blob_sha": "e698a5539f1bd194631485169944e5464f74a632",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `docs/evidence/fragments/names-follow-the-rules/catalog-reading.html`, `docs/evidence/fragments/sn-integrity-backlog/sib-red-suite-diagnosis.html`, `docs/plans/cli-logs-survive-a-read-only-home.html` and `docs/plans/names-follow-the-rules.html` all exist, and both cited revisions (`e742ac33`, `1e851ee9e`) resolve to commits.",
+    "done_when": "a finding \u2014 s1's base arm is told to reconstruct the fence's read-only `/tmp` \"as the earlier diagnosis did in a private mount namespace\", but that diagnosis used its private namespace to mount a writable tmpfs over `/tmp`; the read-only arm was the worker fence itself, never a reconstructed namespace.",
+    "evidence_paths": "pass \u2014 the attribution html/json and every arm's log land under `docs/evidence/fragments/the-shared-suite-failures-are-explained/` and the suite logs named in s2 are in the same committed directory, all durable repository paths.",
+    "naming": "pass \u2014 the plan text and the paths it asks for carry no stage labels, ticket numbers or version tags; the evidence directory is named for the plan's own slug, which is the artifact convention.",
+    "reasoning": "a finding \u2014 s2 requires every repaired id to pass at head under the same conditions as s1's base arm while allowing the repair to be \"the gate setup\", and the base arm's measurement tree is a `git archive` extraction, so the gate-setup remedy (run a real worktree) cannot satisfy s2's own head-arm condition for the measurement-tree ids.",
+    "single_goal": "pass \u2014 s1 is attribution alone, and s2's lead-facing list of product defects and unexplained ids is the residual of s1's per-id assignment rather than a second investigation.",
+    "wiring": "pass \u2014 `plan-section-depends-on` places s2 after s1, `plan-informs` names `names-follow-the-rules` (present and active), and `plan-supersedes` names `cli-logs-survive-a-read-only-home` (present and already marked superseded)."
+  },
+  "section_digests": {
+    "_document": "4f058e3bd422179d3213265f7deb6bcc1ba872d4b5ea0181727fbd6c045233a3",
+    "s1": "4987d4b4ea213ba98dfe80aa8cf35f47aba8749ac4c68bc6ab91c54b390b283f",
+    "s2": "db13210cc6f41ebb8fdecada1c0107f7619212bfa83dbca88f2d91db85bea639"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T04:00:57.065911+00:00",
+  "total": null
+}
