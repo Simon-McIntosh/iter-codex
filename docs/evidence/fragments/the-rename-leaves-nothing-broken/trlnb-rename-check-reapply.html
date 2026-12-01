@@ -1,0 +1,93 @@
+<section id="trlnb-rename-check-reapply-state">
+  <h3>The re-application on current main</h3>
+
+  <p>This node re-applies the closing-check delivery from the run whose merge
+  was refused for carrying a 14&#160;MB whole-suite log. At this node's base
+  (<code>aebbe3af493d</code>) the five files the re-application brief names are
+  already present, byte for byte identical to the reference worktree at
+  <code>3fb6a9e8a</code>: <code>scripts/rename/tree.py</code>,
+  <code>tests/scripts/test_rename.py</code>,
+  <code>iter_codex/graph/plant_ontology_migration.py</code>, and the two
+  evidence scripts under
+  <code>docs/evidence/fragments/sn-audited-group-release/</code>. Nothing was
+  copied from the old tree; the code and its test needed no re-application.</p>
+
+  <p>What the earlier delivery left behind and this node removes is the
+  oversized log itself, together with a negative control re-run at this
+  head. The removal commit deletes 190,805 lines and adds none.</p>
+</section>
+
+<section id="trlnb-rename-check-reapply-check">
+  <h3>The closing check at head</h3>
+
+  <p><code>python -m scripts.rename check</code> exits <code>0</code> on the
+  repository at this node's head (<code>d42ab743c44a</code>). It scanned
+  <code>9361</code> text files and found <code>198166</code> old-name hits:
+  <code>197985</code> under kept paths, <code>181</code> protected by kept
+  identifiers or kept contexts, and <code>0</code> leftover. Violations:
+  none.</p>
+</section>
+
+<section id="trlnb-rename-check-reapply-negative-control">
+  <h3>The closing check fails on a planted reference</h3>
+
+  <p>An old-name reference, <code>from imas_codex.cli import main</code>, was
+  written to a covered file, <code>iter_codex/zz_rename_plant_probe.py</code>,
+  which git lists as an untracked, non-ignored file, so the closing search
+  reads it. The default-tier test
+  <code>test_the_closing_check_passes_over_this_repository</code> then failed
+  with <code>EXIT=1</code> and reported exactly the planted path:</p>
+
+  <pre>leftover: iter_codex/zz_rename_plant_probe.py: 1 old-name hit(s) in a covered file</pre>
+
+  <p>The probe was removed before the run's committed state. The log,
+  <code>rename-check-negative-control.log</code>, names the revision it ran
+  at (<code>b73b79b5c672</code>) and ends <code>EXIT=1</code>.</p>
+</section>
+
+<section id="trlnb-rename-check-reapply-gate">
+  <h3>The focused gate, both arms on a compute partition</h3>
+
+  <p>The gate is <code>tests/scripts/test_rename.py</code> in its default
+  configuration, run as its own <code>all_debug</code> job per arm with
+  <code>SLURM_JOB_ID</code> unset. Each arm passed the same 67 tests and no
+  test failed in either, so the head arm adds no failure against base.</p>
+
+  <table>
+    <thead><tr><th>Arm</th><th>Revision</th><th>Job</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>base</td><td><code>aebbe3af493d</code>, extracted by <code>git archive</code></td><td><code>1352341</code></td><td><code>67 passed, 2 warnings in 29.01s</code>, <code>EXIT=0</code></td></tr>
+      <tr><td>head</td><td><code>d42ab743c44a</code></td><td><code>1352354</code></td><td><code>67 passed, 2 warnings in 33.17s</code>, <code>EXIT=0</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>The head arm's own last two lines are
+  <code>67 passed, 2 warnings in 33.17s</code> and <code>EXIT=0</code>; the base
+  arm's are <code>67 passed, 2 warnings in 29.01s</code> and
+  <code>EXIT=0</code>.</p>
+
+  <p>Both jobs ran on <code>all_debug</code> node <code>98dci4-clu-3141</code>.
+  The two extraction arms were re-run at revision <code>2e2a9f6c05ab</code>:
+  the archive arm, the repository-tree test run from an extraction inside an
+  unrelated checkout, reports <code>1 passed, 2 warnings in 32.11s</code> with
+  <code>EXIT=0</code>; the nested control, the same extraction with the
+  own-checkout guard deleted from <code>scripts/rename/tree.py</code>, reports
+  <code>1 failed, 2 warnings in 1.35s</code> with <code>EXIT=1</code> and
+  <code>assert 'README.md' in []</code>, which is the guard's own absence.</p>
+  The base arm read a tree extracted from the base revision into the run
+  directory, carrying the five generated model files and the main checkout's
+  <code>.env</code>, because an archive extraction has neither.</p>
+</section>
+
+<section id="trlnb-rename-check-reapply-log-removal">
+  <h3>The whole-suite log is gone from the tree</h3>
+
+  <p>The deletion removes
+  <code>docs/evidence/fragments/the-rename-leaves-nothing-broken/default-tier-head.log</code>,
+  <code>13953175</code> bytes, from the tree. A coordinator should know one
+  limit of this repair: the earlier landing merge
+  (<code>657aa133f</code>) is already an ancestor of the base, so the blob
+  remains reachable in the branch's history. Removing it from history is a
+  separate history-rewrite decision and was not taken here. No whole-suite log
+  is committed by this node; the arms' logs live in the run directory.</p>
+</section>
