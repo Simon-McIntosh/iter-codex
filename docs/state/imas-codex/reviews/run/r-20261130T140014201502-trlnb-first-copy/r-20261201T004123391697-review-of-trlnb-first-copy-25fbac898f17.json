@@ -1,0 +1,72 @@
+{
+  "added_failure_basis": "the reviewed run records no baseline_suite or after_suite arm because the node's done-when is a database offline consistency check rather than a test suite; the run's own gates are the clean store-consistency.log (EXIT=0 over the restored store from the archive whose git_commit is cf01406c) and the damaged-copy negative control (EXIT=1), both committed in the diff and both re-verified on disk by this review",
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "reckon/evidence.py:1866 _fragment_body_bytes",
+    "reckon/evidence.py:1970 fragment_dir / f\"{node}.html\"",
+    "iter_codex/graph/offsite.py:206 _receipt_payload"
+  ],
+  "completed_at": "2026-12-01T00:57:49.848Z",
+  "dispatched_at": "2026-12-01T00:42:07Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html",
+      "line": "90",
+      "severity": "non-blocking",
+      "text": "non-blocking: the pre-damage copy's 'SHA-256' is quoted as aac5240cfe983635572ff181e3b1208467e910b5ea6551e28a99e7749898e6, which is 62 hex characters and is not the value the driver recorded (store-check3-driver.log carries ...ea6551e28a25eea7749898e6), so the copy the damage was applied to cannot be checked from the record as written; the fetched archive's hash on the same page is a well-formed 64 characters, which is the control showing the extractor sees real values."
+    },
+    {
+      "file": "docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html",
+      "line": "34",
+      "severity": "non-blocking",
+      "text": "non-blocking: the claims that the archive was 'fetched from the registry by the tag the receipt names' and that its manifest 'was compared with the receipt census' rest on prose alone; no fetch or manifest-comparison log is committed or present in the run's logs directory, so the chain from the receipt's archive_ref to the restored bytes (sha256 530b7d5f...) is corroborated only by the byte-count difference between the local export (2735977705) and the fetched file (2735977742)."
+    },
+    {
+      "file": "docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html",
+      "line": "62",
+      "severity": "non-blocking",
+      "text": "non-blocking: 'The live graph was never stopped, switched or written' outruns what the record supports: sacct shows job 1336222 cancelled at 2026-12-01T00:00:10 local (23:10:14Z) and job 1351827 started at 00:13:26 local (23:13:26Z), both inside the export cycle 23:00:03Z-23:18:09Z that this same fragment describes; the run's own stream shows only graph status, fetch and load issued by this node, so the restart was not section 3's, but the sentence should be scoped to the restore and check window (00:19-00:28Z) rather than left to read as covering the export."
+    },
+    {
+      "file": "docs/figures/the-rename-leaves-nothing-broken/trlnb-first-copy",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the declared figure path was not produced (manifest figures: none) although the done-when states a quantitative census measure; a single comparison of the 1960198 nodes and 5357929 relationships live at export against the archive manifest would carry that result in the form the evidence rule asks for where a done-when states a measure."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "The landed files are data; the fragment is read at reckon/evidence.py:1866 (_fragment_body_bytes) and resolved by node name at reckon/evidence.py:1970, and the receipt it commits is written by iter_codex/graph/offsite.py:206.",
+    "diff": "Read commit by commit from cf01406c to 25fbac898: 316fa0bd1 adds the 206-line production receipt copy, 25fbac898 adds the fragment and the two check-log excerpts; every path is a docs/evidence/fragments/the-rename-leaves-nothing-broken/ file and no code file is touched.",
+    "done_when": "The done_when's three measures are each carried by a committed artifact: trlnb-first-copy-push-receipt.json records outcome pushed to ghcr.io/simon-mcintosh/iter-codex-graph with counts_match true at 1960198 nodes and 5357929 relationships; store-consistency.log ends EXIT=0; store-consistency-damaged.log ends EXIT=1 with 373009 errors and 'Inconsistencies found'.",
+    "goal": "The goal is that the first backup under the new name is verified consistent from a scratch restore; docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html:50-67 records the registry-fetched archive restored on all_debug node 98dci4-clu-3141 (job 1351989) and checked offline, which is that goal met.",
+    "manifest": "Read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261130T140014201502-trlnb-first-copy/manifest.md: status complete, commits 316fa0bd1 and 25fbac898, four changed paths, artifacts quoting EXIT=0 in 223 s and EXIT=1 in 228 s, and a self-declared check_findings note that the evidence reconciler cannot pair a database checker's result with a pytest summary line.",
+    "write_paths": "The declared paths were the node fragment and docs/figures/the-rename-leaves-nothing-broken/trlnb-first-copy; all four delivered files sit under docs/evidence/fragments/the-rename-leaves-nothing-broken/, three of them (the two logs and the receipt) not named in the declaration though each is named by the plan's own done-when, and the declared figure directory is empty."
+  },
+  "justifications": {
+    "durability": "The negative control in store-consistency-damaged.log is the guard actually firing: the same restored store with neostore.relationshipstore.db truncated by 8 MiB on an otherwise identical copy exits 1 with 373009 errors where the undamaged copy exits 0, and this review confirmed the check the driver ran is otherwise the same command over the same restore (store-check3.sh:38-62).",
+    "evidence": "The delivered logs are genuine receipts re-verified on disk by this review: the committed store-consistency.log is byte-identical (sha256 b35cef13) to the run's own file, and the excerpt's recorded full-log sha256 45c29781 matches the 517,737,867-byte damaged log in the run directory, but the fragment misquotes the pre-damage copy hash at trlnb-first-copy.html:90 (62 hex characters, value absent from the driver log) and the registry fetch at :34 has no committed artifact.",
+    "fit": "The fragment follows the section/h3 shape of the sibling docs/evidence/fragments/the-rename-leaves-nothing-broken/receipt-gap.html and is node-named so reckon/evidence.py:1970 composes it, though its two data files carry the plan-derived trlnb prefix into the repository tree.",
+    "goal_fidelity": "docs/evidence/fragments/the-rename-leaves-nothing-broken/trlnb-first-copy.html:50-67 records the scratch restore on all_debug and both check outcomes, which is the node goal 'verified consistent from a scratch restore' carried to its conclusion.",
+    "reuse": "The change adds only recorded data and no definition; the receipt is the production artifact written by iter_codex/graph/offsite.py:206 copied verbatim (sha256 1d0cc2c7 matches the on-disk receipt), so no capability is forked.",
+    "scope_discipline": "All four changed paths sit under docs/evidence/fragments/the-rename-leaves-nothing-broken/ and none touches code, though three of them are outside the two declared paths and the declared figure directory docs/figures/the-rename-leaves-nothing-broken/trlnb-first-copy was not produced."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261201T004123391697-review-of-trlnb-first-copy-25fbac898f17",
+  "reviewed_at": "2026-12-01T01:55:00Z",
+  "reviewed_base_sha": "cf01406c56b3a3d19f21e9f1539d1d768862f895",
+  "reviewed_head_sha": "25fbac898f175b129123881ad6cd9bb677207c3c",
+  "reviewed_run_id": "r-20261130T140014201502-trlnb-first-copy",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T01:55:00Z",
+  "total": 108
+}
