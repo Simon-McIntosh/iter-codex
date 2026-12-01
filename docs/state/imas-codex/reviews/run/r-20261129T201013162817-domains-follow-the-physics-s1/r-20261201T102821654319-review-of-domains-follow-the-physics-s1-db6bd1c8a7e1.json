@@ -1,0 +1,67 @@
+{
+  "added_failure_count": 2,
+  "added_failure_ids": [
+    "tests/core/test_isn_pin_agreement.py::test_isn_pin_matches_the_installed_package",
+    "tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density]"
+  ],
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_extraction_and_enrichment.py:2015",
+    "iter_codex/standard_names/domain_decision.py:806"
+  ],
+  "completed_at": "2026-12-01T10:37:00.580Z",
+  "dispatched_at": "2026-12-01T10:29:03Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/domain_decision.py",
+      "line": 173,
+      "severity": "non-blocking",
+      "text": "all_band_domains duplicates the precedence flatten already owned by load_domain_precedence / _declared_precedence in iter_codex/definitions/physics/__init__.py; it is used only by tests/standard_names/test_domain_widened_options.py::test_the_declared_domain_order_is_read_from_its_one_owner, which compares it to that loader, so the module ships a second flatten whose only purpose is to prove there is no second flatten."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/arms/head.txt",
+      "line": 2040,
+      "severity": "non-blocking",
+      "text": "the head arm's added failure tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density] lies inside tests/standard_names, so the done_when's 'add no failure at head against base' is not literally met; the failure is an ISN-grammar effect of the required pin bump (base-coherent fails three different cases of the same file, not this one), not of the domain carriers, but it should be recorded so the plan's measure is not read as fully met."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/arms/base-coherent.txt",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "the comparable base arm runs codex 11274c2f against imas-standard-names v0.11.1 while head runs 0.12.0rc2, so the 111-vs-108 delta conflates the domain change with the vocabulary bump and cannot alone isolate a regression in the carriers; it remains the only runnable base, as base-arm-collection-error.txt shows the plain base cannot collect against the ruled vocabulary."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "The diff was read commit by commit (2b56c707 code, af4033b9b negative controls, 4c08b4bc8 evidence, db6bd1c8a summary-line quote) against 11274c2f; the code commits rewrite values and band handling, the test commits add four guidance guards and two negative controls, and no change falls outside the carrier/pin/test/evidence set.",
+    "done_when": "The done_when's suite measure is one all_debug job over tests/standard_names tests/graph tests/core, recorded in docs/evidence/fragments/domains-follow-the-physics/arms/; head is 108 failed / 10675 passed against base-coherent 111 failed / 10665 passed, but the literal 'add no failure' is not fully met because one head failure in tests/standard_names is new.",
+    "goal": "The node's goal is to make codex's domain definitions, path overrides, gold-set entries, prompt and test fixtures name only the ruled 30-value vocabulary and move the IDS-to-domain table onto ruled values; iter_codex/definitions/physics/domains.yaml and ids_domains.json at db6bd1c8a carry only ruled values and the eight re-judged IDS entries match the ruling.",
+    "manifest": "The reviewed manifest was read; it states status complete, records baseline_suite 111 failed and after_suite 108 failed with their merged ids, and names gate/arms/head.txt and gate/arms/base-coherent.txt.",
+    "write_paths": "The dispatch declared docs/evidence/fragments/domains-follow-the-physics/domains-follow-the-physics-s1.html, docs/figures/domains-follow-the-physics/domains-follow-the-physics-s1 and pyproject.toml, while the diff touches the full carrier set the brief assigns; every changed path is a carrier, a pin, its pinning test or the evidence, so the node stayed inside the section's expected scope."
+  },
+  "justifications": {
+    "durability": "tests/graph/test_physics_domain_guidance.py:206 test_plasma_state_scope_states_the_ruled_boundary and the :173 all_band_domains-backed precedence check redden on a reverted guidance, as docs/evidence/fragments/domains-follow-the-physics/negative-controls.txt shows with 3 of 12 tests failing after plasma_state is popped.",
+    "evidence": "docs/evidence/fragments/domains-follow-the-physics/arms/head.txt records 108 failed / 10675 passed and base-coherent.txt records 111 failed / 10665 passed, but the base arm runs ISN v0.11.1 against head's 0.12.0rc2, so the delta conflates code and vocabulary, and one head failure sits inside tests/standard_names.",
+    "fit": "the new functions and docstrings in iter_codex/standard_names/domain_decision.py:161 and :173 follow the surrounding band-accessor idiom, and the commits are conventional with bodies and no plan labels or attribution.",
+    "goal_fidelity": "iter_codex/definitions/physics/domains.yaml, ids_domains.json and domain_gold_set.json at db6bd1c8a carry only ruled values, the eight re-judged IDS entries match the ruling, plasma_state and transport state the ruled scopes, and the diagnostics band carries no umbrella (domains.yaml precedence).",
+    "reuse": "iter_codex/standard_names/domain_decision.py:173 all_band_domains re-implements the precedence flatten already owned by load_domain_precedence in iter_codex/definitions/physics/__init__.py, and is used only by a test that compares the two.",
+    "scope_discipline": "every path in the diff 11274c2f..db6bd1c8a is a domain carrier, an imas-standard-names pin, its pinning test or the evidence fragment, matching the carrier list the brief assigns and the section's expected scope, though several lie outside the three declared write paths."
+  },
+  "outside_scope": "pyproject.toml carries the two imas-standard-names pins the done_when requires and is not among the section's carrier files; the node changed only the two requirement strings.",
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The node's goal is to make codex's domain definitions, path overrides, gold-set entries, prompt and test fixtures name only the ruled 30-value vocabulary and move the IDS-to-domain table onto ruled values; iter_codex/definitions/physics/domains.yaml, ids_domains.json and domain_gold_set.json at db6bd1c8a carry only ruled values and the eight re-judged IDS entries match the ruling.\nVERDICT done_when: The gate is one all_debug job over tests/standard_names tests/graph tests/core recorded in docs/evidence/fragments/domains-follow-the-physics/arms/, with head 108 failed / 10675 passed against base-coherent 111 failed / 10665 passed; the literal 'add no failure' is not fully met because one head failure in tests/standard_names is new.\nVERDICT write_paths: The dispatch declared the evidence fragment, figures directory and pyproject.toml, while the diff touches the full carrier set the brief assigns; every changed path is a carrier, a pin, its pinning test or the evidence, so the node stayed inside the section's expected scope.\nVERDICT manifest: Read; it states status complete, records baseline_suite 111 failed and after_suite 108 failed with the merged ids, and names gate/arms/head.txt and gate/arms/base-coherent.txt.\nVERDICT diff: Read commit by commit (2b56c707, af4033b9b, 4c08b4bc8, db6bd1c8a) against 11274c2f; the code commits rewrite values and band handling and the test commits add four guidance guards and two negative controls, with no change outside the carrier/pin/test/evidence set.\nCALL_SITES: iter_codex/standard_names/worker_tasks/worker_extraction_and_enrichment.py:2015, iter_codex/standard_names/domain_decision.py:806\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: iter_codex/definitions/physics/domains.yaml, ids_domains.json and domain_gold_set.json at db6bd1c8a carry only ruled values and the eight re-judged IDS entries match the ruling.\nSCORE evidence: 15\nJUSTIFICATION evidence: arms/head.txt records 108 failed / 10675 passed against base-coherent.txt 111 failed / 10665 passed, but the base arm uses ISN v0.11.1 against head's 0.12.0rc2 and one head failure sits in tests/standard_names.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: every path in the diff 11274c2f..db6bd1c8a is a carrier, pin, pinning test or evidence, matching the brief's carrier list and the section's expected scope.\nSCORE durability: 18\nJUSTIFICATION durability: tests/graph/test_physics_domain_guidance.py:206 fails if plasma_state scope is reverted, as negative-controls.txt shows with 3 of 12 tests failing after the removal.\nSCORE fit: 16\nJUSTIFICATION fit: iter_codex/standard_names/domain_decision.py:161 and :173 follow the surrounding band-accessor idiom and the commits are conventional with bodies and no plan labels.\nSCORE reuse: 5\nJUSTIFICATION reuse: iter_codex/standard_names/domain_decision.py:173 all_band_domains re-implements the precedence flatten owned by load_domain_precedence in iter_codex/definitions/physics/__init__.py.\nFINDING iter_codex/standard_names/domain_decision.py:173 non-blocking: all_band_domains duplicates the precedence flatten already owned by load_domain_precedence and is used only by a test comparing the two.\nFINDING docs/evidence/fragments/domains-follow-the-physics/arms/head.txt:2040 non-blocking: one added head failure lies inside tests/standard_names, so the done_when's 'add no failure' is not literally met; it is an ISN-grammar effect of the required pin bump.\nFINDING docs/evidence/fragments/domains-follow-the-physics/arms/base-coherent.txt:1 non-blocking: the base arm runs ISN v0.11.1 against head's 0.12.0rc2, so the suite delta conflates the domain change with the vocabulary bump.",
+  "review_run_id": "r-20261201T102821654319-review-of-domains-follow-the-physics-s1-db6bd1c8a7e1",
+  "reviewed_base_sha": "11274c2f70e2560db450afd7000f9b3cc3f88f82",
+  "reviewed_head_sha": "db6bd1c8a7e1a56b194f4423873499dfce0d72c4",
+  "reviewed_run_id": "r-20261129T201013162817-domains-follow-the-physics-s1",
+  "scores": {
+    "durability": 18,
+    "evidence": 15,
+    "fit": 16,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T10:37:12.865763+00:00",
+  "total": 88
+}
