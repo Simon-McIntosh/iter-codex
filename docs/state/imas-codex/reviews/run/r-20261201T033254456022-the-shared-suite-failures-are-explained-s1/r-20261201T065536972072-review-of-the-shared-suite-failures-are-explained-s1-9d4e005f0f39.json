@@ -1,0 +1,54 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "none",
+  "completed_at": "2026-12-01T07:08:56.616Z",
+  "dispatched_at": "2026-12-01T06:56:15Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/attribution.json",
+      "line": 1,
+      "severity": "blocking",
+      "summary": "The base_arm block still records revision d4d6491d, host job=1352457 and the summary 99 failed ... in 894.35s, while the arms/f-base.log it names was replaced by the repair run and now records fe16c5894, job=1352549 and 980.69s; attribution.html:63 and :73-74 repeat the stale figures, so the generated evidence still claims its numbers are read from the logs but no longer reconciles with the log it links to."
+    },
+    {
+      "file": "docs/evidence/fragments/the-shared-suite-failures-are-explained/the-shared-suite-failures-are-explained-s1.html",
+      "line": 46,
+      "severity": "non-blocking",
+      "summary": "The fragment says findmnt /tmp prints the job rw mount, the arm ro tmpfs 'and nothing else at that target', but the committed log prints four /tmp entries (an ro and an rw GPFS mount beneath the tmpfs), so the summary understates what the log shows."
+    }
+  ],
+  "items": {
+    "call_sites": "none",
+    "diff": "read the gained commit fe16c5894..9d4e005f: f-base.log gains the job-environment lines, findmnt lines and write-attempt lines plus a 99-failed/EXIT=1 summary at fe16c5894; run_arm.sh gains the fence_proof function and its calls; the fragment quotes the proof. The full delivered stat from d4d6491d is 22 paths of evidence only.",
+    "done_when": "the done_when requires a base arm that records its failures, compares against the 99 at 1e851ee9e with both differences, attributes each reproduced id to an arm, and shows the read-only /tmp reconstruction; arms/f-base.log:6-24 shows the reconstruction and 99 failed/EXIT=1 at :1907. It is a measurement, and its variant sits in the manifest's tests field as prose rather than the literal command, though baseline_suite.command carries the literal command.",
+    "goal": "the node goal is that each of the 99 failures has a measured cause; attribution.json records 99 attributions, class_counts sandbox artefact 99, unexplained [].",
+    "manifest": "read; status complete, baseline_suite 99 ids at fe16c5894 with log_path arms/logs/f-base.log, after_suite 0 ids EXIT=0, and added_failure_count derived from the two is 0.",
+    "write_paths": "the gained commit 9d4e005f0 touched arms/f-base.log, arms/run_arm.sh and the node fragment; all three are the paths this dispatch named as gained, and none of the earlier-delivered arms/ or attribution.* files changed in it."
+  },
+  "justification": {
+    "durability": "arms/run_arm.sh:104 defines fence_proof and the log records its output, and reverting 9d4e005f0 drops the markers from 7 to 0, but nothing asserts the proof is present, so no test fails if a later arm edit stops emitting it.",
+    "evidence": "arms/f-base.log:6-24 now prints findmnt for /tmp and /home, a refused write to /tmp (rc=1 EROFS) and a successful scratch write, but attribution.html:63,73 still cite the pre-rerun revision d4d6491d and duration 894.35s while naming arms/f-base.log, which now records fe16c5894 and 980.69s.",
+    "fit": "fence_proof follows the arm runner's existing shell idiom and the fragment's header style at docs/evidence/fragments/the-shared-suite-failures-are-explained/arms/run_arm.sh:104, with no plan, stage or version names.",
+    "goal_fidelity": "attribution.json carries 99 attributions with class_counts {\"sandbox artefact\": 99} and unexplained [] (docs/evidence/fragments/the-shared-suite-failures-are-explained/attribution.json), and the logdir arm clears all 99 with EXIT=0.",
+    "reuse": "a search over iter_codex/ and docs/evidence/fragments for findmnt, fence proof and mount-namespace helpers found no repository owner of a fence or mount proof, so the local fence_proof extends nothing.",
+    "scope_discipline": "the gained commit 9d4e005f0 touches exactly arms/f-base.log, arms/run_arm.sh and the node fragment, the three paths this review was told the node gained."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261201T065536972072-review-of-the-shared-suite-failures-are-explained-s1-9d4e005f0f39",
+  "reviewed_base_sha": "fe16c589443d7ba8f23c647c7575c90e37ee0369",
+  "reviewed_head_sha": "9d4e005f0f39108ca1b4ef424ab621595aa982b5",
+  "reviewed_run_id": "r-20261201T033254456022-the-shared-suite-failures-are-explained-s1",
+  "scores": {
+    "durability": 11,
+    "evidence": 14,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T07:09:34.989944+00:00",
+  "total": 99
+}
