@@ -1,0 +1,100 @@
+# control=guidance-removal host=98dci4-clu-3051 start=2026-12-01T10:37:49+01:00
+# mutation=pop 'plasma_state' from domains.yaml domains, scratch copy only
+# command=/home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest tests/graph/test_physics_domain_guidance.py -p no:cacheprovider -rf
+============================= test session starts ==============================
+collected 12 items
+
+tests/graph/test_physics_domain_guidance.py F....F..F...                 [100%]
+
+=================================== FAILURES ===================================
+E   AssertionError: assert {'auxiliary_h...nostics', ...} == {'auxiliary_h...nostics', ...}
+      
+      Extra items in the right set:
+      'plasma_state'
+      Use -v to get more diff
+/tmp/mcintos-nc-LmNty4/guidance/tests/graph/test_physics_domain_guidance.py:37: AssertionError: assert {'auxiliary_h...nostics', ...} == {'auxiliary_h...nostics', ...}
+E   AssertionError: plasma_state: provider dropped the scope
+    assert ''
+     +  where '' = <built-in method strip of str object at 0x157fc50>()
+     +    where <built-in method strip of str object at 0x157fc50> = ''.strip
+/tmp/mcintos-nc-LmNty4/guidance/tests/graph/test_physics_domain_guidance.py:103: AssertionError: plasma_state: provider dropped the scope
+E   KeyError: 'plasma_state'
+/tmp/mcintos-nc-LmNty4/guidance/tests/graph/test_physics_domain_guidance.py:220: KeyError: 'plasma_state'
+=============================== warnings summary ===============================
+../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+3.26s call     tests/graph/test_physics_domain_guidance.py::test_provider_returns_the_guidance_per_domain_and_category
+0.06s call     tests/graph/test_physics_domain_guidance.py::test_domain_keys_are_exactly_the_enum_values
+0.05s call     tests/graph/test_physics_domain_guidance.py::test_the_core_band_umbrella_is_plasma_state
+0.05s call     tests/graph/test_physics_domain_guidance.py::test_the_diagnostics_band_carries_no_umbrella
+0.01s setup    tests/graph/test_physics_domain_guidance.py::test_domain_keys_are_exactly_the_enum_values
+0.01s call     tests/graph/test_physics_domain_guidance.py::test_category_keys_are_exactly_the_isn_categories
+
+(4 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/graph/test_physics_domain_guidance.py::test_domain_keys_are_exactly_the_enum_values
+FAILED tests/graph/test_physics_domain_guidance.py::test_provider_returns_the_guidance_per_domain_and_category
+FAILED tests/graph/test_physics_domain_guidance.py::test_plasma_state_scope_states_the_ruled_boundary
+=================== 3 failed, 9 passed, 2 warnings in 3.63s ====================
+EXIT=1
+
+# control=ids-map-restore host=98dci4-clu-3051 start=2026-12-01T10:38:01+01:00
+# mutation=ids_domain_mappings['core_profiles'] core_plasma_physics, scratch copy only
+# command=IDS_DOMAINS_MAP_PATH=<scratch json> /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest tests/core/test_ids_domain_map.py -p no:cacheprovider -rf
+# mutated copy=/tmp/mcintos-nc-LmNty4/ids_domains_mutated.json
+============================= test session starts ==============================
+collected 27 items
+
+tests/core/test_ids_domain_map.py FF....F....................            [100%]
+
+=================================== FAILURES ===================================
+E   AssertionError: assert {'core_profil...asma_physics'} == {}
+      
+      Left contains 1 more item:
+      {'core_profiles': 'core_plasma_physics'}
+      Use -v to get more diff
+/tmp/mcintos-nc-LmNty4/idsmap/tests/core/test_ids_domain_map.py:69: AssertionError: assert {'core_profil...asma_physics'} == {}
+E   AssertionError: assert {'auxiliary_h...sics': 3, ...} == {'auxiliary_h...sics': 1, ...}
+      
+      Omitting 27 identical items, use -vv to show
+      Differing items:
+      {'plasma_state': 4} != {'plasma_state': 3}
+      Right contains 1 more item:
+      {'core_plasma_physics': 1}
+      Use -v to get more diff
+/tmp/mcintos-nc-LmNty4/idsmap/tests/core/test_ids_domain_map.py:77: AssertionError: assert {'auxiliary_h...sics': 3, ...} == {'auxiliary_h...sics': 1, ...}
+E   AssertionError: assert 'core_plasma_physics' == 'plasma_state'
+      
+      - plasma_state
+      + core_plasma_physics
+/tmp/mcintos-nc-LmNty4/idsmap/tests/core/test_ids_domain_map.py:88: AssertionError: assert 'core_plasma_physics' == 'plasma_state'
+=============================== warnings summary ===============================
+../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+0.19s setup    tests/core/test_ids_domain_map.py::test_every_mapped_domain_is_a_physics_domain_member
+
+(9 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/core/test_ids_domain_map.py::test_every_mapped_domain_is_a_physics_domain_member
+FAILED tests/core/test_ids_domain_map.py::test_tally_equals_mapping_counts - ...
+FAILED tests/core/test_ids_domain_map.py::test_ruled_ids_carry_ruled_domain[core_profiles]
+=================== 3 failed, 24 passed, 2 warnings in 0.31s ===================
+EXIT=1
