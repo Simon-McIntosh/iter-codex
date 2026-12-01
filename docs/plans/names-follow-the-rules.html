@@ -25,7 +25,7 @@
 <title>Names Follow The Rules | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="38">
+<meta name="plan-version" content="39">
 <meta name="plan-modified" content="2026-12-01">
 <meta name="plan-informs" content="sn-case-file-generation">
 </head>
@@ -118,6 +118,9 @@
 <section data-reckon="comments" id="comments" class="r-comments">
 <div class="r-comment" data-section="_top" data-id="c-correction-99-cause" data-who="reckon-build" data-when="2026-11-30T15:10:00Z">
     <div class="r-comment-body"><p>Correction, 2026-11-30, to the §1 and §2 landing notes: they attribute the 99 shared <code>tests/standard_names</code> failures to command-line code writing to a home directory the worker sandbox mounts read-only. That came from the workers' manifests and was never measured. The earlier measured diagnosis, <a href="/imas-codex/evidence/fragments/sn-integrity-backlog/sib-red-suite-diagnosis.html">sib-red-suite-diagnosis</a>, found home writable under the fence. Its shared failures came from the fence's read-only <code>/tmp</code>, from gate trees without <code>.git</code>, and from stale tests. The cause of the current 99 is measured in <a href="/imas-codex/plans/the-shared-suite-failures-are-explained">The Shared Suite Failures Are Explained</a>. The delta judgements in both landings stand, since they compare the same ids at base and head.</p></div>
+</div>
+<div class="r-comment" data-section="_top" data-id="c-correction-99-cause-measured" data-who="reckon-build" data-when="2026-12-01T05:58:00Z">
+    <div class="r-comment-body"><p>Second correction, 2026-12-01, to c-correction-99-cause. The 99 shared failures have now been measured, and the original attribution was right for this set. Run r-20261201T033254456022 (<code>the-shared-suite-failures-are-explained</code> §1) reconstructed the fence's read-only <code>/tmp</code> and home on <code>all_debug</code> and reproduced exactly the 99 ids recorded at <code>1e851ee9e</code>. Making only <code>~/.local/share/iter-codex/logs</code> writable, under an otherwise read-only home, turned the suite green: 9,057 passed and 0 failed. The command-line code creates its log directory under home before any command body runs. The 2026-10-27 diagnosis I cited measured a different failure set, under a fence that left home writable. The delta judgements in both landings stand.</p></div>
 </div>
 <div class="r-comment" data-section="s1" data-id="c-run-r-20261129T161917545697-review-of-nftr-rules-file-9bb5ecfe6878" data-who="reckon-build" data-when="2026-11-29T16:27:06.361Z">
     <div class="r-comment-body"><p>Review of nftr-rules-file (base b21f5decd1457e816be877511e8762944b6dc611, head 9bb5ecfe687884435b44cbf3b58c6fb128529157): all seven rules carried verbatim, each with an incumbent example, prompts render from one file, removal guard fires (EXIT=1, 5 FAILED), tests/standard_names adds 0 failures against base; scores goal 17, evidence 17, scope 14, durability 14, fit 18, reuse 18, three non-blocking findings.</p></div>
