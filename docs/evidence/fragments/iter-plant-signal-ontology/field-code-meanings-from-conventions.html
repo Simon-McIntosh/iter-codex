@@ -1,0 +1,122 @@
+<article id="field-code-meanings-from-conventions-evidence">
+  <h2>Every archive field code a naming convention defines now carries that convention's meaning, with its citation</h2>
+  <p>A field code is the four-character <code>AAAA</code> segment of an ITER archive signal
+  identity. A code node used to hold one <code>meaning</code> slot, filled from a pilot
+  reading of one signal, so the reading was presented as the code's meaning. The
+  schema now holds a code's definitions separately from the readings taken from a
+  signal's own source: each definition carries its meaning, its domain (or none for
+  a plant-wide convention), the source document's identity and version, the section,
+  and the entry within it. Both former slots are retired.</p>
+  <p>The meanings came from the two conventions in the census that actually tabulate
+  <code>AAAA</code> codes — the plant-wide signal and variable naming convention and
+  the SSEN and PPEN variable naming convention. A code defined differently by both
+  keeps both meanings, each with its own domain. No document text, document identity
+  or meaning is stored in the tracked tree; the fetched documents, the extracted
+  definitions, the hand checks and the before-image of every changed code node live
+  privately under <code>~/.cache/imas-codex-codac-uda/field-code-meanings/</code>.</p>
+
+  <figure id="field-code-meanings-from-conventions-coverage">
+    <img src="/imas-codex/figures/iter-plant-signal-ontology/field-code-meanings-from-conventions/field-code-coverage.svg"
+      alt="Left: the 259 field-code nodes by stored state before and after the migration. Right: signals carrying a code each naming convention defines, against signals whose code no convention in the census defines.">
+    <figcaption>The code nodes are counted by the state they store, before the
+      migration in grey and after it in blue: 259 code nodes both times, no node
+      added or removed. On the right, 3,889 signals carry a code the plant-wide
+      convention defines and 9,193 one the SSEN and PPEN convention defines; 20,245
+      carry a code no convention in the census defines. A signal whose code both
+      conventions define is counted under each, so the right-hand counts sum above
+      the 30,031 signals in the catalogue, and 233 of the 259 codes are undefined by
+      any convention.</figcaption>
+  </figure>
+
+  <h3>What the graph holds, before and after</h3>
+  <table><thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead><tbody>
+    <tr><th>Archive field-code nodes</th><td>259</td><td>259</td></tr>
+    <tr><th>Signals linked to a code</th><td>30,031</td><td>30,031</td></tr>
+    <tr><th>Codes carrying a meaning</th><td>28, each a pilot reading</td><td>37, each from a cited definition</td></tr>
+    <tr><th>Definition records</th><td>none — one meaning slot per code</td><td>43</td></tr>
+    <tr><th>Instance readings held apart from any definition</th><td>28, presented as the code's meaning</td><td>28, held as readings</td></tr>
+    <tr><th>Signals whose code carried a meaning</th><td>4,438</td><td>9,786</td></tr>
+    <tr><th>Documents read for each undefined code</th><td>none read</td><td>13 read; two tabulate codes</td></tr>
+  </tbody></table>
+  <p>Of the 28 codes the pilot readings had established, 9 are defined by one of the
+  two conventions and keep the established state; the other 19 fall back to
+  unestablished, because no convention in the census defines them. Thirteen codes
+  nothing had established before are established now, from a convention's own
+  definition. The stored states move from 225 unestablished, 28 established and 6
+  conflicting to 231, 22 and 6, with the same 259 nodes throughout.</p>
+
+  <h3>Per convention</h3>
+  <table><thead><tr><th>Convention</th><th>Version and section</th><th>Domain</th><th>Codes defined</th><th>Of those, codes with a node</th><th>Signals carrying them</th></tr></thead><tbody>
+    <tr><td>Signal and plant system I&amp;C variable naming convention (2UT8SH)</td><td>9.1, §2.3 signal identifiers</td><td>plant-wide</td><td>9</td><td>7</td><td>3,889</td></tr>
+    <tr><td>Variable naming conventions for SSEN and PPEN I&amp;C system (C67FEV)</td><td>2.1, Appendix 7 (status, control commands, measurement signals)</td><td>SSEN and PPEN (PBS 41, 43)</td><td>33 across 34 entries</td><td>24</td><td>9,193</td></tr>
+  </tbody></table>
+  <p>Five codes — <code>ST</code>, <code>TT</code>, <code>ZC</code>, <code>ZO</code>,
+  <code>ZT</code> — are defined by both conventions, so each carries two meanings with
+  the two domains; 37 distinct codes are defined, from 43 definitions. Eleven defined
+  codes carry no archive signal at all and therefore have no code node:
+  <code>COFF</code>, <code>CTRP</code>, <code>EH</code>, <code>EL</code>,
+  <code>FL</code>, <code>JQ</code>, <code>JX</code>, <code>KI</code>,
+  <code>YLOC</code>, <code>YOFF</code>, <code>ZREF</code>.</p>
+
+  <h3>Per first-level control node</h3>
+  <table><thead><tr><th>Control node</th><th>Codes with a meaning before</th><th>Signals before</th><th>Codes defined after</th><th>Signals after</th></tr></thead><tbody>
+    <tr><td>BUIL</td><td>11</td><td>3,593</td><td>24</td><td>9,598</td></tr>
+    <tr><td>EC</td><td>1</td><td>20</td><td>1</td><td>20</td></tr>
+    <tr><td>MAG</td><td>27</td><td>825</td><td>15</td><td>168</td></tr>
+    <tr><td>All nodes</td><td>28</td><td>4,438</td><td>37</td><td>9,786</td></tr>
+  </tbody></table>
+  <p>The before column counts the codes whose pilot reading stood as the meaning and
+  the signals carrying them; the after column counts the codes a convention defines
+  and the signals carrying them. The MAG row falls because pilot readings were taken
+  there rather than because a convention withdrew anything: the codes MAG carries are
+  largely ones no convention defines.</p>
+
+  <h3>Codes no convention defines</h3>
+  <p>233 of the 259 codes are defined by no convention in the census, and their
+  20,245 signals carry them. Every one of those codes keeps its node and its
+  unestablished state, and gains no meaning. The census read 13 documents for this
+  answer: the two priority-1 documents — the naming convention 2UT8SH 9.1 and the
+  naming utility workbook 9AZUQP 1.0, whose sheets specify how a code is generated
+  and validated but tabulate no code's meaning — and eleven further conventions and
+  handbooks covering the plant control design handbook 27LH2V 7.1, the signal and
+  variable naming procedure 9R4X8E 0.0, variable naming 42T3L6 1.0, the diagnostics
+  naming guideline X7R88V 1.5, the buildings and utilities convention GLBSXQ 1.2, the
+  cryogenic process convention 65VNS6 1.8, the vacuum pumping naming convention
+  EGZPE6 3.1, the electrical equipment naming convention 3Q8AUV 1.4, the CODAC naming
+  conventions HTSSFH 1.0, the PV and signal naming convention 2WCGTZ 1.0, and the
+  SSEN and PPEN convention C67FEV 2.1 that does tabulate codes.</p>
+
+  <h3>Hand checks against the document text</h3>
+  <p>Twenty meanings were chosen before any of them was read — spread across both
+  conventions and including the ten codes carrying the most signals — and each was
+  checked against the cited section's own entry, with one verdict and a reason per
+  item recorded privately under
+  <code>~/.cache/imas-codex-codac-uda/field-code-meanings/hand-checks/</code>. All
+  twenty pass. Two document quirks were recorded rather than corrected: the naming
+  convention 2UT8SH writes <code>FL</code> as "Flow – level low" and the SSEN and
+  PPEN convention spells "Fequency" for frequency; the stored meanings carry the
+  documents' own wording.</p>
+
+  <h3>Repeat run, and the search that must not move</h3>
+  <p>A second run of the same writer wrote nothing: every pending count was zero
+  before the write, and the code, definition, reading and source-row counts were
+  identical afterwards. The plant search a reader uses resolves the same signal
+  identities it resolved before the migration, checked on twenty fixed signals
+  spanning four codes.</p>
+
+  <h3>Negative control</h3>
+  <p>The guard was proven in both directions. The citation validator passes its six
+  tests untouched; with the section check disabled the three refusal tests fail —
+  a citation naming an unknown section, a citation whose section lacks the code, and
+  a citation to a section absent from the text are each refused for the right reason.
+  A code that appears in no convention keeps its unestablished state and gains no
+  meaning, which is the 233-code finding above.</p>
+
+  <h3>What was run</h3>
+  <table><thead><tr><th>Arm</th><th>Result</th></tr></thead><tbody>
+    <tr><td>Focused unit gate (field-code table, definitions, nodes, vocabulary)</td><td>139 passed</td></tr>
+    <tr><td>Focused graph gate (plant-wide assignment, vocabulary store)</td><td>9 passed</td></tr>
+    <tr><td>Discovery suite</td><td>20 failed, 2,552 passed — the same 20 failures the base commit shows, none added</td></tr>
+    <tr><td>Citation validator, clean and with the section check disabled</td><td>6 passed; 3 refused-with-reason failures</td></tr>
+  </tbody></table>
+</article>

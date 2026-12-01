@@ -1,7 +1,7 @@
-"""Give each archive field code a role and a meaning from a source that states it.
+"""Give each archive field code a role from a source that states it.
 
 An archive variable identifier ends in a short field code naming the kind of
-channel a component exposes. Three sources state what a code means, in
+channel a component exposes. Three sources state a code's role, in
 precedence: a signal-list row or its legend, the controls metadata a signal with
 that code carries, and the functional specification. This module turns what
 those sources say into one table entry per code and component kind.
@@ -10,15 +10,14 @@ Nothing is inferred from the letters of a code. A source states a role when its
 text names one member of the closed role vocabulary; a source naming two members
 states neither, and one naming none gives no role. A code whose sources state no
 role has no entry and is counted, and so does a code whose sources disagree: the
-table records the disagreement rather than choosing. A meaning is a one-line
-reading of a source's own wording, declared in private configuration beside the
-code, so an entry exists only where both a role and a meaning are established.
+table records the disagreement rather than choosing. The meanings a naming
+convention states for a code are held separately, one per convention and
+domain with its own citation, so an entry never stands for the code's meaning.
 
 A code's role may depend on the kind of component carrying it: one code may be a
 command on a valve and a state on a cubicle. An entry is keyed by code and by
 the component kind its source names, and a kind no entry covers resolves to no
-role. An entry whose source names no kind applies to every kind, and a meaning
-declared without a kind serves every entry for that code.
+role. An entry whose source names no kind applies to every kind.
 """
 
 from __future__ import annotations
@@ -36,7 +35,7 @@ from iter_codex.discovery.signals.vocabulary import (
 from iter_codex.graph.models import SignalVocabularyRole, SignalVocabularySource
 
 # The order a role is credited in. Only these sources establish a code's
-# meaning; the archive unit states a unit, not a role.
+# role; the archive unit states a unit, not a role.
 TABLE_SOURCES = (
     SignalVocabularySource.signal_list_row.value,
     SignalVocabularySource.controls_metadata.value,
@@ -131,12 +130,11 @@ class FieldCodeStatement:
 
 @dataclass(frozen=True)
 class FieldCodeEntry:
-    """A code's established role and meaning for one component kind."""
+    """A code's established role for one component kind."""
 
     code: str
     component_kind: str | None
     role: str
-    meaning: str
     source: str
     support: int
 
@@ -145,7 +143,6 @@ class FieldCodeEntry:
             "code": self.code,
             "component_kind": self.component_kind,
             "role": self.role,
-            "meaning": self.meaning,
             "source": self.source,
             "support": self.support,
         }
@@ -268,7 +265,6 @@ def statements_from_texts(
 
 def build_field_code_table(
     statements: Sequence[FieldCodeStatement],
-    meanings: Mapping[tuple[str, str | None], str],
     codes_in_catalogue: Iterable[str] = (),
 ) -> FieldCodeTable:
     """Resolve each code and kind to one entry, or record why it has none.
@@ -277,7 +273,7 @@ def build_field_code_table(
     two sources that state different roles for one code and kind contradict each
     other. Both leave that code and kind with no entry and a recorded conflict.
     An agreement is credited to the first source in ``TABLE_SOURCES`` that states
-    the role, and an entry also needs a declared meaning.
+    and establishes the role.
     """
     by_key: dict[tuple[str, str | None], list[FieldCodeStatement]] = defaultdict(list)
     for statement in statements:
@@ -317,23 +313,11 @@ def build_field_code_table(
             for source in TABLE_SOURCES
             if role in roles_by_source.get(source, set())
         )
-        meaning = meanings.get((code, kind)) or meanings.get((code, None))
-        if not meaning:
-            unestablished.append(
-                {
-                    "code": code,
-                    "component_kind": kind,
-                    "role": role,
-                    "reason": "role stated but no meaning declared",
-                }
-            )
-            continue
         entries.append(
             FieldCodeEntry(
                 code=code,
                 component_kind=kind,
                 role=role,
-                meaning=meaning,
                 source=credited,
                 support=len(group),
             )

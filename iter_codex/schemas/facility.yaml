@@ -1942,11 +1942,15 @@ classes:
 
   ArchiveFieldCode:
     description: >-
-      A field code's established role and declared reading, with the source
-      that states the role and the signal-list row that established the
-      reading. A code whose sources disagree records the conflicting roles and
-      sources rather than choosing one; a code no source interprets is retained
-      with its state and no meaning, so a signal still reaches its code.
+      A field code as the catalogue carries it: its established role when the
+      sources agree, and the definitions the naming conventions state for it. A
+      code may carry several definitions, one per convention, each for its own
+      domain; a code whose sources disagree on its role records the conflicting
+      roles rather than choosing one; a code no convention defines keeps an
+      unestablished state and carries no meaning, so a signal still reaches
+      its code. A reading taken from one signal's own source is
+      instance context, held on ArchiveFieldCodeReading and never presented as
+      the code's meaning.
     class_uri: facility:ArchiveFieldCode
     attributes:
       id:
@@ -1963,11 +1967,7 @@ classes:
       component_kind:
         description: Component category the reading was established for, when unambiguous
       role:
-        description: Role the sources agree on; unset when they disagree or none states one
-      meaning:
-        description: The declared one-line reading of the code
-      meaning_source:
-        description: Where the reading was declared
+        description: Role the sources agree on; unset when they disagree or none states a role
       support:
         range: integer
         description: Number of source statements supporting the role
@@ -1981,10 +1981,93 @@ classes:
       conflict_sources:
         multivalued: true
         description: Every source that stated a role, when the roles disagree
+      definitions:
+        range: ArchiveFieldCodeDefinition
+        multivalued: true
+        inlined: false
+        description: Every naming convention's definition of this code, one per convention and section
+        annotations: {relationship_type: HAS_DEFINITION}
+      readings:
+        range: ArchiveFieldCodeReading
+        multivalued: true
+        inlined: false
+        description: Readings taken from individual signals' own sources, held as instance context
+        annotations: {relationship_type: HAS_READING}
+
+  ArchiveFieldCodeDefinition:
+    description: >-
+      One naming convention's definition of a field code, with the document
+      identity, version and section that states it. The meaning is the
+      convention's own wording, never inferred from the letters of a code and
+      never taken from one signal's context. A convention defines the code for
+      a plant domain, or for the whole plant when no domain is set, and two
+      conventions that define one code differently each keep their own
+      definition.
+    class_uri: facility:ArchiveFieldCodeDefinition
+    attributes:
+      id:
+        identifier: true
+        required: true
+        description: Facility, code, source document and section identity
+      facility_id:
+        required: true
+        range: Facility
+        annotations: {relationship_type: AT_FACILITY}
+      code:
+        required: true
+        description: Field code the convention defines
+      meaning:
+        required: true
+        description: The convention's own wording for the code, kept as it is stated
+      domain:
+        description: Plant domain the convention defines the code for; unset means plant-wide
+      source_document_uid:
+        required: true
+        description: Identity of the document that states the definition
+      source_document_version:
+        required: true
+        description: Version of the document the definition was read from
+      source_section:
+        required: true
+        description: Section or table heading the definition is stated under
+      source_entry:
+        description: Row or entry label the definition is stated in
+      document:
+        range: Document
+        description: Catalogued record of the source document, when the census holds one
+        annotations: {relationship_type: DEFINED_IN}
+
+  ArchiveFieldCodeReading:
+    description: >-
+      A reading taken from one signal's own source, recorded as instance
+      context: what a code reports for that signal, which is not what the code
+      means. Kept apart from ArchiveFieldCodeDefinition so a single signal's
+      wording is never presented as the code's meaning.
+    class_uri: facility:ArchiveFieldCodeReading
+    attributes:
+      id:
+        identifier: true
+        required: true
+        description: Facility, code and the source row the reading came from
+      facility_id:
+        required: true
+        range: Facility
+        annotations: {relationship_type: AT_FACILITY}
+      code:
+        required: true
+        description: Field code the reading was taken through
+      reading:
+        required: true
+        description: The source's own wording for what this signal reports
+      role:
+        range: SignalVocabularyRole
+        description: Role the reading's source states for the code, when it states one
+      component_kind:
+        description: Component category the reading's signal belongs to
       source_row:
         range: PlantSignalRow
-        description: The signal-list row that established the reading, at most one per code
-        annotations: {relationship_type: FIELD_CODE_SOURCE_ROW}
+        description: The signal-list row the reading was taken from
+        annotations: {relationship_type: READING_SOURCE_ROW}
 
   PlantConnection:
     description: >-

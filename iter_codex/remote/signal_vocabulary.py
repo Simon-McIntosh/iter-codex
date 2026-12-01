@@ -18,10 +18,7 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from iter_codex.discovery.signals.field_codes_graph import (
-    build_from_graph,
-    meanings_from_graph,
-)
+from iter_codex.discovery.signals.field_codes_graph import build_from_graph
 from iter_codex.discovery.signals.vocabulary_graph import (
     apply_assignment,
     assign_cohort,
@@ -138,8 +135,7 @@ def run_catalogue_assignment(
     }
     started = datetime.now(UTC)
     with GraphClient() as graph:
-        meanings = meanings_from_graph(graph, facility)
-        built = build_from_graph(graph, facility, meanings)
+        built = build_from_graph(graph, facility)
         table = built["table"]
         receipt["field_code_table"] = built["summary"]
         signals, rows = snapshot_catalogue(graph, facility)

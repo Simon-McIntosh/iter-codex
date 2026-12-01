@@ -14,8 +14,14 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
+from iter_codex.discovery.signals.field_code_definitions import (
+    FieldCodeDefinition,
+    definitions_by_code,
+    read_private_definitions,
+)
 from iter_codex.discovery.signals.field_codes import (
     FieldCodeConflict,
     FieldCodeEntry,
@@ -53,23 +59,19 @@ ORDER BY s.field_code
 """
 
 
-def meanings_from_config(
-    entries: Sequence[Mapping[str, Any]],
-) -> dict[tuple[str, str | None], str]:
-    """Read the declared one-line meanings, keyed by code and component kind."""
-    meanings: dict[tuple[str, str | None], str] = {}
-    for entry in entries:
-        code = str(entry.get("code") or "").strip()
-        if not code:
-            raise ValueError("a declared meaning has no code")
-        kind = entry.get("component_kind") or None
-        meaning = str(entry.get("meaning") or "").strip()
-        if not meaning:
-            raise ValueError(f"declared meaning for {code!r} is empty")
-        if (code, kind) in meanings:
-            raise ValueError(f"declared meaning repeated for {code!r}, kind {kind!r}")
-        meanings[(code, kind)] = meaning
-    return meanings
+DEFAULT_DEFINITIONS_PATH = (
+    Path.home()
+    / ".cache"
+    / "imas-codex-codac-uda"
+    / "field-code-meanings"
+    / "definitions.json"
+)
+
+
+def definitions_path(private: Mapping[str, Any] | None = None) -> Path:
+    """Where the private convention definitions are read from."""
+    configured = (private or {}).get("field_code_definitions_path")
+    return Path(str(configured)) if configured else DEFAULT_DEFINITIONS_PATH
 
 
 def snapshot_sources(
@@ -134,24 +136,12 @@ def snapshot_sources(
     return statements, signals_by_code, dict(texts)
 
 
-def meanings_from_graph(graph, facility: str) -> dict[tuple[str, str | None], str]:
-    """Read the declared meanings the graph holds, keyed by code and kind.
-
-    The graph is the store: each ``ArchiveFieldCode`` node carries the reading a
-    source established and the row it came from, so a build no longer reads the
-    facility's private configuration.
-    """
-    rows = graph.query(
-        """
-        MATCH (a:ArchiveFieldCode {facility_id: $facility})
-        WHERE a.meaning IS NOT NULL AND a.meaning <> ''
-        RETURN a.code AS code, a.component_kind AS component_kind,
-               a.meaning AS meaning
-        ORDER BY code, component_kind
-        """,
-        facility=facility,
-    )
-    return meanings_from_config(rows)
+def load_code_definitions(
+    path: str | Path,
+) -> tuple[list[FieldCodeDefinition], dict[str, list[FieldCodeDefinition]]]:
+    """Read the private definitions a convention reading wrote, grouped by code."""
+    definitions = read_private_definitions(path)
+    return definitions, definitions_by_code(definitions)
 
 
 FIELD_CODE_NODE_QUERY = """
@@ -189,6 +179,7 @@ def field_code_nodes(
     table: FieldCodeTable,
     *,
     catalogue: set[str] | None = None,
+    defined_codes: set[str] | None = None,
 ) -> list[dict[str, Any]]:
     """One node per catalogue code, carrying what the table establishes for it.
 
@@ -207,7 +198,8 @@ def field_code_nodes(
     for row in table.unestablished:
         unestablished.setdefault(row["code"], []).append(row)
     nodes: list[dict[str, Any]] = []
-    for code in sorted(set(entries) | set(conflicts) | set(unestablished)):
+    defined = defined_codes or set()
+    for code in sorted(set(entries) | set(conflicts) | set(unestablished) | defined):
         if not code:
             continue
         if catalogue is not None and code not in catalogue:
@@ -228,18 +220,19 @@ def field_code_nodes(
                 conflict_role for conflict_role in roles if conflict_role
             )
             props["conflict_sources"] = sorted(source for source in sources if source)
-        elif code_entries:
-            entry = code_entries[0]
+        elif code in defined:
             props["state"] = ArchiveFieldCodeState.established.value
-            props["role"] = entry.role
-            props["meaning"] = entry.meaning
-            props["meaning_source"] = entry.source
-            props["support"] = entry.support
-            kinds = {item.component_kind for item in code_entries}
-            if len(kinds) == 1 and None not in kinds:
-                props["component_kind"] = next(iter(kinds))
+            if code_entries:
+                entry = code_entries[0]
+                props["role"] = entry.role
+                props["support"] = entry.support
+                kinds = {item.component_kind for item in code_entries}
+                if len(kinds) == 1 and None not in kinds:
+                    props["component_kind"] = next(iter(kinds))
         else:
             props["state"] = ArchiveFieldCodeState.unestablished.value
+            if code_entries:
+                props["support"] = code_entries[0].support
             roles = {row["role"] for row in stated if row.get("role")}
             if len(roles) == 1:
                 props["role"] = next(iter(roles))
@@ -282,34 +275,39 @@ def pending_field_codes(graph, facility: str, nodes: list[dict[str, Any]]) -> li
 
 
 def persist_field_code_table(
-    graph, facility: str, table: FieldCodeTable
+    graph,
+    facility: str,
+    table: FieldCodeTable,
+    defined_codes: set[str] | None = None,
 ) -> dict[str, Any]:
     """Write the table into the graph and link every signal to its code."""
     catalogue = {row["code"] for row in graph.query(CODES_QUERY, facility=facility)}
-    nodes = field_code_nodes(graph, facility, table, catalogue=catalogue)
+    nodes = field_code_nodes(
+        graph,
+        facility,
+        table,
+        catalogue=catalogue,
+        defined_codes=defined_codes,
+    )
     written = graph.query(FIELD_CODE_NODE_QUERY, codes=nodes)[0]["written"]
     links = graph.query(FIELD_CODE_SIGNAL_QUERY, facility=facility)[0]
-    rows = graph.query(FIELD_CODE_SOURCE_ROW_QUERY, facility=facility)[0]["linked"]
     return {
         "codes": written,
         "codes_linked": links["codes"],
         "signals_linked": links["signals"],
-        "source_rows": rows,
     }
 
 
 def build_from_graph(
     graph,
     facility: str,
-    meanings: Mapping[tuple[str, str | None], str],
     *,
+    defined_codes: set[str] | None = None,
     limit: int = 100000,
 ) -> dict[str, Any]:
-    """Build the table and its counts from the catalogue and declared meanings."""
+    """Build the table and its counts from the catalogue and the definitions."""
     statements, signals_by_code, texts = snapshot_sources(graph, facility, limit=limit)
-    table = build_field_code_table(
-        statements, meanings, codes_in_catalogue=signals_by_code
-    )
+    table = build_field_code_table(statements, codes_in_catalogue=signals_by_code)
     summary = table.summary(signals_by_code)
     distinct = len(signals_by_code)
     summary.update(
