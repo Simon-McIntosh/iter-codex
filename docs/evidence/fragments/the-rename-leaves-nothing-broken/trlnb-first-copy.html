@@ -1,0 +1,109 @@
+<section id="trlnb-first-copy-push">
+  <h3>The first archive under the new name</h3>
+
+  <p>The nightly offsite check wrote a receipt with outcome <code>pushed</code>.
+  The archive was uploaded to
+  <code>ghcr.io/simon-mcintosh/iter-codex-graph:dev-6de65b1-20261130T230003Z-r1</code>,
+  by the cycle that began at <code>2026-11-30T23:00:03Z</code> and completed at
+  <code>2026-11-30T23:18:09Z</code>. Its currency read returned
+  <code>status: no_offsite</code> with no offsite reference, which the check
+  reads as a due push rather than as a registry failure.</p>
+
+  <p>The export census was taken from the live graph immediately before the
+  dump and from the archive manifest after it, and the receipt records them
+  equal (<code>counts_match: true</code>).</p>
+
+  <table>
+    <thead><tr><th>Measure</th><th>Live at export</th><th>Archive manifest</th></tr></thead>
+    <tbody>
+      <tr><td>Nodes</td><td><code>1960198</code></td><td><code>1960198</code></td></tr>
+      <tr><td>Relationships</td><td><code>5357929</code></td><td><code>5357929</code></td></tr>
+      <tr><td>Label counts</td><td colspan="2"><code>86</code> labels, identical</td></tr>
+    </tbody>
+  </table>
+
+  <p>The receipt is committed beside this page as
+  <code>trlnb-first-copy-push-receipt.json</code>; it is the file the check
+  wrote at
+  <code>~/.local/share/iter-codex/offsite-push/receipts/dev-6de65b1-20261130T230003Z.json</code>.</p>
+</section>
+
+<section id="trlnb-first-copy-registry">
+  <h3>The pushed artifact, fetched back</h3>
+
+  <p>The archive was fetched from the registry by the tag the receipt names,
+  not taken from the local export directory, so the artifact checked below is
+  the bytes the registry serves. The fetch wrote <code>2,735,977,742</code>
+  bytes with SHA-256
+  <code>530b7d5f261bd8e58e1c6ff7625099ddd8f731f42e61229dac373780c67f9b24</code>.
+  The local export tar is <code>2,735,977,705</code> bytes; the registry layer
+  is re-packed, so byte identity is not expected and the census is the
+  equivalence that matters.</p>
+
+  <p>Its manifest was compared with the receipt census: <code>1960198</code>
+  nodes and <code>5357929</code> relationships in both, and all <code>86</code>
+  label counts equal with no differing label. The manifest's
+  <code>git_commit</code> is
+  <code>cf01406c56b3a3d19f21e9f1539d1d768862f895</code>.</p>
+</section>
+<section id="trlnb-first-copy-restore">
+  <h3>The archive restored into a scratch store away from the live graph</h3>
+
+  <p>The fetched archive was restored on <code>all_debug</code> node
+  <code>98dci4-clu-3141</code> (job <code>1351989</code>, 2026-12-01T00:19Z),
+  into a scratch tree under that node's local <code>/tmp</code>. The Neo4j
+  distribution was taken from the same <code>2026.01.4</code> community image
+  the live service runs, extracted to a sandbox rootfs so the store could be
+  loaded and checked without starting a server, and without a mount the node
+  cannot provide.</p>
+
+  <p><code>neo4j-admin database load neo4j --from-path=/dumps</code> restored
+  <code>1944</code> files, <code>8,335</code> MiB, in <code>32</code> s; the
+  store is <code>8,556,204,398</code> bytes. The live graph was never stopped,
+  switched or written: its Neo4j service stayed on SLURM job
+  <code>98dci4-gpu-0002</code> throughout, and this node issued only
+  <code>graph status</code> and <code>graph fetch</code> against it.</p>
+</section>
+
+<section id="trlnb-first-copy-clean-check">
+  <h3>The offline consistency check reports no inconsistency</h3>
+
+  <p><code>neo4j-admin database check neo4j</code> ran over the restored store
+  for <code>223</code> s and exited <code>0</code>. The check covered both
+  stores' id generators, the index structures, the node and relationship
+  stores, relationship groups and both directions of the relationship chains,
+  and printed no error and no inconsistency line. The log is committed beside
+  this page as <code>store-consistency.log</code>; its head names the command,
+  host, job, archive path, size and SHA-256, and its last line is
+  <code>EXIT=0</code>.</p>
+</section>
+
+<section id="trlnb-first-copy-damaged-check">
+  <h3>The same check reports an inconsistency on a damaged copy</h3>
+
+  <p>The same restored store was copied whole, both its database and
+  transaction directories, and one store file was damaged in the copy:
+  <code>neostore.relationshipstore.db</code> was truncated from
+  <code>186,548,224</code> to <code>178,159,616</code> bytes (8 MiB removed
+  from the tail of the relationship store; the clean file's SHA-256 of the
+  copy before damage is
+  <code>aac5240cfe983635572ff181e3b1208467e910b5ea6551e28a99e7749898e6</code>).
+  The same check then ran for <code>228</code> s and exited <code>1</code> with
+  <code>Inconsistencies found.</code>, reporting hundreds of thousands of
+  <code>The first outgoing relationship is not in use.</code> errors and
+  <code>Inconsistent with: Relationship[...]</code> detail. The log is
+  committed beside the clean one as <code>store-consistency-damaged.log</code>,
+  its last line <code>EXIT=1</code>.</p>
+
+  <p>The full damaged log is <code>494&nbsp;MB</code>
+  (<code>517,737,867</code> bytes, <code>1,459,599</code> lines — the damage
+  cascaded across the relationship store), so the committed file is a bounded
+  excerpt of its head, which carries the first inconsistencies, and its tail,
+  which carries the summary and exit status; its first lines record the full
+  log's byte count, line count, SHA-256 and path in the run directory.</p>
+
+  <p>An earlier attempt copied only the database directory and omitted the
+  transaction logs; the checker refused it with
+  <code>Active logical log detected</code> rather than reporting anything, so
+  the copy was repeated whole and the run above is the one that counts.</p>
+</section>
