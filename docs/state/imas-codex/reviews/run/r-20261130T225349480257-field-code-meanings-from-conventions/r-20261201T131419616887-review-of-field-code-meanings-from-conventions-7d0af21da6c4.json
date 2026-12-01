@@ -1,0 +1,64 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-01T13:32:31.108Z",
+  "dispatched_at": "2026-12-01T13:15:02Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/iter-plant-signal-ontology/field-code-meanings-from-conventions.html",
+      "line": 50,
+      "severity": "blocking",
+      "summary": "The tracked landing record names 13 private IDM document identities (2UT8SH, C67FEV, 9AZUQP, 27LH2V, 9R4X8E, 42T3L6, X7R88V, GLBSXQ, 65VNS6, EGZPE6, 3Q8AUV, HTSSFH, 2WCGTZ) with their versions and sections, and at line 96 quotes two documents' own wording ('Flow - level low', 'Fequency'). Plan section 5 states that no document text, identity or meaning taken from a private document enters the tracked tree, and the same rule is restated in section 2 and section 4; the same identities are repeated in docs/figures/iter-plant-signal-ontology/field-code-meanings-from-conventions/make_figure.py:25-26 and inside the committed SVG. The counts can be stated without the identifiers, so the constraint is repairable before merge, but as landed the tracked record violates the section's own confidentiality rule."
+    },
+    {
+      "file": "iter_codex/discovery/signals/field_code_definitions.py",
+      "line": 151,
+      "severity": "non-blocking",
+      "summary": "validate_definition, the only code that refuses a citation whose section does not contain the code, is called nowhere in the tracked tree except tests/discovery/test_field_code_definitions.py; the production path (field_codes_graph.py:143 read_private_definitions -> load_definitions at line 226 of the module) accepts any citation the private JSON states, whatever section it names. The negative control therefore proves a helper refuses, not that the store refuses, and a future extraction that skips validation would write an unsupported citation silently."
+    },
+    {
+      "file": "iter_codex/discovery/signals/field_code_graph_writes.py",
+      "line": 40,
+      "severity": "non-blocking",
+      "summary": "The 201-line module that performs every graph write for this change (persist_definitions, persist_readings, retire_meaning_slots, coverage_by_convention, coverage_by_control_node) has no test in the landed tree; the preservation of the 28 readings, the retirement of the two slots and the idempotent second run are asserted only by the private logs logs/verify-1353058.log and logs/migration-2-1353053.log. Nothing in the repository would redden if a future edit deleted the readings before retiring the slots, which is the one failure mode the section exists to prevent."
+    },
+    {
+      "file": "iter_codex/discovery/signals/field_codes_graph.py",
+      "line": 301,
+      "severity": "non-blocking",
+      "summary": "build_from_graph accepts defined_codes and never uses it: the parameter is not passed to build_field_code_table and no node is built in this function, so iter_codex/graph/plant_ontology_migration.py:505 and iter_codex/remote/field_code_table.py:49,51 pass a value that changes nothing. A reader reasonably infers the table is definition-aware here when the only definition-aware path is field_code_nodes."
+    },
+    {
+      "file": "iter_codex/graph/plant_ontology_migration.py",
+      "line": 61,
+      "severity": "non-blocking",
+      "summary": "DEFINITIONS_KEY is defined and never read (definitions_path in field_codes_graph.py:69 holds the key instead), and field_codes_graph.py:165 keeps FIELD_CODE_SOURCE_ROW_QUERY after persist_field_code_table stopped returning source_rows; both are leftovers of the retired single-meaning slot that make the next reader search for a use that does not exist."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/discovery/test_field_code_definitions.py:173-193 fail when the section check is disabled, which is a genuine red control, but iter_codex/discovery/signals/field_code_graph_writes.py has no test at all and validate_definition is reachable only from tests, so the graph-writing behaviour and the citation refusal on the production path are unguarded.",
+    "evidence": "The gate logs record 139 unit and 9 graph tests passing and a two-armed negative control that really reddens (logs/gate-negative-control.log: clean 6 passed EXIT=0, mutated 3 failed EXIT=1), but the manifest's baseline arm is a prose template carrying '<the eight files that fail>', so the base comparison is only re-derivable by opening logs/gate-baseline.log.",
+    "fit": "The diff follows the surrounding module idiom and carries no plan label, but iter_codex/graph/plant_ontology_migration.py:61 defines DEFINITIONS_KEY and never reads it, and iter_codex/discovery/signals/field_codes_graph.py:165 keeps FIELD_CODE_SOURCE_ROW_QUERY after its only caller stopped using it.",
+    "goal_fidelity": "iter_codex/discovery/signals/field_codes_graph.py:225 marks a convention-defined code established and the migration wrote 43 cited definitions over 37 codes, with the 28 pilot readings moved to HAS_READING and the meaning/meaning_source slots removed.",
+    "reuse": "field_code_graph_writes.py:40-60 writes through GraphClient.create_nodes and node-level MERGE queries rather than a new store, field_code_definitions.py:108 slices text the repo's existing iter_codex/discovery/wiki/excel.py already extracted, and the figure uses iter_codex.plotting; no capability is forked.",
+    "scope_discipline": "All 17 paths in 36957bb6..7d0af21 lie inside the declared write paths, but docs/evidence/fragments/iter-plant-signal-ontology/field-code-meanings-from-conventions.html:50-96 carries private document identities and verbatim wording that plan section 5 forbids in the tracked tree."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261201T131419616887-review-of-field-code-meanings-from-conventions-7d0af21da6c4",
+  "reviewed_base_sha": "36957bb6cfd9687de2af71a2490af28dbe7e9650",
+  "reviewed_head_sha": "7d0af21da6c4e27db89ac9f1c3e23ba9a6ae834e",
+  "reviewed_run_id": "r-20261130T225349480257-field-code-meanings-from-conventions",
+  "rubric": "code",
+  "scores": {
+    "durability": 14,
+    "evidence": 15,
+    "fit": 15,
+    "goal_fidelity": 18,
+    "reuse": 17,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-01T13:27:43.904402+00:00",
+  "total": 95
+}
