@@ -1,0 +1,44 @@
+# revision: 11274c2f70e2560db450afd7000f9b3cc3f88f82 tree=archive @ /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033259244947-the-shared-suite-failures-are-explained-s2/arms/negctrl/tree command=cd /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033259244947-the-shared-suite-failures-are-explained-s2/arms/negctrl/tree && UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033259244947-the-shared-suite-failures-are-explained-s2/arms/isn-faithful-5bfe829:/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033259244947-the-shared-suite-failures-are-explained-s2/arms/negctrl/tree uv run --no-sync pytest -p no:cacheprovider --basetemp=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033259244947-the-shared-suite-failures-are-explained-s2/arms/negctrl/bt tests/standard_names/test_cli_logging_read_only.py
+# host: 98dci4-clu-3051 job=1319171
+ITER_MODULE=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033259244947-the-shared-suite-failures-are-explained-s2/arms/negctrl/tree/iter_codex/__init__.py
+CWD=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033259244947-the-shared-suite-failures-are-explained-s2/arms/negctrl/tree
+/bin/bash: line 1: /home/ITER/mcintos/Code/imas-codex/.venv/bin/uv: No such file or directory
+EXIT=127
+# command: cd /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033259244947-the-shared-suite-failures-are-explained-s2/arms/negctrl/tree && UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033259244947-the-shared-suite-failures-are-explained-s2/arms/isn-faithful-5bfe829:/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033259244947-the-shared-suite-failures-are-explained-s2/arms/negctrl/tree uv run --no-sync pytest -p no:cacheprovider --basetemp=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033259244947-the-shared-suite-failures-are-explained-s2/arms/negctrl/bt tests/standard_names/test_cli_logging_read_only.py
+============================= test session starts ==============================
+collected 3 items
+
+tests/standard_names/test_cli_logging_read_only.py F.F                   [100%]
+
+=================================== FAILURES ===================================
+____________ test_a_command_succeeds_and_logs_to_the_named_fallback ____________
+tests/standard_names/test_cli_logging_read_only.py:44: in test_a_command_succeeds_and_logs_to_the_named_fallback
+    assert result.exit_code == 0, result.output
+E   AssertionError: 
+E   assert 1 == 0
+E    +  where 1 = <Result PermissionError(13, 'Permission denied')>.exit_code
+_________ test_a_reader_resolves_without_creating_anything_under_home __________
+tests/standard_names/test_cli_logging_read_only.py:64: in test_a_reader_resolves_without_creating_anything_under_home
+    from iter_codex.cli.logging import resolve_log_dir
+E   ImportError: cannot import name 'resolve_log_dir' from 'iter_codex.cli.logging' (/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033259244947-the-shared-suite-failures-are-explained-s2/arms/negctrl/tree/iter_codex/cli/logging.py)
+=============================== warnings summary ===============================
+../../../../../../../../Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../../../../../Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+14.58s setup    tests/standard_names/test_cli_logging_read_only.py::test_a_command_succeeds_and_logs_to_the_named_fallback
+0.03s call     tests/standard_names/test_cli_logging_read_only.py::test_a_command_succeeds_and_logs_to_the_named_fallback
+
+(7 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/standard_names/test_cli_logging_read_only.py::test_a_command_succeeds_and_logs_to_the_named_fallback
+FAILED tests/standard_names/test_cli_logging_read_only.py::test_a_reader_resolves_without_creating_anything_under_home
+=================== 2 failed, 1 passed, 2 warnings in 20.10s ===================
+EXIT=1
