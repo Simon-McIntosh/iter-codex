@@ -1,14 +1,14 @@
-# ===== archive extraction inside an unrelated checkout, fixed head =====
-# command: cd /tmp/mcintos-review-fixes-tpNB/enclosing/repo && PYTHONPATH=/tmp/mcintos-review-fixes-tpNB/enclosing/repo /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider -o addopts="" tests/scripts/test_rename.py::test_the_closing_check_passes_over_this_repository
-# revision: b0709b9243b3df50be21a1e00b799ebabf2dbc89
-# tree: /tmp/mcintos-review-fixes-tpNB/enclosing/repo
+# ===== archive extraction inside an unrelated checkout =====
+# command: PYTHONPATH=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T024740697612-trlnb-rename-check-reapply/scratch/enclosing/extracted /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider -o addopts="" tests/scripts/test_rename.py::test_the_closing_check_passes_over_this_repository
+# revision: 2e2a9f6c05ab2964fc75dd846dfe67c66f7f3ba1
+# tree: /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T024740697612-trlnb-rename-check-reapply/scratch/enclosing/extracted
 # condition: not its own checkout; the enclosing checkout is listed by git -C
-# resolved checkout top level: /tmp/mcintos-review-fixes-tpNB/enclosing
-# files the closing search lists: 9344 sample=.dockerignore has_test_file=True
+# resolved checkout top level: /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T024740697612-trlnb-rename-check-reapply/scratch/enclosing
+# expected: passed
 ============================= test session starts ==============================
 platform linux -- Python 3.12.11, pytest-9.0.3, pluggy-1.6.0
 benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
-rootdir: /tmp/mcintos-review-fixes-tpNB/enclosing/repo
+rootdir: /home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T024740697612-trlnb-rename-check-reapply/scratch/enclosing/extracted
 configfile: pyproject.toml
 plugins: benchmark-4.0.0, asyncio-1.3.0, timeout-2.4.0, xdist-3.8.0, anyio-4.12.1, cov-7.0.0
 asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=session, asyncio_default_test_loop_scope=function
@@ -20,160 +20,15 @@ collected 1 item
 tests/scripts/test_rename.py .                                           [100%]
 
 =============================== warnings summary ===============================
-../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+../../../../../../../../Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
   /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
     warnings.warn("%s.  joblib will operate in serial mode" % (e,))
 
-../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+../../../../../../../../Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
   /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
   
     self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 1 passed, 2 warnings in 21.95s ========================
+======================== 1 passed, 2 warnings in 32.11s ========================
 EXIT=0
-
-# ===== the same nesting at the revision that carried the defect (expected to fail) =====
-# command: cd /tmp/mcintos-review-fixes-tpNB/enclosing/prefix && PYTHONPATH=/tmp/mcintos-review-fixes-tpNB/enclosing/prefix /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider -o addopts="" tests/scripts/test_rename.py::test_the_closing_check_passes_over_this_repository
-# revision: 11e684f86b9774b2781fb7f72f0d55caf7f546ef
-# tree: /tmp/mcintos-review-fixes-tpNB/enclosing/prefix
-# condition: not its own checkout; git -C lists the enclosing checkout
-# resolved checkout top level: /tmp/mcintos-review-fixes-tpNB/enclosing
-# files the closing search lists: 9290 sample=.claude/agents/facility-explorer.md has_test_file=True
-============================= test session starts ==============================
-platform linux -- Python 3.12.11, pytest-9.0.3, pluggy-1.6.0
-benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
-rootdir: /tmp/mcintos-review-fixes-tpNB/enclosing/prefix
-configfile: pyproject.toml
-plugins: benchmark-4.0.0, asyncio-1.3.0, timeout-2.4.0, xdist-3.8.0, anyio-4.12.1, cov-7.0.0
-asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=session, asyncio_default_test_loop_scope=function
-timeout: 30.0s
-timeout method: signal
-timeout func_only: False
-collected 1 item
-
-tests/scripts/test_rename.py F                                           [100%]
-
-=================================== FAILURES ===================================
-______________ test_the_closing_check_passes_over_this_repository ______________
-
-    @pytest.mark.timeout(180)
-    def test_the_closing_check_passes_over_this_repository() -> None:
-        """Hold the rename in the default tier, over the real checkout.
-    
-        A unit tree cannot hold this: the references that break the closing check
-        arrive after the cutover, in files the rename never saw. Running the search
-        over the repository this test lives in makes a planted old-name reference
-        fail here, which no temporary copy would.
-        """
-        report = check_tree(REPOSITORY_ROOT)
-    
-        assert report.files_scanned > 0, "the closing search read no file"
-        assert report.kept_hits > 0, "the kept paths were not read, so the search is blind"
->       assert report.ok, format_report(report)
-E       AssertionError: tree: /tmp/mcintos-review-fixes-tpNB/enclosing/prefix
-E         files scanned: 9260
-E         old-name hits: 197836 (kept 197655, protected 181, leftover 0),kept paths:
-E           historical-evidence: docs/evidence [kept] files=1160 hits=6197
-E           plan-records: docs/plans [kept] files=132 hits=3005
-E           sprint-records: docs/sprints [kept] files=20 hits=35
-E           research-notes: docs/research [kept] files=102 hits=856
-E           archived-records: docs/archive [kept] files=2 hits=4
-E           project-state: docs/state [kept] files=4460 hits=187132
-E           reckon-resource-records: docs/.reckon [kept] files=4 hits=125
-E           crew-reports: crew/reports [kept] files=25 hits=152
-E           research-artifacts: research [kept] files=0 hits=0
-E           figure-artifacts: docs/figures [kept] files=7 hits=10
-E           rename-tool: scripts/rename [kept] files=4 hits=63
-E           rename-tool-tests: tests/scripts [kept] files=1 hits=76
-E         kept names: standard-names-distribution=134, standard-names-import=523, dd-server-grammar=19, dd-schema-spelling=138, imas-python-dependency=49, dd-dependency=29, dd-graph-label=1689
-E         kept contexts: checkout-directory=67, reckon-spa-mount=48, reckon-worktree-root=16, gate-script-cache=5, reckon-plan-reference=1
-E         kept identifiers (kept/covered):
-E           imas-codex.archive-reconstruction.v1: 1/2
-E           imas-codex.authority.v1: 4/0
-E           imas-codex.benchmark-failure-read/1: 1/0
-E           imas-codex.catalog-edit-dual-binding-adjudication.v1: 1/2
-E           imas-codex.locus-rule-family-adjudication.v1: 1/0
-E           imas-codex.owner-geometry-authority-mapping.v1: 1/0
-E           imas-codex.owner-geometry-rc66-partition.v1: 1/0
-E           imas-codex.recovery-binding-unbind.v1: 2/3
-E           imas-codex.refused-target-orphan-adjudication.v2: 1/4
-E           imas-codex.repair-authority.v1: 21/21
-E           imas-codex.signed-recovery-unbind-receipt.v1: 2/1
-E           imas-codex.signed-repair-receipt.v1: 7/1
-E           imas-codex.signed-source-exchange-receipt.v1: 4/1
-E           imas-codex.stale-source-lifecycle-disposition.v1: 1/1
-E           imas-codex.standard-name-case-file-run/1: 1/1
-E           imas-codex.standard-name-case-file/source-census: 1/0
-E           imas-codex.standard-name-context-receipts/1: 1/1
-E           imas-codex.standard-name-dual-binding-census.v1: 1/0
-E           imas-codex.standard-name-family-consistency/1: 1/1
-E           imas-codex.standard-name-family-consistency/1/adjudication-key: 2/0
-E           imas-codex.standard-name-family-consistency/1/blind-packet: 2/0
-E           imas-codex.standard-name-record-benchmark/1: 1/1
-E           imas-codex.standard-name-record-benchmark/flagged-repair: 1/1
-E           imas-codex.standard-name-record-benchmark/second-round: 1/1
-E           imas-codex.standard-name-record-benchmark/second-round/incumbent-defects: 1/0
-E           imas-codex.standard-name-record-benchmark/second-round/scores: 1/0
-E           imas-codex.standard-name-remaining-integrity-census.v1: 1/0
-E           imas-codex.standard-name-review-cohort.v1: 1/0
-E           imas-codex.unsourced-standard-name-adjudication.v1: 1/0
-E           imas-codex/sn-review-through-jev/srtj-docs-bracket-apply-restore/1: 1/1
-E           imas-codex/sn-review-through-jev/srtj-docs-bracket-apply/1: 1/1
-E         violations:
-E           kept-path-altered: research carries 0 old-name hits, below the declared floor of 1
-E       assert False
-E        +  where False = CheckReport(tree='/tmp/mcintos-review-fixes-tpNB/enclosing/prefix', files_scanned=9260, old_name_hits=197836, kept_hit...ations=[Violation(kind='kept-path-altered', detail='research carries 0 old-name hits, below the declared floor of 1')]).ok
-
-tests/scripts/test_rename.py:1024: AssertionError
-=============================== warnings summary ===============================
-../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
-  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
-    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
-
-../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
-  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
-  
-    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-=========================== short test summary info ============================
-FAILED tests/scripts/test_rename.py::test_the_closing_check_passes_over_this_repository
-======================== 1 failed, 2 warnings in 21.89s ========================
-EXIT=1
-
-# ===== real worktree =====
-# command: cd /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/trlnb-rename-check && PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/trlnb-rename-check /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider -o addopts="" tests/scripts/test_rename.py::test_the_closing_check_passes_over_this_repository
-# revision: b0709b9243b3df50be21a1e00b799ebabf2dbc89
-# tree: /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/trlnb-rename-check
-# condition: its own checkout
-# resolved checkout top level: /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/trlnb-rename-check
-# files the closing search lists: 9338 sample=.claude/agents/facility-explorer.md has_test_file=True
-============================= test session starts ==============================
-platform linux -- Python 3.12.11, pytest-9.0.3, pluggy-1.6.0
-benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
-rootdir: /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/trlnb-rename-check
-configfile: pyproject.toml
-plugins: benchmark-4.0.0, asyncio-1.3.0, timeout-2.4.0, xdist-3.8.0, anyio-4.12.1, cov-7.0.0
-asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=session, asyncio_default_test_loop_scope=function
-timeout: 30.0s
-timeout method: signal
-timeout func_only: False
-collected 1 item
-
-tests/scripts/test_rename.py .                                           [100%]
-
-=============================== warnings summary ===============================
-../../../../imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
-  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
-    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
-
-../../../../imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
-  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
-  
-    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 1 passed, 2 warnings in 30.92s ========================
-EXIT=0
-
