@@ -23,14 +23,40 @@ the 99: a writable <code>/tmp</code> clears none, and a <code>git archive</code>
 clears none.</p>
 
 <h2 id="the-shared-suite-failures-are-explained-s1-measured">What the two bounding arms measured</h2>
-<p>Both arms ran <code>tests/standard_names/</code> at <code>d4d6491d49c872d2fc0923f4c60686ed5231edff</code>,
-each as its own <code>all_debug</code> job, under the reconstructed fence. The base arm prints
-<code>99 failed, 8958 passed, 11 skipped, 578 deselected, 44 warnings in 894.35s (0:14:54)</code>
-at <code>d4d6491d4</code>; the gate arm, with only the CLI log directory writable under an otherwise
-read-only home, prints <code>9057 passed, 11 skipped, 578 deselected, 44 warnings in 916.06s (0:15:16)</code>
+<p>The base arm ran <code>tests/standard_names/</code> at
+<code>fe16c589443d7ba8f23c647c7575c90e37ee0369</code>, as its own <code>all_debug</code> job, under
+the reconstructed fence, and prints
+<code>99 failed, 8958 passed, 11 skipped, 578 deselected, 44 warnings in 980.69s (0:16:20)</code>
+at <code>fe16c5894</code>. The gate arm, with only the CLI log directory writable under an
+otherwise read-only home, prints
+<code>9057 passed, 11 skipped, 578 deselected, 44 warnings in 916.06s (0:15:16)</code>
 at <code>d4d6491d4</code>. The negative control is the writable-<code>/tmp</code> arm, which
-clears none of the 99 and prints <code>100 failed, 8957 passed, 11 skipped, 578 deselected, 44 warnings in 940.18s (0:16:53)</code>
+clears none of the 99 and prints
+<code>100 failed, 8957 passed, 11 skipped, 578 deselected, 44 warnings in 940.18s (0:16:53)</code>
 at <code>d4d6491d4</code>.</p>
+
+<h2 id="the-shared-suite-failures-are-explained-s1-fence">The fence each arm builds is shown, not asserted</h2>
+<p>The base arm's log records the environment it inherits and the mounts it builds before pytest
+starts. The submitted job itself provides <code># job /tmp: writable</code>, <code># job
+TMPDIR=/tmp (writable: yes)</code> and <code># job /home: read-only</code> — so the
+reconstruction's read-only <code>/tmp</code> is a stricter condition than the fence around the
+job, which is exactly why the writable-<code>/tmp</code> arm is the negative control and clears
+none of the 99.</p>
+<p>Inside the namespace, <code># fence proof: findmnt /tmp</code> prints the job's <code>rw</code>
+mount, the arm's own <code>ro,relatime,size=1048576k</code> tmpfs over it, and nothing else at
+that target; <code># fence proof: findmnt /tmp/scratch</code> prints
+<code>rw,relatime,size=4194304k</code>; <code># fence proof: findmnt /home</code> prints the
+fence's <code>ro,nosuid,nodev,relatime</code> mount over the account's home. The write attempts
+carry their own status: <code># fence proof: write /tmp rc=1 out=touch: cannot touch
+'/tmp/.fence-proof': Read-only file system</code>; <code># fence proof: write /tmp/scratch
+rc=0</code>; and, under the unchanged read-only home, <code># fence proof: write CLI log dir
+rc=1 out=touch: cannot touch
+'/home/ITER/mcintos/.local/share/iter-codex/logs/.fence-proof': Read-only file system</code> —
+the same path and the same errno the 99 failing ids report. The writable scratch is
+<code>/tmp/scratch</code>, a fresh writable tmpfs beside the read-only <code>/tmp</code>, rather
+than the job's own <code>/tmp/reckon-crew-scratch/…</code>: the arm's tmpfs hides the job's
+<code>/tmp</code>, so an equivalent writable scratch is mounted inside it and
+<code>TMPDIR</code> points there. The difference is the scratch's path, not its role.</p>
 
 <h2 id="the-shared-suite-failures-are-explained-s1-environment">The shared environment cannot collect this tree</h2>
 <p>From both the main checkout and a worktree, default-tier collection aborts identically with

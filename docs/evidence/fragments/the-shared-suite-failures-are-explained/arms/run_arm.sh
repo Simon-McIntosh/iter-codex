@@ -82,12 +82,37 @@ export TARGET=${TESTTARGET:-tests/standard_names/}
 
 cd "$TREEPATH" || exit 2
 "$VENV/bin/python" -c 'import os, iter_codex; print("ITER_MODULE=" + iter_codex.__file__); print("CWD=" + os.getcwd())' >> "$LOG" 2>&2 || true
+# What the submitted job itself provides, before the arm rebuilds anything: the
+# reconstructed fence is only meaningful against these facts.
+{
+  if touch /tmp/.arm-probe 2>/dev/null; then echo "# job /tmp: writable"; else echo "# job /tmp: read-only"; fi
+  rm -f /tmp/.arm-probe
+  echo "# job TMPDIR=${TMPDIR:-unset} (writable: $(touch "${TMPDIR:-/tmp}/.arm-probe" 2>/dev/null && echo yes || echo no))"
+  rm -f "${TMPDIR:-/tmp}/.arm-probe"
+  echo "# job /home: $(touch "$HOME/.arm-probe" 2>/dev/null && echo writable || echo read-only)"
+  rm -f "$HOME/.arm-probe"
+} >> "$LOG" 2>&1
 "$VENV/bin/python" -c 'import imas_standard_names; print("ISN_MODULE=" + imas_standard_names.__file__)' >> "$LOG" 2>&1 || true
 
 run_pytest() {
   cd "$TREEPATH" || { echo "EXIT=2"; return; }
   uv run --no-sync pytest -p no:cacheprovider --basetemp="$BT" "$TARGET" 2>&1
   echo "EXIT=$?"
+}
+
+# The arm proves the mount conditions it builds instead of asserting them: each
+# claim in the header is printed with the output behind it.
+fence_proof() {
+  echo "# fence proof: findmnt /tmp -> $(findmnt -T /tmp -no TARGET,OPTIONS)"
+  echo "# fence proof: findmnt $TMPDIR -> $(findmnt -T "$TMPDIR" -no TARGET,OPTIONS)"
+  echo "# fence proof: findmnt /home -> $(findmnt -T /home -no TARGET,OPTIONS)"
+  local out
+  out=$(touch /tmp/.fence-proof 2>&1); echo "# fence proof: write /tmp rc=$? out=$out"
+  out=$(touch "$TMPDIR/.fence-proof" 2>&1); echo "# fence proof: write $TMPDIR rc=$? out=$out"
+  echo "# fence proof: $TMPDIR holds: $(ls -1 "$TMPDIR" 2>/dev/null | tr '\n' ' ')"
+  # mkdir -p succeeds on a directory that already exists even under a read-only
+  # mount, so the CLI log directory is proven by writing a file into it.
+  out=$(touch "$HOME/.local/share/iter-codex/logs/.fence-proof" 2>&1); echo "# fence proof: write CLI log dir rc=$? out=$out"
 }
 
 if [ "$TMPMODE" = ro ]; then
@@ -120,13 +145,14 @@ if [ "$TMPMODE" = ro ]; then
       mount --bind "$HOME" "$ovllower" || exit 93
       mount -t overlay overlay -o "lowerdir=$ovllower,upperdir=$ovlupper,workdir=$ovlwork" "$HOME" || exit 94
     fi
-    '"$(declare -f run_pytest)"'
+    '"$(declare -f fence_proof run_pytest)"'
+    fence_proof
     run_pytest
   ' >> "$LOG" 2>&1
 else
   export TMPDIR=$SCRATCH/tmp; mkdir -p "$TMPDIR"; BT=$SCRATCH/basetemp
   if [ "$HOMEMODE" = rw ]; then export HOME=$SCRATCH/home; mkdir -p "$HOME"; fi
-  run_pytest >> "$LOG" 2>&1
+  { fence_proof; run_pytest; } >> "$LOG" 2>&1
 fi
 
 tail -4 "$LOG"

@@ -1,10 +1,24 @@
-# revision: d4d6491d49c872d2fc0923f4c60686ed5231edff tree=checkout @ /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1 command=cd /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1 && UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033254456022-the-shared-suite-failures-are-explained-s1/arms/isn-faithful-7eaf707-pre:/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1 uv run --no-sync pytest -p no:cacheprovider tests/standard_names/
-# arm: f-base
-# fence: tmp=ro home=ro isn=faithful(7eaf707^)
-# host: 98dci4-clu-3141 job=1352457
+# revision: fe16c589443d7ba8f23c647c7575c90e37ee0369 tree=checkout @ /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1 command=cd /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1 && UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033254456022-the-shared-suite-failures-are-explained-s1/arms/isn-faithful-7eaf707-pre:/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1 uv run --no-sync pytest -p no:cacheprovider tests/standard_names/
+# arm:            f-base
+# fence:          tmp=ro home=ro isn=faithful(7eaf707^)
+# host:           98dci4-clu-3141 job=1352549
 ITER_MODULE=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1/iter_codex/__init__.py
 CWD=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/the-shared-suite-failures-are-explained-s1
+# job /tmp: writable
+# job TMPDIR=/tmp (writable: yes)
+# job /home: read-only
 ISN_MODULE=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T033254456022-the-shared-suite-failures-are-explained-s1/arms/isn-faithful-7eaf707-pre/imas_standard_names/__init__.py
+# fence proof: findmnt /tmp -> /tmp   ro,nosuid,nodev,relatime,attr2,inode64,logbufs=8,logbsize=32k,sunit=512,swidth=512,noquota
+/tmp   ro,nosuid,nodev,relatime,attr2,inode64,logbufs=8,logbsize=32k,sunit=512,swidth=512,noquota
+/tmp   rw,nosuid,nodev,relatime,attr2,inode64,logbufs=8,logbsize=32k,sunit=512,swidth=512,noquota
+/tmp   ro,relatime,size=1048576k,uid=39486,gid=39486,inode64
+# fence proof: findmnt /tmp/scratch -> /tmp/scratch rw,relatime,size=4194304k,uid=39486,gid=39486,inode64
+# fence proof: findmnt /home -> /home  rw,relatime,fd=9,pgrp=0,timeout=300,minproto=5,maxproto=5,direct,pipe_ino=47359
+/home  ro,nosuid,nodev,relatime
+# fence proof: write /tmp rc=1 out=touch: cannot touch '/tmp/.fence-proof': Read-only file system
+# fence proof: write /tmp/scratch rc=0 out=
+# fence proof: /tmp/scratch holds: 
+# fence proof: write CLI log dir rc=1 out=touch: cannot touch '/home/ITER/mcintos/.local/share/iter-codex/logs/.fence-proof': Read-only file system
 ============================= test session starts ==============================
 collected 9646 items / 578 deselected / 9068 selected
 
@@ -1778,16 +1792,16 @@ tests/standard_names/test_vocab_uniqueness.py::TestVocabUniqueness::test_report_
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 ============================= slowest 10 durations =============================
-12.08s call     tests/standard_names/test_harmonize.py::test_shared_part_census_counts_one_wording_per_family
-8.14s call     tests/standard_names/test_status_predicate_null_safety.py::test_every_status_exclusion_states_its_null_handling
-7.68s call     tests/standard_names/test_services_root_at_owner.py::test_a_storage_reader_installs_the_services_it_reads
-6.79s call     tests/standard_names/test_house_style_checks.py::test_fixture_census_counts_each_class_once
+12.73s call     tests/standard_names/test_harmonize.py::test_shared_part_census_counts_one_wording_per_family
+9.02s call     tests/standard_names/test_services_root_at_owner.py::test_a_storage_reader_installs_the_services_it_reads
+7.96s call     tests/standard_names/test_canonical_order_adoption.py::test_compose_batch_persists_the_adopted_canonical_spelling
+7.49s call     tests/standard_names/test_status_predicate_null_safety.py::test_every_status_exclusion_states_its_null_handling
+7.26s call     tests/standard_names/test_harmonize_apply.py::test_accepted_anchor_then_one_member_batch
+7.08s call     tests/standard_names/test_house_style_checks.py::test_fixture_census_counts_each_class_once
+7.00s call     tests/standard_names/test_harmonize_reverse_links.py::test_a_link_to_a_name_the_catalog_lacks_is_removed
 6.65s call     tests/standard_names/test_name_definition_agreement.py::test_the_answer_classes_are_written_once
-6.62s call     tests/standard_names/test_harmonize_apply.py::test_accepted_anchor_then_one_member_batch
-6.56s call     tests/standard_names/test_harmonize_reverse_links.py::test_a_link_to_a_name_the_catalog_lacks_is_removed
-6.42s call     tests/standard_names/test_generate_docs.py::test_species_family_carries_one_population_statement
-6.37s call     tests/standard_names/test_pool_orchestrator_integration.py::TestRestartClearsStaleClaims::test_restart_clears_stale_claims
-6.37s call     tests/standard_names/test_harmonize_apply.py::test_apply_reports_no_fall_when_no_member_scores_worse
+6.54s call     tests/standard_names/test_generate_docs.py::test_species_family_carries_one_population_statement
+6.53s call     tests/standard_names/test_harmonize_apply.py::test_apply_reports_no_fall_when_no_member_scores_worse
 =========================== short test summary info ============================
 FAILED tests/standard_names/test_benchmark_banner.py::test_banner_names_the_fixture_the_extractor_reads_in_each_mode
 FAILED tests/standard_names/test_cli_approve.py::test_sn_approve_forwards_flags_and_reports
@@ -1888,5 +1902,5 @@ FAILED tests/standard_names/test_sn_approve_tag.py::TestApprovalCliTag::test_und
 FAILED tests/standard_names/test_sn_approve_tag.py::TestApprovalCliLabelledVersion::test_approval_locates_the_labelled_artifact_and_tags_the_version
 FAILED tests/standard_names/test_sn_approve_tag.py::TestApprovalCliLabelledVersion::test_second_fold_back_of_a_labelled_rc_is_refused
 FAILED tests/standard_names/test_sn_edit_kind.py::test_cli_kind_mode_is_preview_first_and_requires_apply_to_mutate
-= 99 failed, 8958 passed, 11 skipped, 578 deselected, 44 warnings in 894.35s (0:14:54) =
+= 99 failed, 8958 passed, 11 skipped, 578 deselected, 44 warnings in 980.69s (0:16:20) =
 EXIT=1
