@@ -8,18 +8,20 @@
 <section id="the-shared-suite-failures-are-explained-s2">
 <h1>the-shared-suite-failures-are-explained-s2: the 99 artefact failures are cleared</h1>
 
-<p>Under the same reconstructed worker conditions as §1's base arm — read-only <code>/tmp</code>
-beside a writable <code>/tmp/scratch</code>, read-only <code>/home</code>, a tree extracted by
-<code>git archive</code>, and the held pre-refactor <code>imas-standard-names</code> on
-<code>PYTHONPATH</code> — the whole <code>tests/standard_names</code> directory at head prints
-<strong><code>9060 passed, 12 skipped, 578 deselected, 44 warnings in 884.92s (0:14:44)</code></strong>
-and <code>EXIT=0</code>, against the base arm's
-<code>99 failed, 8958 passed, 11 skipped, 578 deselected, 44 warnings in 838.17s (0:13:58)</code>
-and <code>EXIT=1</code>. Nothing is added: the head arm's four extra tests are this node's new
-test file, one of which skips itself in the reconstruction (below).</p>
+<p><strong>Every arm's figure, beside the revision it belongs to.</strong> Base arm at
+<code>11274c2f70e2</code>: <code>99 failed, 8958 passed, 11 skipped, 578 deselected, 44 warnings
+in 838.17s (0:13:58) =</code>. Negative control at <code>11274c2f70e2</code>:
+<code>3 failed, 1 passed, 2 warnings in 20.41s</code>. Head arm at <code>1c8fa24a4506</code>:
+<code>9060 passed, 12 skipped, 578 deselected, 44 warnings in 884.92s (0:14:44) ===</code>.
+Nothing is added: the head arm's four extra tests are this node's new test file, one of which
+skips itself in the reconstruction (below).</p>
 
-<p>The repair is in the product, so the two arms differ in the revision only; no arm factor
-changed between them, and no change is confined to the measuring arms.</p>
+<p>Both arms run under the same reconstructed worker conditions as §1's base arm — read-only
+<code>/tmp</code> beside a writable <code>/tmp/scratch</code>, read-only <code>/home</code>, a tree
+extracted by <code>git archive</code>, and the held pre-refactor <code>imas-standard-names</code> on
+<code>PYTHONPATH</code>. The repair is in the product, so the two suites differ only in the revision
+each extracts; no arm factor changed between them, and no change is confined to the measuring
+arms.</p>
 
 <h2 id="the-shared-suite-failures-are-explained-s2-mechanism">What changed, and why resolution is separate from creation</h2>
 <p><code>iter_codex/cli/logging.py</code> now separates two questions the old code answered with
@@ -47,8 +49,8 @@ configure; it is what remains when the configured location refuses writes, so
 
 <h2 id="the-shared-suite-failures-are-explained-s2-control">The defect reproduces before the repair</h2>
 <p>The control is the node's own test file, run against a tree extracted at the base revision
-<code>11274c2f70e</code>: <code>3 failed, 1 passed</code>, <code>EXIT=1</code>. The three reds are
-what the repair removes — a real command exits 1 with
+<code>11274c2f70e2</code>: <code>3 failed, 1 passed, 2 warnings in 20.41s</code>, <code>EXIT=1</code>.
+The three reds are what the repair removes — a real command exits 1 with
 <code>NotADirectoryError(20, 'Not a directory')</code> raised inside its log handler, the resolver
 <code>resolve_log_dir</code> does not exist to import, and an existing but unwritable log
 directory is still chosen over the fallback. At head the same file passes, and the command's log
