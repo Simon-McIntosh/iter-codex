@@ -280,13 +280,17 @@ The distinction in Step 3 is the whole reading. A name may leave WHERE or HOW a 
 
 Cues that a missing word changes the number, and so breaks NR-1:
 - a projection or component: "line-of-sight projection", "toroidal component", "parallel component";
-- a base physical quantity: "electron temperature" where the name says decay time of electrons, "toroidal angular momentum" where the name says momentum, "pressure-volume throughput" where the name says flow;
+- a base physical quantity: "electron temperature" where the name says decay time of electrons, "toroidal angular momentum" where the name says momentum;
 - an integration or averaging: "cumulative", "volume-integrated", "volume-averaged", "flux-surface-averaged", "concentration-weighted";
-- a derived operation the name drops: the definition measures a "source term", "source rate", "transfer density" or "throughput" where the name says momentum, rate, torque or flow;
+- a derived operation the name drops: the definition measures a "source term", "source rate" or "transfer density" where the name says momentum, rate or torque;
 - a counting convention: "equivalent electrons", "counting each atom according to its nuclear charge", "apparent" versus "thermodynamic";
 - a band or nominal qualifier: "central wavelength" where the name says wavelength;
 - an element scope: "one conductor element" where the name says the coil;
 - a charge class: a bare species where the definition's population is ions only, or neutrals only.
+
+Two readings are not breaks, and each has a settled meaning in the catalog:
+- The definition names the same quantity by an equivalent technical term. A flow is often stated as a throughput: the data dictionary gives a gas flow rate the pressure-volume throughput unit Pa.m^3.s^-1, so "gas flow" and "pressure-volume throughput" are the same number.
+- The definition states a convention on the value the name already states. Where the name carries "effective", "net" or "signed", a definition's "signed" or "positive means ..." describes the number that word already names; it is not a word the name leaves out.
 
 Verdicts:
 - "conforms": the name states the quantity the definition measures and breaks none of the rules.
@@ -615,7 +619,9 @@ def read_name_with_model(
         result = string_read.result
         rule = _string_rule(string_read) or None
         evidence = _string_evidence(string_read)
-        words = []
+        words = (
+            _string_words(string_read, rule) if result == RESULT_BREAKS and rule else []
+        )
         model_verdict = None
         model_rule = None
 

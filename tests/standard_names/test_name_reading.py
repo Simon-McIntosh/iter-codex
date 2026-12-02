@@ -197,6 +197,20 @@ class TestThePrompt:
         ):
             assert text in user
 
+    def test_the_prompt_does_not_cue_a_break_on_an_equivalent_term(self):
+        """A gas flow rate IS a throughput in Pa.m^3.s^-1, per the unit metadata."""
+        system = model_messages(row("gas_flow_of_valve", unit="Pa.m^3.s^-1"))[0][
+            "content"
+        ]
+        assert "gas flow rate the pressure-volume throughput unit" in system
+        assert '"pressure-volume throughput" where the name says flow' not in system
+
+    def test_the_prompt_carries_a_sign_convention_the_name_already_states(self):
+        system = model_messages(row("effective_turn_count_of_passive_loop"))[0][
+            "content"
+        ]
+        assert 'Where the name carries "effective", "net" or "signed"' in system
+
     def test_the_string_findings_are_offered_as_hints(self):
         item = row(
             "beryllium_density",
@@ -268,6 +282,39 @@ class TestReadingOneName:
         assert read.result == "breaks_a_rule"
         assert read.string_result == "breaks_a_rule"
         assert read.model_verdict == "conforms"
+
+    def test_a_rejected_answer_falls_back_with_the_string_words(self):
+        prior = NameRuleRead(
+            sn_id="beryllium_density",
+            name_stage="reviewed",
+            result="breaks_a_rule",
+            findings=(
+                NamingRuleFinding(
+                    rule="NR-1",
+                    verdict="breaks_a_rule",
+                    words=("beryllium ions",),
+                    evidence="the definition counts beryllium ions",
+                ),
+            ),
+            rules_version=rules_version(),
+        )
+        item = row("beryllium_density", description="Density of beryllium ions.")
+        read = read_name_with_model(
+            item,
+            prior,
+            ask=lambda _messages: (
+                answer(
+                    verdict="breaks_a_rule",
+                    rule="NR-2",
+                    words=["beryllium ions"],
+                ),
+                0.0,
+            ),
+        )
+        assert read.result == "breaks_a_rule"
+        assert read.rule == "NR-1"
+        assert list(read.words) == ["beryllium ions"]
+        assert read.model_rejected
 
     def test_any_string_break_survives_a_conforming_model(self):
         item = row(

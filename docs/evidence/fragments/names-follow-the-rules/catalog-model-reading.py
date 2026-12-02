@@ -156,15 +156,25 @@ def read_extra(name: str, packet: dict[str, dict], existing: set[str], version: 
     return read_name_with_model(row, prior, rules_version_value=version)
 
 
-def state_view(state) -> dict:
+# The every-name census carries each verdict, rule and words in full, and an
+# excerpt of its reasoning: the whole reasoning is kept for every breaking and
+# edge-case name, and holding it twice for all 3,149 names puts the report over
+# the size a repository commit accepts.
+EVERY_NAME_EVIDENCE_CHARS = 240
+
+
+def state_view(state, *, excerpt: bool = False) -> dict:
     rules = [state.rule] if state.rule else []
+    evidence = state.evidence
+    if excerpt and len(evidence) > EVERY_NAME_EVIDENCE_CHARS:
+        evidence = evidence[: EVERY_NAME_EVIDENCE_CHARS - 1].rstrip() + "…"
     return {
         "name": state.sn_id,
         "result": state.result,
         "rule": state.rule,
         "rules": rules,
         "words": list(state.words),
-        "evidence": state.evidence,
+        "evidence": evidence,
     }
 
 
@@ -321,7 +331,7 @@ def build(
         "rules": [{"id": rule, "title": RULE_TITLES[rule]} for rule in NAMING_RULES],
         "breaks": [state_view(state) for state in result.breaking],
         "edge_cases": [state_view(state) for state in result.edge_cases],
-        "every_name": [state_view(state) for state in result.states],
+        "every_name": [state_view(state, excerpt=True) for state in result.states],
         "controls": controls,
         "ruled_verdicts": ruled,
         "hand_sample": {
