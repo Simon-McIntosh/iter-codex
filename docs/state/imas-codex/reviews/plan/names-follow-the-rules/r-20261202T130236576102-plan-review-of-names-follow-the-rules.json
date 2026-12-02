@@ -1,0 +1,62 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-02T13:14:56.175Z",
+  "dispatched_at": "2026-12-02T13:03:31Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:97",
+      "id": "reasoning-1",
+      "reason": "a \u00a73 worker applies the ruling outside its own condition and rewrites five physics definitions to fit the name, so the repair needs either a per-name definition read before respelling or an explicit statement that these five count ions and in what sense.",
+      "text": "the lead's 2026-12-02 ruling (recorded in the c-rulings-2026-12-02 comment and in the rules file's `open_edge_cases`) is conditional \u2014 a fuel-mix density or velocity \"defined over ions\" is spelled with `ion` \u2014 yet the live definitions of `deuterium_tritium_density_at_plasma_boundary` (\"effective \u2026 pseudo-species \u2026 particle count\"), `toroidal_deuterium_tritium_velocity_at_internal_transport_barrier`, `\u2026_at_magnetic_axis`, `\u2026_at_pedestal_top` (\"effective \u2026 fuel species\") and `\u2026_at_plasma_boundary` (\"fictitious \u2026 single-species (atomic mass 2.5 amu)\") name no charge class at all; the bullet resolves that by instructing the definition to be tightened to say it counts ions, which changes what the quantity counts so that the condition becomes true rather than establishing it",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:97",
+      "id": "reasoning-2",
+      "reason": "one clause excluding the fusion-rate and power-density names keeps a worker from renaming four names the species ruling does not reach.",
+      "text": "\"Every live deuterium-tritium fuel-mix density and velocity, the whole family\" and \"the family comes out spelled one way\" over-reach the family the catalog holds: of the 21 live names containing `deuterium_tritium`, four are neither a fuel-mix density nor a velocity \u2014 `deuterium_tritium_emissivity_due_to_fusion`, `deuterium_tritium_flux`, `deuterium_tritium_neutron_source_rate_due_to_thermal_fusion` and `deuterium_tritium_power_density_due_to_fusion`, each defined as a fusion reaction rate and not as a per-species count; the last contains `density`, so a worker applying \"the whole family, spelled one way\" would produce `deuterium_tritium_ion_power_density_due_to_fusion`, which asserts an ion count where the quantity is a reaction rate",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:94",
+      "id": "done_when-1",
+      "reason": "without an exception the digest clause fails on exactly the repairs the same done-when requires, so a worker either abandons the family respell or reports a false gate failure.",
+      "text": "this clause accepts only that \"a name \u00a75's model reading found conforming is unchanged, compared by digest before and after\", while the deuterium-tritium clause at line 97 requires every member respelled \"whether or not \u00a75's reading flagged it\"; \u00a75's done-when defines no third verdict for a name the rules file holds open, so a D-T name the model reader returns as conforming must be both unchanged and respelled, and a node doing what the plan says then fails the digest check",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "a1cf4bdf7dcd9c6131e4a6a5e12a08b510fe5307",
+  "plan_fingerprint": "37419400c8b1b27f3af0998ac081ecbabe049b29757e4127a1995690d01f1fee",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 45,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261202T130236576102-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "a63264e4eae66b8322f9f07165c54e8b538449cd",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `sn-case-file-generation` \u00a75 resolves and is the grammar section (its heading is \"The grammar gains what the whole dictionary needs, once\"), `sn-case-file-generation#s10`, `physics-domain-vocabulary#s2` and `#s5` all resolve, and the extensionless plan hrefs in the parent resolve as `<path>.html`.",
+    "done_when": "a finding \u2014 s3's digest clause (line 94, a name \u00a75 found conforming is unchanged, compared by digest) and its rewritten deuterium-tritium clause (line 97, every member is respelled \"whether or not \u00a75's reading flagged it\") give contradictory acceptance for the same name.",
+    "evidence_paths": "pass \u2014 the repair evidence is committed at `docs/evidence/fragments/names-follow-the-rules/repairs.html` and `.json`, and both suite gates run as one job on `all_debug`, so nothing a later reader needs is left in a session scratchpad or a node-local path.",
+    "naming": "pass \u2014 the changed bullets carry no plan labels, stage names, ticket numbers or version tags into code, and `minor_angle_of_pellet_injector` is the live incumbent it names.",
+    "reasoning": "a finding \u2014 the rewritten bullet states \"each one is defined over the fuel ions\" as the reason for a whole-family respell, but five of the seventeen live fuel-mix density and velocity definitions do not state a charge class, and `deuterium_tritium_power_density_due_to_fusion` contains `density` while being a fusion rate rather than a fuel-mix density, so the phrase \"the whole family\" also reaches it.",
+    "single_goal": "pass \u2014 one deliverable, that the names \u00a75 reads as breaking a rule are repaired and the rest left alone; the rules-file version bump in the D-T clause is the precondition the lead's ruling must meet before the repair it authorises, not a second goal.",
+    "wiring": "pass \u2014 s3's `plan-section-depends-on` carries `names-follow-the-rules#s5` and `#s6`, and the only external prerequisite the rewritten deuterium-tritium bullet adds \u2014 the candidate grammar that reads `deuterium_tritium_ion_<base>` as fuel mix with charge class `ion` \u2014 arrives through `imas-standard-names:species-charge-class-repairs#s4` into s6, which \u00a76's done-when installs."
+  },
+  "section_digests": {
+    "_document": "6ed39c3c1dc0a95d72aa7b467523eb37c0fdfa86c8c217995cb59dc5a15c9abd",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "6b8e07c67627ce0dbd30f6296c47a8a0707a15173c313f995e89b329dd45042c",
+    "s4": "63fdd1d51683e9bbafe7afeecbe76183309142262cb787e4998b85bafa0bd4c7",
+    "s5": "d40984626c02d1e9a507653375c35591ca035af7602bc445a644a0d2db0a8327",
+    "s6": "0a65b297fb7b3358a339d99165124b730b3854862f47bd8d17ffea392e5884cd"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T13:15:49.919308+00:00",
+  "total": null
+}
