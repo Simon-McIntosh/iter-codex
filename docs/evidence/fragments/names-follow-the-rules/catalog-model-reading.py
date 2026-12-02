@@ -36,6 +36,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -260,6 +261,35 @@ def hand_reason(row: dict) -> str | None:
     return str(value) if value else None
 
 
+IONS_AND_NEUTRALS = re.compile(
+    r"\bions? (?:and|or|plus) neutrals?\b|\bneutrals? (?:and|or|plus) ions?\b", re.I
+)
+
+
+def species_clause(rows: list[dict], states) -> dict:
+    """The names that count ions and neutrals together, and whether any breaks.
+
+    The species ruling leaves a name conforming when its definition counts the
+    whole species, and a break when a bare species name counts something the
+    definition counts over both charge classes is a reading of that ruling.
+    """
+    by_name = {state.sn_id: state for state in states}
+    counted: list[str] = []
+    flagged: list[str] = []
+    for row in rows:
+        if not IONS_AND_NEUTRALS.search(str(row.get("description") or "")):
+            continue
+        name = str(row["sn_id"])
+        counted.append(name)
+        state = by_name.get(name)
+        if state is not None and state.result == RESULT_BREAKS and state.rule == "NR-1":
+            flagged.append(name)
+    return {
+        "names_counting_ions_and_neutrals": sorted(counted),
+        "flagged_under_a_naming_rule": sorted(flagged),
+    }
+
+
 def build(
     rows: list[dict],
     seed: int,
@@ -326,6 +356,7 @@ def build(
             "source": "StandardName.name_stage in accepted/reviewed/drafted/pending",
         },
         "rulings": HELPERS.rulings(),
+        "species_clause": species_clause(rows, result.states),
         "counts_by_result": result.counts_by_result(),
         "counts_by_rule": result.counts_by_rule(),
         "rules": [{"id": rule, "title": RULE_TITLES[rule]} for rule in NAMING_RULES],
@@ -434,6 +465,12 @@ def check(document: dict) -> list[str]:
     ]
     if unmet:
         problems.append(f"the ruled names miss their ruled verdict: {unmet}")
+    clause = document.get("species_clause") or {}
+    if clause.get("flagged_under_a_naming_rule"):
+        problems.append(
+            "the reader flags names that count ions and neutrals together: "
+            + ", ".join(clause["flagged_under_a_naming_rule"])
+        )
     if document.get("graph_write"):
         problems.append("the report claims a graph write")
     return problems
@@ -508,6 +545,22 @@ def render_html(document: dict) -> str:
         "edge cases. A rule's tally counts the names whose single verdict "
         "carries that rule, so the two columns are disjoint and their sum is "
         "the number of names that break a rule or stand open.</p>\n"
+        '    <figure id="nftr-catalog-model-reading-figure">\n'
+        '      <img src="/imas-codex/figures/names-follow-the-rules/'
+        'nftr-model-reading/model-reading.svg" alt="The reader\'s share correct '
+        'on the blind hand sample and on each held-out control set, with Wilson '
+        '95% intervals.">\n'
+        "      <figcaption>\n"
+        "        The reader's score on each set it was measured against, as a "
+        "share correct: agreement with the blind hand read, the real defects "
+        "flagged, the narrowed cases it leaves unflagged, and the names carrying "
+        "a lead ruling given that verdict. The line is Wilson's 95% interval on "
+        "that set's own size. Drawn by\n"
+        "        <code>docs/figures/names-follow-the-rules/"
+        "nftr-model-reading/model-reading.py</code> from this fragment's own "
+        "JSON.\n"
+        "      </figcaption>\n"
+        "    </figure>\n"
         + table(
             ["Rule", "Title", "Breaking", "Edge case"],
             rule_rows,
@@ -660,6 +713,9 @@ def render_html(document: dict) -> str:
         for item in document["ruled_verdicts"]
     ]
     met = sum(1 for item in document["ruled_verdicts"] if item["met"])
+    clause = document.get("species_clause") or {}
+    clause_count = len(clause.get("names_counting_ions_and_neutrals") or [])
+    clause_names = clause.get("flagged_under_a_naming_rule") or []
     parts.append(
         '  <section id="nftr-catalog-model-reading-ruled">\n'
         "    <h2>The ruled cases, read back</h2>\n"
@@ -667,6 +723,12 @@ def render_html(document: dict) -> str:
         "the 2026-11-30 rulings settle. The conforming species side is read as "
         "conforming: a definition that counts equivalent electrons over bare "
         "nuclei does not break the species ruling.</p>\n"
+        f"    <p>The charge-class side is measured over the population: "
+        f"{clause_count} live names count ions and neutrals together in their "
+        f"definition, and {len(clause_names)} of them the reader flags"
+        + (": " + ", ".join(f"<code>{esc(name)}</code>" for name in clause_names)
+           if clause_names else "")
+        + ".</p>\n"
         + table(
             ["Name", "Catalog", "Ruled verdict", "Reader", "Rules", "Meets"],
             ruled_rows,
