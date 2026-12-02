@@ -1,0 +1,49 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T02:25:12.934Z",
+  "dispatched_at": "2026-12-02T02:16:43Z",
+  "findings": [
+    {
+      "file": "docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py",
+      "line": 100,
+      "severity": "non-blocking",
+      "summary": "The right panel's title states the flag total as the literal string 'the 21 flags' instead of deriving it from the flags file. It agrees with the data at this head, but a regenerated figure over a different flags file would keep 21 while its bars show another total, which a reader cannot detect from the picture. Deriving len(rows) into the title removes the drift."
+    },
+    {
+      "file": "docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py",
+      "line": 89,
+      "severity": "non-blocking",
+      "summary": "Both panels share xlim(0,8) although their denominators differ by more than an order of magnitude: the left counts flags out of the fixed 200-name sample, the right counts flags out of each group's own sample (2 to 62). Bars of nearly equal length are therefore flagged at very different rates, for example transport 7 of 62 against fueling 1 of 2, so a reader who compares lengths across the two panels reads a comparison the left axis never states. The n is in each tick label and the caption states that raw counts track drawn names, so the data are recoverable and the reading is not blocked; the defect is the invitation, not a missing fact."
+    }
+  ],
+  "project": "imas-codex",
+  "rendered_image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T184546390181-grammar-repair-rules/image-0.png",
+  "review_run_id": "r-20261202T021559645320-review-of-grammar-repair-rules-1c6a38d3afeb-figure",
+  "reviewed_base_sha": "0a221ff37d91deef536f5c79ac4bd3830c3ae2a1",
+  "reviewed_figure": "docs/figures/sn-case-file-generation/grammar-repair-rules/grammar-repair-rules.svg",
+  "reviewed_head_sha": "1c6a38d3afebe15f598cd0350b38c941dab9c99f",
+  "reviewed_run_id": "r-20261122T184546390181-grammar-repair-rules",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass - near-black text on white; the #1f6fb4 bars measure roughly 5.3:1 against white, so bars and counts both clear the contrast of their background.",
+    "data_ink": "pass - solid blue bars with thin axes; the ink is the categories, the counts and the scale, with no grid, shading or extra series.",
+    "decoration": "pass - no grid, no gradient, no background fill and no marker or legend box; the top and right spines are hidden on both panels.",
+    "label_collision": "pass - every tick label, axis label, panel title and count annotation sits inside the canvas and clear of its neighbours; the longest group label, mechanical_measurement_diagnostics (n=2), ends well inside the left margin, and the count annotations sit in the gap after each bar end.",
+    "legibility": "pass - both panels read at a glance at 1400x720: category labels and panel titles are 14-16 pt, four detection passes on the left and nine physics groups on the right, and every bar carries its count printed beside it.",
+    "table_form": "pass - counts by category; the left panel's four pass counts and the right panel's composition of the 21 flags across nine groups are read as relative magnitudes, which a table of the same numbers would not carry."
+  },
+  "rubric_lines": [
+    "RUBRIC legibility: pass - both panels read at a glance at 1400x720: category labels and panel titles are 14-16 pt, four detection passes on the left and nine physics groups on the right, and every bar carries its count printed beside it.",
+    "RUBRIC data_ink: pass - solid blue bars with thin axes; the ink is the categories, the counts and the scale, with no grid, shading or extra series.",
+    "RUBRIC decoration: pass - no grid, no gradient, no background fill and no marker or legend box; the top and right spines are hidden on both panels.",
+    "RUBRIC contrast: pass - near-black text on white; the #1f6fb4 bars measure roughly 5.3:1 against white, so bars and counts both clear the contrast of their background.",
+    "RUBRIC table_form: pass - counts by category; the left panel's four pass counts and the right panel's composition of the 21 flags across nine groups are read as relative magnitudes, which a table of the same numbers would not carry.",
+    "RUBRIC label_collision: pass - every tick label, axis label, panel title and count annotation sits inside the canvas and clear of its neighbours; the longest group label, mechanical_measurement_diagnostics (n=2), ends well inside the left margin, and the count annotations sit in the gap after each bar end."
+  ],
+  "status": "parsed",
+  "summary": "One rendered figure reviewed from its PNG (1400x720). All six rubric items pass. Two non-blocking findings: the right panel's title states the flag total as the literal 21 rather than deriving it, and the two panels share a 0-8 x-range over different denominators, which invites reading bar length across panels as a rate. No blocking finding. The 21 flags, the four pass counts (6/4/6/5) and all nine group sample sizes reconcile with grammar-reading-flags.json and grammar-reading-sample.json at the reviewed head.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T02:27:27.788264+00:00",
+  "total": null
+}
