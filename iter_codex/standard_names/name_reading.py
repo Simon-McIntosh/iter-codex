@@ -307,6 +307,69 @@ def _normalise(text: str) -> str:
     return re.sub(r"\s+", " ", str(text or "")).strip().lower()
 
 
+# Two facts about a record that its own wording hides, both drawn from the
+# failure shapes the hand reads found: a quantity noun the record's first
+# sentence carries and the name omits, and an equivalent-particle counting
+# convention the name does not state.
+_ABSENT_QUANTITY_NOUNS = frozenset({"current", "temperature", "throughput"})
+
+
+def _name_spaced(row: Mapping[str, Any]) -> str:
+    name = str(row.get("sn_id") or row.get("name") or "")
+    return re.sub(r"[_\-]+", " ", name).strip().lower()
+
+
+def _record_text(row: Mapping[str, Any]) -> str:
+    return _normalise(_text_of(row))
+
+
+def _absent_quantity_words(name: str, record: str) -> set[str]:
+    """Quantity nouns in the record's first sentence that the name omits."""
+    first = re.split(r"(?<=[.;])\s", record, maxsplit=1)[0]
+    words = set(re.findall(r"[a-z0-9]+", first))
+    return (words & _ABSENT_QUANTITY_NOUNS) - set(name.split())
+
+
+def mechanical_hints(row: Mapping[str, Any]) -> list[str]:
+    """Two shape-level observations for the model, not verdicts.
+
+    Each is a fact about the record that a reader can check and that the
+    definition's own wording tends to hide. They are shown as hints, so a
+    definition which borrows the name's word does not settle the reading.
+    """
+    name = _name_spaced(row)
+    record = _record_text(row)
+    hints: list[str] = []
+
+    absent = sorted(_absent_quantity_words(name, record))
+    if absent:
+        hints.append(
+            "The record's own quantity phrase names "
+            + ", ".join(f"'{word}'" for word in absent)
+            + ", which the name does not contain. Decide whether the omission "
+            "changes the number or only where or how the same quantity is "
+            "evaluated."
+        )
+
+    if "angle between" in record and "tilt" in name:
+        hints.append(
+            "The record measures the angle between two things, which is a "
+            "relative angle; 'tilt' names the orientation of one object, "
+            "which is a different angle."
+        )
+
+    if re.search(
+        r"count(?:ing|s)? each .{0,80}(?:nuclear charge|charge|equivalent)", record
+    ) or re.search(r"equivalent[- ]electron", record):
+        hints.append(
+            "The record counts equivalent electrons (each particle weighted by "
+            "its nuclear charge) or equivalent particles, while the name does "
+            "not say so."
+        )
+
+    return hints
+
+
 def _quoted_words(answer: NameModelAnswer) -> list[str]:
     values = [str(word) for word in answer.words]
     if not any(_normalise(word) for word in values) and _normalise(answer.quote):
@@ -390,6 +453,7 @@ def model_messages(
     if string_read is not None:
         for finding in string_read.findings:
             hints.append(f"- {finding.rule} {finding.verdict}: {finding.evidence}")
+    hints.extend(f"- shape: {hint}" for hint in mechanical_hints(row))
     user = _row_text(row)
     user += "\n\nMechanical rule-match hints (verify, do not trust):\n"
     user += "\n".join(hints) if hints else "none"
@@ -553,24 +617,31 @@ def build_model_read(
     *,
     ask: Ask | None = None,
     rules_version_value: str | None = None,
+    workers: int = 16,
 ) -> ModelReadResult:
     """Read every row (one live name each) with the model at one rules version."""
+    from concurrent.futures import ThreadPoolExecutor
+
     from iter_codex.standard_names.audits import build_rules_read
 
     version = rules_version_value or rules_version()
     string_read = build_rules_read(list(rows), version)
-    states: list[NameModelRead] = []
-    rejected: list[dict[str, Any]] = []
-    for row in sorted(rows, key=lambda item: str(item.get("sn_id") or "")):
+    ordered = sorted(rows, key=lambda item: str(item.get("sn_id") or ""))
+
+    def read(row):
         name = str(row.get("sn_id") or "")
         prior = string_read.state_for(name)
         if prior is None:
-            continue
-        read = read_name_with_model(row, prior, ask=ask, rules_version_value=version)
-        states.append(read)
-        if read.model_rejected:
-            rejected.append({"name": name, "reasons": list(read.model_rejected)})
+            return None
+        return read_name_with_model(row, prior, ask=ask, rules_version_value=version)
 
+    if workers > 1:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(read, ordered))
+    else:
+        results = [read(row) for row in ordered]
+
+    states = [state for state in results if state is not None]
     return ModelReadResult(
         live_names=len(states),
         rules_version=version,
