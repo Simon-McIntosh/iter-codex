@@ -22,9 +22,9 @@ STATES = ["unestablished", "established", "conflicting"]
 BEFORE = [225, 28, 6]
 AFTER = [227, 26, 6]
 COVERAGE = [
-    ("2UT8SH\nplant-wide", 3889),
-    ("9AZUQP\nnaming utility", 2326),
-    ("C67FEV\nSSEN and PPEN", 9193),
+    ("plant-wide\nconvention", 3889),
+    ("naming-utility\nworkbook", 2326),
+    ("electrical-network\nconvention", 9193),
     ("no convention", 19558),
 ]
 
