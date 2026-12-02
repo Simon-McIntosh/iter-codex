@@ -1,0 +1,49 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T03:29:37.564Z",
+  "dispatched_at": "2026-12-02T03:17:03Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html",
+      "line": 56,
+      "severity": "non-blocking",
+      "summary": "Prose says 18 names break more than one rule; the reading records 14 multi-rule names and 18 multi-finding names.",
+      "text": "catalog-reading.json holds 14 names with two distinct rules and four more carrying a second NR-1 finding, so 14 names break more than one rule while 18 carry more than one finding; the page's own name table at :114-411 shows only 14 rows with two rule labels, so the sentence contradicts both the committed JSON and the table under it."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html",
+      "line": 69,
+      "severity": "non-blocking",
+      "summary": "\"Every count below is the reading's\" is false for the live-names column, which is the graph join's 3150 against the reading's 3149.",
+      "text": "The summary table's live-names column counts names in the graph at the join (3150, including flux_expansion_factor_at_divertor_plate, which the reading never read) rather than the reading's 3149, so the blanket sentence overstates provenance of the first data column even though the two paragraphs above explain the difference."
+    }
+  ],
+  "items": {
+    "call_sites": "verified",
+    "diff": "verified",
+    "done_when": "verified",
+    "goal": "verified",
+    "manifest": "verified",
+    "write_paths": "verified"
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read the node's done_when against docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html:15-69 and :54-430; this commit makes the page's quantitative measure the catalog reading under names-follow-the-rules \u00a72 and supplies, for every group, the names that break a rule and the rules they break, which is the clause the review at 1c6a38d3a found unasserted and the repair was dispatched to meet.\nVERDICT done_when: the done_when's measure clause is \"the catalog reading of names-follow-the-rules \u00a72 supplies, for every group, the names that break a rule\"; measure-check.log records a run finding the replacement sentence present, 30 of 30 group rows matching the join, and 0 of 289 names missing, and measure-negative-control.log records the same check run on the page at 1c6a38d3a finding the replacement absent, 0 of 30 rows and 289 of 289 names missing -- the controls are readable and the gate measures the clause.\nVERDICT write_paths: read the declared pair against the commit: 620291650 touches only docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html, inside the declared evidence path; the other 10 paths in the run's full 0a221ff37..620291650070805229314002e9f75cbac7804f37 diff were delivered by commits already reviewed at 1c6a38d3a.\nVERDICT manifest: read; it reports complete, lists 8 commits, records the docs-only change with baseline_suite and after_suite not-run, and cites measure-check.log and measure-negative-control.log beside the per-group join and the page carries.\nVERDICT diff: read commit 620291650 against 1c6a38d3afebe15f598cd0350b38c941dab9c99f; it is one file, +426/-16, adding the replacement paragraph, the 30-row per-group summary, the 289-name table, the 10-name edge-case table, a corrected figure caption naming the sample, and a restated identity-word frequency.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html:15 states the catalog reading as the section's measure and :54-430 supplies every group's breaking names, answering the clause the node's done_when states.\nSCORE evidence: 17\nJUSTIFICATION evidence: measure-check.log:2-6 records 30 of 30 group rows and 0 of 289 names missing, its negative control records the absence at 1c6a38d3a, and every count in the table reconciles to the committed catalog-reading.json except the prose count at docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html:56.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git show 620291650 lists only docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html, one of the node's two declared write paths.\nSCORE durability: 14\nJUSTIFICATION durability: the only guard is check_measure.py in the run directory, which reddens if a group row or a breaking name leaves the page, but it is uncommitted so no repository test fails if the page regresses.\nSCORE fit: 19\nJUSTIFICATION fit: the added prose and tables follow the page's existing section form and kebab-case anchors at docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html:52, and carry no plan label or version suffix.\nSCORE reuse: 20\nJUSTIFICATION reuse: the commit adds no code and cites the committed catalog reading at docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html:53 rather than re-deriving it; a search over iter_codex/standard_names and docs/evidence found no other owner of a per-group rule reading.\nFINDING docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html:56 non-blocking: the sentence \"Eighteen of the 289 break more than one rule\" is not what the reading records -- catalog-reading.json holds 14 names breaking two distinct rules and four more carrying a second NR-1 finding, so 14 break more than one rule while 18 carry more than one finding, and the page's own name table at :114-411 shows only 14 rows with two rules.\nFINDING docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html:69 non-blocking: \"Every count below is the reading's\" is false for the table's live-names column, which is the graph join's count (3150, including flux_expansion_factor_at_divertor_plate, a name the reading never read) rather than the reading's 3149, even though the two paragraphs above explain the difference.",
+  "review_run_id": "r-20261202T031627933805-review-of-grammar-repair-rules-620291650070",
+  "reviewed_base_sha": "1c6a38d3afebe15f598cd0350b38c941dab9c99f",
+  "reviewed_head_sha": "620291650070805229314002e9f75cbac7804f37",
+  "reviewed_run_id": "r-20261122T184546390181-grammar-repair-rules",
+  "scores": {
+    "durability": 14,
+    "evidence": 17,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "summary": "Read the node's done_when, the declared write paths, the manifest and the one commit the run gained since it was reviewed (1c6a38d3af..6202916500) against the evidence page. The repair answers the blocking finding: the page now states the catalog reading as the section's measure and supplies every group's breaking names and rules, with a recorded gate and a negative control; two minor prose counts disagree with the committed JSON and the page's own table. Docs-only change; no production call sites.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T03:29:56.469998+00:00",
+  "total": 108
+}
