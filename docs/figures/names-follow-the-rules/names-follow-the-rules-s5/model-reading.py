@@ -1,4 +1,4 @@
-"""Draw the model reader's score against the three held-out sets.
+"""Draw the model reader's score against each held-out set.
 
 Reads the committed report so the figure cannot drift from it.
 
@@ -8,8 +8,8 @@ Reads the committed report so the figure cannot drift from it.
 Every row is a share correct, so one axis reads them together: agreement with
 the blind hand read, the real defects flagged, the not-defects left unflagged,
 and the ruled names given their recorded verdict. Each interval is Wilson's
-95% share interval on that set's own size; the hand sample is the only set
-large enough for the interval to be narrow.
+95% share interval on that set's own size. The hand row is drawn only when the
+report carries a sample agreement; a report with no comparison has no such row.
 """
 
 from __future__ import annotations
@@ -53,28 +53,35 @@ def scores(report: dict) -> list[tuple[str, int, int]]:
     not_defects = [item for item in controls if item["expected"] == "conforms"]
     defects = [item for item in controls if item["expected"] == "breaks_a_rule"]
     ruled = report.get("ruled_verdicts") or []
-    return [
-        (
-            "hand-sample agreement",
-            int(sample.get("agreement") or 0),
-            int(sample.get("total") or 0),
-        ),
-        (
-            "real defects flagged",
-            sum(1 for item in defects if item["met"]),
-            len(defects),
-        ),
-        (
-            "not-defects unflagged",
-            sum(1 for item in not_defects if item["reader"] == "conforms"),
-            len(not_defects),
-        ),
-        (
-            "ruled verdicts met",
-            sum(1 for item in ruled if item["met"]),
-            len(ruled),
-        ),
-    ]
+    rows: list[tuple[str, int, int]] = []
+    if sample.get("total"):
+        rows.append(
+            (
+                "hand-sample agreement",
+                int(sample.get("agreement") or 0),
+                int(sample["total"]),
+            )
+        )
+    rows.extend(
+        [
+            (
+                "real defects flagged",
+                sum(1 for item in defects if item["met"]),
+                len(defects),
+            ),
+            (
+                "not-defects unflagged",
+                sum(1 for item in not_defects if item["reader"] == "conforms"),
+                len(not_defects),
+            ),
+            (
+                "ruled verdicts met",
+                sum(1 for item in ruled if item["met"]),
+                len(ruled),
+            ),
+        ]
+    )
+    return rows
 
 
 def draw(report: dict):

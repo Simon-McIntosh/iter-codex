@@ -293,7 +293,7 @@ def species_clause(rows: list[dict], states) -> dict:
 def build(
     rows: list[dict],
     seed: int,
-    hand: dict[str, dict],
+    hand: dict[str, dict] | None,
     hand_read: dict | None,
     suite: dict | None,
     workers: int = 16,
@@ -305,33 +305,34 @@ def build(
     )
     population = sorted(str(row["sn_id"]) for row in rows)
     by_name = {state.sn_id: state for state in result.states}
-    drawn = HELPERS.draw_names(population, seed, SAMPLE_SIZE)
-    missing = [name for name in drawn if name not in hand]
-    if missing:
-        raise SystemExit(
-            f"the hand read misses {len(missing)} drawn names: {missing[:5]}"
-        )
+    drawn = HELPERS.draw_names(population, seed, SAMPLE_SIZE) if hand else []
 
     sample_rows: list[dict] = []
     agree = 0
-    for name in sorted(drawn):
-        hand_row = hand[name]
-        state = by_name[name]
-        same = hand_verdict(hand_row) == state.result
-        agree += 1 if same else 0
-        sample_rows.append(
-            {
-                "name": name,
-                "coordinator": hand_verdict(hand_row),
-                "coordinator_rule": hand_rule(hand_row),
-                "coordinator_reason": hand_reason(hand_row),
-                "reader": state.result,
-                "reader_rules": [state.rule] if state.rule else [],
-                "reader_words": list(state.words),
-                "reader_evidence": state.evidence,
-                "agree": same,
-            }
-        )
+    if hand:
+        missing = [name for name in drawn if name not in hand]
+        if missing:
+            raise SystemExit(
+                f"the hand read misses {len(missing)} drawn names: {missing[:5]}"
+            )
+        for name in sorted(drawn):
+            hand_row = hand[name]
+            state = by_name[name]
+            same = hand_verdict(hand_row) == state.result
+            agree += 1 if same else 0
+            sample_rows.append(
+                {
+                    "name": name,
+                    "coordinator": hand_verdict(hand_row),
+                    "coordinator_rule": hand_rule(hand_row),
+                    "coordinator_reason": hand_reason(hand_row),
+                    "reader": state.result,
+                    "reader_rules": [state.rule] if state.rule else [],
+                    "reader_words": list(state.words),
+                    "reader_evidence": state.evidence,
+                    "agree": same,
+                }
+            )
 
     packet = load_packet()
     existing = set(population) | set(packet)
@@ -365,22 +366,47 @@ def build(
         "every_name": [state_view(state, excerpt=True) for state in result.states],
         "controls": controls,
         "ruled_verdicts": ruled,
-        "hand_sample": {
-            "seed": seed,
-            "size": len(drawn),
-            "drawn_previous_seed": 20261130,
-            "drawn_sha256": hashlib.sha256(
-                ("\n".join(sorted(drawn))).encode()
-            ).hexdigest(),
-            "read_before_reader": True,
-            "read_by": (hand_read or {}).get("reader"),
-            "hand_commit": (hand_read or {}).get("commit"),
-            "drawn_previous_version": previous_version,
-            "agreement": agree,
-            "total": len(drawn),
-            "agreement_fraction": round(agree / len(drawn), 4),
-            "wilson_95": HELPERS.wilson(agree, len(drawn)),
-            "rows": sample_rows,
+        "hand_sample": (
+            {
+                "seed": seed,
+                "size": len(drawn),
+                "drawn_previous_seed": 20261130,
+                "drawn_sha256": hashlib.sha256(
+                    ("\n".join(sorted(drawn))).encode()
+                ).hexdigest(),
+                "read_before_reader": True,
+                "read_by": (hand_read or {}).get("reader"),
+                "hand_commit": (hand_read or {}).get("commit"),
+                "drawn_previous_version": previous_version,
+                "agreement": agree,
+                "total": len(drawn),
+                "epoch": {
+                    "hand_rules_version": (hand_read or {}).get("rules_version"),
+                    "reader_rules_version": version,
+                    "rulings_after_the_draw": [
+                        entry
+                        for entry in HELPERS.rulings()
+                        if entry.get("date") == "2026-12-02"
+                    ],
+                    "sample_names_re_read": [
+                        name for name in EPOCH_AFFECTED if name in set(drawn)
+                    ],
+                },
+                "rows": sample_rows,
+            }
+            if hand
+            else None
+        ),
+        "record_correction": {
+            "sample_seed": 20261202,
+            "state": "diagnostic_only",
+            "statement": (
+                "The seed-20261202 hand sample was inspected before commit "
+                "a07d8e7f9, whose message said no comparison had been made. "
+                "Its reported 90 of 100 agreement is therefore not a measure of "
+                "the reader on unseen names and is reported as diagnostic only. "
+                "No sample verdict comparison was opened this round."
+            ),
         },
         "epoch": {
             "hand_rules_version": (hand_read or {}).get("rules_version"),
@@ -434,16 +460,19 @@ def check(document: dict) -> list[str]:
             )
     sample = document.get("hand_sample") or {}
     rows = sample.get("rows") or []
-    if len(rows) != sample.get("size"):
-        problems.append("the hand sample rows do not match its size")
-    if sum(1 for row in rows if row.get("agree")) != sample.get("agreement"):
-        problems.append("the agreement count does not match the sample rows")
-    total = sample.get("total") or 1
-    if sample.get("agreement_fraction") != round(sample.get("agreement", 0) / total, 4):
-        problems.append("the agreement fraction does not match the counts")
-    expected_interval = HELPERS.wilson(sample.get("agreement", 0), total)
-    if sample.get("wilson_95") != expected_interval:
-        problems.append("the Wilson interval does not re-derive")
+    if sample:
+        if len(rows) != sample.get("size"):
+            problems.append("the hand sample rows do not match its size")
+        if sum(1 for row in rows if row.get("agree")) != sample.get("agreement"):
+            problems.append("the agreement count does not match the sample rows")
+        total = sample.get("total") or 1
+        if sample.get("agreement_fraction") != round(
+            sample.get("agreement", 0) / total, 4
+        ):
+            problems.append("the agreement fraction does not match the counts")
+        expected_interval = HELPERS.wilson(sample.get("agreement", 0), total)
+        if sample.get("wilson_95") and sample.get("wilson_95") != expected_interval:
+            problems.append("the Wilson interval does not re-derive")
     controls = document.get("controls") or []
     real = [item for item in controls if item["expected"] == RESULT_BREAKS]
     hits = sum(1 for item in real if item["met"])
@@ -473,12 +502,18 @@ def check(document: dict) -> list[str]:
         )
     if document.get("graph_write"):
         problems.append("the report claims a graph write")
+    correction = document.get("record_correction") or {}
+    if correction.get("state") != "diagnostic_only":
+        problems.append("the report does not correct the earlier sample record")
+    if correction and "a07d8e7f9" not in str(correction.get("statement") or ""):
+        problems.append("the record correction does not name the commit")
     return problems
 
 
 def epoch_paragraph(document: dict) -> str:
     """Say which rulings postdate the draw and which sample rows they touch."""
-    epoch = document.get("epoch") or {}
+    sample = document.get("hand_sample") or {}
+    epoch = sample.get("epoch") or {}
     names = epoch.get("sample_names_re_read") or []
     if not names:
         return ""
@@ -504,7 +539,7 @@ def render_html(document: dict) -> str:
     table = HELPERS._table
     counts = document["counts_by_result"]
     population = document["population"]["live_names"]
-    sample = document["hand_sample"]
+    sample = document.get("hand_sample")
     version = document["rules_version"]
     parts: list[str] = []
 
@@ -518,7 +553,9 @@ def render_html(document: dict) -> str:
         "<code>names-follow-the-rules</code> \u00a75 \u00b7 rules file at "
         f"version <code>{esc(version)}</code> \u00b7 {population} live names "
         "read with their unit, definition, documentation and DD source "
-        f"descriptions \u00b7 hand sample seed {sample['seed']} \u00b7 spend "
+        f"descriptions \u00b7 "
+        + (f"hand sample seed {sample['seed']} (diagnostic)" if sample else "")
+        + f"spend "
         f"USD {document['spend']['usd']:.2f} of a USD "
         f"{document['spend']['ceiling_usd']:.0f} ceiling \u00b7 no graph "
         "write.</p>\n"
@@ -548,11 +585,13 @@ def render_html(document: dict) -> str:
         '    <figure id="nftr-catalog-model-reading-figure">\n'
         '      <img src="/imas-codex/figures/names-follow-the-rules/'
         'names-follow-the-rules-s5/model-reading.svg" alt="The reader\'s share correct '
-        'on the blind hand sample and on each held-out control set, with Wilson '
+        "on the blind hand sample and on each held-out control set, with Wilson "
         '95% intervals.">\n'
         "      <figcaption>\n"
         "        The reader's score on each set it was measured against, as a "
-        "share correct: agreement with the blind hand read, the real defects "
+        "share correct: "
+        + ("agreement with the blind hand read, " if sample else "")
+        + "the real defects "
         "flagged, the narrowed cases it leaves unflagged, and the names carrying "
         "a lead ruling given that verdict. The line is Wilson's 95% interval on "
         "that set's own size. Drawn by\n"
@@ -618,6 +657,15 @@ def render_html(document: dict) -> str:
         + "  </section>\n"
     )
 
+    correction = document.get("record_correction") or {}
+    if correction:
+        parts.append(
+            '  <section id="nftr-catalog-model-reading-correction">\n'
+            "    <h2>A corrected record</h2>\n"
+            f"    <p>{esc(correction.get('statement') or '')}</p>\n"
+            "  </section>\n"
+        )
+
     disagreement_rows = [
         row(
             [
@@ -630,38 +678,39 @@ def render_html(document: dict) -> str:
                 esc(item.get("reader_evidence") or "--"),
             ]
         )
-        for item in sample["rows"]
+        for item in (sample["rows"] if sample else [])
         if not item["agree"]
     ]
-    interval = sample["wilson_95"]
-    parts.append(
-        '  <section id="nftr-catalog-model-reading-hand">\n'
-        "    <h2>The blind hand read</h2>\n"
-        + f"    <p>The reading session agrees with the reader on "
-        f"<strong>{sample['agreement']} of {sample['total']}</strong> names "
-        f"({100.0 * sample['agreement_fraction']:.0f}%), Wilson 95% interval "
-        f"[{interval[0]:.3f}, {interval[1]:.3f}]. The sample was drawn at seed "
-        f"{sample['seed']}, which neither earlier hand read used, and was read "
-        f"and committed by {esc(sample.get('read_by') or 'unknown')} at "
-        f"{esc(sample.get('hand_commit') or 'an unstated revision')} before any "
-        "reader verdict on these names was opened.</p>\n"
-        + epoch_paragraph(document)
-        + "\n"
-        + table(
-            [
-                "Name",
-                "Hand read",
-                "Hand rule",
-                "Hand reason",
-                "Reader",
-                "Reader rules",
-                "Reader reading",
-            ],
-            disagreement_rows,
-            "nftr-catalog-model-reading-disagreements-table",
+    interval = sample["wilson_95"] if sample else (0.0, 0.0)
+    if sample:
+        parts.append(
+            '  <section id="nftr-catalog-model-reading-hand">\n'
+            "    <h2>The blind hand read</h2>\n"
+            + f"    <p>The reading session agrees with the reader on "
+            f"<strong>{sample['agreement']} of {sample['total']}</strong> names "
+            f"({100.0 * sample['agreement_fraction']:.0f}%), Wilson 95% interval "
+            f"[{interval[0]:.3f}, {interval[1]:.3f}]. The sample was drawn at seed "
+            f"{sample['seed']}, which neither earlier hand read used, and was read "
+            f"and committed by {esc(sample.get('read_by') or 'unknown')} at "
+            f"{esc(sample.get('hand_commit') or 'an unstated revision')} before any "
+            "reader verdict on these names was opened.</p>\n"
+            + epoch_paragraph(document)
+            + "\n"
+            + table(
+                [
+                    "Name",
+                    "Hand read",
+                    "Hand rule",
+                    "Hand reason",
+                    "Reader",
+                    "Reader rules",
+                    "Reader reading",
+                ],
+                disagreement_rows,
+                "nftr-catalog-model-reading-disagreements-table",
+            )
+            + "  </section>\n"
         )
-        + "  </section>\n"
-    )
 
     control_rows = [
         row(
@@ -726,8 +775,11 @@ def render_html(document: dict) -> str:
         f"    <p>The charge-class side is measured over the population: "
         f"{clause_count} live names count ions and neutrals together in their "
         f"definition, and {len(clause_names)} of them the reader flags"
-        + (": " + ", ".join(f"<code>{esc(name)}</code>" for name in clause_names)
-           if clause_names else "")
+        + (
+            ": " + ", ".join(f"<code>{esc(name)}</code>" for name in clause_names)
+            if clause_names
+            else ""
+        )
         + ".</p>\n"
         + table(
             ["Name", "Catalog", "Ruled verdict", "Reader", "Rules", "Meets"],
@@ -820,9 +872,14 @@ def main(argv: list[str] | None = None) -> int:
             f"OK: {document['population']['live_names']} names at rules "
             f"{document['rules_version']}, "
             f"{document['counts_by_result'][RESULT_BREAKS]} breaks, "
-            f"{document['counts_by_result'][RESULT_EDGE]} edge cases, hand "
-            f"agreement {document['hand_sample']['agreement']}/"
-            f"{document['hand_sample']['total']}"
+            f"{document['counts_by_result'][RESULT_EDGE]} edge cases, "
+            + (
+                "hand agreement "
+                f"{document['hand_sample']['agreement']}/"
+                f"{document['hand_sample']['total']}"
+                if document.get("hand_sample")
+                else "no sample comparison"
+            )
         )
         return 0
 
@@ -843,28 +900,30 @@ def main(argv: list[str] | None = None) -> int:
         print(f"drew {len(names)} names at seed {args.seed} into {args.draw}")
         return 0
 
-    if not args.hand:
-        raise SystemExit("--hand is required when generating a report")
-    hand_doc = json.loads(args.hand.read_text(encoding="utf-8"))
-    hand_rows = hand_doc.get("rows") or []
-    if not hand_doc.get("reader") or not hand_rows:
-        raise SystemExit("--hand must name the reader and carry a rows array")
-    hand = {}
-    for item in hand_rows:
-        verdict = hand_verdict(item)
-        if not verdict:
-            raise SystemExit(f"the hand read gives no verdict for {item.get('name')}")
-        hand[item["name"]] = {
-            "verdict": verdict,
-            "rule": hand_rule(item),
-            "reason": hand_reason(item),
-        }
+    hand: dict[str, dict] = {}
+    hand_doc: dict | None = None
+    if args.hand:
+        hand_doc = json.loads(args.hand.read_text(encoding="utf-8"))
+        hand_rows = hand_doc.get("rows") or []
+        if not hand_doc.get("reader") or not hand_rows:
+            raise SystemExit("--hand must name the reader and carry a rows array")
+        for item in hand_rows:
+            verdict = hand_verdict(item)
+            if not verdict:
+                raise SystemExit(
+                    f"the hand read gives no verdict for {item.get('name')}"
+                )
+            hand[item["name"]] = {
+                "verdict": verdict,
+                "rule": hand_rule(item),
+                "reason": hand_reason(item),
+            }
     suite = HELPERS.load_suite(args.suite) if args.suite else None
     document = build(
         rows,
         args.seed,
-        hand,
-        {**hand_doc, "commit": args.hand_commit},
+        hand or None,
+        {**(hand_doc or {}), "commit": args.hand_commit} if hand_doc else None,
         suite,
         workers=args.workers,
         checkpoint=args.checkpoint,
@@ -877,9 +936,14 @@ def main(argv: list[str] | None = None) -> int:
         f"read {document['population']['live_names']} names at rules "
         f"{document['rules_version']}: "
         f"{document['counts_by_result'][RESULT_BREAKS]} break, "
-        f"{document['counts_by_result'][RESULT_EDGE]} edge, hand agreement "
-        f"{document['hand_sample']['agreement']}/"
-        f"{document['hand_sample']['total']}"
+        f"{document['counts_by_result'][RESULT_EDGE]} edge, "
+        + (
+            "hand agreement "
+            f"{document['hand_sample']['agreement']}/"
+            f"{document['hand_sample']['total']}"
+            if document.get("hand_sample")
+            else "no sample comparison"
+        )
     )
     return 0
 
