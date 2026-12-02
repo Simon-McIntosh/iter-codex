@@ -350,7 +350,7 @@ uv run iter-codex sn run --focus summary/local/divertor_plate/flux_expansion/val
 <tr><td>generated name</td><td><code>flux_expansion_factor_at_divertor_plate</code></td></tr>
 <tr><td>name stage</td><td><code>accepted</code>, <code>validation_status: valid</code>, no diagnostics</td></tr>
 <tr><td>name review</td><td>0.953 overall from <code>typesafe/jev-1.14</code> — completeness 16.16, convention 18.55, grammar 16.50, semantic 18.30 — resolved <code>jev_cascade_accept</code></td></tr>
-<tr><td>documentation</td><td><code>drafted</code>, docs review 0.943, with one recorded docs finding (the definition does not yet pin which expansion convention it means)</td></tr>
+<tr><td>documentation</td><td><code>drafted</code>, docs review 0.940 from <code>typesafe/jev-1.14</code>, with one recorded docs finding (the definition does not yet pin which expansion convention it means)</td></tr>
 </tbody>
 </table>
 <p>The name is refused by the grammar the proposal was made on and accepted by
@@ -360,11 +360,20 @@ strict parsing decomposes it exactly as the addition intended: base
 <code>divertor_plate</code> under relation <code>at</code> and type
 <code>position</code>. The name is therefore the evidence that the pipeline's
 composer reads the resynced grammar rather than a stale label.</p>
+<p>The name review is not a bare pass. The reviewer raised one check at 0.57
+probability — that <code>at_divertor_plate</code> indexes a position rather
+than naming a quantity — and the check is not a veto, so the cascade accepted
+at 0.788 acceptance probability. The point is recorded because the same check
+would become decisive if the locus were an ordered sample position rather than
+the plate itself.</p>
 <p>The source was chosen because it had never produced a live accepted name:
 the two existing flux-expansion sources had already been named
 (<code>ratio_of_poloidal_magnetic_field_…</code> and the older
 <code>factor_at_limiter</code>), and a gap-only focus run names only what lacks
-one. The run cost $0.19.</p>
+one. The run spent $0.28 of the $3 cap. The name was composed, reviewed and
+accepted inside the run; its documentation review was still looping when the
+bounded process ended, leaving the documentation drafted and scored, which is
+its recorded state below and not a claim that the loop converged.</p>
 
 <h2 id="grammar-repair-rules-outside">What this node does not do</h2>
 <p>The release, this repository's pin and the lead's ruling were carried out
