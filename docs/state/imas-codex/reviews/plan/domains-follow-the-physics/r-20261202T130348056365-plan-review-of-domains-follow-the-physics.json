@@ -1,0 +1,52 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-02T13:13:36.198Z",
+  "dispatched_at": "2026-12-02T13:04:31Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/domains-follow-the-physics.html:90",
+      "id": "reasoning-1",
+      "reason": "without requiring the rerun to record a distinguishable mechanism value (or restating the arithmetic as \"the rerun's assignments are accounted under exactly one mechanism value\"), a correct rerun fails the clause, and the node must either report blocked or introduce a mechanism value the plan does not ask for.",
+      "text": "the reworded read-back requires \"the rerun's mechanism bucket holds exactly the rerun set\" and \"every other bucket keeps its \u00a72 count less the paths the rerun took from it\", but \u00a73 sends the rerun through the DD build's existing domain step, whose write path records one of \u00a72's own mechanism values (`inherited_from_parent`, `llm_classified`, `deterministic_override`, `jev_tree` \u2014 `iter_codex/graph/dd_domain_classifier.py:479,543,854,864,1193`), so a rerun path joins an existing bucket, which then both loses the paths the rerun took and gains the rerun's assignments to it and cannot equal its \u00a72 count less what it lost; only a mechanism value distinct from every \u00a72 value makes the clause hold as written, and \u00a73 never requires one.",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/domains-follow-the-physics.html:84",
+      "id": "reasoning-2",
+      "reason": "the plan's done-when commits a node to adding a CLI option to the domain step, whereas the endpoint (the build's own classifier and writer, narrowed to a path set, with no second writer) can be met by threading a path set through the existing query, so the plan fixes one interface where the node reading the code should choose the narrower reuse.",
+      "text": "the done-when fixes the interface rather than the endpoint: \"The rerun is a command of the DD build's command-line interface, run with an option that narrows it to that set. If the build had no such option, the option is added to the existing domain step\", naming a code path and the interface to extend, where the section already states the endpoint it needs (one classifier and one writer for domains, restricted to a named path set) and the step presently narrows only by IDS (`iter_codex/graph/dd_domain_classifier.py:1536`).",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "a1cf4bdf7dcd9c6131e4a6a5e12a08b510fe5307",
+  "plan_fingerprint": "08a3ecf49df92acab6ad3c6994a336b92f969418c76e2f12dc62277869525b89",
+  "plan_slug": "domains-follow-the-physics",
+  "plan_version": 28,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261202T130348056365-plan-review-of-domains-follow-the-physics",
+  "reviewed_blob_sha": "5884e0580aa9d8737ac0bed2983e15476516e91b",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the counts \u00a73 cites resolve against \u00a72's committed data (5,984 + 1,959 = 7,943 removed-value paths, 5,177 with no recorded mechanism, six buckets summing to 53,705), and the gate's evidence text is prose that the docs surface renders as a span (`gateEvidenceIsReference` returns false on text containing whitespace, `reckon/docs/ui/plan.jsx:152-188`), so it is not an unresolved link.",
+    "done_when": "pass \u2014 s3 declares a planted control on a disposable graph (a path carrying a removed value is reassigned, a path carrying an unchanged domain keeps it) and a test that a path outside the narrowed set is untouched, and every read-back in it is a countable measure.",
+    "evidence_paths": "pass \u2014 s3 commits its counts, control log and sample at `docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html` and `.json`, the same durable fragment directory \u00a72 wrote to.",
+    "naming": "pass \u2014 \u00a73's text carries no plan label, ticket number or version tag into code or the evidence paths it names, and the values it works in (`core_plasma_physics`, `computational_workflow`, the ruled vocabulary) are domain vocabulary, not stage identifiers.",
+    "reasoning": "a finding \u2014 the reworded read-back at line 90 assumes a rerun mechanism bucket that the section's own write path never creates, and the done-when at line 84 fixes an interface rather than the endpoint.",
+    "single_goal": "pass \u2014 s3 delivers one rerun of the domain step with its read-before/read-after and its evidence; the narrowing, the test and the planted control are parts of that one deliverable.",
+    "wiring": "pass \u2014 s3 waits on s1 and s2 (both landed) and s4 waits on s1 and s3, so the plan's two exclusive graph writers run in sequence, and the closed gate `g-dftp-rerun-ruling` names s3 as its gated section with its measure, status and evidence agreeing; its required-evidence field still reads `domains-follow-the-physics#s2` (the recommendation the ruling acts on), which the earlier wiring finding named and this review does not re-raise."
+  },
+  "section_digests": {
+    "_document": "ffe52d49d58a7b3887f7612fe6012e11fdc3441ab932d70bd5fd510ca49c7c37",
+    "s1": "ca56c77720556e7bb6886062a2e5f89140d41d5567f5e50fbdcc9d9eee35046e",
+    "s2": "def827d137598139dd452de42919dcf164d2ef98c420bbd3b97a3c82d36bdece",
+    "s3": "4e81844b35153c3ff05dd5a52192f8f96015ab300a0b6607cf1f0a0559e5a76e",
+    "s4": "5f9674cc06cd70d739206997d85e55be10703437954751d53acfce14aa5ba05c"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T13:12:48.641372+00:00",
+  "total": null
+}
