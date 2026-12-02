@@ -1,0 +1,757 @@
+"""Read every live standard name with a model against the naming rules.
+
+The evidence driver for the model reading. It reads every live standard name
+with the model seat registered for this stage, over the record each name
+carries (unit, definition, documentation and DD source descriptions), keeps
+the string reader as a pre-filter whose exact findings stand when the model
+does not see them, and scores the reader against the 33 held-out incumbents and
+against a blind 100-name sample the coordinating session reads by hand before
+the reader opens a verdict on it.
+
+The sample is drawn by a seed neither earlier hand read used, and this driver
+draws it first, publishing only names and their catalog text:
+
+    uv run python docs/evidence/fragments/names-follow-the-rules/catalog-model-reading.py \
+        --rows live-names.jsonl --seed 20261202 \
+        --draw catalog-model-reading-sample.json
+
+The coordinating session reads that file by hand and commits its read, then:
+
+    uv run python docs/evidence/fragments/names-follow-the-rules/catalog-model-reading.py \
+        --rows live-names.jsonl --seed 20261202 \
+        --hand catalog-model-reading-hand-read.json --hand-commit <sha> \
+        --json catalog-model-reading.json --html catalog-model-reading.html
+
+    # re-derive every count from the report and refuse on a mismatch
+    uv run python docs/evidence/fragments/names-follow-the-rules/catalog-model-reading.py \
+        --check catalog-model-reading.json
+
+``--rows`` is the snapshot written to the reader's run directory rather than
+the repository, because it carries every definition at full length.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from iter_codex.standard_names.audits import (  # noqa: E402
+    NAMING_RULES,
+    RESULT_BREAKS,
+    RESULT_CONFORMS,
+    RESULT_EDGE,
+    RULE_TITLES,
+    read_name_against_rules,
+)
+from iter_codex.standard_names.name_reading import (  # noqa: E402
+    build_model_read,
+    rules_version,
+)
+
+SEED = 20261202
+SAMPLE_SIZE = 100
+CEILING_USD = 10.0
+FRAGMENTS = REPO_ROOT / "docs/evidence/fragments"
+PACKET = FRAGMENTS / "sn-case-file-generation/benchmark-second-round-packet.jsonl"
+INCUMBENTS = (
+    FRAGMENTS / "sn-case-file-generation/incumbent-failures-under-codified-rules.json"
+)
+PRIOR_READING = FRAGMENTS / "names-follow-the-rules/catalog-rereading.json"
+PRIOR_DRIVER = FRAGMENTS / "names-follow-the-rules/catalog-rereading.py"
+
+RULED_BREAKING = (
+    "minimum_gas_flow",
+    "maximum_gas_flow",
+    "radial_coordinate_at_inboard_midplane",
+    "radial_coordinate_at_outboard_midplane",
+    "beryllium_density",
+    "nitrogen_density_at_divertor_target",
+    "minor_length_of_antenna_strap",
+    "minor_length_of_conductor_cross_section",
+    "minor_length_of_iron_core_segment",
+    "minor_length_of_passive_loop_element",
+)
+
+RULED_CONFORMING = (
+    "gas_flow_due_to_pumping",
+    "total_gas_flow_due_to_pumping",
+    "gas_flow_of_valve",
+    "accumulated_deuterium_equivalent_electron_count_due_to_gas_injection",
+)
+
+
+def _helpers():
+    """The earlier reading's helpers: its draw, its interval and its tables."""
+    spec = importlib.util.spec_from_file_location("nftr_rereading", PRIOR_DRIVER)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+HELPERS = _helpers()
+
+
+def load_rows(path: Path) -> list[dict]:
+    return [
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+
+
+def load_packet() -> dict[str, dict]:
+    return {
+        row["name"]: row
+        for row in (
+            json.loads(line)
+            for line in PACKET.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        )
+    }
+
+
+def row_from_packet(name: str, packet: dict[str, dict]) -> dict:
+    source = packet[name]
+    return {
+        "sn_id": name,
+        "description": source.get("definition") or "",
+        "documentation": source.get("documentation") or "",
+        "unit": source.get("unit"),
+        "source_descriptions": list(source.get("source_descriptions") or ()),
+    }
+
+
+def read_extra(name: str, packet: dict[str, dict], existing: set[str], version: str):
+    """Read a control or ruled name that is not in the live population."""
+    row = row_from_packet(name, packet)
+    prior = read_name_against_rules(
+        name,
+        description=row["description"],
+        documentation=row["documentation"],
+        unit=row["unit"],
+        source_descriptions=row["source_descriptions"],
+        existing_names=sorted(existing),
+        rules_version=version,
+    )
+    from iter_codex.standard_names.name_reading import read_name_with_model
+
+    return read_name_with_model(row, prior, rules_version_value=version)
+
+
+def state_view(state) -> dict:
+    rules = [state.rule] if state.rule else []
+    return {
+        "name": state.sn_id,
+        "result": state.result,
+        "rule": state.rule,
+        "rules": rules,
+        "words": list(state.words),
+        "evidence": state.evidence,
+    }
+
+
+def control_rows(
+    by_name: dict, packet: dict[str, dict], existing: set[str], version: str
+) -> list[dict]:
+    case = json.loads(INCUMBENTS.read_text(encoding="utf-8"))
+    out: list[dict] = []
+    pairs = (
+        (RESULT_BREAKS, "real_defects"),
+        (RESULT_CONFORMS, "not_defects_under_the_rules"),
+    )
+    for expected, key in pairs:
+        for entry in case[key]:
+            name = entry["member"]
+            state = by_name.get(name)
+            if state is None:
+                read = read_extra(name, packet, existing, version)
+                verdict = read.result
+                rules = [read.rule] if read.rule else []
+                live = False
+            else:
+                verdict = state.result
+                rules = [state.rule] if state.rule else []
+                live = True
+            out.append(
+                {
+                    "name": name,
+                    "live": live,
+                    "expected": expected,
+                    "reader": verdict,
+                    "reader_rules": rules,
+                    "met": verdict == expected,
+                }
+            )
+    return out
+
+
+def ruled_rows(
+    by_name: dict, packet: dict[str, dict], existing: set[str], version: str
+) -> list[dict]:
+    out: list[dict] = []
+    pairs = (
+        (RESULT_BREAKS, RULED_BREAKING),
+        (RESULT_CONFORMS, RULED_CONFORMING),
+    )
+    for expected, names in pairs:
+        for name in names:
+            state = by_name.get(name)
+            if state is None:
+                read = read_extra(name, packet, existing, version)
+                verdict = read.result
+                rules = [read.rule] if read.rule else []
+                live = False
+            else:
+                verdict = state.result
+                rules = [state.rule] if state.rule else []
+                live = True
+            out.append(
+                {
+                    "name": name,
+                    "live": live,
+                    "expected": expected,
+                    "reader": verdict,
+                    "reader_rules": rules,
+                    "met": verdict == expected,
+                }
+            )
+    return out
+
+
+def hand_verdict(row: dict) -> str:
+    return str(row.get("hand") or row.get("verdict") or row.get("coordinator") or "")
+
+
+def hand_rule(row: dict) -> str | None:
+    value = row.get("hand_rule") or row.get("rule")
+    return str(value) if value else None
+
+
+def hand_reason(row: dict) -> str | None:
+    value = row.get("reason") or row.get("coordinator_reason")
+    return str(value) if value else None
+
+
+def build(
+    rows: list[dict],
+    seed: int,
+    hand: dict[str, dict],
+    hand_read: dict | None,
+    suite: dict | None,
+    workers: int = 16,
+) -> dict:
+    version = rules_version()
+    result = build_model_read(rows, rules_version_value=version, workers=workers)
+    population = sorted(str(row["sn_id"]) for row in rows)
+    by_name = {state.sn_id: state for state in result.states}
+    drawn = HELPERS.draw_names(population, seed, SAMPLE_SIZE)
+    missing = [name for name in drawn if name not in hand]
+    if missing:
+        raise SystemExit(
+            f"the hand read misses {len(missing)} drawn names: {missing[:5]}"
+        )
+
+    sample_rows: list[dict] = []
+    agree = 0
+    for name in sorted(drawn):
+        hand_row = hand[name]
+        state = by_name[name]
+        same = hand_verdict(hand_row) == state.result
+        agree += 1 if same else 0
+        sample_rows.append(
+            {
+                "name": name,
+                "coordinator": hand_verdict(hand_row),
+                "coordinator_rule": hand_rule(hand_row),
+                "coordinator_reason": hand_reason(hand_row),
+                "reader": state.result,
+                "reader_rules": [state.rule] if state.rule else [],
+                "reader_words": list(state.words),
+                "reader_evidence": state.evidence,
+                "agree": same,
+            }
+        )
+
+    packet = load_packet()
+    existing = set(population) | set(packet)
+    controls = control_rows(by_name, packet, existing, version)
+    ruled = ruled_rows(by_name, packet, existing, version)
+
+    previous_version = None
+    if PRIOR_READING.exists():
+        prior_document = json.loads(PRIOR_READING.read_text(encoding="utf-8"))
+        previous_version = prior_document.get("rules_version")
+
+    return {
+        "node": "nftr-catalog-model-reading",
+        "reader": "string rules pre-filter plus a model read of every name",
+        "rules_version": version,
+        "seed": seed,
+        "population": {
+            "live_names": result.live_names,
+            "digest_sha256": hashlib.sha256(
+                ("\n".join(population)).encode()
+            ).hexdigest(),
+            "source": "StandardName.name_stage in accepted/reviewed/drafted/pending",
+        },
+        "rulings": HELPERS.rulings(),
+        "counts_by_result": result.counts_by_result(),
+        "counts_by_rule": result.counts_by_rule(),
+        "rules": [{"id": rule, "title": RULE_TITLES[rule]} for rule in NAMING_RULES],
+        "breaks": [state_view(state) for state in result.breaking],
+        "edge_cases": [state_view(state) for state in result.edge_cases],
+        "every_name": [state_view(state) for state in result.states],
+        "controls": controls,
+        "ruled_verdicts": ruled,
+        "hand_sample": {
+            "seed": seed,
+            "size": len(drawn),
+            "drawn_previous_seed": 20261130,
+            "drawn_sha256": hashlib.sha256(
+                ("\n".join(sorted(drawn))).encode()
+            ).hexdigest(),
+            "read_before_reader": True,
+            "read_by": (hand_read or {}).get("reader"),
+            "hand_commit": (hand_read or {}).get("commit"),
+            "drawn_previous_version": previous_version,
+            "agreement": agree,
+            "total": len(drawn),
+            "agreement_fraction": round(agree / len(drawn), 4),
+            "wilson_95": HELPERS.wilson(agree, len(drawn)),
+            "rows": sample_rows,
+        },
+        "previous": {
+            "source": "catalog-rereading.json",
+            "rules_version": previous_version,
+        },
+        "suite": suite,
+        "spend": {
+            "usd": round(result.usd, 4),
+            "ceiling_usd": CEILING_USD,
+            "basis": "every live name read once by the local model seat at "
+            "temperature 0, plus the packet-only controls and ruled names",
+        },
+        "graph_write": False,
+    }
+
+
+def check(document: dict) -> list[str]:
+    """Re-derive every count from the report and return the failures."""
+    problems: list[str] = []
+    states = document.get("every_name") or []
+    names = [state["name"] for state in states]
+    if len(names) != len(set(names)):
+        problems.append("a name appears more than once in every_name")
+    if len(states) != document["population"]["live_names"]:
+        problems.append("every_name does not hold the stated live population")
+    breaks = document.get("breaks") or []
+    edges = document.get("edge_cases") or []
+    counts = document.get("counts_by_result") or {}
+    if counts.get(RESULT_BREAKS) != len(breaks):
+        problems.append("the breaking count does not match the breaking list")
+    if counts.get(RESULT_EDGE) != len(edges):
+        problems.append("the edge count does not match the edge list")
+    if counts.get(RESULT_CONFORMS, 0) + len(breaks) + len(edges) != len(states):
+        problems.append("the result counts do not sum to the population")
+    for state in breaks:
+        if not state.get("rule") or not state.get("words"):
+            problems.append(
+                f"a breaking name carries no rule or words: {state.get('name')}"
+            )
+    sample = document.get("hand_sample") or {}
+    rows = sample.get("rows") or []
+    if len(rows) != sample.get("size"):
+        problems.append("the hand sample rows do not match its size")
+    if sum(1 for row in rows if row.get("agree")) != sample.get("agreement"):
+        problems.append("the agreement count does not match the sample rows")
+    total = sample.get("total") or 1
+    if sample.get("agreement_fraction") != round(sample.get("agreement", 0) / total, 4):
+        problems.append("the agreement fraction does not match the counts")
+    expected_interval = HELPERS.wilson(sample.get("agreement", 0), total)
+    if sample.get("wilson_95") != expected_interval:
+        problems.append("the Wilson interval does not re-derive")
+    controls = document.get("controls") or []
+    real = [item for item in controls if item["expected"] == RESULT_BREAKS]
+    hits = sum(1 for item in real if item["met"])
+    false_flags = sum(
+        1
+        for item in controls
+        if item["expected"] == RESULT_CONFORMS and item["reader"] == RESULT_BREAKS
+    )
+    if hits < 16:
+        problems.append(f"the reader flags only {hits} of {len(real)} real defects")
+    if false_flags:
+        problems.append(f"the reader flags {false_flags} not-defects")
+    if document.get("graph_write"):
+        problems.append("the report claims a graph write")
+    return problems
+
+
+def _words(item: dict) -> str:
+    return "; ".join(f"\u201c{word}\u201d" for word in item.get("words") or ()) or "--"
+
+
+def render_html(document: dict) -> str:
+    esc = HELPERS._esc
+    row = HELPERS._row
+    table = HELPERS._table
+    counts = document["counts_by_result"]
+    population = document["population"]["live_names"]
+    sample = document["hand_sample"]
+    version = document["rules_version"]
+    parts: list[str] = []
+
+    parts.append(
+        '<article class="evidence-fragment" id="nftr-catalog-model-reading">\n'
+        "  <header>\n"
+        '    <h1 id="nftr-catalog-model-reading-title">A model reads every live '
+        "name against its own definition</h1>\n"
+        '    <p id="nftr-catalog-model-reading-meta">Node '
+        f"<code>{esc(document['node'])}</code> \u00b7 plan "
+        "<code>names-follow-the-rules</code> \u00a75 \u00b7 rules file at "
+        f"version <code>{esc(version)}</code> \u00b7 {population} live names "
+        "read with their unit, definition, documentation and DD source "
+        f"descriptions \u00b7 hand sample seed {sample['seed']} \u00b7 spend "
+        f"USD {document['spend']['usd']:.2f} of a USD "
+        f"{document['spend']['ceiling_usd']:.0f} ceiling \u00b7 no graph "
+        "write.</p>\n"
+        "  </header>\n"
+    )
+
+    titles = {item["id"]: item["title"] for item in document["rules"]}
+    rule_rows = [
+        row(
+            [
+                rule,
+                esc(titles.get(rule, "")),
+                str(tally["breaking"]),
+                str(tally["edge_case"]),
+            ]
+        )
+        for rule, tally in document["counts_by_rule"].items()
+    ]
+    parts.append(
+        '  <section id="nftr-catalog-model-reading-result">\n'
+        "    <h2>Result</h2>\n"
+        f"    <p>{counts[RESULT_CONFORMS]} names conform, "
+        f"{counts[RESULT_BREAKS]} break a rule and {counts[RESULT_EDGE]} are "
+        "edge cases. A rule's tally counts the names whose single verdict "
+        "carries that rule, so the two columns are disjoint and their sum is "
+        "the number of names that break a rule or stand open.</p>\n"
+        + table(
+            ["Rule", "Title", "Breaking", "Edge case"],
+            rule_rows,
+            "nftr-catalog-model-reading-rules-table",
+        )
+        + "  </section>\n"
+    )
+
+    break_rows = [
+        row(
+            [
+                f"<code>{esc(item['name'])}</code>",
+                esc(item.get("rule") or "--"),
+                esc(item.get("evidence") or "--"),
+                esc(_words(item)),
+            ]
+        )
+        for item in document["breaks"]
+    ]
+    parts.append(
+        '  <section id="nftr-catalog-model-reading-breaks">\n'
+        "    <h2>The names read as breaking a rule</h2>\n"
+        f"    <p>{len(document['breaks'])} live names, each with the rule, the "
+        "reading and the words the reading rests on. The words are copied from "
+        "the name, unit, definition, documentation or DD source descriptions, "
+        "and a reading whose quotes are not found in the record is discarded.</p>\n"
+        + table(
+            ["Name", "Rule", "Why", "Words"],
+            break_rows,
+            "nftr-catalog-model-reading-breaks-table",
+        )
+        + "  </section>\n"
+    )
+
+    edge_rows = [
+        row(
+            [
+                f"<code>{esc(item['name'])}</code>",
+                esc(item.get("rule") or "--"),
+                esc(item.get("evidence") or "--"),
+            ]
+        )
+        for item in document["edge_cases"]
+    ]
+    parts.append(
+        '  <section id="nftr-catalog-model-reading-edges">\n'
+        "    <h2>The cases the rules leave open</h2>\n"
+        "    <p>Each is a case the rules file names and does not decide, so the "
+        "reader neither conforms nor breaks it.</p>\n"
+        + table(
+            ["Name", "Rule", "Reading"],
+            edge_rows,
+            "nftr-catalog-model-reading-edges-table",
+        )
+        + "  </section>\n"
+    )
+
+    disagreement_rows = [
+        row(
+            [
+                f"<code>{esc(item['name'])}</code>",
+                esc(item["coordinator"]),
+                esc(item.get("coordinator_rule") or "--"),
+                esc(item.get("coordinator_reason") or "--"),
+                esc(item["reader"]),
+                esc(", ".join(item.get("reader_rules") or []) or "--"),
+                esc(item.get("reader_evidence") or "--"),
+            ]
+        )
+        for item in sample["rows"]
+        if not item["agree"]
+    ]
+    interval = sample["wilson_95"]
+    parts.append(
+        '  <section id="nftr-catalog-model-reading-hand">\n'
+        "    <h2>The blind hand read</h2>\n"
+        + f"    <p>The reading session agrees with the reader on "
+        f"<strong>{sample['agreement']} of {sample['total']}</strong> names "
+        f"({100.0 * sample['agreement_fraction']:.0f}%), Wilson 95% interval "
+        f"[{interval[0]:.3f}, {interval[1]:.3f}]. The sample was drawn at seed "
+        f"{sample['seed']}, which neither earlier hand read used, and was read "
+        f"and committed by {esc(sample.get('read_by') or 'unknown')} at "
+        f"{esc(sample.get('hand_commit') or 'an unstated revision')} before any "
+        "reader verdict on these names was opened.</p>\n"
+        + table(
+            [
+                "Name",
+                "Hand read",
+                "Hand rule",
+                "Hand reason",
+                "Reader",
+                "Reader rules",
+                "Reader reading",
+            ],
+            disagreement_rows,
+            "nftr-catalog-model-reading-disagreements-table",
+        )
+        + "  </section>\n"
+    )
+
+    control_rows = [
+        row(
+            [
+                f"<code>{esc(item['name'])}</code>",
+                "live" if item["live"] else "retired",
+                esc(item["expected"]),
+                esc(item["reader"]),
+                esc(", ".join(item["reader_rules"]) or "--"),
+                "yes" if item["met"] else "NO",
+            ]
+        )
+        for item in document["controls"]
+    ]
+    real = [item for item in document["controls"] if item["expected"] == RESULT_BREAKS]
+    false_flags = [
+        item
+        for item in document["controls"]
+        if item["expected"] == RESULT_CONFORMS and item["reader"] == RESULT_BREAKS
+    ]
+    parts.append(
+        '  <section id="nftr-catalog-model-reading-controls">\n'
+        "    <h2>The recorded incumbents</h2>\n"
+        f"    <p>The reader flags <strong>{sum(1 for item in real if item['met'])}"
+        f" of {len(real)}</strong> recorded real defects and "
+        f"<strong>{len(false_flags)}</strong> of the "
+        f"{len(document['controls']) - len(real)} narrowed cases the rules do "
+        "not treat as defects. The requirement is at least 16 of 17 and none "
+        "of the 13.</p>\n"
+        + table(
+            ["Name", "Catalog", "Recorded", "Reader", "Rules", "Met"],
+            control_rows,
+            "nftr-catalog-model-reading-controls-table",
+        )
+        + "  </section>\n"
+    )
+
+    ruled_rows = [
+        row(
+            [
+                f"<code>{esc(item['name'])}</code>",
+                "live" if item["live"] else "retired",
+                esc(item["expected"]),
+                esc(item["reader"]),
+                esc(", ".join(item["reader_rules"]) or "--"),
+                "yes" if item["met"] else "NO",
+            ]
+        )
+        for item in document["ruled_verdicts"]
+    ]
+    met = sum(1 for item in document["ruled_verdicts"] if item["met"])
+    parts.append(
+        '  <section id="nftr-catalog-model-reading-ruled">\n'
+        "    <h2>The ruled cases, read back</h2>\n"
+        f"    <p>{met} of {len(document['ruled_verdicts'])} read the verdict "
+        "the 2026-11-30 rulings settle. The conforming species side is read as "
+        "conforming: a definition that counts equivalent electrons over bare "
+        "nuclei does not break the species ruling.</p>\n"
+        + table(
+            ["Name", "Catalog", "Ruled verdict", "Reader", "Rules", "Meets"],
+            ruled_rows,
+            "nftr-catalog-model-reading-ruled-table",
+        )
+        + "  </section>\n"
+    )
+
+    suite = document.get("suite")
+    if suite:
+        base, head_arm = suite["base"], suite["head"]
+        arm_rows = [
+            row(
+                [
+                    label,
+                    esc(arm.get("revision") or "--"),
+                    str(arm.get("failure_count", 0)),
+                    esc(arm.get("summary", "")),
+                ]
+            )
+            for label, arm in (("base", base), ("head", head_arm))
+        ]
+        added = suite.get("added_failures") or []
+        verdict = (
+            f"The head arm adds <strong>{len(added)}</strong> failing tests"
+            if added
+            else "The head arm adds <strong>no</strong> failing test"
+        )
+        parts.append(
+            '  <section id="nftr-catalog-model-reading-suite">\n'
+            "    <h2>Suite, base against head</h2>\n"
+            "    <p><code>tests/standard_names</code> is the whole directory, "
+            "run as one job on a compute partition. "
+            + verdict
+            + ".</p>\n"
+            + table(
+                ["Arm", "Revision", "Failures", "Summary"],
+                arm_rows,
+                "nftr-catalog-model-reading-suite-table",
+            )
+            + "  </section>\n"
+        )
+
+    parts.append(
+        '  <section id="nftr-catalog-model-reading-method">\n'
+        "    <h2>Method</h2>\n"
+        "    <p>Section 4's string rules run first as a pre-filter, and their "
+        "exact findings stand: a break the string reader proves with a quote "
+        "from the record is a break. The model then reads every name with its "
+        "unit, definition, documentation and DD source descriptions against "
+        "the rules file at one recorded version, and returns one verdict, the "
+        "rule it breaks where it breaks one, and the words that show it. A "
+        "reading whose quotes are not found verbatim in the record is "
+        "discarded and the string finding stands. The rules file's open cases "
+        "are listed and not sent to the model. Every live name is read; the "
+        "JSON beside this page carries each name's verdict, rule and words. No "
+        "graph write is performed.</p>\n"
+        "  </section>\n"
+    )
+    return "\n".join(parts) + "\n</article>\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rows", type=Path, help="live-name snapshot as JSON lines")
+    parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--draw", type=Path, help="write the blind sample here")
+    parser.add_argument("--hand", type=Path, help="the reading session's hand read")
+    parser.add_argument("--hand-commit", default="", help="commit holding --hand")
+    parser.add_argument("--suite", type=Path, help="the two suite arms")
+    parser.add_argument("--workers", type=int, default=16)
+    parser.add_argument("--json", type=Path)
+    parser.add_argument("--html", type=Path)
+    parser.add_argument("--check", type=Path)
+    args = parser.parse_args(argv)
+
+    if args.check:
+        document = json.loads(args.check.read_text(encoding="utf-8"))
+        problems = check(document)
+        if problems:
+            for problem in problems:
+                print(f"FAILED: {problem}")
+            return 1
+        print(
+            f"OK: {document['population']['live_names']} names at rules "
+            f"{document['rules_version']}, "
+            f"{document['counts_by_result'][RESULT_BREAKS]} breaks, "
+            f"{document['counts_by_result'][RESULT_EDGE]} edge cases, hand "
+            f"agreement {document['hand_sample']['agreement']}/"
+            f"{document['hand_sample']['total']}"
+        )
+        return 0
+
+    if not args.rows:
+        raise SystemExit("--rows is required")
+    if args.seed in (20261129, 20261130):
+        raise SystemExit("the fresh sample needs a seed neither hand read used")
+    rows = load_rows(args.rows)
+    if len(rows) < SAMPLE_SIZE:
+        raise SystemExit(f"--rows holds only {len(rows)} names")
+
+    if args.draw:
+        names = HELPERS.draw_names(
+            [str(item["sn_id"]) for item in rows], args.seed, SAMPLE_SIZE
+        )
+        document = HELPERS.sample_document(rows, names, args.seed)
+        args.draw.write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8")
+        print(f"drew {len(names)} names at seed {args.seed} into {args.draw}")
+        return 0
+
+    if not args.hand:
+        raise SystemExit("--hand is required when generating a report")
+    hand_doc = json.loads(args.hand.read_text(encoding="utf-8"))
+    hand_rows = hand_doc.get("rows") or []
+    if not hand_doc.get("reader") or not hand_rows:
+        raise SystemExit("--hand must name the reader and carry a rows array")
+    hand = {}
+    for item in hand_rows:
+        verdict = hand_verdict(item)
+        if not verdict:
+            raise SystemExit(f"the hand read gives no verdict for {item.get('name')}")
+        hand[item["name"]] = {
+            "verdict": verdict,
+            "rule": hand_rule(item),
+            "reason": hand_reason(item),
+        }
+    suite = HELPERS.load_suite(args.suite) if args.suite else None
+    document = build(
+        rows,
+        args.seed,
+        hand,
+        {**hand_doc, "commit": args.hand_commit},
+        suite,
+        workers=args.workers,
+    )
+    if args.json:
+        args.json.write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8")
+    if args.html:
+        args.html.write_text(render_html(document), encoding="utf-8")
+    print(
+        f"read {document['population']['live_names']} names at rules "
+        f"{document['rules_version']}: "
+        f"{document['counts_by_result'][RESULT_BREAKS]} break, "
+        f"{document['counts_by_result'][RESULT_EDGE]} edge, hand agreement "
+        f"{document['hand_sample']['agreement']}/"
+        f"{document['hand_sample']['total']}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
