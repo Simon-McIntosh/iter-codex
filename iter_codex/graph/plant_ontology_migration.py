@@ -58,8 +58,6 @@ from iter_codex.discovery.signals.field_codes_graph import (
 )
 from iter_codex.graph.client import GraphClient
 
-DEFINITIONS_KEY = "field_code_definitions_path"
-
 PLANT_STRUCTURE = "PlantStructure"
 PLANT_BREAKDOWN = "PlantBreakdownNode"
 PLANT_DOCUMENT = "PlantContextDocument"
@@ -502,7 +500,7 @@ def field_code_table(
     path = definitions_path_override or str(definitions_path(private))
     definitions = read_private_definitions(path)
     grouped = definitions_by_code(definitions)
-    built = build_from_graph(graph, facility, defined_codes=set(grouped))
+    built = build_from_graph(graph, facility)
     return {
         "table": built["table"],
         "summary": built["summary"],

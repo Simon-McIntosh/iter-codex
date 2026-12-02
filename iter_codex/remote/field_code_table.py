@@ -46,9 +46,9 @@ def build(
     receipt["definitions"] = len(read)
     receipt["definition_codes"] = len(grouped)
     with GraphClient() as graph:
-        first = build_from_graph(graph, facility, defined_codes=set(grouped))
+        first = build_from_graph(graph, facility)
         table = first["table"]
-        second = build_from_graph(graph, facility, defined_codes=set(grouped))
+        second = build_from_graph(graph, facility)
         first_rows = [entry.as_dict() for entry in table.entries]
         second_rows = [entry.as_dict() for entry in second["table"].entries]
         receipt["repeat"] = {

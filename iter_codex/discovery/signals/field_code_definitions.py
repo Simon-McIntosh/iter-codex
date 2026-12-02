@@ -259,9 +259,96 @@ def first_meaning(definitions: list[FieldCodeDefinition]) -> str | None:
     return definitions[0].meaning if definitions else None
 
 
-def read_private_definitions(path: str | Path) -> list[FieldCodeDefinition]:
-    """Read the private definition payload a document reading wrote."""
+def _cited_sections(entry: Any) -> tuple[DefinitionSection, ...]:
+    """The section locators a private document record declares for its citations."""
+    raw = entry.get("sections") if isinstance(entry, dict) else None
+    if not isinstance(raw, list) or not raw:
+        return ()
+    sections: list[DefinitionSection] = []
+    for item in raw:
+        if not isinstance(item, dict) or not all(
+            item.get(key) for key in ("heading", "start_pattern", "row_pattern")
+        ):
+            raise DefinitionRefused("a private document declares an incomplete section")
+        sections.append(
+            DefinitionSection(
+                heading=str(item["heading"]),
+                start_pattern=str(item["start_pattern"]),
+                row_pattern=str(item["row_pattern"]),
+                stop_pattern=(
+                    str(item["stop_pattern"]) if item.get("stop_pattern") else None
+                ),
+                continuation=bool(item.get("continuation", False)),
+            )
+        )
+    return tuple(sections)
+
+
+def validate_payload(
+    payload: Any,
+    definitions: list[FieldCodeDefinition],
+    documents_dir: str | Path,
+) -> None:
+    """Refuse any definition the private document text does not support.
+
+    The payload must declare the sections each convention cites and the text
+    that was read must sit beside it, so a stale or edited payload cannot
+    attach a meaning the document never states.
+    """
+    sources: dict[tuple[str, str], DefinitionSource] = {}
+    documents = payload.get("documents") if isinstance(payload, dict) else None
+    for entry in documents or []:
+        if not isinstance(entry, dict):
+            continue
+        uid = str(entry.get("document_uid") or "")
+        version = str(entry.get("document_version") or "")
+        if not uid or not version:
+            continue
+        sources[(uid, version)] = DefinitionSource(
+            document_uid=uid,
+            document_version=version,
+            document_title=str(entry.get("document_title") or ""),
+            domain=entry.get("domain") or None,
+            sections=_cited_sections(entry),
+        )
+    directory = Path(documents_dir)
+    texts: dict[tuple[str, str], str] = {}
+    for definition in definitions:
+        key = (definition.source_document_uid, definition.source_document_version)
+        source = sources.get(key)
+        if source is None or not source.sections:
+            raise DefinitionRefused(
+                f"{definition.code}: no section citation is declared for "
+                f"{key[0]} {key[1]}"
+            )
+        text = texts.get(key)
+        if text is None:
+            document = directory / f"{key[0]}-v{key[1]}.txt"
+            if not document.is_file():
+                raise DefinitionRefused(
+                    f"{definition.code}: no private text for {key[0]} {key[1]}"
+                )
+            text = document.read_text(encoding="utf-8", errors="replace")
+            texts[key] = text
+        validate_definition(definition, text, source)
+
+
+def read_private_definitions(
+    path: str | Path, documents_dir: str | Path | None = None
+) -> list[FieldCodeDefinition]:
+    """Read and verify the private definition payload a document reading wrote.
+
+    Every citation is checked against the private text, which defaults to the
+    ``documents`` directory beside the payload.
+    """
     import json
 
-    payload = json.loads(Path(path).read_text(encoding="utf-8"))
-    return load_definitions(payload)
+    payload_path = Path(path)
+    payload = json.loads(payload_path.read_text(encoding="utf-8"))
+    definitions = load_definitions(payload)
+    validate_payload(
+        payload,
+        definitions,
+        documents_dir or payload_path.parent / "documents",
+    )
+    return definitions

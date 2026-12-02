@@ -162,16 +162,6 @@ MERGE (s)-[:HAS_FIELD_CODE]->(a)
 RETURN count(DISTINCT a) AS codes, count(DISTINCT s) AS signals
 """
 
-FIELD_CODE_SOURCE_ROW_QUERY = """
-MATCH (a:ArchiveFieldCode {facility_id: $facility})
-CALL (a) {
-    MATCH (r:PlantSignalRow {facility_id: $facility, field_code: a.code})
-    RETURN r ORDER BY r.id LIMIT 1
-}
-MERGE (a)-[:FIELD_CODE_SOURCE_ROW]->(r)
-RETURN count(a) AS linked
-"""
-
 
 def field_code_nodes(
     graph,
@@ -302,7 +292,6 @@ def build_from_graph(
     graph,
     facility: str,
     *,
-    defined_codes: set[str] | None = None,
     limit: int = 100000,
 ) -> dict[str, Any]:
     """Build the table and its counts from the catalogue and the definitions."""

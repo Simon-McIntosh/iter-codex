@@ -4,11 +4,13 @@ Every code, wording and section here is invented and written for the test. The
 behaviours a reader depends on: a definition keeps the document identity, its
 version and the section it was stated under; one code may hold several
 definitions from different conventions and domains; a citation naming a section
-that does not contain the code is refused; and the private payload never needs
-document text to be loaded.
+that does not contain the code is refused; and the private store checks every
+citation against its own document text before loading it.
 """
 
 from __future__ import annotations
+
+import json
 
 import pytest
 
@@ -21,6 +23,7 @@ from iter_codex.discovery.signals.field_code_definitions import (
     first_meaning,
     load_definitions,
     parse_source,
+    read_private_definitions,
     validate_definition,
 )
 
@@ -226,3 +229,63 @@ class TestReadingThePrivatePayload:
     def test_a_payload_without_a_definition_list_is_refused(self):
         with pytest.raises(ValueError, match="no definition list"):
             load_definitions({"documents": []})
+
+
+def _private_store(tmp_path, **overrides):
+    """A payload with its text, shaped as the private reading writes them."""
+    documents = tmp_path / "documents"
+    documents.mkdir()
+    (documents / "ZZZ001-v1.0.txt").write_text(PLANT_TEXT, encoding="utf-8")
+    entry = _payload(**overrides)["definitions"]
+    payload = {
+        "definitions": entry,
+        "documents": [
+            {
+                "document_uid": "ZZZ001",
+                "document_version": "1.0",
+                "document_title": "Invented plant-wide naming convention",
+                "domain": None,
+                "sections": [
+                    {
+                        "heading": section.heading,
+                        "start_pattern": section.start_pattern,
+                        "row_pattern": section.row_pattern,
+                        "stop_pattern": section.stop_pattern,
+                        "continuation": section.continuation,
+                    }
+                    for section in PLANT.sections
+                ],
+            }
+        ],
+    }
+    path = tmp_path / "definitions.json"
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    return path
+
+
+class TestTheStoreChecksItsOwnText:
+    def test_a_supported_citation_loads_from_the_private_store(self, tmp_path):
+        definitions = read_private_definitions(_private_store(tmp_path))
+        assert [(item.code, item.meaning) for item in definitions] == [
+            ("QA", "an invented meaning")
+        ]
+
+    def test_a_code_the_cited_section_does_not_state_is_refused(self, tmp_path):
+        with pytest.raises(DefinitionRefused, match="does not contain the code"):
+            read_private_definitions(
+                _private_store(tmp_path, code="QZ", meaning="a meaning not stated")
+            )
+
+    def test_a_citation_to_a_section_the_payload_does_not_declare_is_refused(
+        self, tmp_path
+    ):
+        with pytest.raises(DefinitionRefused, match="unknown section"):
+            read_private_definitions(
+                _private_store(tmp_path, source_section="An undeclared section")
+            )
+
+    def test_a_load_with_no_private_text_is_refused(self, tmp_path):
+        path = _private_store(tmp_path)
+        (tmp_path / "documents" / "ZZZ001-v1.0.txt").unlink()
+        with pytest.raises(DefinitionRefused, match="no private text"):
+            read_private_definitions(path)
