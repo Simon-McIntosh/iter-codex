@@ -1,0 +1,442 @@
+{
+ "coverage": {
+  "detection_errors": 70,
+  "flags": 21,
+  "flags_by_pass": {
+   "multiplicity": 6,
+   "qualifier": 6,
+   "subject": 4,
+   "term": 5
+  },
+  "grammar_version": "0.11.1",
+  "model": "local/deepseek-v4.1-flash",
+  "names_flagged": 14,
+  "names_with_a_case_file": 200,
+  "sampled": 200
+ },
+ "flags": [
+  {
+   "grammar_cannot_spell": true,
+   "group": "mechanical_measurement_diagnostics",
+   "member": "accumulated_coolant_absorbed_energy_of_calorimetry_component",
+   "pass": "multiplicity",
+   "quote": "Energy extracted from the component since the start of the pulse; Energy extracted from the component on the whole plasma discharge, including the return to thermal equilibrium of the component in the post-pulse phase",
+   "reason": "",
+   "rule": "one-name-one-quantity: the two bound source statements describe two distinct quantities \u2014 energy accumulated since pulse start (integral to evaluation time) versus total energy over the whole discharge including post-pulse return to thermal equilibrium \u2014 which differ in integration interval, not merely in wording; one name cannot denote both.",
+   "vocabulary_covers": [
+    "Energy",
+    "pulse",
+    "Energy",
+    "plasma",
+    "thermal",
+    "equilibrium",
+    "phase"
+   ],
+   "vocabulary_misses": [
+    "extracted",
+    "from",
+    "the",
+    "component",
+    "since",
+    "the",
+    "start",
+    "the",
+    "extracted",
+    "from",
+    "the",
+    "component",
+    "the",
+    "whole",
+    "discharge",
+    "including",
+    "the",
+    "return",
+    "the",
+    "component",
+    "the",
+    "post-pulse"
+   ]
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "fueling",
+   "member": "accumulated_tritium_prefill_count",
+   "pass": "qualifier",
+   "quote": "expressed as an equivalent-electron count",
+   "reason": "",
+   "rule": "I1.10_qualifier_preservation \u2014 the record states the counting basis 'equivalent electron",
+   "vocabulary_covers": [
+    "equivalent-electron",
+    "count"
+   ],
+   "vocabulary_misses": [
+    "expressed"
+   ]
+  },
+  {
+   "grammar_cannot_spell": false,
+   "group": "electromagnetic_wave_diagnostics",
+   "member": "duration",
+   "pass": "subject",
+   "quote": "duration",
+   "reason": "",
+   "rule": "name-states-its-subject \u2014 the name 'duration' states only a bare quantity with no owner or subject; the source and enclosing structure identify a specific subject (the time interval over which Doppler reflectometer fluctuation profiles are processed, per channel), and the family neighbours 'launched_wave_duration' and 'pulse_duration' both name their subject, showing this name leaves its own definition to say what is counted.",
+   "vocabulary_covers": [
+    "duration"
+   ],
+   "vocabulary_misses": []
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "plasma_wall_interactions",
+   "member": "electron_source_rate_due_to_surface_emission",
+   "pass": "multiplicity",
+   "quote": "Particle flux from the wall corresponding to the conversion into various neutral types (first dimension: 1: cold; 2: thermal; 3: fast), in equivalent electrons",
+   "reason": "",
+   "rule": "one-name-one-quantity: the source describes a particle flux resolved into three distinct energy categories (cold, thermal, fast) \u2014 different quantities aggregated under one name; the name electron_source_rate_due_to_surface_emission carries no energy-category qualifier to separate them, so one name denotes several quantities.",
+   "vocabulary_covers": [
+    "Particle",
+    "flux",
+    "wall",
+    "neutral",
+    "cold",
+    "thermal",
+    "fast"
+   ],
+   "vocabulary_misses": [
+    "from",
+    "the",
+    "corresponding",
+    "the",
+    "conversion",
+    "into",
+    "various",
+    "types",
+    "first",
+    "dimension",
+    "equivalent",
+    "electrons"
+   ]
+  },
+  {
+   "grammar_cannot_spell": false,
+   "group": "plasma_wall_interactions",
+   "member": "electron_source_rate_due_to_surface_emission",
+   "pass": "qualifier",
+   "quote": "P",
+   "reason": "",
+   "rule": "I1.10_qualifier_preservation \u2014 the source states the quantity is resolved into cold, thermal, flux energy categories (first dimension: 1: cold; 2: thermal; 3: fast), a load-bearing qualifier absent from the name; the name denotes a broader quantity than the source's energy-resolved particle flux from the wall.",
+   "vocabulary_covers": [],
+   "vocabulary_misses": []
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "plasma_wall_interactions",
+   "member": "electron_source_rate_due_to_surface_emission",
+   "pass": "subject",
+   "quote": "electron_source_rate_due_to_surface_emission",
+   "reason": "",
+   "rule": "name-states-its-subject: the name states a rate (source_rate) with a mechanism (surface_emission) and an electron qualifier, but does not name the physical object or subject whose quantity it is \u2014 the plasma-facing surface/wall that emits the material. The source description identifies the subject as the wall ('Particle flux from the wall'), and the nearest neighbours (e.g. incident_electron_particle_rate_at_wall, total_neutral_particle_rate_at_wall_due_to_surface_emission, electron_kinetic_energy_flux_at_wall_due_to_surface_emission) all name their locus 'wall' for the same kind of quantity, showing this name leaves its subject to the definition.",
+   "vocabulary_covers": [
+    "electron",
+    "source",
+    "rate",
+    "surface"
+   ],
+   "vocabulary_misses": [
+    "due",
+    "emission"
+   ]
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "plasma_wall_interactions",
+   "member": "electron_source_rate_due_to_surface_emission",
+   "pass": "term",
+   "quote": "particle_flux_from_wall",
+   "reason": "The bound",
+   "rule": "I2.7_wrong_physics_qualifier \u2014 the source describes a particle flux from the wall (neutral species resolved into cold/thermal/fast, in equivalent electrons), i.e. a flux of emitted particles, not a source rate of electron-equivalent ionization supply; the incumbent name's 'electron_source_rate' and 'surface_emission' mechanism recast the quantity as an electron-equivalent ionization source rate, which is a different quantity than the source's particle flux from the wall.",
+   "vocabulary_covers": [
+    "particle",
+    "flux",
+    "wall"
+   ],
+   "vocabulary_misses": [
+    "from"
+   ]
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "magnetic_field_systems",
+   "member": "fast_neutron_flux_of_toroidal_field_coil",
+   "pass": "qualifier",
+   "quote": "Fast neutron flux arriving on the inboard side of this coil",
+   "reason": "",
+   "rule": "I1.10_qualifier_preservation \u2014 the source states the locus qualifier 'inboard side' (inboard-facing surface), a physically load-bearing locus qualifier that separates this quantity from the outboard-facing surface; the incumbent name 'fast_neutron_flux_of_toroidal_field_coil' omits it and so denotes a broader quantity (flux over the whole coil surface).",
+   "vocabulary_covers": [
+    "Fast",
+    "neutron",
+    "flux",
+    "side"
+   ],
+   "vocabulary_misses": [
+    "arriving",
+    "the",
+    "inboard",
+    "this",
+    "coil"
+   ]
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "transport",
+   "member": "ion_charge_state_charge_number",
+   "pass": "multiplicity",
+   "quote": "Average charge profile of the charge state bundle ... = sum (Z*x_z) ... Average square charge profile of the charge state bundle ... = sum (Z^2*x_z) ... Average Z of the charge state bundle, volume averaged over the plasma radius",
+   "reason": "",
+   "rule": "one-name-one-quantity: the source statements bound to ion_charge_state_charge_number describe more than one distinct quantity \u2014 the first moment (mean charge number, sum Z x_z), the second moment (mean squared charge number, sum Z^2 x_z), and a volume-averaged mean Z \u2014 so one name cannot denote exactly one quantity; the moment order and the averaging basis are not carried by the name and are not merely measurement conventions.",
+   "vocabulary_covers": [
+    "Average",
+    "charge",
+    "charge",
+    "state",
+    "Z",
+    "x",
+    "z",
+    "Average",
+    "charge",
+    "charge",
+    "state",
+    "Z",
+    "x",
+    "z",
+    "Average",
+    "Z",
+    "charge",
+    "state",
+    "volume",
+    "plasma",
+    "radius"
+   ],
+   "vocabulary_misses": [
+    "profile",
+    "the",
+    "bundle",
+    "sum",
+    "square",
+    "profile",
+    "the",
+    "bundle",
+    "sum",
+    "the",
+    "bundle",
+    "averaged",
+    "over",
+    "the"
+   ]
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "electromagnetic_wave_diagnostics",
+   "member": "normalized_fluctuating_electron_density",
+   "pass": "qualifier",
+   "quote": "at the reflectometer cutoff layer",
+   "reason": "",
+   "rule": "I1.10_qualifier_preservation \u2014 the definition states the locus 'at the reflectometer cutoff layer' (local fluctuation level at the reflectometer cutoff position), a physically load-bearing locus qualifier that the incumbent name omits; the name 'normalized_fluctuating_electron_density' denotes a broader quantity (electron density fluctuations anywhere) rather than the local level at the cutoff layer.",
+   "vocabulary_covers": [],
+   "vocabulary_misses": [
+    "the",
+    "reflectometer",
+    "cutoff",
+    "layer"
+   ]
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "magnetic_field_systems",
+   "member": "permeability_normalized_of_iron_core_segment",
+   "pass": "term",
+   "quote": "permeability_normalized_of_iron_core_segment",
+   "reason": "",
+   "rule": "I2.7_wrong_physics_qualifier \u2014 the qualifier 'normalized' misstates the physical relation: the source defines the relative permeability (permeability divided by vacuum permeability), i.e. a dimensionless ratio, not a 'normalized' permeability. The nearest neighbour 'normalized_permeability' is a distinct quantity (permeability of a ferritic material relative to vacuum), and the incumbent's own definition calls it 'normalized' while the source term is 'relative permeability'. The qualifier should be 'relative', not 'normalized'.",
+   "vocabulary_covers": [
+    "permeability",
+    "iron",
+    "core"
+   ],
+   "vocabulary_misses": [
+    "normalized",
+    "segment"
+   ]
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "transport",
+   "member": "radial_momentum_diffusion_coefficient",
+   "pass": "qualifier",
+   "quote": "Transport coefficients for total momentum equation",
+   "reason": "",
+   "rule": "I1.10_qualifier_preservation \u2014 the enclosing structure states the transported quantity is total momentum (total momentum equation), but the incumbent name radial_momentum_diffusion_coefficient omits the 'total' qualifier, denoting a broader momentum diffusion coefficient; neighbours such as total_momentum_diffusion_coefficient and radial_ion_momentum_diffusion_coefficient show the population qualifier is load-bearing for separation.",
+   "vocabulary_covers": [
+    "total",
+    "momentum"
+   ],
+   "vocabulary_misses": [
+    "Transport",
+    "coefficients",
+    "for",
+    "equation"
+   ]
+  },
+  {
+   "grammar_cannot_spell": false,
+   "group": "transport",
+   "member": "radial_momentum_diffusion_coefficient",
+   "pass": "subject",
+   "quote": "radial_momentum_diffusion_coefficient",
+   "reason": "",
+   "rule": "name-states-its-subject: the name states a projection axis (radial) and a qualifier (momentum) but does not name the physical object or population whose momentum is diffusing; neighbours such as radial_ion_momentum_diffusion_coefficient and radial_neutral_state_momentum_diffusion_coefficient name their owner (ion, neutral state), showing this name leaves its subject to the definition.",
+   "vocabulary_covers": [
+    "radial",
+    "momentum",
+    "diffusion",
+    "coefficient"
+   ],
+   "vocabulary_misses": []
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "auxiliary_heating",
+   "member": "radius_of_antenna_strap",
+   "pass": "multiplicity",
+   "quote": "Cur",
+   "reason": "",
+   "rule": "one-name-one-quantity \u2014 the source describes 'Curvature radius of each arc of circle', i.e. a per-arc curvature radius of the contour arcs, not a single boundary radius of the strap's annular cross-section; the name 'radius_of_antenna_strap' is too vague to identify a single quantity and conflates the arc curvature radii with the inner/outer annular boundary radii.",
+   "vocabulary_covers": [],
+   "vocabulary_misses": [
+    "Cur"
+   ]
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "auxiliary_heating",
+   "member": "radius_of_antenna_strap",
+   "pass": "term",
+   "quote": "radius_of_antenna_strap",
+   "reason": "The name",
+   "rule": "I2.7_wrong_physics_qualifier \u2014 the source defines the curvature radius of each arc of circle in the strap's contour, i.e. a radius of curvature of a contour arc; the incumbent name 'radius' with no curvature qualifier denotes a boundary/annular radius (as its own definition and the inner/outer neighbours confirm), a different quantity than the source's arc curvature radius, so the name misstates the physical quantity.",
+   "vocabulary_covers": [
+    "radius",
+    "antenna"
+   ],
+   "vocabulary_misses": [
+    "strap"
+   ]
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "magnetohydrodynamics",
+   "member": "runaway_electron_decay_time_due_to_disruption",
+   "pass": "multiplicity",
+   "quote": "The decay-time convention may be custom linear, fixed 20\u201380% linear, or exponential.",
+   "reason": "",
+   "rule": "one-name-one-quantity: the name runaway_electron_decay_time_due_to_disruption is bound to three distinct quantities \u2014 a custom linear decay time (t(X2)-t(X1))/(X1-X2), a fixed 20\u201380% linear decay time (t(0.2)-t(0.8))/0.6, and an exponential e-folding time constant \u2014 which the documentation itself calls 'distinct' measures; one name cannot denote exactly one quantity.",
+   "vocabulary_covers": [
+    "decay-time",
+    "linear",
+    "linear"
+   ],
+   "vocabulary_misses": [
+    "The",
+    "convention",
+    "may",
+    "custom",
+    "fixed",
+    "exponential"
+   ]
+  },
+  {
+   "grammar_cannot_spell": false,
+   "group": "transport",
+   "member": "total_thermal_ion_heat_flux",
+   "pass": "qualifier",
+   "quote": "Total",
+   "reason": "",
+   "rule": "I1.10_qualifier_preservation \u2014 the name carries the qualifier 'thermal' (total_thermal_ion_heat_flux), but the bound source, enclosing structure, and definition all state the quantity as total ion energy flux summed over all ion species and charge states, with no thermal-only restriction; the definition explicitly includes convective enthalpy or bulk-kinetic transport and excludes only electron, neutral, and radiative transport. The 'thermal' token narrows the name to a different quantity than the stated total ion energy flux, so the name denotes a different quantity than the record states.",
+   "vocabulary_covers": [
+    "Total"
+   ],
+   "vocabulary_misses": []
+  },
+  {
+   "grammar_cannot_spell": false,
+   "group": "transport",
+   "member": "total_thermal_ion_heat_flux",
+   "pass": "term",
+   "quote": "thermal",
+   "reason": "The name's 'thermal' qualifier misstates the physical scope: the source's total ion energy flux is not restricted to thermal energy, so a competent reviewer would require the name to change.",
+   "rule": "I2.7_wrong_physics_qualifier \u2014 the qualifier 'thermal' restricts the quantity to thermal (conductive) ion energy transport, but the source defines the total ion energy flux as the signed net energy flow summed over all ion species and charge states, including convective enthalpy/bulk-kinetic transport; the qualifier names a different (narrower) quantity than the source's total, and the nearest neighbours (total_ion_energy_flux, ion_energy_flux) carry no such qualifier for the same kind of quantity.",
+   "vocabulary_covers": [
+    "thermal"
+   ],
+   "vocabulary_misses": []
+  },
+  {
+   "grammar_cannot_spell": false,
+   "group": "transport",
+   "member": "vertical_momentum_flux_limiter_coefficient",
+   "pass": "subject",
+   "quote": "vertical_momentum_flux_limiter_coefficient",
+   "reason": "",
+   "rule": "name-states-its-subject: the name states a projection axis (vertical) and a qualifier (momentum) but does not name the physical object or subject whose quantity it is; the source identifies the subject as the height coordinate Z locating the momentum flux-limiter coefficient, and the definition/documentation make clear the name is a coordinate, not a coefficient, so the name leaves out the object (the vertical coordinate / its owner) and instead names a coefficient with no subject.",
+   "vocabulary_covers": [
+    "vertical",
+    "momentum",
+    "flux",
+    "limiter",
+    "coefficient"
+   ],
+   "vocabulary_misses": []
+  },
+  {
+   "grammar_cannot_spell": false,
+   "group": "transport",
+   "member": "vertical_momentum_flux_limiter_coefficient",
+   "pass": "term",
+   "quote": "vertical_momentum_flux_limiter_coefficient",
+   "reason": "The 'vertical' qualifier denotes a projection axis of momentum flux, but the source quantity is the height coordinate Z locating the flux-limiter coefficient; the qualifier names a different quantity than the source.",
+   "rule": "I2.7_wrong_physics_qualifier: the name's projection axis 'vertical' misstates the physical relation \u2014 the source defines a component along the height axis (a position coordinate Z), not a vertical projection of momentum flux; the documentation itself states it 'identifies its location, not its value or a vertical projection of momentum transport. It applies to the total-momentum closure rather than a vertical projection of momentum transport.' The neighbour radial_momentum_flux_limiter_coefficient confirms the correct pattern: a coordinate locating the flux limiter, not a projection axis qualifier.",
+   "vocabulary_covers": [
+    "vertical",
+    "momentum",
+    "flux",
+    "limiter",
+    "coefficient"
+   ],
+   "vocabulary_misses": []
+  },
+  {
+   "grammar_cannot_spell": true,
+   "group": "structural_components",
+   "member": "volumetric_fraction_of_passive_structure",
+   "pass": "multiplicity",
+   "quote": "Fraction of the volume of each material in this unit",
+   "reason": "",
+   "rule": "one-name-one-quantity: the source describes a fraction for each constituent material, i.e. a set of distinct per-material quantities (one fraction per material), so a single name volumetric_fraction_of_passive_structure cannot denote exactly one quantity; the material/species qualifier that separates the components is absent from the name.",
+   "vocabulary_covers": [
+    "Fraction",
+    "volume"
+   ],
+   "vocabulary_misses": [
+    "the",
+    "each",
+    "material",
+    "this",
+    "unit"
+   ]
+  }
+ ],
+ "node": "grammar-repair-rules",
+ "recorded_at": "2026-11-29T22:24:46.491169+00:00",
+ "seed": 20261130
+}

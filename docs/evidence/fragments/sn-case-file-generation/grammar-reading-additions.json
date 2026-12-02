@@ -1,0 +1,192 @@
+{
+ "schema": "grammar-reading-additions/1",
+ "node": "grammar-repair-rules",
+ "grammar_version": "0.11.1",
+ "ruling": {
+  "by": "the lead",
+  "date": "2026-11-30",
+  "decision": "all three terms added",
+  "released_version": "0.12.0rc2",
+  "release_tag": "v0.12.0rc2",
+  "release_commit": "f57e13033ac0f3968d67f774e7d8fef0e139bba1",
+  "release_verification": "the tag's own vocabulary files carry all three tokens, and a clean install of the released artifact strict-parses every spelling the proposal claims to unblock",
+  "flux_expansion_split": "the ruling replaced the proposed single ratio with three quantities. flux_expansion_factor is the total, the product B_pol,u/B_pol,t; toroidal_flux_expansion_factor (R_t/R_u) and poloidal_flux_expansion_factor ((B_pol,u R_u)/(B_pol,t R_t)) stand beside it, and all three are scalar bases."
+ },
+ "seed": 20261130,
+ "note": "Every addition here was adjudicated under the identity rule (2026-11-18): a name identifies and its definition specifies. Each refused spelling is quoted from the equilibrium repair's own refusing gate, and each candidate was re-tested against the installed grammar before it was kept.",
+ "terms": [
+  {
+   "id": "effective_plasma_boundary",
+   "ruled": "added 2026-11-30; released as a position locus in imas-standard-names 0.12.0rc2",
+   "segment": "locus_registry",
+   "type": "position",
+   "spelling": "pressure_at_effective_plasma_boundary",
+   "defining_sentence": "The plasma boundary the source selects for a quantity when it is not the last closed flux surface: the flux surface the source names as its plasma boundary, which may be a computational or fitted boundary rather than the outermost closed field line.",
+   "nearest_existing_term": "plasma_boundary",
+   "why_the_nearest_does_not_serve": "plasma_boundary is ruled to mean the last closed flux surface exactly. A source that selects a boundary which is not the true boundary would be made to assert the last closed flux surface if it used that token, which is the defect the term exists to prevent.",
+   "alternative_considered_and_refused": "Reuse separatrix. Refused: separatrix is the flux surface through the primary X-point, and the lead ruled on 2026-11-18 that separatrix is not used for the true boundary; it is a different surface in a diverted plasma and absent in a limited one.",
+   "unblocks": [
+    "pressure_at_effective_plasma_boundary",
+    "density_at_effective_plasma_boundary"
+   ],
+   "unblocked_names": [],
+   "evidence": "Strict parse refuses the locus today: \"locus token 'effective_plasma_boundary' (relation 'at') is not a registered 'position' segment token\"."
+  },
+  {
+   "id": "safety_factor_minimum_position",
+   "ruled": "added 2026-11-30; released as a position locus in imas-standard-names 0.12.0rc2",
+   "segment": "locus_registry",
+   "type": "position",
+   "spelling": "safety_factor_at_safety_factor_minimum_position",
+   "defining_sentence": "The surface on which the signed safety factor reaches its minimum, reported at the minimum of q itself rather than of its absolute value.",
+   "nearest_existing_term": "minimum_absolute_safety_factor",
+   "why_the_nearest_does_not_serve": "minimum_absolute_safety_factor is defined as the surface where the absolute value of the safety factor is minimum. Where q is negative, the minimum of q and the minimum of |q| are different surfaces, so the existing locus denotes a different surface for a reversed-shear discharge.",
+   "alternative_considered_and_refused": "Spell it minimum_safety_factor. Refused on the collision check: minimum_safety_factor is already a live standard name denoting the value, and minimum_of_safety_factor parses today as the quantity safety_factor under the minimum operator. A locus of the same spelling would take one spelling for two kinds of thing.",
+   "unblocks": [
+    "safety_factor_at_safety_factor_minimum_position",
+    "normalized_poloidal_flux_coordinate_at_safety_factor_minimum_position"
+   ],
+   "unblocked_names": [],
+   "evidence": "Equilibrium repair refused \"locus token 'minimum_safety_factor' ... is not a registered 'position' segment token\" for the source words \"Minimum q position in normalised poloidal flux\". The sibling locus minimum_absolute_safety_factor is registered, so the signed case is the gap."
+  },
+  {
+   "id": "flux_expansion_factor",
+   "ruled": "added 2026-11-30 as the total, the product B_pol,u/B_pol,t; released in imas-standard-names 0.12.0rc2 beside toroidal_flux_expansion_factor (R_t/R_u) and poloidal_flux_expansion_factor ((B_pol,u R_u)/(B_pol,t R_t))",
+   "segment": "physical_base",
+   "type": "quantity",
+   "spelling": "flux_expansion_factor_at_limiter",
+   "defining_sentence": "The total flux expansion, B_pol,u / B_pol,t: the poloidal magnetic-field strength on the separatrix at the outboard midplane, divided by the poloidal magnetic-field strength at the location the name states, on the same flux surface. It is the product of the toroidal factor (R_t/R_u) and the poloidal factor ((B_pol,u R_u)/(B_pol,t R_t)), and it is the factor by which the area a flux bundle crosses grows, measured in the poloidal plane perpendicular to the flux surfaces and swept toroidally.",
+   "nearest_existing_term": "magnetic_field",
+   "why_the_nearest_does_not_serve": "magnetic_field is a field value at one locus. Flux expansion is inherently a ratio between two loci, so a field token cannot carry it without putting the second locus in the definition, where the identity rule keeps a quantity that changes the number.",
+   "alternative_considered_and_refused": "Spell it as ratio_of_A_to_B over two magnetic_field terms, as the live name ratio_of_poloidal_magnetic_field_at_outboard_midplane_separatrix_to_poloidal_magnetic_field_at_strike_point does. Refused as the general answer: it is admissible and should stay for a one-off, but it makes every flux-expansion spelling carry two loci in the name and no token carries the concept, so a family of flux-expansion names cannot share one spelling of the quantity.",
+   "ruling_note": "The proposed single ratio became three quantities, all scalar bases: the total flux_expansion_factor and its two factors, toroidal_flux_expansion_factor and poloidal_flux_expansion_factor. The bare spelling means the total because 'total' in this grammar aggregates species or parts, while this total is a product; the leading 'toroidal' and 'poloidal' prevent either factor from being read as a vector component.",
+   "unblocks": [
+    "flux_expansion_factor_at_limiter",
+    "flux_expansion_factor_of_divertor_target"
+   ],
+   "unblocked_names": [],
+   "evidence": "Equilibrium repair refused \"Unknown physical_base token 'flux_expansion_factor' ... (222 tokens)\" for the source words \"Flux expansion\". The replacement it did land is factor_at_limiter (a live name), which does not say what it is a factor of."
+  }
+ ],
+ "refused_terms": [
+  {
+   "candidate": "main_x_point",
+   "reason": "Withdrawn after re-testing: the gap it was proposed for is already closed. x_point is registered with qualifiable: true and the locus_qualifier segment carries primary, so pressure_at_primary_x_point, pressure_at_secondary_x_point and radial_coordinate_at_primary_x_point all strict-parse on grammar 0.11.1, while main_x_point is refused. main is an ordinary word for primary, so main_x_point would be a second spelling of the registered primaried locus, which the second-spelling check now reports. The equilibrium repair's refused spelling was radial_coordinate_of_main_x_point, whose of-relation and main adjective the closed vocabulary rejects; the admissible replacement is radial_coordinate_at_primary_x_point."
+  },
+  {
+   "candidate": "geometric_axis_of_flux_surface",
+   "reason": "Already served. radial_coordinate_at_geometric_axis strict-parses today, and geometric_axis is registered with the definition \"the axis defined solely by the geometry of the relevant object or plasma cross-section\". The equilibrium repair's refused spelling was a long compound the closed vocabulary rejects, not a missing token."
+  },
+  {
+   "candidate": "flux_expansion",
+   "reason": "Refused as a spelling of the term for the reason recorded under flux_expansion_factor's alternative: the concept is admitted as flux_expansion_factor, and adding a second spelling of the same meaning would break the one-name-one-quantity rule."
+  },
+  {
+   "candidate": "toroidal_coordinate_of_field_map_grid",
+   "reason": "Settled permanent refusal, locked by the lead on 2026-08-25: field-map-grid coordinates are discretization structure, which belongs in DD provenance and not in a Standard Name identity. Not reopened here."
+  },
+  {
+   "candidate": "inboard / outboard as locus tokens",
+   "reason": "Refused: inboard_midplane and outboard_midplane are registered, and the locus_qualifier segment already carries inner and outer. A bare inboard token would be a second spelling of inner. The one flagged sample case that wanted \"the inboard side of this coil\" is a derived locus whose owner is the coil, which the owner rule already requires the name to state."
+  },
+  {
+   "candidate": "normalized_plasma_internal_inductance_with_li_3_normalization",
+   "reason": "A definition matter, not a term. The li(3) normalisation is a convention the definition cites; internal_inductance is already a physical_base. Listed under conventions."
+  },
+  {
+   "candidate": "reference_magnetic_field_normalized_flux_surface_averaged_parallel_current_density",
+   "reason": "A definition matter, not a term. The reference-field normalisation is a convention; parallel current density is served by current_density with a parallel projection. Listed under conventions."
+  },
+  {
+   "candidate": "reciprocal_major_radius_weighted_flux_surface_averaged_toroidal_current_density",
+   "reason": "A definition matter, not a term. The reciprocal-major-radius weighting is a convention. Listed under conventions."
+  },
+  {
+   "candidate": "toroidal_flux_coordinate_magnetic_shear",
+   "reason": "A definition matter, not a term. magnetic_shear is already a physical_base; the toroidal-flux-coordinate form is the convention its definition cites. Listed under conventions."
+  }
+ ],
+ "rules": [
+  {
+   "id": "owner-of-a-derived-locus-or-bare-quantity",
+   "statement": "A locus derived from another object, and a bare quantity that has an owner, names that owner in the name unless the term belongs to one object only.",
+   "carried_as": "rule",
+   "evidence": [
+    "The four-pass sample flagged the live name duration with no owner: the name states a bare quantity whose owner the source identifies.",
+    "Equilibrium repair proposed radial_coordinate_of_outboard_separatrix_maximum_nearest_magnetic_axis and vertical_coordinate_of_outboard_separatrix_maximum_nearest_magnetic_axis: a derived locus that must name its owner and its reference.",
+    "Equilibrium repair proposed gap_between_inner_and_outer_separatrices and directional_gap: a gap belongs to the two surfaces it spans."
+   ],
+   "existing_rule": "NR-3 Owner — a locus names its owner unless the term is unique"
+  },
+  {
+   "id": "counting-basis-of-a-count-or-rate",
+   "statement": "A count, an accumulation, an inventory or a rate states what is counted or per what; the counting basis is identity, not normalisation.",
+   "carried_as": "rule",
+   "evidence": [
+    "The four-pass sample flagged electron_source_rate_due_to_surface_emission, whose source states \"in equivalent electrons\", and accumulated_tritium_prefill_count, whose source states \"expressed as an equivalent-electron count\". Neither name states its counting basis.",
+    "The catalog reading's NR-1 breaks are dominated by this class: equivalent_electron appears in 21 of 241 findings, beside species words that are the same defect for a population count."
+   ],
+   "existing_rule": "NR-1 Identity — a word that changes the number belongs in the name"
+  },
+  {
+   "id": "subject-of-a-name",
+   "statement": "A name states its subject: the physical object whose quantity it is. A property, coordinate, rate or relation with no subject does not identify a quantity.",
+   "carried_as": "rule",
+   "evidence": [
+    "The four-pass sample flagged radial_momentum_diffusion_coefficient, whose source is the transport coefficient of the total momentum equation, and total_thermal_ion_heat_flux, whose thermal qualifier misstates the source's total ion energy flux.",
+    "vertical_momentum_flux_limiter_coefficient was flagged twice: its vertical qualifier names a projection axis where the source quantity is the height coordinate locating the flux-limiter coefficient."
+   ],
+   "existing_rule": "NR-3 Owner — a locus names its owner unless the term is unique"
+  },
+  {
+   "id": "shape-parameter-names-its-stated-locus",
+   "statement": "A shape parameter states the locus it is measured relative to when the source measures it relative to one.",
+   "carried_as": "rule",
+   "evidence": [
+    "Equilibrium repair proposed lower_triangularity_of_flux_surface_relative_to_magnetic_axis and upper_triangularity_of_flux_surface_relative_to_magnetic_axis; lower_triangularity_of_flux_surface strict-parses, the relative form does not.",
+    "A locus that is a coordinate held equal to a stated value is a locus, not a name: rotational_transform_at_normalized_effective_minor_radius_equal_to_2_over_3 was refused because normalized_effective_minor_radius is not a registered position token."
+   ],
+   "existing_rule": "NR-1 Identity"
+  }
+ ],
+ "conventions": [
+  {
+   "id": "reference-field-normalisation",
+   "statement": "Parallel current density averaged over a flux surface is reported normalised to a stated reference magnetic field, and the definition names which reference field.",
+   "closes": "reference_magnetic_field_normalized_flux_surface_averaged_parallel_current_density"
+  },
+  {
+   "id": "reciprocal-major-radius-weighting",
+   "statement": "The toroidal current density averaged over a flux surface is weighted by the reciprocal major radius, and the definition states the weighting.",
+   "closes": "reciprocal_major_radius_weighted_flux_surface_averaged_toroidal_current_density"
+  },
+  {
+   "id": "li-3-normalisation",
+   "statement": "Internal inductance is reported under the li(3) normalisation, and the definition states the normalisation it uses.",
+   "closes": "normalized_plasma_internal_inductance_with_li_3_normalization"
+  },
+  {
+   "id": "toroidal-flux-coordinate-magnetic-shear",
+   "statement": "Magnetic shear is reported in its toroidal-flux-coordinate form, and the definition states the coordinate.",
+   "closes": "toroidal_flux_coordinate_magnetic_shear"
+  },
+  {
+   "id": "averaged-measurement-position",
+   "statement": "A position of a measurement derived from several collectors is stated as the mean of the positions, and the definition names what is averaged and how; the position is not qualified as a mean in the name.",
+   "closes": "the geometry-carrier refusal \"geometry carriers cannot carry non-plane prefix qualifiers; got ['mean']\""
+  },
+  {
+   "id": "decay-time-convention",
+   "statement": "A decay time whose evaluation window is chosen by convention states the convention in the definition, naming the window (for example a fixed 20-80 percent linear fit, a custom linear fit, or an exponential fit).",
+   "closes": "The sample flagged runaway_electron_decay_time_due_to_disruption, whose source states the decay-time convention may be custom linear, fixed 20-80 percent linear, or exponential."
+  }
+ ],
+ "zero_credit": {
+  "refused_spellings_that_the_grammar_can_already_spell": [
+   "radial_coordinate_of_flux_surface_geometric_axis — served as radial_coordinate_at_geometric_axis",
+   "radial_coordinate_of_critical_point — a x_point spelling with a different adjective; no source in the sample selects a \"critical point\" distinct from an X-point, so nothing to add until one does",
+   "flux_surface_averaged_dot_product_of_current_density_and_magnetic_field — the closed vocabulary refuses the long base; the identity rule sends the flux-surface average to the flux_surface_averaged operator, and no source was found that needs the product as a single token",
+   "axisymmetric_current — the source words behind it describe the toroidal component of the plasma current, which plasma_current plus a toroidal projection spells; no distinct quantity named"
+  ]
+ }
+}
