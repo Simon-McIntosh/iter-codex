@@ -25,7 +25,7 @@
 <title>Domains Follow The Physics | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="29">
+<meta name="plan-version" content="30">
 <meta name="plan-modified" content="2026-12-02">
 </head>
 <body>
@@ -81,7 +81,7 @@
 <p><strong>Done when:</strong></p>
 <ul>
 <li>A verified graph checkpoint is taken before the first write, with every graph-writing worker at rest.</li>
-<li>The build's domain step reruns over exactly the two ruled sets: every path carrying a removed value and every path carrying a domain with no recorded mechanism. The set is read from the live graph in the same run, and its size is recorded beside §2's 7,943 and 5,177.</li><li>The rerun runs from the DD build's own command line, through its existing domain classifier and its existing domain writer, narrowed to the ruled set. No second classifier or domain writer is introduced. The evidence records the command that ran. A test shows the narrowing holds: a path outside the set is left untouched.</li>
+<li>The build's domain step reruns over exactly the two ruled sets: every path carrying a removed value and every path carrying a domain with no recorded mechanism. The set is read from the live graph in the same run, and its size is recorded beside §2's 7,943 and 5,177.</li><li>The rerun is the DD build's own domain step, run from the build's command line as the lead ruled and narrowed to the ruled set. After it, the repository still has exactly one way to classify a DD path's domain and one way to write it. The evidence records the command that ran. A test shows the narrowing holds: a path outside the set is left untouched.</li>
 <li>A recorded run on a disposable graph is the planted control. A path planted with a removed value is reassigned to a ruled value, and a path planted with an unchanged domain keeps it.</li>
 <li>Read back from the live graph:
 <ul>
