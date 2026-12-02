@@ -607,7 +607,18 @@ def _print_build_summary(stats: dict) -> None:
     is_flag=True,
     help="Report what would change without writing to the graph.",
 )
-def imas_refresh_domains(verbose: bool, dry_run: bool) -> None:
+@click.option(
+    "--rerun-path-domains",
+    is_flag=True,
+    help=(
+        "Rerun the domain step over the ruled rerun set read from the live "
+        "graph: paths carrying no mechanism, or a domain outside the ruled "
+        "vocabulary."
+    ),
+)
+def imas_refresh_domains(
+    verbose: bool, dry_run: bool, rerun_path_domains: bool
+) -> None:
     """Re-apply the IDS-to-domain map to the graph.
 
     Reads the map the DD build uses and moves only what differs: each IDS
@@ -620,6 +631,7 @@ def imas_refresh_domains(verbose: bool, dry_run: bool) -> None:
     Examples:
         iter-codex imas dd refresh-domains --dry-run   # Report only
         iter-codex imas dd refresh-domains             # Apply
+        iter-codex imas dd refresh-domains --rerun-path-domains --dry-run
     """
     from iter_codex.cli.discover.common import (
         make_log_print,
@@ -627,11 +639,53 @@ def imas_refresh_domains(verbose: bool, dry_run: bool) -> None:
         use_rich_output,
     )
     from iter_codex.graph import GraphClient
-    from iter_codex.graph.build_dd import refresh_physics_domains
+    from iter_codex.graph.build_dd import (
+        refresh_physics_domains,
+        rerun_path_domains as rerun_domains,
+    )
 
     use_rich = use_rich_output()
     console_obj = setup_logging("imas_dd", "dd", use_rich, verbose=verbose)
     log_print = make_log_print("imas_dd", console_obj)
+
+    if rerun_path_domains:
+        from iter_codex.cli.utils import run_async
+
+        with GraphClient() as gc:
+            summary = run_async(rerun_domains(gc, dry_run=dry_run))
+        mode = "dry run" if dry_run else "apply"
+        log_print(f"\n[bold]Path domain rerun ({mode})[/bold]")
+        log_print(
+            f"  Rerun set (live): {summary['set_size']} paths"
+            f"  (removed value: {summary['removed_count']},"
+            f" no mechanism: {summary['unrecorded_count']})"
+        )
+        classify = summary.get("classify")
+        if classify:
+            table = Table(title="Classifier tier counts")
+            table.add_column("tier")
+            table.add_column("paths", justify="right")
+            for tier, value in classify.items():
+                if tier in {"total_cost", "model"}:
+                    continue
+                table.add_row(tier, str(value))
+            console.print(table)
+        settle = summary.get("settle")
+        if settle:
+            log_print(
+                f"  Settled on an IDS default: {settle['path_changed_count']} paths"
+                f" (written: {settle['applied']})"
+            )
+        if not dry_run:
+            log_print(
+                f"  After: moved {len(summary['moved'])},"
+                f" still outside the vocabulary: {summary['still_removed']},"
+                f" still without a mechanism: {summary['still_unrecorded']},"
+                f" marked as rerun: {summary['marked']}"
+            )
+        else:
+            log_print("  [dim]dry run: no graph writes[/dim]")
+        return
 
     with GraphClient() as gc:
         result = refresh_physics_domains(gc, dry_run=dry_run)

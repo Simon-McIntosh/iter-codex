@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field
 
+from iter_codex.definitions.physics import load_isn_physics_domains
 from iter_codex.discovery.base.judgment import decide_batch
 
 if TYPE_CHECKING:
@@ -120,6 +121,13 @@ DEFAULT_BATCH_SIZE = 30
 #: Service tag for cost attribution
 SERVICE_TAG = "data-dictionary"
 
+#: ``domain_source`` recorded when the IDS-to-domain map sets a path's domain.
+IDS_DEFAULT_MECHANISM = "ids_default"
+
+#: Property stamped on every path a narrowed rerun writes, so the population
+#: a rerun moved can be told apart from the graph it inherited.
+RERUN_MARKER_PROPERTY = "domain_rerun_at"
+
 #: First-level question: the ISN category the path belongs to.
 CATEGORY_QUESTION = "physics_category"
 
@@ -211,6 +219,7 @@ async def classify_domains(
     gc: GraphClient,
     *,
     ids_filter: set[str] | None = None,
+    path_ids: set[str] | None = None,
     force: bool = False,
     dry_run: bool = False,
     model: str | None = None,
@@ -226,6 +235,12 @@ async def classify_domains(
     Args:
         gc: GraphClient instance.
         ids_filter: Optional set of IDS names to scope classification.
+        path_ids: Optional set of path ids to rerun. When given, classification
+            is narrowed to exactly these paths: the usual "unclassified only" guard
+            is replaced by the rerun set's own definition (no recorded mechanism,
+            or a domain outside the ruled vocabulary), inherited domains come only
+            from ancestors that already carry a ruled value, and every write
+            stamps :data:`RERUN_MARKER_PROPERTY`.
         force: Reclassify even if inputs unchanged (bypass hash check).
         dry_run: Log what would be classified without writing.
         model: Override model (defaults to get_model("sn-classifier")).
@@ -258,12 +273,16 @@ async def classify_domains(
         logger.info("dry_run=True — counting candidates without writing")
 
     # --- Tier 3: infrastructure metadata → physics_domain = null ---
-    tier3_count = classify_tier3_none(gc, ids_filter=ids_filter, dry_run=dry_run)
+    tier3_count = classify_tier3_none(
+        gc, ids_filter=ids_filter, path_ids=path_ids, dry_run=dry_run
+    )
     stats["tier3_none"] = tier3_count
     logger.info("Tier 3 (none/metadata): %d paths", tier3_count)
 
     # --- Tier 1: LLM classification for paths WITH descriptions ---
-    paths = _query_unclassified_paths(gc, ids_filter=ids_filter, force=force)
+    paths = _query_unclassified_paths(
+        gc, ids_filter=ids_filter, path_ids=path_ids, force=force
+    )
     logger.info("Tier 1 candidates: %d paths", len(paths))
 
     if paths and not dry_run:
@@ -283,7 +302,7 @@ async def classify_domains(
                 general_count += 1
             classified += 1
 
-        _write_tier1_results(gc, results)
+        _write_tier1_results(gc, results, mark_rerun=path_ids is not None)
         stats["tier1_llm"] = classified
         stats["tier1_general"] = general_count
         stats["total_cost"] = sum(r.get("cost", 0.0) for r in results)
@@ -294,13 +313,15 @@ async def classify_domains(
 
     # --- Tier 2: inherit from classified parents (AFTER Tier 1) ---
     tier2_count = classify_tier2_inherit(
-        gc, ids_filter=ids_filter, force=force, dry_run=dry_run
+        gc, ids_filter=ids_filter, path_ids=path_ids, force=force, dry_run=dry_run
     )
     stats["tier2_inherited"] = tier2_count
     logger.info("Tier 2 (inherited): %d paths", tier2_count)
 
     # --- Residual check ---
-    residual = _count_residual_unclassified(gc, ids_filter=ids_filter)
+    residual = _count_residual_unclassified(
+        gc, ids_filter=ids_filter, path_ids=path_ids
+    )
     stats["tier2_residual"] = residual
     if residual > 0:
         logger.warning(
@@ -322,6 +343,7 @@ def classify_tier3_none(
     gc: GraphClient,
     *,
     ids_filter: set[str] | None = None,
+    path_ids: set[str] | None = None,
     dry_run: bool = False,
 ) -> int:
     """Set physics_domain = null for infrastructure metadata paths.
@@ -333,13 +355,18 @@ def classify_tier3_none(
         Count of nodes updated.
     """
     ids_clause = _ids_filter_clause(ids_filter, "n")
+    path_clause = _path_ids_clause(path_ids, "n")
     params = _ids_filter_params(ids_filter)
+    params.update(_narrowing_params(path_ids))
+    needs_clause = _needs_classification_clause(False, "n", path_ids)
+    marker = _rerun_marker("n", path_ids)
 
     if dry_run:
         cypher = f"""
         MATCH (n:IMASNode)
         WHERE {_IS_INFRASTRUCTURE}
-          AND n.domain_source IS NULL
+          {needs_clause}
+          {path_clause}
           {ids_clause}
         RETURN count(n) AS cnt
         """
@@ -349,12 +376,13 @@ def classify_tier3_none(
     cypher = f"""
     MATCH (n:IMASNode)
     WHERE {_IS_INFRASTRUCTURE}
-      AND n.domain_source IS NULL
+      {needs_clause}
+      {path_clause}
       {ids_clause}
     SET n.physics_domain = null,
         n.domain_source = 'none_metadata',
         n.domain_classified_at = datetime(),
-        n.status = 'classified'
+        n.status = 'classified'{marker}
     RETURN count(n) AS updated
     """
     result = gc.query(cypher, **params)
@@ -370,6 +398,7 @@ def classify_tier2_inherit(
     gc: GraphClient,
     *,
     ids_filter: set[str] | None = None,
+    path_ids: set[str] | None = None,
     force: bool = False,
     dry_run: bool = False,
 ) -> int:
@@ -395,12 +424,17 @@ def classify_tier2_inherit(
     """
     total = 0
     total += _inherit_from_error_parent(
-        gc, ids_filter=ids_filter, force=force, dry_run=dry_run
+        gc,
+        ids_filter=ids_filter,
+        path_ids=path_ids,
+        force=force,
+        dry_run=dry_run,
     )
     total += _inherit_from_parent_by_category(
         gc,
         categories=["coordinate"],
         ids_filter=ids_filter,
+        path_ids=path_ids,
         force=force,
         dry_run=dry_run,
     )
@@ -408,54 +442,93 @@ def classify_tier2_inherit(
         gc,
         categories=["identifier"],
         ids_filter=ids_filter,
+        path_ids=path_ids,
         force=force,
         dry_run=dry_run,
     )
     total += _inherit_remaining_unclassified(
-        gc, ids_filter=ids_filter, force=force, dry_run=dry_run
+        gc,
+        ids_filter=ids_filter,
+        path_ids=path_ids,
+        force=force,
+        dry_run=dry_run,
     )
     total += _inherit_from_metadata_parent(
-        gc, ids_filter=ids_filter, force=force, dry_run=dry_run
+        gc,
+        ids_filter=ids_filter,
+        path_ids=path_ids,
+        force=force,
+        dry_run=dry_run,
     )
     return total
 
 
-def _needs_classification_clause(force: bool, node_var: str = "n") -> str:
+def _needs_classification_clause(
+    force: bool,
+    node_var: str = "n",
+    path_ids: set[str] | None = None,
+) -> str:
     """WHERE fragment selecting nodes that need classification.
 
     Uses domain_source IS NULL (not physics_domain checks) to catch
     paths with stale IDS-level domains.
     """
+    if path_ids is not None:
+        return _rerun_set_clause(node_var)
     if force:
         return ""
     return f"AND {node_var}.domain_source IS NULL"
 
 
-def _parent_is_classified_clause(parent_var: str = "parent") -> str:
+def _parent_is_classified_clause(
+    parent_var: str = "parent",
+    path_ids: set[str] | None = None,
+) -> str:
     """WHERE fragment requiring the source parent to be classified.
 
     Only inherits from parents that have been through the classifier
     (domain_source IS NOT NULL), preventing inheritance of stale
     IDS-level domains.
     """
-    return (
+    clause = (
         f"AND {parent_var}.domain_source IS NOT NULL "
         f"AND {parent_var}.physics_domain IS NOT NULL"
     )
+    if path_ids is not None:
+        clause += f" AND {parent_var}.physics_domain IN $ruled_domains"
+    return clause
+
+
+def _ancestor_is_classified_clause(
+    ancestor_var: str = "ancestor",
+    path_ids: set[str] | None = None,
+) -> str:
+    """Inline WHERE fragment for a variable-length ancestor match."""
+    clause = (
+        f"{ancestor_var}.domain_source IS NOT NULL "
+        f"AND {ancestor_var}.physics_domain IS NOT NULL"
+    )
+    if path_ids is not None:
+        clause += f" AND {ancestor_var}.physics_domain IN $ruled_domains"
+    return clause
 
 
 def _inherit_from_error_parent(
     gc: GraphClient,
     *,
     ids_filter: set[str] | None = None,
+    path_ids: set[str] | None = None,
     force: bool = False,
     dry_run: bool = False,
 ) -> int:
     """Error paths inherit domain from their parent via HAS_ERROR."""
     ids_clause = _ids_filter_clause(ids_filter, "parent")
+    path_clause = _path_ids_clause(path_ids, "err")
     params = _ids_filter_params(ids_filter)
-    needs_clause = _needs_classification_clause(force, "err")
-    parent_clause = _parent_is_classified_clause("parent")
+    params.update(_narrowing_params(path_ids))
+    needs_clause = _needs_classification_clause(force, "err", path_ids)
+    parent_clause = _parent_is_classified_clause("parent", path_ids)
+    marker = _rerun_marker("err", path_ids)
 
     if dry_run:
         cypher = f"""
@@ -463,6 +536,7 @@ def _inherit_from_error_parent(
         WHERE true
           {parent_clause}
           {needs_clause}
+          {path_clause}
           {ids_clause}
         RETURN count(err) AS cnt
         """
@@ -474,11 +548,12 @@ def _inherit_from_error_parent(
     WHERE true
       {parent_clause}
       {needs_clause}
+      {path_clause}
       {ids_clause}
     SET err.physics_domain = parent.physics_domain,
         err.domain_source = 'inherited_from_parent',
         err.domain_classified_at = datetime(),
-        err.status = 'classified'
+        err.status = 'classified'{marker}
     RETURN count(err) AS updated
     """
     result = gc.query(cypher, **params)
@@ -493,6 +568,7 @@ def _inherit_from_parent_by_category(
     *,
     categories: list[str],
     ids_filter: set[str] | None = None,
+    path_ids: set[str] | None = None,
     force: bool = False,
     dry_run: bool = False,
 ) -> int:
@@ -502,17 +578,21 @@ def _inherit_from_parent_by_category(
     structural chains where intermediate nodes lack descriptions.
     """
     ids_clause = _ids_filter_clause(ids_filter, "n")
+    path_clause = _path_ids_clause(path_ids, "n")
     params: dict[str, Any] = {"categories": categories}
     params.update(_ids_filter_params(ids_filter))
-    needs_clause = _needs_classification_clause(force, "n")
+    params.update(_narrowing_params(path_ids))
+    needs_clause = _needs_classification_clause(force, "n", path_ids)
+    ancestor_clause = _ancestor_is_classified_clause("ancestor", path_ids)
+    marker = _rerun_marker("n", path_ids)
 
     if dry_run:
         cypher = f"""
         MATCH path = (n:IMASNode)-[:HAS_PARENT*1..5]->(ancestor:IMASNode)
         WHERE n.node_category IN $categories
-          AND ancestor.domain_source IS NOT NULL
-          AND ancestor.physics_domain IS NOT NULL
+          AND {ancestor_clause}
           {needs_clause}
+          {path_clause}
           {ids_clause}
         WITH n, ancestor, length(path) AS dist
         ORDER BY dist ASC
@@ -528,12 +608,12 @@ def _inherit_from_parent_by_category(
     MATCH (n:IMASNode)
     WHERE n.node_category IN $categories
       {needs_clause}
+      {path_clause}
       {ids_clause}
     CALL {{
         WITH n
         MATCH path = (n)-[:HAS_PARENT*1..5]->(ancestor:IMASNode)
-        WHERE ancestor.domain_source IS NOT NULL
-          AND ancestor.physics_domain IS NOT NULL
+        WHERE {ancestor_clause}
         WITH ancestor, length(path) AS dist
         ORDER BY dist ASC
         LIMIT 1
@@ -542,7 +622,7 @@ def _inherit_from_parent_by_category(
     SET n.physics_domain = inherited_domain,
         n.domain_source = 'inherited_from_parent',
         n.domain_classified_at = datetime(),
-        n.status = 'classified'
+        n.status = 'classified'{marker}
     RETURN count(n) AS updated
     """
     result = gc.query(cypher, **params)
@@ -556,6 +636,7 @@ def _inherit_remaining_unclassified(
     gc: GraphClient,
     *,
     ids_filter: set[str] | None = None,
+    path_ids: set[str] | None = None,
     force: bool = False,
     dry_run: bool = False,
 ) -> int:
@@ -566,16 +647,22 @@ def _inherit_remaining_unclassified(
     that fell through Tier 1 (e.g. quantity/representation without desc).
     """
     ids_clause = _ids_filter_clause(ids_filter, "n")
+    path_clause = _path_ids_clause(path_ids, "n")
     params = _ids_filter_params(ids_filter)
-    needs_clause = _needs_classification_clause(force, "n")
+    params.update(_narrowing_params(path_ids))
+    needs_clause = _needs_classification_clause(force, "n", path_ids)
+    ancestor_clause = _ancestor_is_classified_clause("ancestor", path_ids)
+    marker = _rerun_marker("n", path_ids)
+    null_clause = "n.domain_source IS NULL" if path_ids is None else "true"
 
     if dry_run:
         cypher = f"""
         MATCH (n:IMASNode)
-        WHERE n.domain_source IS NULL
+        WHERE {null_clause}
           AND {_NOT_INFRASTRUCTURE}
           AND n.node_category <> 'error'
           {needs_clause}
+          {path_clause}
           {ids_clause}
         RETURN count(n) AS cnt
         """
@@ -584,16 +671,16 @@ def _inherit_remaining_unclassified(
 
     cypher = f"""
     MATCH (n:IMASNode)
-    WHERE n.domain_source IS NULL
+    WHERE {null_clause}
       AND {_NOT_INFRASTRUCTURE}
       AND n.node_category <> 'error'
       {needs_clause}
+      {path_clause}
       {ids_clause}
     CALL {{
         WITH n
         MATCH path = (n)-[:HAS_PARENT*1..10]->(ancestor:IMASNode)
-        WHERE ancestor.domain_source IS NOT NULL
-          AND ancestor.physics_domain IS NOT NULL
+        WHERE {ancestor_clause}
         WITH ancestor, length(path) AS dist
         ORDER BY dist ASC
         LIMIT 1
@@ -602,7 +689,7 @@ def _inherit_remaining_unclassified(
     SET n.physics_domain = inherited_domain,
         n.domain_source = 'inherited_from_parent',
         n.domain_classified_at = datetime(),
-        n.status = 'classified'
+        n.status = 'classified'{marker}
     RETURN count(n) AS updated
     """
     result = gc.query(cypher, **params)
@@ -616,19 +703,25 @@ def _inherit_from_metadata_parent(
     gc: GraphClient,
     *,
     ids_filter: set[str] | None = None,
+    path_ids: set[str] | None = None,
     force: bool = False,
     dry_run: bool = False,
 ) -> int:
     """Non-infrastructure metadata inherits domain from classified ancestor."""
     ids_clause = _ids_filter_clause(ids_filter, "n")
+    path_clause = _path_ids_clause(path_ids, "n")
     params = _ids_filter_params(ids_filter)
-    needs_clause = _needs_classification_clause(force, "n")
+    params.update(_narrowing_params(path_ids))
+    needs_clause = _needs_classification_clause(force, "n", path_ids)
+    ancestor_clause = _ancestor_is_classified_clause("ancestor", path_ids)
+    marker = _rerun_marker("n", path_ids)
 
     if dry_run:
         cypher = f"""
         MATCH (n:IMASNode {{node_category: 'metadata'}})
         WHERE {_NOT_INFRASTRUCTURE}
           {needs_clause}
+          {path_clause}
           {ids_clause}
         RETURN count(n) AS cnt
         """
@@ -639,12 +732,12 @@ def _inherit_from_metadata_parent(
     MATCH (n:IMASNode {{node_category: 'metadata'}})
     WHERE {_NOT_INFRASTRUCTURE}
       {needs_clause}
+      {path_clause}
       {ids_clause}
     CALL {{
         WITH n
         MATCH path = (n)-[:HAS_PARENT*1..10]->(ancestor:IMASNode)
-        WHERE ancestor.domain_source IS NOT NULL
-          AND ancestor.physics_domain IS NOT NULL
+        WHERE {ancestor_clause}
         WITH ancestor, length(path) AS dist
         ORDER BY dist ASC
         LIMIT 1
@@ -653,7 +746,7 @@ def _inherit_from_metadata_parent(
     SET n.physics_domain = inherited_domain,
         n.domain_source = 'inherited_from_parent',
         n.domain_classified_at = datetime(),
-        n.status = 'classified'
+        n.status = 'classified'{marker}
     RETURN count(n) AS updated
     """
     result = gc.query(cypher, **params)
@@ -1518,6 +1611,7 @@ def _query_unclassified_paths(
     gc: GraphClient,
     *,
     ids_filter: set[str] | None = None,
+    path_ids: set[str] | None = None,
     force: bool = False,
 ) -> list[dict[str, Any]]:
     """Query paths needing Tier 1 LLM classification.
@@ -1531,9 +1625,11 @@ def _query_unclassified_paths(
     - Have not been classified yet (or force=True)
     """
     ids_clause = _ids_filter_clause(ids_filter, "n")
+    path_clause = _path_ids_clause(path_ids, "n")
     params: dict[str, Any] = {"categories": list(CLASSIFIABLE_CATEGORIES)}
     params.update(_ids_filter_params(ids_filter))
-    needs_clause = "AND n.domain_source IS NULL" if not force else ""
+    params.update(_narrowing_params(path_ids))
+    needs_clause = _needs_classification_clause(force, "n", path_ids)
 
     # Require description for structural paths — description-less structural
     # nodes inherit from parent in Tier 2. Other categories (quantity,
@@ -1546,6 +1642,7 @@ def _query_unclassified_paths(
       AND (n.node_category <> 'structural'
            OR (n.description IS NOT NULL AND trim(n.description) <> ''))
       {needs_clause}
+      {path_clause}
       {ids_clause}
     RETURN n.id AS id, n.node_category AS node_category,
            n.description AS description, n.unit AS units,
@@ -1558,6 +1655,7 @@ def _count_residual_unclassified(
     gc: GraphClient,
     *,
     ids_filter: set[str] | None = None,
+    path_ids: set[str] | None = None,
 ) -> int:
     """Count paths that remain unclassified after all tiers.
 
@@ -1565,12 +1663,15 @@ def _count_residual_unclassified(
     infrastructure metadata. Used for monitoring/alerting.
     """
     ids_clause = _ids_filter_clause(ids_filter, "n")
+    path_clause = _path_ids_clause(path_ids, "n")
     params = _ids_filter_params(ids_filter)
+    params.update(_narrowing_params(path_ids))
 
     cypher = f"""
     MATCH (n:IMASNode)
     WHERE n.domain_source IS NULL
       AND {_NOT_INFRASTRUCTURE}
+      {path_clause}
       {ids_clause}
     RETURN count(n) AS cnt
     """
@@ -1578,7 +1679,12 @@ def _count_residual_unclassified(
     return result[0]["cnt"] if result else 0
 
 
-def _write_tier1_results(gc: GraphClient, results: list[dict[str, Any]]) -> None:
+def _write_tier1_results(
+    gc: GraphClient,
+    results: list[dict[str, Any]],
+    *,
+    mark_rerun: bool = False,
+) -> None:
     """Write Tier 1 classification results to graph."""
     if not results:
         return
@@ -1592,6 +1698,11 @@ def _write_tier1_results(gc: GraphClient, results: list[dict[str, Any]]) -> None
         n.domain_classified_at = datetime(),
         n.status = 'classified'
     """
+    if mark_rerun:
+        cypher = cypher.replace(
+            "n.status = 'classified'",
+            f"n.status = 'classified', n.{RERUN_MARKER_PROPERTY} = datetime()",
+        )
     # Batch writes in chunks of 500
     for i in range(0, len(results), 500):
         chunk = results[i : i + 500]
@@ -1607,6 +1718,42 @@ def _write_tier1_results(gc: GraphClient, results: list[dict[str, Any]]) -> None
         gc.query(cypher, items=items)
 
     logger.info("Wrote %d Tier 1 domain classifications to graph", len(results))
+
+
+def _rerun_set_clause(node_var: str = "n") -> str:
+    """WHERE fragment matching the rerun set's definition.
+
+    A path belongs to the set when it carries no recorded mechanism, or
+    carries a domain outside the ruled vocabulary.
+    """
+    return (
+        f"AND ({node_var}.domain_source IS NULL "
+        f"OR NOT {node_var}.physics_domain IN $ruled_domains)"
+    )
+
+
+def _path_ids_clause(path_ids: set[str] | None, node_var: str = "n") -> str:
+    """Restrict a match to the rerun set's own path ids."""
+    if path_ids is None:
+        return ""
+    return f"AND {node_var}.id IN $path_ids"
+
+
+def _narrowing_params(path_ids: set[str] | None) -> dict[str, Any]:
+    """Query parameters a narrowed rerun's clauses expect."""
+    if path_ids is None:
+        return {}
+    return {
+        "path_ids": sorted(path_ids),
+        "ruled_domains": list(load_isn_physics_domains()),
+    }
+
+
+def _rerun_marker(node_var: str = "n", path_ids: set[str] | None = None) -> str:
+    """SET fragment stamping a narrowed write so the rerun can be told apart."""
+    if path_ids is None:
+        return ""
+    return f",\n        {node_var}.{RERUN_MARKER_PROPERTY} = datetime()"
 
 
 def _ids_filter_clause(ids_filter: set[str] | None, node_var: str) -> str:
