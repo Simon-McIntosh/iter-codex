@@ -1,0 +1,49 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T03:50:53.991Z",
+  "dispatched_at": "2026-12-02T03:41:06Z",
+  "findings": [
+    {
+      "file": "docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py",
+      "line": 98,
+      "severity": "non-blocking",
+      "summary": "The per-group distinct-name annotation the repair adds is unguarded; a regression counting flags instead of members would stay green.",
+      "text": "check_figure_labels.py recomputes only the totals 21 and 14 from grammar-reading-flags.json, never the per-group parenthetical; if names_by_group at plot.py:60 received flags instead of members the chart would print 7 (7 names) and every gate would still pass."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T184546390181-grammar-repair-rules/check_figure_labels.py",
+      "line": 60,
+      "severity": "non-blocking",
+      "summary": "The check's four summary lines print unconditionally, so the negative-control log asserts the labels are present immediately before reporting them absent.",
+      "text": "figure-label-negative-control.log opens with 'left label present in plot.py and the SVG' and 'alt text and caption agree' before nine FAIL lines; those prose lines are printed regardless of the problems list at check_figure_labels.py:59-62."
+    }
+  ],
+  "items": {
+    "call_sites": "verified",
+    "diff": "verified",
+    "done_when": "verified",
+    "goal": "verified",
+    "manifest": "verified",
+    "write_paths": "verified"
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read node.json's goal (\"The grammar gains what the whole dictionary needs, once\") against the delta 1fe9c4ae7, which answers blocking finding f0487bdb722 on docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py:68,88 by relabelling both panels \"flags raised\" and adding the distinct names behind each group's flags; the fix serves that goal without changing it.\nVERDICT done_when: read node.json's done_when (the section 5 proposal-and-release contract) and the repair round's measure; figure-label-check.log records 21 flag rows over 14 names with both \"flags raised\" labels in plot.py and the rendered SVG and the alt text and caption agreeing, and figure-label-negative-control.log records the same check on the pre-repair tree reporting all nine mismatches.\nVERDICT write_paths: read the declared paths against the delta; commit 1fe9c4ae7 touches exactly docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html, docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py and grammar-repair-rules.svg; the ten grammar-reading*.py/json files in the full 0a221ff37..1fe9c4ae7 diff were delivered by commits already reviewed at 620291650 and sit in the same section's evidence directory.\nVERDICT manifest: read; it reports status complete, records the figure-label check and its negative control with EXIT=0, states baseline_suite and after_suite not-run because the change is docs-only, and its figure_note describes the annotations and the 1400x720 bounding-box measurement.\nVERDICT diff: read commit 1fe9c4ae7 against 620291650 -- three files: plot.py builds names_by_group at :60-63, sets both x-labels to \"flags raised\" at :72 and :92, annotates each group with \"7 (4 names)\" at :98, and widens the right xlim 8->9; the page's alt text, caption and prose are corrected; the SVG is regenerated. The three claims reproduce from grammar-reading-flags.json (21 flags, 14 names; transport 7 flags from 4 names; plasma_wall_interactions 4 from 1), and the rendered figure shows both labels and the parenthetical name counts.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py:72 and :92 now say \"flags raised\" and :98 annotates each group with its distinct-name count, which is exactly what blocking finding f0487bdb722 requested.\nSCORE evidence: 15\nJUSTIFICATION evidence: figure-label-check.log:2-6 records the pass and figure-label-negative-control.log records nine FAILs on the pre-repair tree, but neither arm asserts the per-group parenthetical counts added at docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py:98.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git show --stat 1fe9c4ae7 lists only the node's three declared write paths and nothing else.\nSCORE durability: 12\nJUSTIFICATION durability: no committed test fails if the labels regress; the only guard is check_figure_labels.py in the run directory, uncommitted, and it does not cover the per-group annotation at docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py:98.\nSCORE fit: 18\nJUSTIFICATION fit: docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py:111-114 despines and clears the grid per the repository figure rules, and the new names_by_group local at :60 carries no plan label or version suffix.\nSCORE reuse: 20\nJUSTIFICATION reuse: the change adds a per-group distinct-name set local to docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py:60-63; a search over docs/figures and iter_codex found no owner of flag-by-group aggregation, so nothing is forked.\nFINDING docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py:98 non-blocking: the per-group distinct-name annotation is the substance of the repair and nothing asserts it: check_figure_labels.py recomputes only the totals 21 and 14 from the flags file, so a regression that fed flags instead of members into names_by_group would leave every gate green while the chart printed \"7 (7 names)\".\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T184546390181-grammar-repair-rules/check_figure_labels.py:60 non-blocking: the four summary lines at :59-62 print unconditionally, so figure-label-negative-control.log opens by asserting the new labels are present in plot.py and the SVG immediately before nine FAIL lines say they are absent, which makes the broken arm's log read as a contradiction to a skimming reader.",
+  "review_run_id": "r-20261202T034034404365-review-of-grammar-repair-rules-1fe9c4ae7b38",
+  "reviewed_base_sha": "620291650070805229314002e9f75cbac7804f37",
+  "reviewed_head_sha": "1fe9c4ae7b38050b7d48764562b9a47238a22114",
+  "reviewed_run_id": "r-20261122T184546390181-grammar-repair-rules",
+  "scores": {
+    "durability": 12,
+    "evidence": 15,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "summary": "Reviewed the single commit the run gained since its last review (620291650..1fe9c4ae7): a figure-label repair answering blocking finding f0487bdb722. Both x-labels now say 'flags raised', each group bar annotates its distinct-name count, and the caption, alt text and prose agree; the counts reproduce from grammar-reading-flags.json. The gate and its negative control are recorded. Two non-blocking defects: the new per-group annotation is not asserted by any check, and the check's log prints unconditional claims that contradict its own FAIL list in the broken arm. added_failure_count is 0 because the reviewed run's baseline_suite and after_suite are both not-run (docs-only change), so no suite delta exists.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T03:51:09.026597+00:00",
+  "total": 104
+}
