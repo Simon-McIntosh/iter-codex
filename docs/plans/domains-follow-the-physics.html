@@ -25,7 +25,7 @@
 <title>Domains Follow The Physics | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="28">
+<meta name="plan-version" content="29">
 <meta name="plan-modified" content="2026-12-02">
 </head>
 <body>
@@ -81,13 +81,13 @@
 <p><strong>Done when:</strong></p>
 <ul>
 <li>A verified graph checkpoint is taken before the first write, with every graph-writing worker at rest.</li>
-<li>The build's domain step reruns over exactly the two ruled sets: every path carrying a removed value and every path carrying a domain with no recorded mechanism. The set is read from the live graph in the same run, and its size is recorded beside §2's 7,943 and 5,177.</li><li>The rerun is a command of the DD build's command-line interface, run with an option that narrows it to that set, and the evidence records the command that ran. If the build had no such option, the option is added to the existing domain step, which keeps one classifier and one writer for domains. A test shows the option restricts the step to the named set: a path outside it is left untouched.</li>
+<li>The build's domain step reruns over exactly the two ruled sets: every path carrying a removed value and every path carrying a domain with no recorded mechanism. The set is read from the live graph in the same run, and its size is recorded beside §2's 7,943 and 5,177.</li><li>The rerun runs from the DD build's own command line, through its existing domain classifier and its existing domain writer, narrowed to the ruled set. No second classifier or domain writer is introduced. The evidence records the command that ran. A test shows the narrowing holds: a path outside the set is left untouched.</li>
 <li>A recorded run on a disposable graph is the planted control. A path planted with a removed value is reassigned to a ruled value, and a path planted with an unchanged domain keeps it.</li>
 <li>Read back from the live graph:
 <ul>
 <li>every path that carries a domain carries a value of the ruled vocabulary, and none carries a removed value;</li>
 <li>the per-domain path counts before and after are recorded side by side;</li>
-<li>every rerun path records the mechanism that set its domain. §2's mechanism census, re-read after the rerun, shows the ruled shift and nothing else: no path carries a removed value, the no-recorded-mechanism bucket is empty, the rerun's mechanism bucket holds exactly the rerun set, and every other bucket keeps its §2 count less the paths the rerun took from it;</li>
+<li>every rerun path records the mechanism that set its domain, and can be told apart as set by this rerun. §2's mechanism census is re-read after the rerun. No path carries a removed value, no path is left without a recorded mechanism, and every path outside the rerun set keeps the domain and the mechanism §2 recorded for it;</li>
 <li>a sample drawn by a recorded seed from the moved paths is read by hand by the coordinator, and that reading is recorded.</li>
 </ul></li>
 <li>The counts, the control's log and the sample are committed at <code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html</code> and <code>.json</code>.</li>
