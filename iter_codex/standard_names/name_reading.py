@@ -273,20 +273,32 @@ Work in four steps, writing each step out.
 
 Step 1. Name quantity: in one short sentence, the quantity the NAME states, as the name's own head noun phrase.
 Step 2. Definition quantity: the quantity the DEFINITION measures, copied as its own head noun phrase from the definition, quoting the decisive words.
-Step 3. Missing qualifiers: list every content word or phrase in the definition's quantity phrase that the name does NOT contain. For each, decide whether removing it changes the number (a different component, base quantity, normalisation, counting convention, integration or averaging, derived rate or source or transfer, or element scope), or whether it is only a specification of where or how the same quantity is evaluated (a locus, a context, a reconstruction, a species pair, a sub-unit). Put value-changing words in "missing_qualifiers" and specification words in "specification_words". Use [] for either when there are none.
+Step 3. Missing qualifiers: list every content word or phrase in the definition's quantity phrase that the name does NOT contain. For each, decide whether removing it changes the number (a different component, base quantity, normalisation, counting convention, derived rate or source or transfer, or element scope), or whether it is only a specification of where or how the same quantity is evaluated (a locus, a context, a reconstruction, a species pair, a sub-unit, an averaging, an integration). Put value-changing words in "missing_qualifiers" and specification words in "specification_words". Use [] for either when there are none.
 Step 4. Then decide exactly one verdict.
 
 The distinction in Step 3 is the whole reading. A name may leave WHERE or HOW a quantity is evaluated to the definition, under NR-2. A name may not leave out a word that makes the definition's number a different number. Read the unit: it is a fact about the number. A dimensioned quantity whose unit is 1 (for example pressure with unit 1) is a normalized or weighted quantity and the name must say so.
 
+What belongs to the definition under NR-2, so it is not a break:
+- an averaging, an integration or where and how a quantity is evaluated: "flux-surface-averaged", "volume-averaged", "volume-integrated", "line-integrated", "concentration-weighted", "cumulative" over a path, a reconstruction context, a species pair, a sub-unit. The name states the quantity and the definition states how it is evaluated, so a name whose only difference from its definition is that context conforms.
+- a generic parent name that leaves its children's specialisation open (NR-4): it names the general quantity its children specialise, and each child states its own specialisation.
+
 Cues that a missing word changes the number, and so breaks NR-1:
 - a projection or component: "line-of-sight projection", "toroidal component", "parallel component";
 - a base physical quantity: "electron temperature" where the name says decay time of electrons, "toroidal angular momentum" where the name says momentum;
-- an integration or averaging: "cumulative", "volume-integrated", "volume-averaged", "flux-surface-averaged", "concentration-weighted";
-- a derived operation the name drops: the definition measures a "source term", "source rate" or "transfer density" where the name says momentum, rate or torque;
+- a derived operation the name drops: the definition measures a "source term", "source rate" or "transfer density" and the name says momentum, rate or torque;
 - a counting convention: "equivalent electrons", "counting each atom according to its nuclear charge", "apparent" versus "thermodynamic";
 - a band or nominal qualifier: "central wavelength" where the name says wavelength;
 - an element scope: "one conductor element" where the name says the coil;
-- a charge class: a bare species where the definition's population is ions only, or neutrals only.
+- a charge class: a bare species where the definition's population is ions only, or neutrals only;
+- a rate or flux named as a count or a bare quantity: the definition measures a rate or a flux and the name says a count, or the name says rate, flux or source without saying what it carries while the unit's numerator is a number of particles, an energy or a charge;
+- a qualifier the definition measures and the name omits when it changes the number: "photon" versus energy radiance, "launched" versus deposited or absorbed power, a square-root or normalized flux coordinate versus the plain coordinate.
+
+A term with a settled meaning is used only with that meaning (NR-5). These pairs are breaks when the definition measures the first and the name says the second:
+- a curvature or radius of curvature where the name says the object's radius;
+- a spreading or diffusion parameter where the name says a decay length;
+- a displacement where the name says a unit vector;
+- a mass or a fitting residual where the name says a weight;
+- a sign where the name says a parity.
 
 Two readings are not breaks, and each has a settled meaning in the catalog:
 - The definition names the same quantity by an equivalent technical term. A flow is often stated as a throughput: the data dictionary gives a gas flow rate the pressure-volume throughput unit Pa.m^3.s^-1, so "gas flow" and "pressure-volume throughput" are the same number.
@@ -298,8 +310,8 @@ Verdicts:
 - "edge_case": the rules genuinely leave the case open. Use this only when the rules file lists the case as open, never merely because you are unsure.
 
 Owner and transfer (NR-3, NR-6) are rules about the catalog, not only about the definition:
-- NR-3: if the locus is a thing that exists many times in a tokamak (a "measurement position", an "axis", a "boundary", a "target", a "channel", a "gauge", "filter", a diagnostic), the name must name its owner unless that locus is unique in the catalog.
-- NR-6: in a transfer ("due to" collisions, drift, injection), the name must say which population receives the quantity as well as which supplies it.
+- NR-3: if the locus is a thing that exists many times in a tokamak (a "measurement position", an "axis", a "boundary", a "target", a "channel", a "gauge", "filter", a diagnostic, a surface), the name must name its owner unless that locus is unique in the catalog, and it must name the right owner. A normal to a control surface is not a normal to a flux surface; a midplane coordinate without its flux surface reads as one point rather than a family.
+- NR-6: in a transfer ("due to" collisions, drift, injection), the name must say which population receives the quantity as well as which supplies it. A population qualifier such as "co-passing" or "counter-passing" belongs to the donor: a name that attaches it to the receiving quantity reads as the recipient's property.
 
 A generic parent name that states the general quantity its children specialise conforms under NR-1 and NR-4.
 
@@ -334,11 +346,31 @@ def _normalise(text: str) -> str:
     return re.sub(r"\s+", " ", str(text or "")).strip().lower()
 
 
-# Two facts about a record that its own wording hides, both drawn from the
-# failure shapes the hand reads found: a quantity noun the record's first
-# sentence carries and the name omits, and an equivalent-particle counting
-# convention the name does not state.
+# Facts about a record that its own wording hides. Each is a shape the rules
+# treat as a break and that a definition can state in words the name and the
+# unit contradict, so the model is told the fact and left to decide.
 _ABSENT_QUANTITY_NOUNS = frozenset({"current", "temperature"})
+_CARRIER_NOUNS = frozenset(
+    {
+        "particle",
+        "particles",
+        "electron",
+        "electrons",
+        "ion",
+        "ions",
+        "neutron",
+        "neutrons",
+        "photon",
+        "photons",
+        "energy",
+        "power",
+        "charge",
+        "mass",
+        "momentum",
+        "current",
+        "heat",
+    }
+)
 
 
 def _name_spaced(row: Mapping[str, Any]) -> str:
@@ -358,7 +390,7 @@ def _absent_quantity_words(name: str, record: str) -> set[str]:
 
 
 def mechanical_hints(row: Mapping[str, Any]) -> list[str]:
-    """Two shape-level observations for the model, not verdicts.
+    """Shape-level observations for the model, not verdicts.
 
     Each is a fact about the record that a reader can check and that the
     definition's own wording tends to hide. They are shown as hints, so a
@@ -366,6 +398,7 @@ def mechanical_hints(row: Mapping[str, Any]) -> list[str]:
     """
     name = _name_spaced(row)
     record = _record_text(row)
+    unit = _normalise(row.get("unit"))
     hints: list[str] = []
 
     absent = sorted(_absent_quantity_words(name, record))
@@ -392,6 +425,87 @@ def mechanical_hints(row: Mapping[str, Any]) -> list[str]:
             "The record counts equivalent electrons (each particle weighted by "
             "its nuclear charge) or equivalent particles, while the name does "
             "not say so."
+        )
+
+    tokens = name.split()
+    head = tokens[-1] if tokens else ""
+
+    if (
+        "count" in tokens
+        and unit
+        and ("/s" in unit or "s^-1" in unit or "s**-1" in unit or "s-1" in unit)
+    ):
+        hints.append(
+            f"The name says a count while the unit '{unit}' is a rate. Decide "
+            "whether a count and a rate are the same number here."
+        )
+
+    carriers = sorted(
+        (set(re.findall(r"[a-z]+", record)) & _CARRIER_NOUNS) - set(tokens)
+    )
+    bare_head = (
+        head in {"rate", "source", "flux"}
+        and not (_CARRIER_NOUNS & set(tokens))
+        and "magnetic" not in tokens
+    )
+    if bare_head and carriers:
+        hints.append(
+            "The name's head is '"
+            + head
+            + "' and does not say what it carries, while the record names "
+            + ", ".join(f"'{word}'" for word in carriers[:3])
+            + ". Decide whether the name states the same quantity."
+        )
+
+    if "sign of" in record and "parity" in tokens and "sign" not in tokens:
+        hints.append(
+            "The record measures a sign while the name says a parity. Decide "
+            "whether a parity is that sign."
+        )
+
+    if "control surface" in record and "flux surface" not in record:
+        if "flux surface" in name:
+            hints.append(
+                "The record's locus is a control surface while the name says a "
+                "flux surface. Decide whether the name names the right owner."
+            )
+
+    if ("co passing" in name or "counter passing" in name) and re.search(
+        r"due to .{0,40}(collision|collisional|transfer)", record
+    ):
+        hints.append(
+            "The name carries a population qualifier on a transfer that the "
+            "record attributes to collisions. Decide whether the qualifier "
+            "belongs to the donor population rather than to the quantity "
+            "received."
+        )
+
+    name_power_image = {"launched", "deposited", "absorbed"} & set(tokens)
+    record_power_image = {"launched", "deposited", "absorbed"} & set(
+        re.findall(r"[a-z]+", record)
+    )
+    if (
+        name_power_image
+        and record_power_image
+        and name_power_image.isdisjoint(record_power_image)
+    ):
+        hints.append(
+            "The name and the record place power differently among launched, "
+            "deposited and absorbed. Those are different numbers at different "
+            "places; decide which the record measures."
+        )
+
+    if (
+        "radiance" in name
+        and "photon" in record
+        and "photon" not in name
+        and unit
+        and "s^-1" in unit
+    ):
+        hints.append(
+            "The record's radiance is a photon radiance while the name says a "
+            "bare radiance. Photon and energy radiance differ by the photon "
+            "energy; decide which the record measures."
         )
 
     return hints

@@ -19,6 +19,7 @@ from iter_codex.standard_names.name_reading import (
     NameModelAnswer,
     NameModelRead,
     build_model_read,
+    mechanical_hints,
     model_messages,
     open_edge_case_names,
     read_name_with_model,
@@ -56,7 +57,7 @@ def answer(**kwargs) -> NameModelAnswer:
 
 class TestTheRulesText:
     def test_the_version_is_the_files_version(self):
-        assert rules_version() == "3.2"
+        assert rules_version() == "3.3"
         assert f"Rules version: {rules_version()}" in reading_rules_text()
 
     def test_every_rule_is_rendered(self):
@@ -220,6 +221,91 @@ class TestThePrompt:
         messages = model_messages(item, prior)
         assert "verify, do not trust" in messages[1]["content"]
         assert "NR-1" in messages[1]["content"]
+
+
+# ---------------------------------------------------------------------------
+# Each ruled category is cued from the record, not from a sample
+# ---------------------------------------------------------------------------
+
+
+class TestTheRuledCategories:
+    def test_a_transfer_qualifier_is_cued_to_the_donor(self):
+        item = row(
+            "co_passing_fast_ion_power_density_due_to_collisions",
+            description="Power density transferred to the thermal ions due to "
+            "collisions with co-passing fast ions.",
+        )
+        hints = " ".join(mechanical_hints(item))
+        assert "donor population" in hints
+
+    def test_a_count_named_with_a_rate_unit_is_cued(self):
+        item = row("neutron_count", description="Number of neutrons.", unit="s^-1")
+        hints = " ".join(mechanical_hints(item))
+        assert "count while the unit" in hints
+
+    def test_a_bare_rate_head_is_cued_with_what_it_carries(self):
+        item = row(
+            "impurity_source",
+            description="Source of energy density from neutral beam injection.",
+            unit="m^-3.s^-1",
+        )
+        hints = " ".join(mechanical_hints(item))
+        assert "head is 'source'" in hints
+        assert "'energy'" in hints
+
+    def test_a_power_image_the_record_does_not_use_is_cued(self):
+        item = row(
+            "absorbed_power",
+            description="Launched power of the neutral beams.",
+            unit="W",
+        )
+        hints = " ".join(mechanical_hints(item))
+        assert "launched, deposited and absorbed" in hints
+
+    def test_a_photon_radiance_named_bare_is_cued(self):
+        item = row(
+            "radiance_of_plasma",
+            description="Photon radiance of the plasma.",
+            unit="m^-2.s^-1.sr^-1",
+        )
+        hints = " ".join(mechanical_hints(item))
+        assert "photon radiance" in hints
+
+    def test_the_wrong_locus_owner_is_cued(self):
+        item = row(
+            "flux_surface_normal_of_control_surface",
+            description="Normal component on a control surface.",
+            unit="T",
+        )
+        hints = " ".join(mechanical_hints(item))
+        assert "names the right owner" in hints
+
+    def test_a_settled_sign_named_as_a_parity_is_cued(self):
+        item = row(
+            "toroidal_parity", description="Sign of the toroidal field.", unit="1"
+        )
+        hints = " ".join(mechanical_hints(item))
+        assert "parity is that sign" in hints
+
+    def test_an_averaging_context_is_not_cued_as_a_break(self):
+        item = row(
+            "electron_temperature",
+            description="Volume-averaged electron temperature of the plasma.",
+            unit="eV",
+        )
+        assert mechanical_hints(item) == []
+        system = model_messages(item)[0]["content"]
+        assert "an averaging, an integration or where and how" in system
+        assert "an integration or averaging:" not in system
+
+    def test_a_generic_parent_is_not_cued_as_a_break(self):
+        item = row(
+            "coefficient_of_flux_surface",
+            description="Coefficient of a flux-surface quantity.",
+            unit="1",
+        )
+        assert mechanical_hints(item) == []
+        assert "generic parent name" in model_messages(item)[0]["content"]
 
 
 # ---------------------------------------------------------------------------
