@@ -280,6 +280,20 @@ def test_a_species_pair_stays_open() -> None:
         assert not read.breaking_rules, (name, read.findings)
 
 
+def test_a_fuel_mix_density_over_ions_states_its_class() -> None:
+    """The 2026-12-02 fuel-mix ruling: a density over ions carries `ion`."""
+    read = audits.read_name_against_rules(
+        "deuterium_tritium_density",
+        description=(
+            "Number density of deuterium-tritium fuel ions treated as one "
+            "effective species, including all ionic charge states."
+        ),
+        unit="m^-3",
+    )
+    assert read.result == RESULT_BREAKS, read.findings
+    assert "NR-1" in read.breaking_rules
+
+
 def test_run_audits_tags_a_naming_rule_finding(monkeypatch) -> None:
     candidate = {
         "id": "argon_density",

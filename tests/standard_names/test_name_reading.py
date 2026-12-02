@@ -56,7 +56,7 @@ def answer(**kwargs) -> NameModelAnswer:
 
 class TestTheRulesText:
     def test_the_version_is_the_files_version(self):
-        assert rules_version() == "3.1"
+        assert rules_version() == "3.2"
         assert f"Rules version: {rules_version()}" in reading_rules_text()
 
     def test_every_rule_is_rendered(self):
@@ -69,15 +69,12 @@ class TestTheRulesText:
         assert "## Lead rulings on edge cases" in text
         assert "Species charge class" in text
 
-    def test_the_open_cases_are_listed_and_not_decided(self):
+    def test_the_ruled_cases_are_no_longer_open(self):
         text = reading_rules_text()
-        assert "Cases the rules leave open" in text
-        assert "deuterium_tritium_density" in text
-        assert "minor_angle_of_pellet_injector" in text
-        assert set(open_edge_case_names()) == {
-            "deuterium_tritium_density",
-            "minor_angle_of_pellet_injector",
-        }
+        assert "Cases the rules leave open" not in text
+        assert open_edge_case_names() == ()
+        assert "Fuel-mix species class" in text
+        assert "half-opening of the pellet injector" in text
 
     def test_the_seat_is_registered_and_resolves_locally(self):
         assert MODEL_SEAT in MODEL_SECTIONS
@@ -303,8 +300,11 @@ class TestReadingOneName:
         assert read.model_verdict == "conforms"
         assert "The model read conforms." in read.evidence
 
-    def test_an_open_case_is_listed_and_not_sent_to_the_model(self):
-        item = row("minor_angle_of_pellet_injector", description="Angle.")
+    def test_a_ruled_case_goes_to_the_model_and_its_break_stands(self):
+        item = row(
+            "minor_angle_of_pellet_injector",
+            description="Half-opening angle of the pellet injector's cone.",
+        )
         prior = build_rules_read([item], rules_version()).state_for(
             "minor_angle_of_pellet_injector"
         )
@@ -312,14 +312,16 @@ class TestReadingOneName:
 
         def ask(messages):
             called.append(messages)
-            return answer(verdict="breaks_a_rule", rule="NR-5", words=["Angle."]), 0.0
+            return answer(
+                verdict="breaks_a_rule",
+                rule="NR-5",
+                words=["minor_angle_of_pellet_injector"],
+            ), 0.0
 
         read = read_name_with_model(item, prior, ask=ask)
-        assert called == []
-        assert read.result == "edge_case"
+        assert called
+        assert read.result == "breaks_a_rule"
         assert read.rule == "NR-5"
-        assert read.model_calls == 0
-        assert "open case" in read.evidence
 
 
 class TestReadingThePopulation:

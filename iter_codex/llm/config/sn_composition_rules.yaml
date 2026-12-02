@@ -1,4 +1,4 @@
-version: "3.1"
+version: "3.2"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -960,28 +960,23 @@ edge_case_rulings:
       and the retired `minor_length_of_plasma_filament` break this ruling; any
       other `minor_length` name is re-read under it.
 
-open_edge_cases:
-  - date: "2026-12-01"
+  - date: "2026-12-02"
     rule: "NR-1"
     example: "deuterium_tritium_density"
-    awaiting: >-
-      A pair of species is not one species. This density is defined over ions
-      only, yet `deuterium_tritium` is a reaction pair the grammar gives no
-      charge class, so the species ruling does not say how a fuel-mix density
-      is spelled.
-    proposed_disposition: >-
-      The reader lists the name as an edge case and gives it no verdict until
-      the lead rules.
-    status: awaiting lead ruling
-  - date: "2026-12-01"
+    ruling: >-
+      Fuel-mix species class. A deuterium-tritium fuel-mix density states its
+      charge class, and a density defined over the ions is spelled
+      `deuterium_tritium_ion_density`. `deuterium_tritium_density` and
+      `deuterium_tritium_density_at_limiter`, both defined over ions, become
+      `deuterium_tritium_ion_density` and
+      `deuterium_tritium_ion_density_at_limiter`.
+  - date: "2026-12-02"
     rule: "NR-5"
     example: "minor_angle_of_pellet_injector"
-    awaiting: >-
-      `minor` is reserved for the minor radius, and this ruling was stated for
-      lengths of oblique cross-sections. `minor_angle` is the half-opening of
-      the elliptic cone along its minor axis, which the ruling does not
-      settle.
-    proposed_disposition: >-
-      The reader lists the name as an edge case and gives it no verdict until
-      the lead rules.
-    status: awaiting lead ruling
+    ruling: >-
+      Minor is reserved for the minor radius. `minor_angle_of_pellet_injector`
+      names the half-opening of the pellet injector's cone, which is not a
+      minor-radius quantity, so it is renamed to describe the angle without
+      `minor`.
+
+open_edge_cases: []
