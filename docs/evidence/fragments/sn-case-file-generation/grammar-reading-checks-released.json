@@ -1,0 +1,138 @@
+{
+ "candidates": [
+  {
+   "check": {
+    "findings": [],
+    "registered_in": [
+     "geometry",
+     "locus_registry",
+     "path",
+     "position"
+    ],
+    "token": "effective_plasma_boundary"
+   },
+   "clear": true,
+   "expected_state_met": true,
+   "id": "effective_plasma_boundary",
+   "segment": "locus_registry",
+   "unblocked_spellings": [
+    {
+     "error": "",
+     "refused": false,
+     "spelling": "pressure_at_effective_plasma_boundary"
+    },
+    {
+     "error": "",
+     "refused": false,
+     "spelling": "density_at_effective_plasma_boundary"
+    }
+   ]
+  },
+  {
+   "check": {
+    "findings": [],
+    "registered_in": [
+     "geometry",
+     "locus_registry",
+     "path",
+     "position"
+    ],
+    "token": "safety_factor_minimum_position"
+   },
+   "clear": true,
+   "expected_state_met": true,
+   "id": "safety_factor_minimum_position",
+   "segment": "locus_registry",
+   "unblocked_spellings": [
+    {
+     "error": "",
+     "refused": false,
+     "spelling": "safety_factor_at_safety_factor_minimum_position"
+    },
+    {
+     "error": "",
+     "refused": false,
+     "spelling": "normalized_poloidal_flux_coordinate_at_safety_factor_minimum_position"
+    }
+   ]
+  },
+  {
+   "check": {
+    "findings": [],
+    "registered_in": [
+     "physical_base"
+    ],
+    "token": "flux_expansion_factor"
+   },
+   "clear": true,
+   "expected_state_met": true,
+   "id": "flux_expansion_factor",
+   "segment": "physical_base",
+   "unblocked_spellings": [
+    {
+     "error": "",
+     "refused": false,
+     "spelling": "flux_expansion_factor_at_limiter"
+    },
+    {
+     "error": "",
+     "refused": false,
+     "spelling": "flux_expansion_factor_of_divertor_target"
+    }
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "caught": true,
+   "expect": "collides with a live name",
+   "findings": [
+    {
+     "detail": "token plasma_current is already a live standard name",
+     "kind": "collision_live_name"
+    }
+   ],
+   "id": "planted_collision",
+   "token": "plasma_current"
+  },
+  {
+   "caught": true,
+   "expect": "respells the existing term internal_inductance",
+   "findings": [
+    {
+     "detail": "token inductance_internal uses the same words as the existing term internal_inductance",
+     "kind": "second_spelling"
+    }
+   ],
+   "id": "planted_respelling",
+   "token": "inductance_internal"
+  },
+  {
+   "caught": true,
+   "expect": "respells the registered primary_x_point locus",
+   "findings": [
+    {
+     "detail": "token main_x_point compounds the qualifiable locus x_point with a locus qualifier, so its meaning is already spellable",
+     "kind": "second_spelling"
+    }
+   ],
+   "id": "withdrawn_main_x_point",
+   "token": "main_x_point"
+  }
+ ],
+ "grammar_expects": "accepted",
+ "grammar_proposed_against": "0.11.1",
+ "grammar_source": "/home/ITER/mcintos/Code/imas-standard-names/imas_standard_names/__init__.py",
+ "live_names_checked": 3149,
+ "node": "grammar-repair-rules",
+ "ok": true,
+ "schema": "grammar-reading-checks/2",
+ "segments_indexed": 25,
+ "summary": {
+  "collisions_or_respellings_in_proposed_terms": 0,
+  "controls_caught": true,
+  "every_unblocked_spelling_in_expected_state": true,
+  "verdict": "clear"
+ },
+ "terms_checked": 3
+}

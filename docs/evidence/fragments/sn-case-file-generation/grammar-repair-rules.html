@@ -31,7 +31,9 @@ repair round built them, and four detections — one per pass — ran against it
 completed; 70 calls failed transiently over the run and were retried until every
 (name, pass) pair had a result. The case files are regenerable and stay in the
 run directory; the sample, the flags, the proposal, the checks and the augmented
-run are committed beside this page.</p>
+run are committed beside this page, and the release's re-run, the graph
+snapshot resync and one name the pipeline composes on an added term are
+recorded below.</p>
 <p>A proportional split without the one-seat floor gives the three smallest
 groups no sample at all, which would leave the reading silent about them.</p>
 
@@ -144,9 +146,9 @@ kept.</p>
 <td><code>minimum_safety_factor</code>. Refused on the collision check: it is already a live name for the value, and <code>minimum_of_safety_factor</code> parses today as the quantity under the minimum operator, so one spelling would name two kinds of thing.</td>
 </tr>
 <tr>
-<td><code>flux_expansion_factor</code></td>
-<td>base, quantity</td>
-<td>The ratio of poloidal magnetic-field strength at one stated location to that at another, expressing the local expansion of the flux bundle between them.</td>
+<td><code>flux_expansion_factor</code>, with <code>toroidal_flux_expansion_factor</code> and <code>poloidal_flux_expansion_factor</code></td>
+<td>base, quantity (three scalar bases)</td>
+<td>The total flux expansion, B<sub>pol,u</sub> / B<sub>pol,t</sub>: the poloidal magnetic-field strength on the separatrix at the outboard midplane divided by the poloidal magnetic-field strength at the location the name states, on the same flux surface. It is the product of the toroidal factor (R<sub>t</sub>/R<sub>u</sub>) and the poloidal factor ((B<sub>pol,u</sub>R<sub>u</sub>)/(B<sub>pol,t</sub>R<sub>t</sub>)), and it is the factor by which the area a flux bundle crosses grows.</td>
 <td><code>magnetic_field</code>, a field value at one locus. Flux expansion is a ratio between two loci, so a field token cannot carry it without the second locus moving into the definition, where it changes the number.</td>
 <td>Spell it as a ratio of two field terms, as the live <code>ratio_of_poloidal_magnetic_field_at_outboard_midplane_separatrix_to_poloidal_magnetic_field_at_strike_point</code> does. Refused as the general answer: admissible for a one-off, but every flux-expansion name would carry two loci and no token would carry the concept.</td>
 </tr>
@@ -198,15 +200,23 @@ must fire, or the run fails:</p>
 <tr><td>withdrawn candidate</td><td><code>main_x_point</code></td><td>compounds qualifiable <code>x_point</code> with the qualifier <code>primary</code></td><td>second_spelling</td></tr>
 </tbody>
 </table>
-<p>Result: the three proposed terms are clear — no collision, no second
-spelling — every unblocked spelling is still refused by the installed grammar,
-and the three controls are reported. Run:
-<code>uv run python docs/evidence/fragments/sn-case-file-generation/grammar-reading-checks.py</code>;
-output in <code>grammar-reading-checks.json</code>.</p>
+<p>Result at proposal time, against grammar 0.11.1: the three proposed terms were
+clear — no collision, no second spelling — every unblocked spelling was still
+refused, and the three controls were reported. Run against the release, the same
+check reports no collision and no second spelling, records the segments each
+term is now registered in, and confirms that every unblocked spelling is
+accepted, with the same three controls still firing. The driver takes
+<code>--grammar-expects accepted</code> for the release and the default
+<code>refused</code> for the pre-addition grammar, so neither run can pass by
+accident. Run:
+<code>uv run python docs/evidence/fragments/sn-case-file-generation/grammar-reading-checks.py --grammar-expects accepted --json grammar-reading-checks-released.json</code>;
+outputs in <code>grammar-reading-checks.json</code> (0.11.1) and
+<code>grammar-reading-checks-released.json</code> (0.12.0rc2).</p>
 
 <h2 id="grammar-repair-rules-augmented">A blocked name, generated with the addition</h2>
-<p>The additions are not in the installed grammar, so their names are refused
-today. To show the additions are sufficient and that nothing else is needed, the
+<p>At the time of the proposal the additions were not in the grammar the
+repository pinned, so their names were refused. To show the additions are
+sufficient and that nothing else is needed, the
 augmented run copies the grammar package into scratch, inserts the three tokens
 into the copy's vocabulary, and regenerates the copy's model enums — the same
 step a grammar release performs, because the parser's accepted loci and bases
@@ -230,40 +240,137 @@ composer, and round-trip the generated name back through the parser.</p>
 <code>uv run python docs/evidence/fragments/sn-case-file-generation/grammar-reading-augmented.py</code>;
 output in <code>grammar-reading-augmented.json</code>.</p>
 
-<h2 id="grammar-repair-rules-ruling">The choice per addition, and its state</h2>
-<p>The proposal is put to the lead as one choice per addition: add it, or refuse
-it and name the spelling the catalog should use instead. The three choices, the
-recommendation this reading makes, and the ruling as it stands:</p>
+<h3>Re-run against the release</h3>
+<p>The same six requests are put to the released grammar itself — a tree
+materialised from tag <code>v0.12.0rc2</code> (commit <code>f57e130</code>), not
+the augmented scratch copy. Each row carries the refusal the proposal-time run
+observed and the answer the release gives:</p>
 <table>
-<thead><tr><th>addition</th><th>recommendation</th><th>the alternative if refused</th><th>ruling</th></tr></thead>
+<thead><tr><th>spelling</th><th>grammar 0.11.1</th><th>released 0.12.0rc2</th><th>composer output</th></tr></thead>
 <tbody>
-<tr><td><code>effective_plasma_boundary</code></td><td>add as a position locus</td><td>keep <code>plasma_boundary</code> only and send every non-LCFS boundary to its definition as a convention</td><td>awaiting the lead</td></tr>
-<tr><td><code>safety_factor_minimum_position</code></td><td>add as a position locus</td><td>keep only <code>minimum_absolute_safety_factor</code> and state the signed case in the definition</td><td>awaiting the lead</td></tr>
-<tr><td><code>flux_expansion_factor</code></td><td>add as a base quantity</td><td>keep the two-locus ratio spelling and add no token</td><td>awaiting the lead</td></tr>
+<tr><td><code>pressure_at_effective_plasma_boundary</code></td><td>refused</td><td>parses</td><td>matches</td></tr>
+<tr><td><code>density_at_effective_plasma_boundary</code></td><td>refused</td><td>parses</td><td>matches</td></tr>
+<tr><td><code>safety_factor_at_safety_factor_minimum_position</code></td><td>refused</td><td>parses</td><td>matches</td></tr>
+<tr><td><code>normalized_poloidal_flux_coordinate_at_safety_factor_minimum_position</code></td><td>refused</td><td>parses</td><td>matches</td></tr>
+<tr><td><code>flux_expansion_factor_at_limiter</code></td><td>refused</td><td>parses</td><td>matches</td></tr>
+<tr><td><code>flux_expansion_factor_of_divertor_target</code></td><td>refused</td><td>parses</td><td>matches</td></tr>
 </tbody>
 </table>
-<p>No ruling is recorded yet. A worker cannot obtain the lead's decision, so the
-three additions are proposed and unruled, and the release that would ship them
-is held with them.</p>
+<p>All six parse strictly on the release, and the library's composer generates
+each from the same structured request and round-trips it back through the
+parser. Run:
+<code>uv run python docs/evidence/fragments/sn-case-file-generation/grammar-reading-augmented.py --released /path/to/v0.12.0rc2/package-tree</code>;
+output in <code>grammar-reading-released.json</code>.</p>
+
+<h2 id="grammar-repair-rules-ruling">The ruling per addition, and what shipped</h2>
+<p>The proposal was put to the lead as one choice per addition: add it, or refuse
+it and name the spelling the catalog should use instead. The lead ruled on
+2026-11-30 to add all three, and the additions shipped in
+<code>imas-standard-names</code> 0.12.0rc2 (tag <code>v0.12.0rc2</code>, commit
+<code>f57e130</code>). This repository's main branch pins that release.</p>
+<table>
+<thead><tr><th>addition</th><th>recommendation</th><th>the alternative if refused</th><th>ruling, 2026-11-30</th></tr></thead>
+<tbody>
+<tr><td><code>effective_plasma_boundary</code></td><td>add as a position locus</td><td>keep <code>plasma_boundary</code> only and send every non-LCFS boundary to its definition as a convention</td><td>added, as proposed</td></tr>
+<tr><td><code>safety_factor_minimum_position</code></td><td>add as a position locus</td><td>keep only <code>minimum_absolute_safety_factor</code> and state the signed case in the definition</td><td>added, as proposed</td></tr>
+<tr><td><code>flux_expansion_factor</code></td><td>add as a base quantity</td><td>keep the two-locus ratio spelling and add no token</td><td>added, and the ruling split it into three quantities</td></tr>
+</tbody>
+</table>
+<p>The flux-expansion ruling is the one place the release differs from the
+proposal in meaning, not only in spelling. The proposed single ratio became the
+total <code>flux_expansion_factor</code> — the product, B<sub>pol,u</sub>/B<sub>pol,t</sub>
+— with <code>toroidal_flux_expansion_factor</code> (R<sub>t</sub>/R<sub>u</sub>)
+and <code>poloidal_flux_expansion_factor</code>
+((B<sub>pol,u</sub>R<sub>u</sub>)/(B<sub>pol,t</sub>R<sub>t</sub>)) beside it.
+All three are scalar bases. The bare spelling means the total because
+<em>total</em> in this grammar aggregates species or parts while this total is a
+product, and the leading <em>toroidal</em> and <em>poloidal</em> keep either
+factor from being read as a vector component.</p>
+
+<h2 id="grammar-repair-rules-snapshot">The graph's grammar snapshot</h2>
+<p>The graph carries its own copy of the grammar as
+<code>ISNGrammarVersion</code>, <code>GrammarSegment</code>,
+<code>GrammarToken</code> and <code>GrammarTemplate</code> nodes, and that copy
+is what the catalog's grammar validation reads. It was taken to the released
+grammar in three steps.</p>
+<p><strong>Checkpoint first.</strong> The database was exported with
+<code>iter-codex graph export</code> before the sync and the archive verified by
+reading it back: <code>iter-codex-graph-dev-ccbce51-20261202T013300Z.tar.gz</code>,
+2609.2 MB, carrying a <code>graph.dump</code> of 2,739,380,650 bytes and a
+<code>manifest.json</code>. No other graph writer was running: the peer jobs on
+the scheduler at that moment were a test arm and a landing measurement, neither
+of which writes the graph. The restarted database answered with the same total
+node count it had before the export.</p>
+<p><strong>The sync.</strong> The repository's own sync,
+<code>iter_codex.standard_names.grammar_sync.sync_isn_grammar_to_graph</code> —
+the same function the <code>sn run</code> startup sweep calls — was run against
+the released tree. It reads a version label from the installed distribution's
+metadata, and this environment's editable install still reports the metadata of
+0.11.1 while its source is the 0.12.0rc2 content. The sync was therefore run
+with the released tree first on <code>PYTHONPATH</code>, beside a minimal
+distribution record naming 0.12.0rc2, so the snapshot is labelled with the
+version whose bytes it carries rather than the stale metadata. The content
+digest the sync computed, <code>sha256:050557…</code>, is identical to the
+digest the installed editable grammar computes, so the two trees are the same
+grammar and the label describes both. The startup sweep is consequently a
+no-op on every later run: it finds the active digest equal to the installed
+one.</p>
+<table>
+<thead><tr><th>snapshot quantity</th><th>before</th><th>after</th></tr></thead>
+<tbody>
+<tr><td>active version</td><td><code>0.11.1</code></td><td><code>0.12.0rc2</code></td></tr>
+<tr><td>active content digest</td><td><code>sha256:84b5eb5f…</code></td><td><code>sha256:05055799…</code></td></tr>
+<tr><td><code>GrammarToken</code></td><td>84,164</td><td>85,214</td></tr>
+<tr><td><code>GrammarSegment</code></td><td>1,952</td><td>1,975</td></tr>
+<tr><td><code>GrammarTemplate</code></td><td>752</td><td>759</td></tr>
+<tr><td><code>ISNGrammarVersion</code></td><td>126</td><td>127</td></tr>
+<tr><td>all graph nodes</td><td>1,960,300</td><td>1,961,381</td></tr>
+</tbody>
+</table>
+<p>The three added tokens are present after the sync — the two loci under the
+<code>position</code>, <code>geometry</code> and <code>path</code> segments and
+<code>flux_expansion_factor</code> with its toroidal and poloidal factors under
+<code>physical_base</code> — and the public grammar context was rewritten in the
+same transaction (1,050 rows). Logs:
+<code>grammar-sync.log</code> and <code>grammar-sync-after.log</code> in the run
+directory.</p>
+
+<h2 id="grammar-repair-rules-generated">A name the pipeline composes on the added term</h2>
+<p>Parsing and composing in a driver proves the grammar; it does not prove the
+pipeline uses it. So the repository's own 6-pool pipeline was run on one DD
+source whose words are flux expansion and which carried no live accepted name:</p>
+<pre>
+uv run iter-codex sn run --focus summary/local/divertor_plate/flux_expansion/value \
+  --skip-global-maintenance -c 3 -t 20
+</pre>
+<table>
+<thead><tr><th>field</th><th>value</th></tr></thead>
+<tbody>
+<tr><td>source path</td><td><code>dd:summary/local/divertor_plate/flux_expansion/value</code> (also attached: <code>summary/local/divertor_target/flux_expansion/value</code>)</td></tr>
+<tr><td>generated name</td><td><code>flux_expansion_factor_at_divertor_plate</code></td></tr>
+<tr><td>name stage</td><td><code>accepted</code>, <code>validation_status: valid</code>, no diagnostics</td></tr>
+<tr><td>name review</td><td>0.953 overall from <code>typesafe/jev-1.14</code> — completeness 16.16, convention 18.55, grammar 16.50, semantic 18.30 — resolved <code>jev_cascade_accept</code></td></tr>
+<tr><td>documentation</td><td><code>drafted</code>, docs review 0.943, with one recorded docs finding (the definition does not yet pin which expansion convention it means)</td></tr>
+</tbody>
+</table>
+<p>The name is refused by the grammar the proposal was made on and accepted by
+the released one, which later work would not show. Round-tripping it through
+strict parsing decomposes it exactly as the addition intended: base
+<code>flux_expansion_factor</code> with <code>kind=quantity</code>, locus
+<code>divertor_plate</code> under relation <code>at</code> and type
+<code>position</code>. The name is therefore the evidence that the pipeline's
+composer reads the resynced grammar rather than a stale label.</p>
+<p>The source was chosen because it had never produced a live accepted name:
+the two existing flux-expansion sources had already been named
+(<code>ratio_of_poloidal_magnetic_field_…</code> and the older
+<code>factor_at_limiter</code>), and a gap-only focus run names only what lacks
+one. The run cost $0.19.</p>
 
 <h2 id="grammar-repair-rules-outside">What this node does not do</h2>
-<p>Four steps of the section sit outside a worker's write fence, and they are
-recorded here rather than attempted:</p>
-<ol>
-<li><strong>The grammar library release.</strong> The additions ship in one
-release of <code>imas-standard-names</code>, which is a separate repository
-(<code>~/Code/imas-standard-names</code>) and outside this worktree.</li>
-<li><strong>This repository's pin.</strong> <code>pyproject.toml</code> pins
-<code>imas-standard-names==0.11.1</code> at lines 18 and 185, and the pin moves
-to the released version only after the release exists.</li>
-<li><strong>The graph's grammar snapshot</strong> is brought to the released
-grammar by the same follow-up work that moves the pin.</li>
-<li><strong>The lead's ruling</strong> on each addition, above.</li>
-</ol>
-<p>The augmented run in the previous section is the evidence that the additions
-are sufficient: the release, the pin move and the snapshot resync are mechanical
-once the lead rules, and the six spellings parse and generate the moment the
-tokens are present.</p>
+<p>The release, this repository's pin and the lead's ruling were carried out
+before this continuation and are recorded above. What remains outside a
+worker's write fence is the merge of this node into the main branch: a worker
+commits its own work and ends.</p>
 
 <h2 id="grammar-repair-rules-reproduce">Reproduce</h2>
 <pre>

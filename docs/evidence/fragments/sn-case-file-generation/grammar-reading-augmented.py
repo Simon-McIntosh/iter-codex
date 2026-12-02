@@ -1,10 +1,16 @@
 """Show a name blocked on an added term becomes generable with that term.
 
-The additions proposed in ``grammar-reading-additions.json`` are not in the
-installed grammar, so the names they unblock are refused today. This driver
-proves the additions are sufficient and sufficient *alone*: it copies the
-installed grammar package into scratch, inserts each proposed token into the
-copy's vocabulary, and then, against that copy only,
+The additions proposed in ``grammar-reading-additions.json`` were not in the
+grammar the proposal was made on, so the names they unblock were refused then.
+This driver has two modes.
+
+With ``--released DIR`` it runs the same strict-parse and compose calls against
+a released grammar tree and reports each spelling's refusal before the release
+from the recorded pre-addition run, so one command shows before and after.
+
+Without it, it proves the additions are sufficient and sufficient *alone*: it
+copies the installed grammar package into scratch, inserts each proposed token
+into the copy's vocabulary, and then, against that copy only,
 
 * strict-parses every spelling the addition claims to unblock,
 * generates each such name from a structured request through the grammar
@@ -35,6 +41,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 ADDITIONS = ROOT / "grammar-reading-additions.json"
 OUTPUT = ROOT / "grammar-reading-augmented.json"
+RELEASED = ROOT / "grammar-reading-released.json"
+BEFORE = ROOT / "grammar-reading-augmented.json"
 
 # Each addition inserts one entry into one vocabulary file. The anchor is the
 # mapping key the entry belongs under, at a two-space indent.
@@ -78,7 +86,7 @@ from imas_standard_names.grammar.ir import QuantityOrCarrier, LocusRef, BaseKind
 from imas_standard_names.grammar.ir import LocusRelation, LocusType
 
 REQUESTS = json.loads(sys.argv[1])
-out = {"grammar": getattr(__import__("imas_standard_names").__file__, "s", ""), "names": []}
+out = {"grammar": __import__("imas_standard_names").__file__, "names": []}
 for req in REQUESTS:
     row = {"name": req["target"], "addition": req["addition"]}
     try:
@@ -184,6 +192,17 @@ def run_probe(pythonpath: str, requests: list[dict]) -> dict:
     return json.loads(result.stdout)
 
 
+def refused_before() -> dict[str, bool]:
+    """The refusals the pre-addition run recorded, by target spelling."""
+    if not BEFORE.exists():
+        return {}
+    document = json.loads(BEFORE.read_text())
+    return {
+        str(row["target"]): bool(row["installed_refuses"])
+        for row in document.get("names") or []
+    }
+
+
 def requests_from(additions: dict) -> list[dict]:
     """One structured generation request per unblocked spelling.
 
@@ -260,13 +279,110 @@ def requests_from(additions: dict) -> list[dict]:
     return requests
 
 
+def check_released(
+    root: Path,
+    requests: list[dict],
+    additions: dict,
+    output: Path | None,
+) -> int:
+    """Re-run the same six requests against a released grammar tree.
+
+    The augmented run above proves the tokens are sufficient when inserted into
+    a copy. This check proves the *released* grammar already carries them: it
+    makes the same strict-parse and compose calls against the release and
+    compares the answer with the refusals the earlier run recorded against the
+    grammar the proposal was made on, so the page shows before and after from
+    one command rather than two: no name here is refused by the release that is
+    supposed to unblock it.
+    """
+    document_path = output or RELEASED
+    before = refused_before()
+    result = run_probe(str(root), requests)
+    rows: list[dict] = []
+    for row, request in zip(result["names"], requests, strict=True):
+        rows.append(
+            {
+                "addition": request["addition"],
+                "target": request["target"],
+                "refused_before": before.get(request["target"]),
+                "released_parses": row["parsed_strict"],
+                "released_error": row["parsed_strict"] and "" or row["parse_error"],
+                "generated": row.get("generated", ""),
+                "generated_parses": row.get("generated_parses_strict", False),
+                "generated_matches_target": row.get("generated", "")
+                == request["target"],
+                "generated_error": row.get("generated_error", ""),
+            }
+        )
+    ok = all(
+        row["refused_before"] is True
+        and row["released_parses"]
+        and row["generated_parses"]
+        and row["generated_matches_target"]
+        for row in rows
+    )
+    ruling = additions.get("ruling") or {}
+    document = {
+        "schema": "grammar-reading-released/1",
+        "node": additions["node"],
+        "grammar_version_proposed_against": additions["grammar_version"],
+        "released_version": ruling.get("released_version"),
+        "release_tag": ruling.get("release_tag"),
+        "release_commit": ruling.get("release_commit"),
+        "released_grammar": result["grammar"],
+        "refused_before_source": BEFORE.name if BEFORE.exists() else "absent",
+        "names": rows,
+        "ok": ok,
+        "verdict": "every blocked spelling parses and generates on the release"
+        if ok
+        else "findings",
+    }
+    document_path.write_text(json.dumps(document, indent=1, sort_keys=True) + "\n")
+    print(
+        json.dumps({"ok": ok, "verdict": document["verdict"]}, indent=1),
+        file=sys.stderr,
+    )
+    for row in rows:
+        status = (
+            "ok  "
+            if (
+                row["refused_before"]
+                and row["released_parses"]
+                and row["generated_parses"]
+                and row["generated_matches_target"]
+            )
+            else "FAIL"
+        )
+        print(
+            f"{status} {row['target']:<62} released_parses={row['released_parses']} "
+            f"generated={row['generated']!r}",
+            file=sys.stderr,
+        )
+    return 0 if ok else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--json", type=Path, default=OUTPUT)
+    parser.add_argument("--json", type=Path, default=None)
+    parser.add_argument(
+        "--released",
+        type=Path,
+        default=None,
+        help=(
+            "a directory holding the released imas_standard_names package. The "
+            "check then runs against that release instead of copying and "
+            "augmenting the installed grammar"
+        ),
+    )
     args = parser.parse_args(argv)
 
     additions = json.loads(ADDITIONS.read_text())
     requests = requests_from(additions)
+
+    if args.released is not None:
+        return check_released(args.released, requests, additions, args.json)
+
+    args.json = args.json or OUTPUT
     installed = str(package_dir().parent)
 
     baseline = run_probe(installed, requests)

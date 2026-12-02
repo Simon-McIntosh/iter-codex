@@ -74,6 +74,18 @@ WITHDRAWN = {
 }
 
 
+def grammar_source() -> str:
+    """The grammar tree this run reads.
+
+    A distribution version is not a reliable label here: the grammar may be an
+    editable install whose metadata predates its own source, or a released tree
+    reached through PYTHONPATH. The module path says which bytes answered.
+    """
+    import imas_standard_names
+
+    return str(Path(imas_standard_names.__file__).resolve())
+
+
 def normalise(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", str(text).strip().lower()).strip("_")
 
@@ -210,17 +222,33 @@ def composition_second_spelling(
 
 
 def check_token(
-    token: str, index: dict[str, Any], live: set[str], aliases: dict[str, str]
+    token: str,
+    index: dict[str, Any],
+    live: set[str],
+    aliases: dict[str, str],
+    expected_segment: str | None = None,
 ) -> dict[str, Any]:
-    """Return the collision findings for one candidate token."""
+    """Return the collision findings for one candidate token.
+
+    *expected_segment* is ``"*"`` when the check runs against the release that
+    carries the addition: the candidate is then registered by design, so the
+    registration is recorded as ``registered_in`` rather than reported as a
+    collision. Every other finding still applies.
+    """
     key = normalise(token)
     findings: list[dict[str, str]] = []
     segments = index["by_token"].get(key)
-    if segments:
+    if expected_segment == "*":
+        unexpected: set[str] = set()
+    else:
+        unexpected = set(segments or ()) - (
+            {expected_segment} if expected_segment else set()
+        )
+    if unexpected:
         findings.append(
             {
                 "kind": "collision_existing_term",
-                "detail": f"token {key} already registered in {', '.join(sorted(segments))}",
+                "detail": f"token {key} already registered in {', '.join(sorted(unexpected))}",
             }
         )
     if key in live:
@@ -261,7 +289,11 @@ def check_token(
                 "detail": f"token {key} is a grammar advisory alias of {alias_target}",
             }
         )
-    return {"token": key, "findings": findings}
+    return {
+        "token": key,
+        "findings": findings,
+        "registered_in": sorted(segments or ()),
+    }
 
 
 def strict_parse_fails(spelling: str) -> dict[str, Any]:
@@ -274,10 +306,34 @@ def strict_parse_fails(spelling: str) -> dict[str, Any]:
     return {"spelling": spelling, "refused": False, "error": ""}
 
 
+def spellings_in_expected_state(parses: list[dict[str, Any]], expectation: str) -> bool:
+    """True when every spelling is refused or accepted, as *expectation* says.
+
+    The check is run twice in the record's life. Against the grammar the
+    proposal was made on, every unblocked spelling must still be refused or the
+    addition is proposed for a gap that does not exist. Against the release
+    that carries the additions, the same spellings must be accepted or the
+    release did not deliver what the proposal claimed.
+    """
+    if expectation == "accepted":
+        return all(not entry["refused"] for entry in parses)
+    return all(entry["refused"] for entry in parses)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live-names", type=Path, default=DEFAULT_LIVE)
     parser.add_argument("--json", type=Path, default=OUTPUT)
+    parser.add_argument(
+        "--grammar-expects",
+        choices=["refused", "accepted"],
+        default="refused",
+        help=(
+            "state each unblocked spelling must be in on the installed grammar: "
+            "refused on the grammar the proposal was made on, accepted once the "
+            "release carrying the additions is installed"
+        ),
+    )
     args = parser.parse_args(argv)
 
     additions = json.loads(ADDITIONS.read_text())
@@ -288,17 +344,23 @@ def main(argv: list[str] | None = None) -> int:
     candidates: list[dict[str, Any]] = []
     real_findings = 0
     for term in additions["terms"]:
-        result = check_token(term["id"], index, live, vocab["aliases"])
+        result = check_token(
+            term["id"],
+            index,
+            live,
+            vocab["aliases"],
+            expected_segment="*" if args.grammar_expects == "accepted" else None,
+        )
         parses = [strict_parse_fails(spelling) for spelling in term["unblocks"]]
-        gap_confirmed = all(entry["refused"] for entry in parses)
+        gap_state = spellings_in_expected_state(parses, args.grammar_expects)
         candidates.append(
             {
                 "id": term["id"],
                 "segment": term["segment"],
                 "check": result,
                 "clear": not result["findings"],
-                "unblocked_spellings_refused": parses,
-                "gap_confirmed": gap_confirmed,
+                "unblocked_spellings": parses,
+                "expected_state_met": gap_state,
             }
         )
         real_findings += len(result["findings"])
@@ -317,13 +379,15 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     controls_caught = all(control["caught"] for control in controls)
-    gaps_confirmed = all(candidate["gap_confirmed"] for candidate in candidates)
+    gaps_confirmed = all(candidate["expected_state_met"] for candidate in candidates)
     ok = real_findings == 0 and controls_caught and gaps_confirmed
 
     document = {
-        "schema": "grammar-reading-checks/1",
+        "schema": "grammar-reading-checks/2",
         "node": additions["node"],
-        "grammar_version": additions["grammar_version"],
+        "grammar_source": grammar_source(),
+        "grammar_proposed_against": additions["grammar_version"],
+        "grammar_expects": args.grammar_expects,
         "live_names_checked": len(live),
         "terms_checked": len(candidates),
         "segments_indexed": len(vocab["segments"]),
@@ -332,7 +396,7 @@ def main(argv: list[str] | None = None) -> int:
         "summary": {
             "collisions_or_respellings_in_proposed_terms": real_findings,
             "controls_caught": controls_caught,
-            "every_refused_spelling_still_refused": gaps_confirmed,
+            "every_unblocked_spelling_in_expected_state": gaps_confirmed,
             "verdict": "clear" if ok else "findings",
         },
         "ok": ok,
