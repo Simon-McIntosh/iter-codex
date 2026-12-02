@@ -25,7 +25,7 @@
 <title>Domains Follow The Physics | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="24">
+<meta name="plan-version" content="25">
 <meta name="plan-modified" content="2026-12-02">
 </head>
 <body>
@@ -77,11 +77,11 @@
 
 <h2 id="s3">The DD build's domain step reruns under the ruled vocabulary</h2>
 <section data-reckon="section" data-id="s3" data-effort-hours="6.0" data-capability-version="1.0" data-capability-class="orchestrator" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links=""></section>
-<p>This section runs only once the lead has ruled on §2's recommendation, and that ruling is recorded here. A path that carries a removed value must move whatever the ruling. If the lead rules against a full rerun of the domain step, only those paths are moved: <code>core_plasma_physics</code> to <code>plasma_state</code> and <code>computational_workflow</code> to <code>data_management</code>.</p>
+<p>Lead ruling, 2026-12-02, on §2's recommendation: no full rerun. The domain step reruns over two sets, about 13,100 paths in all. The first is the 7,943 paths that carry a removed value (5,984 <code>core_plasma_physics</code> and 1,959 <code>computational_workflow</code>). The second is the 5,177 paths that carry a domain with no recorded mechanism. Every other path keeps its domain and its mechanism. The lead also ruled that the rerun is built properly into the DD build and does not duplicate a capability it already has. The rerun goes through the DD build's own command-line domain step, narrowed to a path set. A one-off script that classifies or writes domains beside it is not acceptable.</p>
 <p><strong>Done when:</strong></p>
 <ul>
 <li>A verified graph checkpoint is taken before the first write, with every graph-writing worker at rest.</li>
-<li>The build's domain step reruns over every DD path, or over the paths carrying a removed value if that is what the lead ruled.</li>
+<li>The build's domain step reruns over exactly the two ruled sets: every path carrying a removed value and every path carrying a domain with no recorded mechanism. The set is read from the live graph in the same run, and its size is recorded beside §2's 7,943 and 5,177.</li><li>The rerun is a command of the DD build's command-line interface, run with an option that narrows it to that set, and the evidence records the command that ran. If the build had no such option, the option is added to the existing domain step, which keeps one classifier and one writer for domains. A test shows the option restricts the step to the named set: a path outside it is left untouched.</li>
 <li>A recorded run on a disposable graph is the planted control. A path planted with a removed value is reassigned to a ruled value, and a path planted with an unchanged domain keeps it.</li>
 <li>Read back from the live graph:
 <ul>
