@@ -2,7 +2,7 @@
 
 Reads the committed report so the figure cannot drift from it.
 
-    uv run python docs/figures/names-follow-the-rules/nftr-model-reading/
+    uv run python docs/figures/names-follow-the-rules/names-follow-the-rules-s5/
         model-reading.py --report <catalog-model-reading.json> --out <figure.svg>
 
 Every row is a share correct, so one axis reads them together: agreement with
@@ -20,7 +20,7 @@ import math
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(__file__).resolve().parents[5]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 

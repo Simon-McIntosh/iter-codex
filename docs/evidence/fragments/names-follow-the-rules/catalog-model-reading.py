@@ -547,7 +547,7 @@ def render_html(document: dict) -> str:
         "the number of names that break a rule or stand open.</p>\n"
         '    <figure id="nftr-catalog-model-reading-figure">\n'
         '      <img src="/imas-codex/figures/names-follow-the-rules/'
-        'nftr-model-reading/model-reading.svg" alt="The reader\'s share correct '
+        'names-follow-the-rules-s5/model-reading.svg" alt="The reader\'s share correct '
         'on the blind hand sample and on each held-out control set, with Wilson '
         '95% intervals.">\n'
         "      <figcaption>\n"
@@ -557,7 +557,7 @@ def render_html(document: dict) -> str:
         "a lead ruling given that verdict. The line is Wilson's 95% interval on "
         "that set's own size. Drawn by\n"
         "        <code>docs/figures/names-follow-the-rules/"
-        "nftr-model-reading/model-reading.py</code> from this fragment's own "
+        "names-follow-the-rules-s5/model-reading.py</code> from this fragment's own "
         "JSON.\n"
         "      </figcaption>\n"
         "    </figure>\n"
