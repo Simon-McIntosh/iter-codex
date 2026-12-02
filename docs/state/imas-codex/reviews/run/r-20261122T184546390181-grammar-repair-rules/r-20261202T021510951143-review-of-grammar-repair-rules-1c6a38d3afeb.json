@@ -1,0 +1,70 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T02:43:35.520Z",
+  "dispatched_at": "2026-12-02T02:17:09Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html",
+      "line": 15,
+      "severity": "blocking",
+      "summary": "Page presents the superseded 200-name sample as the whole-dictionary reading and never records the ruling, so \u00a75's catalog-reading measure is unasserted.",
+      "text": "The page's headline reading is the 200-name proportional sample, while plan \u00a75's done_when at the reviewed head replaces that sample with the catalog reading of names-follow-the-rules \u00a72, which reads every live name and must supply per group the names that break a rule; the page mentions that catalog reading only once at :98 as corroboration and never records the replacement or any per-group result, so a reader cannot tell whether the section's quantitative measure is met."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/grammar-reading-checks.py",
+      "line": 23,
+      "severity": "non-blocking",
+      "summary": "Checks driver docstring says two controls, the gate runs three.",
+      "text": "The module docstring says exit status is 0 only when both controls are caught while the module declares and runs three, so the documentation of the negative-control gate contradicts the gate itself."
+    },
+    {
+      "file": "docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py",
+      "line": 88,
+      "severity": "non-blocking",
+      "summary": "Figure's right-panel axis and caption label a flag count as a name count.",
+      "text": "The right panel's x-label reads names flagged per group's sample but its bars are flag counts: transport is drawn as 7 against a 62-name sample when only 4 of its names were flagged, and plasma_wall_interactions as 4 over one name; the page caption repeats the same error."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html",
+      "line": 30,
+      "severity": "non-blocking",
+      "summary": "\"800 of 800 detections\" is arithmetic, not a recorded measurement.",
+      "text": "The claim that 800 of the 800 detections completed has no committed receipt: grammar-reading-flags.json records only detection_errors 70 and sampled 200, so 800 is the arithmetic product of names times passes rather than a measured count."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/grammar-reading-checks.py",
+      "line": 399,
+      "severity": "non-blocking",
+      "summary": "Cited negative-control log predates the landed driver's summary key.",
+      "text": "The manifest cites run-dir negative-control.log, but that log's summary key every_refused_spelling_still_refused is not emitted by the landed driver, whose key is every_unblocked_spelling_in_expected_state, so the cited negative control ran a prior revision of the code under review."
+    }
+  ],
+  "items": {
+    "call_sites": "verified",
+    "diff": "verified",
+    "done_when": "verified",
+    "goal": "verified",
+    "manifest": "verified",
+    "write_paths": "verified"
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read the goal against docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html:1-14 and the shipped tail at :265-382; the three refused-then-added terms shipped, this repository's pin moved to v0.12.0rc2, the graph snapshot was resynced and a name blocked on an added term was generated and accepted, but the \"whole dictionary\" basis the goal names is the 200-name sample at :15 rather than the reading plan \u00a75's current done_when requires.\nVERDICT done_when: read the dispatched measure against the recorded gates; grammar-reading-sample.json draws 200 names under the recorded seed, grammar-reading-checks.py:374-383 runs three planted controls and requires every unblocked spelling in its expected state, and the logs record 3/3 controls and 6/6 released spellings, so the gates assert the sample measure the node was dispatched on and no gate asserts the catalog-reading measure plan \u00a75 now states.\nVERDICT write_paths: read the declared pair against the 13 delivered paths; grammar-repair-rules.html and docs/figures/sn-case-file-generation/grammar-repair-rules/{plot.py,grammar-repair-rules.svg} are inside them, the other 10 files sit in docs/evidence/fragments/sn-case-file-generation/, which the section's done_when designates for this proposal's evidence, and no file outside that section was touched.\nVERDICT manifest: read; it reports complete with 7 commits, 6/6 released spellings parsing and generating, 3/3 controls, the graph sync applied with 23 segments and 1050 rows, the generated name accepted at score 0.953, and both suite arms recorded not-run for a docs-only change.\nVERDICT diff: read commit by commit against 0a221ff37d91deef536f5c79ac4bd3830c3ae2a1; all 13 paths are new evidence drivers, their JSON receipts, one page and one figure, with no deletions and no production code.\nCALL_SITES: none\nSCORE goal_fidelity: 13\nJUSTIFICATION goal_fidelity: the shipped tail at docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html:265-390 delivers the release, pin, snapshot and generated name, but :15 still presents the 200-name sample as the whole-dictionary reading that plan \u00a75 replaced.\nSCORE evidence: 13\nJUSTIFICATION evidence: grammar-reading-flags.json and the recorded logs establish every flag, control and released parse, yet the page's central measure at grammar-repair-rules.html:15 is the replaced sample and the \"800 of 800 detections\" claim at :30 has no committed count behind it.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: all 13 delivered paths are docs/evidence evidence or docs/figures figure artefacts for this section, 10 of them outside the node's two fenced paths but inside the evidence directory the section's done_when names.\nSCORE durability: 15\nJUSTIFICATION durability: the three planted controls at grammar-reading-checks.py:374-381 genuinely redden when the collision or second-spelling arm dies (plasma_current reports collision_live_name only with a non-empty live set), but the page's numbers are typed prose no assertion ties to the JSON it cites.\nSCORE fit: 17\nJUSTIFICATION fit: the drivers named grammar-reading.py, grammar-reading-checks.py and grammar-reading-augmented.py at docs/evidence/fragments/sn-case-file-generation/ follow the repository's evidence-driver idiom, carry no version suffix or plan label, and the page and figure follow the section's existing form.\nSCORE reuse: 19\nJUSTIFICATION reuse: grammar-reading.py:108-112 loads the committed repair round's passes through importlib instead of restating them, and a capability search over iter_codex/standard_names and imas_standard_names found no owner of token collision or second-spelling checking, so the checks driver is the first.\nFINDING docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html:15 blocking: the page's headline reading is the 200-name proportional sample, while plan \u00a75's done_when at the reviewed head replaces that sample with the catalog reading of names-follow-the-rules \u00a72, which reads every live name and must supply per group the names that break a rule; the page mentions that catalog reading only once at :98 as corroboration and never records the replacement or any per-group result, so a reader cannot tell whether the section's quantitative measure is met, and the repair is to record the ruling and cite where the per-group reading is supplied.\nFINDING docs/evidence/fragments/sn-case-file-generation/grammar-reading-checks.py:23 non-blocking: the module docstring says exit status is 0 only when \"both controls\" are caught while :11-13 declares and :374 runs three, so the documentation of the negative-control gate contradicts the gate itself and an auditor cannot tell which set is authoritative.\nFINDING docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py:88 non-blocking: the right panel's x-label reads \"names flagged [of the group's sample]\" but its bars are flag counts, so transport is drawn as 7 over a sample of 62 when only 4 of its names were flagged and plasma_wall_interactions as 4 over one name, and the caption at grammar-repair-rules.html:41 repeats \"names flagged in each of the nine physics groups\".\nFINDING docs/evidence/fragments/sn-case-file-generation/grammar-repair-rules.html:30 non-blocking: the claim that 800 of the 800 detections completed is not recorded in any committed receipt, because grammar-reading-flags.json records only detection_errors 70 and sampled 200, so 800 is the arithmetic product of names times passes rather than a measured count.\nFINDING docs/evidence/fragments/sn-case-file-generation/grammar-reading-checks.py:399 non-blocking: the manifest cites run-dir negative-control.log as the gate record, but that log's summary key every_refused_spelling_still_refused is not emitted by the landed driver, whose key is every_unblocked_spelling_in_expected_state, so the cited negative control was run against a prior revision of the code being reviewed.",
+  "review_run_id": "r-20261202T021510951143-review-of-grammar-repair-rules-1c6a38d3afeb",
+  "reviewed_base_sha": "0a221ff37d91deef536f5c79ac4bd3830c3ae2a1",
+  "reviewed_head_sha": "1c6a38d3afebe15f598cd0350b38c941dab9c99f",
+  "reviewed_run_id": "r-20261122T184546390181-grammar-repair-rules",
+  "scores": {
+    "durability": 15,
+    "evidence": 13,
+    "fit": 17,
+    "goal_fidelity": 13,
+    "reuse": 19,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "summary": "Read the goal, the dispatched done_when, both declared write paths, the delivered manifest, the full 13-file diff commit by commit and the production call sites (none). The tail of the section is delivered and the recorded gates assert the node's dispatched measure, but plan section 5 replaced that measure with the whole-catalog reading of names-follow-the-rules section 2, and the page neither records the replacement nor supplies any per-group result, so one blocking goal-fidelity finding plus four non-blocking findings",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T02:46:48.165365+00:00",
+  "total": 93
+}
