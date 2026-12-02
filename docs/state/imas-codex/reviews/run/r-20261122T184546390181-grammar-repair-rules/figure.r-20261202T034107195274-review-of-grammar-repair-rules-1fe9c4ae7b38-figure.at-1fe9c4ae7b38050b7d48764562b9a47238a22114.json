@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T03:52:37.651Z",
+  "dispatched_at": "2026-12-02T03:43:07Z",
+  "findings": [
+    {
+      "file": "docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py",
+      "line": 117,
+      "severity": "non-blocking",
+      "summary": "The right panel title overruns the canvas: at 1400x720 the string starting at 'by physics group' at line 106 runs from x=864 to the last pixel column, and column 1399 carries solid ink (value 11 over the glyph's x-height) where a complete stem would show the grey antialias column its neighbours show (col 1383 is flanked by grey at 1382/1384). About one pixel of the final 'm' in 'from' is lost, so the word still reads; savefig at line 117 writes the default figure bbox, which does not include the overhanging title. It is cosmetic, not blocking, but a regenerated title of the same length is a pixel from being cut mid-word, so reserving the right margin would remove the risk."
+    },
+    {
+      "file": "docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py",
+      "line": 106,
+      "severity": "non-blocking",
+      "summary": "The right panel title still hardcodes 'the 21 flags' rather than deriving the total from the flags file. It agrees with the committed data at this head (grammar-reading-flags.json holds 21 rows, and both panels' counts sum to 21), but a regenerated figure over a different flags file would keep 21 while its bars showed another total, and the picture alone would not reveal the disagreement."
+    }
+  ],
+  "project": "imas-codex",
+  "rendered_image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T034107195274-review-of-grammar-repair-rules-1fe9c4ae7b38-figure/image-0.png",
+  "rendered_image_size": "1400x720",
+  "review_run_id": "r-20261202T034107195274-review-of-grammar-repair-rules-1fe9c4ae7b38-figure",
+  "reviewed_base_sha": "0a221ff37d91deef536f5c79ac4bd3830c3ae2a1",
+  "reviewed_figure": "docs/figures/sn-case-file-generation/grammar-repair-rules/grammar-repair-rules.svg",
+  "reviewed_head_sha": "1fe9c4ae7b38050b7d48764562b9a47238a22114",
+  "reviewed_run_id": "r-20261122T184546390181-grammar-repair-rules",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass - near-black text on white throughout; the mid-dark blue bars clear the background beside the near-black tick and count text.",
+    "data_ink": "pass - solid #1f6fb4 bars with thin axes; the ink is the categories, the counts and the scales, with no grid, shading or extra series.",
+    "decoration": "pass - no grid, gradient, background fill, frame or legend; top and right spines are hidden on both panels and the bars are drawn solid.",
+    "label_collision": "one non-blocking defect - no label overlaps another label or the data, and every tick label and count annotation sits inside the canvas with clear space; the only clipping is the right panel title's final glyph, trimmed by about one pixel at the right edge (solid ink in column 1399), which leaves the word readable.",
+    "legibility": "pass - both panels read at a glance at 1400x720: four detection passes on the left and nine physics groups on the right, every tick label legible, and every bar carries its count printed beside it; the right bar annotations also give the distinct names behind the count.",
+    "table_form": "pass - counts by category read as relative magnitudes; the left panel's four pass counts and the right panel's composition of the flags across nine groups are bar-length comparisons that a table of the same numbers would not carry, and the distinguishing facts (n per group, distinct names) are printed on the chart."
+  },
+  "rubric_lines": [
+    "RUBRIC legibility: pass - both panels read at a glance at 1400x720: four detection passes on the left and nine physics groups on the right, every tick label legible, and every bar carries its count printed beside it; the right bar annotations also give the distinct names behind the count.",
+    "RUBRIC data_ink: pass - solid #1f6fb4 bars with thin axes; the ink is the categories, the counts and the scales, with no grid, shading or extra series.",
+    "RUBRIC decoration: pass - no grid, gradient, background fill, frame or legend; top and right spines are hidden on both panels and the bars are drawn solid.",
+    "RUBRIC contrast: pass - near-black text on white throughout; the mid-dark blue bars clear the background beside the near-black tick and count text.",
+    "RUBRIC table_form: pass - counts by category read as relative magnitudes; the left panel's four pass counts and the right panel's composition of the flags across nine groups are bar-length comparisons that a table of the same numbers would not carry, and the distinguishing facts (n per group, distinct names) are printed on the chart.",
+    "RUBRIC label_collision: one non-blocking defect - no label overlaps another label or the data, and every tick label and count annotation sits inside the canvas with clear space; the only clipping is the right panel title's final glyph, trimmed by about one pixel at the right edge (solid ink in column 1399), which leaves the word readable."
+  ],
+  "status": "parsed",
+  "summary": "One rendered figure reviewed from its PNG (1400x720) at head 1fe9c4ae; no SVG read. The repair of the previous blocking finding is verified in the picture: both x-axis labels now state 'flags raised' rather than 'names flagged', the left axis is 0-8 over the 200-name sample and the right 0-9 over each group's own sample, and every count annotation on the right panel now carries the distinct names behind it. All six rubric items pass except a single non-blocking defect: the right panel title's last glyph touches the canvas's right edge and loses about one pixel of its final stroke; it remains readable. A second non-blocking finding is carried forward: the title still hardcodes 'the 21 flags'. The printed values reconcile exactly with the committed data at this head - left 6/4/6/5 by pass, right 7 (4 names) / 4 (1) / 2 (2) / 2 (2) / 2 (1) / 1 / 1 / 1 / 1 by group, group n of 62, 8, 9, 5, 13, 4, 2, 9, 2, for 21 flags over 14 distinct names.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T03:53:15.512855+00:00",
+  "total": null
+}
