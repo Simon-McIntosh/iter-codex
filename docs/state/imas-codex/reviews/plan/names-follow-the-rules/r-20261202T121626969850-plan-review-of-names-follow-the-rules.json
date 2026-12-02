@@ -1,0 +1,62 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-02T12:43:19.343Z",
+  "dispatched_at": "2026-12-02T12:17:12Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:112",
+      "id": "wiring-1",
+      "reason": "without a declared ordering a \u00a76 worker can stop the database while another node reads it, failing \u00a75 for a reason the node cannot see.",
+      "text": "\u00a76 now requires \"a verified graph checkpoint\" before rotating the live graph's active grammar snapshot, and a repository checkpoint stops the database so every graph-touching worker must be at rest, yet \u00a76 declares depends-on only imas-standard-names:species-charge-class-repairs#s4 and nothing orders it against \u00a75 (line 108), whose done-when reads all 3,149 live names with their descriptions from that graph; both are implementable now, so a default parallel dispatch can take the graph down mid-read or rotate the active snapshot under it",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:97",
+      "id": "done_when-1",
+      "reason": "the sibling names in one family would come out with different species spellings, which is the repair \u00a73 exists to make consistent.",
+      "text": "the new bullet respells \"every live deuterium-tritium fuel-mix density or velocity whose definition counts ions\", but eight of the 24 live names in that family name no ion in their definition (deuterium_tritium_density_at_plasma_boundary, and toroidal_deuterium_tritium_velocity_at_{internal_transport_barrier,magnetic_axis,pedestal_top,plasma_boundary,separatrix}, toroidal_deuterium_tritium_velocity_flux_surface_averaged_at_plasma_boundary, toroidal_flux_surface_averaged_deuterium_tritium_velocity_at_plasma_boundary \u2014 their texts read \"effective deuterium\u2013tritium fuel species\", \"fictitious ... single-species\", or \"pseudo-species\"), and a velocity definition states no particle count at all, whereas the upstream ruling this bullet exists to apply records that \"imas-codex defines its live deuterium-tritium densities and velocities over the fuel ions, so those names need the form\"; a repairer applying the filter literally renames 16 of 24 and leaves the densities at the separatrix and the plasma boundary spelled differently, and no gate in \u00a73 detects the split",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:96",
+      "id": "reasoning-1",
+      "reason": "the sentence is labelled \"For scale\" and the repair set, ceiling and 1,000-name split are sized from \u00a75's model reading, so the three-name error changes no node's work or gate.",
+      "text": "the scale sentence says \u00a74's re-reading at rules version 3.1 \"finds 365 names breaking a rule, against 289 at version 2.0; the species ruling moved 68 of them from conforming\", while the committed re-reading (docs/evidence/fragments/names-follow-the-rules/catalog-rereading.json and .html) reports 2,760 conform, 362 break a rule, 27 edge cases, and 65 moved from conforming by the species ruling; both figures are three high, the size of the earlier reading's three borderline names",
+      "type": "reasoning",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "60e521f8ae93e2232593865aea45240f2f970ca9",
+  "plan_fingerprint": "55d052766f1007be38e154fc9b3b07b6ee981cd3684a6c56b681840bf5b25994",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 43,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261202T121626969850-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "03a360b8fcd687dcab0d8b24686fb8c612d238bc",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 tests/graph/test_isn_grammar_snapshot_pin.py, tests/core/test_isn_pin_agreement.py, test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density], sn-case-file-generation \u00a75, and the extensionless /imas-standard-names/plans/species-charge-class-repairs \u2014 all resolve; the extensionless href resolves as .html.",
+    "done_when": "a finding \u2014 \u00a73's new 2026-12-02 bullet (docs/plans/names-follow-the-rules.html:97) filters the deuterium-tritium rename set by \"whose definition counts ions\", which eight live members of that family cannot satisfy as written.",
+    "evidence_paths": "pass \u2014 both units commit to docs/evidence/fragments/names-follow-the-rules/ (repairs.html/.json, installed-release.log), durable repository paths.",
+    "naming": "pass \u2014 no plan labels, stage names, ticket numbers or implementation version tags reach a symbol or comment; \"3.1\" is the rules file's own data version, cited as a record.",
+    "reasoning": "a finding \u2014 \u00a73's scale sentence (docs/plans/names-follow-the-rules.html:96) cites 365 breaking names and 68 species moves while the re-reading it names reports 362 and 65.",
+    "single_goal": "pass \u2014 \u00a73 carries the repair set (now including the two ruled families) and \u00a76 carries one endpoint, the installed release, with its graph snapshot held to the same version.",
+    "wiring": "a finding \u2014 \u00a76 (docs/plans/names-follow-the-rules.html:112) now takes a verified graph checkpoint and rotates the graph's active grammar snapshot, but declares no ordering against \u00a75's whole-catalog graph read."
+  },
+  "section_digests": {
+    "_document": "6ed39c3c1dc0a95d72aa7b467523eb37c0fdfa86c8c217995cb59dc5a15c9abd",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "1cdba042cc50e89898cc9a7364ee97827aaa6b8891eb43640189bb77209c9e85",
+    "s4": "63fdd1d51683e9bbafe7afeecbe76183309142262cb787e4998b85bafa0bd4c7",
+    "s5": "d40984626c02d1e9a507653375c35591ca035af7602bc445a644a0d2db0a8327",
+    "s6": "0a65b297fb7b3358a339d99165124b730b3854862f47bd8d17ffea392e5884cd"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T12:43:26.081918+00:00",
+  "total": null
+}
