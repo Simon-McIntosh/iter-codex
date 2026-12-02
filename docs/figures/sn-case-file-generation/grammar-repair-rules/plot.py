@@ -1,11 +1,13 @@
-"""Plot where the catalog reading's flags fall, by detection pass and by group.
+"""Plot where the sample's flags fall, by detection pass and by group.
 
-Two panels from the committed flags file: how many of the 200 sampled names each
-detection pass flagged, and how many flags came from each physics group. The
-group panel shows the count and the group's sample size side by side, because a
-group's raw flag count tracks how many of its names were drawn: transport is
-the largest group and supplies a third of the sample, so its leading count is
-expected, and the flags themselves are the reading's finding.
+Two panels from the committed flags file, both counting flags rather than names:
+a name can raise more than one flag, and one can raise flags in more than one
+pass, so the 21 flags belong to 14 distinct names. The bars therefore are not a
+tally of names, and the axis labels say so. Each group bar carries the number of
+distinct names behind its flags, and the group's sample size, because a group's
+raw flag count tracks how many of its names were drawn as well as how many flags
+each of them raised: transport is the largest group and supplies a third of the
+sample, so its leading count is expected.
 """
 
 from __future__ import annotations
@@ -55,8 +57,10 @@ def main(argv: list[str] | None = None) -> int:
 
     size = {group: body["drawn"] for group, body in sample["groups"].items()}
     by_group: dict[str, int] = {}
+    names_by_group: dict[str, set[str]] = {}
     for row in rows:
         by_group[row["group"]] = by_group.get(row["group"], 0) + 1
+        names_by_group.setdefault(row["group"], set()).add(row["member"])
 
     fig, (left, right) = plt.subplots(
         1, 2, figsize=(14, 7.2), gridspec_kw={"width_ratios": [1, 2.1]}
@@ -65,7 +69,7 @@ def main(argv: list[str] | None = None) -> int:
     names = [p for p in pass_order if p in by_pass]
     counts = [by_pass[p] for p in names]
     bars = left.barh(names, counts, color=FEATURE, height=0.6, zorder=2)
-    left.set_xlabel("names flagged [of 200]")
+    left.set_xlabel("flags raised [of 200 sampled names]")
     left.set_xlim(0, 8)
     for bar, count in zip(bars, counts, strict=True):
         left.annotate(
@@ -85,11 +89,13 @@ def main(argv: list[str] | None = None) -> int:
     labels = [f"{g} (n={size[g]})" for g in flagged]
     counts_by_group = [by_group[g] for g in flagged]
     bars = right.barh(labels, counts_by_group, color=FEATURE, height=0.6, zorder=2)
-    right.set_xlabel("names flagged [of the group's sample]")
-    right.set_xlim(0, 8)
-    for bar, count in zip(bars, counts_by_group, strict=True):
+    right.set_xlabel("flags raised [of the group's sample]")
+    right.set_xlim(0, 9)
+    for bar, group, count in zip(bars, flagged, counts_by_group, strict=True):
+        distinct = len(names_by_group[group])
+        noun = "name" if distinct == 1 else "names"
         right.annotate(
-            str(count),
+            f"{count} ({distinct} {noun})",
             xy=(count, bar.get_y() + bar.get_height() / 2),
             xytext=(4, 0),
             textcoords="offset points",
