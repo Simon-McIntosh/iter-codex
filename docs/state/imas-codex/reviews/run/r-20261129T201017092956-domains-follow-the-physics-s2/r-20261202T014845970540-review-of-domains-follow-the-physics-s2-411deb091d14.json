@@ -1,0 +1,53 @@
+{
+  "added_failure_basis": "The reviewed run's manifest carries no baseline_suite or after_suite block and states 'this node runs no test suite'; a grep of the run directory for suite/gate logs found only stderr.log, supervisor.stderr.log, census.sbatch.log and shadow-picker.log, none a test run. Its manifold gate is the live-graph census (sbatch job 1353725), whose census.sbatch.log ends JOB_EXIT=0 and whose committed dd-path-domain-review.log ends EXIT=0. With no suite arm there is no failure summary to difference, so the added count is entered as the literal 0 and the id list as empty, matching the no-suite arm in the review-record contract.",
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-02T02:17:49.225Z",
+  "dispatched_at": "2026-12-02T01:50:44Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-run.py",
+      "line": 224,
+      "severity": "non-blocking",
+      "text": "The census refuses to run when no removed value remains (line 224) and the positive control refuses a zero count of core_plasma_physics (line 116); both are true of the post-repair state, so the committed statement cannot serve as the \u00a73/\u00a74 read-back the brief asks it to be once the 7,943 removed-value paths are moved. The read-back needs a zero report, not a hard failure."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-page.py",
+      "line": 273,
+      "severity": "non-blocking",
+      "text": "The recommendation calls the 32.5% non-inherited share 'classified directly', but only 12,038 paths (22.4%: llm_classified 7,551 + jev_tree 4,481 + deterministic_override 6) carry an assigning direct mechanism; the remaining 5,441 are the no-recorded-mechanism (5,177) and says-none (264) buckets, so the sentence overstates what a rerun re-judges."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T201017092956-domains-follow-the-physics-s2/manifest.md",
+      "line": 17,
+      "severity": "non-blocking",
+      "text": "The tests line names 'bash <run-dir>/census.sbatch' with an unsubstituted placeholder, and test_logs on line 18 reads 'none' while the census gate log exists at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review.log and ends EXIT=0, so the gate receipt cannot be re-run from the record and a log reader is sent nowhere."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-run.py",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "The brief named docs/evidence/fragments/sn-catalog-grouping/scg-dd-domain-diagnosis-run.py and scg-domain-path-measure-run.py to extend and said not to compose a third census; this node ships a self-contained third census. It imports the authoritative definitions (dd_domain_classifier's domain_source literals, domain_decision.candidate_domains/ids_domain_map, load_isn_physics_domains) so it does not fork those owners, but the census capability itself is forked from the two named scripts."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is a mechanism census on every domain-carrying DD path with a recommendation on rerunning the domain step; docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-run.py:1 reads the live graph once and dd-path-domain-review.html:1 renders the census and its recommendation.\nVERDICT done_when: every clause has a recorded measure and a guard \u2014 the 53,705 domain-carrying paths with six mechanism buckets summing to that number and asserted at run.py:275, the 264 says-none paths listed path by path, 7,661 without a domain by reason, 7,943 removed-value paths listed, 1,544 of 5,512 name candidates, per-domain agreement 3,016 of 6,062, the positive control 5,984 counted twice alike at run.py:106, 31 seeded samples with documentation, and a recommendation at page.py:270; the coordinator's own hand reading of the sample is the one clause the node cannot perform.\nVERDICT write_paths: the declared paths are docs/evidence/fragments/domains-follow-the-physics/domains-follow-the-physics-s2.html and docs/figures/domains-follow-the-physics/domains-follow-the-physics-s2; the diff touches both plus six sibling files in the same fragment directory (the .html and .json the done_when names, and the census, renderer, figure script and log the brief asks to sit beside them), and nothing outside those two directories.\nVERDICT manifest: read in full; it records the census job (all_debug 1353725, EXIT=0) and the reproduced RESULT_SHA256, but its tests line carries an unsubstituted <run-dir> placeholder and test_logs reads none while the log exists (manifest.md:17-18).\nVERDICT diff: read both commits against 2895d309; 31e8b307c adds the census, page, two figures, JSON, log and landing fragment, 411deb091 adds the renderer and regenerates page and log; the JSON digest recomputes to 8bdfe4e9f43cbbfbe83aea253b75305ead6f02652d2ab0c63ce751e61461e2b9 and both figures and the page reproduce byte-identically from the committed JSON.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: dd-path-domain-review-run.py:275 and dd-path-domain-review-page.py:270 deliver every measure and the recommendation the section names, with only the coordinator-side sample reading outstanding.\nSCORE evidence: 15\nJUSTIFICATION evidence: dd-path-domain-review.log:1 names the revision, tree and command and ends EXIT=0, and the data file's sha256 recomputes to the recorded 8bdfe4e9f43cbbfbe83aea253b75305ead6f02652d2ab0c63ce751e61461e2b9, though the manifest's gate receipt is not re-runnable as recorded.\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: every changed path sits under docs/evidence/fragments/domains-follow-the-physics/ or docs/figures/domains-follow-the-physics/domains-follow-the-physics-s2, and the six files outside the declared write_paths are the done-when's .json and the supporting scripts the brief asks to be committed beside it.\nSCORE durability: 10\nJUSTIFICATION durability: dd-path-domain-review-page.py reproduces dd-path-domain-review.html byte-for-byte from the committed JSON and both figures reproduce identically, but no test file guards these scripts and the census's own invariants at run.py:275 only fire when it is manually re-run, which its line-224 refusal prevents after the \u00a73 repair.\nSCORE fit: 17\nJUSTIFICATION fit: symbols and files are named by what they measure (dd-path-domain-review-run.py:106 _positive_control, :256 unknown mechanisms), the figures go through iter_codex/plotting/style.py:107 save_figure, and no plan, sprint or ticket identifier appears in a path, symbol or comment.\nSCORE reuse: 13\nJUSTIFICATION reuse: the census imports the owners of every definition it uses (dd_domain_classifier's domain_source literals, domain_decision.py:214 candidate_domains, iter_codex/definitions/physics load_isn_physics_domains) and does not restate them, but it forsakes the two census scripts the brief named to extend and composes a third.\nFINDING docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-run.py:224 non-blocking: the census and its positive control hard-fail once no removed value remains, so the committed statement cannot be the post-repair \u00a73/\u00a74 read-back the brief asks it to be.\nFINDING docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-page.py:273 non-blocking: the recommendation labels the 32.5% non-inherited share 'classified directly' although only 22.4% carry an assigning direct mechanism.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T201017092956-domains-follow-the-physics-s2/manifest.md:17 non-blocking: the tests line carries an unsubstituted <run-dir>/census.sbatch placeholder and test_logs reads none while the census gate log exists and ends EXIT=0.\nFINDING docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-run.py:1 non-blocking: the brief named two existing path censuses to extend and this node composed a self-contained third, forking the census capability while importing the authoritative definitions.",
+  "review_run_id": "r-20261202T014845970540-review-of-domains-follow-the-physics-s2-411deb091d14",
+  "reviewed_base_sha": "2895d309e9097c65e0fccdab4249a6c333dea969",
+  "reviewed_head_sha": "411deb091d1405e8a42017dacaf713e7932f3ad4",
+  "reviewed_run_id": "r-20261129T201017092956-domains-follow-the-physics-s2",
+  "scores": {
+    "durability": 10,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 13,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T03:20:00Z",
+  "total": 91
+}
