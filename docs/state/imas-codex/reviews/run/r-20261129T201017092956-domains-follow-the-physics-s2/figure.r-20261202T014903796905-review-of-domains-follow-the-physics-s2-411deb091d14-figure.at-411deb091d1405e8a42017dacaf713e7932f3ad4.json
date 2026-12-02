@@ -1,0 +1,71 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "caption_check": "Both figures carry captions on dd-path-domain-review.html that state the measure and decode the reference marks ('the dotted line is the all-domain rate, 0.50; blue bars are below 0.25' and 'the two blue bars are the provenance gaps'); neither caption merely repeats the figure's title. No finding.",
+  "completed_at": "2026-12-02T02:06:23.110Z",
+  "dispatched_at": "2026-12-02T01:49:44Z",
+  "figures_reviewed": [
+    {
+      "draw_script": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-figure.py",
+      "path": "docs/figures/domains-follow-the-physics/domains-follow-the-physics-s2/domain_agreement.svg",
+      "png": "image-0.png"
+    },
+    {
+      "draw_script": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-figure.py",
+      "path": "docs/figures/domains-follow-the-physics/domains-follow-the-physics-s2/mechanism_buckets.svg",
+      "png": "image-1.png"
+    }
+  ],
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-figure.py",
+      "line": 72,
+      "severity": "non-blocking",
+      "summary": "domain_agreement sorts the domains by rate alone and draws no denominator, so the two longest bars in the rendered image are 'general' (1.00 on 4 path-name pairs) and 'machine_operations' (1.00 on 1 pair), above 'transport' at 0.89 over 1,091 pairs. A reader takes the top of the chart as where agreement is strongest when it is where the evidence is thinnest. The table immediately above the figure does carry the pair counts, which bounds this to a reader who sees the image alone."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-figure.py",
+      "line": 77,
+      "severity": "non-blocking",
+      "summary": "domain_agreement colours the bars blue below 0.25 but draws no key, no annotation and no tick at that threshold, so the colour split is visible and unexplained inside the image; its meaning is recoverable only from the page caption. Either label the threshold on the axis or drop the second colour."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-figure.py",
+      "line": 81,
+      "severity": "non-blocking",
+      "summary": "Three domains at rate 0.00 (turbulence, data_management, computational_workflow) render as zero-width bars: their rows show a label and empty space, so a true zero is indistinguishable in the image from a domain whose data were not drawn. A zero-length bar, a '0.00' annotation or a tick on the baseline would make the value visible."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review-figure.py",
+      "line": 94,
+      "severity": "non-blocking",
+      "summary": "domain_agreement forces its y tick labels to 11 pt on the same 14 x 7.2 canvas where mechanism_buckets leaves the style sheet's default tick size, so the two figures of one section render their category labels at visibly different sizes."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/domains-follow-the-physics-s2.html",
+      "line": 3,
+      "severity": "non-blocking",
+      "summary": "The plan section's landing fragment describes the census entirely in prose and embeds neither figure, so a reader of the section sees the two images only by following the link to the review page. A section whose measure produces two figures should show them where the claim is made."
+    }
+  ],
+  "plan": "domains-follow-the-physics",
+  "project": "imas-codex",
+  "review_run_id": "r-20261202T014903796905-review-of-domains-follow-the-physics-s2-411deb091d14-figure",
+  "reviewed_base_sha": "2895d309e9097c65e0fccdab4249a6c333dea969",
+  "reviewed_head_sha": "411deb091d1405e8a42017dacaf713e7932f3ad4",
+  "reviewed_run_id": "r-20261129T201017092956-domains-follow-the-physics-s2",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass \u2014 dark text on white throughout, and both the grey (#929292) and the blue (#2878a5) fills clear 3:1 against white, so the bars are distinguishable from the page.",
+    "data_ink": "pass \u2014 both images are bars and nothing else; mechanism_buckets puts the count beside every bar so the size reads without counting pixels, and no mark exists that does not carry a value.",
+    "decoration": "pass \u2014 no gradient, no background fill, no gridlines; the top and right spines are absent and the one vertical rule in domain_agreement is the 0.50 all-domain rate, which is data.",
+    "label_collision": "pass \u2014 no label is clipped or overlaps another label or the data in either image; 'all domains 0.50' sits in clear space above the top bar, the mechanism counts sit beyond their bar ends, and the longest y label ('none_metadata (mechanism says none)') ends at the axis without cutting into its bar.",
+    "legibility": "pass \u2014 domain_agreement: 31 domain rows read top to bottom by descending share, each y label whole and the axis stated as 'share of sourced names carrying the path's own domain' (0.00-1.00 with 0.25 steps). mechanism_buckets: six buckets in one column, each bar carrying its own count as text, the axis stated as 'DD paths carrying a physics domain'.",
+    "table_form": "pass \u2014 31 sorted rows and a six-category count comparison are magnitude comparisons that a table would flatten into unsorted numbers; neither image depicts an inherently tabular object."
+  },
+  "section": "2",
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T02:07:46.465195+00:00",
+  "total": null
+}
