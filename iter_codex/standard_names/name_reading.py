@@ -25,10 +25,13 @@ reader's version too.
 
 from __future__ import annotations
 
+import json
 import re
+import threading
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -122,7 +125,27 @@ class NameModelRead:
             "model_verdict": self.model_verdict,
             "model_rule": self.model_rule,
             "model_rejected": list(self.model_rejected),
+            "usd": self.usd,
         }
+
+
+def _state_from_record(record: Mapping[str, Any]) -> NameModelRead:
+    """Rebuild a read written to a checkpoint, so a resumed read skips it."""
+    return NameModelRead(
+        sn_id=str(record["name"]),
+        result=str(record["result"]),
+        rule=record.get("rule"),
+        words=tuple(record.get("words") or ()),
+        evidence=str(record.get("evidence") or ""),
+        rules_version=str(record.get("rules_version") or ""),
+        string_result=str(record.get("string_result") or ""),
+        string_rules=tuple(record.get("string_rules") or ()),
+        model_verdict=record.get("model_verdict"),
+        model_rule=record.get("model_rule"),
+        model_rejected=tuple(record.get("model_rejected") or ()),
+        model_calls=int(record.get("model_calls") or 0),
+        usd=float(record.get("usd") or 0.0),
+    )
 
 
 @dataclass
@@ -619,8 +642,15 @@ def build_model_read(
     ask: Ask | None = None,
     rules_version_value: str | None = None,
     workers: int = 16,
+    checkpoint: Path | None = None,
 ) -> ModelReadResult:
-    """Read every row (one live name each) with the model at one rules version."""
+    """Read every row (one live name each) with the model at one rules version.
+
+    ``checkpoint`` is a JSON-lines file appended to as each name completes and
+    read back on a restart. A record written at another rules version is read
+    again, because a ruling that raised the version asks a different question
+    of that name.
+    """
     from concurrent.futures import ThreadPoolExecutor
 
     from iter_codex.standard_names.audits import build_rules_read
@@ -629,12 +659,28 @@ def build_model_read(
     string_read = build_rules_read(list(rows), version)
     ordered = sorted(rows, key=lambda item: str(item.get("sn_id") or ""))
 
+    done: dict[str, NameModelRead] = {}
+    if checkpoint is not None and checkpoint.is_file():
+        for line in checkpoint.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            state = _state_from_record(json.loads(line))
+            if state.rules_version == version:
+                done[state.sn_id] = state
+    lock = threading.Lock()
+
     def read(row):
         name = str(row.get("sn_id") or "")
         prior = string_read.state_for(name)
         if prior is None:
             return None
-        return read_name_with_model(row, prior, ask=ask, rules_version_value=version)
+        if name in done:
+            return done[name]
+        state = read_name_with_model(row, prior, ask=ask, rules_version_value=version)
+        if checkpoint is not None:
+            with lock, checkpoint.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(state.to_dict()) + "\n")
+        return state
 
     if workers > 1:
         with ThreadPoolExecutor(max_workers=workers) as pool:

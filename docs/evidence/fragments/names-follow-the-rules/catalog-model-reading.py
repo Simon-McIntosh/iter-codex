@@ -78,6 +78,16 @@ RULED_BREAKING = (
     "minor_length_of_conductor_cross_section",
     "minor_length_of_iron_core_segment",
     "minor_length_of_passive_loop_element",
+    "deuterium_tritium_density",
+    "deuterium_tritium_density_at_limiter",
+    "minor_angle_of_pellet_injector",
+)
+
+# The rulings of 2026-12-02 postdate the hand read's draw; the sample rows
+# whose verdict they bear on are named in that read's epoch note.
+EPOCH_AFFECTED = (
+    "deuterium_tritium_density_at_limiter",
+    "toroidal_deuterium_tritium_velocity_at_plasma_boundary",
 )
 
 RULED_CONFORMING = (
@@ -247,9 +257,12 @@ def build(
     hand_read: dict | None,
     suite: dict | None,
     workers: int = 16,
+    checkpoint: Path | None = None,
 ) -> dict:
     version = rules_version()
-    result = build_model_read(rows, rules_version_value=version, workers=workers)
+    result = build_model_read(
+        rows, rules_version_value=version, workers=workers, checkpoint=checkpoint
+    )
     population = sorted(str(row["sn_id"]) for row in rows)
     by_name = {state.sn_id: state for state in result.states}
     drawn = HELPERS.draw_names(population, seed, SAMPLE_SIZE)
@@ -328,6 +341,18 @@ def build(
             "wilson_95": HELPERS.wilson(agree, len(drawn)),
             "rows": sample_rows,
         },
+        "epoch": {
+            "hand_rules_version": (hand_read or {}).get("rules_version"),
+            "reader_rules_version": version,
+            "rulings_after_the_draw": [
+                entry
+                for entry in HELPERS.rulings()
+                if entry.get("date") == "2026-12-02"
+            ],
+            "sample_names_re_read": [
+                name for name in EPOCH_AFFECTED if name in set(drawn)
+            ],
+        },
         "previous": {
             "source": "catalog-rereading.json",
             "rules_version": previous_version,
@@ -392,9 +417,34 @@ def check(document: dict) -> list[str]:
         problems.append(f"the reader flags only {hits} of {len(real)} real defects")
     if false_flags:
         problems.append(f"the reader flags {false_flags} not-defects")
+    unmet = [
+        item["name"]
+        for item in document.get("ruled_verdicts") or []
+        if not item.get("met")
+    ]
+    if unmet:
+        problems.append(f"the ruled names miss their ruled verdict: {unmet}")
     if document.get("graph_write"):
         problems.append("the report claims a graph write")
     return problems
+
+
+def epoch_paragraph(document: dict) -> str:
+    """Say which rulings postdate the draw and which sample rows they touch."""
+    epoch = document.get("epoch") or {}
+    names = epoch.get("sample_names_re_read") or []
+    if not names:
+        return ""
+    return (
+        "    <p>Two lead rulings of "
+        f"{epoch.get('rulings_after_the_draw')[0].get('date')} postdate the "
+        "draw. They raised the rules file to version "
+        f"<code>{document['rules_version']} </code>and every name was read "
+        "against it; the sample rows whose verdict they bear on were read "
+        "again at the new version: "
+        + ", ".join(f"<code>{name}</code>" for name in names)
+        + ".</p>"
+    )
 
 
 def _words(item: dict) -> str:
@@ -532,6 +582,8 @@ def render_html(document: dict) -> str:
         f"and committed by {esc(sample.get('read_by') or 'unknown')} at "
         f"{esc(sample.get('hand_commit') or 'an unstated revision')} before any "
         "reader verdict on these names was opened.</p>\n"
+        + epoch_paragraph(document)
+        + "\n"
         + table(
             [
                 "Name",
@@ -677,6 +729,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--hand-commit", default="", help="commit holding --hand")
     parser.add_argument("--suite", type=Path, help="the two suite arms")
     parser.add_argument("--workers", type=int, default=16)
+    parser.add_argument(
+        "--checkpoint", type=Path, help="JSON-lines file the read resumes from"
+    )
     parser.add_argument("--json", type=Path)
     parser.add_argument("--html", type=Path)
     parser.add_argument("--check", type=Path)
@@ -740,6 +795,7 @@ def main(argv: list[str] | None = None) -> int:
         {**hand_doc, "commit": args.hand_commit},
         suite,
         workers=args.workers,
+        checkpoint=args.checkpoint,
     )
     if args.json:
         args.json.write_text(json.dumps(document, indent=1) + "\n", encoding="utf-8")

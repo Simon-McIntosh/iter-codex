@@ -363,3 +363,42 @@ class TestReadingThePopulation:
         assert coil is not None and coil.result == "breaks_a_rule"
         assert result.counts_by_result()["breaks_a_rule"] == 2
         assert result.counts_by_rule()["NR-1"]["breaking"] == 2
+
+
+class TestTheReadCheckpoint:
+    def test_a_resumed_read_does_not_call_the_model_again(self, tmp_path):
+        rows = [row("plasma_current", description="Total plasma current.", unit="A")]
+        path = tmp_path / "checkpoint.jsonl"
+        first = build_model_read(
+            rows,
+            ask=lambda _messages: (answer(verdict="conforms"), 0.0),
+            checkpoint=path,
+        )
+        called: list = []
+
+        def ask(messages):
+            called.append(messages)
+            return answer(verdict="conforms"), 0.0
+
+        second = build_model_read(rows, ask=ask, checkpoint=path)
+        assert called == []
+        assert second.states[0].result == first.states[0].result
+        assert second.model_calls == first.states[0].model_calls
+
+    def test_a_checkpoint_at_another_version_is_read_again(self, tmp_path):
+        rows = [row("plasma_current", description="Total plasma current.", unit="A")]
+        path = tmp_path / "checkpoint.jsonl"
+        build_model_read(
+            rows,
+            ask=lambda _messages: (answer(verdict="conforms"), 0.0),
+            rules_version_value="0.0",
+            checkpoint=path,
+        )
+        called: list = []
+
+        def ask(messages):
+            called.append(messages)
+            return answer(verdict="conforms"), 0.0
+
+        build_model_read(rows, ask=ask, checkpoint=path)
+        assert called
