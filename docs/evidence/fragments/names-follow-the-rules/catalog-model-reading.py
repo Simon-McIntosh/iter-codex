@@ -649,7 +649,8 @@ def render_html(document: dict) -> str:
     parts.append(
         '  <section id="nftr-catalog-model-reading-method">\n'
         "    <h2>Method</h2>\n"
-        "    <p>Section 4's string rules run first as a pre-filter, and their "
+        "    <p>The string rules in the catalog audit run first as a pre-filter, "
+        "and their "
         "exact findings stand: a break the string reader proves with a quote "
         "from the record is a break. The model then reads every name with its "
         "unit, definition, documentation and DD source descriptions against "
