@@ -311,7 +311,7 @@ def _normalise(text: str) -> str:
 # failure shapes the hand reads found: a quantity noun the record's first
 # sentence carries and the name omits, and an equivalent-particle counting
 # convention the name does not state.
-_ABSENT_QUANTITY_NOUNS = frozenset({"current", "temperature", "throughput"})
+_ABSENT_QUANTITY_NOUNS = frozenset({"current", "temperature"})
 
 
 def _name_spaced(row: Mapping[str, Any]) -> str:
@@ -526,10 +526,11 @@ def read_name_with_model(
     break) falls back to the string read and records why, so the evidence says
     which names the fallback read.
 
-    A string read that breaks NR-1 is kept even when the model conforms. The
-    NR-1 detectors are exact — a bare species with no charge class, a rate of
-    the wrong quantity — and they carry the lead's ruled verdicts, which a
-    model answer must not overturn.
+    A string break stands even when the model conforms. The string reader's
+    detectors are exact and quote the record, and they carry the lead's ruled
+    verdicts; a model answer that grounds no break of its own cannot show the
+    string finding is wrong. A model break the string reader does not see is
+    taken instead, so the reading is the union of the two.
     """
     name = str(row.get("sn_id") or row.get("name") or "")
     version = rules_version_value or string_read.rules_version
@@ -573,15 +574,15 @@ def read_name_with_model(
         answer = candidate
         break
 
-    string_breaks_nr1 = (
-        string_read.result == RESULT_BREAKS and "NR-1" in string_read.breaking_rules
-    )
+    string_breaks = string_read.result == RESULT_BREAKS
     if answer is not None and verdict is not None:
-        if verdict != RESULT_BREAKS and string_breaks_nr1:
+        if verdict != RESULT_BREAKS and string_breaks:
             result = RESULT_BREAKS
-            rule = "NR-1"
-            evidence = _string_evidence(string_read, "NR-1")
-            words = _string_words(string_read, "NR-1")
+            rule = _string_rule(string_read)
+            evidence = (
+                f"{_string_evidence(string_read, rule)} The model read {verdict}."
+            ).strip()
+            words = _string_words(string_read, rule)
         else:
             result = verdict
             evidence = str(answer.reason or answer.mismatch or "").strip()

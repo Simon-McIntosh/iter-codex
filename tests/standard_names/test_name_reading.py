@@ -8,7 +8,11 @@ against the rules file: its version, its seven rules and its open cases.
 from __future__ import annotations
 
 from iter_codex.settings import MODEL_SECTIONS, get_model
-from iter_codex.standard_names.audits import build_rules_read
+from iter_codex.standard_names.audits import (
+    NameRuleRead,
+    NamingRuleFinding,
+    build_rules_read,
+)
 from iter_codex.standard_names.name_reading import (
     MODEL_SEAT,
     ModelReadResult,
@@ -267,6 +271,37 @@ class TestReadingOneName:
         assert read.result == "breaks_a_rule"
         assert read.string_result == "breaks_a_rule"
         assert read.model_verdict == "conforms"
+
+    def test_any_string_break_survives_a_conforming_model(self):
+        item = row(
+            "weight_of_interferometer_beam",
+            description="Mass density of the interferometer beam.",
+            unit="kg",
+        )
+        prior = NameRuleRead(
+            sn_id="weight_of_interferometer_beam",
+            name_stage="reviewed",
+            result="breaks_a_rule",
+            findings=(
+                NamingRuleFinding(
+                    rule="NR-5",
+                    verdict="breaks_a_rule",
+                    words=("weight",),
+                    evidence="the name uses a conventional term the definition "
+                    "does not measure",
+                ),
+            ),
+            rules_version=rules_version(),
+        )
+        read = read_name_with_model(
+            item,
+            prior,
+            ask=lambda _messages: (answer(verdict="conforms"), 0.0),
+        )
+        assert read.result == "breaks_a_rule"
+        assert read.rule == "NR-5"
+        assert read.model_verdict == "conforms"
+        assert "The model read conforms." in read.evidence
 
     def test_an_open_case_is_listed_and_not_sent_to_the_model(self):
         item = row("minor_angle_of_pellet_injector", description="Angle.")
