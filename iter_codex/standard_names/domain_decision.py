@@ -52,7 +52,9 @@ __all__ = [
     "FamilyDomainDecision",
     "FamilyDomainOutcome",
     "NameDomainWrite",
+    "all_band_domains",
     "band_domains",
+    "band_member_domains",
     "band_of",
     "band_umbrella",
     "build_family_domain_question",
@@ -113,10 +115,17 @@ def _guidance() -> dict[str, Any]:
 
 @lru_cache(maxsize=1)
 def _bands() -> tuple[tuple[str, ...], dict[str, str], dict[str, str]]:
-    """The band names, the domain-to-band map and the band-to-umbrella map."""
+    """The band names, the domain-to-band map and the band-to-umbrella map.
+
+    A band may declare no umbrella: no diagnostic domain covers the others, so
+    that band is reached only through each domain's own scope and contributes
+    no umbrella to the widened options.
+    """
     bands = tuple(_guidance().get("precedence") or ())
     band_of_domain = {d: band["band"] for band in bands for d in band["domains"]}
-    umbrella = {band["band"]: band["umbrella"] for band in bands}
+    umbrella = {
+        band["band"]: band["umbrella"] for band in bands if band.get("umbrella")
+    }
     return tuple(band["band"] for band in bands), band_of_domain, umbrella
 
 
@@ -130,16 +139,49 @@ def band_umbrella(domain: str) -> str | None:
 
 
 def domain_bands() -> tuple[str, ...]:
-    """Every band umbrella, in precedence order: the widened first-stage options."""
-    return tuple(band["umbrella"] for band in _guidance().get("precedence") or ())
+    """Every band umbrella, in precedence order: the widened first-stage options.
+
+    A band that declares no umbrella contributes no option, so no first-stage
+    choice names a domain no band covers.
+    """
+    return tuple(
+        band["umbrella"]
+        for band in _guidance().get("precedence") or () if band.get("umbrella")
+    )
 
 
 def band_domains(umbrella: str) -> tuple[str, ...]:
     """The domains one band holds, in precedence order, the umbrella among them."""
     for band in _guidance().get("precedence") or ():
-        if band["umbrella"] == umbrella:
+        if band.get("umbrella") == umbrella:
             return tuple(band["domains"])
     return ()
+
+
+def band_member_domains(band_name: str) -> tuple[str, ...]:
+    """The domains of the named band, in precedence order, umbrella or not.
+
+    Keyed by the band's own name rather than by an umbrella, so a band that
+    declares none still contributes its members.
+    """
+    for band in _guidance().get("precedence") or ():
+        if band.get("band") == band_name:
+            return tuple(band["domains"])
+    return ()
+
+
+def all_band_domains() -> tuple[str, ...]:
+    """Every domain of every band, in precedence order, umbrella or not.
+
+    ``band_domains`` is keyed by an umbrella, which a band without one cannot
+    supply; this flattens the declared order directly so the whole precedence
+    can be checked against the shared loader.
+    """
+    return tuple(
+        domain
+        for band in _guidance().get("precedence") or ()
+        for domain in band["domains"]
+    )
 
 
 def option_text(domain: str) -> str:
@@ -769,14 +811,17 @@ def widened_candidate_domains(
     Every domain of every band a source domain falls in, so a source in
     ``transport`` no longer pins the family to ``transport``; every band
     umbrella, so a concept in another band can be reached at that band's
-    umbrella; and ``general``. The sources' stored domains stay in the set as
-    evidence of where the data lives, not as its limit.
+    umbrella; and ``general``. A band with no umbrella still contributes its
+    own domains, so a family sourced from a diagnostic domain is offered its
+    siblings through the band, never through a domain covering them all. The
+    sources' stored domains stay in the set as evidence of where the data
+    lives, not as its limit.
     """
     found = set(family_candidate_domains(members, ids_map))
     for domain in list(found):
-        umbrella = band_umbrella(domain)
-        if umbrella:
-            found |= set(band_domains(umbrella))
+        band = band_of(domain)
+        if band:
+            found |= set(band_member_domains(band))
     found |= set(domain_bands())
     found.add("general")
     return tuple(sorted(found))

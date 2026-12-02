@@ -110,7 +110,7 @@ def _review_item() -> dict:
         "description": "Neutral isotope density fraction relative to the remainder.",
         "kind": "scalar",
         "unit": "1",
-        "physics_domain": "core_plasma_physics",
+        "physics_domain": "plasma_state",
         "source_bindings": [_source_binding()],
     }
 
@@ -436,7 +436,7 @@ def test_multi_source_review_prompt_renders_complete_context_deterministically()
                     {
                         "tag": "core_profiles/neutral_density",
                         "unit": "m^-3",
-                        "physics_domain": "core_plasma_physics",
+                        "physics_domain": "plasma_state",
                         "doc_short": "Neutral density comparison quantity.",
                         "cocos_label": "",
                     }

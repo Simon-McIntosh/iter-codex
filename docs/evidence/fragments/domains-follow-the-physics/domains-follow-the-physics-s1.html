@@ -1,0 +1,166 @@
+<section id="domains-follow-the-physics-s1">
+  <h3>Codex's domain definitions follow the ruled vocabulary</h3>
+  <p>The physics-domain vocabulary now holds 30 values. Three it held before
+  are gone: <code>core_plasma_physics</code> became <code>plasma_state</code>,
+  <code>computational_workflow</code> merged into <code>data_management</code>,
+  and <code>plasma_measurement_diagnostics</code> was retired outright. Codex's
+  own carriers still named the old values, and that was not cosmetic: the
+  precedence loader refuses any order that is not an exact permutation of the
+  installed vocabulary, so with the ruled vocabulary present and the old names
+  in <code>domains.yaml</code> the import fails
+  (<code>missing=['plasma_state'] unknown=['computational_workflow',
+  'core_plasma_physics', 'plasma_measurement_diagnostics']</code>). At the base
+  revision 19 test modules could not be collected for that reason, which is the
+  first arm of the gate below.</p>
+
+  <h4>Where the old values lived at the base revision</h4>
+  <table><thead><tr><th>carrier</th><th>occurrences</th></tr></thead><tbody>
+    <tr><td><code>definitions/physics/domains.yaml</code></td><td>58</td></tr>
+    <tr><td><code>definitions/physics/ids_domains.json</code></td><td>10</td></tr>
+    <tr><td><code>definitions/physics/domain_gold_set.json</code></td><td>5</td></tr>
+    <tr><td><code>llm/prompts/imas/domain_classifier.md</code></td><td>2</td></tr>
+    <tr><td><code>tests/</code> (matching lines)</td><td>115</td></tr>
+  </tbody></table>
+  <p>At head, a search of <code>iter_codex/</code> and <code>tests/</code> for
+  the three removed values returns nothing outside vendored resources. The
+  remaining hits are in <code>docs/evidence/</code>, which is a historical
+  record and not a carrier.</p>
+
+  <h4>The IDS-to-domain table: eight entries, re-judged by the ruling alone</h4>
+  <p>87 IDSs are mapped and exactly eight carried a removed value. Each moved
+  to the value the ruling names for it; no other entry was re-judged, and the
+  table's declared tally was recomputed from the entries.</p>
+  <table><thead><tr><th>IDS</th><th>before</th><th>after</th></tr></thead><tbody>
+    <tr><td><code>amns_data</code></td><td><code>computational_workflow</code></td><td><code>data_management</code></td></tr>
+    <tr><td><code>core_instant_changes</code></td><td><code>core_plasma_physics</code></td><td><code>plasma_state</code></td></tr>
+    <tr><td><code>core_profiles</code></td><td><code>core_plasma_physics</code></td><td><code>plasma_state</code></td></tr>
+    <tr><td><code>numerics</code></td><td><code>computational_workflow</code></td><td><code>data_management</code></td></tr>
+    <tr><td><code>plasma_profiles</code></td><td><code>core_plasma_physics</code></td><td><code>plasma_state</code></td></tr>
+    <tr><td><code>radiation</code></td><td><code>core_plasma_physics</code></td><td><code>plasma_state</code></td></tr>
+    <tr><td><code>transport_solver_numerics</code></td><td><code>computational_workflow</code></td><td><code>data_management</code></td></tr>
+    <tr><td><code>workflow</code></td><td><code>computational_workflow</code></td><td><code>data_management</code></td></tr>
+  </tbody></table>
+
+  <h4>The guidance: two ruled scopes and a band with no umbrella</h4>
+  <p><code>plasma_state</code> is written as the umbrella for the plasma's
+  state wherever it applies rather than the core's state alone, yields to a
+  more specific domain, and reads the boundary with the edge domains from the
+  name: a scrape-off-layer locus is <code>edge_plasma_physics</code>, a divertor
+  locus <code>divertor_physics</code>, a wall locus
+  <code>plasma_wall_interactions</code>. <code>transport</code> is written to
+  cover fluxes, transport coefficients, convection velocities, flux limiters,
+  damping rates, confinement times, neoclassical currents and the source and
+  exchange terms of the particle, energy and momentum balance, with the ruled
+  exception that a source whose name states its origin belongs to that origin's
+  domain.</p>
+  <p>The diagnostics band carries no umbrella. No diagnostic domain covers the
+  others, so a quantity reaches one only through that domain's own scope, and
+  <code>domain_bands()</code> no longer offers a first-stage option that names
+  a domain the band does not hold. A band without an umbrella still contributes
+  its own domains to the widened option set, through the new
+  <code>band_member_domains</code>, and <code>all_band_domains</code> flattens
+  the declared order so it can be checked against the shared loader without a
+  second copy.</p>
+
+  <h4>Negative controls: each mutation turns its pinning test red</h4>
+  <p>Both controls ran on scratch copies of the head tree, so nothing shipped
+  was mutated. Removing <code>plasma_state</code> from the guidance fails three
+  tests in <code>tests/graph/test_physics_domain_guidance.py</code>; restoring
+  <code>core_plasma_physics</code> on one map entry fails three tests in
+  <code>tests/core/test_ids_domain_map.py</code>, including the ruled-entry pin
+  for <code>core_profiles</code>.</p>
+  <table><thead><tr><th>control</th><th>mutation</th><th>tests that failed</th><th>exit</th></tr></thead><tbody>
+    <tr><td>guidance</td><td><code>plasma_state</code> popped from the domain guidance</td><td>3 of 12</td><td>1</td></tr>
+    <tr><td>IDS map</td><td><code>core_profiles</code> back to <code>core_plasma_physics</code></td><td>3 of 27</td><td>1</td></tr>
+  </tbody></table>
+  <p>The controls' own summary lines: the guidance mutation gave
+  <code>3 failed, 9 passed, 2 warnings in 3.63s</code>, and the map mutation
+  gave <code>3 failed, 24 passed, 2 warnings in 0.31s</code>.</p>
+
+  <h4>The suite gate: three arms, judged by the failure-set delta</h4>
+  <p>Both arms ran as one job each on <code>all_debug</code>
+  (<code>98dci4-clu-3141</code>), over
+  <code>tests/standard_names tests/graph tests/core</code> in one pytest
+  process, with the shared project environment and the generated models copied
+  into the job's own tree. The logs are committed under
+  <code>arms/</code>.</p>
+  <table><thead><tr><th>arm</th><th>codex</th><th>ISN</th><th>result</th></tr></thead><tbody>
+    <tr><td>base</td><td><code>11274c2f</code></td><td>installed 0.12.0rc2</td><td>19 collection errors, 0 tests run, exit 2</td></tr>
+    <tr><td>base-coherent</td><td><code>11274c2f</code></td><td>v0.11.1 on <code>PYTHONPATH</code></td><td>111 failed, 10665 passed, 14 skipped, 999 deselected, 944 s, exit 1</td></tr>
+    <tr><td>head</td><td><code>2b56c707</code></td><td>installed 0.12.0rc2</td><td>108 failed, 10675 passed, 14 skipped, 999 deselected, 1009 s, exit 1</td></tr>
+  </tbody></table>
+  <p>The plain base arm cannot measure anything: with the ruled vocabulary
+  installed, the base tree's precedence list is not a permutation of it and
+  collection stops. Its failure names the defect the node exists to fix. The
+  comparable arm is <strong>base-coherent</strong>: the same codex revision,
+  with the vocabulary release it was written against (v0.11.1) placed ahead of
+  the shared install on <code>PYTHONPATH</code>, so the base tree actually
+  runs.</p>
+  <p>Each arm's summary line, quoted from its log:</p>
+  <ul>
+    <li>base-coherent: <code>111 failed, 10665 passed, 14 skipped, 999 deselected, 48 warnings in 944.26s (0:15:44)</code></li>
+    <li>head: <code>108 failed, 10675 passed, 14 skipped, 999 deselected, 48 warnings in 1009.44s (0:16:49)</code></li>
+  </ul>
+  <p>Against that base, head adds <strong>2</strong> failures and fixes
+  <strong>5</strong>. Both added failures are ISN-grammar effects in files this
+  node did not touch, and neither is a regression from the change:</p>
+  <ul>
+    <li><code>tests/core/test_isn_pin_agreement.py::test_isn_pin_matches_the_installed_package</code>
+    — the shared environment's editable <code>dist-info</code> still reports
+    <code>0.11.1</code> while the pin names <code>0.12.0rc2</code>. The same
+    assertion returns <code>True</code> in the environment built from the pinned
+    candidate with <code>--no-sources</code> (recorded in the run's
+    <code>pin-environment.log</code>), so the failure measures the shared
+    environment, not the pin.</li>
+    <li><code>tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density]</code>
+    — the round-trip cases swap with the grammar version: the base-coherent arm
+    fails three different cases of the same file (<code>NR-1</code> and
+    <code>NR-7</code> twice) that head passes. This is the ISN grammar moving,
+    not this change.</li>
+  </ul>
+  <p>The five fixed failures are one <code>dd_path_domain_upsert</code> case
+  (an unclassified path now defaults to a ruled domain), three
+  <code>NR-*</code> round-trip cases and one
+  <code>name_review_source_context</code> case.</p>
+
+  <h4>Two limits of what this measure establishes</h4>
+  <p>The done-when asks that the two suites add no failure at head against
+  base. That is not literally met, and this record should not be read as if it
+  were. Head adds one failure inside <code>tests/standard_names</code>, the
+  <code>ratio_of_ion_to_electron_density</code> round-trip case above; the
+  other added failure is in <code>tests/core</code>. The added round-trip case
+  is an effect of the pin bump on a grammar-version-dependent test rather than
+  of the domain carriers, since the base-coherent arm fails three other cases
+  of the same file. The literal measure is nevertheless one failure added
+  inside the suite the done-when names, not none.</p>
+  <p>The delta also cannot isolate the carriers on its own. No base arm can
+  hold codex at <code>11274c2f</code> and run against the ruled vocabulary: the
+  plain base arm shows that combination failing collection with 19 errors,
+  because the base tree's precedence list is not a permutation of it. The
+  comparable base arm therefore runs codex <code>11274c2f</code> against
+  imas-standard-names v0.11.1 while head runs <code>0.12.0rc2</code>, so the
+  111-to-108 movement carries the vocabulary bump and the carrier change
+  together. What the delta supports is that the carriers add no regression
+  beyond those two grammar effects. Separating the two would need a base arm
+  that cannot exist until the carriers in this change are in place.</p>
+  <p>The 108 head failures are not all green-adjacent work: about 91 of them
+  carry <code>OSError(30, 'Read-only file system')</code> from the fence's
+  read-only <code>~/.local/share/iter-codex/logs</code>, and the rest are
+  pre-existing or environmental (<code>TestServeCLI</code> API drift,
+  <code>test_updated_at_coverage</code>'s declared debt list,
+  <code>test_offsite_push</code>'s missing revision, the
+  <code>sn-family-consistency</code> settings case) plus the
+  <code>TestExport*</code>/<code>TestRelease*</code> cascades from the
+  read-only CLI failures. They are present at base too, which is why the
+  delta is the measure.</p>
+
+  <h4>The pinned release candidate</h4>
+  <p>Both imas-codex pins name <code>v0.12.0rc2</code>. An environment built
+  from the candidate wheel with path sources ignored (<code>--no-sources</code>)
+  reports <code>0.12.0rc2</code>, resolves the module outside any checkout, and
+  reports the 30 values with <code>plasma_state</code> present and the three
+  removed values absent. Under a path source the pin is invisible to
+  <code>uv lock --check</code>: a positive control with a deliberately wrong
+  pin also passed, so <code>uv.lock</code> carries no record of it and the
+  check is not evidence about the pin.</p>
+</section>

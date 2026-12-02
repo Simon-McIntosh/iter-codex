@@ -37,7 +37,7 @@ class TestInternalLinkTarget:
 class TestPruneDanglingLinks:
     def test_unpublished_internal_link_dropped(self) -> None:
         domain_entries = {
-            "core_plasma_physics": [
+            "plasma_state": [
                 {
                     "name": "electron_temperature",
                     "links": [
@@ -52,7 +52,7 @@ class TestPruneDanglingLinks:
         pruned, examples = _prune_dangling_links(domain_entries, published)
 
         assert pruned == 1
-        entry_links = domain_entries["core_plasma_physics"][0]["links"]
+        entry_links = domain_entries["plasma_state"][0]["links"]
         assert "name:ion_temperature" in entry_links
         assert "https://imas.iter.org/doc" in entry_links
         assert "name:removed_name" not in entry_links

@@ -8894,7 +8894,7 @@ def sn_reclassify(standard_name: str, domain: str, reason: str, dry_run: bool) -
     \b
     Example:
       iter-codex sn reclassify gyrocenter_frequency --domain transport \\
-          --reason "guiding-center orbit dynamics; computational_workflow is a tooling bucket"
+          --reason "guiding-center orbit dynamics; data_management is a tooling bucket"
     """
     from iter_codex.standard_names.graph_store.graph_foundation import (
         reclassify_standard_name_domain,

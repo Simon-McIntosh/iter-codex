@@ -19,7 +19,7 @@
 # bands is the deliverable.
 precedence:
   - band: core_physics
-    umbrella: core_plasma_physics
+    umbrella: plasma_state
     rationale: >-
       The plasma's own configuration, state and macroscopic behaviour. A
       quantity that is a property of the plasma column outranks any system that
@@ -28,7 +28,7 @@ precedence:
       - equilibrium
       - magnetohydrodynamics
       - transport
-      - core_plasma_physics
+      - plasma_state
       - turbulence
       - gyrokinetics
       - fast_particles
@@ -55,14 +55,14 @@ precedence:
       - divertor_physics
       - fueling
   - band: diagnostics
-    umbrella: plasma_measurement_diagnostics
     rationale: >-
       Measurement systems and their responses, below the plasma state they
       observe, so a profile derived from a measurement outranks the instrument
-      that inferred it; magnetics leads as the backbone sensor.
+      that inferred it; magnetics leads as the backbone sensor. This band has
+      no umbrella: no single diagnostic domain covers the others, so an
+      instrument reaches a domain here only through that domain's own scope.
     domains:
       - magnetic_field_diagnostics
-      - plasma_measurement_diagnostics
       - particle_measurement_diagnostics
       - electromagnetic_wave_diagnostics
       - radiation_measurement_diagnostics
@@ -88,7 +88,6 @@ precedence:
       data, ranked below the direct measurement or state it summarises.
     domains:
       - data_management
-      - computational_workflow
   - band: general
     umbrella: general
     rationale: >-
@@ -203,10 +202,10 @@ domains:
           is transport; equilibrium holds only the field's shape and the
           mapping to it, never a flow across it.
       - quantity: the numerical value of a kinetic profile at a surface, such as the classical electron temperature
-        neighbour: core_plasma_physics
+        neighbour: plasma_state
         rule: >-
           The amplitude of a temperature or density profile is a property of
-          the plasma, so it is core_plasma_physics; equilibrium owns the
+          the plasma, so it is plasma_state; equilibrium owns the
           surface on which that value sits, not the value.
       - quantity: a growing instability, its growth rate or its stability limit
         neighbour: magnetohydrodynamics
@@ -216,28 +215,44 @@ domains:
 
   transport:
     scope: >-
-      The rates and sources by which a plasma redistributes particles, energy
-      and momentum, and the coefficients and model parameters that predict
-      them. Judge by whether the quantity measures or models a transport rate,
+      How particles, energy and momentum move through a plasma: fluxes,
+      transport coefficients, convection velocities, flux limiters, damping
+      rates, confinement times, neoclassical currents, and the source and
+      exchange terms of the particle, energy and momentum balance. Judge by
+      whether the quantity states a movement or a rate rather than a state,
       not by the IDS that happens to carry it — an equilibrium IDS with a
-      diffusion model still holds transport quantities.
+      diffusion model still holds transport quantities. A source or exchange
+      term whose name states its origin belongs to that origin's domain: a
+      heating source is auxiliary_heating, a fueled particle source is fueling,
+      and a fusion-product source is neutronics; an unnamed source of the
+      particle, energy or momentum balance is transport.
     includes:
       - particle, energy and momentum fluxes, including their decomposed parts and errors
       - diffusivities, conductivities and pinch velocities from neoclassical or anomalous models
-      - source and sink terms for the transport equations — `core_sources/source/profiles_1d/*`
+      - convection velocities and flux limiters
+      - source and exchange terms of the particle, energy and momentum balance — `core_sources/source/profiles_1d/*`
       - flux-surface-averaged transport and the transport solver's own parameters — `plasma_transport/*`
       - heat and particle confinement times
+      - neoclassical currents, such as the bootstrap current density
+      - damping rates of a transported quantity
     excludes:
       - quantity: a source term for a suprathermal distribution
         neighbour: fast_particles
         rule: >-
           A source term with a distribution source in the distribution_sources IDS
           is fast_particles; a flux or diffusivity is transport.
+      - quantity: a heating, fueling or fusion-product source whose name states its origin
+        neighbour: auxiliary_heating
+        rule: >-
+          A source whose name states its origin belongs to that origin's
+          domain: a heating source is auxiliary_heating, a fueled particle
+          source is fueling, and a fusion-product source is neutronics. An
+          unnamed source term of the balance is transport.
       - quantity: a global loss-power scalar
-        neighbour: core_plasma_physics
+        neighbour: plasma_state
         rule: >-
           A global loss-power scalar is a core energy-balance quantity, so it is
-          core_plasma_physics; a flux or diffusivity is transport, and an edge
+          plasma_state; a flux or diffusivity is transport, and an edge
           resolution is edge_plasma_physics.
       - quantity: a static shape property of the magnetic field, such as the safety factor or the separatrix position
         neighbour: equilibrium
@@ -247,9 +262,9 @@ domains:
           transport model that references the safety factor does not make
           that factor transport.
       - quantity: the value of a kinetic profile such as temperature or density
-        neighbour: core_plasma_physics
+        neighbour: plasma_state
         rule: >-
-          The plasma's own profile value is core_plasma_physics; a flux or
+          The plasma's own profile value is plasma_state; a flux or
           diffusivity derived from it is transport.
       - quantity: a turbulent fluctuation amplitude, spectrum or correlation length
         neighbour: turbulence
@@ -257,17 +272,28 @@ domains:
           The fluctuating field and its spectrum are turbulence; the mean flux
           it produces crosses into transport.
 
-  core_plasma_physics:
+  plasma_state:
     scope: >-
-      What a plasma is in its core: the values of its particle and energy
-      distributions, the profiles built from them, and the global scalars
-      integrated from those profiles, whether measured or modelled. Judge by
-      whether the quantity is a state of the plasma rather than a rate of
-      change, a diagnostic response or a data product.
+      The state of the plasma wherever it applies, not only in the core:
+      densities, temperatures, pressures, velocities, current densities,
+      fields, energies, composition, and the global and local parameters
+      derived from them, whether measured or modelled. Many of these
+      quantities are neutral or edge quantities with no core locus, and they
+      belong here all the same. It is the umbrella for the plasma's state, so
+      a quantity that also fits a more specific domain's description belongs
+      to that domain rather than here. The boundary with the edge domains is
+      read from the name: a name that states a scrape-off-layer locus is
+      edge_plasma_physics, a divertor locus is divertor_physics and a wall
+      locus is plasma_wall_interactions. Otherwise a state quantity belongs
+      here. Judge by whether the quantity is a state of the plasma rather than
+      a rate of change, a movement through it, a diagnostic response or a data
+      product.
     includes:
       - electron and ion temperature, density and pressure profiles — `core_profiles/profiles_1d/electrons/temperature`
+      - the same state quantities for neutral and edge plasma with no core locus
       - toroidal and poloidal rotation and current-density profiles
       - composition, impurity and effective-charge profiles
+      - the plasma's fields and its stored energy, global and local
       - moments of the distribution function — density, mean velocity, pressure tensor
       - global scalars integrated from the profiles — stored energy, plasma current, line-averaged density
     excludes:
@@ -287,25 +313,43 @@ domains:
         rule: >-
           Power radiated as an integral over the plasma is
           radiation_measurement_diagnostics; a bolometer's own quantity is the
-          family's, not core_plasma_physics.
+          family's, not plasma_state.
       - quantity: a transport coefficient, flux or source term
         neighbour: transport
         rule: >-
           How the plasma moves energy or particles is transport; the state it
-          is in is core_plasma_physics. A profile's gradient is core; the flux
+          is in is plasma_state. A profile's gradient is core; the flux
           that gradient drives is transport.
       - quantity: a raw diagnostic measurement that infers a profile, such as a Thomson scattering spectrum or a line-integrated chord
         neighbour: particle_measurement_diagnostics
         rule: >-
           The instrument response and its calibrated signal are a diagnostic
-          domain; the profile derived from it is core_plasma_physics.
+          domain; the profile derived from it is plasma_state.
       - quantity: a geometry definition or a data-product wrapper
-        neighbour: computational_workflow
+        neighbour: data_management
         rule: >-
-          A core-plasma quantity is core_plasma_physics even when its IDS is
+          A core-plasma quantity is plasma_state even when its IDS is
           named like a profile container or carries solver numerics; the
           domain follows the subject of the quantity, never the folder it is
           filed under.
+      - quantity: a state quantity that also fits a more specific domain's description
+        neighbour: auxiliary_heating
+        rule: >-
+          plasma_state is the umbrella for the plasma's state, so a quantity
+          that also fits a more specific domain's description belongs to that
+          domain. In particular a flux, a transport coefficient, a convection
+          velocity, a confinement time, a neoclassical current and a source or
+          exchange term belong to transport; a heating deposition profile
+          belongs to auxiliary_heating; a divertor or wall-resolved quantity
+          belongs to its edge domain.
+      - quantity: a state quantity whose name states a scrape-off-layer, divertor or wall locus
+        neighbour: edge_plasma_physics
+        rule: >-
+          The boundary with the edge domains is read from the name. If a
+          quantity's name states a scrape-off-layer locus it is
+          edge_plasma_physics, a divertor locus is divertor_physics and a wall
+          locus is plasma_wall_interactions. Otherwise a state quantity
+          belongs to plasma_state, whether or not it has a core locus.
 
   turbulence:
     scope: >-
@@ -417,10 +461,10 @@ domains:
           drove is current_drive. Both may come from one beam, and the
           quantity's subject decides.
       - quantity: the total plasma current as a global plasma parameter
-        neighbour: core_plasma_physics
+        neighbour: plasma_state
         rule: >-
           The total current the plasma carries is a global state of the
-          plasma, core_plasma_physics; the part of it driven externally and
+          plasma, plasma_state; the part of it driven externally and
           its efficiency are current_drive.
       - quantity: an ohmic-field loop voltage from the central solenoid
         neighbour: magnetic_field_systems
@@ -484,10 +528,10 @@ domains:
           are spectroscopy; the emissive channel is a spectroscopic diagnostic,
           whatever plasma region it observes.
       - quantity: a global loss-power scalar
-        neighbour: core_plasma_physics
+        neighbour: plasma_state
         rule: >-
           A global loss-power scalar is a core energy-balance quantity, so it is
-          core_plasma_physics; a flux or diffusivity is transport, and an edge
+          plasma_state; a flux or diffusivity is transport, and an edge
           resolution is edge_plasma_physics.
       - quantity: a plasma-wall interaction on a material surface
         neighbour: plasma_wall_interactions
@@ -502,9 +546,9 @@ domains:
           and the divertor's own heat and particle exhaust are
           divertor_physics.
       - quantity: the core plasma state
-        neighbour: core_plasma_physics
+        neighbour: plasma_state
         rule: >-
-          A core profile is core_plasma_physics; the same quantity resolved
+          A core profile is plasma_state; the same quantity resolved
           in the scrape-off layer or pedestal region is edge_plasma_physics.
 
   plasma_wall_interactions:
@@ -602,10 +646,10 @@ domains:
       - the ionisation source and density deposition from injected particles
     excludes:
       - quantity: the plasma's own density profile
-        neighbour: core_plasma_physics
+        neighbour: plasma_state
         rule: >-
           The delivered particles are fueling; the density the plasma holds as a
-          result is core_plasma_physics.
+          result is plasma_state.
       - quantity: a pumping or plant component
         neighbour: plant_systems
         rule: >-
@@ -631,7 +675,7 @@ domains:
       - fast-particle-driven modes and their effect on the distribution
     excludes:
       - quantity: a data-product or solver-numerics wrapper around a distribution
-        neighbour: computational_workflow
+        neighbour: data_management
         rule: >-
           A distribution of fast particles is fast_particles even when its IDS
           also holds solver numerics or auxiliary data; the domain follows the
@@ -642,9 +686,9 @@ domains:
           The beam and the power it injects are auxiliary_heating; the
           suprathermal population it creates in the plasma is fast_particles.
       - quantity: a thermal plasma profile
-        neighbour: core_plasma_physics
+        neighbour: plasma_state
         rule: >-
-          The bulk thermal population is core_plasma_physics; the small
+          The bulk thermal population is plasma_state; the small
           suprathermal tail is fast_particles.
 
   runaway_electrons:
@@ -715,11 +759,11 @@ domains:
           electromagnetic waves and detecting their propagation is
           electromagnetic_wave_diagnostics.
       - quantity: the plasma profile derived from the measurement
-        neighbour: core_plasma_physics
+        neighbour: plasma_state
         rule: >-
           The instrument's raw and calibrated signals are the diagnostic
           domain; the physical profile reconstructed from them is
-          core_plasma_physics.
+          plasma_state.
 
   electromagnetic_wave_diagnostics:
     scope: >-
@@ -869,11 +913,12 @@ domains:
       - structural monitoring instrumentation
     excludes:
       - quantity: a plasma parameter measurement
-        neighbour: plasma_measurement_diagnostics
+        neighbour: plasma_state
         rule: >-
           A measurement of a machine component's mechanical state is
-          mechanical_measurement_diagnostics; a measurement of a plasma
-          parameter is plasma_measurement_diagnostics.
+          mechanical_measurement_diagnostics; the plasma parameter a diagnostic
+          infers is plasma_state, and the instrument that infers it belongs to
+          the diagnostic domain whose scope names its method.
       - quantity: the structural component itself
         neighbour: structural_components
         rule: >-
@@ -885,77 +930,6 @@ domains:
           Measuring strain or vibration is
           mechanical_measurement_diagnostics; measuring the magnetic field is
           magnetic_field_diagnostics.
-
-  plasma_measurement_diagnostics:
-    scope: >-
-      General plasma-parameter measurement instruments that do not belong to
-      one of the more specific diagnostic families. Judge by whether the
-      instrument measures a plasma parameter directly and has no stronger
-      home above.
-    includes:
-      - diagnostic instruments whose subject is a plasma parameter and whose method does not fix a more specific family
-      - the configuration and calibration of such a general instrument
-    excludes:
-      - quantity: a bolometer channel's geometry and sight line
-        neighbour: radiation_measurement_diagnostics
-        rule: >-
-          A bolometer's channel geometry and sightline is
-          radiation_measurement_diagnostics, the family that owns bolometry;
-          plasma_measurement_diagnostics holds only an instrument no specific
-          family owns.
-      - quantity: a Langmuir probe's ion saturation current
-        neighbour: particle_measurement_diagnostics
-        rule: >-
-          A Langmuir probe's ion saturation current is
-          particle_measurement_diagnostics; plasma_measurement_diagnostics holds
-          only an instrument no family owns.
-      - quantity: a barometry gauge's position
-        neighbour: mechanical_measurement_diagnostics
-        rule: >-
-          A barometry gauge's position is mechanical_measurement_diagnostics;
-          computational_workflow owns geometry definitions and tooling, not
-          instrument hardware.
-      - quantity: an electron cyclotron emission channel position
-        neighbour: radiation_measurement_diagnostics
-        rule: >-
-          An ECE channel position is radiation_measurement_diagnostics because
-          ECE records emitted cyclotron radiation rather than transmitting a
-          probe wave. The flux surface used to express that position is
-          equilibrium.
-      - quantity: a neutron detector's aperture width
-        neighbour: neutronics
-        rule: >-
-          A neutron detector's aperture width is neutronics;
-          plasma_measurement_diagnostics holds only an instrument no family owns.
-      - quantity: a neutron detector's aperture geometry
-        neighbour: neutronics
-        rule: >-
-          A neutron detector's aperture geometry is neutronics and, being a
-          particle counter, also particle_measurement_diagnostics; neutronics owns
-          the neutron-detection family, so the label follows the family.
-      - quantity: a charge-exchange channel's optical cone diameter
-        neighbour: spectroscopy
-        rule: >-
-          A charge-exchange channel's optical cone diameter is spectroscopy
-          (charge_exchange/*); plasma_measurement_diagnostics holds only an
-          instrument no family owns.
-      - quantity: a measurement that a more specific diagnostic domain already owns
-        neighbour: magnetic_field_diagnostics
-        rule: >-
-          Choose the specific family when the method fixes it — magnetic,
-          Thomson/particle, wave, radiation or spectroscopic; this domain
-          holds only what none of them owns.
-      - quantity: a plasma state inferred from a measurement
-        neighbour: core_plasma_physics
-        rule: >-
-          The instrument and its signal are plasma_measurement_diagnostics;
-          the plasma state inferred from it is core_plasma_physics.
-      - quantity: a mechanical measurement of a machine component
-        neighbour: mechanical_measurement_diagnostics
-        rule: >-
-          A plasma-parameter instrument is plasma_measurement_diagnostics; a
-          component's mechanical state is
-          mechanical_measurement_diagnostics.
 
   spectroscopy:
     scope: >-
@@ -1013,9 +987,9 @@ domains:
           Neutrons and fusion products are neutronics; photons, X-rays and
           imaging are radiation_measurement_diagnostics.
       - quantity: the stored-energy or power balance of the plasma
-        neighbour: core_plasma_physics
+        neighbour: plasma_state
         rule: >-
-          The plasma's energy state is core_plasma_physics; the neutron
+          The plasma's energy state is plasma_state; the neutron
           emission and its measurement are neutronics.
       - quantity: a structural component that is neutron-activated
         neighbour: structural_components
@@ -1210,18 +1184,26 @@ domains:
 
   data_management:
     scope: >-
-      The dataset as such rather than the physics it records: dataset
+      Data products and the computational infrastructure that serves them,
+      rather than the physics they record. It covers the dataset as such —
       description, provenance, FAIR metadata and the archives kept for
-      downstream use. Judge by whether the quantity says something about a
-      dataset — what it contains, where it came from, when it was written —
-      rather than about the plasma. A quantity that names a physical quantity
-      takes that quantity's domain even when it is stored under a container
-      such as `summary`, because the container records where the value is
-      filed and not what it measures.
+      downstream use — and equally the auxiliary and computational
+      infrastructure: atomic and molecular reference data, geometry
+      definitions, generic temporary containers, and the solver numerics and
+      workflow tooling that carry no physics subject. Judge by whether the
+      quantity says something about a dataset or about the tooling that
+      produces it rather than about the plasma. A quantity that names a
+      physical quantity takes that quantity's domain even when it is stored
+      under a container such as `summary` or a numerics IDS, because the
+      container records where the value is filed and not what it measures.
     includes:
       - dataset description, provenance and FAIR metadata — `dataset_description/*`, `dataset_fair/*`
       - archives, catalogues and manifests of a dataset
       - records of what a dataset holds, when it was produced and by what
+      - atomic and molecular data services — `amns_data/*`
+      - geometry definitions and computational geometry
+      - generic and temporary containers
+      - solver numerics and workflow tooling that carry no physics subject
     excludes:
       - quantity: a line-density constraint on the equilibrium
         neighbour: equilibrium
@@ -1230,9 +1212,9 @@ domains:
           is equilibrium; it is an equilibrium constraint, not a wave diagnostic
           or an assembled data product.
       - quantity: a directly measured or modelled plasma state
-        neighbour: core_plasma_physics
+        neighbour: plasma_state
         rule: >-
-          A plasma profile is core_plasma_physics, and a summary quantity
+          A plasma profile is plasma_state, and a summary quantity
           takes the domain of the physical quantity it names: an elongation
           under `summary` is equilibrium, a fusion neutron rate is neutronics,
           a plasma composition is the composition's domain. `data_management`
@@ -1243,24 +1225,14 @@ domains:
         rule: >-
           Operational metadata about how a shot ran is machine_operations; the
           archived data products from it are data_management.
-      - quantity: atomic or molecular reference data
-        neighbour: computational_workflow
+      - quantity: a physics quantity that a numeric or profile container happens to hold
+        neighbour: plasma_state
         rule: >-
-          A data product from a run is data_management; external atomic and
-          molecular reference data is computational_workflow.
-
-  computational_workflow:
-    scope: >-
-      Computational and auxiliary infrastructure: atomic and molecular data,
-      geometry definitions, generic temporary containers and the numerics that
-      support a solver. Judge by whether the quantity is tooling or reference
-      data rather than physics.
-    includes:
-      - atomic and molecular data services — `amns_data/*`
-      - geometry definitions and computational geometry — `geometry/*`
-      - generic and temporary containers — `temporary/*`
-      - solver numerics and workflow tooling that carry no physics subject
-    excludes:
+          A physics quantity is its own domain even when it is stored in a
+          solver-numerics or temporary container. The failing case this file
+          exists to separate: a kinetic profile or a fast-particle
+          distribution must not fall to data_management merely because its
+          IDS also carries numerics.
       - quantity: a passive loop element's own geometry
         neighbour: magnetic_field_systems
         rule: >-
@@ -1270,26 +1242,12 @@ domains:
         neighbour: mechanical_measurement_diagnostics
         rule: >-
           A barometry gauge's position is mechanical_measurement_diagnostics;
-          computational_workflow owns geometry definitions and tooling, not
+          data_management owns geometry definitions and tooling, not
           instrument hardware.
-      - quantity: a physics quantity that a numeric or profile container happens to hold
-        neighbour: core_plasma_physics
-        rule: >-
-          A physics quantity is its own domain even when it is stored in a
-          solver-numerics or temporary container. The failing case this file
-          exists to separate: a kinetic profile or a fast-particle
-          distribution must not fall to computational_workflow merely because
-          its IDS also carries numerics.
-      - quantity: a physics quantity delivered as an assembled product
-        neighbour: core_plasma_physics
-        rule: >-
-          Tooling and reference data are computational_workflow; a product
-          that summarises physical quantities takes the domain of the
-          quantities it names, never that of the container it is delivered in.
       - quantity: a structural geometry of a real component
         neighbour: structural_components
         rule: >-
-          A computational geometry definition is computational_workflow; the
+          A computational geometry definition is data_management; the
           structure of a real component is structural_components.
 
   general:
@@ -1303,15 +1261,15 @@ domains:
       - structural or placeholder quantities whose subject cannot be established
     excludes:
       - quantity: a quantity whose subject is knowable
-        neighbour: core_plasma_physics
+        neighbour: plasma_state
         rule: >-
           Choose the subject's own domain over general whenever the subject can
           be named; general is only for what remains after every narrower
           domain has been considered and rejected.
       - quantity: an auxiliary or tooling container
-        neighbour: computational_workflow
+        neighbour: data_management
         rule: >-
-          Tooling and reference data are computational_workflow; general is for
+          Tooling and reference data are data_management; general is for
           physical quantities with no single subject.
       - quantity: a summary data product
         neighbour: data_management

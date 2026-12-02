@@ -109,12 +109,12 @@ class TestCapture:
         """Callers pass click multi-options through as tuples."""
         captured = capture_run_invocation(
             flags={},
-            scope={"domains": ("edge_physics", "core_plasma_physics")},
+            scope={"domains": ("edge_physics", "plasma_state")},
             argv=["sn", "run"],
         )
         assert json.loads(captured["invocation_scope"])["domains"] == [
             "edge_physics",
-            "core_plasma_physics",
+            "plasma_state",
         ]
 
     def test_credentials_are_redacted_before_storage(self) -> None:

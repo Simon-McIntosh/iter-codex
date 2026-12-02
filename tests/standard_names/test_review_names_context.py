@@ -48,7 +48,7 @@ def _full_review_item() -> dict:
         ],
         "data_type": "FLT_1D",
         "node_type": "dynamic",
-        "physics_domain": "core_plasma_physics",
+        "physics_domain": "plasma_state",
         "ndim": 1,
         "lifecycle_status": "active",
         "cocos_label": None,
@@ -77,7 +77,7 @@ def _full_review_item() -> dict:
             {
                 "tag": "ion_temperature",
                 "unit": "eV",
-                "physics_domain": "core_plasma_physics",
+                "physics_domain": "plasma_state",
                 "doc_short": "Ion temperature profile",
                 "cocos_label": None,
             }
@@ -116,7 +116,7 @@ def _render_review_prompt(items: list[dict] | None = None, **extra) -> str:
     context = {
         "items": items if items is not None else [_full_review_item()],
         "facility": "iter",
-        "physics_domain": "core_plasma_physics",
+        "physics_domain": "plasma_state",
         "nearby_existing_names": [],
         "review_scored_examples": [],
         "batch_context": "",

@@ -17,11 +17,11 @@ from tests.recording_graph_client import RecordingGraphClient
 
 # The twenty-five IDS nodes the reviewed map moves, keyed to their target.
 RULED_IDS_DOMAINS = {
-    "amns_data": "computational_workflow",
+    "amns_data": "data_management",
     "calorimetry": "mechanical_measurement_diagnostics",
     "charge_exchange": "spectroscopy",
-    "core_instant_changes": "core_plasma_physics",
-    "core_profiles": "core_plasma_physics",
+    "core_instant_changes": "plasma_state",
+    "core_profiles": "plasma_state",
     "distribution_sources": "fast_particles",
     "distributions": "fast_particles",
     "ece": "radiation_measurement_diagnostics",
@@ -32,8 +32,8 @@ RULED_IDS_DOMAINS = {
     "neutron_diagnostic": "neutronics",
     "pellets": "fueling",
     "plasma_initiation": "plasma_initiation",
-    "plasma_profiles": "core_plasma_physics",
-    "radiation": "core_plasma_physics",
+    "plasma_profiles": "plasma_state",
+    "radiation": "plasma_state",
     "runaway_electrons": "runaway_electrons",
     "spectrometer_mass": "spectroscopy",
     "spectrometer_uv": "spectroscopy",
@@ -72,7 +72,7 @@ class _DomainRefreshingClient(RecordingGraphClient):
             },
             "core_profiles/already_mapped": {
                 "ids": "core_profiles",
-                "physics_domain": "core_plasma_physics",
+                "physics_domain": "plasma_state",
                 "domain_source": None,
             },
         }
@@ -127,7 +127,7 @@ def test_refresh_writes_only_the_domain_and_spares_classified_paths() -> None:
     assert client.ids_upsert
     assert "i.physics_domain = row.after" in client.ids_upsert
     assert client.ids_upsert.count(" SET ") == 1
-    assert client.ids["core_profiles"]["physics_domain"] == "core_plasma_physics"
+    assert client.ids["core_profiles"]["physics_domain"] == "plasma_state"
     assert {row["id"] for row in result["ids_changed"]} == {"core_profiles"}
 
     # The path statement carries the build's guard and writes one property.
@@ -141,11 +141,11 @@ def test_refresh_writes_only_the_domain_and_spares_classified_paths() -> None:
     assert client.paths["core_profiles/classified"] == classified_before
     assert (
         client.paths["core_profiles/unclassified"]["physics_domain"]
-        == "core_plasma_physics"
+        == "plasma_state"
     )
     assert (
         client.paths["core_profiles/already_mapped"]["physics_domain"]
-        == "core_plasma_physics"
+        == "plasma_state"
     )
 
     assert result["path_changed"] == [
@@ -153,7 +153,7 @@ def test_refresh_writes_only_the_domain_and_spares_classified_paths() -> None:
             "id": "core_profiles/unclassified",
             "ids": "core_profiles",
             "before": "transport",
-            "after": "core_plasma_physics",
+            "after": "plasma_state",
         }
     ]
     assert result["path_changed_count"] == 1

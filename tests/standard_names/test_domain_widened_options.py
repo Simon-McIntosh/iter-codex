@@ -84,7 +84,7 @@ def _stub(concept: str, *, domain_probability: float = 0.9, fallback: str = "") 
 def test_the_widened_option_set_reaches_past_the_source_band() -> None:
     """A source in transport no longer pins the family to transport's band alone."""
     options = dd.widened_candidate_domains(PLANTED, {})
-    assert {"equilibrium", "core_plasma_physics"} <= set(options), (
+    assert {"equilibrium", "plasma_state"} <= set(options), (
         "every domain of the source's band is offered"
     )
     assert {"auxiliary_heating", "edge_plasma_physics"} <= set(options), (
@@ -388,9 +388,7 @@ def test_the_declared_domain_order_is_read_from_its_one_owner() -> None:
         "the module builds its own flat domain list; the shared loader owns it"
     )
     assert "all_domains" not in dd.__all__
-    local = tuple(
-        domain for band in dd.domain_bands() for domain in dd.band_domains(band)
-    )
+    local = dd.all_band_domains()
     assert local == shared, (
         "the module's bands read the same declared order the shared loader returns"
     )

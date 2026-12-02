@@ -146,7 +146,7 @@ def test_matches_by_id_and_never_creates_a_node(tmp_path: Path) -> None:
         "description": "Electron temperature (revised).",
         "documentation": "Te from Thomson scattering.",
     }
-    root = _make_catalog(tmp_path, [entry], domain="core_plasma_physics")
+    root = _make_catalog(tmp_path, [entry], domain="plasma_state")
     graph_rows = [
         {
             "id": "electron_temperature",

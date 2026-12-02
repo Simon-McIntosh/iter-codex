@@ -369,12 +369,12 @@ class TestFoldBackReadsTheSidecar:
         self, tmp_path: Path
     ) -> None:
         result = self._check(
-            tmp_path, self._graph_rows(physics_domain="core_plasma_physics")
+            tmp_path, self._graph_rows(physics_domain="plasma_state")
         )
 
         assert result.diverged[0]["fields"]["physics_domain"] == {
             "catalog": "equilibrium",
-            "graph": "core_plasma_physics",
+            "graph": "plasma_state",
         }
 
     def test_the_manifest_is_not_read_as_an_entry_file(self, tmp_path: Path) -> None:

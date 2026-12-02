@@ -19,6 +19,7 @@ import re
 
 from iter_codex.core.physics_domain import PhysicsDomain
 from iter_codex.definitions.physics import (
+    DOMAINS_SCHEMA,
     IDS_DOMAINS_FILE,
     load_domain_guidance,
     load_isn_physics_domains,
@@ -197,3 +198,81 @@ def test_no_rule_lets_a_container_decide_the_domain() -> None:
         "a container is made to decide the domain rather than the quantity it "
         f"carries: {offenders}"
     )
+
+
+def _precedence_bands() -> list[dict]:
+    """The declared band order, as the file states it."""
+    import yaml
+
+    data = yaml.safe_load(DOMAINS_SCHEMA.read_text(encoding="utf-8")) or {}
+    return list(data.get("precedence") or [])
+
+
+def test_plasma_state_scope_states_the_ruled_boundary() -> None:
+    """``plasma_state`` covers the state wherever it applies, and yields to a fit.
+
+    The ruling makes it the umbrella for the plasma's state rather than the
+    core's state alone: a neutral or edge quantity with no core locus belongs
+    here, a name stating an edge locus belongs to that edge domain, and a
+    quantity that also fits a more specific domain's description belongs to the
+    specific domain.
+    """
+    entry = load_domain_guidance()["domains"]["plasma_state"]
+    scope = " ".join(str(entry["scope"]).split()).lower()
+    assert "wherever it applies" in scope, scope
+    assert "umbrella" in scope, "the umbrella rule is not stated: " + scope
+    assert "more specific domain" in scope, scope
+    assert "scrape-off-layer" in scope, "the edge boundary is not read: " + scope
+    rules = " ".join(str(x.get("rule", "")) for x in entry["excludes"]).lower()
+    assert "scrape-off-layer" in rules and "divertor" in rules and "wall locus" in rules, rules
+
+
+def test_transport_scope_states_what_it_owns_and_the_source_origin_rule() -> None:
+    """``transport`` owns movement and the balance's source terms, with a ruled exception.
+
+    A flux, transport coefficient, convection velocity, confinement time,
+    neoclassical current and a source or exchange term are transport; a source
+    whose name states its origin belongs to that origin's domain.
+    """
+    entry = load_domain_guidance()["domains"]["transport"]
+    text = " ".join([str(entry["scope"]), *map(str, entry["includes"])]).lower()
+    for term in (
+        "flux",
+        "transport coefficient",
+        "convection velocit",
+        "confinement time",
+        "neoclassical current",
+        "exchange term",
+    ):
+        assert term in text, f"transport does not name {term!r}: {text}"
+    scope = " ".join(str(entry["scope"]).split()).lower()
+    assert "origin" in scope and "origin's domain" in scope, (
+        "a source that states its origin does not take that origin's domain: " + scope
+    )
+
+
+def test_the_core_band_umbrella_is_plasma_state() -> None:
+    """The first band's umbrella is the plasma's state domain."""
+    bands = _precedence_bands()
+    assert bands, "no precedence bands declared"
+    assert bands[0].get("umbrella") == "plasma_state", bands[0]
+    assert "plasma_state" in bands[0]["domains"], bands[0]["domains"]
+
+
+def test_the_diagnostics_band_carries_no_umbrella() -> None:
+    """No diagnostic domain covers the others, so the band offers no umbrella.
+
+    Without one, an instrument reaches a diagnostics domain only through that
+    domain's own scope, and no first-stage option can name a value the band
+    does not hold.
+    """
+    diagnostics = [band for band in _precedence_bands() if band["band"] == "diagnostics"]
+    assert len(diagnostics) == 1, diagnostics
+    band = diagnostics[0]
+    assert not band.get("umbrella"), (
+        "the diagnostics band declares an umbrella "
+        f"{band.get('umbrella')!r}; it owns no domain that covers the others"
+    )
+    values = {member.value for member in PhysicsDomain}
+    assert set(band["domains"]) <= values
+    assert all(not d.endswith("_measurement_diagnostics") or d in values for d in band["domains"])

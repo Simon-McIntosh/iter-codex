@@ -186,8 +186,8 @@ def test_entry_converter_still_picks_primary_from_stored_domains() -> None:
         {
             "id": "electron_temperature",
             "status": "draft",
-            "physics_domain": ["transport", "core_plasma_physics"],
+            "physics_domain": ["transport", "plasma_state"],
         }
     )
 
-    assert entry["physics_domain"] in {"transport", "core_plasma_physics"}
+    assert entry["physics_domain"] in {"transport", "plasma_state"}
