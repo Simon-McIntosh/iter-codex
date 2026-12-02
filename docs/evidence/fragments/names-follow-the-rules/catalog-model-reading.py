@@ -386,6 +386,8 @@ def check(document: dict) -> list[str]:
         for item in controls
         if item["expected"] == RESULT_CONFORMS and item["reader"] == RESULT_BREAKS
     )
+    if len(real) != 17:
+        problems.append(f"the controls carry {len(real)} real defects, not 17")
     if hits < 16:
         problems.append(f"the reader flags only {hits} of {len(real)} real defects")
     if false_flags:
