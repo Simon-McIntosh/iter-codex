@@ -1,0 +1,71 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "8314bbb07e428d5813bc7ea4bf25a707000a5e2a",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-02T03:00:09.816Z",
+  "dispatched_at": "2026-12-02T02:47:23Z",
+  "findings": [
+    {
+      "file": "iter_codex/graph/plant_document_catalogue.py",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "non-blocking: the node declared only docs/evidence/fragments/iter-plant-signal-ontology/iter-plant-signal-ontology-s4.html and docs/figures/iter-plant-signal-ontology/iter-plant-signal-ontology-s4 as write paths, yet the diff changes this module, iter_codex/graph/plant_ontology_migration.py, iter_codex/schemas/facility.yaml and two test files; the code is implied by the cataloguing goal and the worktree fence permitted it, but a declaration that names no code path gives a reviewer no expected scope to hold the change against."
+    },
+    {
+      "file": "tests/graph/test_plant_document_catalogue_writes.py",
+      "line": 85,
+      "severity": "non-blocking",
+      "text": "non-blocking: the idempotence assertion the done_when needs (`second['documents_created'] == 0`) lives only in this graph-marked test, which errored at fixture setup with `fuse: device not found` and produced no verdict (catalogue/graph-tests.log:24), while catalogue/unit-tests.log exercises only parsing, matching and reporting on synthetic records; the landed claim that 168 documents were written and a repeat run creates nothing therefore rests on catalogue/repeat-run-apply.json, not on a test that fails if write_plans (:366) regresses."
+    },
+    {
+      "file": "iter_codex/graph/plant_document_catalogue.py",
+      "line": 376,
+      "severity": "non-blocking",
+      "text": "non-blocking: write_plans re-implements the Document MERGE plus AT_FACILITY persistence that iter_codex/discovery/documents/scanner.py:115-135 already owns, instead of extending one shared document-persistence helper; the two use different identity schemes and the new module also writes plant and control links, so the duplication is narrow, but a single Document-node writer would keep the identity semantics in one place."
+    }
+  ],
+  "head_log_revision": "79f79a4481f06a6601e769864520b1b78a882019",
+  "item_verdicts": {
+    "call_sites": "No production module imports iter_codex.graph.plant_document_catalogue; it is a standalone `python -m` entry point (iter_codex/graph/plant_document_catalogue.py:527 main), so there is no production call site to verify.",
+    "diff": "Read commit 79f79a448 against base 8314bbb0: one commit, 966 insertions over six paths \u2014 the catalogue module, an additive schema slot and enum value, one accepted relationship name in the migration guard, two test files and an evidence fragment \u2014 and the code matches the commit body.",
+    "done_when": "The done_when asks for per-search found/withheld figures, catalogued/PBS-linked/control-matched counts, first-level systems with and without a match, the magnet supplies catalogued and matched, twenty private hand-checks, a second run adding nothing and no document identity or title in the tracked tree; the fragment docs/evidence/fragments/iter-plant-signal-ontology/iter-plant-signal-ontology-s4.html states every count, the manifest records twenty hand-checks, catalogue/repeat-run-apply.json shows 0 created and an identical fingerprint, and a scan of the diff against every census uid and title returned zero hits, but the only runnable gate (tests/test_plant_document_catalogue.py, 12 synthetic unit tests) exercises parsing and matching, not the writer or any landing count.",
+    "goal": "The node's goal is that every census signal-list and self-description document is catalogued in the graph and linked to its plant system; iter_codex/graph/plant_document_catalogue.py:497-542 writes one Document per census row with identity, title, version, version state, file type and stated plant codes, links the codes that resolve and matches archive control systems where the record's own stated vocabulary names one, so the landed change does the goal.",
+    "manifest": "Read; status complete, records the one commit 79f79a448 and its changed_paths, tests and test_logs; catalogue/unit-tests.log ends in a bare EXIT=0 with a header naming revision 8314bbb0 at the worktree, baseline_suite is empty and after_suite cites that unit log; the graph-marked writer test ran once and errored at fixture setup with `fuse: device not found`, which the manifest states as not run.",
+    "write_paths": "The declared write paths were the evidence fragment and the figures directory only; the diff changes those two plus iter_codex/graph/plant_document_catalogue.py, iter_codex/graph/plant_ontology_migration.py, iter_codex/schemas/facility.yaml, tests/test_plant_document_catalogue.py and tests/graph/test_plant_document_catalogue_writes.py, five paths the goal implies but the declaration did not name."
+  },
+  "justifications": {
+    "durability": "tests/test_plant_document_catalogue.py:118 and :146-175 assert matching and refusal against hardcoded literals, so a regression in stated_systems or the plant/control match would redden them, and tests/graph/test_plant_document_catalogue_writes.py:85 asserts second['documents_created'] == 0, which reddens on a broken MERGE \u2014 but that graph test errored at fixture setup here because fuse is unavailable, so the idempotence guard is committed but unexecuted.",
+    "evidence": "The gate recorded in catalogue/unit-tests.log is tests/test_plant_document_catalogue.py, which builds synthetic CensusRows and asserts plan_rows, report and build_properties; it never calls write_plans (iter_codex/graph/plant_document_catalogue.py:366) or reads the graph, so it cannot measure the done_when's catalogued, matched or idempotence counts.",
+    "fit": "iter_codex/graph/plant_document_catalogue.py:26-33 and :370-380 follow the same percent-formatted Cypher style and `# ruff: noqa: UP031` marker as iter_codex/graph/plant_ontology_migration.py:26-28, and no name carries a plan, sprint or ticket identifier.",
+    "goal_fidelity": "iter_codex/graph/plant_document_catalogue.py:366-424 writes each census row as a facility-qualified Document with its stated plant codes in properties and links the codes that resolve, and :300-330 matches archive control systems by stated plant binding or stated title spelling, which is the section 4 deliverable.",
+    "reuse": "iter_codex/discovery/documents/scanner.py:67-150 already owns the capability of merging a Document node and its AT_FACILITY link, and iter_codex/graph/plant_document_catalogue.py:372-383 re-implements that MERGE inline rather than extending that owner; the census-to-catalogue matching has no prior owner, which a search over iter_codex/graph, iter_codex/discovery/documents and iter_codex/tools confirmed.",
+    "scope_discipline": "The diff 8314bbb0..79f79a448 changes five paths beyond the declared evidence fragment and figures directory \u2014 iter_codex/graph/plant_document_catalogue.py, iter_codex/graph/plant_ontology_migration.py, iter_codex/schemas/facility.yaml, tests/test_plant_document_catalogue.py and tests/graph/test_plant_document_catalogue_writes.py \u2014 even though the goal implies code."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is that every census signal-list and self-description document is catalogued in the graph and linked to its plant system; iter_codex/graph/plant_document_catalogue.py:497-542 writes one Document per census row with its identity, title, version, version state, file type and stated plant codes, links the codes that resolve and matches archive control systems where the record's own stated vocabulary names one.\nVERDICT done_when: the done_when asks for per-search found/withheld figures, catalogued/PBS-linked/control-matched counts, first-level systems with and without a match, the magnet supplies catalogued and matched, twenty private hand-checks, a second run adding nothing and no document identity or title in the tracked tree; the fragment states every count, the manifest records twenty hand-checks, catalogue/repeat-run-apply.json shows 0 created and an identical fingerprint, and a scan of the diff against every census uid and title returned zero hits, but the only runnable gate (tests/test_plant_document_catalogue.py, 12 synthetic unit tests) exercises parsing and matching, not the writer or any landing count.\nVERDICT write_paths: the declared write paths were the evidence fragment and the figures directory only; the diff changes those two plus iter_codex/graph/plant_document_catalogue.py, iter_codex/graph/plant_ontology_migration.py, iter_codex/schemas/facility.yaml, tests/test_plant_document_catalogue.py and tests/graph/test_plant_document_catalogue_writes.py.\nVERDICT manifest: read; status complete, one commit 79f79a448, changed_paths, tests and test_logs recorded; baseline_suite empty, after_suite cites the 12-passed unit log, and the graph-marked writer test is recorded as not run after a fuse setup error.\nVERDICT diff: read commit 79f79a448 against base 8314bbb0; six paths and 966 insertions \u2014 the catalogue module, an additive schema slot and enum value, one accepted relationship name, two test files and an evidence fragment \u2014 matching the commit body.\nCALL_SITES: none\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: iter_codex/graph/plant_document_catalogue.py:366-424 writes each census row as a facility-qualified Document with its stated plant codes and links the codes that resolve, and :300-330 matches archive control systems by stated plant binding or stated title spelling, which is the section 4 deliverable.\nSCORE evidence: 12\nJUSTIFICATION evidence: the gate in catalogue/unit-tests.log is tests/test_plant_document_catalogue.py, which builds synthetic CensusRows and asserts plan_rows, report and build_properties but never calls write_plans (iter_codex/graph/plant_document_catalogue.py:366) or reads the graph; the landing counts rest on recorded run artifacts, not on a gating measurement.\nSCORE scope_discipline: 10\nJUSTIFICATION scope_discipline: the diff 8314bbb0..79f79a448 changes five paths beyond the declared evidence fragment and figures directory, among them iter_codex/schemas/facility.yaml and iter_codex/graph/plant_ontology_migration.py.\nSCORE durability: 15\nJUSTIFICATION durability: tests/test_plant_document_catalogue.py:118 and :146-175 assert matching and refusal against hardcoded literals, so a rule regression reddens them, and tests/graph/test_plant_document_catalogue_writes.py:85 asserts a repeat run creates nothing \u2014 but that graph test errored at fixture setup here (catalogue/graph-tests.log:24), leaving the idempotence guard unexecuted.\nSCORE fit: 17\nJUSTIFICATION fit: iter_codex/graph/plant_document_catalogue.py:26-33 and :370-380 follow the same percent-formatted Cypher style and `# ruff: noqa: UP031` marker as iter_codex/graph/plant_ontology_migration.py:26-28, and no name carries a plan, sprint or ticket identifier.\nSCORE reuse: 13\nJUSTIFICATION reuse: iter_codex/discovery/documents/scanner.py:67-150 already owns Document MERGE plus AT_FACILITY persistence, which iter_codex/graph/plant_document_catalogue.py:372-383 re-implements inline rather than extending, while the census-to-catalogue matching itself has no prior owner.\nFINDING iter_codex/graph/plant_document_catalogue.py:1 non-blocking: the node declared only the evidence fragment and figures directory as write paths, yet the diff also changes this module, iter_codex/graph/plant_ontology_migration.py, iter_codex/schemas/facility.yaml and two test files; the code is implied by the goal and the worktree fence permitted it, but the declaration names no code path.\nFINDING tests/graph/test_plant_document_catalogue_writes.py:85 non-blocking: the idempotence assertion the done_when needs lives only in this graph-marked test, which errored at fixture setup with `fuse: device not found` (catalogue/graph-tests.log:24), while the unit log exercises only synthetic parsing and matching; the 168-document and zero-created claims rest on catalogue/repeat-run-apply.json rather than a test that fails if write_plans regresses.\nFINDING iter_codex/graph/plant_document_catalogue.py:376 non-blocking: write_plans re-implements the Document MERGE plus AT_FACILITY persistence that iter_codex/discovery/documents/scanner.py:115-135 already owns instead of extending one shared document writer; the identity schemes differ, so the duplication is narrow.\n",
+  "review_run_id": "r-20261202T024622155931-review-of-iter-plant-signal-ontology-s4-79f79a4481f0",
+  "reviewed_base_sha": "8314bbb07e428d5813bc7ea4bf25a707000a5e2a",
+  "reviewed_head_sha": "79f79a4481f06a6601e769864520b1b78a882019",
+  "reviewed_run_id": "r-20261123T153201114516-iter-plant-signal-ontology-s4",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261202T024622155931-review-of-iter-plant-signal-ontology-s4-79f79a4481f0"
+  },
+  "reviewer_run_id": "r-20261202T024622155931-review-of-iter-plant-signal-ontology-s4-79f79a4481f0",
+  "scores": {
+    "durability": 15,
+    "evidence": 12,
+    "fit": 17,
+    "goal_fidelity": 17,
+    "reuse": 13,
+    "scope_discipline": 10
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T03:00:34.421645+00:00",
+  "total": 84
+}
