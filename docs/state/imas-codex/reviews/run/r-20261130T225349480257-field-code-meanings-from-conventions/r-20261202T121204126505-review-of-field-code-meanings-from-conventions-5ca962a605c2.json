@@ -1,0 +1,58 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T12:44:19.700Z",
+  "dispatched_at": "2026-12-02T12:13:58Z",
+  "findings": [
+    {
+      "file": "tests/graph/test_field_code_graph_writes.py",
+      "line": 116,
+      "severity": "non-blocking",
+      "summary": "The second-run test passes an empty readings list to persist_readings, so it asserts only that writing nothing writes nothing; a regression that duplicated reading nodes on a repeat call with the same records would leave it green. The definitions arm at line 130 does re-submit the same record and the readings arm should do the same."
+    },
+    {
+      "file": "docs/evidence/fragments/iter-plant-signal-ontology/field-code-meanings-from-conventions.html",
+      "line": 20,
+      "severity": "non-blocking",
+      "summary": "The landing record says the tracked record cites each document by identity and section, but commit 5ca962a6 replaced every identity and section locator with a neutral description to satisfy the confidentiality rule, so the sentence contradicts the document it introduces."
+    },
+    {
+      "file": "docs/evidence/fragments/iter-plant-signal-ontology/field-code-meanings-from-conventions.html",
+      "line": 138,
+      "severity": "non-blocking",
+      "summary": "The landing record states the plant search was checked on four fixed codes where the done_when asks that it answer the same identities for the fixed twenty signals; the manifest claims twenty signals spanning four codes but no log or receipt records that comparison, so the measure rests on the worker's account only."
+    },
+    {
+      "file": "logs/gate-unit.log",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "The gate logs name the command and the tree but not the revision they ran at, and the unit and discovery arms finished at 12:53:12 and 12:56:43 while the head commit 5ca962a6 was written at 12:59:14 and the fix commit at 12:55:26, so neither result can be bound to the reviewed head from the record; the manifest's baseline arm also still carries the placeholder command literal '<the eight files that fail>' instead of the command actually run."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/discovery/test_field_code_definitions.py:273 fails when the section check is disabled and tests/graph/test_field_code_graph_writes.py:84 proves the reading survives the retired slot",
+    "evidence": "logs/gate-unit.log records 143 passed including the four new store tests and logs/gate-negative-control-mutated.log records 4 refused-with-reason failures with EXIT=1",
+    "fit": "iter_codex/discovery/signals/field_code_definitions.py:287 follows the module's dataclass and refuse-with-reason idiom and introduces no name the naming rules forbid",
+    "goal_fidelity": "iter_codex/discovery/signals/field_codes_graph.py:213 marks a code a convention defines established, the migration holds 72 cited definitions over 60 codes with 30 in the graph",
+    "reuse": "no module in iter_codex owns citation verification; iter_codex/discovery/signals/field_code_definitions.py:287 extends its own validate_definition at line 151 and forks nothing",
+    "scope_discipline": "all nine paths in 7d0af21d..5ca962a6 lie inside the declared write paths and every path in the diff is one of them"
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261202T121204126505-review-of-field-code-meanings-from-conventions-5ca962a605c2",
+  "reviewed_base_sha": "7d0af21da6c4e27db89ac9f1c3e23ba9a6ae834e",
+  "reviewed_head_sha": "5ca962a605c23669e7298ae57f80805e65f03a1f",
+  "reviewed_run_id": "r-20261130T225349480257-field-code-meanings-from-conventions",
+  "rubric": "code",
+  "scores": {
+    "durability": 16,
+    "evidence": 15,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T12:44:33.076974+00:00",
+  "total": 107
+}
