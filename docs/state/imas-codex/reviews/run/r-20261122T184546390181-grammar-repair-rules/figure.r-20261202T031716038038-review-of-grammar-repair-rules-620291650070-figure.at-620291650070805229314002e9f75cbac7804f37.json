@@ -1,0 +1,56 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-02T03:24:56.061Z",
+  "dispatched_at": "2026-12-02T03:17:32Z",
+  "findings": [
+    {
+      "file": "docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py",
+      "line": 88,
+      "severity": "blocking",
+      "summary": "Both x-axis labels state a unit the bars do not carry. Line 88 sets 'names flagged [of the group's sample]' and line 68 'names flagged [of 200]', but the bars count flag rows, not distinct names. At the reviewed head flags.json holds 21 rows over 14 distinct members: transport's bar reads 7 where 4 distinct names carry a flag, plasma_wall_interactions reads 4 where a single name (electron_source_rate_due_to_surface_emission) carries all four, auxiliary_heating reads 2 for one name, and the left panel's four passes sum to 21 where 14 names are flagged. A reader who takes the chart alone is told that 7 of transport's 62 sampled names are flagged and that 21 of 200 are, both of which the committed data contradict, and the right panel's leading comparison is inflated more than 2x against its neighbours. The page caption ('The sample's 21 flags') and the alt text are also inconsistent with each other on this point; the alt text repeats the 'names flagged' wording. Label the quantity as flags ('flags raised [of 200]', 'flags raised [of the group's sample]'), or plot distinct names per category, and make the alt text agree. The caption and body prose already give the correct split, so the picture is the only surface that is wrong; the finding is recorded as blocking because it misstates the measure rather than merely omitting it."
+    },
+    {
+      "file": "docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py",
+      "line": 89,
+      "severity": "non-blocking",
+      "summary": "Both panels share xlim(0,8) although their denominators differ by more than an order of magnitude: the left counts out of the fixed 200-name sample, the right out of each group's own sample (2 to 62). Bars of nearly equal length are therefore flagged at very different rates, for example transport 7 of 62 against fueling 1 of 2, so a reader who compares lengths across the two panels reads a comparison neither axis states. Each group's n is in its tick label and the caption says a group's raw count tracks how many of its names were drawn, so the data are recoverable and the reading is not blocked; the defect is the invitation. Showing the rate, or a single-panel layout, would remove it."
+    },
+    {
+      "file": "docs/figures/sn-case-file-generation/grammar-repair-rules/plot.py",
+      "line": 100,
+      "severity": "non-blocking",
+      "summary": "The right panel title states the flag total as the literal 'the 21 flags' rather than deriving it from the flags file. It agrees with the data at this head, but a regenerated figure over a different flags file would keep 21 while its bars show another total, and a reader cannot detect that from the picture. Deriving len(rows) into the title removes the drift."
+    }
+  ],
+  "project": "imas-codex",
+  "rendered_image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T031716038038-review-of-grammar-repair-rules-620291650070-figure/image-0.png",
+  "rendered_image_size": "1400x720",
+  "review_run_id": "r-20261202T031716038038-review-of-grammar-repair-rules-620291650070-figure",
+  "reviewed_base_sha": "0a221ff37d91deef536f5c79ac4bd3830c3ae2a1",
+  "reviewed_figure": "docs/figures/sn-case-file-generation/grammar-repair-rules/grammar-repair-rules.svg",
+  "reviewed_head_sha": "620291650070805229314002e9f75cbac7804f37",
+  "reviewed_run_id": "r-20261122T184546390181-grammar-repair-rules",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass - near-black text on white throughout; the bars are a mid-dark blue that clears the background beside the near-black tick and count text.",
+    "data_ink": "pass - solid #1f6fb4 bars with thin axes; the ink is the categories, the counts and the scale, with no grid, shading or extra series.",
+    "decoration": "pass - no grid, gradient, background fill or legend; top and right spines are hidden on both panels and the bars are drawn solid.",
+    "label_collision": "pass - every tick label, axis label, panel title and count annotation sits inside the canvas and clear of its neighbours; the longest group label, mechanical_measurement_diagnostics (n=2), ends well inside the left margin, and each count annotation sits in the clear gap after its bar end.",
+    "legibility": "pass - both panels read at a glance at 1400x720: four detection passes on the left and nine physics groups on the right, every tick label legible, and every bar carries its count printed beside it.",
+    "table_form": "pass - counts by category read as relative magnitudes; the left panel's four pass counts and the right panel's composition of the flags across nine groups are bar-length comparisons, which a table of the same numbers would not carry."
+  },
+  "rubric_lines": [
+    "RUBRIC legibility: pass - both panels read at a glance at 1400x720: four detection passes on the left and nine physics groups on the right, every tick label legible, and every bar carries its count printed beside it.",
+    "RUBRIC data_ink: pass - solid #1f6fb4 bars with thin axes; the ink is the categories, the counts and the scale, with no grid, shading or extra series.",
+    "RUBRIC decoration: pass - no grid, gradient, background fill or legend; top and right spines are hidden on both panels and the bars are drawn solid.",
+    "RUBRIC contrast: pass - near-black text on white throughout; the bars are a mid-dark blue that clears the background beside the near-black tick and count text.",
+    "RUBRIC table_form: pass - counts by category read as relative magnitudes; the left panel's four pass counts and the right panel's composition of the flags across nine groups are bar-length comparisons, which a table of the same numbers would not carry.",
+    "RUBRIC label_collision: pass - every tick label, axis label, panel title and count annotation sits inside the canvas and clear of its neighbours; the longest group label, mechanical_measurement_diagnostics (n=2), ends well inside the left margin, and each count annotation sits in the clear gap after its bar end."
+  ],
+  "status": "parsed",
+  "summary": "One rendered figure reviewed from its PNG (1400x720), no SVG read. All six rubric items pass. One blocking finding: both x-axis labels call the plotted quantity 'names flagged', but the bars count flags, and the two differ materially here (21 flags over 14 distinct names at the reviewed head). The right panel's leading bar reads '7' for transport where only 4 distinct transport names carry a flag, plasma_wall_interactions reads 4 where one name carries all four, and auxiliary_heating reads 2 for one name; the left panel sums to 21 where 14 names are flagged. The page caption and body text do state '21 flags over fourteen names', but a reader taking the chart alone is told a unit the data contradict. Two non-blocking findings carried forward and re-verified at this head: the literal 21 in the right title, and a shared 0-8 x-range over differing denominators. The printed bar values (6/4/6/5 by pass; 7/4/2/2/2/1/1/1/1 by group) and every group sample size (n= in each tick label) reconcile exactly with grammar-reading-flags.json and grammar-reading-sample.json at the reviewed head.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T03:26:07.270313+00:00",
+  "total": null
+}
