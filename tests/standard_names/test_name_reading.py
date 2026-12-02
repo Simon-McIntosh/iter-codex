@@ -1,0 +1,328 @@
+"""Tests for the model reading of one name against its own definition.
+
+Every test stubs the model call, so the suite proves the grounding and
+fallback rules without reaching the local lane. The prompt itself is checked
+against the rules file: its version, its seven rules and its open cases.
+"""
+
+from __future__ import annotations
+
+from iter_codex.settings import MODEL_SECTIONS, get_model
+from iter_codex.standard_names.audits import build_rules_read
+from iter_codex.standard_names.name_reading import (
+    MODEL_SEAT,
+    ModelReadResult,
+    NameModelAnswer,
+    NameModelRead,
+    build_model_read,
+    model_messages,
+    open_edge_case_names,
+    read_name_with_model,
+    reading_rules_text,
+    rules_version,
+    validate_answer,
+)
+
+
+def row(
+    name: str,
+    *,
+    description: str = "",
+    documentation: str = "",
+    unit: str | None = None,
+    source_descriptions: list[str] | None = None,
+) -> dict:
+    return {
+        "sn_id": name,
+        "description": description,
+        "documentation": documentation,
+        "unit": unit,
+        "source_descriptions": source_descriptions or [],
+    }
+
+
+def answer(**kwargs) -> NameModelAnswer:
+    return NameModelAnswer(**kwargs)
+
+
+# ---------------------------------------------------------------------------
+# The prompt is rendered from the rules file
+# ---------------------------------------------------------------------------
+
+
+class TestTheRulesText:
+    def test_the_version_is_the_files_version(self):
+        assert rules_version() == "3.1"
+        assert f"Rules version: {rules_version()}" in reading_rules_text()
+
+    def test_every_rule_is_rendered(self):
+        text = reading_rules_text()
+        for number in range(1, 8):
+            assert f"## NR-{number}" in text
+
+    def test_the_lead_rulings_are_rendered(self):
+        text = reading_rules_text()
+        assert "## Lead rulings on edge cases" in text
+        assert "Species charge class" in text
+
+    def test_the_open_cases_are_listed_and_not_decided(self):
+        text = reading_rules_text()
+        assert "Cases the rules leave open" in text
+        assert "deuterium_tritium_density" in text
+        assert "minor_angle_of_pellet_injector" in text
+        assert set(open_edge_case_names()) == {
+            "deuterium_tritium_density",
+            "minor_angle_of_pellet_injector",
+        }
+
+    def test_the_seat_is_registered_and_resolves_locally(self):
+        assert MODEL_SEAT in MODEL_SECTIONS
+        assert get_model(MODEL_SEAT).startswith("local/")
+
+
+# ---------------------------------------------------------------------------
+# An answer is accepted only when it is grounded
+# ---------------------------------------------------------------------------
+
+
+class TestGroundedAnswers:
+    def test_a_conforming_answer_needs_no_words(self):
+        read = row("plasma_current", description="Total plasma current.")
+        verdict, rule, words, reason = validate_answer(answer(verdict="conforms"), read)
+        assert (verdict, rule, words, reason) == ("conforms", None, [], "")
+
+    def test_a_breaking_answer_is_accepted_with_a_quote(self):
+        read = row(
+            "coil_width",
+            description="Width of one rectangular conductor element of the coil.",
+            unit="m",
+        )
+        verdict, rule, words, reason = validate_answer(
+            answer(
+                verdict="breaks_a_rule",
+                rule="NR-1",
+                words=["one rectangular conductor element"],
+            ),
+            read,
+        )
+        assert verdict == "breaks_a_rule"
+        assert rule == "NR-1"
+        assert words == ["one rectangular conductor element"]
+        assert reason == ""
+
+    def test_the_quote_is_matched_without_case_or_extra_spaces(self):
+        read = row("x", description="Width of ONE  conductor element.")
+        verdict, _rule, _words, _reason = validate_answer(
+            answer(verdict="break", rule="nr-1", words=["one conductor element"]),
+            read,
+        )
+        assert verdict == "breaks_a_rule"
+
+    def test_an_unknown_rule_is_rejected(self):
+        read = row("x", description="anything")
+        verdict, _rule, _words, reason = validate_answer(
+            answer(verdict="breaks_a_rule", rule="NR-9", words=["anything"]), read
+        )
+        assert verdict is None
+        assert reason == "unknown_rule"
+
+    def test_no_words_is_rejected(self):
+        read = row("x", description="anything")
+        verdict, _rule, _words, reason = validate_answer(
+            answer(verdict="breaks_a_rule", rule="NR-1"), read
+        )
+        assert verdict is None
+        assert reason == "no_words"
+
+    def test_a_paraphrase_is_rejected(self):
+        read = row("x", description="width of one conductor element")
+        verdict, _rule, _words, reason = validate_answer(
+            answer(
+                verdict="breaks_a_rule",
+                rule="NR-1",
+                words=["a single conducting element"],
+            ),
+            read,
+        )
+        assert verdict is None
+        assert reason == "words_not_in_text"
+
+    def test_an_nr2_break_is_rejected(self):
+        read = row("x", description="at the midplane")
+        verdict, _rule, _words, reason = validate_answer(
+            answer(verdict="breaks_a_rule", rule="NR-2", words=["at the midplane"]),
+            read,
+        )
+        assert verdict is None
+        assert reason == "specification_is_not_a_break"
+
+    def test_an_edge_case_keeps_its_rule(self):
+        read = row("x")
+        verdict, rule, _words, _reason = validate_answer(
+            answer(verdict="edge_case", rule="NR-1"), read
+        )
+        assert (verdict, rule) == ("edge_case", "NR-1")
+
+    def test_an_unknown_verdict_is_rejected(self):
+        read = row("x")
+        verdict, _rule, _words, reason = validate_answer(answer(verdict="maybe"), read)
+        assert verdict is None
+        assert reason == "unknown_verdict"
+
+
+# ---------------------------------------------------------------------------
+# The model reads the record whole
+# ---------------------------------------------------------------------------
+
+
+class TestThePrompt:
+    def test_the_record_is_in_the_user_message(self):
+        read = row(
+            "coil_width",
+            description="Width of one rectangular conductor element.",
+            documentation="A DD description.",
+            unit="m",
+            source_descriptions=["Source one."],
+        )
+        messages = model_messages(read)
+        assert [message["role"] for message in messages] == ["system", "user"]
+        user = messages[1]["content"]
+        for text in (
+            "coil_width",
+            "Unit: m",
+            "Width of one rectangular conductor element.",
+            "A DD description.",
+            "Source one.",
+        ):
+            assert text in user
+
+    def test_the_string_findings_are_offered_as_hints(self):
+        item = row(
+            "beryllium_density",
+            description="Density of beryllium ions in the plasma.",
+        )
+        prior = build_rules_read([item], rules_version()).state_for("beryllium_density")
+        messages = model_messages(item, prior)
+        assert "verify, do not trust" in messages[1]["content"]
+        assert "NR-1" in messages[1]["content"]
+
+
+# ---------------------------------------------------------------------------
+# One verdict per name, with the string read as the pre-filter
+# ---------------------------------------------------------------------------
+
+
+class TestReadingOneName:
+    def test_the_model_verdict_is_taken_when_grounded(self):
+        item = row(
+            "coil_width",
+            description="Width of one rectangular conductor element of the coil.",
+        )
+        prior = build_rules_read([item], rules_version()).state_for("coil_width")
+        read = read_name_with_model(
+            item,
+            prior,
+            ask=lambda _messages: (
+                answer(
+                    verdict="breaks_a_rule",
+                    rule="NR-1",
+                    words=["one rectangular conductor element"],
+                    reason="the definition measures one element",
+                ),
+                0.0,
+            ),
+        )
+        assert isinstance(read, NameModelRead)
+        assert read.result == "breaks_a_rule"
+        assert read.rule == "NR-1"
+        assert read.words == ("one rectangular conductor element",)
+        assert read.evidence == "the definition measures one element"
+        assert read.model_calls == 1
+
+    def test_a_rejected_answer_falls_back_to_the_string_read(self):
+        item = row("plasma_current", description="Total plasma current.", unit="A")
+        prior = build_rules_read([item], rules_version()).state_for("plasma_current")
+        read = read_name_with_model(
+            item,
+            prior,
+            ask=lambda _messages: (answer(verdict="maybe"), 0.02),
+        )
+        assert read.result == prior.result
+        assert read.model_rejected == ("unknown_verdict",)
+        assert read.usd == 0.02
+        assert read.model_verdict is None
+
+    def test_a_string_nr1_break_survives_a_conforming_model(self):
+        item = row(
+            "beryllium_density",
+            description="Density of beryllium ions in the plasma.",
+        )
+        prior = build_rules_read([item], rules_version()).state_for("beryllium_density")
+        assert prior.result == "breaks_a_rule"
+        read = read_name_with_model(
+            item,
+            prior,
+            ask=lambda _messages: (answer(verdict="conforms"), 0.0),
+        )
+        assert read.result == "breaks_a_rule"
+        assert read.string_result == "breaks_a_rule"
+        assert read.model_verdict == "conforms"
+
+    def test_an_open_case_is_listed_and_not_sent_to_the_model(self):
+        item = row("minor_angle_of_pellet_injector", description="Angle.")
+        prior = build_rules_read([item], rules_version()).state_for(
+            "minor_angle_of_pellet_injector"
+        )
+        called: list = []
+
+        def ask(messages):
+            called.append(messages)
+            return answer(verdict="breaks_a_rule", rule="NR-5", words=["Angle."]), 0.0
+
+        read = read_name_with_model(item, prior, ask=ask)
+        assert called == []
+        assert read.result == "edge_case"
+        assert read.rule == "NR-5"
+        assert read.model_calls == 0
+        assert "open case" in read.evidence
+
+
+class TestReadingThePopulation:
+    def test_every_row_has_one_state_per_name(self):
+        rows = [
+            row("plasma_current", description="Total plasma current.", unit="A"),
+            row(
+                "coil_width",
+                description="Width of one rectangular conductor element of the coil.",
+                unit="m",
+            ),
+            row("beryllium_density", description="Density of beryllium ions."),
+        ]
+
+        def ask(messages):
+            user = messages[1]["content"]
+            if "coil_width" in user:
+                return (
+                    answer(
+                        verdict="breaks_a_rule",
+                        rule="NR-1",
+                        words=["one rectangular conductor element"],
+                    ),
+                    0.5,
+                )
+            return answer(verdict="conforms"), 0.5
+
+        result = build_model_read(rows, ask=ask)
+        assert isinstance(result, ModelReadResult)
+        assert result.live_names == 3
+        assert result.model_calls == 3
+        assert result.usd == 1.5
+        assert {state.sn_id for state in result.states} == {
+            "plasma_current",
+            "coil_width",
+            "beryllium_density",
+        }
+        coil = result.state_for("coil_width")
+        assert coil is not None and coil.result == "breaks_a_rule"
+        assert result.counts_by_result()["breaks_a_rule"] == 2
+        assert result.counts_by_rule()["NR-1"]["breaking"] == 2
