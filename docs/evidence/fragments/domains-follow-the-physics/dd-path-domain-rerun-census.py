@@ -208,6 +208,19 @@ td.path{{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.85em
 <h1>Path domain rerun census</h1>
 <p>Snapshot digest <code>{digest}</code>. Seed {result["sample_seed"]}.
 Paths before {result["paths_before"]}, after {result["paths_after"]}.</p>
+<h2>Provenance</h2>
+<table>
+<tr><td>command</td><td class="path">{
+        result.get("command") or "none recorded"
+    }</td></tr>
+<tr><td>apply log</td><td class="path">{
+        result.get("apply_log") or "none recorded"
+    }</td></tr>
+<tr><td>planted control log</td><td class="path">{
+        result.get("control_log") or "none recorded"
+    }</td></tr>
+<tr><td>snapshot</td><td class="path">{result.get("snapshot") or ""}</td></tr>
+</table>
 <h2>Rerun set</h2>
 <table><tr><th>measure</th><th>paths</th></tr>
 {
@@ -262,7 +275,15 @@ def main() -> None:
     parser.add_argument("--census", action="store_true")
     parser.add_argument("--before", type=Path)
     parser.add_argument("--json", type=Path)
+    parser.add_argument(
+        "--full-json",
+        type=Path,
+        help="Write the whole census, including every moved path, to a run file.",
+    )
     parser.add_argument("--html", type=Path)
+    parser.add_argument("--command", help="The command that produced the graph state.")
+    parser.add_argument("--apply-log", type=Path)
+    parser.add_argument("--control-log", type=Path)
     args = parser.parse_args()
 
     gc = GraphClient()
@@ -285,8 +306,21 @@ def main() -> None:
     result["snapshot"] = str(args.before)
     result["snapshot_sha256"] = digest
     result["snapshot_captured_at"] = before_payload["captured_at"]
+    result["command"] = args.command
+    result["apply_log"] = str(args.apply_log) if args.apply_log else None
+    result["control_log"] = str(args.control_log) if args.control_log else None
+    if args.full_json:
+        args.full_json.write_text(json.dumps(result, indent=2, sort_keys=True))
     if args.json:
-        args.json.write_text(json.dumps(result, indent=2, sort_keys=True))
+        committed = dict(result)
+        committed.pop("moved")
+        committed["moved_entries"] = (
+            f"omitted: {result['moved_count']} entries; the full list is the "
+            f"run file {args.full_json}"
+            if args.full_json
+            else "omitted"
+        )
+        args.json.write_text(json.dumps(committed, indent=2, sort_keys=True))
     if args.html:
         args.html.write_text(_html(result, digest))
     print(
