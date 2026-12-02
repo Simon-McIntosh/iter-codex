@@ -1,0 +1,52 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-02T12:28:47.582Z",
+  "dispatched_at": "2026-12-02T12:18:12Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/domains-follow-the-physics.html:90",
+      "id": "done_when-1",
+      "reason": "a worker measuring the read-back must report either the bucket invariance or the mechanism record as unmet, so the node cannot close on one verdict and a correct run's evidence reads like a half-done one.",
+      "text": "\u00a73 defines its second rerun set as exactly the 5,177 paths that carry a domain with no recorded mechanism, then requires that \"every moved path records the mechanism that moved it, so \u00a72's mechanism buckets read the same way after the rerun as before\"; that cannot hold, because recording a mechanism on those 5,177 paths empties \u00a72's \"no recorded mechanism\" bucket and the paths moved off a removed value gain a new mechanism record too, so at least one bucket count is guaranteed to differ",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/domains-follow-the-physics.html:144",
+      "id": "wiring-1",
+      "reason": "a coordinator applying the gate to release \u00a73 must override the gate's own text, and a literal read holds \u00a73 forever because its option set excludes the ruling that was made.",
+      "text": "gate `g-dftp-rerun-ruling` still reads \"full rerun of the domain step or only the paths carrying a removed value\" with `data-status=\"open\"` and required evidence `domains-follow-the-physics#s2`, while the ruling recorded in \u00a73 on 2026-12-02 is neither option (it is the removed-value paths plus the 5,177 paths with no recorded mechanism) and is recorded in \u00a73, not \u00a72",
+      "type": "wiring",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "60e521f8ae93e2232593865aea45240f2f970ca9",
+  "plan_fingerprint": "b7d2d4db0c0a9d4ea3fb0f0c12bf0bfc5cef14151fd106293e67f2f233c2b03a",
+  "plan_slug": "domains-follow-the-physics",
+  "plan_version": 25,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261202T121728538337-plan-review-of-domains-follow-the-physics",
+  "reviewed_blob_sha": "67820d73da15014d3e10eb19ca1eaa7345153512",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a73's cited figures resolve against `docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-review.json`: `removed_values.total_paths` is 7,943, split 5,984 `core_plasma_physics` and 1,959 `computational_workflow`; the \"no recorded mechanism\" bucket is 5,177; `paths_with_domain` is 53,705; the section's other references point at \u00a72 and at this run's own evidence paths.",
+    "done_when": "a finding \u2014 \u00a73's read-back clause requires \u00a72's mechanism buckets to \"read the same way after the rerun as before\", which the section's own second rerun set makes impossible.",
+    "evidence_paths": "pass \u2014 the counts, the planted control's log and the hand-read sample are committed under `docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html` and `.json`, a durable path inside the repository.",
+    "naming": "pass \u2014 no plan label, stage name, ticket number or version tag reaches a symbol or a comment: the evidence names (`dd-path-domain-rerun`, `dd-path-domain-review`) are named by what the records hold.",
+    "reasoning": "a finding \u2014 the root cause matches the cited evidence (both ruled sets reproduce exactly from the \u00a72 census), but the endpoint is not checkable as written, because the bucket-invariance clause fails the same way it fails done_when.",
+    "single_goal": "pass \u2014 \u00a73 states one deliverable, the narrowed domain-step rerun and its evidence; the CLI option is the means to that one rerun, not a second goal.",
+    "wiring": "a finding \u2014 the gate that holds \u00a73's rerun (`g-dftp-rerun-ruling`) still enumerates a two-option ruling and stays open, while the ruling now recorded in \u00a73 is a third scope."
+  },
+  "section_digests": {
+    "_document": "5a017d31ecef2f75b8035a5f0fe3477d152dedb048e34e84fa07c9a41f79f5d1",
+    "s1": "ca56c77720556e7bb6886062a2e5f89140d41d5567f5e50fbdcc9d9eee35046e",
+    "s2": "def827d137598139dd452de42919dcf164d2ef98c420bbd3b97a3c82d36bdece",
+    "s3": "7deee0033633f2786a322f831a246f79cf005e919e251c399ba75673c6489eed",
+    "s4": "5f9674cc06cd70d739206997d85e55be10703437954751d53acfce14aa5ba05c"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-02T12:28:53.288489+00:00",
+  "total": null
+}
