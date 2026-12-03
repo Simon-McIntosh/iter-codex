@@ -1,0 +1,42 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "The reviewed run's manifest records no baseline_suite and no after_suite gate logs, so no suite delta could be derived; zero added failures is recorded from the absence of both arms.",
+  "call_sites": [],
+  "completed_at": "2026-12-03T18:01:46.841Z",
+  "dispatched_at": "2026-12-03T17:48:56Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/mapping-candidates.py",
+      "line": 746,
+      "severity": "non-blocking",
+      "text": "check_report's pair_auc assertion recomputes labels and scores through the same pair_arrays it used to produce the stored measure, so a regression in pair labelling moves both sides together and the assertion cannot redden on it; only the sklearn point AUC and the digest are independently pinned."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "I read all six commits from f438d1c3 to 187f152d; the combined diff adds 15,384 lines across exactly the five declared files.",
+    "done_when": "The done_when asks for committed labels with split, label-or-none reason and digest, five-arm test-split measures with 95% intervals on raw and adjudicated labels, a recommendation, a historical-Jev control and a digest negative control exiting 1; completion/gate.log records each and ends EXIT=0.",
+    "goal": "The node goal is to measure the mapping-candidates seat on its frozen labelled set; mapping-candidate-labels.json commits the 163 rows and mapping-candidates.json reports all five named arms at 75/75 with 95% intervals.",
+    "manifest": "The reviewed manifest reads status complete with six commits, the five changed paths, complete.sh as the gate and completion/gate.log as its recorded log.",
+    "write_paths": "The manifest declares five paths, and the delivered diff adds exactly those five under docs/evidence/fragments/decision-model-seats/, with no path outside them."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The node goal is to measure the mapping-candidates seat on its frozen labelled set; mapping-candidate-labels.json commits the 163 rows and mapping-candidates.json reports all five named arms at 75/75 with 95% intervals.\nVERDICT done_when: The done_when asks for committed labels with split, label-or-none reason and digest, five-arm test-split measures with 95% intervals on raw and adjudicated labels, a recommendation, a historical-Jev control and a digest negative control exiting 1; completion/gate.log records each and ends EXIT=0.\nVERDICT write_paths: The manifest declares five paths, and the delivered diff adds exactly those five under docs/evidence/fragments/decision-model-seats/, with no path outside them.\nVERDICT manifest: The reviewed manifest reads status complete with six commits, the five changed paths, complete.sh as the gate and completion/gate.log as its recorded log.\nVERDICT diff: I read all six commits from f438d1c3 to 187f152d; the combined diff adds 15,384 lines across exactly the five declared files.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: mapping-candidates.json records all five declared arms with adjudicated and raw 95% intervals and the no-change recommendation at docs/evidence/fragments/decision-model-seats/mapping-candidates.json.\nSCORE evidence: 18\nJUSTIFICATION evidence: completion/gate.log records GATE PASSED and EXIT=0 over all five arms, the jev-1.13 control, the Drex split policy and the planted-digest refusal EXIT=1.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff f438d1c3..187f152d shows only the five paths declared at manifest.md line 12, with nothing added outside them.\nSCORE durability: 13\nJUSTIFICATION durability: check_report at mapping-candidates.py:746 recomputes labels through the same pair_arrays it used to produce the stored measure, so a pair-label regression is not caught, while the digest check and the archived 0.9242 positive-control assertion at line 537 are independent.\nSCORE fit: 18\nJUSTIFICATION fit: mapping-candidates.py follows the seat-replacement.py idiom and reuses that module's ARMS, _control, _arm_stats and _wilson helpers, with descriptive non-plan filenames.\nSCORE reuse: 17\nJUSTIFICATION reuse: the substantive measures delegate to seat-replacement.py's _control/_arm_stats/_wilson, iter_codex/discovery/base/evaluation.bootstrap_interval and iter_codex/ids/candidates.judge_candidates, though question_batches at line 283 parallels the trivial private _batches at seat-replacement.py:415.\nFINDING docs/evidence/fragments/decision-model-seats/mapping-candidates.py:746 non-blocking: check_report's pair_auc assertion recomputes labels and scores through the same pair_arrays it used to produce the stored measure, so a regression in pair labelling moves both sides together and the assertion cannot redden on it; only the sklearn point AUC and the digest are independently pinned.",
+  "review_run_id": "r-20261203T174811673561-review-of-seat-mapping-candidates-187f152d91d0",
+  "reviewed_base_sha": "f438d1c312d59808fbe40a43f742bb7ce314fe69",
+  "reviewed_head_sha": "187f152d91d08bad3787e04802abff80e11d44ec",
+  "reviewed_head_subject": "seat-mapping-candidates",
+  "reviewed_run_id": "r-20261203T112827069503-seat-mapping-candidates",
+  "scores": {
+    "durability": 13,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 17,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:05:54.489250+00:00",
+  "total": 105
+}
