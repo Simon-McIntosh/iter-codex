@@ -2,19 +2,20 @@
 
 Dangling links are read by the resolver's own predicate
 (:func:`find_dangling_doc_links`). Missing links are prose mentions of a live
-catalog name found by :func:`find_name_mentions`; a decision reader then
-chooses which of those candidates the text genuinely names. Recall and
-precision are scored on a blind hand-labelled sample of descriptions.
+catalog name found by :func:`find_name_mentions` in either free-text field a
+live name carries, its ``documentation`` and its ``description``; a decision
+reader then chooses which of those candidates the text genuinely names.
+Recall and precision are scored per field on two blind hand-labelled samples,
+one drawn from documentation texts and one from descriptions.
 
 Phases
 ------
 ``packet``
-    Write the blind labelling packet: a seeded sample of live documentation
-    texts and the mention candidates code found in them, with no reader
-    output.
+    Write the blind labelling packet: a seeded sample from each field and the
+    mention candidates code found in that field's text, with no reader output.
 ``measure``
-    Read the hand labels, ask the decision reader, score, run the negative
-    controls, and write the JSON record.
+    Read the hand labels, ask the decision reader, score per field and
+    combined, run the negative controls, and write the JSON record.
 
 Environment
 -----------
@@ -40,11 +41,16 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 PACKET_PATH = HERE / "decision-reading-lifts-sn-quality-s8-packet.json"
 LABELS_PATH = HERE / "decision-reading-lifts-sn-quality-s8-labels.json"
+DESCRIPTION_LABELS_PATH = (
+    HERE / "decision-reading-lifts-sn-quality-s8-description-labels.json"
+)
 RECORD_PATH = HERE / "decision-reading-lifts-sn-quality-s8.json"
 CONTROL_LOG_PATH = HERE / "decision-reading-lifts-sn-quality-s8-negative-control.log"
 
-SAMPLE_SIZE = 100
-SAMPLE_SEED = 20261203
+DOCUMENTATION_SAMPLE_SIZE = 100
+DOCUMENTATION_SAMPLE_SEED = 20261203
+DESCRIPTION_SAMPLE_SIZE = 40
+DESCRIPTION_SAMPLE_SEED = 20261204
 READER_SEAT = "local/deepseek-v4.1-flash"
 
 LIVE_NAME_QUERY = (
@@ -83,16 +89,21 @@ def dangling_links() -> list[dict[str, Any]]:
         ]
 
 
+MENTION_FIELDS = ("documentation", "description")
+
+
 def mention_occurrences(
     rows: list[dict[str, Any]], known: set[str]
 ) -> dict[str, list[dict[str, Any]]]:
+    """Prose mentions of another live name, in each text field of a live name."""
     from iter_codex.standard_names.doc_links import find_name_mentions
 
     by_doc: dict[str, list[dict[str, Any]]] = {}
     for row in rows:
         mentions = [
-            {"name": mention.name, "phrase": mention.phrase}
-            for mention in find_name_mentions(row["documentation"] or "", known=known)
+            {"name": mention.name, "phrase": mention.phrase, "field": field}
+            for field in MENTION_FIELDS
+            for mention in find_name_mentions(row[field] or "", known=known)
             if mention.name != row["id"]
         ]
         if mentions:
@@ -100,30 +111,74 @@ def mention_occurrences(
     return by_doc
 
 
+def _field_candidates(
+    mentions: dict[str, list[dict[str, Any]]], field: str
+) -> list[str]:
+    return sorted(
+        doc_id
+        for doc_id, items in mentions.items()
+        if any(item["field"] == field for item in items)
+    )
+
+
 def write_packet(
     rows: list[dict[str, Any]], mentions: dict[str, list[dict[str, Any]]]
 ) -> None:
     domains = {row["id"]: row["domain"] for row in rows}
-    texts = {row["id"]: row["documentation"] or "" for row in rows}
-    candidate_docs = sorted(mentions)
-    rng = random.Random(SAMPLE_SEED)
-    sample = sorted(rng.sample(candidate_docs, min(SAMPLE_SIZE, len(candidate_docs))))
-    packet = {
-        "seed": SAMPLE_SEED,
-        "population": len(rows),
-        "candidate_documents": len(candidate_docs),
-        "sample": [
+    texts = {
+        field: {row["id"]: row[field] or "" for row in rows} for field in MENTION_FIELDS
+    }
+
+    def stratum(field: str, size: int, seed: int, exclude: set[str]) -> list[dict]:
+        candidates = [
+            doc for doc in _field_candidates(mentions, field) if doc not in exclude
+        ]
+        rng = random.Random(seed)
+        chosen = sorted(rng.sample(candidates, min(size, len(candidates))))
+        return [
             {
                 "id": doc_id,
                 "domain": domains[doc_id],
-                "text": texts[doc_id],
-                "candidates": sorted({m["name"] for m in mentions[doc_id]}),
+                "field": field,
+                "text": texts[field][doc_id],
+                "candidates": sorted(
+                    {
+                        item["name"]
+                        for item in mentions[doc_id]
+                        if item["field"] == field
+                    }
+                ),
             }
-            for doc_id in sample
-        ],
+            for doc_id in chosen
+        ]
+
+    documentation_sample = stratum(
+        "documentation", DOCUMENTATION_SAMPLE_SIZE, DOCUMENTATION_SAMPLE_SEED, set()
+    )
+    description_sample = stratum(
+        "description",
+        DESCRIPTION_SAMPLE_SIZE,
+        DESCRIPTION_SAMPLE_SEED,
+        {item["id"] for item in documentation_sample},
+    )
+    packet = {
+        "population": len(rows),
+        "documentation_sample_seed": DOCUMENTATION_SAMPLE_SEED,
+        "documentation_candidate_documents": len(
+            _field_candidates(mentions, "documentation")
+        ),
+        "documentation_sample": documentation_sample,
+        "description_sample_seed": DESCRIPTION_SAMPLE_SEED,
+        "description_candidate_documents": len(
+            _field_candidates(mentions, "description")
+        ),
+        "description_sample": description_sample,
     }
     PACKET_PATH.write_text(json.dumps(packet, indent=2) + "\n")
-    print(f"wrote {PACKET_PATH} ({len(packet['sample'])} descriptions)")
+    print(
+        f"wrote {PACKET_PATH} ({len(documentation_sample)} documentation texts, "
+        f"{len(description_sample)} descriptions)"
+    )
 
 
 def reader_question(packet_item: dict[str, Any]) -> list[dict[str, str]]:
@@ -292,14 +347,19 @@ def per_domain(
             "documents": 0,
             "documents_with_mention": 0,
             "mentions": 0,
+            "documentation_mentions": 0,
+            "description_mentions": 0,
             "dangling": 0,
         }
     )
     for doc_id in domain:
         table[domain[doc_id]]["documents"] += 1
     for doc_id, items in mentions.items():
-        table[domain[doc_id]]["documents_with_mention"] += 1
-        table[domain[doc_id]]["mentions"] += len(items)
+        counts = table[domain[doc_id]]
+        counts["documents_with_mention"] += 1
+        counts["mentions"] += len(items)
+        for item in items:
+            counts[f"{item['field']}_mentions"] += 1
     for link in dangling:
         table[domain[link["documenting_id"]]]["dangling"] += 1
     return [
@@ -324,10 +384,25 @@ def main(argv: list[str]) -> int:
         return 0
 
     dangling = dangling_links()
-    labels = json.loads(LABELS_PATH.read_text())["labels"]
+    documentation_labels = json.loads(LABELS_PATH.read_text())["labels"]
+    description_labels = json.loads(DESCRIPTION_LABELS_PATH.read_text())["labels"]
     packet = json.loads(PACKET_PATH.read_text())
-    chosen, spend = ask_reader(packet["sample"])
-    scored = score(chosen, labels)
+    chosen, spend = ask_reader(
+        packet["documentation_sample"] + packet["description_sample"]
+    )
+    by_field = {
+        "documentation": {
+            "labelled_texts": len(documentation_labels),
+            "sample_seed": packet["documentation_sample_seed"],
+            **score(chosen, documentation_labels),
+        },
+        "description": {
+            "labelled_texts": len(description_labels),
+            "sample_seed": packet["description_sample_seed"],
+            **score(chosen, description_labels),
+        },
+    }
+    combined_labels = {**documentation_labels, **description_labels}
     control = negative_control(rows, known)
     record = {
         "population": {
@@ -337,6 +412,22 @@ def main(argv: list[str]) -> int:
             "distinct_mention_pairs": sum(
                 len({m["name"] for m in v}) for v in mentions.values()
             ),
+            "by_field": {
+                field: {
+                    "documents_with_a_mention": len(_field_candidates(mentions, field)),
+                    "mention_occurrences": sum(
+                        1
+                        for items in mentions.values()
+                        for item in items
+                        if item["field"] == field
+                    ),
+                    "distinct_mention_pairs": sum(
+                        len({item["name"] for item in items if item["field"] == field})
+                        for items in mentions.values()
+                    ),
+                }
+                for field in MENTION_FIELDS
+            },
         },
         "dangling": {
             "count": len(dangling),
@@ -347,21 +438,24 @@ def main(argv: list[str]) -> int:
             "links": dangling,
         },
         "missing": {
-            "labelled_descriptions": len(labels),
-            "packet_seed": packet["seed"],
+            "labelled_texts": len(combined_labels),
             "reader": READER_SEAT,
-            **scored,
+            "by_field": by_field,
+            "combined": score(chosen, combined_labels),
         },
         "by_domain": per_domain(rows, dangling, mentions),
         "negative_control": control,
         "spend_usd": spend,
         "labels_sha256": hashlib.sha256(LABELS_PATH.read_bytes()).hexdigest(),
+        "description_labels_sha256": hashlib.sha256(
+            DESCRIPTION_LABELS_PATH.read_bytes()
+        ).hexdigest(),
         "packet_sha256": hashlib.sha256(PACKET_PATH.read_bytes()).hexdigest(),
     }
     RECORD_PATH.write_text(json.dumps(record, indent=2) + "\n")
     print(json.dumps({k: v for k, v in record.items() if k != "dangling"}, indent=2))
     print(
-        f"measure: {len(labels)} descriptions scored, "
+        f"measure: {len(combined_labels)} texts scored, "
         f"{0 if control['passed'] else 1} failed, "
         f"negative control {'PASS' if control['passed'] else 'FAIL'}"
     )
