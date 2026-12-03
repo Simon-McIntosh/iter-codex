@@ -1,0 +1,62 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T03:04:02.713Z",
+  "dispatched_at": "2026-12-03T02:58:03Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:24",
+      "id": "wiring-1",
+      "reason": "the edge should run \u00a75 \u2192 \u00a76, not \u00a76 \u2192 \u00a75; left as is, a worker on \u00a75 burns its round discovering its gate is unreachable, and \u00a76 is needlessly serialized behind a measurement it does not use.",
+      "text": "\u00a76's `depends-on` lists `names-follow-the-rules#s5`, but \u00a76 consumes nothing from the model reader (its inputs are the tagged candidate verified by `species-charge-class-repairs#s4` and the lock entry), and the edge is inverted: \u00a75's done-when requires `tests/standard_names` to run \"with no collection or setup errors\", while \u00a74's committed pair shows both arms aborting at collection \"on the same import error from installed vocabulary drift\" \u2014 the exact drift \u00a76's pin removes. As declared, \u00a75 must finish before \u00a76 starts and cannot finish until \u00a76 has run.",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:104",
+      "id": "done_when-1",
+      "reason": "either \u00a74's done-when gains the same clause and the section is re-gated (its `done` status reopened) or the plan keeps a landed section whose only suite evidence is inert.",
+      "text": "\u00a74 is marked `done` on the measure \"The whole `tests/standard_names` directory adds no failure at head against base\", and its own committed evidence (`catalog-rereading.json`, `catalog-rereading.html`) records base 0 failures / 8,859 setup errors (\"5 skipped, 577 deselected, 34 warnings, 8883 errors\") and head 0 failures / 8,867 errors, with the note that there was no failing test because nothing ran. A zero-failure pair in which no test body executed cannot fail, so the gate that closed a landed section measured nothing; \u00a73, \u00a75 and \u00a76 all carry the fix (\"Both arms run to pytest's summary line with no collection or setup errors\") and \u00a74 does not.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:81",
+      "id": "reasoning-1",
+      "reason": "the 1,000-name split threshold, the USD 250 ceiling and \u00a73's whole scope are sized from this outcome; either the earlier rounds' records must be committed as \u00a73's input or \u00a73 must state the repair set conditionally on \u00a75's seed-20261204 result, or \u00a73 asserts an unmeasured fact and sizes its ceiling from it.",
+      "text": "\u00a73 states \"The repair set is every name that \u00a74's string re-reading or \u00a75's model reading reads as breaking a rule, because the model reader fell short of 90 of 100 on its blind measure (lead ruling, 2026-12-03)\", but `docs/evidence/fragments/names-follow-the-rules/catalog-model-reading.html` and `.json` do not exist and no model-reading artifact exists anywhere in the repository; \u00a75's done-when (line 108) names seed 20261204 as \"the measure for the round the lead ruled final\". The model-reading rounds the ruling rests on (seeds 20261202/20261203) are therefore cited to a record a later reader cannot open, while the plan's own measure of record is a round not yet drawn.",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "4dcbf64de4af9e8b3e31fb955d917656c8b89f72",
+  "plan_fingerprint": "cf41fdb75cd68ff6c0ab51fdcd633fa7975569f7832ffef9dc37351fe4843d91",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 54,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261203T025720784069-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "2e04ccdaa27a104a97b6c52101f54125ac84af11",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 each cited plan section and file resolves, including `sn-case-file-generation#s9`/`#s10`, `domains-follow-the-physics#s1`, `physics-domain-vocabulary#s2`/`#s5`, `species-charge-class-repairs#s3`/`#s4`, `tests/graph/test_isn_grammar_snapshot_pin.py`, and the extensionless plan hrefs resolved as `<path>.html`; deliverable paths named for \u00a73/\u00a75/\u00a76 are unwritten by design, not dangling links.",
+    "done_when": "a finding \u2014 \u00a74 is marked done on a suite pair whose both arms aborted at collection, so its only suite measure could not fail.",
+    "evidence_paths": "pass \u2014 every gate and evidence target sits under `docs/evidence/fragments/names-follow-the-rules/` or `docs/evidence/archive/`, not a scratchpad; the \u00a71\u2013\u00a74 deliverables resolve on disk.",
+    "naming": "pass \u2014 the seven rules are stated in words and the composition rules file keys them by title, not NR-*; no plan label, stage name or ticket number reaches a symbol, and the landing comments are the plan's own record rather than changelog prose in code.",
+    "reasoning": "a finding \u2014 \u00a73 fixes its repair set on a model-reader outcome (\"fell short of 90 of 100\") that no committed artifact records, while \u00a75 names seed 20261204 as the measure of record and that round has not run.",
+    "single_goal": "pass \u2014 each section names one deliverable: the rules file, the first reading, the repairs, the rulings plus the reader re-measure, the model reader, the installed pin.",
+    "wiring": "a finding \u2014 \u00a76 declares `depends-on` on `names-follow-the-rules#s5` while \u00a75's own done-when needs the pin \u00a76 delivers, so the edge is backwards and \u00a75 cannot close first."
+  },
+  "section_digests": {
+    "_document": "6ed39c3c1dc0a95d72aa7b467523eb37c0fdfa86c8c217995cb59dc5a15c9abd",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "01a7195154783e4b70f0bf784ae01a9d880830b7a056c899fd0828381f79c497",
+    "s4": "63fdd1d51683e9bbafe7afeecbe76183309142262cb787e4998b85bafa0bd4c7",
+    "s5": "9d8f9ffa66cee6f4b087b85df524087a174567727de84f22d293b506b90d4a5a",
+    "s6": "ed45ca30b5cde89eb5c9152800bd94294f59b26ba420ee6baa96c7be53a018e1"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T03:04:06.881238+00:00",
+  "total": null
+}
