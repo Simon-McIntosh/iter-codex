@@ -68,6 +68,35 @@ def quotation_names(text: str) -> set[str]:
     return set(re.findall(r"`([a-z][a-z0-9_]*)`", text))
 
 
+def config_example_names(config: dict[str, Any]) -> set[str]:
+    names = quotation_names(json.dumps(config))
+    for rule in config.get("composition_rules", []):
+        names.update(rule.get("examples_good") or [])
+        names.update(rule.get("examples_bad") or [])
+    names.update(
+        row["example"]
+        for row in config.get("edge_case_rulings", [])
+        if row.get("example")
+    )
+    return names
+
+
+def name_quotation_failures(
+    texts: list[str], scored_names: list[str], holdout_names: list[str]
+) -> list[str]:
+    quoted_names = set().union(*(quotation_names(text) for text in texts))
+    failures = []
+    for population, names in (
+        ("scored", scored_names),
+        ("holdout", holdout_names),
+    ):
+        failures.extend(
+            f"name_quotation:{population}:{name}"
+            for name in sorted(quoted_names & set(names))
+        )
+    return failures
+
+
 def load_selected_records(names: list[str]) -> dict[str, dict[str, Any]]:
     """Parse only requested catalog records, leaving unrelated names unused."""
     pending = set(names)
@@ -197,6 +226,11 @@ def load_inputs(input_dir: Path) -> dict[str, Any]:
     }
     if logged_examples != RULED_EXAMPLES:
         raise ValueError("ruling_examples_not_logged")
+    quoted_overlap = config_example_names(config) & (
+        set(holdout_names) | {row["name"] for row in samples}
+    )
+    if quoted_overlap:
+        raise ValueError("rule_name_quotation:" + ",".join(sorted(quoted_overlap)))
 
     current_text = name_reading.reading_rules_text()
     reference_text = reference.get("rules_text", "")
@@ -563,12 +597,13 @@ def check(report: dict[str, Any]) -> list[str]:
     ):
         failures.append("ruling_example_overlap")
 
-    baseline_quotes = quotation_names(current_text)
-    for text in (report.get("rules_text", ""), question_text):
-        new_quotes = quotation_names(text) - baseline_quotes
-        overlap = new_quotes & set(holdout_names)
-        if overlap:
-            failures.append("holdout_name_quotation:" + ",".join(sorted(overlap)))
+    failures.extend(
+        name_quotation_failures(
+            [current_text, report.get("rules_text", ""), question_text],
+            scored_names,
+            holdout_names,
+        )
+    )
 
     if report.get("model_order") != list(MODELS) or set(
         report.get("models", {})

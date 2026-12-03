@@ -77,7 +77,7 @@ def test_version_is_declared() -> None:
         ),
         (
             "name-reading scope",
-            "A name that agrees with its definition conforms",
+            "A name that agrees with its own definition conforms",
         ),
     ),
 )

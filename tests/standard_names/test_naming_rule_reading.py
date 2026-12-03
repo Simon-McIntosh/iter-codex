@@ -287,73 +287,53 @@ def test_report_check_rejects_stale_rules_in_the_submitted_question(
     assert "rules_version" in tools["check"](report)
 
 
-def _factor_report_tools():
+def _round_four_tools():
     import runpy
 
     return runpy.run_path(
         str(
             REPO_ROOT
-            / "docs/evidence/fragments/names-follow-the-rules/name-reading-round-three.py"
+            / "docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py"
         )
     )
 
 
-def _factor_report():
-    path = os.environ.get(
-        "NAME_READING_FACTOR_REPORT",
-        str(
-            REPO_ROOT
-            / "docs/evidence/fragments/names-follow-the-rules/name-reading-round-three.json"
-        ),
+def _round_four_report():
+    path = (
+        REPO_ROOT
+        / "docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.json"
     )
-    return json.loads(Path(path).read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
-def test_submitted_factor_report_passes_checks() -> None:
-    tools = _factor_report_tools()
-    assert tools["check"](_factor_report()) == []
+def test_submitted_reading_report_passes_checks() -> None:
+    assert _round_four_tools()["check"](_round_four_report()) == []
+
+
+def test_report_carries_the_corrected_population_and_paired_probabilities() -> None:
+    report = _round_four_report()
+    population = report["scored_population"]
+    assert population["name_count"] == 292
+    assert len(population["names"]) == len(population["labels"]) == 292
+    assert population["label_corrections"] == 11
+    for arm in report["models"].values():
+        scored = arm["corrected_292"]
+        assert len(scored["probabilities"]) == 292
+        assert len(scored["baseline_3_5_probabilities"]) == 292
 
 
 def test_quotation_guard_refuses_a_scored_name_in_the_new_rules() -> None:
-    tools = _factor_report_tools()
-    report = _factor_report()
-    assert tools["check"](report) == []
-    planted = tools["plant"](report)
-    failures = tools["check"](planted)
-    assert len(failures) == 2
-    assert all(f.startswith("scored_or_holdout_name_quotation:") for f in failures)
-    assert all(report["samples"][0]["name"] in f for f in failures)
-
-
-def test_label_cell_keeps_probabilities_and_changes_only_adjudicated_labels() -> None:
-    report = _factor_report()
-    changed = {
-        before["name"]
-        for before, after in zip(
-            report["samples"], report["corrected_samples"], strict=True
-        )
-        if before["broken"] != after["broken"]
-    }
-    assert changed == {row["name"] for row in report["corrections"]}
-    assert len(changed) == 11
-    for arm in report["models"].values():
-        assert (
-            arm["cells"]["original"]["probabilities"]
-            == arm["cells"]["corrected"]["probabilities"]
-        )
+    checker = _round_four_tools()["name_quotation_failures"]
+    name = "constructed_scored_test_fixture"
+    failures = checker([f"`{name}`"], [name], [])
+    assert failures == [f"name_quotation:scored:{name}"]
 
 
 def test_quotation_guard_also_refuses_a_holdout_name() -> None:
-    tools = _factor_report_tools()
-    report = _factor_report()
-    holdout = json.loads(tools["HOLDOUT_PATH"].read_text())
-    cell = report["rule_sets"]["dequoted"]
-    extra = f"\nExample: `{holdout[0]['name']}`."
-    cell["rules_text"] += extra
-    cell["question"]["breaks"]["instructions"] += extra
-    failures = tools["check"](report)
-    assert len(failures) == 2
-    assert all(f.startswith("scored_or_holdout_name_quotation:") for f in failures)
+    checker = _round_four_tools()["name_quotation_failures"]
+    name = "constructed_holdout_test_fixture"
+    failures = checker([f"`{name}`"], [], [name])
+    assert failures == [f"name_quotation:holdout:{name}"]
 
 
 def test_the_controls_are_met() -> None:
