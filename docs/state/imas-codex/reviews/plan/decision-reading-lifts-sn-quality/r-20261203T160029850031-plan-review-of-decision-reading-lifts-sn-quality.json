@@ -1,0 +1,97 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T16:06:35.725Z",
+  "dispatched_at": "2026-12-03T16:01:19Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:41",
+      "id": "anchors_resolve-1",
+      "reason": "the plan's headline detection figure and its \"rule gaps lift the hard cases\" claim are read from a record no worker can open, so \u00a71 and \u00a72 would be built against an unverifiable baseline.",
+      "text": "the evidence list cites `docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.json`, which does not exist at this revision: not in `main`'s tree, not in any ref's tree, and not on disk beside the three records that do (`decision-model-bakeoff.json`, `name-reading-question-shape.json`, `round-three/`). The round-two work survives only as a brief and as commits (`31aed093a`, `abc95316a`) that are not ancestors of `main`",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:93",
+      "id": "anchors_resolve-2",
+      "reason": "\u00a74's entire scope is defined by a document that has not been written, so its done-when (\"each judgment point the inventory ranks first or second\") names no enumerable set and the node cannot be dispatched as written.",
+      "text": "\u00a74 states that \"the judgment points to change, and the order, come from the ranked inventory at `/imas-codex/research/sn-quality-decision-reading-inventory`\", but `docs/research/` contains no such document (the surface resolves it as `docs/research/sn-quality-decision-reading-inventory.html`, which is absent). Only the commission brief `docs/evidence/fragments/names-follow-the-rules/briefs/quality-lever-inventory.md` exists",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:45",
+      "id": "reasoning-1",
+      "reason": "\u00a72's seat is configured from this version and \u00a71's targets are set against this baseline, so a stale version and a 0.01\u20130.18 error in the baseline would carry straight into the reader choice and the measure that judges it.",
+      "text": "the plan states \"On `perplexity/pplx-decider-v1.2` \u2026 a detection-curve area of 0.955 \u2026 the local reader finds about 64%\", while the cited `decision-model-bakeoff.json` (rules 3.3, 292 scored names) records the best model as `perplexity/pplx-decider-v1.3:free` with area 0.945 (bootstrap 0.912\u20130.976) and `current_reader` area 0.819. The model version, the area and the local-reader figure all differ from the cited record",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:24",
+      "id": "wiring-1",
+      "reason": "on the declared graph \u00a75 can be admitted before \u00a73 lands, and its first rows would have no description column to fill, leaving the tracking record incomplete in a way the DAG was supposed to prevent.",
+      "text": "`plan-section-depends-on` declares `s5: [s2]`, but \u00a75's record carries \"descriptions defective by kind\" and states \"Each reading by \u00a72 or \u00a73 appends a row\", so \u00a75 consumes \u00a73's output as well",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:113",
+      "id": "wiring-2",
+      "reason": "\u00a76 is built on a rule version that does not exist yet, and with no declared dependency it can be admitted before the rules land, so its deterministic dimensional check would be measured against a rule set that does not contain the unit rulings it assumes.",
+      "text": "\u00a76 asserts \"Rules 3.4 already make such a name break NR-5\", but `iter_codex/llm/config/sn_composition_rules.yaml` is at `version: \"3.3\"` and carries no 3.4 rulings; the 3.4 text exists only as a lead ruling recorded in `docs/plans/names-follow-the-rules.html`, declared there as future work (\"These go into the rules file at version 3.4\"). No section depends-on names that plan",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:88",
+      "id": "done_when-1",
+      "reason": "a control with no stated margin can always be read as passed, so \u00a73's gate would rest on a claim its own record cannot falsify.",
+      "text": "\u00a73's negative control requires that swapped descriptions \"score clearly worse than true pairs for every model\", with \"the separation reported per model\" but no threshold, difference or interval that would decide pass from fail. \"Clearly\" is not a quantity",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:96",
+      "id": "single_goal-1",
+      "reason": "the node's verdict would be \"changed some points, kept others\", which cannot be reviewed or closed on one measure; each ranked point needs its own node for its gate to prove anything.",
+      "text": "\u00a74 asks one node to measure and possibly change every judgment point the inventory ranks first or second, each on its own labelled set, each with its own paired decision and its own held-out before/after batch",
+      "type": "single_goal",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "3007a18e7fb0af67ec5d9dc8cf246bc1e0afd303",
+  "plan_fingerprint": "bbdc14f5c0687073a4aceafa418c4281fdf25e775b319bec382852c6ae2b1b84",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 1,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261203T160029850031-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "c326cb3a33ae8964e726e5dcd9066ac68e1a8f07",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 two cited anchors do not resolve at the plan's own revision: `name-reading-round-two.json` and the research inventory document.",
+    "done_when": "a finding \u2014 \u00a73's negative control says \"clearly worse\" with no threshold or interval, so it cannot be shown to pass or fail.",
+    "evidence_paths": "pass \u2014 \u00a71 commits its holdout reading with its digest, and \u00a72/\u00a73/\u00a75 write records a later reader can open; no scratchpad or node-local path is named.",
+    "naming": "pass \u2014 the plan's text carries no plan labels into code; `NR-5`, `NC-n` and the rules version are data the codebase already uses, and the plan prescribes no symbol or filename.",
+    "reasoning": "a finding \u2014 the headline reader figure is drawn from a different model version and does not match the cited measurement record.",
+    "single_goal": "a finding \u2014 \u00a74 bundles every judgment point the inventory ranks first or second into one node.",
+    "wiring": "a finding \u2014 the section depends-on map omits a dependency \u00a75 needs and a dependency \u00a76 needs."
+  },
+  "section_digests": {
+    "_document": "271d70f71c3119243ea20a319a42552222aba51240d2371da745f147432df167",
+    "s1": "a33fb2137456f35e63afb0e65b17095315c4c21a08f3c247092836373998873a",
+    "s2": "a6446ed02933d0a25714a5d25c676d7bf9c5304474a4e6351256a708945cd62c",
+    "s3": "09c07cac53b75cc84b03a0fa76865b2bd5519e9a125f1f0283603bf0c6c491f4",
+    "s4": "eb275b3c6fc5e9be332edb24885aaaced8c855fff91cecec0d81af22f5e19f29",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "6031b0c3ba67ba2c546ff4959b18bf7930ca54f3ce929a895d4bdf4998fadc4a",
+    "s7": "01d7d0a45a75c50cf7442cf9128a7949d40304e6b44a1a7ccb1fd2592b4432be",
+    "s8": "4638273df43c689315f160ec2c998391a202c378804c00e25c0a73f8a487ab49",
+    "s9": "2bf4328a22013394cf6c8632801c8d2612095c055c97ef3548c0a4427ea65050"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T16:06:52.116814+00:00",
+  "total": null
+}
