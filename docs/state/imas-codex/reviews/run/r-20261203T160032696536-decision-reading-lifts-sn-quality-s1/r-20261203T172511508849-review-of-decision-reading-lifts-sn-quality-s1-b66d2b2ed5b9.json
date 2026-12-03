@@ -1,0 +1,69 @@
+{
+  "added_failure_basis": "the reviewed run armed no suite: its manifest records baseline_suite none and after_suite none (its write paths reach no test path), and its gate is the measurement script's own check, which the manifest records as CHECK OK failures=0 at b66d2b2e. With no baseline or after log there is no failure id to add.",
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "none",
+  "completed_at": "2026-12-03T17:39:02.275Z",
+  "dispatched_at": "2026-12-03T17:28:40Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1.py",
+      "line": 805,
+      "severity": "non-blocking",
+      "summary": "check() validates the report's internal coherence but never recomputes a rate from the cached probabilities and label rows, and never verifies report_sha256. Measured at b66d2b2e: changing arms.rules_3_4.label_sets.coordinator.out_of_sample.recall.count from 14 to 12, leaving the rate and total untouched, still prints CHECK OK failures=0 and exits 0. A regression in the reported figures that did not also break an interval or a population total therefore passes the node's only gate."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1.py",
+      "line": 347,
+      "severity": "non-blocking",
+      "summary": "auc_score plus _average_ranks (lines 333-358) duplicate the rank-AUC capability the repository already owns as roc_auc at iter_codex/discovery/base/evaluation.py:98, a scikit-learn wrapper already imported by iter_codex/standard_names/benchmark_roles.py:46. The addition neither extends nor wraps that owner, so a future fix to tie handling in roc_auc will not reach this measurement."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1.py",
+      "line": 124,
+      "severity": "non-blocking",
+      "summary": "DIGEST_RULE says the digest covers the document 'serialised as written with indent=1', but score() writes the report through write_json's compact form (separators without whitespace), so the committed file's bytes hash to 2e5151ab..., not the recorded fa7a1a9a.... The recorded digest does recompute from the parsed content under indent=1, so the record is verifiable, but the stated rule would mislead a reader who hashed the file as written."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1.html",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "The node wrote ten files beyond its two declared write paths (script, packet, draw record, two readings, two rules texts, report, classifications, reader cache) in the same fragments directory. Nothing peer-owned was touched and the done-when requires those artefacts, but the declared scope named only the HTML and the figure directory, so the declaration understated the delivery."
+    }
+  ],
+  "justifications": {
+    "durability": "The check at decision-reading-lifts-sn-quality-s1.py:805 refuses a removed control (measured: in_sample_negative_control FAILED) but passes a report whose recall count was changed from 14 to 12 against an unchanged rate, so the reported figures have no recomputation guard.",
+    "evidence": "The gate at decision-reading-lifts-sn-quality-s1.py:805 validates every done-when element and the manifest records its CHECK OK failures=0 run in gate.log at revision b66d2b2e.",
+    "fit": "The fragment follows the sibling evidence idiom at name-reading-question-shape.py:84 by loading wilson and the threshold rule through run_path, and it draws through iter_codex.plotting.style as the other fragments do.",
+    "goal_fidelity": "decision-reading-sn-quality-s1.json's design block records the 100-name seed-20261206 draw, 481 excluded names and both blind readings, and the measurement is the node's whole deliverable.",
+    "reuse": "auc_score and _average_ranks at decision-reading-lifts-sn-quality-s1.py:333-358 re-implement the rank AUC the repository already owns at iter_codex/discovery/base/evaluation.py:98, which benchmark_roles.py:46 already consumes.",
+    "scope_discipline": "The diff writes ten files outside the two declared paths, all inside docs/evidence/fragments/decision-reading-lifts-sn-quality/, and the manifest states that under outside_scope rather than hiding it."
+  },
+  "plan": "decision-reading-lifts-sn-quality",
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T172511508849-review-of-decision-reading-lifts-sn-quality-s1-b66d2b2ed5b9",
+  "reviewed_base_sha": "70b467cc592c4496d344d5d6953c23926b531ac5",
+  "reviewed_head_sha": "b66d2b2ed5b95ac1fe27ec06c5cc23c90aa33c79",
+  "reviewed_run_id": "r-20261203T160032696536-decision-reading-lifts-sn-quality-s1",
+  "rubric": "review",
+  "scores": {
+    "durability": 12,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 13
+  },
+  "section": "s1",
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T17:39:16.462432+00:00",
+  "total": 82,
+  "verdicts": {
+    "diff": "Read the five commits 93781b7a2..b66d2b2ed against 70b467cc5: 12 documentation and evidence paths, 5531 insertions, no change to iter_codex/ or tests/; the producer's own reader probabilities vary over 0.011-0.994 with 100 distinct holdout values, so the recorded reader calls are real rather than uniform.",
+    "done_when": "The done-when at the reviewed revision (70b467cc5:docs/plans/decision-reading-lifts-sn-quality.html:57-66) asks for the 100-name draw, a blind committed reading, the reader scored with an earlier-fixed threshold, recall and specificity with Wilson intervals, every disagreement listed with evidence, targets 0.90/0.95 recorded as measured, disagreements classified, and an in-sample threshold control; the record carries each of these and the manifest records the check run at b66d2b2e with EXIT=0.",
+    "goal": "The node's goal is that name detection is measured on a holdout no reader or rule has seen; docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1.json records 100 names drawn at seed 20261206 from a 481-name exclusion set, read blind by the coordinating session and by this worker, and scored at rules 3.4 and 3.3.",
+    "manifest": "Read the delivered manifest; it reports status complete, five commits ending at b66d2b2ed, the check command and its gate.log, the in-sample control, and twelve changed paths, and it flags the tree's rules file still declaring 3.3 under outside_scope.",
+    "write_paths": "The manifest declares docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1.html and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1; the diff touches 8 further files in the same fragments directory (script, packet, draw, both readings, rules texts, report, classifications, reader cache), none under peer-owned source or test paths."
+  }
+}
