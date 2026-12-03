@@ -1,0 +1,46 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T19:40:12.674Z",
+  "dispatched_at": "2026-12-03T19:28:11Z",
+  "findings": [
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7/paired_area.py",
+      "line": 135,
+      "severity": "blocking",
+      "text": "blocking: pairs.set_xlim(-0.20, 0.85) clips the template paired-difference interval, whose recorded high is 0.860 (family-verdicts-reading.json template interval), and the direct label at pairs.annotate((high + 0.04, centre)) lands at x=0.90 outside the axes, where matplotlib's default annotation_clip for data coordinates drops it: the committed SVG carries comments for +0.36, +0.14 and +0.12 only, so the largest effect (template, +0.745) is unlabelled and its interval is truncated at the panel edge. The prior SVG at 0a04ad3a carried all four labels (+0.40, +0.14, +0.65, +0.10), so the re-measurement introduced the regression, and save_figure's text check passes it because a clipped annotation reports an empty window extent."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/family-verdicts-reading.py",
+      "line": 297,
+      "severity": "non-blocking",
+      "text": "non-blocking: measure-current-stage.log line 1 records '# revision: 0a04ad3a...', but at that revision measure_sample still calls read_rules, and read_current_stage/verdicts_from_flags first exist at 7381a4348; the log therefore names a revision whose script reproduces the rule-pass arm, not the recorded current-stage numbers. The same header names 0a04ad3a for the focused gate log, which was written at 19:55:13 against a tree already carrying the 7381a4348 rename. Cite 7381a4348 for both, or re-run each at the head, so the revision a reader checks out is the one that produces the recorded result."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "pass \u2014 searched the reviewed tree for read_family_verdicts, ask_family_verdicts, verdicts_from_flags, FamilyVerdicts and render_family_fields; their only callers are the evidence script and tests/standard_names/test_family_verdicts.py, so no production call site reaches the adopted reader.",
+    "diff": "pass \u2014 read commit by commit from de94df8e to d66b33b0d and incrementally from 0a04ad3a to d66b33b0d; 7381a4348 replaces the rule-pass comparison arm with read_family_with_model, adds the adopt() rule and the renamed verdicts_from_flags, and d66b33b0d only cites the gate-log revisions in the fragment.",
+    "done_when": "pass \u2014 read the section 7 done_when against family-verdicts-reading.json, family-verdicts-labels.json, family-verdicts-controls.json and the run-dir read-all record: 66 blind-labelled families with recorded criteria and provenance, per-verdict and combined areas with bootstrap intervals, out-of-sample rotations, an adoption on the higher combined area, all 724 live parents read (306 multi-member, 272 inconsistent) and three controls each flagged on its own verdict.",
+    "goal": "pass \u2014 node.json's goal ('A family's names and descriptions share one template') is delivered: iter_codex/standard_names/family_consistency.py:2375-2587 adds the three verdicts and a unioning decision reader, and the fragment, 66-family blind measurement, 724-family catalogue and three planted controls are present.",
+    "manifest": "pass \u2014 read; it names commits 4b5383bac, 0a04ad3a3, 7381a4348 and d66b33b0d, records the gate command and the negative-control log, and its stated area figures (0.659 vs 0.537, +0.122 [-0.020, 0.253]) reconcile with family-verdicts-reading.json.",
+    "write_paths": "pass \u2014 the incremental diff's seven paths (the s7 fragment, family-verdicts-reading.json/.py, paired_area.py/.svg, family_consistency.py, tests/standard_names/test_family_verdicts.py) are exactly the seven the dispatch names as this review's scope."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read node.json's goal against iter_codex/standard_names/family_consistency.py:2375-2587 and the s7 fragment; the three verdicts, the unioning decision reader, the 66-family blind measurement, the 724-family catalogue and the three planted controls are delivered.\nVERDICT done_when: read plan section 7's done_when against family-verdicts-reading.json, family-verdicts-labels.json, family-verdicts-controls.json and the run-dir read-all record; 66 blind-labelled families, per-verdict and combined areas, out-of-sample rotations, an adoption on the higher combined area, all 724 live parents read with 272 inconsistent, and three controls each flagged on its own verdict are all present and reconcile.\nVERDICT write_paths: read the dispatch's seven named paths and the incremental diff; all seven changed paths are the named ones and nothing else.\nVERDICT manifest: read; it names commits 4b5383bac, 0a04ad3a3, 7381a4348 and d66b33b0d, records the gate and mutation logs, and its area figures reconcile with family-verdicts-reading.json.\nVERDICT diff: read commit by commit from de94df8e to d66b33b0d and incrementally from 0a04ad3a to d66b33b0d; 7381a4348 replaces the rule-pass comparison arm with read_family_with_model, adds adopt() and the verdicts_from_flags rename, and d66b33b0d only cites the gate-log revisions in the fragment.\nCALL_SITES: none\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: family_consistency.py:2375-2587 and the s7 evidence deliver every done_when element, though the adoption is recorded on a point estimate whose interval crosses zero and the adopted reader reaches no runtime call path.\nSCORE evidence: 14\nJUSTIFICATION evidence: family-verdicts-reading.json records the areas, intervals and 724-family counts that match the fragment, but family-verdicts-reading.py:297 could not have produced the recorded current-stage numbers at the revision its log names.\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: the incremental diff changes exactly the seven paths the dispatch names, docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7.html through tests/standard_names/test_family_verdicts.py.\nSCORE durability: 18\nJUSTIFICATION durability: tests/standard_names/test_family_verdicts.py:159 and :186 fail when read_family_verdicts is reduced to one read, as negative-control-tests.log records, and I re-ran the focused suite green at d66b33b0d.\nSCORE fit: 17\nJUSTIFICATION fit: family_consistency.py:1697-1717 parameterises ask_model by response model and :1361-1380 by include_source, following the module's own shape, and no symbol carries a plan label.\nSCORE reuse: 16\nJUSTIFICATION reuse: ask_family_verdicts and render_family_fields now delegate to the existing ask_model and render_family owners, though read_family_verdicts at family_consistency.py:2533 repeats the read-N-and-union loop read_family_with_model already owns at :2264.\nFINDING docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7/paired_area.py:135 blocking: pairs.set_xlim(-0.20, 0.85) clips the template paired-difference interval (high 0.860) and its label annotation at high+0.04 falls outside the axes and is dropped by annotation_clip, so the committed SVG has no +0.75 label for the largest effect and the interval is truncated.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/family-verdicts-reading.py:297 non-blocking: measure-current-stage.log line 1 names revision 0a04ad3a, where measure_sample still calls read_rules, so the named revision reproduces the rule-pass arm rather than the recorded current-stage numbers, which first exist at 7381a4348.\n",
+  "review_run_id": "r-20261203T192612470541-review-of-decision-reading-lifts-sn-quality-s7-d66b33b0d163",
+  "reviewed_base_sha": "0a04ad3a3845c0e7529441421d0e3eef8fd49441",
+  "reviewed_head_sha": "d66b33b0d1638c27ff0a1dbbc06c94cc4cd33d5f",
+  "reviewed_run_id": "r-20261203T165222580206-decision-reading-lifts-sn-quality-s7",
+  "scores": {
+    "durability": 18,
+    "evidence": 14,
+    "fit": 17,
+    "goal_fidelity": 17,
+    "reuse": 16,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T19:41:18.805446+00:00",
+  "total": 100
+}
