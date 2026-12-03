@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<title>Name detection on a blind holdout</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<h1>Name detection on a blind holdout</h1>
+<p>100 live names were drawn at seed 20261206 from 2668 candidates, excluding 481 names that appear in 9 committed hand reads. The packet was written and committed before any reader saw it, and the blind hand read was committed with the packet's digest before any reader verdict existed for these names. Reader: <code>perplexity/pplx-decider-v1.3:free</code>.</p>
+<figure><img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1/operating-points.svg" alt="Recall and specificity on the holdout, out of sample against in sample, with Wilson intervals"><figcaption>Recall and specificity at each arm's fixed threshold, with Wilson 95% intervals. Filled marks are the out-of-sample figures; hollow grey marks are the negative control, the same holdout scored at a threshold fitted on the holdout itself. Dotted grey lines are the targets.</figcaption></figure>
+<h2>Recall and specificity against the targets</h2>
+<table><thead><tr><th>arm</th><th>rules</th><th>threshold</th><th>recall (95% Wilson)</th><th>specificity (95% Wilson)</th><th>targets</th></tr></thead><tbody>
+<tr><td>rules_3_4</td><td>3.4</td><td>0.3071</td><td>16 / 27 = 0.593 [0.407, 0.755]</td><td>62 / 72 = 0.861 [0.763, 0.923]</td><td>recall **MISSED**; specificity **MISSED**</td></tr>
+<tr><td>rules_3_3</td><td>3.3</td><td>0.3049</td><td>16 / 27 = 0.593 [0.407, 0.755]</td><td>67 / 72 = 0.931 [0.848, 0.970]</td><td>recall **MISSED**; specificity **MISSED**</td></tr>
+</tbody></table>
+<h2>Negative control: the same holdout at a threshold fitted on it</h2>
+<p>An in-sample threshold flatters a reader, because it is chosen after seeing the same names. It is reported beside the out-of-sample figure as the optimism the holdout guards against, not as a result.</p>
+<table><thead><tr><th>arm</th><th>in-sample threshold</th><th>recall</th><th>specificity</th></tr></thead><tbody>
+<tr><td>rules_3_4</td><td>0.4692</td><td>15 / 27 = 0.556</td><td>68 / 72 = 0.944</td></tr>
+<tr><td>rules_3_3</td><td>0.2884</td><td>18 / 27 = 0.667</td><td>66 / 72 = 0.917</td></tr>
+</tbody></table>
+<h2>Disagreements</h2>
+<h3>rules_3_4: 21 disagreements</h3>
+<table><thead><tr><th>name</th><th>kind</th><th>hand</th><th>probability</th><th>classification</th><th>evidence</th></tr></thead><tbody>
+<tr><td><code>power_at_divertor_target</code></td><td>false_alarm</td><td>conforms ()</td><td>0.5367</td><td>label</td><td>general all-channel power parent; kind stated by the all-channel definition</td></tr>
+<tr><td><code>trapped_fast_ion_charge_state_torque_density_due_to_collisions</code></td><td>missed_break</td><td>breaks_a_rule (NR-6)</td><td>0.1865</td><td>rule_gap</td><td>angular momentum is transferred TO trapped fast ions BY collisions, but the donating population is not named; NR-6 requires donor and recipient</td></tr>
+<tr><td><code>brightness_of_visible_camera</code></td><td>false_alarm</td><td>conforms ()</td><td>0.8867</td><td>label</td><td>catalogue settled head for photon radiance of a camera; sibling hard_xray_brightness uses it</td></tr>
+<tr><td><code>temperature_of_neutron_detector</code></td><td>false_alarm</td><td>conforms ()</td><td>0.6375</td><td>rule_gap</td><td>thermodynamic temperature stated and no apparent-temperature confusion</td></tr>
+<tr><td><code>neutral_state_momentum_flux_due_to_diamagnetic_drift</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.1560</td><td>rule_gap</td><td>neutral_state is not the settled term internal_state for the neutral quantum state</td></tr>
+<tr><td><code>beta</code></td><td>false_alarm</td><td>conforms ()</td><td>0.3794</td><td>reader_error</td><td>generic parent of the beta family</td></tr>
+<tr><td><code>perpendicular_neutral_state_velocity_due_to_diamagnetic_drift</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.0846</td><td>rule_gap</td><td>neutral_state is not the settled term internal_state</td></tr>
+<tr><td><code>radial_neutral_state_momentum_velocity_due_to_convection</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.0650</td><td>rule_gap</td><td>neutral_state is not the settled term internal_state</td></tr>
+<tr><td><code>coolant_pressure</code></td><td>false_alarm</td><td>conforms ()</td><td>0.3161</td><td>rule_gap</td><td>generic parent over component ports; thermodynamic pressure stated</td></tr>
+<tr><td><code>calibration_factor_of_visible_camera</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.2601</td><td>reader_error</td><td>head quantity is a factor but its unit is a radiance, so head and unit disagree; the same defect corrected on the sibling spectral factor</td></tr>
+<tr><td><code>thermal_ion_torque_density_due_to_collisions</code></td><td>missed_break</td><td>breaks_a_rule (NR-6)</td><td>0.1956</td><td>rule_gap</td><td>recipient named, but the populations that donate angular momentum through collisions are not</td></tr>
+<tr><td><code>poloidal_ion_state_energy_flux</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.0693</td><td>rule_gap</td><td>ion_state is not the settled term ion_charge_state</td></tr>
+<tr><td><code>torque_due_to_neutral_beam_shinethrough</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.1004</td><td>rule_gap</td><td>the name calls an outgoing angular-momentum rate a torque, while the documentation says it is not a torque exerted on the plasma</td></tr>
+<tr><td><code>plasma_power_of_divertor_due_to_recombination</code></td><td>false_alarm</td><td>conforms ()</td><td>0.3715</td><td>reader_error</td><td>plasma-ion channel stated, distinguishing it from the neutral channel</td></tr>
+<tr><td><code>counter_passing_thermal_electron_power_density_due_to_collisions</code></td><td>false_alarm</td><td>conforms ()</td><td>0.6974</td><td>label</td><td>donor (counter-passing nonthermal) and recipient (thermal electrons) both named</td></tr>
+<tr><td><code>implicit_ion_momentum_source_rate</code></td><td>missed_break</td><td>breaks_a_rule (NR-1)</td><td>0.1302</td><td>rule_gap</td><td>the name says source rate, but the quantity is the coefficient in s^-1 that multiplies ion momentum to give the source</td></tr>
+<tr><td><code>vertical_ion_momentum_flux_limiter_coefficient</code></td><td>false_alarm</td><td>conforms ()</td><td>0.3855</td><td>reader_error</td><td>ion momentum flux limiter coefficient fully stated; unit 1</td></tr>
+<tr><td><code>trapped_fast_ion_torque_density_due_to_collisions</code></td><td>missed_break</td><td>breaks_a_rule (NR-6)</td><td>0.2108</td><td>rule_gap</td><td>recipient named, but the background populations that donate the angular momentum are not</td></tr>
+<tr><td><code>volume_averaged_time_derivative_of_electron_density</code></td><td>false_alarm</td><td>conforms ()</td><td>0.4311</td><td>reader_error</td><td>averaged quantity and its time derivative both stated</td></tr>
+<tr><td><code>poloidal_momentum_flux_limiter_coefficient</code></td><td>false_alarm</td><td>conforms ()</td><td>0.3171</td><td>reader_error</td><td>limiter coefficient fully stated; unit 1</td></tr>
+<tr><td><code>ion_state_energy_flux</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.0331</td><td>rule_gap</td><td>ion_state is not the settled term ion_charge_state</td></tr>
+</tbody></table>
+<h3>rules_3_3: 16 disagreements</h3>
+<table><thead><tr><th>name</th><th>kind</th><th>hand</th><th>probability</th><th>classification</th><th>evidence</th></tr></thead><tbody>
+<tr><td><code>power_at_divertor_target</code></td><td>false_alarm</td><td>conforms ()</td><td>0.3552</td><td>label</td><td>general all-channel power parent; kind stated by the all-channel definition</td></tr>
+<tr><td><code>trapped_fast_ion_charge_state_torque_density_due_to_collisions</code></td><td>missed_break</td><td>breaks_a_rule (NR-6)</td><td>0.2516</td><td>rule_gap</td><td>angular momentum is transferred TO trapped fast ions BY collisions, but the donating population is not named; NR-6 requires donor and recipient</td></tr>
+<tr><td><code>brightness_of_visible_camera</code></td><td>false_alarm</td><td>conforms ()</td><td>0.8891</td><td>label</td><td>catalogue settled head for photon radiance of a camera; sibling hard_xray_brightness uses it</td></tr>
+<tr><td><code>temperature_of_neutron_detector</code></td><td>false_alarm</td><td>conforms ()</td><td>0.4741</td><td>rule_gap</td><td>thermodynamic temperature stated and no apparent-temperature confusion</td></tr>
+<tr><td><code>neutral_state_momentum_flux_due_to_diamagnetic_drift</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.1637</td><td>rule_gap</td><td>neutral_state is not the settled term internal_state for the neutral quantum state</td></tr>
+<tr><td><code>perpendicular_neutral_state_velocity_due_to_diamagnetic_drift</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.0732</td><td>rule_gap</td><td>neutral_state is not the settled term internal_state</td></tr>
+<tr><td><code>radial_neutral_state_momentum_velocity_due_to_convection</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.0933</td><td>rule_gap</td><td>neutral_state is not the settled term internal_state</td></tr>
+<tr><td><code>thermal_ion_torque_density_due_to_collisions</code></td><td>missed_break</td><td>breaks_a_rule (NR-6)</td><td>0.2956</td><td>rule_gap</td><td>recipient named, but the populations that donate angular momentum through collisions are not</td></tr>
+<tr><td><code>poloidal_ion_state_energy_flux</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.0766</td><td>rule_gap</td><td>ion_state is not the settled term ion_charge_state</td></tr>
+<tr><td><code>torque_due_to_neutral_beam_shinethrough</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.1457</td><td>rule_gap</td><td>the name calls an outgoing angular-momentum rate a torque, while the documentation says it is not a torque exerted on the plasma</td></tr>
+<tr><td><code>neutral_state_kinetic_energy_density</code></td><td>missed_break</td><td>breaks_a_rule (NR-1 (NR-5))</td><td>0.2474</td><td>rule_gap</td><td>definition is the directed bulk-flow energy only, but the name reads as the total kinetic energy density; it also uses neutral_state for internal_state</td></tr>
+<tr><td><code>counter_passing_thermal_electron_power_density_due_to_collisions</code></td><td>false_alarm</td><td>conforms ()</td><td>0.6950</td><td>label</td><td>donor (counter-passing nonthermal) and recipient (thermal electrons) both named</td></tr>
+<tr><td><code>implicit_ion_momentum_source_rate</code></td><td>missed_break</td><td>breaks_a_rule (NR-1)</td><td>0.0706</td><td>rule_gap</td><td>the name says source rate, but the quantity is the coefficient in s^-1 that multiplies ion momentum to give the source</td></tr>
+<tr><td><code>trapped_fast_ion_torque_density_due_to_collisions</code></td><td>missed_break</td><td>breaks_a_rule (NR-6)</td><td>0.2884</td><td>rule_gap</td><td>recipient named, but the background populations that donate the angular momentum are not</td></tr>
+<tr><td><code>volume_averaged_time_derivative_of_electron_density</code></td><td>false_alarm</td><td>conforms ()</td><td>0.4109</td><td>reader_error</td><td>averaged quantity and its time derivative both stated</td></tr>
+<tr><td><code>ion_state_energy_flux</code></td><td>missed_break</td><td>breaks_a_rule (NR-5)</td><td>0.0420</td><td>rule_gap</td><td>ion_state is not the settled term ion_charge_state</td></tr>
+</tbody></table>
+<p>Spend: USD 0.000000000. Rules inputs: <code>3.4</code> (33356fc02783), <code>3.3</code> (0632c56cfdb5). Packet digest <code>032a26444320757bf2694de0</code>.</p>
+</main></body></html>

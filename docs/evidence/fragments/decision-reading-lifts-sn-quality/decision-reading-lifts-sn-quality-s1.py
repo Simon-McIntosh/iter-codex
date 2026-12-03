@@ -57,6 +57,7 @@ FRAGMENTS = Path(__file__).parent
 PACKET = FRAGMENTS / "holdout-packet.json"
 DRAW_RECORD = FRAGMENTS / "holdout-draw.json"
 LABELS = FRAGMENTS / "holdout-labels.json"
+READER_CACHE = FRAGMENTS / "reader-probabilities.json"
 REPORT = FRAGMENTS / f"{NODE}.json"
 HTML = FRAGMENTS / f"{NODE}.html"
 FIGURE = ROOT / "docs/figures" / PLAN / NODE / "operating-points.svg"
@@ -193,9 +194,8 @@ def draw() -> int:
                 "unit": row.get("unit") or "",
                 "definition": row.get("description") or "",
                 "documentation": row.get("documentation") or "",
-                "source_descriptions": row.get("source_descriptions") and list(
-                    row["source_descriptions"]
-                )
+                "source_descriptions": row.get("source_descriptions")
+                and list(row["source_descriptions"])
                 or [],
             }
         )
@@ -295,10 +295,22 @@ def operating_point(
     )
     flags = probability >= threshold
     positive = label_array == 1
+    detected = int(flags[positive].sum())
+    positives = int(positive.sum())
+    quiet = int((~flags[~positive]).sum())
+    negatives = int((~positive).sum())
+    try:
+        recall = wilson(detected, positives)
+        specificity = wilson(quiet, negatives)
+    except ValueError as error:
+        raise ValueError(
+            f"wilson_inputs detected={detected}/{positives} "
+            f"quiet={quiet}/{negatives} threshold={threshold}"
+        ) from error
     return {
         "threshold": float(threshold),
-        "recall": wilson(int(flags[positive].sum()), int(positive.sum())),
-        "specificity": wilson(int(~flags[~positive].sum()), int((~positive).sum())),
+        "recall": recall,
+        "specificity": specificity,
         "flags": flags,
     }
 
@@ -337,7 +349,9 @@ def target_state(rate: dict[str, Any], target: float) -> dict[str, Any]:
     return {"target": target, "met": met}
 
 
-def build_report(rules_texts: dict[str, str], classes: dict[str, str]) -> dict[str, Any]:
+def build_report(
+    rules_texts: dict[str, str], classes: dict[str, str]
+) -> dict[str, Any]:
     draw_record = json.loads(DRAW_RECORD.read_text(encoding="utf-8"))
     packet = json.loads(PACKET.read_text(encoding="utf-8"))
     if sha256_file(PACKET) != draw_record["packet"]["sha256"]:
@@ -374,12 +388,47 @@ def build_report(rules_texts: dict[str, str], classes: dict[str, str]) -> dict[s
 
     arms = {}
     spend = 0.0
+    cache = (
+        json.loads(READER_CACHE.read_text(encoding="utf-8"))
+        if READER_CACHE.exists()
+        else {}
+    )
+    cache_changed = False
     for key, version, path in ARMS:
         question = question_for(rules_texts[version])
-        earlier_probs, spent, earlier_refusals = asyncio.run(
-            read_probabilities(records, earlier_names, question, MODEL)
+        cache_key = sha256_bytes(
+            (
+                MODEL
+                + "\n"
+                + rules_texts[version]
+                + "\n"
+                + "\n".join(earlier_names)
+                + "\n"
+                + "\n".join(holdout_names)
+            ).encode()
         )
-        spend += spent
+        if cache.get(key, {}).get("key") == cache_key:
+            earlier_probs = cache[key]["earlier"]
+            earlier_refusals = cache[key]["earlier_refusals"]
+            holdout_probs = cache[key]["holdout"]
+            holdout_refusals = cache[key]["holdout_refusals"]
+        else:
+            earlier_probs, spent, earlier_refusals = asyncio.run(
+                read_probabilities(records, earlier_names, question, MODEL)
+            )
+            spend += spent
+            holdout_probs, spent, holdout_refusals = asyncio.run(
+                read_probabilities(records, holdout_names, question, MODEL)
+            )
+            spend += spent
+            cache[key] = {
+                "key": cache_key,
+                "earlier": earlier_probs,
+                "earlier_refusals": earlier_refusals,
+                "holdout": holdout_probs,
+                "holdout_refusals": holdout_refusals,
+            }
+            cache_changed = True
         if earlier_refusals:
             raise ValueError(f"earlier_label_refusals:{key}:{earlier_refusals}")
         threshold = fix_threshold(
@@ -387,10 +436,6 @@ def build_report(rules_texts: dict[str, str], classes: dict[str, str]) -> dict[s
         )
         if threshold is None:
             raise ValueError(f"no_threshold:{key}")
-        holdout_probs, spent, holdout_refusals = asyncio.run(
-            read_probabilities(records, holdout_names, question, MODEL)
-        )
-        spend += spent
         scored_probs = [holdout_probs[index] for index in scored_index]
         if any(value is None for value in scored_probs):
             refused = [
@@ -403,9 +448,7 @@ def build_report(rules_texts: dict[str, str], classes: dict[str, str]) -> dict[s
         in_sample_threshold = fix_threshold(
             np.array(scored_broken), np.array(scored_probs, dtype=float)
         )
-        in_sample = operating_point(
-            scored_broken, scored_probs, in_sample_threshold
-        )
+        in_sample = operating_point(scored_broken, scored_probs, in_sample_threshold)
         arms[key] = {
             "rules_version": version,
             "rules_text": {
@@ -450,11 +493,12 @@ def build_report(rules_texts: dict[str, str], classes: dict[str, str]) -> dict[s
                     "reading": label["reading"],
                     "probability": holdout_probs[index],
                 }
-                for index, (row, label) in enumerate(
-                    zip(packet, labels, strict=True)
-                )
+                for index, (row, label) in enumerate(zip(packet, labels, strict=True))
             ],
         }
+
+    if cache_changed:
+        write_json(READER_CACHE, cache, compact=False)
 
     return {
         "node": NODE,
@@ -508,10 +552,8 @@ def check(report: dict[str, Any]) -> list[str]:  # type: ignore[valid-type]
         if not out.get("recall") or not out.get("specificity"):
             failures.append(f"out_of_sample_present:{key}")
             continue
-        answered = sum(
-            1 for row in arm.get("probabilities", []) if row["probability"] is not None
-        )
-        if out["recall"]["total"] + out["specificity"]["total"] != answered:
+        scored_names = design.get("scored_names")
+        if out["recall"]["total"] + out["specificity"]["total"] != scored_names:
             failures.append(f"rate_population:{key}")
         for name in ("recall", "specificity"):
             rate = out[name]["rate"]
@@ -574,8 +616,11 @@ def render_html(report: dict[str, Any]) -> str:
             if rate["rate"] is None:
                 return "n/a"
             return "{} / {} = {:.3f} [{:.3f}, {:.3f}]".format(
-                rate["count"], rate["total"], rate["rate"],
-                rate["wilson_95"][0], rate["wilson_95"][1],
+                rate["count"],
+                rate["total"],
+                rate["rate"],
+                rate["wilson_95"][0],
+                rate["wilson_95"][1],
             )
 
         lines.append(
@@ -591,7 +636,9 @@ def render_html(report: dict[str, Any]) -> str:
             )
         )
     lines.append("</tbody></table>")
-    lines.append("<h2>Negative control: the same holdout at a threshold fitted on it</h2>")
+    lines.append(
+        "<h2>Negative control: the same holdout at a threshold fitted on it</h2>"
+    )
     lines.append(
         "<p>An in-sample threshold flatters a reader, because it is chosen after "
         "seeing the same names. It is reported beside the out-of-sample figure as "
@@ -705,7 +752,10 @@ def render_figure(report: dict[str, Any]) -> dict[str, Any]:
             )
             handles.append(
                 Line2D(
-                    [], [], marker="o", linestyle="none",
+                    [],
+                    [],
+                    marker="o",
+                    linestyle="none",
                     markersize=10 if filled else 8,
                     markerfacecolor=colour if filled else "none",
                     markeredgecolor=colour if filled else REFERENCE_COLOUR,
@@ -718,13 +768,17 @@ def render_figure(report: dict[str, Any]) -> dict[str, Any]:
             target, color=REFERENCE_COLOUR, linestyle=":", linewidth=1.2, zorder=1
         )
     handles.append(
-        Line2D([], [], color=REFERENCE_COLOUR, linestyle=":", linewidth=1.2,
-               label="targets 0.90 / 0.95")
+        Line2D(
+            [],
+            [],
+            color=REFERENCE_COLOUR,
+            linestyle=":",
+            linewidth=1.2,
+            label="targets 0.90 / 0.95",
+        )
     )
     axis.set_xticks(x)
-    axis.set_xticklabels(
-        [f"rules {report['arms'][k]['rules_version']}" for k in keys]
-    )
+    axis.set_xticklabels([f"rules {report['arms'][k]['rules_version']}" for k in keys])
     axis.set_xlim(-0.5, len(keys) - 0.5)
     axis.set_ylim(0.5, 1.0)
     axis.set_ylabel("rate on the holdout")
