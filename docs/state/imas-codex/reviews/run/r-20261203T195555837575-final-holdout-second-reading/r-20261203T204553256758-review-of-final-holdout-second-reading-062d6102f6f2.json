@@ -1,0 +1,46 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "The reviewed run declares no pytest baseline_suite or after_suite (its manifest carries null for both because it is an evidence node); its gate is second-reading-gate.log (EXIT=0, zero failures) and its negative control is by design red (EXIT=1 naming item 200), so added_failure_count is 0 with no added ids.",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T20:53:34.530Z",
+  "dispatched_at": "2026-12-03T20:46:38Z",
+  "findings": [],
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read commit by commit; reading (334 lines), checker (141 lines), and three rewrites of the 5-line negative-control log, all inside scope.",
+    "done_when": "second-reading-check.py returns OK EXIT=0 on the delivered file and item 200: missing reading row EXIT=1 on the planted copy; both reproduced.",
+    "goal": "second-reading.json lines 5-334 carry one row per packet position; an independent read confirms item numbers 1-325 contiguous, all names match the packet, 90 breaks and 235 conforms.",
+    "manifest": "read; status complete, five commits, literal gate command, gate and negative-control logs named, negative_control_log as a bare path.",
+    "write_paths": "git diff --stat 2d8a4395..062d6102 touches exactly the three declared paths."
+  },
+  "justifications": {
+    "durability": "second-reading-check.py:115-131 reddens on a missing row or reason and its assertions compare the reading against the independent packet and computed totals, so it is a real guard; it bounds coverage and row shape only, and does not assert the reading's rules_version, so a relabelled reading under another rules version would pass.",
+    "evidence": "second-reading-gate.log records the done_when's checker at EXIT=0 and second-reading-negative-control.log records EXIT=1 naming item 200, both reproduced from the delivered and durable planted files; the rules sha256 matches rules-3.6, but the 'no model calls / blind' integrity claim is asserted in the manifest rather than gated by any artefact.",
+    "fit": "second-reading-check.py follows the standalone evidence-script idiom used by docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading.py (module docstring, argparse, stdlib, explicit exit codes) and no added symbol, file name or comment carries a plan, section or ticket label.",
+    "goal_fidelity": "second-reading.json lines 5-334 carry one row per packet position and an independent read confirms item numbers 1-325 are contiguous, all 325 names match reading-packet-second-reader.json, and the counts reconcile to 90 breaks and 235 conforms.",
+    "reuse": "a capability search over iter_codex/standard_names (audits.py, name_reading.py, reader_measurement.py) found no owner that validates hand-label packet coverage, so second-reading-check.py adds the capability rather than duplicating one; reader_measurement.measure scores arms and does not cover this.",
+    "scope_discipline": "git diff --stat 2d8a4395..062d6102 lists exactly the three declared final-holdout paths, and the intermediate log rewrites stay within the one declared log path."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is a 325-row blind second reading of the final holdout; docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/second-reading.json holds item, name, reading, rule_broken and reason for every one of the 325 packet positions (300 distinct names plus 25 unmarked repeats), with 90 breaks_a_rule and 235 conforms stated.\nVERDICT done_when: the done_when's measure is that the checker exits 0 on the delivered file and exits 1 naming the item on a planted copy with one row removed; docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/second-reading-check.py returns \"OK: 325 items; 90 breaks_a_rule; 235 conforms\" EXIT=0 and, against the durable planted copy with item 200 removed, prints \"item 200: missing reading row\" EXIT=1.\nVERDICT write_paths: the manifest declares three final-holdout paths; git diff --stat 2d8a43953624fb0d72249cc2e522aff083bc4781..062d6102f6f22bb0618a37f15d6e1211ebceb289 touches exactly second-reading.json, second-reading-check.py and second-reading-negative-control.log and nothing else.\nVERDICT manifest: read; it states status complete, lists commits f49663df6 15e872b5a e48acf5d7 ad7de7db5 062d6102f, records the literal gate command, names second-reading-gate.log and second-reading-negative-control.log as logs, and files negative_control_log as the bare path.\nVERDICT diff: read commit by commit; f49663df6 adds the 334-line reading, 15e872b5a adds the 141-line checker, and e48acf5d7, ad7de7db5 and 062d6102f rewrite the 5-line negative-control log, every commit inside the three declared paths.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: second-reading.json lines 5-334 carry one row per packet position and an independent read confirms item numbers 1-325 are contiguous, all 325 names match reading-packet-second-reader.json, and the counts reconcile to 90 breaks and 235 conforms.\nSCORE evidence: 18\nJUSTIFICATION evidence: second-reading-gate.log records the done_when's checker at EXIT=0 and second-reading-negative-control.log records EXIT=1 naming item 200, both reproduced from the delivered and durable planted files; the rules sha256 matches rules-3.6, but the \"no model calls / blind\" integrity claim is asserted in the manifest rather than gated by any artefact.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat 2d8a4395..062d6102 lists exactly the three declared final-holdout paths, and the intermediate log rewrites stay within the one declared log path.\nSCORE durability: 18\nJUSTIFICATION durability: second-reading-check.py:115-131 reddens on a missing row or reason and its assertions compare the reading against the independent packet and computed totals, so it is a real guard; it bounds coverage and row shape only, and does not assert the reading's rules_version, so a relabelled reading under another rules version would pass.\nSCORE fit: 19\nJUSTIFICATION fit: second-reading-check.py follows the standalone evidence-script idiom used by docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading.py (module docstring, argparse, stdlib, explicit exit codes) and no added symbol, file name or comment carries a plan, section or ticket label.\nSCORE reuse: 20\nJUSTIFICATION reuse: a capability search over iter_codex/standard_names (audits.py, name_reading.py, reader_measurement.py) found no owner that validates hand-label packet coverage, so second-reading-check.py adds the capability rather than duplicating one; reader_measurement.measure scores arms and does not cover this.\n",
+  "review_run_id": "r-20261203T204553256758-review-of-final-holdout-second-reading-062d6102f6f2",
+  "reviewed_base_sha": "2d8a43953624fb0d72249cc2e522aff083bc4781",
+  "reviewed_head_sha": "062d6102f6f22bb0618a37f15d6e1211ebceb289",
+  "reviewed_run_id": "r-20261203T195555837575-final-holdout-second-reading",
+  "scores": {
+    "durability": 18,
+    "evidence": 18,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T20:51:58.221747+00:00",
+  "total": 114
+}
