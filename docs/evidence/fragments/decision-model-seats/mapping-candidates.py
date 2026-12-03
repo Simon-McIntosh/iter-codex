@@ -280,14 +280,35 @@ def paired_difference(rows, predictions, incumbent, shortlists, label_key):
 
 
 async def measure_arm(key, model, requests, run_dir, base, total_spent):
-    from iter_codex.discovery.base import judgment
+    from iter_codex.discovery.base import judgment, llm as transport
     from iter_codex.discovery.base.llm import DecisionsValidationError
 
     original = judgment.acall_decisions
+    original_post = transport._apost_decisions
     calls = []
     predictions = {}
     fatal = False
     current_sid = ""
+
+    async def receipt(headers, body, timeout):
+        response = await original_post(headers, body, timeout)
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = {"unreadable_body": response.text[:2000]}
+        with (run_dir / "http-receipts.jsonl").open("a") as stream:
+            stream.write(
+                json.dumps(
+                    {
+                        "arm": key,
+                        "source": current_sid,
+                        "status_code": response.status_code,
+                        "payload": payload,
+                    }
+                )
+                + "\n"
+            )
+        return response
 
     async def timed(model_id, state, questions, **kwargs):
         nonlocal fatal
@@ -343,6 +364,7 @@ async def measure_arm(key, model, requests, run_dir, base, total_spent):
                 stream.write(json.dumps({"arm": key, **record}) + "\n")
 
     judgment.acall_decisions = timed
+    transport._apost_decisions = receipt
     try:
         for sid, request in requests.items():
             current_sid = sid
@@ -373,6 +395,7 @@ async def measure_arm(key, model, requests, run_dir, base, total_spent):
             )
     finally:
         judgment.acall_decisions = original
+        transport._apost_decisions = original_post
     stats = base._arm_stats(
         calls, sum(value is not None for value in predictions.values())
     )
