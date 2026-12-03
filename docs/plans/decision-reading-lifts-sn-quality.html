@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="plan">
+<meta name="plan-slug" content="decision-reading-lifts-sn-quality">
+<meta name="plan-title" content="Decision Reading Lifts SN Quality">
+<meta name="plan-summary" content="Read names, descriptions, units, families, links and style with measured decision readers, and carry them into the pipeline.">
+<meta name="plan-status" content="active">
+<meta name="plan-roi" content="high">
+<meta name="plan-effort-hours" content="65.0">
+<meta name="plan-capability-version" content="1.0">
+<meta name="plan-capability-class" content="orchestrator">
+<meta name="plan-capability-reasoning" content="deep">
+<meta name="plan-capability-verification" content="strict">
+<meta name="plan-capability-risk" content="elevated">
+<meta name="plan-owner" content="Simon McIntosh">
+<meta name="plan-sprint" content="S20">
+<meta name="plan-tags" content="standard-names">
+<meta name="plan-informs" content="names-follow-the-rules">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;implementable&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;decision-reading-lifts-sn-quality#s1&quot;],&quot;s4&quot;:[&quot;decision-reading-lifts-sn-quality#s2&quot;,&quot;decision-reading-lifts-sn-quality#s3&quot;],&quot;s5&quot;:[&quot;decision-reading-lifts-sn-quality#s2&quot;]}">
+<title>Decision Reading Lifts SN Quality | imas-codex</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/dashboard.css">
+<meta name="plan-version" content="1">
+<meta name="plan-modified" content="2026-12-03">
+</head>
+<body>
+<main class="plan-doc">
+
+<p>Lead direction, 2026-12-03: reading names against the rules with a decision model is a real quality driver for the catalog. The goal is to drive the reader's recall and specificity as high as measurement allows. Progress is checked on names and on descriptions. The reader and its practices go into the rest of the standard-names pipeline, reused, or copied with modification where a stage differs. The work is autonomous and cost-managed. Decision models cost cents per thousand names, so the binding cost is hand-reading time.</p>
+
+<p>What the measurement so far establishes is recorded in <code>docs/evidence/fragments/names-follow-the-rules/</code>:</p>
+<ul>
+<li><code>decision-model-bakeoff.json</code></li>
+<li><code>name-reading-question-shape.json</code></li>
+<li><code>name-reading-round-two.json</code></li>
+<li><code>round-three/</code></li>
+</ul>
+<p>Read on 292 hand-labelled names, it shows:</p>
+<ul>
+<li>One question carrying the whole rule set, on <code>perplexity/pplx-decider-v1.2</code>, reaches a detection-curve area of 0.955. Out of sample, it finds about 81% of broken names at about 6% false alarms. The local reader finds about 64%.</li>
+<li>Per-rule questions, worked examples, sibling context and trimmed state each lost 0.07 to 0.17 in area.</li>
+<li>Rule gaps found from misses, then ruled into the rules, lift the hard cases.</li>
+<li>Rule examples must never quote evaluated names.</li>
+<li>Labels come only from blind hand reads, with decoys measuring the reader's own stability.</li>
+</ul>
+
+<h2 id="s1">Name detection is measured on a holdout no reader or rule has seen</h2>
+<section data-reckon="section" data-id="s1" data-effort-hours="10.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p>Rounds of rule repair and label correction continue while they raise detection or specificity on the corrected labels. Each round is measured in the three seed rotations. Each round's rule changes are recorded on this plan, and none quotes an evaluated name.</p>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>A holdout of 100 live names is drawn at seed 20261206, excluding every name in an earlier hand read. It is read blind by the coordinating session before any reader verdict on it is computed. The reading is committed with the holdout's digest.</li>
+<li>The adopted reader, at the latest rules version, is scored on that holdout, with the threshold fixed on the earlier labelled names. The record gives:
+<ul>
+<li>detection of broken names (recall);</li>
+<li>conforming names left unflagged (specificity);</li>
+<li>Wilson 95% intervals for both;</li>
+<li>every disagreement listed with its evidence.</li>
+</ul></li>
+<li>The record states recall and specificity against targets of 0.90 and 0.95. A target missed is recorded as measured, with the disagreements classified as label, rule gap or reader error.</li>
+<li>Negative control: the holdout scored with the threshold fitted on the holdout itself is reported beside it, as the in-sample figure the holdout guards against.</li>
+</ul>
+
+<h2 id="s2">The catalog is read with the adopted reader, and repair reads from it</h2>
+<section data-reckon="section" data-id="s2" data-effort-hours="6.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>The name-reading stage that names-follow-the-rules repair reads from uses the reader and threshold §1 adopted. Its seat is configured in <code>pyproject.toml</code>, and the rules version is stamped on every verdict.</li>
+<li>Every live name is read once. The record gives counts by rule and by physics domain, and every break with its evidence.</li>
+<li>Spend is recorded against a ceiling of USD 5.</li>
+<li>The stage's tests pass, and <code>tests/standard_names</code> adds no failure against base on <code>all_debug</code>.</li>
+<li>Negative control: a reading at a rules version older than the adopted one is refused by the stage, and a test names the refusal.</li>
+</ul>
+
+<h2 id="s3">Descriptions are read against name, unit and sources with a measured reader</h2>
+<section data-reckon="section" data-id="s3" data-effort-hours="10.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p>A description is defective when it contradicts the name, unit or sources, states a different quantity, or leaves out what the quantity needs to be identified.</p>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>A labelled set of at least 200 descriptions is drawn from committed labels where they exist, and from a blind hand read where they do not. Each label's provenance is recorded, and no label is produced by a reader under test.</li>
+<li>At least four decision models are scored on it, each answering one question with the description rules, in three seed rotations. The record gives detection-curve area with a bootstrap interval, out-of-sample recall and specificity with Wilson intervals, and spend.</li>
+<li>Every live description is read with the best reader, and counts are recorded by defect kind.</li>
+<li>Negative control: descriptions swapped between names must score clearly worse than true pairs for every model. The separation is reported per model.</li>
+</ul>
+
+<h2 id="s4">The stages that make and judge names use the measured reader</h2>
+<section data-reckon="section" data-id="s4" data-effort-hours="10.0" data-capability-version="1.0" data-capability-class="orchestrator" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links=""></section>
+<p>The judgment points to change, and the order, come from the ranked inventory at <a href="/imas-codex/research/sn-quality-decision-reading-inventory">sn-quality-decision-reading-inventory</a>.</p>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>Each judgment point the inventory ranks first or second is measured on its own labelled set in two forms: its current form, and with the measured reader asked as one whole-rule question. It is changed only where the paired difference's 95% interval excludes zero in the reader's favour. Each decision is recorded with its figures.</li>
+<li>For a changed point, a held-out batch of at least 50 newly composed names is read by §2's reader. Its break rate is compared with the same batch composed before the change, with a paired interval.</li>
+<li><code>tests/standard_names</code> adds no failure against base on <code>all_debug</code>.</li>
+<li>Negative control: for every changed point, its form before the change is replayed on the same set. It must reproduce its previously recorded figure within its interval before any comparison is scored.</li>
+</ul>
+
+<h2 id="s5">Catalog quality is tracked by rule version</h2>
+<section data-reckon="section" data-id="s5" data-effort-hours="4.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="low" data-status="implementable" data-links=""></section>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>One evidence record gives a row per catalog reading: date, rules version, reader, threshold, live names read, breaks by rule and descriptions defective by kind. Each reading by §2 or §3 appends a row.</li>
+<li>A figure plots break rates against reading date.</li>
+<li>Negative control: the record's check exits non-zero, naming the check, on a planted row whose rules version is absent from the rules file's history.</li>
+</ul>
+
+<h2 id="s6">Units agree with the quantity each name states</h2>
+<section data-reckon="section" data-id="s6" data-effort-hours="6.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p>A unit is defective when it is not the SI unit of the quantity that the name and definition state. Examples are a factor carrying <code>m</code>, a magnetization in <code>A.m^-2</code>, a count in <code>count.s^-1</code>, and a flux whose unit has no area. Rules 3.4 already make such a name break NR-5. This section finds every one and measures the finder.</p>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>A labelled set of at least 150 name and unit pairs is built from committed labels and a blind hand read, with each label's provenance recorded.</li>
+<li>The best checker is chosen by measurement, from a deterministic dimensional check derived from the name's head quantity, a decision reader and the two combined. The record gives recall and specificity out of sample, with Wilson intervals.</li>
+<li>Every live name is checked, and each defective unit is listed with the quantity's expected unit.</li>
+<li>Negative control: units swapped between names of different dimension are flagged at a recall of at least 0.95.</li>
+</ul>
+
+<h2 id="s7">A family's names and descriptions share one template</h2>
+<section data-reckon="section" data-id="s7" data-effort-hours="8.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p>Lead standard (feedback 2026-11): quality is catalog consistency, meaning one definition template and one grouping per family. Members of a family spell the shared quantity the same way and describe it in the same form. An example of two forms that should be one is <code>electron_particle_convection_velocity</code> beside <code>thermal_ion_charge_state_energy_velocity_due_to_convection</code>.</p>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>A labelled set of at least 60 families is read blind: whether the family is correctly grouped, and whether its members share one spelling pattern and one description template. Provenance is recorded.</li>
+<li>The family-consistency stage is measured on it in its current form, and with a decision reader asked one question over the whole family. The form with the higher paired score is adopted. Recall and specificity of inconsistency are recorded out of sample.</li>
+<li>Every family is read with the adopted form, and every inconsistent family is listed with its outlying members.</li>
+<li>Negative control: a planted family with one member's description rewritten in another family's template is flagged.</li>
+</ul>
+
+<h2 id="s8">Descriptions link the names they mention, and every link resolves</h2>
+<section data-reckon="section" data-id="s8" data-effort-hours="5.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>Every <code>name:</code> link in live documentation is resolved against the graph. Dangling links are counted and listed.</li>
+<li>Each live description is read for names of other catalog quantities it mentions without linking. A decision reader chooses from candidates found in code, and recall and precision are measured on a blind-labelled set of at least 100 descriptions.</li>
+<li>The counts of dangling and missing links are recorded per domain.</li>
+<li>Negative control: a description with a planted mention of a live name and no link is found, and a planted link to a retired name is reported dangling.</li>
+</ul>
+
+<h2 id="s9">Descriptions follow one house style</h2>
+<section data-reckon="section" data-id="s9" data-effort-hours="6.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<p>The house style is the one the <code>sn-house-style</code> evidence records. The definition's first sentence states the quantity. Specification follows: where, how, and the convention. Phrasing for the same construction is uniform, and the text is free of meta-language.</p>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>The house-style rules are stated in one versioned file that the docs stage and the reader both load.</li>
+<li>A labelled set of at least 150 descriptions is read blind for style conformance. A decision reader asked one question with the style rules is measured on it, with recall and specificity out of sample.</li>
+<li>Every live description is read, and the non-conforming ones are counted by style rule.</li>
+<li>Negative control: a conforming description rewritten to open with meta-language ("This quantity represents …") is flagged.</li>
+</ul>
+
+<section data-reckon="followups" id="followups" class="r-followups">
+<h2><span class="sec">§</span> Followups</h2>
+<article class="r-fu" data-id="f-drlq-001" data-status="open" data-capability-version="1.0" data-capability-class="general" data-written-by="reckon-create" data-written-at="2026-12-03" data-recommends-skill="" data-resolved-at="" data-resolved-by="">
+    <h4 class="r-fu-title">Measure, adopt and spread the decision reader</h4>
+    <div class="r-fu-body"><p>§1, §3, §6, §7, §8 and §9 build in parallel. §2 follows §1. §4 follows §2 and §3. §5 follows §2.</p></div>
+    <pre class="r-fu-prompt">/reckon-build decision-reading-lifts-sn-quality</pre>
+    </article>
+</section>
+
+<section data-reckon="comments" id="comments" class="r-comments">
+</section>
+
+</main>
+</body>
+</html>
