@@ -25,7 +25,7 @@
 <title>Names Follow The Rules | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="58">
+<meta name="plan-version" content="59">
 <meta name="plan-modified" content="2026-12-03">
 <meta name="plan-informs" content="sn-case-file-generation">
 </head>
@@ -137,6 +137,9 @@
 </div>
 <div class="r-comment" data-section="_top" data-id="c-s5-outcome" data-who="reckon-build" data-when="2026-12-03T05:30:00Z">
     <div class="r-comment-body"><p>§5 landed from reviewed head <code>17bf8b097</code> (independent review 92, no blocking finding). At rules 3.3 the model reader reads all 3,149 live names against their definitions: 2,579 conform, 558 break a rule, and 12 are edge cases. Against a fresh blind hand read at seed 20261204 it agrees on 85 of 100 (Wilson 95% interval 0.77 to 0.91). That is below the bar of 90 after the one further round the lead allowed, so it is recorded as measured, and §3 repairs from the string and model breaks together with a per-name read, as the lead ruled on 2026-12-03. The suite adds no failure: base 9,084 tests and head 9,123, one failure shared by both arms. Open, non-blocking: the reader accepts an edge-case verdict with no stated reason, so 12 names leave repair that way; §3's per-name read covers them.</p></div>
+</div>
+<div class="r-comment" data-section="_top" data-id="c-rulings-2026-12-03" data-who="lead" data-when="2026-12-03T13:25:00Z">
+    <div class="r-comment-body"><p>Lead rulings of 2026-12-03 on three gaps in the rules text, which the decision-model measurement found behind five of the eight names the reader misses:</p><ul><li><strong>NR-7, the inverse.</strong> One name must not denote distinct quantities. A bare name whose sources measure different things breaks it. Example: <code>radius</code> (a polarizer aperture radius and an arc's curvature radius).</li><li><strong>NR-5, unit and direction.</strong> A name's head quantity must agree with its unit and with the direction its definition gives:<ul><li>a quantity with unit 1 is named as normalised (<code>pressure_bessel_1</code>, <code>perturbed_gyrocenter_pressure_bessel_0</code>);</li><li>a flux is per area and a rate is not (<code>neutral_particle_flux_at_wall_due_to_pumping</code>, unit s<sup>-1</sup>);</li><li>a loss is not a source (<code>total_particle_source_rate_due_to_neutral_beam_shinethrough</code>).</li></ul></li><li><strong>NR-1, the kind of power.</strong> When a definition names one kind of power (absorbed, radiated, ohmic, wave), the name says it. A bare <code>power</code> breaks NR-1 when its definition is narrower. Example: <code>thermal_ion_power_at_inside_flux_surface</code>, defined as absorbed wave power.</li></ul><p>These go into the rules file at version 3.4. Repair applies them, and detection is re-measured against them.</p></div>
 </div>
 <div class="r-comment" data-section="s1" data-id="c-run-r-20261129T161917545697-review-of-nftr-rules-file-9bb5ecfe6878" data-who="reckon-build" data-when="2026-11-29T16:27:06.361Z">
     <div class="r-comment-body"><p>Review of nftr-rules-file (base b21f5decd1457e816be877511e8762944b6dc611, head 9bb5ecfe687884435b44cbf3b58c6fb128529157): all seven rules carried verbatim, each with an incumbent example, prompts render from one file, removal guard fires (EXIT=1, 5 FAILED), tests/standard_names adds 0 failures against base; scores goal 17, evidence 17, scope 14, durability 14, fit 18, reuse 18, three non-blocking findings.</p></div>
