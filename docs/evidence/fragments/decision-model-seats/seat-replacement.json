@@ -1,0 +1,899 @@
+{
+ "status": "measured",
+ "arms": [
+  {
+   "name": "jev-1.14",
+   "model": "typesafe/jev-1.14"
+  },
+  {
+   "name": "pplx-decider-v1.3",
+   "model": "perplexity/pplx-decider-v1.3:free"
+  },
+  {
+   "name": "pplx-decider-v1.2",
+   "model": "perplexity/pplx-decider-v1.2"
+  },
+  {
+   "name": "drex-max",
+   "model": "nace-ai/drex-max"
+  },
+  {
+   "name": "microsoft-decision-1.1",
+   "model": "microsoft/microsoft-decision-1.1"
+  }
+ ],
+ "seats": [
+  {
+   "seat": "discovery-relevance",
+   "labelled_set": {
+    "name": "JT-60SA widened path labels",
+    "path": "docs/evidence/fragments/discovery-judgments-through-jev/labelled-paths-widened.json",
+    "state_source": "docs/evidence/fragments/discovery-judgments-through-jev/labelled-paths.json",
+    "rows": 158,
+    "replayed_rows": 136,
+    "rows_without_recorded_state": 22,
+    "measure": "facet gate AUC against the path label",
+    "recorded_jev": {
+     "point": 0.8067325800376649,
+     "lower": 0.6892592652376034,
+     "upper": 0.9057046650717703,
+     "level": 0.95,
+     "n_resamples": 1000,
+     "seed": 123
+    },
+    "state_builder": "build_path_judgment_state (discovery/paths/scorer.py)",
+    "question_builder": "build_path_judgment_questions (discovery/paths/scorer.py)"
+   },
+   "arms": {
+    "jev-1.14": {
+     "model": "typesafe/jev-1.14",
+     "measure": {
+      "name": "facet gate AUC against the path label",
+      "auc": {
+       "point": 0.7991996233521657,
+       "lower": 0.6674206068804005,
+       "upper": 0.9063252411856947,
+       "level": 0.95,
+       "n_resamples": 1000,
+       "seed": 123
+      },
+      "n": 136,
+      "incomplete_answers": 0
+     },
+     "calls": 136,
+     "scored": 136,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.01878702,
+     "median_latency_s": 0.3851,
+     "p90_latency_s": 0.5158
+    },
+    "pplx-decider-v1.3": {
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "measure": {
+      "name": "facet gate AUC against the path label",
+      "auc": {
+       "point": 0.7702448210922788,
+       "lower": 0.6697936210131332,
+       "upper": 0.8607288688509198,
+       "level": 0.95,
+       "n_resamples": 1000,
+       "seed": 123
+      },
+      "n": 136,
+      "incomplete_answers": 0
+     },
+     "calls": 136,
+     "scored": 136,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.0,
+     "median_latency_s": 0.5458,
+     "p90_latency_s": 0.6379
+    },
+    "pplx-decider-v1.2": {
+     "model": "perplexity/pplx-decider-v1.2",
+     "measure": {
+      "name": "facet gate AUC against the path label",
+      "auc": {
+       "point": 0.8451035781544256,
+       "lower": 0.7583250941619586,
+       "upper": 0.9127817496333152,
+       "level": 0.95,
+       "n_resamples": 1000,
+       "seed": 123
+      },
+      "n": 136,
+      "incomplete_answers": 0
+     },
+     "calls": 136,
+     "scored": 136,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.00720156,
+     "median_latency_s": 0.5569,
+     "p90_latency_s": 0.66
+    },
+    "drex-max": {
+     "model": "nace-ai/drex-max",
+     "measure": {
+      "name": "facet gate AUC against the path label",
+      "auc": {
+       "point": 0.7344632768361582,
+       "lower": 0.643541021472662,
+       "upper": 0.8211525682471266,
+       "level": 0.95,
+       "n_resamples": 1000,
+       "seed": 123
+      },
+      "n": 136,
+      "incomplete_answers": 0
+     },
+     "calls": 136,
+     "scored": 136,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.0270882,
+     "median_latency_s": 1.0306,
+     "p90_latency_s": 1.3183
+    },
+    "microsoft-decision-1.1": {
+     "model": "microsoft/microsoft-decision-1.1",
+     "measure": {
+      "name": "facet gate AUC against the path label",
+      "auc": {
+       "point": 0.8036723163841809,
+       "lower": 0.6838523065476191,
+       "upper": 0.9008702233076706,
+       "level": 0.95,
+       "n_resamples": 1000,
+       "seed": 123
+      },
+      "n": 136,
+      "incomplete_answers": 0
+     },
+     "calls": 136,
+     "scored": 136,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.01668446,
+     "median_latency_s": 0.4485,
+     "p90_latency_s": 0.8768
+    }
+   },
+   "control": {
+    "split": null,
+    "replay": 0.7991996233521657,
+    "recorded": {
+     "point": 0.8067325800376649,
+     "lower": 0.6892592652376034,
+     "upper": 0.9057046650717703,
+     "level": 0.95,
+     "n_resamples": 1000,
+     "seed": 123
+    },
+    "passes": true,
+    "detail": "replay 0.7992 against recorded [0.6893, 0.9057]"
+   }
+  },
+  {
+   "seat": "sn-judge",
+   "labelled_set": {
+    "name": "Golden A name defensibility labels (validation split)",
+    "path": "docs/evidence/fragments/sn-judgment-evaluation/golden-name-acceptable.json",
+    "recorded_path": "docs/evidence/fragments/sn-review-through-jev/srtj-name-review-measure-results.json",
+    "rows": 737,
+    "replayed_rows": 338,
+    "measure": "review score AUC against the defensibility label",
+    "recorded_jev": {
+     "point": 0.5602351003294399,
+     "lower": 0.505123674443336,
+     "upper": 0.6159924762418687,
+     "level": 0.95,
+     "n_resamples": 1000,
+     "seed": 123
+    },
+    "state_builder": "build_name_state (standard_names/review/jev_review.py)",
+    "question_builder": "name_question_table (standard_names/review/jev_review.py)",
+    "sibling_order": "reranked once with the recorded arm's model and reused by every arm, so all arms read identical states",
+    "shared_state_preparation": {
+     "calls": 1387,
+     "spend_usd": 0.02830031,
+     "refusals": 0,
+     "malformed": 0
+    }
+   },
+   "arms": {
+    "jev-1.14": {
+     "model": "typesafe/jev-1.14",
+     "measure": {
+      "name": "review score AUC against the defensibility label",
+      "auc": {
+       "point": 0.6255989817310572,
+       "lower": 0.5571164229395512,
+       "upper": 0.693069449052323,
+       "level": 0.95,
+       "n_resamples": 1000,
+       "seed": 123
+      },
+      "n": 338,
+      "incomplete_answers": 0
+     },
+     "calls": 338,
+     "scored": 338,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.05524924,
+     "median_latency_s": 0.3905,
+     "p90_latency_s": 0.4751
+    },
+    "pplx-decider-v1.3": {
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "measure": {
+      "name": "review score AUC against the defensibility label",
+      "auc": {
+       "point": 0.6524782869122492,
+       "lower": 0.5892077963398803,
+       "upper": 0.713660636947253,
+       "level": 0.95,
+       "n_resamples": 1000,
+       "seed": 123
+      },
+      "n": 338,
+      "incomplete_answers": 0
+     },
+     "calls": 338,
+     "scored": 338,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.0,
+     "median_latency_s": 0.6014,
+     "p90_latency_s": 0.6995
+    },
+    "pplx-decider-v1.2": {
+     "model": "perplexity/pplx-decider-v1.2",
+     "measure": {
+      "name": "review score AUC against the defensibility label",
+      "auc": {
+       "point": 0.6765873015873015,
+       "lower": 0.6076851044772806,
+       "upper": 0.73735284799794,
+       "level": 0.95,
+       "n_resamples": 1000,
+       "seed": 123
+      },
+      "n": 338,
+      "incomplete_answers": 0
+     },
+     "calls": 338,
+     "scored": 338,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.02315212,
+     "median_latency_s": 0.5603,
+     "p90_latency_s": 0.6529
+    },
+    "drex-max": {
+     "model": "nace-ai/drex-max",
+     "measure": {
+      "name": "review score AUC against the defensibility label",
+      "auc": {
+       "point": null,
+       "lower": null,
+       "upper": null,
+       "level": 0.95,
+       "n_resamples": 0,
+       "seed": 123
+      },
+      "n": 0,
+      "incomplete_answers": 338
+     },
+     "calls": 338,
+     "scored": 0,
+     "refusals": 338,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [
+      "decisions endpoint returned HTTP 422: {\"error\":{\"message\":\"HTTP 422: {\\\"detail\\\":\\\"questions must be an object of 1..16 questions\\\"}\",\"code\""
+     ],
+     "spend_usd": 0.0,
+     "median_latency_s": null,
+     "p90_latency_s": null
+    },
+    "microsoft-decision-1.1": {
+     "model": "microsoft/microsoft-decision-1.1",
+     "measure": {
+      "name": "review score AUC against the defensibility label",
+      "auc": {
+       "point": 0.6624737945492662,
+       "lower": 0.5969845802886237,
+       "upper": 0.7328945867823152,
+       "level": 0.95,
+       "n_resamples": 1000,
+       "seed": 123
+      },
+      "n": 338,
+      "incomplete_answers": 0
+     },
+     "calls": 338,
+     "scored": 338,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.0576009,
+     "median_latency_s": 0.502,
+     "p90_latency_s": 0.8626
+    }
+   },
+   "control": {
+    "split": null,
+    "replay": 0.6255989817310572,
+    "recorded": {
+     "point": 0.5602351003294399,
+     "lower": 0.505123674443336,
+     "upper": 0.6159924762418687,
+     "level": 0.95,
+     "n_resamples": 1000,
+     "seed": 123
+    },
+    "passes": false,
+    "detail": "replay 0.6256 against recorded [0.5051, 0.6160]"
+   }
+  },
+  {
+   "seat": "sn-domain-tree",
+   "labelled_set": {
+    "name": "DD path labels from the 147 named owners",
+    "path": "docs/evidence/fragments/sn-catalog-grouping/scg-domain-path-measure-results.json",
+    "rows": 201,
+    "replayed_rows": 201,
+    "measure": "path-level domain accuracy",
+    "recorded_jev": {
+     "point": 0.641791,
+     "lower": 0.573418,
+     "upper": 0.704846,
+     "level": 0.95,
+     "total": 201,
+     "hits": 129
+    },
+    "recorded_jev_validation": {
+     "point": 0.654321,
+     "lower": 0.545894,
+     "upper": 0.748774,
+     "level": 0.95,
+     "total": 81,
+     "hits": 53
+    },
+    "recorded_per_split": {
+     "calibration": {
+      "chat": {
+       "accuracy": 0.7125,
+       "correct": 57,
+       "total": 80
+      },
+      "paths": 80,
+      "tree": {
+       "accuracy": 0.7,
+       "correct": 56,
+       "total": 80
+      }
+     },
+     "reference": {
+      "chat": {
+       "accuracy": 0.5,
+       "correct": 20,
+       "total": 40
+      },
+      "paths": 40,
+      "tree": {
+       "accuracy": 0.5,
+       "correct": 20,
+       "total": 40
+      }
+     },
+     "validation": {
+      "chat": {
+       "accuracy": 0.716,
+       "correct": 58,
+       "total": 81
+      },
+      "paths": 81,
+      "tree": {
+       "accuracy": 0.6543,
+       "correct": 53,
+       "total": 81
+      }
+     }
+    },
+    "state_builder": "gather_classification_context (graph/dd_domain_classifier.py)",
+    "question_builder": "build_category_question / build_domain_question (graph/dd_domain_classifier.py)"
+   },
+   "arms": {
+    "jev-1.14": {
+     "model": "typesafe/jev-1.14",
+     "measure": {
+      "name": "path-level domain accuracy",
+      "accuracy": {
+       "point": 0.532338,
+       "lower": 0.463401,
+       "upper": 0.600063,
+       "level": 0.95,
+       "total": 201,
+       "hits": 107
+      },
+      "per_split": {
+       "calibration": {
+        "point": 0.5375,
+        "lower": 0.429044,
+        "upper": 0.64252,
+        "level": 0.95,
+        "total": 80,
+        "hits": 43
+       },
+       "reference": {
+        "point": 0.325,
+        "lower": 0.200845,
+        "upper": 0.479823,
+        "level": 0.95,
+        "total": 40,
+        "hits": 13
+       },
+       "validation": {
+        "point": 0.62963,
+        "lower": 0.520837,
+        "upper": 0.726683,
+        "level": 0.95,
+        "total": 81,
+        "hits": 51
+       }
+      },
+      "n": 201,
+      "incomplete_answers": 0
+     },
+     "calls": 418,
+     "scored": 201,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.03267524,
+     "median_latency_s": 0.3702,
+     "p90_latency_s": 0.443
+    },
+    "pplx-decider-v1.3": {
+     "model": "perplexity/pplx-decider-v1.3:free",
+     "measure": {
+      "name": "path-level domain accuracy",
+      "accuracy": {
+       "point": 0.512438,
+       "lower": 0.443754,
+       "upper": 0.580655,
+       "level": 0.95,
+       "total": 201,
+       "hits": 103
+      },
+      "per_split": {
+       "calibration": {
+        "point": 0.5125,
+        "lower": 0.404933,
+        "upper": 0.618921,
+        "level": 0.95,
+        "total": 80,
+        "hits": 41
+       },
+       "reference": {
+        "point": 0.225,
+        "lower": 0.123161,
+        "upper": 0.375031,
+        "level": 0.95,
+        "total": 40,
+        "hits": 9
+       },
+       "validation": {
+        "point": 0.654321,
+        "lower": 0.545894,
+        "upper": 0.748774,
+        "level": 0.95,
+        "total": 81,
+        "hits": 53
+       }
+      },
+      "n": 201,
+      "incomplete_answers": 0
+     },
+     "calls": 421,
+     "scored": 201,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.0,
+     "median_latency_s": 0.4903,
+     "p90_latency_s": 0.5839
+    },
+    "pplx-decider-v1.2": {
+     "model": "perplexity/pplx-decider-v1.2",
+     "measure": {
+      "name": "path-level domain accuracy",
+      "accuracy": {
+       "point": 0.507463,
+       "lower": 0.438859,
+       "upper": 0.575787,
+       "level": 0.95,
+       "total": 201,
+       "hits": 102
+      },
+      "per_split": {
+       "calibration": {
+        "point": 0.5,
+        "lower": 0.392974,
+        "upper": 0.607026,
+        "level": 0.95,
+        "total": 80,
+        "hits": 40
+       },
+       "reference": {
+        "point": 0.25,
+        "lower": 0.141871,
+        "upper": 0.40194,
+        "level": 0.95,
+        "total": 40,
+        "hits": 10
+       },
+       "validation": {
+        "point": 0.641975,
+        "lower": 0.533331,
+        "upper": 0.737763,
+        "level": 0.95,
+        "total": 81,
+        "hits": 52
+       }
+      },
+      "n": 201,
+      "incomplete_answers": 0
+     },
+     "calls": 420,
+     "scored": 201,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.01211514,
+     "median_latency_s": 0.4759,
+     "p90_latency_s": 0.5852
+    },
+    "drex-max": {
+     "model": "nace-ai/drex-max",
+     "measure": {
+      "name": "path-level domain accuracy",
+      "accuracy": {
+       "point": 0.492537,
+       "lower": 0.424213,
+       "upper": 0.561141,
+       "level": 0.95,
+       "total": 201,
+       "hits": 99
+      },
+      "per_split": {
+       "calibration": {
+        "point": 0.4625,
+        "lower": 0.35748,
+        "upper": 0.570956,
+        "level": 0.95,
+        "total": 80,
+        "hits": 37
+       },
+       "reference": {
+        "point": 0.25,
+        "lower": 0.141871,
+        "upper": 0.40194,
+        "level": 0.95,
+        "total": 40,
+        "hits": 10
+       },
+       "validation": {
+        "point": 0.641975,
+        "lower": 0.533331,
+        "upper": 0.737763,
+        "level": 0.95,
+        "total": 81,
+        "hits": 52
+       }
+      },
+      "n": 201,
+      "incomplete_answers": 0
+     },
+     "calls": 417,
+     "scored": 201,
+     "refusals": 0,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [],
+     "spend_usd": 0.0358983,
+     "median_latency_s": 0.5876,
+     "p90_latency_s": 0.8115
+    },
+    "microsoft-decision-1.1": {
+     "model": "microsoft/microsoft-decision-1.1",
+     "measure": {
+      "name": "path-level domain accuracy",
+      "accuracy": {
+       "point": 0.553191,
+       "lower": 0.481766,
+       "upper": 0.622486,
+       "level": 0.95,
+       "total": 188,
+       "hits": 104
+      },
+      "per_split": {
+       "calibration": {
+        "point": 0.519481,
+        "lower": 0.40964,
+        "upper": 0.62747,
+        "level": 0.95,
+        "total": 77,
+        "hits": 40
+       },
+       "reference": {
+        "point": 0.351351,
+        "lower": 0.218256,
+        "upper": 0.51241,
+        "level": 0.95,
+        "total": 37,
+        "hits": 13
+       },
+       "validation": {
+        "point": 0.689189,
+        "lower": 0.576614,
+        "upper": 0.783092,
+        "level": 0.95,
+        "total": 74,
+        "hits": 51
+       }
+      },
+      "n": 188,
+      "incomplete_answers": 13
+     },
+     "calls": 415,
+     "scored": 188,
+     "refusals": 18,
+     "malformed": 0,
+     "cancelled": 0,
+     "refusal_reasons": [
+      "decisions endpoint returned HTTP 422: {\"error\":{\"message\":\"HTTP 422: {\\\"detail\\\":[{\\\"type\\\":\\\"too_short\\\",\\\"loc\\\":[\\\"body\\\",\\\"questions\\\",\\\""
+     ],
+     "spend_usd": 0.02523898,
+     "median_latency_s": 0.4732,
+     "p90_latency_s": 0.5982
+    }
+   },
+   "control": {
+    "split": null,
+    "replay": 0.532338,
+    "recorded": {
+     "point": 0.641791,
+     "lower": 0.573418,
+     "upper": 0.704846,
+     "level": 0.95,
+     "total": 201,
+     "hits": 129
+    },
+    "passes": false,
+    "detail": "replay 0.5323 against recorded [0.5734, 0.7048]",
+    "per_split": {
+     "calibration": {
+      "split": null,
+      "replay": 0.5375,
+      "recorded": {
+       "point": 0.7,
+       "lower": 0.592318,
+       "upper": 0.789354,
+       "level": 0.95,
+       "total": 80,
+       "hits": 56
+      },
+      "passes": false,
+      "detail": "replay 0.5375 against recorded [0.5923, 0.7894]"
+     },
+     "reference": {
+      "split": null,
+      "replay": 0.325,
+      "recorded": {
+       "point": 0.5,
+       "lower": 0.351995,
+       "upper": 0.648005,
+       "level": 0.95,
+       "total": 40,
+       "hits": 20
+      },
+      "passes": false,
+      "detail": "replay 0.3250 against recorded [0.3520, 0.6480]"
+     },
+     "validation": {
+      "split": null,
+      "replay": 0.62963,
+      "recorded": {
+       "point": 0.654321,
+       "lower": 0.545894,
+       "upper": 0.748774,
+       "level": 0.95,
+       "total": 81,
+       "hits": 53
+      },
+      "passes": true,
+      "detail": "replay 0.6296 against recorded [0.5459, 0.7488]"
+     }
+    }
+   }
+  },
+  {
+   "seat": "mapping-candidates",
+   "labelled_set": {
+    "name": null,
+    "reason": "the 163-source labelled set (candidate-labels.html) was written to a run report directory, not committed; no committed labels exist",
+    "path": null
+   },
+   "arms": {}
+  }
+ ],
+ "spend": {
+  "usd": 0.33999147,
+  "ceiling_usd": 10.0
+ },
+ "placement": {
+  "job": "1355753",
+  "partition": "all_debug",
+  "host": "98dci4-clu-3142.iter.org",
+  "detail": "every call ran in Slurm job 1355753 on partition all_debug"
+ },
+ "endpoint_rejections": [
+  {
+   "set": "sn-domain-tree",
+   "arm": "microsoft-decision-1.1",
+   "status": "transport",
+   "calls": 18,
+   "reason": "decisions endpoint returned HTTP 422: {\"error\":{\"message\":\"HTTP 422: {\\\"detail\\\":[{\\\"type\\\":\\\"too_short\\\",\\\"loc\\\":[\\\"body\\\",\\\"questions\\\",\\\"physics_domain\\\",\\\"choice\\\",\\\"criteria\\\""
+  },
+  {
+   "set": "sn-judge",
+   "arm": "drex-max",
+   "status": "transport",
+   "calls": 338,
+   "reason": "decisions endpoint returned HTTP 422: {\"error\":{\"message\":\"HTTP 422: {\\\"detail\\\":\\\"questions must be an object of 1..16 questions\\\"}\",\"code\":422}}"
+  }
+ ],
+ "recommendations": {
+  "discovery-relevance": {
+   "recommendation": "no change",
+   "arm": "pplx-decider-v1.2",
+   "model": "perplexity/pplx-decider-v1.2",
+   "measure": "auc",
+   "jev": {
+    "point": 0.7991996233521657,
+    "lower": 0.6674206068804005,
+    "upper": 0.9063252411856947,
+    "level": 0.95,
+    "n_resamples": 1000,
+    "seed": 123
+   },
+   "arm_interval": {
+    "point": 0.8451035781544256,
+    "lower": 0.7583250941619586,
+    "upper": 0.9127817496333152,
+    "level": 0.95,
+    "n_resamples": 1000,
+    "seed": 123
+   },
+   "difference": 0.045904,
+   "difference_interval": {
+    "lower": -0.148,
+    "upper": 0.245361,
+    "level": 0.95,
+    "method": "difference of the two arms' 95% intervals (conservative)"
+   },
+   "reason": "the best arm's interval overlaps Jev's, so the difference is not resolved by this set"
+  },
+  "sn-judge": {
+   "recommendation": "no change",
+   "reason": "the Jev replay missed the set's recorded result (replay 0.6256 against recorded [0.5051, 0.6160]); the seat's arms are reported but not scored",
+   "arm": null,
+   "difference": null,
+   "difference_interval": null,
+   "observed_best": {
+    "arm": "pplx-decider-v1.2",
+    "model": "perplexity/pplx-decider-v1.2",
+    "point": 0.6765873015873015,
+    "lower": 0.6076851044772806,
+    "upper": 0.73735284799794,
+    "level": 0.95,
+    "n_resamples": 1000,
+    "seed": 123
+   }
+  },
+  "sn-domain-tree": {
+   "recommendation": "no change",
+   "reason": "the Jev replay missed the set's recorded result (replay 0.5323 against recorded [0.5734, 0.7048]); the seat's arms are reported but not scored",
+   "arm": null,
+   "difference": null,
+   "difference_interval": null,
+   "observed_best": {
+    "arm": "microsoft-decision-1.1",
+    "model": "microsoft/microsoft-decision-1.1",
+    "point": 0.553191,
+    "lower": 0.481766,
+    "upper": 0.622486,
+    "level": 0.95,
+    "total": 188,
+    "hits": 104
+   }
+  },
+  "mapping-candidates": {
+   "recommendation": "no change",
+   "reason": "no committed labelled set measures this seat",
+   "arm": null,
+   "difference": null,
+   "difference_interval": null
+  }
+ },
+ "replay_defects": [
+  {
+   "check": "replay",
+   "seat": "sn-judge",
+   "detail": "replay 0.6256 is outside the recorded Jev interval [0.5051, 0.6160]",
+   "replay": {
+    "point": 0.6255989817310572,
+    "lower": 0.5571164229395512,
+    "upper": 0.693069449052323,
+    "level": 0.95,
+    "n_resamples": 1000,
+    "seed": 123
+   },
+   "recorded": {
+    "point": 0.5602351003294399,
+    "lower": 0.505123674443336,
+    "upper": 0.6159924762418687,
+    "level": 0.95,
+    "n_resamples": 1000,
+    "seed": 123
+   }
+  },
+  {
+   "check": "replay",
+   "seat": "sn-domain-tree",
+   "detail": "replay 0.5323 is outside the recorded Jev interval [0.5734, 0.7048]",
+   "replay": {
+    "point": 0.532338,
+    "lower": 0.463401,
+    "upper": 0.600063,
+    "level": 0.95,
+    "total": 201,
+    "hits": 107
+   },
+   "recorded": {
+    "point": 0.641791,
+    "lower": 0.573418,
+    "upper": 0.704846,
+    "level": 0.95,
+    "total": 201,
+    "hits": 129
+   }
+  }
+ ]
+}

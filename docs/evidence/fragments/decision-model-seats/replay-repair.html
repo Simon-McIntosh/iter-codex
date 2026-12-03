@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Seat replay reconstruction</title><body><h1>Seat replay reconstruction</h1>
+<p>Measured in all_debug job 1356383 on 98dci4-clu-3141.iter.org. Reported spend USD 0.584532 of USD 5. Full frozen requests and responses: <code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T112736534650-seat-replay-repair/independent-question-requests.jsonl</code>.</p>
+<p>Committed labels are unchanged. Historical questions and builders are loaded from git. A passing control requires all labelled rows answered and the Jev point inside the recorded interval. Missing answers remain missing. Historical graph snapshots are unavailable; surviving committed DD descriptions are restored where present.</p>
+<p>Drex questions are independent over each unchanged state and are sent in groups of at most 16, then merged by question name. A Choice with one option is resolved to that option with probability 1 in code for every arm, without an endpoint call. All other refusals remain unscored. Total spend includes USD 0.289307 from the preceding measurement and USD 0.295225 from this continuation.</p>
+<h2>sn-judge: scored</h2><p>Recording-time state and question contract differs: historical builder and taxonomy restore the Jev replay inside the recorded interval.</p>
+<p>Recorded Jev: 0.5602 [0.5051, 0.6160]. Current replay: 0.6225 [0.5521, 0.6895]. Reconstructed replay: 0.5451 [0.4777, 0.6097]. Both replays answered every labelled row.</p>
+<p>All 338 name states differ. Today's taxonomy asks 32 questions; the recording-time taxonomy asks 33. Fourteen shared question definitions differ; the historical contract also carries <code>check:redundant_repeated_segment</code>. The rebuilt contract uses the historical acceptance categories and score derivation.</p>
+<p>No original graph snapshot or sibling-order receipts survive at the recorded run path; sibling order is shared across current and rebuilt states. Both recordings configured Jev 1.13, while these replays use Jev 1.14. The Jev model change alone does not explain the miss: both current and reconstructed contracts were replayed on the same typesafe/jev-1.14. Labels were unchanged and no mapping was needed.</p>
+<table><thead><tr><th>Replay</th><th>Model</th><th>Answered</th><th>Estimate</th><th>95% interval</th><th>USD</th></tr></thead><tbody>
+<tr><td>current reproduction</td><td><code>typesafe/jev-1.14</code></td><td>338/338</td><td>0.6225</td><td>[0.5521, 0.6895]</td><td>0.055249</td></tr>
+<tr><td>jev-1.14</td><td><code>typesafe/jev-1.14</code></td><td>338/338</td><td>0.5451</td><td>[0.4777, 0.6097]</td><td>0.034975</td></tr>
+<tr><td>pplx-decider-v1.3</td><td><code>perplexity/pplx-decider-v1.3:free</code></td><td>338/338</td><td>0.5864</td><td>[0.5168, 0.6469]</td><td>0.000000</td></tr>
+<tr><td>pplx-decider-v1.2</td><td><code>perplexity/pplx-decider-v1.2</code></td><td>338/338</td><td>0.5993</td><td>[0.5290, 0.6637]</td><td>0.015772</td></tr>
+<tr><td>drex-max</td><td><code>nace-ai/drex-max</code></td><td>338/338</td><td>0.6018</td><td>[0.5333, 0.6656]</td><td>0.122030</td></tr>
+<tr><td>microsoft-decision-1.1</td><td><code>microsoft/microsoft-decision-1.1</code></td><td>338/338</td><td>0.6057</td><td>[0.5402, 0.6663]</td><td>0.034933</td></tr>
+</tbody></table>
+<table><thead><tr><th>Arm</th><th>States split</th><th>Singleton questions resolved in code</th></tr></thead><tbody>
+<tr><td>typesafe/jev-1.14</td><td>0</td><td>0</td></tr>
+<tr><td>perplexity/pplx-decider-v1.3:free</td><td>0</td><td>0</td></tr>
+<tr><td>perplexity/pplx-decider-v1.2</td><td>0</td><td>0</td></tr>
+<tr><td>nace-ai/drex-max</td><td>338</td><td>0</td></tr>
+<tr><td>microsoft/microsoft-decision-1.1</td><td>0</td><td>0</td></tr>
+</tbody></table>
+<p><strong>Recommendation: no change.</strong> Marginal 95% intervals overlap; no change.
+Observed best measured arm: <code>microsoft/microsoft-decision-1.1</code>; difference from Jev 0.0606 [0.0157, 0.1044]. This is a paired 95% percentile bootstrap over 1,000 draws (seed 123), resampling name copy groups or DD paths together across arms.
+</p>
+<h3>Representative names</h3><p>The known positive-control name and the largest score shift within each committed label class are shown. These are acceptance scores, distinct from the cohort AUC above.</p><table><thead><tr><th>Name and description</th><th>Source binding</th><th>Committed defensibility label</th><th>Current score</th><th>Reconstructed score</th></tr></thead><tbody>
+<tr><td><code>ion_average_temperature</code><br>Temperature of the combined ion population, defined as the number-density-weighted mean over all ion species and states, including all ionic charge states.</td><td>dd:core_profiles/profiles_1d/t_i_average, dd:core_profiles/profiles_2d/t_i_average, dd:edge_profiles/ggd/t_i_average/values, dd:plasma_profiles/profiles_1d/t_i_average, dd:plasma_profiles/profiles_2d/t_i_average</td><td>1</td><td>0.9062</td><td>0.7783</td></tr>
+<tr><td><code>poloidal_turn_count</code><br>Number of poloidal turns in the flux-tube simulation domain</td><td></td><td>0</td><td>0.7212</td><td>0.4183</td></tr>
+<tr><td><code>root_mean_square_wave_current_of_antenna_strap</code><br>Effective non-negative magnitude of the radio-frequency current oscillating along a single ion-cyclotron-heating antenna strap.</td><td>dd:ic_antennas/antenna/module/strap/current</td><td>1</td><td>0.8677</td><td>0.5923</td></tr>
+</tbody></table>
+<h2>sn-domain-tree: scored</h2><p>Recording-time domain vocabulary, guidance and question instructions differ; restoring the committed historical contract returns the Jev replay inside its recorded interval.</p>
+<p>Recorded Jev: 0.6418 [0.5734, 0.7048]. Current replay: 0.5473 [0.4782, 0.6145]. Reconstructed replay: 0.6418 [0.5734, 0.7048]. Both replays answered every labelled row.</p>
+<p>The historical category/general-question hash matches the recording: <code>906a864bed854c6d</code>. Today's vocabulary omits the committed label values <code>core_plasma_physics</code> and <code>plasma_measurement_diagnostics</code>. Historical vocabulary, scopes, option order and instructions were restored; no labels were mapped. All 201 DD descriptions were already unchanged.</p>
+<p>Historical replay by split: calibration: 0.6875 [0.5793, 0.7785]; reference: 0.4750 [0.3294, 0.6250]; validation: 0.6790 [0.5712, 0.7706].</p>
+<p>Historical parent, documentation and sibling snapshots are unavailable; live values retained. No label was mapped or newly authored. Both recordings configured Jev 1.13, while these replays use Jev 1.14. The Jev model change alone does not explain the miss: both current and reconstructed contracts were replayed on the same typesafe/jev-1.14. Labels were unchanged and no mapping was needed. All 201 live DD descriptions already equal the committed descriptions, ruling out drift in that input field. Parent, sibling and documentation snapshots remain unavailable.</p>
+<table><thead><tr><th>Replay</th><th>Model</th><th>Answered</th><th>Estimate</th><th>95% interval</th><th>USD</th></tr></thead><tbody>
+<tr><td>current reproduction</td><td><code>typesafe/jev-1.14</code></td><td>201/201</td><td>0.5473</td><td>[0.4782, 0.6145]</td><td>0.032409</td></tr>
+<tr><td>jev-1.14</td><td><code>typesafe/jev-1.14</code></td><td>201/201</td><td>0.6418</td><td>[0.5734, 0.7048]</td><td>0.027309</td></tr>
+<tr><td>pplx-decider-v1.3</td><td><code>perplexity/pplx-decider-v1.3:free</code></td><td>201/201</td><td>0.6219</td><td>[0.5532, 0.6861]</td><td>0.000000</td></tr>
+<tr><td>pplx-decider-v1.2</td><td><code>perplexity/pplx-decider-v1.2</code></td><td>201/201</td><td>0.5970</td><td>[0.5280, 0.6624]</td><td>0.009879</td></tr>
+<tr><td>drex-max</td><td><code>nace-ai/drex-max</code></td><td>201/201</td><td>0.5970</td><td>[0.5280, 0.6624]</td><td>0.029440</td></tr>
+<tr><td>microsoft-decision-1.1</td><td><code>microsoft/microsoft-decision-1.1</code></td><td>201/201</td><td>0.6269</td><td>[0.5582, 0.6908]</td><td>0.020886</td></tr>
+</tbody></table>
+<table><thead><tr><th>Arm</th><th>States split</th><th>Singleton questions resolved in code</th></tr></thead><tbody>
+<tr><td>typesafe/jev-1.14</td><td>0</td><td>7</td></tr>
+<tr><td>perplexity/pplx-decider-v1.3:free</td><td>0</td><td>9</td></tr>
+<tr><td>perplexity/pplx-decider-v1.2</td><td>0</td><td>15</td></tr>
+<tr><td>nace-ai/drex-max</td><td>0</td><td>9</td></tr>
+<tr><td>microsoft/microsoft-decision-1.1</td><td>0</td><td>11</td></tr>
+</tbody></table>
+<p><strong>Recommendation: no change.</strong> Marginal 95% intervals overlap; no change.
+Observed best measured arm: <code>typesafe/jev-1.14</code>; difference from Jev 0.0000 [0.0000, 0.0000]. This is a paired 95% percentile bootstrap over 1,000 draws (seed 123), resampling name copy groups or DD paths together across arms.
+</p>
+<p>Sources: <a href="/imas-codex/evidence/fragments/decision-model-seats/replay-repair.json">machine-readable report</a>; <a href="/imas-codex/evidence/fragments/decision-model-seats/seat-replacement.html">preceding seat measurement</a>. No seat configuration was changed.</p></body></html>
