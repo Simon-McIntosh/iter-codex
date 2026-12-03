@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T19:16:10.177Z",
+  "dispatched_at": "2026-12-03T19:12:03Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8-figure.py",
+      "line": 66,
+      "severity": "non-blocking",
+      "summary": "The left-panel value label is emitted only when the count is nonzero ('if count:'), so the 23 of 30 domains whose dangling count is zero draw no bar and print no number. On the picture alone a measured zero and a domain the measure did not cover look identical; the zero is recoverable only from the fragment's table. Printing '0' at the axis for a measured zero would make the picture self-contained."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8-figure.py",
+      "line": 74,
+      "severity": "non-blocking",
+      "summary": "The value labels are drawn in the bar colour ('color=DANGLING_COLOUR'), so the green labels are #2e8b57 on white at 4.26:1, just below the 4.5:1 threshold for text this size. At 11 pt they are the smallest text in the figure and so the text that most needs the contrast margin; a neutral dark grey would clear it without losing the green/blue panel cue."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8-figure.py",
+      "line": 113,
+      "severity": "non-blocking",
+      "summary": "The right panel's x-axis is linear to a computed limit of about 3,900, so 23 of its 30 bars are shorter than a tenth of the axis width and the smallest (1, 7, 9, 23) render as slivers a few pixels long. Bar length therefore carries no visual comparison for the lower two thirds of the ranked list; the printed values carry it instead, so no information is lost, but a log or square-root scale would let the shape of the distribution speak."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8-figure.py",
+      "line": 139,
+      "severity": "non-blocking",
+      "summary": "The first definition line reads 'dangling: name: targets the graph no longer carries, each resolving to a refined successor'. The two colons in a row read as a key/value pair at a glance and the second one is doing the work of quoting the literal token; marking 'name:' as code or rewording to 'dangling link: a name: target the graph no longer carries ...' would remove the double-colon stumble. It does not stop a reader, who resolves it from the next clause."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T191127745247-review-of-decision-reading-lifts-sn-quality-s8-e586bc9ffda0-figure",
+  "reviewed_base_sha": "de94df8eb88d467d62be3c24ecdb6f7293c91eff",
+  "reviewed_head_sha": "e586bc9ffda0f0f35dabd1295c59650a293da76e",
+  "reviewed_run_id": "r-20261203T165224174426-decision-reading-lifts-sn-quality-s8",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "mixed, non-blocking - measured against white from the rendered pixels: category and tick text #52514e at 7.9:1, the blue value labels #2878a5 at 4.9:1, the purple bars and legend swatch #7b52a8 at 5.8:1, the two bottom definition lines #444444 at 9.7:1. The green value labels ('4', '17', '10', '2', '1') render #2e8b57 at 4.26:1, just under the 4.5:1 threshold for small text and above the 3:1 threshold for a graphical object. Every text element is comfortably legible; the green labels are the one that misses the stricter text threshold, recorded as a non-blocking finding.",
+    "data_ink": "pass - solid single-hue bars (green #2e8b57 left; blue #2878a5 and purple #7b52a8 for the two fields right) with no gradients, no fills and no shading. The printed count at each bar end is the only non-bar ink inside the axes, and it carries data rather than annotation.",
+    "decoration": "pass - top and right spines removed, tick marks suppressed on y, no gridlines, no background fill, no title competing with the caption. The two lines beneath the axes define the two measures and are part of reading the figure, not ornament. The left panel's x-axis label repeats the legend entry 'dangling links', which is acceptable for a single-series panel and reads as a label rather than clutter.",
+    "label_collision": "pass - no label is clipped, overlapping another label, or sitting over data. The longest category label ('mechanical_measurement_diagnostics') clears the left image edge, the value labels clear the bar ends on both panels, '3,951' ends well inside the right panel's axis limit, and the two bottom definition lines sit fully inside the canvas with their descenders above the bottom edge.",
+    "legibility": "pass - the attached PNG (1399x1100) read directly at full size and in four crops: 30 ranked domain rows, every bar that is drawn carries its count at the bar end, and each panel has its own x-axis label ('dangling links' left, 'prose mentions not linked' right) with the legend above the panels. Category text is 11 pt and axis labels 13 pt, the floor the style allows at this density, and it reads at a glance at page width. The figcaption is not a repeat of the title: it states the row ordering and the successor claim, both facts the picture does not encode by itself.",
+    "table_form": "pass - the image is a ranked horizontal-bar comparison of per-domain magnitudes across two measures, not a table transcribed into ink. The fragment's five-column per-domain table remains the place a reader gets the columns a chart cannot carry (live names, names with an unlinked mention)."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T19:16:30.672563+00:00",
+  "total": null
+}
