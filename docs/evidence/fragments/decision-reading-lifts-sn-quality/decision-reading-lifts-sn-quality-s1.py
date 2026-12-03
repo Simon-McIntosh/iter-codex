@@ -330,31 +330,19 @@ async def read_probabilities(
     return values, spend, refusals
 
 
-def _average_ranks(values: np.ndarray) -> np.ndarray:
-    order = np.argsort(values, kind="mergesort")
-    ranked = values[order]
-    ranks = np.empty(len(values), dtype=float)
-    start = 0
-    while start < len(values):
-        stop = start
-        while stop + 1 < len(values) and ranked[stop + 1] == ranked[start]:
-            stop += 1
-        ranks[order[start : stop + 1]] = (start + stop) / 2.0 + 1.0
-        start = stop + 1
-    return ranks
-
-
 def auc_score(labels: list[int], probabilities: list[float]) -> float:
-    """Mann-Whitney estimate of the probability a break outranks a conform."""
+    """Rank AUC from the repository's single AUC owner.
+
+    A single-class draw has no defined area, and the bootstrap skips those
+    draws; returning NaN here keeps that condition out of the shared call,
+    which requires both classes.
+    """
+    from iter_codex.discovery.base.evaluation import roc_auc
+
     label_array = np.asarray(labels, dtype=int)
-    probability = np.asarray(probabilities, dtype=float)
-    positive = probability[label_array == 1]
-    negative = probability[label_array == 0]
-    if not len(positive) or not len(negative):
+    if label_array.min() == label_array.max():
         return float("nan")
-    ranks = _average_ranks(np.concatenate([positive, negative]))
-    statistic = ranks[: len(positive)].sum() - len(positive) * (len(positive) + 1) / 2
-    return float(statistic / (len(positive) * len(negative)))
+    return roc_auc(labels, probabilities)
 
 
 def _interval(values: list[float]) -> list[float]:
