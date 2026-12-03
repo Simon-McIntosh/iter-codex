@@ -305,7 +305,11 @@ def check(report):
 
 
 async def collect(run, states, bindings):
-    catalog_response = httpx.get("https://openrouter.ai/api/v1/models", timeout=30)
+    catalog_response = httpx.get(
+        "https://openrouter.ai/api/v1/models",
+        params={"output_modalities": "decisions"},
+        timeout=30,
+    )
     catalog_response.raise_for_status()
     catalog = {r["id"]: r for r in catalog_response.json()["data"]}
     write_json(
