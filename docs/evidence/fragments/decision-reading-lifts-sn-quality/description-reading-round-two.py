@@ -28,6 +28,7 @@ from iter_codex.standard_names.reader_measurement import (  # noqa: E402
     Population,
     QuestionForm,
     measure,
+    validate_question,
 )
 
 HERE = Path(__file__).parent
@@ -203,6 +204,14 @@ def report(items, receipts, question, *, replay=False):
 
 async def score(run, arm, question, items, sheets):
     previous = load_previous()
+    validate_question(
+        Population(
+            names=tuple(i["name"] for i in items),
+            seeds=tuple(i["rotation"] for i in items),
+            texts=tuple(sheets[i["name"]]["description"] for i in items),
+        ),
+        QuestionForm(kind="description-agreement", text=question),
+    )
     path = run / "transport.jsonl"
     ledger = (
         [json.loads(line) for line in path.read_text().splitlines()]

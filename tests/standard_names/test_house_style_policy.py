@@ -187,3 +187,75 @@ def test_scored_texts_must_align_with_population() -> None:
 
     with pytest.raises(ValueError, match="align"):
         Population(names=("a", "b"), seeds=(0, 1), texts=("one",))
+
+
+def test_docs_stage_and_description_reader_render_one_version(monkeypatch) -> None:
+    from iter_codex.llm import prompt_loader
+
+    monkeypatch.setattr(
+        prompt_loader, "render_prompt", lambda name, context: "Docs prompt"
+    )
+    rules = prose_policy.description_rules_text()
+    assert f"Description rules version: {prose_policy.house_style_version()}" in rules
+    assert prose_policy.documentation_system_prompt({}).endswith(rules)
+    for rule in prose_policy.house_style_config()["description_rules"]:
+        assert rule["id"] in rules
+        assert "Constructed" in rule["counterexample"]
+        assert "Constructed" in rule["conforming"]
+        assert rule["counterexample"] in rules
+        assert rule["conforming"] in rules
+
+
+def test_description_rules_do_not_quote_scored_or_held_out_items() -> None:
+    import json
+    from pathlib import Path
+
+    from iter_codex.standard_names.reader_measurement import (
+        Population,
+        QuestionForm,
+        validate_question,
+    )
+
+    fragments = Path(__file__).resolve().parents[2] / "docs/evidence/fragments"
+    paths = [
+        fragments / "decision-reading-lifts-sn-quality/description-reading-labels.json",
+        fragments / "names-follow-the-rules/decision-model-bakeoff.json",
+        fragments / "names-follow-the-rules/round-three/holdout-packet.json",
+        fragments
+        / "decision-reading-lifts-sn-quality/coordinator-holdout-reading.json",
+        fragments
+        / "decision-reading-lifts-sn-quality/final-holdout/holdout-packet.json",
+    ]
+    records: dict[str, str] = {}
+
+    def collect(value):
+        if isinstance(value, dict):
+            name = value.get("name") or value.get("sn_id")
+            if isinstance(name, str):
+                records[name] = value.get("description") or ""
+            for child in value.values():
+                collect(child)
+        elif isinstance(value, list):
+            for child in value:
+                collect(child)
+
+    for path in paths:
+        assert path.is_file(), path
+        data = json.loads(path.read_text())
+        collect(data)
+        # A description label points to the exact committed sheet it judged.
+        if isinstance(data, list):
+            sheets = {row.get("provenance", {}).get("sheet") for row in data}
+            for sheet in sheets - {None}:
+                collect(json.loads((fragments.parents[2] / sheet).read_text()))
+    assert len(records) >= 995
+    validate_question(
+        Population(
+            names=tuple(records),
+            seeds=(0,) * len(records),
+            texts=tuple(records.values()),
+        ),
+        QuestionForm(
+            kind="description-rules", text=prose_policy.description_rules_text()
+        ),
+    )

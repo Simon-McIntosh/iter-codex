@@ -384,6 +384,29 @@ def _paired_differences(
     return differences
 
 
+def validate_question(
+    population: Population, question: QuestionForm
+) -> tuple[list[str], list[str]]:
+    """Refuse scored names or descriptive text before a caller sends a question."""
+    quoted = _quoted_items(question.text, population.names)
+    if quoted and question.asked:
+        raise QuestionQuotesScoredName(
+            "the question quotes scored items by name: " + ", ".join(quoted)
+        )
+    normalized_question = " ".join(question.text.casefold().split())
+    quoted_texts = [
+        name
+        for name, text in zip(population.names, population.texts, strict=False)
+        if text.strip() and " ".join(text.casefold().split()) in normalized_question
+    ]
+    if quoted_texts and question.asked:
+        raise QuestionQuotesScoredText(
+            "the question quotes scored descriptions: " + ", ".join(quoted_texts)
+        )
+
+    return quoted, quoted_texts
+
+
 def measure(
     *,
     population: Population,
@@ -424,21 +447,7 @@ def measure(
             "the negative control's provenance names no arm under test, so the "
             "control was not refused"
         )
-    quoted = _quoted_items(question.text, population.names)
-    if quoted and question.asked:
-        raise QuestionQuotesScoredName(
-            "the question quotes scored items by name: " + ", ".join(quoted)
-        )
-    normalized_question = " ".join(question.text.casefold().split())
-    quoted_texts = [
-        name
-        for name, text in zip(population.names, population.texts, strict=False)
-        if text.strip() and " ".join(text.casefold().split()) in normalized_question
-    ]
-    if quoted_texts and question.asked:
-        raise QuestionQuotesScoredText(
-            "the question quotes scored descriptions: " + ", ".join(quoted_texts)
-        )
+    quoted, quoted_texts = validate_question(population, question)
 
     label_array = np.array(labels.labels, dtype=int)
     score_reports = {

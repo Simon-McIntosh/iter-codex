@@ -7,7 +7,7 @@
 # come from here). A change to a rule raises the version, and every record a
 # consumer writes stamps that version, so a later read can tell which rule set
 # produced a verdict.
-version: "1.0"
+version: "1.1"
 description: >-
   The house style the sn-house-style evidence records. The definition's first
   sentence states the quantity. Specification follows: where, how, and the
@@ -62,6 +62,90 @@ rules:
 # Deterministic detectors for the meta-language rule. These are the lexical
 # openings a description can use to talk about itself instead of stating the
 # quantity; the reader decides the semantic cases the patterns cannot reach.
+description_rules:
+  - id: DR-1
+    title: Preserve the named population and physical scope
+    statement: |
+      The description and documentation together must describe the population,
+      state, component and locus the name selects. Replacing neutral particles
+      with ions, or one selected species with the whole plasma mixture, is a
+      contradiction even if the dimension is unchanged. Read exclusions and
+      defining equations as well as the opening sentence. A terse opening is
+      not missing identification when the rest of the text supplies it.
+    counterexample: "Constructed name: number concentration of a test crystal's defects. Text: concentration of every constituent atom, including defect-free atoms."
+    conforming: "Constructed name: number concentration of a test crystal's defects. Text: count of defects per physical volume of that crystal, excluding ordinary lattice sites."
+
+  - id: DR-2
+    title: Compare physical dimensions after algebraic reduction
+    statement: |
+      Compare the dimension of the defined quantity with the structured unit,
+      reducing products, quotients, derivatives and integrals before deciding.
+      Angular-momentum transfer per time and volume has torque-per-volume
+      dimensions; it is not force per volume. A vector and its component have
+      the same unit. A dimensionally compatible alternative SI spelling is not
+      a defect. Temperature can use an explicitly stated energy-equivalent
+      convention. A dimensional field's modulus retains its dimension:
+      arbitrary phase or amplitude alone does not make it dimensionless.
+      A dimensionless representation needs an explicit reference scaling.
+    counterexample: "Constructed name: elastic energy in a test bead. Unit: J. Text: elastic energy per physical volume."
+    conforming: "Constructed name: elastic energy in a test bead. Unit: J. Text: integral of elastic energy per volume over the bead's volume."
+
+  - id: DR-3
+    title: Preserve weighting and distinguish coefficients from transported values
+    statement: |
+      Equal units do not establish equal quantities. A weighted count is not
+      an unweighted count, and a momentum or energy transport coefficient is
+      not necessarily a bulk particle flow. Identify the numerator,
+      denominator and weights of the defining relation. A source coefficient
+      multiplying a concentration has inverse-time units; the resulting
+      volumetric source has an additional inverse-volume factor. State what
+      is counted rather than silently replacing particle counts with a
+      charge- or atomic-number-weighted equivalent inventory.
+    counterexample: "Constructed name: test-grain arrival rate. Unit: s^-1. Text: sum of each arriving grain's mass in reference-mass units per second."
+    conforming: "Constructed name: test-grain arrival rate. Unit: s^-1. Text: number of arriving grains per second, each grain contributing one count."
+
+  - id: DR-4
+    title: Define one quantity rather than a menu of derived quantities
+    statement: |
+      A definition commits to the named physical quantity. Describing a family
+      whose members include different averages, ratios or normalized forms
+      does not define the parent quantity. A defining equation for the parent
+      may be followed by clearly identified relations to derived quantities;
+      mentioning those relations does not replace the parent definition.
+      A fraction formed from a concentration is not itself a concentration.
+    counterexample: "Constructed name: test-bead elastic energy. Text: a collection of energy averages, energy fractions and energy-normalized responses, depending on the selected member."
+    conforming: "Constructed name: test-bead elastic energy. Text: stored elastic energy of the bead; dividing it by bead mass defines the related specific elastic energy."
+
+  - id: DR-5
+    title: Keep component, mechanism and reference frame distinct
+    statement: |
+      A directional projection is not a new physical quantity when it is the
+      component the name requests. Distinguish the direction of a transported
+      component from a surface normal, and a mechanism's directional adjective
+      from the direction of the resulting vector. A geometric height axis
+      parallel to a torus's symmetry axis is not the direction around the
+      torus. An explicitly local instrument frame need not align with the
+      machine frame. Use supplied definitions and conventions to identify
+      which index a qualifier owns; do not invent an ownership convention
+      where the supplied evidence leaves it unsettled.
+    counterexample: "Constructed name: sensor-local second-axis displacement. Text: displacement projected onto the machine's first axis, regardless of sensor orientation."
+    conforming: "Constructed name: sensor-local second-axis displacement. Text: projection onto the sensor's stated second basis vector, with its orientation specified relative to the machine."
+
+  - id: DR-6
+    title: Judge semantic agreement separately from style and extra specification
+    statement: |
+      This reading detects contradictions, another physical quantity, and
+      missing identifying information. It does not penalize phrasing, prose
+      layout, a mathematical definition using a compute verb, or technical
+      detail merely because another house-style rule would edit it.
+      Additional specification is not a contradiction when the name leaves
+      that choice open. A related quantity mentioned as a contrast or link
+      is not the quantity being defined. Flag actual incompatible scope or
+      substitution, not the mere presence of an average, a formula or a
+      related normalized form in the documentation.
+    counterexample: "Constructed name: sensor-local second-axis displacement. Text: the first-axis component instead of the second-axis component."
+    conforming: "Constructed name: test-bead elastic energy. Text: stored elastic energy, evaluated over a specified test interval; the name imposes no conflicting interval."
+
 meta_language_patterns:
   - |
     \bthis (?:quantity|parameter|value|variable|entry|term) (?:represents|denotes|describes|refers to|is defined as|is used to (?:represent|denote)|gives|measures)\b

@@ -75,6 +75,28 @@ def house_style_system_prompt() -> str:
     return prompt.replace("__RULES__", house_style_rules_text())
 
 
+def description_rules_text() -> str:
+    """The versioned semantic agreement rules for prose and decision readers."""
+    config = house_style_config()
+    parts = [f"Description rules version: {house_style_version()}"]
+    for rule in config.get("description_rules") or ():
+        parts.extend((f"## {rule['id']} {rule['title']}", rule["statement"].strip()))
+        parts.append("Constructed counterexample: " + rule["counterexample"])
+        parts.append("Constructed conforming form: " + rule["conforming"])
+    return "\n\n".join(parts)
+
+
+def documentation_system_prompt(context: dict[str, Any]) -> str:
+    """Render the docs stage with the semantic rules its reader also loads."""
+    from iter_codex.llm.prompt_loader import render_prompt
+
+    return (
+        render_prompt("sn/generate_docs_system", context)
+        + "\n\n"
+        + description_rules_text()
+    )
+
+
 def _compile(classes: Any) -> dict[str, list[re.Pattern]]:
     """Compile one file section of pattern strings, preserving class order."""
     return {
