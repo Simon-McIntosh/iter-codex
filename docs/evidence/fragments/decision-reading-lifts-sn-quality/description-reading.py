@@ -731,7 +731,7 @@ def render_html(record: dict[str, Any]) -> str:
 <article id="{node}">
 <h1>Descriptions read against name, unit and sources</h1>
 {gate_note}
-<p>{record["population_size"]} items ({record["labels"]["positives"]} defective, {record["labels"]["negatives"]} conforming), description rules version {record["rules_version"]}. Labels: {escape(record["labels"]["provenance"])}. Enough consistent committed labels existed, so no new hand read was needed: {record["labels"]["sample"]["positives_available"]} defect labels and {record["labels"]["sample"]["negatives_available"]} conforming labels were available, and every defect label carrying committed sheet text was used. {drift_note}</p>
+<p>{record["population_size"]} items ({record["labels"]["positives"]} defective, {record["labels"]["negatives"]} conforming), description rules version {record["rules_version"]}. Labels: {escape(record["labels"]["provenance"])}. Enough consistent committed labels existed, so no new hand read was needed: {record["labels"]["sample"]["positives_available"]} defect labels and {record["labels"]["sample"]["negatives_available"]} conforming labels were available, of which {record["labels"]["sample"]["positives_used"]} defect and {record["labels"]["sample"]["negatives_used"]} conforming form the measured population; {record["labels"]["sample"]["dropped_quoted_in_rules_text"]} were dropped because the question text quotes their name. {drift_note}</p>
 <figure><img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s3/description-reading.svg" alt="Detection curves per arm and defect probability on true against swapped descriptions">
 <figcaption>Left: detection curve per arm with its detection-curve area. Right: mean defect probability on true pairs (open mark) against descriptions swapped between names (filled mark); the dotted line is the 0.30 separation the control requires.</figcaption></figure>
 <table id="{node}-arms"><caption>Every arm on the same {record["population_size"]} items; held-out rates come from three seed rotations with the threshold fitted on one seed and scored on the others</caption><thead><tr><th>arm</th><th>area [95% bootstrap]</th><th>held-out recall (3 rotations)</th><th>held-out specificity</th><th>pooled recall at 10% false alarms</th><th>pooled specificity</th><th>swap increase [95% paired bootstrap]</th><th>separated</th><th>spend</th></tr></thead><tbody>{"".join(rows)}</tbody></table>
@@ -824,6 +824,14 @@ def main() -> int:
             continue
         kept.append(item)
     chosen = kept
+    # The sample is drawn before names quoted in the rules text are dropped, so
+    # its composition must be recounted on what survives the drop.
+    sample_report = {
+        **sample_report,
+        "positives_used": sum(1 for i in chosen if i["label"] == 1),
+        "negatives_used": sum(1 for i in chosen if i["label"] == 0),
+        "dropped_quoted_in_rules_text": excluded.get("quoted_in_rules_text", 0),
+    }
     items = [i["name"] for i in chosen]
     labels = [i["label"] for i in chosen]
     seeds = [rotation_of(name) for name in items]
