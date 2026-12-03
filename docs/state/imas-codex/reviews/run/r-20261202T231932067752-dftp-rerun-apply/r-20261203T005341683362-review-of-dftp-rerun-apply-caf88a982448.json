@@ -1,0 +1,75 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 2,
+  "call_sites": [
+    "iter_codex/graph/build_dd.py:rerun_path_domains",
+    "iter_codex/graph/client.py:GraphClient"
+  ],
+  "completed_at": "2026-12-03T00:57:14.217Z",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-12-03T00:55:35Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-control.log",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the header names revision be50f0c4a although the run it captures collected the five-item test file and used the fixture environment that only exist after a4f62a205, so the log's stated revision is not the tree it measured."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T231932067752-dftp-rerun-apply/dd-path-domain-graph-gate.log",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the gate the manifest's tests: line names was recorded at 7121b030a before both reviewed commits, so the reviewed head's full-file run, including test_sample_reading_covers_every_drawn_path, exists only in the worker's transcript and not in a gate log."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dftp-rerun-apply.html",
+      "line": "78",
+      "severity": "non-blocking",
+      "text": "non-blocking: section 3 requires the sample be read by hand by the coordinator, and the record says the reading was made by this node (reader \"implementation agent\" at dd-path-domain-rerun-sample-reading.json:4), so that clause stays open until the coordinator's reading replaces or confirms it."
+    },
+    {
+      "file": "tests/graph/test_dd_path_domain_rerun.py",
+      "line": "233",
+      "severity": "non-blocking",
+      "text": "non-blocking: the reading test holds ids, seed and snapshot digest to the census but never checks each entry's before/after domain and mechanism against the census row, so a reading whose copied context drifts from the census stays green."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production module is modified by the diff; the changed test drives iter_codex/graph/build_dd.py:rerun_path_domains through iter_codex/graph/client.py:GraphClient.",
+    "diff": "read commit by commit - a4f62a205 moves the planted control onto the shared fixture, deletes dd-path-domain-rerun-control.sh and the combined negative-control.log, adds the 24-entry sample reading and rewrites two evidence rows; caf88a982 adds the two per-check negative-control logs.",
+    "done_when": "read section 3 at docs/plans/domains-follow-the-physics.html:78-95; its sample clause requires the coordinator's hand reading to be recorded, and the gate behind the manifest's tests: line is the graph-marked command whose log in the run directory ends 2 passed, 1 skipped, EXIT=0 at revision 7121b030a, i.e. before the two reviewed commits.",
+    "goal": "node.json's goal is that every done-when clause of domains-follow-the-physics section 3 holds, committed at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html and .json; the reviewed increment closes the two prior review findings - the planted control now takes tests/graph/conftest.py's disposable_graph fixture and the 24-path sample reading is recorded at dd-path-domain-rerun-sample-reading.json - but the reading is the node's, not the coordinator's that section 3 names.",
+    "manifest": "read in full; it reports status complete, the three commits be50f0c4a/a4f62a205/caf88a982, each repaired check with one negative-control arm, and it carries no baseline_suite or after_suite keys, so no suite arm pair exists to derive failures from.",
+    "write_paths": "read the manifest's declared paths; all eight paths in be50f0c4a..caf88a982 are under docs/evidence/fragments/domains-follow-the-physics or in tests/graph/test_dd_path_domain_rerun.py, and no production module is touched."
+  },
+  "justifications": {
+    "durability": "dd-path-domain-rerun-negative-control-reading.log shows test_sample_reading_covers_every_drawn_path failing EXIT=1 when the reading is removed and the reuse arm shows the conftest collection guard refusing EXIT=4, though tests/graph/test_dd_path_domain_rerun.py:233 never compares an entry's copied before/after domain to the census row.",
+    "evidence": "the run directory's dd-path-domain-graph-gate.log:1 names revision 7121b030a, so the gate the manifest's tests: line cites was not run at the reviewed head, although the changed control and both negative arms are logged at the change.",
+    "fit": "the new test and the rewritten control follow the graph-marked async style of tests/graph/test_dd_path_domain_rerun.py:152 and the fixture idiom at tests/graph/conftest.py:269.",
+    "goal_fidelity": "docs/evidence/fragments/domains-follow-the-physics/dftp-rerun-apply.html:78 records the sample as read by \"this node\", while docs/plans/domains-follow-the-physics.html:88 requires the reading be the coordinator's.",
+    "reuse": "the diff deletes the second Neo4j starter and binds the control through tests/graph/conftest.py:269's disposable_graph, using GraphClient() and rerun_path_domains unchanged; a search for the disposable-graph owner found no other starter in the diff.",
+    "scope_discipline": "every path in be50f0c4a..caf88a982 is inside the declared docs/evidence/fragments/domains-follow-the-physics tree or tests/graph/test_dd_path_domain_rerun.py, and the two deletions are the stale artefacts the prior findings answered."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: node.json's goal is that every done-when clause of domains-follow-the-physics section 3 holds, committed at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html and .json; the reviewed increment closes the two prior review findings - the planted control now takes tests/graph/conftest.py's disposable_graph fixture and the 24-path sample reading is recorded at dd-path-domain-rerun-sample-reading.json - but the reading is the node's, not the coordinator's that section 3 names.\nVERDICT done_when: read section 3 at docs/plans/domains-follow-the-physics.html:78-95; its sample clause requires the coordinator's hand reading to be recorded, and the gate behind the manifest's tests: line is the graph-marked command whose log in the run directory ends 2 passed, 1 skipped, EXIT=0 at revision 7121b030a, i.e. before the two reviewed commits.\nVERDICT write_paths: read the manifest's declared paths; all eight paths in be50f0c4a..caf88a982 are under docs/evidence/fragments/domains-follow-the-physics or in tests/graph/test_dd_path_domain_rerun.py, and no production module is touched.\nVERDICT manifest: read in full; it reports status complete, the three commits be50f0c4a/a4f62a205/caf88a982, each repaired check with one negative-control arm, and it carries no baseline_suite or after_suite keys, so no suite arm pair exists to derive failures from.\nVERDICT diff: read commit by commit - a4f62a205 moves the planted control onto the shared fixture, deletes dd-path-domain-rerun-control.sh and the combined negative-control.log, adds the 24-entry sample reading and rewrites two evidence rows; caf88a982 adds the two per-check negative-control logs.\nCALL_SITES: iter_codex/graph/build_dd.py:rerun_path_domains, iter_codex/graph/client.py:GraphClient\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/domains-follow-the-physics/dftp-rerun-apply.html:78 records the sample as read by \"this node\", while docs/plans/domains-follow-the-physics.html:88 requires the reading be the coordinator's.\nSCORE evidence: 13\nJUSTIFICATION evidence: the run directory's dd-path-domain-graph-gate.log:1 names revision 7121b030a, so the gate the manifest's tests: line cites was not run at the reviewed head, although the changed control and both negative arms are logged at the change.\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: every path in be50f0c4a..caf88a982 is inside the declared docs/evidence/fragments/domains-follow-the-physics tree or tests/graph/test_dd_path_domain_rerun.py, and the two deletions are the stale artefacts the prior findings answered.\nSCORE durability: 16\nJUSTIFICATION durability: dd-path-domain-rerun-negative-control-reading.log shows test_sample_reading_covers_every_drawn_path failing EXIT=1 when the reading is removed and the reuse arm shows the conftest collection guard refusing EXIT=4, though tests/graph/test_dd_path_domain_rerun.py:233 never compares an entry's copied before/after domain to the census row.\nSCORE fit: 19\nJUSTIFICATION fit: the new test and the rewritten control follow the graph-marked async style of tests/graph/test_dd_path_domain_rerun.py:152 and the fixture idiom at tests/graph/conftest.py:269.\nSCORE reuse: 20\nJUSTIFICATION reuse: the diff deletes the second Neo4j starter and binds the control through tests/graph/conftest.py:269's disposable_graph, using GraphClient() and rerun_path_domains unchanged; a search for the disposable-graph owner found no other starter in the diff.\nFINDING docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-control.log:1 non-blocking: the header names revision be50f0c4a although the run it captures collected the five-item test file and used the fixture environment that only exist after a4f62a205, so the log's stated revision is not the tree it measured.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T231932067752-dftp-rerun-apply/dd-path-domain-graph-gate.log:1 non-blocking: the gate the manifest's tests: line names was recorded at 7121b030a before both reviewed commits, so the reviewed head's full-file run, including test_sample_reading_covers_every_drawn_path, exists only in the worker's transcript and not in a gate log.\nFINDING docs/evidence/fragments/domains-follow-the-physics/dftp-rerun-apply.html:78 non-blocking: section 3 requires the sample be read by hand by the coordinator, and the record says the reading was made by this node (reader \"implementation agent\" at dd-path-domain-rerun-sample-reading.json:4), so that clause stays open until the coordinator's reading replaces or confirms it.\nFINDING tests/graph/test_dd_path_domain_rerun.py:233 non-blocking: the reading test holds ids, seed and snapshot digest to the census but never checks each entry's before/after domain and mechanism against the census row, so a reading whose copied context drifts from the census stays green.\n",
+  "review_run_id": "r-20261203T005341683362-review-of-dftp-rerun-apply-caf88a982448",
+  "reviewed_base_sha": "be50f0c4a488948cb94c65ef708ee65435738d9e",
+  "reviewed_head_sha": "caf88a98244829b046c0ebd4f6b2a933bbb0d30d",
+  "reviewed_run_id": "r-20261202T231932067752-dftp-rerun-apply",
+  "scores": {
+    "durability": 16,
+    "evidence": 13,
+    "fit": 19,
+    "goal_fidelity": 16,
+    "reuse": 20,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T01:06:23.313257+00:00",
+  "total": 103
+}
