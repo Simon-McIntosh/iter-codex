@@ -59,6 +59,31 @@ MISS_NAMES = (
     "neutral_particle_flux_at_wall_due_to_pumping",
     "total_particle_source_rate_due_to_neutral_beam_shinethrough",
 )
+CONSTRUCTED_EXAMPLES = (
+    {
+        "rule": "NR-4",
+        "name": "constructed_charged_particle_energy",
+        "names": [
+            "constructed_charged_particle_energy",
+            "constructed_electron_energy",
+            "constructed_neutral_particle_energy",
+        ],
+        "definition": "The general particle-energy quantity covering both charged and neutral particles.",
+        "context": "This name is used as the generic parent for electron energy and neutral-particle energy, but the parent name narrows the general quantity to charged particles.",
+    },
+    {
+        "rule": "NR-7",
+        "name": "constructed_particle_count",
+        "paired_name": "constructed_number_of_particles",
+        "names": [
+            "constructed_particle_count",
+            "constructed_number_of_particles",
+        ],
+        "definition": "The total count of particles in the same population and interval.",
+        "paired_definition": "The total count of particles in the same population and interval.",
+        "context": "These two catalog names denote the same quantity and both remain active.",
+    },
+)
 TREATMENT_ARMS = ("B", "C", "D", "E")
 ALL_ARMS = ("A", "B", "C", "D", "E")
 BOOTSTRAPS = 2000
@@ -179,15 +204,15 @@ def reference_question_text() -> dict[str, Any]:
     }
 
 
-def build_example_sets(data: dict[str, Any]) -> dict[str, list[dict[str, str]]]:
+def build_example_sets(data: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
     scored = {row["name"] for row in data["samples"]}
     records = data["records"]
     model_reading = data["model_reading"]
     string_reading = data["string_reading"]
-    examples: dict[str, list[dict[str, str]]] = {}
+    examples: dict[str, list[dict[str, Any]]] = {}
 
     def add(
-        pool: dict[str, list[dict[str, str]]],
+        pool: dict[str, list[dict[str, Any]]],
         row: dict[str, Any],
         rule: str,
         source: str,
@@ -205,7 +230,7 @@ def build_example_sets(data: dict[str, Any]) -> dict[str, list[dict[str, str]]]:
         }
         pool.setdefault(rule, []).append(entry)
 
-    broken: dict[str, list[dict[str, str]]] = defaultdict(list)
+    broken: dict[str, list[dict[str, Any]]] = defaultdict(list)
     conforming: list[dict[str, str]] = []
     for row in model_reading.get("ruled_verdicts", []):
         verdict = "breaks" if row["expected"] == "breaks_a_rule" else "conforms"
@@ -227,6 +252,25 @@ def build_example_sets(data: dict[str, Any]) -> dict[str, list[dict[str, str]]]:
         for rule in row.get("rules", []):
             add(broken, row, rule, "unlabelled_string_reader_break", "breaks")
 
+    for constructed in CONSTRUCTED_EXAMPLES:
+        names = constructed["names"]
+        live_overlap = sorted(set(names) & records.keys())
+        scored_overlap = sorted(set(names) & scored)
+        if live_overlap:
+            raise ValueError("constructed_example_is_live:" + ",".join(live_overlap))
+        if scored_overlap:
+            raise ValueError(
+                "constructed_example_is_scored:" + ",".join(scored_overlap)
+            )
+        broken[constructed["rule"]].append(
+            {
+                **constructed,
+                "verdict": "breaks",
+                "source": "constructed_example",
+                "constructed": True,
+            }
+        )
+
     common_conforming = []
     seen = set()
     for row in conforming:
@@ -246,6 +290,32 @@ def build_example_sets(data: dict[str, Any]) -> dict[str, list[dict[str, str]]]:
         entries.extend(local_broken[:2])
         examples[rule_id] = entries
     return examples
+
+
+def constructed_example_audit(data: dict[str, Any]) -> dict[str, Any]:
+    live_names = set(data["records"])
+    scored_names = {row["name"] for row in data["samples"]}
+    checked = sorted(
+        {name for example in CONSTRUCTED_EXAMPLES for name in example["names"]}
+    )
+    live_overlap = sorted(set(checked) & live_names)
+    scored_overlap = sorted(set(checked) & scored_names)
+    if live_overlap or scored_overlap:
+        raise ValueError("constructed_example_overlap")
+    return {
+        "snapshot_sha256": SNAPSHOT_DIGEST,
+        "names_checked": checked,
+        "live_name_overlap": live_overlap,
+        "scored_name_overlap": scored_overlap,
+        "count_by_rule": {
+            rule: sum(
+                len(example["names"])
+                for example in CONSTRUCTED_EXAMPLES
+                if example["rule"] == rule
+            )
+            for rule in ("NR-4", "NR-7")
+        },
+    }
 
 
 def sibling_contexts(
@@ -345,7 +415,7 @@ def _rule_questions(
             entries = examples.get(rule_id, [])
             positive = [item for item in entries if item["verdict"] == "conforms"]
             negative = [item for item in entries if item["verdict"] == "breaks"]
-            text += "\n\nExamples from the recorded control material:\n"
+            text += "\n\nExamples:\n"
             for item in positive:
                 detail = (
                     f" Definition: {item['definition'][:360]}"
@@ -354,12 +424,27 @@ def _rule_questions(
                 )
                 text += f"Conforming: `{item['name']}`.{detail}\n"
             for item in negative:
-                detail = (
-                    f" Definition: {item['definition'][:360]}"
-                    if item["definition"]
-                    else ""
-                )
-                text += f"Breaking: `{item['name']}`.{detail}\n"
+                if item.get("constructed"):
+                    text += (
+                        f"Constructed breaking example ({rule_id}): "
+                        f"{item['context']} Name: `{item['name']}`. "
+                    )
+                    if item.get("paired_name"):
+                        text += (
+                            f"Duplicate pair: `{item['name']}` and "
+                            f"`{item['paired_name']}`. Definition: "
+                            f"{item['definition']}"
+                        )
+                    else:
+                        text += f"Definition: {item['definition']}"
+                    text += "\n"
+                else:
+                    detail = (
+                        f" Definition: {item['definition'][:360]}"
+                        if item["definition"]
+                        else ""
+                    )
+                    text += f"Breaking: `{item['name']}`.{detail}\n"
             if not negative:
                 text += "No out-of-sample breaking example is recorded for this rule.\n"
         questions[f"rule_{rule_id.lower().replace('-', '_')}"] = {
@@ -984,6 +1069,7 @@ def analyze(
     routes: dict[str, Any],
     examples: dict[str, list[dict[str, str]]],
     sibling_coverage: dict[str, Any],
+    constructed_audit: dict[str, Any],
 ) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for model_index, model in enumerate(MODELS):
@@ -1028,8 +1114,9 @@ def analyze(
         "negative_control": control,
         "sibling_context_coverage": sibling_coverage,
         "examples": examples,
+        "constructed_example_validation": constructed_audit,
         "example_overlap_scored_names": [],
-        "example_policy": "examples use only ruled verdicts, reader controls, and string-reader breaks without hand labels; scored-name overlap is refused",
+        "example_policy": "recorded examples come from ruled verdicts, reader controls, and string-reader breaks without hand labels; constructed examples are explicitly marked and checked against the live snapshot and scored set",
         "probability_combination": "noisy-or: 1 - product(1 - p_rule), interpreting separate rule probabilities as conditionally independent",
         "threshold_selection": "maximize calibration detection with false alarms at most 10 percent; ties prefer fewer false alarms then a higher threshold; transfer unchanged to the other two seeds",
         "bootstrap": "AUC: 2,000 resamples within seed and hand class; gain: 2,000 paired resamples of the same rows; rates: Wilson 95 percent intervals",
@@ -1059,9 +1146,17 @@ def check(report: dict[str, Any]) -> list[str]:
         failures.append("all_debug_placement")
     names = {row["name"] for row in report.get("samples", [])}
     examples = report.get("examples", {})
-    overlap = sorted(
-        {entry["name"] for entries in examples.values() for entry in entries} & names
-    )
+    example_names = {
+        name
+        for entries in examples.values()
+        for entry in entries
+        for name in {
+            entry["name"],
+            *entry.get("names", []),
+            *([entry["paired_name"]] if entry.get("paired_name") else []),
+        }
+    }
+    overlap = sorted(example_names & names)
     if overlap:
         failures.append("example_overlap_scored_names")
     if report.get("example_overlap_scored_names"):
@@ -1070,6 +1165,7 @@ def check(report: dict[str, Any]) -> list[str]:
         "ruled_verdicts",
         "reader_controls",
         "unlabelled_string_reader_break",
+        "constructed_example",
     }
     if any(
         entry.get("source") not in allowed_sources
@@ -1077,6 +1173,37 @@ def check(report: dict[str, Any]) -> list[str]:
         for entry in entries
     ):
         failures.append("example_source")
+    constructed = [
+        entry
+        for entries in examples.values()
+        for entry in entries
+        if entry.get("constructed")
+    ]
+    constructed_names = {
+        name
+        for entry in constructed
+        for name in {
+            entry["name"],
+            *entry.get("names", []),
+            *([entry["paired_name"]] if entry.get("paired_name") else []),
+        }
+    }
+    audit = report.get("constructed_example_validation", {})
+    if (
+        audit.get("snapshot_sha256")
+        != report.get("inputs", {}).get("snapshot", {}).get("sha256")
+        or audit.get("live_name_overlap")
+        or audit.get("scored_name_overlap")
+        or sorted(constructed_names) != audit.get("names_checked")
+        or any(count > 3 for count in audit.get("count_by_rule", {}).values())
+    ):
+        failures.append("constructed_example_overlap_check")
+    for rule in (f"NR-{number}" for number in range(1, 8)):
+        entries = examples.get(rule, [])
+        if not any(entry.get("verdict") == "conforms" for entry in entries):
+            failures.append(f"conforming_example:{rule}")
+        if not any(entry.get("verdict") == "breaks" for entry in entries):
+            failures.append(f"breaking_example:{rule}")
     for model in MODELS:
         model_results = report.get("models", {}).get(model, {})
         for arm in ALL_ARMS:
@@ -1191,21 +1318,24 @@ def render_html(report: dict[str, Any]) -> str:
                 [
                     escape(rule),
                     escape(entry["verdict"]),
-                    escape(entry["name"]),
+                    escape(
+                        entry["name"]
+                        + (
+                            " / " + entry["paired_name"]
+                            if entry.get("paired_name")
+                            else ""
+                        )
+                    ),
                     escape(entry["source"]),
+                    escape(entry.get("context", entry.get("definition", ""))),
                 ]
             )
     for rule in report.get("example_omissions", []):
         examples_rows.append(
-            [
-                escape(rule),
-                "unavailable",
-                "No eligible breaking example",
-                "none in the allowed sources",
-            ]
+            [escape(rule), "unavailable", "No eligible breaking example", "none", ""]
         )
     if not examples_rows:
-        examples_rows.append(["—", "—", "No eligible examples", "—"])
+        examples_rows.append(["—", "—", "No eligible examples", "—", ""])
     gain_text = (
         "not defined"
         if control["fraction_of_gain_lost"] is None
@@ -1279,8 +1409,11 @@ def render_html(report: dict[str, Any]) -> str:
                 ],
             ),
             "<h2>Arm C example provenance</h2>",
-            f"<p>{len(names)} scored names are excluded from the example set; the check rejects any overlap. Each entry is drawn from the rules’ ruled verdicts, the model reader’s controls, or an unlabelled string-reader break.</p>",
-            _table(["Rule", "Verdict", "Name", "Source"], examples_rows),
+            f"<p>{len(names)} scored names are excluded from the example set; the check rejects any overlap. Recorded entries come from ruled verdicts, reader controls, and unlabelled string-reader breaks. Constructed entries are marked and checked against all {len(report['constructed_example_validation']['names_checked'])} names from the live snapshot and scored set; the family-parent example serves NR-4, and the duplicate pair serves NR-7.</p>",
+            _table(
+                ["Rule", "Verdict", "Name or pair", "Source", "Description"],
+                examples_rows,
+            ),
             "<h2>Measurement method</h2>",
             f"<p>Arm A uses the bake-off’s original single question and its saved per-name probabilities. Arm B asks one question per rule and combines them with noisy-or, treating rule-level probabilities as conditionally independent. Arm C adds the recorded examples shown above. Arm D adds direct family siblings from the live snapshot. Arm E uses the selected B–D question wording with a trimmed state. The negative control substitutes another family’s siblings. The snapshot digest is {escape(report['inputs']['snapshot']['sha256'])}; spend is from durable endpoint receipts.</p>",
             "</main></body></html>\n",
@@ -1292,7 +1425,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run", type=Path)
     parser.add_argument("--check", type=Path)
-    parser.add_argument("--permit-example-omissions", action="store_true")
     args = parser.parse_args()
     if args.check:
         failures = check(json.loads(args.check.read_text()))
@@ -1308,13 +1440,14 @@ def main() -> int:
     run.mkdir(parents=True, exist_ok=True)
     data = load_inputs()
     examples = build_example_sets(data)
+    constructed_audit = constructed_example_audit(data)
     missing = [
         rule["id"]
         for rule in data["rules"]
         if not any(item["verdict"] == "breaks" for item in examples[rule["id"]])
     ]
-    if missing and not args.permit_example_omissions:
-        raise ValueError("no_allowed_breaking_examples:" + ",".join(missing))
+    if missing:
+        raise ValueError("no_breaking_examples:" + ",".join(missing))
     siblings, shuffled, coverage = sibling_contexts(data["records"], data["samples"])
     states = build_states(data, siblings, shuffled)
     common_questions = reference_question_text()
@@ -1417,7 +1550,16 @@ def main() -> int:
         "job": os.environ.get("SLURM_JOB_ID"),
         "partition": os.environ.get("SLURM_JOB_PARTITION"),
     }
-    report = analyze(data, probabilities, placement, spend, routes, examples, coverage)
+    report = analyze(
+        data,
+        probabilities,
+        placement,
+        spend,
+        routes,
+        examples,
+        coverage,
+        constructed_audit,
+    )
     report["trimmed_arm_selection"] = preliminary_selection
     report["example_omissions"] = missing
     report["model_routing"] = routes["routes"]
