@@ -1,33 +1,34 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><title>Mapping candidate seat measurement</title><link rel="stylesheet" href="/_shared/foundation.css"></head><body><main>
 <h1 id="mapping-candidates">Mapping candidate seat measurement</h1>
-<p>Status: partial: endpoint refusals or unanswered sources. Recommendation: <strong>no change</strong>: replay defect: Jev falls outside the archived Jev interval.</p>
+<p>Status: measured. Recommendation: <strong>no change</strong>: no fully scored challenger has non-overlapping adjudicated intervals and a positive paired difference on both label sets.</p>
 <p>The original 163 sources are preserved: 87 development, 75 test and one null split. Only the frozen test split is scored. Accepted test labels include 45 unchanged labels and 30 adjudicated disagreements; 23 labels changed. Two labelling models agreed exactly on 19/30 sources (0.6333). These are model-generated labels, not expert ground truth.</p>
-<p>Four frozen sources have empty shortlists and need no model call. Scored-source counts include those four; Drex therefore has zero answered model calls, with no numerical AUC. Failed calls are excluded from metrics, never assigned a zero score.</p>
+<p>Four frozen sources have empty shortlists and need no model call. Scored-source counts include those four. Failed calls are excluded from metrics, never assigned a zero score. Successful saved answers are reused; earlier refusals remain in the call record.</p>
 <p>Primary measure: same_quantity pair AUC over labelled test sources; none excluded from pair AUC and separately measured by none-detection AUC. Intervals: 95% percentile bootstrap over source groups, 1000 draws, seed 123; Wilson for top1 and recall shares; paired source bootstrap for differences.</p>
-<p>Archived Jev AUC 0.9242: 0.9242 [0.8993, 0.9524]; replay control <strong>REPLAY DEFECT</strong>. replay 0.9563 against recorded [0.8993, 0.9524]</p>
+<p>Archived Jev AUC 0.9242: 0.9242 [0.8993, 0.9524]; same-model control <code>typesafe/jev-1.13</code>: 0.9480 [0.9291, 0.9680], <strong>PASS</strong>. replay 0.9480 against recorded [0.8993, 0.9524]. The Jev 1.14 comparison arm is independent of this historical replay check.</p>
+<p>Drex alone needed question splitting: 35 of 75 states had more than 16 questions. Each request carries the identical full state and at most 16 unchanged named questions; answers merge by question name. No question is dropped or renumbered.</p>
 <table><thead><tr><th>Arm</th><th>Scored sources</th><th>Answered model calls</th><th>Raw AUC [95%]</th><th>Accepted AUC [95%]</th><th>Accepted paired difference from Jev [95%]</th><th>Spend [USD]</th></tr></thead><tbody>
-<tr><td>typesafe/jev-1.14</td><td>74/75</td><td>70/71</td><td>0.9151 [0.8686, 0.9551]</td><td>0.9563 [0.9420, 0.9722]</td><td>0.0000 [0.0000, 0.0000]</td><td>0.00970717</td></tr>
+<tr><td>typesafe/jev-1.14</td><td>75/75</td><td>71/71</td><td>0.9151 [0.8686, 0.9551]</td><td>0.9563 [0.9420, 0.9722]</td><td>0.0000 [0.0000, 0.0000]</td><td>0.00973392</td></tr>
 <tr><td>perplexity/pplx-decider-v1.3:free</td><td>75/75</td><td>71/71</td><td>0.9610 [0.9373, 0.9802]</td><td>0.9822 [0.9695, 0.9924]</td><td>0.0259 [0.0146, 0.0364]</td><td>0.00000000</td></tr>
 <tr><td>perplexity/pplx-decider-v1.2</td><td>75/75</td><td>71/71</td><td>0.9638 [0.9399, 0.9826]</td><td>0.9769 [0.9588, 0.9899]</td><td>0.0206 [0.0056, 0.0335]</td><td>0.00373262</td></tr>
-<tr><td>nace-ai/drex-max</td><td>4/75</td><td>0/71</td><td>unavailable</td><td>unavailable</td><td>unavailable</td><td>0.00000000</td></tr>
+<tr><td>nace-ai/drex-max</td><td>75/75</td><td>106/106</td><td>0.8914 [0.8408, 0.9352]</td><td>0.9027 [0.8491, 0.9505]</td><td>-0.0536 [-0.1037, -0.0103]</td><td>0.01809666</td></tr>
 <tr><td>microsoft/microsoft-decision-1.1</td><td>75/75</td><td>71/71</td><td>0.8810 [0.8203, 0.9364]</td><td>0.8762 [0.8261, 0.9271]</td><td>-0.0800 [-0.1295, -0.0322]</td><td>0.00921862</td></tr>
 </tbody></table><h2>Ranking and none detection</h2><table><thead><tr><th>Arm</th><th>Label set</th><th>Top-1 on recoverable [95%]</th><th>Recall@5 [95%]</th><th>None-detection AUC [95%]</th></tr></thead><tbody>
-<tr><td>typesafe/jev-1.14</td><td>raw</td><td>0.5385 [0.3546, 0.7124]</td><td>0.5897 [0.4342, 0.7292]</td><td>0.8711 [0.7872, 0.9441]</td></tr>
-<tr><td>typesafe/jev-1.14</td><td>adjudicated</td><td>0.7600 [0.5657, 0.8850]</td><td>0.6944 [0.5314, 0.8200]</td><td>0.8801 [0.7888, 0.9564]</td></tr>
+<tr><td>typesafe/jev-1.14</td><td>raw</td><td>0.5385 [0.3546, 0.7124]</td><td>0.5897 [0.4342, 0.7292]</td><td>0.8746 [0.7853, 0.9468]</td></tr>
+<tr><td>typesafe/jev-1.14</td><td>adjudicated</td><td>0.7600 [0.5657, 0.8850]</td><td>0.6944 [0.5314, 0.8200]</td><td>0.8832 [0.7939, 0.9580]</td></tr>
 <tr><td>perplexity/pplx-decider-v1.3:free</td><td>raw</td><td>0.6538 [0.4622, 0.8059]</td><td>0.6154 [0.4590, 0.7511]</td><td>0.8397 [0.7368, 0.9261]</td></tr>
 <tr><td>perplexity/pplx-decider-v1.3:free</td><td>adjudicated</td><td>0.8800 [0.7004, 0.9583]</td><td>0.6944 [0.5314, 0.8200]</td><td>0.8640 [0.7640, 0.9438]</td></tr>
 <tr><td>perplexity/pplx-decider-v1.2</td><td>raw</td><td>0.6538 [0.4622, 0.8059]</td><td>0.6667 [0.5098, 0.7937]</td><td>0.8312 [0.7287, 0.9150]</td></tr>
 <tr><td>perplexity/pplx-decider-v1.2</td><td>adjudicated</td><td>0.8400 [0.6535, 0.9360]</td><td>0.6944 [0.5314, 0.8200]</td><td>0.8533 [0.7557, 0.9380]</td></tr>
-<tr><td>nace-ai/drex-max</td><td>raw</td><td>unavailable</td><td>unavailable</td><td>unavailable</td></tr>
-<tr><td>nace-ai/drex-max</td><td>adjudicated</td><td>unavailable</td><td>unavailable</td><td>unavailable</td></tr>
+<tr><td>nace-ai/drex-max</td><td>raw</td><td>0.4615 [0.2876, 0.6454]</td><td>0.5897 [0.4342, 0.7292]</td><td>0.8465 [0.7435, 0.9267]</td></tr>
+<tr><td>nace-ai/drex-max</td><td>adjudicated</td><td>0.6400 [0.4452, 0.7975]</td><td>0.6389 [0.4758, 0.7752]</td><td>0.8497 [0.7515, 0.9361]</td></tr>
 <tr><td>microsoft/microsoft-decision-1.1</td><td>raw</td><td>0.5385 [0.3546, 0.7124]</td><td>0.5897 [0.4342, 0.7292]</td><td>0.8860 [0.7991, 0.9505]</td></tr>
 <tr><td>microsoft/microsoft-decision-1.1</td><td>adjudicated</td><td>0.5600 [0.3707, 0.7333]</td><td>0.6667 [0.5033, 0.7979]</td><td>0.8526 [0.7557, 0.9360]</td></tr>
 </tbody></table><h2>Failures and limitations</h2><ul>
-<li>typesafe/jev-1.14: ConnectError: ConnectError(&#x27;&#x27;)</li>
+<li>typesafe/jev-1.14: transport exception with empty text; see the initial measurement log</li>
 <li>nace-ai/drex-max: decisions endpoint returned HTTP 422: {&quot;error&quot;:{&quot;message&quot;:&quot;HTTP 422: {\&quot;detail\&quot;:\&quot;questions must be an object of 1..16 questions\&quot;}&quot;,&quot;code&quot;:422}}</li>
 <li>Frozen archived IDS-routed top-20 paths isolate candidate pair judgment; IDS routing and retrieval are not remeasured.</li>
 <li>Source text is the frozen sample. Representative text/unit were not archived with judgments and are not reconstructed.</li>
 <li>Candidate and parent documentation are read from the current graph, saved with the exact request snapshot.</li>
 <li>The production builder asks same_quantity only; the historical probe also asked same_object and used a different facility block.</li>
-<li>Historical Jev was typesafe/jev-1.13; replay Jev is typesafe/jev-1.14. A failed replay control blocks replacement advice.</li>
-</ul><p>Actual reported spend USD 0.02265841; ceiling USD 5.00. Execution partition all_debug, job 1356230. Label rows SHA-256 <code>643d0f1a239d8904489b6014e84c1d09510fba3b39f445b1c4c158f5323ee202</code>. Exact requests and call receipts are retained at <code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T112827069503-seat-mapping-candidates/requests.json</code>.</p><p><a href="/imas-codex/evidence/fragments/decision-model-seats/mapping-candidate-labels.json">Committed labels</a> · <a href="/imas-codex/evidence/fragments/decision-model-seats/mapping-candidates.json">Machine-readable results</a> · <a href="/imas-codex/evidence/fragments/decision-model-seats/mapping-candidates.py">Reproduction script</a></p></main></body></html>
+<li>Historical and control Jev is typesafe/jev-1.13; typesafe/jev-1.14 is a separate comparison arm.</li>
+</ul><p>Actual reported spend USD 0.05051574; ceiling USD 5.00. Execution partition all_debug, job 1356376. Label rows SHA-256 <code>643d0f1a239d8904489b6014e84c1d09510fba3b39f445b1c4c158f5323ee202</code>. Exact requests and call receipts are retained at <code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T112827069503-seat-mapping-candidates/requests.json</code>.</p><p><a href="/imas-codex/evidence/fragments/decision-model-seats/mapping-candidate-labels.json">Committed labels</a> · <a href="/imas-codex/evidence/fragments/decision-model-seats/mapping-candidates.json">Machine-readable results</a> · <a href="/imas-codex/evidence/fragments/decision-model-seats/mapping-candidates.py">Reproduction script</a></p></main></body></html>
