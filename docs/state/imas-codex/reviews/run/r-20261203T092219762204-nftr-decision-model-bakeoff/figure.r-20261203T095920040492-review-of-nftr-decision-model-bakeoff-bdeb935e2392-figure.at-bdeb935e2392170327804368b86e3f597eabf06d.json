@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T10:10:22.608Z",
+  "dispatched_at": "2026-12-03T09:59:42Z",
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/decision-model-bakeoff/detection.py",
+      "line": 51,
+      "severity": "non-blocking",
+      "summary": "In the rendered PNG no dashed curve is visible in any of the eight panels, although the legend and the caption advertise a 'refusals excluded' series. The dashed curve is drawn first at zorder 2 with linewidth 2.6 under a solid line of the same colour at zorder 3 and linewidth 3, so the solid covers it; in seven models the two curves are numerically identical (zero refusals) and in GPT-6 Luna the single refused name ('outline') shifts the excluded curve by less than one pixel. A reader therefore cannot see the second treatment the caption describes, and cannot tell it apart from a series that is simply not drawn. It does not block: the detection and false-alarm data the figure exists to show are fully visible, and the omitted difference is below the resolution of the plot."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/decision-model-bakeoff/detection.py",
+      "line": 65,
+      "severity": "non-blocking",
+      "summary": "The grey current-reader point, plotted at the same (false alarm, detection) position in every panel, lands on the model curve in the Perplexity, Drex and Microsoft panels: the reader value 67.7% detection is within 1.5 points of those curves at the reader's 3.96% false-alarm rate, so the 7-point marker covers the line it is meant to be compared against and the two marks read as one. Reading the curve above or below the current reader at that point is obscured. It does not block: each value is still visible and the evidence page tabulates the reader's operating point."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T095920040492-review-of-nftr-decision-model-bakeoff-bdeb935e2392-figure",
+  "reviewed_base_sha": "41a4340a82d407a10e26486b0b1390066d017b75",
+  "reviewed_head_sha": "bdeb935e2392170327804368b86e3f597eabf06d",
+  "reviewed_run_id": "r-20261203T092219762204-nftr-decision-model-bakeoff",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass \u2014 near-black axis and tick text on white, and the grey current-reader marker at #929292 is about 3.1:1 against white.",
+    "data_ink": "pass \u2014 the eight detection curves and the grey current-reader points carry the visual weight; there are no fills, bands or gridlines.",
+    "decoration": "pass \u2014 plain white background, no gradient or shading, no gridlines, top and right spines removed; nothing decorative competes with the data.",
+    "label_collision": "pass \u2014 no label is clipped or overlaps another label, and nothing is cut at the canvas edge; the grey current-reader marker does overlap the model curve in the Perplexity, Drex and Microsoft panels, recorded as a non-blocking finding.",
+    "legibility": "pass \u2014 all eight panels, both shared axis labels (detection [% of broken names] and false alarms [% of conforming names]), the 0/50/100 tick labels and the eight panel titles read at a glance; the only legibility caveat is the dashed 'refusals excluded' series, which is not visually distinguishable and is recorded as a non-blocking finding.",
+    "table_form": "pass \u2014 a detection-versus-false-alarm curve per model is naturally a chart, not information that belongs in a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T10:11:50.149774+00:00",
+  "total": null
+}
