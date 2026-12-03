@@ -1,0 +1,63 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T23:43:13.219Z",
+  "dispatched_at": "2026-12-03T23:37:57Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261203T233725534244-plan-review-of-decision-reading-lifts-sn-quality/plan.html:176",
+      "id": "reasoning-1",
+      "reason": "a node following this literally writes a census whose retained-verdict listing is empty, and a census that contradicts the measured recall it is defended by sends the downstream re-render and rename repair after faults that were never listed.",
+      "text": "the Census bullet says a retained reader \"classifies live families at the median of its three rotation-fitted thresholds\", but the \u00a77 record s15 cites (docs/evidence/fragments/decision-reading-lifts-sn-quality/family-verdicts-reading.json) has rotation thresholds [1.0, 1.0, 1.0] for spelling and [1.0, 0.9, 1.0] for template, so each median is 1.0000000000000002 (a probability cannot reach it and nothing is flagged), while the pooled recall the same bullet tells the census to rely on (1/8 spelling, 3/39 template) is measured at thresholds 0.85 and 0.9 that the harness fits on all 66 families (reader_measurement: `pooled_threshold = _select_threshold(labels, scores)`); the bullet therefore cites a recall it also forbids (\"never a threshold fitted on all families\") and applies a live threshold at which that recall cannot be reproduced",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261203T233725534244-plan-review-of-decision-reading-lifts-sn-quality/plan.html:176",
+      "id": "done_when-1",
+      "reason": "a done-when that an empty output satisfies measures nothing, and it would let a node close with a census that names no faults while claiming the reader was retained.",
+      "text": "the same Census sentence leaves the done-when unfalsifiable for a retained verdict: at the median rotation threshold of 1.0 the reader flags no live family, so \"each flagged family is listed\" is satisfied by an empty list, and \"a verdict whose adopted form recalls none of its reference faults is reported as having no working detector\" fires on a threshold artefact rather than on the measured reader, whose pooled recall is 3/39 for template and 1/8 for spelling at its real operating point",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "6a8e22d4b0952afa346d2c90e213c182a99ea4ad",
+  "plan_fingerprint": "9eea0f8ec66c893308dcd12977ab2310edb62959250965f2c5389874ba8b26cf",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 71,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261203T233725534244-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "146c206bcdf92b6a87d4d23f4a33140a2fd00495",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 data-links sn-definitions-by-construction#s10 resolves to docs/plans/sn-definitions-by-construction.html, which carries a section id s10.",
+    "done_when": "a finding \u2014 the Census bullet's operating point makes an empty listing satisfy the done-when for a retained verdict.",
+    "evidence_paths": "pass \u2014 the census now names docs/evidence/fragments/decision-reading-lifts-sn-quality/family-construction-census.json, a durable path in an existing fragment directory.",
+    "naming": "pass \u2014 no plan labels, stage names or ticket numbers in the new text; \u00a77 is a section cross-reference, not a deliverable id.",
+    "reasoning": "a finding \u2014 the new census threshold rule selects a threshold above 1.0 for both retained verdicts while the recall the same bullet cites was measured at a whole-set threshold.",
+    "single_goal": "pass \u2014 s15 delivers one pipeline: two construction checks, one adoption comparison, one census.",
+    "wiring": "pass \u2014 s15 declares depends-on [s7, s11], both done, and the followup build order names \u00a715 after \u00a77 and \u00a711."
+  },
+  "section_digests": {
+    "_document": "06d919734ac21ad88cb1192f5a1cf0f822ad3685597aa85aaa2e2be64153c5b3",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "97840cf0dd58316bfae167c5ef91e657b627410bf058b9bb8a1dc959feafe31b",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T23:43:35.990541+00:00",
+  "total": null
+}
