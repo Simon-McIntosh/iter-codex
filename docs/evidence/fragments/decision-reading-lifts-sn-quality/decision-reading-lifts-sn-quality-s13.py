@@ -942,13 +942,29 @@ def render_figure(record: dict[str, Any], path: Path) -> None:
 # ─── fragment ───────────────────────────────────────────────────────────────
 
 
+def _held_out_combined(arm: dict[str, Any], field: str) -> str:
+    """Summed held-out counts with a Wilson interval, over the seed rotations."""
+    from iter_codex.standard_names.benchmark import wilson_interval
+
+    counts = [
+        r["held_out"][field] for r in arm["rotations"] if r.get("held_out") is not None
+    ]
+    count = sum(item["count"] for item in counts)
+    total = sum(item["total"] for item in counts)
+    if not total:
+        return "n/a"
+    low, high = wilson_interval(count, total)
+    rate = count / total
+    return f"{count}/{total} ({rate:.1%}; Wilson {low:.1%}–{high:.1%})"
+
+
 def render_fragment(
     record: dict[str, Any], figure_src: str, gate: dict[str, str] | None
 ) -> str:
     rows = []
     for name, arm in record["arms"].items():
         area = arm["area"]
-        pooled = arm["pooled"]["rates"]
+        pooled = arm["pooled"]["rates"] if arm["pooled"]["rates"] else None
         held_recall = (
             ", ".join(
                 f"{r['held_out']['recall']['count']}/{r['held_out']['recall']['total']}"
@@ -982,6 +998,8 @@ def render_fragment(
         rows.append(
             f"<tr><td>{escape(name)}</td>"
             f"<td>{area['value']:.3f} [{area['bootstrap_95'][0]:.3f}, {area['bootstrap_95'][1]:.3f}]</td>"
+            f"<td>{_held_out_combined(arm, 'recall')}</td>"
+            f"<td>{_held_out_combined(arm, 'specificity')}</td>"
             f"<td>{held_recall}</td><td>{held_specificity}</td>"
             f"<td>{recall}</td><td>{specificity}</td>"
             f"<td>${arm['spend_usd']:.4f}</td></tr>"
@@ -1036,6 +1054,8 @@ measured whole-document question, on the same {record["population_size"]}
 documents. Held-out rates come from three seed rotations: the threshold is fitted
 on one seed and scored on the others.</caption>
 <thead><tr><th>arm</th><th>area [95% bootstrap]</th>
+<th>held-out recall (all seeds, Wilson)</th>
+<th>held-out specificity (all seeds, Wilson)</th>
 <th>held-out recall (by seed)</th><th>held-out specificity (by seed)</th>
 <th>pooled recall</th><th>pooled specificity</th><th>spend</th></tr></thead>
 <tbody>{"".join(rows)}</tbody></table>
