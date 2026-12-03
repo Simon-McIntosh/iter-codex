@@ -33,7 +33,7 @@ OUTSIDE = "core_profiles/untouched"
 
 
 class _PlantedClient(RecordingGraphClient):
-    """Model a small graph with one removed value and one unchanged path."""
+    """Model a small graph: two paths in the set and one that also needs settling."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -50,16 +50,15 @@ class _PlantedClient(RecordingGraphClient):
             },
             OUTSIDE: {
                 "ids": "core_profiles",
-                "physics_domain": "plasma_state",
+                "physics_domain": "core_plasma_physics",
                 "domain_source": "llm_classified",
             },
         }
 
     def query(self, cypher: str, **params: object) -> list[dict]:
         super().query(cypher, **params)
-        if "p.id IN $path_ids" in cypher and "RETURN p.id AS id" in cypher:
-            ids = params["path_ids"]
-            return [
+        if "RETURN p.id AS id" in cypher:
+            rows = [
                 {
                     "id": pid,
                     "ids": node["ids"],
@@ -67,8 +66,11 @@ class _PlantedClient(RecordingGraphClient):
                     "source": node["domain_source"],
                 }
                 for pid, node in self.paths.items()
-                if pid in ids
             ]
+            if "p.id IN $path_ids" not in cypher:
+                return rows
+            ids = params["path_ids"]
+            return [row for row in rows if row["id"] in ids]
         if "UNWIND $rows AS row" in cypher and "row.after" in cypher:
             for row in params["rows"]:
                 self.paths[row["id"]]["physics_domain"] = row["after"]
