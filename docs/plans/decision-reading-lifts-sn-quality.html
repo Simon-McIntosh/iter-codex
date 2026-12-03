@@ -20,12 +20,12 @@
 <meta name="plan-sprint" content="S20">
 <meta name="plan-tags" content="standard-names">
 <meta name="plan-informs" content="names-follow-the-rules">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;implementable&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;}">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;implementable&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;decision-reading-lifts-sn-quality#s1&quot;],&quot;s4&quot;:[&quot;decision-reading-lifts-sn-quality#s2&quot;,&quot;decision-reading-lifts-sn-quality#s3&quot;,&quot;decision-reading-lifts-sn-quality#s10&quot;],&quot;s5&quot;:[&quot;decision-reading-lifts-sn-quality#s2&quot;,&quot;decision-reading-lifts-sn-quality#s3&quot;],&quot;s3&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s6&quot;:[&quot;decision-reading-lifts-sn-quality#s1&quot;,&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s7&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s8&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s9&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s1&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;]}">
 <title>Decision Reading Lifts SN Quality | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="45">
+<meta name="plan-version" content="46">
 <meta name="plan-modified" content="2026-12-03">
 </head>
 <body>
@@ -50,7 +50,7 @@
 </ul>
 
 <h2 id="s1">Name detection is measured on a holdout no reader or rule has seen</h2>
-<section data-reckon="section" data-id="s1" data-effort-hours="10.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="done" data-links=""></section>
+<section data-reckon="section" data-id="s1" data-effort-hours="10.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
 <p>Rounds of rule repair and label correction continue while they raise detection or specificity on development sets. Each round's rule changes are recorded on this plan, and none quotes an evaluated name. The final holdout is used once: rule rounds stop before it is scored, and any later repair needs a fresh holdout.</p>
 <p><strong>Done when:</strong></p>
 <ul>
@@ -173,6 +173,9 @@
 <section data-reckon="comments" id="comments" class="r-comments">
 <div class="r-comment" data-section="_top" data-id="c-holdout-first-reading" data-who="reckon-build" data-when="2026-12-03T17:20:00Z">
     <div class="r-comment-body"><p>First reading of the §1 holdout (100 live names, seed 20261206). The coordinating session read it blind from records only, and its reading is committed at <code>docs/evidence/fragments/decision-reading-lifts-sn-quality/coordinator-holdout-reading.json</code>: 30 break and 70 conform. The §1 worker also read the same packet independently.</p><p>Scored against the coordinator's labels, the adopted reader (<code>perplexity/pplx-decider-v1.3:free</code> at rules 3.4, threshold fixed on the earlier 292 names) reaches:</p><ul><li>recall 14/30, Wilson interval 0.30–0.64;</li><li>specificity 58/70;</li><li>detection-curve area 0.72.</li></ul><p>Against the worker's labels it reaches recall 16/27, specificity 62/72 and area 0.85. The earlier figure of about 81% recall was inflated by reuse of the 292 names for tuning, examples and thresholds.</p><p><strong>The two readings agree on 80 of 99 names.</strong> Their disagreements cluster on constructs the rules leave open:</p><ul><li>element and point ownership of geometry;</li><li>the population noun after <code>fast</code>;</li><li>transfer qualifiers;</li><li>particle against energy in a bare <code>convection_velocity</code>.</li></ul><p>No reader can be measured past that agreement. The next round therefore rules those constructs (rules 3.6) and measures agreement between two independent readers on a fresh sample before tuning readers further. This holdout has shaped 3.6, so a second fresh holdout is drawn for the final measure.</p></div>
+</div>
+<div class="r-comment" data-section="_top" data-id="c-s1-reopened" data-who="reckon-build" data-when="2026-12-03T20:02:00Z">
+    <div class="r-comment-body"><p>§1 is reopened. The run that landed at 19:59 holds the first holdout's development evidence. That 100-name holdout shaped rules 3.6, so it cannot be §1's final measure.</p><p>Rules 3.6 on that development holdout reach recall 27/30 and specificity 62/70 (area 0.947), against 14/30 and 58/70 at 3.4.</p><p>The final 300-name holdout is sealed at <code>docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/</code>:</p><ul><li>The coordinator's blind reading is committed: 75 breaks, 225 conform, and all 25 repeats consistent.</li><li>An independent worker reading is running.</li></ul><p>§1 closes when the adopted reader is scored once on the adjudicated labels. §2's queued request is held until then.</p></div>
 </div>
 <div class="r-comment" data-section="s1" data-id="c-run-r-20261203T172736996043-review-of-decision-reading-lifts-sn-quality-s1-b66d2b2ed5b9-figure" data-who="reckon-build" data-when="2026-12-03T17:32:13.228Z">
     <div class="r-comment-body"><p>figure review recorded for r-20261203T160032696536-decision-reading-lifts-sn-quality-s1 at head b66d2b2e — six rubric items pass, one non-blocking caption/legend mismatch on the operating-points figure.</p></div>
