@@ -360,6 +360,11 @@ def main(argv: list[str]) -> int:
     }
     RECORD_PATH.write_text(json.dumps(record, indent=2) + "\n")
     print(json.dumps({k: v for k, v in record.items() if k != "dangling"}, indent=2))
+    print(
+        f"measure: {len(labels)} descriptions scored, "
+        f"{0 if control['passed'] else 1} failed, "
+        f"negative control {'PASS' if control['passed'] else 'FAIL'}"
+    )
     return 0 if control["passed"] else 1
 
 
