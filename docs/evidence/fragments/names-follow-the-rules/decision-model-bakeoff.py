@@ -297,8 +297,23 @@ def check(report):
     if set(report.get("models", {})) != set(MODELS):
         failures.append("eight_models")
     for model, result in report.get("models", {}).items():
-        if not result.get("control", {}).get("separated"):
+        control = result.get("control", {})
+        probabilities = result.get("probabilities", [])
+        mismatched = result.get("mismatched_probabilities", [])
+        bindings = report.get("control_bindings", [])
+        true = [probabilities[b["true_index"]] for b in bindings]
+        delta = np.array(mismatched) - np.array(true)
+        if (
+            not len(delta)
+            or delta.mean() < 0.1
+            or control.get("paired_bootstrap_95", [0])[0] <= 0
+            or not control.get("separated")
+        ):
             failures.append(f"definition_separation:{model}")
+        if len(delta) and not math.isclose(
+            float(delta.mean()), control.get("mean_paired_increase", math.inf)
+        ):
+            failures.append(f"control_receipt_consistency:{model}")
         if len(result.get("probabilities", [])) != report.get("scored_names"):
             failures.append(f"complete_probabilities:{model}")
     return failures
