@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<title>One house style, read blind and counted</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+
+<h1 id="decision-reading-lifts-sn-quality-s9-title">One house style, read blind and counted</h1>
+
+<p id="decision-reading-lifts-sn-quality-s9-summary">The house style lives in one versioned file, <code>iter_codex/llm/config/sn_house_style.yaml</code> at version <code>1.0</code>. The documentation stage loads its banned-prose vocabulary and meta-language openings through <code>iter_codex/standard_names/prose_policy.py</code>; the decision reader loads its question and system prompt through <code>iter_codex/standard_names/prose_adjudicator.py</code>. The review audit that the stage calls reports every finding as <code>finding_type="house_style"</code> with a detail of the form <code>HS-n: …</code>, so a violation names the rule that produced it. There is no second style policy: <code>test_one_versioned_file_is_the_only_style_policy</code> fails if one is introduced.</p>
+
+<p id="decision-reading-lifts-sn-quality-s9-rules">Four rules are written in the file. HS-1: the opening sentence states the quantity. HS-2: specification follows the definition. HS-3: one phrasing for one construction. HS-4: free of meta-language and narrator padding. Each carries the settled reading the reader applies, so the question put to a model is the file, not a paraphrase of it.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s9-blind">A blind set of 840 descriptions</h2>
+
+<p id="decision-reading-lifts-sn-quality-s9-blind-text">The measured set is a six-seed holdout drawn from the 5,569 live catalog descriptions. Each of the seeds 20261208 to 20261213 contributed 140 names sampled without replacement after excluding the 180 names an earlier single-seed packet had seen, so no name repeats and no description in the set was seen while the rules were being written. The packet digest is <code>18bdbe3a782dd2767521565817fa8d8ee858acf92de8f08600bd0486482c5303</code>; it was labelled by hand from names and descriptions alone, before any model output on it was opened. The read found 26 breaks: three under HS-1, twelve under HS-3, eleven under HS-4, and 814 conforming texts. The labels record, per item, the name, the seed, the rule and the text's SHA-256, so a later read can prove which text was judged.</p>
+
+<p id="decision-reading-lifts-sn-quality-s9-blind-hs3">The twelve HS-3 labels are catalog-wide by construction: a single description cannot be non-uniform with itself, so a reader asked one question about one text cannot reach them. The per-item measurement therefore scores the three rules a single text can break, and the live census counts HS-3 separately against the term the names settle.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s9-measurement">The reader, measured out of sample</h2>
+
+<p id="decision-reading-lifts-sn-quality-s9-measurement-text">The reader is <code>sn-prose-adjudicator</code> (one seat, one question, medium reasoning effort). It was scored through <code>iter_codex/standard_names/reader_measurement.py</code>, whose negative control is a label set produced by the arm under test and is refused as such. On the three per-item rules the reader's detection-curve area is <strong>0.991</strong> (bootstrap 95% 0.982 to 0.998). At the pooled threshold its recall is <strong>14 of 14 = 1.00</strong> (Wilson 95% 0.785 to 1.000) and its specificity <strong>783 of 826 = 0.948</strong> (Wilson 0.931 to 0.961). No request was refused, and the run cost $0.084 for 840 descriptions.</p>
+
+<p id="decision-reading-lifts-sn-quality-s9-rotation">The out-of-sample figure is the seed rotation, where a threshold fitted on one seed is applied to the other five. Held-out recall was 7 of 11, 8 of 12, 11 of 13, 9 of 9 and 8 of 11 on five rotations, at held-out specificity of 0.996, 0.993, 0.981, 0.948 and 0.990; the sixth rotation (calibration day 11) held no true break in its calibration draw, so no threshold below 1.0 could be fitted and its held-out recall is 0 of 14. That zero is a property of the calibration draw, not evidence about the reader, and it is reported rather than smoothed away.</p>
+
+<p id="decision-reading-lifts-sn-quality-s9-all-rules">Scored against all 26 labels, including the twelve HS-3 positions, the area falls to 0.671 (0.519 to 0.810) and pooled recall to 14 of 26 = 0.538 (0.355 to 0.712), with specificity unchanged. That drop is the measured cost of asking one per-item question to adjudicate a rule whose scope is the catalog.</p>
+
+<p id="decision-reading-lifts-sn-quality-s9-adjudication">Of the 25 positions where the reader broke a text the blind read called conforming, a second pass judged <strong>11 to be genuine breaks the blind read missed</strong> (ten HS-4 estimator or padding passages, one HS-1 opening) and <strong>14 to be reader errors</strong> (ten HS-2, four HS-1). So the blind read was conservative and the reader's specificity figure is a lower bound: against the corrected reference its precision would be higher. The adjudication is recorded item by item, with the reason, in <code>style-holdout-adjudication.json</code>.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s9-census">Every live description, counted by rule</h2>
+
+<p id="decision-reading-lifts-sn-quality-s9-census-text">All 5,569 live descriptions were read with the same question at medium effort, with no refusals, for $0.552. The reader flagged 203 (3.65%): 42 under HS-1, 53 under HS-2 and 108 under HS-4. The catalog-wide HS-3 check adds 48 descriptions that call the outer boundary a separatrix while the names settle it as “plasma boundary” (79 descriptions name a separatrix at all). Across both instruments the distinct count is 250, or 4.49% of the catalog.</p>
+
+<table id="decision-reading-lifts-sn-quality-s9-table">
+<thead><tr><th>rule</th><th>instrument</th><th>non-conforming</th><th>of 5,569</th></tr></thead>
+<tbody>
+<tr><td>HS-1 opening</td><td>decision reader</td><td>42</td><td>0.75%</td></tr>
+<tr><td>HS-2 specification</td><td>decision reader</td><td>53</td><td>0.95%</td></tr>
+<tr><td>HS-3 one phrasing</td><td>catalog term check</td><td>48</td><td>0.86%</td></tr>
+<tr><td>HS-4 padding</td><td>decision reader</td><td>108</td><td>1.94%</td></tr>
+<tr><td>distinct, either instrument</td><td>both</td><td>250</td><td>4.49%</td></tr>
+</tbody>
+</table>
+
+<figure id="decision-reading-lifts-sn-quality-s9-figure">
+  <img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s9/style_conformance.svg" alt="Left: non-conforming descriptions by style rule, with the catalog-wide term check shown separately. Right: the reader's held-out recall and specificity under six seed rotations, with Wilson intervals.">
+  <figcaption>Left, the live census by rule. The three rules a single description can break are read by the decision reader (blue); HS-3 is counted against the term the names settle (grey) because one description cannot be non-uniform on its own. Right, the reader on the 840-item blind set under seed rotation: each column is a threshold fitted on that seed and applied to the other five. Recall is the blue series, specificity grey, both with Wilson intervals. The zero at day 11 is a calibration draw with no positive, not a reader result. Source: <code>style_conformance.py</code>.</figcaption>
+</figure>
+
+<h2 id="decision-reading-lifts-sn-quality-s9-negative">Negative control</h2>
+
+<p id="decision-reading-lifts-sn-quality-s9-negative-text">A conforming description — “Toroidal angle (phi) coordinate of the first point of the pellet path geometry.” — is put to the reader beside the same sentence rewritten to open with meta-language: “This quantity represents the toroidal angle (phi) coordinate of the first point of the pellet path geometry.” The original conforms; the rewrite is flagged under HS-1, quoting the opening. The deterministic meta-language detector agrees, firing on the rewrite and not on the original. Both answers are recorded in <code>style-negative-control.json</code>, and the harness's own negative control — a label set the arm produced — is refused before scoring.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s9-gate">Gate</h2>
+
+<p id="decision-reading-lifts-sn-quality-s9-gate-text">At this revision <code>uv run pytest tests/standard_names/test_house_style_policy.py</code> reports <code>12 passed</code> in 4.42s, exit 0. The wider house-style gate over <code>test_house_style_checks.py</code>, <code>test_house_style_policy.py</code>, <code>test_prose_hold_before_accept.py</code> and <code>test_normative_documentation_policy.py</code> reports <code>48 passed, 1 deselected</code> in 61.57s, exit 0.</p>
+
+<p id="decision-reading-lifts-sn-quality-s9-inputs">Evidence inputs: <code>style-labels-holdout.json</code>, <code>style-holdout-packet.json</code>, <code>style-measurement-per-item-rules.json</code>, <code>style-measurement-all-rules.json</code>, <code>style-census-summary.json</code>, <code>style-holdout-adjudication.json</code> and <code>style-negative-control.json</code>, all in this directory.</p>
+
+</main></body></html>
