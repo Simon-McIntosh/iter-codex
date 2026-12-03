@@ -1352,11 +1352,26 @@ def render_html(report: dict[str, Any]) -> str:
         )
     if not examples_rows:
         examples_rows.append(["—", "—", "No eligible examples", "—", ""])
-    gain_text = (
-        "not defined"
-        if control["fraction_of_gain_lost"] is None
-        else f"{control['fraction_of_gain_lost']:.1%} [{control['fraction_lost_bootstrap_95'][0]:.1%}, {control['fraction_lost_bootstrap_95'][1]:.1%}]"
-    )
+    if control["macro_d_gain_over_c"] <= 0:
+        shuffled_summary = (
+            f"Arm D averaged {control['macro_d_gain_over_c']:+.3f} area versus C, "
+            "so there was no positive macro gain to lose. Replacing sibling sets "
+            f"changed D area by {control['macro_gain_lost_after_shuffle']:+.3f} "
+            "(D minus shuffled D; a negative value means shuffled D scored higher). "
+            f"The stated criterion is met: <strong>{'yes' if control['most_gain_lost'] else 'no'}</strong>."
+        )
+    else:
+        gain_text = (
+            "not defined"
+            if control["fraction_of_gain_lost"] is None
+            else f"{control['fraction_of_gain_lost']:.1%} [{control['fraction_lost_bootstrap_95'][0]:.1%}, {control['fraction_lost_bootstrap_95'][1]:.1%}]"
+        )
+        shuffled_summary = (
+            f"Arm D gain over C averaged {control['macro_d_gain_over_c']:+.3f} area; "
+            "replacing each available sibling set with another family’s set removed "
+            f"{control['macro_gain_lost_after_shuffle']:+.3f}, or {gain_text} of the gain. "
+            f"The stated criterion is met: <strong>{'yes' if control['most_gain_lost'] else 'no'}</strong>."
+        )
     return "\n".join(
         [
             "<!doctype html>",
@@ -1398,7 +1413,7 @@ def render_html(report: dict[str, Any]) -> str:
             "<p>These flags use each arm’s pooled threshold selected with a 10% false-alarm ceiling.</p>",
             _table(["Model", "Arm", "Named miss", "Pooled result"], miss_rows),
             "<h2>Sibling-context negative control</h2>",
-            f"<p>Arm D gain over C averaged {control['macro_d_gain_over_c']:+.3f} area; replacing each available sibling set with another family’s set removed {control['macro_gain_lost_after_shuffle']:+.3f}, or {gain_text} of the gain. The stated criterion is met: <strong>{'yes' if control['most_gain_lost'] else 'no'}</strong>. Sibling context was available for {report['sibling_context_coverage']['with_siblings']} of {report['sibling_context_coverage']['scored_names']} names across {report['sibling_context_coverage']['usable_families']} families.</p>",
+            f"<p>{shuffled_summary} Sibling context was available for {report['sibling_context_coverage']['with_siblings']} of {report['sibling_context_coverage']['scored_names']} names across {report['sibling_context_coverage']['usable_families']} families.</p>",
             _table(
                 [
                     "Model",
