@@ -1485,11 +1485,17 @@ def main() -> int:
         "states": {arm: value["states"] for arm, value in arms.items()},
         "sample_names": [row["name"] for row in data["samples"]],
         "examples": examples,
+        "constructed_example_validation": constructed_audit,
         "sibling_context_coverage": coverage,
     }
     if request_path.exists():
         saved = json.loads(request_path.read_text())
-        for key in ("sample_names", "examples", "sibling_context_coverage"):
+        for key in (
+            "sample_names",
+            "examples",
+            "constructed_example_validation",
+            "sibling_context_coverage",
+        ):
             if saved.get(key) != request_document[key]:
                 raise ValueError(f"saved_requests_differ:{key}")
         for arm, question in request_document["questions"].items():
