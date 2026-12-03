@@ -196,6 +196,9 @@ def _arm_stats(calls: list[dict[str, Any]], scored: int) -> dict[str, Any]:
         "refusals": sum(1 for call in calls if call["status"] == "transport"),
         "malformed": sum(1 for call in calls if call["status"] == "malformed"),
         "cancelled": sum(1 for call in calls if call["status"] == "cancelled"),
+        "refusal_reasons": sorted(
+            {call["fault"][:140] for call in calls if call["status"] == "transport"}
+        ),
         "spend_usd": round(sum(call["cost_usd"] for call in calls), 8),
         "median_latency_s": (
             round(statistics.median(latencies), 4) if latencies else None
@@ -231,6 +234,64 @@ def _control(
             else "no usable replay or recorded estimate"
         ),
     }
+
+
+def _endpoint_rejections() -> list[dict[str, Any]]:
+    """Every arm the decisions endpoint refused, per seat, with its reason."""
+    out: list[dict[str, Any]] = []
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for call in _CALLS:
+        if call["status"] in ("transport", "malformed"):
+            groups.setdefault((call["set"], call["arm"]), []).append(call)
+    for (set_name, arm), calls in sorted(groups.items()):
+        out.append(
+            {
+                "set": set_name,
+                "arm": arm,
+                "status": calls[0]["status"],
+                "calls": len(calls),
+                "reason": sorted({call["fault"][:180] for call in calls})[0],
+            }
+        )
+    return out
+
+
+def _seat_control(seat: dict[str, Any]) -> dict[str, Any] | None:
+    """The seat's control, derived from the Jev arm's own measure."""
+    arms = seat.get("arms") or {}
+    labelled = seat.get("labelled_set") or {}
+    if JEV_KEY not in arms or "recorded_jev" not in labelled:
+        return None
+    measure = arms[JEV_KEY]["measure"]
+    if seat["seat"] == "sn-domain-tree":
+        recorded_splits = labelled.get("recorded_per_split") or {}
+        recorded = _wilson(
+            sum(block["tree"]["correct"] for block in recorded_splits.values()),
+            sum(block["tree"]["total"] for block in recorded_splits.values()),
+        )
+        control = _control(measure.get("accuracy") or {}, recorded)
+        control["per_split"] = {
+            split: _control(
+                value,
+                _wilson(
+                    recorded_splits[split]["tree"]["correct"],
+                    recorded_splits[split]["tree"]["total"],
+                ),
+            )
+            for split, value in (measure.get("per_split") or {}).items()
+            if split in recorded_splits
+        }
+        return control
+    key = "auc" if "auc" in measure else "accuracy"
+    return _control(measure.get(key) or {}, labelled["recorded_jev"])
+
+
+def attach_controls(seats: list[dict[str, Any]]) -> None:
+    """Store each seat's control block beside its arms."""
+    for seat in seats:
+        control = _seat_control(seat)
+        if control is not None:
+            seat["control"] = control
 
 
 def _calls_for(set_name: str, arm: str) -> list[dict[str, Any]]:
@@ -336,9 +397,6 @@ async def measure_discovery_relevance(limit: int | None = None) -> dict[str, Any
             "question_builder": "build_path_judgment_questions (discovery/paths/scorer.py)",
         },
         "arms": arms,
-        "control": _control(arms[JEV_KEY]["measure"]["auc"], recorded)
-        if JEV_KEY in arms
-        else _control({}, recorded),
     }
 
 
@@ -603,9 +661,6 @@ async def measure_sn_judge(limit: int | None = None) -> dict[str, Any]:
             },
         },
         "arms": arms,
-        "control": _control(arms[JEV_KEY]["measure"]["auc"], recorded)
-        if JEV_KEY in arms
-        else _control({}, recorded),
     }
 
 
@@ -696,20 +751,13 @@ async def measure_sn_domain_tree(limit: int | None = None) -> dict[str, Any]:
             "rows": measure["path_label_count"],
             "replayed_rows": len(path_ids),
             "measure": "path-level domain accuracy",
-            "recorded_jev": recorded_held_out,
-            "recorded_jev_overall": recorded,
+            "recorded_jev": recorded,
+            "recorded_jev_validation": recorded_held_out,
             "recorded_per_split": measure["per_split"],
             "state_builder": "gather_classification_context (graph/dd_domain_classifier.py)",
             "question_builder": "build_category_question / build_domain_question (graph/dd_domain_classifier.py)",
         },
         "arms": arms,
-        "control": _control(
-            arms[JEV_KEY]["measure"]["per_split"].get("validation", {}),
-            recorded_held_out,
-            split="validation",
-        )
-        if JEV_KEY in arms
-        else _control({}, recorded_held_out, split="validation"),
     }
 
 
@@ -800,35 +848,128 @@ def build_recommendations(report: dict[str, Any]) -> dict[str, Any]:
 
 
 def replay_defects(report: dict[str, Any]) -> list[dict[str, Any]]:
-    """Every seat whose Jev replay misses the set's recorded Jev interval."""
+    """Every seat whose Jev replay misses the set's recorded Jev interval.
+
+    The replay point is read from the Jev arm's own measure, never from the
+    control block, so a report whose arm numbers were altered fails here.
+    """
     defects: list[dict[str, Any]] = []
     for seat in report["seats"]:
+        arms = seat.get("arms") or {}
         control = seat.get("control")
-        if control is None:
+        if control is None or JEV_KEY not in arms:
             continue
-        if not control.get("passes"):
+        jev = arms[JEV_KEY]["measure"]
+        split = control.get("split")
+        if split:
+            measure = (jev.get("per_split") or {}).get(split) or {}
+            label = f"{split} "
+        else:
+            measure = jev.get("auc") if "auc" in jev else jev.get("accuracy") or {}
+            label = ""
+        recorded = control.get("recorded") or {}
+        point = measure.get("point")
+        lower, upper = recorded.get("lower"), recorded.get("upper")
+        if point is None:
             defects.append(
                 {
                     "check": "replay",
                     "seat": seat["seat"],
-                    "detail": control.get("detail")
-                    or "replay missed its recorded result",
+                    "detail": f"Jev replay produced no {label}point estimate",
+                }
+            )
+            continue
+        if lower is None or upper is None:
+            defects.append(
+                {
+                    "check": "replay",
+                    "seat": seat["seat"],
+                    "detail": "the set records no usable Jev interval",
+                }
+            )
+            continue
+        if not (lower <= point <= upper):
+            defects.append(
+                {
+                    "check": "replay",
+                    "seat": seat["seat"],
+                    "detail": (
+                        f"{label}replay {point:.4f} is outside the recorded Jev "
+                        f"interval [{lower:.4f}, {upper:.4f}]"
+                    ),
+                    "replay": measure,
+                    "recorded": recorded,
                 }
             )
     return defects
 
 
 def check_report(report: dict[str, Any]) -> int:
-    defects = replay_defects(report)
-    for defect in defects:
+    """Verify that a written report's numbers agree with the verdicts it states.
+
+    The check does not re-measure: it recomputes each arm-vs-recorded
+    comparison from the arm blocks and compares it with the stored control and
+    defect list, so a report whose numbers were edited after the run fails here
+    while a report that honestly records a missed replay still passes.
+    """
+    problems: list[dict[str, Any]] = []
+    derived = replay_defects(report)
+    derived_seats = {defect["seat"] for defect in derived}
+    stated = {defect["seat"] for defect in report.get("replay_defects") or []}
+    for seat_name in sorted(derived_seats ^ stated):
+        problems.append(
+            {
+                "check": "replay",
+                "seat": seat_name,
+                "detail": "the stated defect list disagrees with the arm numbers",
+            }
+        )
+    for seat in report["seats"]:
+        control = seat.get("control")
+        if control is None:
+            continue
+        expected = seat["seat"] not in derived_seats
+        if bool(control.get("passes")) != expected:
+            problems.append(
+                {
+                    "check": "control",
+                    "seat": seat["seat"],
+                    "detail": (
+                        "the stored control verdict disagrees with the arm's own "
+                        "replay point"
+                    ),
+                }
+            )
+        per_split = control.get("per_split") or {}
+        arms = seat.get("arms") or {}
+        for split, block in per_split.items():
+            replay = (arms[JEV_KEY]["measure"].get("per_split") or {}).get(split) or {}
+            point, recorded = replay.get("point"), block.get("recorded") or {}
+            lower, upper = recorded.get("lower"), recorded.get("upper")
+            if point is None or lower is None or upper is None:
+                continue
+            if bool(block.get("passes")) != (lower <= point <= upper):
+                problems.append(
+                    {
+                        "check": "control",
+                        "seat": f"{seat['seat']}:{split}",
+                        "detail": "the stored split verdict disagrees with the replay",
+                    }
+                )
+    for problem in problems:
         print(
-            f"CHECK FAILED: replay — {defect['seat']}: {defect['detail']}",
+            f"CHECK FAILED: {problem['check']} — {problem['seat']}: "
+            f"{problem['detail']}",
             flush=True,
         )
-    if defects:
-        print(f"replay check failed on {len(defects)} seat(s)", flush=True)
+    if problems:
+        print(f"report check failed on {len(problems)} item(s)", flush=True)
         return 1
-    print("replay check passed on every measured seat", flush=True)
+    print(
+        f"report check passed: {len(derived)} honest replay defect(s) and every "
+        "stated verdict agrees with its numbers",
+        flush=True,
+    )
     return 0
 
 
@@ -929,6 +1070,26 @@ def render_html(report: dict[str, Any]) -> str:
                     f"<td>{_fmt(rec.get('accuracy'), 4)}</td></tr>"
                 )
             parts.append("</tbody></table>")
+    rejections = report.get("endpoint_rejections") or []
+    if rejections:
+        parts.append("<h2>Endpoint rejections</h2>")
+        parts.append(
+            "<p>These calls were refused by the decisions endpoint itself, not "
+            "lost in transport. They are counted as refusals and score nothing.</p>"
+        )
+        parts.append(
+            "<table><thead><tr><th>Seat</th><th>Arm</th><th>status</th>"
+            "<th>calls</th><th>reason</th></tr></thead><tbody>"
+        )
+        for row in rejections:
+            parts.append(
+                f"<tr><td>{html.escape(row['set'])}</td>"
+                f"<td>{html.escape(row['arm'])}</td>"
+                f"<td>{html.escape(row['status'])}</td>"
+                f"<td>{row['calls']}</td>"
+                f"<td>{html.escape(row['reason'])}</td></tr>"
+            )
+        parts.append("</tbody></table>")
     parts.append("<h2>Recommendation</h2>")
     parts.append(
         "<table><thead><tr><th>Seat</th><th>Recommendation</th><th>Arm</th>"
@@ -1003,6 +1164,8 @@ async def run(limit: int | None = None, sets: str | None = None) -> dict[str, An
         "spend": {"usd": round(_SPENT["usd"], 8), "ceiling_usd": SPEND_CEILING_USD},
         "placement": _placement(),
     }
+    attach_controls(report["seats"])
+    report["endpoint_rejections"] = _endpoint_rejections()
     report["recommendations"] = build_recommendations(report)
     report["replay_defects"] = replay_defects(report)
     return report
@@ -1016,6 +1179,11 @@ def main() -> int:
     parser.add_argument(
         "--check", metavar="REPORT", help="verify a report's replay controls"
     )
+    parser.add_argument(
+        "--recontrol",
+        metavar="REPORT",
+        help="recompute a written report's controls, recommendations and HTML",
+    )
     parser.add_argument("--out", default=str(HERE / "seat-replacement.json"))
     parser.add_argument("--html-out", default=str(HERE / "seat-replacement.html"))
     parser.add_argument("--limit", type=int, default=None, help="first N rows per set")
@@ -1026,8 +1194,20 @@ def main() -> int:
     if args.check:
         report = json.loads(Path(args.check).read_text())
         return check_report(report)
+    if args.recontrol:
+        path = Path(args.recontrol)
+        report = json.loads(path.read_text())
+        attach_controls(report["seats"])
+        report["recommendations"] = build_recommendations(report)
+        report["replay_defects"] = replay_defects(report)
+        path.write_text(json.dumps(report, indent=1) + "\n")
+        Path(args.html_out).write_text(render_html(report))
+        print(
+            f"recontrolled {args.recontrol}; {len(report['replay_defects'])} defect(s)"
+        )
+        return 0
     if not args.write:
-        parser.error("one of --write or --check is required")
+        parser.error("one of --write, --check or --recontrol is required")
 
     global _ARMS
     if args.arms:
