@@ -1,0 +1,86 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "b107d5925a6a1f41c8cbe604d7e86f6b5932411b",
+  "call_site_count": 5,
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:246 reading_rules_text (reader system prompt)",
+    "iter_codex/llm/prompt_loader.py:1490 composition_rules_version (records the version on every name and review)",
+    "iter_codex/standard_names/context.py:163 build_compose_context (generate/refine/review prompt rules)",
+    "iter_codex/standard_names/campaign_pricing.py:433 load_prompt_config(\"sn_composition_rules\")",
+    "iter_codex/standard_names/audits.py:6075 composition_rules_version (rules read receipt)"
+  ],
+  "completed_at": "2026-12-03T20:04:15.922Z",
+  "dispatched_at": "2026-12-03T19:55:58Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_naming_rules_file.py",
+      "line": "50",
+      "severity": "non-blocking",
+      "text": "non-blocking: the round-three holdout was removed from the forbidden set in both test_rule_carries_an_unscored_worked_example (:50) and test_all_rule_and_ruling_examples_exclude_scored_names (:167), so after this change no test checks that the rules text quotes no round-three holdout name; the brief's ruling preamble requires it and only the 292 scored names and the \u00a71 holdout are still enforced (driver ruling_example_overlap). A mechanical intersection over the landed yaml finds 0 round-three holdout names, so the shipped text is clean, but the guard that keeps it clean is gone."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py",
+      "line": "325",
+      "severity": "non-blocking",
+      "text": "non-blocking: auc (:325), bootstrap_area (:338), paired_area_change (:366) and rate (:398) re-implement the stratified-bootstrap and Wilson-rate capabilities owned by name-reading-question-shape.py's auc_summary, paired_gain, rates and _rate_pair, which rounds two and three reach through SHARED_SCORING; the addition duplicates rather than extends that owner, and because check() recomputes with the same local functions and seeds as build_report, the holdout interval verification is self-consistency rather than an independent check."
+    },
+    {
+      "file": "tests/standard_names/test_naming_rule_reading.py",
+      "line": "313",
+      "severity": "non-blocking",
+      "text": "non-blocking: the replacement for test_label_cell_keeps_probabilities_and_changes_only_adjudicated_labels keeps only label_corrections == 11 and the array lengths, dropping the assertion that the corrected labels differ from the original at exactly the 11 adjudicated names; a report whose labels drifted at other rows while the count field stayed 11 would pass both this test and check()."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T170804477122-nftr-name-reading-round-four/manifest.md",
+      "line": "16",
+      "severity": "non-blocking",
+      "text": "non-blocking: the tests: and after_suite: values are duplicated and concatenated, the command text appearing three times with a broken JSON object spliced in, so the gate receipt promotion reads from this line is not a runnable command and the suite record is unparseable from the manifest; the same facts are readable from tests-final-1357433.log."
+    }
+  ],
+  "head_log_revision": "5c65110ae5324efa7784f69fef6789660767def6",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified five production call sites that reach the changed rules file: the reader's rules text, the composition-context builder, the prompt-version accessor, the pricing rules reload and the audit rules-version receipt.",
+    "diff": "read all twelve commits against base b107d59: the rules file gains the four rulings in rule bodies and edge_case_rulings; the two test files gain one rendered-text test per ruling, a pure quotation-guard unit test, a report-population test, the 3.6 version assertion and the removal of the round-three holdout from the forbidden sets; and the new 905-line driver builds, checks and renders the report, with later commits changing only disclosure wording and the negative-control receipt.",
+    "done_when": "the done_when asks for a 3.6 rules file rendered by reader, composition and review prompts, one rendered-text test per ruling, no new failure in tests/standard_names, a two-model report with intervals on the 292 and the first holdout, an unread round-three holdout and a negative control ending EXIT=1; tests-base-1357373.log (b107d59) reads '9124 passed ... EXIT=0' and tests-final-1357433.log (5c65110) reads '9128 passed ... EXIT=0', and negative-control-final.log ends 'EXIT=1' naming name_quotation:holdout:power_at_divertor_target.",
+    "goal": "the node's goal is to put the composition rules at 3.6 with four stated rulings, re-measure two named readers on the corrected 292 and the first holdout, and leave the round-three holdout unread; sn_composition_rules.yaml:1 sets version 3.6 and :734-:944 state the part-ownership, transported-quantity, transfer-donor and name-reading-scope rulings, and name-reading-round-four.json records both models' measures on both populations with the first holdout labelled a development figure.",
+    "manifest": "read; status complete, twelve commits ending 0f1f0a0, all seven changed paths declared, baseline_suite 0 failures at b107d59 and after_suite 0 failures at 5c65110, test_logs naming the suite, focused and negative-control logs; its tests: and after_suite: values are duplicated and concatenated, so the gate receipt cannot be read from them and was read from the logs instead.",
+    "write_paths": "the declared paths are sn_composition_rules.yaml, tests/standard_names/test_naming_rules_file.py, tests/standard_names/test_naming_rule_reading.py, and the round-four .py/.json/.html/negative-control.log under docs/evidence/fragments/names-follow-the-rules/; git diff --stat b107d59..0f1f0a0 touches exactly those seven and nothing else."
+  },
+  "justifications": {
+    "durability": "test_each_new_ruling_reaches_every_naming_prompt (tests/standard_names/test_naming_rules_file.py:66) reddens if a ruling leaves the yaml and test_quotation_guard_refuses_a_scored_name_in_the_new_rules (tests/standard_names/test_naming_rule_reading.py:325) reddens if the intersection is removed, but tests/standard_names/test_naming_rules_file.py:50 no longer guards the round-three holdout and tests/standard_names/test_naming_rule_reading.py:313 drops the corrected-label identity assertion.",
+    "evidence": "tests-base-1357373.log reads '9124 passed ... EXIT=0' at b107d59 and tests-final-1357433.log reads '9128 passed ... EXIT=0' at 5c65110, and name-reading-round-four.py:560 check() recomputes every stored metric from the report's own raw probabilities; the after-suite revision is three commits behind head, so the driver's final wording edits are covered only by the 32-test focused run at tests-naming-rules-audit-1357473.log, and the manifest's tests:/after_suite: lines are garbled so the receipt must be read from the logs.",
+    "fit": "the driver mirrors name-reading-round-three.py's structure and idiom, the added tests are named for what they assert, and the constructed_* examples follow the brief's marking rule.",
+    "goal_fidelity": "iter_codex/llm/config/sn_composition_rules.yaml:1 sets version 3.6 and :734-:944 state all four rulings, and docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.json records both models' 292 area and paired gain plus first-holdout recall, specificity, area and paired change.",
+    "reuse": "name-reading-question-shape.py's auc_summary, paired_gain and rates are the owned scoring mechanisms rounds two and three reach through SHARED_SCORING, and name-reading-round-four.py:325-:421 re-implement them locally instead of extending that owner.",
+    "scope_discipline": "git diff --stat b107d59..0f1f0a0 lists exactly the seven declared paths and nothing else."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is to put the composition rules at 3.6 with four stated rulings, re-measure two named readers on the corrected 292 and the first holdout, and leave the round-three holdout unread; iter_codex/llm/config/sn_composition_rules.yaml:1 sets version 3.6 and :734-:944 state the part-ownership, transported-quantity, transfer-donor and name-reading-scope rulings, and name-reading-round-four.json records both models' measures on both populations with the first holdout labelled a development figure.\nVERDICT done_when: the done_when asks for a 3.6 rules file rendered by reader, composition and review prompts, one rendered-text test per ruling, no new failure in tests/standard_names, a two-model report with intervals on the 292 and the first holdout, an unread round-three holdout and a negative control ending EXIT=1; tests-base-1357373.log (b107d59) reads '9124 passed ... EXIT=0' and tests-final-1357433.log (5c65110) reads '9128 passed ... EXIT=0', and negative-control-final.log ends 'EXIT=1' naming name_quotation:holdout:power_at_divertor_target.\nVERDICT write_paths: the declared paths are sn_composition_rules.yaml, tests/standard_names/test_naming_rules_file.py, tests/standard_names/test_naming_rule_reading.py, and the round-four .py/.json/.html/negative-control.log under docs/evidence/fragments/names-follow-the-rules/; git diff --stat b107d59..0f1f0a0 touches exactly those seven and nothing else.\nVERDICT manifest: read; status complete, twelve commits ending 0f1f0a0, all seven changed paths declared, baseline_suite 0 failures at b107d59 and after_suite 0 failures at 5c65110, test_logs naming the suite, focused and negative-control logs; its tests: and after_suite: values are duplicated and concatenated, so the gate receipt cannot be read from them and was read from the logs instead.\nVERDICT diff: read all twelve commits against base b107d59: the rules file gains the four rulings in rule bodies and edge_case_rulings; the two test files gain one rendered-text test per ruling, a pure quotation-guard unit test, a report-population test, the 3.6 version assertion and the removal of the round-three holdout from the forbidden sets; and the new 905-line driver builds, checks and renders the report, with later commits changing only disclosure wording and the negative-control receipt.\nCALL_SITES: iter_codex/standard_names/name_reading.py:246 reading_rules_text (reader system prompt), iter_codex/llm/prompt_loader.py:1490 composition_rules_version, iter_codex/standard_names/context.py:163 build_compose_context, iter_codex/standard_names/campaign_pricing.py:433 load_prompt_config(\"sn_composition_rules\"), iter_codex/standard_names/audits.py:6075 composition_rules_version\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: sn_composition_rules.yaml:1 sets 3.6 and :734-:944 state all four rulings, and name-reading-round-four.json records both models' 292 area/gain and first-holdout recall/specificity/area/paired change.\nSCORE evidence: 17\nJUSTIFICATION evidence: tests-base-1357373.log reads '9124 passed ... EXIT=0' at b107d59 and tests-final-1357433.log reads '9128 passed ... EXIT=0' at 5c65110, and name-reading-round-four.py:560 check() recomputes every stored metric from the report's raw probabilities.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat b107d59..0f1f0a0 lists only the seven declared paths.\nSCORE durability: 12\nJUSTIFICATION durability: test_each_new_ruling_reaches_every_naming_prompt (tests/standard_names/test_naming_rules_file.py:66) reddens if a ruling leaves the yaml, but tests/standard_names/test_naming_rules_file.py:50 no longer guards round-three holdout names and tests/standard_names/test_naming_rule_reading.py:313 drops the corrected-label identity assertion.\nSCORE fit: 18\nJUSTIFICATION fit: the driver follows name-reading-round-three.py's structure and the tests are named for what they assert, with constructed_* names matching the brief's marking rule.\nSCORE reuse: 5\nJUSTIFICATION reuse: name-reading-question-shape.py's auc_summary, paired_gain and rates are the owned scoring mechanisms rounds two and three use via SHARED_SCORING, and name-reading-round-four.py:325-:421 re-implement them locally instead of extending that owner.\nFINDING tests/standard_names/test_naming_rules_file.py:50 non-blocking: the round-three holdout was removed from the forbidden set in both test_rule_carries_an_unscored_worked_example (:50) and test_all_rule_and_ruling_examples_exclude_scored_names (:167), so after this change no test checks that the rules text quotes no round-three holdout name; the brief's ruling preamble requires it and only the 292 scored names and the \u00a71 holdout are still enforced. A mechanical intersection over the landed yaml finds 0 round-three holdout names, so the shipped text is clean, but the guard that keeps it clean is gone.\nFINDING docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py:325 non-blocking: auc, bootstrap_area, paired_area_change and rate re-implement the stratified-bootstrap and Wilson-rate capabilities owned by name-reading-question-shape.py's auc_summary, paired_gain, rates and _rate_pair, which rounds two and three reach through SHARED_SCORING; the addition duplicates rather than extends that owner, and because check() recomputes with the same local functions and seeds as build_report, the holdout interval verification is self-consistency rather than an independent check.\nFINDING tests/standard_names/test_naming_rule_reading.py:313 non-blocking: the replacement for test_label_cell_keeps_probabilities_and_changes_only_adjudicated_labels keeps only label_corrections == 11 and the array lengths, dropping the assertion that the corrected labels differ from the original at exactly the 11 adjudicated names; a report whose labels drifted at other rows while the count field stayed 11 would pass both this test and check().\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T170804477122-nftr-name-reading-round-four/manifest.md:16 non-blocking: the tests: and after_suite: values are duplicated and concatenated, the command text appearing three times with a broken JSON object spliced in, so the gate receipt promotion reads from this line is not a runnable command and the suite record is unparseable from the manifest; the same facts are readable from tests-final-1357433.log.",
+  "review_run_id": "r-20261203T195405652775-review-of-nftr-name-reading-round-four-0f1f0a04afee",
+  "reviewed_base_sha": "b107d5925a6a1f41c8cbe604d7e86f6b5932411b",
+  "reviewed_head_sha": "0f1f0a04afeef7c6a1e71b61ff15fb643933090f",
+  "reviewed_run_id": "r-20261203T170804477122-nftr-name-reading-round-four",
+  "reviewer": {
+    "backend": "deepseek-v4.1-flash",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261203T195405652775-review-of-nftr-name-reading-round-four-0f1f0a04afee"
+  },
+  "reviewer_run_id": "r-20261203T195405652775-review-of-nftr-name-reading-round-four-0f1f0a04afee",
+  "scores": {
+    "durability": 12,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T20:04:52.039893+00:00",
+  "total": 91
+}
