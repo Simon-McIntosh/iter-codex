@@ -1,0 +1,63 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed run declares no armed baseline_suite/after_suite pair; its manifest records tests=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T112736534650-seat-replay-repair/verify-independent.sh and test_logs=independent-verification.log. That log names revision 2781139518ce62520bf36e22fdc287e0c58dd822, records report check 0 failure(s) and receipt verification of 4415 new responses with all ten arms complete, and ends EXIT=0 with no FAILED line, so the added-failure set is empty. The only non-zero exit is the deliberate negative control at EXIT=1, which the done_when requires.",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T18:13:29.647Z",
+  "dispatched_at": "2026-12-03T17:47:52Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/replay-repair.py",
+      "line": "31",
+      "severity": "non-blocking",
+      "text": "non-blocking: VOCAB_REPO is the absolute path /home/ITER/mcintos/Code/imas-standard-names, so the historical vocabulary cannot be rebuilt from the repository alone and a reader on another checkout gets FileNotFoundError rather than a replay"
+    },
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/replay-repair-negative-control.log",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the committed negative-control log, and the independent-verification.log the manifest cites, name revision 2781139518ce62520bf36e22fdc287e0c58dd822, one commit before the delivered head; that head changes only this log revision line, so the recorded gate revision is not literally the reviewed head"
+    },
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/replay-repair.py",
+      "line": "609",
+      "severity": "non-blocking",
+      "text": "non-blocking: the recommendation check compares the stored recommendation against recommendation(seat) recomputed from the same arm blocks it judges, so a wrong overlap or best-arm rule inside recommendation() would satisfy both sides and pass; only a post-hoc edit is caught"
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read commit by commit against the base; seven commits add replay-repair.py (1228 lines), replay-repair.json (883), replay-repair.html (55) and the negative-control log (9), all inside the declared scope, and the head commit changes only the negative-control log revision header",
+    "done_when": "the done_when names both causes, five arms with 95% intervals, a recommendation and a check mode that exits 0 on honest reports and 1 on a planted out-of-interval replay; replay-repair.py:575-618 check() asserts the control, the five-arm count, the spend ceiling and all_debug placement, verify-independent.sh:30-90 re-derives every arm point from its rows, and independent-verification.log records EXIT=0",
+    "goal": "the node goal is that two seat replays reproduce their recorded Jev result; replay-repair.json records sn-judge 0.5451482479784366 inside recorded [0.505123674443336, 0.6159924762418687] and sn-domain-tree 0.641791 inside recorded [0.573418, 0.704846], each with a named cause and status scored",
+    "manifest": "read; it reports status complete, the verify-independent.sh gate, cumulative spend USD 0.58453220 of USD 5, and both seats no change, which I confirmed against the report JSON and the logs on disk",
+    "write_paths": "the declared paths are the four replay-repair files under docs/evidence/fragments/decision-model-seats/; the diff touches exactly those four and no other path"
+  },
+  "justifications": {
+    "durability": "replay-repair.py:302-368 handling_check() asserts the singleton bypass, the 16/16/1 Drex split and the refusal merge, and the Jev control is anchored to an externally recorded interval, but no assertion independently guards the review_score derivation or the recommendation rule, so a scoring error that moved every arm together would pass",
+    "evidence": "verify-independent.sh re-derives each arm point from its rows_digest, checks the new receipts and the spend span, and asserts the negative control exits 1 naming replay:sn-judge; the recorded log ends EXIT=0",
+    "fit": "replay-repair.py follows the seat measurement style and passes ruff clean, but it hardcodes the operator VOCAB_REPO path at line 31 and duplicates the report rendering seat-replacement.py already owns",
+    "goal_fidelity": "replay-repair.json scores both seats with reconstructed Jev points inside their recorded intervals, naming the historical state and question contract as the cause",
+    "reuse": "replay-repair.py reuses seat-replacement.py's _name_states, _batches, _auc_interval, _wilson, ARMS, JEV and decide_batch, but re-implements review_score, recommendation, check and render because the owning file is outside the declared write scope and the historical question table changes the scoring derivation",
+    "scope_discipline": "git diff --stat over the review range lists only the four declared replay-repair paths, 2175 insertions and no deletion elsewhere"
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node goal is that two seat replays reproduce their recorded Jev result; replay-repair.json records sn-judge 0.5451482479784366 inside recorded [0.505123674443336, 0.6159924762418687] and sn-domain-tree 0.641791 inside recorded [0.573418, 0.704846], each with a named cause and status scored\nVERDICT done_when: the done_when names both causes, five arms with 95% intervals, a recommendation and a check mode that exits 0 on honest reports and 1 on a planted out-of-interval replay; replay-repair.py:575-618 check() asserts the control, the five-arm count, the spend ceiling and all_debug placement, verify-independent.sh:30-90 re-derives every arm point from its rows, and independent-verification.log records EXIT=0\nVERDICT write_paths: the declared paths are the four replay-repair files under docs/evidence/fragments/decision-model-seats/; the diff touches exactly those four and no other path\nVERDICT manifest: read; it reports status complete, the verify-independent.sh gate, cumulative spend USD 0.58453220 of USD 5, and both seats no change, which I confirmed against the report JSON and the logs on disk\nVERDICT diff: read commit by commit against the base; seven commits add replay-repair.py (1228 lines), replay-repair.json (883), replay-repair.html (55) and the negative-control log (9), all inside the declared scope, and the head commit changes only the negative-control log revision header\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: replay-repair.json scores both seats with reconstructed Jev points inside their recorded intervals, naming the historical state and question contract as the cause\nSCORE evidence: 18\nJUSTIFICATION evidence: verify-independent.sh re-derives each arm point from its rows_digest, checks the new receipts and the spend span, and asserts the negative control exits 1 naming replay:sn-judge; the recorded log ends EXIT=0\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat over the review range lists only the four declared replay-repair paths, 2175 insertions and no deletion elsewhere\nSCORE durability: 15\nJUSTIFICATION durability: replay-repair.py:302-368 handling_check() asserts the singleton bypass, the 16/16/1 Drex split and the refusal merge, and the Jev control is anchored to an externally recorded interval, but no assertion independently guards the review_score derivation or the recommendation rule, so a scoring error that moved every arm together would pass\nSCORE fit: 16\nJUSTIFICATION fit: replay-repair.py follows the seat measurement style and passes ruff clean, but it hardcodes the operator VOCAB_REPO path at line 31 and duplicates the report rendering seat-replacement.py already owns\nSCORE reuse: 15\nJUSTIFICATION reuse: replay-repair.py reuses seat-replacement.py's _name_states, _batches, _auc_interval, _wilson, ARMS, JEV and decide_batch, but re-implements review_score, recommendation, check and render because the owning file is outside the declared write scope and the historical question table changes the scoring derivation\nCALL_SITES: none (evidence fragment; the only repository reference is docs/evidence/fragments/decision-model-seats/briefs/replay-repair.md and a grep of iter_codex/ and docs/ outside the fragment directory found no runtime caller\nFINDING docs/evidence/fragments/decision-model-seats/replay-repair.py:31 non-blocking: VOCAB_REPO is the absolute path /home/ITER/mcintos/Code/imas-standard-names, so the historical vocabulary cannot be rebuilt from the repository alone and a reader on another checkout gets FileNotFoundError rather than a replay\nFINDING docs/evidence/fragments/decision-model-seats/replay-repair-negative-control.log:1 non-blocking: the committed negative-control log, and the independent-verification.log the manifest cites, name revision 2781139518ce62520bf36e22fdc287e0c58dd822, one commit before the delivered head; that head changes only this log revision line, so the recorded gate revision is not literally the reviewed head\nFINDING docs/evidence/fragments/decision-model-seats/replay-repair.py:609 non-blocking: the recommendation check compares the stored recommendation against recommendation(seat) recomputed from the same arm blocks it judges, so a wrong overlap or best-arm rule inside recommendation() would satisfy both sides and pass; only a post-hoc edit is caught",
+  "review_node": "review-of-seat-replay-repair-9f3b2970944c",
+  "review_run_id": "r-20261203T174708895982-review-of-seat-replay-repair-9f3b2970944c",
+  "reviewed_base_sha": "f438d1c312d59808fbe40a43f742bb7ce314fe69",
+  "reviewed_head_sha": "9f3b2970944caaac7e59f2fa191e3508ff993c2e",
+  "reviewed_run_id": "r-20261203T112736534650-seat-replay-repair",
+  "scores": {
+    "durability": 15,
+    "evidence": 18,
+    "fit": 16,
+    "goal_fidelity": 19,
+    "reuse": 15,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:13:52.041484+00:00",
+  "total": 103
+}
