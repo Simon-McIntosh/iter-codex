@@ -27,6 +27,7 @@ import numpy as np  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 from sklearn.metrics import roc_auc_score, roc_curve  # noqa: E402
 
+from iter_codex.discovery.base import llm as decision_transport  # noqa: E402
 from iter_codex.discovery.base.judgment import decide_batch  # noqa: E402
 from iter_codex.standard_names.name_reading import (  # noqa: E402
     _row_text,
@@ -320,6 +321,39 @@ def check(report):
 
 
 async def collect(run, states, bindings):
+    original_post = decision_transport._apost_decisions
+
+    async def observed_post(headers, body, timeout):
+        response = await original_post(headers, body, timeout)
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = {"unreadable_body": response.text[:1000]}
+        try:
+            decision_transport._parse_decisions_response(response, body["questions"])
+            accepted = True
+        except Exception:
+            accepted = False
+        with (run / "endpoint-responses.jsonl").open("a") as handle:
+            handle.write(
+                json.dumps(
+                    {
+                        "model": body["model"],
+                        "state_sha256": hashlib.sha256(
+                            json.dumps(body["state"]).encode()
+                        ).hexdigest(),
+                        "http_status": response.status_code,
+                        "payload": payload,
+                        "accepted": accepted,
+                    }
+                )
+                + "\n"
+            )
+            handle.flush()
+            os.fsync(handle.fileno())
+        return response
+
+    decision_transport._apost_decisions = observed_post
     catalog_response = httpx.get(
         "https://openrouter.ai/api/v1/models",
         params={"output_modalities": "decisions"},
