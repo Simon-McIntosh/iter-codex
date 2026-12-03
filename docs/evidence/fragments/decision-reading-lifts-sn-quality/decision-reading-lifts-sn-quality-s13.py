@@ -746,13 +746,12 @@ def rotation_of(name: str) -> int:
 
 
 def _rates_at(record: dict[str, Any], arm: str) -> dict[str, Any] | None:
-    report = next(item for item in record["arms"] if item["arm"] == arm)
-    return report["pooled"]["rates"]
+    report = record["arms"].get(arm)
+    return None if report is None else report["pooled"]["rates"]
 
 
 def _threshold_at(record: dict[str, Any], arm: str) -> float:
-    report = next(item for item in record["arms"] if item["arm"] == arm)
-    threshold = report["pooled"]["threshold"]
+    threshold = record["arms"][arm]["pooled"]["threshold"]
     return 0.5 if threshold is None else float(threshold)
 
 
@@ -884,10 +883,10 @@ def render_figure(record: dict[str, Any], path: Path) -> None:
     figure, (left, right) = plt.subplots(
         1, 2, figsize=(14, 7.2), gridspec_kw={"width_ratios": [1.05, 1]}
     )
-    for arm, colour, offset in zip(
-        record["arms"], (REFERENCE, SUBJECT), (8, -16), strict=False
+    for (name, arm), colour, offset in zip(
+        record["arms"].items(), (REFERENCE, SUBJECT), (8, -16), strict=False
     ):
-        rates = _rates_at(record, arm["arm"])
+        rates = _rates_at(record, name)
         if rates is None or rates["false_alarm"]["rate"] is None:
             continue
         false_alarm = rates["false_alarm"]["rate"]
@@ -942,7 +941,7 @@ def render_fragment(
     record: dict[str, Any], figure_src: str, gate: dict[str, str] | None
 ) -> str:
     rows = []
-    for arm in record["arms"]:
+    for name, arm in record["arms"].items():
         area = arm["area"]
         pooled = arm["pooled"]["rates"]
         held_recall = (
@@ -976,7 +975,7 @@ def render_fragment(
             else "n/a"
         )
         rows.append(
-            f"<tr><td>{escape(arm['arm'])}</td>"
+            f"<tr><td>{escape(name)}</td>"
             f"<td>{area['value']:.3f} [{area['bootstrap_95'][0]:.3f}, {area['bootstrap_95'][1]:.3f}]</td>"
             f"<td>{held_recall}</td><td>{held_specificity}</td>"
             f"<td>{recall}</td><td>{specificity}</td>"
