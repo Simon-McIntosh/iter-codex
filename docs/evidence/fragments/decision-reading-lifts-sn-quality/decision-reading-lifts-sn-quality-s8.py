@@ -100,7 +100,9 @@ def mention_occurrences(
     return by_doc
 
 
-def write_packet(rows: list[dict[str, Any]], mentions: dict[str, list[dict[str, Any]]]) -> None:
+def write_packet(
+    rows: list[dict[str, Any]], mentions: dict[str, list[dict[str, Any]]]
+) -> None:
     domains = {row["id"]: row["domain"] for row in rows}
     texts = {row["id"]: row["documentation"] or "" for row in rows}
     candidate_docs = sorted(mentions)
@@ -125,9 +127,7 @@ def write_packet(rows: list[dict[str, Any]], mentions: dict[str, list[dict[str, 
 
 
 def reader_question(packet_item: dict[str, Any]) -> list[dict[str, str]]:
-    candidates = "\n".join(
-        f"- {name}" for name in packet_item["candidates"]
-    )
+    candidates = "\n".join(f"- {name}" for name in packet_item["candidates"])
     return [
         {
             "role": "system",
@@ -136,8 +136,10 @@ def reader_question(packet_item: dict[str, Any]) -> list[dict[str, str]]:
                 "of a list of catalog quantities the text names in prose. A "
                 "catalog quantity is named only when the text refers to that "
                 "quantity itself, not when its words merely occur as part of a "
-                "longer name or as ordinary English. Answer with the ids of the "
-                "candidates the text names, and nothing else."
+                "longer name or as ordinary English. Answer with a single JSON "
+                'object of the form {"ids": ["<candidate id>", ...]} holding '
+                "exactly the candidate ids the text itself names, and nothing "
+                "else. Use an empty list when the text names none of them."
             ),
         },
         {
@@ -286,8 +288,12 @@ def per_domain(
 ) -> list[dict[str, Any]]:
     domain = {row["id"]: row["domain"] for row in rows}
     table: dict[str, dict[str, int]] = collections.defaultdict(
-        lambda: {"documents": 0, "documents_with_mention": 0,
-                 "mentions": 0, "dangling": 0}
+        lambda: {
+            "documents": 0,
+            "documents_with_mention": 0,
+            "mentions": 0,
+            "dangling": 0,
+        }
     )
     for doc_id in domain:
         table[domain[doc_id]]["documents"] += 1
@@ -298,7 +304,9 @@ def per_domain(
         table[domain[link["documenting_id"]]]["dangling"] += 1
     return [
         {"domain": name, **counts}
-        for name, counts in sorted(table.items(), key=lambda kv: (-kv[1]["dangling"], kv[0]))
+        for name, counts in sorted(
+            table.items(), key=lambda kv: (-kv[1]["dangling"], kv[0])
+        )
     ]
 
 
