@@ -42,11 +42,19 @@ def draw(report, output):
     for axis, (_model, result), label in zip(
         axes.flat, report["models"].items(), labels, strict=True
     ):
+        excluded = result["refusals_excluded"]["curve"]
+        axis.plot(
+            excluded["false_alarm"],
+            excluded["detection"],
+            color=SUBJECT,
+            linewidth=2.6,
+            linestyle="--",
+            zorder=2,
+        )
         curve = result["curve"]
-        axis.step(
+        axis.plot(
             curve["false_alarm"],
             curve["detection"],
-            where="post",
             color=SUBJECT,
             linewidth=3,
             zorder=3,
@@ -68,7 +76,15 @@ def draw(report, output):
     figure.supylabel("detection [% of broken names]", fontsize=16)
     figure.legend(
         handles=[
-            Line2D([], [], color=SUBJECT, linewidth=3, label="decision model"),
+            Line2D([], [], color=SUBJECT, linewidth=3, label="refusals unflagged"),
+            Line2D(
+                [],
+                [],
+                color=SUBJECT,
+                linewidth=2.6,
+                linestyle="--",
+                label="refusals excluded",
+            ),
             Line2D(
                 [],
                 [],
@@ -79,7 +95,7 @@ def draw(report, output):
             ),
         ],
         loc="upper center",
-        ncol=2,
+        ncol=3,
         bbox_to_anchor=(0.5, 1.0),
         frameon=False,
     )
