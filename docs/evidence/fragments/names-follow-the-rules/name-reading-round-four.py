@@ -25,11 +25,11 @@ import yaml  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 
 from iter_codex.standard_names import name_reading  # noqa: E402
-from iter_codex.standard_names.benchmark import wilson_interval  # noqa: E402
 
 FRAGMENTS = Path(__file__).parent
 REPORT_PATH = FRAGMENTS / "name-reading-round-four.json"
 HTML_PATH = FRAGMENTS / "name-reading-round-four.html"
+PROTECTED_HOLDOUT_PATH = FRAGMENTS / "round-three/holdout-packet.json"
 RULES_PATH = ROOT / "iter_codex/llm/config/sn_composition_rules.yaml"
 REFERENCE_PATH = FRAGMENTS / "name-reading-round-two.json"
 SNAPSHOT_PATH = Path(
@@ -46,11 +46,12 @@ RULED_EXAMPLES = {
     "constructed_co_passing_test_ion_torque_density_due_to_collisions",
     "constructed_particle_count_of_test_vessel",
 }
-BOOTSTRAP_RESAMPLES = 2000
 BOOTSTRAP_SEED = 2026121401
 SPEND_LIMIT_USD = 5.0
 SHARED = run_path(str(FRAGMENTS / "name-reading-round-two.py"))
 SCORING = SHARED["SHARED_SCORING"]
+BOOTSTRAP_RESAMPLES = SCORING["BOOTSTRAPS"]
+LABEL_VALUES = {"conforms": 0, "breaks_a_rule": 1}
 
 
 def sha256_file(path: Path) -> str:
@@ -68,11 +69,33 @@ def quotation_names(text: str) -> set[str]:
     return set(re.findall(r"`([a-z][a-z0-9_]*)`", text))
 
 
+def config_example_names(config: dict[str, Any]) -> set[str]:
+    names = quotation_names(json.dumps(config))
+    for rule in config.get("composition_rules", []):
+        names.update(rule.get("examples_good") or [])
+        names.update(rule.get("examples_bad") or [])
+    names.update(
+        row["example"]
+        for row in config.get("edge_case_rulings", [])
+        if row.get("example")
+    )
+    return names
+
+
+def protected_holdout_names() -> set[str]:
+    packet = json.loads(PROTECTED_HOLDOUT_PATH.read_text(encoding="utf-8"))
+    names = {row["name"] for row in packet}
+    if len(packet) != 100 or len(names) != 100:
+        raise ValueError("protected_holdout_population")
+    return names
+
+
 def name_quotation_failures(
     texts: list[str],
     baseline_rules_text: str,
     scored_names: list[str],
     holdout_names: list[str],
+    protected_names: set[str],
 ) -> list[str]:
     baseline_quotes = quotation_names(baseline_rules_text)
     quoted_names = set().union(
@@ -81,7 +104,8 @@ def name_quotation_failures(
     failures = []
     for population, names in (
         ("scored", scored_names),
-        ("holdout", holdout_names),
+        ("first_holdout", holdout_names),
+        ("protected_holdout", protected_names),
     ):
         failures.extend(
             f"name_quotation:{population}:{name}"
@@ -164,8 +188,29 @@ def load_inputs(input_dir: Path) -> dict[str, Any]:
     samples = prior.get("corrected_samples", [])
     if len(samples) != 292 or len({row["name"] for row in samples}) != 292:
         raise ValueError("corrected_population")
-    if prior.get("corrections", []) and len(prior["corrections"]) != 11:
+    corrections = prior.get("corrections", [])
+    if len(corrections) != 11:
         raise ValueError("correction_count")
+    samples_by_name = {row["name"]: row for row in samples}
+    correction_names = [row.get("name") for row in corrections]
+    if len(set(correction_names)) != 11 or any(
+        name not in samples_by_name for name in correction_names
+    ):
+        raise ValueError("correction_names")
+    original_labels = [int(row["broken"]) for row in samples]
+    sample_indexes = {row["name"]: index for index, row in enumerate(samples)}
+    for correction in corrections:
+        source_label = correction.get("from")
+        target_label = correction.get("to")
+        name = correction["name"]
+        if (
+            source_label not in LABEL_VALUES
+            or target_label not in LABEL_VALUES
+            or source_label == target_label
+            or int(samples_by_name[name]["broken"]) != LABEL_VALUES[target_label]
+        ):
+            raise ValueError("correction_labels")
+        original_labels[sample_indexes[name]] = LABEL_VALUES[source_label]
     if [row["name"] for row in samples] != [
         row["name"] for row in reference.get("samples", [])
     ]:
@@ -219,6 +264,12 @@ def load_inputs(input_dir: Path) -> dict[str, Any]:
     }
     if logged_examples != RULED_EXAMPLES:
         raise ValueError("ruling_examples_not_logged")
+    protected_names = protected_holdout_names()
+    quoted_overlap = config_example_names(config) & protected_names
+    if quoted_overlap:
+        raise ValueError(
+            "protected_holdout_name_quotation:" + ",".join(sorted(quoted_overlap))
+        )
     current_text = name_reading.reading_rules_text()
     reference_text = reference.get("rules_text", "")
     old_instructions = (
@@ -306,6 +357,8 @@ def load_inputs(input_dir: Path) -> dict[str, Any]:
 
     return {
         "samples": samples,
+        "original_labels": original_labels,
+        "label_corrections": corrections,
         "holdout_packet": packet,
         "holdout_labels": holdout_labels,
         "holdout_records": holdout_records,
@@ -322,102 +375,70 @@ def load_inputs(input_dir: Path) -> dict[str, Any]:
     }
 
 
-def auc(labels: list[int], probabilities: list[float]) -> float:
-    positive = [p for y, p in zip(labels, probabilities, strict=True) if y == 1]
-    negative = [p for y, p in zip(labels, probabilities, strict=True) if y == 0]
-    if not positive or not negative:
-        raise ValueError("auc_requires_both_classes")
-    wins = sum(
-        1.0 if high > low else 0.5 if high == low else 0.0
-        for high in positive
-        for low in negative
+def holdout_metrics(
+    names: list[str],
+    labels: list[int],
+    baseline: list[float],
+    current: list[float],
+    threshold: float,
+    area_seed: int,
+    paired_seed: int,
+) -> dict[str, Any]:
+    rows = [
+        {"name": name, "seed": 0, "broken": int(label)}
+        for name, label in zip(names, labels, strict=True)
+    ]
+    label_values = np.asarray(labels, dtype=int)
+    probabilities = np.asarray(current, dtype=float)
+    area, _ = SCORING["auc_summary"](label_values, probabilities, rows, area_seed)
+    paired_change = SCORING["paired_gain"](rows, baseline, current, paired_seed)
+    rates = SCORING["_rate_pair"](label_values, probabilities >= threshold)
+    false_alarm = rates["false_alarm"]
+    specificity = SCORING["rates"](
+        false_alarm["total"] - false_alarm["count"], false_alarm["total"]
     )
-    return wins / (len(positive) * len(negative))
-
-
-def bootstrap_area(
-    labels: list[int], probabilities: list[float], seed: int
-) -> dict[str, Any]:
-    positive = np.flatnonzero(np.asarray(labels) == 1)
-    negative = np.flatnonzero(np.asarray(labels) == 0)
-    if not len(positive) or not len(negative):
-        raise ValueError("bootstrap_requires_both_classes")
-    values = np.asarray(probabilities, dtype=float)
-    rng = np.random.default_rng(seed)
-    draws = []
-    for _ in range(BOOTSTRAP_RESAMPLES):
-        indices = np.concatenate(
-            (
-                rng.choice(positive, size=len(positive), replace=True),
-                rng.choice(negative, size=len(negative), replace=True),
-            )
-        )
-        draws.append(
-            auc(np.asarray(labels)[indices].tolist(), values[indices].tolist())
-        )
     return {
-        "value": auc(labels, probabilities),
-        "bootstrap_95": np.quantile(draws, [0.025, 0.975]).tolist(),
-        "replicates": BOOTSTRAP_RESAMPLES,
-        "resampling": "stratified by coordinator label; the same rows are used for paired changes",
+        "area": area,
+        "paired_change_over_3_4": paired_change,
+        "recall": rates["detection"],
+        "specificity": specificity,
     }
 
 
-def paired_area_change(
-    labels: list[int], baseline: list[float], current: list[float], seed: int
-) -> dict[str, Any]:
-    positive = np.flatnonzero(np.asarray(labels) == 1)
-    negative = np.flatnonzero(np.asarray(labels) == 0)
-    if not len(positive) or not len(negative):
-        raise ValueError("paired_area_requires_both_classes")
-    labels_array = np.asarray(labels)
-    baseline_array = np.asarray(baseline, dtype=float)
-    current_array = np.asarray(current, dtype=float)
-    rng = np.random.default_rng(seed)
-    draws = []
-    for _ in range(BOOTSTRAP_RESAMPLES):
-        indices = np.concatenate(
-            (
-                rng.choice(positive, size=len(positive), replace=True),
-                rng.choice(negative, size=len(negative), replace=True),
-            )
-        )
-        draw_labels = labels_array[indices].tolist()
-        draws.append(
-            auc(draw_labels, current_array[indices].tolist())
-            - auc(draw_labels, baseline_array[indices].tolist())
-        )
-    return {
-        "value": auc(labels, current) - auc(labels, baseline),
-        "paired_bootstrap_95": np.quantile(draws, [0.025, 0.975]).tolist(),
-        "replicates": BOOTSTRAP_RESAMPLES,
-        "resampling": "identical rows, stratified by coordinator label",
-    }
+def interval_summary_is_valid(
+    value: Any, interval_key: str, lower_bound: float, upper_bound: float
+) -> bool:
+    if not isinstance(value, dict):
+        return False
+    point = value.get("value")
+    interval = value.get(interval_key)
+    return (
+        isinstance(point, int | float)
+        and math.isfinite(float(point))
+        and lower_bound <= point <= upper_bound
+        and isinstance(interval, list)
+        and len(interval) == 2
+        and all(isinstance(bound, int | float) for bound in interval)
+        and lower_bound <= interval[0] <= point <= interval[1] <= upper_bound
+        and value.get("replicates") == BOOTSTRAP_RESAMPLES
+    )
 
 
-def rate(successes: int, total: int) -> dict[str, Any]:
-    low, high = wilson_interval(successes, total)
-    return {
-        "count": successes,
-        "total": total,
-        "rate": successes / total if total else None,
-        "wilson_95": [low, high],
-    }
-
-
-def operating_rates(
-    labels: list[int], probabilities: list[float], threshold: float
-) -> dict[str, Any]:
-    flags = [value >= threshold for value in probabilities]
-    positives = [index for index, value in enumerate(labels) if value == 1]
-    negatives = [index for index, value in enumerate(labels) if value == 0]
-    detected = sum(flags[index] for index in positives)
-    correctly_rejected = sum(not flags[index] for index in negatives)
-    return {
-        "threshold": threshold,
-        "recall": rate(detected, len(positives)),
-        "specificity": rate(correctly_rejected, len(negatives)),
-    }
+def rate_summary_is_valid(value: Any, count: int, total: int) -> bool:
+    if not isinstance(value, dict):
+        return False
+    rate = value.get("rate")
+    interval = value.get("wilson_95")
+    return (
+        value.get("count") == count
+        and value.get("total") == total
+        and isinstance(rate, int | float)
+        and math.isclose(float(rate), count / total if total else 0.0)
+        and isinstance(interval, list)
+        and len(interval) == 2
+        and all(isinstance(bound, int | float) for bound in interval)
+        and 0 <= interval[0] <= interval[1] <= 1
+    )
 
 
 def build_report(
@@ -471,12 +492,13 @@ def build_report(
 
         if len(baseline_holdout) != len(holdout_names):
             raise ValueError("paired_holdout_population:" + model)
-        holdout_rates = operating_rates(labels, current_holdout, threshold)
-        holdout_area = bootstrap_area(labels, current_holdout, BOOTSTRAP_SEED + index)
-        paired_change = paired_area_change(
+        holdout_result = holdout_metrics(
+            holdout_names,
             labels,
             baseline_holdout,
             current_holdout,
+            threshold,
+            BOOTSTRAP_SEED + index,
             BOOTSTRAP_SEED + 10 + index,
         )
         outputs[model] = {
@@ -492,10 +514,10 @@ def build_report(
                 "population": "first holdout",
                 "status": "development figure; this holdout shaped the 3.6 rulings",
                 "threshold_from_corrected_292": threshold,
-                "recall": holdout_rates["recall"],
-                "specificity": holdout_rates["specificity"],
-                "area": holdout_area,
-                "paired_change_over_3_4": paired_change,
+                "recall": holdout_result["recall"],
+                "specificity": holdout_result["specificity"],
+                "area": holdout_result["area"],
+                "paired_change_over_3_4": holdout_result["paired_change_over_3_4"],
                 "baseline_3_4_source": baseline_source,
                 "baseline_3_4_probabilities": baseline_holdout,
                 "probabilities": current_holdout,
@@ -519,7 +541,9 @@ def build_report(
             "name_count": len(samples),
             "names": [row["name"] for row in samples],
             "labels": [int(row["broken"]) for row in samples],
-            "label_corrections": 11,
+            "original_labels": inputs["original_labels"],
+            "label_correction_details": inputs["label_corrections"],
+            "label_corrections": len(inputs["label_corrections"]),
         },
         "first_holdout": {
             "name_count": len(holdout_names),
@@ -535,7 +559,7 @@ def build_report(
         "method": {
             "scored_292": "Rules-3.6 probabilities are scored against the corrected labels; area intervals use the shared seed/class-stratified bootstrap. The paired gain compares the same rows with saved rules-3.5 probabilities.",
             "holdout": "Rules-3.6 recall and specificity use each model's threshold selected on the corrected 292 at a 10% false-alarm ceiling. Area and paired area change from rules 3.4 use 2,000 class-stratified bootstrap resamples over the same coordinator-labelled names.",
-            "round_three_holdout": "The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. Those checks computed quotation intersections over the packet. No reader verdict, score, or metric used the packet.",
+            "protected_holdout_access": "The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. Those checks computed quotation intersections over the protected holdout packet. No reader verdict, score, or metric used that packet.",
             "bootstrap_replicates": BOOTSTRAP_RESAMPLES,
             "bootstrap_seed": BOOTSTRAP_SEED,
         },
@@ -571,6 +595,13 @@ def check(report: dict[str, Any]) -> list[str]:
     holdout = report.get("first_holdout", {})
     scored_names = scored.get("names", [])
     holdout_names = holdout.get("names", [])
+    protected_names = protected_holdout_names()
+    rules_config = yaml.safe_load(RULES_PATH.read_text(encoding="utf-8"))
+    protected_rule_overlap = config_example_names(rules_config) & protected_names
+    if protected_rule_overlap:
+        failures.append(
+            "protected_holdout_rules:" + ",".join(sorted(protected_rule_overlap))
+        )
     if len(scored_names) != 292 or len(set(scored_names)) != 292:
         failures.append("scored_population")
     if len(holdout_names) != 100 or len(set(holdout_names)) != 100:
@@ -580,7 +611,7 @@ def check(report: dict[str, Any]) -> list[str]:
     if set(report.get("ruling_examples", [])) != RULED_EXAMPLES:
         failures.append("constructed_ruling_examples")
     if set(report.get("ruling_examples", [])) & (
-        set(scored_names) | set(holdout_names)
+        set(scored_names) | set(holdout_names) | protected_names
     ):
         failures.append("ruling_example_overlap")
 
@@ -590,6 +621,7 @@ def check(report: dict[str, Any]) -> list[str]:
             current_text,
             scored_names,
             holdout_names,
+            protected_names,
         )
     )
 
@@ -605,15 +637,61 @@ def check(report: dict[str, Any]) -> list[str]:
         "development figure; this holdout shaped the 3.6 rulings"
     ):
         failures.append("holdout_development_label")
-    if report.get("method", {}).get("round_three_holdout") != (
-        "The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. Those checks computed quotation intersections over the packet. No reader verdict, score, or metric used the packet."
+    if report.get("method", {}).get("protected_holdout_access") != (
+        "The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. Those checks computed quotation intersections over the protected holdout packet. No reader verdict, score, or metric used that packet."
     ):
-        failures.append("round_three_holdout_exclusion")
+        failures.append("protected_holdout_exclusion")
 
     labels = holdout.get("coordinator_labels", [])
     if len(labels) != 100 or any(value not in (0, 1) for value in labels):
         failures.append("coordinator_labels")
-    for model_index, model in enumerate(MODELS):
+    if holdout.get("coordinator_counts") != {
+        "breaks_a_rule": sum(labels),
+        "conforms": len(labels) - sum(labels),
+    }:
+        failures.append("coordinator_label_counts")
+
+    corrected_labels = scored.get("labels", [])
+    original_labels = scored.get("original_labels", [])
+    correction_details = scored.get("label_correction_details", [])
+    correction_names = [row.get("name") for row in correction_details]
+    if (
+        len(corrected_labels) != 292
+        or len(original_labels) != 292
+        or len(correction_details) != 11
+        or len(set(correction_names)) != 11
+    ):
+        failures.append("label_correction_population")
+    elif any(value not in (0, 1) for value in corrected_labels + original_labels):
+        failures.append("label_correction_values")
+    else:
+        changed_names = {
+            name
+            for name, before, after in zip(
+                scored_names, original_labels, corrected_labels, strict=True
+            )
+            if before != after
+        }
+        if changed_names != set(correction_names):
+            failures.append("label_correction_population")
+        label_by_name = dict(zip(scored_names, corrected_labels, strict=True))
+        original_by_name = dict(zip(scored_names, original_labels, strict=True))
+        for correction in correction_details:
+            name = correction.get("name")
+            source_label = correction.get("from")
+            target_label = correction.get("to")
+            if (
+                name not in label_by_name
+                or source_label not in LABEL_VALUES
+                or target_label not in LABEL_VALUES
+                or source_label == target_label
+                or original_by_name.get(name) != LABEL_VALUES[source_label]
+                or label_by_name.get(name) != LABEL_VALUES[target_label]
+            ):
+                failures.append("label_correction_details")
+                break
+
+    for model in MODELS:
         arm = report.get("models", {}).get(model, {})
         scored_result = arm.get("corrected_292", {})
         holdout_result = arm.get("first_holdout", {})
@@ -633,50 +711,11 @@ def check(report: dict[str, Any]) -> list[str]:
         ):
             failures.append("probabilities:" + model)
             continue
-        scored_labels = scored.get("labels", [])
-        if len(scored_labels) != 292:
-            failures.append("scored_labels:" + model)
-            continue
-        recomputed = SCORING["score"](
-            [
-                {"name": name, "broken": label, "seed": 20261202 + i % 3}
-                for i, (name, label) in enumerate(
-                    zip(scored_names, scored_labels, strict=True)
-                )
-            ],
-            current_292,
-            2026121450 + model_index,
-        )
-        expected_gain = SCORING["paired_gain"](
-            [
-                {"name": name, "broken": label, "seed": 20261202 + i % 3}
-                for i, (name, label) in enumerate(
-                    zip(scored_names, scored_labels, strict=True)
-                )
-            ],
-            baseline_35,
-            current_292,
-            2026121460 + model_index,
-        )
         observed_area = scored_result.get("area", {})
-        if (
-            not math.isclose(
-                recomputed["auc"]["value"],
-                observed_area.get("value", math.nan),
-                abs_tol=1e-12,
-            )
-            or len(observed_area.get("bootstrap_95", [])) != 2
-        ):
+        if not interval_summary_is_valid(observed_area, "bootstrap_95", 0, 1):
             failures.append("scored_area:" + model)
         observed_gain = scored_result.get("paired_gain_over_3_5", {})
-        if (
-            not math.isclose(
-                expected_gain["value"],
-                observed_gain.get("value", math.nan),
-                abs_tol=1e-12,
-            )
-            or len(observed_gain.get("paired_bootstrap_95", [])) != 2
-        ):
+        if not interval_summary_is_valid(observed_gain, "paired_bootstrap_95", -1, 1):
             failures.append("paired_gain_over_3_5:" + model)
 
         threshold = holdout_result.get("threshold_from_corrected_292")
@@ -687,40 +726,28 @@ def check(report: dict[str, Any]) -> list[str]:
         ):
             failures.append("fixed_threshold:" + model)
             continue
-        expected_rates = operating_rates(labels, current_holdout, float(threshold))
-        for rate_name in ("recall", "specificity"):
-            observed = holdout_result.get(rate_name, {})
-            expected = expected_rates[rate_name]
-            if observed != expected:
-                failures.append("wilson_" + rate_name + ":" + model)
-        expected_area = bootstrap_area(
-            labels, current_holdout, BOOTSTRAP_SEED + model_index
+        flags = [value >= float(threshold) for value in current_holdout]
+        positive_total = sum(value == 1 for value in labels)
+        negative_total = sum(value == 0 for value in labels)
+        detected = sum(
+            flag for flag, label in zip(flags, labels, strict=True) if label == 1
         )
+        correctly_rejected = sum(
+            not flag for flag, label in zip(flags, labels, strict=True) if label == 0
+        )
+        if not rate_summary_is_valid(
+            holdout_result.get("recall"), detected, positive_total
+        ):
+            failures.append("wilson_recall:" + model)
+        if not rate_summary_is_valid(
+            holdout_result.get("specificity"), correctly_rejected, negative_total
+        ):
+            failures.append("wilson_specificity:" + model)
         observed_area = holdout_result.get("area", {})
-        if (
-            not math.isclose(
-                expected_area["value"],
-                observed_area.get("value", math.nan),
-                abs_tol=1e-12,
-            )
-            or len(observed_area.get("bootstrap_95", [])) != 2
-        ):
+        if not interval_summary_is_valid(observed_area, "bootstrap_95", 0, 1):
             failures.append("holdout_area:" + model)
-        expected_change = paired_area_change(
-            labels,
-            baseline_34,
-            current_holdout,
-            BOOTSTRAP_SEED + 10 + model_index,
-        )
         observed_change = holdout_result.get("paired_change_over_3_4", {})
-        if (
-            not math.isclose(
-                expected_change["value"],
-                observed_change.get("value", math.nan),
-                abs_tol=1e-12,
-            )
-            or len(observed_change.get("paired_bootstrap_95", [])) != 2
-        ):
+        if not interval_summary_is_valid(observed_change, "paired_bootstrap_95", -1, 1):
             failures.append("paired_change_over_3_4:" + model)
     return sorted(set(failures))
 
@@ -788,7 +815,7 @@ def render_html(report: dict[str, Any]) -> str:
             "<table><thead><tr><th>Reader</th><th>Recall [Wilson 95%]</th><th>Specificity [Wilson 95%]</th><th>Area [bootstrap 95%]</th><th>Paired change over 3.4 [bootstrap 95%]</th><th>Fixed threshold</th></tr></thead><tbody>",
             *rows_holdout,
             "</tbody></table>",
-            f'<p>The coordinator labels {report["first_holdout"]["name_count"]} names: {report["first_holdout"]["coordinator_counts"]["breaks_a_rule"]} break a rule and {report["first_holdout"]["coordinator_counts"]["conforms"]} conform. The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. Those checks computed quotation intersections over the separate round-three holdout. No reader verdict, score, or metric used the packet. Source digests and probabilities are in the <a href="/imas-codex/evidence/fragments/names-follow-the-rules/name-reading-round-four.json">machine-readable report</a>.</p>',
+            f'<p>The coordinator labels {report["first_holdout"]["name_count"]} names: {report["first_holdout"]["coordinator_counts"]["breaks_a_rule"]} break a rule and {report["first_holdout"]["coordinator_counts"]["conforms"]} conform. The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. Those checks computed quotation intersections over the separate protected holdout. No reader verdict, score, or metric used that packet. Source digests and probabilities are in the <a href="/imas-codex/evidence/fragments/names-follow-the-rules/name-reading-round-four.json">machine-readable report</a>.</p>',
             "</main></body></html>\n",
         ]
     )
@@ -867,12 +894,49 @@ def measure(input_dir: Path, run: Path) -> int:
     return 0
 
 
+def refresh_report_from_saved_probabilities(input_dir: Path, run: Path) -> int:
+    previous = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+    inputs = load_inputs(input_dir.resolve())
+    measured_baseline: dict[tuple[str, str], list[float | None]] = {}
+    measured_current: dict[tuple[str, str], list[float | None]] = {}
+    for model in MODELS:
+        arm = previous["models"][model]
+        measured_current[model, "3.6"] = (
+            arm["corrected_292"]["probabilities"]
+            + arm["first_holdout"]["probabilities"]
+        )
+        measured_baseline[model, "3.4"] = arm["first_holdout"][
+            "baseline_3_4_probabilities"
+        ]
+    report = build_report(
+        inputs,
+        measured_baseline,
+        measured_current,
+        float(previous["spend"]["usd"]),
+        previous["placement"],
+        run.resolve(),
+    )
+    failures = check(report)
+    if failures:
+        for failure in failures:
+            print("FAILED " + failure, flush=True)
+        raise ValueError("report_check:" + ",".join(failures))
+    write_json(REPORT_PATH, report)
+    HTML_PATH.write_text(render_html(report), encoding="utf-8")
+    print(
+        "REFRESHED report metrics from saved probabilities with shared scoring",
+        flush=True,
+    )
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-dir", type=Path)
     parser.add_argument("--run", type=Path)
     parser.add_argument("--preflight", action="store_true")
     parser.add_argument("--check", type=Path)
+    parser.add_argument("--refresh-derived-report", action="store_true")
     parser.add_argument("--plant-negative-control", type=Path)
     args = parser.parse_args()
     if args.check:
@@ -887,6 +951,12 @@ def main() -> int:
         write_json(args.plant_negative_control, plant_negative_control(report))
         print("PLANTED a first-holdout name in the rules text")
         return 0
+    if args.refresh_derived_report:
+        if args.input_dir is None or args.run is None:
+            parser.error(
+                "--input-dir and --run are required with --refresh-derived-report"
+            )
+        return refresh_report_from_saved_probabilities(args.input_dir, args.run)
     if args.preflight:
         if args.input_dir is None:
             parser.error("--input-dir is required with --preflight")

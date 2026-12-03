@@ -315,25 +315,102 @@ def test_report_carries_the_corrected_population_and_paired_probabilities() -> N
     population = report["scored_population"]
     assert population["name_count"] == 292
     assert len(population["names"]) == len(population["labels"]) == 292
+    assert len(population["original_labels"]) == 292
     assert population["label_corrections"] == 11
+    corrections = population["label_correction_details"]
+    corrected_names = {
+        name
+        for name, original, corrected in zip(
+            population["names"],
+            population["original_labels"],
+            population["labels"],
+            strict=True,
+        )
+        if original != corrected
+    }
+    assert corrected_names == {row["name"] for row in corrections}
+    assert len(corrected_names) == 11
     for arm in report["models"].values():
         scored = arm["corrected_292"]
         assert len(scored["probabilities"]) == 292
         assert len(scored["baseline_3_5_probabilities"]) == 292
 
 
+def test_round_four_uses_the_shared_scoring_owner() -> None:
+    tools = _round_four_tools()
+    assert tools["SCORING"] is tools["SHARED"]["SHARED_SCORING"]
+    source_path = (
+        REPO_ROOT
+        / "docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py"
+    )
+    tree = ast.parse(source_path.read_text(encoding="utf-8"))
+    definitions = {node.name for node in tree.body if isinstance(node, ast.FunctionDef)}
+    assert not definitions.intersection(
+        {"auc", "bootstrap_area", "paired_area_change", "rate", "operating_rates"}
+    )
+    metric_functions = {"build_report", "holdout_metrics"}
+    shared_calls = {
+        node.func.slice.value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Subscript)
+        and isinstance(node.func.value, ast.Name)
+        and node.func.value.id == "SCORING"
+        and isinstance(node.func.slice, ast.Constant)
+        and any(
+            isinstance(parent, ast.FunctionDef)
+            and parent.name in metric_functions
+            and node in ast.walk(parent)
+            for parent in tree.body
+            if isinstance(parent, ast.FunctionDef)
+        )
+    }
+    assert {"score", "paired_gain", "auc_summary", "_rate_pair", "rates"} <= (
+        shared_calls
+    )
+
+
+def test_report_check_refuses_an_unadjudicated_label_change() -> None:
+    report = json.loads(json.dumps(_round_four_report()))
+    population = report["scored_population"]
+    corrected_names = {row["name"] for row in population["label_correction_details"]}
+    index = next(
+        index
+        for index, name in enumerate(population["names"])
+        if name not in corrected_names
+    )
+    population["labels"][index] = 1 - population["labels"][index]
+    failures = _round_four_tools()["check"](report)
+    assert "label_correction_population" in failures
+
+
+def test_report_check_refuses_a_protected_holdout_quote() -> None:
+    report = json.loads(json.dumps(_round_four_report()))
+    packet_path = (
+        REPO_ROOT
+        / "docs/evidence/fragments/names-follow-the-rules/round-three/holdout-packet.json"
+    )
+    packet = json.loads(packet_path.read_text(encoding="utf-8"))
+    name = packet[0]["name"]
+    extra = f"\nConstructed quotation control: `{name}`."
+    report["rules_text"] += extra
+    report["question"]["breaks"]["instructions"] += extra
+    failures = _round_four_tools()["check"](report)
+    assert f"name_quotation:protected_holdout:{name}" in failures
+
+
 def test_quotation_guard_refuses_a_scored_name_in_the_new_rules() -> None:
     checker = _round_four_tools()["name_quotation_failures"]
     name = "constructed_scored_test_fixture"
-    failures = checker([f"`{name}`"], "", [name], [])
+    failures = checker([f"`{name}`"], "", [name], [], set())
     assert failures == [f"name_quotation:scored:{name}"]
 
 
 def test_quotation_guard_also_refuses_a_holdout_name() -> None:
     checker = _round_four_tools()["name_quotation_failures"]
     name = "constructed_holdout_test_fixture"
-    failures = checker([f"`{name}`"], "", [], [name])
-    assert failures == [f"name_quotation:holdout:{name}"]
+    failures = checker([f"`{name}`"], "", [], [name], set())
+    assert failures == [f"name_quotation:first_holdout:{name}"]
 
 
 def test_the_controls_are_met() -> None:
