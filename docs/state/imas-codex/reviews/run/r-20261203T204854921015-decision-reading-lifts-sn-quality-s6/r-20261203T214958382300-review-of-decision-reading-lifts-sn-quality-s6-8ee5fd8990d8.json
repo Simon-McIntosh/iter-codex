@@ -1,0 +1,90 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_source": "the reviewed run is an implement node: its manifest declares no baseline_suite or after_suite, and its run directory holds no baseline/after gate log, so there is no arm pair to derive added failures from. The one gate it ran (tests/standard_names/test_unit_head_dimension.py at 9d5a723f74) is green: 19 passed, exit 0.",
+  "call_sites": [],
+  "completed_at": "2026-12-03T22:00:35.346Z",
+  "dispatched_at": "2026-12-03T21:52:31Z",
+  "findings": [
+    {
+      "dimension": "goal_fidelity",
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6.py",
+      "line": 411,
+      "severity": "non-blocking",
+      "summary": "The adopted checker is 'reader_settled_veto', a fourth arm defined here and fitted after the holdout false alarms were inspected; the done_when names three arms (head_dimension, decision_reader, combined). On the one sample labelled after the rule was written (validate) it ties the plain reader at 2/2 recall and 145/148 specificity, so the only measured gain over the reader is in-sample on the holdout that selected it. The fragment discloses this, but the manifest's done_when rubric line claims the choice was made from the three named arms."
+    },
+    {
+      "dimension": "fit",
+      "file": "iter_codex/standard_names/unit_head_dimension.py",
+      "line": 12,
+      "severity": "non-blocking",
+      "summary": "The docstring says the expected units are taken from the committed record (unit_overrides.yaml and audits._NAME_TOKEN_UNIT_EXPECTATIONS); the module imports neither and hard-codes a private _EXPECTED_UNITS table at line 64 that diverges from those records (for example torque_density accepts Pa.m^-1 in audits._NAME_TOKEN_UNIT_EXPECTATIONS but only N.m^-2 here, and energy lacks keV/MeV/GeV). The method paragraph at docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6.html:14 repeats the claim, so a reader cannot reproduce the arm's expectations from the committed record it names."
+    },
+    {
+      "dimension": "reuse",
+      "file": "iter_codex/standard_names/unit_head_dimension.py",
+      "line": 146,
+      "severity": "non-blocking",
+      "summary": "_clause/_head_clause/_head_phrase re-implement the head-clause extraction that iter_codex/standard_names/unit_audit.py:146 (quantity_of_name) already owns, and the private _EXPECTED_UNITS at line 64 duplicates the head-to-units map owned by iter_codex/standard_names/audits.py:318 (_NAME_TOKEN_UNIT_EXPECTATIONS). The module does extend unit_audit by importing QUANTITY_HEADS, _QUALIFIER_MARKERS and unit_dimension, but the cut logic and the expectations table are copied rather than extended, and can drift from their owners."
+    },
+    {
+      "dimension": "evidence",
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6.py",
+      "line": 245,
+      "severity": "non-blocking",
+      "summary": "_verdict_from reads booleans from any alias key ('unit_is_correct', 'answer', 'is_unit_correct', 'unit_is_si') but reads expected_unit only from the declared key. A reply that carries its fields under colon-suffixed extra keys (the local seat did: 'unit_is_correct:' False, 'expected_unit:' 'm^-2') is flagged while losing its expected unit, which is how square_of_toroidal_flux_coordinate_gradient_magnitude appears among the 130 adopted census defects with an empty expected_unit, contradicting the fragment's claim at line 33 that every entry carries one."
+    },
+    {
+      "dimension": "evidence",
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6.html",
+      "line": 30,
+      "severity": "non-blocking",
+      "summary": "The negative-control paragraph cites docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6-negative-control.log as the record's location, but that path is not in the repository (the .gitignore '*.log' rule at line 80 excludes it); only the JSON with the same content is committed. A reader following the citation opens nothing."
+    },
+    {
+      "dimension": "evidence",
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6.html",
+      "line": 11,
+      "severity": "non-blocking",
+      "summary": "The summary says the adopted arm is 'better than any other arm on both counts on the sample that did not motivate the rule', but the pooled 6/6 and 287/294 is holdout+validate and the holdout is the sample that motivated the veto; on validate alone the veto ties the reader at 2/2 and 145/148. The later validation paragraph states the honest position, so the summary sentence overstates what the out-of-sample sample supports."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T214958382300-review-of-decision-reading-lifts-sn-quality-s6-8ee5fd8990d8",
+  "reviewed_base_sha": "28fdc2c49f7dd4b4b33ba1e0b406bafa7456cc6d",
+  "reviewed_head_sha": "8ee5fd8990d8f8260e4e84c683eb9cfe7dec7fe3",
+  "reviewed_paths": [
+    "iter_codex/standard_names/unit_head_dimension.py",
+    "tests/standard_names/test_unit_head_dimension.py",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6.py",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6.html",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6-dev-measure.json",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6-holdout-measure.json",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6-validate-measure.json",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6-negative-control.json",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6-census.json",
+    "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6/checker_accuracy.py"
+  ],
+  "reviewed_run_id": "r-20261203T204854921015-decision-reading-lifts-sn-quality-s6",
+  "rubric": "code",
+  "scores": {
+    "durability": 18,
+    "evidence": 16,
+    "fit": 15,
+    "goal_fidelity": 15,
+    "reuse": 6,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T22:01:26.198397+00:00",
+  "total": 84,
+  "verdict": "Parsed code and evidence review of the landed change at 8ee5fd8 against base 28fdc2c. The deterministic head-quantity check, the three measured arms, the 600-pair blind labelled set, the census of all 3,002 live names and the 150/150 unit-swap control are all present and recompute to the manifest's headline figures. Six non-blocking findings are recorded: the adopted checker is a fourth arm not in the done_when's set and its gain is in-sample; the module's stated provenance for its expectations table is not what the code does and the table duplicates unit_audit/audits; an alias-key parse loses one expected unit; a cited log is not committed; and the summary sentence overstates the out-of-sample evidence. None blocks the measurement itself, but the provenance claim and the arm-set deviation should be repaired or folded before a reader relies on the adopted checker.",
+  "verdicts": {
+    "diff": "Read all 8 commits from 28fdc2c to 8ee5fd8 commit by commit: a 257-line module, a 112-line test file, a 672-line evidence script, a 190-line figure script and its SVG, the fragment HTML, and 16 evidence JSONs. No unrelated change was found.",
+    "done_when": "Read the done_when and the committed records: 600 blind hand-labelled pairs over dev/holdout/validate (13 defective) with provenance and text digests, recall and specificity with Wilson intervals per rotation, a census of all 3,002 accepted names, and a unit-swap control at 150/150 against a 0.95 bar. The numbers recompute from per_item to the manifest's 6/6 and 287/294 pooled holdout+validate, but the adopted arm (reader_settled_veto) is a fourth arm outside the three the done_when names, and 1 of 130 adopted census entries carries no expected unit.",
+    "goal": "The node's goal is 'Units agree with the quantity each name states'; iter_codex/standard_names/unit_head_dimension.py:226 implements the deterministic head-quantity check and docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6.py:363 measures it against the reader and combined arms and censuses every live name.",
+    "manifest": "Read; it records status complete, the 19-passed gate at revision 9d5a723f74 with its log path, the figures, and the four rubric lines. Its headline 6/6 recall and 287/294 specificity recompute exactly from the committed holdout and validate per-item records.",
+    "write_paths": "The declared paths are the fragment HTML and the figure directory; the delivered diff carries 22 paths, 20 of them outside that list (the new module, its test, the evidence script and 16 JSON artefacts under the fragment directory). All are implied by the section's goal and none is unrelated, but the declaration understates the node's real scope."
+  }
+}
