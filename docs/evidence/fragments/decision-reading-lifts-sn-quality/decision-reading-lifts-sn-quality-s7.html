@@ -13,11 +13,13 @@
 node asks three yes-or-no questions of each family: whether every member measures
 the family's one quantity, whether the members share one spelling pattern, and
 whether the members share one description template. A family is inconsistent when
-any answer is no. Two forms answer the questions: the existing rule pass, whose
-five detector classes cover quantity and spelling but have no description-template
-class, and a decision reader asked once over the whole family. Both were measured
-on 66 families hand-labelled blind from a sampled packet, and the decision reader
-was adopted on the higher paired detection-curve area on the combined verdict. It
+any answer is no. Two forms answer the questions: the existing stage in its current form, whose
+rule detector classes and model reader together cover quantity and spelling but
+which has no description-template class, and a decision reader asked once over
+the whole family. Both were measured
+on 66 families hand-labelled blind from a sampled packet, and the
+decision reader was adopted on the higher detection-curve area
+on the combined verdict. It
 then read all 724 live families; 306 have more
 than one member, and 272 were reported inconsistent. Three planted
 controls, one per verdict, are each flagged by the adopted form on their own
@@ -43,9 +45,10 @@ verdict: quantity 5, spelling
 8, template
 39, combined
 41 of 66.</p>
-<p id="decision-reading-lifts-sn-quality-s7-method-forms">The rule pass is <code>run_family</code>, unchanged:
-it answers quantity and spelling from its five detector classes and refuses the
-template verdict, which it has no class for. The decision reader is
+<p id="decision-reading-lifts-sn-quality-s7-method-forms">The current form is
+<code>read_family_with_model</code>, unchanged: the rule pass and its model reader
+together answer quantity and spelling, and neither has a class for a description
+template, so the stage refuses that verdict. The decision reader is
 <code>read_family_verdicts</code> on the <code>sn-family-consistency</code> seat,
 which sends the whole family once per read and unions the reads, so a defect one
 read finds is not lost. Both forms were scored through the shared reader-measurement harness in
@@ -53,37 +56,45 @@ read finds is not lost. Both forms were scored through the shared reader-measure
 with 2,000 bootstrap replicates, seed threshold rotations with held-out recall and
 specificity, and paired area differences. Spend was USD 0.0000.</p>
 
-<h2 id="decision-reading-lifts-sn-quality-s7-measurement">Measurement: the decision reader leads every verdict</h2>
-<table id="decision-reading-lifts-sn-quality-s7-measurement-table"><caption>Detection-curve area and paired difference per verdict, 66 blind-labelled families, 2,000 bootstrap replicates</caption><thead><tr><th>verdict</th><th>labelled inconsistent</th><th>rule pass area [95%]</th><th>rule refusals</th><th>decision reader area [95%]</th><th>reader refusals</th><th>paired difference [95%]</th></tr></thead><tbody><tr><td>quantity</td><td class="num">5 of 66</td><td class="num">0.584 [0.465 to 0.825]</td><td class="num">0</td><td class="num">0.980 [0.931 to 1.000]</td><td class="num">0</td><td class="num">+0.397 [0.143 to 0.525]</td></tr><tr><td>spelling</td><td class="num">8 of 66</td><td class="num">0.500 [0.500 to 0.500]</td><td class="num">0</td><td class="num">0.641 [0.375 to 0.879]</td><td class="num">0</td><td class="num">+0.141 [-0.125 to 0.379]</td></tr><tr><td>template</td><td class="num">39 of 66</td><td class="num">0.000 [0.000 to 0.000]</td><td class="num">66</td><td class="num">0.654 [0.522 to 0.774]</td><td class="num">0</td><td class="num">+0.654 [0.522 to 0.774]</td></tr><tr><td>combined</td><td class="num">41 of 66</td><td class="num">0.537 [0.500 to 0.579]</td><td class="num">0</td><td class="num">0.641 [0.512 to 0.768]</td><td class="num">0</td><td class="num">+0.105 [-0.038 to 0.237]</td></tr></tbody></table>
+<h2 id="decision-reading-lifts-sn-quality-s7-measurement">Measurement: the decision reader leads all four verdicts</h2>
+<table id="decision-reading-lifts-sn-quality-s7-measurement-table"><caption>Detection-curve area and paired difference per verdict, 66 blind-labelled families, 2,000 bootstrap replicates</caption><thead><tr><th>verdict</th><th>labelled inconsistent</th><th>current stage area [95%]</th><th>current stage refusals</th><th>decision reader area [95%]</th><th>reader refusals</th><th>paired difference [95%]</th></tr></thead><tbody><tr><td>quantity</td><td class="num">5 of 66</td><td class="num">0.584 [0.465 to 0.825]</td><td class="num">0</td><td class="num">0.948 [0.838 to 1.000]</td><td class="num">0</td><td class="num">+0.364 [0.100 to 0.516]</td></tr><tr><td>spelling</td><td class="num">8 of 66</td><td class="num">0.500 [0.500 to 0.500]</td><td class="num">0</td><td class="num">0.641 [0.426 to 0.845]</td><td class="num">0</td><td class="num">+0.141 [-0.074 to 0.345]</td></tr><tr><td>template</td><td class="num">39 of 66</td><td class="num">0.000 [0.000 to 0.000]</td><td class="num">66</td><td class="num">0.745 [0.627 to 0.860]</td><td class="num">0</td><td class="num">+0.745 [0.627 to 0.860]</td></tr><tr><td>combined</td><td class="num">41 of 66</td><td class="num">0.537 [0.500 to 0.579]</td><td class="num">0</td><td class="num">0.659 [0.524 to 0.785]</td><td class="num">0</td><td class="num">+0.122 [-0.020 to 0.253]</td></tr></tbody></table>
 <p id="decision-reading-lifts-sn-quality-s7-measurement-adopted">The adoption rule was fixed in advance: the form
-with the higher paired area on the combined verdict. The decision reader is
-adopted at +0.105
-[-0.038 to 0.237]. The interval crosses zero, and the record
+with the higher detection-curve area on the combined verdict, which is the same
+comparison the paired difference reports with the adopted form first.
+<code>decision-reader</code> is adopted at 0.659 against
+current-stage at 0.537, a directed difference of
++0.122 [-0.020 to 0.253]
+(decision-reader minus current-stage). The interval crosses zero, and the record
 marks the comparison a tie; the direction of the difference is nonetheless the
-same on all four verdicts, and the reader is the only form that answers template
-at all. The rule pass refuses the template verdict on all
+same on all four verdicts, and the reader is the only form
+that answers template at all. The current stage refuses the template verdict on all
 66 families, so its template area is 0
 and its combined score can only be earned from the two verdicts it answers.</p>
-<table id="decision-reading-lifts-sn-quality-s7-rotations"><caption>Out-of-sample recall and specificity, threshold fitted on one stratified seed and scored on the other two</caption><thead><tr><th>verdict</th><th>form</th><th>threshold fitted on seed</th><th>held-out recall</th><th>held-out specificity</th><th>pooled held-out recall</th><th>pooled held-out specificity</th></tr></thead><tbody><tr><td>quantity</td><td>rule pass</td><td class="num">20261210, threshold 1.00</td><td class="num">0/4</td><td class="num">39/40</td><td class="num">0/10</td><td class="num">121/122</td></tr><tr><td>quantity</td><td>rule pass</td><td class="num">20261211, threshold 1.00</td><td class="num">0/3</td><td class="num">41/41</td><td class="num">0/10</td><td class="num">121/122</td></tr><tr><td>quantity</td><td>rule pass</td><td class="num">20261212, threshold 1.00</td><td class="num">0/3</td><td class="num">41/41</td><td class="num">0/10</td><td class="num">121/122</td></tr><tr><td>quantity</td><td>decision reader</td><td class="num">20261210, threshold 0.90</td><td class="num">3/4</td><td class="num">38/40</td><td class="num">7/10</td><td class="num">115/122</td></tr><tr><td>quantity</td><td>decision reader</td><td class="num">20261211, threshold 0.85</td><td class="num">3/3</td><td class="num">36/41</td><td class="num">7/10</td><td class="num">115/122</td></tr><tr><td>quantity</td><td>decision reader</td><td class="num">20261212, threshold 0.95</td><td class="num">1/3</td><td class="num">41/41</td><td class="num">7/10</td><td class="num">115/122</td></tr><tr><td>spelling</td><td>rule pass</td><td class="num">20261210, threshold 1.00</td><td class="num">0/5</td><td class="num">39/39</td><td class="num">0/16</td><td class="num">116/116</td></tr><tr><td>spelling</td><td>rule pass</td><td class="num">20261211, threshold 1.00</td><td class="num">0/7</td><td class="num">37/37</td><td class="num">0/16</td><td class="num">116/116</td></tr><tr><td>spelling</td><td>rule pass</td><td class="num">20261212, threshold 1.00</td><td class="num">0/4</td><td class="num">40/40</td><td class="num">0/16</td><td class="num">116/116</td></tr><tr><td>spelling</td><td>decision reader</td><td class="num">20261210, threshold 1.00</td><td class="num">0/5</td><td class="num">39/39</td><td class="num">3/16</td><td class="num">103/116</td></tr><tr><td>spelling</td><td>decision reader</td><td class="num">20261211, threshold 0.90</td><td class="num">1/7</td><td class="num">37/37</td><td class="num">3/16</td><td class="num">103/116</td></tr><tr><td>spelling</td><td>decision reader</td><td class="num">20261212, threshold 0.80</td><td class="num">2/4</td><td class="num">27/40</td><td class="num">3/16</td><td class="num">103/116</td></tr><tr><td>template</td><td>rule pass</td><td class="num">20261210, threshold 1.00</td><td class="num">0/30</td><td class="num">14/14</td><td class="num">0/78</td><td class="num">54/54</td></tr><tr><td>template</td><td>rule pass</td><td class="num">20261211, threshold 1.00</td><td class="num">0/22</td><td class="num">22/22</td><td class="num">0/78</td><td class="num">54/54</td></tr><tr><td>template</td><td>rule pass</td><td class="num">20261212, threshold 1.00</td><td class="num">0/26</td><td class="num">18/18</td><td class="num">0/78</td><td class="num">54/54</td></tr><tr><td>template</td><td>decision reader</td><td class="num">20261210, threshold 0.90</td><td class="num">2/30</td><td class="num">14/14</td><td class="num">11/78</td><td class="num">51/54</td></tr><tr><td>template</td><td>decision reader</td><td class="num">20261211, threshold 0.82</td><td class="num">9/22</td><td class="num">19/22</td><td class="num">11/78</td><td class="num">51/54</td></tr><tr><td>template</td><td>decision reader</td><td class="num">20261212, threshold 1.00</td><td class="num">0/26</td><td class="num">18/18</td><td class="num">11/78</td><td class="num">51/54</td></tr><tr><td>combined</td><td>rule pass</td><td class="num">20261210, threshold 1.00</td><td class="num">1/31</td><td class="num">13/13</td><td class="num">3/82</td><td class="num">50/50</td></tr><tr><td>combined</td><td>rule pass</td><td class="num">20261211, threshold 1.00</td><td class="num">2/24</td><td class="num">20/20</td><td class="num">3/82</td><td class="num">50/50</td></tr><tr><td>combined</td><td>rule pass</td><td class="num">20261212, threshold 1.00</td><td class="num">0/27</td><td class="num">17/17</td><td class="num">3/82</td><td class="num">50/50</td></tr><tr><td>combined</td><td>decision reader</td><td class="num">20261210, threshold 0.90</td><td class="num">6/31</td><td class="num">12/13</td><td class="num">18/82</td><td class="num">43/50</td></tr><tr><td>combined</td><td>decision reader</td><td class="num">20261211, threshold 0.85</td><td class="num">11/24</td><td class="num">14/20</td><td class="num">18/82</td><td class="num">43/50</td></tr><tr><td>combined</td><td>decision reader</td><td class="num">20261212, threshold 0.95</td><td class="num">1/27</td><td class="num">17/17</td><td class="num">18/82</td><td class="num">43/50</td></tr></tbody></table>
-<p id="decision-reading-lifts-sn-quality-s7-measurement-rotation">Held-out recall is low for both forms because a
-stratified seed holds very few positive families in its calibration fold
-(quantity has one or two), so a threshold fitted there does not transfer. The
-threshold-free area is the headline; the rotations are reported so the transfer
-failure is visible rather than implied. The decision reader trades specificity for
-recall: pooled held-out combined specificity is
-43/50 against
-50/50 for the rule pass. Template recall,
-the weakest verdict for the reader, is 11/78
-pooled and at best 9 of 22 in one rotation, so a template-only flag is a candidate
-inconsistency, not a confirmed one.</p>
+<table id="decision-reading-lifts-sn-quality-s7-rotations"><caption>Out-of-sample recall and specificity, threshold fitted on one stratified seed and scored on the other two</caption><thead><tr><th>verdict</th><th>form</th><th>threshold fitted on seed</th><th>held-out recall</th><th>held-out specificity</th><th>pooled held-out recall</th><th>pooled held-out specificity</th></tr></thead><tbody><tr><td>quantity</td><td>current stage, as it stands</td><td class="num">20261210, threshold 1.00</td><td class="num">0/4</td><td class="num">39/40</td><td class="num">0/10</td><td class="num">121/122</td></tr><tr><td>quantity</td><td>current stage, as it stands</td><td class="num">20261211, threshold 1.00</td><td class="num">0/3</td><td class="num">41/41</td><td class="num">0/10</td><td class="num">121/122</td></tr><tr><td>quantity</td><td>current stage, as it stands</td><td class="num">20261212, threshold 1.00</td><td class="num">0/3</td><td class="num">41/41</td><td class="num">0/10</td><td class="num">121/122</td></tr><tr><td>quantity</td><td>decision reader</td><td class="num">20261210, threshold 0.90</td><td class="num">3/4</td><td class="num">38/40</td><td class="num">5/10</td><td class="num">118/122</td></tr><tr><td>quantity</td><td>decision reader</td><td class="num">20261211, threshold 0.92</td><td class="num">2/3</td><td class="num">40/41</td><td class="num">5/10</td><td class="num">118/122</td></tr><tr><td>quantity</td><td>decision reader</td><td class="num">20261212, threshold 0.95</td><td class="num">0/3</td><td class="num">40/41</td><td class="num">5/10</td><td class="num">118/122</td></tr><tr><td>spelling</td><td>current stage, as it stands</td><td class="num">20261210, threshold 1.00</td><td class="num">0/5</td><td class="num">39/39</td><td class="num">0/16</td><td class="num">116/116</td></tr><tr><td>spelling</td><td>current stage, as it stands</td><td class="num">20261211, threshold 1.00</td><td class="num">0/7</td><td class="num">37/37</td><td class="num">0/16</td><td class="num">116/116</td></tr><tr><td>spelling</td><td>current stage, as it stands</td><td class="num">20261212, threshold 1.00</td><td class="num">0/4</td><td class="num">40/40</td><td class="num">0/16</td><td class="num">116/116</td></tr><tr><td>spelling</td><td>decision reader</td><td class="num">20261210, threshold 1.00</td><td class="num">0/5</td><td class="num">39/39</td><td class="num">0/16</td><td class="num">116/116</td></tr><tr><td>spelling</td><td>decision reader</td><td class="num">20261211, threshold 1.00</td><td class="num">0/7</td><td class="num">37/37</td><td class="num">0/16</td><td class="num">116/116</td></tr><tr><td>spelling</td><td>decision reader</td><td class="num">20261212, threshold 1.00</td><td class="num">0/4</td><td class="num">40/40</td><td class="num">0/16</td><td class="num">116/116</td></tr><tr><td>template</td><td>current stage, as it stands</td><td class="num">20261210, threshold 1.00</td><td class="num">0/30</td><td class="num">14/14</td><td class="num">0/78</td><td class="num">54/54</td></tr><tr><td>template</td><td>current stage, as it stands</td><td class="num">20261211, threshold 1.00</td><td class="num">0/22</td><td class="num">22/22</td><td class="num">0/78</td><td class="num">54/54</td></tr><tr><td>template</td><td>current stage, as it stands</td><td class="num">20261212, threshold 1.00</td><td class="num">0/26</td><td class="num">18/18</td><td class="num">0/78</td><td class="num">54/54</td></tr><tr><td>template</td><td>decision reader</td><td class="num">20261210, threshold 1.00</td><td class="num">0/30</td><td class="num">14/14</td><td class="num">0/78</td><td class="num">54/54</td></tr><tr><td>template</td><td>decision reader</td><td class="num">20261211, threshold 0.90</td><td class="num">0/22</td><td class="num">22/22</td><td class="num">0/78</td><td class="num">54/54</td></tr><tr><td>template</td><td>decision reader</td><td class="num">20261212, threshold 1.00</td><td class="num">0/26</td><td class="num">18/18</td><td class="num">0/78</td><td class="num">54/54</td></tr><tr><td>combined</td><td>current stage, as it stands</td><td class="num">20261210, threshold 1.00</td><td class="num">1/31</td><td class="num">13/13</td><td class="num">3/82</td><td class="num">50/50</td></tr><tr><td>combined</td><td>current stage, as it stands</td><td class="num">20261211, threshold 1.00</td><td class="num">2/24</td><td class="num">20/20</td><td class="num">3/82</td><td class="num">50/50</td></tr><tr><td>combined</td><td>current stage, as it stands</td><td class="num">20261212, threshold 1.00</td><td class="num">0/27</td><td class="num">17/17</td><td class="num">3/82</td><td class="num">50/50</td></tr><tr><td>combined</td><td>decision reader</td><td class="num">20261210, threshold 0.90</td><td class="num">6/31</td><td class="num">12/13</td><td class="num">13/82</td><td class="num">48/50</td></tr><tr><td>combined</td><td>decision reader</td><td class="num">20261211, threshold 0.90</td><td class="num">5/24</td><td class="num">19/20</td><td class="num">13/82</td><td class="num">48/50</td></tr><tr><td>combined</td><td>decision reader</td><td class="num">20261212, threshold 0.95</td><td class="num">2/27</td><td class="num">17/17</td><td class="num">13/82</td><td class="num">48/50</td></tr></tbody></table>
+<p id="decision-reading-lifts-sn-quality-s7-measurement-rotation">Held-out recall is low or zero for both forms,
+because a stratified calibration fold holds very few positive families and the
+fitted threshold lands at 1.0 for most folds; a threshold that high flags nothing
+held out. Template recall is 0/78 pooled
+for the decision reader and 0/78 for the
+current stage, so no rotation demonstrates template recall even though the
+threshold-free template area is 0.745.
+The threshold-free area is therefore the headline; the rotations are reported so
+the transfer failure is visible rather than implied. Where the reader does
+transfer it trades specificity for recall: pooled held-out combined recall is
+13/82 against
+3/82, and specificity
+48/50 against
+50/50. Because no rotation shows
+template recall, a template-only flag is a candidate inconsistency, not a
+confirmed one.</p>
 
 <figure id="decision-reading-lifts-sn-quality-s7-figure">
-  <img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7/paired_area.svg" alt="Per-verdict detection-curve area with bootstrap intervals for the rule pass and the decision reader, beside the paired area difference with its interval.">
+  <img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7/paired_area.svg" alt="Per-verdict detection-curve area with bootstrap intervals for the current stage and the decision reader, beside the paired area difference with its interval.">
   <figcaption>Per-verdict detection-curve area with its bootstrap interval (left) and
-  the paired difference with its interval (right). Grey dashed is the rule pass,
+  the paired difference with its interval (right). Grey dashed is the current stage,
   blue is the decision reader; the dotted line is zero difference. The reader is
-  ahead on all four verdicts, and its advantage is largest on template, the verdict
-  the rule pass refuses. Source: <code>paired_area.py</code>.</figcaption>
+  ahead on all four verdicts, and its advantage is largest on
+  template, the verdict the current stage refuses. Source: <code>paired_area.py</code>.</figcaption>
 </figure>
 
 <h2 id="decision-reading-lifts-sn-quality-s7-catalogue">The full catalogue, read with the adopted form</h2>
@@ -115,9 +126,9 @@ planted member is still named on its own verdict. The run's bare log is
 <code>family-verdicts-controls.json</code>.</p>
 
 <h2 id="decision-reading-lifts-sn-quality-s7-gate">Gate</h2>
-<p id="decision-reading-lifts-sn-quality-s7-gate-suite">At revision <code>4b5383bac</code> the focused suite
-reports <code>12 passed, 2 warnings in 4.51s</code> for
-<code>uv run pytest -p no:cacheprovider tests/standard_names/test_family_verdicts.py</code>,
+<p id="decision-reading-lifts-sn-quality-s7-gate-suite">The focused suite
+reports <code>12 passed, 2 warnings in 4.26s</code> for
+<code>uv run --no-sync pytest -p no:cacheprovider tests/standard_names/test_family_verdicts.py</code>,
 exit 0. The suite covers the three verdicts, the rule pass's answers and its
 template refusal, the probability mapping function, the union of disagreeing reads,
 the family-of-one short circuit, the fields the read carries, and that the read

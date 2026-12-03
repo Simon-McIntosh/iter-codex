@@ -34,7 +34,7 @@ def read_rows(record: dict) -> list[dict]:
     for verdict in VERDICTS:
         answered = record["answers"][verdict]
         arms = {}
-        for arm in ("rules", "decision-reader"):
+        for arm in ("current-stage", "decision-reader"):
             measured = answered["arms"][arm]
             arms[arm] = {
                 "area": measured["area"]["value"],
@@ -70,7 +70,7 @@ def draw(rows: list[dict]):
 
     centres = {row["verdict"]: len(rows) - 1 - index for index, row in enumerate(rows)}
     readers = (
-        ("rules", "rule pass", REFERENCE, "--", -0.28),
+        ("current-stage", "current stage", REFERENCE, "--", -0.28),
         ("decision-reader", "decision reader", SUBJECT, "-", 0.28),
     )
     for row in rows:

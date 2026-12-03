@@ -6,12 +6,13 @@ quantity, whether the members share one spelling pattern, and whether the
 members share one description template. A family is inconsistent when any
 answer is no.
 
-Two forms are measured on the same sample. The rule form is the family
-consistency pass in ``iter_codex.standard_names.family_consistency`` as it
-stands: its fixed detector classes answer the quantity and spelling verdicts,
-and it has no detector for a description template. The decision form is one
-question over the whole family, returning the three verdicts with a confidence
-and the outlying members.
+Two forms are measured on the same sample. The current form is the family
+consistency stage in ``iter_codex.standard_names.family_consistency`` as it
+stands, ``read_family_with_model``: its fixed detector classes and its model
+reader together answer the quantity and spelling verdicts, and neither has a
+class for a description template. The decision form is one question over the
+whole family, returning the three verdicts with a confidence and the outlying
+members.
 
 The sample is drawn in three seeded strata so the harness scores every arm out
 of sample by fitting the threshold on one seed and testing on the others. The
@@ -278,23 +279,77 @@ def read_model(packet: dict[str, Any]) -> tuple[list[dict[str, float]], float]:
     return [score for score, _ in outcomes], sum(usd for _, usd in outcomes)
 
 
-def read_rules(packet: dict[str, Any]) -> list[dict[str, float | None]]:
-    """Read every sampled family with the rule pass's fixed classes."""
-    from iter_codex.standard_names.family_consistency import rules_verdicts, run_family
+def _read_stage_one(
+    item: dict[str, Any],
+) -> tuple[dict[str, float | None], float]:
+    from iter_codex.standard_names.family_consistency import (
+        read_family_with_model,
+        verdicts_from_flags,
+    )
 
-    scores: list[dict[str, float | None]] = []
-    for item in packet["items"]:
-        derived = rules_verdicts(run_family(family_from_item(item)))
-        answered = [score for score in derived.values() if score is not None]
-        derived["combined"] = max(answered) if answered else None
-        scores.append(derived)
-    return scores
+    result = read_family_with_model(family_from_item(item))
+    derived = verdicts_from_flags(result)
+    answered = [score for score in derived.values() if score is not None]
+    derived["combined"] = max(answered) if answered else None
+    return derived, result.usd
+
+
+def read_current_stage(
+    packet: dict[str, Any],
+) -> tuple[list[dict[str, float | None]], float]:
+    """Read every sampled family with the existing stage in its current form.
+
+    The stage is the rule pass and its model reader together, so this arm
+    scores both of them, as the stage runs today, rather than the rule
+    pre-filter alone.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        outcomes = list(pool.map(_read_stage_one, packet["items"]))
+    return [score for score, _ in outcomes], sum(usd for _, usd in outcomes)
 
 
 def _by_verdict(
     scores: list[dict[str, float | None]], verdict: str
 ) -> tuple[float | None, ...]:
     return tuple(row[verdict] for row in scores)
+
+
+def adopt(results: dict[str, Any]) -> dict[str, Any]:
+    """Adopt the arm with the higher combined detection-curve area.
+
+    The harness orders each pair as the arms were given and reports the later
+    arm minus the earlier one, so the recorded pair is reversed when the
+    earlier arm wins. The recorded difference is always the adopted arm minus
+    the one it was measured against.
+    """
+    pair = next(
+        item
+        for item in results["combined"]["paired_differences"]
+        if set(item["arms"]) == {"current-stage", "decision-reader"}
+    )
+    areas = {
+        arm["arm"]: arm["area"]["value"] for arm in results["combined"]["arms"].values()
+    }
+    form = max(areas, key=areas.get)
+    against = pair["arms"][0] if pair["arms"][1] == form else pair["arms"][1]
+    if pair["arms"][1] == form:
+        difference, interval = pair["difference"], list(pair["interval"])
+    else:
+        difference = -pair["difference"]
+        interval = [-pair["interval"][1], -pair["interval"][0]]
+    return {
+        "form": form,
+        "combined_area": areas[form],
+        "against": against,
+        "against_area": areas[against],
+        "paired_difference": difference,
+        "interval": interval,
+        "difference_basis": f"{form} minus {against}",
+        "rule": "the higher paired detection-curve area on the combined verdict",
+        "tie": pair["interval"][0] <= 0.0 <= pair["interval"][1],
+    }
 
 
 def measure_sample(packet: dict[str, Any], labels: dict[str, Any]) -> dict[str, Any]:
@@ -308,7 +363,7 @@ def measure_sample(packet: dict[str, Any], labels: dict[str, Any]) -> dict[str, 
     )
 
     model_scores, model_spend = read_model(packet)
-    rules_scores = read_rules(packet)
+    stage_scores, stage_spend = read_current_stage(packet)
     population = Population(
         names=tuple(item["family"] for item in packet["items"]),
         seeds=tuple(item["seed"] for item in packet["items"]),
@@ -337,7 +392,12 @@ def measure_sample(packet: dict[str, Any], labels: dict[str, Any]) -> dict[str, 
     results: dict[str, Any] = {}
     for verdict in verdicts:
         arms = (
-            ArmScores(name="rules", probabilities=_by_verdict(rules_scores, verdict)),
+            ArmScores(
+                name="current-stage",
+                probabilities=_by_verdict(stage_scores, verdict),
+                spend_usd=stage_spend,
+                served_models=(MODEL_SEAT,),
+            ),
             ArmScores(
                 name="decision-reader",
                 probabilities=_by_verdict(model_scores, verdict),
@@ -360,12 +420,7 @@ def measure_sample(packet: dict[str, Any], labels: dict[str, Any]) -> dict[str, 
             negative_control=control,
         )
 
-    pair = next(
-        item
-        for item in results["combined"]["paired_differences"]
-        if set(item["arms"]) == {"rules", "decision-reader"}
-    )
-    adopted = "decision-reader" if pair["difference"] > 0 else "rules"
+    adopted = adopt(results)
     record = {
         "schema": "imas-codex.family-verdicts/1/measurement",
         "measured_at": datetime.now(UTC).isoformat(),
@@ -383,19 +438,15 @@ def measure_sample(packet: dict[str, Any], labels: dict[str, Any]) -> dict[str, 
             for verdict in verdicts
         },
         "answers": results,
-        "adopted": {
-            "form": adopted,
-            "paired_difference": pair["difference"],
-            "interval": pair["interval"],
-            "rule": "the higher paired detection-curve area on the combined verdict",
-            "tie": pair["interval"][0] <= 0.0 <= pair["interval"][1],
-        },
+        "adopted": adopted,
     }
     RECORD.write_text(json.dumps(record, indent=1) + "\n")
     print(
-        f"measured {packet['sample_size']} families; adopted {adopted} "
-        f"(paired difference {pair['difference']:+.3f}, interval "
-        f"[{pair['interval'][0]:+.3f}, {pair['interval'][1]:+.3f}])"
+        f"measured {packet['sample_size']} families; adopted "
+        f"{adopted['form']} (area {adopted['combined_area']:.3f} against "
+        f"{adopted['against']} {adopted['against_area']:.3f}; difference "
+        f"{adopted['paired_difference']:+.3f}, interval "
+        f"[{adopted['interval'][0]:+.3f}, {adopted['interval'][1]:+.3f}])"
     )
     return record
 

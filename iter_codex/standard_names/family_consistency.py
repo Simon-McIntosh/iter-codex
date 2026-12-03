@@ -1354,8 +1354,14 @@ def _member(family: Family, member_id: str) -> FamilyMember:
     raise KeyError(member_id)
 
 
-def render_family(family: Family) -> str:
-    """Render the record one pass is shown: every member, every field."""
+def render_family(family: Family, *, include_source: bool = True) -> str:
+    """Render the record one pass is shown: every member, every field.
+
+    ``include_source`` carries each member's external source paths and source
+    text. A reader that judges the family's own form leaves them out, because
+    the form is a fact about the family's fields rather than about the material
+    the definition was derived from.
+    """
     lines = [f"FAMILY {family.parent} ({len(family.members)} members)"]
     if family.domain:
         lines.append(f"domain: {family.domain}")
@@ -1366,10 +1372,11 @@ def render_family(family: Family) -> str:
         lines.append(f"definition: {member.description}")
         lines.append(f"documentation: {member.documentation}")
         lines.append(f"unit: {member.unit or ''}")
-        if member.source_paths:
-            for path in member.source_paths:
-                lines.append(f"source {path}")
-        lines.append(f"source text: {member.source_text}")
+        if include_source:
+            if member.source_paths:
+                for path in member.source_paths:
+                    lines.append(f"source {path}")
+            lines.append(f"source text: {member.source_text}")
     return "\n".join(lines)
 
 
@@ -1690,8 +1697,11 @@ def model_messages(family: Family) -> list[dict[str, str]]:
     ]
 
 
-def ask_model(messages: list[dict[str, str]]) -> tuple[ModelAnswer, float]:
-    """Ask the local lane's model for one family's flags.
+def ask_model[Answer: BaseModel](
+    messages: list[dict[str, str]],
+    response_model: type[Answer] = ModelAnswer,
+) -> tuple[Answer, float]:
+    """Ask the local lane's model, in one response shape, for one family.
 
     The seat is resolved through the shared call layer, so the endpoint and
     credential are the ones every local-lane caller uses and the call is
@@ -1704,7 +1714,7 @@ def ask_model(messages: list[dict[str, str]]) -> tuple[ModelAnswer, float]:
     result = call_llm_structured(
         model=get_model(MODEL_SEAT),
         messages=messages,
-        response_model=ModelAnswer,
+        response_model=response_model,
         timeout=600,
         service="standard-names",
     )
@@ -2431,13 +2441,15 @@ def verdict_probability(answer: VerdictAnswer) -> float:
     return (1.0 - confidence) if answer.consistent else confidence
 
 
-def rules_verdicts(result: FamilyResult) -> dict[str, float | None]:
-    """The rule pass's verdicts, derived from the classes it can flag.
+def verdicts_from_flags(result: FamilyResult) -> dict[str, float | None]:
+    """The verdicts a family result answers, derived from its flag classes.
 
-    The pass answers a verdict it has a detector for and refuses the rest, so
-    a verdict with no class is ``None`` rather than a pass. The combined
-    verdict is reported separately by the caller from the verdicts the rules
-    do answer.
+    The result may come from the rule pass alone or from the pass and its model
+    reader together; every flag the result carries, whichever reader produced
+    it, counts for the verdicts its class decides. A verdict with no class is
+    ``None`` rather than a pass, so a reader that cannot answer a verdict is
+    scored as refusing it. The combined verdict is reported separately by the
+    caller from the verdicts that were answered.
     """
     named = {flag.cls for flag in result.flags} | {
         item.cls for item in result.unresolved
@@ -2456,21 +2468,7 @@ def render_family_fields(family: Family) -> str:
     about what one member measures, not about the form the family shares, so it
     is left out of the read.
     """
-    lines = [f"FAMILY {family.parent} ({len(family.members)} members)"]
-    if family.domain:
-        lines.append(f"domain: {family.domain}")
-    for member in family.members:
-        lines.extend(
-            [
-                "",
-                f"== {member.id}",
-                f"name: {member.id}",
-                f"definition: {member.description}",
-                f"documentation: {member.documentation}",
-                f"unit: {member.unit or ''}",
-            ]
-        )
-    return "\n".join(lines)
+    return render_family(family, include_source=False)
 
 
 VERDICT_INSTRUCTIONS = """You read one family of IMAS standard names. Every
@@ -2529,18 +2527,7 @@ def ask_family_verdicts(
     messages: list[dict[str, str]],
 ) -> tuple[FamilyVerdicts, float]:
     """Ask the local lane's model for one family's three verdicts."""
-    from iter_codex.discovery.base.llm import call_llm_structured
-    from iter_codex.settings import get_model
-
-    result = call_llm_structured(
-        model=get_model(MODEL_SEAT),
-        messages=messages,
-        response_model=FamilyVerdicts,
-        timeout=600,
-        service="standard-names",
-    )
-    answer, cost, _tokens = result
-    return answer, float(cost or 0.0)
+    return ask_model(messages, FamilyVerdicts)
 
 
 def read_family_verdicts(

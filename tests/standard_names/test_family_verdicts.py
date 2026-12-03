@@ -20,10 +20,10 @@ from iter_codex.standard_names.family_consistency import (
     VerdictAnswer,
     read_family_verdicts,
     render_family_fields,
-    rules_verdicts,
     run_family,
     verdict_messages,
     verdict_probability,
+    verdicts_from_flags,
 )
 
 
@@ -74,7 +74,7 @@ def test_rule_pass_flags_a_spelling_break_and_refuses_the_template():
     )
     result = run_family(family_)
     assert "naming_pattern" in {flag.cls for flag in result.flags}
-    verdicts = rules_verdicts(result)
+    verdicts = verdicts_from_flags(result)
     assert verdicts["spelling"] == 1.0
     assert verdicts["quantity"] == 0.0
     assert verdicts["template"] is None
@@ -102,7 +102,7 @@ def test_rule_pass_flags_a_quantity_break():
             ),
         ],
     )
-    verdicts = rules_verdicts(run_family(family_))
+    verdicts = verdicts_from_flags(run_family(family_))
     assert verdicts["quantity"] == 1.0
 
 
