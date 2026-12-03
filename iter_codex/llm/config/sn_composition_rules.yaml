@@ -1,4 +1,4 @@
-version: "3.3"
+version: "3.4"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -731,6 +731,9 @@ composition_rules:
       electrons versus particles, apparent versus thermodynamic temperature,
       and the quantity a rate or time belongs to.
 
+      The name `thermal_ion_power_at_inside_flux_surface` omits the kind of
+      power specified by its definition.
+
       An incumbent example: `accumulated_tritium_prefill_count` names an
       equivalent-electron count as a tritium count, where the sibling names
       carry `equivalent_electron`; `surface_temperature` names an apparent
@@ -843,6 +846,15 @@ composition_rules:
       flux counts neutrons; parity is not a sign; a coil's radius is not an
       arc's curvature radius.
 
+      The head quantity agrees with its unit and the direction stated by its
+      definition. A unit of 1 is named as normalized; `pressure_bessel_1` and
+      `perturbed_gyrocenter_pressure_bessel_0` omit that distinction. Flux is
+      quantity per unit area. A global particle rate is named as a rate, not a
+      flux; `neutral_particle_flux_at_wall_due_to_pumping` is a mismatch when
+      its definition gives a global rate. A rate is not per area. A loss is
+      not a source; `total_particle_source_rate_due_to_neutral_beam_shinethrough`
+      names a loss as a source.
+
       Incumbent examples: `back_surface_neutron_flux` names an energy flux in
       W.m^-2 a neutron flux; `toroidal_parity` names the sign of B_phi parity;
       `radius_of_poloidal_field_coil` names one contour arc's curvature radius
@@ -886,6 +898,9 @@ composition_rules:
     rule: |
       One quantity has one name. A repair that collides with an existing name
       marks a duplicate. Which name is retired is put to the lead.
+
+      Conversely, one name denotes only one quantity. The name `radius` must
+      not denote both an aperture radius and an arc's curvature radius.
 
       Incumbent example: `accumulated_total_gas_count` duplicates
       `accumulated_total_gas_equivalent_electron_count`, and
@@ -1039,5 +1054,29 @@ edge_case_rulings:
       Family parents. A generic parent that leaves its children's
       specialisation open conforms: it names the general quantity, and each
       child states its own specialisation.
+  - date: "2026-12-03"
+    rule: "NR-7"
+    example: "radius"
+    ruling: >-
+      One name, one quantity. The inverse also holds: a name denotes only one
+      quantity. The name `radius` must distinguish an aperture radius from an
+      arc's curvature radius rather than naming both.
+  - date: "2026-12-03"
+    rule: "NR-5"
+    example: "pressure_bessel_1"
+    ruling: >-
+      Quantity, unit and direction. A unit of 1 is named as normalized, as in
+      `pressure_bessel_1` and
+      `perturbed_gyrocenter_pressure_bessel_0`. Flux is per area; a global
+      particle rate is named as a rate, not flux, as in
+      `neutral_particle_flux_at_wall_due_to_pumping`. A rate is not per area,
+      and a loss is not a source, as in
+      `total_particle_source_rate_due_to_neutral_beam_shinethrough`.
+  - date: "2026-12-03"
+    rule: "NR-1"
+    example: "thermal_ion_power_at_inside_flux_surface"
+    ruling: >-
+      Kind of power. When the definition names one kind of power, the name says
+      which kind, as in `thermal_ion_power_at_inside_flux_surface`.
 
 open_edge_cases: []

@@ -169,6 +169,33 @@ def test_each_read_records_the_rules_version() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("rule_id", "examples"),
+    (
+        ("NR-7", ("radius",)),
+        (
+            "NR-5",
+            (
+                "pressure_bessel_1",
+                "perturbed_gyrocenter_pressure_bessel_0",
+                "neutral_particle_flux_at_wall_due_to_pumping",
+                "total_particle_source_rate_due_to_neutral_beam_shinethrough",
+            ),
+        ),
+        ("NR-1", ("thermal_ion_power_at_inside_flux_surface",)),
+    ),
+)
+def test_reader_rules_text_carries_each_ruling(
+    rule_id: str, examples: tuple[str, ...]
+) -> None:
+    from iter_codex.standard_names.name_reading import reading_rules_text
+
+    text = reading_rules_text()
+    assert f"## {rule_id} " in text
+    for example in examples:
+        assert f"`{example}`" in text
+
+
 def test_the_controls_are_met() -> None:
     """At least 16 of 17 real defects flagged, none of 13 not-defects."""
     data = json.loads(FAILURES.read_text(encoding="utf-8"))

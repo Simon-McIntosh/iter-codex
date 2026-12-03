@@ -80,6 +80,7 @@ def test_version_is_declared() -> None:
 
     cfg = _rules_config()
     assert cfg.get("version"), "sn_composition_rules.yaml declares no version"
+    assert str(cfg["version"]) == "3.4"
     assert composition_rules_version() == str(cfg["version"])
 
 
