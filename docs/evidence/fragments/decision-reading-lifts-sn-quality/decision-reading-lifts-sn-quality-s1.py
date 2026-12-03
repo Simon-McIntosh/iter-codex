@@ -108,6 +108,18 @@ def write_json(path: Path, value: Any, compact: bool = True) -> None:
     )
 
 
+DIGEST_RULE = (
+    "sha256 of this document serialised as written with indent=1 and a trailing "
+    "newline, with the report_sha256 key removed; every other key is covered"
+)
+
+
+def report_digest(report: dict[str, Any]) -> str:
+    payload = {key: value for key, value in report.items() if key != "report_sha256"}
+    text = json.dumps(payload, allow_nan=False, indent=1) + "\n"
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def load_snapshot() -> dict[str, dict[str, Any]]:
     if sha256_file(SNAPSHOT) != SNAPSHOT_SHA256:
         raise ValueError("snapshot_digest")
@@ -816,8 +828,8 @@ def score(classes_path: Path | None) -> int:
         "path": str(FIGURE.relative_to(ROOT)),
         "sha256": sha256_file(FIGURE),
     }
-    write_json(REPORT, report)
-    report["report_sha256"] = sha256_file(REPORT)
+    report["report_digest_rule"] = DIGEST_RULE
+    report["report_sha256"] = report_digest(report)
     write_json(REPORT, report)
     HTML.write_text(render_html(report), encoding="utf-8")
     failures = check(report)
