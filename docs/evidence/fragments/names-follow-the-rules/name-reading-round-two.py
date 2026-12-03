@@ -638,6 +638,8 @@ def create_report(
             samples, composite_baseline, composite_current, 20261330
         ),
     }
+    recommended_arm = max(arms, key=lambda arm: arms[arm]["area"]["value"])
+    recommended = arms[recommended_arm]
     report = {
         "status": "complete",
         "rules_version": rules_version(),
@@ -658,6 +660,14 @@ def create_report(
         "top_three_models": list(inputs["top_three"]),
         "arms_order": [*MODELS, "top_three_average"],
         "arms": arms,
+        "recommendation": {
+            "arm": recommended_arm,
+            "models": recommended["models"],
+            "criterion": "highest detection-curve area point estimate",
+            "area": recommended["area"],
+            "paired_gain_over_baseline": recommended["paired_gain_over_baseline"],
+            "use": "candidate for follow-up repair reads",
+        },
         "baseline_probabilities": baseline,
         "baseline_measurement": {
             MODELS[1]: {
@@ -707,6 +717,11 @@ def check(report: dict[str, Any]) -> list[str]:
         failures.append("five_arms")
     if report.get("top_three_models") != [MODELS[0], MODELS[2], MODELS[3]]:
         failures.append("top_three_models")
+    areas = report.get("arms", {})
+    if areas and report.get("recommendation", {}).get("arm") != max(
+        areas, key=lambda arm: areas[arm].get("area", {}).get("value", -1)
+    ):
+        failures.append("recommendation")
     samples = report.get("samples", [])
     names = {row.get("name") for row in samples}
     if set(MISS_NAMES) - names:
@@ -834,7 +849,7 @@ def render_svg(report: dict[str, Any]) -> str:
         text(
             left,
             405,
-            f"Paired gain over the same model at rules {report['arms'][arms[0]]['baseline_rules_version']} [ΔAUC]",
+            "Paired AUC gain [ΔAUC]",
             size=21,
             anchor="start",
         )
@@ -918,6 +933,19 @@ def render_html(report: dict[str, Any]) -> str:
             for name in MISS_NAMES
         )
     model_ids = " · ".join(escape(value) for value in report["top_three_models"])
+    recommendation = report["recommendation"]
+    recommended_gain = recommendation["paired_gain_over_baseline"]
+    gain_low, gain_high = recommended_gain["paired_bootstrap_95"]
+    recommendation_text = (
+        f"Recommend {escape(', '.join(recommendation['models']))} as the candidate for follow-up repair reads. "
+        f"It has the highest measured area, {format_area(recommendation['area'])}; "
+        f"its paired gain is {format_gain(recommended_gain)}. "
+        + (
+            "The paired interval includes zero, so the measurement does not establish an improvement over the prior rules."
+            if gain_low <= 0 <= gain_high
+            else "The paired interval excludes zero."
+        )
+    )
     return "\n".join(
         [
             "<!doctype html>",
@@ -942,6 +970,8 @@ def render_html(report: dict[str, Any]) -> str:
                 ],
                 summary_rows,
             ),
+            "<h2>Recommendation</h2>",
+            f"<p>{recommendation_text}</p>",
             "<h2>Held-out threshold rotations</h2>",
             "<p>Each seed is used once for threshold calibration; the threshold maximizes detection with false alarms at or below 10%, then transfers unchanged to the other two seeds. Rates use Wilson 95% intervals.</p>",
             table(
