@@ -1098,6 +1098,14 @@ def main() -> int:
         "job": os.environ.get("SLURM_JOB_ID"),
         "partition": os.environ.get("SLURM_JOB_PARTITION"),
     }
+    if REPORT_PATH.exists():
+        prior_report = json.loads(REPORT_PATH.read_text(encoding="utf-8"))
+        if (
+            prior_report.get("status") == "complete"
+            and prior_report.get("inputs") == inputs["inputs"]
+            and prior_report.get("placement")
+        ):
+            placement = prior_report["placement"]
     report = create_report(inputs, measured, spend, placement)
     report["routes"] = routes["models"]
     failures = check(report)
