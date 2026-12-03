@@ -146,8 +146,6 @@ def load_inputs() -> dict[str, Any]:
     string_reading = json.loads(STRING_READING_PATH.read_text())
     if model_reading["rules_version"] != rules_config["version"]:
         raise ValueError("model_reading_rules_version")
-    if string_reading["rules_version"] != rules_config["version"]:
-        raise ValueError("string_reading_rules_version")
     reference_question = bakeoff["question"]
     if reference_question != reference_question_text():
         raise ValueError("reference_question_changed")
@@ -174,6 +172,7 @@ def load_inputs() -> dict[str, Any]:
             "string_reading": {
                 "path": str(STRING_READING_PATH.relative_to(ROOT)),
                 "sha256": sha256(STRING_READING_PATH),
+                "rules_version": string_reading["rules_version"],
             },
             "model_reading": {
                 "path": str(MODEL_READING_PATH.relative_to(ROOT)),
@@ -227,6 +226,14 @@ def build_example_sets(data: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
             "verdict": verdict,
             "source": source,
             "definition": str(record.get("description") or ""),
+            "source_rules_version": str(
+                row.get("rules_version")
+                or (
+                    model_reading["rules_version"]
+                    if source in {"ruled_verdicts", "reader_controls"}
+                    else string_reading["rules_version"]
+                )
+            ),
         }
         pool.setdefault(rule, []).append(entry)
 
@@ -267,6 +274,7 @@ def build_example_sets(data: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
                 **constructed,
                 "verdict": "breaks",
                 "source": "constructed_example",
+                "source_rules_version": str(data["rules_config"]["version"]),
                 "constructed": True,
             }
         )
@@ -422,7 +430,10 @@ def _rule_questions(
                     if item["definition"]
                     else ""
                 )
-                text += f"Conforming: `{item['name']}`.{detail}\n"
+                text += (
+                    f"Conforming (recorded under rules {item['source_rules_version']}): "
+                    f"`{item['name']}`.{detail}\n"
+                )
             for item in negative:
                 if item.get("constructed"):
                     text += (
@@ -444,7 +455,10 @@ def _rule_questions(
                         if item["definition"]
                         else ""
                     )
-                    text += f"Breaking: `{item['name']}`.{detail}\n"
+                    text += (
+                        f"Breaking (recorded under rules {item['source_rules_version']}): "
+                        f"`{item['name']}`.{detail}\n"
+                    )
             if not negative:
                 text += "No out-of-sample breaking example is recorded for this rule.\n"
         questions[f"rule_{rule_id.lower().replace('-', '_')}"] = {
@@ -1326,7 +1340,9 @@ def render_html(report: dict[str, Any]) -> str:
                             else ""
                         )
                     ),
-                    escape(entry["source"]),
+                    escape(
+                        f"{entry['source']} (rules {entry['source_rules_version']})"
+                    ),
                     escape(entry.get("context", entry.get("definition", ""))),
                 ]
             )
@@ -1409,7 +1425,7 @@ def render_html(report: dict[str, Any]) -> str:
                 ],
             ),
             "<h2>Arm C example provenance</h2>",
-            f"<p>{len(names)} scored names are excluded from the example set; the check rejects any overlap. Recorded entries come from ruled verdicts, reader controls, and unlabelled string-reader breaks. Constructed entries are marked and checked against all {len(report['constructed_example_validation']['names_checked'])} names from the live snapshot and scored set; the family-parent example serves NR-4, and the duplicate pair serves NR-7.</p>",
+            f"<p>{len(names)} scored names are excluded from the example set; the check rejects any overlap. Recorded entries come from ruled verdicts, reader controls, and unlabelled string-reader breaks, and show their source rules version. Constructed entries are marked and checked against all {len(report['constructed_example_validation']['names_checked'])} names from the live snapshot and scored set; the family-parent example serves NR-4, and the duplicate pair serves NR-7.</p>",
             _table(
                 ["Rule", "Verdict", "Name or pair", "Source", "Description"],
                 examples_rows,
