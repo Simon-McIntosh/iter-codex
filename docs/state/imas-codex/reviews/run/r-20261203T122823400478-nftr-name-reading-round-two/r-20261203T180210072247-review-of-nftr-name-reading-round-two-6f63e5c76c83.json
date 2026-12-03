@@ -1,0 +1,65 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T18:14:53.751Z",
+  "dispatched_at": "2026-12-03T18:03:27Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_naming_rule_reading.py",
+      "line": "312",
+      "severity": "non-blocking",
+      "text": "non-blocking: the y-tick assertion compares the rendered labels against plot[\"ARM_LABELS\"] read from the same module under test, so editing or blanking an arm label moves both sides together and the assertion stays green; it proves the ticks follow the module constant, not that the five model labels are the expected names, so a label-content regression is only partly guarded."
+    },
+    {
+      "file": "manifest.md",
+      "line": "16",
+      "severity": "non-blocking",
+      "text": "non-blocking: the tests: line hands promotion the templated command `--basetemp=$D/pytest`, while the job actually ran with `--basetemp=\"$JOB_TMP/pytest\"` (durability-test-job.sh:13); a reader re-running the recorded command gets an unset $D and a basetemp of /pytest, so the gate receipt is not reproducible from the record."
+    },
+    {
+      "file": "durability-reversion-control.log",
+      "line": "2",
+      "severity": "non-blocking",
+      "text": "non-blocking: the negative control repoints the test at a parent-plotter copy that lacks build_figure, so it reddens on KeyError rather than reinstating the hard-coded axis limits the instrument guards; it shows the test reaches the module, not that the synthetic-interval assertion at test_naming_rule_reading.py:344 fails when the clipping defect returns."
+    }
+  ],
+  "increment": "dfc5290f7bedcce9ae44a2d1027742d6b84d70cb..6f63e5c76c837caf0aab00edc65b9e5a1bd8c175 (one commit, 6f63e5c76, two paths: the figure plotter and its regression test)",
+  "item_verdicts": {
+    "call_sites": "none: plot.py is a standalone figure script whose output is embedded by name-reading-round-two.html:11; no runtime code imports it.",
+    "diff": "One commit, 6f63e5c76, two files: interval_limits and build_figure in plot.py, and a 75-line figure regression test.",
+    "done_when": "The done_when measures the rules file at 3.4, the report's five arms with intervals and paired gains, the planted-3.3 check exiting 1, and tests/standard_names adding no failure on all_debug; the increment changes none of that measure, its focused gate passes with EXIT=0, and the two suite arms fail the same single id.",
+    "goal": "The reviewed run's goal is the rules file at 3.4 with the three 2026-12-03 rulings plus the re-measured name-reading report; the increment 6f63e5c76 repairs the prior review's two figure findings by deriving axis limits from the report intervals in plot.py and adding the focused regression test.",
+    "manifest": "The manifest is complete and names the gate, the control log and both suite arms, but its tests: line carries an unsubstituted $D in --basetemp.",
+    "write_paths": "The increment changes exactly docs/figures/names-follow-the-rules/name-reading-round-two/plot.py and tests/standard_names/test_naming_rule_reading.py, both declared."
+  },
+  "justifications": {
+    "durability": "the synthetic-interval assertion at tests/standard_names/test_naming_rule_reading.py:344 would fail if interval_limits reverted to hard-coded limits, but the recorded control only proves the test reaches a module with build_figure, and the arm-label assertion at :312 is self-referential.",
+    "evidence": "durability-test.log records the focused test passing at 6f63e5c7 with EXIT=0, and both suite logs report one failure with the same id, so added_failure_count is 0; after_suite ran at e28219ef and does not include the new test.",
+    "fit": "plot.py:42 keeps the sibling idiom and delegates export to save_figure, but the test loads a docs figure script with runpy and asserts matplotlib tick text without an explicit draw.",
+    "goal_fidelity": "plot.py:42-56 derives both axis bounds from the report's intervals and plot.py:103-108 bounds ticks inside them, resolving the clipping the prior review found at plot.py:50.",
+    "reuse": "interval_limits is new but no axis-limit owner exists in iter_codex/plotting (a search found only call sites in docs/figures), and the test keeps save_figure as the export owner.",
+    "scope_discipline": "git show --stat 6f63e5c76 lists only plot.py and tests/standard_names/test_naming_rule_reading.py, both declared write paths."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The reviewed run's goal is the rules file at 3.4 with the three 2026-12-03 rulings plus the re-measured name-reading report; this review covers only the commit gained since the prior review at dfc5290f7 - 6f63e5c76 - which repairs the prior review's two figure findings by deriving axis limits from the report intervals in docs/figures/names-follow-the-rules/name-reading-round-two/plot.py and adding the focused regression test.\nVERDICT done_when: the done_when names the rules file at 3.4, the report's five arms with bootstrap and Wilson intervals and paired gains, the planted-3.3 check exiting 1, and tests/standard_names adding no failure against base on all_debug; the increment touches none of that measure and its gate is the focused figure test, whose log durability-test.log ends EXIT=0, while the suite arms stand at base 1 failure and after 1 failure, the same id.\nVERDICT write_paths: the increment dfc5290f7..6f63e5c76 changes exactly docs/figures/names-follow-the-rules/name-reading-round-two/plot.py and tests/standard_names/test_naming_rule_reading.py, both inside the node's declared eight-path scope.\nVERDICT manifest: read; it records status complete, lists 6f63e5c76 in commits, both increment files in changed_paths, the focused gate in tests, the durability-reversion-control.log control, and baseline_suite and after_suite each at failure_count 1 with the same id.\nVERDICT diff: read commit by commit over dfc5290f..6f63e5c76: one commit, 6f63e5c76, adds interval_limits and build_figure to plot.py and a 75-line figure regression test to tests/standard_names/test_naming_rule_reading.py, nothing else.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: plot.py:42-56 derives both axis bounds from the report's intervals and plot.py:103-108 bounds ticks inside them, which is the clipping the prior review found at plot.py:50, and tests/standard_names/test_naming_rule_reading.py:296-352 asserts labels, ticks, interval containment, synthetic expansion, path-only SVG and a 2800x1440 PNG.\nSCORE evidence: 17\nJUSTIFICATION evidence: durability-test.log records the focused test passing at revision 6f63e5c76 with EXIT=0, and standard-names-confirm-base.log and standard-names-confirm-head.log each report one failure with the same id, so added_failure_count is 0; the after_suite ran at e28219ef and therefore does not include the new test.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git show --stat 6f63e5c76 lists only plot.py (+54/-8) and tests/standard_names/test_naming_rule_reading.py (+75), both declared write paths.\nSCORE durability: 18\nJUSTIFICATION durability: the synthetic-interval assertion at tests/standard_names/test_naming_rule_reading.py:344 would fail if interval_limits reverted to the hard-coded limits, but the recorded negative control only proves the test reaches a module exposing build_figure, and the arm-label assertion at :312 is self-referential.\nSCORE fit: 16\nJUSTIFICATION fit: plot.py:42 keeps the sibling idiom and delegates export to save_figure, but the test at tests/standard_names/test_naming_rule_reading.py:302 loads a docs figure script with runpy, which no other test in the file does, and it asserts matplotlib tick text produced without an explicit canvas draw.\nSCORE reuse: 19\nJUSTIFICATION reuse: interval_limits is new but no axis-limit owner exists in iter_codex/plotting (a search there found only call sites in docs/figures), and the test keeps save_figure as the export owner and adds no duplicate plotting helper.\nFINDING tests/standard_names/test_naming_rule_reading.py:312 non-blocking: the y-tick assertion compares the rendered labels against plot[\"ARM_LABELS\"] read from the same module under test, so editing or blanking an arm label moves both sides together and the assertion stays green; it proves the ticks follow the module constant, not that the five model labels are the expected names, so a label-content regression is only partly guarded.\nFINDING manifest.md:16 non-blocking: the tests: line hands promotion the templated command `--basetemp=$D/pytest`, while the job actually ran with `--basetemp=\"$JOB_TMP/pytest\"` (durability-test-job.sh:13); a reader re-running the recorded command gets an unset $D and a basetemp of /pytest, so the gate receipt is not reproducible from the record.\nFINDING durability-reversion-control.log:2 non-blocking: the negative control repoints the test at a parent-plotter copy that lacks build_figure, so it reddens on KeyError rather than reinstating the hard-coded axis limits the instrument guards; it shows the test reaches the module, not that the synthetic-interval assertion at test_naming_rule_reading.py:344 fails when the clipping defect returns.\n",
+  "review_run_id": "r-20261203T180210072247-review-of-nftr-name-reading-round-two-6f63e5c76c83",
+  "reviewed_base_sha": "dfc5290f7bedcce9ae44a2d1027742d6b84d70cb",
+  "reviewed_head_sha": "6f63e5c76c837caf0aab00edc65b9e5a1bd8c175",
+  "reviewed_run_id": "r-20261203T122823400478-nftr-name-reading-round-two",
+  "rubric": "landed_node",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "suite_delta_note": "baseline_suite (d4c8ca287) and after_suite (e28219ef) each report failure_count 1 with the same id tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density], so the run adds no failure; the increment since after_suite is figure-and-test only, and the new test passes in the focused gate at 6f63e5c7.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:17:03.363977+00:00",
+  "total": 110
+}
