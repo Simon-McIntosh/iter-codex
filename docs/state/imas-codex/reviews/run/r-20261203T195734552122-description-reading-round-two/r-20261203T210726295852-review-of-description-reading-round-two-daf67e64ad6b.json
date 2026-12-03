@@ -1,0 +1,69 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/reader_measurement.py:measure",
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:873"
+  ],
+  "completed_at": "2026-12-03T21:19:00.841Z",
+  "dispatched_at": "2026-12-03T21:09:54Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/worker_tasks/worker_generate_docs.py",
+      "line": 873,
+      "severity": "non-blocking",
+      "text": "non-blocking: the docs-stage wiring that makes the versioned description rules render has no committed test; reverting it to render_prompt leaves tests/standard_names green, so the done_when's docs-stage claim is unguarded."
+    },
+    {
+      "file": "tests/standard_names/test_house_style_policy.py",
+      "line": 251,
+      "severity": "non-blocking",
+      "text": "non-blocking: the isolation guard asserts a record count but never that the collected descriptions are non-empty, so it would pass vacuously if description extraction broke."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading-round-two.py",
+      "line": 512,
+      "severity": "non-blocking",
+      "text": "non-blocking: the paired estimate compares the rules arm to a fresh no-rules baseline, not to the first description reading's per-item scores the done_when names; the original receipts are absent and the substitution is authorized in resume-1-advice.txt."
+    },
+    {
+      "file": "iter_codex/standard_names/reader_measurement.py",
+      "line": 387,
+      "severity": "non-blocking",
+      "text": "non-blocking: the harness extension and the worker .gitignore edits sit outside the node's nine declared write paths; they are goal-implying and mergeable, but the fence scope was exceeded."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read all six commits bc5b67e..daf67e one by one; the change adds six YAML description rules, prose_policy renderers, a QuestionQuotesScoredText refusal, docs-stage wiring, four tests, and the evidence script plus its JSON/HTML/log.",
+    "done_when": "the done_when asks for area with bootstrap, seed-rotation recall/specificity with Wilson intervals and paired gain over the first description reading for liquid/d1.3-ultra, perplexity/pplx-decider-v1.2 and microsoft/microsoft-decision-1.1; description-reading-round-two.json records all three and every interval, but its paired gain is against a fresh no-rules baseline (description-reading-round-two.py:512) rather than \u00a73's per-item figures, a substitution authorized in resume-1-advice.txt because the original receipts are absent.",
+    "goal": "the goal is to classify every out-of-sample description-reader disagreement, state the defect kinds as versioned description rules, and re-measure three readers; description-reading-round-two-disagreements.json carries 53 classified records over 86 events and sn_house_style.yaml:65 carries six description_rules with counterexamples.",
+    "manifest": "read; it records both suite arms (baseline 9168 passed / head 9174 passed, zero failures, EXIT=0), the negative control ending EXIT=1, USD 0.260050694 of the USD 10 ceiling, all six commits and every changed path.",
+    "write_paths": "read the manifest's nine declared paths against the delivered diff; eight of eleven changed paths lie inside them, while reader_measurement.py, worker_generate_docs.py and the topic .gitignore lie outside the declared set although the docs-stage and reader requirements imply the first two."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_house_style_policy.py:143 fails if the scored-text refusal is removed and :282 fails if documentation is not compared at input selection, but no test covers the worker_generate_docs.py:873 wiring or proves the isolation guard saw non-empty descriptions.",
+    "evidence": "the manifest's baseline_suite and after_suite both record completed runs with EXIT=0 (9168 and 9174 passed) and the negative control log ends EXIT=1, but the paired estimate at description-reading-round-two.py:512 uses a fresh baseline rather than \u00a73's figures the done_when names.",
+    "fit": "iter_codex/standard_names/prose_policy.py:78-96 follows the module's existing local-import and renderer idiom and the DR-N rule ids mirror the file's established HS-N data keys without plan labels in code.",
+    "goal_fidelity": "iter_codex/llm/config/sn_house_style.yaml:65 states the six defect kinds and description_rules_text() renders them into both the docs stage and the reader question, matching the goal's three deliverables.",
+    "reuse": "the measurement calls the shared measure() harness and reader_measurement.py:387 extracts validate_question from the existing measure path rather than forking it, so each capability extends its owner.",
+    "scope_discipline": "reader_measurement.py:387, worker_generate_docs.py:873 and the topic .gitignore are outside the nine declared write paths, even though the goal implies the harness and docs-stage edits."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the goal is to classify every out-of-sample description-reader disagreement, state the defect kinds as versioned description rules, and re-measure three readers; description-reading-round-two-disagreements.json carries 53 classified records over 86 events and sn_house_style.yaml:65 carries six description_rules with counterexamples.\nVERDICT done_when: the done_when asks for area with bootstrap, seed-rotation recall/specificity with Wilson intervals and paired gain over the first description reading for liquid/d1.3-ultra, perplexity/pplx-decider-v1.2 and microsoft/microsoft-decision-1.1; description-reading-round-two.json records all three and every interval, but its paired gain is against a fresh no-rules baseline (description-reading-round-two.py:512) rather than \u00a73's per-item figures, a substitution authorized in resume-1-advice.txt because the original receipts are absent.\nVERDICT write_paths: read the manifest's nine declared paths against the delivered diff; eight of eleven changed paths lie inside them, while iter_codex/standard_names/reader_measurement.py, iter_codex/standard_names/worker_tasks/worker_generate_docs.py and the topic .gitignore lie outside the declared set although the docs-stage and reader requirements imply the first two.\nVERDICT manifest: read; it records both suite arms (baseline 9168 passed / head 9174 passed, zero failures, EXIT=0), the negative control ending EXIT=1, USD 0.260050694 of the USD 10 ceiling, all six commits and every changed path.\nVERDICT diff: read all six commits bc5b67e..daf67e one by one; the change adds six YAML description rules, prose_policy description_rules_text and documentation_system_prompt, a QuestionQuotesScoredText refusal in reader_measurement, docs-stage wiring, four tests, and the evidence script plus its JSON/HTML/log.\nCALL_SITES: iter_codex/standard_names/reader_measurement.py:measure, iter_codex/standard_names/worker_tasks/worker_generate_docs.py:873\nSCORE goal_fidelity: 17\nSCORE evidence: 16\nSCORE scope_discipline: 14\nSCORE durability: 16\nSCORE fit: 18\nSCORE reuse: 17\nJUSTIFICATION goal_fidelity: iter_codex/llm/config/sn_house_style.yaml:65 states the six defect kinds and description_rules_text() renders them into both the docs stage and the reader question, matching the goal's three deliverables.\nJUSTIFICATION evidence: the manifest's baseline_suite and after_suite both record completed runs with EXIT=0 (9168 and 9174 passed) and the negative control log ends EXIT=1, but the paired estimate at description-reading-round-two.py:512 uses a fresh baseline rather than \u00a73's figures the done_when names.\nJUSTIFICATION scope_discipline: iter_codex/standard_names/reader_measurement.py:387, worker_generate_docs.py:873 and the topic .gitignore are outside the nine declared write paths, even though the goal implies the harness and docs-stage edits.\nJUSTIFICATION durability: tests/standard_names/test_house_style_policy.py:143 fails if the scored-text refusal is removed and :282 fails if documentation is not compared at input selection, but no test covers the worker_generate_docs.py:873 wiring or proves the isolation guard saw non-empty descriptions.\nJUSTIFICATION fit: iter_codex/standard_names/prose_policy.py:78-96 follows the module's existing local-import and renderer idiom and the DR-N rule ids mirror the file's established HS-N data keys without plan labels in code.\nJUSTIFICATION reuse: the measurement calls the shared measure() harness and reader_measurement.py:387 extracts validate_question from the existing measure path rather than forking it, so each capability extends its owner.\nFINDING iter_codex/standard_names/worker_tasks/worker_generate_docs.py:873 non-blocking: the docs-stage wiring that makes the versioned description rules render has no committed test; reverting worker_generate_docs.py:873 to render_prompt(\"sn/generate_docs_system\", ...) leaves tests/standard_names green, so the done_when's docs-stage claim is unguarded.\nFINDING tests/standard_names/test_house_style_policy.py:251 non-blocking: the isolation guard's instrument check asserts len(records) >= 995 but never that the collected descriptions are non-empty, so it would pass vacuously and validate no text if description extraction broke.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading-round-two.py:512 non-blocking: the paired estimate compares the rules arm to a fresh no-rules baseline, not to the first description reading's per-item scores the done_when names; the original receipts are absent and the substitution is documented and authorized in resume-1-advice.txt, so the figure is honest but a different measure.\nFINDING iter_codex/standard_names/reader_measurement.py:387 non-blocking: the harness extension (and the worker_generate_docs.py:873 and topic .gitignore edits) sit outside the node's nine declared write paths; the manifest scope_note justifies them as goal-implying and they are mergeable, but the fence scope was exceeded.\n",
+  "review_run_id": "r-20261203T210726295852-review-of-description-reading-round-two-daf67e64ad6b",
+  "reviewed_base_sha": "bc5b67e1530a978776f237f3e17f74b1e33015e2",
+  "reviewed_head_sha": "daf67e64ad6b6042d97dd3413a8f95b8be5e02c5",
+  "reviewed_run_id": "r-20261203T195734552122-description-reading-round-two",
+  "scores": {
+    "durability": 16,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 17,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T21:20:07.153044+00:00",
+  "total": 98
+}
