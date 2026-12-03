@@ -1354,8 +1354,14 @@ def _member(family: Family, member_id: str) -> FamilyMember:
     raise KeyError(member_id)
 
 
-def render_family(family: Family) -> str:
-    """Render the record one pass is shown: every member, every field."""
+def render_family(family: Family, *, include_source: bool = True) -> str:
+    """Render the record one pass is shown: every member, every field.
+
+    ``include_source`` carries each member's external source paths and source
+    text. A reader that judges the family's own form leaves them out, because
+    the form is a fact about the family's fields rather than about the material
+    the definition was derived from.
+    """
     lines = [f"FAMILY {family.parent} ({len(family.members)} members)"]
     if family.domain:
         lines.append(f"domain: {family.domain}")
@@ -1366,10 +1372,11 @@ def render_family(family: Family) -> str:
         lines.append(f"definition: {member.description}")
         lines.append(f"documentation: {member.documentation}")
         lines.append(f"unit: {member.unit or ''}")
-        if member.source_paths:
-            for path in member.source_paths:
-                lines.append(f"source {path}")
-        lines.append(f"source text: {member.source_text}")
+        if include_source:
+            if member.source_paths:
+                for path in member.source_paths:
+                    lines.append(f"source {path}")
+            lines.append(f"source text: {member.source_text}")
     return "\n".join(lines)
 
 
@@ -1690,8 +1697,11 @@ def model_messages(family: Family) -> list[dict[str, str]]:
     ]
 
 
-def ask_model(messages: list[dict[str, str]]) -> tuple[ModelAnswer, float]:
-    """Ask the local lane's model for one family's flags.
+def ask_model[Answer: BaseModel](
+    messages: list[dict[str, str]],
+    response_model: type[Answer] = ModelAnswer,
+) -> tuple[Answer, float]:
+    """Ask the local lane's model, in one response shape, for one family.
 
     The seat is resolved through the shared call layer, so the endpoint and
     credential are the ones every local-lane caller uses and the call is
@@ -1704,7 +1714,7 @@ def ask_model(messages: list[dict[str, str]]) -> tuple[ModelAnswer, float]:
     result = call_llm_structured(
         model=get_model(MODEL_SEAT),
         messages=messages,
-        response_model=ModelAnswer,
+        response_model=response_model,
         timeout=600,
         service="standard-names",
     )
@@ -2352,6 +2362,229 @@ def read_family_with_model(
         model_calls=calls,
         usd=usd,
     )
+
+
+# ---------------------------------------------------------------------------
+# The three verdicts a family is judged on
+# ---------------------------------------------------------------------------
+
+#: The three questions a family answers about itself, in the order they are
+#: reported. Membership of one quantity, one spelling pattern and one
+#: description template are independent: a family can name one quantity in one
+#: pattern and still describe it in two.
+FAMILY_VERDICTS: tuple[tuple[str, str], ...] = (
+    ("quantity", "every member measures the family's one quantity"),
+    ("spelling", "the members share one spelling pattern"),
+    ("template", "the members share one description template"),
+)
+
+VERDICT_BY_ID = dict(FAMILY_VERDICTS)
+
+#: The rule detector classes that decide each verdict. The detectors have no
+#: class for a description template, so the rule reader has nothing to say on
+#: that verdict and is scored as refusing it rather than as passing it.
+VERDICT_CLASSES: dict[str, tuple[str, ...]] = {
+    "quantity": ("qualifier", "operator", "convention", "unit_basis"),
+    "spelling": ("naming_pattern",),
+    "template": (),
+}
+
+
+class VerdictAnswer(BaseModel):
+    """One verdict on a family, with the confidence and the members it excludes.
+
+    ``confidence`` is the reader's confidence in the answer it gave, so an
+    inconsistent verdict scores high when the reader is sure and a consistent
+    verdict scores high conversely. A refusal is carried by the caller as a
+    missing answer, never as a low confidence.
+    """
+
+    model_config = ConfigDict(extra="allow")
+
+    consistent: bool
+    confidence: float = 1.0
+    outlying_members: list[str] = Field(default_factory=list)
+    reason: str = ""
+
+
+class FamilyVerdicts(BaseModel):
+    """The three verdicts one read of a family returns."""
+
+    model_config = ConfigDict(extra="allow")
+
+    quantity: VerdictAnswer
+    spelling: VerdictAnswer
+    template: VerdictAnswer
+
+    def inconsistent_probability(self) -> dict[str, float]:
+        """Each verdict's probability that the family is inconsistent."""
+        return {
+            verdict: verdict_probability(getattr(self, verdict))
+            for verdict, _ in FAMILY_VERDICTS
+        }
+
+    def as_record(self) -> dict[str, Any]:
+        return {
+            verdict: {
+                "consistent": getattr(self, verdict).consistent,
+                "confidence": getattr(self, verdict).confidence,
+                "outlying_members": list(getattr(self, verdict).outlying_members),
+                "reason": getattr(self, verdict).reason,
+            }
+            for verdict, _ in FAMILY_VERDICTS
+        }
+
+
+def verdict_probability(answer: VerdictAnswer) -> float:
+    """The probability that the answer's verdict is inconsistent."""
+    confidence = min(1.0, max(0.0, float(answer.confidence)))
+    return (1.0 - confidence) if answer.consistent else confidence
+
+
+def verdicts_from_flags(result: FamilyResult) -> dict[str, float | None]:
+    """The verdicts a family result answers, derived from its flag classes.
+
+    The result may come from the rule pass alone or from the pass and its model
+    reader together; every flag the result carries, whichever reader produced
+    it, counts for the verdicts its class decides. A verdict with no class is
+    ``None`` rather than a pass, so a reader that cannot answer a verdict is
+    scored as refusing it. The combined verdict is reported separately by the
+    caller from the verdicts that were answered.
+    """
+    named = {flag.cls for flag in result.flags} | {
+        item.cls for item in result.unresolved
+    }
+    return {
+        verdict: (1.0 if named & set(classes) else 0.0) if classes else None
+        for verdict, classes in VERDICT_CLASSES.items()
+    }
+
+
+def render_family_fields(family: Family) -> str:
+    """Render the family's own names and descriptions, without DD source text.
+
+    The verdicts ask whether the family shares one form. That is a fact about
+    the family's own fields; a member's external source description is evidence
+    about what one member measures, not about the form the family shares, so it
+    is left out of the read.
+    """
+    return render_family(family, include_source=False)
+
+
+VERDICT_INSTRUCTIONS = """You read one family of IMAS standard names. Every
+member is a child of the same parent name, so the family is meant to state one
+quantity in one form. Judge the family on three questions, each answered yes or
+no:
+
+- quantity: does every member measure the family's one quantity? Answer no when
+  a member measures a different physical quantity from the rest. A different
+  location, species, component or qualifier that the parent already scopes is
+  not a different quantity, and neither is different wording.
+- spelling: do the members share one spelling pattern in their names? Answer no
+  when a member writes the same construction in a different word order, or with
+  a different phrase for the same transported quantity, where its siblings use
+  another. A qualifier the parent scopes the family by is not a spelling
+  difference.
+- template: do the members share one description template? A template is the
+  shape of the definition sentence, not its wording: which clause opens it, and
+  where the qualifier, the location and the convention sit. Answer no when a
+  member's definition is built to a different shape from its siblings', even
+  when it means the same thing. Members that differ only in the vocabulary of a
+  clause, keeping the same sentence shape, share one template.
+
+A family of one member is consistent on all three.
+
+For each verdict return `consistent` (true or false), `confidence` in [0, 1]
+for the answer you gave, and, when the answer is false, `outlying_members` (the
+member ids that differ from the family) and `reason` (one sentence naming the
+difference). Return one JSON object with the keys quantity, spelling and
+template, each shaped like:
+
+{{"consistent": false, "confidence": 0.8,
+  "outlying_members": ["one_member_id"], "reason": "one sentence"}}
+
+The family follows. Members are separated by "== <member id>" lines.
+----------
+{family}
+"""
+
+
+def verdict_messages(family: Family) -> list[dict[str, str]]:
+    """The two messages the verdict reader sees: the questions, then the family."""
+    return [
+        {
+            "role": "system",
+            "content": VERDICT_INSTRUCTIONS.format(family=render_family_fields(family)),
+        },
+        {
+            "role": "user",
+            "content": "Read the family above and return the three verdicts as JSON.",
+        },
+    ]
+
+
+def ask_family_verdicts(
+    messages: list[dict[str, str]],
+) -> tuple[FamilyVerdicts, float]:
+    """Ask the local lane's model for one family's three verdicts."""
+    return ask_model(messages, FamilyVerdicts)
+
+
+def read_family_verdicts(
+    family: Family,
+    ask: Callable[[list[dict[str, str]]], tuple[FamilyVerdicts, float]] | None = None,
+    reads: int = 2,
+) -> tuple[FamilyVerdicts, int, float]:
+    """Read one family's three verdicts, unioning the reads that find a defect.
+
+    A single read varies from run to run on a borderline family. Each read is
+    kept, and the union is taken: a verdict is inconsistent when any read says
+    so, and its confidence is the largest inconsistent probability any read
+    gave it, so two reads that disagree report the read that found the defect
+    rather than averaging it away. The outlying members are the union of those
+    the inconsistent reads named. A family of one member is consistent by
+    construction and is not sent to the model.
+    """
+    ask = ask or ask_family_verdicts
+    if len(family.members) <= 1:
+        consistent = VerdictAnswer(consistent=True, confidence=1.0)
+        return (
+            FamilyVerdicts(
+                quantity=consistent, spelling=consistent, template=consistent
+            ),
+            0,
+            0.0,
+        )
+    calls = 0
+    usd = 0.0
+    reads_out: list[FamilyVerdicts] = []
+    for _read in range(max(1, reads)):
+        answer, cost = ask(verdict_messages(family))
+        calls += 1
+        usd += float(cost or 0.0)
+        reads_out.append(answer)
+    combined: dict[str, VerdictAnswer] = {}
+    for verdict, _text in FAMILY_VERDICTS:
+        answers = [getattr(read, verdict) for read in reads_out]
+        inconsistent = [a for a in answers if not a.consistent]
+        if not inconsistent:
+            combined[verdict] = VerdictAnswer(
+                consistent=True,
+                confidence=min(a.confidence for a in answers),
+            )
+            continue
+        outliers: list[str] = []
+        for a in inconsistent:
+            for member in a.outlying_members:
+                if member not in outliers:
+                    outliers.append(member)
+        combined[verdict] = VerdictAnswer(
+            consistent=False,
+            confidence=max(verdict_probability(a) for a in inconsistent),
+            outlying_members=outliers,
+            reason=next((a.reason for a in inconsistent if a.reason), ""),
+        )
+    return FamilyVerdicts(**combined), calls, usd
 
 
 # ---------------------------------------------------------------------------
