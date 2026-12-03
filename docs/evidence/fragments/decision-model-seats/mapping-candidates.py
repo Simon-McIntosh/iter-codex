@@ -281,7 +281,7 @@ def paired_difference(rows, predictions, incumbent, shortlists, label_key):
 
 async def measure_arm(key, model, requests, run_dir, base, total_spent):
     from iter_codex.discovery.base import judgment, llm as transport
-    from iter_codex.discovery.base.llm import DecisionsValidationError
+    from iter_codex.discovery.base.llm import DecisionsValidationError, fault_text
 
     original = judgment.acall_decisions
     original_post = transport._apost_decisions
@@ -334,7 +334,7 @@ async def measure_arm(key, model, requests, run_dir, base, total_spent):
                     callback(release)
             return answers, spent
         except Exception as exc:
-            message = str(exc)
+            message = fault_text(exc)
             record.update(
                 status="malformed"
                 if isinstance(exc, DecisionsValidationError)
@@ -398,6 +398,13 @@ async def measure_arm(key, model, requests, run_dir, base, total_spent):
         transport._apost_decisions = original_post
     stats = base._arm_stats(
         calls, sum(value is not None for value in predictions.values())
+    )
+    stats["refusal_reasons"] = sorted(
+        {call["fault"] for call in calls if call["status"] == "transport"}
+    )
+    stats["answered_calls"] = sum(call["status"] == "ok" for call in calls)
+    stats["empty_shortlist_sources"] = sum(
+        not request["paths"] for request in requests.values()
     )
     stats["releases"] = sorted(
         {release for call in calls for release in call.get("releases", [])}
@@ -641,13 +648,14 @@ def write_page(report):
         '<h1 id="mapping-candidates">Mapping candidate seat measurement</h1>',
         f"<p>Status: {html.escape(report['status'])}. Recommendation: <strong>{html.escape(report['recommendation']['arm'])}</strong>: {html.escape(report['recommendation']['reason'])}.</p>",
         "<p>The original 163 sources are preserved: 87 development, 75 test and one null split. Only the frozen test split is scored. Accepted test labels include 45 unchanged labels and 30 adjudicated disagreements; 23 labels changed. Two labelling models agreed exactly on 19/30 sources (0.6333). These are model-generated labels, not expert ground truth.</p>",
+        "<p>Four frozen sources have empty shortlists and need no model call. Scored-source counts include those four; Drex therefore has zero answered model calls, with no numerical AUC. Failed calls are excluded from metrics, never assigned a zero score.</p>",
         f"<p>Primary measure: {html.escape(report['metric'])}. Intervals: {html.escape(report['intervals'])}.</p>",
         f"<p>Archived Jev AUC {report['recorded_jev']['published_auc']}: {interval(report['recorded_jev']['measure']['pair_auc'])}; replay control <strong>{'PASS' if report['control']['passes'] else 'REPLAY DEFECT'}</strong>. {html.escape(report['control']['detail'])}</p>",
-        "<table><thead><tr><th>Arm</th><th>Scored sources</th><th>Raw AUC [95%]</th><th>Accepted AUC [95%]</th><th>Accepted paired difference from Jev [95%]</th><th>Spend [USD]</th></tr></thead><tbody>",
+        "<table><thead><tr><th>Arm</th><th>Scored sources</th><th>Answered model calls</th><th>Raw AUC [95%]</th><th>Accepted AUC [95%]</th><th>Accepted paired difference from Jev [95%]</th><th>Spend [USD]</th></tr></thead><tbody>",
     ]
     for arm in report["arms"].values():
         text.append(
-            f"<tr><td>{html.escape(arm['model'])}</td><td>{arm['scored']}/75</td><td>{interval(arm['measure']['raw']['pair_auc'])}</td><td>{interval(arm['measure']['adjudicated']['pair_auc'])}</td><td>{interval(arm['difference_vs_jev']['adjudicated'])}</td><td>{arm['spend_usd']:.8f}</td></tr>"
+            f"<tr><td>{html.escape(arm['model'])}</td><td>{arm['scored']}/75</td><td>{arm['answered_calls']}/71</td><td>{interval(arm['measure']['raw']['pair_auc'])}</td><td>{interval(arm['measure']['adjudicated']['pair_auc'])}</td><td>{interval(arm['difference_vs_jev']['adjudicated'])}</td><td>{arm['spend_usd']:.8f}</td></tr>"
         )
     text.append(
         "</tbody></table><h2>Ranking and none detection</h2><table><thead><tr><th>Arm</th><th>Label set</th><th>Top-1 on recoverable [95%]</th><th>Recall@5 [95%]</th><th>None-detection AUC [95%]</th></tr></thead><tbody>"
@@ -664,7 +672,7 @@ def write_page(report):
     for limitation in report["limitations"]:
         text.append(f"<li>{html.escape(limitation)}</li>")
     text.append(
-        f'</ul><p>Actual reported spend USD {report["spend_usd"]:.8f}; ceiling USD {CEILING:.2f}. Execution partition {html.escape(str(report["execution"]["partition"]))}, job {html.escape(str(report["execution"]["job_id"]))}. Label rows SHA-256 <code>{report["label_digest"]}</code>. Exact requests and call receipts are retained at <code>{html.escape(report["requests"]["path"])}</code>.</p><p><a href="mapping-candidate-labels.json">Committed labels</a> · <a href="mapping-candidates.json">Machine-readable results</a> · <a href="mapping-candidates.py">Reproduction script</a></p></main></body></html>'
+        f'</ul><p>Actual reported spend USD {report["spend_usd"]:.8f}; ceiling USD {CEILING:.2f}. Execution partition {html.escape(str(report["execution"]["partition"]))}, job {html.escape(str(report["execution"]["job_id"]))}. Label rows SHA-256 <code>{report["label_digest"]}</code>. Exact requests and call receipts are retained at <code>{html.escape(report["requests"]["path"])}</code>.</p><p><a href="/imas-codex/evidence/fragments/decision-model-seats/mapping-candidate-labels.json">Committed labels</a> · <a href="/imas-codex/evidence/fragments/decision-model-seats/mapping-candidates.json">Machine-readable results</a> · <a href="/imas-codex/evidence/fragments/decision-model-seats/mapping-candidates.py">Reproduction script</a></p></main></body></html>'
     )
     PAGE.write_text("\n".join(text) + "\n")
 
