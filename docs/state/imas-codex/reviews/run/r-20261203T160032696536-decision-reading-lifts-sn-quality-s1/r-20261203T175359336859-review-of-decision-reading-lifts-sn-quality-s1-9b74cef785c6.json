@@ -1,0 +1,52 @@
+{
+  "added_failure_basis": "the reviewed run armed no suite: its manifest records baseline_suite none and after_suite none because its write paths reach no test path, and its gate is the measurement script's own check, recorded in gate.log as CHECK OK failures=0 with EXIT=0 at 9b74cef785c6. With no baseline or after arm there is no failure id to add.",
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "none",
+  "completed_at": "2026-12-03T18:12:20.556Z",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-12-03T17:56:13Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1.py",
+      "line": 345,
+      "severity": "non-blocking",
+      "summary": "auc_score now returns roc_auc(labels, probabilities), which is correct and reproduces the four recorded areas exactly, but the node's only gate at check() (line 793) never calls auc_score and never recomputes an area from the cached probabilities, so re-inserting a hand-rolled AUC at this line would leave CHECK OK failures=0. Correctness of the delegation rests on the recorded one-off auc-recorded-check.log rather than on a guard that reddens on regression."
+    }
+  ],
+  "justifications": {
+    "durability": "No test calls auc_score at decision-reading-lifts-sn-quality-s1.py:345, and check() at line 793 recomputes no area, so a regression of the delegation would not fail the gate.",
+    "evidence": "gate.log records CHECK OK failures=0 with EXIT=0 at 9b74cef785c6, and auc-recorded-check.log recomputes all four recorded areas through roc_auc with MISMATCHES 0.",
+    "fit": "The function-local import at decision-reading-lifts-sn-quality-s1.py:340 matches the file's existing idiom at lines 296-297 and 1117, which import repository modules the same way.",
+    "goal_fidelity": "The delta at decision-reading-lifts-sn-quality-s1.py:345 keeps the measurement's figures and removes the duplicated AUC, so the measurement goal is preserved rather than displaced.",
+    "reuse": "auc_score at decision-reading-lifts-sn-quality-s1.py:345 now delegates to roc_auc at iter_codex/discovery/base/evaluation.py:98, the owner benchmark_roles.py:46 already consumes, and _average_ranks is removed.",
+    "scope_discipline": "The two edited files lie in the fragments directory but outside the two declared write paths, so the delivery again outran the declaration while touching no peer-owned source."
+  },
+  "plan": "decision-reading-lifts-sn-quality",
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T175359336859-review-of-decision-reading-lifts-sn-quality-s1-9b74cef785c6",
+  "reviewed_base_sha": "b66d2b2ed5b95ac1fe27ec06c5cc23c90aa33c79",
+  "reviewed_head_sha": "9b74cef785c65dfd747640acbba57ca191f875b0",
+  "reviewed_run_id": "r-20261203T160032696536-decision-reading-lifts-sn-quality-s1",
+  "rubric": "review",
+  "scores": {
+    "durability": 11,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 12
+  },
+  "section": "s1",
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:12:58.673736+00:00",
+  "total": 97,
+  "verdicts": {
+    "diff": "Read commit 9b74cef785c6 against its base b66d2b2ed5b9: 2 files, +10/-22, removing _average_ranks, rewriting auc_score to delegate to roc_auc, and changing the .json only in report_sha256 and two 1-ULP bootstrap bounds.",
+    "done_when": "The done-when requires recall, specificity, Wilson intervals, targets recorded as measured, classified disagreements and an in-sample control; the delta leaves every one of those untouched and docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1.json still carries them, but the delta adds no assertion over them.",
+    "goal": "The node goal is 'Name detection is measured on a holdout no reader or rule has seen' (docs/plans/decision-reading-lifts-sn-quality.html:50); the gained commit changes only AUC plumbing in docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1.py:333-345 and the regenerated report digest, so the blind-holdout measurement still stands.",
+    "manifest": "Read the reviewed manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T160032696536-decision-reading-lifts-sn-quality-s1/manifest.md; it reports status complete, commits ending 9b74cef785c6, rubric.reuse answered by delegating to iter_codex.discovery.base.evaluation.roc_auc, and repair_controls recording the pre-repair helper and the exact recompute.",
+    "write_paths": "The delta edits decision-reading-lifts-sn-quality-s1.py and .json inside docs/evidence/fragments/decision-reading-lifts-sn-quality/, while the node declared only that fragment's .html and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1; both edited files therefore fall outside the declaration, as the prior review already recorded."
+  }
+}
