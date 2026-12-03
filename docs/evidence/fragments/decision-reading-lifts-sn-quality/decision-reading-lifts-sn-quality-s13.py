@@ -246,14 +246,30 @@ def draw_population(
 
 
 def document_text(row: dict[str, Any]) -> dict[str, Any]:
-    """The fields a blind reader and the measured reader are given."""
+    """The fields a blind reader and the measured reader are given.
+
+    Accepts a snapshot row, whose fields are named as the snapshot names them,
+    or a packet document, which already carries the reader-facing names.
+    """
+    if "sn_id" in row:
+        return {
+            "name": row["sn_id"],
+            "short_description": (row.get("description") or "").strip(),
+            "unit": row.get("unit") or "",
+            "binding_sources": list(row.get("source_descriptions") or ()),
+            "documentation": (row.get("documentation") or "").strip(),
+        }
     return {
-        "name": row["sn_id"],
-        "short_description": (row.get("description") or "").strip(),
+        "name": row["name"],
+        "short_description": (row.get("short_description") or "").strip(),
         "unit": row.get("unit") or "",
-        "binding_sources": list(row.get("source_descriptions") or ()),
+        "binding_sources": list(row.get("binding_sources") or ()),
         "documentation": (row.get("documentation") or "").strip(),
     }
+
+
+def document_id(row: dict[str, Any]) -> str:
+    return str(row["sn_id"] if "sn_id" in row else row["doc_id"])
 
 
 def second_reader_subset(documents: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -393,7 +409,7 @@ async def _all_reader_answers(
         state = _reader_state(row)
         cached = RECEIPTS.get(model, state)
         if cached is not None:
-            return row["sn_id"], cached["answers"]
+            return document_id(row), cached["answers"]
         answers, cost = None, 0.0
         async with semaphore:
             for attempt in range(3):
@@ -410,7 +426,7 @@ async def _all_reader_answers(
                 "usd": cost,
             },
         )
-        return row["sn_id"], answers
+        return document_id(row), answers
 
     results = await asyncio.gather(*(one(row) for row in rows))
     return dict(results)
@@ -458,7 +474,7 @@ async def _all_chat_reader_answers(
         state = _reader_state(row)
         cached = RECEIPTS.get(model, state)
         if cached is not None:
-            return row["sn_id"], cached["answers"]
+            return document_id(row), cached["answers"]
         answers, cost = None, 0.0
         async with semaphore:
             for attempt in range(3):
@@ -491,7 +507,7 @@ async def _all_chat_reader_answers(
                 "usd": cost,
             },
         )
-        return row["sn_id"], answers
+        return document_id(row), answers
 
     results = [await one(row) for row in rows]
     return dict(results)
@@ -516,14 +532,15 @@ def _choice(answers: dict[str, Any] | None, question: str) -> str:
 
 
 def baseline_item(row: dict[str, Any]) -> dict[str, Any]:
+    document = document_text(row)
     return {
-        "id": row["sn_id"],
-        "description": row.get("description") or "",
-        "documentation": row.get("documentation") or "",
-        "unit": row.get("unit") or "",
+        "id": document_id(row),
+        "description": document["short_description"],
+        "documentation": document["documentation"],
+        "unit": document["unit"],
         "dd_source_docs": [
             {"value": text, "id": f"binding {index + 1}"}
-            for index, text in enumerate(row.get("source_descriptions") or ())
+            for index, text in enumerate(document["binding_sources"])
         ],
     }
 
@@ -1160,12 +1177,12 @@ def main() -> int:
     control_rows = []
     reader_flags = 0
     for row, baseline in zip(planted, baseline_rows, strict=True):
-        probability = _noul(answers.get(row["sn_id"]), "verdict")
+        probability = _noul(answers.get(document_id(row)), "verdict")
         reader_flagged = probability is not None and probability >= threshold
         reader_flags += int(reader_flagged)
         control_rows.append(
             {
-                "doc_id": row["sn_id"],
+                "doc_id": document_id(row),
                 "wrong_unit": row["planted"]["unit"],
                 "reader_probability": probability,
                 "reader_flagged": reader_flagged,
