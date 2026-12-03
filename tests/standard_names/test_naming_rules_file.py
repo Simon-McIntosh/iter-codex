@@ -1,8 +1,8 @@
 """The seven naming rules live in one versioned file and reach the prompts.
 
 Each adopted naming rule states what a name must carry, carries at least one
-worked example outside the scored and held-out populations, and is rendered into the
-name-generation, refinement and name-review prompts by loading that same file.
+worked example outside the scored population, and reaches the generation,
+refinement and review prompts through the same file.
 Removing a rule from the file therefore removes it from every rendered prompt,
 which is what these tests detect.
 """
@@ -30,6 +30,44 @@ def _rules_by_id() -> dict[str, dict]:
     return {rule["id"]: rule for rule in _rules_config()["composition_rules"]}
 
 
+def _scored_names() -> set[str]:
+    fragments = REPO_ROOT / "docs/evidence/fragments/names-follow-the-rules"
+    scored = json.loads((fragments / "name-reading-round-two.json").read_text())
+    return {row["name"] for row in scored["samples"]}
+
+
+def _protected_holdout_names() -> set[str]:
+    fragments = REPO_ROOT / "docs/evidence/fragments/names-follow-the-rules"
+    packet_rows = json.loads(
+        (fragments / "round-three/holdout-packet.json").read_text()
+    )
+    return {row["name"] for row in packet_rows}
+
+
+def _assert_examples_exclude_scored_names(names: set[str]) -> None:
+    overlap = names & _scored_names()
+    assert not overlap, f"examples quote scored names: {sorted(overlap)}"
+
+
+def _assert_no_protected_holdout_names(names: set[str]) -> None:
+    overlap = names & _protected_holdout_names()
+    assert not overlap, f"rules quote protected holdout names: {sorted(overlap)}"
+
+
+def _all_rule_and_ruling_examples(config: dict) -> set[str]:
+    names = set(re.findall(r"`([a-z][a-z0-9_]*)`", json.dumps(config)))
+    for rule in config["composition_rules"]:
+        names.update(rule.get("examples_good") or [])
+        names.update(rule.get("examples_bad") or [])
+    names.update(row["example"] for row in config["edge_case_rulings"])
+    names.update(
+        row["example"]
+        for row in config.get("open_edge_cases", [])
+        if row.get("example")
+    )
+    return names
+
+
 @pytest.mark.parametrize("rule_id", RULE_IDS)
 def test_rule_is_present_and_states_a_rule(rule_id: str) -> None:
     rule = _rules_by_id().get(rule_id)
@@ -45,11 +83,19 @@ def test_rule_carries_an_unscored_worked_example(rule_id: str) -> None:
         rule.get("examples_bad") or []
     )
     assert examples, f"{rule_id} carries no worked example"
-    fragments = REPO_ROOT / "docs/evidence/fragments/names-follow-the-rules"
-    scored = json.loads((fragments / "name-reading-round-two.json").read_text())
-    holdout = json.loads((fragments / "round-three/holdout-packet.json").read_text())
-    forbidden = {row["name"] for row in scored["samples"] + holdout}
-    assert not forbidden.intersection(examples)
+    _assert_examples_exclude_scored_names(set(examples))
+
+
+def test_protected_name_guard_refuses_a_planted_holdout_name() -> None:
+    packet_path = (
+        REPO_ROOT
+        / "docs/evidence/fragments/names-follow-the-rules/round-three/holdout-packet.json"
+    )
+    packet_rows = json.loads(packet_path.read_text())
+    assert len(packet_rows) == 100
+    planted_name = packet_rows[0]["name"]
+    with pytest.raises(AssertionError, match="rules quote protected holdout names"):
+        _assert_no_protected_holdout_names({planted_name})
 
 
 def test_version_is_declared() -> None:
@@ -57,8 +103,45 @@ def test_version_is_declared() -> None:
 
     cfg = _rules_config()
     assert cfg.get("version"), "sn_composition_rules.yaml declares no version"
-    assert str(cfg["version"]) == "3.5"
+    assert str(cfg["version"]) == "3.6"
     assert composition_rules_version() == str(cfg["version"])
+
+
+@pytest.mark.parametrize(
+    ("ruling", "rendered_text"),
+    (
+        (
+            "part ownership",
+            "A quantity of one part of an object names that part.",
+        ),
+        (
+            "transported quantity",
+            "A transport coefficient names the quantity it transports.",
+        ),
+        (
+            "transfer donor",
+            "When the definition identifies one specific donor",
+        ),
+        (
+            "name-reading scope",
+            "A name that agrees with its own definition conforms",
+        ),
+    ),
+)
+def test_each_new_ruling_reaches_every_naming_prompt(
+    ruling: str, rendered_text: str, compose_context
+) -> None:
+    from iter_codex.llm.prompt_loader import render_prompt
+
+    for prompt_name in (
+        "sn/generate_name_system",
+        "sn/refine_name_system",
+        "sn/review_names_system",
+    ):
+        rendered = render_prompt(prompt_name, dict(compose_context))
+        assert rendered_text in rendered, (
+            f"{ruling} is absent from {prompt_name}'s rendered rules"
+        )
 
 
 def test_rulings_are_logged_with_a_date_and_an_example() -> None:
@@ -125,18 +208,14 @@ def test_ruling_examples_are_marked_as_counterexamples() -> None:
     assert "as in `thermal_ion_power_at_inside_flux_surface`" not in power_kind
 
 
-def test_all_rule_and_ruling_examples_exclude_scored_and_holdout_names() -> None:
-    fragments = REPO_ROOT / "docs/evidence/fragments/names-follow-the-rules"
-    scored = json.loads((fragments / "name-reading-round-two.json").read_text())
-    holdout = json.loads((fragments / "round-three/holdout-packet.json").read_text())
-    forbidden = {row["name"] for row in scored["samples"] + holdout}
+def test_all_rule_and_ruling_examples_exclude_scored_names() -> None:
     config = _rules_config()
-    names = set(re.findall(r"`([a-z][a-z0-9_]*)`", json.dumps(config)))
-    for rule in config["composition_rules"]:
-        names.update(rule.get("examples_good") or [])
-        names.update(rule.get("examples_bad") or [])
-    names.update(row["example"] for row in config["edge_case_rulings"])
-    assert not names.intersection(forbidden)
+    _assert_examples_exclude_scored_names(_all_rule_and_ruling_examples(config))
+
+
+def test_all_rule_and_ruling_examples_exclude_protected_holdout_names() -> None:
+    config = _rules_config()
+    _assert_no_protected_holdout_names(_all_rule_and_ruling_examples(config))
 
 
 def test_population_rulings_and_parent_examples_are_explicit() -> None:

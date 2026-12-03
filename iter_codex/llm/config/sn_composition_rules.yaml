@@ -1,4 +1,4 @@
-version: "3.5"
+version: "3.6"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -731,6 +731,25 @@ composition_rules:
       electrons versus particles, apparent versus thermodynamic temperature,
       and the quantity a rate or time belongs to.
 
+      A quantity of one part of an object names that part. A dimension, area,
+      resistance or coordinate of one conductor element is not the coil's; a
+      coordinate of a line of sight's first point is not the line of sight's;
+      a launching position names what it launches from. A part can be one
+      element, segment, conductor cross-section, aperture or reference point.
+      Constructed counterexample:
+      `constructed_cross_sectional_area_of_test_coil` has a
+      definition measuring one conductor element. The constructed
+      `constructed_cross_sectional_area_of_test_coil_element` names that part
+      and conforms.
+
+      A transport coefficient names the quantity it transports. Convection
+      velocities, diffusivities and flux-limiter coefficients state whether
+      they transport particles, energy or momentum. The constructed
+      `constructed_diffusivity_of_test_species` is a counterexample when its
+      definition describes particle transport; the constructed
+      `constructed_particle_diffusivity_of_test_species` names what it
+      transports and conforms.
+
       Constructed example: `thermal_electron_power_of_calibration_plasma`
       omits the kind of power specified by its definition.
 
@@ -880,6 +899,17 @@ composition_rules:
       an oblique cross-section is named for that side, not as a minor length:
       `minor_length_of_conductor_cross_section` reads as a minor radius and
       does not say which side it is.
+
+      A name that agrees with its own definition conforms. This reader judges
+      only the name against the supplied definition; disagreement with source
+      descriptions belongs to the description reader. A unit that contradicts
+      the name's own head quantity breaks NR-5. The constructed
+      `constructed_energy_of_test_vessel` is a
+      counterexample when its definition measures a particle count. The
+      constructed `constructed_particle_count_of_test_vessel` conforms when
+      its definition is a particle count, even if a source description calls
+      it energy. If its unit contradicts the particle-count head, it breaks
+      NR-5.
     examples_good: []
     examples_bad:
       - "back_surface_neutron_flux"
@@ -897,6 +927,18 @@ composition_rules:
       A transfer between two populations names both donor and recipient. The
       grammar has no form for this today, so such names go to the grammar work
       rather than to repair.
+
+      A passing-class or population qualifier names the receiving population.
+      When the definition identifies one specific donor, the name states that
+      donor in its `due_to` clause. A collision with the background plasma in
+      general needs no donor. The constructed
+      `constructed_co_passing_test_ion_torque_density_due_to_collisions` is a
+      counterexample when the definition names a specific counter-passing
+      donor: `co_passing` names the recipient but the donor is absent. The
+      `constructed_counter_passing_test_ion_torque_density_due_to_collisions`
+      conforms when the definition names only collisions with the background
+      plasma in general. The grammar has no form for a specific donor, so the
+      former case remains for grammar work and is not repaired yet.
 
       Incumbent example: `electron_particle_flux_at_wall_due_to_pumping` names
       the recipient surface and the mechanism but not the donating
@@ -1135,5 +1177,48 @@ edge_case_rulings:
       names the neutral internal state. The constructed `ion_state_heat_flux`
       is a counterexample; the constructed `ion_charge_state_heat_flux`
       states the charged population's state.
+  - date: "2026-12-03"
+    rule: "NR-1"
+    example: "constructed_cross_sectional_area_of_test_coil"
+    ruling: >-
+      Part ownership. A quantity of one part of an object names that part,
+      not the whole object. The constructed
+      `constructed_cross_sectional_area_of_test_coil` is a counterexample
+      when its definition measures one conductor element; the constructed
+      `constructed_cross_sectional_area_of_test_coil_element` names the part
+      and conforms.
+  - date: "2026-12-03"
+    rule: "NR-1"
+    example: "constructed_diffusivity_of_test_species"
+    ruling: >-
+      Transported quantity. A transport coefficient names what it transports.
+      The constructed `constructed_diffusivity_of_test_species` is a
+      counterexample for particle transport; the constructed
+      `constructed_particle_diffusivity_of_test_species` names the transported
+      quantity and conforms.
+  - date: "2026-12-03"
+    rule: "NR-6"
+    example: "constructed_co_passing_test_ion_torque_density_due_to_collisions"
+    ruling: >-
+      Transfer donor. A population qualifier names the recipient. The
+      constructed
+      `constructed_co_passing_test_ion_torque_density_due_to_collisions` is a
+      counterexample when its definition identifies one specific donor, which
+      is absent from the `due_to` clause. The constructed
+      `constructed_counter_passing_test_ion_torque_density_due_to_collisions`
+      conforms when its definition names only collisions with the background
+      plasma in general, which needs no donor. The grammar has no form for a
+      specific donor, so that name awaits the grammar work.
+  - date: "2026-12-03"
+    rule: "NR-5"
+    example: "constructed_particle_count_of_test_vessel"
+    ruling: >-
+      Name-reading scope. A name that agrees with its definition conforms even
+      if its unit or source descriptions disagree; a unit that contradicts
+      the name's own head quantity still breaks NR-5. The constructed
+      `constructed_energy_of_test_vessel` is a counterexample when its
+      definition measures a particle count. The constructed
+      `constructed_particle_count_of_test_vessel` conforms for a particle
+      count definition even if a source description calls it energy.
 
 open_edge_cases: []

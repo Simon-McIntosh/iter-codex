@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="docs-project" content="imas-codex"><meta name="reckon-type" content="evidence"><title>Name reading with clarified rules</title><link rel="stylesheet" href="/_shared/foundation.css"><link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<h1>Name reading with clarified rules</h1>
+<p>Rules version 3.6. Both readers were measured on the 292 corrected names and the first holdout. Spend was USD 0.048808 of USD 5.00 on all_debug.</p>
+<h2>292 corrected names</h2>
+<table><thead><tr><th>Reader</th><th>Area [bootstrap 95%]</th><th>Paired gain over 3.5 [bootstrap 95%]</th><th>Threshold</th></tr></thead><tbody>
+<tr><td>perplexity/pplx-decider-v1.2</td><td>0.953 [0.930, 0.974]</td><td>-0.015 [-0.027, -0.004]</td><td>0.214024</td></tr>
+<tr><td>perplexity/pplx-decider-v1.3:free</td><td>0.942 [0.913, 0.969]</td><td>-0.019 [-0.037, -0.005]</td><td>0.413808</td></tr>
+</tbody></table>
+<h2>First holdout — development figure, not a final measure</h2>
+<p>Recall and specificity use thresholds fixed on the corrected 292 names. Area and paired change compare the same coordinator-labelled names with rules 3.4. This holdout shaped the 3.6 rulings.</p>
+<table><thead><tr><th>Reader</th><th>Recall [Wilson 95%]</th><th>Specificity [Wilson 95%]</th><th>Area [bootstrap 95%]</th><th>Paired change over 3.4 [bootstrap 95%]</th><th>Fixed threshold</th></tr></thead><tbody>
+<tr><td>perplexity/pplx-decider-v1.2</td><td>27/30 (90.0%; 74.4%–96.5%)</td><td>62/70 (88.6%; 79.0%–94.1%)</td><td>0.947 [0.900, 0.983]</td><td>0.233 [0.133, 0.341]</td><td>0.214024</td></tr>
+<tr><td>perplexity/pplx-decider-v1.3:free</td><td>28/30 (93.3%; 78.7%–98.2%)</td><td>61/70 (87.1%; 77.3%–93.1%)</td><td>0.940 [0.883, 0.986]</td><td>0.217 [0.125, 0.321]</td><td>0.413808</td></tr>
+</tbody></table>
+<p>The coordinator labels 100 names: 30 break a rule and 70 conform. The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. Those checks computed quotation intersections over the separate protected holdout. No reader verdict, score, or metric used that packet. Source digests and probabilities are in the <a href="/imas-codex/evidence/fragments/names-follow-the-rules/name-reading-round-four.json">machine-readable report</a>.</p>
+</main></body></html>
