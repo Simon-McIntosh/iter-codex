@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T10:09:26.300Z",
+  "dispatched_at": "2026-12-03T09:57:10Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/name-placement-run.py",
+      "line": 239,
+      "severity": "non-blocking",
+      "text": "The no-other-writer guard detects concurrency only by four command-line markers (refresh-domains, ' sn reclassify', reclassify_standard_name_domain, name-placement-run.py), and its reckon-live probe returned exit 2, so other_writer_detected=false rests on a process-name grep that cannot see a graph writer whose argv carries none of those markers; record the limitation rather than treating it as an all-writer check."
+    },
+    {
+      "file": "tests/standard_names/test_reclassify_domain_edge.py",
+      "line": 149,
+      "severity": "non-blocking",
+      "text": "This assertion echoes the test's own input ('not_a_domain', passed at line 144) back out of result['reason'], so it is not independent of the value under test; the genuine guards beside it are 'result[\"ok\"] is False' and 'graph.queries == []'."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is to apply the reviewed transport-physics placement to the live graph; name-placement-run.py:262-283 calls reclassify_standard_name_domains over the 1042 placed names plus the 47 core_plasma_physics names, and name-placement.json records 502 moved, 587 noop, 0 refused.\nVERDICT done_when: the done_when's measures (per-domain counts, removed values, per-name text digest, a control name, the write log) are each asserted in name-placement-run.py:343-424 and recorded in name-placement.json.\nVERDICT write_paths: the declared paths are the evidence html and the figures directory; the brief's reuse map explicitly authorises extending graph_foundation.py's domain write and its module, which is where the code change sits.\nVERDICT manifest: read; it reports the placement counts, digest comparison, control, gate arms and test logs, and its status is complete.\nVERDICT diff: read commit by commit acff55640..a82b580a; af0298baf adds the batch writer and two tests, 537e/650/51e/a82b add the gate logs and evidence pages, all consistent with the goal.\nCALL_SITES: iter_codex/cli/sn.py:8903, docs/evidence/fragments/domains-follow-the-physics/name-placement-run.py:277, docs/evidence/fragments/domains-follow-the-physics/name-placement-run.py:280\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: name-placement-run.py:262-283 applies every placed name and every core_plasma_physics name through the pipeline's own write, and name-placement.json records the live read-back.\nSCORE evidence: 17\nJUSTIFICATION evidence: name-placement-run.py:343-424 derives the counts from the placement file and a fresh graph read, and name-placement-gate.log / name-placement-tests-full.log record the gate result (EXIT=0; 9113 passed, 1 pre-existing failure).\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: the code change in iter_codex/standard_names/graph_store/graph_foundation.py:436 is the brief-authorised writer extension, and every other path is evidence under the node's fragment directory.\nSCORE durability: 17\nJUSTIFICATION durability: test_reclassify_domain_edge.py:111-134 fails if the batch stops emitting one StandardNameChange per name or splits the property/edge write, and test_reclassify_domain_edge.py:137-151 fails if vocabulary validation is dropped before the client opens (confirmed by name-placement-negative-control.log).\nSCORE fit: 18\nJUSTIFICATION fit: reclassify_standard_name_domains at graph_foundation.py:436 follows the module's existing writer idiom and reuses write_name_domain rather than a hand-written Cypher path, with no plan or ticket labels.\nSCORE reuse: 19\nJUSTIFICATION reuse: graph_foundation.py:436 extends the owner reclassify_standard_name_domain and reuses domain_decision.write_name_domain:536; a search over iter_codex/standard_names found no existing batch placement writer to absorb.\nFINDING docs/evidence/fragments/domains-follow-the-physics/name-placement-run.py:239 non-blocking: the no-other-writer guard detects concurrency only by four command-line markers and its reckon-live probe returned exit 2 (",
+  "review_run_id": "r-20261203T095620151281-review-of-dftp-name-placement-a82b580a047a",
+  "reviewed_base_sha": "acff55640aae667c07d6d426c6d83500381c235b",
+  "reviewed_head_sha": "a82b580a047a57c9625f1ccfcf5269d08c2054fc",
+  "reviewed_run_id": "r-20261129T201933460465-dftp-name-placement",
+  "scores": {
+    "durability": 17,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 19,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T10:10:07.489819+00:00",
+  "total": 104
+}
