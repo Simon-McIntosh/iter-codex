@@ -1,0 +1,93 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T20:57:13.555Z",
+  "dispatched_at": "2026-12-03T20:52:53Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261203T205206685087-plan-review-of-decision-reading-lifts-sn-quality/plan.html:164",
+      "id": "done_when-1",
+      "reason": "the node's control would fail every time on the literal reading, or be silently reinterpreted; the plan must name the population the replay runs on.",
+      "text": "\u00a712's negative control reads \"the cascade's current form, replayed on the same set, reproduces its recorded figure within its interval\", but \"the same set\" is the new 300-name labelled set while the recorded figure (98/156 refinement recall, 21/103 false refinements) was measured on the n=259 stored validation population, so a faithful replay on the new set cannot reproduce it and the gate is unsatisfiable rather than failable",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261203T205206685087-plan-review-of-decision-reading-lifts-sn-quality/plan.html:164",
+      "id": "reasoning-1",
+      "reason": "two sections now disagree about whether that set may be scored again, and the earlier decision recorded on this plan was that it is single-use; the author must either scope \u00a71's rule to rule rounds or require the fresh read.",
+      "text": "\u00a712's labelled set is \"the final name holdout's adjudicated reference labels, or a fresh blind read\", while \u00a71 (plan.html:54) states \"The final holdout is used once: rule rounds stop before it is scored, and any later repair needs a fresh holdout\", and the holdout was already used to score the adopted reader that \u00a712 uses as one of its two arms",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261203T205206685087-plan-review-of-decision-reading-lifts-sn-quality/plan.html:24",
+      "id": "wiring-1",
+      "reason": "it records a capability dependency the plan's own precedent requires, and a later revision of the harness would leave \u00a712 and \u00a713 undeclared consumers; s11 is done today, so the omission affects the record rather than to dispatch order.",
+      "text": "plan-section-depends-on gives s12 [s2, s10] and s13 [s3, s9, s10], yet both report Wilson intervals and paired-difference 95% intervals and both fix a threshold on one seed and test on the others, which are \u00a711's harness outputs; every other reader section (s1, s3, s6, s7, s8, s9) declares s11",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261203T205206685087-plan-review-of-decision-reading-lifts-sn-quality/plan.html:174",
+      "id": "wiring-2",
+      "reason": "this is the same followup/declaration mismatch the plan was previously repaired for, now reintroduced by the dependency change and the two new sections; a coordinator following the order would keep \u00a76 waiting on an unlanded \u00a71 and never dispatch \u00a712 or \u00a713.",
+      "text": "the followup's build order still reads \"\u00a76 follows \u00a71 and \u00a711\" and names neither \u00a712 nor \u00a713, while the changed declarations make s6 depend on s11 alone and add s12 (s2, s10) and s13 (s3, s9, s10)",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261203T205206685087-plan-review-of-decision-reading-lifts-sn-quality/plan.html:113",
+      "id": "wiring-3",
+      "reason": "the section a worker reads tells it to wait for a section the plan no longer makes it wait for, which either stalls the node or hides a genuine dependency the declaration removed.",
+      "text": "\u00a76's prose still says \"Rules 3.4 state it, so this section waits for \u00a71's rounds\", but the changed declaration drops s6's s1 edge (s6 now depends on s11 alone), and the rules file on main is at 3.5 carrying the head-quantity/unit agreement text",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261203T205206685087-plan-review-of-decision-reading-lifts-sn-quality/plan.html:45",
+      "id": "reasoning-2",
+      "reason": "a reader or node taking the opening at face value would treat the bake-off as the only landed source and discount two committed records the plan lists beside it.",
+      "text": "the changed opening still says name-reading-round-two.json \"is under review and lands with that run. Until it lands, the figures quoted here are the bake-off's\", but the record is committed on main together with round-three, so the plan's statement of its evidence base is stale and understates what is available",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "bfb7efabc83cbb77ffcc8ae3ebdcff718d915971",
+  "plan_fingerprint": "b652335cb99f9a44c373be22674e2069090a7035d0cd3b04d78d6f45159a333d",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 51,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261203T205206685087-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "1711c4075583588391f7fb5101e511f247c19e9c",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 every cited target resolves at this revision: docs/research/sn-quality-decision-reading-inventory.html exists and carries the \"second\"/\"third\" rankings and the 98/156, 21/103 and 4/104 figures, and decision-model-bakeoff.json, name-reading-question-shape.json, name-reading-round-two.json and round-three/ all exist under docs/evidence/fragments/names-follow-the-rules/.",
+    "done_when": "a finding \u2014 \u00a712's negative control asks the current cascade, replayed on the new 300-name set, to reproduce a figure recorded on the separate n=259 validation population, so the control cannot pass as written.",
+    "evidence_paths": "pass \u2014 neither changed section places a record in a session scratchpad or a node-local temporary path; their records fall under the plan's evidence convention, and no path they name is ephemeral.",
+    "naming": "pass \u2014 the two new sections introduce no symbol, file or comment carrying a plan label, stage name, ticket number or version tag, and their prose names mechanisms rather than changelog context.",
+    "reasoning": "two findings \u2014 \u00a712 authorises a second use of the final name holdout that \u00a71 declares single-use, and the changed opening still describes name-reading-round-two.json as \"under review\" although the record is committed on main.",
+    "single_goal": "pass \u2014 \u00a712 delivers one decision (whether to change the cascade) and \u00a713 one decision (whether to change docs acceptance); the labelled set, comparison, adoption rule and control are parts of that single verdict, not separate deliverables.",
+    "wiring": "a finding \u2014 \u00a712 and \u00a713 consume \u00a711's harness statistics but declare depends-on without s11, the followup's build order omits \u00a712 and \u00a713 and still puts \u00a76 after \u00a71, and \u00a76's prose still says it waits for \u00a71's rounds after the declaration dropped that edge."
+  },
+  "section_digests": {
+    "_document": "bcb47a69437c88d540921cf80b568dbcc7760acbc12ddee0a34e136430f92fdc",
+    "s1": "dddcde8c501aeba1a016d11d8763034c7874a9b20fc4ea848027d9e25c2b0da5",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "307bb2d7ae25aac40a8248e12b36901011560114d092094317d87c69aa6e951c",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "30f36a0cfdbb4b12d5dbe26dcbab885cf5d56bb062bc029fcf7a9a7c56de77ac",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T20:58:49.399674+00:00",
+  "total": null
+}
