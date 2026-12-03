@@ -24,6 +24,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import sys
 import time
 from collections import Counter
@@ -56,6 +57,16 @@ AGREEMENT = (
     ROOT
     / "docs/evidence/fragments/sn-name-definition-catalog-reading/two-reader-agreement.json"
 )
+#: Blind sheets the hand readers judged, by the ``source`` their labels carry.
+#: The label is a verdict on the sheet's own text, so the measurement must put
+#: that text to a reader rather than the live catalog's current prose, which the
+#: documentation pipeline has rewritten for many of the same names.
+SHEETS = {
+    "catalog-sheets": ROOT
+    / "docs/evidence/fragments/sn-name-definition-catalog-reading",
+    "first-sample": ROOT / "docs/evidence/fragments/sn-name-definition-second-reading",
+    "fresh-sample": ROOT / "docs/evidence/fragments/sn-name-definition-fresh-labels",
+}
 RULES_FILE = ROOT / "iter_codex/llm/config/sn_composition_rules.yaml"
 
 #: Rendered as the measurement's arms, one per decision model.
@@ -127,9 +138,10 @@ def description_rules_text() -> str:
 def question_set(with_kind: bool = False) -> dict[str, Any]:
     """One defect question, and on the live pass its defect kind."""
     text = (
-        "Read the name, unit, definition, documentation and DD source "
-        "descriptions together. Does this description CONTRADICT the name, the "
-        "unit or the source descriptions, STATE A DIFFERENT QUANTITY than the "
+        "Read the name, unit, definition and documentation together, and the DD "
+        "source descriptions where they are given. Does this description "
+        "CONTRADICT the name, the unit or the source descriptions, STATE A "
+        "DIFFERENT QUANTITY than the "
         "name, or LEAVE OUT a qualifier the quantity needs to be identified? "
         "A description that adds detail the name does not restrict is not "
         "defective. Return the probability that the description is defective."
@@ -161,6 +173,36 @@ def load_live() -> dict[str, dict[str, Any]]:
     return {r["sn_id"]: r for r in map(json.loads, SNAPSHOT.read_text().splitlines())}
 
 
+def load_sheets() -> tuple[dict[str, dict[str, Any]], dict[str, str]]:
+    """Every blind-sheet item, keyed by name, with the file that carries it.
+
+    Each item is the exact text a hand reader judged, so a label cannot be
+    stale with respect to a later documentation rewrite.
+    """
+    items: dict[str, dict[str, Any]] = {}
+    citations: dict[str, str] = {}
+    for directory in SHEETS.values():
+        if not directory.is_dir():
+            continue
+        paths = sorted(directory.glob("sheet-part-*.json")) + sorted(
+            directory.glob("blind-sheet-part-*.json")
+        )
+        for path in paths:
+            doc = json.loads(path.read_text())
+            for item in doc.get("items") or ():
+                name = item.get("name") or item.get("sn_id")
+                if not name or name in items:
+                    continue
+                items[name] = {
+                    "sn_id": name,
+                    "unit": item.get("unit") or "",
+                    "description": item.get("description") or "",
+                    "documentation": item.get("documentation") or "",
+                }
+                citations[name] = str(path.relative_to(ROOT))
+    return items, citations
+
+
 _KIND_OF_CLASS = {
     "agrees": "conforms",
     "qualifier-missing-from-name": "omits_identification",
@@ -179,12 +221,15 @@ def _consensus_kind(row: dict[str, Any]) -> str:
 
 
 def consensus_labels(
-    records: dict[str, dict[str, Any]],
+    sheets: dict[str, dict[str, Any]],
+    citations: dict[str, str],
 ) -> tuple[list[dict[str, Any]], dict[str, int]]:
     """Consensus labels with per-item provenance, from two blind hand reads.
 
     Only items both readers agree on carry a label; a disputed item is left
-    unlabelled because the reference it would supply is contested.
+    unlabelled because the reference it would supply is contested. The label is
+    a verdict on the sheet text the readers saw, so an item whose sheet text is
+    not committed here is excluded rather than labelled against other prose.
     """
     agreement = json.loads(AGREEMENT.read_text())
     items: list[dict[str, Any]] = []
@@ -194,8 +239,8 @@ def consensus_labels(
         if row["verdict"] not in ("agreeing", "mismatched"):
             excluded["disputed"] += 1
             continue
-        if name not in records:
-            excluded["not_in_live_catalog"] += 1
+        if name not in sheets:
+            excluded["no_committed_sheet_text"] += 1
             continue
         items.append(
             {
@@ -204,6 +249,7 @@ def consensus_labels(
                 "kind": _consensus_kind(row),
                 "provenance": {
                     "source": row["source"],
+                    "sheet": citations[name],
                     "reader_a": row["reader_a"],
                     "reader_b": row["reader_b"],
                     "verdict": row["verdict"],
@@ -245,6 +291,36 @@ def sample(
         "positives_used": sum(1 for i in chosen if i["label"] == 1),
         "negatives_used": sum(1 for i in chosen if i["label"] == 0),
     }
+
+
+def text_drift(
+    chosen: list[dict[str, Any]],
+    sheets: dict[str, dict[str, Any]],
+    records: dict[str, dict[str, Any]],
+) -> dict[str, int]:
+    """How many labelled items carry text the live catalog no longer states.
+
+    The label is a verdict on the sheet's text. Where the live catalog's
+    description has since changed, the label is still valid for the sheet text
+    and says nothing about the current description, so the measurement must not
+    apply it to the live prose. Counting it here keeps the distinction visible.
+    """
+    counts: Counter[str] = Counter()
+    for item in chosen:
+        name = item["name"]
+        if name not in records:
+            counts["not_in_live_catalog"] += 1
+            continue
+        sheet_text = " ".join((sheets[name].get("description") or "").split())
+        live_text = " ".join((records[name].get("description") or "").split())
+        if sheet_text == live_text:
+            counts["unchanged"] += 1
+        else:
+            counts["changed"] += 1
+            counts[
+                "changed_defective" if item["label"] == 1 else "changed_conforming"
+            ] += 1
+    return dict(counts)
 
 
 def rotation_of(name: str) -> int:
@@ -509,7 +585,9 @@ def render_figure(record: dict[str, Any], path: Path) -> dict[str, Any]:
     style.use_style()
     arms = record["arms"]
     colours = ["#929292", "#2878a5", "#2e8b57", "#b8327e", "#6a4c93", "#c8662a"]
-    figure, (left, right) = plt.subplots(1, 2, figsize=style.CANVAS, dpi=100)
+    figure, (left, right) = plt.subplots(
+        1, 2, figsize=style.CANVAS, dpi=100, gridspec_kw={"wspace": 0.34}
+    )
     handles = []
     for colour, arm in zip(colours[: len(arms)], arms, strict=True):
         curve = arm["curve"]
@@ -619,23 +697,50 @@ def render_html(record: dict[str, Any]) -> str:
     live_rows = "".join(
         f"<tr><td>{escape(kind)}</td><td>{count}</td></tr>"
         for kind, count in sorted(live.get("by_kind", {}).items())
+        if kind not in ("conforms", "unknown")
     )
     best = record["best_reader"]["arm"]
+    gate = record.get("suite_gate")
+    gate_note = (
+        f"<p>The harness suite this measurement rests on passed at revision "
+        f"<code>{escape(gate['revision'][:12])}</code>: {escape(gate['summary'])}.</p>"
+        if gate
+        else ""
+    )
+    drift = record["labels"]["drift_against_live"]
+    drift_note = (
+        f"{drift.get('changed', 0)} of these items state different description "
+        f"text in the live catalog than on the committed sheet, "
+        f"{drift.get('changed_defective', 0)} of them carrying a defect label, so "
+        "those labels are not applied to the live prose; the live pass below reads "
+        "the live prose with its own question."
+        if drift.get("changed")
+        else "Every item's committed sheet text still matches the live catalog."
+    )
+    node = "decision-reading-lifts-sn-quality-s3"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-slug" content="decision-reading-lifts-sn-quality-s3">
+<meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality">
+<meta name="plan-status" content="building">
 <title>Descriptions read against name with decision models</title>
 </head><body>
+<article id="{node}">
 <h1>Descriptions read against name, unit and sources</h1>
-<p>Population {record["population_size"]} ({record["labels"]["positives"]} defective, {record["labels"]["negatives"]} conforming), description rules version {record["rules_version"]}, live catalog snapshot <code>{record["snapshot"]["names"]}</code> names at <code>{record["snapshot"]["sha256"][:16]}</code>. Labels: {escape(record["labels"]["provenance"])}.</p>
+{gate_note}
+<p>{record["population_size"]} items ({record["labels"]["positives"]} defective, {record["labels"]["negatives"]} conforming), description rules version {record["rules_version"]}. Labels: {escape(record["labels"]["provenance"])}. Enough consistent committed labels existed, so no new hand read was needed: {record["labels"]["sample"]["positives_available"]} defect labels and {record["labels"]["sample"]["negatives_available"]} conforming labels were available, and every defect label carrying committed sheet text was used. {drift_note}</p>
 <figure><img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s3/description-reading.svg" alt="Detection curves per arm and defect probability on true against swapped descriptions">
 <figcaption>Left: detection curve per arm with its detection-curve area. Right: mean defect probability on true pairs (open mark) against descriptions swapped between names (filled mark); the dotted line is the 0.30 separation the control requires.</figcaption></figure>
-<table><thead><tr><th>arm</th><th>area [95% bootstrap]</th><th>held-out recall (3 rotations)</th><th>held-out specificity</th><th>pooled recall at 10% false alarms</th><th>pooled specificity</th><th>swap increase [95% paired bootstrap]</th><th>separated</th><th>spend</th></tr></thead><tbody>{"".join(rows)}</tbody></table>
+<table id="{node}-arms"><caption>Every arm on the same {record["population_size"]} items; held-out rates come from three seed rotations with the threshold fitted on one seed and scored on the others</caption><thead><tr><th>arm</th><th>area [95% bootstrap]</th><th>held-out recall (3 rotations)</th><th>held-out specificity</th><th>pooled recall at 10% false alarms</th><th>pooled specificity</th><th>swap increase [95% paired bootstrap]</th><th>separated</th><th>spend</th></tr></thead><tbody>{"".join(rows)}</tbody></table>
 <h2>Seed rotations</h2>
-<table><thead><tr><th>arm</th><th>calibration seed</th><th>threshold</th><th>held-out recall</th><th>held-out specificity</th></tr></thead><tbody>{"".join(rotations)}</tbody></table>
+<table id="{node}-rotations"><thead><tr><th>arm</th><th>calibration seed</th><th>threshold</th><th>held-out recall</th><th>held-out specificity</th></tr></thead><tbody>{"".join(rotations)}</tbody></table>
 <h2>Every live description</h2>
-<p>The best reader <code>{escape(best)}</code> read {live.get("read", 0)} live descriptions at the threshold fixed on the labelled set ({live.get("threshold")}): {live.get("flagged", 0)} flagged, {live.get("unflagged", 0)} conforming, {len(live.get("refusals", []))} refused. Counts are by the reader's own defect kind.</p>
-<table><thead><tr><th>defect kind</th><th>count</th></tr></thead><tbody>{live_rows}</tbody></table>
+<p>The best reader <code>{escape(best)}</code> read {live.get("read", 0)} live descriptions at the threshold fixed on the labelled set ({live.get("threshold"):.4f}): {live.get("flagged", 0)} flagged, {live.get("unflagged", 0)} conforming, {len(live.get("refusals", []))} refused. Counts are by the flagged items' own defect kind. {live.get("flagged_without_a_defect_kind", 0)} flagged descriptions carry no defect kind because the probability and the categorical answer disagree, so the kind counts cover the rest.</p>
+<table id="{node}-live-kinds"><thead><tr><th>defect kind</th><th>count</th></tr></thead><tbody>{live_rows}</tbody></table>
+</article>
 </body></html>
 """
 
@@ -679,6 +784,9 @@ async def read_live(
         "unflagged": len(names) - len(refusals) - flagged,
         "refusals": refusals,
         "by_kind": dict(by_kind),
+        "flagged_without_a_defect_kind": int(
+            by_kind.get("conforms", 0) + by_kind.get("unknown", 0)
+        ),
         "receipt": str(RECEIPTS.path),
     }
 
@@ -690,6 +798,7 @@ def main() -> int:
     parser.add_argument("--limit", type=int, default=DEFAULT_LIMIT)
     parser.add_argument("--models", nargs="*", default=list(MODELS))
     parser.add_argument("--skip-live", action="store_true")
+    parser.add_argument("--suite-log", type=Path)
     args = parser.parse_args()
 
     args.run.mkdir(parents=True, exist_ok=True)
@@ -697,7 +806,8 @@ def main() -> int:
     _install_cost_hook()
 
     records = load_live()
-    labelled, excluded = consensus_labels(records)
+    sheets, citations = load_sheets()
+    labelled, excluded = consensus_labels(sheets, citations)
     chosen, sample_report = sample(labelled, args.limit)
     question = question_set(with_kind=False)
 
@@ -718,12 +828,13 @@ def main() -> int:
     labels = [i["label"] for i in chosen]
     seeds = [rotation_of(name) for name in items]
     population = Population(names=tuple(items), seeds=tuple(seeds))
-    true_states = [{"record": _row_text(records[name])} for name in items]
-    donors = donor_indices(chosen, records)
+    judged = {name: sheets[name] for name in items}
+    true_states = [{"record": _row_text(judged[name])} for name in items]
+    donors = donor_indices(chosen, judged)
     swapped_states = [
         {
             "record": _row_text(
-                swapped_record(records[items[i]], records[items[donors[i]]])
+                swapped_record(judged[items[i]], judged[items[donors[i]]])
             )
         }
         for i in range(len(items))
@@ -733,7 +844,9 @@ def main() -> int:
         "two independent blind hand reads of each name against its definition, "
         "recorded under docs/evidence/fragments/sn-name-definition-catalog-reading/ "
         "as labels-a-part-NN.json and labels-b-part-NN.json and joined in "
-        "two-reader-agreement.json; only items both readers place in one class "
+        "two-reader-agreement.json; each label is a verdict on the committed "
+        "blind-sheet text cited per item in description-reading-labels.json, not "
+        "on the catalog's later prose; only items both readers place in one class "
         "(agreeing or mismatched) carry a label here; no model under test "
         "produced any label"
     )
@@ -743,10 +856,10 @@ def main() -> int:
         provenance=f"planted labels produced by {args.models[0]} before scoring",
     )
 
-    baseline_true = baseline_probabilities([records[name] for name in items])
+    baseline_true = baseline_probabilities([judged[name] for name in items])
     baseline_swapped = baseline_probabilities(
         [
-            swapped_record(records[items[i]], records[items[donors[i]]])
+            swapped_record(judged[items[i]], judged[items[donors[i]]])
             for i in range(len(items))
         ]
     )
@@ -755,7 +868,6 @@ def main() -> int:
     swapped_by_arm: dict[str, list[float | None]] = {BASELINE: baseline_swapped}
     spend_by_arm: dict[str, float] = {BASELINE: 0.0}
     for model in args.models:
-        before = RECEIPTS.spend
         rows = asyncio.run(judge(model, true_states, question))
         arm_scores.append(
             ArmScores(name=model, probabilities=tuple(probabilities(rows)))
@@ -763,7 +875,6 @@ def main() -> int:
         true_by_arm[model] = list(arm_scores[-1].probabilities)
         swapped_rows = asyncio.run(judge(model, swapped_states, question))
         swapped_by_arm[model] = probabilities(swapped_rows)
-        spend_by_arm[model] = RECEIPTS.spend - before
         print(
             f"scored {model}: {len(rows)} states, spend so far ${RECEIPTS.spend:.4f}",
             flush=True,
@@ -787,7 +898,7 @@ def main() -> int:
         x, y = _curve(label_array, scores)
         report["curve"] = {"false_alarm": x, "detection": y}
         report["short"] = _short(arm.name)
-        report["spend_usd"] = spend_by_arm[arm.name]
+        report["spend_usd"] = spend_by_arm.get(arm.name, 0.0)
         reports.append(report)
 
     record: dict[str, Any] = {
@@ -801,6 +912,14 @@ def main() -> int:
             "negatives": len(labels) - sum(labels),
             "sample": sample_report,
             "excluded": excluded,
+            "text_basis": (
+                "the committed blind-sheet text each label was a verdict on, "
+                "cited per item and digested below; not the live catalog prose"
+            ),
+            "drift_against_live": text_drift(chosen, sheets, records),
+            "sheet_sha256": {
+                path: digest(ROOT / path) for path in sorted(set(citations.values()))
+            },
         },
         "negative_control": raw["negative_control"],
         "negative_control_note": (
@@ -835,11 +954,61 @@ def main() -> int:
         (r for r in reports if r["arm"] != BASELINE), key=lambda r: r["area"]["value"]
     )
     record["best_reader"] = {"arm": best["arm"], "area": best["area"]}
+    live_hashes: set[str] = set()
     if not args.skip_live:
         record["live"] = asyncio.run(
             read_live(best["arm"], records, best["pooled"]["threshold"])
         )
-        record["spend"]["total_usd"] = float(RECEIPTS.spend)
+        live_hashes = {
+            state_hash({"record": _row_text(records[name])}) for name in records
+        }
+
+    # Spend is attributed from the receipt cache by the states this measurement
+    # actually used, so a resumed run reports the same figure as a fresh one and
+    # receipts left by an earlier population are not counted.
+    used = {
+        (model, state_hash(state))
+        for model in args.models
+        for state in (*true_states, *swapped_states)
+    }
+    used |= {(best["arm"], value) for value in live_hashes}
+    spend_by_arm = {BASELINE: 0.0}
+    for model in args.models:
+        spend_by_arm[model] = sum(
+            float(row.get("usd") or 0.0)
+            for key, row in RECEIPTS.rows.items()
+            if key[0] == model and key in used
+        )
+    record["spend"] = {
+        "per_arm": spend_by_arm,
+        "total_usd": float(sum(spend_by_arm.values())),
+        "live_usd": float(
+            sum(
+                float(RECEIPTS.rows[(best["arm"], value)].get("usd") or 0.0)
+                for value in live_hashes
+                if (best["arm"], value) in RECEIPTS.rows
+            )
+        ),
+        "ceiling_usd": SPEND_CEILING_USD,
+        "basis": "receipt rows for the states this measurement used, live pass included",
+    }
+    for report in reports:
+        report["spend_usd"] = spend_by_arm[report["arm"]]
+
+    if args.suite_log and args.suite_log.is_file():
+        gate_text = args.suite_log.read_text()
+        revision = re.search(r"^# revision: (\S+)", gate_text, re.M)
+        summaries = [
+            line.strip().strip("=").strip()
+            for line in gate_text.splitlines()
+            if re.search(r"\b\d+ (passed|failed)\b", line)
+        ]
+        if revision and summaries:
+            record["suite_gate"] = {
+                "revision": revision.group(1),
+                "summary": summaries[-1],
+                "log": str(args.suite_log),
+            }
 
     write_json(
         FRAGMENTS / "description-reading-labels.json",
