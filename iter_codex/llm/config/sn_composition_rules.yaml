@@ -1065,18 +1065,21 @@ edge_case_rulings:
     rule: "NR-5"
     example: "pressure_bessel_1"
     ruling: >-
-      Quantity, unit and direction. A unit of 1 is named as normalized, as in
-      `pressure_bessel_1` and
-      `perturbed_gyrocenter_pressure_bessel_0`. Flux is per area; a global
-      particle rate is named as a rate, not flux, as in
-      `neutral_particle_flux_at_wall_due_to_pumping`. A rate is not per area,
-      and a loss is not a source, as in
-      `total_particle_source_rate_due_to_neutral_beam_shinethrough`.
+      Quantity, unit and direction. A unit of 1 is named as normalized.
+      `pressure_bessel_1` and `perturbed_gyrocenter_pressure_bessel_0` are
+      counterexamples: their unit is 1, but their names omit normalization.
+      Flux is per area. `neutral_particle_flux_at_wall_due_to_pumping` is a
+      counterexample: its definition gives a global rate, so `flux` misnames
+      the quantity. A rate is not per area. A loss is not a source;
+      `total_particle_source_rate_due_to_neutral_beam_shinethrough` is a
+      counterexample because its definition describes a loss.
   - date: "2026-12-03"
     rule: "NR-1"
     example: "thermal_ion_power_at_inside_flux_surface"
     ruling: >-
       Kind of power. When the definition names one kind of power, the name says
-      which kind, as in `thermal_ion_power_at_inside_flux_surface`.
+      which kind. `thermal_ion_power_at_inside_flux_surface` is a counterexample:
+      its definition names the kind of power, while the standard name says only
+      power.
 
 open_edge_cases: []

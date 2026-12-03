@@ -10,6 +10,7 @@ which is what these tests detect.
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -120,6 +121,32 @@ def test_rulings_are_logged_with_a_date_and_an_example() -> None:
         assert case.get("status") == "awaiting lead ruling", (
             f"open edge case is not awaiting a ruling: {case!r}"
         )
+
+
+def test_ruling_examples_are_marked_as_counterexamples() -> None:
+    import yaml
+
+    rules_path = Path(
+        os.environ.get(
+            "SN_COMPOSITION_RULES_FILE",
+            str(REPO_ROOT / "iter_codex/llm/config/sn_composition_rules.yaml"),
+        )
+    )
+    config = yaml.safe_load(rules_path.read_text(encoding="utf-8"))
+    rulings = {row["rule"]: row["ruling"] for row in config["edge_case_rulings"]}
+    quantity_units = rulings["NR-5"]
+    power_kind = rulings["NR-1"]
+
+    assert "are counterexamples" in quantity_units
+    assert "is a counterexample" in quantity_units
+    assert "as in `pressure_bessel_1`" not in quantity_units
+    assert "as in `neutral_particle_flux_at_wall_due_to_pumping`" not in quantity_units
+    assert (
+        "as in `total_particle_source_rate_due_to_neutral_beam_shinethrough`"
+        not in quantity_units
+    )
+    assert "is a counterexample" in power_kind
+    assert "as in `thermal_ion_power_at_inside_flux_surface`" not in power_kind
 
 
 @pytest.fixture(scope="module")

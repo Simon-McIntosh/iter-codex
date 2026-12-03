@@ -14,6 +14,7 @@ import sys
 from datetime import UTC, datetime
 from html import escape
 from pathlib import Path
+from runpy import run_path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -22,7 +23,6 @@ sys.path.insert(0, str(ROOT))
 import httpx  # noqa: E402
 import numpy as np  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
-from sklearn.metrics import auc, roc_curve  # noqa: E402
 
 from iter_codex.discovery.base import llm as decision_transport  # noqa: E402
 from iter_codex.discovery.base.judgment import decide_batch  # noqa: E402
@@ -39,6 +39,8 @@ FIGURE_DIR = ROOT / "docs/figures/names-follow-the-rules/name-reading-round-two"
 FIGURE_PATH = FIGURE_DIR / "area-and-gain.svg"
 BAKEOFF_PATH = FRAGMENTS / "decision-model-bakeoff.json"
 SHAPE_PATH = FRAGMENTS / "name-reading-question-shape.json"
+SCORING_PATH = FRAGMENTS / "name-reading-question-shape.py"
+SHARED_SCORING = run_path(str(SCORING_PATH))
 SNAPSHOT = Path("/home/ITER/mcintos/.cache/imas-codex-name-reading/live-names.jsonl")
 SNAPSHOT_DIGEST = "4cfd75de2aa3e1120b3437c88375a419d45b545475cd21e2c6ed42a7e5ebe428"
 MODELS = (
@@ -57,9 +59,7 @@ MISS_NAMES = (
     "neutral_particle_flux_at_wall_due_to_pumping",
     "total_particle_source_rate_due_to_neutral_beam_shinethrough",
 )
-BOOTSTRAPS = 2000
 CEILING_USD = 10.0
-RATE_Z = 1.959963984540054
 BATCH_SIZE = 8
 
 
@@ -165,6 +165,10 @@ def load_inputs() -> dict[str, Any]:
                 "path": str(SHAPE_PATH.relative_to(ROOT)),
                 "sha256": sha256_file(SHAPE_PATH),
             },
+            "scoring_helpers": {
+                "path": str(SCORING_PATH.relative_to(ROOT)),
+                "sha256": sha256_file(SCORING_PATH),
+            },
             "rules_file": {
                 "path": "iter_codex/llm/config/sn_composition_rules.yaml",
                 "sha256": sha256_file(
@@ -175,196 +179,25 @@ def load_inputs() -> dict[str, Any]:
     }
 
 
-def strata(samples: list[dict[str, Any]]) -> list[np.ndarray]:
-    return [
-        np.array(
-            [
-                index
-                for index, row in enumerate(samples)
-                if row["seed"] == seed and row["broken"] == label
-            ],
-            dtype=int,
-        )
-        for seed in sorted({row["seed"] for row in samples})
-        for label in (0, 1)
-    ]
-
-
-def sampled_indices(rng: np.random.Generator, groups: list[np.ndarray]) -> np.ndarray:
-    return np.concatenate(
-        [rng.choice(group, len(group), replace=True) for group in groups]
-    )
-
-
-def curve(labels: np.ndarray, probability: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    available = probability >= 0
-    positive = int((labels[available] == 1).sum())
-    negative = int((labels[available] == 0).sum())
-    total_positive = int((labels == 1).sum())
-    total_negative = int((labels == 0).sum())
-    if positive == 0:
-        return np.array([0.0, 1.0]), np.array([0.0, 0.0])
-    if negative == 0:
-        maximum = positive / total_positive
-        return np.array([0.0, 0.0, 1.0]), np.array([0.0, maximum, maximum])
-    false_alarm, detection, _ = roc_curve(labels[available], probability[available])
-    false_alarm *= negative / total_negative
-    detection *= positive / total_positive
-    if false_alarm[-1] < 1:
-        false_alarm = np.append(false_alarm, 1.0)
-        detection = np.append(detection, detection[-1])
-    return false_alarm, detection
-
-
-def probability_array(values: list[float | None]) -> np.ndarray:
-    return np.array([float(value) if value is not None else -1.0 for value in values])
-
-
-def area_summary(
-    labels: np.ndarray,
-    probability: np.ndarray,
-    samples: list[dict[str, Any]],
-    seed: int,
-) -> tuple[dict[str, Any], tuple[np.ndarray, np.ndarray]]:
-    false_alarm, detection = curve(labels, probability)
-    rng = np.random.default_rng(seed)
-    groups = strata(samples)
-    values = []
-    for _ in range(BOOTSTRAPS):
-        indices = sampled_indices(rng, groups)
-        x, y = curve(labels[indices], probability[indices])
-        values.append(float(auc(x, y)))
-    return (
-        {
-            "value": float(auc(false_alarm, detection)),
-            "bootstrap_95": np.quantile(values, [0.025, 0.975]).tolist(),
-            "replicates": BOOTSTRAPS,
-            "resampling": "within seed and hand-read class",
-        },
-        (false_alarm, detection),
-    )
-
-
-def wilson(success: int, count: int) -> dict[str, Any]:
-    if not count:
-        return {"count": int(success), "total": 0, "rate": None, "wilson_95": [0, 1]}
-    rate = success / count
-    scale = 1 + RATE_Z * RATE_Z / count
-    centre = (rate + RATE_Z * RATE_Z / (2 * count)) / scale
-    half = (
-        RATE_Z
-        * math.sqrt(rate * (1 - rate) / count + RATE_Z * RATE_Z / (4 * count * count))
-        / scale
-    )
-    return {
-        "count": int(success),
-        "total": int(count),
-        "rate": rate,
-        "wilson_95": [max(0.0, centre - half), min(1.0, centre + half)],
-    }
-
-
-def rate_pair(labels: np.ndarray, flags: np.ndarray) -> dict[str, Any]:
-    broken = labels == 1
-    return {
-        "detection": wilson(int(flags[broken].sum()), int(broken.sum())),
-        "false_alarm": wilson(int(flags[~broken].sum()), int((~broken).sum())),
-    }
-
-
-def threshold(labels: np.ndarray, probability: np.ndarray) -> float | None:
-    candidates = [math.nextafter(1.0, math.inf)] + sorted(
-        {float(value) for value in probability if value >= 0}, reverse=True
-    )
-    conforming = labels == 0
-    broken = labels == 1
-    choices = []
-    for value in candidates:
-        flags = probability >= value
-        false_alarms = int(flags[conforming].sum())
-        if false_alarms <= math.floor(0.1 * int(conforming.sum())):
-            choices.append((int(flags[broken].sum()), -false_alarms, value))
-    return float(max(choices)[2]) if choices else None
-
-
 def score(
     samples: list[dict[str, Any]], values: list[float | None], bootstrap_seed: int
 ) -> dict[str, Any]:
-    labels = np.array([row["broken"] for row in samples], dtype=int)
-    probability = probability_array(values)
-    area, (false_alarm, detection) = area_summary(
-        labels, probability, samples, bootstrap_seed
-    )
-    rotations = []
-    for seed in sorted({row["seed"] for row in samples}):
-        calibration = np.array([row["seed"] == seed for row in samples])
-        value = threshold(labels[calibration], probability[calibration])
-        if value is None:
-            held_out = None
-        else:
-            flags = probability >= value
-            held_out = rate_pair(labels[~calibration], flags[~calibration])
-        rotations.append(
-            {
-                "calibration_seed": seed,
-                "test_seeds": sorted(
-                    {row["seed"] for row in samples if row["seed"] != seed}
-                ),
-                "threshold": value,
-                "held_out": held_out,
-            }
-        )
-    pooled_threshold = threshold(labels, probability)
-    if pooled_threshold is None:
-        pooled = None
-        caught = dict.fromkeys(MISS_NAMES)
-    else:
-        flags = probability >= pooled_threshold
-        pooled = rate_pair(labels, flags)
-        lookup = {row["name"]: index for index, row in enumerate(samples)}
-        caught = {name: bool(flags[lookup[name]]) for name in MISS_NAMES}
+    result = SHARED_SCORING["score"](samples, values, bootstrap_seed)
+    pooled = result["pooled_at_most_10pct"]
     return {
-        "scored_names": len(samples),
-        "area": area,
-        "curve": {"false_alarm": false_alarm.tolist(), "detection": detection.tolist()},
-        "probabilities": values,
-        "refusals": [
-            row["name"]
-            for row, value in zip(samples, values, strict=True)
-            if value is None
-        ],
-        "rotations": rotations,
-        "pooled_threshold": pooled_threshold,
-        "pooled_rates": pooled,
-        "misses_caught": caught,
+        "scored_names": result["scored_names"],
+        "area": result["auc"],
+        "curve": result["curve"],
+        "probabilities": result["probabilities"],
+        "refusals": result["refusals"],
+        "rotations": result["rotations"],
+        "pooled_threshold": pooled["threshold"],
+        "pooled_rates": pooled["rates"],
+        "misses_caught": pooled["misses_flagged"],
     }
 
 
-def paired_gain(
-    samples: list[dict[str, Any]],
-    reference: list[float | None],
-    candidate: list[float | None],
-    seed: int,
-) -> dict[str, Any]:
-    labels = np.array([row["broken"] for row in samples], dtype=int)
-    reference_values = probability_array(reference)
-    candidate_values = probability_array(candidate)
-    rng = np.random.default_rng(seed)
-    groups = strata(samples)
-    differences = []
-    for _ in range(BOOTSTRAPS):
-        indices = sampled_indices(rng, groups)
-        ref_x, ref_y = curve(labels[indices], reference_values[indices])
-        can_x, can_y = curve(labels[indices], candidate_values[indices])
-        differences.append(float(auc(can_x, can_y) - auc(ref_x, ref_y)))
-    ref_x, ref_y = curve(labels, reference_values)
-    can_x, can_y = curve(labels, candidate_values)
-    return {
-        "value": float(auc(can_x, can_y) - auc(ref_x, ref_y)),
-        "paired_bootstrap_95": np.quantile(differences, [0.025, 0.975]).tolist(),
-        "replicates": BOOTSTRAPS,
-        "resampling": "same rows within seed and hand-read class for both versions",
-    }
+paired_gain = SHARED_SCORING["paired_gain"]
 
 
 def answer_probability(
@@ -696,11 +529,29 @@ def check(report: dict[str, Any]) -> list[str]:
     failures = []
     if report.get("status") != "complete":
         failures.append("complete_measurement")
+    question_rules_text = ""
+    question = report.get("question")
+    if isinstance(question, dict):
+        breaks = question.get("breaks")
+        if isinstance(breaks, dict):
+            instructions = breaks.get("instructions")
+            marker = "\n\nRules version:"
+            if isinstance(instructions, str) and marker in instructions:
+                question_rules_text = (
+                    "Rules version:" + instructions.split(marker, maxsplit=1)[1]
+                )
     if (
         report.get("rules_version") != rules_version()
         or report.get("rules_text") != reading_rules_text()
+        or question_rules_text != reading_rules_text()
     ):
         failures.append("rules_version")
+    scoring_helpers = report.get("inputs", {}).get("scoring_helpers", {})
+    if scoring_helpers != {
+        "path": str(SCORING_PATH.relative_to(ROOT)),
+        "sha256": sha256_file(SCORING_PATH),
+    }:
+        failures.append("scoring_helpers")
     if report.get("scored_names") != 292 or len(report.get("samples", [])) != 292:
         failures.append("scored_population")
     if (
@@ -1007,8 +858,9 @@ def plant_negative_control(report_path: Path, target: Path) -> None:
     )
     if not old_rules_text.startswith(f"Rules version: {baseline_version}\n"):
         raise ValueError("stale_rules_text_not_available")
-    report["rules_version"] = baseline_version
-    report["rules_text"] = old_rules_text
+    current_text = reading_rules_text()
+    report["rules_version"] = rules_version()
+    report["rules_text"] = current_text
     report["question"]["breaks"]["instructions"] = (
         report["question"]["breaks"]["instructions"].split(
             "\n\nRules version:", maxsplit=1
