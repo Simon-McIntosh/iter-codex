@@ -1,0 +1,57 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T15:00:35.811Z",
+  "dispatched_at": "2026-12-03T14:45:28Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py",
+      "line": 823,
+      "severity": "blocking",
+      "summary": "The script right-aligns each arm's model label at x=306 immediately left of the plot (the same draw is repeated at line 865 for the gain panel), but the rendered PNG has no non-transparent pixel anywhere in its left half (x=0-700) or in the row-label rows. No model label is drawn, so a reader cannot tell which grey interval belongs to which of the four models, nor that the blue row is the top-three average."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py",
+      "line": 846,
+      "severity": "blocking",
+      "summary": "The script draws the area-panel tick labels ('0.6'..'1.0') at y=369 and the gain-panel ticks at y=708 (line 888), but those rows carry zero non-transparent pixels in the rendered PNG. The axis has tick marks with no numbers, so a reader cannot read the AUC or gain scale of either panel."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py",
+      "line": 817,
+      "severity": "blocking",
+      "summary": "The script draws the panel titles 'Detection-curve area [AUC]' at y=58 and 'Paired AUC gain [dAUC]' at y=405 (line 852), but both title rows are fully transparent in the rendered PNG. Neither panel says what it measures, so the two stacked panels are indistinguishable to a reader."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py",
+      "line": 793,
+      "severity": "non-blocking",
+      "summary": "x_auc maps the fixed domain 0.6-1.0 across the full plot width, but every area estimate lies in 0.919-0.958, so all five intervals occupy only the right ~29% of the panel and about 60% of its width is empty. A domain starting near 0.90 would spread the intervals and make the small model-to-model differences readable."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py",
+      "line": 883,
+      "severity": "non-blocking",
+      "summary": "The gain-axis ticks are placed at +/-gain_limit (0.055 for these data) but each label is formatted to two decimals, so the rendered labels would read +/-0.06 at positions 9% inboard of the axis ends, a label/position mismatch that misstates the scale for a reader who trusts the numbers."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T144449041659-review-of-nftr-name-reading-round-two-31aed093a87c-figure",
+  "reviewed_base_sha": "d4c8ca287288cfb65733b927f869c3f460fbfe2a",
+  "reviewed_head_sha": "31aed093a87c126b0a1a7d538b7eff05962e03bc",
+  "reviewed_run_id": "r-20261203T122823400478-nftr-name-reading-round-two",
+  "reviewer_note": "Read-only figure review. Judged the rendered PNG named in the dispatch (image-0.png) only; no SVG markup or other image was opened. Its content was confirmed by manual IDAT decode: 20,164 non-transparent pixels, all in x=329-1360, y=115-686, and none in the label/title/tick regions. The committed SVG source is not judged here, so a rasterisation step that drops text is the likely site of the defect.",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "not applicable to text because no text renders; the data marks themselves - grey rgb(146,146,146) at about 2.9:1 against white and blue rgb(49,104,142) - are visible on the white page.",
+    "data_ink": "pass - the panels carry only interval bars, their end caps and point markers, with no decorative fill or gradient; the top panel does spend roughly 60% of its width on empty space, recorded separately as a non-blocking finding.",
+    "decoration": "pass - no gradients, shading, gridlines, frames or background fill; the canvas background is fully transparent and only data marks and axis rules are drawn.",
+    "label_collision": "not applicable - because no label renders there is nothing that can overlap or be clipped; the defect recorded elsewhere is the labels' total absence, not collision.",
+    "legibility": "fail - no text is rendered at all: the left half of the PNG is fully transparent and the title rows (y=58, y=405) and tick rows (y=369, y=708) carry zero non-transparent pixels, so no model label, panel title or axis tick can be read; at a glance the figure is two stacks of unlabelled intervals.",
+    "table_form": "pass - five point estimates with 95% intervals are correctly drawn as a dot-and-interval (forest-style) chart rather than as a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T15:00:52.451446+00:00",
+  "total": null
+}
