@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
 
 from iter_codex.plotting.style import SUBJECT, save_figure, use_style
 
@@ -26,6 +27,8 @@ OUT = (
 )
 
 DANGLING_COLOUR = "#2e8b57"
+DOCUMENTATION_COLOUR = SUBJECT
+DESCRIPTION_COLOUR = "#7b52a8"
 LABEL_SIZE = 11
 AXIS_LABEL_SIZE = 13
 CANVAS = (14, 11)
@@ -53,41 +56,98 @@ def main() -> None:
     )
 
     y = list(range(len(rows)))
-    for axis, field, colour in (
-        (left, "dangling", DANGLING_COLOUR),
-        (right, "mentions", SUBJECT),
-    ):
-        counts = [row[field] for row in rows]
-        top = max(counts) if any(counts) else 1
-        bars = axis.barh(y, counts, height=0.72, color=colour, edgecolor="none", zorder=2)
-        for bar, count in zip(bars, counts, strict=True):
-            if count:
-                axis.text(
-                    bar.get_width() + top * 0.015,
-                    bar.get_y() + bar.get_height() / 2,
-                    f"{count:,}",
-                    va="center",
-                    ha="left",
-                    fontsize=LABEL_SIZE,
-                    color=colour,
-                    zorder=3,
-                )
-        axis.set_xlim(0, top * 1.16)
-        axis.set_xlabel(
-            "dangling links" if field == "dangling" else "prose mentions not linked"
-        )
+
+    dangling_counts = [row["dangling"] for row in rows]
+    dangling_top = max(dangling_counts) if any(dangling_counts) else 1
+    bars = left.barh(
+        y, dangling_counts, height=0.72, color=DANGLING_COLOUR, edgecolor="none", zorder=2
+    )
+    for bar, count in zip(bars, dangling_counts, strict=True):
+        if count:
+            left.text(
+                bar.get_width() + dangling_top * 0.015,
+                bar.get_y() + bar.get_height() / 2,
+                f"{count:,}",
+                va="center",
+                ha="left",
+                fontsize=LABEL_SIZE,
+                color=DANGLING_COLOUR,
+                zorder=3,
+            )
+    left.set_xlim(0, dangling_top * 1.18)
+    left.set_xlabel("dangling links")
+
+    documentation_counts = [row["documentation_mentions"] for row in rows]
+    description_counts = [row["description_mentions"] for row in rows]
+    totals = [a + b for a, b in zip(documentation_counts, description_counts, strict=True)]
+    mentions_top = max(totals) if any(totals) else 1
+    right.barh(
+        y,
+        documentation_counts,
+        height=0.72,
+        color=DOCUMENTATION_COLOUR,
+        edgecolor="none",
+        zorder=2,
+    )
+    right.barh(
+        y,
+        description_counts,
+        left=documentation_counts,
+        height=0.72,
+        color=DESCRIPTION_COLOUR,
+        edgecolor="none",
+        zorder=2,
+    )
+    for row_index, total in zip(y, totals, strict=True):
+        if total:
+            right.text(
+                total + mentions_top * 0.015,
+                row_index,
+                f"{total:,}",
+                va="center",
+                ha="left",
+                fontsize=LABEL_SIZE,
+                color=DOCUMENTATION_COLOUR,
+                zorder=3,
+            )
+    right.set_xlim(0, mentions_top * 1.24)
+    right.set_xlabel("prose mentions not linked")
+
+    for axis in (left, right):
         axis.spines["top"].set_visible(False)
         axis.spines["right"].set_visible(False)
         axis.tick_params(axis="y", length=0)
 
     left.set_yticks(y, [row["domain"] for row in rows])
     left.invert_yaxis()
-    figure.subplots_adjust(left=0.245, right=0.962, top=0.99, bottom=0.085)
+    figure.legend(
+        handles=[
+            Patch(color=DANGLING_COLOUR, label="dangling links"),
+            Patch(color=DOCUMENTATION_COLOUR, label="mentions in documentation"),
+            Patch(color=DESCRIPTION_COLOUR, label="mentions in descriptions"),
+        ],
+        loc="upper center",
+        ncol=3,
+        frameon=False,
+        fontsize=LABEL_SIZE,
+        bbox_to_anchor=(0.5, 0.995),
+    )
+    figure.subplots_adjust(left=0.245, right=0.945, top=0.955, bottom=0.115)
+    figure.text(
+        0.01,
+        0.036,
+        "dangling: name: targets the graph no longer carries, each resolving to a "
+        "refined successor",
+        fontsize=LABEL_SIZE,
+        color="#444444",
+        ha="left",
+        va="bottom",
+    )
     figure.text(
         0.01,
         0.004,
-        "dangling: name: targets the live graph no longer carries, all resolving to a "
-        "refined successor  ·  missing: prose mentions of another live quantity left unlinked",
+        "missing: prose mentions of another live quantity left unlinked, in its "
+        "documentation or its description",
         fontsize=LABEL_SIZE,
         color="#444444",
         ha="left",
