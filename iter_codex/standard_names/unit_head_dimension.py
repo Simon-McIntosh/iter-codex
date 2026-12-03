@@ -223,6 +223,25 @@ def expected_units(name: str) -> tuple[str, ...] | None:
     return None
 
 
+def judgement(name: str, unit: str) -> str:
+    """Classify *name* and *unit* as ``flag``, ``accept`` or ``unknown``.
+
+    ``accept`` means the record holds a rule for the head quantity and the
+    declared unit carries its dimension; ``flag`` means it holds one and the
+    dimension differs; ``unknown`` means the record holds no rule, or the unit
+    does not parse, so this check has nothing to say.
+    """
+    units = expected_units(name)
+    if not units:
+        return "unknown"
+    declared = unit_dimension(unit or "")
+    if declared is None:
+        return "unknown"
+    if declared in {unit_dimension(candidate) for candidate in units}:
+        return "accept"
+    return "flag"
+
+
 def check_name_unit(name: str, unit: str) -> tuple[bool, str | None]:
     """Return whether *unit* is dimensionally wrong for the quantity *name* states.
 
@@ -231,12 +250,8 @@ def check_name_unit(name: str, unit: str) -> tuple[bool, str | None]:
     unit that does not parse, is not flagged: the check reports what it can
     establish from the name and the unit alone.
     """
+    verdict = judgement(name, unit)
+    if verdict != "flag":
+        return False, None
     units = expected_units(name)
-    if not units:
-        return False, None
-    declared = unit_dimension(unit or "")
-    if declared is None:
-        return False, None
-    if declared in {unit_dimension(candidate) for candidate in units}:
-        return False, None
-    return True, units[0]
+    return True, units[0] if units else None
