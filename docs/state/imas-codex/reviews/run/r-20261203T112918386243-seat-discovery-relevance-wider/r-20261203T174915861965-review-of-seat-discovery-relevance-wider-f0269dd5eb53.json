@@ -1,0 +1,66 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T18:11:22.365Z",
+  "dispatched_at": "2026-12-03T17:49:55Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/discovery-relevance.py",
+      "line": "701",
+      "severity": "non-blocking",
+      "text": "non-blocking: the paired-recommendation assertion computes its expected arm from the report's own candidate and delta, so a regression in best-arm selection at line 460 that named a non-best arm would still pass the gate."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/discovery-relevance.py",
+      "line": "416",
+      "severity": "non-blocking",
+      "text": "non-blocking: the scoring block indexes result[0][field][\"score\"] with no guard, so one malformed answer raises KeyError and aborts the remaining arm after spend."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/discovery-relevance.py",
+      "line": "414",
+      "severity": "non-blocking",
+      "text": "non-blocking: the facet-gate metric re-expresses the per-facet normalisation owned by iter_codex/discovery/paths/scorer.py:86-95, so a change in the facet criteria count must be applied in both places."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read both commits against f438d1c3; fa8b0b88d adds the harness, the handoff file and the blind shortfall, and f0269dd5 adds the report JSON, the HTML page, the negative-control log and an AUC instrument control inside check().",
+    "done_when": "the four done-when measures are asserted in check() at docs/evidence/fragments/decision-model-seats/discovery-relevance.py:593-729, and the recorded gate result is verification.log's \"CHECK passed rows=326 arms=5 control=True\" line with EXIT=0.",
+    "goal": "the node goal is to measure the discovery-relevance seat on a set wide enough to separate decision arms; docs/evidence/fragments/decision-model-seats/discovery-relevance.json scores all five named arms over 326 rows and carries a recommendation.",
+    "manifest": "read; it records both local commits, a green --check at f0269dd5 with exit_status 0 and empty failure_ids, and baseline_suite null with the after arm recorded.",
+    "write_paths": "the two commits touch exactly the five declared paths under docs/evidence/fragments/decision-model-seats/, and no other repository path changed."
+  },
+  "justifications": {
+    "durability": "discovery-relevance.py:603-729 reddens on an edited area, facility imbalance, missing scores or a broken replay control, but its paired-recommendation line 701 recomputes only from the report's own candidate.",
+    "evidence": "discovery-relevance.py:603-729 recomputes each arm's area from the report rows and checks the replay control against seat-replacement.json, but the reviewed manifest records baseline_suite: null so no before/after suite delta exists.",
+    "fit": "discovery-relevance.py mirrors the deferred-import and --write/--check idiom of docs/evidence/fragments/decision-model-seats/seat-replacement.py and introduces no plan or ticket names.",
+    "goal_fidelity": "discovery-relevance.json records 158 replayed labels including 22 rebuilt states, 168 added outcome labels across jt-60sa/tcv/jet, 74 blind paths, and a no-change recommendation with paired difference 0.0083 [-0.0043, 0.0225].",
+    "reuse": "interval() extends iter_codex/discovery/base/evaluation.py:144 bootstrap_interval and prepare() delegates to scorer.py:281 build_path_judgment_state, while the facet-gate metric at discovery-relevance.py:414-421 re-derives scorer.py:86-95 path_judgment_fields.",
+    "scope_discipline": "the diff f438d1c3..f0269dd5 lists exactly the five declared write paths, and the call receipts and snapshots the measurement wrote live only in its own run directory."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node goal is to measure the discovery-relevance seat on a set wide enough to separate decision arms; docs/evidence/fragments/decision-model-seats/discovery-relevance.json scores all five named arms over 326 rows and carries a recommendation.\nVERDICT done_when: the four done-when measures are asserted in check() at docs/evidence/fragments/decision-model-seats/discovery-relevance.py:593-729, and the recorded gate result is verification.log's \"CHECK passed rows=326 arms=5 control=True\" line with EXIT=0.\nVERDICT write_paths: the two commits touch exactly the five declared paths under docs/evidence/fragments/decision-model-seats/, and no other repository path changed.\nVERDICT manifest: read; it records both local commits, a green --check at f0269dd5 with exit_status 0 and empty failure_ids, and baseline_suite null with the after arm recorded.\nVERDICT diff: read both commits against f438d1c3; fa8b0b88d adds the harness, the handoff file and the blind shortfall, and f0269dd5 adds the report JSON, the HTML page, the negative-control log and an AUC instrument control inside check().\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: discovery-relevance.json records 158 replayed labels including 22 rebuilt states, 168 added outcome labels across jt-60sa/tcv/jet, 74 blind paths, and a no-change recommendation with paired difference 0.0083 [-0.0043, 0.0225].\nSCORE evidence: 16\nJUSTIFICATION evidence: discovery-relevance.py:603-729 recomputes each arm's area from the report rows and checks the replay control against seat-replacement.json, but the reviewed manifest records baseline_suite: null so no before/after suite delta exists.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: the diff f438d1c3..f0269dd5 lists exactly the five declared write paths, and the call receipts and snapshots the measurement wrote live only in its own run directory.\nSCORE durability: 15\nJUSTIFICATION durability: discovery-relevance.py:603-729 reddens on an edited area, facility imbalance, missing scores or a broken replay control, but its paired-recommendation line 701 recomputes only from the report's own candidate.\nSCORE fit: 16\nJUSTIFICATION fit: discovery-relevance.py mirrors the deferred-import and --write/--check idiom of docs/evidence/fragments/decision-model-seats/seat-replacement.py and introduces no plan or ticket names.\nSCORE reuse: 15\nJUSTIFICATION reuse: interval() extends iter_codex/discovery/base/evaluation.py:144 bootstrap_interval and prepare() delegates to scorer.py:281 build_path_judgment_state, while the facet-gate metric at discovery-relevance.py:414-421 re-derives scorer.py:86-95 path_judgment_fields.\nFINDING docs/evidence/fragments/decision-model-seats/discovery-relevance.py:701 non-blocking: the paired-recommendation assertion computes its expected arm from the report's own candidate and delta, so a regression in best-arm selection at line 460 that named a non-best arm would still pass the gate.\nFINDING docs/evidence/fragments/decision-model-seats/discovery-relevance.py:416 non-blocking: the scoring block indexes result[0][field][\"score\"] with no guard, so one malformed answer raises KeyError and aborts the remaining arm after spend.\nFINDING docs/evidence/fragments/decision-model-seats/discovery-relevance.py:414 non-blocking: the facet-gate metric re-expresses the per-facet normalisation owned by iter_codex/discovery/paths/scorer.py:86-95, so a change in the facet criteria count must be applied in both places.",
+  "review_run_id": "r-20261203T174915861965-review-of-seat-discovery-relevance-wider-f0269dd5eb53",
+  "reviewed_base_sha": "f438d1c312d59808fbe40a43f742bb7ce314fe69",
+  "reviewed_head_sha": "f0269dd5eb53d4a41dd9de7754f83d80fe3200f5",
+  "reviewed_run_id": "r-20261203T112918386243-seat-discovery-relevance-wider",
+  "rubric": "dimensions",
+  "scores": {
+    "durability": 15,
+    "evidence": 16,
+    "fit": 16,
+    "goal_fidelity": 18,
+    "reuse": 15,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:12:39.214043+00:00",
+  "total": 100
+}
