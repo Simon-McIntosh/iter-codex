@@ -7,7 +7,7 @@
 # come from here). A change to a rule raises the version, and every record a
 # consumer writes stamps that version, so a later read can tell which rule set
 # produced a verdict.
-version: "1.1"
+version: "1.2"
 description: >-
   The house style the sn-house-style evidence records. The definition's first
   sentence states the quantity. Specification follows: where, how, and the
@@ -91,18 +91,17 @@ description_rules:
     conforming: "Constructed name: elastic energy in a test bead. Unit: J. Text: integral of elastic energy per volume over the bead's volume."
 
   - id: DR-3
-    title: Preserve weighting and distinguish coefficients from transported values
+    title: Distinguish transport coefficients from transported values
     statement: |
-      Equal units do not establish equal quantities. A weighted count is not
-      an unweighted count, and a momentum or energy transport coefficient is
-      not necessarily a bulk particle flow. Identify the numerator,
-      denominator and weights of the defining relation. A source coefficient
-      multiplying a concentration has inverse-time units; the resulting
-      volumetric source has an additional inverse-volume factor. State what
-      is counted rather than silently replacing particle counts with a
-      charge- or atomic-number-weighted equivalent inventory.
-    counterexample: "Constructed name: test-grain arrival rate. Unit: s^-1. Text: sum of each arriving grain's mass in reference-mass units per second."
-    conforming: "Constructed name: test-grain arrival rate. Unit: s^-1. Text: number of arriving grains per second, each grain contributing one count."
+      Equal units do not establish equal quantities. A momentum or energy
+      transport coefficient is not necessarily a bulk particle flow. Identify
+      the numerator, denominator and weighting of the defining relation.
+      Dividing an energy flux by an energy density gives a coefficient with
+      velocity dimensions, without asserting a first moment of particle motion.
+      A relation stated against the named transported quantity preserves its
+      identity even when a different transport coefficient has the same unit.
+    counterexample: "Constructed name: test-bead energy-transport velocity. Text: mean translational motion of bead fragments, with no energy weighting."
+    conforming: "Constructed name: test-bead energy-transport velocity. Text: energy flux divided by stored energy per volume for the stated bead material."
 
   - id: DR-4
     title: Define one quantity rather than a menu of derived quantities

@@ -259,3 +259,47 @@ def test_description_rules_do_not_quote_scored_or_held_out_items() -> None:
             kind="description-rules", text=prose_policy.description_rules_text()
         ),
     )
+
+
+def test_description_measurement_excludes_changed_documentation(
+    tmp_path, monkeypatch
+) -> None:
+    import importlib.util
+    import json
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    path = (
+        Path(__file__).resolve().parents[2]
+        / "docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading-round-two.py"
+    )
+    spec = importlib.util.spec_from_file_location("description_measurement", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    rows = {
+        "same": {
+            "description": "A constructed definition.",
+            "documentation": "Its identifying scope.",
+        },
+        "changed": {
+            "description": "Another constructed definition.",
+            "documentation": "Its labelled scope.",
+        },
+    }
+    live = {k: dict(v) for k, v in rows.items()}
+    live["same"]["documentation"] = "Its  identifying\n scope."
+    live["changed"]["documentation"] = "A different scope."
+    previous = SimpleNamespace(
+        load_sheets=lambda: (rows, {}),
+        load_live=lambda: live,
+        _row_text=lambda row: str(row),
+    )
+    monkeypatch.setattr(module, "load_previous", lambda: previous)
+    monkeypatch.setattr(module, "HERE", tmp_path)
+    (tmp_path / "description-reading-labels.json").write_text(
+        json.dumps([{"name": k, "label": 0} for k in rows])
+    )
+    _, items, _ = module.inputs()
+    assert items[0]["unchanged"] is True
+    assert items[1]["unchanged_description"] is True
+    assert items[1]["unchanged"] is False
