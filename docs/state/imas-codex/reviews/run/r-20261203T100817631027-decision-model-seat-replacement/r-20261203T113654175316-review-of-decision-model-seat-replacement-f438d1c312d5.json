@@ -1,0 +1,76 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed run's manifest records neither baseline_suite nor after_suite, so there is no armed suite delta to derive from; its only gate logs are seat-replacement-run.log (--write, EXIT=0) and the planted seat-replacement-negative-control.log (EXIT=1), and neither is a baseline/after arm, so the set difference is empty (0).",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T11:37:48.604Z",
+  "dispatched_at": "2026-12-03T11:37:23Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/seat-replacement.py",
+      "line": "268",
+      "severity": "blocking",
+      "text": "blocking: _seat_control pools the calibration, reference and validation splits into one recorded interval for sn-domain-tree even though seat-replacement.py:701 states the control compares the held-out split and seat-replacement.py:704 computes recorded_jev_validation for the control, and the held-out replay 0.6296 does lie inside its recorded [0.5459, 0.7488] (seat-replacement.json, sn-domain-tree control.per_split.validation), so the report declares a replay defect and withholds a replay-consistent seat on a pooled number the set never recorded."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/seat-replacement.py",
+      "line": "157",
+      "severity": "non-blocking",
+      "text": "non-blocking: _wilson re-implements the Wilson score interval already owned by iter_codex/standard_names/benchmark.py:2372 (tested at tests/standard_names/test_record_benchmark.py:69) instead of extending it, so two interval implementations can drift apart without any test noticing."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/seat-replacement.py",
+      "line": "495",
+      "severity": "non-blocking",
+      "text": "non-blocking: _review_score is a line-for-line copy of _score in docs/evidence/fragments/sn-review-through-jev/srtj-name-review-measure-run.py:440, so the replay control measures a fork of the very measure that produced the recorded Jev result it is checked against."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T100817631027-decision-model-seat-replacement/manifest.md",
+      "line": "13",
+      "severity": "non-blocking",
+      "text": "non-blocking: test_logs cites the --write run (header command --write, EXIT=0) and the planted check (EXIT=1), but no log records the tests line's --check run on the delivered report, so the gate's passing receipt is absent from the record although a re-run of it passes."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "read the six commits 7f2cb757a, 82f8372b2, 88276199e, 12700e62f, d51b2912b and f438d1c31 against base 6c221c6; they add seat-replacement.py (1253 lines), the 899-line report, the 59-line HTML page and the 10-line negative-control log, and f438d1c31 rewrites the plant and check lines of the log for a rerun whose header still names revision d51b2912b.",
+    "done_when": "the done_when asks for per-seat measure, interval, latency, spend, refusals and malformed answers, per-seat controls and a planted-report check exiting non-zero; the gate at seat-replacement.py:919 re-derives replay defects and control verdicts from the written arm numbers only, the planted run at docs/evidence/fragments/decision-model-seats/seat-replacement-negative-control.log ends EXIT=1 naming both checks, and I re-ran the check on the delivered report myself (report check passed, EXIT=0).",
+    "goal": "the goal is a per-seat measurement of every Jev seat against five decision arms on committed labels; docs/evidence/fragments/decision-model-seats/seat-replacement.json measures discovery-relevance, sn-judge and sn-domain-tree on all five arms with measure, interval, latency, spend, refusals and malformed counts and lists mapping-candidates as uncommitted at seat-replacement.py:1171.",
+    "manifest": "read; it records status complete, USD 0.33999147 of a 10 ceiling, placement job 1355753 on all_debug, and two replay defects matching seat-replacement.json, but its tests line names a --check run whose receipt its test_logs do not contain.",
+    "write_paths": "four paths are declared under docs/evidence/fragments/decision-model-seats/ and the diff adds exactly those four files, with no other file added, removed or modified."
+  },
+  "justifications": {
+    "durability": "no test is added; the only guard is the one-shot planted log, whose plant touches discovery-relevance and therefore never exercises the per_split branch at seat-replacement.py:955, so a regression dropping that branch would leave every artefact green.",
+    "evidence": "the manifest's tests line (manifest.md:12) names the --check command but its test_logs (manifest.md:13) hold only the --write run ending EXIT=0 and the planted check ending EXIT=1, so the honest check's pass was not recorded (I re-ran it and it passes), and the check at seat-replacement.py:919 asserts nothing about arm coverage, latency, spend or refusals.",
+    "fit": "the module follows the evidence-fragment idiom of its sibling docs/evidence/fragments/sn-review-through-jev/srtj-name-review-measure-run.py:440 with a docstring, argparse modes, an HTML render and an EXIT= log, and introduces no name the repository naming rules forbid.",
+    "goal_fidelity": "docs/evidence/fragments/decision-model-seats/seat-replacement.json measures three seats on all five arms with interval, latency, spend and refusals, but the sn-domain-tree control at seat-replacement.py:268 pools every split although the comment at seat-replacement.py:701 and the unused recorded_jev_validation at seat-replacement.py:704 name the held-out split as the control, so that seat's not-scored verdict rests on a basis the code itself disowns.",
+    "reuse": "_wilson at seat-replacement.py:157 re-implements the Wilson interval owned by iter_codex/standard_names/benchmark.py:2372, and _review_score at seat-replacement.py:495 copies _score from docs/evidence/fragments/sn-review-through-jev/srtj-name-review-measure-run.py:440.",
+    "scope_discipline": "every path in the diff 6c221c6dd4e6a312805910f780f31b170a948360..f438d1c312d59808fbe40a43f742bb7ce314fe69 is one of the four declared paths under docs/evidence/fragments/decision-model-seats/, and no plan, graph or product file is touched."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the goal is a per-seat measurement of every Jev seat against five decision arms on committed labels; docs/evidence/fragments/decision-model-seats/seat-replacement.json measures discovery-relevance, sn-judge and sn-domain-tree on all five arms with measure, interval, latency, spend, refusals and malformed counts and lists mapping-candidates as uncommitted at seat-replacement.py:1171.\nVERDICT done_when: the done_when asks for per-seat measure, interval, latency, spend, refusals and malformed answers, per-seat controls and a planted-report check exiting non-zero; the gate at seat-replacement.py:919 re-derives replay defects and control verdicts from the written arm numbers only, the planted run at docs/evidence/fragments/decision-model-seats/seat-replacement-negative-control.log ends EXIT=1 naming both checks, and I re-ran the check on the delivered report myself (report check passed, EXIT=0).\nVERDICT write_paths: four paths are declared under docs/evidence/fragments/decision-model-seats/ and the manifest's diff of 6c221c6dd4e6a312805910f780f31b170a948360..f438d1c312d59808fbe40a43f742bb7ce314fe69 adds exactly those four files, with no other file added, removed or modified.\nVERDICT manifest: read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T100817631027-decision-model-seat-replacement/manifest.md; it records status complete, USD 0.33999147 of a 10 ceiling, placement job 1355753 on all_debug and two replay defects matching seat-replacement.json, but its tests line names a --check run whose receipt its test_logs do not contain.\nVERDICT diff: read the six commits 7f2cb757a, 82f8372b2, 88276199e, 12700e62f, d51b2912b and f438d1c31 against base 6c221c6; they add seat-replacement.py (1253 lines), the 899-line report, the 59-line HTML page and the 10-line negative-control log, and f438d1c31 rewrites the plant and check lines of the log for a rerun whose header still names revision d51b2912b.\nCALL_SITES: none\nSCORE goal_fidelity: 14\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/decision-model-seats/seat-replacement.json measures three seats on all five arms with interval, latency, spend and refusals, but the sn-domain-tree control at seat-replacement.py:268 pools every split although the comment at seat-replacement.py:701 and the unused recorded_jev_validation at seat-replacement.py:704 name the held-out split as the control, so that seat's not-scored verdict rests on a basis the code itself disowns.\nSCORE evidence: 11\nJUSTIFICATION evidence: the manifest's tests line (manifest.md:12) names the --check command but its test_logs (manifest.md:13) hold only the --write run ending EXIT=0 and the planted check ending EXIT=1, so the honest check's pass was not recorded (I re-ran it and it passes), and the check at seat-replacement.py:919 asserts nothing about arm coverage, latency, spend or refusals.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: every path in the diff 6c221c6dd4e6a312805910f780f31b170a948360..f438d1c312d59808fbe40a43f742bb7ce314fe69 is one of the four declared paths under docs/evidence/fragments/decision-model-seats/, and no plan, graph or product file is touched.\nSCORE durability: 7\nJUSTIFICATION durability: no test is added; the only guard is the one-shot planted log, whose plant touches discovery-relevance and therefore never exercises the per_split branch at seat-replacement.py:955, so a regression dropping that branch would leave every artefact green.\nSCORE fit: 17\nJUSTIFICATION fit: the module follows the evidence-fragment idiom of its sibling docs/evidence/fragments/sn-review-through-jev/srtj-name-review-measure-run.py:440 with a docstring, argparse modes, an HTML render and an EXIT= log, and introduces no name the repository naming rules forbid.\nSCORE reuse: 5\nJUSTIFICATION reuse: _wilson at seat-replacement.py:157 re-implements the Wilson interval owned by iter_codex/standard_names/benchmark.py:2372, and _review_score at seat-replacement.py:495 copies _score from docs/evidence/fragments/sn-review-through-jev/srtj-name-review-measure-run.py:440.\nFINDING docs/evidence/fragments/decision-model-seats/seat-replacement.py:268 blocking: _seat_control pools the calibration, reference and validation splits into one recorded interval for sn-domain-tree even though seat-replacement.py:701 states the control compares the held-out split and seat-replacement.py:704 computes recorded_jev_validation for the control, and the held-out replay 0.6296 does lie inside its recorded [0.5459, 0.7488] (seat-replacement.json, sn-domain-tree control.per_split.validation), so the report declares a replay defect and withholds a replay-consistent seat on a pooled number the set never recorded.\nFINDING docs/evidence/fragments/decision-model-seats/seat-replacement.py:157 non-blocking: _wilson re-implements the Wilson score interval already owned by iter_codex/standard_names/benchmark.py:2372 (tested at tests/standard_names/test_record_benchmark.py:69) instead of extending it, so two interval implementations can drift apart without any test noticing.\nFINDING docs/evidence/fragments/decision-model-seats/seat-replacement.py:495 non-blocking: _review_score is a line-for-line copy of _score in docs/evidence/fragments/sn-review-through-jev/srtj-name-review-measure-run.py:440, so the replay control measures a fork of the very measure that produced the recorded Jev result it is checked against.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T100817631027-decision-model-seat-replacement/manifest.md:13 non-blocking: test_logs cites the --write run (header command --write, EXIT=0) and the planted check (EXIT=1), but no log records the tests line's --check run on the delivered report, so the gate's passing receipt is absent from the run's own record although a re-run of it passes.",
+  "review_node": "review-of-decision-model-seat-replacement-f438d1c312d5",
+  "review_run_id": "r-20261203T113654175316-review-of-decision-model-seat-replacement-f438d1c312d5",
+  "reviewed_base_sha": "6c221c6dd4e6a312805910f780f31b170a948360",
+  "reviewed_head_sha": "f438d1c312d59808fbe40a43f742bb7ce314fe69",
+  "reviewed_run_id": "r-20261203T100817631027-decision-model-seat-replacement",
+  "reviewer": {
+    "backend": "clive",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261203T113654175316-review-of-decision-model-seat-replacement-f438d1c312d5"
+  },
+  "scores": {
+    "durability": 7,
+    "evidence": 11,
+    "fit": 17,
+    "goal_fidelity": 14,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T11:45:03.858437+00:00",
+  "total": 74
+}
