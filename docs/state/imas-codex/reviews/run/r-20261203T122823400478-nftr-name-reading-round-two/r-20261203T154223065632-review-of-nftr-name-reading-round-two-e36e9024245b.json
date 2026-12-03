@@ -1,0 +1,66 @@
+{
+  "absent": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's baseline_suite and after_suite: both arms fail only tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density], so the repairs add no failure; the after_suite arm revision e28219ef predates the repair commits, whose new tests are covered by the focused gate recorded in repair-focused-tests.log.",
+  "call_site_count": 5,
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:246",
+    "iter_codex/llm/prompt_loader.py:1490-1496",
+    "iter_codex/standard_names/context.py:165",
+    "iter_codex/standard_names/worker_tasks/worker_refine_names.py:580-585",
+    "iter_codex/standard_names/campaign_pricing.py:450"
+  ],
+  "completed_at": "2026-12-03T15:58:35.863Z",
+  "dispatched_at": "2026-12-03T15:44:08Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py",
+      "line": "595",
+      "severity": "non-blocking",
+      "text": "non-blocking: check() compares the shared scorer's misses_caught keys against the round-two module's own MISS_NAMES copy at line 52 while name-reading-question-shape.py:52 holds the list the shared scorer actually uses, so drift between the two lists turns a scoring difference into a misleading misses_caught failure or lets a genuine one pass, and the constant should be taken from the shared module the reuse adopts."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py",
+      "line": "168",
+      "severity": "non-blocking",
+      "text": "non-blocking: the report records inputs.scoring_helpers here, a fingerprint only the repaired working tree emits, yet name-reading-repair-measurement-job-1356938.log and name-reading-repair-confirm-job-1356943.log name revision 31aed093a87c in their header, so a reader reproducing the numbers at that revision gets a script that cannot emit this field and should instead see the \"+ repair working tree\" annotation the focused-test logs carry."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 5 production call site(s)",
+    "diff": "read both commits against 31aed093a87c commit by commit; abc95316a deletes the forked scoring helpers in favour of SHARED_SCORING, rewords NR-5 and NR-1 as counterexamples, adds three regression tests and regenerates the report and figure, and e36e90242 repoints the negative-control log at a stale-submitted-question plant.",
+    "done_when": "the done_when asks a passing rules file, no added tests/standard_names failure, five arms with intervals and paired gains, unchanged labels, a stale-rules refusal and spend under USD 10; docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py:528-552 now asserts the stale-rules refusal against the submitted question, measurement/negative-control.log ends FAILED: rules_version with EXIT=1, repair-focused-tests.log records 6 passed, and the manifest's baseline_suite and after_suite each record the same single failing id.",
+    "goal": "the node's goal is a 3.4 rules file carrying the three 2026-12-03 rulings plus a five-arm re-measurement over the bake-off's 292 names, and the commits gained since the prior review keep both halves in place: iter_codex/llm/config/sn_composition_rules.yaml:1065-1082 now labels the five offending names counterexamples and docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.json still carries five arms over 292 names and three rotations.",
+    "manifest": "read; it records the focused gate, both suite arms, both negative-control logs, the five-arm measurement at USD 0.438088 and the outside-scope test edit.",
+    "write_paths": "read the manifest's eight declared paths; both gained commits change eight paths and every one is inside them, and the earlier round's outside-scope tests/standard_names/test_name_reading.py edit is not touched by these commits and is disclosed in the manifest's outside_scope."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_naming_rule_reading.py:214-249 reddens if any of the nine forked helpers returns or if score stops calling SHARED_SCORING['score'], and :262-282 reddens if the submitted-question version guard is removed, which repair-reversion-control.log records as three failures at the parent revision.",
+    "evidence": "repair-focused-tests.log records 6 passed at the repair tree, measurement/negative-control.log ends FAILED: rules_version with EXIT=1, and I reproduced both controls at e36e9024 (stale plant EXIT=1, real report EXIT=0), but the measurement job headers name revision 31aed093 rather than the tree that produced the report.",
+    "fit": "ruff check and ruff format pass on all three touched Python files at head, and the added tests follow the module-level constant and parametrized style already used at tests/standard_names/test_naming_rule_reading.py:24-40.",
+    "goal_fidelity": "iter_codex/llm/config/sn_composition_rules.yaml:1065-1082 labels the offending names counterexamples and docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py:185 delegates scoring to the shared owner, with the regenerated report carrying 292 names across five arms at USD 0.438088.",
+    "reuse": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py:42-43 loads the owning scorer and :185,:200 delegate to it, removing the fork, while the MISS_NAMES constant is still duplicated at :52 against name-reading-question-shape.py:52.",
+    "scope_discipline": "every path the two gained commits touch is one of the manifest's eight declared paths, while tests/standard_names/test_name_reading.py:60 remains the earlier round's disclosed outside-scope edit that this round left untouched."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is a 3.4 rules file carrying the three 2026-12-03 rulings plus a five-arm re-measurement over the bake-off's 292 names, and the commits gained since the prior review keep both halves in place: iter_codex/llm/config/sn_composition_rules.yaml:1065-1082 now labels the five offending names counterexamples and docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.json still carries five arms over 292 names and three rotations.\nVERDICT done_when: the done_when asks a passing rules file, no added tests/standard_names failure, five arms with intervals and paired gains, unchanged labels, a stale-rules refusal and spend under USD 10; docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py:528-552 now asserts the stale-rules refusal against the submitted question, measurement/negative-control.log ends FAILED: rules_version with EXIT=1, repair-focused-tests.log records 6 passed, and the manifest's baseline_suite and after_suite each record the same single failing id.\nVERDICT write_paths: read the manifest's eight declared paths; both gained commits change eight paths and every one is inside them, and the earlier round's outside-scope tests/standard_names/test_name_reading.py edit is not touched by these commits and is disclosed in the manifest's outside_scope.\nVERDICT manifest: read; it records the focused gate, both suite arms, both negative-control logs, the five-arm measurement at USD 0.438088 and the outside-scope test edit.\nVERDICT diff: read both commits against 31aed093a87c commit by commit; abc95316a deletes the forked scoring helpers in favour of SHARED_SCORING, rewords NR-5 and NR-1 as counterexamples, adds three regression tests and regenerates the report and figure, and e36e90242 repoints the negative-control log at a stale-submitted-question plant.\nCALL_SITES: iter_codex/standard_names/name_reading.py:246, iter_codex/llm/prompt_loader.py:1490-1496, iter_codex/standard_names/context.py:165, iter_codex/standard_names/worker_tasks/worker_refine_names.py:580-585, iter_codex/standard_names/campaign_pricing.py:450\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: iter_codex/llm/config/sn_composition_rules.yaml:1065-1082 labels the offending names counterexamples and docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py:185 delegates scoring to the shared owner, with the regenerated report carrying 292 names across five arms at USD 0.438088.\nSCORE evidence: 15\nJUSTIFICATION evidence: repair-focused-tests.log records 6 passed at the repair tree, measurement/negative-control.log ends FAILED: rules_version with EXIT=1, and I reproduced both controls at e36e9024 (stale plant EXIT=1, real report EXIT=0), but the measurement job headers name revision 31aed093 rather than the tree that produced the report.\nSCORE scope_discipline: 15\nJUSTIFICATION scope_discipline: every path the two gained commits touch is one of the manifest's eight declared paths, while tests/standard_names/test_name_reading.py:60 remains the earlier round's disclosed outside-scope edit that this round left untouched.\nSCORE durability: 18\nJUSTIFICATION durability: tests/standard_names/test_naming_rule_reading.py:214-249 reddens if any of the nine forked helpers returns or if score stops calling SHARED_SCORING['score'], and :262-282 reddens if the submitted-question version guard is removed, which repair-reversion-control.log records as three failures at the parent revision.\nSCORE fit: 18\nJUSTIFICATION fit: ruff check and ruff format pass on all three touched Python files at head, and the added tests follow the module-level constant and parametrized style already used at tests/standard_names/test_naming_rule_reading.py:24-40.\nSCORE reuse: 19\nJUSTIFICATION reuse: docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py:42-43 loads the owning scorer and :185,:200 delegate to it, removing the fork, while the MISS_NAMES constant is still duplicated at :52 against name-reading-question-shape.py:52.\nFINDING docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py:595 non-blocking: check() compares the shared scorer's misses_caught keys against the round-two module's own MISS_NAMES copy at line 52 while name-reading-question-shape.py:52 holds the list the shared scorer actually uses, so drift between the two lists turns a scoring difference into a misleading misses_caught failure or lets a genuine one pass, and the constant should be taken from the shared module the reuse adopts.\nFINDING docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py:168 non-blocking: the report records inputs.scoring_helpers here, a fingerprint only the repaired working tree emits, yet name-reading-repair-measurement-job-1356938.log and name-reading-repair-confirm-job-1356943.log name revision 31aed093a87c in their header, so a reader reproducing the numbers at that revision gets a script that cannot emit this field and should instead see the \"+ repair working tree\" annotation the focused-test logs carry.\n",
+  "review_run_id": "r-20261203T154223065632-review-of-nftr-name-reading-round-two-e36e9024245b",
+  "reviewed_base_sha": "31aed093a87c126b0a1a7d538b7eff05962e03bc",
+  "reviewed_head_sha": "e36e9024245bdc68fb07b3887acfa6afd530298c",
+  "reviewed_run_id": "r-20261203T122823400478-nftr-name-reading-round-two",
+  "reviewer_note": "This round reviews only the two commits after the prior review at 31aed093a87c: abc95316a and e36e90242. I ran the four focused tests at e36e9024 in a scratch extraction (6 passed) and reproduced the negative control there (stale planted report EXIT=1 FAILED: rules_version, real report EXIT=0 CHECK PASSED).",
+  "scores": {
+    "durability": 18,
+    "evidence": 15,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T15:55:38.224541+00:00",
+  "total": 103
+}
