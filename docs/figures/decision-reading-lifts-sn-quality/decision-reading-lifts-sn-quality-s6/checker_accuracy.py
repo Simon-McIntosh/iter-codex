@@ -1,8 +1,9 @@
 """Draw each checker's recall and specificity on the hand-labelled samples.
 
 The development sample is the one the deterministic check was built against;
-the holdout and validation samples were labelled blind, so the pooled pair is
-the out-of-sample measurement the checkers are chosen by.
+the holdout and validation samples were labelled blind, so each is an
+out-of-sample measurement the checkers are chosen by. Every figure drawn here
+is the measurement record's own, read back through the harness's pooled rates.
 """
 
 from __future__ import annotations
@@ -25,7 +26,6 @@ from iter_codex.plotting.style import (  # noqa: E402
     save_figure,
     use_style,
 )
-from iter_codex.standard_names.benchmark import wilson_interval  # noqa: E402
 
 FRAGMENTS = ROOT / "docs/evidence/fragments/decision-reading-lifts-sn-quality"
 ARMS = (
@@ -36,42 +36,43 @@ ARMS = (
 )
 ADOPTED = "reader_settled_veto"
 SAMPLES = (
-    (("dev",), "dev, in sample"),
-    (("holdout",), "holdout, blind"),
-    (("validate",), "validation, blind"),
+    ("dev", "dev, in sample"),
+    ("holdout", "holdout, blind"),
+    ("validate", "validation, blind"),
 )
 
 
-def load(samples: tuple[str, ...]) -> list[dict]:
-    """Pooled recall and specificity for each arm over *samples*."""
-    records = [
-        json.loads(
-            (
-                FRAGMENTS / f"decision-reading-lifts-sn-quality-s6-{name}-measure.json"
-            ).read_text()
-        )
-        for name in samples
-    ]
+def load(sample: str) -> list[dict]:
+    """Each arm's recall and specificity as the measurement record states them.
+
+    The harness computes every arm's pooled rates and their Wilson intervals
+    and the record stores them, so the figure reads those figures directly
+    rather than counting the same verdicts again.
+    """
+    record = json.loads(
+        (
+            FRAGMENTS / f"decision-reading-lifts-sn-quality-s6-{sample}-measure.json"
+        ).read_text()
+    )
     rows = []
     for arm, label in ARMS:
-        true_positive = positives = true_negative = negatives = 0
-        for record in records:
-            for item in record["per_item"]:
-                verdict = bool(item[arm])
-                if item["label"]:
-                    positives += 1
-                    true_positive += verdict
-                else:
-                    negatives += 1
-                    true_negative += not verdict
-        recall = wilson_interval(true_positive, positives)
-        specificity = wilson_interval(true_negative, negatives)
+        rates = record["arms"][arm]["pooled"]["rates"]
+        recall = rates["recall"]
+        specificity = rates["specificity"]
         rows.append(
             {
                 "label": label,
                 "adopted": arm == ADOPTED,
-                "recall": (recall, true_positive, positives),
-                "specificity": (specificity, true_negative, negatives),
+                "recall": (
+                    tuple(recall["wilson_95"]),
+                    recall["count"],
+                    recall["total"],
+                ),
+                "specificity": (
+                    tuple(specificity["wilson_95"]),
+                    specificity["count"],
+                    specificity["total"],
+                ),
             }
         )
     return rows
@@ -170,7 +171,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     arguments = parser.parse_args()
-    groups = [(name, load(samples)) for samples, name in SAMPLES]
+    groups = [(name, load(sample)) for sample, name in SAMPLES]
     for name, rows in groups:
         for row in rows:
             print(
