@@ -273,11 +273,10 @@ def load_inputs(input_dir: Path) -> dict[str, Any]:
     for key in ("holdout_packet", "coordinator_labels"):
         if input_rows[key]["sha256"] != input_rows[key]["source_sha256"]:
             raise ValueError("copied_input_digest:" + key)
-    if (
-        input_rows["corrected_results"]["sha256"]
-        != input_rows["corrected_results"]["source_sha256"]
-    ):
-        raise ValueError("copied_input_digest:corrected_results")
+    if not input_rows["corrected_results"].get("source_path") or not input_rows[
+        "corrected_results"
+    ].get("source_sha256"):
+        raise ValueError("corrected_results_source_provenance")
     if (
         baseline.get("source_rules_sha256")
         != hashlib.sha256(reference_text.encode()).hexdigest()
