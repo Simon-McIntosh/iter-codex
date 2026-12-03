@@ -101,6 +101,7 @@ def draw(rows: list[dict]):
     )
     areas.set_xlabel("detection-curve area [1]")
     areas.set_xlim(-0.02, 1.05)
+    areas.set_xticks([tick / 10 for tick in range(0, 11, 2)])
     areas.set_ylim(-0.55, len(rows) - 0.45)
 
     for row in rows:
@@ -132,7 +133,11 @@ def draw(rows: list[dict]):
     pairs.axvline(0.0, color=REFERENCE, linestyle=":", linewidth=1.2)
     pairs.set_yticks([])
     pairs.set_ylim(-0.55, len(rows) - 0.45)
-    pairs.set_xlim(-0.20, 0.85)
+    # The label sits just beyond each interval's high end, so the axis must
+    # leave room for the widest label or matplotlib drops it as clipped.
+    upper = max(0.85, max(row["interval"][1] for row in rows) + 0.25)
+    pairs.set_xlim(-0.20, upper)
+    pairs.set_xticks([tick / 4 for tick in range(0, int(upper * 4) + 1)])
     pairs.set_xlabel("paired difference [1]")
 
     for axis in (areas, pairs):
