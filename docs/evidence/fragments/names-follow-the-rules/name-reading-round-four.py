@@ -535,7 +535,7 @@ def build_report(
         "method": {
             "scored_292": "Rules-3.6 probabilities are scored against the corrected labels; area intervals use the shared seed/class-stratified bootstrap. The paired gain compares the same rows with saved rules-3.5 probabilities.",
             "holdout": "Rules-3.6 recall and specificity use each model's threshold selected on the corrected 292 at a 10% false-alarm ceiling. Area and paired area change from rules 3.4 use 2,000 class-stratified bootstrap resamples over the same coordinator-labelled names.",
-            "round_three_holdout": "The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. No model or metric score used the packet, but the quote checks computed over its names.",
+            "round_three_holdout": "The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. Those checks computed quotation intersections over the packet. No reader verdict, score, or metric used the packet.",
             "bootstrap_replicates": BOOTSTRAP_RESAMPLES,
             "bootstrap_seed": BOOTSTRAP_SEED,
         },
@@ -606,7 +606,7 @@ def check(report: dict[str, Any]) -> list[str]:
     ):
         failures.append("holdout_development_label")
     if report.get("method", {}).get("round_three_holdout") != (
-        "The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. No model or metric score used the packet, but the quote checks computed over its names."
+        "The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. Those checks computed quotation intersections over the packet. No reader verdict, score, or metric used the packet."
     ):
         failures.append("round_three_holdout_exclusion")
 
@@ -788,7 +788,7 @@ def render_html(report: dict[str, Any]) -> str:
             "<table><thead><tr><th>Reader</th><th>Recall [Wilson 95%]</th><th>Specificity [Wilson 95%]</th><th>Area [bootstrap 95%]</th><th>Paired change over 3.4 [bootstrap 95%]</th><th>Fixed threshold</th></tr></thead><tbody>",
             *rows_holdout,
             "</tbody></table>",
-            f'<p>The coordinator labels {report["first_holdout"]["name_count"]} names: {report["first_holdout"]["coordinator_counts"]["breaks_a_rule"]} break a rule and {report["first_holdout"]["coordinator_counts"]["conforms"]} conform. The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. No model or metric score used the separate round-three holdout, but the quote checks computed over its names. Source digests and probabilities are in the <a href="/imas-codex/evidence/fragments/names-follow-the-rules/name-reading-round-four.json">machine-readable report</a>.</p>',
+            f'<p>The coordinator labels {report["first_holdout"]["name_count"]} names: {report["first_holdout"]["coordinator_counts"]["breaks_a_rule"]} break a rule and {report["first_holdout"]["coordinator_counts"]["conforms"]} conform. The baseline and initial head suite arms each ran four report checks that loaded all 100 rows to test name quotations and one direct read to plant a quote. Those checks computed quotation intersections over the separate round-three holdout. No reader verdict, score, or metric used the packet. Source digests and probabilities are in the <a href="/imas-codex/evidence/fragments/names-follow-the-rules/name-reading-round-four.json">machine-readable report</a>.</p>',
             "</main></body></html>\n",
         ]
     )
