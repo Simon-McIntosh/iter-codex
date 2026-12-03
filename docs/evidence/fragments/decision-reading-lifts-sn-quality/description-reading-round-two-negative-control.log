@@ -1,0 +1,64 @@
+# revision: 92dcaf2336bb3e3b2660c64245e686f4b00c2fcf
+# tree: /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/description-reading-round-two
+# command: PLANT_SCORED_DESCRIPTION=1 uv run --no-sync --no-cache pytest -p no:cacheprovider /home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T195734552122-description-reading-round-two/test_question_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.11, pytest-9.0.3, pluggy-1.6.0
+benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/ITER/mcintos
+plugins: benchmark-4.0.0, asyncio-1.3.0, timeout-2.4.0, xdist-3.8.0, anyio-4.12.1, cov-7.0.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 1 item
+
+../../../../../.config/reckon/crew/runs/r-20261203T195734552122-description-reading-round-two/test_question_admission.py F [100%]
+
+=================================== FAILURES ===================================
+_____________________ test_shared_harness_admits_question ______________________
+
+    def test_shared_harness_admits_question():
+        root=Path(os.environ['PYTHONPATH'])
+        spec=importlib.util.spec_from_file_location('measurement',root/'docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading-round-two.py')
+        m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+        previous,items,sheets=m.inputs()
+        text=sheets[items[0]['name']]['description']
+        question=m.original_question()
+        if os.environ.get('PLANT_SCORED_DESCRIPTION')=='1':question+='\n\n'+text
+>       validate_question(Population(names=tuple(i['name'] for i in items),seeds=tuple(i['rotation'] for i in items),texts=tuple(sheets[i['name']]['description'] for i in items)),QuestionForm(kind='description',text=question))
+
+../../../../../.config/reckon/crew/runs/r-20261203T195734552122-description-reading-round-two/test_question_admission.py:13: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+population = Population(names=('absorbed_power_of_beam_tracing_beam', 'absorbed_radiated_power_at_wall', 'absorbed_radiated_power_o...on cosine of a strain gage’s second measurement-direction unit vector in the right-handed Cartesian (x, y, z) frame.'))
+question = QuestionForm(kind='description', text='Read the name, unit, definition and documentation together, and the DD source d... total electromagnetic wave\npower transferred from one coherent beam to the plasma along its trajectory.', asked=True)
+
+    def validate_question(
+        population: Population, question: QuestionForm
+    ) -> tuple[list[str], list[str]]:
+        """Refuse scored names or descriptive text before a caller sends a question."""
+        quoted = _quoted_items(question.text, population.names)
+        if quoted and question.asked:
+            raise QuestionQuotesScoredName(
+                "the question quotes scored items by name: " + ", ".join(quoted)
+            )
+        normalized_question = " ".join(question.text.casefold().split())
+        quoted_texts = [
+            name
+            for name, text in zip(population.names, population.texts, strict=False)
+            if text.strip() and " ".join(text.casefold().split()) in normalized_question
+        ]
+        if quoted_texts and question.asked:
+>           raise QuestionQuotesScoredText(
+                "the question quotes scored descriptions: " + ", ".join(quoted_texts)
+            )
+E           iter_codex.standard_names.reader_measurement.QuestionQuotesScoredText: the question quotes scored descriptions: absorbed_power_of_beam_tracing_beam
+
+iter_codex/standard_names/reader_measurement.py:403: QuestionQuotesScoredText
+=============================== warnings summary ===============================
+.config/reckon/crew/runs/r-20261203T195734552122-description-reading-round-two/test_question_admission.py::test_shared_harness_admits_question
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED ../../../../../.config/reckon/crew/runs/r-20261203T195734552122-description-reading-round-two/test_question_admission.py::test_shared_harness_admits_question
+========================= 1 failed, 1 warning in 8.38s =========================
+EXIT=1

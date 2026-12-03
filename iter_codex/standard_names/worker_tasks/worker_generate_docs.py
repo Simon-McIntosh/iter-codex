@@ -866,7 +866,11 @@ async def process_generate_docs_batch(
             )
 
         try:
-            system_prompt = render_prompt("sn/generate_docs_system", prompt_context)
+            from iter_codex.standard_names.prose_policy import (
+                documentation_system_prompt,
+            )
+
+            system_prompt = documentation_system_prompt(prompt_context)
         except Exception:
             logger.debug("generate_docs: system prompt render failed for %s", sn_id)
             system_prompt = None
