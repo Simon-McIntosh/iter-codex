@@ -1,0 +1,45 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T16:58:46.985Z",
+  "dispatched_at": "2026-12-03T16:50:04Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/reader_measurement.py",
+      "line": 189,
+      "severity": "non-blocking",
+      "text": "non-blocking: _area returns 0.0 when an arm answers no negatives (or no positives), whereas the bake-off detection_curve whose treatment the docstring claims to reproduce returns the available positive share when only negatives are missing, so an arm refusing every negative would be under-scored; the replay never exercises the case."
+    },
+    {
+      "file": "tests/standard_names/test_reader_measurement.py",
+      "line": 302,
+      "severity": "non-blocking",
+      "text": "non-blocking: the owners test proves wilson_interval and bootstrap_interval are called, not that their returned values reach the record, so a harness that called an owner and discarded its result would still pass; the guard against a second implementation is weaker than it reads."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "pass \u2014 searched iter_codex/ and tests/ for imports of reader_measurement; no production call site reaches the module, and its only importer is the evidence figure script under docs/.",
+    "diff": "pass \u2014 read all three commits against a4e8e51: one feature commit adds the harness and its tests, two docs commits add the fragment, the figure script and SVG; nothing unrelated is carried.",
+    "done_when": "pass \u2014 the replay test at tests/standard_names/test_reader_measurement.py:125 asserts the bake-off's areas, thresholds, counts and Wilson bounds exactly and bootstrap bounds within 0.01, and the refusal tests name each refusal.",
+    "goal": "pass \u2014 the landed harness in iter_codex/standard_names/reader_measurement.py takes a population, question form, label set with provenance, scored arms and a negative control, and reports per arm area with a bootstrap interval, per-rotation recall/specificity with Wilson intervals, paired differences, spend and refusals.",
+    "manifest": "pass \u2014 the reviewed manifest states 8 tests passed with EXIT=0, names both the gate and negative-control logs, and its artifacts line matches what the diff landed.",
+    "write_paths": "pass \u2014 the fragment and figure directory are inside the declared paths; the harness module and its test are outside the declared list but are what \u00a711 requires, so the declaration was incomplete rather than the node out of its section's scope."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T164913017436-review-of-decision-reading-lifts-sn-quality-s11-7b0542f61cee",
+  "reviewed_base_sha": "a4e8e51e550df6d52bea69be276f9a7d7bfeb08b",
+  "reviewed_head_sha": "7b0542f61ceefc74548a6e69d8217539e6ba847c",
+  "reviewed_run_id": "r-20261203T161307567070-decision-reading-lifts-sn-quality-s11",
+  "scores": {
+    "durability": 18,
+    "evidence": 19,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 16,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T16:59:04.100774+00:00",
+  "total": 106
+}
