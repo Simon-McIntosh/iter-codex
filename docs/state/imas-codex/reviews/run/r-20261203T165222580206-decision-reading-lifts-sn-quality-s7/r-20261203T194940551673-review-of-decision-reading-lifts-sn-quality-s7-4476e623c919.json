@@ -1,0 +1,46 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-03T19:59:12.525Z",
+  "dispatched_at": "2026-12-03T19:52:03Z",
+  "findings": [
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7/paired_area.py",
+      "line": 139,
+      "severity": "non-blocking",
+      "summary": "The low limit stays hard-coded at -0.20 while only the high limit is derived, so a paired interval whose lower bound falls below -0.20 would be cut at the spine by the same class of defect this commit repaired on the high side. Derive both ends from the interval extents."
+    },
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7/paired_area.py",
+      "line": 138,
+      "severity": "non-blocking",
+      "summary": "The repair adds no assertion that the figure carries its four labels, and the shared iter_codex/plotting/style.py:_validate_text check inspects only canvas bounds, so a dropped annotation passes it; a future narrowing of the limit would ship silently exactly as this defect did. A check on the rendered label count would make the guard durable."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T194940551673-review-of-decision-reading-lifts-sn-quality-s7-4476e623c919",
+  "reviewed_base_sha": "d66b33b0d1638c27ff0a1dbbc06c94cc4cd33d5f",
+  "reviewed_head_sha": "4476e623c919bf1a1869f0d2b32665837a8cb1db",
+  "reviewed_run_id": "r-20261203T165222580206-decision-reading-lifts-sn-quality-s7",
+  "rubric": "source",
+  "scores": {
+    "durability": 8,
+    "evidence": 16,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T19:59:29.164346+00:00",
+  "total": 102,
+  "verdicts": {
+    "diff": "Read 4476e623c against its parent d66b33b0d; it changes paired_area.py by +6/-1 (explicit xticks on both panels, a data-derived right x-limit) and regenerates paired_area.svg (+74/-43), and nothing else.",
+    "done_when": "The reviewed node's measure for this repair is that the regenerated SVG carries all four labels while the pre-fix script carries three; no automated gate asserts it, and the evidence is the committed artefact at 4476e623c against the pre-repair artefact at d66b33b0d, both of which I rendered and compared.",
+    "goal": "The gained commit 4476e623c repairs the paired-difference panel in docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7/paired_area.py:138 by deriving the x-limit from the widest interval plus label room; the committed SVG renders all four direct labels (+0.36, +0.14, +0.75, +0.12) inside the axes.",
+    "manifest": "Read; it records status complete, a repair_negative_control line naming the three-label pre-fix arm, and a tests line naming tests/standard_names/test_family_verdicts.py, which does not import the changed figure script.",
+    "write_paths": "The repair touched only paired_area.py and paired_area.svg under docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7/, both inside the declared figure write path."
+  }
+}
