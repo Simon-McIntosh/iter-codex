@@ -25,7 +25,7 @@
 <title>Decision Reading Lifts SN Quality | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="5">
+<meta name="plan-version" content="6">
 <meta name="plan-modified" content="2026-12-03">
 </head>
 <body>
@@ -121,13 +121,13 @@
 
 <h2 id="s7">A family's names and descriptions share one template</h2>
 <section data-reckon="section" data-id="s7" data-effort-hours="8.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
-<p>Lead standard (feedback 2026-11): quality is catalog consistency, meaning one definition template and one grouping per family. Members of a family spell the shared quantity the same way and describe it in the same form. An example of two forms that should be one is <code>electron_particle_convection_velocity</code> beside <code>thermal_ion_charge_state_energy_velocity_due_to_convection</code>.</p>
+<p>Lead standard (feedback 2026-11): quality is catalog consistency, meaning one definition template and one grouping per family. Members of a family spell the shared quantity the same way and describe it in the same form. An inconsistency of form is one family spelling a construction two ways for the same transported quantity: <code>&lt;population&gt;_particle_convection_velocity</code> for some members, and <code>&lt;population&gt;_particle_velocity_due_to_convection</code> for others. A particle velocity and an energy velocity are different quantities. They belong to different families, and are never one form.</p>
 <p><strong>Done when:</strong></p>
 <ul>
 <li>A labelled set of at least 60 families is read blind. Each family gets three yes-or-no verdicts:<ul><li>every member measures the family's one quantity;</li><li>the members share one spelling pattern;</li><li>the members share one description template.</li></ul>Provenance is recorded.</li>
-<li>The existing family-consistency stage is measured on it in its current form, and with a decision reader asked one question over the whole family. The form with the higher paired score is adopted. Recall and specificity of inconsistency are recorded out of sample.</li>
+<li>The existing family-consistency stage is measured on it in its current form, and with a decision reader asked one question over the whole family. A family counts as inconsistent when any of its three verdicts is no.<ul><li>Recall and specificity are recorded out of sample, for each verdict separately and for the combined verdict.</li><li>The form with the higher paired score on the combined verdict is adopted.</li></ul></li>
 <li>Every family is read with the adopted form, and every inconsistent family is listed with its outlying members.</li>
-<li>Negative control: a planted family with one member's description rewritten in another family's template is flagged.</li>
+<li>Negative controls, one per verdict, each flagged by the adopted form on its own verdict:<ul><li>a planted family with a member that measures another quantity inserted;</li><li>a planted family with one member respelled in another family's pattern;</li><li>a planted family with one member's description rewritten in another family's template.</li></ul></li>
 </ul>
 
 <h2 id="s8">Descriptions link the names they mention, and every link resolves</h2>
