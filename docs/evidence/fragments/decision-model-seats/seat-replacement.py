@@ -724,7 +724,14 @@ async def measure_sn_domain_tree(limit: int | None = None) -> dict[str, Any]:
                 "accuracy": per_split.get("validation") or _wilson(hits, len(scored)),
                 "accuracy_all_paths": _wilson(hits, len(scored)),
                 "per_split": per_split,
-                "n": len(scored),
+                "n": len(
+                    [
+                        1
+                        for s, choice in zip(splits, predicted, strict=True)
+                        if s == "validation" and choice is not None
+                    ]
+                ),
+                "n_all_paths": len(scored),
                 "incomplete_answers": predicted.count(None),
             },
             **_arm_stats(_calls_for("sn-domain-tree", arm_name), len(scored)),
