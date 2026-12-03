@@ -1,0 +1,65 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed manifest records neither baseline_suite nor after_suite, so there is no armed suite delta to difference; its gate logs are seat-replacement-check.log (--check, EXIT=0) and seat-replacement-negative-control.log (planted, EXIT=1), neither of which is a baseline/after arm, so the set difference is 0.",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T18:31:29.705Z",
+  "dispatched_at": "2026-12-03T18:30:51Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/seat-replacement.py",
+      "line": "1011",
+      "severity": "non-blocking",
+      "text": "non-blocking: check_report and replay_defects both skip a seat whose control block is missing, so a report with every control removed passes the gate with EXIT=0 (verified), and a regression that drops attach_controls' output would leave the check green with no control evidence in the report."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/seat-replacement-negative-control.log",
+      "line": "4",
+      "severity": "non-blocking",
+      "text": "non-blocking: the section-1 command line carries the literal placeholder \"<git show 12700e62f:seat-replacement.py>\", so the recorded command is not executable as written and a reader must reconstruct the substitution to reproduce the revert test."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "Read the three gained commits against b4ff25c4: 0beeead6c adds recorded_source blocks and _recorded_from_source/_splits_from_source and rewrites check_report to compare against the cited file, 34031faf0 rewrites the measured JSON and HTML from the job 1357391 run, and 35a68a08f rewrites the negative-control log with the pre-repair pooled-control revert test.",
+    "done_when": "node.json's done_when requires each seat's set with a 95% interval, latency, spend and refusals, a Jev replay inside the recorded interval, a check exiting 1 on a planted mismatch, spend at most USD 10 and calls on all_debug; seat-replacement.py:987 check_report now recomputes each stored interval from the cited evidence file, seat-replacement-check.log ends EXIT=0 at head 35a68a08f, and seat-replacement-negative-control.log records EXIT=1 on both the planted sn-judge miss and the reinstated pooled tree control.",
+    "goal": "The reviewed node's goal is that every Jev seat is measured against the leading decision models on its own labelled set (prompt.txt:38); the gained commits keep all four seats in docs/evidence/fragments/decision-model-seats/seat-replacement.json, with mapping-candidates' absent committed labels stated with a reason and the three scored seats' controls now naming the evidence each is recomputed from.",
+    "manifest": "Read manifest.md of run r-20261203T100817631027-decision-model-seat-replacement; it records status complete, spend USD 0.3399 of a USD 10 ceiling, Slurm job 1357391 on all_debug, and test_logs naming seat-replacement-check.log (EXIT=0) and seat-replacement-negative-control.log (EXIT=1).",
+    "write_paths": "The declared scope is the four files under docs/evidence/fragments/decision-model-seats/, and git diff --stat b4ff25c4..35a68a08f lists exactly those four paths with no other file changed."
+  },
+  "justifications": {
+    "durability": "I reinstated the pooled sn-domain-tree interval and check_report at seat-replacement.py:987 exited 1 naming it, but seat-replacement.py:1011 skips a seat with no control block, so deleting every control still passes (I ran it: EXIT=0).",
+    "evidence": "seat-replacement-check.log ends EXIT=0 at revision 35a68a08f and I reproduced that on the committed report, but seat-replacement.py:987 asserts nothing about arm coverage, latency, spend or placement, which I verified only by reading seat-replacement.json.",
+    "fit": "the added helpers at seat-replacement.py:264-330 follow the fragment's own _seat_control/_wilson style and introduce no name the repository rules forbid.",
+    "goal_fidelity": "seat-replacement.json scores discovery-relevance, sn-judge and sn-domain-tree on all five arms and states mapping-candidates' absent labels at seats[3].labelled_set.reason, which is the goal's deliverable.",
+    "reuse": "_wilson at seat-replacement.py:157 delegates to benchmark.wilson_interval and a search of iter_codex for an interval-comparison or JSON-pointer helper found no owner to extend.",
+    "scope_discipline": "git diff --stat b4ff25c4..35a68a08f lists only the four declared paths under docs/evidence/fragments/decision-model-seats/."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The reviewed node's goal is that every Jev seat is measured against the leading decision models on its own labelled set (prompt.txt:38); the gained commits keep all four seats in docs/evidence/fragments/decision-model-seats/seat-replacement.json, with mapping-candidates' absent committed labels stated with a reason and the three scored seats' controls now naming the evidence each is recomputed from.\nVERDICT done_when: node.json's done_when requires each seat's set with a 95% interval, latency, spend and refusals, a Jev replay inside the recorded interval, a check exiting 1 on a planted mismatch, spend at most USD 10 and calls on all_debug; seat-replacement.py:987 check_report now recomputes each stored interval from the cited evidence file, seat-replacement-check.log ends EXIT=0 at head 35a68a08f, and seat-replacement-negative-control.log records EXIT=1 on both the planted sn-judge miss and the reinstated pooled tree control.\nVERDICT write_paths: The declared scope is the four files under docs/evidence/fragments/decision-model-seats/, and git diff --stat b4ff25c4..35a68a08f lists exactly those four paths with no other file changed.\nVERDICT manifest: Read manifest.md of run r-20261203T100817631027-decision-model-seat-replacement; it records status complete, spend USD 0.3399 of a USD 10 ceiling, Slurm job 1357391 on all_debug, and test_logs naming seat-replacement-check.log (EXIT=0) and seat-replacement-negative-control.log (EXIT=1).\nVERDICT diff: Read the three gained commits against b4ff25c4: 0beeead6c adds recorded_source blocks and _recorded_from_source/_splits_from_source and rewrites check_report to compare against the cited file, 34031faf0 rewrites the measured JSON and HTML from the job 1357391 run, and 35a68a08f rewrites the negative-control log with the pre-repair pooled-control revert test.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: seat-replacement.json scores discovery-relevance, sn-judge and sn-domain-tree on all five arms and states mapping-candidates' absent labels at seats[3].labelled_set.reason, which is the goal's deliverable.\nSCORE evidence: 16\nJUSTIFICATION evidence: seat-replacement-check.log ends EXIT=0 at revision 35a68a08f and I reproduced that on the committed report, but seat-replacement.py:987 asserts nothing about arm coverage, latency, spend or placement, which I verified only by reading seat-replacement.json.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat b4ff25c4..35a68a08f lists only the four declared paths under docs/evidence/fragments/decision-model-seats/.\nSCORE durability: 16\nJUSTIFICATION durability: I reinstated the pooled sn-domain-tree interval and check_report at seat-replacement.py:987 exited 1 naming it, but seat-replacement.py:1011 skips a seat with no control block, so deleting every control still passes (I ran it: EXIT=0).\nSCORE fit: 19\nJUSTIFICATION fit: the added helpers at seat-replacement.py:264-330 follow the fragment's own _seat_control/_wilson style and introduce no name the repository rules forbid.\nSCORE reuse: 19\nJUSTIFICATION reuse: _wilson at seat-replacement.py:157 delegates to benchmark.wilson_interval and a search of iter_codex for an interval-comparison or JSON-pointer helper found no owner to extend.\nFINDING docs/evidence/fragments/decision-model-seats/seat-replacement.py:1011 non-blocking: check_report and replay_defects both skip a seat whose control block is missing, so a report with every control removed passes the gate with EXIT=0 (verified), and a regression that drops attach_controls' output would leave the check green with no control evidence in the report.\nFINDING docs/evidence/fragments/decision-model-seats/seat-replacement-negative-control.log:4 non-blocking: the section-1 command line carries the literal placeholder \"<git show 12700e62f:seat-replacement.py>\", so the recorded command is not executable as written and a reader must reconstruct the substitution to reproduce the revert test.",
+  "review_node": "review-of-decision-model-seat-replacement-35a68a08f287",
+  "review_run_id": "r-20261203T183029034520-review-of-decision-model-seat-replacement-35a68a08f287",
+  "reviewed_base_sha": "b4ff25c4349175df07af2f01a20ec69e652346fb",
+  "reviewed_head_sha": "35a68a08f2871776d40e79823a6b9436ce412171",
+  "reviewed_run_id": "r-20261203T100817631027-decision-model-seat-replacement",
+  "reviewer": {
+    "backend": "local",
+    "model": "deepseek-v4.1-flash"
+  },
+  "scores": {
+    "durability": 16,
+    "evidence": 16,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:47:59.671880+00:00",
+  "total": 108
+}
