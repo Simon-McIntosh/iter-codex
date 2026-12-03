@@ -1,0 +1,44 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T19:33:42.698Z",
+  "dispatched_at": "2026-12-03T19:27:53Z",
+  "findings": [
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7/paired_area.py",
+      "line": 124,
+      "severity": "blocking",
+      "summary": "The paired-difference label is placed at interval_high + 0.04 with left alignment, but the right panel's x-limit is 0.85. On the template row the interval high is 0.860, so the label anchor is 0.900 and the whole label is drawn outside the axes: the rendered PNG shows the template whisker and marker with no number beside them. The template row is the figure's headline result (the largest advantage, +0.745) and the one the caption names, so a reader cannot read the caption's claim as a value from the picture, and cannot compare that row to the three rows that do carry labels."
+    },
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7/paired_area.py",
+      "line": 135,
+      "severity": "non-blocking",
+      "summary": "The right panel's x-limit of 0.85 truncates the template interval, whose measured upper bound is 0.860. In the rendered PNG the template whisker ends flush on the panel's right edge with its cap lost, so the drawn interval silently understates the measured one and a reader cannot see that it was cut rather than closed. The same limit is what pushes the row's value label out of the canvas (finding 1)."
+    },
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7/paired_area.py",
+      "line": 109,
+      "severity": "non-blocking",
+      "summary": "Two current-stage intervals collapse to a single point (spelling 0.500 and template 0.000) and render as bare grey dots, identical to a point estimate drawn without an interval, so a reader cannot tell from the figure that an interval was measured and found degenerate rather than omitted. The template dot also sits at the refusal floor (the current stage refused all 66 families on that verdict) one marker-width from the left spine, where it reads as an axis mark as much as a value; only the accompanying table carries the refusal count."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T192649380389-review-of-decision-reading-lifts-sn-quality-s7-d66b33b0d163-figure",
+  "reviewed_base_sha": "de94df8eb88d467d62be3c24ecdb6f7293c91eff",
+  "reviewed_head_sha": "d66b33b0d1638c27ff0a1dbbc06c94cc4cd33d5f",
+  "reviewed_run_id": "r-20261203T165222580206-decision-reading-lifts-sn-quality-s7",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Passes: black tick and axis text on a white background, the blue decision-reader series and its labels, and the mid-grey current-stage series all read clearly at page size.",
+    "data_ink": "Passes: interval bars, markers and the three rendered direct labels carry essentially all the ink; no fills, gradients or shaded bands.",
+    "decoration": "Passes: no gradient, background fill or decorative styling; the only non-data mark is the dotted zero line on the right panel, whose extent is the null difference and which the caption names.",
+    "label_collision": "Fails: the template row's paired-difference label is clipped off the axes entirely. In the rendered PNG the template band of the right panel contains blue pixels only at x=562-1259 (the whisker and marker) and there is no blue pixel anywhere right of x=1260, so the label is not merely crowded but absent. The other three rows are labelled (+0.36, +0.14, +0.12).",
+    "legibility": "Fails on one row. The four verdict rows and the two readers read cleanly: the left panel separates them by line style and colour, and three of the four right-panel rows carry a direct value label. The template row of the right panel carries no visible value label, so the figure's largest paired difference cannot be read from the figure at all (finding 1); its whisker is also cut at the panel edge (finding 2).",
+    "table_form": "Passes: the image does not transcribe a table; it is a paired forest comparison of two readers' detection-curve areas on the same four verdicts, which a table would make harder to compare at a glance."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T19:35:01.095920+00:00",
+  "total": null
+}
