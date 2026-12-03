@@ -1,0 +1,58 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T18:34:31.054Z",
+  "dispatched_at": "2026-12-03T18:23:55Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/family-verdicts-reading.py",
+      "line": 287,
+      "severity": "blocking",
+      "text": "blocking: the \"rules\" arm is run_family, the rule pre-filter, not the existing family-consistency stage read_family_with_model (family_consistency.py:2258) whose current form includes the model reader, so every area in the table and the adopted-form comparison are measured against a weaker arm than the plan's done_when names."
+    },
+    {
+      "file": "iter_codex/standard_names/family_consistency.py",
+      "line": 2528,
+      "severity": "non-blocking",
+      "text": "non-blocking: ask_family_verdicts re-implements ask_model at family_consistency.py:1693, differing only in response_model, so one capability now has two adapters to keep in step."
+    },
+    {
+      "file": "iter_codex/standard_names/family_consistency.py",
+      "line": 2451,
+      "severity": "non-blocking",
+      "text": "non-blocking: render_family_fields re-implements render_family at family_consistency.py:1357, differing only by omitting source_paths and source_text, rather than parameterising the existing renderer."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7.html",
+      "line": 120,
+      "severity": "non-blocking",
+      "text": "non-blocking: the gate command quoted omits --no-sync that the log's own \"# command:\" header records, so the fragment states a command that was not the one run and a worktree run of it would sync the shared environment."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "pass \u2014 searched the reviewed tree for the new symbols; their only callers are the evidence script and the tests, so CALL_SITES is none.",
+    "diff": "pass \u2014 read both commits against de94df8eb88d; the second only corrects the fragment's gate revision and timings, nothing unrelated.",
+    "done_when": "fail \u2014 the rules arm at family-verdicts-reading.py:287 is run_family (rule pre-filter), not read_family_with_model (family_consistency.py:2258), the existing stage in its current form, so the plan's comparison was not run.",
+    "goal": "pass \u2014 the three verdicts, decision reader, 66-family blind measurement, 724-family catalogue and three planted controls are delivered; the comparison-arm issue is recorded under done_when.",
+    "manifest": "pass \u2014 read; commits, gate log at 4b5383bac, mutation log, packet digest and controls are named and reconcile with the files on disk.",
+    "write_paths": "fail \u2014 the manifest declares two paths, and 8 of the 10 delivered paths (module, tests, five evidence records) lie outside them."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read node.json's goal (\"A family's names and descriptions share one template\") against the family-verdicts fragment and the module; three family verdicts, a decision reader, a 66-family blind measurement, a 724-family catalogue and three planted controls are delivered, with the comparison-arm question recorded under done_when.\nVERDICT done_when: read plan section 7's done_when, family-verdicts-reading.py and family-verdicts-reading.json; the \"rules\" arm at family-verdicts-reading.py:287 is run_family, the rule pre-filter, rather than the existing stage read_family_with_model (family_consistency.py:2258) that includes the model reader, so the area table and the adoption are measured against a weaker arm than the done_when names.\nVERDICT write_paths: read the manifest's declared write paths and the diff; only the fragment html and the figure directory were declared, and 8 of the 10 delivered paths (the module, the test file and five evidence records) lie outside them, all implied by the goal but not declared.\nVERDICT manifest: read the manifest; it names commits 4b5383bac and 0a04ad3a3, records the gate log at revision 4b5383bac (12 passed, EXIT=0), the mutation log (2 failed, 10 passed, EXIT=1), the packet digest 5f042ddd and the three controls, and its stated results match the logs on disk.\nVERDICT diff: read both commits against de94df8eb88d; 4b5383bac adds the verdict block, 12 tests, the fragment, the measurement script, the reading/labels/controls records and the figure, and 0a04ad3a3 corrects the fragment's gate revision and timings to match the gate logs, with nothing unrelated.\nCALL_SITES: none\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: the three verdicts, the unioning reader, the 724-family catalogue and the three controls are delivered, but family-verdicts-reading.py:287 measures the rule pre-filter rather than the existing stage the plan names.\nSCORE evidence: 12\nJUSTIFICATION evidence: the gate log at revision 4b5383bac records 12 passed EXIT=0 and the mutation log records 2 failed EXIT=1, but the recorded areas in family-verdicts-reading.json compare against the weaker rule-only arm.\nSCORE scope_discipline: 12\nJUSTIFICATION scope_discipline: the manifest declares only two write paths, while the diff lands iter_codex/standard_names/family_consistency.py and tests/standard_names/test_family_verdicts.py among eight undeclared paths.\nSCORE durability: 18\nJUSTIFICATION durability: tests/standard_names/test_family_verdicts.py:159 and :186 fail when read_family_verdicts is reduced to one read, as the negative-control log records.\nSCORE fit: 16\nJUSTIFICATION fit: the addition follows the module's own pattern at family_consistency.py:1357 and names nothing by plan label, and paired_area.py uses iter_codex.plotting.style.\nSCORE reuse: 5\nJUSTIFICATION reuse: family_consistency.py:2528 ask_family_verdicts copies ask_model at :1693 and :2451 render_family_fields copies render_family at :1357, each differing only in one parameter.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/family-verdicts-reading.py:287 blocking: the \"rules\" arm is run_family, the rule pre-filter, not the existing family-consistency stage read_family_with_model (family_consistency.py:2258) whose current form includes the model reader, so every area in the table and the adopted-form comparison are measured against a weaker arm than the plan's done_when names.\nFINDING iter_codex/standard_names/family_consistency.py:2528 non-blocking: ask_family_verdicts re-implements ask_model at family_consistency.py:1693, differing only in response_model, so one capability now has two adapters to keep in step.\nFINDING iter_codex/standard_names/family_consistency.py:2451 non-blocking: render_family_fields re-implements render_family at family_consistency.py:1357, differing only by omitting source_paths and source_text, rather than parameterising the existing renderer.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s7.html:120 non-blocking: the gate command quoted omits --no-sync that the log's own \"# command:\" header records, so the fragment states a command that was not the one run and a worktree run of it would sync the shared environment.\n",
+  "review_run_id": "r-20261203T182312022564-review-of-decision-reading-lifts-sn-quality-s7-0a04ad3a3845",
+  "reviewed_base_sha": "de94df8eb88d467d62be3c24ecdb6f7293c91eff",
+  "reviewed_head_sha": "0a04ad3a3845c0e7529441421d0e3eef8fd49441",
+  "reviewed_run_id": "r-20261203T165222580206-decision-reading-lifts-sn-quality-s7",
+  "scores": {
+    "durability": 18,
+    "evidence": 12,
+    "fit": 16,
+    "goal_fidelity": 15,
+    "reuse": 5,
+    "scope_discipline": 12
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:34:48.944910+00:00",
+  "total": 78
+}
