@@ -21,11 +21,11 @@
 <meta name="plan-tags" content="standard-names">
 <meta name="plan-informs" content="names-follow-the-rules">
 <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;implementable&quot;,&quot;s10&quot;:&quot;implementable&quot;,&quot;s11&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;implementable&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;implementable&quot;}">
-<meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;decision-reading-lifts-sn-quality#s1&quot;],&quot;s4&quot;:[&quot;decision-reading-lifts-sn-quality#s2&quot;,&quot;decision-reading-lifts-sn-quality#s3&quot;,&quot;decision-reading-lifts-sn-quality#s10&quot;],&quot;s5&quot;:[&quot;decision-reading-lifts-sn-quality#s2&quot;,&quot;decision-reading-lifts-sn-quality#s3&quot;],&quot;s3&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s6&quot;:[&quot;decision-reading-lifts-sn-quality#s1&quot;,&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s7&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s8&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s9&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;]}">
+<meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;decision-reading-lifts-sn-quality#s1&quot;],&quot;s4&quot;:[&quot;decision-reading-lifts-sn-quality#s2&quot;,&quot;decision-reading-lifts-sn-quality#s3&quot;,&quot;decision-reading-lifts-sn-quality#s10&quot;],&quot;s5&quot;:[&quot;decision-reading-lifts-sn-quality#s2&quot;,&quot;decision-reading-lifts-sn-quality#s3&quot;],&quot;s3&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s6&quot;:[&quot;decision-reading-lifts-sn-quality#s1&quot;,&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s7&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s8&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s9&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s1&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;]}">
 <title>Decision Reading Lifts SN Quality | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="8">
+<meta name="plan-version" content="10">
 <meta name="plan-modified" content="2026-12-03">
 </head>
 <body>
@@ -51,10 +51,10 @@
 
 <h2 id="s1">Name detection is measured on a holdout no reader or rule has seen</h2>
 <section data-reckon="section" data-id="s1" data-effort-hours="10.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
-<p>Rounds of rule repair and label correction continue while they raise detection or specificity on the corrected labels. Each round is measured in the three seed rotations. Each round's rule changes are recorded on this plan, and none quotes an evaluated name.</p>
+<p>Rounds of rule repair and label correction continue while they raise detection or specificity on development sets. Each round's rule changes are recorded on this plan, and none quotes an evaluated name. The final holdout is used once: rule rounds stop before it is scored, and any later repair needs a fresh holdout.</p>
 <p><strong>Done when:</strong></p>
 <ul>
-<li>A holdout of 100 live names is drawn at seed 20261206, excluding every name in an earlier hand read. It is read blind by the coordinating session before any reader verdict on it is computed. The reading is committed with the holdout's digest.</li>
+<li>A final holdout of at least 300 live names is drawn, excluding every name read before. Its size is chosen so the recall interval at the expected break rate is no wider than ±0.08.<ul><li>Two independent readers read it blind from records only, before any reader verdict on it is computed: the coordinating session, and a worker that is not an arm. Both readings are committed with the holdout's digest.</li><li>Agreement between them is reported as a count and Cohen's kappa.</li><li>Each disagreement is adjudicated by the coordinating session, with its reason. The adjudicated labels are the reference.</li><li>Decoys measure each reader's stability: 25 names read twice by each reader, with neither reader told which.</li></ul></li>
 <li>The adopted reader, at the latest rules version, is scored on that holdout, with the threshold fixed on the earlier labelled names. The record gives:
 <ul>
 <li>detection of broken names (recall);</li>
@@ -63,14 +63,14 @@
 <li>every disagreement listed with its evidence.</li>
 </ul></li>
 <li>The record states recall and specificity against targets of 0.90 and 0.95. A target missed is recorded as measured, with the disagreements classified as label, rule gap or reader error.</li>
-<li>Negative control: the holdout scored with the threshold fitted on the holdout itself is reported beside it, as the in-sample figure the holdout guards against.</li>
+<li>Negative control: the reader scored against the reference labels shuffled across names has a detection-curve area between 0.40 and 0.60. An area outside that band fails the control, because it shows the scoring leaks.</li>
 </ul>
 
 <h2 id="s2">The catalog is read with the adopted reader, and repair reads from it</h2>
 <section data-reckon="section" data-id="s2" data-effort-hours="6.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
 <p><strong>Done when:</strong></p>
 <ul>
-<li>The existing name-reading stage, which already has its own seat and stamps the rules version on every verdict, is extended. The stage that names-follow-the-rules repair reads from uses the reader and threshold §1 adopted. Its seat is configured in <code>pyproject.toml</code>, and the rules version is stamped on every verdict.</li>
+<li>The stage that names-follow-the-rules repair reads from uses the reader and threshold §1 adopted. Its model is a configured seat, and the rules version is stamped on every verdict.</li>
 <li>Every live name is read once. The record gives counts by rule and by physics domain, and every break with its evidence.</li>
 <li>Spend is recorded against a ceiling of USD 5.</li>
 <li>The stage's tests pass, and <code>tests/standard_names</code> adds no failure against base on <code>all_debug</code>.</li>
@@ -110,7 +110,7 @@
 
 <h2 id="s6">Units agree with the quantity each name states</h2>
 <section data-reckon="section" data-id="s6" data-effort-hours="6.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
-<p>A unit is defective when it is not the SI unit of the quantity that the name and definition state. Examples are a factor carrying <code>m</code>, a magnetization in <code>A.m^-2</code>, a count in <code>count.s^-1</code>, and a flux whose unit has no area. The unit-agreement ruling makes such a name break NR-5. It reaches the rules file at version 3.4 through §1's rounds, so this section waits for §1. The repository already has a deterministic unit audit, which this section extends and measures rather than replaces.</p>
+<p>A unit is defective when it is not the SI unit of the quantity that the name and definition state. Examples are a factor carrying <code>m</code>, a magnetization in <code>A.m^-2</code>, a count in <code>count.s^-1</code>, and a flux whose unit has no area. The lead's 2026-12-03 ruling, recorded on names-follow-the-rules, extends NR-5 so that a name's head quantity agrees with its unit. Rules 3.4 state it, so this section waits for §1's rounds.</p>
 <p><strong>Done when:</strong></p>
 <ul>
 <li>A labelled set of at least 150 name and unit pairs is built from committed labels and a blind hand read, with each label's provenance recorded.</li>
@@ -145,7 +145,7 @@
 <p>The house style is the one the <code>sn-house-style</code> evidence records. The definition's first sentence states the quantity. Specification follows: where, how, and the convention. Phrasing for the same construction is uniform, and the text is free of meta-language.</p>
 <p><strong>Done when:</strong></p>
 <ul>
-<li>The house-style rules are stated in one versioned file that the docs stage and the reader both load. This extends the existing versioned prose policy and its adjudicator rather than adding a second.</li>
+<li>The house-style rules are stated in one versioned file that the docs stage and the reader both load, with no second style policy beside it.</li>
 <li>A labelled set of at least 150 descriptions is read blind for style conformance. A decision reader asked one question with the style rules is measured on it, with recall and specificity out of sample.</li>
 <li>Every live description is read, and the non-conforming ones are counted by style rule.</li>
 <li>Negative control: a conforming description rewritten to open with meta-language ("This quantity represents …") is flagged.</li>
@@ -157,13 +157,13 @@
 
 <h2 id="s11">One measurement harness serves every reader</h2>
 <section data-reckon="section" data-id="s11" data-effort-hours="4.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
-<p>Every reader in this plan is measured the same way: a population, a question, a label set and a control, scored out of sample. Each section supplies only those four things. Today the statistics are re-derived in about 34 evidence scripts, beside the two owners the repository already has.</p><p><strong>Done when:</strong></p><ul><li>One harness takes a population, a question form, a label set with provenance, and a negative control. It reports for every arm:<ul><li>detection-curve area with a bootstrap 95% interval;</li><li>recall and specificity in the three seed rotations, with the threshold fixed on one seed, each with a Wilson interval;</li><li>paired differences between arms, with intervals;</li><li>spend and refusals.</li></ul></li><li>Its intervals come from the repository's existing interval owners, with no second implementation.</li><li>The decision-model bake-off, replayed through the harness from the saved probabilities in <code>decision-model-bakeoff.json</code>, reproduces that record's figures:<ul><li>areas, thresholds, counts and Wilson intervals exactly;</li><li>bootstrap interval bounds within 0.01, since the record stores no bootstrap seed.</li></ul>The harness stores its own bootstrap seed in every record it writes, so its own replays are exact.</li><li>The harness refuses a label set whose provenance names an arm under test, and refuses a question whose text quotes a scored name. A test names each refusal.</li><li>Negative control: a planted label set produced by one of the arms is refused, with the refusal named.</li></ul>
+<p>Every reader in this plan is measured the same way: a population, a question, a label set and a control, scored out of sample. Each section supplies only those four things. Today the statistics are re-derived in about 34 evidence scripts.</p><p>The design review's reuse map names the existing capability each section extends. Node briefs carry that map, and this plan fixes only endpoints.</p><p><strong>Done when:</strong></p><ul><li>One harness takes a population, a question form, a label set with provenance, and a negative control. It reports for every arm:<ul><li>detection-curve area with a bootstrap 95% interval;</li><li>recall and specificity in the three seed rotations, with the threshold fixed on one seed, each with a Wilson interval;</li><li>paired differences between arms, with intervals;</li><li>spend and refusals.</li></ul></li><li>One interval implementation serves the whole repository, with no second one.</li><li>The decision-model bake-off, replayed through the harness from the saved probabilities in <code>decision-model-bakeoff.json</code>, reproduces that record's figures:<ul><li>areas, thresholds, counts and Wilson intervals exactly;</li><li>bootstrap interval bounds within 0.01, since the record stores no bootstrap seed.</li></ul>The harness stores its own bootstrap seed in every record it writes, so its own replays are exact.</li><li>The harness refuses a label set whose provenance names an arm under test, and refuses a question whose text quotes a scored name. A test names each refusal.</li><li>Negative control: a planted label set produced by one of the arms is refused, with the refusal named.</li></ul>
 
 <section data-reckon="followups" id="followups" class="r-followups">
 <h2><span class="sec">§</span> Followups</h2>
 <article class="r-fu" data-id="f-drlq-001" data-status="open" data-capability-version="1.0" data-capability-class="general" data-written-by="reckon-create" data-written-at="2026-12-03" data-recommends-skill="" data-resolved-at="" data-resolved-by="">
     <h4 class="r-fu-title">Measure, adopt and spread the decision reader</h4>
-    <div class="r-fu-body"><p>§1, §3, §6, §7, §8 and §9 build in parallel. §2 follows §1. §4 follows §2 and §3. §5 follows §2.</p></div>
+    <div class="r-fu-body"><p>Build §10 and §11 first. §1 follows §11. §3, §7, §8 and §9 then build in parallel, and §6 follows §1 and §11. §2 follows §1. §5 follows §2 and §3. §4 follows §2, §3 and §10.</p></div>
     <pre class="r-fu-prompt">/reckon-build decision-reading-lifts-sn-quality</pre>
     </article>
 </section>
