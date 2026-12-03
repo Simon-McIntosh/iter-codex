@@ -180,7 +180,7 @@ def select_threshold(labels, probabilities, fixed=None):
         fp = int(flags[labels == 0].sum())
         if fp <= math.floor(0.1 * (labels == 0).sum()):
             choices.append((int(flags[labels == 1].sum()), -fp, threshold))
-    return max(choices)[2] if choices else None
+    return float(max(choices)[2]) if choices else None
 
 
 def detection_curve(labels, probabilities):
