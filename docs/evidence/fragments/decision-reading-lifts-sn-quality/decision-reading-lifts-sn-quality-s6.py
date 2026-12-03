@@ -50,9 +50,16 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-PACKET_PATH = HERE / "decision-reading-lifts-sn-quality-s6-packet.json"
-LABELS_PATH = HERE / "decision-reading-lifts-sn-quality-s6-labels.json"
-RECORD_PATH = HERE / "decision-reading-lifts-sn-quality-s6-measure.json"
+def packet_path(dataset: str) -> Path:
+    return HERE / f"decision-reading-lifts-sn-quality-s6-{dataset}-packet.json"
+
+
+def labels_path(dataset: str) -> Path:
+    return HERE / f"decision-reading-lifts-sn-quality-s6-{dataset}-labels.json"
+
+
+def record_path(dataset: str) -> Path:
+    return HERE / f"decision-reading-lifts-sn-quality-s6-{dataset}-measure.json"
 CENSUS_PATH = HERE / "decision-reading-lifts-sn-quality-s6-census.json"
 SWAP_PATH = HERE / "decision-reading-lifts-sn-quality-s6-negative-control.json"
 SWAP_LOG = HERE / "decision-reading-lifts-sn-quality-s6-negative-control.log"
@@ -85,11 +92,27 @@ def load_population() -> list[dict[str, Any]]:
     return sorted(live, key=lambda row: row["sn_id"])
 
 
-def draw() -> None:
+DEV_SEEDS = SEEDS
+HOLDOUT_SEEDS = (20261216, 20261217, 20261218)
+
+
+def excluded_ids(dataset: str) -> set[str]:
+    """Names already used by the other dataset, so the two never overlap."""
+    other = "holdout" if dataset == "dev" else "dev"
+    path = packet_path(other)
+    if not path.exists():
+        return set()
+    return {item["id"] for item in json.loads(path.read_text())["items"]}
+
+
+def draw(dataset: str = "dev") -> None:
+    PACKET_PATH = packet_path(dataset)
     population = load_population()
+    excluded = excluded_ids(dataset)
+    seeds = DEV_SEEDS if dataset == "dev" else HOLDOUT_SEEDS
     chosen: list[dict[str, Any]] = []
-    seen: set[str] = set()
-    for seed in SEEDS:
+    seen: set[str] = set(excluded)
+    for seed in seeds:
         pool = [row for row in population if row["sn_id"] not in seen]
         rng = random.Random(seed)
         batch = rng.sample(pool, BATCH_SIZE)
@@ -109,15 +132,18 @@ def draw() -> None:
     packet = {
         "population": len(population),
         "snapshot": {"path": str(SNAPSHOT), "sha256": SNAPSHOT_SHA256},
-        "seeds": list(SEEDS),
+        "seeds": list(seeds),
         "batch_size": BATCH_SIZE,
+        "excluded": len(excluded),
         "items": chosen,
     }
     PACKET_PATH.write_text(json.dumps(packet, indent=2) + "\n")
     print(f"wrote {PACKET_PATH} ({len(chosen)} items, {len(population)} population)")
 
 
-def verify_labels() -> dict[str, Any]:
+def verify_labels(dataset: str = "dev") -> dict[str, Any]:
+    PACKET_PATH = packet_path(dataset)
+    LABELS_PATH = labels_path(dataset)
     packet = json.loads(PACKET_PATH.read_text())
     labels = json.loads(LABELS_PATH.read_text())
     items = {item["id"]: item for item in packet["items"]}
@@ -219,13 +245,17 @@ def ask_reader(items: list[dict[str, Any]]) -> tuple[list[bool | None], float, d
     return flags, spend, answers
 
 
-def measure() -> None:
+def measure(dataset: str = "dev") -> None:
     import numpy as np
+
+    PACKET_PATH = packet_path(dataset)
+    LABELS_PATH = labels_path(dataset)
+    RECORD_PATH = record_path(dataset)
 
     from iter_codex.standard_names import reader_measurement as harness
     from iter_codex.standard_names.unit_head_dimension import check_name_unit
 
-    verified = verify_labels()
+    verified = verify_labels(dataset)
     packet = json.loads(PACKET_PATH.read_text())
     labels_doc = json.loads(LABELS_PATH.read_text())
     items = packet["items"]
@@ -300,13 +330,14 @@ def measure() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("phase", choices=("draw", "labels", "measure"))
+    parser.add_argument("--dataset", choices=("dev", "holdout"), default="dev")
     args = parser.parse_args()
     if args.phase == "draw":
-        draw()
+        draw(args.dataset)
     elif args.phase == "labels":
-        print(json.dumps(verify_labels(), indent=1))
+        print(json.dumps(verify_labels(args.dataset), indent=1))
     else:
-        measure()
+        measure(args.dataset)
 
 
 if __name__ == "__main__":
