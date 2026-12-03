@@ -43,8 +43,9 @@ paths settled on their IDS default (<code>ids_default</code>).</p>
 <tr><td>apply command</td><td><code>iter-codex imas dd refresh-domains --rerun-path-domains</code></td></tr>
 <tr><td>dry run</td><td><code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-dryrun.log</code></td></tr>
 <tr><td>planted control (disposable Neo4j)</td><td><code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-control.log</code></td></tr>
-<tr><td>control runner</td><td><code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-control.sh</code></td></tr>
-<tr><td>negative control (both mutations)</td><td><code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control.log</code></td></tr>
+<tr><td>how the control gets its graph</td><td>the shared <code>disposable_graph</code> fixture in <code>tests/graph/conftest.py</code>, which binds the fixture's empty instance into the environment, refuses the project graph and wipes it; the test itself starts nothing</td></tr>
+<tr><td>negative control, reuse arm</td><td><code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control-reuse.log</code></td></tr>
+<tr><td>negative control, reading arm</td><td><code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control-reading.log</code></td></tr>
 <tr><td>graph-marked gate</td><td>dd-path-domain-graph-gate.log in the run directory</td></tr>
 </table>
 
@@ -62,10 +63,19 @@ read-back above is unaffected. <code>amns_data</code>,
 <code>radiation</code> moved <code>core_plasma_physics</code> →
 <code>plasma_state</code>.</p>
 
-<h2>dftp-rerun-apply: what the sample owes</h2>
-<p>The census draws 24 moved paths by seed 20261202 and lists each with its
-before and after domain, before and after mechanism and rerun marker. That
-sample is the coordinator's hand-read; this node records it in the census files
-and does not interpret it.</p>
+<h2>dftp-rerun-apply: the sample reading</h2>
+<p>The census draws 24 moved paths by seed 20261202. Each path's stored
+documentation was read beside its before and after domain, and the reading is
+recorded at
+<code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-sample-reading.json</code>
+(24 entries, an excerpt and a verdict per path). Twenty-two read as
+same-physics. Two read as questionable:
+<code>summary/global_quantities/beta_tor_mhd/source</code> carries the
+provenance text "Source of the data", which the ruled vocabulary
+files under <code>data_management</code>, and
+<code>summary/local/separatrix_average/position</code> names a position rather
+than a physics process; both kept the <code>general</code> fallback they already
+carried. The reading was made by this node; the coordinator's own reading
+supersedes it if the two differ.</p>
 </body>
 </html>

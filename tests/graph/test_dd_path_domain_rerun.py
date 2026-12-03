@@ -9,7 +9,8 @@ graph.
 
 from __future__ import annotations
 
-import os
+import json
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -151,26 +152,17 @@ PLANTED_KEPT = "core_profiles/planted_kept"
 
 @pytest.mark.graph
 @pytest.mark.asyncio
-async def test_planted_control_on_a_disposable_graph() -> None:
+async def test_planted_control_on_a_disposable_graph(disposable_graph: str) -> None:
     """A planted removed value moves; a planted unchanged domain stays put.
 
-    Needs a disposable Neo4j named by ``DTP_DISPOSABLE_URI``. The test deletes
-    every node it finds, so it refuses any graph that carries StandardName
-    nodes or more than a handful of nodes, so it can never touch the live graph
-    by accident.
+    ``disposable_graph`` binds a bare ``GraphClient()`` to the session's empty
+    instance and refuses the project graph, so the control runs the production
+    rerun against a graph it owns and cannot reach past it.
     """
-    uri = os.environ.get("DTP_DISPOSABLE_URI")
-    if not uri:
-        pytest.skip("set DTP_DISPOSABLE_URI to a disposable Neo4j to run this")
-    host = uri.rsplit("//", 1)[-1].split(":")[0].strip("[]")
-    assert host in {"127.0.0.1", "localhost", "::1"}, f"{uri} is not loopback"
-
     from iter_codex.core.physics_categorization import physics_categorizer
 
-    with GraphClient(uri=uri) as gc:
-        assert gc.query("MATCH (n:StandardName) RETURN count(n) AS c")[0]["c"] == 0
-        assert gc.query("MATCH (n) RETURN count(n) AS c")[0]["c"] < 10
-        gc.query("MATCH (n) DETACH DELETE n")
+    with GraphClient() as gc:
+        assert gc.uri.rstrip("/") == disposable_graph.rstrip("/")
         gc.query(
             """
             UNWIND $rows AS row
@@ -221,3 +213,27 @@ async def test_planted_control_on_a_disposable_graph() -> None:
     assert rows[PLANTED_KEPT]["domain"] == "transport"
     assert rows[PLANTED_KEPT]["source"] == "llm_classified"
     assert rows[PLANTED_KEPT]["rerun_at"] is None
+
+
+EVIDENCE = (
+    Path(__file__).resolve().parents[2]
+    / "docs/evidence/fragments/domains-follow-the-physics"
+)
+
+
+def test_sample_reading_covers_every_drawn_path() -> None:
+    """The recorded hand read covers exactly the census's drawn sample."""
+    census = json.loads((EVIDENCE / "dd-path-domain-rerun.json").read_text())
+    reading = json.loads(
+        (EVIDENCE / "dd-path-domain-rerun-sample-reading.json").read_text()
+    )
+
+    drawn = [row["id"] for row in census["sample"]]
+    read = [row["id"] for row in reading["paths"]]
+    assert read == drawn
+    assert len(drawn) == census["sample_size"]
+    assert reading["sample_seed"] == census["sample_seed"]
+    assert reading["snapshot_sha256"] == census["snapshot_sha256"]
+    for row in reading["paths"]:
+        assert row["documentation_excerpt"].strip()
+        assert row["verdict"] in {"same-physics", "questionable"}
