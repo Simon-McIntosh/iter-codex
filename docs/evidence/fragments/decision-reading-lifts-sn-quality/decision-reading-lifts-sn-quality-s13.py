@@ -1100,9 +1100,14 @@ def read_gate_log(path: Path | None) -> dict[str, str] | None:
         ),
         "",
     )
+    summary_line = next(
+        (line.strip() for line in reversed(text.splitlines()) if " passed" in line),
+        "",
+    )
     if not codes:
         return {"revision": revision, "summary": "no exit code recorded"}
-    return {"revision": revision, "summary": f"exit {codes[-1]}"}
+    summary = f"{summary_line}; exit {codes[-1]}" if summary_line else f"exit {codes[-1]}"
+    return {"revision": revision, "summary": summary}
 
 
 def conforming_documents(
