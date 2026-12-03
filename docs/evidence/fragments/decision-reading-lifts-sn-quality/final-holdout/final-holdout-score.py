@@ -34,6 +34,7 @@ import argparse
 import asyncio
 import json
 import math
+import os
 import sys
 from datetime import UTC, datetime
 from html import escape
@@ -83,7 +84,156 @@ CLASSES = ("label_error", "rule_gap", "reader_error")
 #: Every disagreement of the adopted reader against the reference label, with
 #: its one-line classification. Filled from the first scoring pass and then
 #: re-scored from the cached holdout probabilities, which are never re-read.
-CLASSIFICATIONS: dict[str, dict[str, str]] = {}
+CLASSIFICATIONS: dict[str, dict[str, str]] = {
+    "first_local_tangential_width_of_hard_xray_detector": {
+        "class": "reader_error",
+        "why": "NR-1 names an aperture as a part; the width is the detector aperture's, not the detector's.",
+    },
+    "volume_integrated_toroidal_fast_electron_torque_density_due_to_collisions": {
+        "class": "reader_error",
+        "why": "The volume_integrated prefix states the integration and N.m is the integral of a torque density, so NR-5 is not contradicted.",
+    },
+    "radial_current_density": {
+        "class": "reader_error",
+        "why": "NR-1: the generating mechanism changes the number and belongs in the name; the bare component omits due_to_parallel_viscosity.",
+    },
+    "second_local_tangential_coordinate_of_hard_xray_detector": {
+        "class": "reader_error",
+        "why": "NR-1 names an outline-vertex coordinate a reference point of a part, not the detector's.",
+    },
+    "derivative_of_pedestal_electron_pressure_with_respect_to_normalized_poloidal_flux_coordinate": {
+        "class": "reader_error",
+        "why": "NR-2 leaves the pedestal evaluation context to the definition, and nothing in the name contradicts it.",
+    },
+    "minimum_force_of_poloidal_field_coil": {
+        "class": "rule_gap",
+        "why": "NR-3 bounds only throughput ratings; no rule states that a force bound must name the word limit.",
+    },
+    "toroidal_magnetization_of_ferritic_element": {
+        "class": "reader_error",
+        "why": "NR-5: magnetization is A.m^-1 and the given unit A.m^-2 contradicts the head quantity.",
+    },
+    "krypton_prefill_equivalent_electron_count": {
+        "class": "reader_error",
+        "why": "The name carries equivalent_electron, the form the incumbent accumulated_tritium_prefill_count ruling requires.",
+    },
+    "first_local_tangential_coordinate_of_bragg_crystal": {
+        "class": "reader_error",
+        "why": "NR-1 names an outline-vertex coordinate a reference point of a part, not the crystal's.",
+    },
+    "binormal_coordinate_of_correction_coil": {
+        "class": "reader_error",
+        "why": "NR-1: the coordinate belongs to a conductor cross-section vertex, which the part rule names as a conductor element.",
+    },
+    "area_of_flux_loop": {
+        "class": "reader_error",
+        "why": "NR-1: effective area (flux over mean field) is a different number from the geometric area, and effective is omitted.",
+    },
+    "resistance_of_toroidal_field_coil": {
+        "class": "reader_error",
+        "why": "The definition's conductor is the coil's own winding, so the part rule's one-conductor-element case does not apply.",
+    },
+    "toroidal_counter_passing_current_density": {
+        "class": "reader_error",
+        "why": "NR-1: counter_passing must qualify a named population noun, not the bare current density.",
+    },
+    "width_of_wave_beam": {
+        "class": "rule_gap",
+        "why": "No rule fixes width as the full extent rather than one semi-axis of the cross-section.",
+    },
+    "second_local_tangential_coordinate_of_diagnostic_aperture": {
+        "class": "reader_error",
+        "why": "NR-1 names an outline-vertex coordinate a reference point of a part, not the aperture's.",
+    },
+    "flux_due_to_radiation": {
+        "class": "reader_error",
+        "why": "The rule that a flux states what it carries is not met; the carried energy is omitted.",
+    },
+    "derivative_of_electron_temperature_at_pedestal_top_with_respect_to_normalized_poloidal_flux_coordinate": {
+        "class": "reader_error",
+        "why": "NR-2 leaves the pedestal evaluation context to the definition, and nothing in the name contradicts it.",
+    },
+    "neutral_beam_charge_number": {
+        "class": "reader_error",
+        "why": "NR-1: the quantity is the parent ion's pre-neutralization charge number, which the name attributes to the neutral beam.",
+    },
+    "forward_wave_phase_of_ion_cyclotron_heating_antenna": {
+        "class": "reader_error",
+        "why": "NR-1 part rule: the phase is one module's, an element part, not the antenna's.",
+    },
+    "beam_power_normalized_of_beamlet_group": {
+        "class": "reader_error",
+        "why": "NR-1 part rule: the fraction belongs to one beamlet, an element of the group.",
+    },
+    "launched_power_per_toroidal_and_poloidal_mode_number_of_lower_hybrid_antenna": {
+        "class": "reader_error",
+        "why": "NR-5: the definition resolves power per refractive-index interval, not per mode number.",
+    },
+    "line_integrated_neutral_beam_radiance_at_spectral_line": {
+        "class": "reader_error",
+        "why": "NR-2 leaves the Stark-component specification to the definition, and the name does not contradict it.",
+    },
+    "electron_decay_length_over_scrape_off_layer": {
+        "class": "reader_error",
+        "why": "The decay-length ruling requires naming the quantity that decays, and density is omitted.",
+    },
+    "vertical_coordinate_of_flux_loop": {
+        "class": "reader_error",
+        "why": "NR-1: the coordinate is of one associated position point, a reference-point part, not of the loop.",
+    },
+    "vertical_non_axisymmetric_magnetic_field": {
+        "class": "reader_error",
+        "why": "NR-1: the definition's external-coil vacuum error field is a different number from the total field the name can denote.",
+    },
+    "electron_power_at_outer_divertor_target": {
+        "class": "reader_error",
+        "why": "NR-2 leaves the wetted-surface integration to the definition.",
+    },
+    "distance_at_pellet_path": {
+        "class": "rule_gap",
+        "why": "No rule settles whether distance along a path is cumulative from its first point or a plain separation.",
+    },
+    "first_local_tangential_width_of_optical_element": {
+        "class": "reader_error",
+        "why": "NR-1 part rule: the width is the opening's clear aperture, a part, not the element's.",
+    },
+    "radial_separatrix_distance_at_outboard_midplane": {
+        "class": "reader_error",
+        "why": "NR-2 leaves the flux-surface mapping and the sign convention to the definition.",
+    },
+    "radial_distance_of_lower_hybrid_antenna": {
+        "class": "reader_error",
+        "why": "NR-1: the distance is from the antenna mouth, an aperture part, and is not the antenna's own length.",
+    },
+    "coulomb_logarithm_at_pedestal_top": {
+        "class": "reader_error",
+        "why": "The Coulomb logarithm is a settled term agreeing with its definition; no rule requires the mechanisms in the name.",
+    },
+    "first_local_tangential_coordinate_of_hard_xray_detector": {
+        "class": "reader_error",
+        "why": "NR-1 names an outline-vertex coordinate a reference point of a part, not the detector's.",
+    },
+    "derivative_of_electron_pressure_at_pedestal_top_with_respect_to_normalized_poloidal_flux_coordinate": {
+        "class": "reader_error",
+        "why": "NR-2 leaves the pedestal evaluation context to the definition, and nothing in the name contradicts it.",
+    },
+    "temperature_of_coil_conductor": {
+        "class": "reader_error",
+        "why": "The conductor is the coil's own material, and the definition's characteristic coordinate does not contradict the name.",
+    },
+    "neutral_power_at_wall": {
+        "class": "reader_error",
+        "why": "The name states the carrier (neutral particles) and the locus; no rule requires a different head.",
+    },
+    "neutral_species_center_of_mass_velocity": {
+        "class": "reader_error",
+        "why": "NR-1: the definition is the whole plasma's centre-of-mass velocity, a different number from the neutral species'.",
+    },
+    "toroidal_deuterium_tritium_velocity_at_internal_transport_barrier": {
+        "class": "reader_error",
+        "why": "The fuel-mix ruling requires the ion class: deuterium_tritium_ion_velocity.",
+    },
+}
 
 S1 = run_path(str(FRAGMENTS.parent / "decision-reading-lifts-sn-quality-s1.py"))
 wilson = S1["wilson"]
@@ -246,7 +396,7 @@ async def _batch(
 
 
 def holdout_probabilities(
-    state_dir: Path, question: dict[str, Any], names: list[str]
+    state_dir: Path, question: dict[str, Any], names: list[str], offline: bool = False
 ) -> tuple[dict[str, Any], float, dict[str, Any]]:
     """Read the holdout once per arm, caching before anything downstream runs."""
     cache_path = state_dir / "holdout-probabilities.json"
@@ -273,6 +423,10 @@ def holdout_probabilities(
             values = [None] * len(names)
             spent = 0.0
         pending = [index for index, value in enumerate(values) if value is None]
+        if pending and offline:
+            raise ValueError(
+                f"offline_cache_miss:{model}:{len(pending)} names would be read"
+            )
         if pending:
             fresh, batch_spend = asyncio.run(
                 _batch(records, [names[index] for index in pending], question, model)
@@ -455,6 +609,14 @@ def build_report(
             ],
         }
     adopted = arms[PRIMARY]["scored"]["reference"]
+    listed = {row["name"] for row in adopted["disagreements"]}
+    unused = sorted(set(CLASSIFICATIONS) - listed)
+    if unused:
+        raise ValueError(f"classification_not_a_disagreement:{unused}")
+    adopted["classification_counts"] = {
+        name: sum(row["classification"] == name for row in adopted["disagreements"])
+        for name in CLASSES
+    }
     control = shuffled_area(
         label_sets["reference"][0],
         [float(value) for value in cache[PRIMARY]["probabilities"]],
@@ -693,6 +855,9 @@ def check(report: dict[str, Any]) -> list[str]:
         for row in rows:
             if not row.get("definition"):
                 failures.append(f"disagreement_definition:{row['name']}")
+        counts = adopted.get("classification_counts") or {}
+        if set(counts) != set(CLASSES) or sum(counts.values()) != len(rows):
+            failures.append("adopted_classification_counts")
     restated = report.get("agreement", {}).get("restatement", {})
     if (restated.get("agree"), restated.get("of")) != (272, 300):
         failures.append("agreement_restated")
@@ -840,8 +1005,14 @@ def render_html(report: dict[str, Any]) -> str:
     lines.append("<h2>Every miss and false alarm of the adopted reader</h2>")
     rows = report["adopted"]["disagreements"]
     lines.append(
-        f"<p>The adopted reader against the reference labels: {len(rows)} disagreements, "
-        "each classified as a label error, a rule gap or a reader error.</p>"
+        f"<p>The adopted reader against the reference labels: {len(rows)} "
+        f"disagreements ({sum(row['kind'] == 'missed_break' for row in rows)} misses, "
+        f"{sum(row['kind'] == 'false_alarm' for row in rows)} false alarms), each "
+        f"classified as a label error, a rule gap or a reader error: "
+        f"{report['adopted']['classification_counts']['label_error']} label errors, "
+        f"{report['adopted']['classification_counts']['rule_gap']} rule gaps, "
+        f"{report['adopted']['classification_counts']['reader_error']} reader "
+        "errors.</p>"
     )
     if rows:
         lines.append(
@@ -916,7 +1087,7 @@ def record_thresholds(state_dir: Path, thresholds: dict[str, Any]) -> dict[str, 
     return record
 
 
-def score(state_dir: Path) -> int:
+def score(state_dir: Path, offline: bool = False) -> int:
     from dotenv import load_dotenv
 
     load_dotenv(ROOT / ".env")
@@ -928,7 +1099,9 @@ def score(state_dir: Path) -> int:
     names = [row["name"] for row in packet]
     text = rules_text()
     question = question_for(text)
-    cache, spend, cache_record = holdout_probabilities(state_dir, question, names)
+    cache, spend, cache_record = holdout_probabilities(
+        state_dir, question, names, offline=offline
+    )
     report = build_report(
         packet,
         reference_labels(),
@@ -989,11 +1162,12 @@ def main() -> int:
     parser.add_argument("--state-dir", type=Path, required=False)
     parser.add_argument("--report", type=Path, default=REPORT)
     parser.add_argument("--log", type=Path, default=None)
+    parser.add_argument("--offline", action="store_true")
     args = parser.parse_args()
     if args.command == "score":
         if args.state_dir is None:
             parser.error("score needs --state-dir")
-        return score(args.state_dir)
+        return score(args.state_dir, offline=args.offline)
     report = json.loads(args.report.read_text(encoding="utf-8"))
     if args.command == "check":
         failures = check(report)
@@ -1010,9 +1184,12 @@ def main() -> int:
     )
     failures = check(planted)
     lines = [
+        "# command: python final-holdout-score.py negative-control "
+        f"--report {args.report} --log {args.log}",
+        f"# revision: {os.environ.get('FH_REVISION', 'unknown')}",
+        f"# tree: {Path.cwd()}",
         f"# planted report: {args.report}",
         f"# planted negative_control.observed.value={PLANTED_SHUFFLE_AUC}",
-        "# command: python final-holdout-score.py negative-control",
     ]
     for failure in failures:
         print(f"CHECK FAILED {failure}")
