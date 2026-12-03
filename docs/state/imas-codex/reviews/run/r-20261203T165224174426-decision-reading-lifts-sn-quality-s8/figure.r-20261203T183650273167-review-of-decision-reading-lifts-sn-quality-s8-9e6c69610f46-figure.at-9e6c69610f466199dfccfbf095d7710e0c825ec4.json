@@ -1,0 +1,44 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T18:48:35.945Z",
+  "dispatched_at": "2026-12-03T18:39:18Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8-figure.py",
+      "line": 64,
+      "severity": "non-blocking",
+      "summary": "The value label is emitted only when the count is nonzero ('if count:'), so the left panel draws no bar and prints no number for the 22 of 29 domains whose dangling count is zero. A reader of the picture alone cannot tell a measured zero from a domain the measure did not cover; the zeroness is recoverable only from the fragment's table. Printing '0' at the axis for a measured zero would make the picture self-contained."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8-figure.py",
+      "line": 72,
+      "severity": "non-blocking",
+      "summary": "The value labels are drawn in the bar colour ('color=colour'), so the green labels are #2e8b57 on white at 4.25:1, just below the 4.5:1 threshold for small text. At 11 pt they are the smallest text in the figure and therefore the text most in need of the contrast margin; neutral dark grey would clear it without losing the green/blue panel cue."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8-figure.py",
+      "line": 75,
+      "severity": "non-blocking",
+      "summary": "The right panel's x-axis is linear to a computed xlim of about 3,839, so 21 of its 29 bars are shorter than a tenth of the axis width and the smallest (6, 7, 19) render as slivers of one or two pixels. The bar-length channel cannot be compared visually for the lower two thirds of the ranked list; the printed values carry the comparison there, so no information is lost, but a log or square-root scale would let the shape of the distribution speak."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T183650273167-review-of-decision-reading-lifts-sn-quality-s8-9e6c69610f46-figure",
+  "reviewed_base_sha": "de94df8eb88d467d62be3c24ecdb6f7293c91eff",
+  "reviewed_head_sha": "9e6c69610f466199dfccfbf095d7710e0c825ec4",
+  "reviewed_run_id": "r-20261203T165224174426-decision-reading-lifts-sn-quality-s8",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass - measured against white from the rendered pixels: category and tick text 7.9:1, the blue value labels 4.9:1, the bottom term-definition note 9.7:1. The green value labels render at 4.25:1, just under the 4.5:1 small-text threshold; recorded as a non-blocking finding.",
+    "data_ink": "pass - solid single-hue bars (green #2e8b57 left, blue #2878a5 right) with no gradients, no fills and no shading; the ink is the data.",
+    "decoration": "pass - top and right spines removed, no gridlines or background, no title competing with the caption; the only non-data text is the one-line term definition beneath the axes.",
+    "label_collision": "pass - no label is clipped, overlapping another label, or over the data. The longest category label ('mechanical_measurement_diagnostics') clears the left image edge by about 14 px and the bottom term-definition note sits inside the canvas with its descenders about 5 px above the bottom edge; the two panels share y without labels in the gutter.",
+    "legibility": "pass - rendered PNG (1399x1100) read directly: 29 domain rows, every bar carries its count and both panels are separately x-labelled ('dangling links', 'prose mentions not linked'). Category text is 11 pt and axis labels 13 pt, the floor the style allows for a figure this dense; it reads at a glance at page width.",
+    "table_form": "pass - the image is a ranked horizontal-bar comparison of per-domain magnitudes, not a table transcribed into ink; the fragment's five-column per-domain table still carries the columns a chart cannot (live documents, documents with a mention)."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:49:39.058043+00:00",
+  "total": null
+}
