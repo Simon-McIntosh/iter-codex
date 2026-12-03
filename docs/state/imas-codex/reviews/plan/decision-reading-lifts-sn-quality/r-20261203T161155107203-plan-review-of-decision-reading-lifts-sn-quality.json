@@ -1,0 +1,67 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T16:16:49.802Z",
+  "dispatched_at": "2026-12-03T16:12:41Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:156",
+      "id": "done_when-1",
+      "reason": "the node could deliver an empty or partial inventory and pass its named gate, so the ranking \u00a74 depends on would rest on an unverified table.",
+      "text": "s10's gate is `reckon audit-doc`, which returns non-zero only on render-contract errors (relative `<img src>`, literal markdown, missing required meta; `reckon/doccheck.py::run` returns `1 if any_error`), so a document that omits all three required tables, or lists only a subset of judgment points, passes it; \"every committed labelled set\" and \"every standard-names judgment point\" are completeness claims with no measure, and the negative control exercises that same single error class rather than the inventory's content",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:160",
+      "id": "wiring-1",
+      "reason": "s11 can be dispatched now but cannot satisfy its gate until that external run lands, and the DAG gives admission nothing to hold it on, so the node blocks mid-flight instead of queuing.",
+      "text": "s11's gate replays \"Round two's name reading \u2026 from its saved probabilities\", but `docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.json` does not exist at this revision (only `briefs/name-reading-round-two.md` is committed; :45 says the record is under review and lands with that run), and s11 declares no `plan-section-depends-on` entry for it",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:160",
+      "id": "done_when-2",
+      "reason": "a node chasing exact interval equality either reports a false failure or fabricates the match; the gate should demand exactness for the point estimates and Wilson intervals and agreement within Monte-Carlo error for the bootstrap, or require the record to carry its seed.",
+      "text": "\"reproduces that record's figures exactly\" cannot be satisfied for the bootstrap interval: the committed predecessor record (`decision-model-bakeoff.json`) stores `auc.replicates: 2000` and `auc.resampling` but no bootstrap seed, so any independent re-run draws a different interval",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "50fc83f13f8ed2145e0d696c484259dacebc1069",
+  "plan_fingerprint": "be79052f58f04a81e5eec765a2acd70d1debb5c2e4056bfc2a7faffbed1b7356",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 3,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261203T161155107203-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "428c93c3d9361cf4156c7bdca739eaed404914f4",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `docs/research/` exists; the evidence fragments cited at :36\u201341 resolve except `name-reading-round-two.json`, which the plan itself declares under review at :45 (an earlier finding already answered), and s11's use of that record is reported under wiring.",
+    "done_when": "a finding \u2014 s10's `reckon audit-doc` gate cannot fail on the inventory's content, and s11's \"reproduces that record's figures exactly\" is undefined for a bootstrap interval.",
+    "evidence_paths": "pass \u2014 s10's record lands at a committed `docs/research/` path and neither section places evidence in a session scratchpad or node-local temporary directory.",
+    "naming": "pass \u2014 neither section carries a plan label, stage name, ticket number or version tag into a symbol or comment.",
+    "reasoning": "pass \u2014 s10's ranked-inventory endpoint is well-posed, and s11's premise matches the repository (bootstrap and Wilson interval code exists in `iter_codex/standard_names/benchmark.py`); the s11 input gap is recorded under wiring.",
+    "single_goal": "pass \u2014 s10 names one deliverable (a ranked inventory document) and s11 names one (a single measurement harness with its acceptance criteria).",
+    "wiring": "a finding \u2014 s11 declares no depends-on for the round-two record its replay gate consumes."
+  },
+  "section_digests": {
+    "_document": "73465e7d365bd83d43e82faba7730309a1b59f19f3ac1d02ab83b843ed12a197",
+    "s1": "a33fb2137456f35e63afb0e65b17095315c4c21a08f3c247092836373998873a",
+    "s10": "7aa40d1eceeca4a04f12d4f3e142d4d58687025176bb242136abfec688766399",
+    "s11": "cac1ec9bfe14459ddb8e46c94a60362a2431fd2808f6d5ff26985664eff5f896",
+    "s2": "687a8fbbd5be2f8cd2709161cb06ddaaf1fca29160a8d31e3ee6db2e2816a6d7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "79da2118bb46c12860d5dfe0c6bda77584b186dfeeb5c65ba31c51a52c0eeb14",
+    "s7": "bfaa6a2f9c51ccaeef348fa06a59055bafb9eef76903f0d4bf23880d4746aaf2",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "d450dbf96c250ee56928aa148f807252c219f305f9193c6bd433754653539938"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T16:17:55.262229+00:00",
+  "total": null
+}
