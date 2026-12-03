@@ -1,0 +1,81 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 2,
+  "call_sites": [
+    "iter_codex/standard_names/graph_store/graph_doc_links.py:resolve_doc_links",
+    "iter_codex/standard_names/loop.py:2958"
+  ],
+  "completed_at": "2026-12-03T18:50:09.328Z",
+  "dispatched_at": "2026-12-03T18:36:46Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8.py",
+      "line": "95",
+      "severity": "blocking",
+      "text": "blocking: the iteration reads find_name_mentions over row[\"documentation\"] only, so the description field selected at line 53 is never measured even though the done_when names \"each live description\" and the committed fragment at decision-reading-lifts-sn-quality-s8.html asserts the measure covers \"documentation text and in descriptions alike\"."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T165224174426-decision-reading-lifts-sn-quality-s8/manifest.md",
+      "line": "15",
+      "severity": "blocking",
+      "text": "blocking: the landing line quotes recall 0.493 (95% CI 0.427-0.560), a figure absent from the committed record and inconsistent with its own tp=98/fn=115, which give 0.460 (95% CI 0.394-0.527), so promotion would put an unsupported number on the plan."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T165224174426-decision-reading-lifts-sn-quality-s8/manifest.md",
+      "line": "15",
+      "severity": "blocking",
+      "text": "blocking: the landing line states \"all 36 rewritten to a refined successor\", but the same manifest's evidence_inputs says \"the rewrites were not applied to the catalogue by this node (read-only measurement)\", so the landed record claims a catalogue change the run did not make."
+    },
+    {
+      "file": "iter_codex/standard_names/graph_store/graph_doc_links.py",
+      "line": "436",
+      "severity": "non-blocking",
+      "text": "non-blocking: resolve_doc_links runs _LIVE_TARGETS_QUERY a second time to build valid_targets after find_dangling_doc_links already queried it at line 380, doubling a whole-catalog read on every maintenance pass."
+    },
+    {
+      "file": "iter_codex/standard_names/doc_links.py",
+      "line": "118",
+      "severity": "non-blocking",
+      "text": "non-blocking: 14 of the 16 changed paths, including this new production function and both test files, lie outside the two declared write paths, so the fence as recorded and the work as delivered do not describe the same scope."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 2 production call site(s)",
+    "diff": "Read all seven commits from de94df8eb88d467d62be3c24ecdb6f7293c91eff to 9e6c69610f466199dfccfbf095d7710e0c825ec4 commit by commit; the source commits extract the read-only half of resolve_doc_links into find_dangling_doc_links and add find_name_mentions, with focused tests, a blind packet and labels, logs, a record and a per-domain figure.",
+    "done_when": "The done_when requires every name: link resolved by the existing resolver with dangling links counted and listed, each live description read for unlinked mentions, recall and precision on at least 100 blind-labelled descriptions, per-domain counts, and two negative controls; the measure log records 16 passing gate tests, 36 dangling occurrences over 25 targets all resolvable, 2,423 documentation texts with 10,972 unlinked mentions, 100 scored texts, 30 per-domain rows and both controls PASS, but the measurement reads only the documentation field and never the description field (decision-reading-lifts-sn-quality-s8.py:95).",
+    "goal": "The node goal is that descriptions link the names they mention and every link resolves; the landed change adds find_dangling_doc_links (iter_codex/standard_names/graph_store/graph_doc_links.py:355) and find_name_mentions (iter_codex/standard_names/doc_links.py:118), and the measurement record reports 36 dangling occurrences over 25 retired targets plus the decision reader's recall and precision, which is that goal.",
+    "manifest": "Read in full; it records the seven commits, the focused test gate (16 passed, EXIT=0), the red log (3 failed, EXIT=1) and the measurement, but its landing line quotes recall 0.493 with 95% CI 0.427-0.560 while the same manifest's checkpoint, the committed record and the measure log all report 0.460 with 95% CI 0.394-0.527 over 98 true positives and 115 misses.",
+    "write_paths": "The reviewed run's live pointer declares only docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8.html and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8, while the 16-path diff adds source, tests, packet, labels, logs, a measurement script and the figure SVG, so 14 of 16 changed paths lie outside the declared scope."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_doc_links.py:58 and tests/standard_names/test_dangling_doc_links.py:53 redden when the matcher or the liveness predicate is stubbed out, as the red log shows, but no test guards resolve_doc_links' new delegation or the reader measurement.",
+    "evidence": "The measure log ends with \"measure: 100 descriptions scored, 0 failed, negative control PASS\" and records the per-domain splits, but the landing line's recall figure contradicts the cited run and the description population is not measured.",
+    "fit": "The additions follow their modules' idiom with mechanism names (NameMention, find_name_mentions, DanglingDocLink, find_dangling_doc_links) and private query constants at graph_doc_links.py:331-347 above resolve_doc_links.",
+    "goal_fidelity": "The landed change measures dangling links through the resolver's own predicate and measures prose mentions through a new matcher, but decision-reading-lifts-sn-quality-s8.py:95 reads only row[\"documentation\"] while the done_when names descriptions.",
+    "reuse": "find_dangling_doc_links extracts the resolver's own liveness and successor queries into one shared predicate at graph_doc_links.py:355, and find_name_mentions reuses doc_links.py's _masked_spans and _inside_any_span rather than re-implementing them; no other mention detector was found under iter_codex/standard_names.",
+    "scope_discipline": "The diff changes iter_codex/standard_names/doc_links.py:118 and iter_codex/standard_names/graph_store/graph_doc_links.py:355 plus tests outside the two declared write paths, though the section's goal implies them."
+  },
+  "model": "deepseek-v4.1-flash",
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The node goal is that descriptions link the names they mention and every link resolves; the landed change adds find_dangling_doc_links (iter_codex/standard_names/graph_store/graph_doc_links.py:355) and find_name_mentions (iter_codex/standard_names/doc_links.py:118), and the measurement record reports 36 dangling occurrences over 25 retired targets plus the decision reader's recall and precision, which is that goal.\nVERDICT done_when: The done_when requires every name: link resolved by the existing resolver with dangling links counted and listed, each live description read for unlinked mentions, recall and precision on at least 100 blind-labelled descriptions, per-domain counts, and two negative controls; the measure log records 16 passing gate tests, 36 dangling occurrences over 25 targets all resolvable, 2,423 documentation texts with 10,972 unlinked mentions, 100 scored texts, 30 per-domain rows and both controls PASS, but the measurement reads only the documentation field and never the description field (decision-reading-lifts-sn-quality-s8.py:95).\nVERDICT write_paths: The reviewed run's live pointer declares only docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8.html and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8, while the 16-path diff adds source, tests, packet, labels, logs, a measurement script and the figure SVG, so 14 of 16 changed paths lie outside the declared scope.\nVERDICT manifest: Read in full; it records the seven commits, the focused test gate (16 passed, EXIT=0), the red log (3 failed, EXIT=1) and the measurement, but its landing line quotes recall 0.493 with 95% CI 0.427-0.560 while the same manifest's checkpoint, the committed record and the measure log all report 0.460 with 95% CI 0.394-0.527 over 98 true positives and 115 misses.\nVERDICT diff: Read all seven commits from de94df8eb88d467d62be3c24ecdb6f7293c91eff to 9e6c69610f466199dfccfbf095d7710e0c825ec4 commit by commit; the source commits extract the read-only half of resolve_doc_links into find_dangling_doc_links and add find_name_mentions, with focused tests, a blind packet and labels, logs, a record and a per-domain figure.\nCALL_SITES: iter_codex/standard_names/graph_store/graph_doc_links.py:resolve_doc_links, iter_codex/standard_names/loop.py:2958\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: The landed change measures dangling links through the resolver's own predicate and measures prose mentions through a new matcher, but decision-reading-lifts-sn-quality-s8.py:95 reads only row[\"documentation\"] while the done_when names descriptions.\nSCORE evidence: 13\nJUSTIFICATION evidence: The measure log ends with \"measure: 100 descriptions scored, 0 failed, negative control PASS\" and records the per-domain splits, but the landing line's recall figure contradicts the cited run and the description population is not measured.\nSCORE scope_discipline: 11\nJUSTIFICATION scope_discipline: The diff changes iter_codex/standard_names/doc_links.py:118 and iter_codex/standard_names/graph_store/graph_doc_links.py:355 plus tests outside the two declared write paths, though the section's goal implies them.\nSCORE durability: 16\nJUSTIFICATION durability: tests/standard_names/test_doc_links.py:58 and tests/standard_names/test_dangling_doc_links.py:53 redden when the matcher or the liveness predicate is stubbed out, as the red log shows, but no test guards resolve_doc_links' new delegation or the reader measurement.\nSCORE fit: 17\nJUSTIFICATION fit: The additions follow their modules' idiom with mechanism names (NameMention, find_name_mentions, DanglingDocLink, find_dangling_doc_links) and private query constants at graph_doc_links.py:331-347 above resolve_doc_links.\nSCORE reuse: 18\nJUSTIFICATION reuse: find_dangling_doc_links extracts the resolver's own liveness and successor queries into one shared predicate at graph_doc_links.py:355, and find_name_mentions reuses doc_links.py's _masked_spans and _inside_any_span rather than re-implementing them; no other mention detector was found under iter_codex/standard_names.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8.py:95 blocking: the iteration reads find_name_mentions over row[\"documentation\"] only, so the description field selected at line 53 is never measured even though the done_when names \"each live description\" and the committed fragment at decision-reading-lifts-sn-quality-s8.html asserts the measure covers \"documentation text and in descriptions alike\".\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T165224174426-decision-reading-lifts-sn-quality-s8/manifest.md:15 blocking: the landing line quotes recall 0.493 (95% CI 0.427-0.560), a figure absent from the committed record and inconsistent with its own tp=98/fn=115, which give 0.460 (95% CI 0.394-0.527), so promotion would put an unsupported number on the plan.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T165224174426-decision-reading-lifts-sn-quality-s8/manifest.md:15 blocking: the landing line states \"all 36 rewritten to a refined successor\", but the same manifest's evidence_inputs says \"the rewrites were not applied to the catalogue by this node (read-only measurement)\", so the landed record claims a catalogue change the run did not make.\nFINDING iter_codex/standard_names/graph_store/graph_doc_links.py:436 non-blocking: resolve_doc_links runs _LIVE_TARGETS_QUERY a second time to build valid_targets after find_dangling_doc_links already queried it at line 380, doubling a whole-catalog read on every maintenance pass.\nFINDING iter_codex/standard_names/doc_links.py:118 non-blocking: 14 of the 16 changed paths, including this new production function and both test files, lie outside the two declared write paths, so the fence as recorded and the work as delivered do not describe the same scope.\nREVIEWED_BASE_SHA: de94df8eb88d467d62be3c24ecdb6f7293c91eff\nREVIEWED_HEAD_SHA: 9e6c69610f466199dfccfbf095d7710e0c825ec4\n\nThe reviewed diff is de94df8eb88d467d62be3c24ecdb6f7293c91eff (the run's base) to 9e6c69610f466199dfccfbf095d7710e0c825ec4 (the run's delivered head), seven commits read individually. The figure was extracted from the reviewed head and rendered to PNG and inspected: two panels over 30 domain rows, no clipped or overlapping labels. The reviewed run recorded no baseline_suite or after_suite arms, so added_failure_count is zero because its only suite gate (the focused pytest log) records 16 passed and EXIT=0, with no failing id.",
+  "review_run_id": "r-20261203T183606235931-review-of-decision-reading-lifts-sn-quality-s8-9e6c69610f46",
+  "reviewed_base_sha": "de94df8eb88d467d62be3c24ecdb6f7293c91eff",
+  "reviewed_head_sha": "9e6c69610f466199dfccfbf095d7710e0c825ec4",
+  "reviewed_run_id": "r-20261203T165224174426-decision-reading-lifts-sn-quality-s8",
+  "scores": {
+    "durability": 16,
+    "evidence": 13,
+    "fit": 17,
+    "goal_fidelity": 15,
+    "reuse": 18,
+    "scope_discipline": 11
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:49:04.611644+00:00",
+  "total": 90
+}
