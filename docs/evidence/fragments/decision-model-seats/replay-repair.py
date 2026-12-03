@@ -463,10 +463,12 @@ def control(block, recorded):
 async def name_arm(
     common, seat, arm, states, items, checks, questions, receipts, phase, runner=None
 ):
-    from iter_codex.discovery.base.judgment import decide_batch
-
     receipts.phase = phase
-    outcomes, _ = await (runner or decide_batch)(
+    runner = runner or IndependentQuestions(
+        receipts.path.parent / "singleton-resolutions.jsonl"
+    )
+    runner.phase = phase
+    outcomes, _ = await runner(
         states,
         questions,
         model=arm,
@@ -483,7 +485,12 @@ async def name_arm(
         }
         for item, result in zip(items, outcomes, strict=True)
     ]
-    block = {"model": arm, **measurement(common, seat, rows), **receipts.stats(phase)}
+    block = {
+        "model": arm,
+        **measurement(common, seat, rows),
+        **receipts.stats(phase),
+        "question_handling": dict(runner.counts[phase]),
+    }
     print(
         f"{phase}: {block['interval']} answered={block['answered']}/{block['total']} spent={receipts.spent:.6f}",
         flush=True,
@@ -493,6 +500,11 @@ async def name_arm(
 
 async def domain_arm(common, arm, contexts, labels, builder, receipts, phase):
     receipts.phase = phase
+    if not isinstance(builder.decide_batch, IndependentQuestions):
+        builder.decide_batch = IndependentQuestions(
+            receipts.path.parent / "singleton-resolutions.jsonl", builder.decide_batch
+        )
+    builder.decide_batch.phase = phase
     outcomes, _ = await builder.decide_domain_tree(contexts, model=arm, concurrency=8)
     by_id = {row["id"]: row for row in outcomes if row}
     rows = [
@@ -508,6 +520,7 @@ async def domain_arm(common, arm, contexts, labels, builder, receipts, phase):
         "model": arm,
         **measurement(common, "sn-domain-tree", rows),
         **receipts.stats(phase),
+        "question_handling": dict(builder.decide_batch.counts[phase]),
     }
     block["per_split"] = {
         split: measurement(
