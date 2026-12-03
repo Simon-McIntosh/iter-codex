@@ -1,0 +1,88 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:1386",
+    "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:1071"
+  ],
+  "completed_at": "2026-12-03T03:31:46.730Z",
+  "dispatched_at": "2026-12-03T03:22:21Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/name_reading.py",
+      "line": 579,
+      "severity": "non-blocking",
+      "text": "validate_answer accepts an edge_case with no words and no check against open_edge_case_names (empty at rules 3.3), so a model can remove a name from repair by calling it an edge case; 12 live names are returned with no repairable verdict."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/catalog-model-reading.py",
+      "line": 674,
+      "severity": "non-blocking",
+      "text": "the page meta labels the measure 'hand sample seed 20261204 (diagnostic)' and runs into 'spend' with no separator, so the committed evidence page calls its own measure diagnostic."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/catalog-model-reading.py",
+      "line": 441,
+      "severity": "non-blocking",
+      "text": "rulings_after_the_draw selects rulings dated 2026-12-02, which predate the hand read committed 2026-12-03T03:31:44, so the epoch paragraph states a false ordering and does not account for the 2026-12-03 rulings the hand read (declared rules 3.2) did not use."
+    },
+    {
+      "file": "iter_codex/standard_names/name_reading.py",
+      "line": 229,
+      "severity": "non-blocking",
+      "text": "rules_version() and rules_config() read the prompt config directly instead of extending iter_codex/llm/prompt_loader.py:1490 composition_rules_version(), which audits.py:6065 already uses."
+    },
+    {
+      "file": "iter_codex/settings.py",
+      "line": 246,
+      "severity": "non-blocking",
+      "text": "the seat is registered only in the settings default table; pyproject.toml:346 shows the sibling sn-family-consistency seat's model-route/api-key-env/endpoint-class block, and no [tool.iter-codex.sn-name-reading] block exists for the new seat."
+    },
+    {
+      "file": "iter_codex/standard_names/name_reading.py",
+      "line": 746,
+      "severity": "non-blocking",
+      "text": "the docstring calls the reading a union of both readers, but a model break replaces a string break's rule, so a lead-ruled rule attribution can be lost when the two break under different rules (the result is preserved)."
+    },
+    {
+      "file": "manifest.md",
+      "line": 141,
+      "severity": "non-blocking",
+      "text": "negative_control_log points at data/reader-controls.json dated 2026-12-02 with 16 of 17 defects flagged, contradicting the manifest's own controls field and the delivered catalog-model-reading.json (17 of 17), so promotion reads a stale control record."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:1386 and worker_compose_batches.py:1071 reach run_audits -> naming_rule_check -> _species_quantity_findings; the new name_reading module is reached only by the evidence driver and tests.",
+    "diff": "read commit by commit across 8314bbb0..17bf8b09; 15 paths, 1,544 insertions and 26 deletions in source and tests plus the evidence and figure artefacts, the substantive code being name_reading.py (+859) and the fuel-mix rule in audits.py.",
+    "done_when": "The done_when names the 3,149-name census, 17 defect and 13 not-defect controls, the ruled verdicts, the 90-of-100 sample bar and the two-arm all_debug suite; gate/suite.json records base 9084/1 and head 9123/1 with 0 added, the report records 17/17 defects, 0/13 false flags and 17/17 ruled verdicts, and the sample is 85/100 which the plan's 2026-12-03 ruling records as measured.",
+    "goal": "The node goal is 'A model reader reads each name against its definition before it drives repair' (dispatch-detail.json); the landed change adds iter_codex/standard_names/name_reading.py, a model pass reading each live name against rules 3.3, and catalog-model-reading.json reads all 3,149 live names.",
+    "manifest": "read; it states 38 focused tests, the two-arm all_debug suite (base 9084/1, head 9123/1, 0 added), spend USD 0.00 of 10 and no graph write, but its negative_control_note says 16 of 17 defects while its controls field and the report say 17 of 17.",
+    "write_paths": "node.json records write_paths as empty; the orientation manifest named two doc paths, of which the figure sits under docs/figures/names-follow-the-rules/names-follow-the-rules-s5 while the source and test changes are outside those two but required by the section."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_name_reading.py:356 fails if a conforming model overrides a string break, and :521 fails if the checkpoint version key is dropped.",
+    "evidence": "gate/suite.json records base 9084 tests/1 failure and head 9123/1 with 0 added, but suite.json:15 records the head as \"head\" rather than the sha and head.log carries no revision header, so the gate is not tied to 17bf8b09 by the artefact.",
+    "fit": "iter_codex/standard_names/name_reading.py:351 defines _instructions() which nothing calls, and :215 annotates state_for as returning NameModelRead while it returns None.",
+    "goal_fidelity": "iter_codex/standard_names/name_reading.py:679 gives each live name one model-read verdict, and catalog-model-reading.json records all 3,149 names (2,579 conform, 558 break, 12 edge).",
+    "reuse": "name_reading.py:807 extends audits.build_rules_read, but rules_version at :229 duplicates iter_codex/llm/prompt_loader.py:1490.",
+    "scope_discipline": "every delivered path serves plan section 5's reader, rules, evidence and suite, though iter_codex/standard_names/audits.py and the source files lie outside the two doc paths the orientation manifest named."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The node goal is 'A model reader reads each name against its definition before it drives repair' (dispatch-detail.json); the landed change adds iter_codex/standard_names/name_reading.py, a model pass reading each live name against rules 3.3, and catalog-model-reading.json reads all 3,149 live names.\nVERDICT done_when: The done_when names the 3,149-name census, 17 defect and 13 not-defect controls, the ruled verdicts, the 90-of-100 sample bar and the two-arm all_debug suite; gate/suite.json records base 9084/1 and head 9123/1 with 0 added, the report records 17/17 defects, 0/13 false flags and 17/17 ruled verdicts, and the sample is 85/100 which the plan's 2026-12-03 ruling records as measured.\nVERDICT write_paths: node.json records write_paths as empty; the orientation manifest named two doc paths, of which the figure sits under docs/figures/names-follow-the-rules/names-follow-the-rules-s5 while the source and test changes are outside those two but required by the section.\nVERDICT manifest: read; it states 38 focused tests, the two-arm all_debug suite (base 9084/1, head 9123/1, 0 added), spend USD 0.00 of 10 and no graph write, but its negative_control_note says 16 of 17 defects while its controls field and the report say 17 of 17.\nVERDICT diff: read commit by commit across 8314bbb0..17bf8b09; 15 paths, 1,544 insertions and 26 deletions in source and tests plus the evidence and figure artefacts, the substantive code being name_reading.py (+859) and the fuel-mix rule in audits.py.\nCALL_SITES: iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:1386, iter_codex/standard_names/worker_tasks/worker_compose_batches.py:1071\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: iter_codex/standard_names/name_reading.py:679 gives each live name one model-read verdict, and catalog-model-reading.json records all 3,149 names (2,579 conform, 558 break, 12 edge).\nSCORE evidence: 14\nJUSTIFICATION evidence: gate/suite.json records base 9084 tests/1 failure and head 9123/1 with 0 added, but suite.json:15 records the head as \"head\" rather than the sha and head.log carries no revision header, so the gate is not tied to 17bf8b09 by the artefact.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: every delivered path serves plan section 5's reader, rules, evidence and suite, though iter_codex/standard_names/audits.py and the source files lie outside the two doc paths the orientation manifest named.\nSCORE durability: 17\nJUSTIFICATION durability: tests/standard_names/test_name_reading.py:356 fails if a conforming model overrides a string break, and :521 fails if the checkpoint version key is dropped.\nSCORE fit: 14\nJUSTIFICATION fit: iter_codex/standard_names/name_reading.py:351 defines _instructions() which nothing calls, and :215 annotates state_for as returning NameModelRead while it returns None.\nSCORE reuse: 15\nJUSTIFICATION reuse: name_reading.py:807 extends audits.build_rules_read, but rules_version at :229 duplicates iter_codex/llm/prompt_loader.py:1490.\nFINDING iter_codex/standard_names/name_reading.py:579 non-blocking: validate_answer accepts an edge_case with no words and no check against open_edge_case_names (empty at rules 3.3), so a model can remove a name from repair by calling it an edge case; 12 live names are returned with no repairable verdict.\nFINDING docs/evidence/fragments/names-follow-the-rules/catalog-model-reading.py:674 non-blocking: the page meta labels the measure 'hand sample seed 20261204 (diagnostic)' and runs into 'spend' with no separator, so the committed evidence page calls its own measure diagnostic.\nFINDING docs/evidence/fragments/names-follow-the-rules/catalog-model-reading.py:441 non-blocking: rulings_after_the_draw selects rulings dated 2026-12-02, which predate the hand read committed 2026-12-03T03:31:44, so the epoch paragraph states a false ordering and does not account for the 2026-12-03 rulings the hand read (declared rules 3.2) did not use.\nFINDING iter_codex/standard_names/name_reading.py:229 non-blocking: rules_version() and rules_config() read the prompt config directly instead of extending iter_codex/llm/prompt_loader.py:1490 composition_rules_version(), which audits.py:6065 already uses.\nFINDING iter_codex/settings.py:246 non-blocking: the seat is registered only in the settings default table; pyproject.toml:346 shows the sibling sn-family-consistency seat's model-route/api-key-env/endpoint-class block, and no [tool.iter-codex.sn-name-reading] block exists for the new seat.\nFINDING iter_codex/standard_names/name_reading.py:746 non-blocking: the docstring calls the reading a union of both readers, but a model break replaces a string break's rule, so a lead-ruled rule attribution can be lost when the two break under different rules (the result is preserved).\nFINDING manifest.md:141 non-blocking: negative_control_log points at data/reader-controls.json dated 2026-12-02 with 16 of 17 defects flagged, contradicting the manifest's own controls field and the delivered catalog-model-reading.json (17 of 17), so promotion reads a stale control record.\n",
+  "review_run_id": "r-20261203T032142772418-review-of-names-follow-the-rules-s5-17bf8b097884",
+  "reviewed_base_sha": "8314bbb07e428d5813bc7ea4bf25a707000a5e2a",
+  "reviewed_head_sha": "17bf8b097884c7eaf6471255da95f01b336ee055",
+  "reviewed_run_id": "r-20261201T025501283070-names-follow-the-rules-s5",
+  "scores": {
+    "durability": 17,
+    "evidence": 14,
+    "fit": 14,
+    "goal_fidelity": 16,
+    "reuse": 15,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T03:32:00.490763+00:00",
+  "total": 92
+}
