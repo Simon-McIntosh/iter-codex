@@ -1,0 +1,61 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_source": "the reviewed run's manifest declares no baseline_suite or after_suite keys and its landing-measure/measurement.json records 'suite: {}' with unreadable 'the run armed no suite command', so there is no arm pair to derive added failures from. Its one gate log (tests-unit-head-dimension.log, revision 9d5a723f74, 19 passed, EXIT=0) is green.",
+  "call_sites": [],
+  "completed_at": "2026-12-03T22:14:03.599Z",
+  "dispatched_at": "2026-12-03T22:08:06Z",
+  "findings": [
+    {
+      "dimension": "fit",
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6/checker_accuracy.py",
+      "line": 5,
+      "severity": "non-blocking",
+      "summary": "The module docstring now says the holdout and validation samples are 'each ... an out-of-sample measurement the checkers are chosen by', but the adopted veto rule was chosen after inspecting the holdout false alarms, so the holdout is in-sample for the adopted arm. The fragment caption this commit also edits states the honest position at decision-reading-lifts-sn-quality-s6.html:20 ('only the validation sample is out of sample for it'), so the script's own docstring now contradicts the caption it was changed to agree with."
+    },
+    {
+      "dimension": "evidence",
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6/checker_accuracy.py",
+      "line": 59,
+      "severity": "non-blocking",
+      "summary": "The new load() reads record['arms'][arm]['pooled']['rates'] on the assumption it is non-null. The owner iter_codex/standard_names/reader_measurement.py:341 writes rates: None when an arm's pooled threshold is None, and the previous per-item implementation was immune to that; a future record arm with no selected threshold now raises TypeError instead of drawing. No current record triggers it (all four arms carry rates in dev/holdout/validate)."
+    },
+    {
+      "dimension": "evidence",
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6/checker_accuracy.py",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "The run's recorded render (figure-render-check.log, 22:48) predates the repair commit 7f71a47cc (23:05), so the run's own re-render evidence is at the prior revision 8ee5fd8, not at the reviewed head. This review verified the gap is harmless: the script at 7f71a47cc regenerates the committed checker_accuracy.svg byte-for-byte (97480 bytes, identical annotation counts and identical text elements), so the delivered figure and the edited script agree."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T220725631580-review-of-decision-reading-lifts-sn-quality-s6-7f71a47cc2f7",
+  "reviewed_base_sha": "8ee5fd8990d8f8260e4e84c683eb9cfe7dec7fe3",
+  "reviewed_head_sha": "7f71a47cc2f7dda1dfcb8fe6e8240dd094f3a7f6",
+  "reviewed_paths": [
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6.html",
+    "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6/checker_accuracy.py"
+  ],
+  "reviewed_run_id": "r-20261203T204854921015-decision-reading-lifts-sn-quality-s6",
+  "rubric": "code",
+  "scores": {
+    "durability": 13,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T22:14:18.226945+00:00",
+  "total": 103,
+  "verdict": "Parsed review of the one commit gained since the prior review at 8ee5fd8: 7f71a47cc refactors the checker-accuracy figure to read each arm's recall and specificity from the measurement record's own pooled rates and Wilson intervals instead of recounting the per-item verdicts. The refactor is value-faithful: the record's pooled counts equal a fresh recount of per_item for all four arms on all three samples, the stored intervals equal iter_codex.standard_names.benchmark.wilson_interval for those counts, and the script at the reviewed head regenerates the committed checker_accuracy.svg byte-for-byte. The prior review's reuse finding is answered cleanly, so reuse scores 20. Three non-blocking findings: the script docstring now calls the holdout out of sample for the veto rule while the caption correctly says only validation is; load() would raise on a future arm with a null pooled rates; and the run's recorded render predates the fix (harmless here, verified). No blocking defect.",
+  "verdicts": {
+    "diff": "Read the single gained commit 7f71a47cc against base 8ee5fd8 commit by commit: checker_accuracy.py (+33/-32, load() now reads the record's pooled rates and the wilson_interval import is dropped) and two lines of the fragment HTML caption stating the figure and record share one source. Nothing outside the two declared paths.",
+    "done_when": "The done_when asserts recall and specificity out of sample with Wilson intervals; the edited figure now draws those pooled values and intervals directly, and the script at the reviewed head regenerates the committed SVG byte-for-byte from the three measure records.",
+    "goal": "Plan section 6's goal is that units agree with the quantity each name states; the gained commit refactors docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6/checker_accuracy.py:38-73 so each checker's recall and specificity are read from the measurement record's pooled rates rather than recounted from per-item verdicts.",
+    "manifest": "Read the reviewed run's manifest: status complete, repair_findings records dimension-reuse 7f71a47cc, and it states the reuse mutation (7 local-computation hits reverted, 0 at the fix). It carries no baseline_suite or after_suite keys, so added_failure_count is recorded as 0 with no arm pair to derive it from.",
+    "write_paths": "The source node was fenced to docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6.html and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6; the gained commit touches exactly those two paths and nothing else."
+  }
+}
