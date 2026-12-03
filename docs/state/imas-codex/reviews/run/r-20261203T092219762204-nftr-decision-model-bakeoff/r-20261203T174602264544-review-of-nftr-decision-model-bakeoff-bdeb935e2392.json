@@ -1,0 +1,45 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T18:13:51.464Z",
+  "dispatched_at": "2026-12-03T17:46:47Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/decision-model-bakeoff.py",
+      "line": 150,
+      "severity": "non-blocking",
+      "summary": "interval() duplicates benchmark.wilson_interval at iter_codex/standard_names/benchmark.py:2372 and does not extend the owner."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/decision-model-bakeoff.py",
+      "line": 204,
+      "severity": "non-blocking",
+      "summary": "auc_interval(), detection_curve() and separation() duplicate iter_codex/discovery/base/evaluation.py:144 bootstrap_interval and :98 roc_auc without extending them."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/decision-model-bakeoff.html",
+      "line": 2,
+      "severity": "non-blocking",
+      "summary": "The report hard-codes the all_debug placement claim in render() at decision-model-bakeoff.py:672 instead of reading report[\"placement\"]."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is the brief's measurement, and decision-model-bakeoff.json scores all eight decision models plus the current reader and their union on the 292 scored blind labels.\nVERDICT done_when: the done_when asks for per-model Wilson rates under three seed rotations, bootstrap area, control separation, spend and an exit-1 check log; decision-model-bakeoff.py:173-312 and :315-362 carry each, and verification-finite-refusals.log:9 records CHECK PASSED with EXIT=0.\nVERDICT write_paths: the declared paths are the four decision-model-bakeoff artifacts and the figure directory; all six changed paths in git diff 41a4340..bdeb935 sit inside that scope, with no product, test or graph file touched.\nVERDICT manifest: read; it records the run's gate as `uv run --no-cache --no-sync python .../verification.py` with EXIT=0 in verification-finite-refusals.log, spend USD 0.884230030 of USD 10, and the inspected SVG receipt at 2800x1440 px.\nVERDICT diff: read commit by commit from e9b1f071 to bdeb935e; the nine commits add the driver, the figure script, the checked report and HTML, and the planted unseparated-report log, all inside the declared paths.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: decision-model-bakeoff.py:778-919 assembles every brief item, including the union arm and the eight named misses.\nSCORE evidence: 16\nJUSTIFICATION evidence: verification-finite-refusals.log:9 records CHECK PASSED and EXIT=0, but the gate recomputes only refusal counts, not the detection rates.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: every added path in the diff is one of the six declared artifact paths, with no product source, test or graph path.\nSCORE durability: 12\nJUSTIFICATION durability: decision-model-bakeoff.py:315-362 is a committed red-capable guard, but no committed test asserts the measurement math itself.\nSCORE fit: 16\nJUSTIFICATION fit: the figure uses the shared plotting style and the driver uses the reader's own _row_text and rules, but :366-404 monkeypatches a private transport hook.\nSCORE reuse: 4\nJUSTIFICATION reuse: decision-model-bakeoff.py:150 duplicates benchmark.py:2372 wilson_interval, and :204-312 duplicate evaluation.py:144 bootstrap_interval and :98 roc_auc.\nFINDING docs/evidence/fragments/names-follow-the-rules/decision-model-bakeoff.py:150 non-blocking: interval() duplicates benchmark.wilson_interval (iter_codex/standard_names/benchmark.py:2372) and does not extend it.\nFINDING docs/evidence/fragments/names-follow-the-rules/decision-model-bakeoff.py:204 non-blocking: auc_interval, detection_curve and separation duplicate evaluation.py:144 bootstrap_interval and :98 roc_auc, which other evidence fragments import.\nFINDING docs/evidence/fragments/names-follow-the-rules/decision-model-bakeoff.html:2 non-blocking: the report hard-codes \"All calls and scoring ran on all_debug\" in render() at decision-model-bakeoff.py:672 instead of reading report[\"placement\"].\n",
+  "review_run_id": "r-20261203T174602264544-review-of-nftr-decision-model-bakeoff-bdeb935e2392",
+  "reviewed_base_sha": "41a4340a82d407a10e26486b0b1390066d017b75",
+  "reviewed_head_sha": "bdeb935e2392170327804368b86e3f597eabf06d",
+  "reviewed_run_id": "r-20261203T092219762204-nftr-decision-model-bakeoff",
+  "rubric": "review",
+  "scores": {
+    "durability": 12,
+    "evidence": 16,
+    "fit": 16,
+    "goal_fidelity": 18,
+    "reuse": 4,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:14:05.677139+00:00",
+  "total": 86
+}
