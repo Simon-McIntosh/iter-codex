@@ -340,6 +340,7 @@ _OWNERS_BY_MODULE = {
         "re",
         "reattach_produced_name_edges",
         "reclassify_standard_name_domain",
+        "reclassify_standard_name_domains",
         "refuse_protected_automatic_deletion",
         "retry_on_deadlock",
         "strict_review_grammar_context",

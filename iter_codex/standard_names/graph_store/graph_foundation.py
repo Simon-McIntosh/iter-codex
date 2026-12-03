@@ -20,6 +20,7 @@ import re
 import time
 import uuid
 from collections import Counter, defaultdict, deque
+from collections.abc import Mapping
 from contextlib import nullcontext, suppress
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -312,6 +313,94 @@ def _scalar_domain(value: Any) -> str | None:
     return None
 
 
+def _reclassify_standard_name_domain_in_client(
+    gc: Any,
+    name: str,
+    target_domain: str,
+    *,
+    reason: str,
+    dry_run: bool,
+) -> dict[str, Any]:
+    """Move one name to *target_domain* over an open client.
+
+    The domain write is one statement, so the property, the source set and
+    the edges move together or not at all. The change record is written
+    afterwards, so a failed domain write records no change for a domain
+    that did not move.
+    """
+    from iter_codex.standard_names.domain_decision import (
+        DomainCorrection,
+        DomainDecision,
+        write_name_domain,
+    )
+
+    rows = list(
+        gc.query(
+            "MATCH (name:StandardName {id: $id}) "
+            "RETURN name.physics_domain AS domain, "
+            "name.name_stage AS stage",
+            id=name,
+        )
+    )
+    if not rows:
+        return {"ok": False, "reason": f"standard name {name!r} not found"}
+
+    before = rows[0]
+    result = {
+        "ok": True,
+        "name": name,
+        "stage": before["stage"],
+        "from_domain": before["domain"],
+        "to_domain": target_domain,
+        "dry_run": dry_run,
+    }
+    if dry_run or before["domain"] == target_domain:
+        result["noop"] = before["domain"] == target_domain
+        return result
+
+    write_name_domain(
+        gc,
+        name,
+        DomainDecision(
+            name=name,
+            candidates=(),
+            choice=None,
+            probability=None,
+            model=None,
+            decided_at=None,
+            undecided_reason="a recorded correction names the domain",
+        ),
+        correction=DomainCorrection(domain=target_domain, reason=reason),
+    )
+    change_id = f"sn-change:{uuid.uuid4()}"
+    mutation = list(
+        gc.query(
+            """
+            MATCH (name:StandardName {id: $id})
+            SET name.updated_at = datetime()
+            CREATE (change:StandardNameChange {
+              id: $change_id, from_name: name.id, to_name: name.id,
+              operation: 'reclassify_domain', reason: $reason,
+              origin: 'catalog_edit', changed_at: datetime($changed_at),
+              internal: true
+            })
+            MERGE (name)-[:HAS_INTERNAL_CHANGE]->(change)
+            RETURN name.id AS id
+            """,
+            id=name,
+            change_id=change_id,
+            reason=reason,
+            changed_at=datetime.now(UTC).isoformat(),
+        )
+    )
+    if [row.get("id") for row in mutation] != [name]:
+        raise RuntimeError(
+            "standard name changed or disappeared during domain reclassification"
+        )
+    result["change_id"] = change_id
+    return result
+
+
 def reclassify_standard_name_domain(
     name: str,
     domain: str,
@@ -319,13 +408,7 @@ def reclassify_standard_name_domain(
     reason: str,
     dry_run: bool = False,
 ) -> dict[str, Any]:
-    """Reassign one name's domain property and relationship atomically.
-
-    The domain write is one statement, so the property, the source set and
-    the edges move together or not at all. The change record is written
-    afterwards, so a failed domain write records no change for a domain
-    that did not move.
-    """
+    """Reassign one name's domain property and relationship atomically."""
     from iter_codex.core.physics_domain import PhysicsDomain
 
     name = (name or "").strip()
@@ -334,11 +417,6 @@ def reclassify_standard_name_domain(
         return {"ok": False, "reason": "a standard name is required"}
     if not reason:
         return {"ok": False, "reason": "--reason is mandatory for a domain move"}
-    from iter_codex.standard_names.domain_decision import (
-        DomainCorrection,
-        DomainDecision,
-        write_name_domain,
-    )
 
     try:
         target_domain = PhysicsDomain(domain).value
@@ -350,71 +428,68 @@ def reclassify_standard_name_domain(
         }
 
     with get_services().GraphClient() as gc:
-        rows = list(
-            gc.query(
-                "MATCH (name:StandardName {id: $id}) "
-                "RETURN name.physics_domain AS domain, "
-                "name.name_stage AS stage",
-                id=name,
-            )
+        return _reclassify_standard_name_domain_in_client(
+            gc, name, target_domain, reason=reason, dry_run=dry_run
         )
-        if not rows:
-            return {"ok": False, "reason": f"standard name {name!r} not found"}
 
-        before = rows[0]
-        result = {
-            "ok": True,
-            "name": name,
-            "stage": before["stage"],
-            "from_domain": before["domain"],
-            "to_domain": target_domain,
-            "dry_run": dry_run,
-        }
-        if dry_run or before["domain"] == target_domain:
-            result["noop"] = before["domain"] == target_domain
-            return result
 
-        write_name_domain(
-            gc,
-            name,
-            DomainDecision(
-                name=name,
-                candidates=(),
-                choice=None,
-                probability=None,
-                model=None,
-                decided_at=None,
-                undecided_reason="a recorded correction names the domain",
-            ),
-            correction=DomainCorrection(domain=target_domain, reason=reason),
-        )
-        change_id = f"sn-change:{uuid.uuid4()}"
-        mutation = list(
-            gc.query(
-                """
-                MATCH (name:StandardName {id: $id})
-                SET name.updated_at = datetime()
-                CREATE (change:StandardNameChange {
-                  id: $change_id, from_name: name.id, to_name: name.id,
-                  operation: 'reclassify_domain', reason: $reason,
-                  origin: 'catalog_edit', changed_at: datetime($changed_at),
-                  internal: true
-                })
-                MERGE (name)-[:HAS_INTERNAL_CHANGE]->(change)
-                RETURN name.id AS id
-                """,
-                id=name,
-                change_id=change_id,
-                reason=reason,
-                changed_at=datetime.now(UTC).isoformat(),
+def reclassify_standard_name_domains(
+    placement: Mapping[str, str],
+    *,
+    reason: str,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Apply a ``{name: domain}`` placement through the same per-name write.
+
+    Each name is moved by the single-name path, so every moved name still
+    receives its own ``StandardNameChange`` record and its own atomic
+    property/edge statement. The placement batches the calls onto one client
+    connection; it is one writer running sequentially.
+
+    Every target is validated against the domain vocabulary before the first
+    write, so a placement naming a value the vocabulary does not hold is
+    refused without writing anything.
+    """
+    from iter_codex.core.physics_domain import PhysicsDomain
+
+    reason = (reason or "").strip()
+    if not reason:
+        return {"ok": False, "reason": "--reason is mandatory for a domain move"}
+    if not placement:
+        return {"ok": False, "reason": "a placement map is required"}
+
+    normalized: dict[str, str] = {}
+    for raw_name, raw_domain in placement.items():
+        name = (raw_name or "").strip()
+        if not name:
+            return {"ok": False, "reason": "a standard name is required"}
+        try:
+            normalized[name] = PhysicsDomain(raw_domain).value
+        except ValueError:
+            valid = ", ".join(item.value for item in PhysicsDomain)
+            return {
+                "ok": False,
+                "reason": (
+                    f"unknown physics domain {raw_domain!r} for {name!r}; "
+                    f"one of: {valid}"
+                ),
+            }
+
+    with get_services().GraphClient() as gc:
+        results = [
+            _reclassify_standard_name_domain_in_client(
+                gc, name, target, reason=reason, dry_run=dry_run
             )
-        )
-        if [row.get("id") for row in mutation] != [name]:
-            raise RuntimeError(
-                "standard name changed or disappeared during domain reclassification"
-            )
-        result["change_id"] = change_id
-        return result
+            for name, target in sorted(normalized.items())
+        ]
+    refused = [row["name"] for row in results if not row.get("ok")]
+    return {
+        "ok": not refused,
+        "results": results,
+        "moved": sum(1 for row in results if row.get("ok") and not row.get("noop")),
+        "noop": sum(1 for row in results if row.get("noop")),
+        "refused": refused,
+    }
 
 
 _PHYSICS_ABBREVIATIONS: dict[str, str] = {
@@ -840,6 +915,7 @@ __all__ = [
     "re",
     "reattach_produced_name_edges",
     "reclassify_standard_name_domain",
+    "reclassify_standard_name_domains",
     "refuse_protected_automatic_deletion",
     "retry_on_deadlock",
     "source_claim_predicate",
