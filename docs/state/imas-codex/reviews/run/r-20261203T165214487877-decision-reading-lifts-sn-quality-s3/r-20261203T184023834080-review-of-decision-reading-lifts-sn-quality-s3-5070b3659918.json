@@ -1,0 +1,65 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed manifest and its classification.json record both baseline_suite and after_suite as null, so there is no armed suite delta to difference; its logs are description-reading-gate.log (measurement EXIT=0) and description-reading-negative-control.log (planted refusal EXIT=1), neither a baseline/after arm, so the set difference is 0.",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T18:50:09.974Z",
+  "dispatched_at": "2026-12-03T18:41:28Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading.json",
+      "line": "17",
+      "severity": "non-blocking",
+      "text": "non-blocking: labels.sample.positives_used is 316 and negatives_used is 684 while the committed population holds 315 positives and 680 conforming, because sample() at description-reading.py:262 reports before main() drops 5 names quoted in the rules text at description-reading.py:816-825 and the report is never recomputed; the html fragment repeats '316 defect labels ... used' beside a 315-defective population."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading.py",
+      "line": "54",
+      "severity": "non-blocking",
+      "text": "non-blocking: the live pass reads a snapshot at an uncommitted path under ~/.cache pinned only by SNAPSHOT_SHA256, so the 3149-description live read cannot be regenerated from the repository alone and a reader cannot reproduce or audit it as the committed labels can be."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read commits 2600ce21f (description-reading.py and the negative-control script, 941 lines) and 5070b36 (the labels, record, html fragment and svg, 21207 lines) against de94df8; the change is additive evidence plus one measurement script, with no production module, test or plan edited.",
+    "done_when": "node.json's done_when advises a 200-plus labelled set from committed labels with per-item provenance, at least four decision models in three seed rotations, detection-curve area with a bootstrap interval, out-of-sample recall and specificity with Wilson intervals, spend, a live read of every description by defect kind, and a per-model name-swap control; description-reading.json carries each, with the five arms' held-out rotations at records.json arms[].rotations and the controls at negative_control_by_arm, and description-reading-gate.log ends EXIT=0.",
+    "goal": "node.json's goal is section 3's deliverable, a measured description reader; description-reading.json records 995 committed blind description labels (315 defective, 680 conforming) scored by five decision models and the existing documentation gates as baseline, which is the goal's artefact.",
+    "manifest": "read manifest.md of run r-20261203T165214487877-decision-reading-lifts-sn-quality-s3; it records status complete, commits 2600ce21f and 5070b36, tests uv run --no-sync --offline pytest -p no:cacheprovider tests/standard_names/test_reader_measurement.py with reader-measurement-suite.log at 8 passed, and a harness negative control at description-reading-negative-control.log ending EXIT=1.",
+    "write_paths": "the declared paths were the html fragment and the figure directory, but the delivery added description-reading.py, description-reading-negative-control.py, description-reading.json and description-reading-labels.json in the same docs/evidence/fragments/decision-reading-lifts-sn-quality/ directory; all six paths are inside the section's evidence directory and none touches production code, a plan, a test or the shared index."
+  },
+  "justifications": {
+    "durability": "the diff adds no test or assertion binding the recorded figures, and tests/standard_names/test_reader_measurement.py exercises the pre-existing reader_measurement harness rather than description-reading.py, so a rerun producing different numbers would not redden anything.",
+    "evidence": "description-reading-gate.log ends EXIT=0 at revision 2600ce21f and description-reading-negative-control.log ends EXIT=1 with the harness refusal, but description-reading.json:17 states 316/684 sampled positives/negatives beside a 315/680 population, so the record is not internally reconcilable.",
+    "fit": "description-reading.py:40-51 reuses the fragment's existing imports (decide_batch, score_documentation, reader_measurement) and introduces only capability-named symbols such as separation, donor_indices and text_drift, with no plan label in a path, symbol or comment.",
+    "goal_fidelity": "description-reading.json records the labelled set, five decision models in three rotations, the areas with bootstrap intervals, the Wilson rates and the live read, which is node.json's done_when clause by clause.",
+    "reuse": "description-reading.py:45-51 delegates the statistics to iter_codex.standard_names.reader_measurement.measure and iter_codex.discovery.base.evaluation.bootstrap_interval, and I found no existing owner of detection-curve points in iter_codex/standard_names, so _curve at description-reading.py:549 is not a fork.",
+    "scope_discipline": "all six delivered paths sit in docs/evidence/fragments/decision-reading-lifts-sn-quality/ and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s3/, four of them outside the two declared paths."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: node.json's goal is section 3's deliverable, a measured description reader; description-reading.json records 995 committed blind description labels (315 defective, 680 conforming) scored by five decision models and the existing documentation gates as baseline, which is the goal's artefact.\nVERDICT done_when: node.json's done_when advises a 200-plus labelled set from committed labels with per-item provenance, at least four decision models in three seed rotations, detection-curve area with a bootstrap interval, out-of-sample recall and specificity with Wilson intervals, spend, a live read of every description by defect kind, and a per-model name-swap control; description-reading.json carries each, with the five arms' held-out rotations at records.json arms[].rotations and the controls at negative_control_by_arm, and description-reading-gate.log ends EXIT=0.\nVERDICT write_paths: the declared paths were the html fragment and the figure directory, but the delivery added description-reading.py, description-reading-negative-control.py, description-reading.json and description-reading-labels.json in the same docs/evidence/fragments/decision-reading-lifts-sn-quality/ directory; all six paths are inside the section's evidence directory and none touches production code, a plan, a test or the shared index.\nVERDICT manifest: read manifest.md of run r-20261203T165214487877-decision-reading-lifts-sn-quality-s3; it records status complete, commits 2600ce21f and 5070b36, tests uv run --no-sync --offline pytest -p no:cacheprovider tests/standard_names/test_reader_measurement.py with reader-measurement-suite.log at 8 passed, and a harness negative control at description-reading-negative-control.log ending EXIT=1.\nVERDICT diff: read commits 2600ce21f (description-reading.py and the negative-control script, 941 lines) and 5070b36 (the labels, record, html fragment and svg, 21207 lines) against de94df8; the change is additive evidence plus one measurement script, with no production module, test or plan edited.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: description-reading.json records the labelled set, five decision models in three rotations, the areas with bootstrap intervals, the Wilson rates and the live read, which is node.json's done_when clause by clause.\nSCORE evidence: 17\nJUSTIFICATION evidence: description-reading-gate.log ends EXIT=0 at revision 2600ce21f and description-reading-negative-control.log ends EXIT=1 with the harness refusal, but description-reading.json:17 states 316/684 sampled positives/negatives beside a 315/680 population, so the record is not internally reconcilable.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: all six delivered paths sit in docs/evidence/fragments/decision-reading-lifts-sn-quality/ and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s3/, four of them outside the two declared paths.\nSCORE durability: 8\nJUSTIFICATION durability: the diff adds no test or assertion binding the recorded figures, and tests/standard_names/test_reader_measurement.py exercises the pre-existing reader_measurement harness rather than description-reading.py, so a rerun producing different numbers would not redden anything.\nSCORE fit: 18\nJUSTIFICATION fit: description-reading.py:40-51 reuses the fragment's existing imports (decide_batch, score_documentation, reader_measurement) and introduces only capability-named symbols such as separation, donor_indices and text_drift, with no plan label in a path, symbol or comment.\nSCORE reuse: 18\nJUSTIFICATION reuse: description-reading.py:45-51 delegates the statistics to iter_codex.standard_names.reader_measurement.measure and iter_codex.discovery.base.evaluation.bootstrap_interval, and I found no existing owner of detection-curve points in iter_codex/standard_names, so _curve at description-reading.py:549 is not a fork.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading.json:17 non-blocking: labels.sample.positives_used is 316 and negatives_used is 684 while the committed population holds 315 positives and 680 conforming, because sample() at description-reading.py:262 reports before main() drops 5 names quoted in the rules text at description-reading.py:816-825 and the report is never recomputed, so the record and the html fragment state '316 defect labels ... used' beside a 315-defective population.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading.py:54 non-blocking: the live pass reads a snapshot at an uncommitted path under ~/.cache pinned only by SNAPSHOT_SHA256, so the 3149-description live read cannot be regenerated from the repository alone and a reader cannot reproduce or audit it as the committed labels can be.\n",
+  "review_node": "review-of-decision-reading-lifts-sn-quality-s3-5070b3659918",
+  "review_run_id": "r-20261203T184023834080-review-of-decision-reading-lifts-sn-quality-s3-5070b3659918",
+  "reviewed_base_sha": "de94df8eb88d467d62be3c24ecdb6f7293c91eff",
+  "reviewed_head_sha": "5070b3659918815dfd0d5863805428df80550108",
+  "reviewed_run_id": "r-20261203T165214487877-decision-reading-lifts-sn-quality-s3",
+  "reviewer": {
+    "backend": "local",
+    "model": "deepseek-v4.1-flash"
+  },
+  "scores": {
+    "durability": 8,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:50:43.975868+00:00",
+  "total": 96
+}
