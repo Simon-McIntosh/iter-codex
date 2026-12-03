@@ -530,6 +530,7 @@ async def measure(run: Path, seat) -> None:
         },
         "limitations": [
             "Bounded observation cohort, not a random facility census; production admission affects which content was ingested.",
+            "Perfect empirical separation with very few examples of one label class can collapse a facility's bootstrap interval to [1, 1]. TCV and JET exhibit this effect; it does not establish perfect performance on unseen paths.",
             "An empty listing is a negative at its observation time, not evidence that a path stays empty.",
             "Literal reference labels require matching-facility resolved signals and occurrence in ingested source; JET positives use directly observed PPF calls.",
             "Copied positive witnesses share a content-hash bootstrap group; unrecognised copies and related empty directories can remain correlated.",
@@ -590,6 +591,8 @@ def render(report: dict) -> None:
 
 
 def check(report: dict, seat, *, recompute=True) -> list[str]:
+    from iter_codex.discovery.base.evaluation import roc_auc
+
     failures = []
 
     def require(condition, name):
@@ -597,6 +600,11 @@ def check(report: dict, seat, *, recompute=True) -> list[str]:
             failures.append(name)
 
     rows = report.get("rows", [])
+    require(
+        [roc_auc([0, 1], values) for values in ([0.2, 0.8], [0.8, 0.2], [0.5, 0.5])]
+        == [1.0, 0.0, 0.5],
+        "auc-instrument-controls",
+    )
     models = [model for _, model in seat.ARMS]
     arm_names = [name for name, _ in seat.ARMS]
     require(bool(rows), "label-source: empty cohort")
