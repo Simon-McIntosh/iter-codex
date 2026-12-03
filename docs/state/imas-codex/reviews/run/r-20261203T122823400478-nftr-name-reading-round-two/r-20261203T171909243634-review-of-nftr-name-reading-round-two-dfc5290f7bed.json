@@ -1,0 +1,62 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T17:29:44.146Z",
+  "dispatched_at": "2026-12-03T17:21:11Z",
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/name-reading-round-two/plot.py",
+      "line": "50",
+      "severity": "non-blocking",
+      "text": "non-blocking: the axis limits are hard-coded at plot.py:50 (0.85, 1.0) and plot.py:59 (-0.04, 0.04), so a re-measured report whose bootstrap end falls outside is silently clipped by matplotlib with no error; deriving the limits from the report's interval ends, or asserting every end lies inside them, would keep the clipping visible."
+    },
+    {
+      "file": "figure-render-job.sh",
+      "line": "21",
+      "severity": "non-blocking",
+      "text": "non-blocking: the render gate asserts `\"<text\" not in s`, a `<path` element and a 2800x1440 PNG, but never that any label, tick or axis title exists, so a figure that lost all text - the exact defect this commit repairs - would still exit 0; the check that could have failed is the PNG inspection, and the SVG raster at figure-review/svg/area-and-gain.png carries no logged command line recording how it was produced."
+    }
+  ],
+  "increment": "e36e9024245bdc68fb07b3887acfa6afd530298c..dfc5290f7bedcce9ae44a2d1027742d6b84d70cb (one commit, dfc5290f7, two figure paths; the node's earlier commits were reviewed at 31aed093 and e36e9024)",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "Read commit by commit over e36e9024..dfc5290f: one commit, dfc5290f7, adds docs/figures/names-follow-the-rules/name-reading-round-two/plot.py (105 lines) and regenerates area-and-gain.svg (1640 lines), nothing else.",
+    "done_when": "The done_when in the reviewed run's node.json measures the rules file's 3.4 wording, tests/standard_names adding no failure against base, the report's per-arm area and paired gain with intervals and the planted-3.3 negative control; it names no figure measure, so the gained figure commit is judged by the plan's figure rule and by the run's own render gate, whose retry log ends EXIT=0 with a 2800x1440 PNG and 66 paths.",
+    "goal": "The reviewed node's goal is the section's name-reading evidence (rules file at 3.4, the measured report, a planted-3.3 negative control); the gained commit dfc5290f7 changes none of that but replaces the hand-authored SVG at docs/figures/names-follow-the-rules/name-reading-round-two/area-and-gain.svg with a matplotlib plotter, docs/figures/names-follow-the-rules/name-reading-round-two/plot.py, whose rendered text survives the rasteriser that dropped the previous SVG's labels.",
+    "manifest": "The reviewed run's manifest records status complete, lists the figure under `figures:`, names the render gate and both inspected PNGs (figure-review/area-and-gain.png and figure-review/svg/area-and-gain.png), and reports baseline_suite and after_suite each at failure_count 1 with the same single failure id, so the increment adds no failure.",
+    "write_paths": "The declared write paths include docs/figures/names-follow-the-rules/name-reading-round-two; the only two paths in e36e9024..dfc5290f are plot.py and area-and-gain.svg inside that directory."
+  },
+  "justifications": {
+    "durability": "the increment adds no assertion, and no test under tests/ runs docs/figures/names-follow-the-rules/name-reading-round-two/plot.py, so a regression such as a renamed report key or dropped label is caught only by re-running the render job by hand.",
+    "evidence": "the gate at figure-render-job.sh:21 records EXIT=0 with a 2800x1440 PNG and 66 paths but asserts only that no <text element exists and the pixel size, never that a label or axis title is present, so legibility rests on the inspected PNG rather than on the recorded assertion.",
+    "fit": "plot.py:1-22 follows the sibling idiom of docs/figures/names-follow-the-rules/name-reading-question-shape/area.py:1-22 (argparse, json, ROOT insert, shared style imports); its one deviation is the local `svg.fonttype: \"path\"` override at plot.py:38 against the shared default at iter_codex/plotting/style.py:21.",
+    "goal_fidelity": "plot.py:37-92 draws the committed report's five arms with their bootstrap intervals into the two panels the evidence page embeds at docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.html:11, and the rendered PNG shows every label, tick and axis title the previous version lost.",
+    "reuse": "every capability is taken from the owner at iter_codex/plotting/style.py (CANVAS at :17, SUBJECT/REFERENCE at :14-15, use_style at :24, save_figure at :107); a search over docs/figures and iter_codex/plotting found no errorbar or interval-plot owner that the addition forks.",
+    "scope_discipline": "the whole diff between e36e9024 and dfc5290f is the two declared figure paths, docs/figures/names-follow-the-rules/name-reading-round-two/plot.py and area-and-gain.svg."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The reviewed node's goal is the section's name-reading evidence (rules file at 3.4, the measured report, a planted-3.3 negative control); the gained commit dfc5290f7 changes none of that but replaces the hand-authored SVG at docs/figures/names-follow-the-rules/name-reading-round-two/area-and-gain.svg with a matplotlib plotter, docs/figures/names-follow-the-rules/name-reading-round-two/plot.py, whose rendered text survives the rasteriser that dropped the previous SVG's labels.\nVERDICT done_when: The done_when in the reviewed run's node.json measures the rules file's 3.4 wording, tests/standard_names adding no failure against base, the report's per-arm area and paired gain with intervals and the planted-3.3 negative control; it names no figure measure, so the gained figure commit is judged by the plan's figure rule and by the run's own render gate, whose retry log ends EXIT=0 with a 2800x1440 PNG and 66 paths.\nVERDICT write_paths: The declared write paths include docs/figures/names-follow-the-rules/name-reading-round-two; the only two paths in e36e9024..dfc5290f are plot.py and area-and-gain.svg inside that directory.\nVERDICT manifest: The reviewed run's manifest records status complete, lists the figure under `figures:`, names the render gate and both inspected PNGs (figure-review/area-and-gain.png and figure-review/svg/area-and-gain.png), and reports baseline_suite and after_suite each at failure_count 1 with the same single failure id, so the increment adds no failure.\nVERDICT diff: Read commit by commit over e36e9024..dfc5290f: one commit, dfc5290f7, adds docs/figures/names-follow-the-rules/name-reading-round-two/plot.py (105 lines) and regenerates area-and-gain.svg (1640 lines), nothing else.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: plot.py:37-92 draws the committed report's five arms with their bootstrap intervals into the two panels the evidence page embeds at docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.html:11, and the rendered PNG shows every label, tick and axis title the previous version lost.\nSCORE evidence: 15\nJUSTIFICATION evidence: the gate at figure-render-job.sh:21 records EXIT=0 with a 2800x1440 PNG and 66 paths but asserts only that no <text element exists and the pixel size, never that a label or axis title is present, so legibility rests on the inspected PNG rather than on the recorded assertion.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: the whole diff between e36e9024 and dfc5290f is the two declared figure paths, docs/figures/names-follow-the-rules/name-reading-round-two/plot.py and area-and-gain.svg.\nSCORE durability: 8\nJUSTIFICATION durability: the increment adds no assertion, and no test under tests/ runs docs/figures/names-follow-the-rules/name-reading-round-two/plot.py, so a regression such as a renamed report key or dropped label is caught only by re-running the render job by hand.\nSCORE fit: 17\nJUSTIFICATION fit: plot.py:1-22 follows the sibling idiom of docs/figures/names-follow-the-rules/name-reading-question-shape/area.py:1-22 (argparse, json, ROOT insert, shared style imports); its one deviation is the local `svg.fonttype: \"path\"` override at plot.py:38 against the shared default at iter_codex/plotting/style.py:21.\nSCORE reuse: 20\nJUSTIFICATION reuse: every capability is taken from the owner at iter_codex/plotting/style.py (CANVAS at :17, SUBJECT/REFERENCE at :14-15, use_style at :24, save_figure at :107); a search over docs/figures and iter_codex/plotting found no errorbar or interval-plot owner that the addition forks.\nFINDING docs/figures/names-follow-the-rules/name-reading-round-two/plot.py:50 non-blocking: the axis limits are hard-coded at plot.py:50 (0.85, 1.0) and plot.py:59 (-0.04, 0.04), so a re-measured report whose bootstrap end falls outside is silently clipped by matplotlib with no error; deriving the limits from the report's interval ends, or asserting every end lies inside them, would keep the clipping visible.\nFINDING figure-render-job.sh:21 non-blocking: the render gate asserts `\"<text\" not in s`, a `<path` element and a 2800x1440 PNG, but never that any label, tick or axis title exists, so a figure that lost all text - the exact defect this commit repairs - would still exit 0; the check that could have failed is the PNG inspection, and the SVG raster at figure-review/svg/area-and-gain.png carries no logged command line recording how it was produced.\n",
+  "review_run_id": "r-20261203T171909243634-review-of-nftr-name-reading-round-two-dfc5290f7bed",
+  "reviewed_base_sha": "e36e9024245bdc68fb07b3887acfa6afd530298c",
+  "reviewed_head_sha": "dfc5290f7bedcce9ae44a2d1027742d6b84d70cb",
+  "reviewed_run_id": "r-20261203T122823400478-nftr-name-reading-round-two",
+  "rubric": "landed_node",
+  "scores": {
+    "durability": 8,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "suite_delta_note": "baseline_suite and after_suite each report failure_count 1 with the same id tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density]; after_suite ran at e28219ef and the increment since it is figure-only, so it reaches no test in that suite.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T17:31:18.541310+00:00",
+  "total": 98
+}
