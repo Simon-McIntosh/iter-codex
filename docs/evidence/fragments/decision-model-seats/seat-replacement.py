@@ -208,6 +208,31 @@ def _arm_stats(calls: list[dict[str, Any]], scored: int) -> dict[str, Any]:
     }
 
 
+def _control(
+    measure: dict[str, Any], recorded: dict[str, Any], *, split: str | None = None
+) -> dict[str, Any]:
+    """Whether a replay landed inside the recorded result's 95% interval."""
+    lower, upper = recorded.get("lower"), recorded.get("upper")
+    point = measure.get("point")
+    passes = (
+        point is not None
+        and lower is not None
+        and upper is not None
+        and lower <= point <= upper
+    )
+    return {
+        "split": split,
+        "replay": point,
+        "recorded": recorded,
+        "passes": passes,
+        "detail": (
+            f"replay {point:.4f} against recorded [{lower:.4f}, {upper:.4f}]"
+            if point is not None and lower is not None and upper is not None
+            else "no usable replay or recorded estimate"
+        ),
+    }
+
+
 def _calls_for(set_name: str, arm: str) -> list[dict[str, Any]]:
     return [call for call in _CALLS if call["set"] == set_name and call["arm"] == arm]
 
@@ -218,10 +243,19 @@ def _calls_for(set_name: str, arm: str) -> list[dict[str, Any]]:
 
 async def measure_discovery_relevance(limit: int | None = None) -> dict[str, Any]:
     from iter_codex.discovery.paths.scorer import (
+        PURPOSE_SCORE_NAMES,
         build_path_judgment_questions,
         build_path_judgment_state,
-        path_judgment_fields,
     )
+
+    # The set's own measure is the exploratory facet gate: the maximum of the
+    # nine Score positions divided by their top level, excluding the
+    # visualization and documentation Scores (path-jev-prototype).
+    facet_names = [
+        name
+        for name in PURPOSE_SCORE_NAMES
+        if name not in ("score_visualization", "score_documentation")
+    ]
 
     fragment = ROOT / "docs/evidence/fragments/discovery-judgments-through-jev"
     widened = json.loads((fragment / "labelled-paths-widened.json").read_text())
@@ -260,8 +294,13 @@ async def measure_discovery_relevance(limit: int | None = None) -> dict[str, Any
                 scores.append(None)
                 continue
             try:
+                answers = result[0]
                 scores.append(
-                    float(path_judgment_fields(result[0], arm_model)["scan_relevance"])
+                    max(
+                        float(answers[name]["score"])
+                        / (len(questions[name]["criteria"]) - 1)
+                        for name in facet_names
+                    )
                 )
             except Exception:  # noqa: BLE001 - an incomplete answer scores nothing
                 scores.append(None)
@@ -273,7 +312,7 @@ async def measure_discovery_relevance(limit: int | None = None) -> dict[str, Any
         arms[arm_name] = {
             "model": arm_model,
             "measure": {
-                "name": "scan_relevance AUC against the path label",
+                "name": "facet gate AUC against the path label",
                 "auc": _auc_interval(scored_labels, scored),
                 "n": len(scored),
                 "incomplete_answers": incomplete,
@@ -291,17 +330,16 @@ async def measure_discovery_relevance(limit: int | None = None) -> dict[str, Any
             "rows": len(widened),
             "replayed_rows": len(rows),
             "rows_without_recorded_state": len(widened) - len(rows),
-            "measure": "scan_relevance AUC against the path label",
+            "measure": "facet gate AUC against the path label",
             "recorded_jev": recorded,
             "state_builder": "build_path_judgment_state (discovery/paths/scorer.py)",
             "question_builder": "build_path_judgment_questions (discovery/paths/scorer.py)",
         },
         "arms": arms,
+        "control": _control(arms[JEV_KEY]["measure"]["auc"], recorded)
+        if JEV_KEY in arms
+        else _control({}, recorded),
     }
-
-
-# ---------------------------------------------------------------------------
-# Seat 2: sn-judge
 
 
 _NAME_QUERY = """
@@ -565,6 +603,9 @@ async def measure_sn_judge(limit: int | None = None) -> dict[str, Any]:
             },
         },
         "arms": arms,
+        "control": _control(arms[JEV_KEY]["measure"]["auc"], recorded)
+        if JEV_KEY in arms
+        else _control({}, recorded),
     }
 
 
@@ -602,6 +643,10 @@ async def measure_sn_domain_tree(limit: int | None = None) -> dict[str, Any]:
         1 for pid in path_ids if answers[pid]["tree"] == answers[pid]["label"]
     )
     recorded = _wilson(recorded_hits, len(path_ids))
+    # The control compares the held-out split, the only split whose recorded
+    # answers were not produced while that measure tuned the guidance.
+    validation = measure["per_split"]["validation"]["tree"]
+    recorded_held_out = _wilson(validation["correct"], validation["total"])
 
     arms: dict[str, Any] = {}
     for arm_name, arm_model in _ARMS:
@@ -609,9 +654,11 @@ async def measure_sn_domain_tree(limit: int | None = None) -> dict[str, Any]:
         decisions, _cost = await decide_domain_tree(
             contexts, model=arm_model, concurrency=CONCURRENCY
         )
-        predicted: list[str | None] = []
-        for decision in decisions:
-            predicted.append(decision["physics_domain"] if decision else None)
+        by_id = {decision["id"]: decision for decision in decisions if decision}
+        predicted: list[str | None] = [
+            (decision["physics_domain"] if decision else None)
+            for decision in (by_id.get(pid) for pid in path_ids)
+        ]
         scored = [
             (label, choice)
             for label, choice in zip(labels, predicted, strict=True)
@@ -649,12 +696,20 @@ async def measure_sn_domain_tree(limit: int | None = None) -> dict[str, Any]:
             "rows": measure["path_label_count"],
             "replayed_rows": len(path_ids),
             "measure": "path-level domain accuracy",
-            "recorded_jev": recorded,
+            "recorded_jev": recorded_held_out,
+            "recorded_jev_overall": recorded,
             "recorded_per_split": measure["per_split"],
             "state_builder": "gather_classification_context (graph/dd_domain_classifier.py)",
             "question_builder": "build_category_question / build_domain_question (graph/dd_domain_classifier.py)",
         },
         "arms": arms,
+        "control": _control(
+            arms[JEV_KEY]["measure"]["per_split"].get("validation", {}),
+            recorded_held_out,
+            split="validation",
+        )
+        if JEV_KEY in arms
+        else _control({}, recorded_held_out, split="validation"),
     }
 
 
@@ -667,6 +722,20 @@ def build_recommendations(report: dict[str, Any]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for seat in report["seats"]:
         arm_blocks = seat.get("arms") or {}
+        control = seat.get("control") or {}
+        if arm_blocks and JEV_KEY in arm_blocks and not control.get("passes"):
+            out[seat["seat"]] = {
+                "recommendation": "no change",
+                "reason": (
+                    "the Jev replay missed the set's recorded result "
+                    f"({control.get('detail', 'no control')}); the seat's arms are "
+                    "reported but not scored"
+                ),
+                "arm": None,
+                "difference": None,
+                "difference_interval": None,
+            }
+            continue
         if not arm_blocks or JEV_KEY not in arm_blocks:
             out[seat["seat"]] = {
                 "recommendation": "no change",
@@ -734,42 +803,16 @@ def replay_defects(report: dict[str, Any]) -> list[dict[str, Any]]:
     """Every seat whose Jev replay misses the set's recorded Jev interval."""
     defects: list[dict[str, Any]] = []
     for seat in report["seats"]:
-        arm_blocks = seat.get("arms") or {}
-        if not arm_blocks or JEV_KEY not in arm_blocks:
+        control = seat.get("control")
+        if control is None:
             continue
-        recorded = seat["labelled_set"]["recorded_jev"]
-        key = "auc" if "auc" in arm_blocks[JEV_KEY]["measure"] else "accuracy"
-        replay = arm_blocks[JEV_KEY]["measure"][key]
-        if replay.get("point") is None:
+        if not control.get("passes"):
             defects.append(
                 {
                     "check": "replay",
                     "seat": seat["seat"],
-                    "detail": "Jev replay produced no point estimate",
-                }
-            )
-            continue
-        lower, upper = recorded.get("lower"), recorded.get("upper")
-        if lower is None or upper is None:
-            defects.append(
-                {
-                    "check": "replay",
-                    "seat": seat["seat"],
-                    "detail": "the set records no usable Jev interval",
-                }
-            )
-            continue
-        if not (lower <= replay["point"] <= upper):
-            defects.append(
-                {
-                    "check": "replay",
-                    "seat": seat["seat"],
-                    "detail": (
-                        f"replay {key} {replay['point']:.4f} is outside the recorded "
-                        f"Jev interval [{lower:.4f}, {upper:.4f}]"
-                    ),
-                    "replay": replay,
-                    "recorded": recorded,
+                    "detail": control.get("detail")
+                    or "replay missed its recorded result",
                 }
             )
     return defects
@@ -830,6 +873,15 @@ def render_html(report: dict[str, Any]) -> str:
             f"Measure: {html.escape(labelled['measure'])}.</p>"
         )
         key = "auc" if "auc" in block[JEV_KEY]["measure"] else "accuracy"
+        control = seat.get("control") or {}
+        control_text = (
+            "passes"
+            if control.get("passes")
+            else "FAILS — replay defect, arms not scored"
+        )
+        parts.append(
+            f"<p>Control: {control_text} — {html.escape(control.get('detail', ''))}</p>"
+        )
         recorded = labelled["recorded_jev"]
         parts.append(
             "<table><thead><tr><th>Arm</th><th>Model</th>"
