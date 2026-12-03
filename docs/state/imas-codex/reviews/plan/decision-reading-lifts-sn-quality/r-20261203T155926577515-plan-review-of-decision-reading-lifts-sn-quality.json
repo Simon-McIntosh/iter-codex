@@ -1,0 +1,71 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T16:04:38.195Z",
+  "dispatched_at": "2026-12-03T16:00:12Z",
+  "findings": [
+    {
+      "anchor": "iter_codex/standard_names/name_reading.py:1",
+      "id": "reuse_search-1",
+      "reason": "the node briefs must hand each section its existing owner, and \u00a72, \u00a76, \u00a77, \u00a78 and \u00a79 become extension-and-measure rather than build-and-measure, cutting the 65 h estimate materially.",
+      "text": "the machinery each section proposes is already built: \u00a72's whole-name reader with a dedicated seat (`MODEL_SEAT = \"sn-name-reading\"`, `name_reading.py:51`), rules version stamped on every verdict (`name_reading.py:229`, `:705`), grounded-and-quoted verdicts (`:554`), rejection recording and string fallback; \u00a76's deterministic dimensional check (`unit_audit.py:1`, \"All rules are deterministic \u2014 no LLM inference\"); \u00a77's family reader and closed class set (`family_consistency.py:1`, `:23`); \u00a78's `name:` link parser and resolver (`doc_links.py:1`, `:24-40`); \u00a79's versioned banned-prose vocabulary (`prose_policy.py:1`) with light-LLM adjudication (`prose_adjudicator.py:1`) and its `sn-prose-adjudicator` seat (`pyproject.toml:395`); \u00a73's documentation scoring (`docs_holdout_eval.py:1`, `docs_gates.py:39` DOCUMENTATION_GATE_NAMES including `description_quality`, `physics_accuracy`); and the measurement statistics (`benchmark.py:2372` `wilson_interval`, `discovery/base/evaluation.py:144` `bootstrap_interval`, `benchmark.py:2630` paired comparison). The plan proposes none of these as an extension, so every node will read as greenfield and rebuild them",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html#s4",
+      "id": "reuse_search-2",
+      "reason": "\u00a74 cannot be dispatched until its ranked input exists, so the plan either builds the inventory first or folds the judgment-point ranking into \u00a74's own done-when.",
+      "text": "\u00a74 says \"the judgment points to change, and the order, come from the ranked inventory at /imas-codex/research/sn-quality-decision-reading-inventory\", but `docs/research/sn-quality-decision-reading-inventory.html` does not exist (only `11-quality-gap-analysis.html` and `mapping-decision-census.html` are present), so the section has no ranked input and no census of judgment points to measure against; the inventory's own brief (`docs/evidence/fragments/names-follow-the-rules/briefs/quality-lever-inventory.md`) specifies the judgement points it must enumerate (`sn-family-consistency` `pyproject.toml:346`, `sn-prose-adjudicator` `:395`, `sn-review.names` `:709`, `sn-review.docs` `:766`, `sn-docs` `:310`, `sn-refine` `:325`) and was never delivered",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html#s1",
+      "id": "deep_module-1",
+      "reason": "one measured-reader module parameterised by (population, question, label set, control) would let \u00a71 fix the practice once and the other six inherit it, instead of seven nodes independently deciding what \"out of sample\" and \"paired interval\" mean.",
+      "text": "the measurement shape is repeated verbatim across \u00a71 (holdout, seed 20261206, Wilson intervals, in-sample control), \u00a73 (labelled set, AUC with bootstrap, Wilson recall/specificity, swap control), \u00a74 (paired difference with 95 % interval, replay control), \u00a76 (deterministic vs reader vs combined, Wilson), \u00a77 (paired score, recall/specificity), \u00a78 (recall and precision on 100 descriptions) and \u00a79 (recall/specificity on 150 descriptions); each is the same experiment over a different population, so the design spreads one behaviour across seven surfaces rather than hiding it behind one interface whose differences are the population, the question form and the control",
+      "type": "deep_module",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/standard_names/benchmark.py:2372",
+      "id": "duplicate_owner-1",
+      "reason": "the brief should require every section's interval to come from `benchmark.wilson_interval` and `evaluation.bootstrap_interval`, which both fixes the method across sections and stops the census growing.",
+      "text": "the repository has two owners for the statistics these sections ask for (`benchmark.py:2372` `wilson_interval`, `discovery/base/evaluation.py:144` `bootstrap_interval`, with `benchmark.py:2630` already composing the paired comparison around them), and 34 evidence-fragment scripts have already forked or re-derived them: `names-follow-the-rules/catalog-reading.py:194`, `names-follow-the-rules/catalog-rereading.py:152`, `names-follow-the-rules/decision-model-bakeoff.py:196`, `names-follow-the-rules/name-reading-question-shape.py:578`, `sn-audited-group-release/blind-audit.py:672`, `sn-case-file-generation/flagged-repair.py:752`, `sn-case-file-generation/reference-set.py:261`, `sn-catalog-grouping/scg-jev-tree-benchmark-run.py:248`, `sn-catalog-grouping/scg-name-domain-jev-run.py:253`, `sn-catalog-grouping/scg-name-domain-rule-measure-run.py:118`, `sn-definitions-by-construction/name-check-prototype.py:1135`, `sn-definitions-by-construction/name-definition-reader-bake-off.py:481`, `sn-review-through-jev/srtj-check-evidence-diagnosis-run.py:386`, `sn-review-through-jev/srtj-cohort-estimate-run.py:204`, `sn-review-through-jev/srtj-cohort-run.py:116`, `sn-review-through-jev/srtj-docs-measure-run.py:389`, `sn-review-through-jev/srtj-docs-score-arm-run.py:257`, `sn-review-through-jev/srtj-docs-score-diagnosis-run.py:140`, `sn-review-through-jev/srtj-evidence-supply-run.py:240`, `sn-review-through-jev/srtj-jev-name-evidence-measure-run.py:439`, `sn-review-through-jev/srtj-jev-vs-panel-operating-point-run.py:57`, `sn-review-through-jev/srtj-name-review-measure-run.py:537`, `sn-review-through-jev/srtj-name-signal-diagnosis-run.py:158`, `sn-review-through-jev/srtj-noul-polarity-run.py:538`, `sn-review-through-jev/srtj-refine-ab-score-run.py:260`, `sn-selection-over-generation/ssog-learned-acceptance-run.py:545`, `sn-selection-over-generation/ssog-link-auc-run.py:84`, `sn-selection-over-generation/ssog-rerank-acceptance-large-run.py:346`, `sn-selection-over-generation/ssog-rerank-acceptance-rerun-run.py:298`, `sn-selection-over-generation/ssog-rerank-held-out-acceptance-run.py:290`, `sn-selection-over-generation/ssog-rerank-ndcg-run.py:120`, `sn-selection-over-generation/ssog-risk-order-run.py:623`, `sn-selection-over-generation/ssog-segment-arm2-measure-run.py:453`, `sn-selection-over-generation/ssog-segment-selection-measure-run.py:441`; the plan's seven measuring sections add seven more",
+      "type": "duplicate_owner",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "3007a18e7fb0af67ec5d9dc8cf246bc1e0afd303",
+  "plan_fingerprint": "bbdc14f5c0687073a4aceafa418c4281fdf25e775b319bec382852c6ae2b1b84",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 1,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261203T155926577515-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "c326cb3a33ae8964e726e5dcd9066ac68e1a8f07",
+  "rubric": "design",
+  "rubric_items": {
+    "deep_module": "a finding \u2014 seven sections (`#s1`, `#s3`, `#s4`, `#s6`, `#s7`, `#s8`, `#s9`) re-state one measurement shape (labelled set \u2192 scored reader \u2192 Wilson/paired interval \u2192 recorded breaks \u2192 negative control) as seven separate surfaces instead of one measured-reader module parameterised by population, which is what the repository's 34 forked evidence harnesses already demonstrate as the cost.",
+    "duplicate_owner": "a finding \u2014 the shared statistics owners are `benchmark.py:2372` (`wilson_interval`) and `discovery/base/evaluation.py:144` (`bootstrap_interval`); 34 evidence-fragment scripts already carry their own copies, and the plan's seven measuring sections would add seven more forks instead of extending those two.",
+    "interface_budget": "pass \u2014 public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0; no section names a new public definition, CLI option, MCP view or refusal family, and the sections extend existing seats and stages already declared in `pyproject.toml`.",
+    "reuse_search": "a finding \u2014 every mechanism the nine sections ask for already exists: the whole-name reader in `iter_codex/standard_names/name_reading.py`, the deterministic dimensional check in `unit_audit.py`, the family reader in `family_consistency.py`, the link parser in `doc_links.py`, the banned-prose style vocabulary in `prose_policy.py`/`prose_adjudicator.py`, and the Wilson and paired-bootstrap statistics in `benchmark.py` and `discovery/base/evaluation.py`; \u00a74's input inventory does not exist.",
+    "thin_wrapper": "pass \u2014 \u00a72 and \u00a79 describe extending an existing owner (`name_reading.py`'s seat/rules-version machinery and `prose_policy.py`'s versioned style vocabulary) rather than layering a parallel wrapper over them."
+  },
+  "section_digests": {
+    "_document": "271d70f71c3119243ea20a319a42552222aba51240d2371da745f147432df167",
+    "s1": "a33fb2137456f35e63afb0e65b17095315c4c21a08f3c247092836373998873a",
+    "s2": "a6446ed02933d0a25714a5d25c676d7bf9c5304474a4e6351256a708945cd62c",
+    "s3": "09c07cac53b75cc84b03a0fa76865b2bd5519e9a125f1f0283603bf0c6c491f4",
+    "s4": "eb275b3c6fc5e9be332edb24885aaaced8c855fff91cecec0d81af22f5e19f29",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "6031b0c3ba67ba2c546ff4959b18bf7930ca54f3ce929a895d4bdf4998fadc4a",
+    "s7": "01d7d0a45a75c50cf7442cf9128a7949d40304e6b44a1a7ccb1fd2592b4432be",
+    "s8": "4638273df43c689315f160ec2c998391a202c378804c00e25c0a73f8a487ab49",
+    "s9": "2bf4328a22013394cf6c8632801c8d2612095c055c97ef3548c0a4427ea65050"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T16:04:41.886189+00:00",
+  "total": null
+}
