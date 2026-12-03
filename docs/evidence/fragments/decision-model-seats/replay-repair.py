@@ -383,7 +383,7 @@ def recommendation(seat):
     key, best = max(usable, key=lambda pair: pair[1]["interval"]["point"])
     interval = best["interval"]
     overlap = interval["lower"] <= base["upper"] and base["lower"] <= interval["upper"]
-    return {
+    result = {
         "recommendation": "no change"
         if key == "jev-1.14" or overlap
         else best["model"],
@@ -395,10 +395,21 @@ def recommendation(seat):
         else "Non-overlapping marginal 95% intervals.",
         "difference_method": "Paired percentile bootstrap, 1000 draws, seed 123; name copy groups or DD paths resampled together across arms.",
     }
+    if len(seat["arms"]) == 5 and any(
+        arm["answered"] < arm["total"] for arm in seat["arms"].values()
+    ):
+        result["limitation"] = (
+            "Recommendation covers measured arms only; at least one requested arm remains unscored."
+        )
+    return result
 
 
 def check(report):
     failures = []
+    if report["placement"]["partition"] != "all_debug":
+        failures.append("placement: endpoint calls did not run on all_debug")
+    if {s["seat"] for s in report["seats"]} != {"sn-judge", "sn-domain-tree"}:
+        failures.append("seats: both requested seats are required")
     for seat in report["seats"]:
         arm = seat.get("arms", {}).get("jev-1.14")
         if arm is not None:
@@ -429,12 +440,107 @@ def check(report):
     return 1 if failures else 0
 
 
+def enrich(report):
+    """Attach compact provenance and representative rows without further calls."""
+    run = Path(report["receipts"]).parent
+    inputs = json.loads((run / "frozen-inputs.json").read_text())
+    refusals = {}
+    for line in Path(report["receipts"]).open():
+        row = json.loads(line)
+        if row.get("http_status", 0) >= 400:
+            key = row["phase"]
+            message = str(row.get("response", {}).get("error", {}).get("message", ""))
+            counts = refusals.setdefault(key, {})
+            counts[message] = counts.get(message, 0) + 1
+    report["label_sources"] = [
+        {
+            "path": str(path.relative_to(ROOT)),
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        }
+        for path in (
+            HERE.parent / "sn-judgment-evaluation/golden-name-acceptable.json",
+            HERE.parent / "sn-catalog-grouping/scg-domain-path-measure-results.json",
+        )
+    ]
+    for seat in report["seats"]:
+        seat["comparison_complete"] = len(seat["arms"]) == 5 and all(
+            arm["answered"] == arm["total"] for arm in seat["arms"].values()
+        )
+        for key, arm in seat["arms"].items():
+            arm["status"] = (
+                "measured" if arm["answered"] == arm["total"] else "unscored"
+            )
+            phase = ("name-" if seat["seat"] == "sn-judge" else "domain-") + key
+            arm["endpoint_refusals"] = [
+                {"count": count, "message": message}
+                for message, count in refusals.get(phase, {}).items()
+            ]
+            if not arm["answered"] and arm["http_errors"] == ["422"]:
+                arm["limitation"] = (
+                    "Endpoint refuses the restored 33-question name contract: questions must be an object of 1..16 questions. No AUC or interval exists for this arm. Splitting the questions changes their request context and requires a separately controlled comparison."
+                )
+            elif arm["answered"] < arm["total"]:
+                arm["limitation"] = (
+                    f"Only {arm['answered']} of {arm['total']} rows were answered. The reported interval is conditional on those answers; the arm is excluded from recommendations. The endpoint refuses a Choice with fewer than two criteria, so single-domain categories can lose paths."
+                )
+        seat["recommendation"] = recommendation(seat)
+        seat["diagnosis"]["ruled_out"] = (
+            "The Jev model change alone does not explain the miss: both current and reconstructed contracts were replayed on the same typesafe/jev-1.14. Labels were unchanged and no mapping was needed."
+        )
+        if seat["seat"] == "sn-domain-tree":
+            seat["diagnosis"]["ruled_out"] += (
+                " All 201 live DD descriptions already equal the committed descriptions, ruling out drift in that input field. Parent, sibling and documentation snapshots remain unavailable."
+            )
+            continue
+        baseline = {
+            r["id"]: r
+            for r in json.loads(Path(seat["baseline"]["rows_path"]).read_text())
+        }
+        rebuilt = {
+            r["id"]: r
+            for r in json.loads(Path(seat["reconstruction"]["rows_path"]).read_text())
+        }
+        items = {r["id"]: r for r in inputs["names"]}
+        chosen = ["ion_average_temperature"]
+        for label in (0, 1):
+            candidates = [key for key, row in baseline.items() if row["label"] == label]
+            chosen.append(
+                max(
+                    candidates,
+                    key=lambda key: abs(baseline[key]["score"] - rebuilt[key]["score"]),
+                )
+            )
+        seat["representative_names"] = [
+            {
+                "id": key,
+                "description": items[key]["description"],
+                "source_paths": items[key]["source_paths"],
+                "label": baseline[key]["label"],
+                "current_score": baseline[key]["score"],
+                "reconstructed_score": rebuilt[key]["score"],
+            }
+            for key in dict.fromkeys(chosen)
+        ]
+    report["status"] = (
+        "replay-controls-pass"
+        if all(s["comparison_complete"] for s in report["seats"])
+        else "replay-controls-pass-comparison-incomplete"
+    )
+    return report
+
+
+def formatted_interval(value):
+    if value["point"] is None:
+        return "unavailable"
+    return f"{value['point']:.4f} [{value['lower']:.4f}, {value['upper']:.4f}]"
+
+
 def render(report):
     out = [
         '<!doctype html><html lang="en"><meta charset="utf-8"><title>Seat replay reconstruction</title><body><h1>Seat replay reconstruction</h1>'
     ]
     out.append(
-        f"<p>Measured on {html.escape(str(report['placement']))}. Reported spend USD {report['spend']['usd']:.6f} of USD 5. Full frozen requests and responses: <code>{html.escape(report['receipts'])}</code>.</p>"
+        f"<p>Measured in all_debug job {report['placement']['job_id']} on {html.escape(report['placement']['host'])}. Reported spend USD {report['spend']['usd']:.6f} of USD 5. Full frozen requests and responses: <code>{html.escape(report['receipts'])}</code>.</p>"
     )
     out.append(
         "<p>Committed labels are unchanged. Historical questions and builders are loaded from git. A passing control requires all labelled rows answered and the Jev point inside the recorded interval. Missing answers remain missing. Historical graph snapshots are unavailable; surviving committed DD descriptions are restored where present.</p>"
@@ -444,25 +550,63 @@ def render(report):
             f"<h2>{seat['seat']}: {seat['status']}</h2><p>{html.escape(seat.get('cause') or 'Cause unestablished.')}</p>"
         )
         out.append(
-            f"<p>{html.escape(json.dumps(seat['diagnosis'], ensure_ascii=False))}</p>"
+            f"<p>Recorded Jev: {formatted_interval(seat['recorded'])}. Current replay: {formatted_interval(seat['baseline']['interval'])}. Reconstructed replay: {formatted_interval(seat['reconstruction']['interval'])}. Both replays answered every labelled row.</p>"
+        )
+        diagnosis = seat["diagnosis"]
+        if seat["seat"] == "sn-judge":
+            out.append(
+                f"<p>All {diagnosis['changed_states']} name states differ. Today's taxonomy asks {diagnosis['current_question_count']} questions; the recording-time taxonomy asks {diagnosis['historical_question_count']}. Fourteen shared question definitions differ; the historical contract also carries <code>check:redundant_repeated_segment</code>. The rebuilt contract uses the historical acceptance categories and score derivation.</p>"
+            )
+        else:
+            out.append(
+                "<p>The historical category/general-question hash matches the recording: <code>906a864bed854c6d</code>. Today's vocabulary omits the committed label values <code>core_plasma_physics</code> and <code>plasma_measurement_diagnostics</code>. Historical vocabulary, scopes, option order and instructions were restored; no labels were mapped. All 201 DD descriptions were already unchanged.</p>"
+            )
+            out.append(
+                "<p>Historical replay by split: "
+                + "; ".join(
+                    f"{split}: {formatted_interval(value)}"
+                    for split, value in seat["reconstruction"]["per_split"].items()
+                )
+                + ".</p>"
+            )
+        out.append(
+            f"<p>{html.escape(diagnosis['unresolved'])} Both recordings configured Jev 1.13, while these replays use Jev 1.14. {html.escape(diagnosis.get('ruled_out', ''))}</p>"
         )
         out.append(
             "<table><thead><tr><th>Replay</th><th>Model</th><th>Answered</th><th>Estimate</th><th>95% interval</th><th>USD</th></tr></thead><tbody>"
         )
         for name, block in [
             ("current reproduction", seat["baseline"]),
-            ("historical reconstruction", seat["reconstruction"]),
             *seat["arms"].items(),
         ]:
             interval = block["interval"]
             out.append(
-                f"<tr><td>{name}</td><td><code>{html.escape(block['model'])}</code></td><td>{block['answered']}/{block['total']}</td><td>{interval['point']}</td><td>[{interval['lower']}, {interval['upper']}]</td><td>{block['spend_usd']:.6f}</td></tr>"
+                f"<tr><td>{name}</td><td><code>{html.escape(block['model'])}</code></td><td>{block['answered']}/{block['total']}</td><td>{'unscored' if interval['point'] is None else format(interval['point'], '.4f')}</td><td>{'unavailable' if interval['point'] is None else '[' + format(interval['lower'], '.4f') + ', ' + format(interval['upper'], '.4f') + ']'}</td><td>{block['spend_usd']:.6f}</td></tr>"
             )
+        out.append("</tbody></table>")
+        rec = seat["recommendation"]
         out.append(
-            "</tbody></table><p>"
-            + html.escape(json.dumps(seat["recommendation"]))
-            + "</p>"
+            f"<p><strong>Recommendation: {rec['recommendation']}.</strong> {html.escape(rec['reason'])}"
         )
+        if rec.get("difference_interval"):
+            out.append(
+                f"Observed best measured arm: <code>{rec['observed_best']}</code>; difference from Jev {formatted_interval(rec['difference_interval'])}. This is a paired 95% percentile bootstrap over 1,000 draws (seed 123), resampling name copy groups or DD paths together across arms."
+            )
+        out.append(html.escape(rec.get("limitation", "")) + "</p>")
+        for arm in seat["arms"].values():
+            if arm.get("limitation"):
+                out.append(
+                    f"<p><strong>{html.escape(arm['model'])}: unscored.</strong> {html.escape(arm['limitation'])}</p>"
+                )
+        if seat.get("representative_names"):
+            out.append(
+                "<h3>Representative names</h3><p>The known positive-control name and the largest score shift within each committed label class are shown. These are acceptance scores, distinct from the cohort AUC above.</p><table><thead><tr><th>Name and description</th><th>Source binding</th><th>Committed defensibility label</th><th>Current score</th><th>Reconstructed score</th></tr></thead><tbody>"
+            )
+            for row in seat["representative_names"]:
+                out.append(
+                    f"<tr><td><code>{html.escape(row['id'])}</code><br>{html.escape(row['description'])}</td><td>{html.escape(', '.join(row['source_paths'] or []))}</td><td>{row['label']}</td><td>{row['current_score']:.4f}</td><td>{row['reconstructed_score']:.4f}</td></tr>"
+                )
+            out.append("</tbody></table>")
     out.append(
         '<p>Sources: <a href="/imas-codex/evidence/fragments/decision-model-seats/replay-repair.json">machine-readable report</a>; <a href="/imas-codex/evidence/fragments/decision-model-seats/seat-replacement.html">preceding seat measurement</a>. No seat configuration was changed.</p></body></html>'
     )
@@ -728,6 +872,7 @@ async def measure(run):
     report["spend"]["http_cost_unavailable"] = sum(
         "http_status" in r and r.get("cost_usd") is None for r in receipts.rows
     )
+    enrich(report)
     save(HERE / "replay-repair.json", report)
     render(report)
     return check(report)
@@ -738,10 +883,16 @@ def main():
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--prepare-check", action="store_true")
     parser.add_argument("--check", type=Path)
+    parser.add_argument("--finalize", type=Path)
     parser.add_argument("--run-dir", type=Path)
     args = parser.parse_args()
     if args.check:
         return check(json.loads(args.check.read_text()))
+    if args.finalize:
+        report = enrich(json.loads(args.finalize.read_text()))
+        save(args.finalize, report)
+        render(report)
+        return check(report)
     if args.prepare_check:
         load_script("seat_measurement", HERE / "seat-replacement.py")
         name, checks, domain, qhash = builders()
