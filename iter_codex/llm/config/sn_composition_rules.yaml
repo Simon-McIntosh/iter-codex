@@ -1,4 +1,4 @@
-version: "3.4"
+version: "3.5"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -234,8 +234,8 @@ composition_rules:
     category: "naming"
     severity: "hard"
     rule: |
-      `outline` is a registered geometry carrier for the coordinate arrays that
-      describe a contour. Omit only an ordinal vertex index; retain the source
+      The outline token is a registered geometry carrier for coordinate arrays
+      that describe a contour. Omit only an ordinal vertex index; retain the source
       axis and owning object. Compose owner-qualified identities such as
       `radial_outline_of_wall` and `vertical_outline_of_plasma_boundary`.
       Bare `radial_outline` and `vertical_outline` are public-grammar-valid but
@@ -371,7 +371,7 @@ composition_rules:
         fueling ← fuelling; channeling ← channelling; signaling ← signalling.
     examples_good:
       - "normalized_poloidal_magnetic_flux"
-      - "center_of_mass_velocity"
+      - "parallel_center_of_mass_velocity"
     examples_bad:
       - "normalised"
       - "behaviour"
@@ -443,7 +443,7 @@ composition_rules:
       amplitude/phase pair of a family. The `amplitude_of_prefix_check` audit
       quarantines every violation.
     examples_good:
-      - "perturbed_electrostatic_potential_real_part"
+      - "perturbed_electrostatic_potential_imaginary_part"
       - "perturbed_mass_density_imaginary_part"
       - "radial_perturbed_magnetic_field_real_part"
       - "poloidal_perturbed_ion_velocity_imaginary_part"
@@ -731,8 +731,14 @@ composition_rules:
       electrons versus particles, apparent versus thermodynamic temperature,
       and the quantity a rate or time belongs to.
 
-      The name `thermal_ion_power_at_inside_flux_surface` omits the kind of
-      power specified by its definition.
+      Constructed example: `thermal_electron_power_of_calibration_plasma`
+      omits the kind of power specified by its definition.
+
+      A passing-class or population qualifier on a transfer quantity names
+      the receiving population. The partner appears only in the `due_to`
+      clause. The adjectives `fast`, `thermal`, `runaway` and `suprathermal`
+      qualify a named population (`particle`, `ion`, `electron`,
+      `ion_charge_state`, for example), never a bare quantity.
 
       An incumbent example: `accumulated_tritium_prefill_count` names an
       equivalent-electron count as a tritium count, where the sibling names
@@ -755,7 +761,7 @@ composition_rules:
       - "beryllium_ion_density"
     examples_bad:
       - "accumulated_tritium_prefill_count"
-      - "beryllium_density"
+      - "beryllium_density_at_magnetic_axis"
       - "nitrogen_density_at_divertor_target"
       - "ethylene_source_rate"
       - "surface_temperature"
@@ -828,11 +834,15 @@ composition_rules:
       Incumbent examples that conform: `coefficient_of_flux_surface` is the
       generic parent of the shape coefficients; `particle_energy` is the
       generic parent of the energy forms.
+      `vertical_coordinate_of_coordinate_system` names a general coordinate
+      whose children specify the grid or object. `absorbed_wave_power` is the
+      parent of species-resolved absorbed wave power; neither parent must
+      acquire a child's qualifier.
     examples_good:
       - "coefficient_of_flux_surface"
       - "particle_energy"
       - "vertical_coordinate_of_coordinate_system"
-      - "vertical_coordinate_of_measurement_position"
+      - "absorbed_wave_power"
     examples_bad: []
     affects:
       - "name"
@@ -846,13 +856,19 @@ composition_rules:
       flux counts neutrons; parity is not a sign; a coil's radius is not an
       arc's curvature radius.
 
+      A bare `state` is not a settled term: a charged population takes
+      `charge_state`, and a neutral population takes `internal_state`.
+
       The head quantity agrees with its unit and the direction stated by its
-      definition. A unit of 1 is named as normalized; `pressure_bessel_1` and
-      `perturbed_gyrocenter_pressure_bessel_0` omit that distinction. Flux is
+      definition. A unit of 1 is named as normalized; the constructed names
+      `parallel_pressure_bessel_2` and
+      `perturbed_gyrocenter_parallel_pressure_bessel_2` omit that distinction. Flux is
       quantity per unit area. A global particle rate is named as a rate, not a
-      flux; `neutral_particle_flux_at_wall_due_to_pumping` is a mismatch when
+      flux; the constructed name
+      `neutral_particle_flux_of_calibration_vessel_due_to_pumping` is a mismatch when
       its definition gives a global rate. A rate is not per area. A loss is
-      not a source; `total_particle_source_rate_due_to_neutral_beam_shinethrough`
+      not a source; the constructed name
+      `particle_source_rate_of_calibration_plasma_due_to_escape`
       names a loss as a source.
 
       Incumbent examples: `back_surface_neutron_flux` names an energy flux in
@@ -899,7 +915,8 @@ composition_rules:
       One quantity has one name. A repair that collides with an existing name
       marks a duplicate. Which name is retired is put to the lead.
 
-      Conversely, one name denotes only one quantity. The name `radius` must
+      Conversely, one name denotes only one quantity. The constructed name
+      `radius_of_calibration_optic` must
       not denote both an aperture radius and an arc's curvature radius.
 
       Incumbent example: `accumulated_total_gas_count` duplicates
@@ -924,11 +941,11 @@ composition_rules:
 edge_case_rulings:
   - date: "2026-11-30"
     rule: "NR-1"
-    example: "beryllium_density"
+    example: "beryllium_density_at_magnetic_axis"
     ruling: >-
       Species charge class. A name for one species states whether it counts
-      the ions or the neutrals. `beryllium_density` becomes
-      `beryllium_ion_density`, `nitrogen_density_at_divertor_target` becomes
+      the ions or the neutrals. `beryllium_density_at_magnetic_axis` becomes
+      `beryllium_ion_density_at_magnetic_axis`, `nitrogen_density_at_divertor_target` becomes
       `nitrogen_ion_density_at_divertor_target`, and
       `toroidal_beryllium_velocity_at_pedestal_top` becomes
       `toroidal_beryllium_ion_velocity_at_pedestal_top`. The grammar gains the
@@ -982,9 +999,10 @@ edge_case_rulings:
       Fuel-mix species class. A deuterium-tritium fuel-mix density states its
       charge class, and a density defined over the ions is spelled
       `deuterium_tritium_ion_density`. `deuterium_tritium_density` and
-      `deuterium_tritium_density_at_limiter`, both defined over ions, become
+      the constructed `deuterium_tritium_density_at_magnetic_axis`, both
+      defined over ions, become
       `deuterium_tritium_ion_density` and
-      `deuterium_tritium_ion_density_at_limiter`.
+      `deuterium_tritium_ion_density_at_magnetic_axis`.
   - date: "2026-12-02"
     rule: "NR-5"
     example: "minor_angle_of_pellet_injector"
@@ -999,10 +1017,10 @@ edge_case_rulings:
     example: "co_passing_fast_ion_charge_state_power_density_due_to_collisions"
     ruling: >-
       Transfer qualifiers. A population qualifier such as `co_passing` or
-      `counter_passing` describes the population a transfer takes from. In a
-      transfer name it belongs to the donor, and a name that attaches it to the
-      receiving quantity reads as the recipient's property. The name states
-      which population supplies the quantity and which receives it.
+      `counter_passing` on the transfer quantity describes the receiving
+      population. A donating partner's qualifier belongs only in the `due_to`
+      clause. The name states which population supplies the quantity and
+      which receives it.
   - date: "2026-12-03"
     rule: "NR-1"
     example: "ethylene_source_rate"
@@ -1056,30 +1074,66 @@ edge_case_rulings:
       child states its own specialisation.
   - date: "2026-12-03"
     rule: "NR-7"
-    example: "radius"
+    example: "radius_of_calibration_optic"
     ruling: >-
       One name, one quantity. The inverse also holds: a name denotes only one
-      quantity. The name `radius` must distinguish an aperture radius from an
+      quantity. The constructed name `radius_of_calibration_optic` must distinguish an aperture radius from an
       arc's curvature radius rather than naming both.
   - date: "2026-12-03"
     rule: "NR-5"
-    example: "pressure_bessel_1"
+    example: "parallel_pressure_bessel_2"
     ruling: >-
       Quantity, unit and direction. A unit of 1 is named as normalized.
-      `pressure_bessel_1` and `perturbed_gyrocenter_pressure_bessel_0` are
+      The constructed names `parallel_pressure_bessel_2` and
+      `perturbed_gyrocenter_parallel_pressure_bessel_2` are
       counterexamples: their unit is 1, but their names omit normalization.
-      Flux is per area. `neutral_particle_flux_at_wall_due_to_pumping` is a
+      Flux is per area. The constructed name
+      `neutral_particle_flux_of_calibration_vessel_due_to_pumping` is a
       counterexample: its definition gives a global rate, so `flux` misnames
       the quantity. A rate is not per area. A loss is not a source;
-      `total_particle_source_rate_due_to_neutral_beam_shinethrough` is a
+      the constructed name
+      `particle_source_rate_of_calibration_plasma_due_to_escape` is a
       counterexample because its definition describes a loss.
   - date: "2026-12-03"
     rule: "NR-1"
-    example: "thermal_ion_power_at_inside_flux_surface"
+    example: "thermal_electron_power_of_calibration_plasma"
     ruling: >-
       Kind of power. When the definition names one kind of power, the name says
-      which kind. `thermal_ion_power_at_inside_flux_surface` is a counterexample:
+      which kind. The constructed name
+      `thermal_electron_power_of_calibration_plasma` is a counterexample:
       its definition names the kind of power, while the standard name says only
       power.
+
+  - date: "2026-12-03"
+    rule: "NR-1"
+    example: "co_passing_fast_ion_charge_state_torque_density_due_to_collisions"
+    ruling: >-
+      Receiving population. A passing-class or population qualifier on a
+      transfer quantity names the receiving population. The collision partner
+      appears only in the `due_to` clause. The live name
+      `co_passing_fast_ion_charge_state_torque_density_due_to_collisions`
+      conforms to this identity requirement when its definition places the
+      torque in co-passing fast ions; it does not identify a co-passing partner
+      delivering torque to an unrestricted recipient. Donor and recipient
+      identification remains subject to NR-6.
+  - date: "2026-12-03"
+    rule: "NR-1"
+    example: "co_passing_fast_ion_torque_density_due_to_collisions"
+    ruling: >-
+      Population adjectives. `fast`, `thermal`, `runaway` and `suprathermal`
+      qualify a named population such as `particle`, `ion`, `electron` or
+      `ion_charge_state`, never a bare quantity. The constructed
+      `suprathermal_torque_density` omits its population; the constructed
+      `suprathermal_particle_torque_density` names it.
+  - date: "2026-12-03"
+    rule: "NR-5"
+    example: "bulk_neutral_internal_state_velocity"
+    ruling: >-
+      Population state. A bare `state` is not a settled term. A charged
+      population takes `charge_state`; a neutral population takes
+      `internal_state`. The live `bulk_neutral_internal_state_velocity`
+      names the neutral internal state. The constructed `ion_state_heat_flux`
+      is a counterexample; the constructed `ion_charge_state_heat_flux`
+      states the charged population's state.
 
 open_edge_cases: []

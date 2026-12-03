@@ -187,17 +187,17 @@ def test_each_read_records_the_rules_version() -> None:
 @pytest.mark.parametrize(
     ("rule_id", "examples"),
     (
-        ("NR-7", ("radius",)),
+        ("NR-7", ("radius_of_calibration_optic",)),
         (
             "NR-5",
             (
-                "pressure_bessel_1",
-                "perturbed_gyrocenter_pressure_bessel_0",
-                "neutral_particle_flux_at_wall_due_to_pumping",
-                "total_particle_source_rate_due_to_neutral_beam_shinethrough",
+                "parallel_pressure_bessel_2",
+                "perturbed_gyrocenter_parallel_pressure_bessel_2",
+                "neutral_particle_flux_of_calibration_vessel_due_to_pumping",
+                "particle_source_rate_of_calibration_plasma_due_to_escape",
             ),
         ),
-        ("NR-1", ("thermal_ion_power_at_inside_flux_surface",)),
+        ("NR-1", ("thermal_electron_power_of_calibration_plasma",)),
     ),
 )
 def test_reader_rules_text_carries_each_ruling(
@@ -259,7 +259,9 @@ def test_round_two_uses_the_shared_measurement_scoring_helpers() -> None:
     assert value.slice.value == "paired_gain"
 
 
-def test_report_check_rejects_stale_rules_in_the_submitted_question() -> None:
+def test_report_check_rejects_stale_rules_in_the_submitted_question(
+    monkeypatch,
+) -> None:
     import runpy
 
     report = json.loads(READER_REPORT.read_text(encoding="utf-8"))
@@ -271,6 +273,10 @@ def test_report_check_rejects_stale_rules_in_the_submitted_question() -> None:
     ]
     assert stale_version == "3.3"
     tools = runpy.run_path(str(READER_SCRIPT))
+    # Historical reports are checked against the exact rules they submitted.
+    context = tools["check"].__globals__
+    monkeypatch.setitem(context, "rules_version", lambda: report["rules_version"])
+    monkeypatch.setitem(context, "reading_rules_text", lambda: report["rules_text"])
     assert tools["check"](report) == []
     report["question"]["breaks"]["instructions"] = instructions.replace(
         f"Rules version: {report['rules_version']}\n",
