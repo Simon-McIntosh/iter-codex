@@ -1,0 +1,59 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T16:26:26.929Z",
+  "dispatched_at": "2026-12-03T16:21:23Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:124",
+      "id": "reasoning-1",
+      "reason": "this example is the only concrete definition of what \"one form\" means, so a node building the 60-family label set from it would label a particle velocity and an energy velocity as one quantity and unify names that measure different things.",
+      "text": "the example pairs `electron_particle_convection_velocity` with `thermal_ion_charge_state_energy_velocity_due_to_convection`, but the committed definition of the latter (`docs/evidence/fragments/sn-definitions-by-construction/name-definition-labels.json`) says it \"characterizes energy transport rather than the transport of particles alone\" and \"need not equal the [ion charge-state particle convection velocity]\", and the graph parents them into different families (`ion_charge_state_energy_velocity_due_to_convection` versus `parallel_electron_particle_convection_velocity`); a family formed from this pair would fail the section's own new first verdict, \"every member measures the family's one quantity\"",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:127",
+      "id": "done_when-1",
+      "reason": "a node can pass this gate while two of its three verdicts never flag anything, so the measured form adopted for the whole catalog is only shown to detect one of the three inconsistencies the section exists to catch.",
+      "text": "the done-when was changed to three yes-or-no verdicts per family, but the second bullet still scores \"the decision reader asked one question over the whole family\" for a single \"recall and specificity of inconsistency\" without saying how the three verdicts combine into that ground truth, and the negative control at :130 plants only a description rewritten in another family's template, leaving the \"one quantity\" and \"one spelling pattern\" verdicts with nothing that shows their flag fires",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "fae18c6fc6fa6f2965e73ed5427c300cd99960e6",
+  "plan_fingerprint": "0d727b8437ef188184a6f4a9c20f4b3c506bec4b21a45f57fd8b35061a9b811d",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 5,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261203T162038918712-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "ba6e64bde9b0eb6dff4f06c89b35f2e3214f77d6",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 s7 cites no href, file or section; its two example names both resolve in committed evidence (`name-definition-labels.json`, `unsourced-name-adjudication.json`, `catalog-edit-dual-binding-adjudication.json`).",
+    "done_when": "a finding \u2014 the done-when now yields three per-family verdicts but its negative control plants only a description-template inconsistency, so the two verdicts the change added are never exercised.",
+    "evidence_paths": "pass \u2014 s7 names no temporary or session path, and the records it asks for fall under the plan's committed evidence set (`docs/evidence/fragments/`); nothing here points at a path that fails to survive the run.",
+    "naming": "pass \u2014 no plan label, stage name, ticket number or version tag appears in s7.",
+    "reasoning": "a finding \u2014 the section's sole concrete example offers a particle-convection-velocity name and an energy-convection-velocity name as \"two forms that should be one\", while the catalog's own committed definition states they are different quantities.",
+    "single_goal": "pass \u2014 s7 delivers one thing, a chosen and measured form for family consistency, with outlying families listed; it does not carry a second deliverable.",
+    "wiring": "pass \u2014 s7's only declared relationship is `depends-on s11`, the harness that measures its arms, and that node exists and is the correct target."
+  },
+  "section_digests": {
+    "_document": "73465e7d365bd83d43e82faba7730309a1b59f19f3ac1d02ab83b843ed12a197",
+    "s1": "a33fb2137456f35e63afb0e65b17095315c4c21a08f3c247092836373998873a",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "f0ffc34831b742a79b13644be26a16530d8499ecf68d6d4d664d8b0aba4a2e2a",
+    "s2": "687a8fbbd5be2f8cd2709161cb06ddaaf1fca29160a8d31e3ee6db2e2816a6d7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "79da2118bb46c12860d5dfe0c6bda77584b186dfeeb5c65ba31c51a52c0eeb14",
+    "s7": "a7df44bf42a3f52459dae71e1d2b3767fcf85a277800720ebcce36efc0900011",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "d450dbf96c250ee56928aa148f807252c219f305f9193c6bd433754653539938"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T16:26:31.511319+00:00",
+  "total": null
+}
