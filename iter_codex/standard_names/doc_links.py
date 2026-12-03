@@ -97,6 +97,84 @@ def find_name_references(
     return tuple(sorted(references, key=lambda reference: reference.start))
 
 
+@dataclass(frozen=True)
+class NameMention:
+    """One catalog name written in prose outside a ``name:`` link.
+
+    ``name`` is the catalog identity the phrase resolves to, ``phrase`` the
+    text as written, and ``start`` and ``end`` the phrase's span in the source
+    text.
+    """
+
+    name: str
+    phrase: str
+    start: int
+    end: int
+
+
+_TOKEN_RE = re.compile(r"[A-Za-z0-9]+")
+
+
+def find_name_mentions(text: str, *, known: Collection[str]) -> tuple[NameMention, ...]:
+    """Return every catalog name written in prose without a ``name:`` link.
+
+    A phrase is a mention when its word tokens, ignoring separators such as
+    spaces, underscores and hyphens case-insensitively, spell a known
+    identity's own tokens. Separators are normalised because documentation
+    writes a catalog identity as prose (``magnetic-field strength`` for
+    ``magnetic_field_strength``). Where one identity's tokens spell a prefix of
+    a longer identity's, the longest match wins, so ``poloidal magnetic flux``
+    inside ``poloidal magnetic flux at constraint position`` is one mention of
+    the longer identity rather than a nested pair.
+
+    Mathematical notation, code, and the whole span of an already formed
+    Markdown link are not prose for this purpose: a name the text already links
+    is linked, and notation names no quantity.
+    """
+
+    tokens = [
+        (match.group(0).lower(), match.start(), match.end())
+        for match in _TOKEN_RE.finditer(text)
+    ]
+    if not tokens:
+        return ()
+    index: dict[str, list[tuple[tuple[str, ...], str]]] = {}
+    for identity in sorted(set(known)):
+        identity_tokens = tuple(
+            match.group(0).lower() for match in _TOKEN_RE.finditer(identity)
+        )
+        if identity_tokens:
+            index.setdefault(identity_tokens[0], []).append((identity_tokens, identity))
+    for candidates in index.values():
+        candidates.sort(key=lambda item: len(item[0]), reverse=True)
+
+    masked = _masked_spans(text)
+    words = [token[0] for token in tokens]
+    mentions: list[NameMention] = []
+    position = 0
+    while position < len(tokens):
+        matched = 0
+        for identity_tokens, identity in index.get(words[position], ()):
+            end = position + len(identity_tokens)
+            if tuple(words[position:end]) != identity_tokens:
+                continue
+            start_offset = tokens[position][1]
+            end_offset = tokens[end - 1][2]
+            if not _inside_any_span(start_offset, end_offset, masked):
+                mentions.append(
+                    NameMention(
+                        identity,
+                        text[start_offset:end_offset],
+                        start_offset,
+                        end_offset,
+                    )
+                )
+                matched = len(identity_tokens)
+            break
+        position += matched or 1
+    return tuple(mentions)
+
+
 def _is_prose_bracket(content: str) -> bool:
     """Return whether a bracket's content is documentation prose, not notation.
 

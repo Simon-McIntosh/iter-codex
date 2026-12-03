@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import re
 import uuid
+from dataclasses import dataclass
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -327,6 +328,76 @@ def _normalize_bare_doc_links(
     return len(updates)
 
 
+_LIVE_TARGETS_QUERY = (
+    "MATCH (s:StandardName) WHERE NOT coalesce(s.name_stage, '') IN "
+    "['superseded', 'exhausted', 'contested'] RETURN s.id AS id"
+)
+
+_DOC_LINK_ROWS_QUERY = (
+    "MATCH (sn:StandardName) "
+    "WHERE sn.name_stage IN ['accepted', 'approved'] "
+    "AND sn.documentation IS NOT NULL "
+    "RETURN sn.id AS id, sn.documentation AS docs, sn.links AS links"
+)
+
+_SUCCESSOR_QUERY = (
+    "MATCH (new:StandardName)-[:REFINED_FROM*]->(old:StandardName {id: $target}) "
+    "WHERE new.name_stage IN ['accepted', 'approved'] "
+    "RETURN new.id AS successor LIMIT 1"
+)
+
+
+@dataclass(frozen=True)
+class DanglingDocLink:
+    """One ``name:`` link whose target no live standard name carries.
+
+    ``successor`` is the accepted name a ``REFINED_FROM`` chain leads to, when
+    one exists. A dangling link with a successor is rewritten to it; one with
+    no successor is removed.
+    """
+
+    documenting_id: str
+    target: str
+    successor: str | None
+
+
+def find_dangling_doc_links(
+    gc: Any, rows: list[dict[str, Any]] | None = None
+) -> tuple[DanglingDocLink, ...]:
+    """Return every ``name:`` link in live documentation whose target is not live.
+
+    The liveness predicate is the resolver's own: a target is live when a
+    StandardName outside the retired stages carries it. This is the read-only
+    half of :func:`resolve_doc_links`, shared with it so a measurement of
+    dangling links cannot drift from what the resolver would rewrite or
+    remove.
+    """
+
+    if rows is None:
+        rows = list(gc.query(_DOC_LINK_ROWS_QUERY))
+    if not rows:
+        return ()
+    live = {row["id"] for row in gc.query(_LIVE_TARGETS_QUERY)}
+    dangling_targets: dict[str, bool] = {}
+    for row in rows:
+        for match in _NAME_LINK_RE.finditer(row.get("docs") or ""):
+            target = match.group(1)
+            if target not in live:
+                dangling_targets.setdefault(target, False)
+    successors: dict[str, str | None] = {}
+    for target in dangling_targets:
+        found = gc.query(_SUCCESSOR_QUERY, target=target)
+        successors[target] = found[0]["successor"] if found else None
+    links: list[DanglingDocLink] = []
+    for row in rows:
+        for match in _NAME_LINK_RE.finditer(row.get("docs") or ""):
+            target = match.group(1)
+            if target in live:
+                continue
+            links.append(DanglingDocLink(row["id"], target, successors[target]))
+    return tuple(links)
+
+
 def resolve_doc_links(gc: Any | None = None, *, services: Any) -> dict[str, int]:
     """Rewrite stale (name:xxx) references in documentation text.
 
@@ -356,35 +427,16 @@ def resolve_doc_links(gc: Any | None = None, *, services: Any) -> dict[str, int]
         gc = services.GraphClient().__enter__()
     try:
         services._normalize_bare_doc_links(gc)
-        rows = list(
-            gc.query(
-                "\n                MATCH (sn:StandardName)\n                WHERE sn.name_stage IN ['accepted', 'approved']\n                  AND sn.documentation IS NOT NULL\n                RETURN sn.id AS id, sn.documentation AS docs, sn.links AS links\n                "
-            )
-        )
+        rows = list(gc.query(_DOC_LINK_ROWS_QUERY))
         if not rows:
             return {"resolved": 0, "removed": 0, "unchanged": 0}
-        valid_targets = {
-            r["id"]
-            for r in gc.query(
-                "MATCH (s:StandardName) WHERE NOT coalesce(s.name_stage, '') IN ['superseded', 'exhausted', 'contested'] RETURN s.id AS id"
-            )
-        }
-        superseded_ids: set[str] = set()
-        for row in rows:
-            docs = row.get("docs") or ""
-            for match in _NAME_LINK_RE.finditer(docs):
-                target = match.group(1)
-                if target not in valid_targets:
-                    superseded_ids.add(target)
-        if not superseded_ids:
+        dangling = find_dangling_doc_links(gc, rows)
+        if not dangling:
             return {"resolved": 0, "removed": 0, "unchanged": 0}
-        resolution_map: dict[str, str | None] = {}
-        for target in superseded_ids:
-            successors = gc.query(
-                "\n                MATCH (new:StandardName)-[:REFINED_FROM*]->(old:StandardName {id: $target})\n                WHERE new.name_stage IN ['accepted', 'approved']\n                RETURN new.id AS successor\n                LIMIT 1\n                ",
-                target=target,
-            )
-            resolution_map[target] = successors[0]["successor"] if successors else None
+        valid_targets = {row["id"] for row in gc.query(_LIVE_TARGETS_QUERY)}
+        resolution_map: dict[str, str | None] = {
+            link.target: link.successor for link in dangling
+        }
         resolved = 0
         removed = 0
         unchanged = 0
