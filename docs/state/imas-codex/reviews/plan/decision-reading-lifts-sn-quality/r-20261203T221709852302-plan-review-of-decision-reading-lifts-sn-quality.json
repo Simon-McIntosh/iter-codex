@@ -1,0 +1,78 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T22:21:43.288Z",
+  "dispatched_at": "2026-12-03T22:17:51Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:172",
+      "id": "reasoning-1",
+      "reason": "s14's node must beat exactly this baseline, so if the figure is misremembered or the \u00a71 score lands with different numbers, the node declares either a spurious gain or a spurious loss, and no reader can check it against a record.",
+      "text": "s14 opens on \"\u00a71's final holdout measured the adopted reader once: recall 62/87 and specificity 201/213, with a detection-curve area of 0.931. Of its 37 disagreements, 34 are reader errors and 3 are rule gaps\", but no committed record carries any of those figures: `docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s1.json` is the 100-name first holdout's record (14/30, 58/70, area 0.724), `final-holdout/` holds only the two blind readings and the adjudicated reference labels (87 breaks, 213 conform), and a tree-wide search finds \"62/87\" only in the plan itself; the declarations at plan.html:23 list s1 as `implementable`, not `done`",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:172",
+      "id": "reasoning-2",
+      "reason": "a node reading both sections cannot satisfy \u00a71 and s14 together, and the author must either narrow \u00a71's proviso to \"do not re-score \u00a71's figure\" or drop the final holdout from s14's tuning pool, otherwise the plan's single-use contract silently stops meaning anything.",
+      "text": "\u00a71 at plan.html:54 permits the scored final holdout's labels to serve as a labelled set only \"provided no rule text and no reader threshold is changed against it\", while s14 does both: its Rules bullet writes the holdout's three rule-gap disagreements into a new rules version, and its Combined reader bullet fixes \"thresholds \u2026 on the development labels: the 292 corrected names, the first holdout and the final holdout\" and adopts or rejects the combined form by its area on those same rotations",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:178",
+      "id": "wiring-1",
+      "reason": "this paragraph is the dispatch order, and \u00a714 is the section that must follow \u00a71's close; the same omission was raised for \u00a712 and \u00a713 and corrected, and leaving it repeats the defect for the new section.",
+      "text": "the followup's build order reads \"Build \u00a710 and \u00a711 first. \u00a71 follows \u00a711. \u2026 \u00a712 follows \u00a72, \u00a710 and \u00a711. \u00a713 follows \u00a73, \u00a79, \u00a710 and \u00a711\" and never mentions \u00a714, although `plan-section-depends-on` now declares s14 on s1 and s11",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:172",
+      "id": "done_when-1",
+      "reason": "the branch still has a fail-able measure (the forward reader's recall and specificity against targets, under the shuffled-label control), so no node is sent the wrong way; the defect is only that one required figure stops carrying information, which a report reader can see from the branch taken.",
+      "text": "s14's fresh-holdout bullet requires \"the paired change in recall at matched specificity against \u00a71's adopted reader on the same names\", but the section's own fallback sends \"the single reader \u2026 forward\", and in that branch the forward reader is \u00a71's adopted reader, so the required paired change is identically zero with a zero-width interval",
+      "type": "done_when",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "619f8ded767c837dd8f456a31724dd5de2c68599",
+  "plan_fingerprint": "6a7869adad72a58b045027384c427e888f746593d8e2b9817b1bfb0ad2cf87d0",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 60,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261203T221709852302-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "c8ccb786abb5e469d8032a3c37d3adc5941c4dd8",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a71 and \u00a711 resolve in the snapshot, `final-holdout/` holds the committed reading and reference labels (87 breaks, 213 conform), and the opening's `name-reading-round-two.json` (rules 3.4, v1.3 and v1.2) and `round-three/` both exist.",
+    "done_when": "a finding \u2014 \u00a714's fresh-holdout bullet requires a paired change against \u00a71's adopted reader that is identically zero in the section's own declared single-reader branch.",
+    "evidence_paths": "pass \u2014 \u00a714 names no record path, which follows the plan's own convention that records land under `docs/evidence/fragments/decision-reading-lifts-sn-quality/`; nothing in s14 points at scratch or node-local storage.",
+    "naming": "pass \u2014 s14 states no symbol, file or plan label to be carried into code; its rule-gap descriptions are mechanism prose.",
+    "reasoning": "a finding \u2014 s14 makes \u00a71's spent final-holdout labels a fitting input for new rule text and reader thresholds, which \u00a71's own text forbids.",
+    "single_goal": "pass \u2014 \u00a714's four bullets (rules, combined reader, fresh holdout, tests) are one deliverable: a measured gain over \u00a71's score, with the rule repair instrumental to it.",
+    "wiring": "a finding \u2014 the followup's build order at plan.html:178 lists every other implementable section but never places \u00a714."
+  },
+  "section_digests": {
+    "_document": "10bba3bce8bfb83cad44ff991311a80e6e71f226ecd74cc1c0136948af35d2f1",
+    "s1": "53bf0795a70b7429f076ef70176779100ae3f2bc02dea0e80e4ea6221e4763d6",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "f62f16f2cda5fdfb49776b5662c85917327078f6aae03645a6dd60822801ffcf",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T22:21:41.072351+00:00",
+  "total": null
+}
