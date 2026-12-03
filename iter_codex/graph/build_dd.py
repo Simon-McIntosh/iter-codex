@@ -46,6 +46,7 @@ from iter_codex.core.physics_categorization import physics_categorizer
 from iter_codex.core.progress_monitor import (
     create_progress_monitor,
 )
+from iter_codex.definitions.physics import load_isn_physics_domains
 from iter_codex.graph.client import GraphClient
 
 logger = logging.getLogger(__name__)
@@ -3606,6 +3607,7 @@ def _batch_upsert_ids_nodes(
 def refresh_physics_domains(
     client: GraphClient,
     *,
+    path_ids: set[str] | None = None,
     dry_run: bool = False,
 ) -> dict[str, Any]:
     """Apply the current IDS-to-domain map to the graph.
@@ -3623,6 +3625,9 @@ def refresh_physics_domains(
     lifecycle fields keep their values. Returns the counts and the before and
     after value of every changed row, so the write can be reversed.
     """
+    if path_ids is not None:
+        return _settle_rerun_paths(client, path_ids=path_ids, dry_run=dry_run)
+
     ids_rows = client.query(
         """
         MATCH (i:IDS)
@@ -3695,6 +3700,157 @@ def refresh_physics_domains(
         "path_changed_count": len(path_rows),
         "applied_path_count": applied_path_count,
     }
+
+
+def _settle_rerun_paths(
+    client: GraphClient,
+    *,
+    path_ids: set[str],
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Settle the rerun set's remaining paths on their IDS default.
+
+    A path the LLM and inheritance tiers could not classify carries no
+    recorded mechanism, or still carries a value outside the ruled
+    vocabulary. It takes its IDS's mapped domain and records
+    ``ids_default`` as its mechanism, so every path the rerun touched
+    carries provenance.
+    """
+    from iter_codex.definitions.physics import load_isn_physics_domains
+    from iter_codex.graph.dd_domain_classifier import (
+        IDS_DEFAULT_MECHANISM,
+        RERUN_MARKER_PROPERTY,
+    )
+
+    rows = client.query(
+        """
+        MATCH (p:IMASNode)
+        WHERE p.id IN $path_ids
+          AND (p.domain_source IS NULL
+               OR NOT p.physics_domain IN $ruled_domains)
+        RETURN p.id AS id, p.ids AS ids, p.physics_domain AS before,
+               p.domain_source AS source
+        ORDER BY p.id
+        """,
+        path_ids=sorted(path_ids),
+        ruled_domains=list(load_isn_physics_domains()),
+    )
+
+    ledger: list[dict[str, Any]] = []
+    for row in rows:
+        after = physics_categorizer.get_domain_for_ids(row["ids"]).value
+        ledger.append(
+            {
+                "id": row["id"],
+                "ids": row["ids"],
+                "before": row.get("before"),
+                "before_source": row.get("source"),
+                "after": after,
+                "mechanism": IDS_DEFAULT_MECHANISM,
+            }
+        )
+
+    applied = 0
+    if not dry_run and ledger:
+        cypher = (
+            "UNWIND $rows AS row "
+            "MATCH (p:IMASNode {id: row.id}) "
+            "SET p.physics_domain = row.after, "
+            "p.domain_source = $mechanism, "
+            "p.domain_classified_at = datetime(), "
+            "p.status = 'classified', "
+            f"p.{RERUN_MARKER_PROPERTY} = datetime() "
+            "RETURN count(p) AS changed "
+        )
+        client.query(
+            cypher,
+            rows=[{"id": r["id"], "after": r["after"]} for r in ledger],
+            mechanism=IDS_DEFAULT_MECHANISM,
+        )
+        applied = len(ledger)
+
+    return {
+        "dry_run": dry_run,
+        "path_changed": ledger,
+        "path_changed_count": len(ledger),
+        "applied": applied,
+    }
+
+
+RERUN_SET_CYPHER = """
+MATCH (p:IMASNode)
+WHERE p.physics_domain IS NOT NULL
+  AND (p.domain_source IS NULL OR NOT p.physics_domain IN $ruled_domains)
+RETURN p.id AS id, p.physics_domain AS domain, p.domain_source AS source
+ORDER BY p.id
+"""
+
+
+async def rerun_path_domains(
+    client: GraphClient,
+    *,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Rerun the domain step over the ruled rerun set.
+
+    The set is read from the live graph in this same run: every path that
+    carries a domain and either records no mechanism or records a value
+    outside the ruled vocabulary. The build's existing classifier
+    reclassifies those paths, the existing IDS writer settles whatever the
+    classifier could not, and every write is stamped with the rerun
+    marker so the moved population can be told apart afterwards.
+    """
+    from iter_codex.graph.dd_domain_classifier import classify_domains
+
+    ruled = list(load_isn_physics_domains())
+    before = client.query(RERUN_SET_CYPHER, ruled_domains=ruled)
+    path_ids = {row["id"] for row in before}
+    summary: dict[str, Any] = {
+        "dry_run": dry_run,
+        "set_size": len(path_ids),
+        "removed_count": sum(1 for r in before if r["domain"] not in ruled),
+        "unrecorded_count": sum(1 for r in before if r["source"] is None),
+        "before": before,
+    }
+    if dry_run:
+        return summary
+
+    summary["classify"] = await classify_domains(client, path_ids=path_ids)
+    summary["settle"] = refresh_physics_domains(client, path_ids=path_ids)
+    summary["after"] = client.query(
+        """
+        MATCH (p:IMASNode)
+        WHERE p.id IN $path_ids
+        RETURN p.id AS id, p.physics_domain AS domain,
+               p.domain_source AS source, p.domain_rerun_at AS rerun_at
+        ORDER BY p.id
+        """,
+        path_ids=sorted(path_ids),
+    )
+    moved = []
+    before_by_id = {row["id"]: row for row in before}
+    for row in summary["after"]:
+        prior = before_by_id[row["id"]]
+        if (prior["domain"], prior["source"]) != (row["domain"], row["source"]):
+            moved.append(
+                {
+                    "id": row["id"],
+                    "before": prior["domain"],
+                    "before_source": prior["source"],
+                    "after": row["domain"],
+                    "mechanism": row["source"],
+                    "rerun_at": str(row["rerun_at"]) if row["rerun_at"] else None,
+                }
+            )
+    summary["moved"] = moved
+    summary["still_removed"] = sum(
+        1 for r in summary["after"] if r["domain"] not in ruled
+    )
+    summary["still_unrecorded"] = sum(
+        1 for r in summary["after"] if r["source"] is None
+    )
+    summary["marked"] = sum(1 for r in summary["after"] if r["rerun_at"])
+    return summary
 
 
 def _classify_node(

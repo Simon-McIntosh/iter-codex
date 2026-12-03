@@ -1,0 +1,24 @@
+# Worker fence capability probe  2026-12-02T14:22:56Z  host=98dci4-clu-3051  job=1319171
+
+/home/ITER/mcintos/.config/iter-codex READ-ONLY
+/home/ITER/mcintos/.local/share/iter-codex READ-ONLY
+/home/ITER/mcintos/.config/reckon READ-ONLY
+/home/ITER/mcintos/.cache READ-ONLY
+/home/ITER/mcintos/.apptainer READ-ONLY
+
+## apptainer probe (the disposable-graph control needs it)
+ls: cannot access '/dev/fuse': No such file or directory
+Usage:
+  apptainer [global options...] exec [exec options...] <container> <command>
+
+Run 'apptainer --help' for more detailed usage information.
+
+## checkpoint export attempt (tail)
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ITER/mcintos/.local/share/uv/python/cpython-3.12.11-linux-x86_64-gnu/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 30] Read-only file system: '/home/ITER/mcintos/.config/iter-codex/neo4j-operation.lock'
+FATAL:   container creation failed: image driver mount failure: image driver squashfuse_ll instance exited with error: squashfuse_ll exited: fuse: device not found, try 'modprobe fuse' first
+EXIT=255

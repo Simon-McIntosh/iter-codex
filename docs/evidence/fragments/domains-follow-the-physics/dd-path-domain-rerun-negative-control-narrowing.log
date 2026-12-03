@@ -1,0 +1,100 @@
+# revision: c5775255876c8fa87ccfe97765fd6cd641bb12ba
+# tree: /tmp/dd-negctl-narrowing-run (scratch copy of the worktree; the worktree itself is untouched)
+# node: 98dci4-clu-3051.iter.org partition=all (containing allocation; a nested sbatch to all_debug is refused by the shim)
+# mutation: the ruled-set restriction is removed from the classifier clause helper and from the settle read in build_dd._settle_rerun_paths
+# command: cd /tmp/dd-negctl-narrowing-run && env -u SLURM_JOB_ID UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/tmp/dd-negctl-narrowing-run uv run --no-sync pytest -p no:cacheprovider tests/graph/test_dd_path_domain_rerun.py
+============================= test session starts ==============================
+collected 5 items / 1 deselected / 4 selected
+
+tests/graph/test_dd_path_domain_rerun.py FF..                            [100%]
+
+=================================== FAILURES ===================================
+_______ test_narrowed_writer_touches_only_the_set_and_records_provenance _______
+tests/graph/test_dd_path_domain_rerun.py:88: in test_narrowed_writer_touches_only_the_set_and_records_provenance
+    assert client.paths[OUTSIDE] == outside_before, (
+E   AssertionError: core_profiles/untouched lies outside the rerun set and must not be reclassified
+E   assert {'domain_sour...plasma_state'} == {'domain_sour...asma_physics'}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'physics_domain': 'plasma_state'} != {'physics_domain': 'core_plasma_physics'}
+E     {'domain_source': 'ids_default'} != {'domain_source': 'llm_classified'}
+E     
+E     Full diff:
+E       {
+E     -     'domain_source': 'llm_classified',
+E     +     'domain_source': 'ids_default',
+E           'ids': 'core_profiles',
+E     -     'physics_domain': 'core_plasma_physics',
+E     ?                        -----       --- ^^^
+E     +     'physics_domain': 'plasma_state',
+E     ?                                ^^^^
+E       }
+______________ test_every_tier_statement_is_restricted_to_the_set ______________
+tests/graph/test_dd_path_domain_rerun.py:120: in test_every_tier_statement_is_restricted_to_the_set
+    assert "id IN $path_ids" in cypher, cypher
+E   AssertionError: 
+E         MATCH (n:IMASNode)
+E         WHERE (  n.id CONTAINS '/ids_properties/'  OR n.id CONTAINS '/code/'  OR n.id ENDS WITH '/ids_properties'  OR n.id ENDS WITH '/code')
+E           AND (n.domain_source IS NULL OR NOT n.physics_domain IN $ruled_domains)
+E           
+E           
+E         SET n.physics_domain = null,
+E             n.domain_source = 'none_metadata',
+E             n.domain_classified_at = datetime(),
+E             n.status = 'classified',
+E             n.domain_rerun_at = datetime()
+E         RETURN count(n) AS updated
+E         
+E   assert 'id IN $path_ids' in "\n    MATCH (n:IMASNode)\n    WHERE (  n.id CONTAINS '/ids_properties/'  OR n.id CONTAINS '/code/'  OR n.id ENDS WITH...ime(),\n        n.status = 'classified',\n        n.domain_rerun_at = datetime()\n    RETURN count(n) AS updated\n    "
+=============================== warnings summary ===============================
+../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+0.01s call     tests/graph/test_dd_path_domain_rerun.py::test_narrowed_writer_touches_only_the_set_and_records_provenance
+0.01s setup    tests/graph/test_dd_path_domain_rerun.py::test_narrowed_writer_touches_only_the_set_and_records_provenance
+
+(8 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/graph/test_dd_path_domain_rerun.py::test_narrowed_writer_touches_only_the_set_and_records_provenance - AssertionError: core_profiles/untouched lies outside the rerun set and must not be reclassified
+assert {'domain_sour...plasma_state'} == {'domain_sour...asma_physics'}
+  
+  Omitting 1 identical items, use -vv to show
+  Differing items:
+  {'physics_domain': 'plasma_state'} != {'physics_domain': 'core_plasma_physics'}
+  {'domain_source': 'ids_default'} != {'domain_source': 'llm_classified'}
+  
+  Full diff:
+    {
+  -     'domain_source': 'llm_classified',
+  +     'domain_source': 'ids_default',
+        'ids': 'core_profiles',
+  -     'physics_domain': 'core_plasma_physics',
+  ?                        -----       --- ^^^
+  +     'physics_domain': 'plasma_state',
+  ?                                ^^^^
+    }
+FAILED tests/graph/test_dd_path_domain_rerun.py::test_every_tier_statement_is_restricted_to_the_set - AssertionError: 
+      MATCH (n:IMASNode)
+      WHERE (  n.id CONTAINS '/ids_properties/'  OR n.id CONTAINS '/code/'  OR n.id ENDS WITH '/ids_properties'  OR n.id ENDS WITH '/code')
+        AND (n.domain_source IS NULL OR NOT n.physics_domain IN $ruled_domains)
+        
+        
+      SET n.physics_domain = null,
+          n.domain_source = 'none_metadata',
+          n.domain_classified_at = datetime(),
+          n.status = 'classified',
+          n.domain_rerun_at = datetime()
+      RETURN count(n) AS updated
+      
+assert 'id IN $path_ids' in "\n    MATCH (n:IMASNode)\n    WHERE (  n.id CONTAINS '/ids_properties/'  OR n.id CONTAINS '/code/'  OR n.id ENDS WITH...ime(),\n        n.status = 'classified',\n        n.domain_rerun_at = datetime()\n    RETURN count(n) AS updated\n    "
+============ 2 failed, 2 passed, 1 deselected, 2 warnings in 4.76s =============
+EXIT=1

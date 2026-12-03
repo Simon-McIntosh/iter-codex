@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Narrowed DD-path domain rerun — applied and read back</title>
+<style>
+body{font:15px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;max-width:70rem;margin:2rem auto;padding:0 1rem;color:#1b1f24}
+table{border-collapse:collapse;width:100%;margin:.6rem 0}
+th,td{text-align:left;padding:.25rem .5rem;border-bottom:1px solid #e5e7eb}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9em}
+</style>
+</head>
+<body>
+<h1>Narrowed DD-path domain rerun — applied and read back</h1>
+<p>The DD build's domain step ran over the two ruled sets of
+<code>domains-follow-the-physics</code> §3, narrowed by path id through the
+build's own CLI, classifier and IDS writer. No second classifier or writer was
+added. The read-back census is
+<code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.json</code>
+and <code>.html</code>; this page is the node record.</p>
+
+<h2>dftp-rerun-apply: the set, the write and the read-back</h2>
+<table>
+<tr><th>measure</th><th>paths</th></tr>
+<tr><td>rerun set read from the live graph in the apply run</td><td class="n">12,665</td></tr>
+<tr><td>carrying a removed value (5,984 <code>core_plasma_physics</code> + 1,959 <code>computational_workflow</code>)</td><td class="n">7,943</td></tr>
+<tr><td>carrying a domain with no recorded mechanism</td><td class="n">5,177</td></tr>
+<tr><td>in both buckets</td><td class="n">455</td></tr>
+<tr><td>paths moved by the rerun</td><td class="n">12,665</td></tr>
+<tr><td>moved paths carrying the rerun marker <code>domain_rerun_at</code></td><td class="n">12,665</td></tr>
+<tr><td>paths still carrying a removed value</td><td class="n">0</td></tr>
+<tr><td>paths still without a recorded mechanism</td><td class="n">0</td></tr>
+<tr><td>paths outside the set whose domain or mechanism changed</td><td class="n">0</td></tr>
+</table>
+<p>Tier counts from the apply run: tier 3 (infrastructure) 5, tier 1 (LLM)
+1,862 classified in 74 batches at $0.39, tier 2 (inherited) 5,545, then 5,253
+paths settled on their IDS default (<code>ids_default</code>).</p>
+
+<h2>dftp-rerun-apply: evidence paths</h2>
+<table>
+<tr><th>item</th><th>path</th></tr>
+<tr><td>apply command</td><td><code>iter-codex imas dd refresh-domains --rerun-path-domains</code></td></tr>
+<tr><td>dry run</td><td><code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-dryrun.log</code></td></tr>
+<tr><td>planted control (disposable Neo4j)</td><td><code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-control.log</code></td></tr>
+<tr><td>how the control gets its graph</td><td>the shared <code>disposable_graph</code> fixture in <code>tests/graph/conftest.py</code>, which binds the fixture's empty instance into the environment, refuses the project graph and wipes it; the test itself starts nothing</td></tr>
+<tr><td>negative control, reuse arm</td><td><code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control-reuse.log</code></td></tr>
+<tr><td>negative control, reading arm</td><td><code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control-reading.log</code></td></tr>
+<tr><td>negative control, narrowing arm</td><td><code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control-narrowing.log</code> — the ruled-set restriction removed in a scratch copy: <code>core_profiles/untouched</code> reclassified, two tests fail, EXIT=1</td></tr>
+<tr><td>negative control the manifest names</td><td>the narrowing arm: the manifest's <code>negative_control_log</code> holds that single path, because the delivery audit reads the value as one path; the reading arm is recorded in <code>test_logs</code> and named in <code>negative_control_reading</code></td></tr>
+<tr><td>graph-marked gate</td><td>dd-path-domain-graph-gate.log in the run directory</td></tr>
+</table>
+
+<h2>dftp-rerun-apply: the one write outside the narrowed set</h2>
+<p>The graph-marked refresh test read eight IDS nodes still carrying a removed
+value — the IDS nodes had not been written since the IDS-to-domain table was
+brought onto the ruled vocabulary. The build's existing IDS writer was used
+(<code>iter-codex imas dd refresh-domains</code>, the same writer with no path
+narrowing): eight IDS domains changed, zero paths written, so the path
+read-back above is unaffected. <code>amns_data</code>,
+<code>numerics</code>, <code>transport_solver_numerics</code> and
+<code>workflow</code> moved <code>computational_workflow</code> →
+<code>data_management</code>; <code>core_instant_changes</code>,
+<code>core_profiles</code>, <code>plasma_profiles</code> and
+<code>radiation</code> moved <code>core_plasma_physics</code> →
+<code>plasma_state</code>.</p>
+
+<h2>dftp-rerun-apply: the sample reading</h2>
+<p>The census draws 24 moved paths by seed 20261202. Each path's stored
+documentation was read beside its before and after domain, and the reading is
+recorded at
+<code>docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-sample-reading.json</code>
+(24 entries, an excerpt and a verdict per path). Twenty-two read as
+same-physics. Two read as questionable:
+<code>summary/global_quantities/beta_tor_mhd/source</code> carries the
+provenance text "Source of the data", which the ruled vocabulary
+files under <code>data_management</code>, and
+<code>summary/local/separatrix_average/position</code> names a position rather
+than a physics process; both kept the <code>general</code> fallback they already
+carried. The reading was made by this node; the coordinator's own reading
+supersedes it if the two differ.</p>
+</body>
+</html>
