@@ -1,0 +1,107 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T17:02:33.230Z",
+  "dispatched_at": "2026-12-03T16:52:51Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:57",
+      "id": "reasoning-1",
+      "reason": "the section's entire measure rests on a sample that cannot resolve the quantity the targets name, so the holdout must be enlarged or stratified by break rate before it is drawn.",
+      "text": "a 100-name holdout is asked to report recall and specificity against targets of 0.90 and 0.95, but the plan's own bake-off rotation record (calibration detection 16 of 18 broken, false alarm 3 of 81 conforming) shows about 18 positives and 81 negatives per 99 names, so a 100-name holdout gives a recall Wilson interval near [0.67, 0.97] and a specificity interval near six points wide \u2014 quantities that cannot establish either target or separate the adopted reader from the 0.819 local reader",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:54",
+      "id": "reasoning-2",
+      "reason": "the plan must declare the holdout single-use with rounds stopped before scoring, or draw a fresh holdout after repair; as written it reports exactly the inflation the holdout exists to prevent, which the live plan's own later reading confirms (about 81% recall \"inflated by reuse\").",
+      "text": "\u00a71 says rule-repair rounds continue while they raise detection or specificity, and its done-when classifies each holdout disagreement as \"label, rule gap or reader error\"; repairing a rule in response to a holdout miss makes that holdout a tuning input, so the figure \u00a71 reports is in-sample for the rules it tests",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:66",
+      "id": "done_when-1",
+      "reason": "a control that cannot fail does not show the holdout guards anything, and the node has no way to demonstrate the guard fires; a control needs a condition it can miss.",
+      "text": "\u00a71's only negative control is the holdout scored with the threshold fitted on the holdout itself, \"reported beside it\", a comparative diagnostic with no stated failure condition, so it cannot come out red however the reader behaves",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:57",
+      "id": "done_when-2",
+      "reason": "with unvalidated labels the labels, not the reader, are the unmeasured variable, and every disagreement classification and every recall figure inherits that error.",
+      "text": "the holdout is a single blind hand read by the coordinating session with no decoy and no second read, while the plan's own evidence (docs/evidence/fragments/names-follow-the-rules/catalog-reading-coordinator-agreement.json) records that one coordinator blind read agreed with a reader on only 79 of 100 names; \u00a71 then attributes each disagreement to \"label, rule gap or reader error\", an attribution a single unvalidated read cannot support, and the stated practice at line 49 (\"decoys measuring the reader's own stability\") is carried into no section's done-when",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:24",
+      "id": "wiring-1",
+      "reason": "a builder following the followup starts five reader sections before the one harness they all depend on, re-deriving the statistics \u00a711 exists to remove, and starts \u00a74 before the inventory ranking \u00a74 says selects its judgment point.",
+      "text": "the followup's build order (line 166: \"\u00a71, \u00a73, \u00a76, \u00a77, \u00a78 and \u00a79 build in parallel. \u00a72 follows \u00a71. \u00a74 follows \u00a72 and \u00a73. \u00a75 follows \u00a72.\") contradicts plan-section-depends-on, which declares s3/s6/s7/s8/s9 depends-on s11 (s6 also s1), s4 depends-on s10, and s5 depends-on s3 as well as s2; \u00a710 and \u00a711 appear nowhere in the stated order",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:52",
+      "id": "wiring-2",
+      "reason": "either \u00a71 re-derives statistics beside the harness or it consumes work not yet delivered; \u00a711 states each section supplies only population, question, labels and control, which makes the missing edge a real ordering defect rather than a stylistic omission.",
+      "text": "\u00a71's done-when requires Wilson intervals on recall and specificity and a bootstrap detection-curve area, the outputs \u00a711's harness owns, yet s1 declares no depends-on while every other reader section (\u00a73, \u00a76, \u00a77, \u00a78, \u00a79) depends on s11",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:113",
+      "id": "reasoning-3",
+      "reason": "a worker would either redefine the settled-terms rule or add a rule the plan does not authorise, and \u00a76's gate would judge unit defects against the wrong rule, so the cited mechanism must be corrected before the section is built.",
+      "text": "\u00a76 states \"The unit-agreement ruling makes such a name break NR-5\", but NR-5 in the composition rules is \"Settled terms \u2014 a settled term is used only with that meaning\" (iter_codex/standard_names/audits.py RULE_TITLES), the seven rules carry no unit rule, and \u00a76's own examples (a factor carrying m, a magnetization in A.m^-2, a count in count.s^-1) are dimensional mismatches rather than settled-term mismatches",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:73",
+      "id": "reasoning-4",
+      "reason": "the module to extend is the node brief's to choose from the code, and fixing it in plan text pre-empts that choice and turns a verified fact about today's tree into a constraint the plan must be edited to change.",
+      "text": "\u00a72 prescribes implementation: it names \"The existing name-reading stage \u2026 is extended\" and fixes \"Its seat is configured in pyproject.toml\", and \u00a76 (\"extends and measures\"), \u00a79 (\"extends the existing versioned prose policy and its adjudicator\") and \u00a711 (\"the repository's existing interval owners\") do the same",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "bcd027fa5f20db362b052985e8d536a5c5ff0c51",
+  "plan_fingerprint": "2bd8b58daa9a8c045111911ee91296caff07bf252ce3ec0ae8464ea49fca21cb",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 6,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261203T164956524473-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "001b1e713e841a050198e0c9074044b1bbfb460d",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 decision-model-bakeoff.json, name-reading-question-shape.json, round-three/, docs/evidence/fragments/sn-house-style/, iter_codex/llm/config/sn_composition_rules.yaml, iter_codex/settings.py and pyproject.toml all resolve; name-reading-round-two.json is absent but the plan states it is still under review and not yet landed, so it is not a stale pointer. NR-5 is a rule identifier rather than a path anchor and is reported under reasoning.",
+    "done_when": "a finding \u2014 \u00a71's negative control is an in-sample threshold comparison with no failure condition, and its holdout labels carry no stability measure.",
+    "evidence_paths": "pass \u2014 records land under docs/evidence/fragments/<topic>/ and the inventory under docs/research/; \u00a75 names no path for its record or figure, but no scratchpad or node-local temporary path is named anywhere, and the repository convention supplies one.",
+    "naming": "pass \u2014 no plan label, stage name, ticket number or version tag reaches a filename or symbol; sn-quality-decision-reading-inventory.html is named for its content.",
+    "reasoning": "a finding \u2014 \u00a71's holdout size cannot resolve the targets it reports, \u00a71's rule-repair loop contaminates the holdout it reports, and \u00a76 cites NR-5 for unit agreement although NR-5 is the settled-terms rule.",
+    "single_goal": "pass \u2014 each section names one deliverable (a measure, a record, or an inventory), with its checks attached to that deliverable.",
+    "wiring": "a finding \u2014 the followup's stated build order contradicts plan-section-depends-on: it omits \u00a710 and \u00a711 entirely, and says \u00a75 follows only \u00a72."
+  },
+  "section_digests": {
+    "_document": "73465e7d365bd83d43e82faba7730309a1b59f19f3ac1d02ab83b843ed12a197",
+    "s1": "a33fb2137456f35e63afb0e65b17095315c4c21a08f3c247092836373998873a",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "f0ffc34831b742a79b13644be26a16530d8499ecf68d6d4d664d8b0aba4a2e2a",
+    "s2": "687a8fbbd5be2f8cd2709161cb06ddaaf1fca29160a8d31e3ee6db2e2816a6d7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "79da2118bb46c12860d5dfe0c6bda77584b186dfeeb5c65ba31c51a52c0eeb14",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "d450dbf96c250ee56928aa148f807252c219f305f9193c6bd433754653539938"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T17:05:18.472995+00:00",
+  "total": null
+}
