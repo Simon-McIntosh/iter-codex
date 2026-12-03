@@ -1,4 +1,4 @@
-version: "3.6"
+version: "3.7"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -775,6 +775,32 @@ composition_rules:
       `ratio_of_tritium_ion_density_to_deuterium_ion_density`. A pair of
       species, such as `deuterium_tritium_density`, is not one species and is
       left open.
+
+      An extent names the full measure between its two sides. A width,
+      thickness or length is not one semi-axis, half-width or radius of a
+      cross-section; a half-extent is a different number, and its name states
+      one. Constructed counterexample: `constructed_width_of_test_beam`, whose
+      definition gives one semi-axis of its elliptical cross-section. The
+      constructed `constructed_semi_major_axis_of_test_beam` names the
+      half-extent it measures and conforms.
+
+      An allowable bound names the bound, not the quantity it bounds. A lower
+      or upper limit on a quantity is a rating, not that quantity's minimum or
+      maximum, so its name carries `limit`. Constructed counterexample:
+      `constructed_force_of_test_coil`, whose definition is the lower allowable
+      bound on one force resultant. The constructed
+      `constructed_minimum_force_limit_of_test_coil` names the bound and
+      conforms.
+
+      A distance measured along a path is a coordinate accumulated from the
+      path's origin, not a plain separation between two points. Its name says
+      that it accumulates and states the path it runs along; the origin stays
+      with the definition under NR-2 when it is the path's conventional first
+      point. Constructed counterexample: `constructed_distance_at_test_path`,
+      whose definition is the cumulative distance along the ablation path from
+      its first point. The constructed
+      `constructed_cumulative_distance_along_test_path` names the accumulation
+      and the path and conforms.
     examples_good:
       - "accumulated_total_gas_equivalent_electron_count"
       - "beryllium_ion_density"
