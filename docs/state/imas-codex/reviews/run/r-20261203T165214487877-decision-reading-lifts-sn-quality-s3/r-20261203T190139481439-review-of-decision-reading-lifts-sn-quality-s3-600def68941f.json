@@ -1,0 +1,56 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed manifest records baseline_suite and after_suite as null, so there is no armed suite delta to difference; its gate logs are description-reading-record-tests.log (11 passed EXIT=0) and description-reading-negative-control-binding.log (test absent EXIT=4, area perturbed 2 failed, restored 11 passed), none a baseline/after arm, so the set difference is empty.",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T19:12:20.656Z",
+  "dispatched_at": "2026-12-03T19:03:46Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_description_reading_record.py",
+      "line": "138",
+      "severity": "non-blocking",
+      "text": "test_the_guard_and_the_suite_gate_are_recorded only asserts 'passed' in suite_gate.summary, which a summary like '2 failed, 11 passed' also satisfies, so it does not assert the suite gate actually passed; it also never asserts the record_test block the gained commits add, leaving the new fragment binding sentence unguarded."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading.py",
+      "line": "802",
+      "severity": "non-blocking",
+      "text": "read_gate_log returns None on a missing or unparseable --record-test-log, so record['record_test'] is silently omitted and render_html drops the binding sentence with no error, letting a run claim a binding gate it never recorded."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "three commits, four files, additive evidence plus one measurement-script recount and one binding test.",
+    "done_when": "each done_when clause is present in description-reading.json and bound by tests/standard_names/test_description_reading_record.py:42-140, with 11 passed EXIT=0 at 78b42ac9e835.",
+    "goal": "plan section s3 is a measured description reader; description-reading.json still carries it, and the gained commits complete its binding.",
+    "manifest": "read; status complete, five commits, two gate logs, the binding negative control and a null baseline/after suite pair.",
+    "write_paths": "the html is inside the declared paths; the record, script and test file are outside and disclosed under outside_scope."
+  },
+  "justifications": {
+    "durability": "test_description_reading_record.py:49 binds the sample counts to the label file, so the repaired regression reddens it.",
+    "evidence": "description-reading-record-tests.log records 11 passed EXIT=0 at 78b42ac9e835 and the named test re-ran green at that tree.",
+    "fit": "the test follows the pytest fixture idiom and read_gate_log is capability-named at description-reading.py:802.",
+    "goal_fidelity": "description-reading.json retains the population, five arms' areas and controls while the sample report is repaired to 315/680.",
+    "reuse": "read_gate_log extracts existing inline parsing at description-reading.py:1031-1040 and no repository owner of that capability exists.",
+    "scope_discipline": "test_description_reading_record.py:1 and description-reading.py:835-858 are outside the two declared paths, disclosed under outside_scope."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the reviewed node's goal is plan section s3, descriptions read against name, unit and sources with a measured reader; the gained commits e7ef4778, 78b42ac9 and 600def68 complete the evidence record's binding and recount without changing the measurement, so docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading.json still carries the s3 deliverable.\nVERDICT done_when: node.json's done_when asks for a 200-plus committed-labelled set with per-item provenance, four-plus decision models in three seed rotations, detection-curve area with bootstrap interval, out-of-sample recall and specificity with Wilson intervals, spend, a live read by defect kind and a per-model swap control; description-reading.json carries each and tests/standard_names/test_description_reading_record.py:42-140 binds them, with description-reading-record-tests.log recording 11 passed EXIT=0 at revision 78b42ac9e835.\nVERDICT write_paths: the declared paths were the html fragment and the figure directory; the gained commits touch the html (inside), plus description-reading.json and description-reading.py in the section's evidence directory and tests/standard_names/test_description_reading_record.py (outside), the last three disclosed under outside_scope and being the sanction of the prior durability finding.\nVERDICT manifest: read the run's manifest.md; it records status complete, the five commits, the two gate commands with their logs, the sample recount and the binding negative control (test absent exit 4, area perturbed 2 failed of 11, restored 11 passed), while baseline_suite and after_suite are null so no armed suite delta exists.\nVERDICT diff: read commits e7ef4778 (the 140-line binding test plus the sample recount), 78b42ac9 (the record_test block and the read_gate_log extraction) and 600def68 (the revision citation) against 5070b365; four files changed, all evidence and test, no production module or plan.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading.json keeps the labelled population, the five arms' areas and controls intact while the gained commits repair its sample report to 315/680.\nSCORE evidence: 19\nJUSTIFICATION evidence: description-reading-record-tests.log records 11 passed EXIT=0 at revision 78b42ac9e835 and I re-ran the named test at that tree, also 11 passed, while the record's sample now reconciles with the label file at description-reading.json:17.\nSCORE scope_discipline: 15\nJUSTIFICATION scope_discipline: tests/standard_names/test_description_reading_record.py:1 and description-reading.py:835-858 sit outside the two declared paths and were disclosed under outside_scope in the manifest rather than inside the declared grant.\nSCORE durability: 19\nJUSTIFICATION durability: tests/standard_names/test_description_reading_record.py:49 asserts the sample use counts against the label file itself, so reverting the recount to 316 fails it, and description-reading-negative-control-binding.log shows the area check reddening under a perturbed figure.\nSCORE fit: 18\nJUSTIFICATION fit: tests/standard_names/test_description_reading_record.py:18-39 follows the pytest fixture idiom of tests/standard_names and description-reading.py:802 names the extracted helper read_gate_log by what it does, with no plan label.\nSCORE reuse: 19\nJUSTIFICATION reuse: the added description-reading.py:802 read_gate_log extracts parsing that was already inline in main(), and a search of iter_codex/, tests/ and docs/ found no repository owner of gate-log revision parsing to extend or duplicate.\nFINDING tests/standard_names/test_description_reading_record.py:138 non-blocking: test_the_guard_and_the_suite_gate_are_recorded only asserts \"passed\" in suite_gate.summary, which a summary like \"2 failed, 11 passed\" also satisfies, so it does not assert the suite gate actually passed, and it never asserts the record_test block that the gained commits add to description-reading.json, leaving the new fragment sentence unguarded.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading.py:802 non-blocking: read_gate_log returns None on a missing or unparseable --record-test-log, so record[\"record_test\"] is silently omitted and render_html drops the binding sentence with no error, letting a run claim a binding gate it never recorded.",
+  "review_run_id": "r-20261203T190139481439-review-of-decision-reading-lifts-sn-quality-s3-600def68941f",
+  "reviewed_base_sha": "5070b3659918815dfd0d5863805428df80550108",
+  "reviewed_head_sha": "600def68941f36efaa00a4e03d15625c972c8a89",
+  "reviewed_run_id": "r-20261203T165214487877-decision-reading-lifts-sn-quality-s3",
+  "scores": {
+    "durability": 19,
+    "evidence": 19,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 19,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T19:15:19.024299+00:00",
+  "total": 109
+}
