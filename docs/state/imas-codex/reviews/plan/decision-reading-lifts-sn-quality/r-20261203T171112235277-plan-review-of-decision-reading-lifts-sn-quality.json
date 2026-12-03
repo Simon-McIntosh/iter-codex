@@ -1,0 +1,51 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T17:15:37.068Z",
+  "dispatched_at": "2026-12-03T17:12:00Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:160",
+      "id": "done_when-1",
+      "reason": "a worker cannot decide whether the requirement is met, and either reading produces a wrong gate (a spurious failure or a pass with no measure).",
+      "text": "\"One interval implementation serves the whole repository, with no second one\" contradicts the same section's own report requirements, which need a bootstrap interval for the detection-curve area *and* Wilson intervals for recall and specificity, and the repository has two interval owners today (`wilson_interval` at iter_codex/standard_names/benchmark.py:2372, `bootstrap_interval` at iter_codex/discovery/base/evaluation.py:144); read literally the bullet forbids an interval the harness must emit, and read loosely it names no check a node can run to show \"no second one\".",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "d729ce164fe9a8092c62359e14ddd4ca7903824b",
+  "plan_fingerprint": "86cd36bb5007a6d20e4e997e146170d46e5ecfb8e9678c1e580073308bc13f1b",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 11,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261203T171112235277-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "0d51316b30ffa7e5e87719a6d420d00db7b4f5ae",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 decision-model-bakeoff.json resolves and carries per-model `probabilities` (292 per model) plus `auc.bootstrap_95`, `replicates` and `resampling` with no seed, so the exact-replay and within-0.01 caveat is correctly stated; the `sn-house-style` evidence directory resolves.",
+    "done_when": "a finding \u2014 s11's done-when demands \"One interval implementation serves the whole repository, with no second one\", which cannot be satisfied or decided when the same list requires both a bootstrap interval on the detection-curve area and Wilson intervals on recall and specificity.",
+    "evidence_paths": "pass \u2014 neither changed unit writes to a session scratchpad; the replay input is the committed docs/evidence/fragments/names-follow-the-rules/decision-model-bakeoff.json.",
+    "naming": "pass \u2014 the changed lines carry no plan labels, stage names, ticket numbers or changelog prose.",
+    "reasoning": "pass \u2014 the endpoint is reachable from the cited record (saved probabilities are present), and the new \"design review's reuse map\" sentence keeps the reuse map out of plan text and in the node brief, as the earlier prescription finding required.",
+    "single_goal": "pass \u2014 s11 delivers one shared measurement harness and s9 delivers one versioned house-style policy; neither carries a second deliverable.",
+    "wiring": "pass \u2014 s11 declares no dependency and s9 declares depends-on s11, which matches the followup order (\"\u00a710 and \u00a711 first \u2026 \u00a79 then build\") and s9's use of the shared harness."
+  },
+  "section_digests": {
+    "_document": "73465e7d365bd83d43e82faba7730309a1b59f19f3ac1d02ab83b843ed12a197",
+    "s1": "dddcde8c501aeba1a016d11d8763034c7874a9b20fc4ea848027d9e25c2b0da5",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "82c6f74d20e8795b0575ebe73ccfd1c9e3d7c3bf80eb60def23c45ec13d5a147",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "30f36a0cfdbb4b12d5dbe26dcbab885cf5d56bb062bc029fcf7a9a7c56de77ac",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T17:15:11.562290+00:00",
+  "total": null
+}
