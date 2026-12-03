@@ -1,0 +1,78 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:rules_config",
+    "iter_codex/standard_names/name_reading.py:reading_rules_text",
+    "iter_codex/standard_names/name_reading.py:_model_instructions",
+    "iter_codex/standard_names/context.py:build_compose_context",
+    "iter_codex/llm/prompt_loader.py:composition_rules_version",
+    "iter_codex/standard_names/campaign_pricing.py:composition_rules_version"
+  ],
+  "completed_at": "2026-12-03T17:20:14.839Z",
+  "dispatched_at": "2026-12-03T17:08:35Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_naming_rule_reading.py",
+      "line": 337,
+      "severity": "non-blocking",
+      "summary": "The eleven-correction guard asserts the set of names whose label changed but not each correction's direction, so flipping an adjudicated from/to in corrected_samples would leave the corrected-label evidence wrong while this test and the script's check() both stayed green."
+    },
+    {
+      "file": "iter_codex/llm/config/sn_composition_rules.yaml",
+      "line": 1002,
+      "severity": "non-blocking",
+      "summary": "The deuterium-tritium ruling labels deuterium_tritium_density_at_magnetic_axis as constructed, but that name is present in the live-name snapshot, so the rules text tells a reader a real catalog name is a made-up example."
+    },
+    {
+      "file": "manifest.md",
+      "line": 33,
+      "severity": "non-blocking",
+      "summary": "measurement_module and measurement_cwd name the /tmp/name-reading-suite-yoo09tt0 tree of the superseded first head arm at 97b66df87 (the arm carrying the added beryllium failure), while the recorded head gate, head-verified-suite.receipt.log, ran in /tmp/name-reading-suite-8p95_3ut, so the provenance pair does not describe the gate log the manifest cites."
+    },
+    {
+      "file": "tests/standard_names/test_compose_prompt_examples_round_trip.py",
+      "line": 191,
+      "severity": "non-blocking",
+      "summary": "This file is outside the node's declared write paths; the one-line registry rename is necessary to keep the renamed rules example classified and is disclosed in the manifest scope_note, so it needs the coordinator's ratification rather than repair."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-three.py",
+      "line": 182,
+      "severity": "non-blocking",
+      "summary": "input_path falls back to a hard-coded /home/ITER/mcintos/Code/imas-codex path, so the corrections and packet inputs the run measured do not resolve from a clean checkout of this revision and the script is not portable to another host."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/standard_names/test_naming_rule_reading.py:331-337 asserts only which names changed label, not each correction's adjudicated direction, so a flipped direction would leave the corrected-label evidence wrong while the test stayed green.",
+    "evidence": "baseline-suite.receipt.log and head-verified-suite.receipt.log carry revision, command, summary line and EXIT=1 with identical failure ids; the quotation control at name-reading-round-three-negative-control.log names scored_or_holdout_name_quotation for two model cells and exits 1.",
+    "fit": "iter_codex/llm/config/sn_composition_rules.yaml:1002 calls the live catalog name deuterium_tritium_density_at_magnetic_axis constructed, and docs/evidence/fragments/names-follow-the-rules/name-reading-round-three.py:182 falls back to an author-specific absolute checkout path.",
+    "goal_fidelity": "sn_composition_rules.yaml:737-741 states the receiving-population and population-adjective rulings, :859 adds the bare-state ruling and :837-845 adds the generic-parent examples, and name-reading-round-three.json reports all four cells for both readers.",
+    "reuse": "name-reading-round-three.py:65 reuses round two's SHARED_SCORING, :173 binds benchmark.wilson_interval, :660 uses iter_codex.plotting.style, and no repository owner of a scored-name quotation check exists (search over iter_codex and the evidence fragments found none).",
+    "scope_discipline": "Nine of the ten changed paths are declared; tests/standard_names/test_compose_prompt_examples_round_trip.py:191 is one line outside the declared set and the manifest's scope_note explains it as the registry follow-on for the renamed example."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T170615894623-review-of-nftr-name-reading-round-three-b107d5925a6a",
+  "reviewed_base_sha": "e36e9024245bdc68fb07b3887acfa6afd530298c",
+  "reviewed_head_sha": "b107d5925a6a1f41c8cbe604d7e86f6b5932411b",
+  "reviewed_run_id": "r-20261203T154831757993-nftr-name-reading-round-three",
+  "scores": {
+    "durability": 18,
+    "evidence": 18,
+    "fit": 17,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T17:23:26.208674+00:00",
+  "total": 107,
+  "verdicts": {
+    "diff": "Read all six commits from e36e902 to b107d5925; the YAML rules change, two rule test files, the four-cell measurement script/report/page, the quotation negative-control log, the unread holdout packet and one figure are the whole diff.",
+    "done_when": "Read the done_when against the run's gate; baseline-suite.receipt.log is 9115 passed / 2 failed and head-verified-suite.receipt.log is 9121 passed / the same 2 failed at b107d5925, both to the pytest summary line on 98dci4-clu-3141 (all_debug), so 0 failures are added.",
+    "goal": "Read the node goal in the reviewed brief; iter_codex/llm/config/sn_composition_rules.yaml reaches version 3.5 with the receiving-population, population-adjective, bare-state and generic-parent rulings and no scored or holdout example remains quoted.",
+    "manifest": "Read the manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T154831757993-nftr-name-reading-round-three/manifest.md; it states status complete, records both suite arms, the 151-pass focused gate, spend USD 0.04792276 of USD 10, and a genuine quotation refusal log ending EXIT=1.",
+    "write_paths": "Read the ten declared paths against the ten-path diff; nine are inside the declaration and tests/standard_names/test_compose_prompt_examples_round_trip.py is outside it, disclosed in the manifest scope_note and needed because the renamed rules example must stay in its semantic-negative registry."
+  }
+}
