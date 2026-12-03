@@ -1,0 +1,66 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_source": "the reviewed run is an evidence node and its manifest (runs/r-20261203T215348177766-final-holdout-scoring/manifest.md) declares no baseline_suite or after_suite keys, and its live pointer carries suite_delta: null and suite_delta_waiver: null; no armed-suite log exists anywhere in its run directory (grep over the run dir finds baseline_suite/after_suite only inside harness records). With no arm pair there are no added failures to id: the count derives from the empty delta rather than from a measured clean pair, and its one gate log (final-holdout-check.log) is green at EXIT=0.",
+  "call_sites": [],
+  "completed_at": "2026-12-03T22:16:23.674Z",
+  "dispatched_at": "2026-12-03T22:15:42Z",
+  "findings": [
+    {
+      "dimension": "durability",
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/final-holdout-score.py",
+      "id": "ordering-flag-self-declared",
+      "line": 1072,
+      "severity": "non-blocking",
+      "summary": "record_thresholds() writes \"recorded_before_holdout_read\": True unconditionally, and check() at line 785 treats that same self-supplied flag as proof the threshold predates the holdout read. Moving record_thresholds() after holdout_probabilities() in score() would leave the flag True and the gate green, so the assertion cannot detect the ordering regression it exists to guard; the ordering is corroborated only by the run's state-dir timestamps (thresholds.json 23:04:09, holdout-probabilities.json 23:10:30)."
+    },
+    {
+      "dimension": "evidence",
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/final-holdout-score.py",
+      "id": "negative-control-log-command-template",
+      "line": 1187,
+      "severity": "non-blocking",
+      "summary": "The negative-control mode writes its log header from a hardcoded template ('python final-holdout-score.py ...') rather than the invocation, and takes '# revision:' from the FH_REVISION environment variable instead of the tree (line 1189). The committed final-holdout-score-negative-control.log therefore records a command that cannot be re-run as written from the recorded tree, with no interpreter path and no environment; I could reproduce the refusal only by reconstructing the invocation (review-negative-control-replay.log, EXIT=1)."
+    },
+    {
+      "dimension": "durability",
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/final-holdout-score.py",
+      "id": "target-met-flag-ungated",
+      "line": 823,
+      "severity": "non-blocking",
+      "summary": "The gate asserts that each block's recall_vs_target.target equals 0.90 and specificity_vs_target.target 0.95, but never that the 'met' boolean agrees with the reported rate, and final-holdout-score.html renders MISSED/met straight from that boolean. A regression that inverted or mis-set 'met' would pass the gate and print the wrong target verdict on the page; the delivered values are correct (v1.2 recall 0.7126 and specificity 0.9437, both MISSED)."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T221514822165-review-of-final-holdout-scoring-7b5f5f855f30",
+  "reviewed_base_sha": "75faa3edd228ae0be35c068a879bac4ebce7bb6f",
+  "reviewed_head_sha": "7b5f5f855f3048860f7f6ce81519f3332da1960e",
+  "reviewed_paths": [
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/final-holdout-score.py",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/final-holdout-score.json",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/final-holdout-score.html",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/final-holdout-score-negative-control.log"
+  ],
+  "reviewed_run_id": "r-20261203T215348177766-final-holdout-scoring",
+  "rubric": "code",
+  "scores": {
+    "durability": 15,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T22:38:00+00:00",
+  "total": 108,
+  "verdict": "Parsed review of the three commits 34267b4ec, f034e48de and 7b5f5f855 over base 75faa3edd. The adopted reader pplx-decider-v1.2 is scored once on the 300-name final holdout at rules 3.6 (file sha d0d3d394), with thresholds re-derived on the 292 corrected earlier labels and asserted equal to the values the round-four measurement recorded before the holdout existed; recall 62/87=0.7126 [0.6102, 0.7971] and specificity 201/213=0.9437 [0.9041, 0.9675] miss the 0.90/0.95 targets as measured, AUC 0.9309 [0.8987, 0.9595], all 37 disagreements listed with definition, label, reason, probability and one-line class (0 label / 3 rule gap / 34 reader), agreement restated at 272/300 kappa 0.760 with 28 adjudicated, shuffled-label area 0.5022 [0.4272, 0.5770] over 1000 shuffles at seed 20261204, spend USD 0.0315228. I re-ran the named gate at the reviewed head to EXIT=0 and replayed the planted 0.75 report to EXIT=1 naming negative_control_shuffled_auc. Every statistic reuses decision-reading-lifts-sn-quality-s1.py through run_path, and no shared owner exists for the label-permutation control. Three non-blocking findings: a self-supplied ordering flag that cannot fail, a negative-control log header written from a template, and an ungated target-met boolean.",
+  "verdicts": {
+    "diff": "Read commit by commit: 34267b4ec adds the 1035-line scoring script, f034e48de adds 193 script lines (check, HTML rendering, classification counts) plus the 68-line HTML and the report JSON, 7b5f5f855 adds the 8-line negative-control log; no path outside the declared four.",
+    "done_when": "The done_when asks for recall/specificity with Wilson intervals against 0.90/0.95, a bootstrap AUC, every miss and false alarm classified, agreement restated, a shuffled-label area in [0.40, 0.60] over 1000 shuffles, a planted 0.75 report making the check exit 1, and spend under USD 5; final-holdout-score.py:766-944 asserts each of those, and I re-ran the named gate at the reviewed head to EXIT=0 (review-gate-check.log) and replayed the planted report to EXIT=1 naming negative_control_shuffled_auc (review-negative-control-replay.log).",
+    "goal": "Read the source node's goal in runs/r-20261203T215348177766-final-holdout-scoring/node.json and plan section 1 (docs/plans/decision-reading-lifts-sn-quality.html:186): close \u00a71 by scoring the adopted reader once on the adjudicated holdout labels. The landed final-holdout-score.py:1076-1212 and its report deliver exactly that score with the pre-fixed threshold.",
+    "manifest": "Read in full: status complete, three commits cited (34267b4ec, f034e48de, 7b5f5f855), gate recorded at revision f034e48de with EXIT=0, negative control at EXIT=1, spend USD 0.0315228; its tests: line names the wrapper run-final-holdout-check.sh rather than the literal command, so re-runnability rests on the gate log's own '# command:' header, which is literal and absolute.",
+    "write_paths": "The manifest declares four paths under docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/ and the diff 75faa3edd..7b5f5f855 touches exactly those four files and nothing else (git diff --stat: 4 files, +1289)."
+  }
+}
