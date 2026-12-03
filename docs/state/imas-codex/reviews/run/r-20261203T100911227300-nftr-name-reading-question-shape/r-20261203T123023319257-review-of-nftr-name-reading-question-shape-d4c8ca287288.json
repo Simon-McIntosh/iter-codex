@@ -1,0 +1,66 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_source": "The reviewed manifest records baseline_suite: and after_suite: empty; this is a docs/evidence-only node whose only gates are the all_debug measurement job (EXIT=0) and the planted check (EXIT=1). The two FAILED ids in the negative-control log are the check's intended refusals, not test-suite failures; no pytest gate ran, so the added failure set is empty.",
+  "call_sites": "none",
+  "completed_at": "2026-12-03T12:43:27.102Z",
+  "dispatched_at": "2026-12-03T12:31:11Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-question-shape.py",
+      "line": 548,
+      "severity": "non-blocking",
+      "summary": "rates() re-implements the Wilson score interval owned by iter_codex/standard_names/benchmark.py:2372 (wilson_interval) with the same z constant and the same formula, instead of importing the tested owner; the bootstrap loops at 604-632 and 725-751 likewise re-implement the percentile-bootstrap-interval capability owned by iter_codex/discovery/base/evaluation.py:144. The additions duplicate these owners rather than extending them, which is why reuse is capped at 5."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-question-shape.py",
+      "line": 1287,
+      "severity": "non-blocking",
+      "summary": "check() also fails 'shuffled_siblings_did_not_remove_most_gain' on the unmutated report, so the planted log's EXIT=1 has two independent causes: a regression that disabled the scored-name overlap refusal would still exit 1. Only the FAILED: example_overlap_scored_names line in name-reading-question-shape-negative-control.log is evidence the planted check fired, and the manifest's negative_control_note discloses exactly this."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-question-shape.py",
+      "line": 119,
+      "severity": "non-blocking",
+      "summary": "TREATMENT_ARMS is defined and never referenced; the arms are iterated through ALL_ARMS at lines 1123 and 1131, so the tuple is dead code."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-question-shape.py",
+      "line": 1253,
+      "severity": "non-blocking",
+      "summary": "The check mode verifies rotation count and paired-gain intervals but never asserts that each arm's auc carries a bootstrap_95 pair or that pooled_at_most_10pct names a flag for all eight MISS_NAMES, so two fields the done_when names are not covered by the only automated validation in the change."
+    }
+  ],
+  "justifications": {
+    "durability": "The only regression guard is the --check function at name-reading-question-shape.py:1181, exercised once by the recorded planted run; no repository test reruns it, so a regression in check() would not redden any suite.",
+    "evidence": "The gate log retry2 ran the script at revision 40546e01f and the head report differs from that output only by rule_text_gaps, but check() at name-reading-question-shape.py:1181 leaves the bootstrap interval and the eight miss flags unasserted, and the final regeneration has no retained log of its own.",
+    "fit": "The fragment follows the sibling evidence scripts' idiom (iter_codex decision transport, name_reading helpers, iter_codex.plotting.style via save_figure/use_style) and names its files and symbols by what they measure, with no plan or stage identifiers.",
+    "goal_fidelity": "name-reading-question-shape.json:models carries A-E per model with auc.bootstrap_95, rotations[].held_out, pooled_at_most_10pct.misses_flagged and gain_over_a, so every quantity the goal names is present.",
+    "reuse": "name-reading-question-shape.py:548 duplicates iter_codex/standard_names/benchmark.py:2372's wilson_interval and the bootstrap loops duplicate iter_codex/discovery/base/evaluation.py:144, so the reuse score is held at 5.",
+    "scope_discipline": "Every path in bdeb935e..d4c8ca287 is one of the four declared evidence fragments or lies under the declared figure directory; no product source, rules file or graph write is touched."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T123023319257-review-of-nftr-name-reading-question-shape-d4c8ca287288",
+  "reviewed_base_sha": "bdeb935e2392170327804368b86e3f597eabf06d",
+  "reviewed_head_sha": "d4c8ca287288cfb65733b927f869c3f460fbfe2a",
+  "reviewed_run_id": "r-20261203T100911227300-nftr-name-reading-question-shape",
+  "scores": {
+    "durability": 9,
+    "evidence": 13,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T12:43:43.792824+00:00",
+  "total": 82,
+  "verdicts": {
+    "diff": "Read all eleven commits bdeb935e..d4c8ca287; the measurement run at 40546e01f produced the probabilities, later commits f2171b9f0 and 9bc338df2 changed only render_html and an additive RULE_TEXT_GAPS constant, and the JSON at head differs from the measured output by exactly the added rule_text_gaps key, so the landed numbers are the measured ones.",
+    "done_when": "Read the quantitative done_when against name-reading-question-shape-all-debug-retry2.log, which ends 'MEASURED 3 models; spend=0.446393; shuffled_gain_fraction=None' and 'EXIT=0', and against the report it produced; the one criterion the done_when asserts as a hypothesis (D must lose most of its gain over C when siblings are shuffled) is measured as unmet and stated as such in negative_control.most_gain_lost=false and in the HTML.",
+    "goal": "Read the node goal (measure whether question shape, worked examples and sibling context raise detection of broken names across arms A-E on three models over the 292 scored names, stating the shuffled control and the planted refusal); name-reading-question-shape.json carries every arm/model area with a bootstrap interval, all three held-out rotations with Wilson intervals, the eight misses per arm, paired gains over A, the shuffled-control loss and the six rule-wording questions.",
+    "manifest": "Read the reviewed manifest.md; it records status complete with a coordinator note that the control premise failed, lists eleven commits and six changed paths, names the all_debug measurement command and its three logs, and records the planted log and the unmet shuffled-sibling criterion under blockers.",
+    "write_paths": "Read the five declared write paths; the six files in commit series 83de5712..d4c8ca287 are the four evidence fragments and two files under docs/figures/names-follow-the-rules/name-reading-question-shape/, all inside the declared scope."
+  }
+}
