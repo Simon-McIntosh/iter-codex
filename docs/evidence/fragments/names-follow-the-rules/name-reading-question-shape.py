@@ -495,7 +495,7 @@ def auc_summary(
             "value": float(auc(false_alarm, detection)),
             "bootstrap_95": np.quantile(values, [0.025, 0.975]).tolist(),
             "replicates": BOOTSTRAPS,
-            "resampling": "paired resampling within seed and hand class",
+            "resampling": "resampling within seed and hand class",
         },
         (false_alarm, detection),
     )
@@ -575,6 +575,11 @@ def score(
     return {
         "scored_names": len(samples),
         "auc": area,
+        "refusals": [
+            row["name"]
+            for row, value in zip(samples, values, strict=True)
+            if value is None
+        ],
         "rotations": rotations,
         "pooled_at_most_10pct": {
             "threshold": pooled_threshold,
@@ -693,8 +698,12 @@ async def collect(
             payload = response.json()
         except ValueError:
             payload = {"unreadable_body": response.text[:1000]}
-        state_hash = hashlib.sha256(json.dumps(body["state"]).encode()).hexdigest()
-        observed[body["model"], state_hash] = {
+        request_hash = hashlib.sha256(
+            json.dumps(
+                {"state": body["state"], "questions": body["questions"]}
+            ).encode()
+        ).hexdigest()
+        observed[body["model"], request_hash] = {
             "status": response.status_code,
             "payload": payload,
         }
@@ -703,7 +712,7 @@ async def collect(
                 json.dumps(
                     {
                         "model": body["model"],
-                        "state_sha256": state_hash,
+                        "request_sha256": request_hash,
                         "http_status": response.status_code,
                         "payload": payload,
                     }
@@ -734,7 +743,13 @@ async def collect(
         else []
     )
     completed = {
-        (row["requested_model"], row["route"], row["arm"], row["index"]): row
+        (
+            row["requested_model"],
+            row["route"],
+            row["arm"],
+            row["index"],
+            row.get("question_sha256", ""),
+        ): row
         for row in receipts
     }
     total_spend = sum(float(row["usd"]) for row in receipts)
@@ -746,7 +761,13 @@ async def collect(
             handle.flush()
             os.fsync(handle.fileno())
         receipts.append(row)
-        completed[row["requested_model"], row["route"], row["arm"], row["index"]] = row
+        completed[
+            row["requested_model"],
+            row["route"],
+            row["arm"],
+            row["index"],
+            row.get("question_sha256", ""),
+        ] = row
 
     outputs: dict[str, dict[str, dict[str, list[float | None]]]] = {}
     for requested in MODELS:
@@ -771,6 +792,7 @@ async def collect(
             arm_name = list(arms)[arm_start]
             arm = arms[arm_name]
             question = arm["questions"]
+            question_hash = hashlib.sha256(json.dumps(question).encode()).hexdigest()
             states = arm["states"]
             start = 0
             route_changed = False
@@ -778,7 +800,14 @@ async def collect(
                 indices = [
                     index
                     for index in range(start, min(start + 8, len(states)))
-                    if (requested, route, arm_name, index) not in completed
+                    if (
+                        requested,
+                        route,
+                        arm_name,
+                        index,
+                        question_hash,
+                    )
+                    not in completed
                 ]
                 if not indices:
                     start += 8
@@ -815,10 +844,15 @@ async def collect(
                 total_spend += spent
                 rate_limited = False
                 for index, answer in zip(indices, answers, strict=True):
+                    request_hash = hashlib.sha256(
+                        json.dumps(
+                            {"state": states[index], "questions": question}
+                        ).encode()
+                    ).hexdigest()
                     state_hash = hashlib.sha256(
                         json.dumps(states[index]).encode()
                     ).hexdigest()
-                    event = observed.get((route, state_hash), {})
+                    event = observed.get((route, request_hash), {})
                     payload = event.get("payload", {})
                     response_answers = payload.get("answers", {})
                     refusal = any(
@@ -853,6 +887,8 @@ async def collect(
                         "index": index,
                         "name": arms[arm_name]["names"][index],
                         "state_sha256": state_hash,
+                        "request_sha256": request_hash,
+                        "question_sha256": question_hash,
                         "answers": response_answers
                         if refusal
                         else (answer[0] if answer else None),
@@ -896,7 +932,12 @@ async def collect(
         )
         for arm_name, arm in arms.items():
             for index in range(len(arm["states"])):
-                row = completed.get((requested, active_route, arm_name, index))
+                question_hash = hashlib.sha256(
+                    json.dumps(arm["questions"]).encode()
+                ).hexdigest()
+                row = completed.get(
+                    (requested, active_route, arm_name, index, question_hash)
+                )
                 if row is not None:
                     outputs[requested][arm_name][index] = row["probability"]
     return (
@@ -991,7 +1032,7 @@ def analyze(
         "example_policy": "examples use only ruled verdicts, reader controls, and string-reader breaks without hand labels; scored-name overlap is refused",
         "probability_combination": "noisy-or: 1 - product(1 - p_rule), interpreting separate rule probabilities as conditionally independent",
         "threshold_selection": "maximize calibration detection with false alarms at most 10 percent; ties prefer fewer false alarms then a higher threshold; transfer unchanged to the other two seeds",
-        "bootstrap": "2,000 paired resamples within seed and hand class; Wilson 95 percent intervals for rates",
+        "bootstrap": "AUC: 2,000 resamples within seed and hand class; gain: 2,000 paired resamples of the same rows; rates: Wilson 95 percent intervals",
         "inputs": data["inputs"],
         "placement": placement,
         "spend": {
@@ -1014,6 +1055,8 @@ def check(report: dict[str, Any]) -> list[str]:
         failures.append("spend_ceiling")
     if set(report.get("models", {})) != set(MODELS):
         failures.append("three_models")
+    if report.get("placement", {}).get("partition") != "all_debug":
+        failures.append("all_debug_placement")
     names = {row["name"] for row in report.get("samples", [])}
     examples = report.get("examples", {})
     overlap = sorted(
@@ -1023,12 +1066,34 @@ def check(report: dict[str, Any]) -> list[str]:
         failures.append("example_overlap_scored_names")
     if report.get("example_overlap_scored_names"):
         failures.append("example_overlap_scored_names")
+    allowed_sources = {
+        "ruled_verdicts",
+        "reader_controls",
+        "unlabelled_string_reader_break",
+    }
+    if any(
+        entry.get("source") not in allowed_sources
+        for entries in examples.values()
+        for entry in entries
+    ):
+        failures.append("example_source")
     for model in MODELS:
         model_results = report.get("models", {}).get(model, {})
         for arm in ALL_ARMS:
             arm_result = model_results.get(arm, {})
             if len(arm_result.get("probabilities", [])) != 292:
                 failures.append(f"complete_probabilities:{model}:{arm}")
+            missing = [
+                row["name"]
+                for row, value in zip(
+                    report.get("samples", []),
+                    arm_result.get("probabilities", []),
+                    strict=False,
+                )
+                if value is None
+            ]
+            if missing != arm_result.get("refusals"):
+                failures.append(f"refusal_receipt:{model}:{arm}")
             if len(arm_result.get("rotations", [])) != 3:
                 failures.append(f"three_rotations:{model}:{arm}")
             for rotation in arm_result.get("rotations", []):
@@ -1088,7 +1153,15 @@ def render_html(report: dict[str, Any]) -> str:
                 if gain is None
                 else f"{gain['value']:+.3f} [{gain['paired_bootstrap_95'][0]:+.3f}, {gain['paired_bootstrap_95'][1]:+.3f}]"
             )
-            rows.append([escape(model), arm, _fmt_area(value["auc"]), gain_text])
+            rows.append(
+                [
+                    escape(model),
+                    arm,
+                    _fmt_area(value["auc"]),
+                    gain_text,
+                    str(len(value["refusals"])),
+                ]
+            )
             for rotation in value["rotations"]:
                 held = rotation["held_out"]
                 held_rows.append(
@@ -1150,7 +1223,7 @@ def render_html(report: dict[str, Any]) -> str:
             '<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>',
             "<h1>Name-reading question shape</h1>",
             f"<p>{report['scored_names']} names from the bake-off hand reads at rules {escape(report['rules_version'])}; three seed rotations. New measurement spend USD {report['spend']['usd']:.6f} of USD {report['spend']['ceiling_usd']:.2f}. Arm A reuses the saved bake-off probabilities at an earlier spend of USD {report['arm_a_reference']['reference_spend_usd']:.6f}. Calls ran on {escape(str(report['placement'].get('partition')))} (job {escape(str(report['placement'].get('job')))}).</p>",
-            '<figure><img src="/imas-codex/figures/names-follow-the-rules/name-reading-question-shape/area.svg" alt="Detection-curve area per question arm and model with bootstrap intervals"><figcaption>Area per question shape and decision model. Intervals use paired resampling within seed and hand class. The pooled held-out threshold rotation and the eight named misses are tabulated below.</figcaption></figure>',
+            '<figure><img src="/imas-codex/figures/names-follow-the-rules/name-reading-question-shape/area.svg" alt="Detection-curve area per question arm and model with bootstrap intervals"><figcaption>Area per question shape and decision model. Area intervals use resampling within seed and hand class; gain intervals use paired draws of the same rows. The pooled held-out threshold rotation and the eight named misses are tabulated below.</figcaption></figure>',
             "<h2>Area and paired gain over the reference</h2>",
             "<p>Area is the primary ranking measure. Each gain uses the same resampled names for arm A and the candidate; an interval spanning zero is compatible with no gain. Arm E uses the question structure with the highest macro mean area across B–D, then trims the state to the name, unit, definition and source descriptions. This selection uses these labels and is descriptive.</p>",
             _table(
@@ -1159,6 +1232,7 @@ def render_html(report: dict[str, Any]) -> str:
                     "Arm",
                     "Area [95% interval]",
                     "Paired gain over A [95% interval]",
+                    "Refusals",
                 ],
                 rows,
             ),
@@ -1275,20 +1349,24 @@ def main() -> int:
     request_path = run / "requests.json"
     request_document = {
         "questions": {"A": common_questions, **treatment_questions},
-        "states_sha256": {
-            arm: hashlib.sha256(json.dumps(value["states"]).encode()).hexdigest()
-            for arm, value in arms.items()
-        },
+        "states": {arm: value["states"] for arm, value in arms.items()},
         "sample_names": [row["name"] for row in data["samples"]],
         "examples": examples,
         "sibling_context_coverage": coverage,
     }
-    if (
-        request_path.exists()
-        and json.loads(request_path.read_text()) != request_document
-    ):
-        raise ValueError("saved_requests_differ")
-    write_json(request_path, request_document)
+    if request_path.exists():
+        saved = json.loads(request_path.read_text())
+        for key in ("sample_names", "examples", "sibling_context_coverage"):
+            if saved.get(key) != request_document[key]:
+                raise ValueError(f"saved_requests_differ:{key}")
+        for arm, question in request_document["questions"].items():
+            if saved.get("questions", {}).get(arm) != question:
+                raise ValueError(f"saved_requests_differ:question:{arm}")
+        for arm, state in request_document["states"].items():
+            if saved.get("states", {}).get(arm) != state:
+                raise ValueError(f"saved_requests_differ:state:{arm}")
+    else:
+        write_json(request_path, request_document)
     print(
         f"INPUTS {len(data['samples'])} scored; rules={rules_version()}; snapshot={SNAPSHOT_DIGEST}; host={socket.gethostname()}; job={os.environ.get('SLURM_JOB_ID')}; partition={os.environ.get('SLURM_JOB_PARTITION')}",
         flush=True,
@@ -1315,12 +1393,11 @@ def main() -> int:
             "names": [row["name"] for row in data["samples"]],
         }
     }
-    request_document["trimmed_question_selection"] = preliminary_selection
-    request_document["trimmed_question"] = selected_question
-    request_document["states_sha256"]["E"] = hashlib.sha256(
-        json.dumps(states["E"]).encode()
-    ).hexdigest()
-    request_path.write_text(json.dumps(request_document, separators=(",", ":")) + "\n")
+    saved_request = json.loads(request_path.read_text())
+    saved_request["trimmed_question_selection"] = preliminary_selection
+    saved_request["questions"]["E"] = selected_question
+    saved_request["states"]["E"] = states["E"]
+    write_json(request_path, saved_request)
     trimmed_probabilities, trimmed_spend, trimmed_routes = asyncio.run(
         collect(run, trimmed_arm)
     )
