@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>dftp-name-placement — name placement applied and read back</title></head>
+<body>
+<h1>dftp-name-placement — every live standard name carries the domain its physics names</h1>
+
+<p id="dftp-name-placement-outcome">The reviewed transport-physics placement was
+applied to the live graph through the pipeline's own domain write. Of 1,089
+targeted names, 502 moved and 587 already carried their placed domain; none was
+refused. The 47 live names carrying the retired
+<code>core_plasma_physics</code> value moved to <code>plasma_state</code>.</p>
+
+<h2 id="dftp-name-placement-readback">Read-back</h2>
+<ul id="dftp-name-placement-figures">
+<li>Per-domain counts over the 1,042 placed names equal the placement file's:
+<code>transport</code> 587, <code>plasma_state</code> 310,
+<code>fast_particles</code> 103, <code>runaway_electrons</code> 18,
+<code>equilibrium</code> 12, <code>current_drive</code> 4,
+<code>magnetohydrodynamics</code> 4, <code>auxiliary_heating</code> 4.</li>
+<li>No live name carries a removed value.</li>
+<li>Every moved name's stored text is unchanged apart from the fields the domain
+write owns, compared by SHA-256: 502 compared, 0 mismatch. The properties that
+moved are exactly the domain-write-owned set.</li>
+<li>The control <code>absorbed_power_due_to_neutral_beam_injection</code> kept
+<code>auxiliary_heating</code> before and after, and its text digest is
+identical.</li>
+<li>No other graph writer ran; the write was one sequential writer on one
+client.</li>
+</ul>
+
+<h2 id="dftp-name-placement-evidence">Evidence</h2>
+<ul>
+<li><a href="/imas-codex/evidence/fragments/domains-follow-the-physics/name-placement.html">Read-back page</a></li>
+<li><a href="/imas-codex/evidence/fragments/domains-follow-the-physics/name-placement.json">Read-back data</a></li>
+<li><a href="/imas-codex/evidence/fragments/domains-follow-the-physics/name-placement-write.log">Write-run log</a></li>
+</ul>
+</body>
+</html>
