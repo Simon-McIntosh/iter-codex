@@ -5369,15 +5369,25 @@ def _species_quantity_findings(
     ):
         return []
 
-    # A pair of species is the case the rules leave open, so it is listed
-    # before any per-member reading: whether either member counts ions or
-    # neutrals is the unanswered question, and answering it would turn a case
-    # awaiting a ruling into a repair.
+    # A pair of species is listed rather than decided unless the record says
+    # which particles it counts. The fuel-mix ruling decides that case for a
+    # deuterium-tritium density: a record whose definition names ions breaks
+    # the bare pair, and one that states no class stays open.
     pair = any(
         left in species_found and right in species_found
         for left, right in zip(tokens, tokens[1:], strict=False)
     )
     if pair:
+        ion_phrase = re.search(
+            r"[^.]*(?:deuterium|tritium|fuel)[^.]*\bions?\b[^.]*",
+            joined,
+            re.IGNORECASE,
+        )
+        if ion_phrase and any(
+            quantity in tokens
+            for quantity in ("density", "count", "flux", "concentration")
+        ):
+            return [_rule_finding("NR-1", tuple(species_found), ion_phrase.group(0))]
         return [
             _rule_finding(
                 "NR-1",

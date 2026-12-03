@@ -170,6 +170,7 @@ MODEL_SECTIONS = frozenset(
         "sn-prose-adjudicator",
         "sn-release-notes",
         "sn-family-consistency",
+        "sn-name-reading",
     }
 )
 
@@ -242,6 +243,11 @@ _MODEL_DEFAULTS: dict[str, str] = {
     # closed classes. A local lane seat: the rule detectors pre-filter, and the
     # model call is the section's only spend.
     "sn-family-consistency": "local/deepseek-v4.1-flash",
+    # Reads one live standard name against its own definition and the rules,
+    # which needs the whole record rather than a family's flags. A local lane
+    # seat for the same reason as the family reader: the string detectors
+    # pre-filter and the model call is the section's only spend.
+    "sn-name-reading": "local/deepseek-v4.1-flash",
 }
 
 # Environment variable names per section
@@ -266,6 +272,7 @@ _MODEL_ENV_VARS: dict[str, str] = {
     "sn-prose-adjudicator": "ITER_CODEX_SN_PROSE_ADJUDICATOR_MODEL",
     "sn-release-notes": "ITER_CODEX_SN_RELEASE_NOTES_MODEL",
     "sn-family-consistency": "ITER_CODEX_SN_FAMILY_CONSISTENCY_MODEL",
+    "sn-name-reading": "ITER_CODEX_SN_NAME_READING_MODEL",
 }
 
 
