@@ -1,0 +1,73 @@
+# command: pytest on the two focused test files, run against a copy of HEAD whose prose-mention matcher returns nothing (mutation)
+============================= test session starts ==============================
+platform linux -- Python 3.12.11, pytest-9.0.3, pluggy-1.6.0
+benchmark: 4.0.0 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /tmp/redcheck-s8/tests/standard_names
+plugins: benchmark-4.0.0, asyncio-1.3.0, timeout-2.4.0, xdist-3.8.0, anyio-4.12.1, cov-7.0.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 16 items
+
+../../../../../../../../tmp/redcheck-s8/tests/standard_names/test_doc_links.py . [  6%]
+....FFF..                                                                [ 62%]
+../../../../../../../../tmp/redcheck-s8/tests/standard_names/test_dangling_doc_links.py . [ 68%]
+.....                                                                    [100%]
+
+=================================== FAILURES ===================================
+________________ test_prose_mention_of_a_catalog_name_is_found _________________
+
+    def test_prose_mention_of_a_catalog_name_is_found() -> None:
+        mentions = find_name_mentions(
+            "It is the flux-surface average of the poloidal magnetic flux.",
+            known={"poloidal_magnetic_flux", "magnetic_field"},
+        )
+    
+>       assert [(mention.name, mention.phrase) for mention in mentions] == [
+            ("poloidal_magnetic_flux", "poloidal magnetic flux")
+        ]
+E       AssertionError: assert [] == [('poloidal_m...gnetic flux')]
+E         
+E         Right contains one more item: ('poloidal_magnetic_flux', 'poloidal magnetic flux')
+E         Use -v to get more diff
+
+/tmp/redcheck-s8/tests/standard_names/test_doc_links.py:65: AssertionError
+________ test_hyphen_and_underscore_spelling_of_one_name_is_one_mention ________
+
+    def test_hyphen_and_underscore_spelling_of_one_name_is_one_mention() -> None:
+        mentions = find_name_mentions(
+            "At the magnetic-field strength used here.",
+            known={"magnetic_field_strength"},
+        )
+    
+>       assert [mention.name for mention in mentions] == ["magnetic_field_strength"]
+E       AssertionError: assert [] == ['magnetic_field_strength']
+E         
+E         Right contains one more item: 'magnetic_field_strength'
+E         Use -v to get more diff
+
+/tmp/redcheck-s8/tests/standard_names/test_doc_links.py:76: AssertionError
+____________________ test_longest_name_wins_over_its_prefix ____________________
+
+    def test_longest_name_wins_over_its_prefix() -> None:
+        mentions = find_name_mentions(
+            "It differs from the poloidal magnetic flux at constraint position.",
+            known={
+                "poloidal_magnetic_flux",
+                "poloidal_magnetic_flux_at_constraint_position",
+            },
+        )
+    
+>       assert [mention.name for mention in mentions] == [
+            "poloidal_magnetic_flux_at_constraint_position"
+        ]
+E       AssertionError: assert [] == ['poloidal_ma...int_position']
+E         
+E         Right contains one more item: 'poloidal_magnetic_flux_at_constraint_position'
+E         Use -v to get more diff
+
+/tmp/redcheck-s8/tests/standard_names/test_doc_links.py:88: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../tmp/redcheck-s8/tests/standard_names/test_doc_links.py::test_prose_mention_of_a_catalog_name_is_found
+FAILED ../../../../../../../../tmp/redcheck-s8/tests/standard_names/test_doc_links.py::test_hyphen_and_underscore_spelling_of_one_name_is_one_mention
+FAILED ../../../../../../../../tmp/redcheck-s8/tests/standard_names/test_doc_links.py::test_longest_name_wins_over_its_prefix
+======================== 3 failed, 13 passed in 23.07s =========================
+EXIT=1
