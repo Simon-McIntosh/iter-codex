@@ -1,0 +1,62 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed manifest records no baseline_suite/after_suite fields, so the pair was taken from the run's own gate logs bracketing this review's range: base arm coordinator-gate-default-head.log (revision 4c6fb94ed2a6473fef4075da0729c84520e6ea35, 160 passed, 2 deselected, EXIT=0) against head arm coordinator-gate-default-final.log (revision 398aa88a44359f2021e4ae89880fdc1d57815aaa, 160 passed, 2 deselected, EXIT=0), and base arm coordinator-gate-graph-head.log (4c6fb94ed, 3 passed, 6 deselected, EXIT=0) against head arm coordinator-gate-graph-final.log (398aa88a4, 3 passed, 6 deselected, EXIT=0); both arms ran to their summary line and the set difference of failing ids is empty",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T04:30:43.372Z",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-12-03T04:30:29Z",
+  "finding_dispositions": {},
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control-naming.log",
+      "line": "2",
+      "severity": "non-blocking",
+      "text": "non-blocking: the '# command:' header names /tmp/dd-check-control.py, an uncommitted helper in a bare /tmp path rather than $TMPDIR, with '<manifest> [value]' placeholders, so the two-arm demonstration has no committed script a later reader can replay; the raw arm-2 log exists only in the run directory at negative-control-naming-revert.log, named in the manifest's test_logs."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control-naming.log",
+      "line": "11",
+      "severity": "non-blocking",
+      "text": "non-blocking: the file's last bare line is EXIT=1, the status a log consumer takes as the file's own result, but here it belongs to arm 2's deliberately refused value after arm 1's EXIT=0 at line 7, so the composed log reads as a failing check to any reader that does not follow the '# arm 2' header; separating the arms into two files or naming the status per arm would remove the ambiguity."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "searched the range for runtime code: 398aa88a4 touches only documentation and evidence files, so no production call site in this repository can reach the change.",
+    "diff": "read 4c6fb94ed..398aa88a4 commit by commit; one commit, two files: the new 11-line naming log and one table row added at dftp-rerun-apply.html:50, with no product module touched.",
+    "done_when": "read section 3's done-when list at docs/plans/domains-follow-the-physics.html:81-95; the gained commit adds no gate, and the run's own gates at the reviewed head are coordinator-gate-default-final.log (160 passed, EXIT=0) and coordinator-gate-graph-final.log (3 passed, EXIT=0), both green.",
+    "goal": "read the source node's goal in node.json ('every done-when clause of domains-follow-the-physics section 3 holds, committed at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html and .json'); the gained commit 398aa88a4 changes neither product code nor that census, so the clauses stand as the prior review at 4c6fb94ed judged them, and section 3's coordinator hand-reading clause at docs/plans/domains-follow-the-physics.html:88 is still the one clause resting on the node's own reading at dd-path-domain-rerun-sample-reading.json:4.",
+    "manifest": "read the reviewed run's manifest.md; line 14 now carries one absolute path, which I resolved with reckon/crew/reports.py:_read_control_log and reckon/crew/promotion_checks.py:_negative_control_log_text (both readable, terminal EXIT=1), and lines 34-35 record the naming evidence and the reading arm's separate place.",
+    "write_paths": "read the declared write paths; the two files in 4c6fb94ed..398aa88a4 \u2014 docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control-naming.log and dftp-rerun-apply.html \u2014 both lie inside the declared docs/evidence/fragments/domains-follow-the-physics."
+  },
+  "justifications": {
+    "durability": "the commit adds no assertion; the guard that fires is the delivery-audit reader, and dd-path-domain-rerun-negative-control-naming.log:9-11 shows it refusing the prior pair value, which I re-verified as unreadable rather than trusting the log's text.",
+    "evidence": "dd-path-domain-rerun-negative-control-naming.log:4-11 records both arms and I reproduced both with reckon/crew/reports.py:_read_control_log: the comma-separated pair is unreadable (Path(value).exists() False), the single path reads with terminal EXIT=1.",
+    "fit": "the added row at dftp-rerun-apply.html:50 follows the page's item/path table idiom, but the log's command header at dd-path-domain-rerun-negative-control-naming.log:2 carries unsubstituted placeholders and a bare /tmp script.",
+    "goal_fidelity": "dftp-rerun-apply.html:50 records the single-path control log the delivery audit reads, which is the defect 398aa88a4 repairs, while plan \u00a73's coordinator hand-reading clause at docs/plans/domains-follow-the-physics.html:88 is unchanged.",
+    "reuse": "no definition is added; the log invokes the existing owners reckon/crew/reports.py:_read_control_log and reckon/crew/promotion_checks.py:_negative_control_log_text instead of reimplementing the field reader, and a capability search over reckon/crew found those two as the only owners.",
+    "scope_discipline": "both files in 4c6fb94ed..398aa88a4 lie under docs/evidence/fragments/domains-follow-the-physics, the declared evidence path, and neither the test file nor any product module is touched."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: node.json's goal requires every section-3 clause to hold; 398aa88a4 changes neither product code nor the census, and docs/plans/domains-follow-the-physics.html:88 (the coordinator's hand reading) still rests on dd-path-domain-rerun-sample-reading.json:4.\nVERDICT done_when: section 3's clauses at docs/plans/domains-follow-the-physics.html:81-95; the gained commit adds no gate and the run's own gates at 398aa88a4 are coordinator-graph-final (3 passed) and coordinator-gate-default-final (160 passed), both EXIT=0.\nVERDICT write_paths: both files in 4c6fb94ed..398aa88a4 lie inside the declared docs/evidence/fragments/domains-follow-the-physics.\nVERDICT manifest: manifest.md:14 carries one absolute path now, which reckon/crew/reports.py:_read_control_log and reckon/crew/promotion_checks.py:_negative_control_log_text both resolve and read at terminal EXIT=1.\nVERDICT diff: one commit, two files, no product module: dd-path-domain-rerun-negative-control-naming.log (11 lines) and dftp-rerun-apply.html:50.\nCALL_SITES: none\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: dftp-rerun-apply.html:50 records the manifest's single-path control log that this commit repairs, while the coordinator's hand reading at docs/plans/domains-follow-the-physics.html:88 is unchanged.\nSCORE evidence: 16\nJUSTIFICATION evidence: dd-path-domain-rerun-negative-control-naming.log:4-11 records both arms and I reproduced them with reckon/crew/reports.py:_read_control_log (pair unreadable, single path readable, EXIT=1).\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: both changed files lie under docs/evidence/fragments/domains-follow-the-physics, the declared evidence path.\nSCORE durability: 16\nJUSTIFICATION durability: no assertion is added; the guard is the delivery-audit reader, and dd-path-domain-rerun-negative-control-naming.log:9-11 shows it refusing the prior pair value, re-verified as unreadable.\nSCORE fit: 16\nJUSTIFICATION fit: the table row at dftp-rerun-apply.html:50 matches the page's idiom, but dd-path-domain-rerun-negative-control-naming.log:2 carries placeholders and a bare /tmp helper.\nSCORE reuse: 20\nJUSTIFICATION reuse: no definition is added; the log invokes reckon/crew/reports.py:_read_control_log and reckon/crew/promotion_checks.py:_negative_control_log_text, the two owners a capability search over reckon/crew found.\nFINDING docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control-naming.log:2 non-blocking: the command header names an uncommitted bare-/tmp helper with placeholders, so the arms cannot be replayed from the record.\nFINDING docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control-naming.log:11 non-blocking: the last bare EXIT=1 belongs to arm 2's deliberately refused value, so the composed log reads as a failing check.",
+  "review_run_id": "r-20261203T042959714131-review-of-dftp-rerun-apply-398aa88a4435",
+  "reviewed_base_sha": "4c6fb94ed2a6473fef4075da0729c84520e6ea35",
+  "reviewed_head_sha": "398aa88a44359f2021e4ae89880fdc1d57815aaa",
+  "reviewed_run_id": "r-20261202T231932067752-dftp-rerun-apply",
+  "scores": {
+    "durability": 16,
+    "evidence": 16,
+    "fit": 16,
+    "goal_fidelity": 17,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T04:40:24.620100+00:00",
+  "total": 105
+}
