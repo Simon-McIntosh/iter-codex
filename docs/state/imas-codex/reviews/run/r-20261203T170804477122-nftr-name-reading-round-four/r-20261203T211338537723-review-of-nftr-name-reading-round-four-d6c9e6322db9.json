@@ -1,0 +1,71 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "0f1f0a04afeef7c6a1e71b61ff15fb643933090f",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T21:26:16.392Z",
+  "dispatched_at": "2026-12-03T21:15:39Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-four-negative-control.log",
+      "line": "13",
+      "severity": "non-blocking",
+      "text": "non-blocking: the committed negative control was produced at e5cca637 and reports name_quotation:holdout:power_at_divertor_target, an id the head code cannot emit since this delta renames the population to first_holdout; the manifest cites the same stale refusal, so the recorded log no longer demonstrates head's behaviour."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py",
+      "line": "408",
+      "severity": "non-blocking",
+      "text": "non-blocking: interval_summary_is_valid (:408) and rate_summary_is_valid (:427) are newly added guards with no test that drives either to reject a malformed interval or count, so the suite shows them green but never shows them fire; widening the bounds or dropping the replicates equality would pass every test."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py",
+      "line": "72",
+      "severity": "non-blocking",
+      "text": "non-blocking: config_example_names duplicates name-reading-round-three.py:153 instead of reaching that owner, and the same delta removes the benchmark.wilson_interval binding round three used, so the fragment-local rates stands in for the production owner at iter_codex/standard_names/benchmark.py:2372."
+    }
+  ],
+  "head_log_revision": "d6c9e6322db97658505c72094e56d8153d766cd3",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "diff": "read commit d6c9e632 against 0f1f0a04 commit by commit: it removes the local auc, bootstrap_area, paired_area_change, rate and operating_rates helpers, adds holdout_metrics plus interval_summary_is_valid and rate_summary_is_valid, reconstructs original_labels and label_correction_details, renames the method key to protected_holdout_access, and adds four tests plus a refresh derived-report path.",
+    "done_when": "the node's done_when asks for tests/standard_names to add no failure on all_debug, the report at 3.6 with bootstrap and Wilson intervals, and a negative control that exits 1 naming the check; the manifest's after_suite at d6c9e632 records 9133 passed with EXIT=0 against a baseline of 9124 passed EXIT=0 at b107d59, so added failures are 0, but the committed negative-control artifact (name-reading-round-four-negative-control.log:13) predates the delta and names a population the head code no longer emits.",
+    "goal": "the delta's goal is to route the round-four report's holdout metrics through the shared scoring owner and restore the protected-holdout quotation guard and exact corrected-label identity; docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py:378 holdout_metrics now calls SCORING auc_summary, paired_gain, _rate_pair and rates, and tests/standard_names/test_naming_rules_file.py:52 restores the protected-name guard.",
+    "manifest": "read the reviewed run's manifest: status complete, a literal tests: command, a clean after_suite JSON at d6c9e632 with completed true and failure_ids empty, and a bare negative_control_log path; however its negative_control_log (negative-control-final.log) was produced at e5cca637 and still reports name_quotation:holdout, so it no longer matches head.",
+    "write_paths": "the reviewed node declared seven paths; the delta 0f1f0a04..d6c9e632 touches five of them (the three evidence files and the two test files) and nothing else, per git diff --stat."
+  },
+  "justifications": {
+    "durability": "test_round_four_uses_the_shared_scoring_owner (test_naming_rule_reading.py:339), test_report_check_refuses_an_unadjudicated_label_change (:373) and test_report_check_refuses_a_protected_holdout_quote (:387) redden on the reverted driver per revert-control-final-shared.log, and the planted-name guard reddens per revert-control-final-holdout.log, but no test drives interval_summary_is_valid (:408) or rate_summary_is_valid (:427) to reject a malformed value.",
+    "evidence": "tests-full-repair.log records 9133 passed, 578 deselected and EXIT=0 at d6c9e632 against tests-base-1357373.log's 9124 passed EXIT=0 at b107d59, giving 0 added failures, yet report-refresh-final.log and report-check-final.log record revision 0f1f0a04 while running code that only exists in d6c9e632, and the committed negative-control log predates the delta.",
+    "fit": "the driver follows name-reading-round-three.py's structure, the new tests are named for what they assert, and no added symbol or path carries a plan, stage or version label.",
+    "goal_fidelity": "name-reading-round-four.py:378 holdout_metrics composes the shared auc_summary, paired_gain, _rate_pair and rates, and the re-derived report at :897 reproduces the same point estimates while the intervals move only at bootstrap resampling, so the delta does what its subject states.",
+    "reuse": "the delta does route metrics through SHARED_SCORING, resolving the prior forking finding, but its new config_example_names (name-reading-round-four.py:72) duplicates name-reading-round-three.py:153 and it drops the benchmark.wilson_interval binding that round three used, leaving the fragment-local rates at name-reading-question-shape.py:548 in place of iter_codex/standard_names/benchmark.py:2372.",
+    "scope_discipline": "git diff --stat 0f1f0a0..d6c9e63 lists exactly the five declared paths: the two test files and the three name-reading-round-four evidence files."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the delta's goal is to route the round-four report's holdout metrics through the shared scoring owner and restore the protected-holdout quotation guard and exact corrected-label identity; docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py:378 holdout_metrics now calls SCORING auc_summary, paired_gain, _rate_pair and rates, and tests/standard_names/test_naming_rules_file.py:52 restores the protected-name guard.\nVERDICT done_when: the node's done_when asks for tests/standard_names to add no failure on all_debug, the report at 3.6 with bootstrap and Wilson intervals, and a negative control that exits 1 naming the check; the manifest's after_suite at d6c9e632 records 9133 passed with EXIT=0 against a baseline of 9124 passed EXIT=0 at b107d59, so added failures are 0, but the committed negative-control artifact (name-reading-round-four-negative-control.log:13) predates the delta and names a population the head code no longer emits.\nVERDICT write_paths: the reviewed node declared seven paths; the delta 0f1f0a04..d6c9e632 touches five of them (the three evidence files and the two test files) and nothing else, per git diff --stat.\nVERDICT manifest: read the reviewed run's manifest: status complete, a literal tests: command, a clean after_suite JSON at d6c9e632 with completed true and failure_ids empty, and a bare negative_control_log path; however its negative_control_log (negative-control-final.log) was produced at e5cca637 and still reports name_quotation:holdout, so it no longer matches head.\nVERDICT diff: read commit d6c9e632 against 0f1f0a04 commit by commit: it removes the local auc, bootstrap_area, paired_area_change, rate and operating_rates helpers, adds holdout_metrics plus interval_summary_is_valid and rate_summary_is_valid, reconstructs original_labels and label_correction_details, renames the method key to protected_holdout_access, and adds four tests plus a refresh derived-report path.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: name-reading-round-four.py:378 holdout_metrics composes the shared auc_summary, paired_gain, _rate_pair and rates, and the re-derived report at :897 reproduces the same point estimates while the intervals move only at bootstrap resampling, so the delta does what its subject states.\nSCORE evidence: 16\nJUSTIFICATION evidence: tests-full-repair.log records 9133 passed, 578 deselected and EXIT=0 at d6c9e632 against tests-base-1357373.log's 9124 passed EXIT=0 at b107d59, giving 0 added failures, yet report-refresh-final.log and report-check-final.log record revision 0f1f0a04 while running code that only exists in d6c9e632, and the committed negative-control log predates the delta.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat 0f1f0a0..d6c9e63 lists exactly the five declared paths: the two test files and the three name-reading-round-four evidence files.\nSCORE durability: 16\nJUSTIFICATION durability: test_round_four_uses_the_shared_scoring_owner (test_naming_rule_reading.py:339), test_report_check_refuses_an_unadjudicated_label_change (:373) and test_report_check_refuses_a_protected_holdout_quote (:387) redden on the reverted driver per revert-control-final-shared.log, and the planted-name guard reddens per revert-control-final-holdout.log, but no test drives interval_summary_is_valid (:408) or rate_summary_is_valid (:427) to reject a malformed value.\nSCORE fit: 18\nJUSTIFICATION fit: the driver follows name-reading-round-three.py's structure, the new tests are named for what they assert, and no added symbol or path carries a plan, stage or version label.\nSCORE reuse: 15\nJUSTIFICATION reuse: the delta does route metrics through SHARED_SCORING, resolving the prior forking finding, but its new config_example_names (name-reading-round-four.py:72) duplicates name-reading-round-three.py:153 and it drops the benchmark.wilson_interval binding that round three used, leaving the fragment-local rates at name-reading-question-shape.py:548 in place of iter_codex/standard_names/benchmark.py:2372.\nFINDING docs/evidence/fragments/names-follow-the-rules/name-reading-round-four-negative-control.log:13 non-blocking: the committed negative control was produced at e5cca637 and reports name_quotation:holdout:power_at_divertor_target, an id the head code cannot emit since this delta renames the population to first_holdout; the manifest cites the same stale refusal, so the recorded log no longer demonstrates head's behaviour.\nFINDING docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py:408 non-blocking: interval_summary_is_valid (:408) and rate_summary_is_valid (:427) are newly added guards with no test that drives either to reject a malformed interval or count, so the suite shows them green but never shows them fire; widening the bounds or dropping the replicates equality would pass every test.\nFINDING docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py:72 non-blocking: config_example_names duplicates name-reading-round-three.py:153 instead of reaching that owner, and the same delta removes the benchmark.wilson_interval binding round three used, so the fragment-local rates stands in for the production owner at iter_codex/standard_names/benchmark.py:2372.\n",
+  "review_run_id": "r-20261203T211338537723-review-of-nftr-name-reading-round-four-d6c9e6322db9",
+  "reviewed_base_sha": "0f1f0a04afeef7c6a1e71b61ff15fb643933090f",
+  "reviewed_head_sha": "d6c9e6322db97658505c72094e56d8153d766cd3",
+  "reviewed_run_id": "r-20261203T170804477122-nftr-name-reading-round-four",
+  "reviewer": {
+    "backend": "deepseek-v4.1-flash",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261203T211338537723-review-of-nftr-name-reading-round-four-d6c9e6322db9"
+  },
+  "reviewer_run_id": "r-20261203T211338537723-review-of-nftr-name-reading-round-four-d6c9e6322db9",
+  "scores": {
+    "durability": 16,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 15,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T21:27:02.794312+00:00",
+  "total": 103
+}
