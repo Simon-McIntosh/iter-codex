@@ -707,6 +707,14 @@ def render_html(record: dict[str, Any]) -> str:
         if gate
         else ""
     )
+    binding = record.get("record_test")
+    binding_note = (
+        f"<p>The checks binding this record to its labels and figures passed at "
+        f"revision <code>{escape(binding['revision'][:12])}</code>: "
+        f"{escape(binding['summary'])}.</p>"
+        if binding
+        else ""
+    )
     drift = record["labels"]["drift_against_live"]
     drift_note = (
         f"{drift.get('changed', 0)} of these items state different description "
@@ -730,7 +738,7 @@ def render_html(record: dict[str, Any]) -> str:
 </head><body>
 <article id="{node}">
 <h1>Descriptions read against name, unit and sources</h1>
-{gate_note}
+{gate_note}{binding_note}
 <p>{record["population_size"]} items ({record["labels"]["positives"]} defective, {record["labels"]["negatives"]} conforming), description rules version {record["rules_version"]}. Labels: {escape(record["labels"]["provenance"])}. Enough consistent committed labels existed, so no new hand read was needed: {record["labels"]["sample"]["positives_available"]} defect labels and {record["labels"]["sample"]["negatives_available"]} conforming labels were available, of which {record["labels"]["sample"]["positives_used"]} defect and {record["labels"]["sample"]["negatives_used"]} conforming form the measured population; {record["labels"]["sample"]["dropped_quoted_in_rules_text"]} were dropped because the question text quotes their name. {drift_note}</p>
 <figure><img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s3/description-reading.svg" alt="Detection curves per arm and defect probability on true against swapped descriptions">
 <figcaption>Left: detection curve per arm with its detection-curve area. Right: mean defect probability on true pairs (open mark) against descriptions swapped between names (filled mark); the dotted line is the 0.30 separation the control requires.</figcaption></figure>
@@ -791,6 +799,22 @@ async def read_live(
     }
 
 
+def read_gate_log(path: Path | None) -> dict[str, str] | None:
+    """Revision and outcome line from a run log, which reconcile the fragment."""
+    if path is None or not path.is_file():
+        return None
+    text = path.read_text()
+    revision = re.search(r"^# revision: (\S+)", text, re.M)
+    summaries = [
+        line.strip().strip("=").strip()
+        for line in text.splitlines()
+        if re.search(r"\b\d+ (passed|failed)\b", line)
+    ]
+    if not (revision and summaries):
+        return None
+    return {"revision": revision.group(1), "summary": summaries[-1], "log": str(path)}
+
+
 def main() -> int:
     global RECEIPTS
     parser = argparse.ArgumentParser()
@@ -799,6 +823,7 @@ def main() -> int:
     parser.add_argument("--models", nargs="*", default=list(MODELS))
     parser.add_argument("--skip-live", action="store_true")
     parser.add_argument("--suite-log", type=Path)
+    parser.add_argument("--record-test-log", type=Path)
     args = parser.parse_args()
 
     args.run.mkdir(parents=True, exist_ok=True)
@@ -1003,20 +1028,13 @@ def main() -> int:
     for report in reports:
         report["spend_usd"] = spend_by_arm[report["arm"]]
 
-    if args.suite_log and args.suite_log.is_file():
-        gate_text = args.suite_log.read_text()
-        revision = re.search(r"^# revision: (\S+)", gate_text, re.M)
-        summaries = [
-            line.strip().strip("=").strip()
-            for line in gate_text.splitlines()
-            if re.search(r"\b\d+ (passed|failed)\b", line)
-        ]
-        if revision and summaries:
-            record["suite_gate"] = {
-                "revision": revision.group(1),
-                "summary": summaries[-1],
-                "log": str(args.suite_log),
-            }
+    for key, path in (
+        ("suite_gate", args.suite_log),
+        ("record_test", args.record_test_log),
+    ):
+        gate = read_gate_log(path)
+        if gate:
+            record[key] = gate
 
     write_json(
         FRAGMENTS / "description-reading-labels.json",
