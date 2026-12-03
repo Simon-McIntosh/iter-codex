@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 import httpx  # noqa: E402
 import numpy as np  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
-from sklearn.metrics import roc_auc_score, roc_curve  # noqa: E402
+from sklearn.metrics import auc, roc_curve  # noqa: E402
 
 from iter_codex.discovery.base import llm as decision_transport  # noqa: E402
 from iter_codex.discovery.base.judgment import decide_batch  # noqa: E402
@@ -147,6 +147,8 @@ def states_for(records, samples):
 
 
 def interval(success, count):
+    if not count:
+        return {"count": int(success), "total": 0, "rate": None, "wilson_95": [0, 1]}
     p, z = success / count, 1.959963984540054
     scale = 1 + z * z / count
     centre = (p + z * z / (2 * count)) / scale
@@ -170,7 +172,7 @@ def rates(labels, flags):
 def select_threshold(labels, probabilities, fixed=None):
     fixed = np.zeros(len(labels), dtype=bool) if fixed is None else fixed
     candidates = [math.nextafter(1.0, math.inf)] + sorted(
-        set(probabilities), reverse=True
+        {p for p in probabilities if p >= 0}, reverse=True
     )
     choices = []
     for threshold in candidates:
@@ -179,6 +181,16 @@ def select_threshold(labels, probabilities, fixed=None):
         if fp <= math.floor(0.1 * (labels == 0).sum()):
             choices.append((int(flags[labels == 1].sum()), -fp, threshold))
     return max(choices)[2] if choices else None
+
+
+def detection_curve(labels, probabilities):
+    available = probabilities >= 0
+    x, y, _ = roc_curve(labels[available], probabilities[available])
+    x *= (labels[available] == 0).sum() / (labels == 0).sum()
+    y *= (labels[available] == 1).sum() / (labels == 1).sum()
+    if x[-1] < 1:
+        x, y = np.append(x, 1), np.append(y, y[-1])
+    return x, y
 
 
 def auc_interval(labels, probabilities, samples):
@@ -197,23 +209,40 @@ def auc_interval(labels, probabilities, samples):
     values = []
     for _ in range(BOOTSTRAPS):
         index = np.concatenate([rng.choice(g, len(g), replace=True) for g in groups])
-        values.append(roc_auc_score(labels[index], probabilities[index]))
+        x, y = detection_curve(labels[index], probabilities[index])
+        values.append(auc(x, y))
+    x, y = detection_curve(labels, probabilities)
     return {
-        "value": float(roc_auc_score(labels, probabilities)),
+        "value": float(auc(x, y)),
         "bootstrap_95": np.quantile(values, [0.025, 0.975]).tolist(),
         "replicates": BOOTSTRAPS,
         "resampling": "within seed and hand class",
     }
 
 
-def score(samples, probabilities, combined=False):
+def score(samples, probabilities, combined=False, exclude_refusals=False):
+    if exclude_refusals:
+        answered = [
+            (row, p)
+            for row, p in zip(samples, probabilities, strict=True)
+            if p is not None
+        ]
+        samples, probabilities = [r for r, _ in answered], [p for _, p in answered]
     labels = np.array([r["broken"] for r in samples])
-    probabilities = np.array(probabilities)
+    probabilities = np.array([p if p is not None else -1.0 for p in probabilities])
     reader = np.array([r["reader_flag"] for r in samples], dtype=bool)
     fixed = reader if combined else np.zeros(len(samples), dtype=bool)
-    curve_scores = (
-        np.maximum(probabilities, reader.astype(float)) if combined else probabilities
-    )
+    curve_scores = np.where(reader, 1.0, probabilities) if combined else probabilities
+    by_name = {r["name"]: i for i, r in enumerate(samples)}
+
+    def miss_flags(flags):
+        return {
+            name: bool(flags[by_name[name]])
+            if flags is not None and name in by_name
+            else None
+            for name in MISSES
+        }
+
     rotations = []
     for seed in sorted({r["seed"] for r in samples}):
         train = np.array([r["seed"] == seed for r in samples])
@@ -230,38 +259,23 @@ def score(samples, probabilities, combined=False):
                 "held_out": rates(labels[~train], flags[~train])
                 if flags is not None
                 else None,
-                "misses_flagged": {
-                    name: bool(
-                        flags[
-                            next(i for i, r in enumerate(samples) if r["name"] == name)
-                        ]
-                    )
-                    if flags is not None
-                    else None
-                    for name in MISSES
-                },
+                "misses_flagged": miss_flags(flags),
             }
         )
     threshold = select_threshold(labels, probabilities, fixed)
     flags = (probabilities >= threshold) | fixed if threshold is not None else None
-    x, y, _ = roc_curve(labels, curve_scores)
+    x, y = detection_curve(labels, curve_scores)
     return {
+        "scored_names": len(samples),
         "auc": auc_interval(labels, curve_scores, samples),
         "rotations": rotations,
         "pooled_at_most_10pct": {
             "threshold": threshold,
             "rates": rates(labels, flags) if flags is not None else None,
-            "misses_flagged": {
-                name: bool(
-                    flags[next(i for i, r in enumerate(samples) if r["name"] == name)]
-                )
-                if flags is not None
-                else None
-                for name in MISSES
-            },
+            "misses_flagged": miss_flags(flags),
         },
         "curve": {"false_alarm": x.tolist(), "detection": y.tolist()},
-        "per_seed": {
+        "at_probability_half_by_seed": {
             str(seed): rates(labels[mask], (curve_scores >= 0.5)[mask])
             for seed in sorted({r["seed"] for r in samples})
             if (mask := np.array([r["seed"] == seed for r in samples])).any()
@@ -302,8 +316,12 @@ def check(report):
         probabilities = result.get("probabilities", [])
         mismatched = result.get("mismatched_probabilities", [])
         bindings = report.get("control_bindings", [])
-        true = [probabilities[b["true_index"]] for b in bindings]
-        delta = np.array(mismatched) - np.array(true)
+        pairs = [
+            (probabilities[b["true_index"]], p)
+            for b, p in zip(bindings, mismatched, strict=True)
+            if probabilities[b["true_index"]] is not None and p is not None
+        ]
+        delta = np.array([b - a for a, b in pairs])
         if (
             not len(delta)
             or delta.mean() < 0.1
@@ -317,11 +335,27 @@ def check(report):
             failures.append(f"control_receipt_consistency:{model}")
         if len(result.get("probabilities", [])) != report.get("scored_names"):
             failures.append(f"complete_probabilities:{model}")
+        refused = [
+            r["name"]
+            for r, p in zip(report["samples"], probabilities, strict=True)
+            if p is None
+        ]
+        if refused != result.get("refusals", {}).get("scored_names"):
+            failures.append(f"refusal_receipt_consistency:{model}")
+        for treatment in (result, result.get("refusals_excluded", {})):
+            if len(treatment.get("rotations", [])) != 3:
+                failures.append(f"three_rotations:{model}")
+            for rotation in treatment.get("rotations", []):
+                if rotation["calibration"]["false_alarm"]["rate"] > 0.1:
+                    failures.append(f"calibration_false_alarm:{model}")
+    if report.get("spend", {}).get("upper_bound_usd", math.inf) > CEILING:
+        failures.append("spend_upper_bound")
     return failures
 
 
 async def collect(run, states, bindings):
     original_post = decision_transport._apost_decisions
+    observed = {}
 
     async def observed_post(headers, body, timeout):
         response = await original_post(headers, body, timeout)
@@ -334,6 +368,11 @@ async def collect(run, states, bindings):
             accepted = True
         except Exception:
             accepted = False
+        state_hash = hashlib.sha256(json.dumps(body["state"]).encode()).hexdigest()
+        observed[body["model"], state_hash] = {
+            "status": response.status_code,
+            "payload": payload,
+        }
         with (run / "endpoint-responses.jsonl").open("a") as handle:
             handle.write(
                 json.dumps(
@@ -371,20 +410,77 @@ async def collect(run, states, bindings):
         else []
     )
     total = sum(r["usd"] for r in receipts)
+    caveat = (
+        json.loads((run / "cost-caveat.json").read_text())
+        if (run / "cost-caveat.json").exists()
+        else {}
+    )
+    total += caveat.get("unrecorded_cost_upper_bound_usd", 0)
     completed = {(r["requested_model"], r["index"]): r for r in receipts}
     q = questions()
+    hashes = {
+        hashlib.sha256(json.dumps(s).encode()).hexdigest(): i
+        for i, s in enumerate(states)
+    }
+
+    def save(row):
+        with raw_path.open("a") as handle:
+            handle.write(json.dumps(row) + "\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        receipts.append(row)
+        completed[row["requested_model"], row["index"]] = row
+
+    # Recover a captured refusal before any new call, so it cannot be retried.
+    for line in (
+        (run / "endpoint-responses.jsonl").read_text().splitlines()
+        if (run / "endpoint-responses.jsonl").exists()
+        else []
+    ):
+        event = json.loads(line)
+        payload = event["payload"]
+        if payload.get("answers", {}).get("breaks", {}).get("type") != "refusal":
+            continue
+        index, model = hashes[event["state_sha256"]], event["model"]
+        requested = MODELS[4] if model == FALLBACK else model
+        if (requested, index) not in completed:
+            save(
+                {
+                    "requested_model": requested,
+                    "served_model": payload.get("model", model),
+                    "route": model,
+                    "index": index,
+                    "answers": payload["answers"],
+                    "refusal": True,
+                    "usd": payload["usage"]["cost"],
+                    "response_id": payload.get("id"),
+                    "utc": datetime.now(UTC).isoformat(),
+                }
+            )
+            total += payload["usage"]["cost"]
     for requested in MODELS:
-        model = requested
+        selected = [
+            r
+            for r in receipts
+            if r["requested_model"] == requested and r.get("route") == FALLBACK
+        ]
+        model = FALLBACK if selected else requested
         pricing = (catalog.get(model) or {}).get("pricing")
         if not pricing:
             raise ValueError(f"model_not_in_catalog:{model}")
-        for start in range(0, len(states), 8):
+        start = 0
+        while start < len(states):
             indices = [
                 i
                 for i in range(start, min(start + 8, len(states)))
                 if (requested, i) not in completed
+                or (
+                    model == FALLBACK
+                    and completed[requested, i].get("route") != FALLBACK
+                )
             ]
             if not indices:
+                start += 8
                 continue
             # UTF-8 bytes bound token count conservatively; reserve output and
             # per-request prices too, before any requests in the batch launch.
@@ -408,90 +504,235 @@ async def collect(run, states, bindings):
                 reported=releases,
             )
             total += spent
+            rate_limited = False
+            failures = []
             for index, answer in zip(indices, answers, strict=True):
+                event = observed.get(
+                    (
+                        model,
+                        hashlib.sha256(json.dumps(states[index]).encode()).hexdigest(),
+                    ),
+                    {},
+                )
+                payload = event.get("payload", {})
+                refused = (
+                    payload.get("answers", {}).get("breaks", {}).get("type")
+                    == "refusal"
+                )
                 if answer is None:
-                    continue
+                    if not refused:
+                        if model == MODELS[4] and event.get("status") == 429:
+                            rate_limited = True
+                            continue
+                        failures.append(
+                            f"unobserved_answer:{requested}:{index}:{event}"
+                        )
+                        continue
+                    total += payload["usage"]["cost"]
                 row = {
                     "requested_model": requested,
-                    "served_model": model,
+                    "served_model": payload.get("model", model),
+                    "route": model,
                     "index": index,
-                    "answers": answer[0],
-                    "usd": answer[1],
+                    "answers": payload["answers"] if refused else answer[0],
+                    "refusal": refused,
+                    "usd": payload["usage"]["cost"] if refused else answer[1],
+                    "response_id": payload.get("id"),
                     "releases_in_batch": releases,
                     "utc": datetime.now(UTC).isoformat(),
                 }
-                with raw_path.open("a") as handle:
-                    handle.write(json.dumps(row) + "\n")
-                    handle.flush()
-                    os.fsync(handle.fileno())
-                receipts.append(row)
-                completed[requested, index] = row
+                save(row)
             print(
                 f"batch {requested} {start}: {sum(a is not None for a in answers)}/{len(indices)} spend={total:.6f}",
                 flush=True,
             )
-            if any(answer is None for answer in answers):
-                raise ValueError(
-                    f"incomplete_batch:{requested}:{start}; inspect endpoint log before retry or allowed rate-limit fallback"
+            if rate_limited:
+                print(
+                    f"FALLBACK {requested} rate-limited; score a complete arm on {FALLBACK}",
+                    flush=True,
                 )
+                model, pricing, start = FALLBACK, catalog[FALLBACK]["pricing"], 0
+                continue
+            if failures:
+                raise ValueError("; ".join(failures))
+            start += 8
     return completed
 
 
 def render(report):
-    rows = []
-    for name, result in report["models"].items():
-        a = result["auc"]
-        point = result["pooled_at_most_10pct"]["rates"]
-        c = result["control"]
-        rows.append(
-            f"<tr><td>{escape(name)}</td><td>{a['value']:.3f} "
-            f"[{a['bootstrap_95'][0]:.3f}, {a['bootstrap_95'][1]:.3f}]</td>"
-            f"<td>{point['detection']['count']}/{point['detection']['total']}</td>"
-            f"<td>{point['false_alarm']['count']}/{point['false_alarm']['total']}</td>"
-            f"<td>{c['mean_paired_increase']:.3f} [{c['paired_bootstrap_95'][0]:.3f}, "
-            f"{c['paired_bootstrap_95'][1]:.3f}]</td><td>{result['usd']:.6f}</td></tr>"
-        )
-    rotations = []
-    for name, result in {
-        **report["models"],
-        "best plus reader": report["combined"],
-    }.items():
-        for rotation in result["rotations"]:
-            point = rotation["held_out"]
-
-            def cell(key, point=point):
-                item = point[key]
-                return f"{item['count']}/{item['total']} ({item['rate']:.1%}; {item['wilson_95'][0]:.1%}–{item['wilson_95'][1]:.1%})"
-
-            rotations.append(
-                f"<tr><td>{escape(name)}</td><td>{rotation['calibration_seed']}</td>"
-                f"<td>{rotation['threshold']:.6g}</td><td>{cell('detection')}</td><td>{cell('false_alarm')}</td></tr>"
+    def table(headers, rows):
+        return (
+            "<table><thead><tr>"
+            + "".join(f"<th>{escape(h)}</th>" for h in headers)
+            + "</tr></thead><tbody>"
+            + "".join(
+                "<tr>" + "".join(f"<td>{v}</td>" for v in row) + "</tr>" for row in rows
             )
-    return "<article><h1>Decision models measured on broken standard names</h1>" + (
-        f"<p>{report['scored_names']} scored names; {len(report['excluded_edge_cases'])} hand edge cases excluded. "
-        f"Spend USD {report['spend']['usd']:.6f} of USD 10. No graph access. Rules {report['rules_version']}.</p>"
-        '<figure><img src="/imas-codex/figures/names-follow-the-rules/decision-model-bakeoff/detection.svg" '
-        'alt="Detection against false alarms for each decision model and current reader">'
-        "<figcaption>Pooled detection curves; the reference reader is a fixed point. Thresholds in the next table "
-        "are calibrated on one seed and applied to the other two; their false-alarm rate may exceed 10% on unseen names.</figcaption></figure>"
-        "<p>The pooled 10% operating points are descriptive, selected on all labels. "
-        "AUROC intervals use 2,000 bootstrap resamples within seed and class. Wilson intervals describe "
-        "binomial rates and do not include threshold-selection uncertainty. The first seed was exposed during "
-        "reference-reader tuning; its results are reported separately in the JSON.</p>"
-        "<table><thead><tr><th>Model</th><th>AUROC [95%]</th><th>Detection at pooled ≤10% false alarms</th>"
-        "<th>False alarms</th><th>Mismatched minus true probability [95%]</th><th>USD</th></tr></thead><tbody>"
-        + "".join(rows)
-        + "</tbody></table><h2>Threshold transfer between seeds</h2><table><thead><tr>"
-        "<th>Model</th><th>Calibration seed</th><th>Threshold</th><th>Held-out detection [Wilson 95%]</th>"
-        "<th>Held-out false alarms [Wilson 95%]</th></tr></thead><tbody>"
-        + "".join(rotations)
-        + "</tbody></table>"
-        f"<p>Recommendation for consideration: {escape(report['best_model'])}, selected by mean held-out detection "
-        "among models passing the definition control, with AUROC as tie-breaker. This selection uses these labels "
-        "and needs a fresh sample before a model is chosen for repair. The lead makes that choice.</p>"
-        "<p>The JSON carries every probability, each of the eight reference misses, all three threshold rotations, "
-        "the best model combined with the reader, reference rates by seed, and control donor bindings.</p></article>\n"
-    )
+            + "</tbody></table>"
+        )
+
+    def rate(value):
+        if value is None:
+            return "unattainable"
+        return f"{value['count']}/{value['total']} ({value['rate']:.1%}; {value['wilson_95'][0]:.1%}–{value['wilson_95'][1]:.1%})"
+
+    def area(value):
+        return f"{value['value']:.3f} [{value['bootstrap_95'][0]:.3f}, {value['bootstrap_95'][1]:.3f}]"
+
+    arms = {**report["models"], "best model plus current reader": report["combined"]}
+    summaries, rotations, controls, refusals, misses = [], [], [], [], []
+    for model, result in arms.items():
+        for treatment, scored in [
+            ("refusals unflagged", result),
+            ("refusals excluded", result["refusals_excluded"]),
+        ]:
+            point = scored["pooled_at_most_10pct"]["rates"]
+            summaries.append(
+                [
+                    escape(model),
+                    treatment,
+                    str(scored["scored_names"]),
+                    area(scored["auc"]),
+                    rate(point["detection"]) if point else "unattainable",
+                    rate(point["false_alarm"]) if point else "unattainable",
+                ]
+            )
+            for rotation in scored["rotations"]:
+                held = rotation["held_out"]
+                rotations.append(
+                    [
+                        escape(model),
+                        treatment,
+                        str(rotation["calibration_seed"]),
+                        str(rotation["threshold"]),
+                        rate(held["detection"]) if held else "unattainable",
+                        rate(held["false_alarm"]) if held else "unattainable",
+                    ]
+                )
+            misses.append(
+                [escape(model), treatment]
+                + [
+                    "excluded"
+                    if scored["pooled_at_most_10pct"]["misses_flagged"][name] is None
+                    else "flagged"
+                    if scored["pooled_at_most_10pct"]["misses_flagged"][name]
+                    else "missed"
+                    for name in MISSES
+                ]
+            )
+        if model in report["models"]:
+            c, f = result["control"], result["refusals"]
+            controls.append(
+                [
+                    escape(model),
+                    str(c["pairs"]),
+                    f"{c['true_mean']:.3f}",
+                    f"{c['mismatched_mean']:.3f}",
+                    f"{c['mean_paired_increase']:.3f} [{c['paired_bootstrap_95'][0]:.3f}, {c['paired_bootstrap_95'][1]:.3f}]",
+                    result["control_verdict"],
+                    f"{result['usd']:.9f}",
+                ]
+            )
+            refusals.append(
+                [
+                    escape(model),
+                    str(f["count"]),
+                    escape(", ".join(f["scored_names"]) or "none"),
+                    escape(", ".join(f["control_names"]) or "none"),
+                    escape(", ".join(result["served_models"])),
+                ]
+            )
+    reference = report["current_reader"]
+    reference_rows = [
+        [
+            "pooled",
+            rate(reference["fixed_operating_point"]["detection"]),
+            rate(reference["fixed_operating_point"]["false_alarm"]),
+        ]
+    ]
+    for seed, point in reference["at_probability_half_by_seed"].items():
+        reference_rows.append(
+            [
+                seed + (" (exposed during tuning)" if seed == "20261202" else ""),
+                rate(point["detection"]),
+                rate(point["false_alarm"]),
+            ]
+        )
+    fragments = [
+        "<article><h1>Decision models measured on broken standard names</h1>",
+        f"<p>{report['scored_names']} scored names; {len(report['excluded_edge_cases'])} hand edge cases excluded. Rules {report['rules_version']}. Known spend USD {report['spend']['usd']:.9f}; conservative upper bound USD {report['spend']['upper_bound_usd']:.9f} of USD 10. All calls and scoring ran on all_debug.</p>",
+        '<figure><img src="/imas-codex/figures/names-follow-the-rules/decision-model-bakeoff/detection.svg" alt="Detection against false alarms for eight decision models, with refusals unflagged and excluded, and current reader as a point"><figcaption>Pooled curves. A refusal never flags a name. The dashed curve excludes each model’s refused names. The current reader point uses all 292 scored labels. The control swaps each conforming name’s entire definition record, including unit and source descriptions, using a fixed cyclic derangement.</figcaption></figure>',
+        "<p>Every arm received identical questions and states, verified against the saved request document. Thresholds maximize detection on one calibration seed at at most 10% false alarms, with ties resolved by fewer false alarms and then the higher threshold. They transfer unchanged to the other two seeds. Held-out false alarms may exceed 10%. Pooled operating points are descriptive and use all labels. Curves with refusals unflagged can stop below full detection; their area extends horizontally to false-alarm rate one. Refusal exclusion is performed before calibration and scoring. Bootstrap intervals use 2,000 resamples within seed and class; Wilson intervals describe rates conditional on the selected threshold.</p>",
+        "<h2>Detection and false alarms at the pooled 10% operating point</h2>",
+        table(
+            [
+                "Model",
+                "Refusal treatment",
+                "Scored names",
+                "Detection-curve area [bootstrap 95%]",
+                "Detection [Wilson 95%]",
+                "False alarms [Wilson 95%]",
+            ],
+            summaries,
+        ),
+        "<h2>Threshold transfer between seeds</h2>",
+        table(
+            [
+                "Model",
+                "Refusal treatment",
+                "Calibration seed",
+                "Threshold",
+                "Held-out detection [Wilson 95%]",
+                "Held-out false alarms [Wilson 95%]",
+            ],
+            rotations,
+        ),
+        "<h2>Current reader reference</h2>",
+        f"<p>Fixed binary verdicts from the committed rules-3.3 report, with area {area(reference['auc'])}. It was not rerun. Seed 20261202 was open during reader tuning.</p>",
+        table(
+            ["Sample", "Detection [Wilson 95%]", "False alarms [Wilson 95%]"],
+            reference_rows,
+        ),
+        "<h2>Definition control and spend</h2><p>Clear separation requires a mean paired increase of at least 0.10 and a paired-bootstrap lower bound above zero. Pairs where either answer refuses are excluded here; the JSON also reports the operational score-zero treatment for control refusals. Each model’s spend includes all its captured observations. The first Luna refusal predates raw response capture and has an unknown charge bounded above at USD 0.0013189, included only in the total upper bound. Its duplicate refusal was captured; the resumed run did not retry refusals.</p>",
+        table(
+            [
+                "Model",
+                "Paired observations",
+                "True mean",
+                "Mismatched mean",
+                "Paired increase [95%]",
+                "Definition reading",
+                "Known USD",
+            ],
+            controls,
+        ),
+        "<h2>Refusals</h2><p>Counts below are unique request observations, including the mismatched arm. Historical repeated attempts remain in the receipts and spend account.</p>",
+        table(
+            [
+                "Model",
+                "Refusal count",
+                "Scored names refused",
+                "Mismatched records refused",
+                "Served builds",
+            ],
+            refusals,
+        ),
+        "<h2>The eight reference misses</h2><p>Flags below use the pooled at-most-10% threshold. The JSON also records flags at every transferred threshold.</p>",
+        table(["Model", "Refusal treatment", *MISSES], misses),
+        "<h2>Record meanings</h2>"
+        + "".join(f"<pre>{escape(r['record'])}</pre>" for r in report["miss_records"]),
+        "<h2>Excluded hand edge cases</h2>"
+        + table(
+            ["Seed", "Name"],
+            [
+                [str(r["seed"]), escape(r["name"])]
+                for r in report["excluded_edge_cases"]
+            ],
+        ),
+        f"<p>Recommendation for consideration: {escape(report['best_model'])}, ranked by mean held-out detection among models passing the definition control, with detection-curve area as tie-breaker. This selection uses the measured labels and needs a fresh sample before choosing a repair reader. The lead chooses the model.</p>",
+        "</article>\n",
+    ]
+    return "\n".join(fragments)
 
 
 def main():
@@ -510,10 +751,16 @@ def main():
     run = args.run.resolve()
     records, samples, excluded, provenance = inputs()
     states, bindings = states_for(records, samples)
-    write_json(
-        run / "requests.json",
-        {"questions": questions(), "states": states, "bindings": bindings},
-    )
+    request_document = {
+        "questions": questions(),
+        "states": states,
+        "bindings": bindings,
+    }
+    if (run / "requests.json").exists() and json.loads(
+        (run / "requests.json").read_text()
+    ) != request_document:
+        raise ValueError("common_questions_or_states_changed")
+    write_json(run / "requests.json", request_document)
     print(
         f"INPUTS {len(samples)} scored {len(excluded)} excluded; rules={rules_version()}; host={socket.gethostname()}; job={os.environ.get('SLURM_JOB_ID')}",
         flush=True,
@@ -538,20 +785,59 @@ def main():
     }
     for model in MODELS:
         probabilities = [
-            raw[model, i]["answers"]["breaks"]["noul"] for i in range(len(samples))
+            raw[model, i]["answers"]["breaks"].get("noul") for i in range(len(samples))
         ]
         mismatched = [
-            raw[model, len(samples) + i]["answers"]["breaks"]["noul"]
+            raw[model, len(samples) + i]["answers"]["breaks"].get("noul")
             for i in range(len(bindings))
         ]
         result = score(samples, probabilities)
+        if any(p is None for p in probabilities):
+            excluded_score = score(samples, probabilities, exclude_refusals=True)
+        else:
+            excluded_score = dict(result)
+        paired = [
+            (probabilities[b["true_index"]], p)
+            for b, p in zip(bindings, mismatched, strict=True)
+            if probabilities[b["true_index"]] is not None and p is not None
+        ]
+        refusal_names = [
+            r["name"] for r, p in zip(samples, probabilities, strict=True) if p is None
+        ]
+        refusal_controls = [
+            b["name"] for b, p in zip(bindings, mismatched, strict=True) if p is None
+        ]
+        control = separation([a for a, _ in paired], [b for _, b in paired])
         result.update(
             probabilities=probabilities,
             mismatched_probabilities=mismatched,
-            control=separation(
-                [probabilities[b["true_index"]] for b in bindings], mismatched
+            control=control,
+            control_refusals_not_flagged=separation(
+                [probabilities[b["true_index"]] or 0 for b in bindings],
+                [p or 0 for p in mismatched],
             ),
-            usd=sum(r["usd"] for (m, _), r in raw.items() if m == model),
+            control_verdict="reads the definition"
+            if control["separated"]
+            else "not reading the definition",
+            refusals_excluded=excluded_score,
+            refusals={
+                "count": len(refusal_names) + len(refusal_controls),
+                "scored_count": len(refusal_names),
+                "scored_names": refusal_names,
+                "control_count": len(refusal_controls),
+                "control_names": refusal_controls,
+            },
+            served_models=sorted(
+                {r["served_model"] for (m, _), r in raw.items() if m == model}
+            ),
+            usd=sum(
+                r["usd"]
+                for r in map(
+                    json.loads,
+                    (run / "decisions-receipts.jsonl").read_text().splitlines(),
+                )
+                if r["requested_model"] == model
+            ),
         )
         report["models"][model] = result
     eligible = [
@@ -571,16 +857,48 @@ def main():
     report["combined"] = score(
         samples, report["models"][best]["probabilities"], combined=True
     )
+    report["combined"]["refusals_excluded"] = score(
+        samples,
+        report["models"][best]["probabilities"],
+        combined=True,
+        exclude_refusals=True,
+    )
     reference = score(samples, [r["reader_flag"] for r in samples])
     labels = np.array([r["broken"] for r in samples])
     reference["fixed_operating_point"] = rates(
         labels, np.array([r["reader_flag"] for r in samples])
     )
     report["current_reader"] = reference
+    caveat = (
+        json.loads((run / "cost-caveat.json").read_text())
+        if (run / "cost-caveat.json").exists()
+        else {}
+    )
+    known_spend = sum(
+        r["usd"]
+        for r in map(
+            json.loads, (run / "decisions-receipts.jsonl").read_text().splitlines()
+        )
+    )
     report["spend"] = {
-        "usd": sum(r["usd"] for r in raw.values()),
+        "usd": known_spend,
+        "upper_bound_usd": known_spend
+        + caveat.get("unrecorded_cost_upper_bound_usd", 0),
+        "unrecorded_attempt": caveat,
         "ceiling_usd": CEILING,
         "source": "endpoint usage.cost in durable receipts",
+    }
+    report["method"] = {
+        "common_question_sha256": hashlib.sha256(
+            json.dumps(questions()).encode()
+        ).hexdigest(),
+        "threshold_selection": "maximize calibration detection with false alarms <=10%; tie-break on fewer false alarms then larger threshold; apply unchanged to other two seeds",
+        "primary_treatment": "refusals never flagged; -1 is an internal sentinel, not an assigned probability",
+        "auc_refusal_treatment": "integrate attainable detection curve, with refusals never flagged; extend horizontally to false-alarm rate one, not upward to full detection",
+        "secondary_treatment": "exclude model's refused names before calibration, test scoring and bootstrap",
+        "control_refusal_treatment": "primary control excludes a pair if either response refuses; secondary control assigns operational flag score zero to refusals",
+        "control_capture": "donor definition, unit, documentation and source descriptions travel together; only name retained from recipient",
+        "reader_tuning": "seed 20261202 was open during reader tuning; other seeds are reported separately",
     }
     report["miss_records"] = [
         {"name": name, "record": _row_text(records[name])} for name in MISSES
