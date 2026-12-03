@@ -1,0 +1,83 @@
+{
+  "absent": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's baseline_suite and after_suite: both arms fail only tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density], so no failure is added.",
+  "call_site_count": 5,
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:226-254",
+    "iter_codex/llm/prompt_loader.py:1490-1496",
+    "iter_codex/standard_names/context.py:163-168",
+    "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:180",
+    "iter_codex/standard_names/worker_tasks/worker_refine_names.py:576-585"
+  ],
+  "completed_at": "2026-12-03T14:57:53.020Z",
+  "dispatched_at": "2026-12-03T14:47:41Z",
+  "findings": [
+    {
+      "file": "iter_codex/llm/config/sn_composition_rules.yaml",
+      "line": "1068",
+      "severity": "non-blocking",
+      "text": "The NR-5 ruling reads 'A unit of 1 is named as normalized, as in `pressure_bessel_1` and `perturbed_gyrocenter_pressure_bessel_0`', but those are the offending names that omit 'normalized'; the 'as in' phrasing presents the non-conforming form as the exemplar in text models are asked to follow, so it weakens the ruling it states (the body paragraph at lines 850-853 says 'omit that distinction' correctly)."
+    },
+    {
+      "file": "iter_codex/llm/config/sn_composition_rules.yaml",
+      "line": "1080",
+      "severity": "non-blocking",
+      "text": "The NR-1 ruling reads 'the name says which kind, as in `thermal_ion_power_at_inside_flux_surface`', but that is the name whose kind is missing; the ruling's own exemplar is a counterexample, so a reader can take the offending spelling as the conforming one (the body sentence at line 734 says 'omits the kind of power' correctly)."
+    },
+    {
+      "file": "tests/standard_names/test_name_reading.py",
+      "line": "60",
+      "severity": "non-blocking",
+      "text": "The file is edited although it is outside the node's eight declared write paths; the edit (render the version from composition_rules_version()) is needed for the bump to 3.4 to pass, but the declared scope did not include it and should have."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py",
+      "line": "199",
+      "severity": "non-blocking",
+      "text": "The script re-implements the round-one measurement math (curve, strata, sampled_indices, bootstrap area, Wilson rates, threshold, paired gain) that docs/evidence/fragments/names-follow-the-rules/name-reading-question-shape.py:548-753 already owns, forking a capability rather than extending it."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py",
+      "line": "701",
+      "severity": "non-blocking",
+      "text": "check() compares the report's own rules_version/rules_text fields against reading_rules_text() but never against the question actually submitted, so an internally inconsistent report whose question still carried 3.3 would pass; the negative control exercises only the top-level fields."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "the rules file is read through iter_codex/standard_names/name_reading.py:226-254 and iter_codex/llm/prompt_loader.py:1490-1496 and reaches the compose and refine prompts through iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:180 and worker_refine_names.py:576-585.",
+    "diff": "read the six commits against d4c8ca287288; they add the rules and tests, the measurement script, report, HTML, SVG and control log, and the final commit records the report without touching source.",
+    "done_when": "the done_when's quantitative measure is a passing rules file, no added tests/standard_names failure, five arms with intervals and paired gains, unchanged labels, a stale-rules refusal and spend under USD 10; the run's check() plus its suite logs and negative-control log assert each.",
+    "goal": "the node goal is a 3.4 rules file with the three 2026-12-03 rulings plus a re-measurement on the bake-off's 292 names and three rotations; iter_codex/llm/config/sn_composition_rules.yaml:1057-1080 and docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.json deliver both.",
+    "manifest": "read; it records the suite command, both arm logs, the negative-control log, the five-arm measurement and the USD 0.157826 spend, and discloses the outside-scope test edit.",
+    "write_paths": "read the manifest's eight declared paths; eight of the nine diff paths are inside them and tests/standard_names/test_name_reading.py:60 is not."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_naming_rules_file.py:83 pins version 3.4 and tests/standard_names/test_naming_rule_reading.py:190-196 fails if any ruling example leaves reading_rules_text().",
+    "evidence": "standard-names-confirm-base.log and standard-names-confirm-head.log each end '1 failed, 9110/9114 passed ... EXIT=1' with the same failing id, and measurement/negative-control.log ends EXIT=1, so the done_when's rules, suite and control measures are recorded.",
+    "fit": "iter_codex/llm/config/sn_composition_rules.yaml:1060-1080 follows the incumbent ruling entry shape (date, rule, example, ruling) used above it, and the test additions follow the surrounding parametrized style.",
+    "goal_fidelity": "iter_codex/llm/config/sn_composition_rules.yaml:1 raises the file to 3.4 and lines 1057-1080 record all three rulings with their examples, while name-reading-round-two.json carries five arms over 292 names and three rotations.",
+    "reuse": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py:199-360 re-implements the curve, strata, bootstrap-area, Wilson-rate and paired-gain helpers already held by docs/evidence/fragments/names-follow-the-rules/name-reading-question-shape.py:548-753.",
+    "scope_discipline": "tests/standard_names/test_name_reading.py:60 is edited although it is not one of the eight declared write paths; every other diff path is declared."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node goal is a 3.4 rules file with the three 2026-12-03 rulings plus a re-measurement on the bake-off's 292 names and three rotations; iter_codex/llm/config/sn_composition_rules.yaml:1057-1080 and docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.json deliver both.\nVERDICT done_when: the done_when's quantitative measure is a passing rules file, no added tests/standard_names failure, five arms with intervals and paired gains, unchanged labels, a stale-rules refusal and spend under USD 10; the run's check() plus its suite logs and negative-control log assert each.\nVERDICT write_paths: read the manifest's eight declared paths; eight of the nine diff paths are inside them and tests/standard_names/test_name_reading.py:60 is not.\nVERDICT manifest: read; it records the suite command, both arm logs, the negative-control log, the five-arm measurement and the USD 0.157826 spend, and discloses the outside-scope test edit.\nVERDICT diff: read the six commits against d4c8ca287288; they add the rules and tests, the measurement script, report, HTML, SVG and control log, and the final commit records the report without touching source.\nCALL_SITES: iter_codex/standard_names/name_reading.py:226-254, iter_codex/llm/prompt_loader.py:1490-1496, iter_codex/standard_names/context.py:163-168, iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:180, iter_codex/standard_names/worker_tasks/worker_refine_names.py:576-585\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: iter_codex/llm/config/sn_composition_rules.yaml:1 raises the file to 3.4 and lines 1057-1080 record all three rulings with their examples, while name-reading-round-two.json carries five arms over 292 names and three rotations.\nSCORE evidence: 16\nJUSTIFICATION evidence: standard-names-confirm-base.log and standard-names-confirm-head.log each end with the same single failing id, and measurement/negative-control.log ends EXIT=1, so the done_when's rules, suite and control measures are recorded.\nSCORE scope_discipline: 13\nJUSTIFICATION scope_discipline: tests/standard_names/test_name_reading.py:60 is edited although it is not one of the eight declared write paths, while every other diff path is declared.\nSCORE durability: 16\nJUSTIFICATION durability: tests/standard_names/test_naming_rules_file.py:83 pins version 3.4 and tests/standard_names/test_naming_rule_reading.py:190-196 fails if any ruling example leaves reading_rules_text().\nSCORE fit: 17\nJUSTIFICATION fit: iter_codex/llm/config/sn_composition_rules.yaml:1060-1080 follows the incumbent ruling entry shape used above it, and the test additions follow the surrounding parametrized style.\nSCORE reuse: 5\nJUSTIFICATION reuse: docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py:199-360 re-implements the curve, strata, bootstrap-area, Wilson-rate and paired-gain helpers already held by docs/evidence/fragments/names-follow-the-rules/name-reading-question-shape.py:548-753.\nFINDING iter_codex/llm/config/sn_composition_rules.yaml:1068 non-blocking: the NR-5 ruling's 'as in `pressure_bessel_1`' presents the offending names as the exemplar.\nFINDING iter_codex/llm/config/sn_composition_rules.yaml:1080 non-blocking: the NR-1 ruling's 'as in `thermal_ion_power_at_inside_flux_surface`' presents the offending name as the exemplar.\nFINDING tests/standard_names/test_name_reading.py:60 non-blocking: edited outside the declared write paths.\nFINDING docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py:199 non-blocking: re-implements round one's measurement helpers.\nFINDING docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py:701 non-blocking: check() compares the report's own rules fields, not the question actually submitted, so an internally inconsistent report passes.\n",
+  "review_run_id": "r-20261203T144520295595-review-of-nftr-name-reading-round-two-31aed093a87c",
+  "reviewed_base_sha": "d4c8ca287288cfb65733b927f869c3f460fbfe2a",
+  "reviewed_head_sha": "31aed093a87c126b0a1a7d538b7eff05962e03bc",
+  "reviewed_run_id": "r-20261203T122823400478-nftr-name-reading-round-two",
+  "reviewer_note": "The reviewed run's own gate and the review agree on added failures: both arms carry the same single pre-existing failure, so added_failure_count is 0.",
+  "scores": {
+    "durability": 16,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T14:59:23.560324+00:00",
+  "total": 85
+}
