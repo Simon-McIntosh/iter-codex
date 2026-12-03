@@ -85,8 +85,10 @@ def test_narrowed_writer_touches_only_the_set_and_records_provenance() -> None:
 
     result = refresh_physics_domains(client, path_ids=SET_PATHS)
 
+    assert client.paths[OUTSIDE] == outside_before, (
+        f"{OUTSIDE} lies outside the rerun set and must not be reclassified"
+    )
     assert result["path_changed_count"] == 2
-    assert client.paths[OUTSIDE] == outside_before
     for pid in SET_PATHS:
         assert client.paths[pid]["domain_source"] == IDS_DEFAULT_MECHANISM
     assert client.paths["core_profiles/removed"]["physics_domain"] == "plasma_state"
