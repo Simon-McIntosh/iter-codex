@@ -6242,14 +6242,15 @@ RETURN sn.id AS sn_id,
        sn.description AS description,
        sn.documentation AS documentation,
        coalesce(u.id, sn.unit) AS unit,
+       sn.physics_domain AS physics_domain,
        [doc IN docs WHERE doc IS NOT NULL AND doc <> ''] AS source_descriptions,
        child_ids
 ORDER BY sn_id
 """
 
 
-def read_live_names_against_rules(gc: Any | None = None) -> RulesReadResult:
-    """Read every live standard name against the rules. Read-only, no graph write."""
+def live_name_rows(gc: Any | None = None) -> list[dict]:
+    """Every live standard name as the rules and adopted readers read it."""
     from iter_codex.standard_names.domain_audit import LIVE_NAME_STAGES
 
     own = gc is None
@@ -6260,7 +6261,7 @@ def read_live_names_against_rules(gc: Any | None = None) -> RulesReadResult:
     else:
         client = gc
     try:
-        rows = [
+        return [
             dict(row)
             for row in client.query(
                 _LIVE_NAMES_FOR_RULES_QUERY, live=sorted(LIVE_NAME_STAGES)
@@ -6269,4 +6270,8 @@ def read_live_names_against_rules(gc: Any | None = None) -> RulesReadResult:
     finally:
         if own:
             client.close()
-    return build_rules_read(rows)
+
+
+def read_live_names_against_rules(gc: Any | None = None) -> RulesReadResult:
+    """Read every live standard name against the rules. Read-only, no graph write."""
+    return build_rules_read(live_name_rows(gc))
