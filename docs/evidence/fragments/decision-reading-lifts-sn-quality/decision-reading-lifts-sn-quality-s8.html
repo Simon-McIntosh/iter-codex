@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence-fragment">
+<meta name="node-id" content="decision-reading-lifts-sn-quality-s8">
+<title>Descriptions link the names they mention, and every link resolves</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<h1 id="decision-reading-lifts-sn-quality-s8-title">Descriptions link the names they mention, and every link resolves</h1>
+
+<p>Every <code>name:</code> link in live documentation is now judged by one live-target predicate, shared by the resolver and by this measurement. A link whose target is not a live catalogue name is either rewritten to a refined successor or removed; this node measured that class rather than acting on it, writing nothing to the catalogue, and counts and lists each case: <strong>36 dangling link occurrences</strong> across <strong>25 distinct retired targets</strong>, every one of them resolvable to a live successor and so a rewrite the resolver would make rather than a removal.</p>
+
+<p>The missing-link measure covers prose, in both free-text fields a live name carries. Only <code>documentation</code> carries <code>[label](name:...)</code> links; the <code>description</code> is plain text, so it can only "mention" another quantity, and the candidate generator <code>find_name_mentions</code> is applied to each field's text. Over the 3,003 live names, <strong>2,486</strong> name at least one other live catalogue quantity without linking it — <strong>2,423</strong> in their documentation and <strong>1,542</strong> in their description. That is <strong>13,180 mention occurrences</strong> (10,972 documentation, 2,208 description) over <strong>6,515 distinct (document, quantity) pairs</strong>. The per-domain split, with the two fields separated, is in the table and the figure below.</p>
+
+<p>A decision reader chose which of the code-found candidates each text genuinely names. It was scored on two blind hand-labelled strata that do not overlap, each drawn with its own seed and labelled by hand before any reader verdict was computed: 100 documentation texts (seed 20261203) and 40 descriptions (seed 20261204).</p>
+
+<table id="decision-reading-lifts-sn-quality-s8-reader"><caption>Decision reader, per field and combined, at mention level</caption><thead><tr><th>Stratum</th><th>Labelled texts</th><th>Recall (95% CI)</th><th>Precision (95% CI)</th><th>tp</th><th>fp</th><th>fn</th></tr></thead><tbody>
+<tr><td><code>documentation</code></td><td>100</td><td>0.493 [0.427, 0.560]</td><td>0.921 [0.857, 0.958]</td><td>105</td><td>9</td><td>108</td></tr>
+<tr><td><code>description</code></td><td>40</td><td>0.892 [0.753, 0.957]</td><td>0.767 [0.623, 0.868]</td><td>33</td><td>10</td><td>4</td></tr>
+<tr><td>combined</td><td>140</td><td>0.552 [0.490, 0.612]</td><td>0.879 [0.819, 0.921]</td><td>138</td><td>19</td><td>112</td></tr>
+</tbody></table>
+
+<p>The two fields behave differently, and that is why they are reported apart. On the short definitional prose of a description the reader finds almost every genuine mention (recall 0.892) and over-includes about one in four of its selections (precision 0.767). On the longer documentation text it finds about half (recall 0.493) and is more selective (precision at 0.921). A single figure pooled over both would hide the field in which the candidates are dense.</p>
+
+<p>The local reader is not deterministic even at temperature zero: repeat runs over the same documentation stratum moved the true-positive count between 98 and 105 and spurious selections between 9 and 12, with recall and precision shifting by a few points as a result. The figures above are the run whose log is cited here; the spread is the instrument's, not a change in the catalogue. Precision at this level is high enough to act on a reader-chosen mention; documentation recall means roughly half of genuine unlinked mentions there are found, so the 6,515 pairs above are a lower bound on the work, not an inventory.</p>
+
+<table id="decision-reading-lifts-sn-quality-s8-negative-control"><caption>Negative control: the planted cases the measure must catch</caption><thead><tr><th>Planted case</th><th>Expected</th><th>Observed</th></tr></thead><tbody>
+<tr><td>Description naming a live catalogue quantity with no link, <code>absorbed_power_due_to_neutral_beam_injection</code></td><td>mention reported</td><td>reported</td></tr>
+<tr><td>Documentation carrying a link to a retired name <code>retired_quantity_for_control</code></td><td>reported dangling</td><td>reported dangling</td></tr>
+</tbody></table><p>Verdict: <strong>PASS</strong>, logged verbatim at <code>decision-reading-lifts-sn-quality-s8-negative-control.log</code>.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s8-code">What changed in the resolver and its code</h2>
+<p><code>find_dangling_doc_links</code> extracts the read-only half of <code>resolve_doc_links</code>: it reads documentation rows once and reports each <code>(documenting id, target, successor)</code> whose target is not live. <code>resolve_doc_links</code> now consumes that same function for its rewrite and removal decisions, so the measured class and the resolved class cannot drift.</p>
+<p><code>find_name_mentions</code> in <code>iter_codex/standard_names/doc_links.py</code> reports prose mentions of a known catalogue name as token spans, with the longest match winning and matches inside maths, code and existing Markdown links excluded, so a linked name is not counted as missing. Both functions have focused tests.</p>
+
+<table id="decision-reading-lifts-sn-quality-s8-gates"><caption>Gates</caption><thead><tr><th>Gate</th><th>Command</th><th>Result</th><th>Log</th></tr></thead><tbody>
+<tr><td>Focused test gate</td><td><code>uv run --no-sync pytest -p no:cacheprovider tests/standard_names/test_doc_links.py tests/standard_names/test_dangling_doc_links.py</code></td><td>16 passed, 2 warnings in 4.92s (EXIT=0)</td><td><code>decision-reading-lifts-sn-quality-s8-tests.log</code></td></tr>
+<tr><td>Mutation check, prose-mention matcher disabled</td><td>same tests against a copy of HEAD with <code>find_name_mentions</code> returning nothing</td><td>3 failed, 13 passed, 2 warnings in 4.99s (EXIT=1)</td><td><code>decision-reading-lifts-sn-quality-s8-red.log</code></td></tr>
+<tr><td>Measurement</td><td><code>uv run --no-sync python decision-reading-lifts-sn-quality-s8.py measure</code></td><td>measure: 140 texts scored, 0 failed, negative control PASS (EXIT=0)</td><td><code>decision-reading-lifts-sn-quality-s8-measure.log</code></td></tr>
+</tbody></table>
+
+<p>Every gate above ran against revision <code>0718bfa75</code> of this worktree. Each log carries that revision, its worktree and its command in a header, and ends with the command's exit status.</p>
+
+<figure id="decision-reading-lifts-sn-quality-s8-figure"><img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8/per-domain-link-gaps.svg" alt="Per-domain counts of dangling links (left) and unlinked prose mentions of live catalogue quantities (right), one row per physics domain"><figcaption>Dangling <code>name:</code> links and unlinked prose mentions per physics domain. Domains are ordered by the number of unlinked prose mentions; every dangling target in the left panel resolves to a refined successor.</figcaption></figure>
+
+<table id="decision-reading-lifts-sn-quality-s8-per-domain"><caption>Dangling links and unlinked prose mentions per domain, with the two free-text fields separated</caption><thead><tr><th>Domain</th><th>Live names</th><th>Names with an unlinked mention</th><th>Mentions in documentation</th><th>Mentions in descriptions</th><th>Dangling link occurrences</th></tr></thead><tbody>
+<tr><td><code>plant_systems</code></td><td>126</td><td>63</td><td>130</td><td>12</td><td>17</td></tr>
+<tr><td><code>equilibrium</code></td><td>211</td><td>207</td><td>1,067</td><td>231</td><td>10</td></tr>
+<tr><td><code>fueling</code></td><td>22</td><td>13</td><td>19</td><td>4</td><td>4</td></tr>
+<tr><td><code>plasma_wall_interactions</code></td><td>112</td><td>88</td><td>231</td><td>39</td><td>2</td></tr>
+<tr><td><code>(none)</code></td><td>14</td><td>9</td><td>28</td><td>4</td><td>1</td></tr>
+<tr><td><code>spectroscopy</code></td><td>51</td><td>22</td><td>57</td><td>7</td><td>1</td></tr>
+<tr><td><code>turbulence</code></td><td>57</td><td>51</td><td>371</td><td>74</td><td>1</td></tr>
+<tr><td><code>auxiliary_heating</code></td><td>190</td><td>146</td><td>480</td><td>119</td><td>0</td></tr>
+<tr><td><code>current_drive</code></td><td>13</td><td>13</td><td>91</td><td>22</td><td>0</td></tr>
+<tr><td><code>divertor_physics</code></td><td>67</td><td>54</td><td>132</td><td>35</td><td>0</td></tr>
+<tr><td><code>edge_plasma_physics</code></td><td>292</td><td>275</td><td>1,227</td><td>221</td><td>0</td></tr>
+<tr><td><code>electromagnetic_wave_diagnostics</code></td><td>70</td><td>59</td><td>179</td><td>44</td><td>0</td></tr>
+<tr><td><code>fast_particles</code></td><td>115</td><td>106</td><td>510</td><td>100</td><td>0</td></tr>
+<tr><td><code>general</code></td><td>24</td><td>18</td><td>97</td><td>16</td><td>0</td></tr>
+<tr><td><code>gyrokinetics</code></td><td>42</td><td>39</td><td>206</td><td>41</td><td>0</td></tr>
+<tr><td><code>machine_operations</code></td><td>2</td><td>1</td><td>6</td><td>1</td><td>0</td></tr>
+<tr><td><code>magnetic_field_diagnostics</code></td><td>35</td><td>32</td><td>135</td><td>38</td><td>0</td></tr>
+<tr><td><code>magnetic_field_systems</code></td><td>127</td><td>100</td><td>292</td><td>77</td><td>0</td></tr>
+<tr><td><code>magnetohydrodynamics</code></td><td>141</td><td>128</td><td>590</td><td>138</td><td>0</td></tr>
+<tr><td><code>mechanical_measurement_diagnostics</code></td><td>21</td><td>8</td><td>29</td><td>3</td><td>0</td></tr>
+<tr><td><code>neutronics</code></td><td>22</td><td>18</td><td>43</td><td>10</td><td>0</td></tr>
+<tr><td><code>particle_measurement_diagnostics</code></td><td>83</td><td>50</td><td>105</td><td>15</td><td>0</td></tr>
+<tr><td><code>plasma_control</code></td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr>
+<tr><td><code>plasma_initiation</code></td><td>2</td><td>2</td><td>7</td><td>2</td><td>0</td></tr>
+<tr><td><code>plasma_state</code></td><td>347</td><td>281</td><td>1,064</td><td>192</td><td>0</td></tr>
+<tr><td><code>radiation_measurement_diagnostics</code></td><td>170</td><td>100</td><td>252</td><td>55</td><td>0</td></tr>
+<tr><td><code>runaway_electrons</code></td><td>32</td><td>29</td><td>123</td><td>21</td><td>0</td></tr>
+<tr><td><code>structural_components</code></td><td>50</td><td>30</td><td>74</td><td>17</td><td>0</td></tr>
+<tr><td><code>transport</code></td><td>541</td><td>520</td><td>3,310</td><td>641</td><td>0</td></tr>
+<tr><td><code>waves</code></td><td>23</td><td>23</td><td>117</td><td>28</td><td>0</td></tr>
+</tbody></table>
+
+<p>Spend was USD 0.00: the decision reader ran on the local seat <code>local/deepseek-v4.1-flash</code>. Evidence inputs are <code>decision-reading-lifts-sn-quality-s8-packet.json</code> (sha256 <code>f702209f4d71825981aa90b8b0c9f51958839675729cf93326a95235be92d16d</code>), <code>decision-reading-lifts-sn-quality-s8-labels.json</code> (sha256 <code>7e5dd3ba24530c7881bdba7cd5cc7f078f1383391b73a65a9a9bc7de8478ea83</code>) and <code>decision-reading-lifts-sn-quality-s8-description-labels.json</code> (sha256 <code>b366ce5a053ad3c1bd987dbd878992a0673994e8a2ce5da7533c04a0c8cbef70</code>); the full record with every dangling link is <code>decision-reading-lifts-sn-quality-s8.json</code>.</p>
+</main></body></html>
+

@@ -1,0 +1,52 @@
+# revision: 0718bfa75
+# worktree: /dev/shm/39486-fleet-1319168/s8-repair/redcheck4 (copy of HEAD with find_name_mentions stubbed to return nothing)
+# command: cd /dev/shm/39486-fleet-1319168/s8-repair/redcheck4 && UV_CACHE_DIR=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T165224174426-decision-reading-lifts-sn-quality-s8/uvcache UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/dev/shm/39486-fleet-1319168/s8-repair/redcheck4 uv run --no-sync pytest -p no:cacheprovider tests/standard_names/test_doc_links.py tests/standard_names/test_dangling_doc_links.py
+============================= test session starts ==============================
+collected 16 items
+
+tests/standard_names/test_doc_links.py .....FFF..                        [ 62%]
+tests/standard_names/test_dangling_doc_links.py ......                   [100%]
+
+=================================== FAILURES ===================================
+________________ test_prose_mention_of_a_catalog_name_is_found _________________
+tests/standard_names/test_doc_links.py:65: in test_prose_mention_of_a_catalog_name_is_found
+    assert [(mention.name, mention.phrase) for mention in mentions] == [
+E   AssertionError: assert [] == [('poloidal_m...gnetic flux')]
+E     
+E     Right contains one more item: ('poloidal_magnetic_flux', 'poloidal magnetic flux')
+E     Use -v to get more diff
+________ test_hyphen_and_underscore_spelling_of_one_name_is_one_mention ________
+tests/standard_names/test_doc_links.py:76: in test_hyphen_and_underscore_spelling_of_one_name_is_one_mention
+    assert [mention.name for mention in mentions] == ["magnetic_field_strength"]
+E   AssertionError: assert [] == ['magnetic_field_strength']
+E     
+E     Right contains one more item: 'magnetic_field_strength'
+E     Use -v to get more diff
+____________________ test_longest_name_wins_over_its_prefix ____________________
+tests/standard_names/test_doc_links.py:88: in test_longest_name_wins_over_its_prefix
+    assert [mention.name for mention in mentions] == [
+E   AssertionError: assert [] == ['poloidal_ma...int_position']
+E     
+E     Right contains one more item: 'poloidal_magnetic_flux_at_constraint_position'
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+../../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+0.41s setup    tests/standard_names/test_doc_links.py::test_math_notation_is_not_a_name_reference
+
+(9 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/standard_names/test_doc_links.py::test_prose_mention_of_a_catalog_name_is_found
+FAILED tests/standard_names/test_doc_links.py::test_hyphen_and_underscore_spelling_of_one_name_is_one_mention
+FAILED tests/standard_names/test_doc_links.py::test_longest_name_wins_over_its_prefix
+=================== 3 failed, 13 passed, 2 warnings in 4.99s ===================
+EXIT=1
