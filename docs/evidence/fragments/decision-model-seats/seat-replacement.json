@@ -41,6 +41,13 @@
      "n_resamples": 1000,
      "seed": 123
     },
+    "recorded_source": {
+     "kind": "fixture_bootstrap",
+     "path": "docs/evidence/fragments/discovery-judgments-through-jev/labelled-paths-widened.json",
+     "score_field": "scan_relevance",
+     "label_field": "label",
+     "subset": "rows with a stored state"
+    },
     "state_builder": "build_path_judgment_state (discovery/paths/scorer.py)",
     "question_builder": "build_path_judgment_questions (discovery/paths/scorer.py)"
    },
@@ -50,9 +57,9 @@
      "measure": {
       "name": "facet gate AUC against the path label",
       "auc": {
-       "point": 0.8145009416195857,
-       "lower": 0.6912690040148053,
-       "upper": 0.9118909226640117,
+       "point": 0.807909604519774,
+       "lower": 0.6778835779836231,
+       "upper": 0.9121112440191387,
        "level": 0.95,
        "n_resamples": 1000,
        "seed": 123
@@ -67,8 +74,8 @@
      "cancelled": 0,
      "refusal_reasons": [],
      "spend_usd": 0.01878702,
-     "median_latency_s": 0.3974,
-     "p90_latency_s": 0.5022
+     "median_latency_s": 0.3536,
+     "p90_latency_s": 0.4711
     },
     "pplx-decider-v1.3": {
      "model": "perplexity/pplx-decider-v1.3:free",
@@ -92,17 +99,17 @@
      "cancelled": 0,
      "refusal_reasons": [],
      "spend_usd": 0.0,
-     "median_latency_s": 0.5419,
-     "p90_latency_s": 0.6113
+     "median_latency_s": 0.4902,
+     "p90_latency_s": 0.6045
     },
     "pplx-decider-v1.2": {
      "model": "perplexity/pplx-decider-v1.2",
      "measure": {
       "name": "facet gate AUC against the path label",
       "auc": {
-       "point": 0.8451035781544256,
-       "lower": 0.7583250941619586,
-       "upper": 0.9127817496333152,
+       "point": 0.8418079096045198,
+       "lower": 0.7547941133826301,
+       "upper": 0.9125135869565217,
        "level": 0.95,
        "n_resamples": 1000,
        "seed": 123
@@ -117,17 +124,17 @@
      "cancelled": 0,
      "refusal_reasons": [],
      "spend_usd": 0.00720156,
-     "median_latency_s": 0.555,
-     "p90_latency_s": 0.6303
+     "median_latency_s": 0.542,
+     "p90_latency_s": 0.6572
     },
     "drex-max": {
      "model": "nace-ai/drex-max",
      "measure": {
       "name": "facet gate AUC against the path label",
       "auc": {
-       "point": 0.7622410546139361,
-       "lower": 0.6767201145547335,
-       "upper": 0.840785438481042,
+       "point": 0.7354048964218455,
+       "lower": 0.6401250323498965,
+       "upper": 0.8264963308634937,
        "level": 0.95,
        "n_resamples": 1000,
        "seed": 123
@@ -142,17 +149,17 @@
      "cancelled": 0,
      "refusal_reasons": [],
      "spend_usd": 0.0270882,
-     "median_latency_s": 1.0513,
-     "p90_latency_s": 1.3328
+     "median_latency_s": 1.156,
+     "p90_latency_s": 1.5643
     },
     "microsoft-decision-1.1": {
      "model": "microsoft/microsoft-decision-1.1",
      "measure": {
       "name": "facet gate AUC against the path label",
       "auc": {
-       "point": 0.8022598870056498,
-       "lower": 0.6848865327380953,
-       "upper": 0.899720255183413,
+       "point": 0.8017890772128061,
+       "lower": 0.6837542333743842,
+       "upper": 0.8987947810703227,
        "level": 0.95,
        "n_resamples": 1000,
        "seed": 123
@@ -167,13 +174,13 @@
      "cancelled": 0,
      "refusal_reasons": [],
      "spend_usd": 0.01668446,
-     "median_latency_s": 0.4823,
-     "p90_latency_s": 0.863
+     "median_latency_s": 0.4567,
+     "p90_latency_s": 0.9371
     }
    },
    "control": {
     "split": null,
-    "replay": 0.8145009416195857,
+    "replay": 0.807909604519774,
     "recorded": {
      "point": 0.8067325800376649,
      "lower": 0.6892592652376034,
@@ -183,7 +190,7 @@
      "seed": 123
     },
     "passes": true,
-    "detail": "replay 0.8145 against recorded [0.6893, 0.9057]"
+    "detail": "replay 0.8079 against recorded [0.6893, 0.9057]"
    }
   },
   {
@@ -203,6 +210,16 @@
      "n_resamples": 1000,
      "seed": 123
     },
+    "recorded_source": {
+     "kind": "results_interval",
+     "path": "docs/evidence/fragments/sn-review-through-jev/srtj-name-review-measure-results.json",
+     "pointer": [
+      "splits",
+      "validation",
+      "jev",
+      "auc"
+     ]
+    },
     "state_builder": "build_name_state (standard_names/review/jev_review.py)",
     "question_builder": "name_question_table (standard_names/review/jev_review.py)",
     "sibling_order": "reranked once with the recorded arm's model and reused by every arm, so all arms read identical states",
@@ -219,9 +236,9 @@
      "measure": {
       "name": "review score AUC against the defensibility label",
       "auc": {
-       "point": 0.610587002096436,
-       "lower": 0.5415817933724475,
-       "upper": 0.6780180468981557,
+       "point": 0.6122342018568434,
+       "lower": 0.5429236864768435,
+       "upper": 0.6813143098791385,
        "level": 0.95,
        "n_resamples": 1000,
        "seed": 123
@@ -236,17 +253,17 @@
      "cancelled": 0,
      "refusal_reasons": [],
      "spend_usd": 0.05524924,
-     "median_latency_s": 0.3988,
-     "p90_latency_s": 0.4852
+     "median_latency_s": 0.3851,
+     "p90_latency_s": 0.4754
     },
     "pplx-decider-v1.3": {
      "model": "perplexity/pplx-decider-v1.3:free",
      "measure": {
       "name": "review score AUC against the defensibility label",
       "auc": {
-       "point": 0.652927523210542,
-       "lower": 0.5912090656256379,
-       "upper": 0.7113745183940029,
+       "point": 0.6512428870919438,
+       "lower": 0.5890047101659215,
+       "upper": 0.71112585822979,
        "level": 0.95,
        "n_resamples": 1000,
        "seed": 123
@@ -261,17 +278,17 @@
      "cancelled": 0,
      "refusal_reasons": [],
      "spend_usd": 0.0,
-     "median_latency_s": 0.5708,
-     "p90_latency_s": 0.6587
+     "median_latency_s": 0.5507,
+     "p90_latency_s": 0.6551
     },
     "pplx-decider-v1.2": {
      "model": "perplexity/pplx-decider-v1.2",
      "measure": {
       "name": "review score AUC against the defensibility label",
       "auc": {
-       "point": 0.673817011081162,
-       "lower": 0.6065275558155058,
-       "upper": 0.7340094204734636,
+       "point": 0.6737047020065888,
+       "lower": 0.6094777718205936,
+       "upper": 0.7352007252880608,
        "level": 0.95,
        "n_resamples": 1000,
        "seed": 123
@@ -286,8 +303,8 @@
      "cancelled": 0,
      "refusal_reasons": [],
      "spend_usd": 0.02315212,
-     "median_latency_s": 0.5647,
-     "p90_latency_s": 0.6498
+     "median_latency_s": 0.5873,
+     "p90_latency_s": 0.6772
     },
     "drex-max": {
      "model": "nace-ai/drex-max",
@@ -321,9 +338,9 @@
      "measure": {
       "name": "review score AUC against the defensibility label",
       "auc": {
-       "point": 0.6603024857741839,
-       "lower": 0.595065627767415,
-       "upper": 0.7287694222086726,
+       "point": 0.6605271039233305,
+       "lower": 0.5952239100453268,
+       "upper": 0.730696125274402,
        "level": 0.95,
        "n_resamples": 1000,
        "seed": 123
@@ -338,13 +355,13 @@
      "cancelled": 0,
      "refusal_reasons": [],
      "spend_usd": 0.0576009,
-     "median_latency_s": 0.4894,
-     "p90_latency_s": 0.8462
+     "median_latency_s": 0.5149,
+     "p90_latency_s": 0.8805
     }
    },
    "control": {
     "split": null,
-    "replay": 0.610587002096436,
+    "replay": 0.6122342018568434,
     "recorded": {
      "point": 0.5602351003294399,
      "lower": 0.505123674443336,
@@ -354,7 +371,7 @@
      "seed": 123
     },
     "passes": true,
-    "detail": "replay 0.6106 against recorded [0.5051, 0.6160]"
+    "detail": "replay 0.6122 against recorded [0.5051, 0.6160]"
    }
   },
   {
@@ -422,6 +439,16 @@
       }
      }
     },
+    "recorded_source": {
+     "kind": "results_counts",
+     "path": "docs/evidence/fragments/sn-catalog-grouping/scg-domain-path-measure-results.json",
+     "pointer": [
+      "per_split",
+      "validation",
+      "tree"
+     ],
+     "split": "validation"
+    },
     "state_builder": "gather_classification_context (graph/dd_domain_classifier.py)",
     "question_builder": "build_category_question / build_domain_question (graph/dd_domain_classifier.py)"
    },
@@ -431,29 +458,29 @@
      "measure": {
       "name": "path-level domain accuracy on the held-out split",
       "accuracy": {
-       "point": 0.62963,
-       "lower": 0.520837,
-       "upper": 0.726683,
+       "point": 0.654321,
+       "lower": 0.545894,
+       "upper": 0.748774,
        "level": 0.95,
        "total": 81,
-       "hits": 51
+       "hits": 53
       },
       "accuracy_all_paths": {
-       "point": 0.542289,
-       "lower": 0.473265,
-       "upper": 0.609726,
+       "point": 0.547264,
+       "lower": 0.478207,
+       "upper": 0.614548,
        "level": 0.95,
        "total": 201,
-       "hits": 109
+       "hits": 110
       },
       "per_split": {
        "calibration": {
-        "point": 0.5625,
-        "lower": 0.453411,
-        "upper": 0.665861,
+        "point": 0.55,
+        "lower": 0.441195,
+        "upper": 0.654223,
         "level": 0.95,
         "total": 80,
-        "hits": 45
+        "hits": 44
        },
        "reference": {
         "point": 0.325,
@@ -464,12 +491,12 @@
         "hits": 13
        },
        "validation": {
-        "point": 0.62963,
-        "lower": 0.520837,
-        "upper": 0.726683,
+        "point": 0.654321,
+        "lower": 0.545894,
+        "upper": 0.748774,
         "level": 0.95,
         "total": 81,
-        "hits": 51
+        "hits": 53
        }
       },
       "n": 81,
@@ -482,9 +509,9 @@
      "malformed": 0,
      "cancelled": 0,
      "refusal_reasons": [],
-     "spend_usd": 0.03248154,
-     "median_latency_s": 0.3669,
-     "p90_latency_s": 0.4447
+     "spend_usd": 0.03245852,
+     "median_latency_s": 0.3571,
+     "p90_latency_s": 0.4323
     },
     "pplx-decider-v1.3": {
      "model": "perplexity/pplx-decider-v1.3:free",
@@ -543,20 +570,20 @@
      "cancelled": 0,
      "refusal_reasons": [],
      "spend_usd": 0.0,
-     "median_latency_s": 0.4615,
-     "p90_latency_s": 0.5852
+     "median_latency_s": 0.4588,
+     "p90_latency_s": 0.5793
     },
     "pplx-decider-v1.2": {
      "model": "perplexity/pplx-decider-v1.2",
      "measure": {
       "name": "path-level domain accuracy on the held-out split",
       "accuracy": {
-       "point": 0.641975,
-       "lower": 0.533331,
-       "upper": 0.737763,
+       "point": 0.654321,
+       "lower": 0.545894,
+       "upper": 0.748774,
        "level": 0.95,
        "total": 81,
-       "hits": 52
+       "hits": 53
       },
       "accuracy_all_paths": {
        "point": 0.507463,
@@ -568,12 +595,12 @@
       },
       "per_split": {
        "calibration": {
-        "point": 0.5,
-        "lower": 0.392974,
-        "upper": 0.607026,
+        "point": 0.4875,
+        "lower": 0.381079,
+        "upper": 0.595067,
         "level": 0.95,
         "total": 80,
-        "hits": 40
+        "hits": 39
        },
        "reference": {
         "point": 0.25,
@@ -584,27 +611,27 @@
         "hits": 10
        },
        "validation": {
-        "point": 0.641975,
-        "lower": 0.533331,
-        "upper": 0.737763,
+        "point": 0.654321,
+        "lower": 0.545894,
+        "upper": 0.748774,
         "level": 0.95,
         "total": 81,
-        "hits": 52
+        "hits": 53
        }
       },
       "n": 81,
       "n_all_paths": 201,
       "incomplete_answers": 0
      },
-     "calls": 420,
+     "calls": 424,
      "scored": 201,
      "refusals": 0,
      "malformed": 0,
      "cancelled": 0,
      "refusal_reasons": [],
-     "spend_usd": 0.01211514,
-     "median_latency_s": 0.4755,
-     "p90_latency_s": 0.5821
+     "spend_usd": 0.01220562,
+     "median_latency_s": 0.4748,
+     "p90_latency_s": 0.5822
     },
     "drex-max": {
      "model": "nace-ai/drex-max",
@@ -663,8 +690,8 @@
      "cancelled": 0,
      "refusal_reasons": [],
      "spend_usd": 0.0358983,
-     "median_latency_s": 0.6268,
-     "p90_latency_s": 0.8003
+     "median_latency_s": 0.6458,
+     "p90_latency_s": 0.9702
     },
     "microsoft-decision-1.1": {
      "model": "microsoft/microsoft-decision-1.1",
@@ -725,13 +752,13 @@
       "decisions endpoint returned HTTP 422: {\"error\":{\"message\":\"HTTP 422: {\\\"detail\\\":[{\\\"type\\\":\\\"too_short\\\",\\\"loc\\\":[\\\"body\\\",\\\"questions\\\",\\\""
      ],
      "spend_usd": 0.02523898,
-     "median_latency_s": 0.51,
-     "p90_latency_s": 1.1347
+     "median_latency_s": 0.4718,
+     "p90_latency_s": 0.612
     }
    },
    "control": {
     "split": "validation",
-    "replay": 0.62963,
+    "replay": 0.654321,
     "recorded": {
      "point": 0.654321,
      "lower": 0.545894,
@@ -741,11 +768,11 @@
      "hits": 53
     },
     "passes": true,
-    "detail": "replay 0.6296 against recorded [0.5459, 0.7488]",
+    "detail": "replay 0.6543 against recorded [0.5459, 0.7488]",
     "per_split": {
      "calibration": {
       "split": null,
-      "replay": 0.5625,
+      "replay": 0.55,
       "recorded": {
        "point": 0.7,
        "lower": 0.592318,
@@ -755,7 +782,7 @@
        "hits": 56
       },
       "passes": false,
-      "detail": "replay 0.5625 against recorded [0.5923, 0.7894]"
+      "detail": "replay 0.5500 against recorded [0.5923, 0.7894]"
      },
      "reference": {
       "split": null,
@@ -773,7 +800,7 @@
      },
      "validation": {
       "split": null,
-      "replay": 0.62963,
+      "replay": 0.654321,
       "recorded": {
        "point": 0.654321,
        "lower": 0.545894,
@@ -783,7 +810,7 @@
        "hits": 53
       },
       "passes": true,
-      "detail": "replay 0.6296 against recorded [0.5459, 0.7488]"
+      "detail": "replay 0.6543 against recorded [0.5459, 0.7488]"
      }
     }
    }
@@ -799,14 +826,14 @@
   }
  ],
  "spend": {
-  "usd": 0.33979776,
+  "usd": 0.33986523,
   "ceiling_usd": 10.0
  },
  "placement": {
-  "job": "1356413",
+  "job": "1357391",
   "partition": "all_debug",
   "host": "98dci4-clu-3142.iter.org",
-  "detail": "every call ran in Slurm job 1356413 on partition all_debug"
+  "detail": "every call ran in Slurm job 1357391 on partition all_debug"
  },
  "endpoint_rejections": [
   {
@@ -831,25 +858,25 @@
    "model": "perplexity/pplx-decider-v1.2",
    "measure": "auc",
    "jev": {
-    "point": 0.8145009416195857,
-    "lower": 0.6912690040148053,
-    "upper": 0.9118909226640117,
+    "point": 0.807909604519774,
+    "lower": 0.6778835779836231,
+    "upper": 0.9121112440191387,
     "level": 0.95,
     "n_resamples": 1000,
     "seed": 123
    },
    "arm_interval": {
-    "point": 0.8451035781544256,
-    "lower": 0.7583250941619586,
-    "upper": 0.9127817496333152,
+    "point": 0.8418079096045198,
+    "lower": 0.7547941133826301,
+    "upper": 0.9125135869565217,
     "level": 0.95,
     "n_resamples": 1000,
     "seed": 123
    },
-   "difference": 0.030603,
+   "difference": 0.033898,
    "difference_interval": {
-    "lower": -0.153566,
-    "upper": 0.221513,
+    "lower": -0.157317,
+    "upper": 0.23463,
     "level": 0.95,
     "method": "difference of the two arms' 95% intervals (conservative)"
    },
@@ -861,25 +888,25 @@
    "model": "perplexity/pplx-decider-v1.2",
    "measure": "auc",
    "jev": {
-    "point": 0.610587002096436,
-    "lower": 0.5415817933724475,
-    "upper": 0.6780180468981557,
+    "point": 0.6122342018568434,
+    "lower": 0.5429236864768435,
+    "upper": 0.6813143098791385,
     "level": 0.95,
     "n_resamples": 1000,
     "seed": 123
    },
    "arm_interval": {
-    "point": 0.673817011081162,
-    "lower": 0.6065275558155058,
-    "upper": 0.7340094204734636,
+    "point": 0.6737047020065888,
+    "lower": 0.6094777718205936,
+    "upper": 0.7352007252880608,
     "level": 0.95,
     "n_resamples": 1000,
     "seed": 123
    },
-   "difference": 0.06323,
+   "difference": 0.061471,
    "difference_interval": {
-    "lower": -0.07149,
-    "upper": 0.192428,
+    "lower": -0.071837,
+    "upper": 0.192277,
     "level": 0.95,
     "method": "difference of the two arms' 95% intervals (conservative)"
    },
@@ -891,12 +918,12 @@
    "model": "microsoft/microsoft-decision-1.1",
    "measure": "accuracy",
    "jev": {
-    "point": 0.62963,
-    "lower": 0.520837,
-    "upper": 0.726683,
+    "point": 0.654321,
+    "lower": 0.545894,
+    "upper": 0.748774,
     "level": 0.95,
     "total": 81,
-    "hits": 51
+    "hits": 53
    },
    "arm_interval": {
     "point": 0.689189,
@@ -906,10 +933,10 @@
     "total": 74,
     "hits": 51
    },
-   "difference": 0.059559,
+   "difference": 0.034868,
    "difference_interval": {
-    "lower": -0.150069,
-    "upper": 0.262255,
+    "lower": -0.17216,
+    "upper": 0.237198,
     "level": 0.95,
     "method": "difference of the two arms' 95% intervals (conservative)"
    },
