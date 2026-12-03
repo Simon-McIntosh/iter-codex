@@ -59,6 +59,37 @@ from iter_codex.standard_names.name_reading import (  # noqa: E402
 
 SEED = 20261202
 SAMPLE_SIZE = 100
+#: The bar the lead's 2026-12-03 ruling sets for a further tuning round: a
+#: reader measured at or above it is tuned again, one below it is recorded as
+#: measured and used under per-name review instead.
+TUNING_BAR = 90
+#: The samples earlier rounds produced, so the page reports all three beside
+#: the measurement rather than only the one this run scored. Their figures are
+#: the record's, not re-measured: the first was inspected before commit
+#: a07d8e7f9 and is diagnostic only, and the second is the lead's reading
+#: against the first-round reader, whose files this round does not re-open.
+EARLIER_SAMPLES = (
+    {
+        "seed": 20261202,
+        "agreement": 90,
+        "total": 100,
+        "role": "diagnostic only",
+        "note": (
+            "inspected before commit a07d8e7f9, whose message states that no "
+            "comparison had been made, so it is not a measure on unseen names"
+        ),
+    },
+    {
+        "seed": 20261203,
+        "agreement": 80,
+        "total": 100,
+        "role": "first-round reader",
+        "note": (
+            "the lead's record, read before this round tightened the reader; "
+            "that sample and its comparison are not re-opened here"
+        ),
+    },
+)
 CEILING_USD = 10.0
 FRAGMENTS = REPO_ROOT / "docs/evidence/fragments"
 PACKET = FRAGMENTS / "sn-case-file-generation/benchmark-second-round-packet.jsonl"
@@ -305,7 +336,27 @@ def build(
     )
     population = sorted(str(row["sn_id"]) for row in rows)
     by_name = {state.sn_id: state for state in result.states}
-    drawn = HELPERS.draw_names(population, seed, SAMPLE_SIZE) if hand else []
+    # The sample scored is the committed hand read's own rows. A hand read is
+    # drawn and committed before the reader sees the names, so re-drawing it
+    # from the seed would score a different set than the one that was read:
+    # the committed sample here shares two names with this driver's own draw at
+    # its seed. The seeded draw is still reported, as the overlap.
+    seed_draw = HELPERS.draw_names(population, seed, SAMPLE_SIZE) if hand else []
+    if hand:
+        drawn = sorted(hand)
+        outside = [name for name in drawn if name not in by_name]
+        if outside:
+            raise SystemExit(
+                f"the hand read names {len(outside)} names outside the live "
+                f"population: {outside[:5]}"
+            )
+        if len(drawn) != SAMPLE_SIZE:
+            raise SystemExit(
+                f"the hand read carries {len(drawn)} names, not the "
+                f"{SAMPLE_SIZE} a sample holds"
+            )
+    else:
+        drawn = []
 
     sample_rows: list[dict] = []
     agree = 0
@@ -371,6 +422,8 @@ def build(
                 "seed": seed,
                 "size": len(drawn),
                 "drawn_previous_seed": 20261130,
+                "drawn_by": "the committed hand read's own rows",
+                "seed_draw_overlap": len(set(drawn) & set(seed_draw)),
                 "drawn_sha256": hashlib.sha256(
                     ("\n".join(sorted(drawn))).encode()
                 ).hexdigest(),
@@ -380,6 +433,8 @@ def build(
                 "drawn_previous_version": previous_version,
                 "agreement": agree,
                 "total": len(drawn),
+                "agreement_fraction": round(agree / len(drawn), 4) if drawn else 0.0,
+                "wilson_95": HELPERS.wilson(agree, len(drawn)) if drawn else [0.0, 0.0],
                 "epoch": {
                     "hand_rules_version": (hand_read or {}).get("rules_version"),
                     "reader_rules_version": version,
@@ -405,8 +460,44 @@ def build(
                 "a07d8e7f9, whose message said no comparison had been made. "
                 "Its reported 90 of 100 agreement is therefore not a measure of "
                 "the reader on unseen names and is reported as diagnostic only. "
-                "No sample verdict comparison was opened this round."
+                "The seed-20261203 sample is the lead's reading of the "
+                "first-round reader; this round does not re-open it. The "
+                "measure is the seed-20261204 sample."
             ),
+        },
+        "blind_samples": [
+            {
+                **entry,
+                "wilson_95": HELPERS.wilson(entry["agreement"], entry["total"]),
+            }
+            for entry in EARLIER_SAMPLES
+        ]
+        + (
+            [
+                {
+                    "seed": seed,
+                    "agreement": agree,
+                    "total": len(drawn),
+                    "role": "the measure",
+                    "note": (
+                        "drawn and read blind by the coordinator, then scored "
+                        "here against the rules 3.3 reader without changing it"
+                    ),
+                    "wilson_95": HELPERS.wilson(agree, len(drawn)),
+                }
+            ]
+            if hand
+            else []
+        ),
+        "tuning_bar": {
+            "agreement": TUNING_BAR,
+            "total": 100,
+            "basis": (
+                "the lead's 2026-12-03 ruling: a reader below the bar is "
+                "recorded as measured rather than tuned further, and repair "
+                "uses it with the string reader under per-name review"
+            ),
+            "met": agree >= TUNING_BAR if hand else None,
         },
         "epoch": {
             "hand_rules_version": (hand_read or {}).get("rules_version"),
@@ -473,6 +564,32 @@ def check(document: dict) -> list[str]:
         expected_interval = HELPERS.wilson(sample.get("agreement", 0), total)
         if sample.get("wilson_95") and sample.get("wilson_95") != expected_interval:
             problems.append("the Wilson interval does not re-derive")
+    samples = document.get("blind_samples") or []
+    if sample:
+        if not samples:
+            problems.append("the measured sample is absent from blind_samples")
+        else:
+            measure = samples[-1]
+            if measure.get("seed") != sample.get("seed"):
+                problems.append("blind_samples does not end with the measured sample")
+            if measure.get("agreement") != sample.get("agreement"):
+                problems.append(
+                    "the measured sample's agreement differs between the "
+                    "hand_sample and blind_samples"
+                )
+            for entry in samples:
+                if entry.get("wilson_95") != HELPERS.wilson(
+                    entry.get("agreement", 0), entry.get("total") or 1
+                ):
+                    problems.append(
+                        f"the interval for seed {entry.get('seed')} does not re-derive"
+                    )
+            bar = document.get("tuning_bar") or {}
+            if bar.get("met") != (
+                sample.get("agreement", 0)
+                >= (document.get("tuning_bar") or {}).get("agreement", 0)
+            ):
+                problems.append("the tuning bar verdict does not re-derive")
     controls = document.get("controls") or []
     real = [item for item in controls if item["expected"] == RESULT_BREAKS]
     hits = sum(1 for item in real if item["met"])
@@ -666,6 +783,65 @@ def render_html(document: dict) -> str:
             "  </section>\n"
         )
 
+    samples = document.get("blind_samples") or []
+    bar = document.get("tuning_bar") or {}
+    if samples:
+        sample_table = [
+            row(
+                [
+                    str(item["seed"]),
+                    f"{item['agreement']} of {item['total']}",
+                    f"[{item['wilson_95'][0]:.3f}, {item['wilson_95'][1]:.3f}]",
+                    esc(item.get("role") or "--"),
+                    esc(item.get("note") or "--"),
+                ]
+            )
+            for item in samples
+        ]
+        measure = samples[-1]
+        if bar.get("met") is False:
+            reading = (
+                f"At {measure['agreement']} of {measure['total']} the reader is "
+                f"below the bar of {bar['agreement']} the lead's ruling sets for "
+                "another tuning round, so it is recorded as measured and not "
+                "tuned further. Repair uses it together with the string reader "
+                "under per-name review."
+            )
+        else:
+            reading = (
+                f"At {measure['agreement']} of {measure['total']} the reader is "
+                f"at or above the bar of {bar['agreement']}, so a further "
+                "tuning round is the ruling's call rather than this report's."
+            )
+        provenance = ""
+        if sample:
+            provenance = (
+                f" The measured sample holds {sample['size']} names read at "
+                f"seed {sample['seed']} and committed at "
+                f"{esc(sample.get('hand_commit') or 'an unstated revision')}. "
+                f"The sample scored is the committed read's own rows; this "
+                f"driver's seeded draw at that seed shares "
+                f"{sample.get('seed_draw_overlap', 0)} of its names, so a fresh "
+                "draw would score a different set. The read declares rules "
+                f"version {esc(str((sample.get('epoch') or {}).get('hand_rules_version')))} "
+                f"while the reader is at {esc(str(document['rules_version']))}; "
+                "the comparison is made against the current reader, as the "
+                "ruling directs."
+            )
+        parts.append(
+            '  <section id="nftr-catalog-model-reading-samples">\n'
+            "    <h2>The three blind samples</h2>\n"
+            "    <p>Each sample is 100 names drawn from the live population and "
+            "read blind by the coordinator before the reader saw them.</p>\n"
+            f"    <p>{esc(reading)}{provenance}</p>\n"
+            + table(
+                ["Seed", "Agreement", "Wilson 95%", "Role", "Note"],
+                sample_table,
+                "nftr-catalog-model-reading-samples-table",
+            )
+            + "  </section>\n"
+        )
+
     disagreement_rows = [
         row(
             [
@@ -689,11 +865,12 @@ def render_html(document: dict) -> str:
             + f"    <p>The reading session agrees with the reader on "
             f"<strong>{sample['agreement']} of {sample['total']}</strong> names "
             f"({100.0 * sample['agreement_fraction']:.0f}%), Wilson 95% interval "
-            f"[{interval[0]:.3f}, {interval[1]:.3f}]. The sample was drawn at seed "
-            f"{sample['seed']}, which neither earlier hand read used, and was read "
-            f"and committed by {esc(sample.get('read_by') or 'unknown')} at "
-            f"{esc(sample.get('hand_commit') or 'an unstated revision')} before any "
-            "reader verdict on these names was opened.</p>\n"
+            f"[{interval[0]:.3f}, {interval[1]:.3f}]. The sample is the "
+            f"{sample['size']} rows committed at "
+            f"{esc(sample.get('hand_commit') or 'an unstated revision')} at seed "
+            f"{sample['seed']}, read by the coordinator before any reader verdict "
+            "on these names was opened. Every disagreement is listed below with "
+            "both verdicts.</p>\n"
             + epoch_paragraph(document)
             + "\n"
             + table(

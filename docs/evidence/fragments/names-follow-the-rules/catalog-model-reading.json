@@ -2,7 +2,7 @@
  "node": "nftr-catalog-model-reading",
  "reader": "string rules pre-filter plus a model read of every name",
  "rules_version": "3.3",
- "seed": 20261202,
+ "seed": 20261204,
  "population": {
   "live_names": 3149,
   "digest_sha256": "cc8f8ed825b518133ba1c464779cf532ffbeff0af6175964919630f309b38ee0",
@@ -36157,14 +36157,1289 @@
    "met": true
   }
  ],
- "hand_sample": null,
+ "hand_sample": {
+  "seed": 20261204,
+  "size": 100,
+  "drawn_previous_seed": 20261130,
+  "drawn_by": "the committed hand read's own rows",
+  "seed_draw_overlap": 2,
+  "drawn_sha256": "4326c079c57288ad4eaea7ba449397cf3ea43fea26fc8b94b54b19c6c338525f",
+  "read_before_reader": true,
+  "read_by": "coordinating session 8e101d1f: a third blind read, from the input snapshot's names, units, definitions and DD source descriptions only, before any model-reader verdict on these names was opened",
+  "hand_commit": "3932bbba81cc03ab918fc662e7886426d5ea1e13",
+  "drawn_previous_version": "3.1",
+  "agreement": 85,
+  "total": 100,
+  "agreement_fraction": 0.85,
+  "wilson_95": [
+   0.7672,
+   0.9069
+  ],
+  "epoch": {
+   "hand_rules_version": "3.2",
+   "reader_rules_version": "3.3",
+   "rulings_after_the_draw": [
+    {
+     "date": "2026-12-02",
+     "rule": "NR-1",
+     "example": "deuterium_tritium_density",
+     "ruling": "Fuel-mix species class. A deuterium-tritium fuel-mix density states its charge class, and a density defined over the ions is spelled `deuterium_tritium_ion_density`. `deuterium_tritium_density` and `deuterium_tritium_density_at_limiter`, both defined over ions, become `deuterium_tritium_ion_density` and `deuterium_tritium_ion_density_at_limiter`."
+    },
+    {
+     "date": "2026-12-02",
+     "rule": "NR-5",
+     "example": "minor_angle_of_pellet_injector",
+     "ruling": "Minor is reserved for the minor radius. `minor_angle_of_pellet_injector` names the half-opening of the pellet injector's cone, which is not a minor-radius quantity, so it is renamed to describe the angle without `minor`."
+    }
+   ],
+   "sample_names_re_read": []
+  },
+  "rows": [
+   {
+    "name": "absorbed_radiated_power_of_breeder_blanket_module",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states absorbed radiated power of a breeder blanket module; the definition measures the net photon power retained by the module after reflection, which is the same absorbed component (P_abs = (1-R)P_inc). The reflection/reflectance and the plasma-facing surface are how the absorbed value is evaluated, left to the definition under NR-2. The module owner is named, and the unit W is a plain power, so no normalization is missing.",
+    "agree": true
+   },
+   {
+    "name": "accumulated_carbon_equivalent_electron_count_due_to_gas_injection",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states a cumulative (accumulated) carbon equivalent-electron count due to gas injection. The definition measures exactly that: a cumulative carbon inventory counted as equivalent electrons, from gas injection. The counting convention 'equivalent-electron' is present in the name, the element scope (carbon) is present, and the cause (gas injection) is present. 'Post-breakdown' is a specification of when the inventory is evaluated, and 'six per injected neutral carbon atom' is the weighting convention already named by 'equivalent_electron'. No value-changing word is missing. The mechanical hint is wrong: the name does say 'equivalent_electron'.",
+    "agree": true
+   },
+   {
+    "name": "accumulated_silane_equivalent_electron_count_due_to_gas_injection",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the accumulated equivalent-electron silane count due to gas injection, matching the definition's cumulative inventory expressed on an equivalent-electron basis. The name carries the counting convention (equivalent_electron), the species (silane), the accumulation (accumulated) and the mechanism (due_to_gas_injection). The definition's 'post-breakdown' and 'neutral' are evaluation context and species detail already fixed by the silane species and the gas-injection mechanism; the pre-breakdown inventory is a distinct sibling quantity, so the mechanism word separates them. No value-changing word is missing.",
+    "agree": true
+   },
+   {
+    "name": "accumulated_total_gas_count_at_midplane_due_to_gas_injection",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name's head quantity (accumulated total gas count at midplane due to gas injection) matches the definition's cumulative unweighted count of neutral gas particles from the midplane valve group. The unit 1 and the definition's 'not weighted by neutral electron count' confirm this is a plain particle count, not an equivalent-electron count, so the mechanical hint is wrong. 'Neutral', the equatorial midplane, and the accumulation interval are specification of where and how the same quantity is evaluated (NR-2), and the name already states the midplane and the injection cause.",
+    "agree": true
+   },
+   {
+    "name": "area_of_bragg_crystal",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the area of the Bragg crystal, and the definition measures exactly that surface area in m^2. The words 'diffracting surface' and 'without projection or diffraction-efficiency weighting' specify which surface and how it is evaluated (not projected, not efficiency-weighted), which is evaluation context under NR-2, not a value-changing qualifier the name must carry. The crystal is a unique named object, so NR-3 is not engaged.",
+    "agree": true
+   },
+   {
+    "name": "area_of_poloidal_magnetic_field_probe",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the area of a poloidal magnetic-field probe; the definition measures that same single-turn cross-sectional area. The words 'cross section', 'enclosed by one winding turn' and 'excluding the probe's turn-count multiplier' specify how the area is evaluated (a sub-unit and a counting convention on the same number), which NR-2 leaves to the definition. The unit m^2 matches a plain area, and no value-changing qualifier is omitted.",
+    "agree": true
+   },
+   {
+    "name": "atomic_mass",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the per-atom mass the definition measures. The neutral reference atom including bound electrons and the specified elemental or isotopic composition are conventions on the same number, stated in the definition; the documentation explicitly says it is a physical mass, not the relative atomic mass or mass number, and the name carries no such wrong term. No value-changing word is omitted.",
+    "agree": true
+   },
+   {
+    "name": "beryllium_density",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined over beryllium ions; a one-species name states the charge class",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "beryllium_density",
+     "beryllium ions across all positive charge states, excluding neutral beryllium"
+    ],
+    "reader_evidence": "NR-1 requires a name for one species to state whether it counts ions or neutrals. The definition counts ions only (\"beryllium ions across all positive charge states, excluding neutral beryllium\"), so the bare species in `beryllium_density` reads as all particles including neutrals, a different number. The lead ruling of 2026-11-30 makes this `beryllium_ion_density`.",
+    "agree": true
+   },
+   {
+    "name": "co_passing_fast_electron_torque_density_due_to_collisions",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the torque density (N.m^-2, angular-momentum transfer rate per volume), the receiving population (fast electrons), the orbit class (co_passing, which the documentation states applies to the receiving electrons, i.e. the recipient, not the donor), and the mechanism (due_to_collisions). The definition's 'Coulomb' and 'with other plasma particles' are the collision partners, which the documentation explicitly says the co-passing restriction does not apply to; they are specification of the mechanism, not a value-changing qualifier. 'Local' is an evaluation context under NR-2. The vector form is retained, so no component is dropped. No rule is broken.",
+    "agree": true
+   },
+   {
+    "name": "counter_passing_fast_ion_charge_state_torque_density_due_to_collisions",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-6"
+    ],
+    "reader_words": [
+     "counter_passing",
+     "transferred to counter-passing fast ions"
+    ],
+    "reader_evidence": "NR-6 requires a transfer name to state both donor and recipient, and the lead ruling of 2026-12-03 says a population qualifier such as `counter_passing` describes the population a transfer takes from and belongs to the donor. Here the definition makes the counter-passing fast-ion charge-state population the recipient (\"transferred to counter-passing fast ions\"), while the name attaches `counter_passing` to the receiving quantity, reading as the recipient's property rather than naming the donating background plasma population. The name does not state which population supplies the torque, so it breaks NR-6.",
+    "agree": false
+   },
+   {
+    "name": "current_density_due_to_diamagnetic_drift",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the mechanism-resolved current-density contribution due to diamagnetic drift, which is exactly what the definition measures: the pressure-gradient-driven contribution to electric current density including the perpendicular diamagnetic drive and its field-aligned return current. The definition's further detail (perpendicular component, return current, summation over charged populations, not restricted to a species or edge) is how the quantity is composed and evaluated, not a different number; the name's 'due to diamagnetic drift' already carries the mechanism that distinguishes it from the total current density. No projection, base-quantity, counting-convention or charge-class word is missing, and the unit A.m^-2 matches a current density.",
+    "agree": true
+   },
+   {
+    "name": "current_density_due_to_fast_ion",
+    "coordinator": "edge_case",
+    "coordinator_rule": null,
+    "coordinator_reason": "the definition is the generic parent text and never mentions fast ions; the name cannot be read against it",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states a current density (A.m^-2) and attributes it to fast ions, which is the specified population set the definition leaves open. The definition's general vector quantity does not prescribe direction, orbit class or spatial average, so the name's omission of those is a specification left to the definition under NR-2. No value-changing word is missing: the name carries the base quantity (current density) and the population qualifier (fast ion).",
+    "agree": false
+   },
+   {
+    "name": "deuterium_density_at_plasma_boundary",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined over deuterium ions; a one-species name states the charge class",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "deuterium_density",
+     "Number density of deuterium ions",
+     "excluding neutral deuterium"
+    ],
+    "reader_evidence": "A bare species means every particle of that species, ions and neutrals together, so 'deuterium_density' counts neutrals as well as ions. The definition measures the ion population only ('Number density of deuterium ions', 'excluding neutral deuterium'), so the name must state the charge class, as 'deuterium_ion_density_at_plasma_boundary'. The local evaluation, the last closed flux surface, the charge-state summation and the neutral exclusion are specification or counting context that the definition carries; the charge class is the value-changing omission.",
+    "agree": true
+   },
+   {
+    "name": "difference_of_neutral_beam_doppler_wavelength_and_reference_wavelength_of_spectral_line",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the difference of the Doppler-displaced neutral-beam spectral-line wavelength and its reference wavelength, which is exactly the signed displacement the definition measures. The 'signed' convention is already carried by 'difference' and the sign convention in the documentation; the mechanism (bulk neutral-beam motion along the viewing line of sight) is a how/where specification left to the definition under NR-2. No value-changing qualifier is omitted.",
+    "agree": true
+   },
+   {
+    "name": "duration",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "a bare duration whose definition is one specific interval (the Doppler reflectometer processing window); the name does not say what the time belongs to",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states a time interval width, which is exactly the definition's head noun phrase \"Time interval width\". The remaining words state the processing context in which the interval is taken, which is a how/where specification left to the definition under NR-2, and the unit s matches a time interval. No value-changing qualifier is omitted.",
+    "agree": false
+   },
+   {
+    "name": "effective_neutral_internal_state_energy_diffusivity",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states an effective diffusivity for neutral internal-state energy, matching the definition's effective coefficient relating the density-normalized diffusive thermal-energy flux to the temperature gradient. The unit m^2.s^-1 is a diffusivity, consistent with the Fickian relation. The species and internal-state selection, the density normalization, and the temperature-gradient driving are evaluation context the definition supplies under NR-2, not value-changing words the name must carry. The 'effective' qualifier is present, and the name does not prescribe a spatial projection, matching the definition's statement that it does not.",
+    "agree": true
+   },
+   {
+    "name": "electron_temperature_at_internal_transport_barrier",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the electron kinetic temperature at an internal transport barrier, and the definition measures the same quantity. The electron population is stated in the name, so the charge class is present. The flux surface assigned to the barrier is the locus where the quantity is evaluated, which belongs to the definition under NR-2. The unit eV matches a kinetic temperature. No value-changing word is missing.",
+    "agree": true
+   },
+   {
+    "name": "electron_torque_due_to_collisions",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the torque (angular-momentum transfer rate, unit N.m) on the electron population due to collisions, which is exactly the definition's volume-integrated collisional angular-momentum transfer to the electrons. The volume integration is an evaluation context left to the definition under NR-2, and the Coulomb-collision mechanism is already carried by 'due to collisions'. The electron population is the recipient and is named; the donor species are 'other plasma species' generically, and the documentation presents this as the electron specialization of the generic torque due to collisions, so no charge-class or transfer-donor word changes the number.",
+    "agree": true
+   },
+   {
+    "name": "first_local_tangential_coordinate_of_bolometer",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the first local tangential coordinate of a bolometer; the definition measures the signed position of an outline vertex along the first tangential axis from the detector-local origin. 'Signed' is a convention on the value the name already states, and the vertex, origin and axis are how the coordinate is evaluated, which NR-2 leaves to the definition. The unit m is a length, matching a coordinate.",
+    "agree": true
+   },
+   {
+    "name": "flux_at_wall_due_to_recombination",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name is the generic parent of the resolved forms (energy flux, neutral particle flux) and states the general quantity its children specialise, which NR-4 and NR-1 allow. The wall locus and recombination cause are stated; the inclusive summation and the incident-ion population are evaluation/aggregation context under NR-2. No value-changing qualifier is omitted.",
+    "agree": true
+   },
+   {
+    "name": "flux_surface_averaged_deuterium_tritium_density_at_separatrix",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined over the fuel ions; under the 2026-12-02 ruling a fuel-mix density over ions is spelled with ion",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "deuterium",
+     "tritium"
+    ],
+    "reader_evidence": "number density of the effective single deuterium\u2013tritium fuel-ion species averaged over the separatrix, summed over all ionic charge states and excluding neutral fuel The model read conforms.",
+    "agree": true
+   },
+   {
+    "name": "greenwald_density",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the Greenwald density, which the definition identifies as the empirical electron number-density limit itself, and the documentation stresses it is not a local, line-averaged or volume-averaged density nor a Greenwald fraction. The 'current' and 'effective minor radius' in the definition are the formula's inputs, i.e. how the limit is set, not a different quantity; the name carries the settled term 'Greenwald density' for exactly this limit. No value-changing word is omitted.",
+    "agree": true
+   },
+   {
+    "name": "helium_3_density",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined over helium-3 ions; a one-species name states the charge class",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "helium_3_density",
+     "helium-3 ions",
+     "no neutral atoms"
+    ],
+    "reader_evidence": "A bare species means every particle of that species, ions and neutrals together. The definition explicitly counts ions only ('counting all positive charge states but no neutral atoms'), so the name must state the charge class, e.g. helium_3_ion_density. The bare 'helium_3' omits a charge class that changes the number.",
+    "agree": true
+   },
+   {
+    "name": "incident_ion_energy_flux_at_wall_due_to_recombination",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the incident ion energy flux at the wall due to recombination, matching the definition's recombination-energy channel of incident ions. The summation over species and charge states is an aggregation convention, and the exclusion of kinetic-energy and emitted-particle contributions is a scope statement, both belonging to the definition under NR-2. The name carries the charge class (ion), the energy channel (recombination), the recipient surface (wall), and the donor population (incident ions), so NR-1, NR-3 and NR-6 are satisfied.",
+    "agree": true
+   },
+   {
+    "name": "inner_hard_xray_half_width_at_emissivity_peak",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the inward half-width of the hard X-ray emissivity peak; the definition measures exactly that separation toward the magnetic axis in normalized toroidal-flux coordinate. 'inner' carries the magnetic-axis side and 'half_width' carries the half-maximum separation; the unit 1 matches the dimensionless coordinate interval. The photon-energy band and the direction of evaluation are specification context left to the definition under NR-2, and no value-changing word is omitted.",
+    "agree": true
+   },
+   {
+    "name": "ion_average_temperature_at_internal_transport_barrier",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name carries the population (ion), the averaging (average), the base quantity (temperature) and the locus (internal transport barrier). The definition's charge-state weighting and species averaging are how the mean is evaluated, which NR-2 leaves to the definition, and the exclusion of electrons and neutrals matches the name's ion scope.",
+    "agree": true
+   },
+   {
+    "name": "ion_average_temperature_at_pedestal_top",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states an ion average temperature at the pedestal top. The definition measures the density-weighted mean kinetic temperature over all ion species and positive charge states at the same pedestal-top location. The weighting (density-weighted mean) and the population scope (all ion species and positive charge states) are how the average is evaluated, which NR-2 leaves to the definition; the lead ruling of 2026-12-03 NR-2 confirms that an averaging stated in the definition is not a word the name must carry. The name already states the ion charge class and the pedestal-top locus, and 'average' matches the population average. No value-changing qualifier is omitted.",
+    "agree": true
+   },
+   {
+    "name": "ion_charge_state_kinetic_energy_flux_at_wall_due_to_surface_emission",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the kinetic-energy flux density (W.m^-2) carried by ions in a charge state at the wall due to surface emission, matching the definition's charge-state-resolved kinetic-energy power flux density. The charge class (ions) and the charge-state resolution are both present; the wall and the surface-emission mechanism are stated. The specific surface and the emission mechanism details are evaluation context under NR-2, and the transfer's donor (ions in a charge state) and recipient (the wall) are both named, so NR-6 is satisfied.",
+    "agree": true
+   },
+   {
+    "name": "ion_charge_state_particle_convection_velocity",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name's head quantity is the particle convection velocity for an ion charge state, which is exactly the effective coefficient the definition measures (Gamma = n v). The 'specified ion charge state' is a species/state specification under NR-2, and 'effective' is a convention on the value the name already states. No value-changing word is omitted: the unit m.s^-1 matches a velocity, and the sign convention is a convention on the number the name already names.",
+    "agree": true
+   },
+   {
+    "name": "ion_heating_power",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states ion heating power, which is the net rate of energy deposition into the ion population. The definition's remaining words \u2014 aggregation over all ion species, all sources and mechanisms, and the volume integration \u2014 are how the quantity is evaluated and summed, which NR-2 leaves to the definition. The name carries the charge class (ion) and the base quantity (power, unit W), so no value-changing word is missing.",
+    "agree": true
+   },
+   {
+    "name": "ion_particle_convection_velocity",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the ion particle convection velocity, which is exactly the quantity the definition measures: the effective advective ion transport velocity whose product with ion number density gives the convective particle flux. The definition's 'effective' and 'advective' qualifiers and the exclusion of density-gradient-driven diffusion are stated in the definition and documentation as the same quantity the name carries; the density-weighted averaging over charge states is an evaluation convention under NR-2. The species is ions, matching the name's 'ion', and the unit m.s^-1 matches a velocity. No value-changing word is omitted.",
+    "agree": true
+   },
+   {
+    "name": "ion_skewness",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "the name does not say which quantity's distribution the skewness belongs to",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the skewness of an ion signal, which is exactly the third standardized central moment of an ion-signal distribution that the definition measures. The unit 1 is correct for a standardized moment. The documentation explicitly says the definition is not restricted to a saturation regime or edge-plasma region, so the generic parent name is right under NR-4, with saturated_ion_skewness as its child specialisation. No value-changing qualifier is omitted.",
+    "agree": false
+   },
+   {
+    "name": "ion_state_energy_diffusivity",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states an energy diffusion coefficient (diffusivity, unit m^2.s^-1) for an ion state, which is exactly the definition's 'Energy diffusion coefficient for a specific ion charge state'. The charge-state specificity is a specification of which ion state is evaluated, not a word that changes the number, and the name already carries 'ion_state'. No projection, base-quantity, counting-convention or settled-term problem appears.",
+    "agree": true
+   },
+   {
+    "name": "ion_state_energy_flux_limiter_coefficient",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the energy flux-limiter coefficient for ions, matching the definition's head quantity. 'Dimensionless' is confirmed by the unit 1 and is a property of the number, not a missing qualifier; 'in a specified charge state' is a specification of which ions are evaluated, and the name already carries 'ion_state' to mark the charge-state scope. No value-changing word is omitted.",
+    "agree": true
+   },
+   {
+    "name": "ion_velocity_due_to_diamagnetic_drift",
+    "coordinator": "edge_case",
+    "coordinator_rule": null,
+    "coordinator_reason": "the definition is the generic parent text (any population), narrower name than definition; a definition defect rather than a naming one",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the diamagnetic-drift velocity, which is exactly the quantity the definition measures. The definition's 'pressure-gradient-driven' is the mechanism already named by 'due to diamagnetic drift'; the population/charge-state scope and the vector-before-projection context are evaluation specifications under NR-2, and the name's bare 'ion' matches the definition's charged-species population. No value-changing qualifier is omitted.",
+    "agree": false
+   },
+   {
+    "name": "line_averaged_krypton_density",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined over krypton ions; a one-species name states the charge class",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "krypton_density",
+     "krypton ions",
+     "excluding neutral krypton atoms"
+    ],
+    "reader_evidence": "NR-1 requires a species name to state its charge class. The definition measures the density of krypton ions (summed over all ionized charge states, neutrals excluded), while the name's bare 'krypton' means every krypton particle, ions and neutrals together, which is a different number. The name should read line_averaged_krypton_ion_density. The chord averaging is an evaluation context and stays in the definition under NR-2.",
+    "agree": true
+   },
+   {
+    "name": "lithium_equivalent_electron_source_rate_due_to_gas_injection",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the equivalent-electron counting convention ('equivalent_electron'), the species ('lithium'), the derived operation ('source_rate'), and the mechanism ('due_to_gas_injection'). The definition's 'instantaneous' is a temporal evaluation context, 'delivered to the plasma vessel' is a specification of where, and 'by gas injection systems' is the mechanism the name already carries as 'due_to_gas_injection'. The unit s^-1 matches a rate. No value-changing word is missing.",
+    "agree": true
+   },
+   {
+    "name": "lower_inner_squareness_of_plasma_boundary",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the lower-inner squareness of the plasma boundary, which is exactly the quantity the definition measures: the dimensionless Luce squareness coefficient for the lower-inner quadrant of the boundary. The remaining words in the definition (Luce parameterization, the (R, \u03c6, Z) frame, the reference ellipse set by minor radius, elongation and triangularity) are how the quantity is evaluated and defined, not value-changing qualifiers the name must carry. The unit 1 matches a dimensionless shape coefficient, and the name already carries the quadrant (lower-inner) that distinguishes it from its siblings.",
+    "agree": true
+   },
+   {
+    "name": "magnetic_field_magnitude_at_pedestal_top_low_field_side",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the magnitude (a nonnegative scalar field strength) at the low-field-side pedestal top, which is exactly what the definition measures: the Euclidean norm of the local magnetic-induction vector at that locus. The locus (low-field-side pressure-pedestal top) is a specification of where the quantity is evaluated, and 'Euclidean'/'complete ... without retaining direction' restate the magnitude reduction the name already carries as 'magnitude'. No projection, component, counting convention, normalisation or element scope is dropped, and the unit T matches a field strength. The name is not a bare component and does not use a settled term with a different meaning.",
+    "agree": true
+   },
+   {
+    "name": "major_length_of_iron_core_segment",
+    "coordinator": "edge_case",
+    "coordinator_rule": null,
+    "coordinator_reason": "the alpha-side of an oblique cross-section; the 2026-11-30 ruling reserves minor, not major, so whether major_length breaks the settled-term rule is not ruled",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-5"
+    ],
+    "reader_words": [
+     "major_length_of_iron_core_segment"
+    ],
+    "reader_evidence": "'major' is reserved for the major-radius direction, and the definition measures the alpha-side, which is 'inclined relative to the major-radius direction' \u2014 a different side of the parallelogram. The name states a length along the major-radius direction, not the alpha-side length the definition measures, so the settled term is used for a different quantity.",
+    "agree": false
+   },
+   {
+    "name": "methane_carbon_13_equivalent_electron_source_rate",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the species (methane), the isotope label (carbon_13), the counting convention (equivalent_electron), the derived operation (source_rate) and the unit s^-1 matches a rate. The definition's 'expressed as an equivalent-electron rate' is carried by 'equivalent_electron' in the name; the injection locus and the 10-electrons-per-molecule convention are evaluation context under NR-2. The mechanical hint is wrong: the name does say equivalent_electron.",
+    "agree": true
+   },
+   {
+    "name": "minimum_safety_factor",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the minimum of the safety factor, which is exactly the quantity the definition measures: the least signed winding ratio, i.e. the global minimum of q over the domain. 'Signed' is a convention on the value the name already states (the name carries 'minimum' of the signed safety factor, and the definition's sign convention describes that same number), and 'toroidal field-line turns per poloidal circuit' is the settled meaning of the safety factor itself. The domain of minimization is an evaluation context left to the definition under NR-2. No projection, base quantity, counting convention, charge class, or derived operation is dropped, and the unit 1 is consistent with a winding ratio; the name is not a normalized or weighted quantity needing a qualifier.",
+    "agree": true
+   },
+   {
+    "name": "neutral_particle_flux_at_wall_due_to_pumping",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "unit and definition are a global rate in particles per second, not a flux per area",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name carries the neutral species class, the wall locus, and the pumping mechanism. The definition's 'specified neutral species' is a species scope left to the definition under NR-2, and 'global' is an aggregation context. The unit s^-1 confirms a particle rate, which the name's 'particle flux' states. No value-changing qualifier is omitted.",
+    "agree": false
+   },
+   {
+    "name": "neutral_state_convection_velocity",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name's head quantity is the effective convection velocity; the definition measures exactly that effective velocity coefficient giving the convective particle flux. The 'specified internal state' and 'neutral' are the locus/context of evaluation (NR-2), and the name already states 'neutral_state'. The documentation's sign convention and the exclusion of diffusive transport are conventions on the same number, not omitted value-changing words. No projection, base-quantity, counting convention, or settled-term misuse is present.",
+    "agree": true
+   },
+   {
+    "name": "neutral_state_particle_flux",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the same quantity the definition measures: a state-resolved neutral particle number flux. 'neutral_state' carries the internal-state scope, 'particle_flux' carries the number flux, and the unit m^-2.s^-1 matches. The definition's 'signed' and 'surface-normal component' are conventions on the value the name already states, not omitted value-changing qualifiers, and the per-area-per-time normalisation is the unit. No rule is broken.",
+    "agree": true
+   },
+   {
+    "name": "nitrogen_density_at_limiter",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined over nitrogen ions; a one-species name states the charge class",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "nitrogen_density_at_limiter",
+     "Nitrogen ion number density",
+     "excluding neutral nitrogen"
+    ],
+    "reader_evidence": "NR-1 requires a species name to state its charge class. The definition measures a nitrogen ion density ('Nitrogen ion number density', 'excluding neutral nitrogen'), but the name carries the bare species 'nitrogen_density_at_limiter', which reads as every nitrogen particle, ions and neutrals together. The lead ruling of 2026-11-30 makes the parallel case 'nitrogen_density_at_divertor_target' become 'nitrogen_ion_density_at_divertor_target', so this name breaks NR-1.",
+    "agree": true
+   },
+   {
+    "name": "normalized_beam_power",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "launched",
+     "neutral",
+     "for each energy component"
+    ],
+    "reader_evidence": "The definition measures a fraction of the launched neutral beam power, split by energy component (full, half, one-third). The name 'normalized beam power' omits 'launched' (versus deposited/absorbed power, a qualifier the definition measures and the name omits, which changes the number) and omits 'neutral' and the per-energy-component scope. The unit 1 is carried by 'normalized', so the normalization itself is stated, but the launched-versus-deposited distinction and the energy-component scope are value-changing words the name leaves out.",
+    "agree": false
+   },
+   {
+    "name": "outer_radius_of_passive_loop",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the outer radius of the passive loop's cross-section, which is exactly the center-to-outer-boundary distance the definition measures. The annular cross-section, the single element scope and the fixed-phi (R,Z) plane are where and how the quantity is evaluated, left to the definition under NR-2. 'Outer' is not the reserved 'minor' sense of NR-5, and the name does not claim a major-radius coordinate or a signed component.",
+    "agree": true
+   },
+   {
+    "name": "parallel_fast_neutral_pressure",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the parallel (field-aligned) component of fast-neutral pressure, which is exactly the tensor projection the definition measures; 'parallel' carries the projection, 'fast' carries the suprathermal population, and 'neutral' carries the species class. The species identity and the sum-over-states aggregation are evaluation/context details left to the definition under NR-2, and the unit Pa matches a pressure. No value-changing word is omitted.",
+    "agree": true
+   },
+   {
+    "name": "parallel_power_normalized_of_beam_tracing_beam",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name carries the parallel component, the normalization (unit 1) and the beam owner; the definition's 'signed' and 'local' are a sign convention and an evaluation context, not value-changing words the name omits.",
+    "agree": true
+   },
+   {
+    "name": "particle_distribution",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the general quantity the definition measures: a particle distribution (phase-space number density). The species or population qualifier is a specification of which population is evaluated, left to the definition under NR-2, and the name is a generic parent that leaves that specialisation open under NR-4. The unit m^-6.s^3 matches a phase-space density, and no value-changing word is omitted.",
+    "agree": true
+   },
+   {
+    "name": "perpendicular_wave_vector_magnitude",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the perpendicular wave-vector magnitude, which is exactly the quantity the definition measures: the non-negative length of the wave-vector component transverse to the magnetic field. 'Perpendicular' and 'transverse' are the same relation, and the magnitude is non-negative by definition. The 'local equilibrium' qualifier is a specification of where the field direction is evaluated, which belongs to the definition under NR-2 and does not change the number.",
+    "agree": true
+   },
+   {
+    "name": "perturbed_gyrocenter_pressure_bessel_0",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "dimensionless, a normalised moment as its sibling defines; normalized changes the number and is missing",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name carries the perturbation ('perturbed'), the population ('gyrocenter'), the base quantity ('pressure') and the Bessel order ('bessel_0'), matching the definition's zeroth-order-Bessel-weighted perturbed gyrocenter pressure. The parallel/perpendicular combination is the construction of the same combined response, and the species is a specification left to the definition under NR-2. The unit-1 concern is a documentation note about the parent's declared dimension, not a word the name omits; the normalized variant is a separate child. No rule breaks.",
+    "agree": false
+   },
+   {
+    "name": "plasma_current",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the general quantity 'plasma current' and the definition measures exactly that: the total signed conventional toroidal current of the whole plasma. 'Toroidally', 'through a complete poloidal cross-section' and 'entire plasma population' are where/how the same quantity is evaluated (NR-2), and 'signed'/'conventional' are conventions on the value the name already names, not omitted value-changing words. No projection, base-quantity, counting-convention or charge-class word is dropped, and the name is the generic parent of the specialized currents (NR-4).",
+    "agree": true
+   },
+   {
+    "name": "poloidal_current_weighted_average_external_magnetic_flux",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the poloidal external magnetic flux, its current-density weighting, and its averaged character; the definition's remaining content (the plasma cross-section as the averaging domain, the coil/loop enumeration, the exclusion of plasma-generated flux) is the evaluation context and the specification of 'external', which NR-2 leaves to the definition. The unit Wb matches a flux, and the weighting word that changes the number ('current_weighted') is present in the name.",
+    "agree": true
+   },
+   {
+    "name": "poloidal_electric_field",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the poloidal component of the electric field, which is exactly what the definition measures: the projection of E onto the poloidal tangent unit vector \u00ea_p. The projection direction is a component qualifier the name already carries ('poloidal'), and the remaining words (tangent to a flux surface at constant toroidal angle, signed, local versus flux-surface-averaged) are where/how the same quantity is evaluated, which NR-2 leaves to the definition. The unit V.m^-1 matches an electric field. No settled term is misused and no value-changing qualifier is omitted.",
+    "agree": true
+   },
+   {
+    "name": "poloidal_ion_charge_state_energy_velocity_due_to_convection",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the poloidal advective energy-transport velocity of an ion charge state due to convection, matching the definition's head quantity. The 'specified ion charge state' is a species/context specification left to the definition under NR-2, and 'poloidal' and 'due to convection' are both carried in the name.",
+    "agree": true
+   },
+   {
+    "name": "poloidal_magnetic_flux_at_magnetic_axis",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the poloidal magnetic flux at the magnetic axis, which is exactly the quantity the definition measures: the magnetic-axis value of the equilibrium poloidal magnetic flux function. The remaining words ('signed', 'equilibrium', the disk/circle construction) are a sign convention and an evaluation context, which belong to the definition under NR-2 and do not change the number. The unit Wb matches a magnetic flux. No rule is broken.",
+    "agree": true
+   },
+   {
+    "name": "poloidal_perturbed_plasma_magnetic_field_real_part",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the real part of the poloidal component of the perturbed plasma magnetic field, which is exactly the definition's quantity. The remaining words \u2014 first-order, eigenfunction, and the specified toroidal Fourier mode \u2014 are the reconstruction/evaluation context (linear MHD stability analysis, a single toroidal mode number n), which NR-2 leaves to the definition. The unit T matches a magnetic field component, and the real/imaginary split is carried in the name.",
+    "agree": true
+   },
+   {
+    "name": "pressure_bessel_1",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined as a normalised gyrocenter pressure moment; normalized is missing from the name",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the Bessel-1-weighted pressure moment, which is exactly the quantity the definition measures. The unit 1 confirms the normalized (dimensionless) character, and the name carries 'bessel_1' to mark the J1 weighting that distinguishes it from unweighted or zeroth-order-Bessel moments. The remaining words ('normalized', 'gyrocenter', 'velocity-space', 'gyroaveraging argument', the parallel/perpendicular channel scope) are how and where the quantity is evaluated, which NR-2 leaves to the definition. The name is a generic channel form that leaves species, state, locus and channel aggregation open, consistent with NR-4.",
+    "agree": false
+   },
+   {
+    "name": "radial_offset_of_beamlet_group",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states a radial offset of a beamlet group. The definition measures a signed major-radius displacement of the beamlet-group center from its nominal position. 'Radial' and 'major-radius' are the same direction; 'offset' and 'displacement' are the same quantity, and the name's 'offset' already carries the signed convention the definition states. The center and the nominal reference are the locus and reference of the same quantity, and the frame is evaluation context under NR-2. No value-changing word is missing.",
+    "agree": true
+   },
+   {
+    "name": "radius",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-5",
+    "coordinator_reason": "a bare radius whose sources mix an aperture radius and an arc's curvature radius; a radius is not a curvature radius",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name's head quantity is a radius, and the definition measures a radius (of the polarizer's circular aperture). The aperture and the spectrometer channel are where the quantity is evaluated, a sub-unit and a locus, which NR-2 leaves to the definition. No projection, base quantity, counting convention, charge class or settled-term misuse is present, so the name states the quantity the definition measures.",
+    "agree": false
+   },
+   {
+    "name": "ratio_of_neutral_density_of_isotope_to_difference_of_total_neutral_density_and_neutral_density_of_isotope",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the same odds ratio the definition measures: neutral density of one isotope over the summed neutral density of all other isotopes, written as total minus the selected isotope. The neutral charge class and the isotope scope are both carried in the name, and the unit 1 matches a dimensionless ratio. No value-changing word is missing.",
+    "agree": true
+   },
+   {
+    "name": "ratio_of_volume_averaged_neon_density_to_volume_averaged_electron_density",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "the neon density is defined over ions; every species in a ratio states its class (ruled 2026-11-30)",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "neon_density",
+     "neon-ion number density"
+    ],
+    "reader_evidence": "NR-1 requires every species in a ratio to state its charge class. The definition's population is ions only ('neon-ion number density, summed over positive charge states'; 'neutral neon is excluded'), so the bare 'neon_density' in the name reads as all neon particles and is a different number. The name should read 'ratio_of_volume_averaged_neon_ion_density_to_volume_averaged_electron_density'. The volume averaging and the confined-plasma context belong to the definition under NR-2.",
+    "agree": true
+   },
+   {
+    "name": "resistance_of_correction_coil",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the Ohmic resistance of a correction coil; the definition measures the Ohmic resistance of a correction-coil conductor, the same quantity. The documentation states that when a single conductor represents the entire winding this resistance is also the winding resistance, so the coil-level name is the general quantity (NR-4) and the conductor sub-unit is a specification of how it is evaluated (NR-2). The 'current' in the definition is the argument of the defining relation V_R = R_c I_c, not a separate quantity the name omits; the unit ohm matches a resistance. No value-changing qualifier is missing.",
+    "agree": true
+   },
+   {
+    "name": "right_hand_circularly_polarized_wave_electric_field_amplitude",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the amplitude of the right-hand circularly polarized wave electric field, which is exactly the quantity the definition measures: the amplitude representation of the right-hand circularly polarized E-minus component. The E-minus label is the same polarization the name's 'right-hand circularly polarized' states, and the removal of complex phase is what 'amplitude' already names. The remaining words (coherent electromagnetic-wave, phasor, retaining polarization direction) are how the quantity is represented, not a different number; the unit V.m^-1 matches a field amplitude. No value-changing qualifier is omitted.",
+    "agree": true
+   },
+   {
+    "name": "saturated_permeability_normalized_of_ferritic_element",
+    "coordinator": "edge_case",
+    "coordinator_rule": null,
+    "coordinator_reason": "defined as relative to vacuum (dimensionless) but carries H.m^-1; a unit defect the naming rules do not settle",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name carries 'normalized' and 'saturated', matching the definition's ratio to vacuum permeability and its high-field limiting value; the element scope is stated. The remaining definition wording is evaluation context under NR-2. No rule is broken.",
+    "agree": false
+   },
+   {
+    "name": "second_local_tangential_coordinate_of_electron_cyclotron_launcher_mirror",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the same quantity the definition measures: the signed second local tangential coordinate of a point on the electron-cyclotron launcher mirror outline, in metres. The definition's remaining words (closed outline, object-local planar frame, mirror-local origin) are where and how the coordinate is evaluated, which NR-2 leaves to the definition. The mirror is named, so NR-3 is satisfied, and 'signed' is a convention on the value the name already states.",
+    "agree": true
+   },
+   {
+    "name": "spectral_efficiency_of_hard_xray_detector",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states a spectral (energy-resolved) efficiency of a hard X-ray detector, and the definition measures exactly that: the photon-registration probability as a function of photon energy. The energy dependence is carried by 'spectral' and the detector is named; the unit 1 matches a probability ratio. The remaining words ('energy-dependent', 'at a specified photon energy', 'conditional') are the evaluation context of the same number, which NR-2 leaves to the definition.",
+    "agree": true
+   },
+   {
+    "name": "spectral_half_width_of_spectrometer_channel",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined as the full width at half maximum; half width reads as half that, a factor of two",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "spectral_half_width",
+     "Full width at half maximum of the Lorentzian component"
+    ],
+    "reader_evidence": "The definition measures a full width at half maximum of the Lorentzian component (w_L = 2*gamma_L), while the name states a 'half_width' and does not say the width is the full width nor that it is the Lorentzian component only. The documentation explicitly distinguishes this from the full instrument-function width and from intrinsic plasma-line broadening, so the omitted 'full width' and 'Lorentzian' qualifiers change the number; the name states a different quantity (a half width, of unspecified component).",
+    "agree": true
+   },
+   {
+    "name": "thermal_ion_power_at_inside_flux_surface",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined as absorbed wave power; the bare word power does not say which power",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name carries the charge class and population (thermal ion), the carried quantity (power, in W), and the locus (inside flux surface). The definition's 'Cumulative' volume integral and the enclosing flux surface are an integration and an evaluation context, which NR-2 assigns to the definition, not words the name must carry. No value-changing qualifier is missing.",
+    "agree": false
+   },
+   {
+    "name": "toroidal_angle_of_measurement_position",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the toroidal angle of the measurement position, which is exactly the quantity the definition measures. The frame, axis and sign convention are how the angle is evaluated, left to the definition under NR-2. The measurement position is the locus and is named, so NR-3 is satisfied.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_coordinate_of_camera",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the toroidal coordinate of the camera; the definition measures the toroidal angular coordinate of the camera's geometric center. The camera is the owner of the locus and is named. The 'geometric center' and the frame are where/how the same angle is evaluated, left to the definition under NR-2. The unit rad matches an angular coordinate, and the documentation explicitly distinguishes it from a viewing direction or orientation angle, which the name does not claim.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_coordinate_of_electron_cyclotron_launcher_mirror",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the toroidal-angle coordinate of the electron-cyclotron launcher mirror, and the definition measures exactly that: the toroidal-angle coordinate of the mirror's geometric center. The reference point (geometric center) and the frame are how the quantity is evaluated, which NR-2 leaves to the definition. The mirror is named as the owner of the locus, satisfying NR-3, and no value-changing qualifier is omitted.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_counter_passing_torque_density_due_to_j_cross_b_force",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the toroidal angular-momentum source density (torque density) due to the J\u00d7B force on counter-passing particles. The definition measures exactly that: a toroidal angular-momentum source per unit volume from the 'magnetic Lorentz force' on the 'radial current carried by counter-passing particles'. The name's 'j_cross_b_force' is the magnetic Lorentz force; the 'radial current' is the current the force acts on, a specification of the mechanism, not a different quantity. The 'local' versus flux-surface-averaged form is an evaluation context left to the definition under NR-2. The population qualifier 'counter_passing' correctly attaches to the donor population in this transfer, and the recipient (the toroidal angular-momentum field) is implicit in 'toroidal...torque_density'. No value-changing word is missing.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_current_density_due_to_ion_neutral_friction",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the toroidal projection of the ion-neutral-friction current density, which is exactly what the definition measures: a current density (A.m^-2) along the toroidal direction due to ion-neutral friction. 'Signed' is a convention on the value the name already states, and the mechanism (ion-neutral friction) is carried in the name. The toroidal projection is stated in the name, so no value-changing qualifier is omitted.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_fast_ion_charge_state_torque_due_to_collisions",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the toroidal component of the collisional torque on fast ions in a charge state, which is the quantity the definition measures. The volume integration and the donor population are evaluation context under NR-2, and the transfer's donor and recipient are both stated (fast ions receive, background species supply), so NR-6 is satisfied.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_ion_charge_state_rotation_frequency",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the toroidal component, the ion charge-state scope, and the rotation frequency (angular rate) that the definition measures. The definition's 'local major radius' and 'at a point' are where/how the quantity is evaluated (NR-2), and the 'signed' convention is already carried by the name's stated quantity. No value-changing word is omitted; the charge-state-resolved ion scope is present.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_ion_rotation_frequency",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the toroidal ion rotation frequency: a signed angular rate (rad.s^-1) of an ion species' bulk toroidal motion. The definition's 'density-weighted over all ionic charge states' is an averaging over the species' charge states, which NR-2 leaves to the definition; the name's 'ion' already fixes the species scope. The 'local major radius' and 'signed' convention are evaluation context and a sign convention the name's 'toroidal ... frequency' already carries. No value-changing word (component, base quantity, counting convention, charge class, rate-vs-count) is omitted.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_lithium_velocity_at_pedestal_top",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined over lithium ions; a one-species name states the charge class",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "lithium",
+     "lithium impurity ion fluid velocity"
+    ],
+    "reader_evidence": "NR-1 requires a name for one species to state whether it counts the ions or the neutrals. The definition measures the ion fluid velocity ('lithium impurity ion fluid velocity'), so the name must read 'lithium_ion_velocity'; the bare 'lithium' means every particle of that species, ions and neutrals together, which is a different number. The pedestal-top locus and the toroidal component are already stated, and the point-evaluation context belongs to the definition under NR-2.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_magnetic_flux",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the toroidal magnetic flux, which is exactly the quantity the definition measures: the integral of the toroidal magnetic-field component through the poloidal cross-section. The 'signed' convention is a convention on the value the name already states (the sign convention is given in the documentation), and the 'specified magnetic flux surface' is the locus/context of evaluation, which belongs to the name's definition under NR-2. The unit Wb matches a magnetic flux. No value-changing qualifier is omitted.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_nitrogen_velocity_at_plasma_boundary",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined over nitrogen ions; a one-species name states the charge class",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "nitrogen"
+    ],
+    "reader_evidence": "The definition measures the density-weighted toroidal bulk-flow velocity of nitrogen ions, with neutral nitrogen excluded, so the bare species 'nitrogen' in the name leaves out the charge class that changes the number; per the NR-1 ruling on species charge class the name should read 'nitrogen_ion'. The density weighting is an averaging stated in the definition and belongs there under NR-2, and the evaluation locus (last closed magnetic flux surface at the plasma boundary) is likewise a specification, so neither of those is the break.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_oxygen_velocity_at_magnetic_axis",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined over oxygen ions; a one-species name states the charge class",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "oxygen",
+     "oxygen ions"
+    ],
+    "reader_evidence": "The name says 'toroidal_oxygen_velocity' with a bare species, but the definition measures the velocity of 'oxygen ions' and states 'Neutral oxygen and other species are excluded'. A bare species means every particle of that species, ions and neutrals together, so the charge class changes the number and belongs in the name, as in the sibling ruling for beryllium. The density-weighting and ionization-state averaging are how the quantity is evaluated and stay in the definition under NR-2.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_perturbed_plasma_magnetic_vector_potential_imaginary_part",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the imaginary part of the toroidal perturbed plasma magnetic vector potential, which is exactly the quantity the definition measures (Im of the complex toroidal component \u03b4A_\u03c6). The remaining words \u2014 eigenfunction, linear MHD mode, position in the plasma \u2014 are the evaluation context and mode specification, which belong to the definition under NR-2. No value-changing qualifier is omitted: the toroidal projection, the imaginary quadrature, the perturbation and the vector-potential (not magnetic-field) nature are all carried by the name.",
+    "agree": true
+   },
+   {
+    "name": "toroidal_volumetric_force",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the toroidal component of a volumetric force, which is exactly the definition's toroidal projection of the electromagnetic body-force density (N.m^-3). The toroidal component is carried by the name; 'electromagnetic' and the target elements are the specification of the same quantity, and the sign convention is a convention on the value the name already states. The name is the sibling of radial_volumetric_force and vertical_volumetric_force, and the parent volumetric_force is generic under NR-4.",
+    "agree": true
+   },
+   {
+    "name": "total_electron_pressure",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the total electron pressure, which is exactly the quantity the definition measures: the sum of thermal and fast (nonthermal) electron pressures. 'Total' carries the combined-population decomposition, 'electron' states the species, and 'pressure' is the base quantity with unit Pa. The definition's 'isotropic' and the shared averaging convention are how the quantity is evaluated, which NR-2 leaves to the definition; the exclusion of ion and magnetic pressure and of parallel/perpendicular components is a convention on the value the name already states. No value-changing word is missing.",
+    "agree": true
+   },
+   {
+    "name": "total_neutral_internal_state_pressure",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the total neutral internal state pressure: 'total' carries the thermal-plus-nonthermal total contribution, 'neutral' the species, 'internal_state' the restriction to a specified internal quantum or excitation state, and 'pressure' the kinetic pressure in Pa. The definition's 'specified internal quantum or excitation state' is the evaluation context the name already carries as 'internal_state'; nothing that changes the number is left out.",
+    "agree": true
+   },
+   {
+    "name": "total_particle_source_rate_due_to_neutral_beam_shinethrough",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined as the loss rate of beam particles that leave unabsorbed; a loss named as a source changes the sign",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the total particle rate due to neutral-beam shinethrough, which is exactly the quantity the definition measures: 'the global loss rate of injected beam particles that traverse and leave the plasma without absorption'. The unit s^-1 is a counting rate, matching 'global particle rate'. The words 'global', 'injected beam', and 'without absorption' are evaluation context (NR-2). The name carries the mechanism ('due to neutral_beam_shinethrough') and the counted quantity ('particle'), and the definition's own title uses the same 'total particle source rate due to neutral-beam shinethrough' phrasing, so the 'source' term is the settled term for this shinethrough contribution rather than a different quantity. No value-changing qualifier is missing.",
+    "agree": false
+   },
+   {
+    "name": "total_plasma_mass_density",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the total plasma mass density, which is exactly the quantity the definition measures: mass per unit volume summed over charged species. The definition's 'local' and the summation scope are evaluation context under NR-2, and the exclusion of neutrals is a specification of the same charged-plasma sum, not a different number. The unit kg.m^-3 matches a mass density, and the name carries 'total' to mark the equilibrium aggregation.",
+    "agree": true
+   },
+   {
+    "name": "total_thermal_ion_pressure",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the same quantity the definition measures: a total thermal-ion pressure. The definition's 'isotropic' is a statement of how the pressure is evaluated (the isotropic part of the kinetic pressure tensor), and the exclusions of fast ions and bulk-flow stress are scope statements of the same thermal-ion population, not a different number. The name carries 'thermal', 'ion' and 'total', matching the definition's aggregation over thermal ions.",
+    "agree": true
+   },
+   {
+    "name": "tungsten_density_at_pedestal_top",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined over tungsten ions; a one-species name states the charge class",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "tungsten_density_at_pedestal_top",
+     "ionized tungsten",
+     "Neutral tungsten is excluded"
+    ],
+    "reader_evidence": "The definition measures the tungsten ion number density, summed over all positive charge states, with neutral tungsten excluded. A bare species in a name means every particle of that species, ions and neutrals together, so 'tungsten_density_at_pedestal_top' states a different number (all tungsten particles) from the definition's ion-only density. The charge class must be stated: 'tungsten_ion_density_at_pedestal_top'. The pedestal-top locus and the charge-state summation are specification/evaluation context under NR-2 and need not appear in the name.",
+    "agree": true
+   },
+   {
+    "name": "upper_outer_squareness_of_flux_surface",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the same quantity the definition measures: a dimensionless (unit 1) Luce squareness coefficient for the upper outer quadrant of a flux surface. The quadrant and the flux-surface locus are stated in the name; the reference-ellipse construction and the per-surface evaluation are how the quantity is defined, which NR-2 leaves to the definition. The unit 1 matches a dimensionless shape coefficient, and the name is the generic parent of the quadrant-resolved family, consistent with NR-4.",
+    "agree": true
+   },
+   {
+    "name": "vacuum_pressure_of_lower_hybrid_antenna",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the gas pressure in the antenna vacuum tank, which is exactly what the definition measures. 'Absolute thermodynamic' is a convention on the value (not a different number), and 'gas'/'enclosed' specify the medium within the same tank, which the name's 'vacuum_pressure' already carries. The unit Pa matches a pressure. No value-changing qualifier is omitted.",
+    "agree": true
+   },
+   {
+    "name": "vertical_current_density_due_to_ion_inertia",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the vertical component of the current density due to ion inertia, which is exactly the quantity the definition measures: the Z projection of the ion-inertia current density. The projection axis is the same vertical direction the name already carries, and the frame and sign convention are evaluation context left to the definition under NR-2. The unit A.m^-2 matches a current density. No value-changing word is missing.",
+    "agree": true
+   },
+   {
+    "name": "vertical_outline_of_divertor_tile",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "vertical_outline_of_divertor_tile",
+     "signed vertical coordinate of each contour point"
+    ],
+    "reader_evidence": "The definition measures a coordinate component (the signed Z coordinate of each contour point), not an 'outline', which reads as the full contour. A component stated as a bare quantity, and a sign convention the name omits, change the number; the name must state the coordinate and its signed character, as its radial partner does.",
+    "agree": false
+   },
+   {
+    "name": "vertical_width_of_active_spatial_resolution_zone",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the vertical width of the active spatial resolution zone, which is exactly the definition's full extent along Z of that zone. The remaining words (active spectroscopy context, the (R, \u03c6, Z) frame) are where/how the quantity is evaluated, left to the definition under NR-2. The documentation confirms the name's 'width' means the full extent, not a half-width, so no value-changing qualifier is missing.",
+    "agree": true
+   },
+   {
+    "name": "voltage_of_flux_loop",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the terminal voltage of a flux loop, which is exactly the quantity the definition measures: the signed, unintegrated potential difference at the loop terminals. 'Signed' and 'unintegrated' are conventions on the value the name already states (a voltage). The loop is the owner of the voltage and is named. No value-changing word is omitted: the name is not a flux, an integrated flux, an area, or a reconstructed flux, and the unit V matches a voltage.",
+    "agree": true
+   },
+   {
+    "name": "volume_averaged_electron_decay_time_due_to_disruption",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "the decay time of the electron temperature; the name does not say temperature (the rules' own decay_time example)",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "electron_decay_time",
+     "electron temperature"
+    ],
+    "reader_evidence": "The definition measures the exponential decay time of the electron temperature ('Time over which the plasma-volume-averaged electron temperature falls by a factor of e'), but the name states a decay time of electrons, omitting the base quantity 'temperature'. A base physical quantity the name drops is a value-changing omission under NR-1, as with 'decay time of electrons' where the definition says electron temperature. The volume averaging and the disruption context are specification and belong to the definition under NR-2.",
+    "agree": true
+   },
+   {
+    "name": "volume_averaged_neon_density",
+    "coordinator": "breaks_a_rule",
+    "coordinator_rule": "NR-1",
+    "coordinator_reason": "defined over neon ions; a one-species name states the charge class",
+    "reader": "breaks_a_rule",
+    "reader_rules": [
+     "NR-1"
+    ],
+    "reader_words": [
+     "neon_density",
+     "neon ions",
+     "excluding neutral atoms"
+    ],
+    "reader_evidence": "A bare species means every particle of that species, ions and neutrals together. The definition counts only neon ions ('summed over positive charge states, excluding neutral atoms'), so the name must state the charge class, e.g. neon_ion_density. The volume averaging is an averaging, which belongs to the definition under NR-2 and is correctly carried in the name.",
+    "agree": true
+   },
+   {
+    "name": "width_of_toroidal_field_coil",
+    "coordinator": "conforms",
+    "coordinator_rule": null,
+    "coordinator_reason": "name, unit and definition agree under the seven rules and the recorded rulings",
+    "reader": "conforms",
+    "reader_rules": [],
+    "reader_words": [],
+    "reader_evidence": "The name states the same quantity the definition measures: a geometric width (an extent in metres, not a radius, curvature or minor length) of the toroidal-field-coil conductor cross-section. The remaining words \u2014 the cross-section sub-unit, the Frenet-Serret normal direction, the boundary-to-boundary span, and the unsigned convention \u2014 are how and where the extent is evaluated, which NR-2 leaves to the definition. No settled term is misused (width is not radius, curvature, minor length or weight), and the coil is named as the owner of the cross-section.",
+    "agree": true
+   }
+  ]
+ },
  "record_correction": {
   "sample_seed": 20261202,
   "state": "diagnostic_only",
-  "statement": "The seed-20261202 hand sample was inspected before commit a07d8e7f9, whose message said no comparison had been made. Its reported 90 of 100 agreement is therefore not a measure of the reader on unseen names and is reported as diagnostic only. No sample verdict comparison was opened this round."
+  "statement": "The seed-20261202 hand sample was inspected before commit a07d8e7f9, whose message said no comparison had been made. Its reported 90 of 100 agreement is therefore not a measure of the reader on unseen names and is reported as diagnostic only. The seed-20261203 sample is the lead's reading of the first-round reader; this round does not re-open it. The measure is the seed-20261204 sample."
+ },
+ "blind_samples": [
+  {
+   "seed": 20261202,
+   "agreement": 90,
+   "total": 100,
+   "role": "diagnostic only",
+   "note": "inspected before commit a07d8e7f9, whose message states that no comparison had been made, so it is not a measure on unseen names",
+   "wilson_95": [
+    0.8256,
+    0.9448
+   ]
+  },
+  {
+   "seed": 20261203,
+   "agreement": 80,
+   "total": 100,
+   "role": "first-round reader",
+   "note": "the lead's record, read before this round tightened the reader; that sample and its comparison are not re-opened here",
+   "wilson_95": [
+    0.7112,
+    0.8666
+   ]
+  },
+  {
+   "seed": 20261204,
+   "agreement": 85,
+   "total": 100,
+   "role": "the measure",
+   "note": "drawn and read blind by the coordinator, then scored here against the rules 3.3 reader without changing it",
+   "wilson_95": [
+    0.7672,
+    0.9069
+   ]
+  }
+ ],
+ "tuning_bar": {
+  "agreement": 90,
+  "total": 100,
+  "basis": "the lead's 2026-12-03 ruling: a reader below the bar is recorded as measured rather than tuned further, and repair uses it with the string reader under per-name review",
+  "met": false
  },
  "epoch": {
-  "hand_rules_version": null,
+  "hand_rules_version": "3.2",
   "reader_rules_version": "3.3",
   "rulings_after_the_draw": [
    {
