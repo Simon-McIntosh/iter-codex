@@ -20,12 +20,12 @@
 <meta name="plan-sprint" content="S20">
 <meta name="plan-tags" content="standard-names,physics-domains">
 <meta name="plan-blocks" content="sn-audited-group-release">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;implementable&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s1&quot;:[&quot;imas-standard-names:physics-domain-vocabulary#s1&quot;,&quot;imas-standard-names:physics-domain-vocabulary#s2&quot;],&quot;s2&quot;:[&quot;domains-follow-the-physics#s1&quot;],&quot;s3&quot;:[&quot;domains-follow-the-physics#s1&quot;,&quot;domains-follow-the-physics#s2&quot;],&quot;s4&quot;:[&quot;domains-follow-the-physics#s1&quot;,&quot;domains-follow-the-physics#s3&quot;]}">
 <title>Domains Follow The Physics | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="35">
+<meta name="plan-version" content="36">
 <meta name="plan-modified" content="2026-12-03">
 </head>
 <body>
@@ -76,7 +76,7 @@
 </ul>
 
 <h2 id="s3">The DD build's domain step reruns under the ruled vocabulary</h2>
-<section data-reckon="section" data-id="s3" data-effort-hours="6.0" data-capability-version="1.0" data-capability-class="orchestrator" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links=""></section>
+<section data-reckon="section" data-id="s3" data-effort-hours="6.0" data-capability-version="1.0" data-capability-class="orchestrator" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="done" data-links=""></section>
 <p>Lead ruling, 2026-12-02, on §2's recommendation: no full rerun. The domain step reruns over two sets, about 13,100 paths in all. The first is the 7,943 paths that carry a removed value (5,984 <code>core_plasma_physics</code> and 1,959 <code>computational_workflow</code>). The second is the 5,177 paths that carry a domain with no recorded mechanism. Every other path keeps its domain and its mechanism. The lead also ruled that the rerun is built properly into the DD build and does not duplicate a capability it already has. The rerun goes through the DD build's own command-line domain step, narrowed to a path set. A one-off script that classifies or writes domains beside it is not acceptable.</p>
 <p><strong>Done when:</strong></p>
 <ul>
@@ -184,7 +184,10 @@
     <div class="r-comment-body"><p>Reviewed 4c6fb94ed..398aa88a4 only (one commit, two evidence files), scored all six dimensions (goal_fidelity 17, evidence 16, scope_discipline 20, durability 16, fit 16, reuse 20; total 105), recorded added_failure_count 0 from the run's own base/head gate pairs at 4c6fb94ed and 398aa88a4, and emitted two non-blocking findings about the naming log's uncommitted /tmp helper and its composed two-arm EXIT=1.</p></div>
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261202T231932067752-dftp-rerun-apply" data-who="reckon-build" data-when="2026-12-02T23:20:24Z">
-    <div class="r-comment-body"><p>Applied the narrowed DD-path domain rerun over the live 12,665 ruled paths through the build&#x27;s own CLI, classifier and IDS writer, then read it back: 12,665 paths moved and marker-stamped, 0 paths carrying a removed value, 0 without a recorded mechanism, 0 paths outside the set changed. The planted control runs on the shared disposable_graph fixture rather than a second Neo4j of its own, the 24-path sample is recorded with a verdict per path, and the dispatched narrowing control, run in a scratch copy with the ruled-set restriction removed, fails two tests with core_profiles/untouched shown reclassified at EXIT=1.</p></div>
+    <div class="r-comment-body"><p>Applied the narrowed DD-path domain rerun over the live 12,665 ruled paths through the build's own CLI, classifier and IDS writer, then read it back: 12,665 paths moved and marker-stamped, 0 paths carrying a removed value, 0 without a recorded mechanism, 0 paths outside the set changed. The planted control runs on the shared disposable_graph fixture rather than a second Neo4j of its own, the 24-path sample is recorded with a verdict per path, and the dispatched narrowing control, run in a scratch copy with the ruled-set restriction removed, fails two tests with core_profiles/untouched shown reclassified at EXIT=1.</p></div>
+</div>
+<div class="r-comment" data-section="s3" data-id="c-close-s3" data-who="reckon-build" data-when="2026-12-03T09:12:54.548933+00:00">
+    <div class="r-comment-body"><p>Landed r-20261202T231932067752-dftp-rerun-apply on the measured suite pair; <a href="/imas-codex/evidence/archive/domains-follow-the-physics-landed.html#dftp-rerun-apply">evidence</a></p></div>
 </div>
 </section>
 </main>
