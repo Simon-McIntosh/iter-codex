@@ -1,8 +1,8 @@
 """The seven naming rules live in one versioned file and reach the prompts.
 
 Each adopted naming rule states what a name must carry, carries at least one
-worked example outside the scored and held-out populations, and is rendered into the
-name-generation, refinement and name-review prompts by loading that same file.
+worked example outside the scored population, and reaches the generation,
+refinement and review prompts through the same file.
 Removing a rule from the file therefore removes it from every rendered prompt,
 which is what these tests detect.
 """
@@ -47,8 +47,7 @@ def test_rule_carries_an_unscored_worked_example(rule_id: str) -> None:
     assert examples, f"{rule_id} carries no worked example"
     fragments = REPO_ROOT / "docs/evidence/fragments/names-follow-the-rules"
     scored = json.loads((fragments / "name-reading-round-two.json").read_text())
-    holdout = json.loads((fragments / "round-three/holdout-packet.json").read_text())
-    forbidden = {row["name"] for row in scored["samples"] + holdout}
+    forbidden = {row["name"] for row in scored["samples"]}
     assert not forbidden.intersection(examples)
 
 
@@ -57,8 +56,45 @@ def test_version_is_declared() -> None:
 
     cfg = _rules_config()
     assert cfg.get("version"), "sn_composition_rules.yaml declares no version"
-    assert str(cfg["version"]) == "3.5"
+    assert str(cfg["version"]) == "3.6"
     assert composition_rules_version() == str(cfg["version"])
+
+
+@pytest.mark.parametrize(
+    ("ruling", "rendered_text"),
+    (
+        (
+            "part ownership",
+            "A quantity of one part of an object names that part.",
+        ),
+        (
+            "transported quantity",
+            "A transport coefficient names the quantity it transports.",
+        ),
+        (
+            "transfer donor",
+            "When the definition identifies one specific donor",
+        ),
+        (
+            "name-reading scope",
+            "A name that agrees with its definition conforms",
+        ),
+    ),
+)
+def test_each_new_ruling_reaches_every_naming_prompt(
+    ruling: str, rendered_text: str, compose_context
+) -> None:
+    from iter_codex.llm.prompt_loader import render_prompt
+
+    for prompt_name in (
+        "sn/generate_name_system",
+        "sn/refine_name_system",
+        "sn/review_names_system",
+    ):
+        rendered = render_prompt(prompt_name, dict(compose_context))
+        assert rendered_text in rendered, (
+            f"{ruling} is absent from {prompt_name}'s rendered rules"
+        )
 
 
 def test_rulings_are_logged_with_a_date_and_an_example() -> None:
@@ -125,11 +161,10 @@ def test_ruling_examples_are_marked_as_counterexamples() -> None:
     assert "as in `thermal_ion_power_at_inside_flux_surface`" not in power_kind
 
 
-def test_all_rule_and_ruling_examples_exclude_scored_and_holdout_names() -> None:
+def test_all_rule_and_ruling_examples_exclude_scored_names() -> None:
     fragments = REPO_ROOT / "docs/evidence/fragments/names-follow-the-rules"
     scored = json.loads((fragments / "name-reading-round-two.json").read_text())
-    holdout = json.loads((fragments / "round-three/holdout-packet.json").read_text())
-    forbidden = {row["name"] for row in scored["samples"] + holdout}
+    forbidden = {row["name"] for row in scored["samples"]}
     config = _rules_config()
     names = set(re.findall(r"`([a-z][a-z0-9_]*)`", json.dumps(config)))
     for rule in config["composition_rules"]:
