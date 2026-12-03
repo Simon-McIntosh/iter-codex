@@ -1,0 +1,59 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T18:54:13.898Z",
+  "dispatched_at": "2026-12-03T18:43:14Z",
+  "findings": [
+    {
+      "file": "iter_codex/llm/config/sn_house_style.yaml",
+      "line": 136,
+      "severity": "non-blocking",
+      "text": "The settled-readings block that fixed the reader's HS-1/HS-2 over-flag has no test, so deleting it would regress the reader's measured behaviour with every gate still green."
+    },
+    {
+      "file": "iter_codex/standard_names/prose_adjudicator.py",
+      "line": 59,
+      "severity": "non-blocking",
+      "text": "The pre-existing _SYSTEM prompt still hardcodes the banned-prose rule text beside the versioned file, so the file header's claim to be the single policy is true of the deterministic vocabulary but not of this adjudication prompt."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s9.html",
+      "line": 58,
+      "severity": "non-blocking",
+      "text": "Its gate paragraph and the manifest cite 4.42s and 61.57s while gate-house-style-policy.log and gate-house-style-wide.log read 5.44s and 64.59s; the pass result does not change."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read all four commits against de94df8eb; the 15 paths are the versioned file, the two consumers, the audit hook, one test file, an evidence fragment, eight evidence JSONs and one figure, with no path unrelated to section 9.",
+    "done_when": "The done_when names the single-file wiring, a blind labelled set of at least 150 with out-of-sample recall/specificity, a full census counted by rule, and a meta-language rewrite flagged; the two gate logs show 12 passed and 48 passed, 1 deselected, and the measurement, census and negative-control JSON record the quantitative parts.",
+    "goal": "Section 9's goal is one versioned house-style file both the docs stage and the reader load; iter_codex/llm/config/sn_house_style.yaml is that file and prose_policy.py and prose_adjudicator.py load it rather than carrying a second copy.",
+    "manifest": "Read the reviewed run's manifest; it lists the four commits, the two gate logs and the artifacts, and with the recorded JSON its census, area and negative-control figures reconcile; it records the after-suite times as 4.42s/61.57s while the logs read 5.44s/64.59s.",
+    "write_paths": "The declared paths were the s9 fragment and its figures directory; the diff adds 12 files outside them (iter_codex/llm/config/sn_house_style.yaml, prose_policy.py, prose_adjudicator.py, review/audits.py, tests/standard_names/test_house_style_policy.py and the evidence JSONs), all required by the done_when."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_house_style_policy.py:57 fails if the meta-language detector stops flagging the rewrite, but no test covers the settled-readings block at iter_codex/llm/config/sn_house_style.yaml:136 that commit fabb83f94 added.",
+    "evidence": "tests/standard_names/test_house_style_policy.py:57 asserts the meta-language negative control and both gate logs end EXIT=0, though the fragment at decision-reading-lifts-sn-quality-s9.html:58 cites 4.42s/61.57s against the logs' 5.44s/64.59s.",
+    "fit": "iter_codex/standard_names/prose_policy.py:47 follows the shared load_prompt_config idiom and iter_codex/standard_names/review/audits.py:758 keeps the LintFinding shape the audit already emits.",
+    "goal_fidelity": "iter_codex/standard_names/prose_policy.py:47 loads iter_codex/llm/config/sn_house_style.yaml and prose_adjudicator.py:174 renders the same file into the reader's system prompt.",
+    "reuse": "prose_policy.py and prose_adjudicator.py extend their existing modules, review/audits.py:744 reuses style_policy_findings rather than forking the detector, and the measurement reuses reader_measurement.py.",
+    "scope_discipline": "all fifteen changed paths are named in the reviewed manifest's changed_paths, but twelve sit outside the two declared write paths, and the code modules the done_when requires were not declared."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: Section 9's goal is one versioned house-style file both the docs stage and the reader load; iter_codex/llm/config/sn_house_style.yaml is that file and prose_policy.py and prose_adjudicator.py load it rather than carrying a second copy.\nVERDICT done_when: The done_when names the single-file wiring, a blind labelled set of at least 150 with out-of-sample recall/specificity, a full census counted by rule, and a meta-language rewrite flagged; the two gate logs show 12 passed and 48 passed, 1 deselected, and the measurement, census and negative-control JSON record the quantitative parts.\nVERDICT write_paths: The declared paths were the s9 fragment and its figures directory; the diff adds 12 files outside them (iter_codex/llm/config/sn_house_style.yaml, prose_policy.py, prose_adjudicator.py, review/audits.py, tests/standard_names/test_house_style_policy.py and the evidence JSONs), all required by the done_when.\nVERDICT manifest: Read the reviewed run's manifest; it lists the four commits, the two gate logs and the artifacts, and with the recorded JSON its census, area and negative-control figures reconcile; it records the after-suite times as 4.42s/61.57s while the logs read 5.44s/64.59s.\nVERDICT diff: Read all four commits against de94df8eb; the 15 paths are the versioned file, the two consumers, the audit hook, one test file, an evidence fragment, eight evidence JSONs and one figure, with no path unrelated to section 9.\nCALL_SITES: iter_codex/standard_names/review/audits.py:run_lint_checks, iter_codex/standard_names/campaign.py, iter_codex/standard_names/harmonize.py, iter_codex/standard_names/benchmark_roles.py, iter_codex/standard_names/worker_tasks/worker_review_docs.py\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: iter_codex/standard_names/prose_policy.py:47 loads iter_codex/llm/config/sn_house_style.yaml and prose_adjudicator.py:174 renders the same file into the reader's system prompt.\nSCORE evidence: 17\nJUSTIFICATION evidence: tests/standard_names/test_house_style_policy.py:57 asserts the meta-language negative control and both gate logs end EXIT=0, though the fragment at decision-reading-lifts-sn-quality-s9.html:58 cites 4.42s/61.57s against the logs' 5.44s/64.59s.\nSCORE scope_discipline: 14\nJUSTIFICATION scope_discipline: all fifteen changed paths are named in the reviewed manifest's changed_paths, but twelve sit outside the two declared write paths, and the code modules the done_when requires were not declared.\nSCORE durability: 15\nJUSTIFICATION durability: tests/standard_names/test_house_style_policy.py:57 fails if the meta-language detector stops flagging the rewrite, but no test covers the settled-readings block at iter_codex/llm/config/sn_house_style.yaml:136 that commit fabb83f94 added.\nSCORE fit: 18\nJUSTIFICATION fit: iter_codex/standard_names/prose_policy.py:47 follows the shared load_prompt_config idiom and iter_codex/standard_names/review/audits.py:758 keeps the LintFinding shape the audit already emits.\nSCORE reuse: 19\nJUSTIFICATION reuse: prose_policy.py and prose_adjudicator.py extend their existing modules, review/audits.py:744 reuses style_policy_findings rather than forking the detector, and the measurement reuses reader_measurement.py.\nFINDING iter_codex/llm/config/sn_house_style.yaml:136 non-blocking: The settled-readings block that fixed the reader's HS-1/HS-2 over-flag has no test, so deleting it would regress the reader's measured behaviour with every gate still green.\nFINDING iter_codex/standard_names/prose_adjudicator.py:59 non-blocking: The pre-existing _SYSTEM prompt still hardcodes the banned-prose rule text beside the versioned file, so the file header's claim to be the single policy is true of the deterministic vocabulary but not of this adjudication prompt.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s9.html:58 non-blocking: Its gate paragraph and the manifest cite 4.42s and 61.57s while gate-house-style-policy.log and gate-house-style-wide.log read 5.44s and 64.59s; the pass result does not change.\n",
+  "review_run_id": "r-20261203T184107556439-review-of-decision-reading-lifts-sn-quality-s9-eca7fa498924",
+  "reviewed_base_sha": "de94df8eb88d467d62be3c24ecdb6f7293c91eff",
+  "reviewed_head_sha": "eca7fa4989240744fb725f6cea6c6c1cab521187",
+  "reviewed_run_id": "r-20261203T165225769805-decision-reading-lifts-sn-quality-s9",
+  "scores": {
+    "durability": 15,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:55:55.175295+00:00",
+  "total": 101
+}
