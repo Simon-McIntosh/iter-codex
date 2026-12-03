@@ -57,8 +57,11 @@ def answer(**kwargs) -> NameModelAnswer:
 
 class TestTheRulesText:
     def test_the_version_is_the_files_version(self):
-        assert rules_version() == "3.3"
-        assert f"Rules version: {rules_version()}" in reading_rules_text()
+        from iter_codex.llm.prompt_loader import composition_rules_version
+
+        version = composition_rules_version()
+        assert rules_version() == version
+        assert f"Rules version: {version}" in reading_rules_text()
 
     def test_every_rule_is_rendered(self):
         text = reading_rules_text()
