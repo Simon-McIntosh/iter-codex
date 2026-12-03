@@ -51,9 +51,94 @@ def load_previous():
 
 
 def write_json(path, value):
+    if path == OUTPUT and "receipts" in value:
+        value = compact_record(value)
     temporary = path.with_suffix(path.suffix + ".writing")
     temporary.write_text(json.dumps(value, separators=(",", ":")) + "\n")
     temporary.replace(path)
+
+
+def compact_record(record):
+    """Keep every probability and cost without repeating names or releases."""
+    record = dict(record)
+    names = sorted({n for rows in record["receipts"].values() for n in rows})
+    indices = {n: i for i, n in enumerate(names)}
+    releases = sorted(
+        {r[2] for rows in record["receipts"].values() for r in rows.values() if r[2]}
+    )
+    costs = sorted(
+        {r[1] for rows in record["receipts"].values() for r in rows.values()}
+    )
+    compressed = {}
+    for arm, rows in record["receipts"].items():
+        ordered = sorted(rows)
+        compressed[arm] = {
+            "indices": [indices[n] for n in ordered],
+            "values": [
+                [
+                    rows[n][0],
+                    costs.index(rows[n][1]),
+                    releases.index(rows[n][2]) if rows[n][2] else None,
+                ]
+                for n in ordered
+            ],
+            "faults": {str(indices[n]): rows[n][4] for n in ordered if rows[n][4]},
+        }
+    record["receipt_names"] = names
+    record["receipt_releases"] = releases
+    record["receipt_costs_usd"] = costs
+    record["receipt_columns"] = ["probability", "cost_index", "served_release_index"]
+    record["receipts"] = compressed
+    if "items" in record:
+        record["item_columns"] = [
+            "receipt_name_index",
+            "label",
+            "rotation",
+            "unchanged",
+        ]
+        record["items"] = [
+            [indices[i["name"]], i["label"], i["rotation"], i["unchanged"]]
+            for i in record["items"]
+        ]
+    if "published" in record:
+        record["published"] = [
+            {k: v for k, v in a.items() if k != "curve"} for a in record["published"]
+        ]
+    return record
+
+
+def read_record():
+    record = json.loads(OUTPUT.read_text())
+    if "receipt_names" not in record:
+        return record
+    receipts = {}
+    names, releases = record["receipt_names"], record["receipt_releases"]
+    for arm, data in record["receipts"].items():
+        rows = {}
+        for index, value in zip(data["indices"], data["values"], strict=True):
+            p, cost, release = value
+            if "receipt_costs_usd" in record:
+                cost = record["receipt_costs_usd"][cost]
+            rows[names[index]] = [
+                p,
+                cost,
+                releases[release] if release is not None else None,
+                "",
+                data["faults"].get(str(index), ""),
+            ]
+        receipts[arm] = rows
+    record["receipts"] = receipts
+    if "item_columns" in record:
+        record["items"] = [
+            {
+                "name": names[i],
+                "label": label,
+                "rotation": rotation,
+                "unchanged": unchanged,
+            }
+            for i, label, rotation, unchanged in record["items"]
+        ]
+    return record
 
 
 def sha(value):
@@ -202,7 +287,7 @@ async def score(run, arm, question, items, sheets):
         await asyncio.gather(*(bounded(item) for item in items[1:]))
         results[f"{arm}: {model}"] = rows
         print(f"{arm} {model}: {len(rows)} rows; total USD {spent:.6f}", flush=True)
-        record = json.loads(OUTPUT.read_text()) if OUTPUT.exists() else {}
+        record = read_record() if OUTPUT.exists() else {}
         record.setdefault("receipts", {}).update(results)
         record.setdefault("questions", {})[arm] = {
             "text": question,
@@ -223,7 +308,7 @@ def main():
     if args.mode == "baseline":
         question = original_question()
         receipts = asyncio.run(score(args.run, "baseline", question, items, sheets))
-        record = json.loads(OUTPUT.read_text())
+        record = read_record()
         record.update(
             {
                 "status": "baseline-complete",
@@ -289,7 +374,7 @@ def main():
         question = original_question() + "\n\n" + description_rules_text()
         asyncio.run(score(args.run, "rules", question, unchanged, sheets))
     else:
-        record = json.loads(OUTPUT.read_text())
+        record = read_record()
         record["paired"] = report(
             unchanged, record["receipts"], record["questions"]["rules"]["text"]
         )
