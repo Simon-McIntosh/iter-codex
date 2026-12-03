@@ -1,0 +1,138 @@
+"""One versioned house-style file serves the docs stage and the reader."""
+
+from __future__ import annotations
+
+import pytest
+
+from iter_codex.standard_names import prose_adjudicator, prose_policy
+from iter_codex.standard_names.review.audits import run_style_policy_checks
+
+_CONFORMING = "Number density of argon ions on the last closed flux surface."
+_META_OPENING = "This quantity represents the number density of argon ions."
+
+
+def test_one_versioned_file_is_the_only_style_policy() -> None:
+    """The docs stage and the reader read the same file and version."""
+    config = prose_policy.house_style_config()
+    version = prose_policy.house_style_version()
+    assert version and version != "unknown"
+    assert version == str(config["version"])
+
+    # The banned-prose vocabulary is the file's, not a second copy in code.
+    assert set(prose_policy.BANNED_PROSE_PATTERNS) == set(config["banned_prose"])
+    assert prose_policy.META_LANGUAGE_PATTERNS
+
+    # The rule text the reader asks against is rendered from that file.
+    rules_text = prose_policy.house_style_rules_text()
+    for rule in config["rules"]:
+        assert f"## {rule['id']} " in rules_text
+        assert str(rule["statement"]).strip().splitlines()[0] in rules_text
+
+    # The adjudicator's prompt carries the same rendered rules, so a rule
+    # cannot reach one consumer and miss the other.
+    system = prose_policy.house_style_system_prompt()
+    assert rules_text in system
+
+    messages = prose_adjudicator.style_messages("argon_density", _CONFORMING)
+    assert messages[0]["content"] == system
+
+
+def test_meta_language_opening_is_flagged() -> None:
+    """HS-1 is the opening rule; a self-referential opening breaks it."""
+    findings = prose_policy.style_policy_findings(_META_OPENING)
+    assert [finding.rule for finding in findings] == ["HS-1"]
+    assert (
+        "this quantity represents"
+        in prose_policy.meta_language_matches(_META_OPENING)[0].lower()
+    )
+
+
+def test_canonical_opening_is_not_flagged() -> None:
+    """A description that states the quantity is not reported."""
+    assert prose_policy.style_policy_findings(_CONFORMING) == []
+    assert prose_policy.meta_language_matches(_CONFORMING) == []
+
+
+def test_negative_control_meta_language_rewrite_is_flagged() -> None:
+    """A conforming description rewritten to talk about itself is caught.
+
+    The mutation is the control the section declares: the canonical opening is
+    replaced by the meta-language form and the detector must change verdict.
+    """
+    canonical = _CONFORMING
+    rewritten = canonical.replace(
+        "Number density of argon ions",
+        "This quantity represents the number density of argon ions",
+    )
+    assert rewritten != canonical
+    assert prose_policy.style_policy_findings(canonical) == []
+    assert "HS-1" in {
+        finding.rule for finding in prose_policy.style_policy_findings(rewritten)
+    }
+
+
+def test_docs_stage_reports_style_findings_by_rule() -> None:
+    """The audit stage emits the same finding the reader asks about."""
+    findings = run_style_policy_checks(
+        [{"id": "argon_density", "description": _META_OPENING, "documentation": ""}]
+    )
+    assert [finding.finding_type for finding in findings] == ["house_style"]
+    assert findings[0].detail.startswith("HS-1:")
+
+    clean = run_style_policy_checks(
+        [{"id": "argon_density", "description": _CONFORMING, "documentation": ""}]
+    )
+    assert clean == []
+
+
+def test_banned_prose_is_counted_under_the_style_rule() -> None:
+    """HS-4 carries the existing banned-prose vocabulary, unchanged."""
+    counts = prose_policy.style_policy_counts(
+        "The magnetic field is typically 5 T and is obtained from a fit."
+    )
+    assert counts["HS-4"] == 2
+    assert prose_policy.banned_prose_findings(
+        "The magnetic field is typically 5 T and is obtained from a fit."
+    ) == {"typical_values": 1, "estimator_recipe": 1, "procedural_padding": 0}
+
+
+@pytest.mark.parametrize(
+    ("answer", "grounded"),
+    [
+        (prose_adjudicator.StyleVerdict(verdict="conforms"), True),
+        (
+            prose_adjudicator.StyleVerdict(
+                verdict="breaks", rule="HS-1", quote="This quantity represents"
+            ),
+            True,
+        ),
+        (
+            prose_adjudicator.StyleVerdict(
+                verdict="breaks", rule="HS-1", quote="not in the text"
+            ),
+            False,
+        ),
+        (
+            prose_adjudicator.StyleVerdict(verdict="breaks", rule="HS-9", quote="x"),
+            False,
+        ),
+        (prose_adjudicator.StyleVerdict(verdict="maybe"), False),
+    ],
+)
+def test_a_break_is_taken_only_when_grounded(
+    answer: prose_adjudicator.StyleVerdict, grounded: bool
+) -> None:
+    """A flag rests on a rule id and a quote copied from the text."""
+    ok, _why = prose_adjudicator.validate_style_answer(answer, _META_OPENING)
+    assert ok is grounded
+
+
+def test_confidence_is_the_probability_the_verdict_is_correct() -> None:
+    """A breaking verdict uses confidence; a conforming one uses its complement."""
+    breaks = prose_adjudicator.StyleVerdict(verdict="breaks", confidence=0.8)
+    conforms = prose_adjudicator.StyleVerdict(verdict="conforms", confidence=0.8)
+    assert prose_adjudicator.style_probability(breaks, grounded=True) == 0.8
+    assert prose_adjudicator.style_probability(
+        conforms, grounded=True
+    ) == pytest.approx(0.2)
+    assert prose_adjudicator.style_probability(breaks, grounded=False) == 0.5

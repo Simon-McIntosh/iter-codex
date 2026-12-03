@@ -111,6 +111,261 @@ def _user_prompt(name: str, findings: dict[str, int], text: str) -> str:
     )
 
 
+class StyleVerdict(BaseModel):
+    """One description's reading against the house-style rules."""
+
+    verdict: str = Field(
+        description=(
+            "conforms or breaks. 'conforms' when the text follows every "
+            "house-style rule; 'breaks' when it breaks one."
+        )
+    )
+    rule: str = Field(
+        default="",
+        description="The house-style rule id the break names (HS-1..HS-4).",
+    )
+    quote: str = Field(
+        default="", description="Words copied exactly from the text showing the break."
+    )
+    reason: str = Field(default="", description="One sentence justifying the verdict.")
+    confidence: float = Field(
+        default=0.5,
+        description="Probability, 0 to 1, that the verdict is correct for this text.",
+    )
+
+
+STYLE_RULE_IDS = ("HS-1", "HS-2", "HS-3", "HS-4")
+
+#: Exception names a transient endpoint failure raises, matched by name so the
+#: reader needs neither client to import.
+_TRANSIENT_ERRORS = frozenset(
+    {
+        "APITimeoutError",
+        "APIConnectionError",
+        "ConnectError",
+        "ReadTimeout",
+        "Timeout",
+        "TimeoutError",
+        "RateLimitError",
+        "InternalServerError",
+        "ServiceUnavailableError",
+    }
+)
+
+
+def _transient(exc: BaseException) -> bool:
+    return type(exc).__name__ in _TRANSIENT_ERRORS
+
+
+def style_messages(
+    name: str,
+    description: str,
+    documentation: str = "",
+    *,
+    rules_text: str | None = None,
+) -> list[dict[str, str]]:
+    """The two messages that put one description to the house-style question.
+
+    The rules are rendered from the same versioned file the documentation
+    stage loads, so a ruling cannot reach one consumer and miss the other.
+    """
+    from iter_codex.standard_names.prose_policy import house_style_system_prompt
+
+    system = house_style_system_prompt() if rules_text is None else rules_text
+    user = f"Standard name: {name}\n\nDescription:\n{(description or '').strip()}"
+    documentation = (documentation or "").strip()
+    if documentation:
+        user += f"\n\nDocumentation:\n{documentation}"
+    return [
+        {"role": "system", "content": system},
+        {"role": "user", "content": user},
+    ]
+
+
+def validate_style_answer(answer: StyleVerdict, text: str) -> tuple[bool, str]:
+    """Whether a model answer is grounded, and why not when it is not.
+
+    A breaking verdict is taken only when it names one of the file's rules and
+    quotes words copied from the text. Anything else is recorded and read as
+    conforming at chance confidence, so a flag cannot rest on a paraphrase.
+    """
+    verdict = str(answer.verdict or "").strip().lower()
+    if verdict in {"conform", "conforms"}:
+        return True, ""
+    if verdict not in {"break", "breaks"}:
+        return False, f"unknown verdict {answer.verdict!r}"
+    if str(answer.rule or "").strip() not in STYLE_RULE_IDS:
+        return False, f"break names no house-style rule: {answer.rule!r}"
+    quote = str(answer.quote or "").strip()
+    if not quote:
+        return False, "break quotes no words"
+    if quote not in text:
+        return False, f"quote is not copied from the text: {quote!r}"
+    return True, ""
+
+
+def style_probability(answer: StyleVerdict, *, grounded: bool) -> float:
+    """The probability that the text breaks the house style.
+
+    ``confidence`` is the probability the verdict is correct, so a conforming
+    verdict contributes its complement. An ungrounded answer is chance.
+    """
+    if not grounded:
+        return 0.5
+    confidence = float(answer.confidence)
+    if not 0.0 <= confidence <= 1.0:
+        confidence = 0.5
+    verdict = str(answer.verdict or "").strip().lower()
+    if verdict in {"break", "breaks"}:
+        return confidence
+    return 1.0 - confidence
+
+
+async def _read_style_one(
+    model: str,
+    name: str,
+    description: str,
+    documentation: str,
+    *,
+    reasoning_effort: str | None,
+    service: str,
+) -> dict[str, Any]:
+    """Read one description; a refusal is a recorded refusal, never a guess."""
+    from iter_codex.discovery.base.llm import (
+        acall_llm_structured,
+        ensure_model_prefix,
+    )
+
+    route = ensure_model_prefix(model)
+    messages = style_messages(name, description, documentation)
+    text = f"{description}\n\n{documentation}".strip()
+    record: dict[str, Any] = {
+        "name": name,
+        "model": route,
+        "cost_usd": 0.0,
+        "refused": False,
+        "grounded": True,
+        "reason": "",
+    }
+    answer: StyleVerdict | None = None
+    for attempt in range(3):
+        try:
+            out = await acall_llm_structured(
+                model=route,
+                messages=messages,
+                response_model=StyleVerdict,
+                service=service,
+                reasoning_effort=reasoning_effort,
+                max_retries=2,
+            )
+            answer, cost, _tokens = out
+            record["cost_usd"] = float(cost or 0.0)
+            break
+        except Exception as exc:  # noqa: BLE001 — a refusal is evidence
+            if attempt + 1 < 3 and _transient(exc):
+                await asyncio.sleep(5.0 * (attempt + 1))
+                continue
+            record["refused"] = True
+            record["reason"] = f"{type(exc).__name__}: {exc}"
+            record["verdict"] = ""
+            record["rule"] = ""
+            record["quote"] = ""
+            record["confidence"] = None
+            record["probability"] = None
+            return record
+    assert answer is not None
+    grounded, why = validate_style_answer(answer, text)
+    record.update(
+        {
+            "verdict": str(answer.verdict or "").strip().lower(),
+            "rule": str(answer.rule or "").strip(),
+            "quote": str(answer.quote or "").strip(),
+            "answer_reason": str(answer.reason or "").strip(),
+            "confidence": float(answer.confidence),
+            "grounded": grounded,
+            "probability": style_probability(answer, grounded=grounded),
+        }
+    )
+    if not grounded:
+        record["reason"] = why
+    return record
+
+
+async def read_styles(
+    items: Sequence[tuple[str, str, str]],
+    *,
+    model: str | None = None,
+    reasoning_effort: str | None = None,
+    service: str = "standard-names",
+    concurrency: int = 32,
+    on_result: Callable[[dict[str, Any]], None] | None = None,
+) -> list[dict[str, Any]]:
+    """Read many descriptions and return one record per item.
+
+    *items* is ``(name, description, documentation)``. At most *concurrency*
+    requests are in flight, and *on_result* is called as each record lands so
+    a long census can be written incrementally and resumed.
+    """
+    from iter_codex.settings import get_model, get_reasoning_effort
+
+    if model is None:
+        model = get_model("sn-prose-adjudicator")
+    if reasoning_effort is None:
+        reasoning_effort = get_reasoning_effort("sn-prose-adjudicator", "low")
+    limit = asyncio.Semaphore(max(1, concurrency))
+    results: list[dict[str, Any]] = [{} for _ in items]
+
+    async def _one(index: int, name: str, description: str, documentation: str):
+        async with limit:
+            record = await _read_style_one(
+                model,
+                name,
+                description,
+                documentation,
+                reasoning_effort=reasoning_effort,
+                service=service,
+            )
+        results[index] = record
+        if on_result is not None:
+            on_result(record)
+
+    await asyncio.gather(
+        *(
+            _one(index, name, description, documentation)
+            for index, (name, description, documentation) in enumerate(items)
+        )
+    )
+    return results
+
+
+def make_style_reader(
+    model: str | None = None,
+    *,
+    reasoning_effort: str | None = None,
+    service: str = "standard-names",
+    concurrency: int = 32,
+) -> Callable[[Sequence[tuple[str, str, str]]], list[dict[str, Any]]]:
+    """Build a sync reader over ``(name, description, documentation)`` items."""
+
+    def _read(items: Sequence[tuple[str, str, str]]) -> list[dict[str, Any]]:
+        return asyncio.run(
+            read_styles(
+                items,
+                model=model,
+                reasoning_effort=reasoning_effort,
+                service=service,
+                concurrency=concurrency,
+            )
+            if items
+            else _empty()
+        )
+
+    async def _empty() -> list[dict[str, Any]]:
+        return []
+
+    return _read
+
+
 async def _adjudicate_one(
     model: str,
     name: str,
