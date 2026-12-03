@@ -1,0 +1,55 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T21:56:02.194Z",
+  "dispatched_at": "2026-12-03T21:51:07Z",
+  "figures": [
+    "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6/checker_accuracy.svg"
+  ],
+  "findings": [
+    {
+      "disposition": "exempted",
+      "disposition_note": "Readable at glance; a colour-role change would touch the repository style module's REFERENCE role, which belongs to a style pass rather than this node.",
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6/checker_accuracy.py",
+      "line": 120,
+      "severity": "non-blocking",
+      "summary": "The 'other checkers' value annotations inherit the reference colour (#929292), which renders at 3.11:1 against the white background. At 14 pt these are normal-size text, so 4.5:1 applies and the labels fall short; they are still readable, and the blue adopted-checker labels pass at 4.78:1."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_note": "The drawn interval is complete (the bound is 0.002 inside the limit); the ambiguity is cosmetic and a wider axis would compress the panel's real signal.",
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6/checker_accuracy.py",
+      "line": 112,
+      "severity": "non-blocking",
+      "summary": "The specificity axis starts at 0.86, and the lower Wilson bound of the 134/146 row is about 0.862, so that bar begins within roughly one pixel of the y-axis and renders flush with the panel edge. A reader cannot tell whether the interval truly ends there or has been clipped at the axis limit."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_note": "The delivered evidence caption states the caveat explicitly ('only the validation sample is out of sample for it'), so the artifact as a reader receives it is not misleading; the figure alone would be.",
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s6/checker_accuracy.py",
+      "line": 120,
+      "severity": "non-blocking",
+      "summary": "The adopted (reader, settled veto) checker's 'holdout, blind' row is not out of sample, because the veto rule was chosen after the holdout false alarms, yet the figure draws it in the same blue and in the same way as the out-of-sample validation row. Only the caption states the caveat, so a reader of the figure alone would take the holdout row as out-of-sample confirmation for the adopted checker."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T215029254402-review-of-decision-reading-lifts-sn-quality-s6-8ee5fd8990d8-figure",
+  "reviewed_base_sha": "28fdc2c49f7dd4b4b33ba1e0b406bafa7456cc6d",
+  "reviewed_head_sha": "8ee5fd8990d8f8260e4e84c683eb9cfe7dec7fe3",
+  "reviewed_png": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T215029254402-review-of-decision-reading-lifts-sn-quality-s6-8ee5fd8990d8-figure/image-0.png",
+  "reviewed_run_id": "r-20261203T204854921015-decision-reading-lifts-sn-quality-s6",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Defect (non-blocking): the grey 'other checkers' value labels render at 3.11:1 on white (#929292) against the 4.5:1 that 14 pt text requires; the blue adopted-checker labels pass at 4.78:1 (#2878A5), and the grey marks clear the 3:1 graphical-object bar.",
+    "data_ink": "Pass: interval bars, one point per row and the value labels are the only ink; no shading, fill or decorative marks.",
+    "decoration": "Pass: no gradient, no background fill, no frame or drop shadow; top and right spines are removed and the legend is frameless.",
+    "label_collision": "Pass: no label is clipped or overlaps another label or the plotted data; text clears all four canvas edges and the two panels sit apart with a 0.12 wspace gap.",
+    "legibility": "Pass: 14 pt row labels, tick labels and value annotations read at a glance; the two panels carry their own x-axis labels, recall [1] and specificity [1].",
+    "table_form": "Pass: the content is interval geometry, which a table cannot show; the value-and-count annotations are secondary to the bars and dots."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T21:57:32.323315+00:00",
+  "total": null,
+  "verdict": "Parsed, read-only figure review of the rendered PNG. The figure is legible and non-decorative, all six rubric items were answered, and three non-blocking findings are recorded: two cosmetic (grey-label text contrast 3.11:1, a specificity interval bound flush with the axis minimum) and one interpretive (the adopted checker's holdout row is not out of sample but is drawn identically to the validation row, with the caveat carried only by the caption). No finding blocks a reader."
+}
