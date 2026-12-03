@@ -1,0 +1,39 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T17:24:15.333Z",
+  "dispatched_at": "2026-12-03T17:20:51Z",
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/name-reading-round-two/plot.py",
+      "line": 74,
+      "severity": "non-blocking",
+      "summary": "The blue composite row is distinguished only by colour; the render carries neither a legend nor a direct label naming it as the top-three average, so the identification lives only in the HTML figcaption. An exported or extracted copy of the figure alone leaves a reader unable to tell what the blue row is, though every row's arm name is still legible."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/name-reading-round-two/plot.py",
+      "line": 61,
+      "severity": "non-blocking",
+      "summary": "The gain-axis tick labels mix a Unicode minus (U+2212) for negative values with an ASCII '+' for positive values, so the rendered signs have visibly different weights; a single sign convention would read more evenly. The scale remains unambiguous."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261203T172017217562-review-of-nftr-name-reading-round-two-dfc5290f7bed-figure",
+  "reviewed_base_sha": "d4c8ca287288cfb65733b927f869c3f460fbfe2a",
+  "reviewed_head_sha": "dfc5290f7bedcce9ae44a2d1027742d6b84d70cb",
+  "reviewed_run_id": "r-20261203T122823400478-nftr-name-reading-round-two",
+  "reviewer_note": "Read-only figure review. Judged the single rendered PNG named in the dispatch (image-0.png) only; no SVG markup and no other image was opened. The reviewed diff redraws the figure with matplotlib (docs/figures/names-follow-the-rules/name-reading-round-two/plot.py) after an earlier head's hand-built SVG rendered no text at all (prior review at e36e9024). At this head all text renders: pixel profile of the PNG (1399x720, RGBA) shows 8,359 near-black text pixels spanning x=152-1357 and y=14-699, with visible bands for the five arm labels in both panels, both axis titles and both tick rows; nothing is clipped at the canvas edge. Plotted positions were checked against name-reading-round-two.json: the ten point estimates and interval ends agree with the report's area and paired-gain bootstrap_95 arrays. Finding 0 is a non-blocking style miss (no in-figure series identification for the blue row); finding 1 is a non-blocking tick-glyph inconsistency.",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass - text rgb(82,81,78) on white is about 7.8:1, the grey marks rgb(146,146,146) about 3.1:1 and the blue rgb(40,120,165) about 4.9:1; all clear their background.",
+    "data_ink": "pass - each row is a point estimate with a capped 95% interval in flat grey, the composite in flat blue; no gradient, fill or shading competes with the marks.",
+    "decoration": "pass - white background with no gridlines, frames or decorative shading; the one dotted vertical rule at 0.00 in the gain panel is a reference threshold, not decoration.",
+    "label_collision": "pass - the left label column ends at x=419 and the nearest data mark begins around x=520, so no label touches an interval; all dark text lies within the 1399x720 canvas (x=152-1357, y=14-699) and is neither clipped nor overlapping.",
+    "legibility": "pass - readable at a glance: five arm labels are set in the left margin of each panel, both panels carry an axis title ('Detection-curve area [AUC]', 'Paired AUC gain [dAUC]'), and every tick row is numbered (0.85-1.00 above, -0.04 to +0.04 below).",
+    "table_form": "pass - the image is a dot-and-interval forest plot, the natural graphical form for these estimates; it adds zero-crossing and cross-arm position comparison that a table does not show."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T17:24:35.439390+00:00",
+  "total": null
+}
