@@ -1,0 +1,136 @@
+Rules version: 3.4
+
+## NR-1 Identity — a word that changes the number belongs in the name
+A word that changes the number a quantity takes belongs in the name.
+Examples are energy versus number, ions versus neutrals, equivalent
+electrons versus particles, apparent versus thermodynamic temperature,
+and the quantity a rate or time belongs to.
+
+The name `thermal_ion_power_at_inside_flux_surface` omits the kind of
+power specified by its definition.
+
+An incumbent example: `accumulated_tritium_prefill_count` names an
+equivalent-electron count as a tritium count, where the sibling names
+carry `equivalent_electron`; `surface_temperature` names an apparent
+infrared temperature as a thermodynamic one.
+
+A name for one species states whether it counts the ions or the
+neutrals; the form that carries the charge class is recorded in the
+rulings until the grammar accepts it. A bare species means every
+particle of that species, ions and neutrals together, so a name whose
+definition counts all of them keeps the bare species, as
+`accumulated_tritium_prefill_count` does. Every species in a name states
+its class, including each member of a ratio:
+`ratio_of_tritium_density_to_deuterium_density`, defined over ions, is
+`ratio_of_tritium_ion_density_to_deuterium_ion_density`. A pair of
+species, such as `deuterium_tritium_density`, is not one species and is
+left open.
+Good: `accumulated_total_gas_equivalent_electron_count`, `beryllium_ion_density`
+Bad: `accumulated_tritium_prefill_count`, `beryllium_density`, `nitrogen_density_at_divertor_target`, `ethylene_source_rate`, `surface_temperature`, `hydrogen_density_at_limiter`, `spectral_rate_of_spectrometer_channel`, `decay_time_due_to_disruption`
+
+## NR-2 Specification — where and how a quantity is evaluated belongs in the definition
+Where and how a quantity is evaluated belongs in the definition.
+Examples are a location such as the midplane, a reconstruction context,
+a component sub-unit and the species pair of a collisionality. The
+exception is when two catalog names would otherwise read the same; then
+the name carries the least that separates them.
+
+Incumbent examples that conform: `thickness_of_breeder_blanket_layer`
+leaves the midplane to the definition; `normalized_collisionality`
+leaves the species pair to the definition.
+Good: `thickness_of_breeder_blanket_layer`, `normalized_collisionality`, `polarization_angle_at_constraint_position`, `wave_phase_of_wave_beam`
+
+## NR-3 Owner — a locus names its owner unless the term is unique
+A centre, centroid, axis or similar locus names its owner unless the
+term is unique in the catalog.
+
+Incumbent example: `minimum_gas_flow` names a throughput of gas and does
+not state the valve that owns it. `vertical_coordinate_of_current_center`
+conforms because the current centre is unique to the plasma current.
+
+A rating that bounds a throughput names its owner the same way.
+`gas_flow_of_valve` conforms; `minimum_gas_flow` and `maximum_gas_flow`
+do not. A flow that states its cause, as in `gas_flow_due_to_pumping`,
+conforms. A midplane coordinate names the flux surface it belongs to,
+as `radial_coordinate_of_flux_surface_at_outboard_midplane`, because the
+coordinate is defined for every flux surface; without the owner it reads
+as one point, which is a different quantity.
+Good: `vertical_coordinate_of_current_center`, `radial_coordinate_of_current_center`, `gas_flow_of_valve`
+Bad: `minimum_gas_flow`
+
+## NR-4 Parent — a generic parent name names the general quantity
+A generic parent name is right when it names the general quantity its
+children specialise.
+
+Incumbent examples that conform: `coefficient_of_flux_surface` is the
+generic parent of the shape coefficients; `particle_energy` is the
+generic parent of the energy forms.
+Good: `coefficient_of_flux_surface`, `particle_energy`, `vertical_coordinate_of_coordinate_system`, `vertical_coordinate_of_measurement_position`
+
+## NR-5 Settled terms — a term with a settled meaning is used only with that meaning
+A term with a settled meaning is used only with that meaning. Neutron
+flux counts neutrons; parity is not a sign; a coil's radius is not an
+arc's curvature radius.
+
+The head quantity agrees with its unit and the direction stated by its
+definition. A unit of 1 is named as normalized; `pressure_bessel_1` and
+`perturbed_gyrocenter_pressure_bessel_0` omit that distinction. Flux is
+quantity per unit area. A global particle rate is named as a rate, not a
+flux; `neutral_particle_flux_at_wall_due_to_pumping` is a mismatch when
+its definition gives a global rate. A rate is not per area. A loss is
+not a source; `total_particle_source_rate_due_to_neutral_beam_shinethrough`
+names a loss as a source.
+
+Incumbent examples: `back_surface_neutron_flux` names an energy flux in
+W.m^-2 a neutron flux; `toroidal_parity` names the sign of B_phi parity;
+`radius_of_poloidal_field_coil` names one contour arc's curvature radius
+as the coil's radius.
+
+`minor` is reserved for the minor radius. A length that is one side of
+an oblique cross-section is named for that side, not as a minor length:
+`minor_length_of_conductor_cross_section` reads as a minor radius and
+does not say which side it is.
+Bad: `back_surface_neutron_flux`, `minor_length_of_conductor_cross_section`, `toroidal_parity`, `radius_of_poloidal_field_coil`
+
+## NR-6 Transfer — a transfer names both donor and recipient
+A transfer between two populations names both donor and recipient. The
+grammar has no form for this today, so such names go to the grammar work
+rather than to repair.
+
+Incumbent example: `electron_particle_flux_at_wall_due_to_pumping` names
+the recipient surface and the mechanism but not the donating
+population.
+Bad: `electron_particle_flux_at_wall_due_to_pumping`
+
+## NR-7 One name — one quantity has one name
+One quantity has one name. A repair that collides with an existing name
+marks a duplicate. Which name is retired is put to the lead.
+
+Conversely, one name denotes only one quantity. The name `radius` must
+not denote both an aperture radius and an arc's curvature radius.
+
+Incumbent example: `accumulated_total_gas_count` duplicates
+`accumulated_total_gas_equivalent_electron_count`, and
+`accumulated_total_prefill_gas_count` duplicates
+`accumulated_total_prefill_gas_equivalent_electron_count`.
+Good: `accumulated_total_gas_equivalent_electron_count`, `accumulated_total_prefill_gas_equivalent_electron_count`
+Bad: `accumulated_total_gas_count`, `accumulated_total_prefill_gas_count`
+
+## Lead rulings on edge cases
+- 2026-11-30 NR-1 (beryllium_density): Species charge class. A name for one species states whether it counts the ions or the neutrals. `beryllium_density` becomes `beryllium_ion_density`, `nitrogen_density_at_divertor_target` becomes `nitrogen_ion_density_at_divertor_target`, and `toroidal_beryllium_velocity_at_pedestal_top` becomes `toroidal_beryllium_ion_velocity_at_pedestal_top`. The grammar gains the form in the physics-domain vocabulary. A pair of species, as in `deuterium_tritium_density`, is not one species and stays open.
+- 2026-11-30 NR-1 (ratio_of_tritium_density_to_deuterium_density): Species charge class in counts and ratios. A bare species means every particle of that species, ions and neutrals together, so a name whose definition counts all of them keeps the bare species, as `accumulated_tritium_prefill_count` does. Every species in a name states its class, including each member of a ratio: `ratio_of_tritium_density_to_deuterium_density`, defined over ions, becomes `ratio_of_tritium_ion_density_to_deuterium_ion_density`.
+- 2026-11-30 NR-3 (minimum_gas_flow): Gas-flow limits. A valve's flow rating names the valve, as `gas_flow_of_valve` already does: `minimum_gas_flow` becomes `minimum_gas_flow_of_valve`, and likewise the maximum. A flow that states its cause, such as `gas_flow_due_to_pumping`, conforms.
+- 2026-11-30 NR-3 (radial_coordinate_at_inboard_midplane): Midplane coordinates. `radial_coordinate_at_inboard_midplane` and its outboard sibling name the flux surface they belong to, for example `radial_coordinate_of_flux_surface_at_outboard_midplane`, or the nearest spelling the grammar accepts that names the flux surface. Each is defined for every flux surface, as a profile. Without the owner the name reads as one point, like the separatrix's or the plasma boundary's midplane radius, which are different quantities.
+- 2026-11-30 NR-5 (minor_length_of_plasma_filament): Minor length. `minor` is reserved for the minor radius. A `minor_length_of_...` name whose definition is a side of an oblique cross-section, such as `minor_length_of_conductor_cross_section`, is renamed to describe that side. The four live oblique-cross-section names and the retired `minor_length_of_plasma_filament` break this ruling; any other `minor_length` name is re-read under it.
+- 2026-12-02 NR-1 (deuterium_tritium_density): Fuel-mix species class. A deuterium-tritium fuel-mix density states its charge class, and a density defined over the ions is spelled `deuterium_tritium_ion_density`. `deuterium_tritium_density` and `deuterium_tritium_density_at_limiter`, both defined over ions, become `deuterium_tritium_ion_density` and `deuterium_tritium_ion_density_at_limiter`.
+- 2026-12-02 NR-5 (minor_angle_of_pellet_injector): Minor is reserved for the minor radius. `minor_angle_of_pellet_injector` names the half-opening of the pellet injector's cone, which is not a minor-radius quantity, so it is renamed to describe the angle without `minor`.
+- 2026-12-03 NR-6 (co_passing_fast_ion_charge_state_power_density_due_to_collisions): Transfer qualifiers. A population qualifier such as `co_passing` or `counter_passing` describes the population a transfer takes from. In a transfer name it belongs to the donor, and a name that attaches it to the receiving quantity reads as the recipient's property. The name states which population supplies the quantity and which receives it.
+- 2026-12-03 NR-1 (ethylene_source_rate): Rate, flux, source and count. A quantity named as a count where the definition measures a rate or a flux breaks the identity rule, and so does a rate, flux or source that does not say what it carries: the transport or the counted quantity is a word that changes the number and belongs in the name.
+- 2026-12-03 NR-5 (radius_of_poloidal_field_coil): Settled meanings. Curvature names the curvature of a curve or surface, not a radius of curvature; a decay length names the length over which a quantity decays, not a spreading or diffusion parameter; a unit vector names a direction, not a displacement; weight names a mass or a depth. A term used for a different quantity breaks the rule.
+- 2026-12-03 NR-1 (normalized_toroidal_displacement_of_pellet_due_to_e_cross_b_drift): Qualifiers that change the number. A word the definition measures and the name omits breaks the identity rule when it changes the number: photon versus energy radiance, launched versus deposited or absorbed power, a square-root or normalized flux coordinate versus the plain coordinate, a component stated as a bare quantity.
+- 2026-12-03 NR-3 (flux_surface_normal_non_axisymmetric_vacuum_magnetic_field_fourier_coefficient_at_control_surface): Locus ownership. A locus names the surface or object it belongs to, and the right one. A normal to a control surface is not a normal to a flux surface, and a midplane coordinate without its flux surface reads as one point rather than a family, which is a different quantity.
+- 2026-12-03 NR-2 (thickness_of_breeder_blanket_layer): Averaging, integration and evaluation context. A definition that states an averaging, an integration or where and how a quantity is evaluated leaves that to the definition under NR-2. It is not a word the name must carry, so a name whose only difference from its definition is that context conforms.
+- 2026-12-03 NR-4 (coefficient_of_flux_surface): Family parents. A generic parent that leaves its children's specialisation open conforms: it names the general quantity, and each child states its own specialisation.
+- 2026-12-03 NR-7 (radius): One name, one quantity. The inverse also holds: a name denotes only one quantity. The name `radius` must distinguish an aperture radius from an arc's curvature radius rather than naming both.
+- 2026-12-03 NR-5 (pressure_bessel_1): Quantity, unit and direction. A unit of 1 is named as normalized. `pressure_bessel_1` and `perturbed_gyrocenter_pressure_bessel_0` are counterexamples: their unit is 1, but their names omit normalization. Flux is per area. `neutral_particle_flux_at_wall_due_to_pumping` is a counterexample: its definition gives a global rate, so `flux` misnames the quantity. A rate is not per area. A loss is not a source; `total_particle_source_rate_due_to_neutral_beam_shinethrough` is a counterexample because its definition describes a loss.
+- 2026-12-03 NR-1 (thermal_ion_power_at_inside_flux_surface): Kind of power. When the definition names one kind of power, the name says which kind. `thermal_ion_power_at_inside_flux_surface` is a counterexample: its definition names the kind of power, while the standard name says only power.
