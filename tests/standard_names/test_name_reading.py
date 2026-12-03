@@ -535,3 +535,38 @@ class TestTheReadCheckpoint:
 
         build_model_read(rows, ask=ask, checkpoint=path)
         assert called
+
+
+class TestATransientFailure:
+    def test_a_timed_out_call_is_retried_and_the_read_completes(self, monkeypatch):
+        import iter_codex.standard_names.name_reading as reading
+
+        monkeypatch.setattr(reading, "_READ_RETRY_SECONDS", 0.0)
+        rows = [row("plasma_current", description="Total plasma current.", unit="A")]
+        calls: list[int] = []
+
+        def ask(messages):
+            calls.append(1)
+            if len(calls) == 1:
+                raise TimeoutError("Request timed out.")
+            return answer(verdict="conforms"), 0.0
+
+        result = build_model_read(rows, ask=ask)
+        assert result.live_names == 1
+        assert len(calls) == 2
+
+    def test_a_reader_defect_is_not_retried(self):
+        rows = [row("plasma_current", description="Total plasma current.", unit="A")]
+        calls: list[int] = []
+
+        def ask(messages):
+            calls.append(1)
+            raise ValueError("a defect in the reader")
+
+        try:
+            build_model_read(rows, ask=ask)
+        except ValueError:
+            pass
+        else:  # pragma: no cover - the raise above is the expected path
+            raise AssertionError("a reader defect was swallowed")
+        assert len(calls) == 1

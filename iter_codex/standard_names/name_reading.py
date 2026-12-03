@@ -28,6 +28,7 @@ from __future__ import annotations
 import json
 import re
 import threading
+import time
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
@@ -52,6 +53,33 @@ MODEL_SEAT = "sn-name-reading"
 #: One read per name. A name's verdict is a reading of its text, not a sample
 #: of a varying flag rate, so a name is read once.
 MODEL_READS = 1
+
+#: A read that spans thousands of names runs for an hour against a lane other
+#: sessions share, so one request that times out must not end it: the pool
+#: re-raises and the whole population stops. These are the exception names the
+#: local and litellm clients raise for a transient endpoint failure, matched by
+#: name so the module needs neither client to import.
+_TRANSIENT_ERRORS = frozenset(
+    {
+        "APITimeoutError",
+        "APIConnectionError",
+        "ConnectError",
+        "ReadTimeout",
+        "Timeout",
+        "TimeoutError",
+        "RateLimitError",
+        "InternalServerError",
+        "ServiceUnavailableError",
+    }
+)
+_READ_ATTEMPTS = 3
+_READ_RETRY_SECONDS = 10.0
+
+
+def _transient(exc: BaseException) -> bool:
+    """Whether a failed model call is the kind a second attempt can fix."""
+    return type(exc).__name__ in _TRANSIENT_ERRORS
+
 
 _RULE_IDS = frozenset(NAMING_RULES)
 
@@ -796,7 +824,19 @@ def build_model_read(
             return None
         if name in done:
             return done[name]
-        state = read_name_with_model(row, prior, ask=ask, rules_version_value=version)
+        state = None
+        for attempt in range(_READ_ATTEMPTS):
+            try:
+                state = read_name_with_model(
+                    row, prior, ask=ask, rules_version_value=version
+                )
+                break
+            except Exception as exc:  # noqa: BLE001 - re-raised unless transient
+                if attempt + 1 == _READ_ATTEMPTS or not _transient(exc):
+                    raise
+                time.sleep(_READ_RETRY_SECONDS * (2**attempt))
+        if state is None:
+            raise RuntimeError(f"no read for {name}")
         if checkpoint is not None:
             with lock, checkpoint.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(state.to_dict()) + "\n")
