@@ -66,7 +66,8 @@ BOOTSTRAPS = 2000
 
 
 def write_json(path, value):
-    path.write_text(json.dumps(value, indent=1, allow_nan=False) + "\n")
+    options = {"separators": (",", ":")} if path == REPORT else {"indent": 1}
+    path.write_text(json.dumps(value, allow_nan=False, **options) + "\n")
 
 
 def digest(path):
@@ -185,6 +186,13 @@ def select_threshold(labels, probabilities, fixed=None):
 
 def detection_curve(labels, probabilities):
     available = probabilities >= 0
+    available_positive = (labels[available] == 1).sum()
+    available_negative = (labels[available] == 0).sum()
+    if not available_positive:
+        return np.array([0.0, 1.0]), np.array([0.0, 0.0])
+    if not available_negative:
+        maximum = available_positive / (labels == 1).sum()
+        return np.array([0.0, 0.0, 1.0]), np.array([0.0, maximum, maximum])
     x, y, _ = roc_curve(labels[available], probabilities[available])
     x *= (labels[available] == 0).sum() / (labels == 0).sum()
     y *= (labels[available] == 1).sum() / (labels == 1).sum()
@@ -201,7 +209,8 @@ def auc_interval(labels, probabilities, samples):
                 i
                 for i, row in enumerate(samples)
                 if row["seed"] == seed and row["broken"] == label
-            ]
+            ],
+            dtype=int,
         )
         for seed in sorted({r["seed"] for r in samples})
         for label in (0, 1)
