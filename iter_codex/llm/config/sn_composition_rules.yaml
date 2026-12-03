@@ -734,8 +734,10 @@ composition_rules:
       A quantity of one part of an object names that part. A dimension, area,
       resistance or coordinate of one conductor element is not the coil's; a
       coordinate of a line of sight's first point is not the line of sight's;
-      a launching position names what it launches from. Constructed
-      counterexample: `constructed_cross_sectional_area_of_test_coil` has a
+      a launching position names what it launches from. A part can be one
+      element, segment, conductor cross-section, aperture or reference point.
+      Constructed counterexample:
+      `constructed_cross_sectional_area_of_test_coil` has a
       definition measuring one conductor element. The constructed
       `constructed_cross_sectional_area_of_test_coil_element` names that part
       and conforms.
@@ -933,7 +935,6 @@ composition_rules:
       `constructed_co_passing_test_ion_torque_density_due_to_collisions` is a
       counterexample when the definition names a specific counter-passing
       donor: `co_passing` names the recipient but the donor is absent. The
-      constructed
       `constructed_counter_passing_test_ion_torque_density_due_to_collisions`
       conforms when the definition names only collisions with the background
       plasma in general. The grammar has no form for a specific donor, so the
@@ -1203,7 +1204,7 @@ edge_case_rulings:
       constructed
       `constructed_co_passing_test_ion_torque_density_due_to_collisions` is a
       counterexample when its definition identifies one specific donor, which
-      is absent from the `due_to` clause. A constructed recipient-qualified
+      is absent from the `due_to` clause. The constructed
       `constructed_counter_passing_test_ion_torque_density_due_to_collisions`
       conforms when its definition names only collisions with the background
       plasma in general, which needs no donor. The grammar has no form for a
@@ -1215,6 +1216,8 @@ edge_case_rulings:
       Name-reading scope. A name that agrees with its definition conforms even
       if its unit or source descriptions disagree; a unit that contradicts
       the name's own head quantity still breaks NR-5. The constructed
+      `constructed_energy_of_test_vessel` is a counterexample when its
+      definition measures a particle count. The constructed
       `constructed_particle_count_of_test_vessel` conforms for a particle
       count definition even if a source description calls it energy.
 
