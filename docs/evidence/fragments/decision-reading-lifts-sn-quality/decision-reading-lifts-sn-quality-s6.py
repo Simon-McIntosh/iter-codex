@@ -283,6 +283,28 @@ def _ask_one(item: dict[str, Any]) -> tuple[str, dict[str, Any]]:
     return item["id"], verdict
 
 
+def _reads_as_flag(record: dict[str, Any], unit: str) -> bool:
+    """Whether a reader reply says the declared unit misstates the quantity.
+
+    The reply is read whole. It sometimes calls the declared unit correct while
+    naming an expected unit of a different dimension in the same answer; the
+    expected unit is the reader's own statement of the quantity, so it settles
+    the contradiction against the verdict word rather than being ignored.
+    """
+    from iter_codex.standard_names.unit_audit import unit_dimension
+
+    if record.get("unit_is_correct") is False:
+        return True
+    expected = str(record.get("expected_unit") or "")
+    if not expected:
+        return False
+    declared_dimension = unit_dimension(unit or "")
+    expected_dimension = unit_dimension(expected)
+    if declared_dimension is None or expected_dimension is None:
+        return False
+    return declared_dimension != expected_dimension
+
+
 def ask_reader(
     items: list[dict[str, Any]], cache_path: Path
 ) -> tuple[list[bool | None], float, dict[str, Any]]:
@@ -316,7 +338,7 @@ def ask_reader(
         if "error" in record:
             flags.append(None)
         else:
-            flags.append(bool(record.get("unit_is_correct") is False))
+            flags.append(_reads_as_flag(record, item["unit"]))
             spend += float(record.get("cost_usd") or 0.0)
         answers[item["id"]] = record
     return flags, spend, answers
@@ -469,11 +491,28 @@ def census() -> None:
                     if hit
                 ],
                 "deterministic_state": states[index],
+                # The adopted checker is the veto arm: a reader's flag stands
+                # unless the committed record already accepts the declared
+                # unit for that head quantity.
+                "adopted": deterministic or (read and states[index] != "accept"),
+                # A deterministic flag alone rests on reading the head word
+                # as the quantity, which a homonym defeats: an effective
+                # charge is a dimensionless ratio, not a charge. Those entries
+                # are listed but need a hand check; reader corroboration is
+                # what separates the two.
+                "needs_review": deterministic and not read,
             }
         )
+    adopted = [entry for entry in flagged if entry["adopted"]]
     census_record = {
         "checked": len(items),
         "flagged": len(flagged),
+        "adopted_defects": len(adopted),
+        "overruled_reader_flags": len(flagged) - len(adopted),
+        "corroborated_by_both": sum(
+            1 for entry in adopted if len(entry["flagged_by"]) == 2
+        ),
+        "needs_review": sum(1 for entry in adopted if entry["needs_review"]),
         "flagged_by": {
             "head_dimension": sum(state == "flag" for state in states),
             "decision_reader": sum(1 for flag in reader if flag),
@@ -484,13 +523,19 @@ def census() -> None:
             ),
         },
         "unjudged_by_head_dimension": sum(state == "unknown" for state in states),
+        "reader_errors": sum(
+            1 for item in items if "error" in answers.get(item["id"], {})
+        ),
         "spend_usd": spend,
+        "reader_error_ids": [
+            item["id"] for item in items if "error" in answers.get(item["id"], {})
+        ],
         "defects": flagged,
     }
     census_path().write_text(json.dumps(census_record, indent=1) + "\n")
     print(
-        f"checked {len(items)} names; {len(flagged)} flagged "
-        f"({census_record['flagged_by']})"
+        f"checked {len(items)} names; {len(flagged)} candidates, "
+        f"{len(adopted)} adopted ({census_record['flagged_by']})"
     )
 
 
@@ -541,17 +586,29 @@ def negative_control() -> None:
         )
     swaps = swaps[:150]
     reader, spend, answers = ask_reader(swaps, reader_cache_path("swaps"))
-    misses = [swap for swap, flag in zip(swaps, reader, strict=True) if not flag]
-    hit = len(swaps) - len(misses)
     from iter_codex.standard_names.benchmark import wilson_interval
+    from iter_codex.standard_names.unit_head_dimension import judgement
 
+    states = [judgement(swap["id"], swap["unit"]) for swap in swaps]
+    adopted = [
+        state == "flag" or (bool(flag) and state != "accept")
+        for state, flag in zip(states, reader, strict=True)
+    ]
+    misses = [swap for swap, flag in zip(swaps, adopted, strict=True) if not flag]
+    hit = len(swaps) - len(misses)
+    reader_hit = sum(1 for flag in reader if flag)
     lower, upper = wilson_interval(hit, len(swaps))
     record = {
         "swapped_pairs": len(swaps),
+        "adopted_checker": "reader_settled_veto",
         "flagged": hit,
         "recall": hit / len(swaps) if swaps else None,
         "wilson_95": [float(lower), float(upper)],
         "meets_five_percent_bar": hit / len(swaps) >= 0.95 if swaps else False,
+        "reader_only": {
+            "flagged": reader_hit,
+            "recall": reader_hit / len(swaps) if swaps else None,
+        },
         "spend_usd": spend,
         "misses": [
             {
@@ -559,18 +616,22 @@ def negative_control() -> None:
                 "declared_unit": swap["unit"],
                 "own_unit": swap["own_unit"],
                 "unit_taken_from": swap["unit_taken_from"],
+                "deterministic_state": states[index],
                 "reader": answers[swap["id"]],
             }
-            for swap in misses
+            for index, swap in enumerate(swaps)
+            if not adopted[index]
         ],
     }
     swap_path().write_text(json.dumps(record, indent=1) + "\n")
     lines = [
         "unit-swap negative control",
+        f"adopted checker: {record['adopted_checker']}",
         f"swapped pairs: {record['swapped_pairs']}",
         f"flagged: {hit}",
         f"recall: {record['recall']:.4f} (wilson 95% {lower:.3f} {upper:.3f})",
         f"bar: recall >= 0.95 -> {record['meets_five_percent_bar']}",
+        f"reader alone: {reader_hit}/{len(swaps)}",
         "",
         "misses:",
     ]
@@ -579,7 +640,10 @@ def negative_control() -> None:
             f"  {miss['id']} | declared {miss['declared_unit']} | own {miss['own_unit']}"
         )
     swap_log_path().write_text("\n".join(lines) + "\n")
-    print(f"negative control: {hit}/{len(swaps)} flagged")
+    print(
+        f"negative control: {hit}/{len(swaps)} flagged by the adopted checker "
+        f"({reader_hit} by the reader alone)"
+    )
 
 
 def main() -> None:
