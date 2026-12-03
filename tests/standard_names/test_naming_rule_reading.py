@@ -287,6 +287,75 @@ def test_report_check_rejects_stale_rules_in_the_submitted_question(
     assert "rules_version" in tools["check"](report)
 
 
+def _factor_report_tools():
+    import runpy
+
+    return runpy.run_path(
+        str(
+            REPO_ROOT
+            / "docs/evidence/fragments/names-follow-the-rules/name-reading-round-three.py"
+        )
+    )
+
+
+def _factor_report():
+    path = os.environ.get(
+        "NAME_READING_FACTOR_REPORT",
+        str(
+            REPO_ROOT
+            / "docs/evidence/fragments/names-follow-the-rules/name-reading-round-three.json"
+        ),
+    )
+    return json.loads(Path(path).read_text())
+
+
+def test_submitted_factor_report_passes_checks() -> None:
+    tools = _factor_report_tools()
+    assert tools["check"](_factor_report()) == []
+
+
+def test_quotation_guard_refuses_a_scored_name_in_the_new_rules() -> None:
+    tools = _factor_report_tools()
+    report = _factor_report()
+    assert tools["check"](report) == []
+    planted = tools["plant"](report)
+    failures = tools["check"](planted)
+    assert len(failures) == 2
+    assert all(f.startswith("scored_or_holdout_name_quotation:") for f in failures)
+    assert all(report["samples"][0]["name"] in f for f in failures)
+
+
+def test_label_cell_keeps_probabilities_and_changes_only_adjudicated_labels() -> None:
+    report = _factor_report()
+    changed = {
+        before["name"]
+        for before, after in zip(
+            report["samples"], report["corrected_samples"], strict=True
+        )
+        if before["broken"] != after["broken"]
+    }
+    assert changed == {row["name"] for row in report["corrections"]}
+    assert len(changed) == 11
+    for arm in report["models"].values():
+        assert (
+            arm["cells"]["original"]["probabilities"]
+            == arm["cells"]["corrected"]["probabilities"]
+        )
+
+
+def test_quotation_guard_also_refuses_a_holdout_name() -> None:
+    tools = _factor_report_tools()
+    report = _factor_report()
+    holdout = json.loads(tools["HOLDOUT_PATH"].read_text())
+    cell = report["rule_sets"]["dequoted"]
+    extra = f"\nExample: `{holdout[0]['name']}`."
+    cell["rules_text"] += extra
+    cell["question"]["breaks"]["instructions"] += extra
+    failures = tools["check"](report)
+    assert len(failures) == 2
+    assert all(f.startswith("scored_or_holdout_name_quotation:") for f in failures)
+
+
 def test_the_controls_are_met() -> None:
     """At least 16 of 17 real defects flagged, none of 13 not-defects."""
     data = json.loads(FAILURES.read_text(encoding="utf-8"))
