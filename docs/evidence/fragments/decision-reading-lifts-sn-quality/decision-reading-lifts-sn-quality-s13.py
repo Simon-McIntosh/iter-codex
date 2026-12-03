@@ -82,6 +82,7 @@ SECOND_READER_SALT = "decision-reading-lifts-sn-quality-s13-second-reader"
 READER_ARM = "liquid/d1.3-ultra"
 SECOND_READER_MODEL = "openrouter/openai/gpt-6.1-sol"
 BASELINE_ARM = "current documentation acceptance"
+BASELINE_MODEL = "typesafe/jev-1.14"
 SERVICE = "standard-names"
 
 KINDS = (
@@ -546,7 +547,26 @@ def baseline_item(row: dict[str, Any]) -> dict[str, Any]:
 
 
 async def baseline_decision(row: dict[str, Any]) -> dict[str, Any]:
-    """Replay the current documentation acceptance for one entry."""
+    """Replay the current documentation acceptance for one entry.
+
+    A completed replay is cached by document state, so an interrupted replay
+    resumes instead of paying for every document again.
+    """
+    state = _reader_state(row)
+    cached = RECEIPTS.get(BASELINE_MODEL, state)
+    if cached is not None:
+        return cached["answers"]
+    result = await _baseline_decide(row)
+    if result.get("accepted") is not None:
+        RECEIPTS.save(
+            BASELINE_MODEL,
+            state,
+            {"answers": result, "usd": result.get("cost", 0.0)},
+        )
+    return result
+
+
+async def _baseline_decide(row: dict[str, Any]) -> dict[str, Any]:
     from iter_codex.standard_names.review import jev_review
     from iter_codex.standard_names.review.cascade import route_docs
 
@@ -564,7 +584,7 @@ async def baseline_decision(row: dict[str, Any]) -> dict[str, Any]:
             batch, spent = await jev_review.decide_batch(
                 [state],
                 questions,
-                model="typesafe/jev-1.14",
+                model=BASELINE_MODEL,
                 service=jev_review.SERVICE,
             )
             cost += spent or 0.0
