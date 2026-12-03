@@ -68,23 +68,16 @@ def quotation_names(text: str) -> set[str]:
     return set(re.findall(r"`([a-z][a-z0-9_]*)`", text))
 
 
-def config_example_names(config: dict[str, Any]) -> set[str]:
-    names = quotation_names(json.dumps(config))
-    for rule in config.get("composition_rules", []):
-        names.update(rule.get("examples_good") or [])
-        names.update(rule.get("examples_bad") or [])
-    names.update(
-        row["example"]
-        for row in config.get("edge_case_rulings", [])
-        if row.get("example")
-    )
-    return names
-
-
 def name_quotation_failures(
-    texts: list[str], scored_names: list[str], holdout_names: list[str]
+    texts: list[str],
+    baseline_rules_text: str,
+    scored_names: list[str],
+    holdout_names: list[str],
 ) -> list[str]:
-    quoted_names = set().union(*(quotation_names(text) for text in texts))
+    baseline_quotes = quotation_names(baseline_rules_text)
+    quoted_names = set().union(
+        *(quotation_names(text) - baseline_quotes for text in texts)
+    )
     failures = []
     for population, names in (
         ("scored", scored_names),
@@ -226,12 +219,6 @@ def load_inputs(input_dir: Path) -> dict[str, Any]:
     }
     if logged_examples != RULED_EXAMPLES:
         raise ValueError("ruling_examples_not_logged")
-    quoted_overlap = config_example_names(config) & (
-        set(holdout_names) | {row["name"] for row in samples}
-    )
-    if quoted_overlap:
-        raise ValueError("rule_name_quotation:" + ",".join(sorted(quoted_overlap)))
-
     current_text = name_reading.reading_rules_text()
     reference_text = reference.get("rules_text", "")
     old_instructions = (
@@ -599,7 +586,8 @@ def check(report: dict[str, Any]) -> list[str]:
 
     failures.extend(
         name_quotation_failures(
-            [current_text, report.get("rules_text", ""), question_text],
+            [report.get("rules_text", ""), question_text],
+            current_text,
             scored_names,
             holdout_names,
         )

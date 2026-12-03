@@ -325,14 +325,14 @@ def test_report_carries_the_corrected_population_and_paired_probabilities() -> N
 def test_quotation_guard_refuses_a_scored_name_in_the_new_rules() -> None:
     checker = _round_four_tools()["name_quotation_failures"]
     name = "constructed_scored_test_fixture"
-    failures = checker([f"`{name}`"], [name], [])
+    failures = checker([f"`{name}`"], "", [name], [])
     assert failures == [f"name_quotation:scored:{name}"]
 
 
 def test_quotation_guard_also_refuses_a_holdout_name() -> None:
     checker = _round_four_tools()["name_quotation_failures"]
     name = "constructed_holdout_test_fixture"
-    failures = checker([f"`{name}`"], [], [name])
+    failures = checker([f"`{name}`"], "", [], [name])
     assert failures == [f"name_quotation:holdout:{name}"]
 
 
