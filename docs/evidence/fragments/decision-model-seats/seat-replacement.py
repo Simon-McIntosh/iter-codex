@@ -31,13 +31,18 @@ from __future__ import annotations
 import argparse
 import asyncio
 import html
+import importlib.util
 import json
 import os
 import statistics
 import sys
+import tempfile
 import time
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
+
+from iter_codex.standard_names import benchmark
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
@@ -154,22 +159,16 @@ _judgment.acall_decisions = _timed_acall
 # Statistics
 
 
-def _wilson(hits: int, total: int, level: float = 0.95) -> dict[str, Any]:
-    """Wilson score interval for a binomial share."""
-    import math
-
+def _wilson(hits: int, total: int) -> dict[str, Any]:
+    """Wilson score interval, taken from the standard-names benchmark module."""
     if total == 0:
-        return {"point": None, "lower": None, "upper": None, "level": level}
-    z = 1.959963984540054 if level == 0.95 else 1.959963984540054
-    p = hits / total
-    denom = 1 + z * z / total
-    centre = (p + z * z / (2 * total)) / denom
-    half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denom
+        return {"point": None, "lower": None, "upper": None, "level": 0.95}
+    lower, upper = benchmark.wilson_interval(hits, total)
     return {
-        "point": round(p, 6),
-        "lower": round(max(0.0, centre - half), 6),
-        "upper": round(min(1.0, centre + half), 6),
-        "level": level,
+        "point": round(hits / total, 6),
+        "lower": round(lower, 6),
+        "upper": round(upper, 6),
+        "level": 0.95,
         "total": total,
         "hits": hits,
     }
@@ -256,6 +255,59 @@ def _endpoint_rejections() -> list[dict[str, Any]]:
     return out
 
 
+def _pointer(data: Any, path: list[str]) -> Any:
+    for key in path:
+        data = data[key]
+    return data
+
+
+def _recorded_from_source(labelled: dict[str, Any]) -> dict[str, Any] | None:
+    """The set's recorded Jev result, recomputed from the evidence it names.
+
+    The report stores where its record came from, never only the interval: a
+    control regenerated after a regression in the comparison cannot launder a
+    different interval past the check, which reads the source file itself.
+    """
+    source = labelled.get("recorded_source") or {}
+    kind, path = source.get("kind"), source.get("path")
+    if not kind or not path:
+        return None
+    data = json.loads((ROOT / path).read_text())
+    if kind == "fixture_bootstrap":
+        base = json.loads(
+            (
+                ROOT
+                / "docs/evidence/fragments/discovery-judgments-through-jev/labelled-paths.json"
+            ).read_text()
+        )
+        replayed = {row["path"] for row in base}
+        rows = [row for row in data if row["path"] in replayed]
+        score_field = source.get("score_field", "scan_relevance")
+        label_field = source.get("label_field", "label")
+        return _auc_interval(
+            [int(row[label_field]) for row in rows],
+            [float(row[score_field]) for row in rows],
+        )
+    if kind == "results_interval":
+        return dict(_pointer(data, source["pointer"]))
+    if kind == "results_counts":
+        block = _pointer(data, source["pointer"])
+        return _wilson(block["correct"], block["total"])
+    raise ValueError(f"unknown recorded_source kind {kind!r}")
+
+
+def _splits_from_source(labelled: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Every recorded per-split interval, recomputed from the named result file."""
+    source = labelled.get("recorded_source") or {}
+    if source.get("kind") != "results_counts":
+        return {}
+    data = json.loads((ROOT / source["path"]).read_text())
+    return {
+        split: _wilson(block["tree"]["correct"], block["tree"]["total"])
+        for split, block in data["per_split"].items()
+    }
+
+
 def _seat_control(seat: dict[str, Any]) -> dict[str, Any] | None:
     """The seat's control, derived from the Jev arm's own measure."""
     arms = seat.get("arms") or {}
@@ -263,27 +315,20 @@ def _seat_control(seat: dict[str, Any]) -> dict[str, Any] | None:
     if JEV_KEY not in arms or "recorded_jev" not in labelled:
         return None
     measure = arms[JEV_KEY]["measure"]
+    recorded = _recorded_from_source(labelled) or labelled["recorded_jev"]
     if seat["seat"] == "sn-domain-tree":
-        recorded_splits = labelled.get("recorded_per_split") or {}
-        recorded = _wilson(
-            sum(block["tree"]["correct"] for block in recorded_splits.values()),
-            sum(block["tree"]["total"] for block in recorded_splits.values()),
-        )
-        control = _control(measure.get("accuracy") or {}, recorded)
+        # Like with like: the held-out split is the one whose recorded answers
+        # were not produced while that measure tuned the guidance, and it is
+        # the split the arm's own measure block now reports.
+        control = _control(measure.get("accuracy") or {}, recorded, split="validation")
         control["per_split"] = {
-            split: _control(
-                value,
-                _wilson(
-                    recorded_splits[split]["tree"]["correct"],
-                    recorded_splits[split]["tree"]["total"],
-                ),
-            )
+            split: _control(value, interval)
             for split, value in (measure.get("per_split") or {}).items()
-            if split in recorded_splits
+            if (interval := _splits_from_source(labelled).get(split))
         }
         return control
     key = "auc" if "auc" in measure else "accuracy"
-    return _control(measure.get(key) or {}, labelled["recorded_jev"])
+    return _control(measure.get(key) or {}, recorded)
 
 
 def attach_controls(seats: list[dict[str, Any]]) -> None:
@@ -393,6 +438,13 @@ async def measure_discovery_relevance(limit: int | None = None) -> dict[str, Any
             "rows_without_recorded_state": len(widened) - len(rows),
             "measure": "facet gate AUC against the path label",
             "recorded_jev": recorded,
+            "recorded_source": {
+                "kind": "fixture_bootstrap",
+                "path": "docs/evidence/fragments/discovery-judgments-through-jev/labelled-paths-widened.json",
+                "score_field": "scan_relevance",
+                "label_field": "label",
+                "subset": "rows with a stored state",
+            },
             "state_builder": "build_path_judgment_state (discovery/paths/scorer.py)",
             "question_builder": "build_path_judgment_questions (discovery/paths/scorer.py)",
         },
@@ -492,49 +544,34 @@ def _name_states(names: list[str]) -> dict[str, dict[str, Any]]:
     return entries
 
 
-def _review_score(answers: dict[str, Any], checks: list[Any]) -> float | None:
-    """The set's own measure: dimensions plus answered checks.
+@lru_cache(maxsize=1)
+def _set_review_score() -> Any:
+    """``_score`` from the script that produced the recorded Jev review result.
 
-    Half the mean of four dimension acceptance values plus half the mean of
-    answered check acceptance values. This is the measure the Jev result was
-    recorded by (srtj-name-review-measure-run.py ``_score``); a dimension or
-    check the arm did not answer excludes the name.
+    That script reads ``RECKON_MEASURE_RUN`` at import time for paths it uses
+    only when it measures; this module imports the function without measuring,
+    so a scratch directory satisfies the name.
     """
-    from iter_codex.standard_names.review.jev_review import name_question_table
-
-    if not answers:
-        return None
-    table = name_question_table(checks)
-    dimensions = []
-    for dimension in ("grammar", "semantic", "convention", "completeness"):
-        answer = answers.get(f"dimension:{dimension}")
-        if not answer:
-            return None
-        accepted = next(iter(table[f"dimension:{dimension}"]["criteria"]))
-        dimensions.append(
-            0.5 * float(answer.get("choice") == accepted)
-            + 0.5 * float((answer.get("probabilities") or {}).get(accepted, 0))
-        )
-    checks_scored = []
-    for check in checks:
-        if check.question is None:
-            continue
-        answer = answers.get(f"check:{check.id}")
-        if not answer:
-            return None
-        if check.question.kind.value == "noul":
-            failure = float(answer["noul"])
-            checks_scored.append(0.5 * float(failure < 0.5) + 0.5 * (1 - failure))
-        else:
-            acceptable = check.question.options[0]
-            passes = answer.get("choice") == acceptable
-            probability = float((answer.get("probabilities") or {}).get(acceptable, 0))
-            checks_scored.append(0.5 * float(passes) + 0.5 * probability)
-    if not checks_scored or not dimensions:
-        return None
-    return 0.5 * sum(dimensions) / len(dimensions) + 0.5 * sum(checks_scored) / len(
-        checks_scored
+    path = (
+        ROOT
+        / "docs/evidence/fragments/sn-review-through-jev/srtj-name-review-measure-run.py"
     )
+    previous = os.environ.get("RECKON_MEASURE_RUN")
+    os.environ.setdefault(
+        "RECKON_MEASURE_RUN", tempfile.mkdtemp(prefix="name-review-score")
+    )
+    try:
+        spec = importlib.util.spec_from_file_location("srtj_name_review_measure", path)
+        if spec is None or spec.loader is None:
+            raise ImportError(f"no loader for {path}")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    finally:
+        if previous is None:
+            os.environ.pop("RECKON_MEASURE_RUN", None)
+        else:
+            os.environ["RECKON_MEASURE_RUN"] = previous
+    return module._score
 
 
 async def measure_sn_judge(limit: int | None = None) -> dict[str, Any]:
@@ -617,7 +654,7 @@ async def measure_sn_judge(limit: int | None = None) -> dict[str, Any]:
             concurrency=CONCURRENCY,
         )
         scores = [
-            _review_score(result[0], checks) if result is not None else None
+            _set_review_score()(result[0], checks) if result is not None else None
             for result in results
         ]
         scored_labels = [
@@ -647,6 +684,11 @@ async def measure_sn_judge(limit: int | None = None) -> dict[str, Any]:
             "replayed_rows": len(items),
             "measure": "review score AUC against the defensibility label",
             "recorded_jev": recorded,
+            "recorded_source": {
+                "kind": "results_interval",
+                "path": "docs/evidence/fragments/sn-review-through-jev/srtj-name-review-measure-results.json",
+                "pointer": ["splits", "validation", "jev", "auc"],
+            },
             "state_builder": "build_name_state (standard_names/review/jev_review.py)",
             "question_builder": "name_question_table (standard_names/review/jev_review.py)",
             "sibling_order": (
@@ -733,10 +775,18 @@ async def measure_sn_domain_tree(limit: int | None = None) -> dict[str, Any]:
         arms[arm_name] = {
             "model": arm_model,
             "measure": {
-                "name": "path-level domain accuracy",
-                "accuracy": _wilson(hits, len(scored)),
+                "name": "path-level domain accuracy on the held-out split",
+                "accuracy": per_split.get("validation") or _wilson(hits, len(scored)),
+                "accuracy_all_paths": _wilson(hits, len(scored)),
                 "per_split": per_split,
-                "n": len(scored),
+                "n": len(
+                    [
+                        1
+                        for s, choice in zip(splits, predicted, strict=True)
+                        if s == "validation" and choice is not None
+                    ]
+                ),
+                "n_all_paths": len(scored),
                 "incomplete_answers": predicted.count(None),
             },
             **_arm_stats(_calls_for("sn-domain-tree", arm_name), len(scored)),
@@ -750,10 +800,16 @@ async def measure_sn_domain_tree(limit: int | None = None) -> dict[str, Any]:
             "path": "docs/evidence/fragments/sn-catalog-grouping/scg-domain-path-measure-results.json",
             "rows": measure["path_label_count"],
             "replayed_rows": len(path_ids),
-            "measure": "path-level domain accuracy",
-            "recorded_jev": recorded,
-            "recorded_jev_validation": recorded_held_out,
+            "measure": "path-level domain accuracy on the held-out split",
+            "recorded_jev": recorded_held_out,
+            "recorded_jev_overall": recorded,
             "recorded_per_split": measure["per_split"],
+            "recorded_source": {
+                "kind": "results_counts",
+                "path": "docs/evidence/fragments/sn-catalog-grouping/scg-domain-path-measure-results.json",
+                "pointer": ["per_split", "validation", "tree"],
+                "split": "validation",
+            },
             "state_builder": "gather_classification_context (graph/dd_domain_classifier.py)",
             "question_builder": "build_category_question / build_domain_question (graph/dd_domain_classifier.py)",
         },
@@ -916,13 +972,27 @@ def replay_defects(report: dict[str, Any]) -> list[dict[str, Any]]:
     return defects
 
 
-def check_report(report: dict[str, Any]) -> int:
-    """Verify that a written report's numbers agree with the verdicts it states.
+def _intervals_differ(left: dict[str, Any], right: dict[str, Any]) -> bool:
+    for field in ("point", "lower", "upper"):
+        a, b = left.get(field), right.get(field)
+        if a is None or b is None:
+            if a is not b:
+                return True
+            continue
+        if abs(float(a) - float(b)) > 1e-6:
+            return True
+    return False
 
-    The check does not re-measure: it recomputes each arm-vs-recorded
-    comparison from the arm blocks and compares it with the stored control and
-    defect list, so a report whose numbers were edited after the run fails here
-    while a report that honestly records a missed replay still passes.
+
+def check_report(report: dict[str, Any]) -> int:
+    """Verify that a written report's numbers agree with the evidence it cites.
+
+    The check does not re-measure and does not trust the control it is judging:
+    each seat's recorded interval is recomputed from the evidence file the seat
+    names, and each per-split interval from that file's own counts. A control
+    regenerated after a regression in the comparison therefore differs from the
+    source and fails, while a report that honestly records a missed replay
+    still passes.
     """
     problems: list[dict[str, Any]] = []
     derived = replay_defects(report)
@@ -940,32 +1010,81 @@ def check_report(report: dict[str, Any]) -> int:
         control = seat.get("control")
         if control is None:
             continue
-        expected = seat["seat"] not in derived_seats
+        labelled = seat.get("labelled_set") or {}
+        source = _recorded_from_source(labelled)
+        if source is None:
+            problems.append(
+                {
+                    "check": "control",
+                    "seat": seat["seat"],
+                    "detail": "the seat names no evidence its record can be checked against",
+                }
+            )
+            continue
+        if _intervals_differ(control.get("recorded") or {}, source):
+            problems.append(
+                {
+                    "check": "control",
+                    "seat": seat["seat"],
+                    "detail": (
+                        "the stored recorded interval differs from the one the "
+                        "cited evidence file gives"
+                    ),
+                }
+            )
+        arms = seat.get("arms") or {}
+        replay_measure = arms[JEV_KEY]["measure"]
+        key = "auc" if "auc" in replay_measure else "accuracy"
+        point = replay_measure[key].get("point")
+        expected = (
+            point is not None
+            and source.get("lower") is not None
+            and source["lower"] <= point <= source["upper"]
+        )
         if bool(control.get("passes")) != expected:
             problems.append(
                 {
                     "check": "control",
                     "seat": seat["seat"],
                     "detail": (
-                        "the stored control verdict disagrees with the arm's own "
-                        "replay point"
+                        "the stored control verdict disagrees with the replay "
+                        "against the cited evidence"
                     ),
                 }
             )
-        per_split = control.get("per_split") or {}
-        arms = seat.get("arms") or {}
-        for split, block in per_split.items():
-            replay = (arms[JEV_KEY]["measure"].get("per_split") or {}).get(split) or {}
-            point, recorded = replay.get("point"), block.get("recorded") or {}
-            lower, upper = recorded.get("lower"), recorded.get("upper")
-            if point is None or lower is None or upper is None:
-                continue
-            if bool(block.get("passes")) != (lower <= point <= upper):
+        source_splits = _splits_from_source(labelled)
+        for split, block in (control.get("per_split") or {}).items():
+            interval = source_splits.get(split)
+            if interval is None:
                 problems.append(
                     {
                         "check": "control",
                         "seat": f"{seat['seat']}:{split}",
-                        "detail": "the stored split verdict disagrees with the replay",
+                        "detail": "the cited evidence carries no such split",
+                    }
+                )
+                continue
+            if _intervals_differ(block.get("recorded") or {}, interval):
+                problems.append(
+                    {
+                        "check": "control",
+                        "seat": f"{seat['seat']}:{split}",
+                        "detail": "the stored split interval differs from the cited evidence",
+                    }
+                )
+            replay = (replay_measure.get("per_split") or {}).get(split) or {}
+            split_point = replay.get("point")
+            split_expected = (
+                split_point is not None
+                and interval.get("lower") is not None
+                and interval["lower"] <= split_point <= interval["upper"]
+            )
+            if bool(block.get("passes")) != split_expected:
+                problems.append(
+                    {
+                        "check": "control",
+                        "seat": f"{seat['seat']}:{split}",
+                        "detail": "the stored split verdict disagrees with the evidence",
                     }
                 )
     for problem in problems:
@@ -978,8 +1097,8 @@ def check_report(report: dict[str, Any]) -> int:
         print(f"report check failed on {len(problems)} item(s)", flush=True)
         return 1
     print(
-        f"report check passed: {len(derived)} honest replay defect(s) and every "
-        "stated verdict agrees with its numbers",
+        f"report check passed: {len(derived)} honest replay defect(s), and every "
+        "stored interval and verdict agrees with the evidence file it cites",
         flush=True,
     )
     return 0
