@@ -883,27 +883,29 @@ def render_figure(record: dict[str, Any], path: Path) -> None:
     figure, (left, right) = plt.subplots(
         1, 2, figsize=(14, 7.2), gridspec_kw={"width_ratios": [1.05, 1]}
     )
-    for (name, arm), colour, offset in zip(
-        record["arms"].items(), (REFERENCE, SUBJECT), (8, -16), strict=False
+    for (name, arm), colour in zip(
+        record["arms"].items(), (REFERENCE, SUBJECT), strict=False
     ):
         rates = _rates_at(record, name)
         if rates is None or rates["false_alarm"]["rate"] is None:
             continue
         false_alarm = rates["false_alarm"]["rate"]
         recall = rates["recall"]["rate"]
-        left.plot([false_alarm], [recall], "o", color=colour, markersize=9, zorder=3)
-        left.annotate(
-            f"{arm['arm']}\narea {arm['area']['value']:.2f}",
-            (false_alarm, recall),
-            textcoords="offset points",
-            xytext=(10, offset),
+        left.plot(
+            [false_alarm],
+            [recall],
+            "o",
             color=colour,
-            fontsize=11,
+            markersize=9,
+            zorder=3,
+            label=f"{name}, area {arm['area']['value']:.2f}",
         )
     left.set_xlabel("false-alarm rate")
     left.set_ylabel("recall")
     left.set_xlim(-0.03, 0.55)
     left.set_ylim(0.0, 1.02)
+    left.set_xticks(np.arange(0.0, 0.51, 0.1))
+    left.set_yticks(np.arange(0.0, 1.01, 0.2))
 
     kinds = list(record["reader"]["recall_by_labelled_kind"])
     values = [
@@ -921,16 +923,19 @@ def render_figure(record: dict[str, Any], path: Path) -> None:
         zorder=3,
     )
     right.set_yticks(positions, [kind.replace("_", " ") for kind in kinds])
-    right.set_xlim(0.0, 1.05)
+    right.set_xlim(0.0, 1.35)
+    right.set_xticks(np.arange(0.0, 1.01, 0.2))
     right.set_xlabel("reader recall on labelled defective documents")
     for bar, value, count in zip(bars, values, counts, strict=True):
         right.text(
-            min((value or 0.0) + 0.02, 1.0),
+            (value or 0.0) + 0.03,
             bar.get_y() + bar.get_height() / 2,
             f"{value:.2f} (n={count})" if value is not None else f"n/a (n={count})",
             va="center",
             fontsize=11,
         )
+    figure.legend(loc="upper center", ncol=2, frameon=False)
+    figure.subplots_adjust(top=0.86)
     save_figure(figure, path)
 
 
