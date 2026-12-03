@@ -1,0 +1,74 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 3,
+  "call_sites": [
+    "iter_codex/standard_names/loop.py:2962",
+    "iter_codex/standard_names/graph_store/graph_doc_links.py:433",
+    "iter_codex/standard_names/graph_store/__init__.py:262"
+  ],
+  "completed_at": "2026-12-03T19:19:01.971Z",
+  "dispatched_at": "2026-12-03T19:12:43Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8-description-labels.json",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: only 40 description-field texts are blind-labelled, so the per-field description recall/precision (record description 0.892/0.767) rests on 40 texts while the done_when asks for at least 100 descriptions; the combined 140 figure includes 100 documentation-field texts that are not descriptions."
+    },
+    {
+      "file": "iter_codex/standard_names/doc_links.py",
+      "line": "118",
+      "severity": "non-blocking",
+      "text": "non-blocking: 14 of the 16 changed paths, including this new production function and both test files, lie outside the three declared write paths and the manifest's outside_scope explains only the fragment outputs, so the fence as recorded and the work as delivered describe different scopes."
+    },
+    {
+      "file": "iter_codex/standard_names/graph_store/graph_doc_links.py",
+      "line": "436",
+      "severity": "non-blocking",
+      "text": "non-blocking: resolve_doc_links runs _LIVE_TARGETS_QUERY a second time to build valid_targets after find_dangling_doc_links already queried it at line 380, doubling a whole-catalog read on every maintenance pass."
+    },
+    {
+      "file": "iter_codex/standard_names/graph_store/__init__.py",
+      "line": "329",
+      "severity": "non-blocking",
+      "text": "non-blocking: the new public find_name_mentions and NameMention are importable from doc_links but are not registered in _OWNERS_BY_MODULE beside find_name_references, so the services facade cannot reach the new capability and the two siblings are wired differently."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 3 production call site(s)",
+    "diff": "Nine commits add the prose-mention matcher, extract find_dangling_doc_links shared with resolve_doc_links, add focused tests, and regenerate evidence; no unrelated production change.",
+    "done_when": "The done_when asks for every name: link resolved, a per-domain count, the reader scored on at least 100 descriptions, and a planted-mention/planted-dangling control; the measure log ends 'measure: 140 texts scored, 0 failed, negative control PASS' with per-domain splits, but only 40 scored texts are description-field texts.",
+    "goal": "The node goal is that descriptions link the names they mention and every link resolves; doc_links.py:118 adds find_name_mentions and graph_doc_links.py:349 adds find_dangling_doc_links, and the record reports 36 dangling occurrences over 25 retired targets plus per-field reader recall and precision.",
+    "manifest": "Status complete; records the gate command and its 16-passed log; its three prior blocking findings are repaired on the current record and landing line.",
+    "write_paths": "The run declares three write paths but the diff touches 17 paths including production source and tests that outside_scope does not name."
+  },
+  "justifications": {
+    "durability": "test_doc_links.py:59 and test_dangling_doc_links.py:53 assert independent expectations, and the red log shows three mention tests failing when find_name_mentions is stubbed to return nothing.",
+    "evidence": "the measure log ends 'measure: 140 texts scored, 0 failed, negative control PASS', but the description-field labelled stratum is 40 texts (description-labels.json:1), below the plan's >=100-descriptions floor.",
+    "fit": "the frozen dataclasses and private query constants at graph_doc_links.py:331 follow the module idiom, though find_name_mentions is not registered beside find_name_references in graph_store/__init__.py:329.",
+    "goal_fidelity": "graph_doc_links.py:433 now shares find_dangling_doc_links with resolve_doc_links and doc_links.py:118 measures unlinked prose mentions, which is the node goal delivered.",
+    "reuse": "find_dangling_doc_links extracts the resolver's own predicate at graph_doc_links.py:380 shared with resolve_doc_links and find_name_mentions reuses _masked_spans; no prior prose-mention capability was found.",
+    "scope_discipline": "14 of the 16 changed paths, including doc_links.py:118 and both test files, lie outside the three declared write paths and the manifest's outside_scope does not name them."
+  },
+  "model": "deepseek-v4.1-flash",
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node goal is that descriptions link the names they mention and every link resolves; the landed change adds find_name_mentions (iter_codex/standard_names/doc_links.py:118) and find_dangling_doc_links (iter_codex/standard_names/graph_store/graph_doc_links.py:349), and the record reports 36 dangling occurrences over 25 retired targets plus per-field reader recall and precision, which is that goal.\nVERDICT done_when: the done_when asks for every name: link resolved by the existing resolver, a count and per-domain record, a decision reader scored on at least 100 blind-labelled descriptions, and a planted-mention/planted-dangling negative control; the measure log ends \"measure: 140 texts scored, 0 failed, negative control PASS\" and the record carries the per-domain splits, but only 40 of the 140 scored texts are description-field texts (the other 100 are documentation-field), so the >=100-descriptions floor is met only if the 100 documentation texts count as descriptions (docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8-description-labels.json:1).\nVERDICT write_paths: the reviewed run declares three write paths (the fragment html, the figure directory, and the measure script), but the delivered diff de94df8eb..e586bc9ff touches 17 paths including iter_codex/standard_names/doc_links.py, graph_doc_links.py, __init__.py and both test files, none of which the manifest's outside_scope accounts for.\nVERDICT manifest: read at the reviewed head; it states status complete, records the gate command and its 16-passed log, cites e586bc9ff as its last commit, and its three prior blocking findings (description field unmeasured, unsupported recall figure, false catalogue-rewrite claim) all reproduce as repaired on the current record and landing line.\nVERDICT diff: read all nine commits from de94df8eb to e586bc9ff; they add the prose-mention matcher, extract the read-only half of resolve_doc_links into find_dangling_doc_links shared with the resolver, add focused unit tests, and regenerate the packet, label sets, logs, record and figure, with no unrelated production change.\nCALL_SITES: iter_codex/standard_names/loop.py:2962, iter_codex/standard_names/graph_store/graph_doc_links.py:433, iter_codex/standard_names/graph_store/__init__.py:262\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: graph_doc_links.py:433 now shares find_dangling_doc_links with resolve_doc_links and doc_links.py:118 measures unlinked prose mentions, which is the node goal delivered.\nSCORE evidence: 14\nJUSTIFICATION evidence: the measure log ends \"measure: 140 texts scored, 0 failed, negative control PASS\", but the description-field labelled stratum is 40 texts (description-labels.json:1), below the plan's >=100-descriptions floor, and the combined 140 mixes 100 documentation-field texts.\nSCORE scope_discipline: 12\nJUSTIFICATION scope_discipline: 14 of the 16 changed paths, including doc_links.py:118 and both test files, lie outside the three declared write paths and the manifest's outside_scope does not name them.\nSCORE durability: 17\nJUSTIFICATION durability: tests/standard_names/test_doc_links.py:59 and test_dangling_doc_links.py:53 assert independent expectations, and the red log shows three mention tests failing when find_name_mentions is stubbed to return nothing.\nSCORE fit: 16\nJUSTIFICATION fit: the frozen dataclasses and private query constants at graph_doc_links.py:331 follow the module idiom, though find_name_mentions is not registered beside find_name_references in graph_store/__init__.py:329.\nSCORE reuse: 19\nJUSTIFICATION reuse: find_dangling_doc_links extracts the resolver's own liveness and successor queries into one predicate at graph_doc_links.py:380 shared with resolve_doc_links, and find_name_mentions reuses _masked_spans/_inside_any_span; a search of iter_codex found no prior prose-mention capability.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8-description-labels.json:1 non-blocking: only 40 description-field texts are blind-labelled, so the per-field description recall/precision (record \"description\" 0.892/0.767) rests on 40 texts while the done_when asks for at least 100 descriptions; the combined 140 figure includes 100 documentation-field texts that are not descriptions.\nFINDING iter_codex/standard_names/doc_links.py:118 non-blocking: 14 of the 16 changed paths, including this new production function and both test files, lie outside the three declared write paths and the manifest's outside_scope explains only the fragment outputs, so the fence as recorded and the work as delivered describe different scopes.\nFINDING iter_codex/standard_names/graph_store/graph_doc_links.py:436 non-blocking: resolve_doc_links runs _LIVE_TARGETS_QUERY a second time to build valid_targets after find_dangling_doc_links already queried it at line 380, doubling a whole-catalog read on every maintenance pass.\nFINDING iter_codex/standard_names/graph_store/__init__.py:329 non-blocking: the new public find_name_mentions and NameMention are importable from doc_links but are not registered in _OWNERS_BY_MODULE beside find_name_references, so the services facade cannot reach the new capability and the two siblings are wired differently.\n",
+  "review_run_id": "r-20261203T191040650110-review-of-decision-reading-lifts-sn-quality-s8-e586bc9ffda0",
+  "reviewed_base_sha": "de94df8eb88d467d62be3c24ecdb6f7293c91eff",
+  "reviewed_head_sha": "e586bc9ffda0f0f35dabd1295c59650a293da76e",
+  "reviewed_run_id": "r-20261203T165224174426-decision-reading-lifts-sn-quality-s8",
+  "scores": {
+    "durability": 17,
+    "evidence": 14,
+    "fit": 16,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 12
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T19:18:06.396223+00:00",
+  "total": 96
+}
