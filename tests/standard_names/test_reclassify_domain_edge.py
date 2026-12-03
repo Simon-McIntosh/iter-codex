@@ -106,3 +106,46 @@ def test_failed_edge_write_rolls_back_property(
     assert graph.domain == "general"
     assert graph.domain_edges == {"general"}
     assert graph.correction is None
+
+
+def test_placement_writes_each_name_through_the_single_name_path(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    graph = _Graph()
+    monkeypatch.setattr(_owning_graph_foundation, "GraphClient", lambda: graph)
+
+    result = _owning_graph_foundation.reclassify_standard_name_domains(
+        {
+            "plasma_current": "magnetic_field_diagnostics",
+            "ion_temperature": "plasma_state",
+        },
+        reason="The placement names each quantity's physics.",
+    )
+
+    assert result["ok"] is True
+    assert result["moved"] == 2
+    assert result["noop"] == 0
+    # No statement splits the property write from the edge write.
+    assert graph.split_statements == 0
+    # Every moved name carries its own change record.
+    change_records = [
+        q for q in graph.queries if "CREATE (change:StandardNameChange" in q
+    ]
+    assert len(change_records) == 2
+
+
+def test_placement_refuses_an_unknown_domain_before_any_write(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    graph = _Graph()
+    monkeypatch.setattr(_owning_graph_foundation, "GraphClient", lambda: graph)
+
+    result = _owning_graph_foundation.reclassify_standard_name_domains(
+        {"plasma_current": "transport", "ion_temperature": "not_a_domain"},
+        reason="The placement names each quantity's physics.",
+    )
+
+    assert result["ok"] is False
+    assert "not_a_domain" in result["reason"]
+    # Validation happens before the client opens, so nothing was written.
+    assert graph.queries == []
