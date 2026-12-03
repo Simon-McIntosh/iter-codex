@@ -84,6 +84,38 @@ CONSTRUCTED_EXAMPLES = (
         "context": "These two catalog names denote the same quantity and both remain active.",
     },
 )
+RULE_TEXT_GAPS = (
+    {
+        "name": "radius",
+        "rule": "NR-7",
+        "gap": "The rule states that one quantity has one name, but does not state the inverse: one name must not denote distinct quantities. This record has source descriptions for both an aperture radius and an arc curvature radius.",
+    },
+    {
+        "name": "pressure_bessel_1",
+        "rule": "NR-5",
+        "gap": "The settled-term rule does not explicitly require unit consistency. This pressure-moment name has unit 1 and a definition describing a normalized moment.",
+    },
+    {
+        "name": "perturbed_gyrocenter_pressure_bessel_0",
+        "rule": "NR-5",
+        "gap": "The settled-term rule does not explicitly require unit consistency. This pressure-response name has unit 1, while its definition describes a pressure response.",
+    },
+    {
+        "name": "thermal_ion_power_at_inside_flux_surface",
+        "rule": "NR-1",
+        "gap": "The identity examples cover species and time or rate distinctions, but do not say whether a power source such as wave absorption changes the quantity enough to belong in the name; the definition specifies wave power.",
+    },
+    {
+        "name": "neutral_particle_flux_at_wall_due_to_pumping",
+        "rule": "NR-5",
+        "gap": "The settled-term examples do not state whether flux must be distinguished from a global particle rate. This record uses flux in the name and defines a global rate with unit s^-1.",
+    },
+    {
+        "name": "total_particle_source_rate_due_to_neutral_beam_shinethrough",
+        "rule": "NR-5",
+        "gap": "The settled-term rule does not explicitly distinguish source from loss direction. The name says source rate, while the definition describes particles escaping the plasma as a loss.",
+    },
+)
 TREATMENT_ARMS = ("B", "C", "D", "E")
 ALL_ARMS = ("A", "B", "C", "D", "E")
 BOOTSTRAPS = 2000
@@ -1324,6 +1356,10 @@ def render_html(report: dict[str, Any]) -> str:
                 ]
                 for name in MISS_NAMES
             )
+    gap_rows = [
+        [escape(gap["name"]), escape(gap["rule"]), escape(gap["gap"])]
+        for gap in report.get("rule_text_gaps", [])
+    ]
     control = report["negative_control"]
     examples_rows = []
     for rule, entries in report["examples"].items():
@@ -1412,6 +1448,9 @@ def render_html(report: dict[str, Any]) -> str:
             "<h2>Eight reference misses</h2>",
             "<p>These flags use each arm’s pooled threshold selected with a 10% false-alarm ceiling.</p>",
             _table(["Model", "Arm", "Named miss", "Pooled result"], miss_rows),
+            "<h2>Rule wording questions from misses</h2>",
+            "<p>These missed names raise wording questions for the lead; this measurement does not settle them and leaves the rules unchanged.</p>",
+            _table(["Name", "Rule", "Gap to review"], gap_rows),
             "<h2>Sibling-context negative control</h2>",
             f"<p>{shuffled_summary} Sibling context was available for {report['sibling_context_coverage']['with_siblings']} of {report['sibling_context_coverage']['scored_names']} names across {report['sibling_context_coverage']['usable_families']} families.</p>",
             _table(
@@ -1600,6 +1639,7 @@ def main() -> int:
     report["trimmed_arm_selection"] = preliminary_selection
     report["example_omissions"] = missing
     report["model_routing"] = routes["routes"]
+    report["rule_text_gaps"] = list(RULE_TEXT_GAPS)
     report["sibling_replacement"] = (
         "cyclic next-family derangement over snapshot child groups; each included sibling set excludes the scored name"
     )
