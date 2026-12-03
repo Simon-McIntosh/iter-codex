@@ -135,12 +135,12 @@ def builders():
 class Receipts:
     """Record every HTTP response, including billed malformed answers and retries."""
 
-    def __init__(self, path):
+    def __init__(self, path, previous_spend=0.0):
         import iter_codex.discovery.base.llm as llm
 
         self.path = path
         self.phase = "prepare"
-        self.spent = 0.0
+        self.spent = previous_spend
         self.rows = []
         self.original = llm._apost_decisions
         llm._apost_decisions = self.post
@@ -214,6 +214,160 @@ class Receipts:
         }
 
 
+class IndependentQuestions:
+    """Resolve forced Choices and merge independent question batches per state."""
+
+    def __init__(self, record_path=None, batch_decider=None):
+        from iter_codex.discovery.base.judgment import decide_batch
+
+        self.record_path = record_path
+        self.batch_decider = batch_decider or decide_batch
+        self.phase = "prepare"
+        self.counts = {}
+
+    async def __call__(self, states, questions, **kwargs):
+        counts = self.counts.setdefault(
+            self.phase,
+            {
+                "states_split": 0,
+                "singleton_choices_resolved": 0,
+                "singleton_states": 0,
+                "split_request_groups": 0,
+            },
+        )
+        forced = {}
+        pending = {}
+        for key, question in questions.items():
+            criteria = question.get("criteria") or {}
+            if question["type"] == "choice" and len(criteria) == 1:
+                option = next(iter(criteria))
+                forced[key] = {"choice": option, "probabilities": {option: 1.0}}
+            else:
+                pending[key] = question
+        if forced:
+            counts["singleton_choices_resolved"] += len(states) * len(forced)
+            counts["singleton_states"] += len(states)
+            if self.record_path is not None:
+                with self.record_path.open("a") as stream:
+                    for state in states:
+                        for key, answer in forced.items():
+                            stream.write(
+                                json.dumps(
+                                    {
+                                        "phase": self.phase,
+                                        "model": kwargs["model"],
+                                        "state_digest": digest(state),
+                                        "state_id": state.get("path")
+                                        or state.get("name", {}).get("id"),
+                                        "question": key,
+                                        "sole_option": answer["choice"],
+                                    }
+                                )
+                                + "\n"
+                            )
+                    stream.flush()
+                    os.fsync(stream.fileno())
+        size = 16 if kwargs["model"] == "nace-ai/drex-max" else max(1, len(pending))
+        entries = list(pending.items())
+        chunks = [
+            dict(entries[start : start + size])
+            for start in range(0, len(entries), size)
+        ]
+        if len(chunks) > 1:
+            counts["states_split"] += len(states)
+            counts["split_request_groups"] += len(chunks)
+        merged = [dict(forced) for _ in states]
+        answered = [True] * len(states)
+        costs = [0.0] * len(states)
+        for chunk in chunks:
+            results, _ = await self.batch_decider(states, chunk, **kwargs)
+            for index, result in enumerate(results):
+                if result is None:
+                    answered[index] = False
+                else:
+                    answers, spent = result
+                    if set(answers) != set(chunk) or set(answers) & set(merged[index]):
+                        raise ValueError(
+                            "question-merge: missing, unexpected or duplicate answer names"
+                        )
+                    merged[index].update(answers)
+                    costs[index] += spent
+        results = [
+            (answers, cost) if valid else None
+            for answers, cost, valid in zip(merged, costs, answered, strict=True)
+        ]
+        return results, sum(costs)
+
+
+async def handling_check():
+    """Prove singleton bypass, identical states, complete merging and refusals."""
+    states = [{"path": "known/state", "payload": [1, 2, 3]}]
+    questions = {
+        f"quantity_{index}": {
+            "type": "choice",
+            "criteria": {"present": "present", "absent": "absent"},
+        }
+        for index in range(33)
+    }
+    questions["forced"] = {"type": "choice", "criteria": {"sole": "sole"}}
+    calls = []
+
+    async def batch(given, table, **kwargs):
+        assert given is states
+        assert all(len(q["criteria"]) > 1 for q in table.values())
+        if kwargs["model"] == "nace-ai/drex-max":
+            assert len(table) <= 16
+        calls.append(len(table))
+        return [
+            (
+                {
+                    key: {
+                        "choice": "present",
+                        "probabilities": {"present": 1, "absent": 0},
+                    }
+                    for key in table
+                },
+                0.0,
+            )
+        ], 0.0
+
+    for model in (
+        "typesafe/jev-1.14",
+        "perplexity/pplx-decider-v1.3:free",
+        "perplexity/pplx-decider-v1.2",
+        "nace-ai/drex-max",
+        "microsoft/microsoft-decision-1.1",
+    ):
+        adapter = IndependentQuestions(batch_decider=batch)
+        result, _ = await adapter(states, questions, model=model)
+        assert set(result[0][0]) == set(questions)
+        assert result[0][0]["forced"] == {
+            "choice": "sole",
+            "probabilities": {"sole": 1.0},
+        }
+        assert adapter.counts["prepare"]["singleton_choices_resolved"] == 1
+        assert adapter.counts["prepare"]["states_split"] == int(
+            model == "nace-ai/drex-max"
+        )
+    assert calls == [33, 33, 33, 16, 16, 1, 33]
+
+    async def refusal(given, table, **kwargs):
+        return [None], 0.0
+
+    adapter = IndependentQuestions(batch_decider=refusal)
+    result, _ = await adapter(states, questions, model="nace-ai/drex-max")
+    assert result == [None]
+    calls.clear()
+    adapter = IndependentQuestions(batch_decider=batch)
+    result, _ = await adapter(
+        states, {"forced": questions["forced"]}, model="nace-ai/drex-max"
+    )
+    assert not calls and result[0][0]["forced"]["choice"] == "sole"
+    print(
+        "handling check: five arms bypass singleton endpoint calls; Drex batches 16,16,1 over identical states; all answers merge by name; refusals remain unscored"
+    )
+
+
 def review_score(answers, checks, questions):
     """Use the recording's acceptance derivation against its own question table."""
     if not answers:
@@ -262,7 +416,8 @@ def measurement(common, seat, rows):
 
 
 def retain_rows(block, rows, receipts, phase):
-    path = receipts.path.parent / f"{phase}-scores.json"
+    prefix = getattr(receipts, "score_prefix", "")
+    path = receipts.path.parent / f"{prefix}{phase}-scores.json"
     save(path, rows)
     block.update({"rows_path": str(path), "rows_digest": digest(rows)})
     return block
@@ -306,12 +461,12 @@ def control(block, recorded):
 
 
 async def name_arm(
-    common, seat, arm, states, items, checks, questions, receipts, phase
+    common, seat, arm, states, items, checks, questions, receipts, phase, runner=None
 ):
     from iter_codex.discovery.base.judgment import decide_batch
 
     receipts.phase = phase
-    outcomes, _ = await decide_batch(
+    outcomes, _ = await (runner or decide_batch)(
         states,
         questions,
         model=arm,
@@ -428,6 +583,16 @@ def check(report):
             )
         if seat["status"] == "scored" and len(seat.get("arms", {})) != 5:
             failures.append(f"arms:{seat['seat']}: five arms required")
+        if report.get("question_protocol"):
+            for key, block in seat["arms"].items():
+                if "question_handling" not in block:
+                    failures.append(f"handling:{seat['seat']}:{key}: missing counts")
+            if seat["seat"] == "sn-judge":
+                split = seat["arms"]["drex-max"]["question_handling"]
+                if split["states_split"] != seat["arms"]["drex-max"]["total"]:
+                    failures.append(
+                        "handling:sn-judge: Drex split count disagrees with states"
+                    )
         if seat.get("recommendation") != recommendation(seat):
             failures.append(
                 f"recommendation:{seat['seat']}: stored recommendation disagrees"
@@ -467,6 +632,7 @@ def enrich(report):
             arm["answered"] == arm["total"] for arm in seat["arms"].values()
         )
         for key, arm in seat["arms"].items():
+            arm.pop("limitation", None)
             arm["status"] = (
                 "measured" if arm["answered"] == arm["total"] else "unscored"
             )
@@ -475,13 +641,9 @@ def enrich(report):
                 {"count": count, "message": message}
                 for message, count in refusals.get(phase, {}).items()
             ]
-            if not arm["answered"] and arm["http_errors"] == ["422"]:
+            if arm["answered"] < arm["total"]:
                 arm["limitation"] = (
-                    "Endpoint refuses the restored 33-question name contract: questions must be an object of 1..16 questions. No AUC or interval exists for this arm. Splitting the questions changes their request context and requires a separately controlled comparison."
-                )
-            elif arm["answered"] < arm["total"]:
-                arm["limitation"] = (
-                    f"Only {arm['answered']} of {arm['total']} rows were answered. The reported interval is conditional on those answers; the arm is excluded from recommendations. The endpoint refuses a Choice with fewer than two criteria, so single-domain categories can lose paths."
+                    f"Only {arm['answered']} of {arm['total']} rows were answered. Any interval is conditional on those answers; the arm is excluded from quality recommendations. Refusals remain refusal data."
                 )
         seat["recommendation"] = recommendation(seat)
         seat["diagnosis"]["ruled_out"] = (
@@ -545,6 +707,10 @@ def render(report):
     out.append(
         "<p>Committed labels are unchanged. Historical questions and builders are loaded from git. A passing control requires all labelled rows answered and the Jev point inside the recorded interval. Missing answers remain missing. Historical graph snapshots are unavailable; surviving committed DD descriptions are restored where present.</p>"
     )
+    if report.get("question_protocol"):
+        out.append(
+            f"<p>Drex questions are independent over each unchanged state and are sent in groups of at most 16, then merged by question name. A Choice with one option is resolved to that option with probability 1 in code for every arm, without an endpoint call. All other refusals remain unscored. Total spend includes USD {report['spend']['previous_attempt_usd']:.6f} from the preceding measurement and USD {report['spend']['additional_usd']:.6f} from this continuation.</p>"
+        )
     for seat in report["seats"]:
         out.append(
             f"<h2>{seat['seat']}: {seat['status']}</h2><p>{html.escape(seat.get('cause') or 'Cause unestablished.')}</p>"
@@ -584,6 +750,16 @@ def render(report):
                 f"<tr><td>{name}</td><td><code>{html.escape(block['model'])}</code></td><td>{block['answered']}/{block['total']}</td><td>{'unscored' if interval['point'] is None else format(interval['point'], '.4f')}</td><td>{'unavailable' if interval['point'] is None else '[' + format(interval['lower'], '.4f') + ', ' + format(interval['upper'], '.4f') + ']'}</td><td>{block['spend_usd']:.6f}</td></tr>"
             )
         out.append("</tbody></table>")
+        if report.get("question_protocol"):
+            out.append(
+                "<table><thead><tr><th>Arm</th><th>States split</th><th>Singleton questions resolved in code</th></tr></thead><tbody>"
+            )
+            for arm in seat["arms"].values():
+                handling = arm["question_handling"]
+                out.append(
+                    f"<tr><td>{html.escape(arm['model'])}</td><td>{handling['states_split']}</td><td>{handling['singleton_choices_resolved']}</td></tr>"
+                )
+            out.append("</tbody></table>")
         rec = seat["recommendation"]
         out.append(
             f"<p><strong>Recommendation: {rec['recommendation']}.</strong> {html.escape(rec['reason'])}"
@@ -878,14 +1054,139 @@ async def measure(run):
     return check(report)
 
 
+async def continue_measurement(run):
+    """Measure all arms on the frozen repaired inputs with independent questions."""
+    if os.environ.get("SLURM_JOB_PARTITION") != "all_debug":
+        raise RuntimeError("placement: endpoint calls require all_debug")
+    await handling_check()
+    report = json.loads((run / "report-before-question-handling.json").read_text())
+    previous_spend = report["spend"]["usd"]
+    previous_receipts = report["receipts"]
+    report["previous_measurement"] = {
+        "placement": report["placement"],
+        "revision": report["revision"],
+        "report": str(run / "report-before-question-handling.json"),
+    }
+    report["revision"] = subprocess.check_output(
+        ["git", "rev-parse", "HEAD"], text=True
+    ).strip()
+    report["placement"] = {
+        "job_id": os.environ["SLURM_JOB_ID"],
+        "partition": os.environ["SLURM_JOB_PARTITION"],
+        "host": os.uname().nodename,
+    }
+    common = load_script("seat_measurement", HERE / "seat-replacement.py")
+    _, checks, domain, _ = builders()
+    frozen = json.loads((run / "frozen-inputs.json").read_text())
+    labels = json.loads(
+        (
+            HERE.parent / "sn-catalog-grouping/scg-domain-path-measure-results.json"
+        ).read_text()
+    )["path_answers"]
+    receipts = Receipts(run / "independent-question-requests.jsonl", previous_spend)
+    receipts.score_prefix = "independent-"
+    if receipts.path.exists():
+        raise RuntimeError(
+            "receipt-control: independent-question receipt already exists; preserve and inspect before a retry"
+        )
+    adapter = IndependentQuestions(run / "singleton-resolutions.jsonl")
+    domain.decide_batch = adapter
+    report["receipts"] = str(receipts.path)
+    report["source_receipts"] = [previous_receipts, str(receipts.path)]
+    report["question_protocol"] = {
+        "independent_questions": True,
+        "drex_max_questions_per_request": 16,
+        "merge_key": "question name",
+        "state_changed_by_split": False,
+        "singleton_policy": "Every arm resolves the sole Choice option with probability 1 without an endpoint request",
+        "singleton_resolution_log": str(adapter.record_path),
+    }
+    for seat in report["seats"]:
+        fresh = {}
+        for key, model in common.ARMS:
+            phase = ("name-" if seat["seat"] == "sn-judge" else "domain-") + key
+            adapter.phase = phase
+            if seat["seat"] == "sn-judge":
+                block = await name_arm(
+                    common,
+                    seat["seat"],
+                    model,
+                    frozen["historical_name_states"],
+                    frozen["names"],
+                    checks,
+                    frozen["historical_name_questions"],
+                    receipts,
+                    phase,
+                    runner=adapter,
+                )
+            else:
+                block = await domain_arm(
+                    common,
+                    model,
+                    frozen["historical_domain_contexts"],
+                    labels,
+                    domain,
+                    receipts,
+                    phase,
+                )
+            block["question_handling"] = dict(adapter.counts[phase])
+            fresh[key] = block
+            save(
+                run / "question-handling-progress.json",
+                {"seat": seat["seat"], "arms": fresh, "spend_usd": receipts.spent},
+            )
+        seat["arms"] = fresh
+        base = fresh["jev-1.14"]
+        seat["reconstruction"] = base
+        seat["control_passes"] = control(base, seat["recorded"])
+        seat["status"] = "scored" if seat["control_passes"] else "unscored"
+        for block in fresh.values():
+            block["paired_difference"] = paired_difference(seat["seat"], base, block)
+        seat["recommendation"] = recommendation(seat)
+        save(
+            run / "question-handling-progress.json",
+            {"seat": seat["seat"], "arms": fresh, "spend_usd": receipts.spent},
+        )
+    report["spend"] = {
+        "usd": receipts.spent,
+        "previous_attempt_usd": previous_spend,
+        "additional_usd": receipts.spent - previous_spend,
+        "ceiling_usd": LIMIT_USD,
+        "http_cost_unavailable": report["spend"]["http_cost_unavailable"]
+        + sum("http_status" in r and r.get("cost_usd") is None for r in receipts.rows),
+    }
+    enrich(report)
+    report["question_protocol"]["singleton_questions_resolved"] = sum(
+        block["question_handling"]["singleton_choices_resolved"]
+        for seat in report["seats"]
+        for block in seat["arms"].values()
+    )
+    save(HERE / "replay-repair.json", report)
+    render(report)
+    print(
+        f"question handling: Drex split states={report['seats'][0]['arms']['drex-max']['question_handling']['states_split']}; singleton resolutions={report['question_protocol']['singleton_questions_resolved']}; cumulative USD={receipts.spent:.8f}",
+        flush=True,
+    )
+    return check(report)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--prepare-check", action="store_true")
+    parser.add_argument("--handling-check", action="store_true")
+    parser.add_argument("--continue-measurement", action="store_true")
     parser.add_argument("--check", type=Path)
     parser.add_argument("--finalize", type=Path)
     parser.add_argument("--run-dir", type=Path)
     args = parser.parse_args()
+    if args.handling_check:
+        asyncio.run(handling_check())
+        return 0
+    if args.continue_measurement:
+        if args.run_dir is None:
+            parser.error("--continue-measurement requires --run-dir")
+        return asyncio.run(continue_measurement(args.run_dir))
     if args.check:
         return check(json.loads(args.check.read_text()))
     if args.finalize:
