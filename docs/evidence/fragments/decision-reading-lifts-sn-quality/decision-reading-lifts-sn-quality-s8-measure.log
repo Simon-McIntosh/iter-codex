@@ -1,3 +1,6 @@
+# revision: 2ed608aa7
+# worktree: /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/decision-reading-lifts-sn-quality-s8
+# command: UV_CACHE_DIR=/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T165224174426-decision-reading-lifts-sn-quality-s8/uvcache UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=. uv run --no-sync python docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s8.py measure
 /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
   warnings.warn("%s.  joblib will operate in serial mode" % (e,))
 {
@@ -13,7 +16,7 @@
     "reader": "local/deepseek-v4.1-flash",
     "mention_level": {
       "tp": 105,
-      "fp": 12,
+      "fp": 11,
       "fn": 108,
       "recall": {
         "rate": 0.49295774647887325,
@@ -23,10 +26,10 @@
         ]
       },
       "precision": {
-        "rate": 0.8974358974358975,
+        "rate": 0.9051724137931034,
         "wilson_95": [
-          0.829253042141972,
-          0.9403503779722656
+          0.8381469876245371,
+          0.9462226364188591
         ]
       }
     },
@@ -102,13 +105,9 @@
       {
         "id": "cumulative_inside_flux_surface_electron_particle_source_rate",
         "labelled": [],
-        "chosen": [
-          "magnetic_flux"
-        ],
+        "chosen": [],
         "missed": [],
-        "spurious": [
-          "magnetic_flux"
-        ]
+        "spurious": []
       },
       {
         "id": "cumulative_inside_flux_surface_torque",
@@ -119,6 +118,7 @@
         ],
         "chosen": [
           "magnetic_flux",
+          "momentum",
           "momentum_source",
           "torque_density"
         ],
@@ -126,7 +126,8 @@
           "momentum_flux"
         ],
         "spurious": [
-          "magnetic_flux"
+          "magnetic_flux",
+          "momentum"
         ]
       },
       {
@@ -157,12 +158,12 @@
           "plasma_current"
         ],
         "chosen": [
-          "electric_field",
-          "magnetic_field",
           "plasma_current"
         ],
         "missed": [
-          "current_density"
+          "current_density",
+          "electric_field",
+          "magnetic_field"
         ],
         "spurious": []
       },
@@ -186,11 +187,10 @@
           "ion_temperature"
         ],
         "chosen": [
-          "electron_temperature"
-        ],
-        "missed": [
+          "electron_temperature",
           "ion_temperature"
         ],
+        "missed": [],
         "spurious": []
       },
       {
@@ -240,11 +240,11 @@
           "wave_power"
         ],
         "chosen": [
-          "absorbed_wave_power"
+          "absorbed_wave_power",
+          "wave_power"
         ],
         "missed": [
-          "ion_charge",
-          "wave_power"
+          "ion_charge"
         ],
         "spurious": [
           "absorbed_wave_power"
@@ -261,11 +261,10 @@
         "chosen": [
           "ion_charge",
           "kinetic_energy_density",
-          "particle_distribution"
-        ],
-        "missed": [
+          "particle_distribution",
           "time"
         ],
+        "missed": [],
         "spurious": []
       },
       {
@@ -291,10 +290,11 @@
           "poloidal_magnetic_flux"
         ],
         "chosen": [
-          "electron_velocity",
           "poloidal_magnetic_flux"
         ],
-        "missed": [],
+        "missed": [
+          "electron_velocity"
+        ],
         "spurious": []
       },
       {
@@ -373,10 +373,11 @@
           "magnetic_field",
           "plasma_energy"
         ],
-        "chosen": [],
-        "missed": [
-          "magnetic_field",
+        "chosen": [
           "plasma_energy"
+        ],
+        "missed": [
+          "magnetic_field"
         ],
         "spurious": []
       },
@@ -444,13 +445,10 @@
           "time"
         ],
         "chosen": [
-          "ion_particle_flux",
           "time"
         ],
         "missed": [],
-        "spurious": [
-          "ion_particle_flux"
-        ]
+        "spurious": []
       },
       {
         "id": "ion_state_mean_ionisation_potential",
@@ -685,11 +683,10 @@
           "momentum_flux",
           "neutral_momentum_flux"
         ],
-        "chosen": [
-          "magnetic_field",
-          "momentum_flux"
-        ],
+        "chosen": [],
         "missed": [
+          "magnetic_field",
+          "momentum_flux",
           "neutral_momentum_flux"
         ],
         "spurious": []
@@ -702,11 +699,10 @@
           "parallel_total_ion_energy_flux",
           "total_ion_energy_flux"
         ],
-        "chosen": [
-          "ion_energy",
-          "magnetic_field"
-        ],
+        "chosen": [],
         "missed": [
+          "ion_energy",
+          "magnetic_field",
           "parallel_total_ion_energy_flux",
           "total_ion_energy_flux"
         ],
@@ -731,11 +727,11 @@
           "magnetic_field",
           "time"
         ],
-        "chosen": [],
-        "missed": [
+        "chosen": [
           "magnetic_field",
           "time"
         ],
+        "missed": [],
         "spurious": []
       },
       {
@@ -920,10 +916,10 @@
           "momentum"
         ],
         "chosen": [
-          "electron_particle_flux",
           "major_radius"
         ],
         "missed": [
+          "electron_particle_flux",
           "momentum"
         ],
         "spurious": []
@@ -1133,12 +1129,12 @@
           "momentum_source"
         ],
         "chosen": [
-          "major_radius",
-          "momentum_source"
+          "major_radius"
         ],
         "missed": [
           "ion_charge",
-          "momentum"
+          "momentum",
+          "momentum_source"
         ],
         "spurious": []
       },
@@ -1154,11 +1150,11 @@
         "chosen": [
           "current_density",
           "magnetic_field",
-          "major_radius",
-          "momentum_source"
+          "major_radius"
         ],
         "missed": [
-          "momentum"
+          "momentum",
+          "momentum_source"
         ],
         "spurious": []
       },
@@ -1224,14 +1220,14 @@
           "torque_density"
         ],
         "chosen": [
+          "major_radius",
+          "particle_distribution",
           "poloidal_magnetic_flux",
+          "toroidal_torque_density",
           "torque_density"
         ],
         "missed": [
-          "major_radius",
-          "momentum",
-          "particle_distribution",
-          "toroidal_torque_density"
+          "momentum"
         ],
         "spurious": []
       },
@@ -1242,12 +1238,11 @@
           "poloidal_magnetic_flux"
         ],
         "chosen": [
+          "ion_density",
+          "poloidal_magnetic_flux",
           "total_ion_number_density"
         ],
-        "missed": [
-          "ion_density",
-          "poloidal_magnetic_flux"
-        ],
+        "missed": [],
         "spurious": [
           "total_ion_number_density"
         ]
@@ -1270,11 +1265,10 @@
           "thermal_ion_pressure"
         ],
         "chosen": [
-          "thermal_ion_energy"
-        ],
-        "missed": [
+          "thermal_ion_energy",
           "thermal_ion_pressure"
         ],
+        "missed": [],
         "spurious": []
       },
       {
@@ -1387,13 +1381,13 @@
           "reference_magnetic_field"
         ],
         "chosen": [
-          "magnetic_field",
-          "parallel_runaway_electron_current_density",
-          "reference_magnetic_field"
+          "parallel_runaway_electron_current_density"
         ],
         "missed": [
           "current_density",
-          "parallel_current_density"
+          "magnetic_field",
+          "parallel_current_density",
+          "reference_magnetic_field"
         ],
         "spurious": []
       },
@@ -1653,3 +1647,4 @@
   "labels_sha256": "7e5dd3ba24530c7881bdba7cd5cc7f078f1383391b73a65a9a9bc7de8478ea83",
   "packet_sha256": "f8b7794ca453af15450fcc209b1b84dfe2924f5926272b52e5d363d3f58d7429"
 }
+EXIT=0
