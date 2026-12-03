@@ -1,0 +1,59 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T00:03:56.546Z",
+  "dispatched_at": "2026-12-03T00:02:29Z",
+  "findings": [
+    {
+      "file": "tests/graph/test_dd_path_domain_rerun.py",
+      "line": "162",
+      "severity": "non-blocking",
+      "text": "non-blocking: the planted control builds GraphClient(uri=...) from DTP_DISPOSABLE_URI and relies on docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-control.sh:42 starting its own Neo4j, duplicating the disposable-graph capability owned by tests/graph/conftest.py:269, whose comment at :207 states the starter is the standard_names machinery rather than a second kind of starter."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dftp-rerun-apply.html",
+      "line": "68",
+      "severity": "non-blocking",
+      "text": "non-blocking: the page records that the 24-path sample is the coordinator's hand-read and records no reading, so \u00a73's clause that the reading is recorded is unmet at be50f0c4a and the node goal (every \u00a73 clause holds) is not yet satisfied."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read commit by commit from 7121b030 to be50f0c4 \u2014 one commit be50f0c4a over 8 files: the census script gains --full-json and the provenance fields, four evidence files are added, and the test file gains one planted-control test.",
+    "done_when": "the done_when asks for \u00a73's clauses and the two evidence paths; the gate the worker ran (the manifest tests: line) asserts only the graph-marked test clause \u2014 dd-path-domain-graph-gate.log ends at 2 passed, 1 skipped, EXIT=0 \u2014 while the read-back counts at dd-path-domain-rerun.json are produced by the census script with no asserting test, so the gate measures one clause of the measure.",
+    "goal": "node.json's goal is that every done-when clause of domains-follow-the-physics \u00a73 holds, committed at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html and .json; the landed change applies the narrowed rerun, reads it back and commits those artefacts, but \u00a73's clause that the coordinator's hand read of the sample is recorded remains open at dftp-rerun-apply.html:68.",
+    "manifest": "read; it records status complete, the gate command with its log paths, the 12,665-path read-back numbers, and it names the coordinator's hand read as the one outstanding item.",
+    "write_paths": "read against the manifest's declaration; all 8 paths in 7121b030..be50f0c4 lie under docs/evidence/fragments/domains-follow-the-physics or in the declared tests/graph/test_dd_path_domain_rerun.py, and the three declared source modules are untouched."
+  },
+  "justifications": {
+    "durability": "tests/graph/test_dd_path_domain_rerun.py:221 asserts the planted kept path keeps its domain and no rerun marker while :216 reads the expected domain from physics_categorizer, but the committed negative control applies both declared mutations in one arm, so no arm isolates that narrowing assertion.",
+    "evidence": "dd-path-domain-graph-gate.log ends at 2 passed, 1 skipped, EXIT=0 and the read-back zeros at dd-path-domain-rerun.json's outside_set_changes and still_removed_value have no positive control, so the census's three zeros rest on an instrument the run never shows detecting a planted violation.",
+    "fit": "the added test follows the graph-marked async style of tests/graph/test_dd_path_domain_rerun.py:143.",
+    "goal_fidelity": "docs/evidence/fragments/domains-follow-the-physics/dftp-rerun-apply.html:68 states the sample is the coordinator's hand-read and records no reading of it, which \u00a73's read-back clause requires to be recorded.",
+    "reuse": "tests/graph/test_dd_path_domain_rerun.py:162 binds its own disposable Neo4j from DTP_DISPOSABLE_URI and dd-path-domain-rerun-control.sh:42 starts a second Neo4j starter, duplicating the disposable_graph fixture at tests/graph/conftest.py:269 and its _start_empty_neo4j owner.",
+    "scope_discipline": "every added path is inside the declared paths, and the only unnarrowed write is the same IDS writer's refresh, recorded with its eight domains and zero paths at dftp-rerun-apply.html:52-62."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: node.json's goal is that every done-when clause of domains-follow-the-physics \u00a73 holds, committed at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html and .json; the landed change applies the narrowed rerun, reads it back and commits those artefacts, but \u00a73's clause that the coordinator's hand read of the sample is recorded remains open at dftp-rerun-apply.html:68.\nVERDICT done_when: the done_when asks for \u00a73's clauses and the two evidence paths; the gate the worker ran (the manifest tests: line) asserts only the graph-marked test clause \u2014 dd-path-domain-graph-gate.log ends at 2 passed, 1 skipped, EXIT=0 \u2014 while the read-back counts at dd-path-domain-rerun.json are produced by the census script with no asserting test, so the gate measures one clause of the measure.\nVERDICT write_paths: read against the manifest's declaration; all 8 paths in 7121b030..be50f0c4 lie under docs/evidence/fragments/domains-follow-the-physics or in the declared tests/graph/test_dd_path_domain_rerun.py, and the three declared source modules are untouched.\nVERDICT manifest: read; it records status complete, the gate command with its log paths, the 12,665-path read-back numbers, and it names the coordinator's hand read as the one outstanding item.\nVERDICT diff: read commit by commit from 7121b030 to be50f0c4 \u2014 one commit be50f0c4a over 8 files: the census script gains --full-json and the provenance fields, four evidence files are added, and the test file gains one planted-control test.\nCALL_SITES: none\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/domains-follow-the-physics/dftp-rerun-apply.html:68 states the sample is the coordinator's hand-read and records no reading of it, which \u00a73's read-back clause requires to be recorded.\nSCORE evidence: 13\nJUSTIFICATION evidence: dd-path-domain-graph-gate.log ends at 2 passed, 1 skipped, EXIT=0 and the read-back zeros at dd-path-domain-rerun.json's outside_set_changes and still_removed_value have no positive control, so the census's three zeros rest on an instrument the run never shows detecting a planted violation.\nSCORE scope_discipline: 17\nJUSTIFICATION scope_discipline: every added path is inside the declared paths, and the only unnarrowed write is the same IDS writer's refresh, recorded with its eight domains and zero paths at dftp-rerun-apply.html:52-62.\nSCORE durability: 15\nJUSTIFICATION durability: tests/graph/test_dd_path_domain_rerun.py:221 asserts the planted kept path keeps its domain and no rerun marker while :216 reads the expected domain from physics_categorizer, but the committed negative control applies both declared mutations in one arm, so no arm isolates that narrowing assertion.\nSCORE fit: 15\nJUSTIFICATION fit: the added test follows the graph-marked async style of tests/graph/test_dd_path_domain_rerun.py:143.\nSCORE reuse: 4\nJUSTIFICATION reuse: tests/graph/test_dd_path_domain_rerun.py:162 binds its own disposable Neo4j from DTP_DISPOSABLE_URI and dd-path-domain-rerun-control.sh:42 starts a second Neo4j starter, duplicating the disposable_graph fixture at tests/graph/conftest.py:269 and its _start_empty_neo4j owner.\nFINDING tests/graph/test_dd_path_domain_rerun.py:162 non-blocking: the planted control builds GraphClient(uri=...) from DTP_DISPOSABLE_URI and relies on docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-control.sh:42 starting its own Neo4j, duplicating the disposable-graph capability owned by tests/graph/conftest.py:269, whose comment at :207 states the starter is the standard_names machinery rather than a second kind of starter.\nFINDING docs/evidence/fragments/domains-follow-the-physics/dftp-rerun-apply.html:68 non-blocking: the page records that the 24-path sample is the coordinator's hand-read and records no reading, so \u00a73's clause that the reading is recorded is unmet at be50f0c4a and the node goal (every \u00a73 clause holds) is not yet satisfied.",
+  "review_run_id": "r-20261202T235953029679-review-of-dftp-rerun-apply-be50f0c4a488",
+  "reviewed_base_sha": "7121b030a82a2502169598fa42024cfd8fec0b9c",
+  "reviewed_head_sha": "be50f0c4a488948cb94c65ef708ee65435738d9e",
+  "reviewed_run_id": "r-20261202T231932067752-dftp-rerun-apply",
+  "scores": {
+    "durability": 15,
+    "evidence": 13,
+    "fit": 15,
+    "goal_fidelity": 15,
+    "reuse": 4,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T00:23:09.927653+00:00",
+  "total": 79
+}
