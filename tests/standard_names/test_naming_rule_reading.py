@@ -12,8 +12,11 @@ the ruled verdict.
 from __future__ import annotations
 
 import ast
+import copy
 import json
 import os
+import runpy
+import struct
 from pathlib import Path
 
 import pytest
@@ -36,6 +39,15 @@ READER_SCRIPT = Path(
 READER_REPORT = (
     REPO_ROOT
     / "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.json"
+)
+FIGURE_SCRIPT = Path(
+    os.environ.get(
+        "NAME_READING_FIGURE_SCRIPT",
+        str(
+            REPO_ROOT
+            / "docs/figures/names-follow-the-rules/name-reading-round-two/plot.py"
+        ),
+    )
 )
 
 RESULT_CONFORMS = audits.RESULT_CONFORMS
@@ -279,6 +291,69 @@ def test_report_check_rejects_stale_rules_in_the_submitted_question() -> None:
     )
 
     assert "rules_version" in tools["check"](report)
+
+
+def test_round_two_figure_tracks_report_intervals_and_keeps_its_labels(
+    tmp_path: Path,
+) -> None:
+    import matplotlib.pyplot as plt
+
+    report = json.loads(READER_REPORT.read_text(encoding="utf-8"))
+    plot = runpy.run_path(str(FIGURE_SCRIPT))
+    figure, axes = plot["build_figure"](report)
+    labels = [plot["ARM_LABELS"][arm] for arm in report["arms_order"]]
+    assert len(axes) == 2
+    assert [axis.get_title() for axis in axes] == ["", ""]
+    assert [axis.get_xlabel() for axis in axes] == [
+        "Detection-curve area [AUC]",
+        "Paired AUC gain [ΔAUC]",
+    ]
+    for axis in axes:
+        assert [tick.get_text() for tick in axis.get_yticklabels()] == labels
+    assert [tick.get_text() for tick in axes[0].get_xticklabels()] == [
+        "0.85",
+        "0.90",
+        "0.95",
+        "1.00",
+    ]
+    assert [tick.get_text() for tick in axes[1].get_xticklabels()] == [
+        "−0.04",
+        "−0.02",
+        "0.00",
+        "+0.02",
+        "+0.04",
+    ]
+    for axis, key, field in (
+        (axes[0], "area", "bootstrap_95"),
+        (axes[1], "paired_gain_over_baseline", "paired_bootstrap_95"),
+    ):
+        lower, upper = axis.get_xlim()
+        for arm in report["arms"].values():
+            low, high = arm[key][field]
+            assert lower <= low <= high <= upper
+    plt.close(figure)
+
+    changed = copy.deepcopy(report)
+    changed["arms"][report["arms_order"][0]]["area"]["bootstrap_95"] = [0.78, 1.04]
+    changed["arms"][report["arms_order"][0]]["paired_gain_over_baseline"][
+        "paired_bootstrap_95"
+    ] = [-0.07, 0.08]
+    expanded_figure, expanded_axes = plot["build_figure"](changed)
+    area_limits = expanded_axes[0].get_xlim()
+    gain_limits = expanded_axes[1].get_xlim()
+    assert area_limits[0] < 0.78 and area_limits[1] > 1.04
+    assert gain_limits[0] < -0.07 and gain_limits[1] > 0.08
+    plt.close(expanded_figure)
+
+    svg_path = tmp_path / "area-and-gain.svg"
+    png_path = tmp_path / "area-and-gain.png"
+    plot["draw"](report, svg_path, png_path)
+    svg = svg_path.read_text(encoding="utf-8")
+    assert "<text" not in svg
+    assert "<path" in svg
+    png = png_path.read_bytes()
+    assert png[:8] == b"\x89PNG\r\n\x1a\n"
+    assert struct.unpack(">II", png[16:24]) == (2800, 1440)
 
 
 def test_the_controls_are_met() -> None:
