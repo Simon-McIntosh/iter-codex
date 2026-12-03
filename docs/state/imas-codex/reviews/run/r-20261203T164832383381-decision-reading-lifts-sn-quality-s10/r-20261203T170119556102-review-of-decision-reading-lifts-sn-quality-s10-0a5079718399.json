@@ -1,0 +1,46 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-03T17:16:18.950Z",
+  "dispatched_at": "2026-12-03T17:03:37Z",
+  "findings": [
+    {
+      "file": "scripts/check_judgment_inventory.py",
+      "line": 98,
+      "severity": "non-blocking",
+      "text": "non-blocking: the label-evidence presence test runs against table_text(), the concatenation of every table in the document (line 80), so a directory satisfies the check from a passing mention in the judgment table; deleting every labelled-set row for names-follow-the-rules, sn-review-through-jev and sn-selection-over-generation from table 0 leaves the check exiting 0, so the labelled-set table itself is not guarded for those three directories even though the done_when's purpose is that every committed labelled set is tabled."
+    },
+    {
+      "file": "scripts/check_judgment_inventory.py",
+      "line": 113,
+      "severity": "non-blocking",
+      "text": "non-blocking: no test, CI workflow or project hook invokes the check (grep over tests/, .github/ and pyproject.toml finds no reference), so the coverage guard only runs when a person runs it by hand; the document's exhaustiveness can regress without any gate firing, and the only record that the guard fires is this run's manual negative-control log."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "pass \u2014 searched the repository for imports and invocations of check_judgment_inventory; no production module reaches it, and its only caller is a manual gate command, so CALL_SITES is none.",
+    "diff": "pass \u2014 one commit 0a5079718 against fe88c6953 adds exactly three files (+300 lines): the s10 evidence fragment, a new 143 KB research document, and the 116-line check script; nothing unrelated is carried.",
+    "done_when": "pass \u2014 the done_when names scripts/check_judgment_inventory.py:113 as the completeness check; it reads the 12 sn-* seats of MODEL_SECTIONS at iter_codex/settings.py:147 and the 19 label-bearing directories under docs/evidence/fragments, exits 0 on the delivered document (reproduced in a scratch tree), exits 1 naming sn-classifier on a copy with that seat's row removed (negative_control.log), and I reproduced the pre-repair gap of 8 absent items on the peer document.",
+    "goal": "pass \u2014 the node goal is the \u00a710 inventory, and docs/research/sn-quality-decision-reading-inventory.html tables 48 labelled-set rows (path, size, label producer, model provenance, recorded agreement), 32 judgment-point rows (file:line, seat/model, question form, decision, recorded accuracy or 'None recorded') and 32 practice-fit rows, then ranks 10 measurement candidates, each naming its labelled sets or the blind read it needs; the document passes reckon audit-doc at the reviewed head (EXIT=0).",
+    "manifest": "pass \u2014 the reviewed manifest states status complete, commit 0a5079718, the three changed paths, the gate commands and their logs, the negative control, and the add/add hazard; its artifact claims (48/32/32 rows, 10 candidates, two seats and six directories added) match what I counted in the document.",
+    "write_paths": "pass with a scope note \u2014 the declared paths are only the evidence fragment and a figure directory, yet the done_when cannot be met without the research document and a committed check script, so the node wrote docs/research/sn-quality-decision-reading-inventory.html and scripts/check_judgment_inventory.py outside the declaration; the research document is a peer's concurrently owned path and the manifest discloses the expected add/add, and all 105 rows of the peer blob 59dedf1b are carried verbatim."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read node.json's done_when and docs/research/sn-quality-decision-reading-inventory.html; the document tables 48 labelled-set rows, 32 judgment-point rows with file:line and seat/model, and 32 practice-fit rows, then ranks 10 candidates, so the \u00a710 goal is delivered.\nVERDICT done_when: read the done_when, scripts/check_judgment_inventory.py and the three gate logs; the check reads the 12 sn-* seats of MODEL_SECTIONS at iter_codex/settings.py:147 and the 19 label-bearing fragment directories, exits 0 on the delivered document, and exits 1 naming sn-classifier on the seat-removal copy.\nVERDICT write_paths: read the reviewed manifest and the diff; the node wrote the declared s10 fragment plus docs/research/sn-quality-decision-reading-inventory.html and scripts/check_judgment_inventory.py, both required by the done_when and outside the declared list, and the manifest discloses the add/add against peer blob 59dedf1b.\nVERDICT manifest: read the manifest; it records commit 0a5079718, the three paths, the gate commands and logs, the negative control, the eight-item gap, and the add/add hazard; its row counts match the document.\nVERDICT diff: read commit 0a5079718 against fe88c6953; it adds exactly three files (+300 lines), the s10 fragment, the research document and the check script, with nothing unrelated.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: docs/research/sn-quality-decision-reading-inventory.html carries the three required tables with the required columns and 10 ranked candidates, and passes reckon audit-doc at the reviewed head.\nSCORE evidence: 18\nJUSTIFICATION evidence: the gate results are recorded and I reproduced them at 0a5079718 \u2014 reckon audit-doc exited 0, the check exited 0 on the delivered document and 1 naming the missing item on the peer document and on the seat-removal copy.\nSCORE scope_discipline: 14\nJUSTIFICATION scope_discipline: the diff touches two files outside the declared write paths (scripts/check_judgment_inventory.py and the peer-owned docs/research/sn-quality-decision-reading-inventory.html), both demanded by the done_when and both disclosed in the manifest, so the declaration was incomplete rather than the node straying.\nSCORE durability: 15\nJUSTIFICATION durability: scripts/check_judgment_inventory.py:94 detects a genuinely absent seat or label directory, but no test or CI invokes it (finding at line 113) and its table-wide presence test (line 98) lets three directories' labelled-set rows be removed undetected, so the guard is real but narrower than the document claims.\nSCORE fit: 18\nJUSTIFICATION fit: scripts/check_judgment_inventory.py follows the surrounding script idiom (module docstring, type hints, bare main entry point) and the document keeps its existing table and link style; no plan or ticket identifier appears in the added source.\nSCORE reuse: 18\nJUSTIFICATION reuse: no existing inventory or evidence-coverage checker exists in scripts/ or iter_codex/, and MODEL_SECTIONS at iter_codex/settings.py:147 stays the single source the script reads rather than a copy.\nFINDING scripts/check_judgment_inventory.py:98 non-blocking: table_text() makes the label-evidence test pass on any mention anywhere in the document, so removing every labelled-set row for names-follow-the-rules, sn-review-through-jev and sn-selection-over-generation from table 0 still exits 0.\nFINDING scripts/check_judgment_inventory.py:113 non-blocking: no test, CI workflow or hook invokes the check, so the completeness guard never runs automatically and a regression in document coverage would go uncaught.",
+  "review_run_id": "r-20261203T170119556102-review-of-decision-reading-lifts-sn-quality-s10-0a5079718399",
+  "reviewed_base_sha": "fe88c6953dfa43aab1d0ad7291edc25065b869a2",
+  "reviewed_head_sha": "0a5079718399f763e3dfb489ef9192fd2ee59ad3",
+  "reviewed_run_id": "r-20261203T164832383381-decision-reading-lifts-sn-quality-s10",
+  "scores": {
+    "durability": 15,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T17:16:49.903934+00:00",
+  "total": 102
+}
