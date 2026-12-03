@@ -1,0 +1,72 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed manifest names no baseline_suite/after_suite fields, so the count was taken from the run's own base/head gate pair in its run directory: coordinator-gate-default.log (revision caf88a982, 160 passed, EXIT=0) against coordinator-gate-default-head.log (revision 4c6fb94e, 160 passed, EXIT=0), and coordinator-gate-graph.log (caf88a982, 3 passed, EXIT=0) against coordinator-gate-graph-head.log (4c6fb94e, 3 passed, EXIT=0); both pairs complete and green, so the set difference of failing ids is empty",
+  "call_site_count": 5,
+  "call_sites": [
+    "iter_codex/graph/build_dd.py:refresh_physics_domains",
+    "iter_codex/graph/build_dd.py:rerun_path_domains",
+    "iter_codex/graph/dd_domain_classifier.py:classify_domains",
+    "iter_codex/graph/dd_domain_classifier.py:classify_tier3_none",
+    "iter_codex/graph/dd_domain_classifier.py:_query_unclassified_paths"
+  ],
+  "completed_at": "2026-12-03T02:51:06.108Z",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-12-03T02:49:21Z",
+  "findings": [
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T231932067752-dftp-rerun-apply/manifest.md",
+      "line": "14",
+      "severity": "blocking",
+      "text": "blocking: negative_control_log carries two comma-separated absolute paths on one line, and both readers in reckon/crew/reports.py:1567 (_read_control_log) and reckon/crew/promotion_checks.py:2532 (_negative_control_log_text) treat the whole value as one path, so the string resolves to no file (Path(value).exists() is False) and the reviewed run's delivery audit refuses it as unreadable; the row must name the single narrowing log and move the other arm to test_logs or a note."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T231932067752-dftp-rerun-apply/manifest.md",
+      "line": "12",
+      "severity": "non-blocking",
+      "text": "non-blocking: the tests: line names the graph gate command whose recorded log (dd-path-domain-graph-gate.log:1) is at revision 7121b030a, before all four reviewed commits, and the manifest records no baseline_suite/after_suite fields, so the reviewed head's green arms (coordinator-gate-default-head.log and coordinator-gate-graph-head.log in the run directory, both EXIT=0 at 4c6fb94ed) are not cited by the record it shipped."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control-narrowing.log",
+      "line": "2",
+      "severity": "non-blocking",
+      "text": "non-blocking: the mutant tree is named as /tmp/dd-negctl-narrowing-run, a bare /tmp path rather than $TMPDIR, so the tree a later reader would need to replay the control is node-local and unreachable from the committed log alone; the log states the mutation in prose but records no diff of it."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "diff": "read commit by commit: be8a8b545 makes the planted client return every path when the statement carries no restriction and plants a removed value on the outside path; c57752558 moves the outside-path assertion before the count so the failure names the path; 0cefdf606 commits the narrowing control log; 4c6fb94ed adds the log's row to dftp-rerun-apply.html; the test file is unchanged from c57752558 to 4c6fb94ed, so the control measured the head's own test file.",
+    "done_when": "read section 3 at docs/plans/domains-follow-the-physics.html:79-95 and the manifest's tests: line; the narrowing clause's gate is asserted by tests/graph/test_dd_path_domain_rerun.py:85-92 and its refusal is recorded at dd-path-domain-rerun-negative-control-narrowing.log:1-100, but the manifest's tests: line still cites the command whose log is at 7121b030a, so the head gate itself is in the run directory (coordinator-gate-default-head.log, 160 passed, EXIT=0) rather than in the record.",
+    "goal": "read node.json's done_when (every done-when clause of domains-follow-the-physics section 3, committed at dd-path-domain-rerun.html/.json) and the prior review at caf88a982; the four gained commits make the narrowing clause genuinely exercised and evidenced (tests/graph/test_dd_path_domain_rerun.py:43-78 returns every planted path when the statement is unrestricted and line 88 asserts the outside path first), while section 3's coordinator hand-reading clause (docs/plans/domains-follow-the-physics.html:88) still rests on the node's own reading at dd-path-domain-rerun-sample-reading.json:4, as the prior review found.",
+    "manifest": "read the reviewed run's manifest.md in full at 4c6fb94ed; it reports status complete and the six commits, but its negative_control_log line 14 carries two comma-separated paths that do not resolve as one, and it records no baseline_suite/after_suite pair.",
+    "write_paths": "read the declared paths (docs/evidence/fragments/domains-follow-the-physics, tests/graph/test_dd_path_domain_rerun.py, plus the named evidence files); all three paths in caf88a982..4c6fb94ed are inside them and no product module is touched."
+  },
+  "justifications": {
+    "durability": "dd-path-domain-rerun-negative-control-narrowing.log:38-73 reinstates the lost restriction and shows tests/graph/test_dd_path_domain_rerun.py:88 failing on core_profiles/untouched with plasma_state, and the mutation was measured against the same test file as the head.",
+    "evidence": "the reviewed manifest's tests: line (manifest.md:12) cites dd-path-domain-graph-gate.log, whose header names 7121b030a, while the head's green arms in the run directory (coordinator-gate-default-head.log, 160 passed, EXIT=0) are uncited.",
+    "fit": "the change keeps the file's existing idiom: the planted client stays a RecordingGraphClient subclass (tests/graph/test_dd_path_domain_rerun.py:45) and the assertion carries the module's message style at line 89.",
+    "goal_fidelity": "tests/graph/test_dd_path_domain_rerun.py:88 now fails if the outside path is reclassified, which is section 3's 'a path outside the set is left untouched' clause (docs/plans/domains-follow-the-physics.html:87), but the coordinator's hand reading clause at line 88 of the plan is still unmet.",
+    "reuse": "no definition is added; the diff extends the existing planted client and reuses refresh_physics_domains (iter_codex/graph/build_dd.py) and RecordingGraphClient (tests/recording_graph_client.py), so no capability is forked.",
+    "scope_discipline": "the three changed paths (the narrowing log, dftp-rerun-apply.html, tests/graph/test_dd_path_domain_rerun.py) all lie inside docs/evidence/fragments/domains-follow-the-physics or the declared test file."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read node.json's done_when and the prior review at caf88a982; the four gained commits make the narrowing clause genuinely exercised and evidenced (tests/graph/test_dd_path_domain_rerun.py:43-78, line 88), while section 3's coordinator hand-reading clause at docs/plans/domains-follow-the-physics.html:88 still rests on the node's own reading.\nVERDICT done_when: the narrowing clause's gate is asserted by tests/graph/test_dd_path_domain_rerun.py:85-92 and its refusal recorded at dd-path-domain-rerun-negative-control-narrowing.log:1-100, but the manifest's tests: line still cites the log at 7121b030a rather than the head gate at coordinator-gate-default-head.log.\nVERDICT write_paths: all three paths in caf88a982..4c6fb94ed lie inside the declared docs/evidence/fragments/domains-follow-the-physics tree or tests/graph/test_dd_path_domain_rerun.py.\nVERDICT manifest: read in full; status complete, six commits cited, but negative_control_log at line 14 carries two comma-separated paths and no baseline_suite/after_suite pair is recorded.\nVERDICT diff: read commit by commit - be8a8b545, c57752558, 0cefdf606 and 4c6fb94ed change the test file, one log and one evidence row, all inside the declared scope.\nCALL_SITES: iter_codex/graph/build_dd.py:refresh_physics_domains, iter_codex/graph/build_dd.py:rerun_path_domains, iter_codex/graph/dd_domain_classifier.py:classify_domains, iter_codex/graph/dd_domain_classifier.py:classify_tier3_none, iter_codex/graph/dd_domain_classifier.py:_query_unclassified_paths\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: tests/graph/test_dd_path_domain_rerun.py:88 now fails if the outside path is reclassified, but the coordinator's hand reading clause at docs/plans/domains-follow-the-physics.html:88 is still unmet.\nSCORE evidence: 13\nJUSTIFICATION evidence: the manifest's tests: line at manifest.md:12 cites dd-path-domain-graph-gate.log at 7121b030a while the head's green arms in the run directory are uncited.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: the three changed paths all lie inside docs/evidence/fragments/domains-follow-the-physics or tests/graph/test_dd_path_domain_rerun.py.\nSCORE durability: 19\nJUSTIFICATION durability: dd-path-domain-rerun-negative-control-narrowing.log:38-73 shows tests/graph/test_dd_path_domain_rerun.py:88 failing on core_profiles/untouched when the restriction is reinstated.\nSCORE fit: 19\nJUSTIFICATION fit: the change keeps the RecordingGraphClient subclass and message idiom of tests/graph/test_dd_path_domain_rerun.py:45-89.\nSCORE reuse: 20\nJUSTIFICATION reuse: no definition is added; the diff extends the existing planted client and reuses refresh_physics_domains and RecordingGraphClient.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T231932067752-dftp-rerun-apply/manifest.md:14 blocking: negative_control_log carries two comma-separated absolute paths and the delivery readers resolve the value as one path, which does not exist, so the record is refused as unreadable.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T231932067752-dftp-rerun-apply/manifest.md:12 non-blocking: the tests: line cites the graph gate log at 7121b030a, before the reviewed commits, and no baseline_suite/after_suite pair is recorded, so the head's green arms are not cited by the record.\nFINDING docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-negative-control-narrowing.log:2 non-blocking: the mutant tree is a bare /tmp path rather than $TMPDIR and the log records no diff of the mutation, so the control cannot be replayed from the committed log alone.\n",
+  "review_run_id": "r-20261203T024724785446-review-of-dftp-rerun-apply-4c6fb94ed2a6",
+  "reviewed_base_sha": "caf88a98244829b046c0ebd4f6b2a933bbb0d30d",
+  "reviewed_head_sha": "4c6fb94ed2a6473fef4075da0729c84520e6ea35",
+  "reviewed_run_id": "r-20261202T231932067752-dftp-rerun-apply",
+  "scores": {
+    "durability": 19,
+    "evidence": 13,
+    "fit": 19,
+    "goal_fidelity": 17,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T02:58:52.672097+00:00",
+  "total": 108
+}
