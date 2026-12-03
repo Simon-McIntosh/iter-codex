@@ -772,6 +772,17 @@ def build_recommendations(report: dict[str, Any]) -> dict[str, Any]:
         arm_blocks = seat.get("arms") or {}
         control = seat.get("control") or {}
         if arm_blocks and JEV_KEY in arm_blocks and not control.get("passes"):
+            measure = arm_blocks[JEV_KEY]["measure"]
+            key = "auc" if "auc" in measure else "accuracy"
+            observed = None
+            for name, block in arm_blocks.items():
+                if name == JEV_KEY:
+                    continue
+                value = block["measure"][key]
+                if value.get("point") is None:
+                    continue
+                if observed is None or value["point"] > observed["point"]:
+                    observed = {"arm": name, "model": block["model"], **value}
             out[seat["seat"]] = {
                 "recommendation": "no change",
                 "reason": (
@@ -782,6 +793,7 @@ def build_recommendations(report: dict[str, Any]) -> dict[str, Any]:
                 "arm": None,
                 "difference": None,
                 "difference_interval": None,
+                "observed_best": observed,
             }
             continue
         if not arm_blocks or JEV_KEY not in arm_blocks:
@@ -985,6 +997,15 @@ def _fmt(value: Any, digits: int = 3) -> str:
     return html.escape(str(value))
 
 
+def _observed_cell(observed: dict[str, Any] | None) -> str:
+    if not observed:
+        return "—"
+    return (
+        f"{html.escape(observed['arm'])}: {_fmt(observed.get('point'), 4)} "
+        f"[{_fmt(observed.get('lower'), 4)}, {_fmt(observed.get('upper'), 4)}]"
+    )
+
+
 def render_html(report: dict[str, Any]) -> str:
     parts = [
         "<!DOCTYPE html><html><head><meta charset='utf-8'>",
@@ -1093,7 +1114,8 @@ def render_html(report: dict[str, Any]) -> str:
     parts.append("<h2>Recommendation</h2>")
     parts.append(
         "<table><thead><tr><th>Seat</th><th>Recommendation</th><th>Arm</th>"
-        "<th>difference</th><th>difference interval</th><th>reason</th>"
+        "<th>difference</th><th>difference interval</th>"
+        "<th>best observed arm on an unscored seat</th><th>reason</th>"
         "</tr></thead><tbody>"
     )
     for seat_name, rec in report["recommendations"].items():
@@ -1105,6 +1127,7 @@ def render_html(report: dict[str, Any]) -> str:
             f"<td>{html.escape(str(rec.get('arm') or '—'))}</td>"
             f"<td>{_fmt(diff, 4)}</td>"
             f"<td>[{_fmt(interval.get('lower'), 4)}, {_fmt(interval.get('upper'), 4)}]</td>"
+            f"<td>{_observed_cell(rec.get('observed_best'))}</td>"
             f"<td>{html.escape(rec.get('reason', ''))}</td></tr>"
         )
     parts.append("</tbody></table>")
