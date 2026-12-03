@@ -1,0 +1,63 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed manifest records neither baseline_suite nor after_suite, so there is no armed suite delta to difference, and its only gate logs are seat-replacement-run.log (--write, EXIT=0), seat-replacement-check.log (--check, EXIT=0) and the planted seat-replacement-negative-control.log (EXIT=1), none of which is a baseline/after arm; the set difference is therefore empty (0).",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-03T17:51:24.169Z",
+  "dispatched_at": "2026-12-03T17:51:07Z",
+  "findings": [
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T100817631027-decision-model-seat-replacement/seat-replacement-check.log",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the log's header names revision 582c946d2, but the zero-defect report it validated was first committed in ea3ea0f58 and the report committed at 582c946d2 still carried two replay defects, so the receipt cannot be reproduced from the revision it names; I re-ran the gate on the head report and it passed with EXIT=0."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-model-seats/seat-replacement.py",
+      "line": "952",
+      "severity": "non-blocking",
+      "text": "non-blocking: the split-verdict loop compares each per-split verdict against the recorded interval _seat_control itself wrote at seat-replacement.py:275, so a regression at seat-replacement.py:270 back to a pooled recorded interval would be regenerated self-consistently and still pass."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read the four gained commits f77a3cd4d, 582c946d2, ea3ea0f58 and b4ff25c43 against base f438d1c; f77a3cd4d makes the control split-aware and moves _seat_control's sn-domain-tree control onto the held-out recorded interval, 582c946d2 reports the scored split's row count, ea3ea0f58 rewrites the report and HTML, and b4ff25c43 moves the plant from discovery-relevance to sn-judge.",
+    "done_when": "The done_when asks for per-seat sets with interval, latency, spend, refusals and malformed answers plus a planted check exiting 1; the gate at docs/evidence/fragments/decision-model-seats/seat-replacement.py:914 re-derives each replay defect and control verdict from the written arm numbers, the planted run ends EXIT=1, and I re-ran the gate on the delivered report at head (report check passed, EXIT=0).",
+    "goal": "The reviewed node's goal is a per-seat measurement of every Jev seat against five decision arms on committed labels; the head report at docs/evidence/fragments/decision-model-seats/seat-replacement.json scores discovery-relevance, sn-judge and sn-domain-tree on all five arms with measure, interval, latency, spend and refusals and states that no committed labelled set measures mapping-candidates, and the gained commits are what move sn-judge and sn-domain-tree from replay-defect to scored.",
+    "manifest": "Read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T100817631027-decision-model-seat-replacement/manifest.md; it records status complete, spend USD 0.3398 of a USD 10 ceiling, Slurm job 1356413 on all_debug, and test_logs naming the --check and negative-control logs; its tests line names the --check command whose log ends EXIT=0.",
+    "write_paths": "Four paths are declared under docs/evidence/fragments/decision-model-seats/, and git diff --stat f438d1c..b4ff25c lists exactly those four files."
+  },
+  "justifications": {
+    "durability": "check_report at docs/evidence/fragments/decision-model-seats/seat-replacement.py:952 compares each per-split verdict against the verdict that the same function derived from the interval _seat_control itself wrote, so a regression at seat-replacement.py:270 back to a pooled recorded interval would be regenerated self-consistently and still pass.",
+    "evidence": "seat-replacement-check.log ends EXIT=0 but the gate at docs/evidence/fragments/decision-model-seats/seat-replacement.py:914 checks only replay and control consistency and asserts nothing about the arm coverage, latency, spend or refusals the done_when names.",
+    "fit": "The gained code follows the fragment's structure, except _set_review_score at docs/evidence/fragments/decision-model-seats/seat-replacement.py:498 loads a hyphenated sibling evidence script through importlib with an environment shim, a mechanism no other code in the fragment uses.",
+    "goal_fidelity": "The head report scores all three seats that have committed labels and states the fourth's absence with a reason at docs/evidence/fragments/decision-model-seats/seat-replacement.json seats[3].labelled_set.reason.",
+    "reuse": "_wilson at docs/evidence/fragments/decision-model-seats/seat-replacement.py:162 delegates to iter_codex/standard_names/benchmark.py:2372 and _set_review_score imports _score from docs/evidence/fragments/sn-review-through-jev/srtj-name-review-measure-run.py:440 instead of copying either.",
+    "scope_discipline": "Every path in git diff --stat f438d1c..b4ff25c is one of the four declared paths under docs/evidence/fragments/decision-model-seats/."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The reviewed node's goal is a per-seat measurement of every Jev seat against five decision arms on committed labels; the head report at docs/evidence/fragments/decision-model-seats/seat-replacement.json scores discovery-relevance, sn-judge and sn-domain-tree on all five arms with measure, interval, latency, spend and refusals and states that no committed labelled set measures mapping-candidates, and the gained commits are what move sn-judge and sn-domain-tree from replay-defect to scored.\nVERDICT done_when: The done_when asks for per-seat sets with interval, latency, spend, refusals and malformed answers plus a planted check exiting 1; the gate at docs/evidence/fragments/decision-model-seats/seat-replacement.py:914 re-derives each replay defect and control verdict from the written arm numbers, the planted run ends EXIT=1, and I re-ran the gate on the delivered report at head (report check passed, EXIT=0).\nVERDICT write_paths: Four paths are declared under docs/evidence/fragments/decision-model-seats/, and git diff --stat f438d1c..b4ff25c lists exactly those four files.\nVERDICT manifest: Read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T100817631027-decision-model-seat-replacement/manifest.md; it records status complete, spend USD 0.3398 of a USD 10 ceiling, Slurm job 1356413 on all_debug, and test_logs naming the --check and negative-control logs; its tests line names the --check command whose log ends EXIT=0.\nVERDICT diff: Read the four gained commits f77a3cd4d, 582c946d2, ea3ea0f58 and b4ff25c43 against base f438d1c; f77a3cd4d makes the control split-aware and moves _seat_control's sn-domain-tree control onto the held-out recorded interval, 582c946d2 reports the scored split's row count, ea3ea0f58 rewrites the report and HTML, and b4ff25c43 moves the plant from discovery-relevance to sn-judge.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: The head report scores all three seats that have committed labels and states the fourth's absence with a reason at docs/evidence/fragments/decision-model-seats/seat-replacement.json seats[3].labelled_set.reason.\nSCORE evidence: 14\nJUSTIFICATION evidence: seat-replacement-check.log ends EXIT=0 but the gate at docs/evidence/fragments/decision-model-seats/seat-replacement.py:914 checks only replay and control consistency and asserts nothing about the arm coverage, latency, spend or refusals the done_when names.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: Every path in git diff --stat f438d1c..b4ff25c is one of the four declared paths under docs/evidence/fragments/decision-model-seats/.\nSCORE durability: 8\nJUSTIFICATION durability: check_report at docs/evidence/fragments/decision-model-seats/seat-replacement.py:952 compares each per-split verdict against the verdict that the same function derived from the interval _seat_control itself wrote, so a regression at seat-replacement.py:270 back to a pooled recorded interval would be regenerated self-consistently and still pass.\nSCORE fit: 15\nJUSTIFICATION fit: The gained code follows the fragment's structure, except _set_review_score at docs/evidence/fragments/decision-model-seats/seat-replacement.py:498 loads a hyphenated sibling evidence script through importlib with an environment shim, a mechanism no other code in the fragment uses.\nSCORE reuse: 19\nJUSTIFICATION reuse: _wilson at docs/evidence/fragments/decision-model-seats/seat-replacement.py:162 delegates to iter_codex/standard_names/benchmark.py:2372 and _set_review_score imports _score from docs/evidence/fragments/sn-review-through-jev/srtj-name-review-measure-run.py:440 instead of copying either.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261203T100817631027-decision-model-seat-replacement/seat-replacement-check.log:1 non-blocking: the log's header names revision 582c946d2, but the zero-defect report it validated was first committed in ea3ea0f58 and the report committed at 582c946d2 still carried two replay defects, so the receipt cannot be reproduced from the revision it names; I re-ran the gate on the head report and it passed with EXIT=0.\nFINDING docs/evidence/fragments/decision-model-seats/seat-replacement.py:952 non-blocking: the split-verdict loop compares each per-split verdict against the recorded interval _seat_control itself wrote at seat-replacement.py:275, so a regression at seat-replacement.py:270 back to a pooled recorded interval would be regenerated self-consistently and still pass.",
+  "review_node": "review-of-decision-model-seat-replacement-b4ff25c43491",
+  "review_run_id": "r-20261203T175038267738-review-of-decision-model-seat-replacement-b4ff25c43491",
+  "reviewed_base_sha": "f438d1c312d59808fbe40a43f742bb7ce314fe69",
+  "reviewed_head_sha": "b4ff25c4349175df07af2f01a20ec69e652346fb",
+  "reviewed_run_id": "r-20261203T100817631027-decision-model-seat-replacement",
+  "reviewer": {
+    "backend": "local",
+    "model": "deepseek-v4.1-flash"
+  },
+  "scores": {
+    "durability": 8,
+    "evidence": 14,
+    "fit": 15,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T18:13:38.927320+00:00",
+  "total": 94
+}
