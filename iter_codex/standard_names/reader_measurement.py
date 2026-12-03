@@ -58,6 +58,10 @@ class QuestionQuotesScoredName(ValueError):
     """A question asked of an arm quotes a scored item's name."""
 
 
+class QuestionQuotesScoredText(ValueError):
+    """A question asked of an arm quotes a scored item's descriptive text."""
+
+
 class NegativeControlNotRefused(ValueError):
     """A negative control was accepted, so the measurement is uncontrolled."""
 
@@ -68,12 +72,15 @@ class Population:
 
     names: tuple[str, ...]
     seeds: tuple[int, ...]
+    texts: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not self.names:
             raise ValueError("a population needs at least one item")
         if len(self.names) != len(self.seeds):
             raise ValueError("every population item needs exactly one seed")
+        if self.texts and len(self.texts) != len(self.names):
+            raise ValueError("scored text must align with every population item")
         if len(set(self.names)) != len(self.names):
             raise ValueError("population item names must be unique")
         for seed in self.seeds:
@@ -422,6 +429,16 @@ def measure(
         raise QuestionQuotesScoredName(
             "the question quotes scored items by name: " + ", ".join(quoted)
         )
+    normalized_question = " ".join(question.text.casefold().split())
+    quoted_texts = [
+        name
+        for name, text in zip(population.names, population.texts, strict=False)
+        if text.strip() and " ".join(text.casefold().split()) in normalized_question
+    ]
+    if quoted_texts and question.asked:
+        raise QuestionQuotesScoredText(
+            "the question quotes scored descriptions: " + ", ".join(quoted_texts)
+        )
 
     label_array = np.array(labels.labels, dtype=int)
     score_reports = {
@@ -443,6 +460,7 @@ def measure(
             "kind": question.kind,
             "asked": question.asked,
             "quoted_scored_names": quoted,
+            "quoted_scored_texts": quoted_texts,
         },
         "labels": {
             "provenance": labels.provenance,

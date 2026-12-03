@@ -136,3 +136,54 @@ def test_confidence_is_the_probability_the_verdict_is_correct() -> None:
         conforms, grounded=True
     ) == pytest.approx(0.2)
     assert prose_adjudicator.style_probability(breaks, grounded=False) == 0.5
+
+
+def test_measurement_refuses_a_quoted_description() -> None:
+    """Description leakage is refused even when the name is absent."""
+    from iter_codex.standard_names.reader_measurement import (
+        ArmScores,
+        LabelSet,
+        Population,
+        QuestionForm,
+        QuestionQuotesScoredText,
+        measure,
+    )
+
+    description = "Heat stored in a constructed quartz pellet."
+    population = Population(
+        names=("constructed_pellet_heat", "constructed_crystal_force"),
+        seeds=(0, 1),
+        texts=(description, "Force applied to a constructed test crystal."),
+    )
+    kwargs = {
+        "population": population,
+        "labels": LabelSet(labels=(0, 1), provenance="independent hand reading"),
+        "arms": (ArmScores(name="constructed-reader", probabilities=(0.1, 0.9)),),
+        "negative_control": LabelSet(labels=(0, 1), provenance="constructed-reader"),
+        "replicates": 2,
+        "pair_replicates": 2,
+    }
+    clean = measure(
+        question=QuestionForm(kind="probe", text="Judge agreement."), **kwargs
+    )
+    assert clean["status"] == "complete"
+    with pytest.raises(QuestionQuotesScoredText, match="quotes scored descriptions"):
+        measure(
+            question=QuestionForm(kind="probe", text="Judge agreement. " + description),
+            **kwargs,
+        )
+    # Whitespace and case cannot disguise a copied description.
+    with pytest.raises(QuestionQuotesScoredText):
+        measure(
+            question=QuestionForm(
+                kind="probe", text=description.upper().replace(" ", "\n")
+            ),
+            **kwargs,
+        )
+
+
+def test_scored_texts_must_align_with_population() -> None:
+    from iter_codex.standard_names.reader_measurement import Population
+
+    with pytest.raises(ValueError, match="align"):
+        Population(names=("a", "b"), seeds=(0, 1), texts=("one",))
