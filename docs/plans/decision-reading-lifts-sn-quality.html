@@ -20,12 +20,12 @@
 <meta name="plan-sprint" content="S20">
 <meta name="plan-tags" content="standard-names">
 <meta name="plan-informs" content="names-follow-the-rules">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;implementable&quot;,&quot;s10&quot;:&quot;implementable&quot;,&quot;s11&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;implementable&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;implementable&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;implementable&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;implementable&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;,&quot;s9&quot;:&quot;implementable&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;decision-reading-lifts-sn-quality#s1&quot;],&quot;s4&quot;:[&quot;decision-reading-lifts-sn-quality#s2&quot;,&quot;decision-reading-lifts-sn-quality#s3&quot;,&quot;decision-reading-lifts-sn-quality#s10&quot;],&quot;s5&quot;:[&quot;decision-reading-lifts-sn-quality#s2&quot;,&quot;decision-reading-lifts-sn-quality#s3&quot;],&quot;s3&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s6&quot;:[&quot;decision-reading-lifts-sn-quality#s1&quot;,&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s7&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s8&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s9&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;],&quot;s1&quot;:[&quot;decision-reading-lifts-sn-quality#s11&quot;]}">
 <title>Decision Reading Lifts SN Quality | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="12">
+<meta name="plan-version" content="14">
 <meta name="plan-modified" content="2026-12-03">
 </head>
 <body>
@@ -152,7 +152,7 @@
 </ul>
 
 <h2 id="s10">The pipeline&#x27;s judgment points are inventoried and ranked</h2>
-<section data-reckon="section" data-id="s10" data-effort-hours="3.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="low" data-status="implementable" data-links=""></section>
+<section data-reckon="section" data-id="s10" data-effort-hours="3.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="standard" data-capability-verification="strict" data-capability-risk="low" data-status="done" data-links=""></section>
 <p>§4 changes judgment points in the order this inventory ranks them.</p><p><strong>Done when:</strong></p><ul><li><code>docs/research/sn-quality-decision-reading-inventory.html</code> passes <code>reckon audit-doc</code>. It tables three things:<ul><li>every committed labelled set for names, descriptions and name-definition agreement, with path, size, label provenance and recorded agreement;</li><li>every standard-names judgment point, with file and line, seat, model, question form, what it decides, and its recorded accuracy or “none”;</li><li>which of this plan's established practices each point follows.</li></ul></li><li>It ranks integration candidates by expected quality gain per cost. Each candidate names its labelled set, or the blind hand read it would need.</li><li>Completeness is checked, not asserted. A committed check script exits non-zero, naming the missing item, if any of these is absent from the document's tables:<ul><li>a standard-names model seat declared in <code>iter_codex/settings.py</code>;</li><li>an evidence directory under <code>docs/evidence/fragments/</code> holding a file whose name contains <code>label</code>.</li></ul>It exits zero on the delivered document.</li><li>Negative control: the check exits non-zero, naming the seat, on a copy of the document with one seat's row removed.</li></ul>
 
 <h2 id="s11">One measurement harness serves every reader</h2>
@@ -174,14 +174,20 @@
 <div class="r-comment" data-section="_top" data-id="c-holdout-first-reading" data-who="reckon-build" data-when="2026-12-03T17:20:00Z">
     <div class="r-comment-body"><p>First reading of the §1 holdout (100 live names, seed 20261206). The coordinating session read it blind from records only, and its reading is committed at <code>docs/evidence/fragments/decision-reading-lifts-sn-quality/coordinator-holdout-reading.json</code>: 30 break and 70 conform. The §1 worker also read the same packet independently.</p><p>Scored against the coordinator's labels, the adopted reader (<code>perplexity/pplx-decider-v1.3:free</code> at rules 3.4, threshold fixed on the earlier 292 names) reaches:</p><ul><li>recall 14/30, Wilson interval 0.30–0.64;</li><li>specificity 58/70;</li><li>detection-curve area 0.72.</li></ul><p>Against the worker's labels it reaches recall 16/27, specificity 62/72 and area 0.85. The earlier figure of about 81% recall was inflated by reuse of the 292 names for tuning, examples and thresholds.</p><p><strong>The two readings agree on 80 of 99 names.</strong> Their disagreements cluster on constructs the rules leave open:</p><ul><li>element and point ownership of geometry;</li><li>the population noun after <code>fast</code>;</li><li>transfer qualifiers;</li><li>particle against energy in a bare <code>convection_velocity</code>.</li></ul><p>No reader can be measured past that agreement. The next round therefore rules those constructs (rules 3.6) and measures agreement between two independent readers on a fresh sample before tuning readers further. This holdout has shaped 3.6, so a second fresh holdout is drawn for the final measure.</p></div>
 </div>
+<div class="r-comment" data-section="s10" data-id="c-run-r-20261203T170119556102-review-of-decision-reading-lifts-sn-quality-s10-0a5079718399" data-who="reckon-build" data-when="2026-12-03T17:16:18.950Z">
+    <div class="r-comment-body"><p>Review of §10 stored parsed at head 0a5079718 over base fe88c6953: scores goal_fidelity 19, evidence 18, scope_discipline 14, durability 15, fit 18, reuse 18; two non-blocking findings (scripts/check_judgment_inventory.py:98 table-wide presence test; :113 no invoker); added_failure_count 0.</p></div>
+</div>
+<div class="r-comment" data-section="s10" data-id="c-run-r-20261203T164832383381-decision-reading-lifts-sn-quality-s10" data-who="reckon-build" data-when="2026-12-03T17:01:05.887Z">
+    <div class="r-comment-body"><p>Extended docs/research/sn-quality-decision-reading-inventory.html to table all 12 sn-* seats declared in settings and all 19 label-bearing evidence directories (48 labelled-set rows, 32 judgment points, 32 practice-fit rows, 10 ranked candidates), and added scripts/check_judgment_inventory.py, which exits 0 on the document (EXIT=0) and exits 1 naming sn-classifier on a copy with that seat's row removed (EXIT=1); the document passes reckon audit-doc (EXIT=0).</p></div>
+</div>
+<div class="r-comment" data-section="s10" data-id="c-close-s10" data-who="reckon-build" data-when="2026-12-03T17:24:03.677623+00:00">
+    <div class="r-comment-body"><p>Landed r-20261203T164832383381-decision-reading-lifts-sn-quality-s10 on the measured suite pair; <a href="/imas-codex/evidence/archive/decision-reading-lifts-sn-quality-landed.html#decision-reading-lifts-sn-quality-s10">evidence</a></p></div>
+</div>
 <div class="r-comment" data-section="s11" data-id="c-run-r-20261203T164913017436-review-of-decision-reading-lifts-sn-quality-s11-7b0542f61cee" data-who="reckon-build" data-when="2026-12-03T16:58:46.985Z">
     <div class="r-comment-body"><p>Independent review of r-20261203T161307567070-decision-reading-lifts-sn-quality-s11 at head 7b0542f61ceefc74548a6e69d8217539e6ba847c over base a4e8e51e550df6d52bea69be276f9a7d7bfeb08b: scores goal_fidelity 19, evidence 19, scope_discipline 16, durability 18, fit 18, reuse 16; two non-blocking findings; added_failure_count 0.</p></div>
 </div>
 <div class="r-comment" data-section="s11" data-id="c-run-r-20261203T165010415661-review-of-decision-reading-lifts-sn-quality-s11-7b0542f61cee-figure" data-who="reckon-build" data-when="2026-12-03T17:07:02.018Z">
     <div class="r-comment-body"><p>figure review of r-20261203T161307567070-decision-reading-lifts-sn-quality-s11 at head 7b0542f6: rendered PNG reads clean at a glance, all six figure rubric items pass, no blocking defect, two non-blocking findings (legend omits the dotted tolerance line while reserving an empty third column; per-arm gap annotations set at 11 pt, smaller than the axis labels).</p></div>
-</div>
-<div class="r-comment" data-section="s10" data-id="c-run-r-20261203T170119556102-review-of-decision-reading-lifts-sn-quality-s10-0a5079718399" data-who="reckon-build" data-when="2026-12-03T17:16:18.950Z">
-    <div class="r-comment-body"><p>Review of §10 stored parsed at head 0a5079718 over base fe88c6953: scores goal_fidelity 19, evidence 18, scope_discipline 14, durability 15, fit 18, reuse 18; two non-blocking findings (scripts/check_judgment_inventory.py:98 table-wide presence test; :113 no invoker); added_failure_count 0.</p></div>
 </div>
 </section>
 </main>
