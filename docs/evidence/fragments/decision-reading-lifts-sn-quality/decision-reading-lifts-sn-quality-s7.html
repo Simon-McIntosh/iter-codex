@@ -54,7 +54,7 @@ with 2,000 bootstrap replicates, seed threshold rotations with held-out recall a
 specificity, and paired area differences. Spend was USD 0.0000.</p>
 
 <h2 id="decision-reading-lifts-sn-quality-s7-measurement">Measurement: the decision reader leads every verdict</h2>
-<table id="decision-reading-lifts-sn-quality-s7-measurement"><caption>Detection-curve area and paired difference per verdict, 66 blind-labelled families, 2,000 bootstrap replicates</caption><thead><tr><th>verdict</th><th>labelled inconsistent</th><th>rule pass area [95%]</th><th>rule refusals</th><th>decision reader area [95%]</th><th>reader refusals</th><th>paired difference [95%]</th></tr></thead><tbody><tr><td>quantity</td><td class="num">5 of 66</td><td class="num">0.584 [0.465 to 0.825]</td><td class="num">0</td><td class="num">0.980 [0.931 to 1.000]</td><td class="num">0</td><td class="num">+0.397 [0.143 to 0.525]</td></tr><tr><td>spelling</td><td class="num">8 of 66</td><td class="num">0.500 [0.500 to 0.500]</td><td class="num">0</td><td class="num">0.641 [0.375 to 0.879]</td><td class="num">0</td><td class="num">+0.141 [-0.125 to 0.379]</td></tr><tr><td>template</td><td class="num">39 of 66</td><td class="num">0.000 [0.000 to 0.000]</td><td class="num">66</td><td class="num">0.654 [0.522 to 0.774]</td><td class="num">0</td><td class="num">+0.654 [0.522 to 0.774]</td></tr><tr><td>combined</td><td class="num">41 of 66</td><td class="num">0.537 [0.500 to 0.579]</td><td class="num">0</td><td class="num">0.641 [0.512 to 0.768]</td><td class="num">0</td><td class="num">+0.105 [-0.038 to 0.237]</td></tr></tbody></table>
+<table id="decision-reading-lifts-sn-quality-s7-measurement-table"><caption>Detection-curve area and paired difference per verdict, 66 blind-labelled families, 2,000 bootstrap replicates</caption><thead><tr><th>verdict</th><th>labelled inconsistent</th><th>rule pass area [95%]</th><th>rule refusals</th><th>decision reader area [95%]</th><th>reader refusals</th><th>paired difference [95%]</th></tr></thead><tbody><tr><td>quantity</td><td class="num">5 of 66</td><td class="num">0.584 [0.465 to 0.825]</td><td class="num">0</td><td class="num">0.980 [0.931 to 1.000]</td><td class="num">0</td><td class="num">+0.397 [0.143 to 0.525]</td></tr><tr><td>spelling</td><td class="num">8 of 66</td><td class="num">0.500 [0.500 to 0.500]</td><td class="num">0</td><td class="num">0.641 [0.375 to 0.879]</td><td class="num">0</td><td class="num">+0.141 [-0.125 to 0.379]</td></tr><tr><td>template</td><td class="num">39 of 66</td><td class="num">0.000 [0.000 to 0.000]</td><td class="num">66</td><td class="num">0.654 [0.522 to 0.774]</td><td class="num">0</td><td class="num">+0.654 [0.522 to 0.774]</td></tr><tr><td>combined</td><td class="num">41 of 66</td><td class="num">0.537 [0.500 to 0.579]</td><td class="num">0</td><td class="num">0.641 [0.512 to 0.768]</td><td class="num">0</td><td class="num">+0.105 [-0.038 to 0.237]</td></tr></tbody></table>
 <p id="decision-reading-lifts-sn-quality-s7-measurement-adopted">The adoption rule was fixed in advance: the form
 with the higher paired area on the combined verdict. The decision reader is
 adopted at +0.105
@@ -115,8 +115,8 @@ planted member is still named on its own verdict. The run's bare log is
 <code>family-verdicts-controls.json</code>.</p>
 
 <h2 id="decision-reading-lifts-sn-quality-s7-gate">Gate</h2>
-<p id="decision-reading-lifts-sn-quality-s7-gate-suite">At revision <code>de94df8eb88d</code> the focused suite
-reports <code>12 passed, 2 warnings in 18.69s</code> for
+<p id="decision-reading-lifts-sn-quality-s7-gate-suite">At revision <code>4b5383bac</code> the focused suite
+reports <code>12 passed, 2 warnings in 4.51s</code> for
 <code>uv run pytest -p no:cacheprovider tests/standard_names/test_family_verdicts.py</code>,
 exit 0. The suite covers the three verdicts, the rule pass's answers and its
 template refusal, the probability mapping function, the union of disagreeing reads,
@@ -126,7 +126,7 @@ leaks none of the rule classes or the source text.</p>
 by a green run: with <code>read_family_verdicts</code> reduced to one read,
 <code>test_a_defect_one_read_finds_is_not_lost</code> and
 <code>test_the_union_keeps_the_reads_that_disagree</code> fail, reporting
-<code>2 failed, 10 passed, 2 warnings in 21.22s</code>, exit 1. The library was
+<code>2 failed, 10 passed, 2 warnings in 5.18s</code>, exit 1. The library was
 restored and the suite re-run green before delivery.</p>
 
 <p id="decision-reading-lifts-sn-quality-s7-spend">Model spend for the measurement and the full-catalogue read was
