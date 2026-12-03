@@ -736,6 +736,42 @@ def run_house_style_checks(names: list[dict[str, Any]]) -> list[LintFinding]:
     return findings
 
 
+def run_style_policy_checks(names: list[dict[str, Any]]) -> list[LintFinding]:
+    """Emit the deterministic house-style findings for each description.
+
+    The detectors read the one versioned house-style file the style reader
+    asks its question from, so a rule change reaches the audit and the reader
+    together. HS-1 (an opening that talks about the entry instead of stating
+    the quantity) and HS-4 (banned prose) have lexical detectors; HS-2 and HS-3
+    are semantic and belong to the reader, so they are never reported here.
+    """
+
+    from iter_codex.standard_names.prose_policy import style_policy_findings
+
+    findings: list[LintFinding] = []
+    for name in names:
+        text = "\n\n".join(
+            part
+            for part in (
+                (name.get("description") or "").strip(),
+                (name.get("documentation") or "").strip(),
+            )
+            if part
+        )
+        if not text:
+            continue
+        for finding in style_policy_findings(text):
+            findings.append(
+                LintFinding(
+                    name_id=name.get("id", ""),
+                    finding_type="house_style",
+                    detail=f"{finding.rule}: {finding.detail}",
+                    severity="warning",
+                )
+            )
+    return findings
+
+
 def run_documentation_gate_checks(
     names: list[dict[str, Any]],
 ) -> list[LintFinding]:
@@ -796,6 +832,7 @@ def run_lint_checks(names: list[dict[str, Any]]) -> list[LintFinding]:
         *run_lexical_lint(names),
         *run_house_style_checks(names),
         *run_documentation_gate_checks(names),
+        *run_style_policy_checks(names),
     ]
 
 

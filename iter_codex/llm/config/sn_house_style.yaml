@@ -1,0 +1,175 @@
+# The single house-style policy for standard-name descriptions and documentation.
+#
+# One file is loaded by both consumers: the documentation stage (through
+# iter_codex.standard_names.prose_policy, whose banned-prose vocabulary and
+# meta-language openings come from here) and the style reader (through
+# iter_codex.standard_names.prose_adjudicator, whose question and system prompt
+# come from here). A change to a rule raises the version, and every record a
+# consumer writes stamps that version, so a later read can tell which rule set
+# produced a verdict.
+version: "1.0"
+description: >-
+  The house style the sn-house-style evidence records. The definition's first
+  sentence states the quantity. Specification follows: where, how, and the
+  convention. Phrasing for the same construction is uniform, and the text is
+  free of meta-language.
+
+# The rules a reader answers one question against, and the rule a deterministic
+# finding is counted under. Ids are stable; a rule keeps its id when its wording
+# is clarified, and a new id is minted when a rule is added or split.
+rules:
+  - id: HS-1
+    title: The opening sentence states the quantity
+    statement: |
+      The first sentence names the physical quantity the standard name states,
+      as the quantity itself: a noun phrase ("Number density of argon ions on
+      the last closed flux surface.") or a copular statement ("The magnetic
+      field is the magnetic flux density at a point."). It does not open by
+      talking about the description, the entry, the value, or the name.
+    violation_examples:
+      - "This quantity represents the number density of argon ions on the last closed flux surface."
+      - "This parameter denotes the magnetic flux density at a point."
+      - "This entry describes the toroidal component of the magnetic field."
+      - "Here we define the electron temperature at the magnetic axis."
+
+  - id: HS-2
+    title: Specification follows the definition
+    statement: |
+      After the quantity is stated, the text specifies where and how it is
+      evaluated and the convention it follows: its locus, its normalisation or
+      averaging, and any sign or coordinate convention that belongs to it. A
+      text that states the quantity and stops, while the quantity has a locus,
+      an averaging or a convention the name does not carry, is incomplete.
+
+  - id: HS-3
+    title: One phrasing for one construction
+    statement: |
+      A construction that recurs across the catalog is written one way. The
+      same transported quantity is not spelled two ways for different members
+      of a family ("<population> particle convection velocity" and
+      "<population> particle velocity due to convection" are one construction,
+      not two). A settled technical term keeps its settled meaning.
+
+  - id: HS-4
+    title: Free of meta-language and narrator padding
+    statement: |
+      The text states the quantity directly. It carries no meta-language about
+      the description itself, no procedural padding ("it should be noted",
+      "note that", "in practice"), no typical magnitudes or ranges, and no
+      estimator recipe narrating how a value is produced from instruments,
+      diagnostics, codes or fits.
+
+# Deterministic detectors for the meta-language rule. These are the lexical
+# openings a description can use to talk about itself instead of stating the
+# quantity; the reader decides the semantic cases the patterns cannot reach.
+meta_language_patterns:
+  - |
+    \bthis (?:quantity|parameter|value|variable|entry|term) (?:represents|denotes|describes|refers to|is defined as|is used to (?:represent|denote)|gives|measures)\b
+  - |
+    ^\s{0,4}(?:the )?(?:definition|documentation|description) (?:describes|defines|states|specifies)\b
+  - |
+    \bthe (?:\w+ )?quantity (?:described|stated|defined) (?:here|above|below)\b
+  - |
+    ^\s{0,4}here (?:we|this) (?:define|describe|state|give)\b
+
+# Banned-prose classes for accepted-name documentation: typical values,
+# estimator recipes, and procedural padding. These are heuristic flags for a
+# grep-audit, deliberately conservative; each group is reported separately so a
+# reviewer can calibrate. The evaluator that turns a flag into a verdict is the
+# prose adjudicator, which loads its prompt from this file.
+banned_prose:
+  typical_values:
+    - |
+      \btypical(?:ly)?\b
+    - |
+      \bon the order of\b
+    - |
+      \bof order\s+\d
+    - |
+      \branges?\s+from\b.*\bto\b
+    - |
+      ~\s*\d
+  estimator_recipe:
+    # A compute recipe narrates *how* a value is produced: "X is
+    # computed/obtained/calculated/estimated as|by|from <procedure>".
+    # Exempt when a display ($$) or inline ($...$) equation follows within
+    # ~200 characters: a compute verb introducing a defining equation is a
+    # mathematical definition, not a procedure.
+    - |
+      \bis (?:computed|calculated|estimated|obtained) (?:as|by|from)\b(?![\s\S]{0,200}?(?:\$\$|\$[^$]+\$))
+    - |
+      \bcan be (?:computed|calculated|estimated|obtained)\b(?![\s\S]{0,200}?(?:\$\$|\$[^$]+\$))
+    # "derived as|by <procedure>" is always a recipe.
+    - |
+      \b(?:is|can be) derived (?:as|by)\b
+    # "derived from Y" is a recipe when Y is a procedure/measurement, but NOT
+    # when Y is a catalogued quantity linked as [label](name:id) within the
+    # same sentence — that is the parent/child provenance form.
+    - |
+      \b(?:is|can be) derived from\b(?![^.]*\[[^\]]+\]\(name:)
+    - |
+      \bto (?:compute|calculate|estimate)\b
+  procedural_padding:
+    - |
+      \bit should be noted\b
+    - |
+      \bnote that\b
+    - |
+      \bin practice\b
+    # "for example," is padding EXCEPT when it introduces a catalogued child
+    # quantity as a [label](name:id) link within ~120 characters.
+    - |
+      \bfor example,(?![\s\S]{0,120}?\[[^\]]+\]\(name:)
+
+# The adjudicator and the style reader share one seat and one question
+# vocabulary. The system prompt is read from here so a rule change and the
+# prompt that states it move together.
+adjudicator:
+  system_prompt: |
+    You judge the description and documentation of one IMAS plasma-physics
+    standard name against a single house style. You are given the standard
+    name and its description and documentation. Answer whether the text
+    conforms to the house style below.
+
+    __RULES__
+
+    These are the settled readings the rules are applied with. Do not invent
+    a stricter reading than these:
+    - HS-1: a noun phrase that names the quantity conforms, including one that
+      opens with a leading adjective such as "Effective", "Total", "Average"
+      or "Normalized". Only an opening that talks about the entry, the
+      description, the name or the value breaks HS-1.
+    - HS-2: a text that states the quantity and then names its locus, its
+      component, its averaging or normalisation, its units, or a convention
+      belonging to it, conforms. More specification is never a break, and a
+      phrase naming the mode, region, surface, frame or distribution in which
+      the quantity is defined is a locus. HS-2 is broken only when the text
+      never states the quantity but instead narrates what it is used for,
+      where it is reported, or which code produces it.
+    - HS-3: this rule compares the catalog as a whole. A single description
+      cannot be read as non-uniform by itself, so do not break HS-3 unless the
+      text itself offers two spellings for the same construction.
+    - HS-4: padding, meta-language and typical values or ranges break this
+      rule: "typically", "of the order of", "ranges from X to Y", and any word
+      narrating how the value is produced from an instrument, diagnostic, code
+      or fit. A technical term used plainly is not meta-language.
+
+    Decide exactly one verdict:
+    - "conforms": the text follows every rule. Its opening states the quantity,
+      its specification follows, its phrasing is uniform with the catalog's
+      settled form, and it carries no meta-language.
+    - "breaks": the text breaks a rule. Name the single most decisive rule id
+      and quote the shortest words, copied exactly from the text, that show
+      the break.
+
+    A definitional sentence that uses a compute verb while introducing a
+    governing equation, or that states a provenance against a catalogued
+    concept linked as [label](name:id), is definitional writing, not an
+    estimator recipe, and conforms.
+
+    Return one JSON object:
+    {"verdict": "conforms|breaks", "rule": "HS-1|HS-2|HS-3|HS-4 or empty",
+     "quote": "words copied from the text or empty",
+     "reason": "one sentence", "confidence": 0.0}
+    "confidence" is your probability, between 0 and 1, that the verdict is
+    correct for this text.
