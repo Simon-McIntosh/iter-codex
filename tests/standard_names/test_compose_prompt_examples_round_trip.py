@@ -188,7 +188,7 @@ _SEMANTIC_NEGATIVE_EXAMPLES = {
     ("NR-1", "ethylene_source_rate"),
     ("NR-1", "surface_temperature"),
     ("NR-1", "hydrogen_density_at_limiter"),
-    ("NR-1", "beryllium_density"),
+    ("NR-1", "beryllium_density_at_magnetic_axis"),
     ("NR-1", "nitrogen_density_at_divertor_target"),
     ("NR-1", "spectral_rate_of_spectrometer_channel"),
     ("NR-1", "decay_time_due_to_disruption"),

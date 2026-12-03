@@ -11,7 +11,9 @@ the ruled verdict.
 
 from __future__ import annotations
 
+import ast
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -22,6 +24,19 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 FRAGMENT = REPO_ROOT / "docs/evidence/fragments/sn-case-file-generation"
 FAILURES = FRAGMENT / "incumbent-failures-under-codified-rules.json"
 PACKET = FRAGMENT / "benchmark-second-round-packet.jsonl"
+READER_SCRIPT = Path(
+    os.environ.get(
+        "NAME_READING_SCRIPT",
+        str(
+            REPO_ROOT
+            / "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.py"
+        ),
+    )
+)
+READER_REPORT = (
+    REPO_ROOT
+    / "docs/evidence/fragments/names-follow-the-rules/name-reading-round-two.json"
+)
 
 RESULT_CONFORMS = audits.RESULT_CONFORMS
 RESULT_BREAKS = audits.RESULT_BREAKS
@@ -167,6 +182,178 @@ def test_each_read_records_the_rules_version() -> None:
         ).rules_version
         == "9.9"
     )
+
+
+@pytest.mark.parametrize(
+    ("rule_id", "examples"),
+    (
+        ("NR-7", ("radius_of_calibration_optic",)),
+        (
+            "NR-5",
+            (
+                "parallel_pressure_bessel_2",
+                "perturbed_gyrocenter_parallel_pressure_bessel_2",
+                "neutral_particle_flux_of_calibration_vessel_due_to_pumping",
+                "particle_source_rate_of_calibration_plasma_due_to_escape",
+            ),
+        ),
+        ("NR-1", ("thermal_electron_power_of_calibration_plasma",)),
+    ),
+)
+def test_reader_rules_text_carries_each_ruling(
+    rule_id: str, examples: tuple[str, ...]
+) -> None:
+    from iter_codex.standard_names.name_reading import reading_rules_text
+
+    text = reading_rules_text()
+    assert f"## {rule_id} " in text
+    for example in examples:
+        assert f"`{example}`" in text
+
+
+def test_round_two_uses_the_shared_measurement_scoring_helpers() -> None:
+    tree = ast.parse(READER_SCRIPT.read_text(encoding="utf-8"))
+    functions = {
+        node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)
+    }
+    duplicated_helpers = {
+        "strata",
+        "sampled_indices",
+        "curve",
+        "probability_array",
+        "area_summary",
+        "wilson",
+        "rate_pair",
+        "threshold",
+        "paired_gain",
+    }
+
+    assert not duplicated_helpers.intersection(functions)
+    score_calls = [
+        node.func for node in ast.walk(functions["score"]) if isinstance(node, ast.Call)
+    ]
+    assert any(
+        isinstance(call, ast.Subscript)
+        and isinstance(call.value, ast.Name)
+        and call.value.id == "SHARED_SCORING"
+        and isinstance(call.slice, ast.Constant)
+        and call.slice.value == "score"
+        for call in score_calls
+    )
+
+    aliases = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "paired_gain"
+            for target in node.targets
+        )
+    ]
+    assert len(aliases) == 1
+    value = aliases[0].value
+    assert isinstance(value, ast.Subscript)
+    assert isinstance(value.value, ast.Name)
+    assert value.value.id == "SHARED_SCORING"
+    assert isinstance(value.slice, ast.Constant)
+    assert value.slice.value == "paired_gain"
+
+
+def test_report_check_rejects_stale_rules_in_the_submitted_question(
+    monkeypatch,
+) -> None:
+    import runpy
+
+    report = json.loads(READER_REPORT.read_text(encoding="utf-8"))
+    assert report["rules_version"] == "3.4"
+    assert report["rules_text"].startswith("Rules version: 3.4\n")
+    instructions = report["question"]["breaks"]["instructions"]
+    stale_version = report["arms"]["perplexity/pplx-decider-v1.3:free"][
+        "baseline_rules_version"
+    ]
+    assert stale_version == "3.3"
+    tools = runpy.run_path(str(READER_SCRIPT))
+    # Historical reports are checked against the exact rules they submitted.
+    context = tools["check"].__globals__
+    monkeypatch.setitem(context, "rules_version", lambda: report["rules_version"])
+    monkeypatch.setitem(context, "reading_rules_text", lambda: report["rules_text"])
+    assert tools["check"](report) == []
+    report["question"]["breaks"]["instructions"] = instructions.replace(
+        f"Rules version: {report['rules_version']}\n",
+        f"Rules version: {stale_version}\n",
+        1,
+    )
+
+    assert "rules_version" in tools["check"](report)
+
+
+def _factor_report_tools():
+    import runpy
+
+    return runpy.run_path(
+        str(
+            REPO_ROOT
+            / "docs/evidence/fragments/names-follow-the-rules/name-reading-round-three.py"
+        )
+    )
+
+
+def _factor_report():
+    path = os.environ.get(
+        "NAME_READING_FACTOR_REPORT",
+        str(
+            REPO_ROOT
+            / "docs/evidence/fragments/names-follow-the-rules/name-reading-round-three.json"
+        ),
+    )
+    return json.loads(Path(path).read_text())
+
+
+def test_submitted_factor_report_passes_checks() -> None:
+    tools = _factor_report_tools()
+    assert tools["check"](_factor_report()) == []
+
+
+def test_quotation_guard_refuses_a_scored_name_in_the_new_rules() -> None:
+    tools = _factor_report_tools()
+    report = _factor_report()
+    assert tools["check"](report) == []
+    planted = tools["plant"](report)
+    failures = tools["check"](planted)
+    assert len(failures) == 2
+    assert all(f.startswith("scored_or_holdout_name_quotation:") for f in failures)
+    assert all(report["samples"][0]["name"] in f for f in failures)
+
+
+def test_label_cell_keeps_probabilities_and_changes_only_adjudicated_labels() -> None:
+    report = _factor_report()
+    changed = {
+        before["name"]
+        for before, after in zip(
+            report["samples"], report["corrected_samples"], strict=True
+        )
+        if before["broken"] != after["broken"]
+    }
+    assert changed == {row["name"] for row in report["corrections"]}
+    assert len(changed) == 11
+    for arm in report["models"].values():
+        assert (
+            arm["cells"]["original"]["probabilities"]
+            == arm["cells"]["corrected"]["probabilities"]
+        )
+
+
+def test_quotation_guard_also_refuses_a_holdout_name() -> None:
+    tools = _factor_report_tools()
+    report = _factor_report()
+    holdout = json.loads(tools["HOLDOUT_PATH"].read_text())
+    cell = report["rule_sets"]["dequoted"]
+    extra = f"\nExample: `{holdout[0]['name']}`."
+    cell["rules_text"] += extra
+    cell["question"]["breaks"]["instructions"] += extra
+    failures = tools["check"](report)
+    assert len(failures) == 2
+    assert all(f.startswith("scored_or_holdout_name_quotation:") for f in failures)
 
 
 def test_the_controls_are_met() -> None:

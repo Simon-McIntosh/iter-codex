@@ -1,7 +1,7 @@
 """The seven naming rules live in one versioned file and reach the prompts.
 
 Each adopted naming rule states what a name must carry, carries at least one
-worked example drawn from the held-out incumbents, and is rendered into the
+worked example outside the scored and held-out populations, and is rendered into the
 name-generation, refinement and name-review prompts by loading that same file.
 Removing a rule from the file therefore removes it from every rendered prompt,
 which is what these tests detect.
@@ -10,21 +10,13 @@ which is what these tests detect.
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
 import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-CASE_FILE = (
-    REPO_ROOT
-    / "docs"
-    / "evidence"
-    / "fragments"
-    / "sn-case-file-generation"
-    / "incumbent-failures-under-codified-rules.json"
-)
-
 RULE_IDS = tuple(f"NR-{n}" for n in range(1, 8))
 
 
@@ -38,20 +30,6 @@ def _rules_by_id() -> dict[str, dict]:
     return {rule["id"]: rule for rule in _rules_config()["composition_rules"]}
 
 
-def _incumbent_members() -> set[str]:
-    data = json.loads(CASE_FILE.read_text(encoding="utf-8"))
-    members: set[str] = set()
-    for section in (
-        "real_defects",
-        "borderline",
-        "not_defects_under_the_rules",
-    ):
-        for row in data.get(section, []):
-            if row.get("member"):
-                members.add(row["member"])
-    return members
-
-
 @pytest.mark.parametrize("rule_id", RULE_IDS)
 def test_rule_is_present_and_states_a_rule(rule_id: str) -> None:
     rule = _rules_by_id().get(rule_id)
@@ -61,18 +39,17 @@ def test_rule_is_present_and_states_a_rule(rule_id: str) -> None:
 
 
 @pytest.mark.parametrize("rule_id", RULE_IDS)
-def test_rule_carries_a_worked_example_from_the_incumbents(rule_id: str) -> None:
+def test_rule_carries_an_unscored_worked_example(rule_id: str) -> None:
     rule = _rules_by_id()[rule_id]
     examples = list(rule.get("examples_good") or []) + list(
         rule.get("examples_bad") or []
     )
     assert examples, f"{rule_id} carries no worked example"
-    incumbents = _incumbent_members()
-    drawn = [example for example in examples if example in incumbents]
-    assert drawn, (
-        f"{rule_id} carries examples {examples!r} but none of them is one of "
-        "the 33 incumbents"
-    )
+    fragments = REPO_ROOT / "docs/evidence/fragments/names-follow-the-rules"
+    scored = json.loads((fragments / "name-reading-round-two.json").read_text())
+    holdout = json.loads((fragments / "round-three/holdout-packet.json").read_text())
+    forbidden = {row["name"] for row in scored["samples"] + holdout}
+    assert not forbidden.intersection(examples)
 
 
 def test_version_is_declared() -> None:
@@ -80,13 +57,14 @@ def test_version_is_declared() -> None:
 
     cfg = _rules_config()
     assert cfg.get("version"), "sn_composition_rules.yaml declares no version"
+    assert str(cfg["version"]) == "3.5"
     assert composition_rules_version() == str(cfg["version"])
 
 
 def test_rulings_are_logged_with_a_date_and_an_example() -> None:
     """`edge_case_rulings` is the lead's ruling log.
 
-    Every ruling carries an ISO date, the rule it settles, an incumbent
+    Every ruling carries an ISO date, the rule it settles, an unscored
     example, and the disposition text. A case the coordinating session has a
     disposition for but the lead has not ruled on belongs in
     `open_edge_cases`, each dated, named by an incumbent example, and marked
@@ -119,6 +97,63 @@ def test_rulings_are_logged_with_a_date_and_an_example() -> None:
         assert case.get("status") == "awaiting lead ruling", (
             f"open edge case is not awaiting a ruling: {case!r}"
         )
+
+
+def test_ruling_examples_are_marked_as_counterexamples() -> None:
+    import yaml
+
+    rules_path = Path(
+        os.environ.get(
+            "SN_COMPOSITION_RULES_FILE",
+            str(REPO_ROOT / "iter_codex/llm/config/sn_composition_rules.yaml"),
+        )
+    )
+    config = yaml.safe_load(rules_path.read_text(encoding="utf-8"))
+    rulings = [row["ruling"] for row in config["edge_case_rulings"]]
+    quantity_units = next(text for text in rulings if text.startswith("Quantity, unit"))
+    power_kind = next(text for text in rulings if text.startswith("Kind of power"))
+
+    assert "are counterexamples" in quantity_units
+    assert "is a counterexample" in quantity_units
+    assert "as in `pressure_bessel_1`" not in quantity_units
+    assert "as in `neutral_particle_flux_at_wall_due_to_pumping`" not in quantity_units
+    assert (
+        "as in `total_particle_source_rate_due_to_neutral_beam_shinethrough`"
+        not in quantity_units
+    )
+    assert "is a counterexample" in power_kind
+    assert "as in `thermal_ion_power_at_inside_flux_surface`" not in power_kind
+
+
+def test_all_rule_and_ruling_examples_exclude_scored_and_holdout_names() -> None:
+    fragments = REPO_ROOT / "docs/evidence/fragments/names-follow-the-rules"
+    scored = json.loads((fragments / "name-reading-round-two.json").read_text())
+    holdout = json.loads((fragments / "round-three/holdout-packet.json").read_text())
+    forbidden = {row["name"] for row in scored["samples"] + holdout}
+    config = _rules_config()
+    names = set(re.findall(r"`([a-z][a-z0-9_]*)`", json.dumps(config)))
+    for rule in config["composition_rules"]:
+        names.update(rule.get("examples_good") or [])
+        names.update(rule.get("examples_bad") or [])
+    names.update(row["example"] for row in config["edge_case_rulings"])
+    assert not names.intersection(forbidden)
+
+
+def test_population_rulings_and_parent_examples_are_explicit() -> None:
+    config = _rules_config()
+    rulings = "\n".join(row["ruling"] for row in config["edge_case_rulings"])
+    for phrase in (
+        "names the receiving population",
+        "appears only in the `due_to` clause",
+        "never a bare quantity",
+        "A bare `state` is not a settled term",
+        "`charge_state`",
+        "`internal_state`",
+    ):
+        assert phrase in rulings
+    parent = _rules_by_id()["NR-4"]
+    assert "absorbed_wave_power" in parent["examples_good"]
+    assert "generic parent" in parent["rule"]
 
 
 @pytest.fixture(scope="module")
@@ -173,3 +208,11 @@ def test_the_prompt_states_the_rules_version(prompt_name: str, compose_context) 
         f"{prompt_name} renders no rules version: a reader cannot tell which "
         "version of the rules the prompt carries"
     )
+    for phrase in (
+        "the receiving population",
+        "never a bare quantity",
+        "A bare `state` is not a settled term",
+        "`charge_state`",
+        "`internal_state`",
+    ):
+        assert phrase in rendered
