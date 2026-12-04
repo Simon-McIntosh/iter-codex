@@ -876,12 +876,14 @@ async def process_generate_docs_batch(
             system_prompt = None
 
         from iter_codex.standard_names.context_receipt import record_stage_receipt
+        from iter_codex.standard_names.prose_policy import house_style_version
 
         record_stage_receipt(
             "documentation",
             sn_id,
             prompt_context,
             prompt_text=f"{system_prompt or ''}\n\n{user_prompt}",
+            rules_version=house_style_version(),
         )
 
         _messages = (
