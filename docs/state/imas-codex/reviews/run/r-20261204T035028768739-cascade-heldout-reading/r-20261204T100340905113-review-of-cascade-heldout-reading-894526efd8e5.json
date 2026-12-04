@@ -1,0 +1,71 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_derivation": "the reviewed run records no baseline_suite or after_suite (an evidence node whose gate is a standalone checker, not an armed suite), so its added-failure delta is zero; I re-ran its checker and reproduced EXIT=0 on the delivered reading and EXIT=1 on four planted readings.",
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-04T10:12:36.549Z",
+  "dispatched_at": "2026-12-04T10:04:28Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-check.py",
+      "line": "42",
+      "severity": "non-blocking",
+      "text": "non-blocking: the packet-digest guard hashes the reading's own embedded snapshot bytes and compares the result with reading.packet_sha256 carried in the same artifact, so the two sides move together and a doctored snapshot whose digest field was updated alongside it passes; provenance currently holds only because the embedded bytes equal the input packet on disk (SHA-256 821c0603... over 162850 bytes, checked independently), and nothing in the gate re-establishes that."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-check.py",
+      "line": "67",
+      "severity": "non-blocking",
+      "text": "non-blocking: the gate reads TMPDIR from the environment and exits 1 with 'ERROR: TMPDIR is not an available directory' whenever it is unset, although tempfile has a working default; verified with `env -u TMPDIR`, so on a host without TMPDIR an intact reading reads as a content failure rather than an environment fault."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-negative-control.log",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the header line names revision 977d82f3c and one heredoc command, but the later control blocks were produced at 894526efd and appended in that commit, and the heredoc body is not recorded, so a reader cannot tell which controls ran at which tree or reproduce them from the log."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-check.py",
+      "line": "121",
+      "severity": "non-blocking",
+      "text": "non-blocking: the gate shells out to `ls -la` and `du -sh` on its temporary workspace and prints the listing on every run, which is debugging output in a pass/fail instrument rather than a check; it adds two subprocesses and two failure paths that carry no assertion."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "no production call site: the change is three docs/evidence fragments, and `git grep` over iter_codex, tests and pyproject.toml at 894526efd finds no runtime importer or invoker.",
+    "diff": "read 977d82f3c (portable checker plus embedded packet snapshot, +229/-162 checker and +518/-162 reading) and 894526efd (negative-control log, +59/-3) against base ef116fdc; the earlier cf00121ab/3e3a533c5/bf5925661 were covered by the prior review at bf5925661.",
+    "done_when": "read the done_when and re-ran cascade-heldout-reading-check.py: the delivered reading gives EXIT=0, a copy with item 1 removed gives EXIT=1 naming item 1, a phantom item 999 gives EXIT=1, and a blanked reason on item 5 gives EXIT=1.",
+    "goal": "read the node's goal and the landed cascade-heldout-reading.json; all 64 packet items carry one row (item, name, reading, rule_broken, one-line reason), the names match the packet row for row, and the artifact states 28 breaks / 36 conforms.",
+    "manifest": "read the reviewed run's manifest; it records status complete, the literal checker command, the repair logs, the 28/36 counts and the repair negative controls, and its counts and exit codes reproduce against the artefacts.",
+    "write_paths": "read the manifest's four declared paths and the delivered diff; the three changed files are a subset of them and no other path changed."
+  },
+  "justifications": {
+    "durability": "removing item 1 from the reading made cascade-heldout-reading-check.py exit 1 with 'item 1: missing reading row' (reproduced), so a regression that drops coverage reddens; the digest guard at :42 is self-referential and no pytest test wraps the script.",
+    "evidence": "I re-ran cascade-heldout-reading-check.py against the extracted delivered reading and it printed 'OK: 64 items; 28 breaks_a_rule; 36 conforms' and 'shared checker EXIT=0' with final EXIT=0, and the embedded snapshot decompresses to bytes whose SHA-256 equals both the recorded digest and the input packet's own bytes.",
+    "fit": "cascade-heldout-reading-check.py:67 requires TMPDIR to be preset and :121 prints a workspace listing on every run, but the module otherwise follows the fragment-dir idiom of a standalone typed checker and carries no plan or version label.",
+    "goal_fidelity": "cascade-heldout-reading.json:1 carries 64 unique rows covering items 1..64 with name, reading, rule_broken and a one-line reason, and counts {breaks_a_rule: 28, conforms: 36} matching the rows.",
+    "reuse": "cascade-heldout-reading-check.py:8 resolves the repository-owned docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/second-reading-check.py and runs it rather than duplicating its row validation, removing the parallel validator the earlier revision carried.",
+    "scope_discipline": "git diff --stat ef116fdc..894526efd reports exactly the three delivered paths of the four declared write paths, all under docs/evidence/fragments/decision-reading-lifts-sn-quality/, with no product source touched."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read the node's goal and the landed docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading.json; all 64 packet items carry one row with item, name, reading, rule_broken and a one-line reason, the names match the packet row for row, and the artifact states 28 breaks / 36 conforms.\nVERDICT done_when: the done_when names cascade-heldout-reading-check.py and the planted missing-row control; the manifest records EXIT=0 on the delivered file and EXIT=1 on the planted copy, and I reproduced EXIT=0 plus three refusals (item 1 removed names item 1, a phantom item 999, and a blanked reason on item 5).\nVERDICT write_paths: read the manifest's four declared paths and git diff --stat ef116fdc..894526efd; the three changed files are a subset of the declared paths and no other path changed.\nVERDICT manifest: read; status complete, the literal checker command, the repair logs, the 28/36 counts and the repair negative controls all reproduce against the artefacts.\nVERDICT diff: read 977d82f3c and 894526efd against base ef116fdc; 977d82f3c rewrites the checker to bind an embedded packet snapshot and delegate row validation to the repository-owned final-holdout checker, and 894526efd appends the control log.\nCALL_SITES: none\nSCORE goal_fidelity: 20\nJUSTIFICATION goal_fidelity: cascade-heldout-reading.json:1 carries 64 unique rows covering items 1..64 with name, reading, rule_broken and a one-line reason, and counts {breaks_a_rule: 28, conforms: 36} matching the rows.\nSCORE evidence: 19\nJUSTIFICATION evidence: I re-ran cascade-heldout-reading-check.py and it printed 'OK: 64 items; 28 breaks_a_rule; 36 conforms' with final EXIT=0, and the embedded snapshot decompresses to bytes whose SHA-256 equals both the recorded digest and the input packet's own bytes.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat ef116fdc..894526efd reports exactly the three delivered paths under docs/evidence/fragments/decision-reading-lifts-sn-quality/ with no product source touched.\nSCORE durability: 17\nJUSTIFICATION durability: removing item 1 from the reading made cascade-heldout-reading-check.py exit 1 with 'item 1: missing reading row' (reproduced), so a regression that drops coverage reddens, though the digest guard at :42 is self-referential and no pytest test wraps the script.\nSCORE fit: 17\nJUSTIFICATION fit: cascade-heldout-reading-check.py:67 requires TMPDIR to be preset and :121 prints a workspace listing on every run, but the module otherwise follows the fragment-dir idiom of a standalone typed checker with no plan label.\nSCORE reuse: 20\nJUSTIFICATION reuse: cascade-heldout-reading-check.py:8 resolves the repository-owned docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/second-reading-check.py and runs it rather than duplicating its row validation.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-check.py:42 non-blocking: the packet-digest guard hashes the reading's own embedded snapshot and compares it with a digest field in the same artifact, so a doctored snapshot whose digest was updated alongside it passes.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-check.py:67 non-blocking: the gate exits 0 only when TMPDIR is set and exits 1 otherwise, so on a host without TMPDIR an intact reading reads as a content failure.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-negative-control.log:1 non-blocking: the header names revision 977d82f3c while the later control blocks were produced at 894526efd, and the heredoc body is not recorded, so the controls cannot be reproduced from the log.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-check.py:121 non-blocking: the gate shells out to ls and du on its temporary workspace on every run, debugging output with two failure paths that carry no assertion.",
+  "review_run_id": "r-20261204T100340905113-review-of-cascade-heldout-reading-894526efd8e5",
+  "reviewed_base_sha": "ef116fdc4eed9db93282bcb004b21f09150eed3a",
+  "reviewed_head_sha": "894526efd8e56083786dd9ff77069f239c3b69eb",
+  "reviewed_run_id": "r-20261204T035028768739-cascade-heldout-reading",
+  "scores": {
+    "durability": 17,
+    "evidence": 19,
+    "fit": 17,
+    "goal_fidelity": 20,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T11:20:00Z",
+  "total": 113
+}
