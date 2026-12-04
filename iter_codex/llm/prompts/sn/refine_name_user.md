@@ -110,6 +110,9 @@ _(no prior refinement history — this is the first refine attempt)_
 - **Failed checks:**
 {% for check in failed_checks %}
   - **{{ check.id }}** — {{ check.criterion }}
+{% if check.probability is defined and check.probability is not none %}
+    - Probability: {{ "%.4f"|format(check.probability) }}
+{% endif %}
     - Evidence: {{ check.evidence }}
     - Segment or sentence: {{ check.segment or check.sentence }}
 {% endfor %}

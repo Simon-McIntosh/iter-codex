@@ -1408,3 +1408,177 @@ def test_the_reader_setting_values_are_declared_in_one_place(monkeypatch):
     monkeypatch.setenv("ITER_CODEX_SN_NAME_SEMANTIC_READER", "other")
     with pytest.raises(ValueError, match="whole-rule"):
         settings.get_sn_name_semantic_reader()
+
+
+def test_a_reader_refusal_carries_the_rule_it_breaks():
+    judgment = _full_judgment()
+    route = cascade.route_name_with_reader(
+        judgment,
+        0.9,
+        0.214,
+        failing_rules=(
+            {
+                "id": "rule:NC-3",
+                "criterion": "One projection per name. A name carries one projection axis.",
+                "probability": 0.87,
+                "cutoff": 0.3,
+                "rules_version": "3.7",
+                "evidence": "per-rule break probability 0.8700 at or above 0.3000",
+            },
+        ),
+    )
+
+    assert cascade.READER_REFUSAL_CHECK in route.failed_checks
+    assert "rule:NC-3" in route.failed_checks
+    result = cascade._direct_result(
+        route,
+        "judge-model",
+        0.0,
+        {
+            "id": "electron_temperature_projection_count",
+            "documentation": "The number of projections of the electron temperature. Also a count.",
+        },
+        "name",
+    )
+    checks = cascade.failed_check_instructions(
+        {
+            "reviewer_comments_per_dim_name": json.dumps(
+                result["winning_comments_per_dim"]
+            )
+        },
+        "name",
+    )
+    entry = next(check for check in checks if check["id"] == "rule:NC-3")
+    assert entry["veto"] is True
+    assert entry["probability"] == pytest.approx(0.87)
+    assert entry["cutoff"] == pytest.approx(0.3)
+    assert entry["segment"] == "electron_temperature_projection_count"
+    assert "One projection per name." in entry["criterion"]
+    assert "rule NC-3" in entry["evidence"]
+    assert "electron_temperature_projection_count" in entry["evidence"]
+    assert "The number of projections of the electron temperature." in entry["evidence"]
+    assert "0.8700" in entry["evidence"]
+
+
+def test_a_conforming_reader_verdict_carries_no_named_rule():
+    route = cascade.route_name_with_reader(
+        _full_judgment(),
+        0.05,
+        0.214,
+        failing_rules=(),
+    )
+
+    assert not any(
+        check.startswith(cascade.RULE_CHECK_PREFIX) for check in route.failed_checks
+    )
+    checks = cascade._failed_check_instructions(route, {"id": "temperature"}, "name")
+    assert all(
+        not check["id"].startswith(cascade.RULE_CHECK_PREFIX) for check in checks
+    )
+
+
+def test_the_refine_failing_rules_setting_defaults_to_the_bare_veto(monkeypatch):
+    from iter_codex import settings
+
+    monkeypatch.delenv("ITER_CODEX_SN_NAME_REFINE_FAILING_RULES", raising=False)
+    monkeypatch.setattr(settings, "_get_section", lambda name: {}, raising=False)
+    assert settings.NAME_REFINE_FAILING_RULES == ("bare", "named")
+    assert settings.get_sn_name_refine_failing_rules() == "bare"
+
+    monkeypatch.setenv("ITER_CODEX_SN_NAME_REFINE_FAILING_RULES", "named")
+    assert settings.get_sn_name_refine_failing_rules() == "named"
+
+    monkeypatch.setenv("ITER_CODEX_SN_NAME_REFINE_FAILING_RULES", "NAMED")
+    assert settings.get_sn_name_refine_failing_rules() == "named"
+
+    monkeypatch.setenv("ITER_CODEX_SN_NAME_REFINE_FAILING_RULES", "guessing")
+    with pytest.raises(ValueError, match="bare"):
+        settings.get_sn_name_refine_failing_rules()
+
+
+@pytest.mark.asyncio
+async def test_the_named_form_reads_every_rule_for_a_refused_name(monkeypatch):
+    from iter_codex import settings
+    from iter_codex.standard_names import name_rule_attribution as attribution
+    from iter_codex.standard_names.review import jev_review
+
+    judgment = _full_judgment()
+    rule_id = next(iter(attribution.rendered_rules()))
+    asked: list = []
+
+    async def review_names(items, *, model=None):
+        return jev_review.NameAxisReview(items=[judgment], cost=0.05)
+
+    def whole_rule(item):
+        return (
+            0.9,
+            0.02,
+            {
+                "seat": "sn-name-reading-whole-rule",
+                "rules_version": "3.7",
+                "threshold": 0.214,
+            },
+        )
+
+    def read_rule_probabilities(row):
+        asked.append(row)
+        return attribution.RuleAttribution(
+            rules_version="3.7",
+            probabilities={rule_id: 0.8},
+            cost_usd=0.0004,
+        )
+
+    monkeypatch.setattr(jev_review, "review_names", review_names)
+    monkeypatch.setattr(cascade, "name_semantic_reader", lambda: "whole-rule")
+    monkeypatch.setattr(cascade, "whole_rule_semantic", whole_rule)
+    monkeypatch.setattr(settings, "get_sn_name_refine_failing_rules", lambda: "named")
+    monkeypatch.setattr(attribution, "read_rule_probabilities", read_rule_probabilities)
+
+    route, answers, cost = await cascade._name_judgment(
+        {"id": "temperature", "name": "temperature"}, "judge-model"
+    )
+
+    assert len(asked) == 1
+    assert f"{cascade.RULE_CHECK_PREFIX}{rule_id}" in route.failed_checks
+    assert cascade.READER_REFUSAL_CHECK in route.failed_checks
+    assert cost == pytest.approx(0.05 + 0.02 + 0.0004)
+
+
+@pytest.mark.asyncio
+async def test_a_conforming_name_is_never_read_rule_by_rule(monkeypatch):
+    from iter_codex import settings
+    from iter_codex.standard_names import name_rule_attribution as attribution
+    from iter_codex.standard_names.review import jev_review
+
+    judgment = _full_judgment()
+
+    async def review_names(items, *, model=None):
+        return jev_review.NameAxisReview(items=[judgment], cost=0.05)
+
+    def whole_rule(item):
+        return (
+            0.05,
+            0.02,
+            {
+                "seat": "sn-name-reading-whole-rule",
+                "rules_version": "3.7",
+                "threshold": 0.214,
+            },
+        )
+
+    def read_rule_probabilities(row):
+        raise AssertionError("a conforming name must not be read rule by rule")
+
+    monkeypatch.setattr(jev_review, "review_names", review_names)
+    monkeypatch.setattr(cascade, "name_semantic_reader", lambda: "whole-rule")
+    monkeypatch.setattr(cascade, "whole_rule_semantic", whole_rule)
+    monkeypatch.setattr(settings, "get_sn_name_refine_failing_rules", lambda: "named")
+    monkeypatch.setattr(attribution, "read_rule_probabilities", read_rule_probabilities)
+
+    route, answers, cost = await cascade._name_judgment(
+        {"id": "temperature", "name": "temperature"}, "judge-model"
+    )
+
+    assert not any(
+        check.startswith(cascade.RULE_CHECK_PREFIX) for check in route.failed_checks
+    )
