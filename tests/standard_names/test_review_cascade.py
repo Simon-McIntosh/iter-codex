@@ -1242,7 +1242,15 @@ async def test_name_judgment_reads_the_configured_reader_and_keeps_check_verdict
     def whole_rule(item):
         asked.append(item)
         assert item["id"] == "temperature"
-        return 0.9, 0.02, {"seat": "sn-name-reading-whole-rule", "rules_version": "3.6"}
+        return (
+            0.9,
+            0.02,
+            {
+                "seat": "sn-name-reading-whole-rule",
+                "rules_version": "3.6",
+                "threshold": 0.214,
+            },
+        )
 
     monkeypatch.setattr(jev_review, "review_names", review_names)
     monkeypatch.setattr(cascade, "name_semantic_reader", lambda: "whole-rule")
@@ -1262,9 +1270,49 @@ async def test_name_judgment_reads_the_configured_reader_and_keeps_check_verdict
     )
     expected = cascade.apply_semantic_break_probability(judgment, 0.9)
     assert route.probability == pytest.approx(cascade.score_name_review(expected))
+    assert route.route == "refine"
     assert cascade._judgment_payload(answers, route)["cascade:route"]["answer"] == (
         route.route
     )
+
+
+@pytest.mark.asyncio
+async def test_a_conforming_reader_verdict_leaves_the_cascade_route_alone(monkeypatch):
+    from iter_codex.standard_names.review import jev_review
+
+    judgment = _full_judgment()
+
+    async def review_names(items, *, model=None):
+        return jev_review.NameAxisReview(items=[judgment], cost=0.05)
+
+    monkeypatch.setattr(jev_review, "review_names", review_names)
+    monkeypatch.setattr(cascade, "name_semantic_reader", lambda: "whole-rule")
+    monkeypatch.setattr(
+        cascade,
+        "whole_rule_semantic",
+        lambda item: (
+            0.05,
+            0.0,
+            {"seat": "s", "rules_version": "3.6", "threshold": 0.214},
+        ),
+    )
+
+    route, answers, _ = await cascade._name_judgment(
+        {"id": "temperature", "name": "temperature"}, "judge-model"
+    )
+
+    assert answers["cascade:reader"]["noul"] == 0.05
+    assert route.route == cascade.route_name(judgment).route
+
+
+def test_reader_refuses_at_or_above_its_threshold():
+    assert cascade.reader_refuses(0.214, 0.214)
+    assert cascade.reader_refuses(0.9, 0.214)
+    assert not cascade.reader_refuses(0.2139, 0.214)
+    with pytest.raises(ValueError):
+        cascade.reader_refuses(1.1, 0.214)
+    with pytest.raises(ValueError):
+        cascade.reader_refuses(0.1, -0.1)
 
 
 @pytest.mark.asyncio

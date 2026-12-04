@@ -19,7 +19,7 @@ import json
 import logging
 import math
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
@@ -632,6 +632,19 @@ def apply_semantic_break_probability(
     return updated
 
 
+def reader_refuses(break_probability: float, threshold: float) -> bool:
+    """Whether the reader's break probability reaches the threshold it was fixed on.
+
+    The probability is P(breaks a rule), so a verdict is a break at or above the
+    threshold, matching how the reader's own record reads its probabilities.
+    """
+    if not 0.0 <= break_probability <= 1.0:
+        raise ValueError("a break probability must be in [0, 1]")
+    if not 0.0 <= threshold <= 1.0:
+        raise ValueError("a reader threshold must be in [0, 1]")
+    return break_probability >= threshold
+
+
 def whole_rule_semantic(
     item: Mapping[str, Any],
 ) -> tuple[float, float, dict[str, Any]]:
@@ -666,10 +679,11 @@ async def _name_judgment(
 
     The grammar, unit and source checks are always read from the Jev judgment,
     so their verdicts are the ones the calibrated score was fitted on. When the
-    semantic reader is ``whole-rule``, the measured reader's break probability
-    replaces only the judgment's semantic category; every other feature and the
-    calibrated acceptance threshold are unchanged, so the operating point is
-    the cascade's own rather than the reader's.
+    semantic reader is ``whole-rule``, the measured reader answers the semantic
+    question: its break probability replaces the judgment's semantic category,
+    and a name the reader calls a break at the reader's own threshold is never
+    accepted. The calibrated score still decides every other name, so the
+    change can only withhold acceptance, never grant it.
     """
     from iter_codex.standard_names.review.jev_review import review_names
 
@@ -686,9 +700,7 @@ async def _name_judgment(
     }
     if name_semantic_reader() == "incumbent":
         return route_name(judgment), answers, result.cost
-    probability, reader_cost, stamp = await asyncio.to_thread(
-        whole_rule_semantic, item
-    )
+    probability, reader_cost, stamp = await asyncio.to_thread(whole_rule_semantic, item)
     judgment = apply_semantic_break_probability(judgment, probability)
     score = score_name_review(judgment)
     if score is None:
@@ -699,7 +711,10 @@ async def _name_judgment(
         "confidence": None,
         **stamp,
     }
-    return route_name(judgment, probability=score), answers, result.cost + reader_cost
+    route = route_name(judgment, probability=score)
+    if reader_refuses(probability, stamp["threshold"]):
+        route = replace(route, route="refine")
+    return route, answers, result.cost + reader_cost
 
 
 async def _docs_judgment(
