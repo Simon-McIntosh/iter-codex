@@ -112,7 +112,7 @@ async def test_completed_pass_is_charged_when_next_call_fails(monkeypatch):
     assert call.await_count == 2
     assert lease.charged == pytest.approx(0.07)
     assert manager.spent == pytest.approx(0.07)
-    lease.release()
+    lease.release_unused()
 
 
 @pytest.mark.asyncio
@@ -128,4 +128,4 @@ async def test_successful_selection_leaves_aggregate_charge_to_caller(monkeypatc
     )
     assert result.cost == pytest.approx(0.07)
     assert lease.charged == 0
-    lease.release()
+    lease.release_unused()
