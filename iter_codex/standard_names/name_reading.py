@@ -685,6 +685,11 @@ def record_text(row: Mapping[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# The recorded reading rounds import the private spelling, and the reports they
+# submitted pin the bytes of the scripts that call it, so the name cannot move.
+_row_text = record_text
+
+
 def model_messages(
     row: Mapping[str, Any],
     string_read: NameRuleRead | None = None,
