@@ -1,0 +1,62 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 2,
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:873",
+    "iter_codex/standard_names/worker_tasks/worker_refine_docs.py:243"
+  ],
+  "completed_at": "2026-12-04T12:43:34.394Z",
+  "dispatched_at": "2026-12-04T12:27:20Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/worker_tasks/worker_generate_docs.py",
+      "line": "886",
+      "severity": "non-blocking",
+      "text": "the generation stage stamps rules_version=house_style_version() unconditionally, including after documentation_system_prompt raised and system_prompt is None, so the record can name a rules version for a prompt that carried no rules; the refine path guards the same case by recording an empty rules_version."
+    },
+    {
+      "file": "iter_codex/standard_names/worker_tasks/worker_refine_docs.py",
+      "line": "252",
+      "severity": "non-blocking",
+      "text": "the refine stage writes a documentation-stage receipt from its hand-built prompt context, which carries none of the documentation stage's item, source, unit or grammar channels, so record_stage_receipt computes complete=false and names those channels missing for every refinement; observation-only today, but a census reading documentation receipts cannot tell a refinement from an under-supplied generation."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "Verified 2 production call sites",
+    "diff": "Read commit by commit from aec142550 to 49fb78b: the feature commit changes prose_policy, context_receipt and the two docs workers plus a new 189-line test file, and the two following commits add the 61-line evidence fragment and its log summaries; nothing else changed.",
+    "done_when": "The done_when requires both rule documents at generation's version and a no-added-failure suite delta on all_debug; tests/standard_names/test_docs_stage_rules.py asserts both rules and version equality, and the manifest records 9260 passed / 0 failed at head against 9256 / 0 at base with both logs named.",
+    "goal": "The goal is that description refine reads the rules generation reads; prose_policy.py:89 docs_stage_rules_text() is appended by both renderers and worker_refine_docs.py:243 calls the refine renderer, so both stages read one rule set at one version.",
+    "manifest": "Read; it states status complete, the three commits, the gate command, figures 9260 vs 9256, test_logs for both arms, and negative_control_log negative-control-rules-withheld.log.",
+    "write_paths": "The declared paths are docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s19.html and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s19; the diff puts the fragment at the first and the substantive source and test edits inside the whole-worktree fence beside them."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_docs_stage_rules.py:84-190 reddens if either renderer stops appending the rules, if the versions diverge, if the refine worker reverts to the bare template, or if a rule is withheld or its version moved.",
+    "evidence": "tests/standard_names/test_docs_stage_rules.py asserts both rule documents and the shared version, and the manifest's baseline_suite/after_suite record 9256/0 and 9260/0 with both logs named, so added_failure_count is 0; the log does not itself name the all_debug partition the manifest claims.",
+    "fit": "iter_codex/standard_names/prose_policy.py:101-121 follows the module's existing renderer idiom and its names describe behaviour, with no plan, stage or ticket identifier.",
+    "goal_fidelity": "iter_codex/standard_names/prose_policy.py:89 docs_stage_rules_text() is appended by both documentation_system_prompt and refine_documentation_system_prompt, and iter_codex/standard_names/worker_tasks/worker_refine_docs.py:243 uses the refine renderer and stamps its version.",
+    "reuse": "prose_policy.py:89 composes the existing owners house_style_rules_text() and description_rules_text() rather than copying policy text, and both stage renderers share it; no single documentation-rule renderer existed before, so nothing is forked.",
+    "scope_discipline": "Every path in aec142550..49fb78b is a mergeable file the whole-worktree fence permits and every one serves the section's goal; the declared paths named only the evidence fragment and a figures directory, so the substantive source and test edits sit outside the declared list."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The goal is that description refine reads the rules generation reads; prose_policy.py:89 docs_stage_rules_text() is appended by both renderers and worker_refine_docs.py:243 calls the refine renderer, so both stages read one rule set at one version.\nVERDICT done_when: The done_when requires both rule documents at generation's version and a no-added-failure suite delta on all_debug; tests/standard_names/test_docs_stage_rules.py asserts both rules and version equality, and the manifest records 9260 passed / 0 failed at head against 9256 / 0 at base with both logs named.\nVERDICT write_paths: The declared paths are docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s19.html and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s19; the diff puts the fragment at the first and the substantive source and test edits inside the rest of the worktree.\nVERDICT manifest: Read; it states status complete, the three commits, the gate command, figures 9260 vs 9256, test_logs for both arms, and negative_control_log negative-control-rules-withheld.log.\nVERDICT diff: Read commit by commit from aec142550 to 49fb78b: the feature commit changes prose_policy, context_receipt and the two docs workers plus a new 189-line test file, and the two following commits add the 61-line evidence fragment and its log summaries; nothing else changed.\nCALL_SITES: iter_codex/standard_names/worker_tasks/worker_generate_docs.py:873, iter_codex/standard_names/worker_tasks/worker_refine_docs.py:243\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: prose_policy.py:89 docs_stage_rules_text() is appended by both documentation_system_prompt and refine_documentation_system_prompt, and worker_refine_docs.py:243 uses the refine renderer and stamps its version.\nSCORE evidence: 16\nJUSTIFICATION evidence: tests/standard_names/test_docs_stage_rules.py asserts both rule documents and the shared version, and the manifest's baseline_suite/after_suite record 9256/0 and 9260/0 with both logs named; the log does not itself name the all_debug partition the manifest claims.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: Every path in aec142550..49fb78b is a mergeable file the whole-worktree fence permits and every one serves the section's goal; the declared paths named only the evidence fragment and a figures directory.\nSCORE durability: 19\nJUSTIFICATION durability: tests/standard_names/test_docs_stage_rules.py:84-190 reddens if either renderer stops appending the rules, if the versions diverge, if the refine worker reverts to the bare template, or if a rule is withheld or its version moved.\nSCORE fit: 18\nJUSTIFICATION fit: prose_policy.py:101-121 follows the module's existing renderer idiom and its names describe behaviour, with no plan, stage or ticket identifier.\nSCORE reuse: 20\nJUSTIFICATION reuse: prose_policy.py:89 composes the existing owners house_style_rules_text() and description_rules_text() rather than copying policy text, and both stage renderers share it.\nFINDING iter_codex/standard_names/worker_tasks/worker_generate_docs.py:886 non-blocking: the generation stage stamps rules_version=house_style_version() unconditionally, including after documentation_system_prompt raised and system_prompt is None, so the record can name a rules version for a prompt that carried no rules; the refine path guards the same case with rules_version empty.\nFINDING iter_codex/standard_names/worker_tasks/worker_refine_docs.py:252 non-blocking: the refine stage writes a documentation-stage receipt from its hand-built prompt context, which carries none of the documentation stage's item/source/unit/grammar channels, so record_stage_receipt computes complete=false and names those channels missing for every refinement; observation-only today, but a census reading documentation receipts cannot tell a refinement from an under-supplied generation.\n",
+  "review_run_id": "r-20261204T122634172414-review-of-decision-reading-lifts-sn-quality-s19-49fb78b1359b",
+  "reviewed_base_sha": "aec142550f70dbaa6ec928692495b1aeab5847a3",
+  "reviewed_head_sha": "49fb78b1359b8c9e1f6f4c7efcf8a9d0f17365cd",
+  "reviewed_run_id": "r-20261204T112656894476-decision-reading-lifts-sn-quality-s19",
+  "scores": {
+    "durability": 19,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T12:52:15.213374+00:00",
+  "total": 108
+}
