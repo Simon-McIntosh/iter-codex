@@ -1,11 +1,11 @@
-"""Field-code table: a role and meaning only where a source states one.
+"""Field-code table: a role only where a source states one.
 
 Every code, component kind and source text here is invented. The behaviours a
 reader depends on: a code no source explains has no entry and is counted; a code
 whose two sources disagree has no entry and a recorded conflict; a code's role
 may differ by component kind, and a kind no entry covers resolves to nothing; an
-entry needs both a stated role and a code-and-kind meaning; a rebuild changes
-nothing.
+entry carries no meaning, because a code's meanings are held separately as
+definitions with their own citations; a rebuild changes nothing.
 """
 
 from __future__ import annotations
@@ -14,6 +14,7 @@ import pytest
 
 from iter_codex.discovery.signals.field_codes import (
     TABLE_SOURCES,
+    FieldCodeEntry,
     FieldCodeRules,
     FieldCodeStatement,
     build_field_code_table,
@@ -21,7 +22,6 @@ from iter_codex.discovery.signals.field_codes import (
     role_stated,
     statements_from_texts,
 )
-from iter_codex.discovery.signals.field_codes_graph import meanings_from_config
 
 SIGNAL_ROW = TABLE_SOURCES[0]
 CONTROLS = TABLE_SOURCES[1]
@@ -33,7 +33,11 @@ def _statement(
     code: str, kind: str | None, role: str, source: str = SIGNAL_ROW
 ) -> FieldCodeStatement:
     return FieldCodeStatement(
-        code=code, component_kind=kind, role=role, source=source, evidence="invented"
+        code=code,
+        component_kind=kind,
+        role=role,
+        source=source,
+        evidence="invented",
     )
 
 
@@ -63,28 +67,28 @@ class TestARoleIsReadFromWording:
         assert all(isinstance(item, tuple) for item in terms.values())
 
 
-class TestAnEntryNeedsBothARoleAndAMeaning:
+class TestAnEntryNeedsOnlyAStatedRole:
     def test_a_code_with_no_statement_has_no_entry_and_is_counted(self):
-        table = build_field_code_table([], {}, codes_in_catalogue=["QX"])
+        table = build_field_code_table([], codes_in_catalogue=["QX"])
         assert table.entries == ()
         assert [item["code"] for item in table.unestablished] == ["QX"]
         assert table.unestablished[0]["reason"] == "no source states a role"
 
-    def test_a_stated_role_with_no_declared_meaning_has_no_entry(self):
+    def test_a_stated_role_makes_one_entry(self):
         table = build_field_code_table(
-            [_statement("QX", "MF", "measurement")], {}, codes_in_catalogue=["QX"]
-        )
-        assert table.entries == ()
-        assert table.unestablished[0]["reason"] == "role stated but no meaning declared"
-
-    def test_a_role_and_a_meaning_make_one_entry(self):
-        table = build_field_code_table(
-            [_statement("QX", "MF", "measurement")],
-            {("QX", "MF"): "a pressure reading"},
+            [_statement("QX", "MF", "measurement")], codes_in_catalogue=["QX"]
         )
         assert [
-            (e.code, e.component_kind, e.role, e.meaning) for e in table.entries
-        ] == [("QX", "MF", "measurement", "a pressure reading")]
+            (item.code, item.component_kind, item.role) for item in table.entries
+        ] == [("QX", "MF", "measurement")]
+
+    def test_an_entry_declares_no_meaning_field(self):
+        fields = FieldCodeEntry.__dataclass_fields__
+        assert set(fields) == {"code", "component_kind", "role", "source", "support"}
+
+    def test_an_entry_mapping_carries_no_meaning(self):
+        table = build_field_code_table([_statement("QX", "MF", "measurement")])
+        assert "meaning" not in table.entries[0].as_dict()
 
 
 class TestRoleByComponentKind:
@@ -93,16 +97,13 @@ class TestRoleByComponentKind:
             [
                 _statement("ZZ", "VC", "command"),
                 _statement("ZZ", "CU", "state", CONTROLS),
-            ],
-            {("ZZ", "VC"): "the close command", ("ZZ", "CU"): "the closed condition"},
+            ]
         )
         assert table.resolve("ZZ", "VC") == "command"
         assert table.resolve("ZZ", "CU") == "state"
 
     def test_a_signal_of_a_third_kind_resolves_to_no_role(self):
-        table = build_field_code_table(
-            [_statement("ZZ", "VC", "command")], {("ZZ", "VC"): "the close command"}
-        )
+        table = build_field_code_table([_statement("ZZ", "VC", "command")])
         assert table.resolve("ZZ", "VC") == "command"
         assert table.resolve("ZZ", "MT") is None
         assert table.resolve("ZZ") is None
@@ -112,8 +113,7 @@ class TestRoleByComponentKind:
             [
                 _statement("ZZ", "VC", "command"),
                 _statement("ZZ", "CU", "state", CONTROLS),
-            ],
-            {("ZZ", "VC"): "the close command", ("ZZ", "CU"): "the closed condition"},
+            ]
         )
         summary = table.summary()
         assert summary["entries"] == 2
@@ -127,8 +127,7 @@ class TestSourcesThatDisagreeLeaveNoEntry:
             [
                 _statement("QQ", "MF", "measurement"),
                 _statement("QQ", "MF", "state", CONTROLS),
-            ],
-            {("QQ", "MF"): "something"},
+            ]
         )
         assert table.entries == ()
         assert len(table.conflicts) == 1
@@ -140,8 +139,7 @@ class TestSourcesThatDisagreeLeaveNoEntry:
             [
                 _statement("QQ", "MF", "measurement"),
                 _statement("QQ", "MF", "state"),
-            ],
-            {("QQ", "MF"): "something"},
+            ]
         )
         assert table.entries == ()
         assert table.conflicts[0].sources == (SIGNAL_ROW,)
@@ -152,8 +150,7 @@ class TestSourcesThatDisagreeLeaveNoEntry:
                 _statement("QQ", "MF", "measurement"),
                 _statement("QQ", "MF", "state", CONTROLS),
                 _statement("QQ", "CU", "state", CONTROLS),
-            ],
-            {("QQ", "MF"): "something", ("QQ", "CU"): "a condition"},
+            ]
         )
         assert [entry.component_kind for entry in table.entries] == ["CU"]
         assert table.resolve("QQ", "MF") is None
@@ -166,25 +163,15 @@ class TestPrecedenceAndFallback:
             [
                 _statement("WZ", "MF", "measurement", CONTROLS),
                 _statement("WZ", "MF", "measurement"),
-            ],
-            {("WZ", "MF"): "a reading"},
+            ]
         )
         assert table.entries[0].source == SIGNAL_ROW
         assert table.entries[0].support == 2
 
-    def test_a_meaning_declared_without_a_kind_serves_a_kind_the_source_omits(self):
-        table = build_field_code_table(
-            [_statement("WZ", None, "measurement")], {("WZ", None): "a reading"}
-        )
+    def test_a_statement_without_a_kind_applies_to_every_kind(self):
+        table = build_field_code_table([_statement("WZ", None, "measurement")])
         assert table.entries[0].component_kind is None
         assert table.resolve("WZ", "MP") == "measurement"
-
-    def test_a_meaning_declared_without_a_kind_serves_a_named_kind(self):
-        table = build_field_code_table(
-            [_statement("WZ", "MF", "measurement")], {("WZ", None): "a reading"}
-        )
-        assert table.entries[0].component_kind == "MF"
-        assert table.resolve("WZ", "MF") == "measurement"
 
 
 class TestCountsAndStability:
@@ -192,7 +179,6 @@ class TestCountsAndStability:
         signals_by_code = {"QX": 2, "ZZ": 3, "WZ": 1, "UN": 5}
         table = build_field_code_table(
             [_statement("QX", "MF", "measurement"), _statement("ZZ", "VC", "command")],
-            {("QX", "MF"): "a reading", ("ZZ", "VC"): "a command"},
             codes_in_catalogue=signals_by_code,
         )
         summary = table.summary(signals_by_code)
@@ -209,7 +195,6 @@ class TestCountsAndStability:
                 _statement("QX", "MF", "measurement"),
                 _statement("ABS", "MF", "measurement"),
             ],
-            {("QX", "MF"): "a reading", ("ABS", "MF"): "a reading"},
             codes_in_catalogue=signals_by_code,
         )
         summary = table.summary(signals_by_code)
@@ -227,7 +212,6 @@ class TestCountsAndStability:
                 _statement("QX", "MF", "measurement"),
                 _statement("ZZ", "VC", "command", CONTROLS),
             ],
-            {("QX", "MF"): "a reading", ("ZZ", "VC"): "a command"},
             codes_in_catalogue=["QX", "ZZ"],
         )
         summary = table.summary()
@@ -241,11 +225,10 @@ class TestCountsAndStability:
             _statement("QX", "MF", "measurement"),
             _statement("ZZ", "VC", "command", CONTROLS),
         ]
-        meanings = {("QX", "MF"): "a reading", ("ZZ", "VC"): "a command"}
-        first = build_field_code_table(statements, meanings, ["QX", "ZZ", "UN"])
-        second = build_field_code_table(statements, meanings, ["QX", "ZZ", "UN"])
-        assert [e.as_dict() for e in first.entries] == [
-            e.as_dict() for e in second.entries
+        first = build_field_code_table(statements, ["QX", "ZZ", "UN"])
+        second = build_field_code_table(statements, ["QX", "ZZ", "UN"])
+        assert [entry.as_dict() for entry in first.entries] == [
+            entry.as_dict() for entry in second.entries
         ]
         assert first.unestablished == second.unestablished
 
@@ -267,28 +250,3 @@ class TestStatementReading:
         (statement,) = statements_from_texts("QX", "FAN", CONTROLS, [CONTROLS_TEXT])
         assert statement.role == "state"
         assert statement.source == CONTROLS
-
-
-class TestDeclaredMeaningsFromConfiguration:
-    def test_a_declared_meaning_is_keyed_by_code_and_kind(self):
-        meanings = meanings_from_config(
-            [{"code": "QX", "component_kind": "MF", "meaning": "a reading"}]
-        )
-        assert meanings == {("QX", "MF"): "a reading"}
-
-    def test_a_meaning_without_a_code_is_refused(self):
-        with pytest.raises(ValueError, match="no code"):
-            meanings_from_config([{"code": " ", "meaning": "a reading"}])
-
-    def test_an_empty_meaning_is_refused(self):
-        with pytest.raises(ValueError, match="is empty"):
-            meanings_from_config([{"code": "QX", "meaning": "  "}])
-
-    def test_a_repeated_key_is_refused(self):
-        with pytest.raises(ValueError, match="repeated"):
-            meanings_from_config(
-                [
-                    {"code": "QX", "component_kind": "MF", "meaning": "one"},
-                    {"code": "QX", "component_kind": "MF", "meaning": "two"},
-                ]
-            )

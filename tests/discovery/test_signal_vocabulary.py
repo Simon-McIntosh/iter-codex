@@ -339,7 +339,6 @@ def _table(*entries) -> FieldCodeTable:
                 code=code,
                 component_kind=kind,
                 role=role,
-                meaning="an invented meaning",
                 source=source,
                 support=1,
             )

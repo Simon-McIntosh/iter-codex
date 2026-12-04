@@ -18,14 +18,21 @@ import json
 from datetime import UTC, datetime
 from pathlib import Path
 
-from iter_codex.discovery.signals.field_codes_graph import (
-    build_from_graph,
-    meanings_from_graph,
+from iter_codex.discovery.signals.field_code_definitions import (
+    definitions_by_code,
+    read_private_definitions,
 )
+from iter_codex.discovery.signals.field_codes_graph import build_from_graph
 from iter_codex.graph.client import GraphClient
 
 
-def build(*, facility: str, receipt_path: Path, dry_run: bool = False) -> dict:
+def build(
+    *,
+    facility: str,
+    definitions: Path,
+    receipt_path: Path,
+    dry_run: bool = False,
+) -> dict:
     """Build the table twice, prove it is stable, and write the private output."""
     started = datetime.now(UTC)
     receipt: dict = {
@@ -34,12 +41,14 @@ def build(*, facility: str, receipt_path: Path, dry_run: bool = False) -> dict:
         "archive_contacted": False,
         "document_host_contacted": False,
     }
+    read = read_private_definitions(definitions)
+    grouped = definitions_by_code(read)
+    receipt["definitions"] = len(read)
+    receipt["definition_codes"] = len(grouped)
     with GraphClient() as graph:
-        meanings = meanings_from_graph(graph, facility)
-        receipt["declared_meanings"] = len(meanings)
-        first = build_from_graph(graph, facility, meanings)
+        first = build_from_graph(graph, facility)
         table = first["table"]
-        second = build_from_graph(graph, facility, meanings)
+        second = build_from_graph(graph, facility)
         first_rows = [entry.as_dict() for entry in table.entries]
         second_rows = [entry.as_dict() for entry in second["table"].entries]
         receipt["repeat"] = {
@@ -64,11 +73,13 @@ def build(*, facility: str, receipt_path: Path, dry_run: bool = False) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--facility", default="iter")
+    parser.add_argument("--definitions", type=Path, required=True)
     parser.add_argument("--receipt", type=Path, required=True)
     parser.add_argument("--dry-run", action="store_true")
     arguments = parser.parse_args(argv)
     receipt = build(
         facility=arguments.facility,
+        definitions=arguments.definitions,
         receipt_path=arguments.receipt,
         dry_run=arguments.dry_run,
     )

@@ -37,17 +37,26 @@ from pathlib import Path
 from typing import Any
 
 from iter_codex.discovery.base.facility import get_facility_infrastructure
+from iter_codex.discovery.signals.field_code_definitions import (
+    definitions_by_code,
+    read_private_definitions,
+)
+from iter_codex.discovery.signals.field_code_graph_writes import (
+    coverage_by_convention,
+    legacy_readings,
+    persist_definitions,
+    persist_readings,
+    retire_meaning_slots,
+)
 from iter_codex.discovery.signals.field_codes_graph import (
     CODES_QUERY,
     build_from_graph,
+    definitions_path,
     field_code_nodes,
-    meanings_from_config,
     pending_field_codes,
     persist_field_code_table,
 )
 from iter_codex.graph.client import GraphClient
-
-MEANINGS_KEY = "field_code_meanings"
 
 PLANT_STRUCTURE = "PlantStructure"
 PLANT_BREAKDOWN = "PlantBreakdownNode"
@@ -483,36 +492,59 @@ def _stale_signal_count(graph: GraphClient, facility: str) -> int:
     )[0]["c"]
 
 
-def field_code_table(graph: GraphClient, facility: str) -> dict[str, Any]:
-    """Build the field-code table from the graph's sources and declarations."""
+def field_code_table(
+    graph: GraphClient, facility: str, definitions_path_override: str | None = None
+) -> dict[str, Any]:
+    """Build the field-code table from the graph's sources and private definitions."""
     private = get_facility_infrastructure(facility) or {}
-    declarations = private.get(MEANINGS_KEY) or []
-    meanings = meanings_from_config(declarations)
-    built = build_from_graph(graph, facility, meanings)
+    path = definitions_path_override or str(definitions_path(private))
+    definitions = read_private_definitions(path)
+    grouped = definitions_by_code(definitions)
+    built = build_from_graph(graph, facility)
     return {
         "table": built["table"],
         "summary": built["summary"],
-        "declarations": declarations,
+        "definitions": definitions,
+        "definitions_by_code": grouped,
+        "definitions_path": path,
     }
 
 
-def populate_field_codes(graph: GraphClient, facility: str, *, apply: bool) -> dict:
-    """Write one node per field code and link every signal to its code."""
-    built = field_code_table(graph, facility)
+def populate_field_codes(
+    graph: GraphClient,
+    facility: str,
+    *,
+    apply: bool,
+    definitions_path_override: str | None = None,
+) -> dict:
+    """Write one node per field code, its definitions, its readings and its links."""
+    built = field_code_table(graph, facility, definitions_path_override)
+    grouped = built["definitions_by_code"]
     catalogue = {row["code"] for row in graph.query(CODES_QUERY, facility=facility)}
-    nodes = field_code_nodes(graph, facility, built["table"], catalogue=catalogue)
+    nodes = field_code_nodes(
+        graph, facility, built["table"], catalogue=catalogue, defined_codes=set(grouped)
+    )
     pending = pending_field_codes(graph, facility, nodes)
     if not apply:
         return {
             "code_nodes": len(nodes),
             "would_write_codes": len(pending),
             "summary": built["summary"],
-            "declarations": built["declarations"],
+            "definitions": len(built["definitions"]),
+            "definition_codes": len(grouped),
         }
-    wrote = persist_field_code_table(graph, facility, built["table"])
+    readings = legacy_readings(graph, facility)
+    wrote = persist_field_code_table(
+        graph, facility, built["table"], defined_codes=set(grouped)
+    )
+    wrote.update(persist_definitions(graph, facility, built["definitions"]))
+    wrote.update(persist_readings(graph, facility, readings))
+    wrote.update(retire_meaning_slots(graph, facility))
     wrote["summary"] = built["summary"]
-    wrote["declarations"] = built["declarations"]
+    wrote["definitions"] = len(built["definitions"])
+    wrote["code_definition_codes"] = len(grouped)
     wrote["pending_before_write"] = len(pending)
+    wrote["coverage_by_convention"] = coverage_by_convention(graph, facility)
     return wrote
 
 
