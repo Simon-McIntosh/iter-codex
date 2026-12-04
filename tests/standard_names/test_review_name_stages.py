@@ -36,6 +36,16 @@ from iter_codex.standard_names.graph_store import (
 _GC_PATH = "iter_codex.standard_names.graph_store.graph_foundation.GraphClient"
 
 
+@pytest.fixture(autouse=True)
+def _stub_measured_reader():
+    """Keep the worker hermetic: the configured score source is the reader."""
+    with patch(
+        "iter_codex.standard_names.review.cascade.whole_rule_semantic",
+        return_value=(0.05, 0.001, {"model": "stub-reader"}),
+    ):
+        yield
+
+
 def _mock_gc_query(return_values: list[list[dict]] | None = None):
     """Return the shared transaction-shaped GraphClient double."""
     return transaction_double(return_values)

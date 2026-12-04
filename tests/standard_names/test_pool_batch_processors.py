@@ -20,6 +20,16 @@ import pytest
 
 
 @pytest.fixture(autouse=True)
+def _stub_measured_reader():
+    """Keep the worker hermetic: the configured score source is the reader."""
+    with patch(
+        "iter_codex.standard_names.review.cascade.whole_rule_semantic",
+        return_value=(0.05, 0.001, {"model": "stub-reader"}),
+    ):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def _preserve_claimed_source_batches():
     with patch(
         "iter_codex.standard_names.graph_store.graph_claim_release._verify_source_claim_winners",
