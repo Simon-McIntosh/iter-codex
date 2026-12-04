@@ -1,0 +1,64 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_review_names.py:1442",
+    "iter_codex/standard_names/graph_store/graph_review_persistence.py:263"
+  ],
+  "completed_at": "2026-12-04T15:44:25.667Z",
+  "dispatched_at": "2026-12-04T15:25:32Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/review/cascade.py",
+      "line": "689",
+      "severity": "non-blocking",
+      "text": "At break_probability == threshold the accepted branch (<= at cascade.py:689) returns exactly min_score, which graph_review_persistence.py:263 accepts because it tests score >= min_score, while reader_refuses (cascade.py:669) refuses at >= threshold; the docstring promises a flagged name scores below the minimum, so the reader's verdict and its mapped score disagree at the one point where both comparisons meet."
+    },
+    {
+      "file": "iter_codex/standard_names/worker_tasks/worker_review_names.py",
+      "line": "1454",
+      "severity": "non-blocking",
+      "text": "No test asserts that the measured-reader branch's mapped score is what reaches persist_reviewed_name: the three autouse fixtures at tests/standard_names/test_review_name_stages.py:39, test_pool_batch_processors.py:22 and test_dd_gap_automated_writers.py:26 stub the reader endpoint, so deleting the whole if score_source == 'measured-reader' block would leave the suite green and the adoption decision unguarded."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s16.py",
+      "line": "421",
+      "severity": "non-blocking",
+      "text": "chat_profile_scores re-derives the production quorum aggregation inline (the per-dimension /20 tolerance test here and the mean at line 435) rather than sharing the rule owned by worker_review_names.py:777 and review/pipeline.py:2390, so a future change to the production aggregation silently leaves the measured chat arm describing a rule the pipeline no longer uses."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "The change is reachable from the review-name batch loop at iter_codex/standard_names/worker_tasks/worker_review_names.py:1442 and from the acceptance comparison at iter_codex/standard_names/graph_store/graph_review_persistence.py:263.",
+    "diff": "Read all eight commits from 5eacbb5738 to 33708bc6; they add the evidence measurement before the product change, then the seat, the mapping, the worker wiring, endpoint stubs in three tests, and two docs fixes, with nothing unrelated.",
+    "done_when": "The done_when names the name arm, the docs reliability gate, the adoption rule, a held-out batch, review-scoring.json and the tests gate; the record carries all of them and its per-item scores reconcile with both recorded areas.",
+    "goal": "The goal is to move the name review's acceptance score to the measured reader behind a configured seat; the diff lands the seat, the mapping and the worker's use of it at worker_review_names.py:1442-1471.",
+    "manifest": "The manifest reads complete; it records tests/standard_names green at both arms (9256 passed base, 9259 passed head, no failure) with the log paths, and names the pyproject seat line as needing coordinator ratification.",
+    "write_paths": "The node was fenced to ten paths; ten changed files are inside them and three (the s16 evidence script, its figure renderer and review-scoring.json) are outside but are the done_when's own committed artefacts under the section's topic directory."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_review_cascade.py:1373 would redden if the mapping's shape changed, but no test at worker_review_names.py:1454 fails if the measured-reader branch is deleted, so the adoption wiring itself carries no guard.",
+    "evidence": "docs/evidence/fragments/decision-reading-lifts-sn-quality/review-scoring.json holds per-item scores from which I recomputed both areas (0.9375641 and 0.6770007) to the recorded six decimals, and the manifest records the tests gate at both arms.",
+    "fit": "iter_codex/settings.py:1459 mirrors get_sn_name_semantic_reader at settings.py:1425 exactly, and every new name states what it does with no plan, sprint or ticket reference.",
+    "goal_fidelity": "iter_codex/settings.py:1459 adds the seat, iter_codex/standard_names/review/cascade.py:672 adds the probability-to-score map, and worker_review_names.py:1442-1471 makes the mapped score the one persisted, so acceptance follows the reader wherever the reviewed-name path runs.",
+    "reuse": "get_sn_name_score_source extends the existing settings seat mechanism and reader_decision_score has no repository owner (a search over iter_codex for a probability-to-score map found only route_name_with_reader, a different capability), but the evidence script at decision-reading-lifts-sn-quality-s16.py:421 re-derives the quorum aggregation inline.",
+    "scope_discipline": "Every change is in the section's own topic directory or the section's review path; three files outside the literal declared list (decision-reading-lifts-sn-quality-s16.py, -figure.py, review-scoring.json) are the artefacts the done_when requires committed."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T152446711597-review-of-decision-reading-lifts-sn-quality-s16-33708bc664cd",
+  "reviewed_base_sha": "5eacbb5738e139435099289276795088daaeee03",
+  "reviewed_head_sha": "33708bc664cd119a03876adc221ff3dc237eb857",
+  "reviewed_run_id": "r-20261204T023217796766-decision-reading-lifts-sn-quality-s16",
+  "scores": {
+    "durability": 14,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 16,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "summary": "The node adds a name-score-source seat, a monotone break-probability-to-score map and the worker wiring, and commits the measurement that justifies switching the committed value to measured-reader: area 0.938 against the chat profile's 0.677 (paired +0.261 [0.192, 0.328]), matched-FAR recall 74/87 against 23/87, shuffled-label controls inside 0.40-0.60, docs reported not reliably labelled, and a 50-name held-out batch that does not revert the switch. I recomputed both areas from the record's 300 per-item scores and both match the record. Three non-blocking findings: a threshold-equality boundary between reader_refuses and the mapped score, no test that guards the worker's measured-reader wiring, and an inline re-derivation of the production quorum rule in the evidence script.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T15:50:24.571627+00:00",
+  "total": 101
+}
