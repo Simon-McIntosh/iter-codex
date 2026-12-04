@@ -13,7 +13,7 @@ def test_object_skip_preserves_batch_outcomes(caplog):
         "candidates": [
             {
                 "source_id": "dd/temperature",
-                "segments": {"base_token": "temperature", "base_kind": "physical"},
+                "segments": {"base_token": "temperature", "base_kind": "quantity"},
                 "description": "Electron temperature",
                 "reason": "A temperature",
             }
