@@ -1,0 +1,107 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T05:58:30.737Z",
+  "dispatched_at": "2026-12-04T05:55:08Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:180",
+      "id": "reasoning-1",
+      "reason": "the reference and comparator must carry the same rule set as \u00a713's instrument (description rules plus house style), or the docs arm measures a different property from the acceptance it decides.",
+      "text": "the docs arm's fresh reference is read \"against the description rules\" and the comparator is \"\u00a73's best reader with the description rules in its question\", but \u00a713's whole-document acceptability reference was read \"with the description rules and the house style\" (records house_style_version 1.0, question.kind whole_document), and two of \u00a713's 67 adjudications label a document defective specifically for house style \u2014 `ion_temperature`: \"The two closing paragraphs give measurement recipes and typical magnitudes and ranges \u2026, which the house style forbids\", and `lithium_density_at_internal_transport_barrier`: \"a measurement recipe \u2026 that the binding source does not carry\". Under the new text those documents would be read as conforming by the fresh readers, while the chat docs review scores them defective, so the arm under test is penalised against a reference that excludes a defect class its own rule set covers",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:180",
+      "id": "done_when-1",
+      "reason": "without a prevalence-robust agreement condition (or a kappa floor) the gate admits labels that carry no signal on the defect class, and every docs-arm figure downstream is then scored against an uninformative reference.",
+      "text": "the docs arm accepts its fresh labels when the two readers' disagreement is \"at most 15% of documents\", reporting Cohen's kappa but not gating on it; \u00a713's population is 15 defective documents in 300 (5%), so in a 100-document draw two readers that each flag a different handful of conforming documents \u2014 sharing no flagged document at all \u2014 disagree on well under 15% and pass, with kappa at or near zero; the count test alone therefore cannot fail at the prevalence it will meet, which is the defect \u00a715 was corrected for when it replaced its kappa floor with \"both readings flag at least 50% of the families either one flags\"",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "b82e446ad8a2170235573c84211f8f87f8ec5b33",
+  "plan_fingerprint": "8d9e77a250c3118d2109d6f2d1b2dab41f16ccebd21a2adee413b020a4be8e3c",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 119,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "91111325b9babc9ef4ce091507e288d813308c79",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "s16 docs arm: the fresh readers read against the description rules and the house style, the rule set \u00a713's labels were read against, and the description reader's question carries both (plan v121).",
+      "reason": "",
+      "when": "2026-12-04T06:09:07.345496+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "91111325b9babc9ef4ce091507e288d813308c79",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "s16 docs arm: agreement now also requires both readings to flag at least 50% of the documents either one flags, the prevalence-robust condition \u00a715 uses, so two readers who share no flagged document fail at 5% prevalence (plan v121).",
+      "reason": "",
+      "when": "2026-12-04T06:09:28.423122+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "91111325b9babc9ef4ce091507e288d813308c79",
+      "commit_basis": "edit",
+      "note": "s16 docs arm: agreement now also requires both readings to flag at least 50% of the documents either one flags, the prevalence-robust condition \u00a715 uses, so two readers who share no flagged document fail at 5% prevalence (plan v121).",
+      "reason": "",
+      "when": "2026-12-04T06:09:28.423122+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "91111325b9babc9ef4ce091507e288d813308c79",
+      "commit_basis": "edit",
+      "note": "s16 docs arm: the fresh readers read against the description rules and the house style, the rule set \u00a713's labels were read against, and the description reader's question carries both (plan v121).",
+      "reason": "",
+      "when": "2026-12-04T06:09:07.345496+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/imas-codex/plan-decision-reading-lifts-sn-quality.v119.json",
+  "review_run_id": "r-20261204T055423812639-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "d77db9e7d1fb46fc3d37244ef7aeaa62287ebc9e",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a713's cited figures resolve in `decision-reading-lifts-sn-quality-s13.json` (population_size 300; agreement read_by_both 100, disagree 67, kappa 0.0216), and \u00a71, \u00a73 and \u00a714 resolve as cited.",
+    "done_when": "a finding \u2014 the docs arm's adoption of its fresh labels rests on a 15%-of-documents disagreement count alone, which passes at \u00a713's measured defect prevalence without showing any agreement on the defect class.",
+    "evidence_paths": "pass \u2014 the measurements, batch reading and adoption decisions are committed at `docs/evidence/fragments/decision-reading-lifts-sn-quality/review-scoring.json`, a durable path beside the section's evidence.",
+    "naming": "pass \u2014 no plan label, stage name or ticket number appears in the section's text or in a path.",
+    "reasoning": "a finding \u2014 the fresh double reading and the comparator arm both carry only \"the description rules\", while \u00a713's acceptability reference carried the description rules *and* the house style, and the plan's own adjudications fault documents for house-style violations.",
+    "single_goal": "pass \u2014 the two arms are one endpoint (switch each review's scoring to the measured reader where a paired interval excludes zero), decided by one adoption rule and proved by one held-out batch.",
+    "wiring": "pass \u2014 s16's `plan-section-depends-on` list resolves to s1, s3, s11, s13 and s14, each of which exists and is one the section actually consumes (final-holdout labels, \u00a73's best reader, the shared harness, \u00a713's document population, \u00a714's forward reader)."
+  },
+  "section_digests": {
+    "_document": "5176761dcf90b700799ea5725858fcb9ddf7eb8c9b590b624df9b6a6913f62c4",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "1af6d0588879c8c4b95c140048c7f6a489efdef7c523708054f7cb55a7761a6c",
+    "s17": "1e0fb7d280ec78c880e2a4839b5d75da943620bfb7a240181f7ac81578574c72",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T05:59:29.995948+00:00",
+  "total": null
+}
