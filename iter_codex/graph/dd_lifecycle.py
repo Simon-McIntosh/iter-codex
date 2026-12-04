@@ -34,6 +34,27 @@ LIFECYCLE_REMOVED = "removed"
 
 
 @lru_cache(maxsize=2)
+def dd_lifecycle_index(dd_version: str | None = None) -> dict[str, str]:
+    """Resolve each current path's lifecycle, inheriting from its ancestors."""
+    import imas_data_dictionaries as idd
+
+    from iter_codex import dd_version as current_dd_version
+
+    root = ET.fromstring(idd.get_dd_xml(dd_version or current_dd_version))
+    statuses: dict[str, str] = {}
+
+    def walk(el: ET.Element, path: str, inherited: str) -> None:
+        status = el.get("lifecycle_status") or inherited
+        statuses[path] = status
+        for field in el.findall("field"):
+            walk(field, f"{path}/{field.get('name')}", status)
+
+    for ids in root.iter("IDS"):
+        walk(ids, ids.get("name"), ids.get("lifecycle_status") or "active")
+    return statuses
+
+
+@lru_cache(maxsize=2)
 def dd_path_index(
     dd_version: str | None = None,
 ) -> tuple[frozenset[str], dict[str, str]]:
@@ -99,6 +120,7 @@ def reconcile_node_lifecycle(
     from iter_codex.graph.client import GraphClient
 
     valid, old_to_new = dd_path_index(dd_version)
+    lifecycles = dd_lifecycle_index(dd_version)
     owns = gc is None
     gc = gc or GraphClient()
     try:
@@ -108,6 +130,11 @@ def reconcile_node_lifecycle(
         absent = [r["id"] for r in rows if r["id"] not in valid]
         returned = [
             r["id"] for r in rows if r["id"] in valid and r["ls"] == LIFECYCLE_REMOVED
+        ]
+        present = [
+            {"id": r["id"], "lifecycle_status": lifecycles[r["id"]]}
+            for r in rows
+            if r["id"] in valid
         ]
         renames = [{"id": p, "to": old_to_new[p]} for p in absent if p in old_to_new]
         if absent:
@@ -129,14 +156,14 @@ def reconcile_node_lifecycle(
                 """,
                 pairs=renames,
             )
-        if returned:
+        if present:
             gc.query(
                 """
-                UNWIND $ids AS nid
-                MATCH (n:IMASNode {id: nid})
-                SET n.lifecycle_status = null, n.renamed_to = null
+                UNWIND $paths AS p
+                MATCH (n:IMASNode {id: p.id})
+                SET n.lifecycle_status = p.lifecycle_status, n.renamed_to = null
                 """,
-                ids=returned,
+                paths=present,
             )
         result = {
             "total_nodes": len(rows),
