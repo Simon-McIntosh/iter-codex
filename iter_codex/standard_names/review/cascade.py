@@ -669,6 +669,30 @@ def reader_refuses(break_probability: float, threshold: float) -> bool:
     return break_probability >= threshold
 
 
+def reader_decision_score(
+    break_probability: float, *, threshold: float, min_score: float
+) -> float:
+    """Map a break probability onto the score scale acceptance is read on.
+
+    The map is monotone and continuous at the reader's threshold, which lands
+    exactly on ``min_score``: a name the reader does not flag scores at or
+    above the acceptance minimum, and a name it flags scores below it. The
+    ordering survives, so a persisted score still ranks names by how confident
+    the reader is, while acceptance is the reader's own verdict.
+    """
+    if not 0.0 <= break_probability <= 1.0:
+        raise ValueError("a break probability must be in [0, 1]")
+    if not 0.0 < threshold < 1.0:
+        raise ValueError("a reader threshold must be in (0, 1)")
+    if not 0.0 <= min_score <= 1.0:
+        raise ValueError("a minimum score must be in [0, 1]")
+    if break_probability <= threshold:
+        return min_score + (1.0 - min_score) * (1.0 - break_probability / threshold)
+    return min_score - (min_score - 0.5) * (
+        (break_probability - threshold) / (1.0 - threshold)
+    )
+
+
 def whole_rule_semantic(
     item: Mapping[str, Any],
 ) -> tuple[float, float, dict[str, Any]]:

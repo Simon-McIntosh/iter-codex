@@ -1446,6 +1446,36 @@ def get_sn_name_semantic_reader() -> str:
     return value
 
 
+NAME_SCORE_SOURCES = ("quorum", "measured-reader")
+"""The scores that may drive a name review's acceptance decision."""
+
+
+def get_sn_name_score_source() -> str:
+    """Which score decides whether a reviewed name is accepted.
+
+    ``quorum`` keeps the profile's winning overall score, so acceptance follows
+    the panel that produced it. ``measured-reader`` asks the whole-rule reader
+    one name and maps its break probability onto the same acceptance threshold,
+    so acceptance follows the reader's measured operating point. The incumbent
+    stays selectable in one setting, so a measured switch is reverted by
+    configuration rather than by code.
+
+    Priority: ITER_CODEX_SN_NAME_SCORE_SOURCE env
+              → [sn-review].name-score-source
+              → ``quorum``.
+    """
+    raw = os.getenv("ITER_CODEX_SN_NAME_SCORE_SOURCE")
+    if raw is None:
+        raw = _get_section("sn-review").get("name-score-source", "quorum")
+    value = str(raw).strip().lower().replace("_", "-")
+    if value not in NAME_SCORE_SOURCES:
+        raise ValueError(
+            "[sn-review].name-score-source must be one of "
+            f"{', '.join(map(repr, NAME_SCORE_SOURCES))}, not {raw!r}"
+        )
+    return value
+
+
 def get_sn_staging_dir() -> Path:
     """Default staging directory for sn export/preview/publish.
 
