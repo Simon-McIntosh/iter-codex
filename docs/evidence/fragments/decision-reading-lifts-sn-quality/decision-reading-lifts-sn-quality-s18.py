@@ -226,7 +226,7 @@ def calibrate() -> int:
 
 
 # ----------------------------------------------------------------------
-# The seeded draw over the population §2 flagged.
+# The seeded draw over the population the earlier measurement flagged.
 # ----------------------------------------------------------------------
 
 
