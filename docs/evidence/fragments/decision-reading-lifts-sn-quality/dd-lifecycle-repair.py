@@ -11,6 +11,7 @@ import imas_data_dictionaries as idd
 
 from iter_codex import dd_version
 from iter_codex.graph.client import GraphClient
+from iter_codex.graph.dd_lifecycle import dd_lifecycle_index
 
 REPAIR = """
 UNWIND $paths AS p
@@ -34,16 +35,7 @@ def main():
     args = parser.parse_args()
     xml = idd.get_dd_xml(dd_version)
     root = ET.fromstring(xml)
-    current = {}
-
-    def walk(el, path, inherited):
-        status = el.get("lifecycle_status") or inherited
-        current[path] = status
-        for field in el.findall("field"):
-            walk(field, f"{path}/{field.get('name')}", status)
-
-    for ids in root.iter("IDS"):
-        walk(ids, ids.get("name"), ids.get("lifecycle_status"))
+    current = dd_lifecycle_index(dd_version)
     independent = {
         f"{ids.get('name')}/{field.get('path')}"
         for ids in root.iter("IDS")
