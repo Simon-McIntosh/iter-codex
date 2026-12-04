@@ -1,0 +1,137 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T11:14:34.165Z",
+  "dispatched_at": "2026-12-04T11:04:52Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:57",
+      "id": "done_when-1",
+      "reason": "the section's own acceptance criterion is unmet, so either the holdout size or the stated width must change, and a later reader inherits a holdout mis-sized for the precision it claims.",
+      "text": "\u00a71's holdout is declared done although the delivered record's recall Wilson interval (0.610\u20130.797, half-width 0.094) is wider than the \u00b10.08 its done-when requires the holdout's size to achieve",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:168",
+      "id": "done_when-2",
+      "reason": "without a floor of the kind \u00a715\u2013\u00a717 now carry, a section can settle an adoption decision on chance-level labels, and \u00a716 has already had to re-read the same 300 documents because of this.",
+      "text": "\u00a713's done-when requires only that two readers' agreement be reported, with no reliability floor, so the section closed on a reference whose readers agreed at kappa 0.022 (67 of 100 disagreements)",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:170",
+      "id": "reasoning-1",
+      "reason": "the plan records a completed quality gain that its own evidence contradicts, and its done-when only asks that the paired change be recorded rather than meeting a threshold, so the section cannot fail on the endpoint it is named for.",
+      "text": "\u00a714 is titled \"Name detection rises past the first final holdout\" and is declared done, but its delivered record (fresh-holdout/rescore-adjudicated.json) shows a paired recall change of 0.000 [-0.044, +0.045], with both targets missed (recall 60/91, specificity 189/209)",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:180",
+      "id": "single_goal-1",
+      "reason": "one verdict cannot close both, so the docs arm can be reported not-reliably-labelled while the name arm succeeds, which no single node gate or review expresses.",
+      "text": "\u00a716 carries two independent deliverables, a name-review measurement and a docs-review measurement, each with its own label set, adoption rule and held-out batch and each able to reach a different verdict",
+      "type": "single_goal",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "21492b4dce6b3c78eca6803b7a0563f16305febe",
+  "plan_fingerprint": "1d6d5066a78ed7ec4c335e8b84e21f0c808caae5f2312578555d547107e01369",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 128,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "done_when-1",
+      "reason": "\u00a71 is landed and its holdout spent; the recall interval narrower than its done-when asked is recorded in final-holdout-score.json as measured, and \u00a714's fresh 300-name holdout superseded it as the detection figure. Re-sizing a spent holdout changes nothing downstream.",
+      "when": "2026-12-04T11:14:04.482084+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "done_when-2",
+      "reason": "\u00a713 is landed and adopted nothing on its labels; its chance-level agreement (kappa 0.022) is recorded and is the reason \u00a716 re-reads those documents under a reliability floor. Adding a floor to a closed section would not change any decision taken on it.",
+      "when": "2026-12-04T11:14:06.991019+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "reasoning-1",
+      "reason": "The heading states \u00a714's aim; its result is recorded beside it in comment c-s14-outcome: no rise, paired change 0.000 [-0.044, +0.045], both targets missed. Per \u00a71's rule, a missed target is recorded as measured and the coordinator decides what follows (\u00a717 composes against the reader instead).",
+      "when": "2026-12-04T11:14:10.078102+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "single_goal-1",
+      "reason": "\u00a716 is one decision applied to each chat review: switch its score to the measured reader only where it wins. Each review's verdict is reported separately in review-scoring.json, and the done-when already provides for the docs arm being not reliably labelled while the name arm proceeds; splitting would add a node without changing any endpoint.",
+      "when": "2026-12-04T11:14:12.364833+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "declined",
+      "by": "",
+      "reason": "\u00a71 is landed and its holdout spent; the recall interval narrower than its done-when asked is recorded in final-holdout-score.json as measured, and \u00a714's fresh 300-name holdout superseded it as the detection figure. Re-sizing a spent holdout changes nothing downstream.",
+      "when": "2026-12-04T11:14:04.482084+00:00"
+    },
+    "done_when-2": {
+      "action": "declined",
+      "by": "",
+      "reason": "\u00a713 is landed and adopted nothing on its labels; its chance-level agreement (kappa 0.022) is recorded and is the reason \u00a716 re-reads those documents under a reliability floor. Adding a floor to a closed section would not change any decision taken on it.",
+      "when": "2026-12-04T11:14:06.991019+00:00"
+    },
+    "reasoning-1": {
+      "action": "declined",
+      "by": "",
+      "reason": "The heading states \u00a714's aim; its result is recorded beside it in comment c-s14-outcome: no rise, paired change 0.000 [-0.044, +0.045], both targets missed. Per \u00a71's rule, a missed target is recorded as measured and the coordinator decides what follows (\u00a717 composes against the reader instead).",
+      "when": "2026-12-04T11:14:10.078102+00:00"
+    },
+    "single_goal-1": {
+      "action": "declined",
+      "by": "",
+      "reason": "\u00a716 is one decision applied to each chat review: switch its score to the measured reader only where it wins. Each review's verdict is reported separately in review-scoring.json, and the done-when already provides for the docs arm being not reliably labelled while the name arm proceeds; splitting would add a node without changing any endpoint.",
+      "when": "2026-12-04T11:14:12.364833+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/imas-codex/plan-decision-reading-lifts-sn-quality.v128.json",
+  "review_run_id": "r-20261204T110400815063-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "c85e0c19c386886f55b572098612eb755e521484",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the bake-off, question-shape, round-two and round-three evidence, final-holdout/final-holdout-score.json, coordinator-holdout-reading.json, docs/research/sn-quality-decision-reading-inventory.html, iter_codex/settings.py, docs/plans/names-follow-the-rules.html and the sn-definitions-by-construction#s10 link all resolve in the tree.",
+    "done_when": "a finding \u2014 \u00a71 closed with a recall interval of \u00b10.094 against the \u00b10.08 its own done-when requires, and \u00a713 closed on a reference whose two readers agree at kappa 0.022 with no reliability floor in its done-when.",
+    "evidence_paths": "pass \u2014 every record the plan cites sits under docs/evidence/fragments/, a durable repository path, and each implementable section names a durable target under docs/evidence/fragments/decision-reading-lifts-sn-quality/.",
+    "naming": "pass \u2014 no plan labels, stage names, ticket numbers or version tags are carried into a symbol or comment the plan prescribes; \u00a7-references describe plan structure, and run ids appear only in evidence records.",
+    "reasoning": "a finding \u2014 \u00a714 is titled and declared as a detection rise, but its own delivered record shows a paired change of 0.000 [-0.044, +0.045].",
+    "single_goal": "a finding \u2014 \u00a716 carries two independent deliverables, the name-review arm and the docs-review arm, each with its own label set, adoption rule and held-out batch.",
+    "wiring": "pass \u2014 every depends-on entry names an existing section and matches the build order the followup states; no required dependency is missing and the single declares relationship (`plan-informs: names-follow-the-rules`) resolves."
+  },
+  "section_digests": {
+    "_document": "5176761dcf90b700799ea5725858fcb9ddf7eb8c9b590b624df9b6a6913f62c4",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "392f113e8ae1ba6f21ad8f681fdcaf5aeb1a33df34784cb5b723aaad5139ab51",
+    "s17": "aa58679124521195727189241e83f56d5176973a9bd721da2d3dadaa2d734108",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T11:13:47.095134+00:00",
+  "total": null
+}
