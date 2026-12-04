@@ -1,0 +1,75 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-04T18:11:21.427Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-decision-reading-lifts-sn-quality-s17-28087ae8ab2e",
+      "recorded_at": "2026-12-04T18:37:22.641851+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-04T18:00:24Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17.html",
+      "line": 119,
+      "severity": "non-blocking",
+      "text": "The plan's second blind reading by the coordinating session (at least 100 items, adjudicated) was not delivered, so the label gate is unmet and the section cannot close until the coordinator supplies it and the measure stage re-runs."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17-descriptive.json",
+      "line": 7,
+      "severity": "non-blocking",
+      "text": "The reported agreement (56 of 63, kappa 0.761) is derived from reading-b-draft.json, which was written only to the node-local /tmp out-dir and is neither committed nor present, so the number cannot be recomputed from the landed artifacts."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17.html",
+      "line": 133,
+      "severity": "non-blocking",
+      "text": "The plan asks spend per accepted name for each form; the record reports it only for the current form and selection (line 138), leaving the seeded pick and the negative-control form without a per-accepted-name figure."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17-selection.json",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "The plan commits the draw, both forms' outputs, both readings and the adoption decision at .../candidate-selection.json, but that file does not exist; the same material is delivered under the s17-named files instead."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "No production call site exists: the change adds only evidence documents and a standalone harness under docs/evidence, which no runtime module imports.",
+    "diff": "Read commit by commit from 5eacbb5738e139435099289276795088daaeee03 to 28087ae8ab2e; all 12 added files are docs evidence and figures, no production code, no graph write and no configuration switch, and the rates recompute from the committed artifacts.",
+    "done_when": "The done_when requires a second reading of at least 100 items by the coordinating session; s17.html:119 and the manifest record that it was not delivered, so the rate measure rests on one reading in s17-descriptive.json.",
+    "goal": "The node goal is to decide whether composition should keep the candidate the adopted reader judges most conforming; s17.html and s17.py stage_measure deliver that measurement and withhold adoption because the label gate is unmet.",
+    "manifest": "Read; it reports 147 paths with forms, USD 1.857 of 15, base 9256 passed/12 skipped and head 9257 passed/11 skipped with no failures, and its checkpoint honestly names the missing second reading.",
+    "write_paths": "The declared paths were s17.html and the figures directory; the diff contains 12 files, 9 of them evidence artifacts outside those two but inside the section's own evidence directory."
+  },
+  "justifications": {
+    "durability": "No test or guard is added by the diff; neither s17.py nor break-rate-by-composition-form.py carries an assertion, so nothing reddens if the draw, the forms or the rates regress.",
+    "evidence": "The base/head gate logs show 9256/12 and 9257/11 passed with EXIT=0 at tests-base.log and tests-head.log, and every rate in s17-descriptive.json recomputes exactly from selection.json and reading-a.json, but the 56/63 agreement at s17-descriptive.json:7-12 cannot be recomputed because reading-b-draft.json is not committed.",
+    "fit": "The harness at s17.py:745-810 reuses the repository statistic helpers and break-rate-by-composition-form.py:17 imports iter_codex.plotting.style, matching the evidence-fragment and figure idioms around them.",
+    "goal_fidelity": "s17.html:119 records that the plan's second reading was not delivered, so the adoption decision the goal turns on is deferred and no form's superiority is established; the measurement that could be produced is delivered.",
+    "reuse": "wilson_interval from iter_codex.standard_names.benchmark, bootstrap_interval and cohen_kappa from iter_codex.discovery.base.evaluation, and name_reading.ask_adopted are imported rather than reimplemented, and no capability is duplicated.",
+    "scope_discipline": "Every diff path sits under docs/evidence/fragments/decision-reading-lifts-sn-quality or docs/figures/decision-reading-lifts-sn-quality, but 9 of 12 files lie outside the two declared write paths and the plan's named artifact candidate-selection.json was never written."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The node goal is to decide whether composition should keep the candidate the adopted reader judges most conforming; s17.html and s17.py stage_measure deliver that measurement and withhold adoption because the label gate is unmet.\nVERDICT done_when: The done_when requires a second reading of at least 100 items by the coordinating session; s17.html:119 and the manifest record that it was not delivered, so the rate measure rests on one reading in s17-descriptive.json.\nVERDICT write_paths: The declared paths were s17.html and the figures directory; the diff contains 12 files, 9 of them evidence artifacts outside those two but inside the section's own evidence directory.\nVERDICT manifest: Read; it reports 147 paths with forms, USD 1.857 of 15, base 9256 passed/12 skipped and head 9257 passed/11 skipped with no failures, and its checkpoint honestly names the missing second reading.\nVERDICT diff: Read commit by commit from 5eacbb5738e139435099289276795088daaeee03 to 28087ae8ab2e; all 12 added files are docs evidence and figures, no production code, no graph write and no configuration switch, and the rates recompute from the committed artifacts.\nCALL_SITES: none\nSCORE goal_fidelity: 13\nJUSTIFICATION goal_fidelity: s17.html:119 records that the plan's second reading was not delivered, so the adoption decision the goal turns on is deferred and no form's superiority is established; the measurement that could be produced is delivered.\nSCORE evidence: 14\nJUSTIFICATION evidence: The base/head gate logs show 9256/12 and 9257/11 passed with EXIT=0 at tests-base.log and tests-head.log, and every rate in s17-descriptive.json recomputes exactly from selection.json and reading-a.json, but the 56/63 agreement at s17-descriptive.json:7-12 cannot be recomputed because reading-b-draft.json is not committed.\nSCORE scope_discipline: 14\nJUSTIFICATION scope_discipline: Every diff path sits under docs/evidence/fragments/decision-reading-lifts-sn-quality or docs/figures/decision-reading-lifts-sn-quality, but 9 of 12 files lie outside the two declared write paths and the plan's named artifact candidate-selection.json was never written.\nSCORE durability: 8\nJUSTIFICATION durability: No test or guard is added by the diff; neither s17.py nor break-rate-by-composition-form.py carries an assertion, so nothing reddens if the draw, the forms or the rates regress.\nSCORE fit: 17\nJUSTIFICATION fit: The harness at s17.py:745-810 reuses the repository statistic helpers and break-rate-by-composition-form.py:17 imports iter_codex.plotting.style, matching the evidence-fragment and figure idioms around them.\nSCORE reuse: 20\nJUSTIFICATION reuse: wilson_interval from iter_codex.standard_names.benchmark, bootstrap_interval and cohen_kappa from iter_codex.discovery.base.evaluation, and name_reading.ask_adopted are imported rather than reimplemented, and no capability is duplicated.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17.html:119 non-blocking: The plan's second blind reading by the coordinating session (at least 100 items, adjudicated) was not delivered, so the label gate is unmet and the section cannot close until the coordinator supplies it and the measure stage re-runs.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17-descriptive.json:7 non-blocking: The reported agreement (56 of 63, kappa 0.761) is derived from reading-b-draft.json, which was written only to the node-local /tmp out-dir and is neither committed nor present, so the number cannot be recomputed from the landed artifacts.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17.html:133 non-blocking: The plan asks spend per accepted name for each form; the record reports it only for the current form and selection (line 138), leaving the seeded pick and the negative-control form without a per-accepted-name figure.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17-selection.json:1 non-blocking: The most authoritative record names candidate-selection.json as the commit target, but that file does not exist; the same material is delivered under the s17-named files instead.",
+  "review_run_id": "r-20261204T175736320418-review-of-decision-reading-lifts-sn-quality-s17-28087ae8ab2e",
+  "reviewed_base_sha": "5eacbb5738e139435099289276795088daaeee03",
+  "reviewed_head_sha": "28087ae8ab2e1baa88f075931118e6cdaa1958bf",
+  "reviewed_run_id": "r-20261204T023222790159-decision-reading-lifts-sn-quality-s17",
+  "scores": {
+    "durability": 8,
+    "evidence": 14,
+    "fit": 17,
+    "goal_fidelity": 13,
+    "reuse": 20,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T19:53:11.137748+00:00",
+  "total": 86
+}

@@ -1,0 +1,45 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-04T19:02:56Z",
+  "figures_reviewed": [
+    {
+      "canvas_px": [
+        1399,
+        720
+      ],
+      "figure": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/break-rate-by-composition-form.svg",
+      "rendered_png": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T190036712922-review-of-decision-reading-lifts-sn-quality-s17-d7be8e4f8c0f-figure/image-0.png",
+      "script": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/break-rate-by-composition-form.py"
+    }
+  ],
+  "findings": [
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/break-rate-by-composition-form.py",
+      "id": "f414670e05b",
+      "line": 87,
+      "severity": "non-blocking",
+      "summary": "The two panels are despined asymmetrically: draw_rates hides the left spine (line 87), but draw_differences never does, so a full-height vertical rule stays drawn along the right panel's -18% edge while the left panel has no such frame edge. In the rendered PNG that rule is visible at the right panel's left border and carries no scale a reader needs; it can momentarily read as a feature or limit line. Cosmetic only \u2014 no label is clipped and no data are hidden."
+    }
+  ],
+  "project": "imas-codex",
+  "review_notes": "One figure attached (image-0.png), judged from the rendered PNG only; no SVG was opened, listed, searched or rendered. The plotted marks reconcile with the node's descriptive record: current 55.8% [47.7, 63.6], select 46.9% [39.1, 55.0], seeded 51.0% [43.0, 59.0], control 58.5% [50.4, 66.2]; selection-minus-current -8.8 points [-13.6, -4.1] and selection-minus-seeded -4.1 [-8.8, +0.7]. In the rendered image the seeded comparison's upper whisker visibly crosses the dotted zero line, which is the fact the caption and the companion table use to say the adoption rule is not met against the seeded pick. The drawing script is byte-identical between the previously reviewed head 25490dda and this head d7be8e4 (git diff on the script is empty; the head's diff touches only the evidence HTML and a check script), so this is the same drawing re-judged at the new head and the same non-blocking despining finding still reproduces. The caption is substantive \u2014 it explains both panels, the Wilson and bootstrap intervals, the 2000-resample seed, the zero line, the negative control, and the 'describes the instrument, adopts nothing' caveat \u2014 so it is not a title repeat. No rubric item blocks.",
+  "review_run_id": "r-20261204T190036712922-review-of-decision-reading-lifts-sn-quality-s17-d7be8e4f8c0f-figure",
+  "reviewed_base_sha": "5eacbb5738e139435099289276795088daaeee03",
+  "reviewed_head_sha": "d7be8e4f8c0f59c9a5675ec5509e0f309ec0a14a",
+  "reviewed_run_id": "r-20261204T023222790159-decision-reading-lifts-sn-quality-s17",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass \u2014 row and tick labels render dark grey on white with wide margin, and it clears its background there; the grey intervals read as data and still recede. Every glyph, including the signed ticks '+5' and '-5', is legible at the rendered size.",
+    "data_ink": "pass \u2014 the ink is the data: one marker plus one horizontal interval with end caps per row, measured in blue for the selection form and its differences and in neutral grey for the rest. There are no fills, no shading and no gradient; most of the canvas is clear space that lets the eye follow each row.",
+    "decoration": "pass \u2014 the background is plain, with no gradient or decorative fill. The only non-data ink is the dotted grey vertical zero line in the right panel, which the caption identifies as zero.",
+    "label_collision": "pass \u2014 no label is clipped, overlaps another, or sits over data. The outermost text ('0', '100', '+5' and both axis labels) is inside the frame, the left panel's longest row label ends just left of its axes, and the right panel's two-line row labels sit in the inter-panel gap clear of the left panel's x=100 tick and the right panel's zero line.",
+    "legibility": "pass \u2014 both panels read at a glance: the left panel names its four composition forms, the right panel names its two comparisons, each axis names its quantity with a unit ('break rate [%]', 'break-rate difference [% points]'), and every row's marker and interval bar are separable without hunting. Identity lives in the filename and the caption, not in a competing title.",
+    "table_form": "pass \u2014 a forest plot of rates with Wilson and bootstrap intervals is not information naturally expressed as a table. The exact values live in the companion comparison table in the evidence fragment, and the figure carries what that table cannot: how each interval sits against zero and against its neighbours."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T19:12:49.873913+00:00",
+  "total": null
+}

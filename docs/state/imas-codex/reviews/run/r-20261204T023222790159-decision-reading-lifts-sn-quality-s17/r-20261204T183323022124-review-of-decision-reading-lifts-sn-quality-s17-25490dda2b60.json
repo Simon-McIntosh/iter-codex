@@ -1,0 +1,84 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-04T18:35:20Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-decision-reading-lifts-sn-quality-s17-25490dda2b60",
+      "recorded_at": "2026-12-04T18:58:51.896994+00:00"
+    },
+    "1": {
+      "kind": "folded",
+      "node": "repair-of-decision-reading-lifts-sn-quality-s17-25490dda2b60",
+      "recorded_at": "2026-12-04T18:58:52.104980+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17.html",
+      "id": "f615c07bbe4",
+      "line": 68,
+      "severity": "blocking",
+      "text": "\"182 of the 250 carry a name string no other item carries\" is false; 182 is the number of distinct name strings in the packet, while only 157 items carry a name string no other item carries."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17.html",
+      "id": "f0a8fd21f37",
+      "line": 69,
+      "severity": "blocking",
+      "text": "\"25 groups of two to four\" understates the groups sharing a name string; the packet has 25 such groups but five hold 6, 7, 7, 9 and 18 items, so the range is two to eighteen."
+    },
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/check-composition-form-record.py",
+      "id": "f4d6f0f89a5",
+      "line": 336,
+      "severity": "non-blocking",
+      "text": "the recomputation check is a standalone script that no test, CI job or figure-render step invokes, so a page edit is caught only when a reader remembers to run it by hand."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17.html",
+      "id": "f42d1832957",
+      "line": 191,
+      "severity": "non-blocking",
+      "text": "the new Artefacts paragraph says the s17-named files carry everything the section asks to be committed, but the plan names docs/evidence/fragments/decision-reading-lifts-sn-quality/candidate-selection.json as the commit target and that file does not exist; the coordinator must either ask for it or amend the plan."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "No production call site exists: the change adds only an evidence page and a standalone check under docs, which no runtime module imports.",
+    "diff": "Read commit 25490dda2 against 28087ae8a: it adds check-composition-form-record.py (336 lines) and rewrites 81 lines of s17.html; I ran the check at the reviewed head and it exits 0 with the page's break counts, and it reddens (EXIT=1) when one accepted-name count is changed 78 to 79.",
+    "done_when": "The done_when needs a second blind reading of at least 100 items adjudicated by the coordinating session; s17.html:86-100 records that it was not delivered and that the one-reading labels are not reliable, and the repair commit additionally computes the agreement table from the page itself at s17.html:91.",
+    "goal": "The node goal is to measure whether composition should keep the candidate the adopted reader judges most conforming, and to adopt selection only if the paired intervals lie wholly in its favour; s17.html:15-30 delivers the four-form measurement and s17.html:140-153 records that nothing is adopted.",
+    "manifest": "Read; it reports 147 paths with a form, spend USD 1.857 of 15, the repair round's recomputation check, and base 9256 passed/12 skipped against head 9257 passed/11 skipped with no failures on either side.",
+    "write_paths": "The declared paths were s17.html and the s17 figure directory; the commit gained since the last review (28087ae8a..25490dda2) touches only those two, while the full delivered set holds 13 files of which 9 evidence records sit outside the declared paths but inside the section's own evidence directory."
+  },
+  "justifications": {
+    "durability": "check-composition-form-record.py:145-320 fails when a page figure drifts, and I verified it reddens on a changed count, but no test or CI runs it and it does not cover the prose counts that are wrong.",
+    "evidence": "tests-base.log and tests-head.log end 9256 passed/12 skipped and 9257 passed/11 skipped with EXIT=0, and the check passes at the reviewed head, but s17.html:68-69 states two counts that the committed packet record contradicts.",
+    "fit": "check-composition-form-record.py:31-32 imports the repository's bootstrap_interval, cohen_kappa and wilson_interval, and its docstring at line 13 names the run command, matching the evidence-fragment idiom.",
+    "goal_fidelity": "s17.html:140-153 states the gate open and adopts nothing, which matches the plan's adoption rule, but the plan's named evidence path candidate-selection.json is not written and the label gate the done_when requires is unmet.",
+    "reuse": "every statistic is taken from iter_codex.discovery.base.evaluation and iter_codex.standard_names.benchmark, and no pre-existing record-recomputation owner exists under docs/figures.",
+    "scope_discipline": "the gained commit is confined to the two declared paths, while 9 of the 13 delivered records are evidence JSON outside them."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The node goal is to measure whether composition should keep the candidate the adopted reader judges most conforming, and to adopt selection only if the paired intervals lie wholly in its favour; s17.html:15-30 delivers the four-form measurement and s17.html:140-153 records that nothing is adopted.\nVERDICT done_when: The done_when needs a second blind reading of at least 100 items adjudicated by the coordinating session; s17.html:86-100 records that it was not delivered and that the one-reading labels are not reliable, and the repair commit additionally computes the agreement table from the page itself at s17.html:91.\nVERDICT write_paths: The declared paths were s17.html and the s17 figure directory; the commit gained since the last review (28087ae8a..25490dda2) touches only those two, while the full delivered set holds 13 files of which 9 evidence records sit outside the declared paths but inside the section's own evidence directory.\nVERDICT manifest: Read; it reports 147 paths with a form, spend USD 1.857 of 15, the repair round's recomputation check, and base 9256 passed/12 skipped against head 9257 passed/11 skipped with no failures on either side.\nVERDICT diff: Read commit 25490dda2 against 28087ae8a: it adds check-composition-form-record.py (336 lines) and rewrites 81 lines of s17.html; I ran the check at the reviewed head and it must be corroborated, not merely accepted: it exits 0 with the page's break counts, and it reddens (EXIT=1) when one accepted-name count is changed 78 to 79.\nCALL_SITES: none\nSCORE goal_fidelity: 14\nJUSTIFICATION goal_fidelity: s17.html:140-153 states the gate open and adopts nothing, which matches the plan's adoption rule, but the plan's named evidence path candidate-selection.json is not written and the label gate the done_when requires is unmet.\nSCORE evidence: 13\nJUSTIFICATION evidence: tests-base.log and tests-head.log end 9256 passed/12 skipped and 9257 passed/11 skipped with EXIT=0, and the check passes at the reviewed head, but s17.html:68-69 states two counts that the committed packet record contradicts.\nSCORE scope_discipline: 15\nJUSTIFICATION scope_discipline: the gained commit is confined to the two declared paths, while 9 of the 13 delivered records are evidence JSON outside them.\nSCORE durability: 14\nJUSTIFICATION durability: check-composition-form-record.py:145-320 fails when a page figure drifts, and I verified it reddens on a changed count, but no test or CI runs it and it does not cover the prose counts that are wrong.\nSCORE fit: 18\nJUSTIFICATION fit: check-composition-form-record.py:31-32 imports the repository's bootstrap_interval, cohen_kappa and wilson_interval, and its docstring at line 13 names the run command, matching the evidence-fragment idiom.\nSCORE reuse: 19\nJUSTIFICATION reuse: every statistic is taken from iter_codex.discovery.base.evaluation and iter_codex.standard_names.benchmark, and no pre-existing record-recomputation owner exists under docs/figures.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17.html:68 blocking: \"182 of the 250 carry a name string no other item carries\" is false; 182 is the number of distinct name strings in the packet, while only 157 items carry a name string no other item carries.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17.html:69 blocking: \"25 groups of two to four\" understates the groups sharing a name string; the packet has 25 such groups but five hold 6, 7, 7, 9 and 18 items, so the range is two to eighteen.\nFINDING docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/check-composition-form-record.py:336 non-blocking: the recomputation check is a standalone script that no test, CI job or figure-render step invokes, so a page edit is caught only when a reader remembers to run it by hand.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17.html:191 non-blocking: the new Artefacts paragraph says the s17-named files carry everything the section asks to be committed, but the plan names docs/evidence/fragments/decision-reading-lifts-sn-quality/candidate-selection.json as the commit target and that file does not exist; the coordinator must either ask for it or amend the plan.",
+  "review_run_id": "r-20261204T183323022124-review-of-decision-reading-lifts-sn-quality-s17-25490dda2b60",
+  "reviewed_base_sha": "28087ae8ab2e1baa88f075931118e6cdaa1958bf",
+  "reviewed_head_sha": "25490dda2b60174a77f63c4360e4ef4fa665f723",
+  "reviewed_run_id": "r-20261204T023222790159-decision-reading-lifts-sn-quality-s17",
+  "scores": {
+    "durability": 14,
+    "evidence": 13,
+    "fit": 18,
+    "goal_fidelity": 14,
+    "reuse": 19,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T18:51:58.116502+00:00",
+  "total": 93
+}

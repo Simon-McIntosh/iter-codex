@@ -1,0 +1,57 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-04T19:00:54Z",
+  "findings": [
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/check-composition-form-record.py",
+      "id": "fa642b7715f",
+      "line": 163,
+      "severity": "non-blocking",
+      "text": "the added coverage assertion compares unique_items + sum(sizes) with len(packet['items']), an identity Counter guarantees by construction, so it cannot fail and protects nothing while reading as a check."
+    },
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/check-composition-form-record.py",
+      "id": "f42a090a407",
+      "line": 170,
+      "severity": "non-blocking",
+      "text": "sizes[0] and sizes[-1] index an empty list if a packet ever carries no repeated name strings, so the guard would die with an IndexError traceback instead of naming the drift it exists to report."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read d7be8e4f8 against 25490dda2: two page counts corrected (182 to 157 unique name strings, groups 'two to four' to '2 to 18') and 22 lines added to the check that recompute the grouping from the packet and require it as a substring of the page; I ran the check at head (EXIT=0) and against the pre-fix page (EXIT=1 naming that sentence).",
+    "done_when": "The done_when needs a second blind reading of at least 100 adjudicated items; s17.html:74-84 records the draft second reading parsed 63 of 250 with 56/63 agreement and kappa 0.761, so the label gate is stated open, and tests-base.log/tests-head.log end at 9256 passed 12 skipped and 9257 passed 11 skipped with EXIT=0 and no failures on either side.",
+    "goal": "The node goal is to measure the four composition forms blind and adopt candidate selection only if both paired intervals lie wholly in its favour; s17.html:110-120 reports the four forms and s17.html:140-153 records that nothing is adopted, which matches the plan's rule.",
+    "manifest": "Read; it reports the repair round, the recomputation guard, spend USD 1.857 of 15, and the standard-names suite at base 9256 passed 12 skipped against head 9257 passed 11 skipped with no failures on either side.",
+    "write_paths": "The declared paths are s17.html and the s17 figure directory; the gained commit d7be8e4f8 touches exactly those two, while the full delivered set's 9 evidence JSONs and .py sit outside the declared paths but inside the section's own evidence directory and are unchanged by this delta."
+  },
+  "justifications": {
+    "durability": "check-composition-form-record.py:174-178 recomputes the grouping from the packet and fails when the page sentence diverges, which I verified reddens (EXIT=1) on the pre-fix page and passes at head, but the added assertion at :163-166 is a Counter identity that cannot fail and nothing in tests or CI invokes the check.",
+    "evidence": "tests-base.log and tests-head.log each end with a bare EXIT=0 and zero FAILED ids, and the record check at d7be8e4f8 exits 0 while the pre-fix page exits 1 on the repaired sentence; the head suite ran at 18cd9420, the last code-bearing commit, and the four commits after it are docs-only.",
+    "fit": "check-composition-form-record.py:158-178 follows the file's own expect idiom and names the file by what it does, introducing no plan, ticket or stage identifier.",
+    "goal_fidelity": "s17.html:140-153 states the gate open and adopts nothing, which follows the plan's adoption rule, and the repaired counts at s17.html:68-69 now agree with the packet; the label gate the done_when asks for remains unmet and is reported rather than worked around.",
+    "reuse": "no owner for a packet name-string grouping recomputation exists; a search over iter_codex/ and docs/ finds none, and the statistics still come from the repository's bootstrap_interval, cohen_kappa and wilson_interval rather than a local reimplementation.",
+    "scope_discipline": "every path in 25490dda2..d7be8e4f8 (s17.html and check-composition-form-record.py) is inside the declared write paths, and the delta adds only the repair and its guard."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The node goal is to measure the four composition forms blind and adopt candidate selection only if both paired intervals lie wholly in its favour; s17.html:110-120 reports the four forms and s17.html:140-153 records that nothing is adopted, which matches the plan's rule.\nVERDICT done_when: The done_when needs a second blind reading of at least 100 adjudicated items; s17.html:74-84 records the draft second reading parsed 63 of 250 with 56/63 agreement and kappa 0.761, so the label gate is stated open, and tests-base.log/tests-head.log end at 9256 passed 12 skipped and 9257 passed 11 skipped with EXIT=0 and no failures on either side.\nVERDICT write_paths: The declared paths are s17.html and the s17 figure directory; the gained commit d7be8e4f8 touches exactly those two, while the full delivered set's 9 evidence JSONs and .py sit outside the declared paths but inside the section's own evidence directory and are unchanged by this delta.\nVERDICT manifest: Read; it reports the repair round, the recomputation guard, spend USD 1.857 of 15, and the standard-names suite at base 9256 passed 12 skipped against head 9257 passed 11 skipped with no failures on either side.\nVERDICT diff: Read d7be8e4f8 against 25490dda2: two page counts corrected (182 to 157 unique name strings, groups 'two to four' to '2 to 18') and 22 lines added to the check that recompute the grouping from the packet and require it as a substring of the page; I ran the check at head (EXIT=0) and against the pre-fix page (EXIT=1 naming that sentence).\nCALL_SITES: none\nSCORE goal_fidelity: 16\nSCORE evidence: 17\nSCORE scope_discipline: 19\nSCORE durability: 16\nSCORE fit: 18\nSCORE reuse: 20\nJUSTIFICATION goal_fidelity: s17.html:140-153 states the gate open and adopts nothing, which follows the plan's adoption rule, and the repaired counts at s17.html:68-69 now agree with the packet; the label gate the done_when asks for remains unmet and is reported rather than worked around.\nJUSTIFICATION evidence: tests-base.log and tests-head.log each end with a bare EXIT=0 and zero FAILED ids, and the record check at d7be8e4f8 exits 0 while the pre-fix page exits 1 on the repaired sentence; the head suite ran at 18cd9420, the last code-bearing commit, and the four commits after it are docs-only.\nJUSTIFICATION scope_discipline: every path in 25490dda2..d7be8e4f8 (s17.html and check-composition-form-record.py) is inside the declared write paths, and the delta adds only the repair and its guard.\nJUSTIFICATION durability: check-composition-form-record.py:174-178 recomputes the grouping from the packet and fails when the page sentence diverges, which I verified reddens (EXIT=1) on the pre-fix page and passes at head, but the added assertion at :163-166 is a Counter identity that cannot fail and nothing in tests or CI invokes the check.\nJUSTIFICATION fit: check-composition-form-record.py:158-178 follows the file's own expect idiom and names the file by what it does, introducing no plan, ticket or stage identifier.\nJUSTIFICATION reuse: no owner for a packet name-string grouping recomputation exists; a search over iter_codex/ and docs/ finds none, and the statistics still come from the repository's bootstrap_interval, cohen_kappa and wilson_interval rather than a local reimplementation.\nFINDING docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/check-composition-form-record.py:163 non-blocking: the added coverage assertion compares unique_items + sum(sizes) with len(packet['items']), an identity Counter guarantees by construction, so it cannot fail and protects nothing while reading as a check.\nFINDING docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/check-composition-form-record.py:170 non-blocking: sizes[0] and sizes[-1] index an empty list if a packet ever carries no repeated name strings, so the guard would die with an IndexError traceback instead of naming the drift it exists to report.",
+  "review_run_id": "r-20261204T190001355535-review-of-decision-reading-lifts-sn-quality-s17-d7be8e4f8c0f",
+  "reviewed_base_sha": "25490dda2b60174a77f63c4360e4ef4fa665f723",
+  "reviewed_head_sha": "d7be8e4f8c0f59c9a5675ec5509e0f309ec0a14a",
+  "reviewed_run_id": "r-20261204T023222790159-decision-reading-lifts-sn-quality-s17",
+  "scores": {
+    "durability": 16,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 16,
+    "reuse": 20,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T19:08:33.978269+00:00",
+  "total": 106
+}
