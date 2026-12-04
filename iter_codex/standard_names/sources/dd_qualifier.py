@@ -44,6 +44,14 @@ _UNIT_VECTOR_SEGMENTS: tuple[str, ...] = (
     "x3_unit_vector",
 )
 
+# GGD grid-topology leaves that state a geometric quantity rather than
+# structural metadata: the object coordinates and the object measure.
+_GGD_PHYSICAL_LEAVES: tuple[str, ...] = (
+    "geometry",
+    "geometry_2d",
+    "measure",
+)
+
 # Documentation phrases that indicate boolean configuration flags
 # rather than physical quantities.
 _FLAG_PHRASES: tuple[str, ...] = (
@@ -159,8 +167,10 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
 
     # S9: GGD grid topology subtree — structural mesh metadata defining
     # spaces, subsets, coordinate types. Physics values live under ggd/*
-    # (not grid_ggd/*).
-    if "grid_ggd" in hierarchy:
+    # (not grid_ggd/*). The object geometry and measure leaves are the
+    # exception: they are the mesh's node coordinates and cell measures, which
+    # are geometric quantities a standard name states.
+    if "grid_ggd" in hierarchy and leaf not in _GGD_PHYSICAL_LEAVES:
         return skip(
             "ggd_structural_metadata",
             "GGD grid topology subtree (grid_ggd) — structural mesh "

@@ -278,18 +278,14 @@ def _apply_unit_overrides(
             row.get("unit") if meta and meta.get("rule") == "override" else unit
         )
         if final_unit and _is_unparseable_dd_unit(final_unit):
-            skip_records.append(
-                {
-                    "source_type": source_type,
-                    "source_id": path,
-                    "skip_reason": "dd_unit_unresolvable",
-                    "skip_reason_detail": (
-                        f"Unit '{final_unit}' is not a valid SI expression "
-                        f"(failed pint/pre-check parse)"
-                    ),
-                    "description": row.get("description") or "",
-                }
-            )
+            # A path whose unit the DD leaves to a runtime template or a
+            # heterogeneous array can still state a physical quantity. Keep the
+            # path, record the unresolved unit, and let composition state the
+            # quantity or record a vocabulary gap; a unit parse failure alone is
+            # not grounds for dropping it.
+            row["unit"] = None
+            row["_unit_unresolved"] = final_unit
+            kept.append(row)
             continue
 
         kept.append(row)

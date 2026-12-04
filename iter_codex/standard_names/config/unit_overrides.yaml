@@ -191,15 +191,52 @@ overrides:
     reason: "pellet injection direction vector components are dimensionless"
 
   # -------------------------------------------------------------------------
-  # Class 4 — unresolved Jinja placeholder m^dimension (GGD grid measures).
-  # The true unit depends on the runtime "dimension" attribute (0..3) and
-  # cannot be statically resolved.
+  # Class 3b — grid dimension sizes and GGD object geometry coordinates
   # -------------------------------------------------------------------------
-  - path_pattern: "**"
+  # "First/Second dimension of grid" is a count of grid points, which the DD
+  # labels 'mixed'. Object geometry is a coordinate array whose components are
+  # spatial positions, so each component is metres.
+  - path_pattern: "**/dim1"
+    dd_unit: "mixed"
+    strategy: override
+    override_unit: "1"
+    reason: "grid dimension size is a dimensionless point count"
+
+  - path_pattern: "**/dim2"
+    dd_unit: "mixed"
+    strategy: override
+    override_unit: "1"
+    reason: "grid dimension size is a dimensionless point count"
+
+  - path_pattern: "**/objects_per_dimension/object/geometry"
+    dd_unit: "mixed"
+    strategy: override
+    override_unit: "m"
+    reason: "GGD object geometry coordinates are spatial positions in metres"
+
+  - path_pattern: "**/objects_per_dimension/object/geometry_2d"
+    dd_unit: "mixed"
+    strategy: override
+    override_unit: "m"
+    reason: "GGD object 2D geometry coordinates are spatial positions in metres"
+
+  - path_pattern: "**/objects_per_dimension/object/geometry"
     dd_unit: "m^dimension"
-    strategy: skip
-    skip_reason: "dd_unit_unresolvable"
-    reason: "DD Jinja template m^dimension is unresolved; unit depends on runtime 'dimension' attribute"
+    strategy: override
+    override_unit: "m"
+    reason: "GGD object geometry coordinate components are spatial positions in metres"
+
+  - path_pattern: "**/objects_per_dimension/object/geometry_2d"
+    dd_unit: "m^dimension"
+    strategy: override
+    override_unit: "m"
+    reason: "GGD object 2D geometry coordinate components are spatial positions in metres"
+
+  # -------------------------------------------------------------------------
+  # Class 4 no longer skips the unresolved Jinja placeholder m^dimension. A
+  # path carrying it still states a physical quantity (a grid measure, an
+  # AMNS table); it is retained with its unit unresolved, and composition
+  # states the quantity or records a vocabulary gap.
 
   # -------------------------------------------------------------------------
   # Class 5 — pulse_schedule reference waveforms carry sentinel unit="1"
