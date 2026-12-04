@@ -1,0 +1,87 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T01:49:36.603Z",
+  "dispatched_at": "2026-12-04T01:32:59Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:172",
+      "id": "done_when-1",
+      "reason": "without an adoption rule (as \u00a712 and \u00a713 already carry) the section's title claim \"detection rises\" can never fail, and that claim is the node's whole purpose.",
+      "text": "\u00a714's done-when requires only that the record give the paired change in recall at matched specificity, never that the change be positive, so the node closes on a null result: the landed record reports +0.019 with a 95% interval of -0.044 to +0.089 and the section is marked done",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:57",
+      "id": "done_when-2",
+      "reason": "a worker cannot show compliance with a width rule whose implied sample size is left to an unstated break rate, and \u00a71 is marked done while its delivered interval misses the rule it set.",
+      "text": "\u00a71 requires a holdout whose recall interval is no wider than \u00b10.08 at the expected break rate but never states that rate: at the 87 positives in the 300 names the plan's own final holdout produced, the Wilson half-width is \u00b10.093 (0.610-0.797), and \u00b10.08 needs about 123 positives, roughly 425 names at 87/300, so the stated minimum size and the stated width cannot both hold",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:172",
+      "id": "reasoning-1",
+      "reason": "the anti-contamination rule is either unsatisfiable or the scored holdout is contaminated, and the plan must say which sense of \"read\" it means or sequence the draw before \u00a72.",
+      "text": "\u00a714 requires a fresh holdout of live names excluding every name read before, while \u00a72's done-when (line 74) reads every live name once; the plan never defines whether a machine catalogue reading counts as \"read\", so once \u00a72 has landed no live name can seed \u00a714's holdout, and under \u00a71's title (\"no reader or rule has seen\") the holdout is drawn entirely from names the reader has seen",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:93",
+      "id": "wiring-1",
+      "reason": "a coordinator dispatching this plan would build three of the ten ranked points while the plan declares the full set, so the plan's stated coverage of the rest of the pipeline is not the coverage it contains.",
+      "text": "\u00a74 states that each further ranked judgment point becomes its own section once \u00a710's inventory lands; \u00a710 has landed and its record lists ten ranked candidates, but only ranks 1-3 became sections (\u00a74, \u00a712, \u00a713), ranks 4-10 have no section, and followup f-drlq-001 schedules none",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:164",
+      "id": "wiring-2",
+      "reason": "\u00a712 already depends on s2, which depends on s1, so the DAG orders \u00a712 after \u00a71 and the missing edge changes no dispatch; it is a map omission, not a scheduling defect.",
+      "text": "\u00a712's labelled set is \u00a71's adjudicated reference labels, but \u00a712's declared depends-on lists only s2, s10 and s11, so the direct dependency on \u00a71 is absent from the relationship map",
+      "type": "wiring",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "00ca5d05138e2f2af634811b1e7a8c08dc325839",
+  "plan_fingerprint": "7a9b0cc16a6ae573e07af22b62de7da43cc687c4277d518bf3ce35e5cd92bfb6",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 92,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261204T013227363193-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "fc740adbdf3cfac17a72ef577abeadcbc275ea3f",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the four intro records, docs/research/sn-quality-decision-reading-inventory.html, final-holdout/final-holdout-score.json, the names-follow-the-rules NR-5 ruling of 2026-12-03 and sn-definitions-by-construction#s10 all resolve, with extensionless plan hrefs resolved as `.html`.",
+    "done_when": "a finding \u2014 \u00a714 (line 172) states no criterion under which \"detection rises\" fails, and \u00a71's sizing rule (line 57, recall interval no wider than \u00b10.08 at the expected break rate) is arithmetically unattainable at the break rate \u00a71's own holdout realised.",
+    "evidence_paths": "pass \u2014 every record the sections name sits under docs/evidence/fragments/decision-reading-lifts-sn-quality/ and every suite gate names all_debug; no section routes evidence or a gate log to a scratch path.",
+    "naming": "pass \u2014 the filenames the plan asks a node to commit (family-construction-labels.json, family-construction-comparison.json, final-holdout-score.json) are descriptive, and no plan label, ticket number or version tag enters a symbol or a source path.",
+    "reasoning": "a finding \u2014 the cited evidence supports each stated root cause (\u00a77's 0.745 area with 0 template recall, 39 of 66 and 0.948 for quantity; \u00a712's 98/156 and 21/103; \u00a713's 4 of 104), but \u00a714's holdout exclusion contradicts \u00a72's full-catalogue reading.",
+    "single_goal": "pass \u2014 each section names one endpoint; \u00a714's rules-version clause and combined-reader adoption are means to the single fresh-holdout measure, and \u00a77's three verdicts are one family-consistency endpoint.",
+    "wiring": "a finding \u2014 \u00a74 (docs/plans/decision-reading-lifts-sn-quality.html:93) commits to one section per further ranked judgment point once \u00a710's inventory landed, but ranks 4 onward of the ten ranked candidates have no section and no followup schedules them; \u00a712's labelled set also consumes \u00a71's reference labels without declaring s1, though that one is transitively ordered through s2."
+  },
+  "section_digests": {
+    "_document": "06d919734ac21ad88cb1192f5a1cf0f822ad3685597aa85aaa2e2be64153c5b3",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T01:49:41.940752+00:00",
+  "total": null
+}
