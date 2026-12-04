@@ -1,0 +1,80 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T07:23:12.095Z",
+  "dispatched_at": "2026-12-04T07:18:00Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:180",
+      "id": "done_when-1",
+      "reason": "as written the docs arm can never reach its adoption decision, so \u00a716 would deliver no docs measurement and the section would close having decided nothing; the condition needs to be set for the prevalence it is applied at (for example, agreement measured on a seeded defect set or on recall of planted defects, not on overlap of raw flag sets).",
+      "text": "\u00a713's population is 15 defective of 300 (5%), so a 100-document draw carries about 5 defective documents and every other flag a fresh reader raises is a false alarm; the \"both readings flag at least 50% of the documents either one flags\" condition therefore measures agreement on false alarms, which two readers raise independently. Expected overlap at 5 defective of 100: a 90%-sensitivity/90%-specificity pair gives both/union 0.24 (disagreement 17.1 of 100), a 95/95 pair gives 0.36, and only a 98/98 pair reaches 0.57 \u2014 while \u00a73's own best reader sits at 35% held-out recall on 89% specificity, while its highest-specificity arm reads at 97% specificity with 9.5% recall, and \u00a713's reader B flagged 71 of 100 documents against 8 adjudicated defects. \u00a715's identical condition was calibrated at 59% fault prevalence (39 of 66 families), where a 90/90 pair reaches 0.73. So the docs arm's reliability gate rejects a competent pair of readers, the section's own justification for the condition is the opposite of what its numbers show, and the branch it triggers (\"docs reviews are reported as not reliably labelled, and nothing is adopted for them\") becomes the arm's certain outcome rather than a guard.",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "ca9ab53a22398a0b1b28e20199d51c2280fa00d0",
+  "plan_fingerprint": "332ad608d677b7ca53c950523440ba8827d6aa463ae42cf0c77d6bcc466c4ea3",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 122,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "c43508dca56e54b3dd8f7f458bf58cc19d721ad4",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a716 docs arm (c43508dca): reliability is now each reader's recall of at least 30 planted defective documents mixed blind into all 300 of \u00a713's documents (\u226580% each), not overlap of raw flag sets; every natural disagreement is adjudicated; the reasoning sentence the review contradicted is removed; a planted half-recall reading is a new negative control.",
+      "reason": "",
+      "when": "2026-12-04T09:58:28.256530+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "c43508dca56e54b3dd8f7f458bf58cc19d721ad4",
+      "commit_basis": "edit",
+      "note": "\u00a716 docs arm (c43508dca): reliability is now each reader's recall of at least 30 planted defective documents mixed blind into all 300 of \u00a713's documents (\u226580% each), not overlap of raw flag sets; every natural disagreement is adjudicated; the reasoning sentence the review contradicted is removed; a planted half-recall reading is a new negative control.",
+      "reason": "",
+      "when": "2026-12-04T09:58:28.256530+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/imas-codex/plan-decision-reading-lifts-sn-quality.v122.json",
+  "review_run_id": "r-20261204T071713671715-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "5a3e39bf33cdd1f472c43a5222f9e8840f27d0f3",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a713's cited figures check out against docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13-labels.json (67 disagreements of the 100 double-read, Cohen's kappa 0.022, 15 defective of 300), \u00a73's record names a best arm with a recorded area (0.733), and the docs/evidence/fragments/decision-reading-lifts-sn-quality directory exists.",
+    "done_when": "a finding \u2014 the docs arm's fresh-reading agreement condition (\"disagreement at most 15% of documents and both readings flag at least 50% of the documents either one flags\") is applied to a 5% defect prevalence and is passable only by a reader pair with near-perfect specificity and high sensitivity, so a sound pair is reported not reliably labelled and nothing is ever adopted for docs reviews.",
+    "evidence_paths": "pass \u2014 the measurements, batch reading and adoption decisions are committed at docs/evidence/fragments/decision-reading-lifts-sn-quality/review-scoring.json, inside the plan's durable evidence tree; nothing writes to a scratchpad or node-local path.",
+    "naming": "pass \u2014 the changed text adds no plan label, stage name, ticket number or changelog prose; nothing in it is named by a tracker entry.",
+    "reasoning": "a finding \u2014 the sentence \"That second condition holds at the low defect prevalence \u00a713 found, where the count alone does not\" is contradicted by \u00a713's own 5% prevalence and by the overlap arithmetic in the FINDING done_when line; the root-cause reasoning of the section otherwise holds and the section prescribes no implementation.",
+    "single_goal": "pass \u2014 \u00a716 carries one deliverable, measure each review's score against labels and switch the score only where the reader wins; the name arm, docs arm, adoption rule, held-out batch and spend sit under that one decision.",
+    "wiring": "pass \u2014 s16's declared waits resolve and now include s14 (\u00a716 no longer measures a rules version s14 could change underneath it): depends-on names s1, s3, s11, s13 and s14, all of which exist, and \u00a716's citations of \u00a712's cascade result and \u00a73's best reader are to recorded outcomes, not to outputs it consumes."
+  },
+  "section_digests": {
+    "_document": "5176761dcf90b700799ea5725858fcb9ddf7eb8c9b590b624df9b6a6913f62c4",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "b9051e376e5a83cd557ce70d3efa849695f94c84e467ce18b68b4419c4186b1b",
+    "s17": "1e0fb7d280ec78c880e2a4839b5d75da943620bfb7a240181f7ac81578574c72",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T07:24:40.757185+00:00",
+  "total": null
+}
