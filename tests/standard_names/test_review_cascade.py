@@ -36,17 +36,23 @@ _CALIBRATION_SHA256 = "4ae713f939c94e3a0a47d2ea276b2e9ab5cf9bd2cc6f1ad6e4e5d3908
 
 @pytest.fixture(autouse=True)
 def _decision_key_exported(monkeypatch):
-    """Run every test as a checkout that has the decisions key.
+    """Run every test as a checkout that exports the decisions key.
 
-    Whether the key is exported is a property of the environment, not of the
-    cascade: without the fixture the absent-key branch preempts the lease and
-    judgment paths these tests exercise, so the same test passes or fails
-    according to the machine. A test that means to exercise the absent-key
-    branch patches this back to ``False`` itself.
+    The variable, not the predicate, is what the suite sets: the real
+    :func:`decisions_key_present` then answers as it does in production, and a
+    test that means to exercise the absent-key branch removes the variable.
+    Without this fixture the absent-key branch preempts the lease and judgment
+    paths the unjudged tests plant, so they pass or fail according to the
+    machine.
     """
-    monkeypatch.setattr(
-        "iter_codex.discovery.base.judgment.decisions_key_present", lambda: True
-    )
+    monkeypatch.setenv("OPENROUTER_API_KEY_ITER_CODEX", "test-key")
+
+
+def test_key_fixture_is_what_the_absent_key_tests_rest_on():
+    """The fixture is load-bearing: remove its variable and the branch changes."""
+    from iter_codex.discovery.base import judgment
+
+    assert judgment.decisions_key_present() is True
 
 
 def _decision(route, probability, failed_checks=()):
@@ -827,12 +833,12 @@ def test_deciding_result_reaches_name_stage(monkeypatch, route, expected_stage):
 
 @pytest.mark.asyncio
 async def test_absent_decisions_key_records_the_key_as_the_reason(monkeypatch):
-    """An unexported key is one unjudged cause, recorded with its own reason."""
-    from iter_codex.discovery.base import judgment as judgment_module
+    """An unexported key is one unjudged cause, recorded with its own reason.
 
-    message = "OPENROUTER_API_KEY_ITER_CODEX not set. Add to .env or export."
-    monkeypatch.setattr(judgment_module, "decisions_key_present", lambda: False)
-    monkeypatch.setattr(judgment_module, "decisions_key_absent_reason", lambda: message)
+    The variable is what the test removes, so the reason compared against is the
+    one production builds: no part of the expected text comes from this test.
+    """
+    monkeypatch.delenv("OPENROUTER_API_KEY_ITER_CODEX")
     stored = []
     calls = []
 
@@ -856,7 +862,9 @@ async def test_absent_decisions_key_records_the_key_as_the_reason(monkeypatch):
     )
     assert calls == [["primary"]]
     assert len(stored) == 1
-    assert message in stored[0]["reason"]
+    reason = stored[0]["reason"]
+    assert "OPENROUTER_API_KEY_ITER_CODEX" in reason
+    assert "not set" in reason
 
 
 @pytest.mark.asyncio
