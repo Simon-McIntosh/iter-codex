@@ -978,6 +978,7 @@ def _gate() -> str:
     if not GATE_LOG.exists():
         return "the standard-names suite gate has not run"
     text = GATE_LOG.read_text()
+    revision = re.search(r"\brevision\b[^0-9a-zA-Z]{0,8}([0-9a-f]{7,64})", text)
     summary = next(
         (
             line
@@ -986,6 +987,8 @@ def _gate() -> str:
         ),
         "",
     )
+    if not summary:
+        return "the standard-names suite gate left no result line in its log"
     summary = summary.strip().strip("=").strip()
     exit_line = next(
         (
@@ -995,8 +998,9 @@ def _gate() -> str:
         ),
         "",
     )
+    at = f"at revision {revision.group(1)}: " if revision else ""
     tail = f", {exit_line.lower()}" if exit_line else ""
-    return f"{escape(summary)}{escape(tail)}."
+    return f"{escape(at)}{escape(summary)}{escape(tail)}."
 
 
 def render_figure(
@@ -1396,7 +1400,8 @@ different construction is flagged. A family that differs only in axis and
 population values is flagged by neither check. A planted second reading that
 disagrees with the first is not reliably labelled and nothing is scored from it.
 A planted second reading identical to the first yields a reference and a scored,
-adopted form for both verdicts.</p>
+adopted form for both verdicts. Each outcome is recorded in
+<code>family-construction-negative-control.log</code>.</p>
 
 <h2>What is and is not independent here</h2>
 
@@ -1410,8 +1415,8 @@ matters for live use, and its list is the deliverable. The agreement fraction,
 kappa and the paired interval are computed from the committed records by
 <code>family-construction.py verify</code>.</p>
 
-<p>Gate: <code>tests/standard_names</code> was run on <code>all_debug</code>.
-{_gate()}</p>
+<p>Gate: <code>tests/standard_names</code> was run on <code>all_debug</code>
+{_gate()} The run is recorded in <code>{escape(GATE_LOG.name)}</code>.</p>
 </article>
 </body>
 </html>
