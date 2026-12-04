@@ -837,9 +837,26 @@ def stage_measure(out_dir: Path, write_paths: Path) -> None:
     }
     if not second_path.is_file():
         record["labels_reliable"] = False
+        descriptive = _describe_record(
+            selection, reading_a, out_dir / f"{NODE}-reading-b-draft.json"
+        )
+        record["descriptive"] = {
+            key: descriptive.get(key)
+            for key in (
+                "basis",
+                "paths_scored",
+                "forms",
+                "comparisons",
+                "draft",
+                "agreement_a_vs_draft",
+            )
+        }
+        draft = descriptive.get("draft") or {}
         record["labels_note"] = (
             "the coordinating session's second reading was not delivered, so "
-            "agreement could not be measured and nothing was adopted"
+            "agreement could not be measured and nothing was adopted; the local "
+            f"draft second reading parsed {draft.get('parsed', 0)} of "
+            f"{draft.get('items', 0)} items, below the 100 the plan needs"
         )
         record["adoption"] = {"adopted": False, "reason": record["labels_note"]}
         _write(write_paths / f"{NODE}.json", record)
@@ -1002,18 +1019,16 @@ def stage_measure(out_dir: Path, write_paths: Path) -> None:
 # describe
 
 
-def stage_describe(out_dir: Path, write_paths: Path) -> None:
-    """Describe the forms from the first reading alone.
+def _describe_record(
+    selection: dict[str, Any],
+    reading_a: dict[str, dict[str, Any]],
+    draft_path: Path,
+) -> dict[str, Any]:
+    """Per-form rates from the first reading alone, with the draft agreement.
 
-    This is not a measurement the plan accepts: the reference labels come from
-    one reader, so the rates are a reading of the instrument rather than an
-    adoption. It is recorded so a reader can see what the forms look like while
-    the adjudicating second reading is outstanding, and so the two readers'
-    agreement is visible as an instrument check.
+    These rates are a reading of the instrument, not an adoption: the plan
+    requires a second reading and its adjudication before a form can be scored.
     """
-    selection = _read(out_dir / f"{NODE}-selection.json")
-    reading_a = _reading_labels(out_dir / f"{NODE}-reading-a.json")
-    draft_path = out_dir / f"{NODE}-reading-b-draft.json"
     record: dict[str, Any] = {
         "node": NODE,
         "plan": PLAN,
@@ -1028,9 +1043,20 @@ def stage_describe(out_dir: Path, write_paths: Path) -> None:
         ),
     }
     if draft_path.is_file():
+        draft_payload = _read(draft_path)
+        draft_rows = _reading_labels(draft_path)
+        record["draft"] = {
+            "model": draft_payload.get("model"),
+            "items": len(draft_rows),
+            "parsed": sum(
+                1 for row in draft_rows.values() if row.get("label") is not None
+            ),
+            "refused": len(draft_payload.get("refused") or []),
+            "usd": draft_payload.get("usd"),
+        }
         record["agreement_a_vs_draft"] = {
             key: value
-            for key, value in _agreement(reading_a, _reading_labels(draft_path)).items()
+            for key, value in _agreement(reading_a, draft_rows).items()
             if key != "disagreements"
         }
     paths = [
@@ -1067,8 +1093,21 @@ def stage_describe(out_dir: Path, write_paths: Path) -> None:
             "select_minus_current": _paired(select_labels, current_labels),
             "select_minus_seeded": _paired(select_labels, seeded_labels),
         }
+    return record
+
+
+def stage_describe(out_dir: Path, write_paths: Path) -> None:
+    """Write the descriptive record described above."""
+    selection = _read(out_dir / f"{NODE}-selection.json")
+    reading_a = _reading_labels(out_dir / f"{NODE}-reading-a.json")
+    record = _describe_record(
+        selection, reading_a, out_dir / f"{NODE}-reading-b-draft.json"
+    )
     _write(write_paths / f"{NODE}-descriptive.json", record)
-    print(json.dumps({"paths": len(paths), "forms": forms}), flush=True)
+    print(
+        json.dumps({"paths": record["paths_scored"], "forms": record["forms"]}),
+        flush=True,
+    )
 
 
 # ---------------------------------------------------------------------------

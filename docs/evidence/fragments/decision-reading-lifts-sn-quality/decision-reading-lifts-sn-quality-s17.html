@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality">
+<meta name="plan-slug" content="decision-reading-lifts-sn-quality-s17">
+<title>Choosing among composed candidates lowers the break rate, but not past a seeded pick</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<article id="decision-reading-lifts-sn-quality-s17">
+<h1 id="decision-reading-lifts-sn-quality-s17-title">Choosing among composed candidates lowers the break rate, but not past a seeded pick</h1>
+
+<p id="decision-reading-lifts-sn-quality-s17-summary">Composition that keeps the
+candidate the adopted reader calls most conforming is measured against the
+current single composition and against a pick made by seed. Of 3018 live
+data-dictionary paths with no name, 1400 were drawn by seed and 301 qualified;
+the composer returned a name for 147 of them across four passes, in four forms:
+the current single composition, the candidate with the lowest reader
+probability, a candidate chosen by seed, and a control that keeps the highest
+reader probability. The 250 distinct names were shuffled and read blind by an
+independent reader at rules 3.7, which flagged 136. On that one reading,
+selection breaks 46.9% of paths against 55.8% for the current form (paired
+difference −8.8 points, 95% interval −13.6 to −4.1) and 51.0% for the seeded
+pick (paired difference −4.1 points, interval −8.8 to +0.7). <strong>Nothing is
+adopted.</strong> The plan scores no form until a second reading of at least 100
+names exists and its disagreements are adjudicated, and that reading was not
+delivered: the local draft second reading parsed 63 of 250 items, because its
+reasoning does not terminate on the rest. The rates above are therefore a
+description of the instrument from one reader, not a measurement that can adopt
+a form.</p>
+
+<h2>The draw is recorded, and composition writes nothing to the graph</h2>
+
+<p>The pool is the 3018 leaf nodes of the data dictionary that carry no live
+standard name, with structure and array nodes excluded and a description
+required. The draw takes 1400 of them under seed 20261204, and both the pool and
+the drawn order are recorded as digests in
+<code>decision-reading-lifts-sn-quality-s17-batch.json</code> beside its query,
+so the draw can be recomputed from the live catalog and compared. Every drawn
+path carries its disposition: 1099 dropped at data-dictionary qualification,
+154 on which the composer declined to name the path, and 147 that carry a name.</p>
+
+<p>A batch was discarded by the production schema when the composer returned
+objects in the batch's <code>skipped</code> field, where the schema requires
+source-id strings. The measurement flattens each object to its source id and
+records every raw entry in
+<code>decision-reading-lifts-sn-quality-s17-compose-skips.json</code>: 288
+batches carried 364 such entries. The repair is on the measurement side and
+changes no candidate. With it, 1038 of 1200 compose calls returned a batch and
+162 were rejected by the name grammar, which is the composer's own refusal and
+not an instrument fault.</p>
+
+<p>Four passes were composed per qualifying path, so a path can offer several
+candidates. De-duplication leaves 184 distinct names over the 147 paths that
+carry one, and the candidate pools are small: 59 paths carry a single candidate,
+65 carry two, 20 carry three and 3 carry four. Selection therefore differs from
+the current form on 49 paths and on 98 paths keeps the name the current
+composition already gave, because the current composition's name is usually the
+only one on offer or already the lowest-probability one.</p>
+
+<h2>The first blind reading is complete and the second is outstanding</h2>
+
+<p>The 250 distinct names were shuffled under seed 20261205 and read blind at
+rules 3.7 against the adopted question. Nothing in an item says which form
+produced it.</p>
+
+<table id="decision-reading-lifts-sn-quality-s17-readings"><caption>The two blind readings of the same 250-item packet.</caption><thead><tr><th>reading</th><th>reader</th><th>items parsed</th><th>flagged</th><th>spend (USD)</th></tr></thead><tbody><tr><td>first, complete</td><td><code>openrouter/openai/gpt-6.1-sol</code></td><td>250 of 250</td><td>136</td><td>0.92</td></tr><tr><td>draft second</td><td><code>deepseek-v4.1-flash</code></td><td>63 of 250</td><td>44</td><td>0.90</td></tr></tbody></table>
+
+<p>The draft second reading is not a second reading the plan accepts. The
+coordinating session's reading is what the plan requires, and it was not
+delivered; the request for it, with the packet and the reply shape, is
+<code>decision-reading-lifts-sn-quality-s17-second-reading-request.md</code>,
+committed beside the packet. A local reader was run as a stand-in so the
+instrument would have a second opinion, and it parsed 63 items. The other 187
+returned no reply at all, and raising its output budget does not convert them:
+one refused item consumes 2005 reasoning tokens at a 2000-token budget and 8000
+at an 8000-token budget, ending with no content either way. The failure is a
+reasoning loop that does not terminate, not an answer cut off before it was
+written.</p>
+
+<p>On the 63 items both readings decided, they agree on 56, or 88.9%, with
+Cohen's kappa 0.761. That is inside the plan's 15% disagreement rule, but 63 is
+below the 100 the plan sets, so the labels are recorded as not reliable and no
+form is scored against them.</p>
+
+<h2>What the four forms look like on that one reading</h2>
+
+<p>These rates use the first reading's labels alone. They show that the
+question is worth a proper measurement: choosing among the composer's own
+candidates lowers the break rate below the current composition, and picking the
+worst candidate raises it. It is the comparison with the seeded pick that says
+how much of the gain is the reader's judgement rather than the act of choosing
+at all, and on this reading that part is not established.</p>
+
+<table id="decision-reading-lifts-sn-quality-s17-forms"><caption>Paths whose composed name is read as breaking a rule, by form, over the same 147 paths. Wilson 95% intervals.</caption><thead><tr><th>form</th><th>breaks</th><th>break rate</th><th>Wilson 95%</th></tr></thead><tbody><tr><td>current single composition</td><td>82 of 147</td><td>55.8%</td><td>47.7%–63.6%</td></tr><tr><td>keep the lowest reader probability</td><td>69 of 147</td><td>46.9%</td><td>39.1%–55.0%</td></tr><tr><td>seeded pick from the same candidates</td><td>75 of 147</td><td>51.0%</td><td>43.0%–59.0%</td></tr><tr><td>keep the highest reader probability</td><td>86 of 147</td><td>58.5%</td><td>50.4%–66.2%</td></tr></tbody></table>
+
+<figure><img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/break-rate-by-composition-form.svg" alt="Break rate of each composition form with Wilson 95% intervals, and the paired differences between selection and the current form and the seeded pick">
+<figcaption>Left: the share of the 147 paths whose composed name the first
+blind reading flags, by form, with Wilson 95% intervals. Right: the paired
+difference in that share between the form that keeps the lowest reader
+probability and each of the two forms it is measured against, with its 95%
+bootstrap interval from 2000 resamples at seed 20261207; the dotted line is
+zero. The form that keeps the highest reader probability is the negative
+control. These are one reader's labels, not the adjudicated reference, so the
+figure describes the instrument and adopts nothing.</figcaption></figure>
+
+<table id="decision-reading-lifts-sn-quality-s17-comparisons"><caption>Paired difference in break rate over the same 147 paths, with its 95% bootstrap interval.</caption><thead><tr><th>comparison</th><th>difference</th><th>95% interval</th><th>wholly in selection's favour</th></tr></thead><tbody><tr><td>selection minus current form</td><td>−8.8 points</td><td>−13.6 to −4.1</td><td>yes, on this reading</td></tr><tr><td>selection minus seeded pick</td><td>−4.1 points</td><td>−8.8 to +0.7</td><td>no, the interval includes zero</td></tr></tbody></table>
+
+<p>The adoption rule needs both intervals wholly below zero. The comparison
+against the seeded pick does not meet it: the interval reaches +0.7 points, so
+the reading cannot separate the reader's ranking from an arbitrary choice among
+the same candidates. Were the second reading to reproduce this, the rule would
+still withhold adoption.</p>
+
+<h2>Nothing is adopted, and composition is unchanged</h2>
+
+<p>Two gates are unmet and either alone withholds adoption. The labels are not
+reliable, because the second reading the plan requires was not delivered and the
+draft that stood in for it parsed 63 of the 250 items. Even taking the one
+reading as the reference, the comparison against the seeded pick includes zero,
+so the rule that both paired intervals must lie wholly in selection's favour is
+not satisfied. Composition keeps the current single form. No configuration
+setting is switched, because a switch with nothing to adopt would carry a
+behaviour the measurement does not support; the setting the plan asks for
+belongs to the change that adopts selection, and this record does not adopt it.</p>
+
+<p>The negative control passes on this reading: the form that keeps the highest
+reader probability breaks 86 of 147 paths, 58.5%, against the current form's
+82 of 147, 55.8%. Keeping the worst candidate is therefore not better than the
+current composition, which is what the control asks.</p>
+
+<table id="decision-reading-lifts-sn-quality-s17-spend"><caption>Spend by stage, against a ceiling of USD 15.</caption><thead><tr><th>stage</th><th>calls</th><th>spend (USD)</th></tr></thead><tbody><tr><td>composition (local seat)</td><td>1200</td><td>0.000</td></tr><tr><td>selection reader over 298 candidates</td><td>298</td><td>0.031</td></tr><tr><td>first blind reading, 250 items</td><td>250</td><td>0.923</td></tr><tr><td>draft second reading, 250 items attempted</td><td>250</td><td>0.902</td></tr><tr><td><strong>total</strong></td><td>1998</td><td><strong>1.857</strong></td></tr></tbody></table>
+
+<p>Production cost is not the same quantity as measurement cost. Composing a
+name is free on the local seat, so the current form costs nothing per accepted
+name; running selection adds one reader call per path, 0.031 USD over 147 paths,
+or 0.0004 USD per accepted name across the 78 paths selection leaves conforming.
+The two blind readings are the cost of measuring, not of naming, and are not
+carried by any form.</p>
+
+<h2>The gate does not change any test outcome</h2>
+
+<p>The standard-names suite ran on both sides in one job on the
+<code>all_debug</code> partition, each in its own tree on node-local disk: the
+base revision extracted from the worktree, and this node's head. Base runs 9256
+passed with 12 skipped; head runs 9257 passed with 11 skipped. Neither side has
+a failure, so this node adds no failure to <code>tests/standard_names</code>.</p>
+
+<h2>Artefacts</h2>
+
+<ul>
+<li><code>decision-reading-lifts-sn-quality-s17-batch.json</code> — the pool
+digest, the query, the draw seed and every drawn path's disposition.</li>
+<li><code>decision-reading-lifts-sn-quality-s17-selection.json</code> — each
+path's candidate pool with its reader probability, and the four item ids it
+contributes.</li>
+<li><code>decision-reading-lifts-sn-quality-s17-packet.json</code> — the 250
+shuffled blind items, their digest, the question and the rules version.</li>
+<li><code>decision-reading-lifts-sn-quality-s17-reading-a.json</code> — the
+first blind reading of every item.</li>
+<li><code>decision-reading-lifts-sn-quality-s17-second-reading-request.md</code>
+— what a second reading must contain, standing open until the coordinating
+session delivers it.</li>
+<li><code>decision-reading-lifts-sn-quality-s17-compose-skips.json</code> — the
+raw entries the composer put where the schema wants source ids.</li>
+<li><code>decision-reading-lifts-sn-quality-s17.json</code> — the node record,
+with the descriptive block and the adoption decision.</li>
+<li><code>decision-reading-lifts-sn-quality-s17.py</code> — the harness that
+draws, composes, selects, builds the packet, reads and measures.</li>
+</ul>
+
+</article>
+</main></body></html>

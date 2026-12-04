@@ -41,7 +41,10 @@ COMPARISONS = (
 
 
 def load_record(path: Path) -> dict:
+    """The form measure, from a descriptive record or from the node record's block."""
     payload = json.loads(path.read_text())
+    if "forms" not in payload and isinstance(payload.get("descriptive"), dict):
+        payload = payload["descriptive"]
     if "forms" not in payload:
         raise SystemExit(f"{path} carries no per-form measurement")
     return payload
@@ -78,7 +81,7 @@ def draw_rates(axis, record: dict) -> None:
     axis.set_yticks(range(len(rows)))
     axis.set_yticklabels([FORM_NAMES[form] for form in rows])
     axis.set_ylim(-0.7, len(rows) - 0.3)
-    axis.set_xlabel("paths whose name breaks a rule [%]")
+    axis.set_xlabel("break rate [%]")
     axis.set_xlim(0, 1)
     axis.xaxis.set_major_formatter(lambda value, _pos: f"{value * 100:.0f}")
     axis.spines["left"].set_visible(False)
@@ -124,8 +127,11 @@ def draw_differences(axis, record: dict) -> None:
     axis.set_yticks(range(len(rows)))
     axis.set_yticklabels([name for _key, name in reversed(rows)])
     axis.set_ylim(-0.7, len(rows) - 0.3)
-    axis.set_xlabel("paired difference in break rate [% points]")
-    axis.xaxis.set_major_formatter(lambda value, _pos: f"{value * 100:+.0f}")
+    axis.set_xlim(-0.18, 0.08)
+    axis.set_xlabel("break-rate difference [% points]")
+    axis.xaxis.set_major_formatter(
+        lambda value, _pos: "0" if value == 0 else f"{value * 100:+.0f}"
+    )
     axis.tick_params(axis="y", length=0)
 
 
@@ -145,8 +151,9 @@ def main() -> None:
         1,
         2,
         figsize=CANVAS,
-        gridspec_kw={"width_ratios": [1.25, 1.0], "wspace": 0.32},
+        gridspec_kw={"width_ratios": [1.25, 1.0], "wspace": 0.42},
     )
+    figure.subplots_adjust(left=0.21, right=0.96, bottom=0.15, top=0.93)
     draw_rates(left, record)
     draw_differences(right, record)
     print(json.dumps(save_figure(figure, OUT)))
