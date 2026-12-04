@@ -18,6 +18,10 @@ a location qualifier, and of an averaging qualifier. A fault is one of:
 * two phrases for the same component, such as ``ion_state`` beside
   ``ion_charge_state``.
 
+The real-part, imaginary-part and amplitude operators fill one grammatical slot
+in front of the base, so they count as one construction; averaging operators are
+dropped entirely, because the averaging qualifier is free.
+
 The **template** check flags a family whose member definitions open with
 different constructions once qualifier values are set aside. The opening frame
 is equative, a bare nominal phrase, a named verb, or absent. The majority frame
