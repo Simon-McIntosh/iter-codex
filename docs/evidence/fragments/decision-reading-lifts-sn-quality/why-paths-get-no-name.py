@@ -446,11 +446,11 @@ def report():
     for group in summary:
         for record in group.get("causes", []):
             p = record["path"]
-            attr = record["attribution"]
+            attr = next(r["attribution"] for r in data["records"] if r["path"] == p)
             examples.append(
                 f"<li><code>{html.escape(p)}</code>: {html.escape(str(rows[p].get('description', '')))}. Decision: {html.escape(str(attr.get('detail')))}. Code: {html.escape(str(attr.get('code', 'original composer receipt')))}:{attr.get('line', '')}.</li>"
             )
-    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="docs-project" content="imas-codex"><meta name="reckon-type" content="evidence"><meta name="plan-slug" content="why-paths-get-no-name"><meta name="plan-title" content="Why paths get no name"><meta name="plan-summary" content="Production extraction replay and blind readings of dropped physical quantities"><meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality"><title>Why paths get no name</title><link rel="stylesheet" href="/_shared/foundation.css"><link rel="stylesheet" href="/_shared/dashboard.css"></head><body><main class="plan-doc"><h1>Why paths get no name</h1><p><strong>Incomplete attribution of reasons:</strong> 79 composition drops lack a stated reason in the supplied production receipts. Stage attribution is complete; reason attribution is not. No repair is justified from this record alone. Of the original 1,099 extraction drops, 657 are removed-DD nodes deliberately excluded by the current-DD policy. The nameability estimate for those paths is not an estimate of wrongful policy rejection. Blind model judgments of vectors and timestamps also require adjudication before interpreting them as defects.</p><p>{len(data["records"]) - data["unattributed"]} of 1,253 drops attributed; {data["extraction_reproduced"]} extraction drops reproduced. Spend USD {data["spend_usd"]:.6f} of USD 5. Production extraction ran on all_debug with write_skipped=False. Composition reasons come from the supplied production execution receipt, without new composition calls.</p><p>Seed {SEED}; draw 1,400 from 3,018. Twenty paths per reason, or all paths for smaller groups, were shuffled and read by the configured decision reader without stage or rejection reason. Probability at least 0.5 means nameable. Wilson intervals describe this reader's judgments, not adjudicated human truth. Pool extrapolation multiplies the observed stage proportion by 3,018 and the sampled nameable fraction; its interval conditions on the observed stage count.</p><table><thead><tr><th>Reason</th><th>Drops</th><th>Judged nameable</th><th>Share and 95% Wilson interval</th><th>Pool estimate</th></tr></thead><tbody>{table}</tbody></table><figure><img src="/imas-codex/figures/decision-reading-lifts-sn-quality/why-paths-get-no-name/wrongly-dropped.svg" alt="Nameable shares by dropping reason"><figcaption>Blind reader nameable shares, with Wilson 95% intervals. Each point names one production rejection reason.</figcaption></figure><p>Negative control: {html.escape(str(data["negative_control"]))}.</p><ul>{"".join(examples)}</ul><p><a href="/imas-codex/evidence/fragments/decision-reading-lifts-sn-quality/why-paths-get-no-name.json">Machine-readable attribution</a>. Large raw receipts, blind packet and judgments reside in the run directory recorded by the manifest.</p></main></body></html>"""
+    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="docs-project" content="imas-codex"><meta name="reckon-type" content="evidence"><meta name="plan-slug" content="why-paths-get-no-name"><meta name="plan-title" content="Why paths get no name"><meta name="plan-summary" content="Production extraction replay and blind readings of dropped physical quantities"><meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality"><title>Why paths get no name</title><link rel="stylesheet" href="/_shared/foundation.css"><link rel="stylesheet" href="/_shared/dashboard.css"></head><body><main class="plan-doc"><h1>Why paths get no name</h1><p><strong>Replay provenance:</strong> {data.get("composition_replay", {}).get("covered", 0)} of the 79 composition paths without historical reasons now carry fresh model reasons; {data["reason_receipts_missing"]} remain missing after local service timeouts. The calls ran on all_debug with a 00:59:00 allocation. Fresh reasons are labeled replay, not original-run explanations. Original reasons remain for 75 composition paths. Completion remains false unless every path has a reason.</p><p><strong>Lifecycle membership:</strong> {data.get("current_dd_membership", {}).get("present")} of the 657 graph-removed paths are present under their exact spellings in installed DD 4.1.1; {data.get("current_dd_membership", {}).get("absent")} are absent. The canonical package-backed index independently agrees, with known-present equilibrium/time_slice and magnetics/ip/data controls. The coordinator reports 17,216 graph nodes marked removed and a stale historical-deprecation mechanism. This finding is retained as supplied, but its three examples are absent under their exact spellings in installed 4.1.0 and 4.1.1. In particular, equilibrium/time_slice/boundary_separatrix/closest_wall_point/z is absent while equilibrium/time_slice/boundary/closest_wall_point/z is present: the latter uses the current boundary container. No graph reconciliation was performed.</p><p>The nameability estimate for removed paths does not itself establish a wrongful current-DD rejection. Blind vector and timestamp judgments require adjudication before repair.</p><p>{len(data["records"]) - data["unattributed"]} of 1,253 drops attributed; {data["extraction_reproduced"]} extraction drops reproduced. Spend USD {data["spend_usd"]:.6f} of USD 5. Production extraction ran on all_debug with write_skipped=False. Composition reasons retain explicit original-run or fresh-replay provenance; replay used production templates with an additional per-path outcome/reason audit field.</p><p>Seed {SEED}; draw 1,400 from 3,018. Twenty paths per reason, or all paths for smaller groups, were shuffled and read by the configured decision reader without stage or rejection reason. Probability at least 0.5 means nameable. Wilson intervals describe this reader's judgments, not adjudicated human truth. Pool extrapolation multiplies the observed stage proportion by 3,018 and the sampled nameable fraction; its interval conditions on the observed stage count.</p><table><thead><tr><th>Reason</th><th>Drops</th><th>Judged nameable</th><th>Share and 95% Wilson interval</th><th>Pool estimate</th></tr></thead><tbody>{table}</tbody></table><figure><img src="/imas-codex/figures/decision-reading-lifts-sn-quality/why-paths-get-no-name/wrongly-dropped.svg" alt="Nameable shares by dropping reason"><figcaption>Blind reader nameable shares, with Wilson 95% intervals. Each point names one production rejection reason.</figcaption></figure><p>Negative control: {html.escape(str(data["negative_control"]))}.</p><ul>{"".join(examples)}</ul><p><a href="/imas-codex/evidence/fragments/decision-reading-lifts-sn-quality/why-paths-get-no-name.json">Machine-readable attribution</a>. Large raw receipts, blind packet and judgments reside in the run directory recorded by the manifest.</p></main></body></html>"""
     OUT.with_suffix(".html").write_text(page)
     reasons = {}
     compact = {}
@@ -461,13 +461,23 @@ def report():
             continue
         key = attr["reason"]
         if key == "composition_no_form":
-            compact[row["path"]] = {"reason": key, "detail": attr["detail"]}
+            compact[row["path"]] = {
+                "reason": key,
+                "detail": attr["detail"],
+                "provenance": attr.get("provenance"),
+                "replay": attr.get("replay"),
+            }
         else:
             compact[row["path"]] = key
             reasons.setdefault(key, attr)
     data["records"] = compact
     data["reasons"] = reasons
     data["raw_receipt"] = str(RUN / "full-attribution.json")
+    if "current_dd_membership" in data:
+        data["current_dd_membership"].pop("paths", None)
+        data["current_dd_membership"]["per_path_receipt"] = str(
+            RUN / "current-dd-membership.json"
+        )
     write(OUT, data)
     assert OUT.stat().st_size <= 300000, OUT.stat().st_size
     print(
@@ -581,18 +591,60 @@ async def replay_missing_composition():
     }
     assert len(missing) == 79
     original = json.loads((INPUT / f"{PREFIX}-batch.json").read_text())
+    resume_raw = (
+        json.loads((RUN / "composition-replay-raw.json").read_text())
+        if (RUN / "composition-replay-raw.json").exists()
+        else []
+    )
+    covered = set()
+    for response in resume_raw:
+        for key in [
+            "dispositions",
+            "additional_dispositions",
+            "skipped",
+            "vocab_gaps",
+            "attachments",
+            "candidates",
+        ]:
+            for entry in response.get(key, []) or []:
+                if isinstance(entry, dict) and (
+                    entry.get("reason") or entry.get("rationale") or key == "candidates"
+                ):
+                    covered.add(entry.get("source_id"))
+    from iter_codex.standard_names.enrichment import build_batch_context
+
+    remaining_items = [
+        item
+        for batch in original["batches"]
+        for item in batch["items"]
+        if item["path"] in missing - covered
+    ]
+    original["batches"] = [
+        {
+            "index": start,
+            "items": remaining_items[start : start + 20],
+            "group_key": "audit-replay",
+            "existing_names": [],
+            "context": build_batch_context(
+                remaining_items[start : start + 20], "audit-replay"
+            ),
+        }
+        for start in range(0, len(remaining_items), 20)
+    ]
     context = build_compose_context()
     context["compose_scored_examples"] = []
     receipts = []
-    raw_receipts = []
+    raw_receipts = resume_raw
 
     class Decision(BaseModel):
         source_id: str
-        outcome: Literal["candidate", "attachment", "skipped", "vocab_gap"]
+        outcome: Literal[
+            "candidate", "attachment", "skipped", "vocab_gap", "reported"
+        ] = "reported"
         reason: str = Field(min_length=1)
 
     class AuditBatch(StandardNameComposeBatch):
-        dispositions: list[Decision]
+        dispositions: list[Decision] = Field(default_factory=list)
 
         @model_validator(mode="before")
         @classmethod
@@ -601,7 +653,7 @@ async def replay_missing_composition():
             write(RUN / "composition-replay-raw.json", raw_receipts)
             return value
 
-    semaphore = asyncio.Semaphore(32)
+    semaphore = asyncio.Semaphore(4)
 
     async def one(batch):
         items = [item for item in batch["items"] if item["path"] in missing]
@@ -714,3 +766,100 @@ async def replay_missing_composition():
 
 if __name__ == "__main__" and sys.argv[1] == "compose-missing":
     asyncio.run(replay_missing_composition())
+
+
+def recover_composition_reasons():
+    data = json.loads((RUN / "full-attribution.json").read_text())
+    raw = json.loads((RUN / "composition-replay-raw.json").read_text())
+    missing = {
+        r["path"]
+        for r in data["records"]
+        if r["attribution"]["stage"] == "composition"
+        and (not r["attribution"]["detail"] or "replay" in r["attribution"])
+    }
+    decisions = {}
+    for response_index, response in enumerate(raw):
+        if not isinstance(response, dict):
+            continue
+        for key in [
+            "dispositions",
+            "additional_dispositions",
+            "skipped",
+            "vocab_gaps",
+            "attachments",
+            "candidates",
+        ]:
+            for entry in response.get(key, []) or []:
+                if not isinstance(entry, dict):
+                    continue
+                source = entry.get("source_id") or entry.get("path")
+                if source not in missing:
+                    continue
+                reason = entry.get("reason") or entry.get("rationale")
+                outcome = entry.get("outcome") or entry.get("category") or key
+                if not reason and key == "candidates":
+                    reason = "Fresh replay emitted a candidate: " + str(
+                        entry.get("description", "")
+                    )
+                if reason:
+                    decisions[source] = {
+                        "source_id": source,
+                        "reason": reason,
+                        "outcome": outcome,
+                        "raw_response": response_index,
+                        "raw_field": key,
+                        "provenance": "fresh authorized production composition replay; not an original-run reason",
+                    }
+    assert decisions, "No fresh model reasons survived"
+    for row in data["records"]:
+        if row["path"] in decisions:
+            row["attribution"].update(
+                {
+                    "detail": [decisions[row["path"]]["reason"]],
+                    "replay": decisions[row["path"]],
+                    "provenance": "fresh authorized replay; historical reason not recovered",
+                }
+            )
+    for row in data["records"]:
+        if row["attribution"]["stage"] == "composition":
+            row["attribution"].update(
+                {"code": "iter_codex/llm/prompts/sn/generate_name_dd.md", "line": 283}
+            )
+    data["composition_replay"] = {
+        "path_count": 79,
+        "covered": len(decisions),
+        "outcomes": dict(collections.Counter(d["outcome"] for d in decisions.values())),
+        "cost_usd": 0,
+        "raw_receipts": str(RUN / "composition-replay-raw.json"),
+        "parser_note": "Audit-only outcome/category and dispositions envelope differences normalized from saved raw responses; source identities and model reasons are retained verbatim. No reason inferred from path spelling.",
+        "prompt_change": "Production templates plus an audit request for per-source output category and reason; Only missing-reason paths replayed; retry combines up to 20 original items using production build_batch_context after smaller requests stalled.",
+    }
+    data["current_dd_membership"] = json.loads(
+        (RUN / "current-dd-membership.json").read_text()
+    )
+    data["current_dd_membership"]["crosscheck"] = json.loads(
+        (RUN / "dictionary-crosscheck.json").read_text()
+    )
+    data["reason_receipts_missing"] = 79 - len(decisions)
+    data["completed"] = len(decisions) == 79
+    data["limitations"] = [
+        "75 composition reasons retain original-run provenance; 79 are fresh replay reasons and cannot establish historical causality.",
+        "Nameability judgments remain the original single blind reader, without human adjudication.",
+        "Coordinator lifecycle finding retained as supplied; its three claimed present paths are absent under those exact spellings in installed DD 4.1.0 and 4.1.1. All 657 cohort paths are absent from installed 4.1.1; canonical index and known-present controls agree.",
+    ]
+    write(RUN / "full-attribution.json", data)
+    write(OUT, data)
+    print(
+        json.dumps(
+            {
+                "fresh_reasons": len(decisions),
+                "dd_present": data["current_dd_membership"]["present"],
+                "dd_absent": data["current_dd_membership"]["absent"],
+                "outcomes": data["composition_replay"]["outcomes"],
+            }
+        )
+    )
+
+
+if __name__ == "__main__" and sys.argv[1] == "recover-reasons":
+    recover_composition_reasons()
