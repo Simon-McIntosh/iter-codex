@@ -1,0 +1,58 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "none",
+  "completed_at": "2026-12-04T14:29:42.296Z",
+  "dimension_dispositions": {
+    "reuse": {
+      "kind": "exempted",
+      "reason": "non-blocking, test-only: the module-level fixture patches decisions_key_present for every cascade test, while tests/conftest.py:_decisions_key sets the variable and is deliberately not autouse; replacing it with pytestmark = usefixtures('_decisions_key') is a three-line tidy-up not worth a node",
+      "recorded_at": "2026-12-04T14:35:16.094267+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-04T14:20:15Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_review_cascade.py",
+      "line": 38,
+      "severity": "non-blocking",
+      "text": "the autouse fixture duplicates a capability the repository already owns: tests/conftest.py:411 `_decisions_key` sets the same OPENROUTER_API_KEY_ITER_CODEX value and is already consumed module-wide through `pytest.mark.usefixtures(\"_decisions_key\")` at tests/ids/test_candidate_judgment.py:38 and tests/discovery/test_judgment.py:24; the addition neither extends nor wraps that owner, and the owner's docstring deliberately keeps it non-autouse so absent-key suites can unset the variable."
+    },
+    {
+      "file": "tests/standard_names/test_review_cascade.py",
+      "line": 52,
+      "severity": "non-blocking",
+      "text": "the docstring claims 'remove its variable and the branch changes' but this test removes nothing; it asserts decisions_key_present() is True with the fixture applied, so it proves the fixture reaches the predicate but does not itself demonstrate that the unjudged tests depend on it."
+    },
+    {
+      "file": "tests/standard_names/test_review_cascade.py",
+      "line": 38,
+      "severity": "non-blocking",
+      "text": "the brief's declared negative control is unmet at this revision: negative-control.log records the unchanged base cascade file at 76 passed, EXIT=0 (not the nine failures ending EXIT=1 the done_when names), so the causal link between this fixture and the reported nine-failure defect is unverified at cbbc10c5b; the manifest records this honestly as a waiver and under outside_scope."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T141817350537-review-of-review-cascade-tests-without-key-cbbc10c5b77d",
+  "reviewed_base_sha": "021c9d2178c099c7dcc0df61123d31de9d252eba",
+  "reviewed_head_sha": "cbbc10c5b77dee501cab72972157c996dc967920",
+  "reviewed_run_id": "r-20261204T121457865710-review-cascade-tests-without-key",
+  "scores": {
+    "durability": 15,
+    "evidence": 11,
+    "fit": 15,
+    "goal_fidelity": 15,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T14:40:18.307574+00:00",
+  "total": 81,
+  "verdicts": {
+    "diff": "Read both commits against 021c9d2: fdaabc44 adds the autouse fixture and the absent-key test, cbbc10c5b replaces the test-supplied reason monkeypatch with assertions on production's own message and adds the fixture-observability test; one file, +57/-0, no production code changed.",
+    "done_when": "done_when requires both key arms logged (met: key-unset.log and key-set.log, 77 passed each), each test still failing when its behaviour breaks (partly met: the reason assertions at :866-867 are independent of test-supplied text and redden if cascade's message changes), no added failure across tests/standard_names (met: after-suite.log 9257 passed vs base-suite.log 9256, both EXIT=0), and the base negative control showing nine failures ending EXIT=1 (unmet: negative-control.log records 76 passed, EXIT=0).",
+    "goal": "The goal is that tests/standard_names/test_review_cascade.py passes with the provider key unset and set; tests/standard_names/test_review_cascade.py:38 exports the variable for every test (:835 also exercises the absent-key branch by deleting it), and key-unset.log (77 passed) and key-set.log (77 passed) record both arms with EXIT=0 and no real provider reached.",
+    "manifest": "Read; it reports 77/77 with the key unset and with a dummy key, 9257 after vs 9256 base on all_debug, records the negative control as not reproducing, and records the provider key leaking from a path outside a no-.env archive.",
+    "write_paths": "Declared paths are tests/standard_names/test_review_cascade.py and optionally iter_codex/standard_names/review/cascade.py; the delivered diff 021c9d2..cbbc10c5b touches only the test file (+57/-0), so the optional production path is untouched."
+  }
+}
