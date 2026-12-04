@@ -10,6 +10,7 @@ inside the moved code.  Library modules are imported directly;
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
@@ -409,7 +410,13 @@ async def compose_batch(
 
         for _compose_attempt in range(_max_retries + 1):
             try:
-                llm_out = await acall_llm_structured(
+                from iter_codex.standard_names.worker_tasks.worker_compose_and_validate import (
+                    compose_candidate_selection,
+                )
+
+                llm_out = await compose_candidate_selection(
+                    acall_llm_structured,
+                    batch,
                     model=model,
                     messages=messages,
                     response_model=StandardNameComposeBatch,
@@ -977,6 +984,9 @@ async def compose_batch(
                     _worker_dependency("encode_source_path")(source_kind, p)
                     for p in (c.dd_paths or [])
                 ],
+                "composition_selection": json.dumps(
+                    getattr(c, "_composition_selection", {})
+                ),
                 "reason": c.reason,
                 "unit": unit,
                 "physics_domain": physics_domain,

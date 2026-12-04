@@ -310,6 +310,7 @@ def write_standard_names(
                 sn.review_tier = coalesce(b.review_tier, sn.review_tier),
                 sn.vocab_gap_detail = coalesce(b.vocab_gap_detail, sn.vocab_gap_detail),
                 sn.validation_issues = coalesce(b.validation_issues, sn.validation_issues),
+                sn.composition_selection = coalesce(b.composition_selection, sn.composition_selection),
                 sn.validation_layer_summary = coalesce(b.validation_layer_summary, sn.validation_layer_summary),
                 sn.validation_status = coalesce(b.validation_status, sn.validation_status),
                 sn.validated_at = CASE WHEN b.validation_status IS NOT NULL
@@ -392,6 +393,7 @@ def write_standard_names(
                         n.get("vocab_gap_detail")
                     ),
                     "validation_issues": n.get("validation_issues") or None,
+                    "composition_selection": n.get("composition_selection"),
                     "validation_layer_summary": services._ensure_json(
                         n.get("validation_layer_summary")
                     ),
