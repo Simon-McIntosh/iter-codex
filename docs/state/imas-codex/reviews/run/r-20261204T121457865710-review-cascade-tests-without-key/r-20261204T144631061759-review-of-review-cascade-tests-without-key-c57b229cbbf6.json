@@ -1,0 +1,45 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "iter_codex/standard_names/review/cascade.py:923, iter_codex/discovery/base/judgment.py:456, iter_codex/ids/candidates.py:310",
+  "completed_at": "2026-12-04T14:54:29.123Z",
+  "dispatched_at": "2026-12-04T14:47:34Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_review_cascade.py",
+      "line": 41,
+      "severity": "non-blocking",
+      "text": "the declared negative control still does not reproduce: base-arm.log and negative-control.log both record the unchanged base at 76 passed, EXIT=0 including a HOME-isolated run with decisions_key_present False, so nothing in this diff is shown to change the base outcome and the brief's nine-failure premise is unverified at 021c9d2. The manifest records this honestly as a waiver and under outside_scope rather than claiming the control."
+    },
+    {
+      "file": "tests/standard_names/test_review_cascade.py",
+      "line": 862,
+      "severity": "non-blocking",
+      "text": "asserting the substrings \"OPENROUTER_API_KEY_ITER_CODEX\" and \"not set\" couples the guard to get_api_key's exact wording; a reworded message leaves the absent-key behaviour correct while reddening this test, which is brittleness rather than a capability check."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T144631061759-review-of-review-cascade-tests-without-key-c57b229cbbf6",
+  "reviewed_base_sha": "021c9d2178c099c7dcc0df61123d31de9d252eba",
+  "reviewed_head_sha": "c57b229cbbf62058fe5713bc6baddc6202da3409",
+  "reviewed_run_id": "r-20261204T121457865710-review-cascade-tests-without-key",
+  "scores": {
+    "durability": 16,
+    "evidence": 12,
+    "fit": 18,
+    "goal_fidelity": 16,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T15:48:22.325409+00:00",
+  "total": 102,
+  "verdicts": {
+    "diff": "Read commit by commit against 021c9d2: fdaabc44 adds the module fixture and two tests, cbbc10c5b strengthens the reason assertions, and c57b229 replaces the local autouse fixture with pytest.mark.usefixtures(\"_decisions_key\") at :41 and makes the observability test delete the variable at :49; net +52/-0 in one file, no production code changed.",
+    "done_when": "done_when asks for both key arms logged (met: key-unset/head-arm 77-78 passed, key-set passed, all EXIT=0), a test that fails when its behaviour breaks (partly met: :862 asserts production's own absent-key message and reddens if cascade stops recording it), no added failure across tests/standard_names (met: after-suite.log 9257 passed vs base-suite.log 9256, both EXIT=0), and a base negative control showing the nine failures (unmet: negative-control.log and base-arm.log show the unchanged base at 76 passed, EXIT=0).",
+    "goal": "The goal is that tests/standard_names/test_review_cascade.py passes with the provider key unset and set without reaching a provider; tests/standard_names/test_review_cascade.py:41 pins the repository's shared _decisions_key fixture module-wide and :830 exercises the absent-key branch by deleting the variable, and reuse-key-unset.log records 78 passed EXIT=0 with the variable removed.",
+    "manifest": "Read; it records the reuse round replacing the duplicated autouse fixture with the shared _decisions_key, 78/78 with the key unset, the suite arms 9256 base vs 9257 after with EXIT=0 each, and it records the declared negative control as unreproducible under a negative_control_waiver rather than claiming one.",
+    "write_paths": "Declared paths are tests/standard_names/test_review_cascade.py and optionally iter_codex/standard_names/review/cascade.py; the delivered diff 021c9d2..c57b229 touches only the test file (+52/-0)."
+  }
+}
