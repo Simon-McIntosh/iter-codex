@@ -9,7 +9,7 @@ from pathlib import Path
 import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 
-from iter_codex.plotting.style import SUBJECT, save_figure, use_style
+from iter_codex.plotting.style import REFERENCE, SUBJECT, save_figure, use_style
 
 HERE = Path(__file__).resolve().parent
 LEDGER = HERE / "decision-reading-lifts-sn-quality-s5-ledger.json"
@@ -20,7 +20,7 @@ OUT = (
     / "decision-reading-lifts-sn-quality-s5"
     / "defective-share-by-reading-date.svg"
 )
-DESCRIPTIONS = "#2e8b57"
+DESCRIPTIONS = REFERENCE
 
 
 def rate(row: dict) -> float:
