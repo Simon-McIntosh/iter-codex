@@ -34,6 +34,22 @@ from iter_codex.standard_names.worker_tasks import (
 _CALIBRATION_SHA256 = "4ae713f939c94e3a0a47d2ea276b2e9ab5cf9bd2cc6f1ad6e4e5d3908ce5db1f"
 
 
+# Every test here runs in a tree that exports the decisions key, so the unjudged
+# without-winner tests exercise the lease and judgment paths they plant instead
+# of the absent-key early return. The fixture is the repository's own; a test
+# that means to exercise the absent-key branch removes the variable itself.
+pytestmark = pytest.mark.usefixtures("_decisions_key")
+
+
+def test_the_exported_key_is_what_the_absent_key_branch_reads(monkeypatch):
+    """Removing the fixture's variable moves the branch the cascade reads."""
+    from iter_codex.discovery.base import judgment
+
+    assert judgment.decisions_key_present() is True
+    monkeypatch.delenv("OPENROUTER_API_KEY_ITER_CODEX")
+    assert judgment.decisions_key_present() is False
+
+
 def _decision(route, probability, failed_checks=()):
     from iter_codex.standard_names.review.checks import NAME_DIMENSIONS
 
@@ -808,6 +824,42 @@ def test_deciding_result_reaches_name_stage(monkeypatch, route, expected_stage):
             "sn.review_quorum_shortfall IS NULL"
             in _owning_graph_refinement.REFINE_NAME_ELIGIBILITY_WHERE
         )
+
+
+@pytest.mark.asyncio
+async def test_absent_decisions_key_records_the_key_as_the_reason(monkeypatch):
+    """An unexported key is one unjudged cause, recorded with its own reason.
+
+    The variable is what the test removes, so the reason compared against is the
+    one production builds: no part of the expected text comes from this test.
+    """
+    monkeypatch.delenv("OPENROUTER_API_KEY_ITER_CODEX")
+    stored = []
+    calls = []
+
+    async def store(*_args, **kwargs):
+        stored.append(kwargs)
+
+    async def chat_reviewer(*, models):
+        calls.append(list(models))
+        return {"winning_score": 0.3}
+
+    monkeypatch.setattr(
+        cascade, "_name_judgment", lambda *_a: pytest.fail("Jev was reached")
+    )
+    monkeypatch.setattr(cascade, "_store_route", store)
+    await cascade.adjudicate_review(
+        "name",
+        {"id": "temperature"},
+        ["primary", "secondary"],
+        chat_reviewer,
+        mgr=MagicMock(),
+    )
+    assert calls == [["primary"]]
+    assert len(stored) == 1
+    reason = stored[0]["reason"]
+    assert "OPENROUTER_API_KEY_ITER_CODEX" in reason
+    assert "not set" in reason
 
 
 @pytest.mark.asyncio
