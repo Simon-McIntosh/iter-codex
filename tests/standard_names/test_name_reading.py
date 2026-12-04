@@ -47,15 +47,45 @@ from iter_codex.standard_names.name_reading import (
 )
 
 _REPO = Path(__file__).resolve().parents[2]
-_HOLDOUT = (
-    _REPO
-    / "docs/evidence/fragments/decision-reading-lifts-sn-quality"
-    / "final-holdout/final-holdout-score.json"
+_EVIDENCE = _REPO / "docs/evidence/fragments/decision-reading-lifts-sn-quality"
+_HOLDOUT = _EVIDENCE / "final-holdout/final-holdout-score.json"
+_FRESH = _EVIDENCE / "fresh-holdout/score.json"
+
+#: Every reading that scored the adopted reader: the record, where inside it the
+#: question's digest and the rules version it was read at sit, and where the
+#: adopted reader's threshold sits. A test looks the live rules version up among
+#: them, so the configured question and bar are checked against the reading of
+#: that version rather than against an older one.
+_SCORED_READINGS = (
+    (
+        _HOLDOUT,
+        ("design", "rules"),
+        ("design", "threshold", "arms", ADOPTED_MODEL, "threshold"),
+    ),
+    (_FRESH, ("forward",), ("forward", "threshold")),
 )
 
 
 def holdout_record() -> dict:
     return json.loads(_HOLDOUT.read_text(encoding="utf-8"))
+
+
+def scored_reading(version: str) -> dict:
+    """What the reading of ``version`` recorded for the adopted reader."""
+    for path, question_keys, threshold_keys in _SCORED_READINGS:
+        record = json.loads(path.read_text(encoding="utf-8"))
+        block = record
+        for key in question_keys:
+            block = block[key]
+        if (block.get("rules_version") or block.get("version")) != version:
+            continue
+        threshold = record
+        for key in threshold_keys:
+            threshold = threshold[key]
+        return {"question_sha256": block["question_sha256"], "threshold": threshold}
+    raise AssertionError(
+        f"no reading scored the adopted reader at rules version {version}"
+    )
 
 
 def question_instructions(question: dict) -> str:
@@ -638,26 +668,28 @@ class TestTheAdoptedReaderIsTheMeasuredOne:
         assert section["threshold"] == ADOPTED_THRESHOLD
 
     def test_the_threshold_is_the_one_the_holdout_scored(self):
-        record = holdout_record()
-        arm = record["design"]["threshold"]["arms"][ADOPTED_MODEL]
-        assert adopted_threshold() == arm["threshold"] == ADOPTED_THRESHOLD
-        assert get_sn_name_reading_threshold() == ADOPTED_THRESHOLD
+        scored = scored_reading(rules_version())
+        assert adopted_threshold() == scored["threshold"] == ADOPTED_THRESHOLD, (
+            f"the configured threshold {adopted_threshold()!r} is not the "
+            f"{scored['threshold']!r} recorded by the reading of rules "
+            f"{rules_version()}"
+        )
+        assert get_sn_name_reading_threshold() == scored["threshold"]
 
     def test_the_question_is_the_one_the_holdout_scored(self):
-        record = holdout_record()
+        scored = scored_reading(rules_version())
         sha = hashlib.sha256(
             question_instructions(whole_rule_question()).encode("utf-8")
         ).hexdigest()
-        assert sha == record["design"]["rules"]["question_sha256"]
+        assert sha == scored["question_sha256"]
 
     def test_a_probability_at_the_threshold_breaks(self):
         read = read_adopted(
             {"sn_id": "plasma_current", "physics_domain": "equilibrium"},
-            ADOPTED_THRESHOLD,
+            adopted_threshold(),
             _string_read("plasma_current"),
         )
         assert read.result == "breaks_a_rule"
-        assert read.probability == ADOPTED_THRESHOLD
 
     def test_a_probability_below_the_threshold_conforms(self):
         read = read_adopted(

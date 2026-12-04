@@ -1410,12 +1410,12 @@ def get_sn_name_reading_threshold() -> float:
 
     Priority: ITER_CODEX_SN_NAME_READING_THRESHOLD env
               → [sn-name-reading-whole-rule].threshold
-              → ``0.21402409799709335``.
+              → ``0.17218027452442722``.
     """
     if env := os.getenv("ITER_CODEX_SN_NAME_READING_THRESHOLD"):
         return float(env)
     section = _get_section("sn-name-reading-whole-rule")
-    return float(section.get("threshold", 0.21402409799709335))
+    return float(section.get("threshold", 0.17218027452442722))
 
 
 NAME_SEMANTIC_READERS = ("whole-rule", "incumbent")

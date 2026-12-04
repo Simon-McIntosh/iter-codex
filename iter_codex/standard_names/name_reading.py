@@ -35,6 +35,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from packaging.version import Version
 from pydantic import BaseModel, ConfigDict, Field
 
 from iter_codex.standard_names.audits import (
@@ -58,15 +59,15 @@ MODEL_READS = 1
 #: may report. The adopted reader's threshold and detection figures are
 #: measured at this version, so a reading at an older one answers a different
 #: question; the stage refuses it rather than mixing versions in one record.
-ADOPTED_RULES_VERSION = "3.6"
+ADOPTED_RULES_VERSION = "3.7"
 
-#: The reader measured and adopted on the final holdout, the seat its model is
-#: configured under, and the threshold that holdout fixed on the 292 earlier
-#: labelled names. The stage's tests assert the seat's configured model and
-#: this threshold against the committed measurement, so neither can drift from
-#: what was measured without a test failing.
+#: The reader measured and adopted, the seat its model is configured under, and
+#: the threshold fixed on the development labels at rules 3.7. The stage's tests
+#: assert the seat's configured model and this threshold against the committed
+#: measurement of the live rules version, so neither can drift from what was
+#: measured without a test failing.
 ADOPTED_MODEL = "perplexity/pplx-decider-v1.2"
-ADOPTED_THRESHOLD = 0.21402409799709335
+ADOPTED_THRESHOLD = 0.17218027452442722
 #: The adopted whole-rule reader's own seat. It holds a decisions-endpoint
 #: model, so it is kept apart from the chat reader's seat rather than sharing
 #: one section across two request shapes.
@@ -272,10 +273,6 @@ def rules_version() -> str:
     return str(rules_config().get("version") or "unknown")
 
 
-def _version_tuple(version: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in re.findall(r"\d+", str(version))) or (0,)
-
-
 def refuse_behind_adopted(version: str) -> None:
     """Refuse a read at a rules version older than the adopted one.
 
@@ -286,7 +283,7 @@ def refuse_behind_adopted(version: str) -> None:
     raises the version raises the question with it, and the record stamps the
     version each verdict was read at.
     """
-    if _version_tuple(version) < _version_tuple(ADOPTED_RULES_VERSION):
+    if Version(str(version)) < Version(ADOPTED_RULES_VERSION):
         raise RulesVersionBehindAdopted(
             f"rules version {version!r} is older than the adopted "
             f"{ADOPTED_RULES_VERSION}; a reading at it answers a different "
