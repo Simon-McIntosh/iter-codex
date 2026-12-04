@@ -1354,6 +1354,57 @@ def test_semantic_reader_setting_selects_the_incumbent(monkeypatch):
         settings.get_sn_name_semantic_reader()
 
 
+def test_score_source_setting_selects_the_incumbent(monkeypatch):
+    from iter_codex import settings
+
+    assert settings.NAME_SCORE_SOURCES == ("quorum", "measured-reader")
+
+    monkeypatch.setenv("ITER_CODEX_SN_NAME_SCORE_SOURCE", "measured_reader")
+    assert settings.get_sn_name_score_source() == "measured-reader"
+
+    monkeypatch.setenv("ITER_CODEX_SN_NAME_SCORE_SOURCE", "quorum")
+    assert settings.get_sn_name_score_source() == "quorum"
+
+    monkeypatch.setenv("ITER_CODEX_SN_NAME_SCORE_SOURCE", "other")
+    with pytest.raises(ValueError):
+        settings.get_sn_name_score_source()
+
+
+def test_reader_decision_score_meets_the_acceptance_minimum_at_the_threshold():
+    threshold, minimum = 0.17218027452442722, 0.75
+
+    below_threshold = cascade.reader_decision_score(
+        0.5 * threshold, threshold=threshold, min_score=minimum
+    )
+    assert below_threshold >= minimum
+
+    assert (
+        cascade.reader_decision_score(0.0, threshold=threshold, min_score=minimum)
+        == 1.0
+    )
+    assert cascade.reader_decision_score(
+        threshold, threshold=threshold, min_score=minimum
+    ) == pytest.approx(minimum)
+    assert cascade.reader_decision_score(
+        1.0, threshold=threshold, min_score=minimum
+    ) == (pytest.approx(0.5))
+
+    flagged = cascade.reader_decision_score(
+        2 * threshold, threshold=threshold, min_score=minimum
+    )
+    assert flagged < minimum
+    ordered = [
+        cascade.reader_decision_score(value, threshold=threshold, min_score=minimum)
+        for value in (0.0, 0.1, threshold, 0.4, 0.9, 1.0)
+    ]
+    assert ordered == sorted(ordered, reverse=True)
+
+    with pytest.raises(ValueError):
+        cascade.reader_decision_score(1.5, threshold=threshold, min_score=minimum)
+    with pytest.raises(ValueError):
+        cascade.reader_decision_score(0.1, threshold=0.0, min_score=minimum)
+
+
 def test_a_reader_refusal_names_its_failure_for_the_refiner():
     judgment = _full_judgment()
     route = cascade.route_name_with_reader(judgment, 0.9, 0.214)

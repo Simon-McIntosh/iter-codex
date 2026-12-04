@@ -21,6 +21,18 @@ from iter_codex.standard_names.worker_tasks import (
 )
 
 PATH = "equilibrium/time_slice/profiles_1d/electrons/temperature"
+
+
+@pytest.fixture(autouse=True)
+def _stub_measured_reader():
+    """Keep the worker hermetic: the configured score source is the reader."""
+    with patch(
+        "iter_codex.standard_names.review.cascade.whole_rule_semantic",
+        return_value=(0.05, 0.001, {"model": "stub-reader"}),
+    ):
+        yield
+
+
 REFERENCE_PATH = "equilibrium/time_slice/profiles_2d/electrons/temperature"
 
 
