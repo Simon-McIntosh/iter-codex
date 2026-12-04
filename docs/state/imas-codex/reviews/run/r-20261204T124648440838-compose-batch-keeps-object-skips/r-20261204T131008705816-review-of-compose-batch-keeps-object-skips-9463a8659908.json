@@ -1,0 +1,81 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "Both arms ended EXIT=124 (completed false) with no FAILED id recorded in either log; 0 is the difference of the recorded failure ids, and no suite-delta waiver is recorded for this run.",
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:377",
+    "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:329",
+    "iter_codex/standard_names/benchmark.py:1705"
+  ],
+  "completed_at": "2026-12-04T13:19:12.490Z",
+  "dimension_dispositions": {
+    "evidence": {
+      "kind": "folded",
+      "node": "repair-of-compose-batch-keeps-object-skips-9463a8659908",
+      "recorded_at": "2026-12-04T13:34:46.606982+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-04T13:12:23Z",
+  "findings": [
+    {
+      "disposition": "folded: extend the skip record written by worker_compose_batches.py:_persist_claimed_skips to carry per-source reasons from StandardNameComposeBatch.",
+      "file": "iter_codex/standard_names/worker_tasks/worker_compose_batches.py",
+      "line": 1175,
+      "severity": "non-blocking",
+      "summary": "A supplied skip explanation is logged at INFO by iter_codex/standard_names/models.py:868 but the pipeline's own skip record hardcodes reason=\"compose_model_skipped\" at worker_compose_batches.py:1175, so the reason survives only in logs rather than where the pipeline records skip reasons, which the done_when asks for."
+    },
+    {
+      "file": "tests/standard_names/test_compose_batch_skips.py",
+      "line": 87,
+      "severity": "non-blocking",
+      "summary": "test_invalid_non_object_skip_still_refuses passes unchanged at the base revision, so it is a bound check rather than a regression guard for the new validator; the durable guards are the source-id and log assertions in the other tests."
+    },
+    {
+      "file": "iter_codex/standard_names/models.py",
+      "line": 852,
+      "severity": "non-blocking",
+      "summary": "The validator returns a new dict only after checking data.get('skipped') is a list; a non-list skipped value is passed through to pydantic, which is correct, but there is no test pinning that pass-through (the test only covers a non-object list element)."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/standard_names/test_compose_batch_skips.py:24 asserts batch.skipped == ['dd/comment'] against a literal payload independent of the call, and negative-control.log shows that assertion red at the base revision with EXIT=1.",
+    "evidence": "The manifest's baseline_suite and after_suite both carry exit_status 124 and completed false, so the done_when's tests/standard_names no-new-failure measure is unmeasured and added_failure_count cannot be derived.",
+    "fit": "models.py:852 is a before-validator with the same shape as the neighbouring _normalise_gap_segments at models.py:870, uses the module's existing logger at models.py:19 and keeps the British _normalise spelling already used in the file.",
+    "goal_fidelity": "models.py:852 keeps the batch and records each object skip under its source id, but models.py:868 only logs the supplied reason instead of storing it beside the skip record at worker_compose_batches.py:1175, leaving one done_when clause partly unmet.",
+    "reuse": "A search of iter_codex/standard_names for skip normalisation found no existing owner: _normalise_gap_records covers vocab gaps and worker_common.py:801 filters result.skipped by allowed ids after validation, so the new validator extends the model rather than duplicating an owned mechanism.",
+    "scope_discipline": "git diff 5fc19d26..9463a865 touches only iter_codex/standard_names/models.py and tests/standard_names/test_compose_batch_skips.py, the two declared paths."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T131008705816-review-of-compose-batch-keeps-object-skips-9463a8659908",
+  "reviewed_base_sha": "5fc19d268b845c8733d91c6205750ad7699f0936",
+  "reviewed_head_sha": "9463a86599086b21bfe8ae94ae4a70f0f9d1e89a",
+  "reviewed_run_id": "r-20261204T124648440838-compose-batch-keeps-object-skips",
+  "rubric_self_check": {
+    "durability": "answered",
+    "evidence": "answered",
+    "fit": "answered",
+    "goal_fidelity": "answered",
+    "reuse": "answered",
+    "scope_discipline": "answered"
+  },
+  "scores": {
+    "durability": 17,
+    "evidence": 7,
+    "fit": 19,
+    "goal_fidelity": 16,
+    "reuse": 19,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T13:57:49.190110+00:00",
+  "total": 98,
+  "verdicts": {
+    "call_sites": "Three production constructs reach the model: worker_compose_batches.py:377, worker_compose_and_validate.py:329 and benchmark.py:1705 all pass StandardNameComposeBatch as a response_model.",
+    "diff": "Read commit by commit against 5fc19d26: 747b79284 adds the validator and 91 lines of tests, 9463a8659 fixes the fixture base_kind to quantity; both commits stay inside the declared scope.",
+    "done_when": "The done_when asks for preserved outcomes, dropped-and-logged unidentified skips, and a 30-day lost-batch count; tests/standard_names/test_compose_batch_skips.py covers the first two with 8 passed in focused-final.log and log-audit.log reports the count not recoverable, but the done_when's 'no new failure on tests/standard_names' bullet is unmeasured (both arms EXIT=124, completed false).",
+    "goal": "The node goal is to keep a compose batch whose skipped list holds objects; models.py:852-868 normalises object skips to source ids inside a before-validator, so candidates, attachments and gaps are no longer discarded.",
+    "manifest": "Read; it records status complete, 8 focused passes, a base-revision negative control ending EXIT=1, and declares its suite arms incomplete at EXIT=124 with no new failure ids rather than claiming a comparison.",
+    "write_paths": "Declared paths are iter_codex/standard_names/models.py and tests/standard_names/test_compose_batch_skips.py; the delivered diff touches exactly those two paths and nothing else."
+  }
+}

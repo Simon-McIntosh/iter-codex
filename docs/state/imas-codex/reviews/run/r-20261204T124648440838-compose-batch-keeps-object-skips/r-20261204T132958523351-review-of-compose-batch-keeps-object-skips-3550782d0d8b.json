@@ -1,0 +1,63 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "Both arms completed: repair-baseline-suite.log and repair-after-suite.log each ran to their summary line and record the same nine failing ids in tests/standard_names/test_review_cascade.py; the difference of the recorded id sets is zero and no waiver is claimed.",
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:377",
+    "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:329",
+    "iter_codex/standard_names/benchmark.py:1705"
+  ],
+  "completed_at": "",
+  "dispatched_at": "2026-12-04T13:32:38Z",
+  "findings": [
+    {
+      "id": "f329a29bb5d",
+      "text": "iter_codex/standard_names/models.py:868 non-blocking: the supplied skip reason is logged at INFO but not carried into the skip record the pipeline writes; worker_compose_batches.py:1175 passes the hardcoded reason \"compose_model_skipped\" and _persist_claimed_skips (worker_extraction_and_enrichment.py:1642) already accepts a detail string, so the done_when clause \"kept wherever the pipeline already records skip reasons\" is met only in logs."
+    },
+    {
+      "id": "fcb6892fdb7",
+      "text": "tests/standard_names/test_compose_batch_skips.py:62 non-blocking: assert payload[\"skipped\"] == [...] compares the test's own input against itself, so it can only detect in-place mutation of the caller's dict and cannot redden on the normalisation regression; the independent guards are the batch.skipped and caplog assertions."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/standard_names/test_compose_batch_skips.py:24 asserts batch.skipped == [\"dd/comment\"] against a literal independent payload, and repair-negative-control.log shows that exact assertion red at the parent tree with EXIT=1.",
+    "evidence": "repair-baseline-suite.log records 9 failed, 9244 passed with EXIT=1 and repair-after-suite.log records 9 failed, 9252 passed with EXIT=1, both completed against the declared all_debug-style paired arms, and repair-negative-control.log records the expected FAILED id with EXIT=1.",
+    "fit": "models.py:852 is a before-validator with the same shape as the neighbouring _normalise_gap_segments at models.py:871, uses the module logger and the file's British _normalise spelling, and introduces no banned name.",
+    "goal_fidelity": "models.py:850 keeps an object-skip batch's candidates, attachments and gaps and records each under its source id, but the reason is only logged at models.py:868 rather than stored beside the skip at worker_compose_batches.py:1175.",
+    "reuse": "A capability search over iter_codec/standard_names found no existing object-skip normaliser: _normalise_gap_records owns vocab gaps and worker_common.py:801 filters already-flat skipped strings, so the validator extends the model rather than duplicating an owner.",
+    "scope_discipline": "git diff 5fc19d26..3550782d touches only iter_codex/standard_names/models.py and tests/standard_names/test_compose_batch_skips.py, the two declared paths."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T132958523351-review-of-compose-batch-keeps-object-skips-3550782d0d8b",
+  "reviewed_base_sha": "5fc19d268b845c8733d91c6205750ad7699f0936",
+  "reviewed_head_sha": "3550782d0d8bba0fa64db278c7f879fdec69bf90",
+  "reviewed_run_id": "r-20261204T124648440838-compose-batch-keeps-object-skips",
+  "rubric_self_check": {
+    "durability": "answered",
+    "evidence": "answered",
+    "fit": "answered",
+    "goal_fidelity": "answered",
+    "reuse": "answered",
+    "scope_discipline": "answered"
+  },
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 19,
+    "goal_fidelity": 16,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T13:41:23.167613+00:00",
+  "total": 110,
+  "verdicts": {
+    "call_sites": "Three production constructs reach the model: worker_compose_batches.py:377, worker_compose_and_validate.py:329 and benchmark.py:1705 all pass StandardNameComposeBatch as a response_model.",
+    "diff": "Read commit by commit against 5fc19d26: 747b79284 adds the validator and its tests, 3550782d is the delivered head; two files, +20 and +91 lines, both inside the declared scope.",
+    "done_when": "The done_when's first two clauses are covered by tests/standard_names/test_compose_batch_skips.py and the third by log-audit.log stating the count not recoverable; the fourth is measured by the paired completed arms with 0 added failures.",
+    "goal": "The goal is to keep a compose batch whose skipped list holds objects; models.py:850-869 normalises object skips to source ids in a before-validator so the batch no longer fails validation.",
+    "manifest": "Read; status complete, commit list of two, baseline_suite and after_suite both completed with 9 identical failure ids, negative control EXIT=1, and log-audit.log cited for the not-recoverable count.",
+    "write_paths": "Declared paths are iter_codex/standard_names/models.py and tests/standard_names/test_compose_batch_skips.py; the delivered diff touches exactly those two paths."
+  }
+}
