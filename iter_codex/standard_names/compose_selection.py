@@ -28,6 +28,8 @@ def composition_selection_record(output, source_id):
         return json.dumps(output.selections.get(source_id, {}))
     return json.dumps(
         {
+            "passes_made": 1,
+            "candidates_produced": 1,
             "candidate_count": 1,
             "candidate_order": 0,
             "probability": None,
@@ -103,7 +105,9 @@ async def compose_candidate_selection(
             index = min(readable, key=lambda i: probabilities[i]) if readable else 0
             candidate = candidates[index]
             selections[source_id] = {
-                "candidate_count": count,
+                "passes_made": len(outputs),
+                "candidates_produced": len(candidates),
+                "candidate_count": len(candidates),
                 "available_candidates": len(candidates),
                 "probability": probabilities[index],
                 "candidate_order": index,
@@ -115,7 +119,20 @@ async def compose_candidate_selection(
                 "mode": mode,
             }
             chosen.append(candidate)
-        result = outputs[0].parsed.model_copy(update={"candidates": chosen})
+        # A produced candidate owns its source's disposition. Sources with no
+        # candidate retain the first pass's gap, skip or attachment outcome.
+        first = outputs[0].parsed
+        update = {"candidates": chosen}
+        for field in ("vocab_gaps", "attachments"):
+            if hasattr(first, field):
+                update[field] = [
+                    entry
+                    for entry in getattr(first, field)
+                    if entry.source_id not in pools
+                ]
+        if hasattr(first, "skipped"):
+            update["skipped"] = [sid for sid in first.skipped if sid not in pools]
+        result = first.model_copy(update=update)
         return ComposeSelectionResult(
             selections,
             result,

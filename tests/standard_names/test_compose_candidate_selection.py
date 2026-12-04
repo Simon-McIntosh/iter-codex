@@ -169,3 +169,54 @@ def test_production_defaults_are_reader_and_four(monkeypatch):
     monkeypatch.setattr(settings, "_get_section", lambda section: {})
     assert settings.get_sn_compose_selection() == "reader"
     assert settings.get_sn_compose_candidate_count() == 4
+
+
+@pytest.mark.asyncio
+async def test_gap_and_skip_passes_do_not_count_as_candidates(monkeypatch):
+    monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_SELECTION", "reader")
+    monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_CANDIDATE_COUNT", "4")
+    gap = SimpleNamespace(source_id="a", token="grid")
+    batches = [
+        Batch(candidates=[], vocab_gaps=[gap], skipped=[]),
+        Batch(candidates=[], vocab_gaps=[], skipped=["a"]),
+        Batch(candidates=[Candidate("a", 0.6)], vocab_gaps=[], skipped=[]),
+        Batch(candidates=[Candidate("a", 0.2)], vocab_gaps=[], skipped=[]),
+    ]
+    probabilities = iter([0.6, 0.2])
+    monkeypatch.setattr(
+        name_reading, "ask_adopted", lambda row: (next(probabilities), 0)
+    )
+    call = AsyncMock(side_effect=[LLMResult(b, 0, 0) for b in batches])
+    result = await compose_candidate_selection(call, [{"path": "a"}])
+    stamp = json.loads(composition_selection_record(result, "a"))
+    assert call.await_count == 4
+    assert stamp["passes_made"] == 4
+    assert stamp["candidates_produced"] == stamp["candidate_count"] == 2
+    assert stamp["probability"] == 0.2
+    assert result.parsed.candidates == [batches[3].candidates[0]]
+    assert result.parsed.vocab_gaps == result.parsed.skipped == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("outcome", ["gap", "skip"])
+async def test_empty_pool_preserves_single_form_disposition(monkeypatch, outcome):
+    monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_SELECTION", "reader")
+    monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_CANDIDATE_COUNT", "4")
+    gap = SimpleNamespace(source_id="a", token="grid")
+    first = Batch(
+        candidates=[],
+        vocab_gaps=[gap] if outcome == "gap" else [],
+        skipped=["a"] if outcome == "skip" else [],
+    )
+    later = Batch(candidates=[], vocab_gaps=[], skipped=[])
+    call = AsyncMock(
+        side_effect=[LLMResult(b, 0, 0) for b in [first, later, later, later]]
+    )
+    reader = AsyncMock()
+    monkeypatch.setattr(name_reading, "ask_adopted", reader)
+    result = await compose_candidate_selection(call, [{"path": "a"}])
+    assert result.parsed.candidates == []
+    assert result.parsed.vocab_gaps == first.vocab_gaps
+    assert result.parsed.skipped == first.skipped
+    assert call.await_count == 4
+    reader.assert_not_called()
