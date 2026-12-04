@@ -19,7 +19,7 @@ import json
 import logging
 import math
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from functools import lru_cache
 from pathlib import Path
@@ -42,6 +42,13 @@ ROUTE_HOLD_KINDS = frozenset({"cascade_contradiction"})
 # carries no holds and therefore nothing to re-raise — reads as a pass that
 # found none and clears an open documentation contradiction.
 ROUTE_HOLD_AXIS = "docs"
+
+# The check id a reader refusal is recorded under. The whole-rule reader
+# answers one question over the whole rules text rather than the taxonomy's
+# per-rule questions, so its refusal is its own named failure: the route
+# carries it, the persisted mirror hands it to the refiner as the reason for
+# the round, and no taxonomy entry is claimed to have failed on its behalf.
+READER_REFUSAL_CHECK = "whole_rule_break"
 
 
 @dataclass(frozen=True)
@@ -346,15 +353,19 @@ def route_docs(
 def _judgment_payload(
     answers: Mapping[str, Any], route: CascadeRoute
 ) -> dict[str, dict]:
-    payload = {
-        key: {
+    payload: dict[str, dict] = {}
+    for key, answer in answers.items():
+        if not isinstance(answer, Mapping):
+            continue
+        entry = {
             "answer": answer.get("choice", answer.get("noul")),
             "probs": answer.get("probabilities", {"true": answer.get("noul")}),
             "confidence": answer.get("confidence"),
         }
-        for key, answer in answers.items()
-        if isinstance(answer, Mapping)
-    }
+        for extra in ("seat", "rules_version", "threshold"):
+            if answer.get(extra) is not None:
+                entry[extra] = answer[extra]
+        payload[key] = entry
     payload["cascade:route"] = {
         "answer": route.route,
         "probs": {"acceptance": route.probability},
@@ -491,6 +502,27 @@ def _failed_check_instructions(
     for check_id in sorted(set(route.failed_checks) | set(route.check_details)):
         check = taxonomy.get(check_id)
         if check is None:
+            if check_id == READER_REFUSAL_CHECK:
+                detail = route.check_details.get(check_id, {})
+                instructions.append(
+                    {
+                        "id": check_id,
+                        "criterion": str(detail.get("criterion") or ""),
+                        "evidence": str(
+                            detail.get("evidence")
+                            or "The whole-rule reader returned no evidence text"
+                        ),
+                        "probability": detail.get("probability"),
+                        "veto": True,
+                        "cutoff": detail.get("cutoff"),
+                        "judgment_evidence": detail.get("evidence"),
+                        "veto_criterion": detail.get("criterion"),
+                        "segment": str(item.get("id", "")) if axis == "name" else "",
+                        "sentence": str(item.get("documentation", ""))[:200]
+                        if axis == "docs"
+                        else "",
+                    }
+                )
             continue
         evidence = "; ".join(
             f"{field}={item[field]!r}"
@@ -568,16 +600,160 @@ def _direct_result(
     }
 
 
+def name_semantic_reader() -> str:
+    """Which judge supplies the semantic name judgment.
+
+    ``whole-rule`` asks the measured reader one whole-rule question per name
+    and puts its break probability into the calibrated name score in place of
+    the judgment's own semantic category; ``incumbent`` keeps that category.
+    The setting is a single value, so the change is reverted in one place
+    without touching code.
+    """
+    from iter_codex.settings import get_sn_name_semantic_reader
+
+    return get_sn_name_semantic_reader()
+
+
+def _reader_row(item: Mapping[str, Any]) -> dict[str, Any]:
+    """The name-review item as the whole-rule reader reads one name.
+
+    The reader's question was measured on a row carrying the name, its unit,
+    definition, documentation and data-dictionary source descriptions. A
+    name-review item carries those facts under ``id`` and ``dd_source_docs``,
+    so they are mapped here rather than the name being read with no sources.
+    """
+    row = dict(item)
+    row["sn_id"] = str(item.get("id") or item.get("sn_id") or "")
+    if not row.get("source_descriptions"):
+        row["source_descriptions"] = [
+            str(doc.get("description") or "")
+            for doc in item.get("dd_source_docs") or []
+            if isinstance(doc, Mapping) and str(doc.get("description") or "").strip()
+        ]
+    return row
+
+
+def apply_semantic_break_probability(
+    judgment: Mapping[str, Any], break_probability: float
+) -> dict[str, Any]:
+    """The judgment with the measured reader's semantic answer in place.
+
+    Every other answer is kept as the judgment gave it, so the grammar, unit
+    and source checks score exactly as before; only the semantic category is
+    replaced, carrying the reader's break probability as its rejecting mass.
+    """
+    if not 0.0 <= break_probability <= 1.0:
+        raise ValueError("a break probability must be in [0, 1]")
+    updated = dict(judgment)
+    categories = dict(updated.get("categories") or {})
+    answer = dict(categories.get("semantic") or {})
+    answer["probabilities"] = {
+        "unambiguous": 1.0 - break_probability,
+        "ambiguous": break_probability,
+    }
+    categories["semantic"] = answer
+    updated["categories"] = categories
+    return updated
+
+
+def reader_refuses(break_probability: float, threshold: float) -> bool:
+    """Whether the reader's break probability reaches the threshold it was fixed on.
+
+    The probability is P(breaks a rule), so a verdict is a break at or above the
+    threshold, matching how the reader's own record reads its probabilities.
+    """
+    if not 0.0 <= break_probability <= 1.0:
+        raise ValueError("a break probability must be in [0, 1]")
+    if not 0.0 <= threshold <= 1.0:
+        raise ValueError("a reader threshold must be in [0, 1]")
+    return break_probability >= threshold
+
+
+def whole_rule_semantic(
+    item: Mapping[str, Any],
+) -> tuple[float, float, dict[str, Any]]:
+    """Ask the configured whole-rule reader one name, at the adopted rules version.
+
+    Returns the break probability, the call's cost and the stamp the review
+    row carries: the seat, the rules version the verdict was read at and the
+    threshold it was compared against. A reading at a rules version older than
+    the adopted one is refused before a call is spent, because its probability
+    is not comparable at that threshold.
+    """
+    from iter_codex.standard_names import name_reading
+
+    version = name_reading.rules_version()
+    name_reading.refuse_behind_adopted(version)
+    threshold = name_reading.adopted_threshold()
+    probability, cost = name_reading.ask_adopted(_reader_row(item))
+    if probability is None:
+        raise ValueError("the whole-rule reader returned no probability")
+    stamp = {
+        "seat": name_reading.ADOPTED_SEAT,
+        "rules_version": version,
+        "threshold": threshold,
+    }
+    return probability, float(cost or 0.0), stamp
+
+
+def route_name_with_reader(
+    judgment: Mapping[str, Any], break_probability: float, threshold: float
+) -> CascadeRoute:
+    """Route a name with the measured reader answering the semantic question.
+
+    The reader's break probability replaces the judgment's semantic category,
+    and a verdict at or above the reader's threshold refuses acceptance. Every
+    other answer keeps its verdict, and the calibrated score still decides
+    every name the reader does not flag.
+    """
+    updated = apply_semantic_break_probability(judgment, break_probability)
+    score = score_name_review(updated)
+    if score is None:
+        raise ValueError("the name score is incomplete without its semantic answer")
+    route = route_name(updated, probability=score)
+    if reader_refuses(break_probability, threshold):
+        route = replace(
+            route,
+            route="refine",
+            failed_checks=tuple(sorted({*route.failed_checks, READER_REFUSAL_CHECK})),
+            check_details={
+                **route.check_details,
+                READER_REFUSAL_CHECK: {
+                    "probability": break_probability,
+                    "cutoff": threshold,
+                    "criterion": (
+                        "Does the name break a naming rule as the whole-rule "
+                        "reader reads the rules?"
+                    ),
+                    "evidence": (
+                        f"break probability {break_probability:.4f} at the "
+                        f"reader's fixed threshold {threshold:.4f}"
+                    ),
+                },
+            },
+        )
+    return route
+
+
 async def _name_judgment(
     item: Mapping[str, Any], model: str
 ) -> tuple[CascadeRoute, dict, float]:
+    """Judge one name's semantic quality and route it.
+
+    The grammar, unit and source checks are always read from the Jev judgment,
+    so their verdicts are the ones the calibrated score was fitted on. When the
+    semantic reader is ``whole-rule``, the measured reader answers the semantic
+    question: its break probability replaces the judgment's semantic category,
+    and a name the reader calls a break at the reader's own threshold is never
+    accepted. The calibrated score still decides every other name, so the
+    change can only withhold acceptance, never grant it.
+    """
     from iter_codex.standard_names.review.jev_review import review_names
 
     result = await review_names([item], model=model)
     if not result.items or not result.items[0].get("answered"):
         raise ValueError("no usable judgment for name review")
     judgment = result.items[0]
-    route = route_name(judgment)
     answers = {
         **{f"dimension:{key}": value for key, value in judgment["categories"].items()},
         **{
@@ -585,7 +761,17 @@ async def _name_judgment(
             for key, record in judgment["checks"].items()
         },
     }
-    return route, answers, result.cost
+    if name_semantic_reader() == "incumbent":
+        return route_name(judgment), answers, result.cost
+    probability, reader_cost, stamp = await asyncio.to_thread(whole_rule_semantic, item)
+    answers["cascade:reader"] = {
+        "noul": probability,
+        "probabilities": {"break": probability, "conforms": 1.0 - probability},
+        "confidence": None,
+        **stamp,
+    }
+    route = route_name_with_reader(judgment, probability, stamp["threshold"])
+    return route, answers, result.cost + reader_cost
 
 
 async def _docs_judgment(

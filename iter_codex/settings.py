@@ -1418,6 +1418,34 @@ def get_sn_name_reading_threshold() -> float:
     return float(section.get("threshold", 0.21402409799709335))
 
 
+NAME_SEMANTIC_READERS = ("whole-rule", "incumbent")
+"""The judges the cascade's semantic name judgment may be configured to use."""
+
+
+def get_sn_name_semantic_reader() -> str:
+    """Which judge supplies the review cascade's semantic name judgment.
+
+    ``whole-rule`` asks the measured reader one whole-rule question per name
+    and uses its break probability as the semantic answer; ``incumbent`` keeps
+    the calibrated multi-question Jev judgment. Either is one setting away, so
+    the adopted reading is reverted by configuration rather than by code.
+
+    Priority: ITER_CODEX_SN_NAME_SEMANTIC_READER env
+              → [sn-review].name-semantic-reader
+              → ``whole-rule``.
+    """
+    raw = os.getenv("ITER_CODEX_SN_NAME_SEMANTIC_READER")
+    if raw is None:
+        raw = _get_section("sn-review").get("name-semantic-reader", "whole-rule")
+    value = str(raw).strip().lower().replace("_", "-")
+    if value not in NAME_SEMANTIC_READERS:
+        raise ValueError(
+            "[sn-review].name-semantic-reader must be one of "
+            f"{', '.join(map(repr, NAME_SEMANTIC_READERS))}, not {raw!r}"
+        )
+    return value
+
+
 def get_sn_staging_dir() -> Path:
     """Default staging directory for sn export/preview/publish.
 
