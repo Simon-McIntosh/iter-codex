@@ -10,11 +10,16 @@ detection-curve area beats the single adopted reader's on the same rotations
 with a paired interval excluding zero.
 
 A fresh holdout of 300 live names that no committed label or reading names is
-drawn at a new seed, sealed before any reader sees it, and read blind by two
-independent readers. Their disagreements are adjudicated by the coordinating
-session. The forward reader is scored once on the fresh labels, and its recall
-is compared with the single adopted reader at rules 3.6 on the same names at
-matched specificity.
+drawn at a new seed and sealed before any reading. The packet was then read
+twice by this run's coordinating session: a second pass in a different order,
+from full records, recorded before the two were compared. That is a repeat
+pass, not two independent readers, so the agreement figure is an upper bound
+on two-reader agreement and the labels carry one reader's style. An
+adjudicated reference from an independent second reading can be scored against
+the same stored probabilities and threshold with ``rescore --reference``,
+which makes no model call. The forward reader is scored once on the fresh
+labels, and its recall is compared with the single adopted reader at rules 3.6
+on the same names at matched specificity.
 
 The packet is written to the run directory rather than the repository, because
 it exceeds the repository's single-file size bound. A sealed record in the
@@ -31,6 +36,7 @@ Use::
     python decision-reading-lifts-sn-quality-s14.py disagreements
     python decision-reading-lifts-sn-quality-s14.py adjudicate
     python decision-reading-lifts-sn-quality-s14.py score
+    python decision-reading-lifts-sn-quality-s14.py rescore --reference <path>
     python decision-reading-lifts-sn-quality-s14.py check
 """
 
@@ -1019,25 +1025,37 @@ def _matched_threshold(
     return best[1]
 
 
+def _area_statistic(labels: np.ndarray, values: np.ndarray) -> float:
+    """Detection-curve area, undefined on a resample holding one class."""
+    if np.unique(labels).size < 2:
+        return math.nan
+    return _area(labels, values)
+
+
+def _recall_statistic(labels: np.ndarray, flags: np.ndarray) -> float:
+    """Recall over the positive labels, undefined on a resample without one."""
+    positive = labels == 1
+    if not positive.any():
+        return math.nan
+    return float(np.asarray(flags)[positive].mean())
+
+
 def _auc_bootstrap(
     labels: np.ndarray, values: np.ndarray, replicates: int, seed: int
 ) -> dict[str, Any]:
-    rng = np.random.default_rng(seed)
-    draws = []
-    while len(draws) < replicates:
-        index = rng.integers(0, len(labels), len(labels))
-        sampled = labels[index]
-        if sampled.min() == sampled.max():
-            continue
-        draws.append(_area(sampled, values[index]))
-    ordered = np.array(draws)
+    from iter_codex.discovery.base.evaluation import bootstrap_interval
+
+    draw = bootstrap_interval(
+        labels,
+        values,
+        statistic=_area_statistic,
+        n_resamples=replicates,
+        seed=seed,
+    )
     return {
-        "value": _area(labels, values),
-        "bootstrap_95": [
-            float(np.percentile(ordered, 2.5)),
-            float(np.percentile(ordered, 97.5)),
-        ],
-        "replicates": replicates,
+        "value": draw["point"],
+        "bootstrap_95": [draw["lower"], draw["upper"]],
+        "replicates": draw["n_resamples"],
         "seed": seed,
     }
 
@@ -1051,31 +1069,23 @@ def _paired_recall(
     replicates: int,
     seed: int,
 ) -> dict[str, Any]:
+    from iter_codex.discovery.base.evaluation import bootstrap_interval
+
     forward_flags = _flags(forward, forward_threshold)
     spent_flags = _flags(spent, spent_threshold)
     positive = labels == 1
-    point = float(forward_flags[positive].mean() - spent_flags[positive].mean())
-    rng = np.random.default_rng(seed)
-    draws = []
-    while len(draws) < replicates:
-        index = rng.integers(0, len(labels), len(labels))
-        selected = positive[index]
-        if not selected.any():
-            continue
-        draws.append(
-            float(
-                forward_flags[index][selected].mean()
-                - spent_flags[index][selected].mean()
-            )
-        )
-    ordered = np.array(draws)
+    draw = bootstrap_interval(
+        labels,
+        forward_flags.astype(float),
+        scores_b=spent_flags.astype(float),
+        statistic=_recall_statistic,
+        n_resamples=replicates,
+        seed=seed,
+    )
     return {
-        "difference": point,
-        "interval": [
-            float(np.percentile(ordered, 2.5)),
-            float(np.percentile(ordered, 97.5)),
-        ],
-        "replicates": replicates,
+        "difference": draw["point"],
+        "interval": [draw["lower"], draw["upper"]],
+        "replicates": draw["n_resamples"],
         "seed": seed,
         "forward_only_detections": int((forward_flags & ~spent_flags & positive).sum()),
         "spent_only_detections": int((spent_flags & ~forward_flags & positive).sum()),
@@ -1116,11 +1126,16 @@ def _forward_scores(cache: dict[str, Any], reader: str, names: list[str]) -> np.
     return _values(read["probabilities"][reader])
 
 
-def score() -> int:
+def _score_record(reference: dict[str, Any]) -> dict[str, Any]:
+    """Score the stored fresh probabilities against a supplied reference.
+
+    Makes no model call: the per-name probabilities and both thresholds were
+    fixed before any scoring, so a different reference changes only the
+    labels the same scores are read against.
+    """
     cache = probability_cache()
     decision = read_json(DECISION)
     adoption = decision["adoption"]
-    reference = read_json(REFERENCE)
     names = [row["name"] for row in read_json(FRESH_PACKET) if not row["decoy"]]
     by_name = {row["name"]: row["label"] for row in reference["labels"]}
     if set(by_name) != set(names) or len(names) != FRESH_SIZE:
@@ -1168,13 +1183,15 @@ def score() -> int:
             "repeat_stability": reference["agreement"]["repeat_stability"],
         },
         "labels": {
-            "rules_version": reference["rules_version"],
+            "rules_version": reference.get("rules_version"),
             "agreement": {
-                key: reference["agreement"][key]
+                key: reference.get("agreement", {}).get(key)
                 for key in ("agree", "of", "cohens_kappa")
             },
-            "adjudicated_disagreements": reference["adjudication"]["disagreements"],
-            "provenance_limit": reference["provenance_limit"],
+            "adjudicated_disagreements": reference.get("adjudication", {}).get(
+                "disagreements"
+            ),
+            "provenance_limit": reference.get("provenance_limit"),
         },
         "forward": {
             "reader": adoption["forward_reader"],
@@ -1225,10 +1242,37 @@ def score() -> int:
             6,
         ),
     }
-    if not control["passed"]:
-        record["status"] = "negative-control-failed"
-    else:
-        record["status"] = "complete"
+    record["status"] = "complete" if control["passed"] else "negative-control-failed"
+    return record
+
+
+def _summary(record: dict[str, Any], extra: dict[str, Any] | None = None) -> str:
+    summary = {
+        "status": record["status"],
+        "forward": {
+            "threshold": record["forward"]["threshold"],
+            "recall": record["forward"]["recall"]["rate"],
+            "specificity": record["forward"]["specificity"]["rate"],
+            "area": record["forward"]["area"]["value"],
+        },
+        "spent_matched": {
+            "threshold": record["spent"]["matched_threshold"],
+            "recall": record["spent"]["matched_recall"]["rate"],
+        },
+        "paired": {
+            "difference": record["comparison"]["paired"]["difference"],
+            "interval": record["comparison"]["paired"]["interval"],
+        },
+        "negative_control": record["negative_control"],
+    }
+    if extra:
+        summary.update(extra)
+    return json.dumps(summary, indent=1)
+
+
+def score() -> int:
+    record = _score_record(read_json(REFERENCE))
+    control = record["negative_control"]
     write_json(REPORT, record, compact=False)
     CONTROL_LOG.write_text(
         "\n".join(
@@ -1248,29 +1292,20 @@ def score() -> int:
         + "\n",
         encoding="utf-8",
     )
-    print(
-        json.dumps(
-            {
-                "status": record["status"],
-                "forward": {
-                    "recall": record["forward"]["recall"]["rate"],
-                    "specificity": record["forward"]["specificity"]["rate"],
-                    "area": record["forward"]["area"]["value"],
-                },
-                "spent_matched": {
-                    "threshold": matched_threshold,
-                    "recall": spent_matched["recall"]["rate"],
-                },
-                "paired": {
-                    "difference": paired["difference"],
-                    "interval": paired["interval"],
-                },
-                "negative_control": control,
-            },
-            indent=1,
-        )
-    )
+    print(_summary(record))
     return 0 if control["passed"] else 1
+
+
+def rescore(reference_path: Path, out_path: Path | None = None) -> int:
+    """Score the stored fresh probabilities against a supplied reference.
+
+    Reads no model: the probabilities and both thresholds are the stored ones.
+    """
+    record = _score_record(read_json(reference_path))
+    destination = out_path or STATE / f"rescore-{reference_path.stem}.json"
+    write_json(destination, record, compact=False)
+    print(_summary(record, {"wrote": str(destination)}))
+    return 0 if record["negative_control"]["passed"] else 1
 
 
 def _curve(labels: np.ndarray, values: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -1670,6 +1705,9 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("disagreements")
     commands.add_parser("adjudicate")
     commands.add_parser("score")
+    rescore_parser = commands.add_parser("rescore")
+    rescore_parser.add_argument("--reference", required=True, type=Path)
+    rescore_parser.add_argument("--out", type=Path)
     commands.add_parser("figure")
     commands.add_parser("report")
     commands.add_parser("check")
@@ -1686,6 +1724,8 @@ def main(argv: list[str] | None = None) -> int:
         return adjudicate()
     if arguments.command == "score":
         return score()
+    if arguments.command == "rescore":
+        return rescore(arguments.reference, arguments.out)
     if arguments.command == "figure":
         return figure()
     if arguments.command == "report":
