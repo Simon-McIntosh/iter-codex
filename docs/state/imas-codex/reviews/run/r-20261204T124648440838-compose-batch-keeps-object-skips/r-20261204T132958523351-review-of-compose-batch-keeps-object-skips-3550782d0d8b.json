@@ -7,17 +7,11 @@
     "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:329",
     "iter_codex/standard_names/benchmark.py:1705"
   ],
-  "completed_at": "",
+  "completed_at": "2026-12-04T13:41:18.439Z",
   "dispatched_at": "2026-12-04T13:32:38Z",
   "findings": [
-    {
-      "id": "f329a29bb5d",
-      "text": "iter_codex/standard_names/models.py:868 non-blocking: the supplied skip reason is logged at INFO but not carried into the skip record the pipeline writes; worker_compose_batches.py:1175 passes the hardcoded reason \"compose_model_skipped\" and _persist_claimed_skips (worker_extraction_and_enrichment.py:1642) already accepts a detail string, so the done_when clause \"kept wherever the pipeline already records skip reasons\" is met only in logs."
-    },
-    {
-      "id": "fcb6892fdb7",
-      "text": "tests/standard_names/test_compose_batch_skips.py:62 non-blocking: assert payload[\"skipped\"] == [...] compares the test's own input against itself, so it can only detect in-place mutation of the caller's dict and cannot redden on the normalisation regression; the independent guards are the batch.skipped and caplog assertions."
-    }
+    "iter_codex/standard_names/models.py:868 non-blocking: the supplied skip reason is logged at INFO but not carried into the skip record the pipeline writes; worker_compose_batches.py:1175 passes the hardcoded reason \"compose_model_skipped\" and _persist_claimed_skips (worker_extraction_and_enrichment.py:1642) already accepts a detail string, so the done_when clause \"kept wherever the pipeline already records skip reasons\" is met only in logs.",
+    "tests/standard_names/test_compose_batch_skips.py:62 non-blocking: assert payload[\"skipped\"] == [...] compares the test's own input against itself, so it can only detect in-place mutation of the caller's dict and cannot redden on the normalisation regression; the independent guards are the batch.skipped and caplog assertions."
   ],
   "justifications": {
     "durability": "tests/standard_names/test_compose_batch_skips.py:24 asserts batch.skipped == [\"dd/comment\"] against a literal independent payload, and repair-negative-control.log shows that exact assertion red at the parent tree with EXIT=1.",
@@ -50,7 +44,7 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-04T13:41:23.167613+00:00",
+  "timestamp": "2026-12-04T13:58:03.467762+00:00",
   "total": 110,
   "verdicts": {
     "call_sites": "Three production constructs reach the model: worker_compose_batches.py:377, worker_compose_and_validate.py:329 and benchmark.py:1705 all pass StandardNameComposeBatch as a response_model.",
