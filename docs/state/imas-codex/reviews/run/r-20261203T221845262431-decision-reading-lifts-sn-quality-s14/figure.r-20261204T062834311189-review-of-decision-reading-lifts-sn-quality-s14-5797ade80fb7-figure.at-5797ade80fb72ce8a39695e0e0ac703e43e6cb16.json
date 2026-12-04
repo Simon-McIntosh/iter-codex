@@ -1,0 +1,46 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "artifact": {
+    "caption_path": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.html",
+    "figure": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14/detection.svg",
+    "rendered_png_reviewed": "image-0.png (1399x720)"
+  },
+  "completed_at": "",
+  "dispatched_at": "2026-12-04T06:29:10Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-decision-reading-lifts-sn-quality-s14-5797ade80fb7",
+      "recorded_at": "2026-12-04T06:54:30.078459+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py",
+      "id": "fde265fc2ca",
+      "line": 1438,
+      "severity": "blocking",
+      "summary": "The right panel's grey markers are drawn from \u00a71's matched-specificity arm (report[\"spent\"][\"matched_recall\"] at line 1438 and report[\"spent\"][\"matched_specificity\"] at line 1444), but the legend entry that names them reads \"\u00a71 operating point\" (lines 1501 and 1504) and the caption says the panel shows each reader \"at those operating points\" (line 1591). The same legend entry names \u00a71's own operating point in the left panel, which is plotted from report[\"spent\"][\"recall\"] and report[\"spent\"][\"specificity\"] (lines 1418-1424). At this reviewed head the two are different points: \u00a71's own operating point is recall 0.648 and specificity 0.923, while the matched arm is recall 0.659 and specificity 0.904; measured on the rendered PNG the left panel's grey square sits at recall 0.647 and false-alarm rate 0.076 and the right panel's grey square at 0.904/0.659. Because the matched arm equals the forward reader exactly at this head, the right-panel grey square is plotted at the identical height to the blue circle (marker rows 460-462 and 462-464), so the panel that exists to show each reader's operating point never shows \u00a71's own point and instead presents it as performing identically at its own threshold. A reader comparing the figure with the report's operating-point table finds \u00a71's specificity as 0.904 in the figure and 0.923 in the table, with nothing in the legend or caption naming the switch."
+    }
+  ],
+  "notes": "Read-only figure review judged only from the rendered PNG and the values in the reviewed run's own records. Plotted values reconcile with fresh-holdout/rescore-adjudicated.json at 5797ade: forward recall 60/91 = 0.659 [0.557, 0.748], specificity 189/209 = 0.904 [0.857, 0.937]; \u00a71 own recall 59/91 = 0.648 [0.546, 0.739], specificity 193/209 = 0.923 [0.879, 0.952]; \u00a71 at matched specificity recall 0.659, specificity 0.904. Marker and axis positions were measured from the PNG's pixels (blue 40,120,165; grey 146,146,146) rather than inferred from markup. The left panel's two operating-point markers are correct against those records. No SVG was opened.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T062834311189-review-of-decision-reading-lifts-sn-quality-s14-5797ade80fb7-figure",
+  "reviewed_base_sha": "b997eeadff503394c20825adda60c350bc881fa6",
+  "reviewed_head_sha": "5797ade80fb72ce8a39695e0e0ac703e43e6cb16",
+  "reviewed_run_id": "r-20261203T221845262431-decision-reading-lifts-sn-quality-s14",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. All axis and tick text is near-black on white, and the blue and mid-grey marks both stand clear of the page; the dotted grey target segment is deliberately light but remains visible.",
+    "data_ink": "Pass. The marks are the two step curves, four operating-point markers, four intervals with caps, and two dotted target segments; nothing is drawn as fill or gradient and no line is decorative.",
+    "decoration": "Pass. White plot background, no gridlines, no shaded regions, and the top and right spines are absent on both panels.",
+    "label_collision": "Pass. Ink stops 20 px inside the left and right canvas edges and 27 px above the bottom of a 1399x720 image, the five legend entries sit on one row that clears both axes, and the nearest pair of markers in the right panel sits 53 px apart horizontally with no label or data crossing another.",
+    "legibility": "Pass. Two panels read at a glance: detection curves (recall against false-alarm rate) on the left, and recall and specificity operating rates with Wilson intervals on a 0.5-1.0 rate axis on the right. Axes are labelled with the quantities they carry and every mark is named once in a single frameless legend above the panels.",
+    "table_form": "Pass. The detection curves cannot be a table, and the right panel is read as positions of four rates against two target levels, which a two-row table cannot show; the report also carries the same rates as a table. The caption describes both panels and the target values and does not merely repeat a title."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T06:34:54.233217+00:00",
+  "total": null
+}

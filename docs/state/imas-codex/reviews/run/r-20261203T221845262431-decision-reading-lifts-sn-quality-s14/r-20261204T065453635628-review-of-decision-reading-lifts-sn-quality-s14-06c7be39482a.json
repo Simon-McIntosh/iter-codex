@@ -1,0 +1,95 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:1144 read_adopted",
+    "iter_codex/standard_names/name_reading.py:1308 build_adopted_read",
+    "iter_codex/standard_names/name_reading.py:1411 read_live_names_adopted",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-adopted-reading.py:84",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4.py:189"
+  ],
+  "completed_at": "",
+  "dispatched_at": "2026-12-04T06:56:53Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-04T07:13:57.625088+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261203T221845262431-decision-reading-lifts-sn-quality-s14",
+      "section": "\u00a714"
+    },
+    "1": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-04T07:13:57.625088+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261203T221845262431-decision-reading-lifts-sn-quality-s14",
+      "section": "\u00a714"
+    },
+    "2": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-04T07:13:57.625088+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261203T221845262431-decision-reading-lifts-sn-quality-s14",
+      "section": "\u00a714"
+    }
+  },
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/name_reading.py",
+      "id": "feec7b790e0",
+      "line": 286,
+      "severity": "non-blocking",
+      "text": "Version(str(version)) raises packaging.version.InvalidVersion for a non-PEP440 rules version such as the \"unknown\" that rules_version() returns at :273, where the removed _version_tuple raised RulesVersionBehindAdopted; iter_codex/standard_names/dd_resolutions.py:1265 wraps the same call in try/except InvalidVersion, and no test covers the malformed-version path."
+    },
+    {
+      "file": "manifest.md",
+      "id": "fe143d07301",
+      "line": 32,
+      "severity": "non-blocking",
+      "text": "test_logs names logs/focused.log, which records the 5797ade1 arm (54 passed over two files), while it is the 90-passed head run at 06c7be39 that the checkpoint and tests line quote; that run's output went to node-local /tmp/r-14-repair-tests2.log and /tmp/r-14-check.log and no log under the run directory records the reviewed head."
+    },
+    {
+      "file": "manifest.md",
+      "id": "f0400f1fad6",
+      "line": 41,
+      "severity": "non-blocking",
+      "text": "negative_control_note cites logs/negative-control.txt for a shuffled-label control of \"mean area 0.4988 [0.4275, 0.5755]\", but that file reports mean_area=0.496748 with bootstrap_95=[0.4125, 0.5866]; both pass the declared 0.40-0.60 band, so the conclusion stands, but the quote does not come from the file it names."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read 5797ade80fb72ce8a39695e0e0ac703e43e6cb16..06c7be39482aa6ece349cd8718e6d9f1afaa06c4 commit by commit (one commit, four files, +15 -19): the right panel now plots report[spent][recall] and [specificity] so its grey square sits at specificity 0.923 as the table does instead of the matched arm's 0.904, the regenerated SVG moves the grey square off the blue circle, name_reading.py drops _version_tuple for packaging.version.Version, and the at-threshold test now asserts the break through adopted_threshold() instead of echoing its argument.",
+    "done_when": "The done-when's measure is the suite delta plus the evidence check; the reviewed manifest records base b997eead 9213 passed, 0 failed, EXIT=0 and head 5797ade1 9246 passed, 0 failed, EXIT=0 in logs/standard-names-base.log and logs/standard-names-gate-2-record.log, and at the reviewed head the evidence check printed {ok: true, recall 0.659, specificity 0.904} with EXIT=0 and a 90-passed focused run on the three modules importing name_reading; the head-arm logs themselves sit on node-local /tmp.",
+    "goal": "The reviewed node's goal is that name detection is measured on a sealed fresh holdout against an adjudicated two-reader reference; the gained commit changes no measured rate and is confined to the figure, a helper and a test, so it leaves the section's stated outcome (forward recall 60/91 = 0.659 at specificity 189/209 = 0.904, both below target) untouched and makes the figure agree with the report's operating-point table at docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py:1438.",
+    "manifest": "Read the run manifest at status complete with 15 commits; its checkpoint states the repair round and cites the 90-passed focused gate, the evidence check and a rendered-and-inspected figure, but its test_logs line (line 32) names logs/focused.log, which is the 5797ade1 arm (54 passed over two files) rather than the 90-passed head arm, and the shuffled-label control it quotes at 0.4988 does not match the file it cites (logs/negative-control.txt reads 0.496748).",
+    "write_paths": "The gained commit touches exactly four paths - decision-reading-lifts-sn-quality-s14.py, docs/figures/.../s14/detection.svg, iter_codex/standard_names/name_reading.py and tests/standard_names/test_name_reading.py - and all four are inside the declared write paths; the other declared paths were delivered before the review at 5797ade80fb72ce8a39695e0e0ac703e43e6cb16 and are not reopened here."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_name_reading.py:683 now passes exactly adopted_threshold() so a change from >= to > at name_reading.py:1186 would turn it red, but the figure's data-source fix has no automated assertion and reverting s14.py:1438-1444 would leave the suite green.",
+    "evidence": "the evidence check exited 0 at the reviewed head printing recall 0.6593406593406593 and specificity 0.9043062200956937, and the focused 90-passed run is recorded, though its output was written only to node-local /tmp and test_logs names the earlier 5797ade1 arm.",
+    "fit": "name_reading.py:38 imports packaging.version.Version as iter_codex/dd_accessor.py:18 and iter_codex/standard_names/grammar_query.py:17 already do, and no plan, ticket or version-label name is introduced.",
+    "goal_fidelity": "decision-reading-lifts-sn-quality-s14.py:1438-1444 now draws each reader's own operating point, so the figure reports section 1's specificity as 0.923 in agreement with the table at :1561 instead of the matched arm's 0.904.",
+    "reuse": "the commit removes the third dotted-version parser and calls packaging.version.Version at name_reading.py:286, extending the capability the package already owns rather than adding a new one; no added definition forks an existing owner.",
+    "scope_discipline": "all four paths in the commit (s14.py, its detection.svg, name_reading.py, test_name_reading.py) are inside the declared write paths and nothing else changed."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The reviewed node's goal is that name detection is measured on a sealed fresh holdout against an adjudicated two-reader reference; the gained commit changes no measured rate and is confined to the figure, a helper and a test, so it leaves the section's stated outcome (forward recall 60/91 = 0.659 at specificity 189/209 = 0.904, both below target) untouched and makes the figure agree with the report's operating-point table at docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py:1438.\nVERDICT done_when: The done-when's measure is the suite delta plus the evidence check; the reviewed manifest records base b997eead 9213 passed, 0 failed, EXIT=0 and head 5797ade1 9246 passed, 0 failed, EXIT=0 in logs/standard-names-base.log and logs/standard-names-gate-2-record.log, and at the reviewed head the evidence check printed {\"ok\": true, recall 0.659, specificity 0.904} with EXIT=0 and a 90-passed focused run on the three modules importing name_reading; the head-arm logs themselves sit on node-local /tmp.\nVERDICT write_paths: The gained commit touches exactly four paths - decision-reading-lifts-sn-quality-s14.py, docs/figures/.../s14/detection.svg, iter_codex/standard_names/name_reading.py and tests/standard_names/test_name_reading.py - and all four are inside the declared write paths; the other declared paths (settings.py, pyproject.toml, the fresh-holdout records, s5-rules-history.json) were delivered before the previously recorded review at 5797ade80fb72ce8a39695e0e0ac703e43e6cb16 and are not reopened here.\nVERDICT manifest: Read the run manifest at status complete with 15 commits; its checkpoint states the repair round and cites the 90-passed focused gate, the evidence check and a rendered-and-inspected figure, but its test_logs line (line 32) names logs/focused.log, which is the 5797ade1 arm (54 passed over two files) rather than the 90-passed head arm, and the shuffled-label control it quotes at 0.4988 does not match the file it cites (logs/negative-control.txt reads 0.496748).\nVERDICT diff: Read 5797ade80fb72ce8a39695e0e0ac703e43e6cb16..06c7be39482aa6ece349cd8718e6d9f1afaa06c4 commit by commit (one commit, four files, +15 -19): the right panel now plots report[\"spent\"][\"recall\"] and [\"specificity\"] so its grey square sits at specificity 0.923 as the table does instead of the matched arm's 0.904, the regenerated SVG moves the grey square off the blue circle, name_reading.py drops _version_tuple for packaging.version.Version, and the at-threshold test now asserts the break through adopted_threshold() instead of echoing its argument.\nCALL_SITES: iter_codex/standard_names/name_reading.py:1144 read_adopted, iter_codex/standard_names/name_reading.py:1308 build_adopted_read, iter_codex/standard_names/name_reading.py:1411 read_live_names_adopted, docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-adopted-reading.py:84, docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4.py:189\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: decision-reading-lifts-sn-quality-s14.py:1438-1444 now draws each reader's own operating point, so the figure reports \u00a71's specificity as 0.923 in agreement with the table at :1561 instead of the matched arm's 0.904.\nSCORE evidence: 19\nJUSTIFICATION evidence: the evidence check exited 0 at the reviewed head printing recall 0.6593406593406593 and specificity 0.9043062200956937, and the focused 90-passed run is recorded, though its output was written only to node-local /tmp and test_logs names the earlier 5797ade1 arm.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: all four paths in the commit (s14.py, its detection.svg, name_reading.py, test_name_reading.py) are inside the declared write paths and nothing else changed.\nSCORE durability: 14\nJUSTIFICATION durability: tests/standard_names/test_name_reading.py:683 now passes exactly adopted_threshold() so a change from >= to > at name_reading.py:1186 would turn it red, but the figure's data-source fix has no automated assertion and reverting s14.py:1438-1444 would leave the suite green.\nSCORE fit: 19\nJUSTIFICATION fit: name_reading.py:38 imports packaging.version.Version as iter_codex/dd_accessor.py:18 and iter_codex/standard_names/grammar_query.py:17 already do, and no plan, ticket or version-label name is introduced.\nSCORE reuse: 20\nJUSTIFICATION reuse: the commit removes the third dotted-version parser and calls packaging.version.Version at name_reading.py:286, extending the capability the package already owns rather than adding a new one; no added definition forks an existing owner.\nFINDING iter_codex/standard_names/name_reading.py:286 non-blocking: Version(str(version)) raises packaging.version.InvalidVersion for a non-PEP440 rules version such as the \"unknown\" that rules_version() returns at :273, where the removed _version_tuple raised RulesVersionBehindAdopted; iter_codex/standard_names/dd_resolutions.py:1265 wraps the same call in try/except InvalidVersion, and no test covers the malformed-version path.\nFINDING manifest.md:32 non-blocking: test_logs names logs/focused.log, which records the 5797ade1 arm (54 passed over two files), while it is the 90-passed head run at 06c7be39 that the checkpoint and tests line quote; that run's output went to node-local /tmp/r-14-repair-tests2.log and /tmp/r-14-check.log and no log under the run directory records the reviewed head.\nFINDING manifest.md:41 non-blocking: negative_control_note cites logs/negative-control.txt for a shuffled-label control of \"mean area 0.4988 [0.4275, 0.5755]\", but that file reports mean_area=0.496748 with bootstrap_95=[0.4125, 0.5866]; both pass the declared 0.40-0.60 band, so the conclusion stands, but the quote does not come from the file it names.\n",
+  "reasoning": "Reviewed the one commit gained since the previously recorded review at 5797ade80fb72ce8a39695e0e0ac703e43e6cb16 (record r-20261204T062756189705), which had scored reuse 5 and opened a blocking finding on the figure. The four files it touches are all inside the node's declared write paths. Measured the regenerated SVG against the right panel's own tick scale: the forward point sits at recall 0.659 / specificity 0.904 and the grey square at 0.648 / 0.923, so the panel now reports the table's operating point and the two markers no longer coincide. Verified the at-threshold test guards a real boundary (>= vs >) and that packaging is the repo's existing version parser. added_failure_count is 0: the reviewed run's base arm (b997eead) and head arm (5797ade1) both completed with 0 failures and EXIT=0, and the head change is documentation, a helper removal and a test edit.",
+  "review_run_id": "r-20261204T065453635628-review-of-decision-reading-lifts-sn-quality-s14-06c7be39482a",
+  "reviewed_base_sha": "b997eeadff503394c20825adda60c350bc881fa6",
+  "reviewed_diff_sha": "5797ade80fb72ce8a39695e0e0ac703e43e6cb16",
+  "reviewed_head_sha": "06c7be39482aa6ece349cd8718e6d9f1afaa06c4",
+  "reviewed_run_id": "r-20261203T221845262431-decision-reading-lifts-sn-quality-s14",
+  "reviewer_run_id": "r-20261204T065453635628-review-of-decision-reading-lifts-sn-quality-s14-06c7be39482a",
+  "scores": {
+    "durability": 14,
+    "evidence": 19,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T07:12:56.806759+00:00",
+  "total": 110
+}

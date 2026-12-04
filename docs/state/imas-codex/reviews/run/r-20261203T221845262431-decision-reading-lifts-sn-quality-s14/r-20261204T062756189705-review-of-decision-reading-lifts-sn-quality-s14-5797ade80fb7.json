@@ -1,0 +1,96 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 7,
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:1289 build_adopted_read",
+    "iter_codex/standard_names/name_reading.py:1405 read_live_names_adopted",
+    "iter_codex/standard_names/name_reading.py:1254 ask_adopted",
+    "iter_codex/standard_names/name_reading.py:299 adopted_threshold",
+    "iter_codex/settings.py:1403 get_sn_name_reading_threshold",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-adopted-reading.py:84",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4.py:189"
+  ],
+  "call_sites_emission": "CALL_SITES: iter_codex/standard_names/name_reading.py:1289 build_adopted_read, iter_codex/standard_names/name_reading.py:1405 read_live_names_adopted, iter_codex/standard_names/name_reading.py:1254 ask_adopted, iter_codex/standard_names/name_reading.py:299 adopted_threshold, iter_codex/settings.py:1403 get_sn_name_reading_threshold, docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-adopted-reading.py:84, docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4.py:189",
+  "completed_at": "2026-12-04T06:40:36.814Z",
+  "dimension_dispositions": {
+    "reuse": {
+      "kind": "folded",
+      "node": "repair-of-decision-reading-lifts-sn-quality-s14-5797ade80fb7",
+      "recorded_at": "2026-12-04T06:54:29.692402+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-04T06:28:42Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-decision-reading-lifts-sn-quality-s14-5797ade80fb7",
+      "recorded_at": "2026-12-04T06:54:29.435603+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py",
+      "line": 1438,
+      "severity": "blocking",
+      "summary": "The right panel's grey markers are drawn from \u00a71's matched-specificity arm (report[\"spent\"][\"matched_recall\"] at line 1438 and report[\"spent\"][\"matched_specificity\"] at line 1444), but the legend names them \"\u00a71 operating point\" (lines 1501 and 1504) and the caption says the panel shows each reader at \"those operating points\" (line 1591); \u00a71's own operating point is recall 0.648 and specificity 0.923 while the matched arm is 0.659 and 0.904, so the figure shows 0.904 under a label the report's own table uses for 0.923, and because the matched arm equals the forward reader at this head the grey square is plotted at the forward reader's height and the panel never shows \u00a71's own rate.",
+      "text": "The right panel plots \u00a71's matched-specificity arm under a legend and caption that name each reader's own operating point, so the figure reports specificity 0.904 where the adjacent table reports 0.923 for the same reader."
+    },
+    {
+      "file": "iter_codex/standard_names/name_reading.py",
+      "line": 275,
+      "severity": "non-blocking",
+      "summary": "_version_tuple reimplements dotted-version parsing with a regex, duplicating a repo-owned capability: packaging.version.Version is already imported by iter_codex/standard_names/grammar_query.py and export.py, and iter_codex/ids/graph_ops.py:954 carries another hand-rolled parser, so the change adds a third copy.",
+      "text": "_version_tuple duplicates packaging.version.Version, which is already used in this package."
+    },
+    {
+      "file": "tests/standard_names/test_name_reading.py",
+      "line": 693,
+      "severity": "non-blocking",
+      "summary": "assert read.probability == ADOPTED_THRESHOLD restates the argument passed two lines earlier, so it moves with the input and cannot fail if the production path regresses; the adjacent assertion on read.result is the real guard and this line should be dropped or replaced with an assertion about the recorded reading.",
+      "text": "The probability assertion at test_name_reading.py:693 is a pass-through that compares the test's own input to itself."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py",
+      "line": 584,
+      "severity": "non-blocking",
+      "summary": "The edit lies outside the node's declared write paths; it rewrites the archive check to compare a report against its own archived rules text and refuse a live version older than the report's, which is what keeps the historical fragment honest once rules reach 3.7, so the scope should be ratified rather than read as a stray write.",
+      "text": "name-reading-round-four.py is edited outside the declared write paths to keep the archive check honest about the live rules version."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "Verified that build_adopted_read is reached from read_live_names_adopted, that adopted_threshold reads get_sn_name_reading_threshold in settings.py rather than the ADOPTED_THRESHOLD constant, and that ask_adopted resolves the seat through get_model; ADOPTED_MODEL and ADOPTED_THRESHOLD are consumed only by tests.",
+    "diff": "Read the delivered diff b997eead..5797ade80 across the twelve changed paths: iter_codex/settings.py gains the sn-name-reading-whole-rule seat, its default, its env var, the perplexity/ prefix and get_sn_name_reading_threshold; pyproject.toml gains the matching section; name_reading.py gains rules-3.7 adoption constants, _version_tuple, RulesVersionBehindAdopted, refusal behind the adopted version, the adopted question, ask_adopted/build_adopted_read with checkpoint resume and read_live_names_adopted; tests/standard_names/test_name_reading.py and test_naming_rules_file.py add the threshold/question/ruling guards; and the evidence fragments add the fresh-holdout score, the second-reading adjudication, the report, the figure and the rules history.",
+    "done_when": "Every clause is met: rules 3.7 carries the three new rulings with counterexamples and conforming forms and the six constructed names appear in no label set; the combined reader is rejected by its own interval-crossing rule (0.002750 [-0.000553, +0.006325]) and adoption.adopted is false; the fresh holdout is a sealed 300-name packet with 25 repeated presentations, two readings and an adjudicated reference; the shuffled-label control returns 0.498751 inside the 0.40-0.60 band; and the suite arms read logs/standard-names-base.log (b997eead, 9213 passed, 0 failed, EXIT=0) and logs/standard-names-gate-2-record.log (5797ade80, 9246 passed, 0 failed, EXIT=0) for zero added failures.",
+    "goal": "The section goal is that name detection rises past the first final holdout; the reviewed head measures it on a sealed 300-name holdout and the two-reader reference gives forward recall 60/91 = 0.659 and specificity 189/209 = 0.904, below both targets and with a paired change of 0.000 [-0.044, +0.045] at matched specificity, so no rise is established and the report states that plainly rather than claiming one.",
+    "manifest": "Read the run manifest: status complete, 14 commits recorded, changed_paths listed, the landing paragraph reports 60/91 recall, 189/209 specificity, 0.000 [-0.044, +0.045] and shuffled 0.499, and the rubric answers are filled in; the baseline_suite and after_suite fields still hold prose plus log paths rather than the armed-only JSON this review's own contract asks for, but the underlying logs exist and both exit 0.",
+    "write_paths": "Ten of the twelve changed paths match the declared set; docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py is edited outside them to keep a historical check honest about the live rules version, justified by the zero-added-failure requirement and recorded as a finding for ratification."
+  },
+  "justifications": {
+    "durability": "The threshold-question pairing is guarded by tests/standard_names/test_name_reading.py::test_the_threshold_is_the_one_the_holdout_scored, which compares adopted_threshold() against the committed score record and the historical question sha256, so a production threshold or question drifting from the scored pair turns the suite red; rules 3.7 reaching every naming prompt is guarded by test_each_new_ruling_reaches_every_naming_prompt, and RulesVersionBehindAdopted has its own tests. Not higher because check() and the reshaped figure have no automated test (the negative controls are driver logs, not suite assertions), so reverting the figure repair would leave the suite green.",
+    "evidence": "The packet is sealed under sha256 fe827763... before any reading, two independent readings read it (245/300 agreement, kappa 0.534) and the 55 disagreements are adjudicated with per-row reasons, and check() recomputes recall, specificity, area, the negative-control status and the question digest from the sealed packet and exits non-zero on disagreement. Both negative controls fail as required rather than passing by accident: the planted 3.6 threshold bar exits 1, and the planted ledger-version check exits 1, while the shuffled-label control returns mean area 0.498751 [0.4275, 0.5755] inside the declared 0.40-0.60 band. Not 20 because the adjudication was performed by the coordinating session with no third measurement, which the report discloses as a limitation.",
+    "fit": "The threshold accessor get_sn_name_reading_threshold in iter_codex/settings.py follows the repo's existing seat pattern (MODEL_SECTIONS, _MODEL_DEFAULTS, _MODEL_ENV_VARS, _get_section) and the production reader reads it through adopted_threshold rather than hard-coding it, while ADOPTED_MODEL and ADOPTED_THRESHOLD remain test-only expectations; build_adopted_read reuses the ThreadPoolExecutor and JSONL checkpoint-resume shape of the existing reader.",
+    "goal_fidelity": "The section goal is that name detection rises past the first final holdout; the reviewed head measures it on a sealed 300-name holdout and the two-reader reference gives forward recall 60/91 = 0.659 and specificity 189/209 = 0.904, below both targets and with a paired change of 0.000 [-0.044, +0.045] at matched specificity, so no rise is established and the report at decision-reading-lifts-sn-quality-s14.html states that plainly rather than claiming one. One delivery artefact misstates a value (see the finding at decision-reading-lifts-sn-quality-s14.py:1438).",
+    "reuse": "_version_tuple at iter_codex/standard_names/name_reading.py:275 is a third implementation of dotted-version parsing alongside graph_ops.py:954 and the packaging.version.Version already imported by grammar_query.py and export.py, so the added definition duplicates a repo-owned capability.",
+    "scope_discipline": "Ten of the twelve changed paths are the declared ones; docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py is edited outside them to keep the archive check honest about the live rules version, which the zero-added-failure requirement makes necessary and should be ratified rather than read as a stray write."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The section goal is that name detection rises past the first final holdout; the reviewed head measures it on a sealed 300-name holdout and the two-reader reference gives forward recall 60/91 = 0.659 and specificity 189/209 = 0.904, below both targets and with a paired change of 0.000 [-0.044, +0.045] at matched specificity, so no rise is established and the report states that plainly rather than claiming one.\nVERDICT done_when: Every clause is met: rules 3.7 carries the three new rulings with counterexamples and conforming forms and the six constructed names appear in no label set; the combined reader is rejected by its own interval-crossing rule (0.002750 [-0.000553, +0.006325]) and adoption.adopted is false; the fresh holdout is a sealed 300-name packet with 25 repeated presentations, two readings and an adjudicated reference; the shuffled-label control returns 0.498751 inside the 0.40-0.60 band; and the suite arms read logs/standard-names-base.log (b997eead, 9213 passed, 0 failed, EXIT=0) and logs/standard-names-gate-2-record.log (5797ade80, 9246 passed, 0 failed, EXIT=0) for zero added failures.\nVERDICT write_paths: Ten of the twelve changed paths match the declared set; docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py is edited outside them to keep a historical check honest about the live rules version, justified by the zero-added-failure requirement and recorded as a finding for ratification.\nVERDICT manifest: Read the run manifest: status complete, 14 commits recorded, changed_paths listed, the landing paragraph reports 60/91 recall, 189/209 specificity, 0.000 [-0.044, +0.045] and shuffled 0.499, and the rubric answers are filled in; the baseline_suite and after_suite fields still hold prose plus log paths rather than the armed-only JSON this review's own contract asks for, but the underlying logs exist and both exit 0.\nVERDICT diff: Read the delivered diff b997eead..5797ade80 across the twelve changed paths: iter_codex/settings.py gains the sn-name-reading-whole-rule seat, its default, its env var, the perplexity/ prefix and get_sn_name_reading_threshold; pyproject.toml gains the matching section; name_reading.py gains rules-3.7 adoption constants, _version_tuple, RulesVersionBehindAdopted, refusal behind the adopted version, the adopted question, ask_adopted/build_adopted_read with checkpoint resume and read_live_names_adopted; tests/standard_names/test_name_reading.py and test_naming_rules_file.py add the threshold/question/ruling guards; and the evidence fragments add the fresh-holdout score, the second-reading adjudication, the report, the figure and the rules history.\nCALL_SITES: iter_codex/standard_names/name_reading.py:1289 build_adopted_read, iter_codex/standard_names/name_reading.py:1405 read_live_names_adopted, iter_codex/standard_names/name_reading.py:1254 ask_adopted, iter_codex/standard_names/name_reading.py:299 adopted_threshold, iter_codex/settings.py:1403 get_sn_name_reading_threshold, docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-adopted-reading.py:84, docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4.py:189\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: The section goal is that name detection rises past the first final holdout; the reviewed head measures it on a sealed 300-name holdout and the two-reader reference gives forward recall 60/91 = 0.659 and specificity 189/209 = 0.904, below both targets and with a paired change of 0.000 [-0.044, +0.045] at matched specificity, so no rise is established and the report at decision-reading-lifts-sn-quality-s14.html states that plainly rather than claiming one. One delivery artefact misstates a value (see the finding at decision-reading-lifts-sn-quality-s14.py:1438).\nSCORE evidence: 19\nJUSTIFICATION evidence: The packet is sealed under sha256 fe827763... before any reading, two independent readings read it (245/300 agreement, kappa 0.534) and the 55 disagreements are adjudicated with per-row reasons, and check() recomputes recall, specificity, area, the negative-control status and the question digest from the sealed packet and exits non-zero on disagreement. Both negative controls fail as required rather than passing by accident: the planted 3.6 threshold bar exits 1, and the planted ledger-version check exits 1, while the shuffled-label control returns mean area 0.498751 [0.4275, 0.5755] inside the declared 0.40-0.60 band. Not 20 because the adjudication was performed by the coordinating session with no third measurement, which the report discloses as a limitation.\nSCORE scope_discipline: 15\nJUSTIFICATION scope_discipline: Ten of the twelve changed paths are the declared ones; docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py is edited outside them to keep the archive check honest about the live rules version, which the zero-added-failure requirement makes necessary and should be ratified rather than read as a stray write.\nSCORE durability: 17\nJUSTIFICATION durability: The threshold-question pairing is guarded by tests/standard_names/test_name_reading.py::test_the_threshold_is_the_one_the_holdout_scored, which compares adopted_threshold() against the committed score record and the historical question sha256, so a production threshold or question drifting from the scored pair turns the suite red; rules 3.7 reaching every naming prompt is guarded by test_each_new_ruling_reaches_every_naming_prompt, and RulesVersionBehindAdopted has its own tests. Not higher because check() and the reshaped figure have no automated test (the negative controls are driver logs, not suite assertions), so reverting the figure repair would leave the suite green.\nSCORE fit: 18\nJUSTIFICATION fit: The threshold accessor get_sn_name_reading_threshold in iter_codex/settings.py follows the repo's existing seat pattern (MODEL_SECTIONS, _MODEL_DEFAULTS, _MODEL_ENV_VARS, _get_section) and the production reader reads it through adopted_threshold rather than hard-coding it, while ADOPTED_MODEL and ADOPTED_THRESHOLD remain test-only expectations; build_adopted_read reuses the ThreadPoolExecutor and JSONL checkpoint-resume shape of the existing reader.\nSCORE reuse: 5\nJUSTIFICATION reuse: _version_tuple at iter_codex/standard_names/name_reading.py:275 is a third implementation of dotted-version parsing alongside graph_ops.py:954 and the packaging.version.Version already imported by grammar_query.py and export.py, so the added definition duplicates a repo-owned capability.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py:1438 blocking: The right panel plots \u00a71's matched-specificity arm under a legend and caption that name each reader's own operating point, so the figure reports specificity 0.904 where the adjacent table reports 0.923 for the same reader.\nFINDING iter_codex/standard_names/name_reading.py:275 non-blocking: _version_tuple duplicates packaging.version.Version, which is already used in this package.\nFINDING tests/standard_names/test_name_reading.py:693 non-blocking: The probability assertion at test_name_reading.py:693 is a pass-through that compares the test's own input to itself.\nFINDING docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py:584 non-blocking: name-reading-round-four.py is edited outside the declared write paths to keep the archive check honest about the live rules version.\n",
+  "review_run_id": "r-20261204T062756189705-review-of-decision-reading-lifts-sn-quality-s14-5797ade80fb7",
+  "reviewed_base_sha": "b997eeadff503394c20825adda60c350bc881fa6",
+  "reviewed_head_sha": "5797ade80fb72ce8a39695e0e0ac703e43e6cb16",
+  "reviewed_run_id": "r-20261203T221845262431-decision-reading-lifts-sn-quality-s14",
+  "reviewer_run_id": "r-20261204T062756189705-review-of-decision-reading-lifts-sn-quality-s14-5797ade80fb7",
+  "scores": {
+    "durability": 17,
+    "evidence": 19,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 5,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T09:55:45.350596+00:00",
+  "total": 91
+}
