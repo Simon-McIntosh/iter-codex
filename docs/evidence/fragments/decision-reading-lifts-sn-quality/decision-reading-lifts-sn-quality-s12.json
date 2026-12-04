@@ -1,0 +1,4724 @@
+{
+  "node": "decision-reading-lifts-sn-quality-s12",
+  "plan": "decision-reading-lifts-sn-quality",
+  "status": "complete",
+  "labelled_set": {
+    "source": "final name holdout adjudicated reference labels",
+    "path": "docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/reference-labels.json",
+    "sha256": "2a6506bb90fa4a0de6574ea241548f0c0d96ccbfff49796a8ac1476f0acf8bca",
+    "packet": "docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/holdout-packet.json",
+    "packet_sha256": "e1aa8734906198a52d0b3461353dcd370bcdb97874fe613468deef13b08b06e3",
+    "n": 300,
+    "breaks": 87,
+    "conforms": 213,
+    "agreement": {
+      "agree": 272,
+      "of": 300,
+      "cohens_kappa": 0.76,
+      "coordinator_breaks": 75,
+      "second_breaks": 83,
+      "repeat_stability": {
+        "coordinator": "25/25",
+        "second": "25/25"
+      }
+    },
+    "readers": [
+      "coordinating session 8e101d1f (coordinator-reading.json)",
+      "final-holdout-second-reading worker (second-reading.json)"
+    ]
+  },
+  "arms": {
+    "cascade-name-review": {
+      "seat_model": "typesafe/jev-1.14",
+      "accept_threshold": 0.32447569396775017,
+      "deployed_operating_point": {
+        "recall": {
+          "count": 3,
+          "total": 87,
+          "rate": 0.034482758620689655,
+          "wilson_95": [
+            0.011795820527505982,
+            0.09654082386874402
+          ]
+        },
+        "specificity": {
+          "count": 198,
+          "total": 213,
+          "rate": 0.9295774647887324,
+          "wilson_95": [
+            0.8870727291215519,
+            0.9568618256229928
+          ]
+        },
+        "false_alarm": {
+          "count": 15,
+          "total": 213,
+          "rate": 0.07042253521126761,
+          "wilson_95": [
+            0.04313817437700724,
+            0.1129272708784482
+          ]
+        }
+      },
+      "spend_usd": 0.05300492400000001,
+      "refusals": 0,
+      "source_context": {
+        "pipeline": "the name-review worker's own item: the campaign_pricing cohort query and _enrich_name_review_items",
+        "fields_observed": {
+          "source_bindings": 300,
+          "dd_source_docs": 249,
+          "dd_parent_contexts": 249,
+          "sibling_fields": 0,
+          "hybrid_neighbours": 249,
+          "related_neighbours": 247,
+          "clusters": 131,
+          "cocos_label": 5,
+          "ancestor_context": 249,
+          "version_history": 249
+        },
+        "items": 300,
+        "unpinned_bindings_given_the_configured_version": 0
+      },
+      "other_seats": {
+        "typesafe/jev-1.13": {
+          "spend_usd": 0.05300492400000001,
+          "deployed_operating_point": {
+            "recall": {
+              "count": 4,
+              "total": 87,
+              "rate": 0.04597701149425287,
+              "wilson_95": [
+                0.018022688467086913,
+                0.11233033507987297
+              ]
+            },
+            "specificity": {
+              "count": 188,
+              "total": 213,
+              "rate": 0.8826291079812206,
+              "wilson_95": [
+                0.8324779915709626,
+                0.9192232785020471
+              ]
+            },
+            "false_alarm": {
+              "count": 25,
+              "total": 213,
+              "rate": 0.11737089201877934,
+              "wilson_95": [
+                0.08077672149795292,
+                0.16752200842903742
+              ]
+            }
+          }
+        }
+      }
+    },
+    "measured-reader-whole-rule": {
+      "seat_model": "perplexity/pplx-decider-v1.2",
+      "threshold": 0.21402409799709335,
+      "operating_point_on_holdout": {
+        "recall": {
+          "count": 62,
+          "total": 87,
+          "rate": 0.7126436781609196,
+          "wilson_95": [
+            0.6101602906798939,
+            0.7971427236082388
+          ]
+        },
+        "specificity": {
+          "count": 201,
+          "total": 213,
+          "rate": 0.9436619718309859,
+          "wilson_95": [
+            0.9041225653109262,
+            0.9674819748350789
+          ]
+        },
+        "false_alarm": {
+          "count": 12,
+          "total": 213,
+          "rate": 0.056338028169014086,
+          "wilson_95": [
+            0.03251802516492105,
+            0.09587743468907389
+          ]
+        }
+      },
+      "spend_usd": 0.0,
+      "refusals": 0,
+      "spend_note": "the probabilities are \u00a71's committed record; no call made here"
+    }
+  },
+  "negative_control": {
+    "population": {
+      "path": "docs/evidence/fragments/sn-review-through-jev/srtj-jev-vs-panel-operating-point.json",
+      "sha256": "ab43f7edc63b134bc0c33a178547dfd29f0a4d834bc3cc9729674a126d822478",
+      "axis": "name",
+      "split": "validation",
+      "n": 259
+    },
+    "cascade_accept_threshold": 0.32447569396775017,
+    "reproduced": {
+      "refine_recall": {
+        "count": 98,
+        "total": 156,
+        "rate": 0.6282051282051282,
+        "wilson_95": [
+          0.5501392665910924,
+          0.7001086997070064
+        ]
+      },
+      "false_refine_rate": {
+        "count": 21,
+        "total": 103,
+        "rate": 0.20388349514563106,
+        "wilson_95": [
+          0.13739825352165658,
+          0.29166233144870785
+        ]
+      }
+    },
+    "expected": {
+      "refine_recall": [
+        98,
+        156
+      ],
+      "false_refine_rate": [
+        21,
+        103
+      ]
+    },
+    "matches": true
+  },
+  "comparison": {
+    "primary": {
+      "unit": "names; each rotation fixes the arm threshold on one fold and tests the other two; the three rotations are pooled",
+      "reader_threshold": 0.21402409799709335,
+      "rotations": [
+        {
+          "calibration_seed": 20261206,
+          "calibration_n": 90,
+          "test_n": 210,
+          "arm_matched_threshold": 1.0000000000000002,
+          "reader": {
+            "recall": {
+              "count": 46,
+              "total": 64,
+              "rate": 0.71875,
+              "wilson_95": [
+                0.5986606971779259,
+                0.8140662766627217
+              ]
+            },
+            "specificity": {
+              "count": 138,
+              "total": 146,
+              "rate": 0.9452054794520548,
+              "wilson_95": [
+                0.8956073281741972,
+                0.971976323394244
+              ]
+            },
+            "false_alarm": {
+              "count": 8,
+              "total": 146,
+              "rate": 0.0547945205479452,
+              "wilson_95": [
+                0.028023676605756095,
+                0.10439267182580288
+              ]
+            }
+          },
+          "arm": {
+            "recall": {
+              "count": 0,
+              "total": 64,
+              "rate": 0.0,
+              "wilson_95": [
+                0.0,
+                0.05662405979280536
+              ]
+            },
+            "specificity": {
+              "count": 146,
+              "total": 146,
+              "rate": 1.0,
+              "wilson_95": [
+                0.9743631779153262,
+                1.0
+              ]
+            },
+            "false_alarm": {
+              "count": 0,
+              "total": 146,
+              "rate": 0.0,
+              "wilson_95": [
+                0.0,
+                0.02563682208467391
+              ]
+            }
+          },
+          "recall_difference": 0.71875
+        },
+        {
+          "calibration_seed": 20261207,
+          "calibration_n": 95,
+          "test_n": 205,
+          "arm_matched_threshold": 1.0000000000000002,
+          "reader": {
+            "recall": {
+              "count": 41,
+              "total": 56,
+              "rate": 0.7321428571428571,
+              "wilson_95": [
+                0.6040544407084484,
+                0.8304269458149828
+              ]
+            },
+            "specificity": {
+              "count": 140,
+              "total": 149,
+              "rate": 0.9395973154362416,
+              "wilson_95": [
+                0.8891975134869227,
+                0.9678997754998474
+              ]
+            },
+            "false_alarm": {
+              "count": 9,
+              "total": 149,
+              "rate": 0.06040268456375839,
+              "wilson_95": [
+                0.032100224500152576,
+                0.11080248651307731
+              ]
+            }
+          },
+          "arm": {
+            "recall": {
+              "count": 0,
+              "total": 56,
+              "rate": 0.0,
+              "wilson_95": [
+                6.938893903907228e-18,
+                0.06419393671876344
+              ]
+            },
+            "specificity": {
+              "count": 149,
+              "total": 149,
+              "rate": 1.0,
+              "wilson_95": [
+                0.9748663821299904,
+                0.9999999999999999
+              ]
+            },
+            "false_alarm": {
+              "count": 0,
+              "total": 149,
+              "rate": 0.0,
+              "wilson_95": [
+                0.0,
+                0.02513361787000955
+              ]
+            }
+          },
+          "recall_difference": 0.7321428571428571
+        },
+        {
+          "calibration_seed": 20261208,
+          "calibration_n": 115,
+          "test_n": 185,
+          "arm_matched_threshold": 0.6945554756332122,
+          "reader": {
+            "recall": {
+              "count": 37,
+              "total": 54,
+              "rate": 0.6851851851851852,
+              "wilson_95": [
+                0.5525655517520489,
+                0.7932071933994709
+              ]
+            },
+            "specificity": {
+              "count": 124,
+              "total": 131,
+              "rate": 0.9465648854961832,
+              "wilson_95": [
+                0.8938077957979604,
+                0.9738778627766858
+              ]
+            },
+            "false_alarm": {
+              "count": 7,
+              "total": 131,
+              "rate": 0.05343511450381679,
+              "wilson_95": [
+                0.02612213722331428,
+                0.10619220420203968
+              ]
+            }
+          },
+          "arm": {
+            "recall": {
+              "count": 0,
+              "total": 54,
+              "rate": 0.0,
+              "wilson_95": [
+                0.0,
+                0.06641358809089641
+              ]
+            },
+            "specificity": {
+              "count": 123,
+              "total": 131,
+              "rate": 0.9389312977099237,
+              "wilson_95": [
+                0.8841196490252834,
+                0.9687337760694541
+              ]
+            },
+            "false_alarm": {
+              "count": 8,
+              "total": 131,
+              "rate": 0.061068702290076333,
+              "wilson_95": [
+                0.03126622393054585,
+                0.11588035097471658
+              ]
+            }
+          },
+          "recall_difference": 0.6851851851851852
+        }
+      ],
+      "pooled": {
+        "reader": {
+          "recall": {
+            "count": 124,
+            "total": 174,
+            "rate": 0.7126436781609196,
+            "wilson_95": [
+              0.6413833990139094,
+              0.774717551184713
+            ]
+          },
+          "specificity": {
+            "count": 402,
+            "total": 426,
+            "rate": 0.9436619718309859,
+            "wilson_95": [
+              0.917542002659239,
+              0.9618519977172589
+            ]
+          },
+          "false_alarm": {
+            "count": 24,
+            "total": 426,
+            "rate": 0.056338028169014086,
+            "wilson_95": [
+              0.038148002282740984,
+              0.08245799734076088
+            ]
+          }
+        },
+        "arm": {
+          "recall": {
+            "count": 0,
+            "total": 174,
+            "rate": 0.0,
+            "wilson_95": [
+              0.0,
+              0.021600468451887917
+            ]
+          },
+          "specificity": {
+            "count": 418,
+            "total": 426,
+            "rate": 0.9812206572769953,
+            "wilson_95": [
+              0.9633858778581736,
+              0.99045417546025
+            ]
+          },
+          "false_alarm": {
+            "count": 8,
+            "total": 426,
+            "rate": 0.018779342723004695,
+            "wilson_95": [
+              0.009545824539749873,
+              0.036614122141826216
+            ]
+          }
+        },
+        "recall_difference": {
+          "point": 0.7126436781609196,
+          "interval_95": [
+            0.6441691795778309,
+            0.7771746170308628
+          ],
+          "n_resamples": 10000,
+          "seed": 20261208
+        }
+      }
+    },
+    "semantic_dimension": {
+      "unit": "names; each rotation fixes the arm threshold on one fold and tests the other two; the three rotations are pooled",
+      "reader_threshold": 0.21402409799709335,
+      "rotations": [
+        {
+          "calibration_seed": 20261206,
+          "calibration_n": 90,
+          "test_n": 210,
+          "arm_matched_threshold": 0.25,
+          "reader": {
+            "recall": {
+              "count": 46,
+              "total": 64,
+              "rate": 0.71875,
+              "wilson_95": [
+                0.5986606971779259,
+                0.8140662766627217
+              ]
+            },
+            "specificity": {
+              "count": 138,
+              "total": 146,
+              "rate": 0.9452054794520548,
+              "wilson_95": [
+                0.8956073281741972,
+                0.971976323394244
+              ]
+            },
+            "false_alarm": {
+              "count": 8,
+              "total": 146,
+              "rate": 0.0547945205479452,
+              "wilson_95": [
+                0.028023676605756095,
+                0.10439267182580288
+              ]
+            }
+          },
+          "arm": {
+            "recall": {
+              "count": 7,
+              "total": 64,
+              "rate": 0.109375,
+              "wilson_95": [
+                0.05400113344416796,
+                0.20898641326896122
+              ]
+            },
+            "specificity": {
+              "count": 129,
+              "total": 146,
+              "rate": 0.8835616438356164,
+              "wilson_95": [
+                0.8214385534626878,
+                0.9260181309655076
+              ]
+            },
+            "false_alarm": {
+              "count": 17,
+              "total": 146,
+              "rate": 0.11643835616438356,
+              "wilson_95": [
+                0.07398186903449243,
+                0.1785614465373122
+              ]
+            }
+          },
+          "recall_difference": 0.609375
+        },
+        {
+          "calibration_seed": 20261207,
+          "calibration_n": 95,
+          "test_n": 205,
+          "arm_matched_threshold": 1.0000000000000002,
+          "reader": {
+            "recall": {
+              "count": 41,
+              "total": 56,
+              "rate": 0.7321428571428571,
+              "wilson_95": [
+                0.6040544407084484,
+                0.8304269458149828
+              ]
+            },
+            "specificity": {
+              "count": 140,
+              "total": 149,
+              "rate": 0.9395973154362416,
+              "wilson_95": [
+                0.8891975134869227,
+                0.9678997754998474
+              ]
+            },
+            "false_alarm": {
+              "count": 9,
+              "total": 149,
+              "rate": 0.06040268456375839,
+              "wilson_95": [
+                0.032100224500152576,
+                0.11080248651307731
+              ]
+            }
+          },
+          "arm": {
+            "recall": {
+              "count": 0,
+              "total": 56,
+              "rate": 0.0,
+              "wilson_95": [
+                6.938893903907228e-18,
+                0.06419393671876344
+              ]
+            },
+            "specificity": {
+              "count": 149,
+              "total": 149,
+              "rate": 1.0,
+              "wilson_95": [
+                0.9748663821299904,
+                0.9999999999999999
+              ]
+            },
+            "false_alarm": {
+              "count": 0,
+              "total": 149,
+              "rate": 0.0,
+              "wilson_95": [
+                0.0,
+                0.02513361787000955
+              ]
+            }
+          },
+          "recall_difference": 0.7321428571428571
+        },
+        {
+          "calibration_seed": 20261208,
+          "calibration_n": 115,
+          "test_n": 185,
+          "arm_matched_threshold": 0.32999999999999996,
+          "reader": {
+            "recall": {
+              "count": 37,
+              "total": 54,
+              "rate": 0.6851851851851852,
+              "wilson_95": [
+                0.5525655517520489,
+                0.7932071933994709
+              ]
+            },
+            "specificity": {
+              "count": 124,
+              "total": 131,
+              "rate": 0.9465648854961832,
+              "wilson_95": [
+                0.8938077957979604,
+                0.9738778627766858
+              ]
+            },
+            "false_alarm": {
+              "count": 7,
+              "total": 131,
+              "rate": 0.05343511450381679,
+              "wilson_95": [
+                0.02612213722331428,
+                0.10619220420203968
+              ]
+            }
+          },
+          "arm": {
+            "recall": {
+              "count": 4,
+              "total": 54,
+              "rate": 0.07407407407407407,
+              "wilson_95": [
+                0.02918152776550481,
+                0.1755411583859995
+              ]
+            },
+            "specificity": {
+              "count": 122,
+              "total": 131,
+              "rate": 0.9312977099236641,
+              "wilson_95": [
+                0.8745837372655907,
+                0.9634374543492383
+              ]
+            },
+            "false_alarm": {
+              "count": 9,
+              "total": 131,
+              "rate": 0.06870229007633588,
+              "wilson_95": [
+                0.03656254565076168,
+                0.1254162627344092
+              ]
+            }
+          },
+          "recall_difference": 0.6111111111111112
+        }
+      ],
+      "pooled": {
+        "reader": {
+          "recall": {
+            "count": 124,
+            "total": 174,
+            "rate": 0.7126436781609196,
+            "wilson_95": [
+              0.6413833990139094,
+              0.774717551184713
+            ]
+          },
+          "specificity": {
+            "count": 402,
+            "total": 426,
+            "rate": 0.9436619718309859,
+            "wilson_95": [
+              0.917542002659239,
+              0.9618519977172589
+            ]
+          },
+          "false_alarm": {
+            "count": 24,
+            "total": 426,
+            "rate": 0.056338028169014086,
+            "wilson_95": [
+              0.038148002282740984,
+              0.08245799734076088
+            ]
+          }
+        },
+        "arm": {
+          "recall": {
+            "count": 11,
+            "total": 174,
+            "rate": 0.06321839080459771,
+            "wilson_95": [
+              0.03566345115402997,
+              0.1096427051947457
+            ]
+          },
+          "specificity": {
+            "count": 400,
+            "total": 426,
+            "rate": 0.9389671361502347,
+            "wilson_95": [
+              0.9120757576784072,
+              0.9580124860803502
+            ]
+          },
+          "false_alarm": {
+            "count": 26,
+            "total": 426,
+            "rate": 0.06103286384976526,
+            "wilson_95": [
+              0.041987513919649805,
+              0.08792424232159277
+            ]
+          }
+        },
+        "recall_difference": {
+          "point": 0.6494252873563219,
+          "interval_95": [
+            0.5647058823529412,
+            0.7288161119052481
+          ],
+          "n_resamples": 10000,
+          "seed": 20261208
+        }
+      }
+    },
+    "at_shipped_cutoffs": {
+      "unit": "names, both arms at their own shipped thresholds; no threshold fitted",
+      "reader": {
+        "recall": {
+          "count": 62,
+          "total": 87,
+          "rate": 0.7126436781609196,
+          "wilson_95": [
+            0.6101602906798939,
+            0.7971427236082388
+          ]
+        },
+        "specificity": {
+          "count": 201,
+          "total": 213,
+          "rate": 0.9436619718309859,
+          "wilson_95": [
+            0.9041225653109262,
+            0.9674819748350789
+          ]
+        },
+        "false_alarm": {
+          "count": 12,
+          "total": 213,
+          "rate": 0.056338028169014086,
+          "wilson_95": [
+            0.03251802516492105,
+            0.09587743468907389
+          ]
+        }
+      },
+      "cascade": {
+        "recall": {
+          "count": 3,
+          "total": 87,
+          "rate": 0.034482758620689655,
+          "wilson_95": [
+            0.011795820527505982,
+            0.09654082386874402
+          ]
+        },
+        "specificity": {
+          "count": 198,
+          "total": 213,
+          "rate": 0.9295774647887324,
+          "wilson_95": [
+            0.8870727291215519,
+            0.9568618256229928
+          ]
+        },
+        "false_alarm": {
+          "count": 15,
+          "total": 213,
+          "rate": 0.07042253521126761,
+          "wilson_95": [
+            0.04313817437700724,
+            0.1129272708784482
+          ]
+        }
+      },
+      "recall_difference": {
+        "point": 0.67816091954023,
+        "interval_95": [
+          0.5714285714285714,
+          0.7790697674418604
+        ],
+        "n_resamples": 10000,
+        "seed": 20261208
+      }
+    },
+    "area": {
+      "status": "complete",
+      "population_size": 300,
+      "seeds": [
+        20261206,
+        20261207,
+        20261208
+      ],
+      "question": {
+        "kind": "one-whole-rule-name-question",
+        "asked": false,
+        "quoted_scored_names": [],
+        "quoted_scored_texts": []
+      },
+      "labels": {
+        "provenance": "final name holdout adjudicated reference labels: two blind readers agreed on 272/300 (kappa 0.760), 28 disagreements adjudicated by the coordinating session at rules 3.6 before any reader verdict",
+        "positives": 87,
+        "negatives": 213
+      },
+      "negative_control": {
+        "refused": true,
+        "reason": "label provenance names arm 'cascade-name-review' under test",
+        "provenance": "planted shuffle produced by arm cascade-name-review",
+        "named_arm": "cascade-name-review"
+      },
+      "bootstrap_seed": 20261208,
+      "replicates": 10000,
+      "pair_replicates": 10000,
+      "level": 0.95,
+      "arms": {
+        "cascade-name-review": {
+          "arm": "cascade-name-review",
+          "scored": 300,
+          "refusals": {
+            "count": 0,
+            "names": []
+          },
+          "area": {
+            "value": 0.37364416383357624,
+            "bootstrap_95": [
+              0.30533847940203135,
+              0.4432914528256509
+            ],
+            "replicates": 10000,
+            "level": 0.95,
+            "seed": 20261208
+          },
+          "rotations": [
+            {
+              "calibration_seed": 20261206,
+              "test_seeds": [
+                20261207,
+                20261208
+              ],
+              "threshold": 1.0000000000000002,
+              "calibration": {
+                "recall": {
+                  "count": 0,
+                  "total": 23,
+                  "rate": 0.0,
+                  "wilson_95": [
+                    0.0,
+                    0.1431166184504269
+                  ]
+                },
+                "specificity": {
+                  "count": 67,
+                  "total": 67,
+                  "rate": 1.0,
+                  "wilson_95": [
+                    0.9457738606086981,
+                    0.9999999999999998
+                  ]
+                },
+                "false_alarm": {
+                  "count": 0,
+                  "total": 67,
+                  "rate": 0.0,
+                  "wilson_95": [
+                    0.0,
+                    0.05422613939130181
+                  ]
+                }
+              },
+              "held_out": {
+                "recall": {
+                  "count": 0,
+                  "total": 64,
+                  "rate": 0.0,
+                  "wilson_95": [
+                    0.0,
+                    0.05662405979280536
+                  ]
+                },
+                "specificity": {
+                  "count": 146,
+                  "total": 146,
+                  "rate": 1.0,
+                  "wilson_95": [
+                    0.9743631779153262,
+                    1.0
+                  ]
+                },
+                "false_alarm": {
+                  "count": 0,
+                  "total": 146,
+                  "rate": 0.0,
+                  "wilson_95": [
+                    0.0,
+                    0.02563682208467391
+                  ]
+                }
+              }
+            },
+            {
+              "calibration_seed": 20261207,
+              "test_seeds": [
+                20261206,
+                20261208
+              ],
+              "threshold": 1.0000000000000002,
+              "calibration": {
+                "recall": {
+                  "count": 0,
+                  "total": 31,
+                  "rate": 0.0,
+                  "wilson_95": [
+                    0.0,
+                    0.110255395460436
+                  ]
+                },
+                "specificity": {
+                  "count": 64,
+                  "total": 64,
+                  "rate": 1.0,
+                  "wilson_95": [
+                    0.9433759402071946,
+                    1.0
+                  ]
+                },
+                "false_alarm": {
+                  "count": 0,
+                  "total": 64,
+                  "rate": 0.0,
+                  "wilson_95": [
+                    0.0,
+                    0.05662405979280536
+                  ]
+                }
+              },
+              "held_out": {
+                "recall": {
+                  "count": 0,
+                  "total": 56,
+                  "rate": 0.0,
+                  "wilson_95": [
+                    6.938893903907228e-18,
+                    0.06419393671876344
+                  ]
+                },
+                "specificity": {
+                  "count": 149,
+                  "total": 149,
+                  "rate": 1.0,
+                  "wilson_95": [
+                    0.9748663821299904,
+                    0.9999999999999999
+                  ]
+                },
+                "false_alarm": {
+                  "count": 0,
+                  "total": 149,
+                  "rate": 0.0,
+                  "wilson_95": [
+                    0.0,
+                    0.02513361787000955
+                  ]
+                }
+              }
+            },
+            {
+              "calibration_seed": 20261208,
+              "test_seeds": [
+                20261206,
+                20261207
+              ],
+              "threshold": 0.676882233815943,
+              "calibration": {
+                "recall": {
+                  "count": 3,
+                  "total": 33,
+                  "rate": 0.09090909090909091,
+                  "wilson_95": [
+                    0.03140394152458163,
+                    0.23572605646469735
+                  ]
+                },
+                "specificity": {
+                  "count": 76,
+                  "total": 82,
+                  "rate": 0.926829268292683,
+                  "wilson_95": [
+                    0.8494215619114517,
+                    0.966035222743341
+                  ]
+                },
+                "false_alarm": {
+                  "count": 6,
+                  "total": 82,
+                  "rate": 0.07317073170731707,
+                  "wilson_95": [
+                    0.033964777256659175,
+                    0.15057843808854843
+                  ]
+                }
+              },
+              "held_out": {
+                "recall": {
+                  "count": 0,
+                  "total": 54,
+                  "rate": 0.0,
+                  "wilson_95": [
+                    0.0,
+                    0.06641358809089641
+                  ]
+                },
+                "specificity": {
+                  "count": 122,
+                  "total": 131,
+                  "rate": 0.9312977099236641,
+                  "wilson_95": [
+                    0.8745837372655907,
+                    0.9634374543492383
+                  ]
+                },
+                "false_alarm": {
+                  "count": 9,
+                  "total": 131,
+                  "rate": 0.06870229007633588,
+                  "wilson_95": [
+                    0.03656254565076168,
+                    0.1254162627344092
+                  ]
+                }
+              }
+            }
+          ],
+          "pooled": {
+            "threshold": 0.676882233815943,
+            "rates": {
+              "recall": {
+                "count": 3,
+                "total": 87,
+                "rate": 0.034482758620689655,
+                "wilson_95": [
+                  0.011795820527505982,
+                  0.09654082386874402
+                ]
+              },
+              "specificity": {
+                "count": 198,
+                "total": 213,
+                "rate": 0.9295774647887324,
+                "wilson_95": [
+                  0.8870727291215519,
+                  0.9568618256229928
+                ]
+              },
+              "false_alarm": {
+                "count": 15,
+                "total": 213,
+                "rate": 0.07042253521126761,
+                "wilson_95": [
+                  0.04313817437700724,
+                  0.1129272708784482
+                ]
+              }
+            }
+          },
+          "spend_usd": 0.05300492400000001
+        },
+        "measured-reader-whole-rule": {
+          "arm": "measured-reader-whole-rule",
+          "scored": 300,
+          "refusals": {
+            "count": 0,
+            "names": []
+          },
+          "area": {
+            "value": 0.9308725918730776,
+            "bootstrap_95": [
+              0.8982892859083988,
+              0.9587416499277233
+            ],
+            "replicates": 10000,
+            "level": 0.95,
+            "seed": 20261208
+          },
+          "rotations": [
+            {
+              "calibration_seed": 20261206,
+              "test_seeds": [
+                20261207,
+                20261208
+              ],
+              "threshold": 0.16025685578116755,
+              "calibration": {
+                "recall": {
+                  "count": 17,
+                  "total": 23,
+                  "rate": 0.7391304347826086,
+                  "wilson_95": [
+                    0.5352999516257462,
+                    0.8745138395501364
+                  ]
+                },
+                "specificity": {
+                  "count": 61,
+                  "total": 67,
+                  "rate": 0.9104477611940298,
+                  "wilson_95": [
+                    0.8180724780033378,
+                    0.9583090493620113
+                  ]
+                },
+                "false_alarm": {
+                  "count": 6,
+                  "total": 67,
+                  "rate": 0.08955223880597014,
+                  "wilson_95": [
+                    0.041690950637988625,
+                    0.18192752199666207
+                  ]
+                }
+              },
+              "held_out": {
+                "recall": {
+                  "count": 48,
+                  "total": 64,
+                  "rate": 0.75,
+                  "wilson_95": [
+                    0.631837235413303,
+                    0.8398507346902941
+                  ]
+                },
+                "specificity": {
+                  "count": 134,
+                  "total": 146,
+                  "rate": 0.9178082191780822,
+                  "wilson_95": [
+                    0.8618346176099935,
+                    0.9523592707850052
+                  ]
+                },
+                "false_alarm": {
+                  "count": 12,
+                  "total": 146,
+                  "rate": 0.0821917808219178,
+                  "wilson_95": [
+                    0.047640729214994924,
+                    0.13816538239000656
+                  ]
+                }
+              }
+            },
+            {
+              "calibration_seed": 20261207,
+              "test_seeds": [
+                20261206,
+                20261208
+              ],
+              "threshold": 0.1397486697524166,
+              "calibration": {
+                "recall": {
+                  "count": 26,
+                  "total": 31,
+                  "rate": 0.8387096774193549,
+                  "wilson_95": [
+                    0.6736564604120674,
+                    0.9290737555663471
+                  ]
+                },
+                "specificity": {
+                  "count": 58,
+                  "total": 64,
+                  "rate": 0.90625,
+                  "wilson_95": [
+                    0.810171204003544,
+                    0.9563217474148016
+                  ]
+                },
+                "false_alarm": {
+                  "count": 6,
+                  "total": 64,
+                  "rate": 0.09375,
+                  "wilson_95": [
+                    0.04367825258519835,
+                    0.18982879599645602
+                  ]
+                }
+              },
+              "held_out": {
+                "recall": {
+                  "count": 44,
+                  "total": 56,
+                  "rate": 0.7857142857142857,
+                  "wilson_95": [
+                    0.6618053643659488,
+                    0.8729409575090435
+                  ]
+                },
+                "specificity": {
+                  "count": 135,
+                  "total": 149,
+                  "rate": 0.9060402684563759,
+                  "wilson_95": [
+                    0.8484661894552181,
+                    0.9432038255630963
+                  ]
+                },
+                "false_alarm": {
+                  "count": 14,
+                  "total": 149,
+                  "rate": 0.09395973154362416,
+                  "wilson_95": [
+                    0.0567961744369037,
+                    0.15153381054478193
+                  ]
+                }
+              }
+            },
+            {
+              "calibration_seed": 20261208,
+              "test_seeds": [
+                20261206,
+                20261207
+              ],
+              "threshold": 0.14122288157997773,
+              "calibration": {
+                "recall": {
+                  "count": 27,
+                  "total": 33,
+                  "rate": 0.8181818181818182,
+                  "wilson_95": [
+                    0.6561176836533009,
+                    0.9138923179105933
+                  ]
+                },
+                "specificity": {
+                  "count": 75,
+                  "total": 82,
+                  "rate": 0.9146341463414634,
+                  "wilson_95": [
+                    0.8341245443721832,
+                    0.9580334750067581
+                  ]
+                },
+                "false_alarm": {
+                  "count": 7,
+                  "total": 82,
+                  "rate": 0.08536585365853659,
+                  "wilson_95": [
+                    0.04196652499324201,
+                    0.1658754556278168
+                  ]
+                }
+              },
+              "held_out": {
+                "recall": {
+                  "count": 42,
+                  "total": 54,
+                  "rate": 0.7777777777777778,
+                  "wilson_95": [
+                    0.6506132834036109,
+                    0.8680458343236686
+                  ]
+                },
+                "specificity": {
+                  "count": 118,
+                  "total": 131,
+                  "rate": 0.9007633587786259,
+                  "wilson_95": [
+                    0.837607144602738,
+                    0.9410851130924571
+                  ]
+                },
+                "false_alarm": {
+                  "count": 13,
+                  "total": 131,
+                  "rate": 0.09923664122137404,
+                  "wilson_95": [
+                    0.05891488690754282,
+                    0.162392855397262
+                  ]
+                }
+              }
+            }
+          ],
+          "pooled": {
+            "threshold": 0.13825481331002448,
+            "rates": {
+              "recall": {
+                "count": 71,
+                "total": 87,
+                "rate": 0.8160919540229885,
+                "wilson_95": [
+                  0.7219450963009358,
+                  0.8835053303435857
+                ]
+              },
+              "specificity": {
+                "count": 192,
+                "total": 213,
+                "rate": 0.9014084507042254,
+                "wilson_95": [
+                  0.8539863885986632,
+                  0.9346081953429606
+                ]
+              },
+              "false_alarm": {
+                "count": 21,
+                "total": 213,
+                "rate": 0.09859154929577464,
+                "wilson_95": [
+                  0.06539180465703949,
+                  0.1460136114013369
+                ]
+              }
+            }
+          },
+          "spend_usd": 0.0
+        }
+      },
+      "paired_differences": [
+        {
+          "arms": [
+            "cascade-name-review",
+            "measured-reader-whole-rule"
+          ],
+          "difference": 0.5572284280395013,
+          "interval": [
+            0.47857442166185665,
+            0.6339418175431932
+          ],
+          "level": 0.95,
+          "seed": 20261208
+        }
+      ],
+      "spend": {
+        "total_usd": 0.05300492400000001,
+        "per_arm": {
+          "cascade-name-review": 0.05300492400000001,
+          "measured-reader-whole-rule": 0.0
+        }
+      },
+      "refusals": {
+        "total": 0,
+        "per_arm": {
+          "cascade-name-review": 0,
+          "measured-reader-whole-rule": 0
+        }
+      }
+    }
+  },
+  "per_name": [
+    {
+      "name": "voltage_of_toroidal_magnetic_field_probe",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.32475789008751543,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.02135272954030371,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_current_density_due_to_parallel_viscosity",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.7008921050882095,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.012210306425707182,
+      "reader_flag": false
+    },
+    {
+      "name": "first_local_tangential_width_of_hard_xray_detector",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.11741726621734405,
+      "cascade_semantic_break_probability": 0.44999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.13825481331002448,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_neutral_energy_diffusivity",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.15436178368823716,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.02385437429888747,
+      "reader_flag": false
+    },
+    {
+      "name": "parallel_current_density_due_to_ion_neutral_friction",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.3587232808337366,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.01897737089627298,
+      "reader_flag": false
+    },
+    {
+      "name": "neutron_flux_of_neutron_detector",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.37886287809859687,
+      "cascade_semantic_break_probability": 0.09999999999999998,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.11764329199438446,
+      "reader_flag": false
+    },
+    {
+      "name": "ion_atomic_number",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.22432598798152037,
+      "cascade_semantic_break_probability": 0.13,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04856068967182426,
+      "reader_flag": false
+    },
+    {
+      "name": "fast_ion_charge_state_power_density",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.4977733475158872,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.4534993756346703,
+      "reader_flag": true
+    },
+    {
+      "name": "ion_charge_state_diamagnetic_momentum_convection_velocity",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.35681259164732426,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.014036062878945864,
+      "reader_flag": false
+    },
+    {
+      "name": "thickness_of_plasma_filament",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.26037014116599366,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.029956935680450172,
+      "reader_flag": false
+    },
+    {
+      "name": "current_due_to_lower_hybrid_current_drive",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.3462837965721194,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.02577233742538131,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_hydrogen_velocity_at_magnetic_axis",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.12168372958500062,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9520918370518349,
+      "reader_flag": true
+    },
+    {
+      "name": "perturbed_plasma_mass_density_real_part",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.3811037194333653,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.024395769412323846,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_neutral_internal_state_velocity",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.13097331331961404,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.02000462419785672,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_vector_potential",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.2756342488101722,
+      "cascade_semantic_break_probability": 0.24,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.09559793843154672,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_neutral_internal_state_energy_diffusivity",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.2218053010371498,
+      "cascade_semantic_break_probability": 0.21999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.037248781410543275,
+      "reader_flag": false
+    },
+    {
+      "name": "parallel_ion_particle_flux",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.3461850632479623,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.018865061796652333,
+      "reader_flag": false
+    },
+    {
+      "name": "oxygen_density_at_pedestal_top",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.11075281452963404,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9764595815692023,
+      "reader_flag": true
+    },
+    {
+      "name": "tritium_density_at_limiter",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.20125744398822332,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9582044498316423,
+      "reader_flag": true
+    },
+    {
+      "name": "poloidal_magnetic_flux_of_flux_loop",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.1740237902663978,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.019533731549353648,
+      "reader_flag": false
+    },
+    {
+      "name": "volume_integrated_toroidal_fast_electron_torque_density_due_to_collisions",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.29292108397830163,
+      "cascade_semantic_break_probability": 0.64,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8194930394620642,
+      "reader_flag": true
+    },
+    {
+      "name": "radial_current_density",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.11849213416659932,
+      "cascade_semantic_break_probability": 0.29000000000000004,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.14200249064583664,
+      "reader_flag": false
+    },
+    {
+      "name": "parallel_fluctuating_ion_current_density",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.4514853629517994,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.043339259494670566,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_total_momentum_source",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.8332558295160232,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.06668317560051876,
+      "reader_flag": false
+    },
+    {
+      "name": "volume_integrated_power_due_to_collisions",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.776377107157798,
+      "cascade_semantic_break_probability": 0.09999999999999998,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.12028342436715535,
+      "reader_flag": false
+    },
+    {
+      "name": "normalized_toroidal_flux_coordinate_of_reflectometer_cutoff_position",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.16786897822655278,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.05393671045822612,
+      "reader_flag": false
+    },
+    {
+      "name": "momentum_flux",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.7854522485658557,
+      "cascade_semantic_break_probability": 0.31999999999999995,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.01762752797603965,
+      "reader_flag": false
+    },
+    {
+      "name": "second_local_tangential_coordinate_of_hard_xray_detector",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.42144850906719666,
+      "cascade_semantic_break_probability": 0.10999999999999999,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.060419340252381985,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_neutral_state_momentum_flux",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.16119870498782218,
+      "cascade_semantic_break_probability": 0.39,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9304994652395231,
+      "reader_flag": true
+    },
+    {
+      "name": "angle_of_optical_element",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.4385126597465602,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.023618453073996806,
+      "reader_flag": false
+    },
+    {
+      "name": "edge_plasma_momentum_diffusivity",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.7373489426181885,
+      "cascade_semantic_break_probability": 0.48,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.022000610583257595,
+      "reader_flag": false
+    },
+    {
+      "name": "elongation_of_flux_surface",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.42799906503377905,
+      "cascade_semantic_break_probability": 0.10999999999999999,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.1350590845729682,
+      "reader_flag": false
+    },
+    {
+      "name": "derivative_of_pedestal_electron_pressure_with_respect_to_normalized_poloidal_flux_coordinate",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.5221082764394367,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.22276684052896648,
+      "reader_flag": true
+    },
+    {
+      "name": "electron_number_density_over_scrape_off_layer",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.32222677551316803,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.039820302775350876,
+      "reader_flag": false
+    },
+    {
+      "name": "minimum_force_of_poloidal_field_coil",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.47392873192935847,
+      "cascade_semantic_break_probability": 0.45999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.05169196153193917,
+      "reader_flag": false
+    },
+    {
+      "name": "wetted_area_of_divertor_target",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.2916665109073986,
+      "cascade_semantic_break_probability": 0.07999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.037560392535249766,
+      "reader_flag": false
+    },
+    {
+      "name": "bulk_center_of_mass_velocity",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.3070444505076507,
+      "cascade_semantic_break_probability": 0.15000000000000002,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.09951067051666113,
+      "reader_flag": false
+    },
+    {
+      "name": "vertical_focal_length_of_beamlet_group",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.2813703559379622,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.0594049834511218,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_magnetic_field_at_flux_surface",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.4523778718738257,
+      "cascade_semantic_break_probability": 0.09999999999999998,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.025751154603902343,
+      "reader_flag": false
+    },
+    {
+      "name": "ratio_of_helium_confinement_time_to_hydrogenic_confinement_time",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.21839492682171224,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.2227420733816086,
+      "reader_flag": true
+    },
+    {
+      "name": "toroidal_flux_coordinate_at_internal_transport_barrier",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.24561199963453306,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04315872279798412,
+      "reader_flag": false
+    },
+    {
+      "name": "trapped_fast_particle_pressure",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.4235086799213347,
+      "cascade_semantic_break_probability": 0.13,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.02300495069714326,
+      "reader_flag": false
+    },
+    {
+      "name": "line_averaged_electron_density",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.37195663078289376,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.12846042133432373,
+      "reader_flag": false
+    },
+    {
+      "name": "effective_charge_at_plasma_boundary",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.20858439419632557,
+      "cascade_semantic_break_probability": 0.24,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.08393635226340446,
+      "reader_flag": false
+    },
+    {
+      "name": "effective_neutral_internal_state_velocity_due_to_convection",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.42252742694053536,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.5495461882666478,
+      "reader_flag": true
+    },
+    {
+      "name": "thermal_electron_absorbed_wave_power",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.3327701128544833,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.0373193831708519,
+      "reader_flag": false
+    },
+    {
+      "name": "total_particle_source_rate_at_wall_due_to_gas_injection",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.2768114068791454,
+      "cascade_semantic_break_probability": 0.10999999999999999,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8438684664238079,
+      "reader_flag": true
+    },
+    {
+      "name": "toroidal_angle_of_beamlet_group",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.39601044322343393,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.05696827777787888,
+      "reader_flag": false
+    },
+    {
+      "name": "volume_averaged_runaway_electron_critical_electric_field",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.4360080098927991,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.17940865512912296,
+      "reader_flag": false
+    },
+    {
+      "name": "lower_bound_energy_of_detector_pixel",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.21460703793612101,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.06638900134415089,
+      "reader_flag": false
+    },
+    {
+      "name": "pfirsch_schlueter_current_density",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.17170590210547831,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.012471193407246043,
+      "reader_flag": false
+    },
+    {
+      "name": "voltage_of_shunt",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.43507430600478214,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.019855016029571196,
+      "reader_flag": false
+    },
+    {
+      "name": "critical_electric_field",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.7134756210725757,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04416600698859197,
+      "reader_flag": false
+    },
+    {
+      "name": "ion_charge_state_energy_flux_at_wall_due_to_recombination",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.11545328657751597,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04277788866154248,
+      "reader_flag": false
+    },
+    {
+      "name": "calibration_reference_magnetic_field_of_poloidal_magnetic_field_probe",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5955774993162257,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.047358944296438214,
+      "reader_flag": false
+    },
+    {
+      "name": "radius_of_bragg_crystal",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.23607052661417705,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.3090465188418016,
+      "reader_flag": true
+    },
+    {
+      "name": "helium_3_density_at_internal_transport_barrier",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.23567295241323583,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9724638687449032,
+      "reader_flag": true
+    },
+    {
+      "name": "current_density_due_to_wave_driven_current_drive",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.3678501628704741,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.019937903688401398,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_magnetization_of_ferritic_element",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.35382985240624965,
+      "cascade_semantic_break_probability": 0.24,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03073711275731986,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_perturbed_plasma_magnetic_field_real_part",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.336379038724092,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.018233626146011532,
+      "reader_flag": false
+    },
+    {
+      "name": "krypton_prefill_equivalent_electron_count",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.31400606293138356,
+      "cascade_semantic_break_probability": 0.13,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.22207080800339943,
+      "reader_flag": true
+    },
+    {
+      "name": "first_local_tangential_coordinate_of_bragg_crystal",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.41394570372822503,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.05439009605838114,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_trapped_thermal_ion_charge_state_torque_density_due_to_collisions",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.42292417185340425,
+      "cascade_semantic_break_probability": 0.12,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.037923573407718,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_vector_potential",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.4770783724250377,
+      "cascade_semantic_break_probability": 0.37,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04769843035405128,
+      "reader_flag": false
+    },
+    {
+      "name": "flux_surface_averaged_toroidal_carbon_velocity_at_plasma_boundary",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.231279546029322,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8895480562128772,
+      "reader_flag": true
+    },
+    {
+      "name": "thermal_neutral_internal_state_density",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.3108702676408305,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.16564556519370108,
+      "reader_flag": false
+    },
+    {
+      "name": "diamagnetic_momentum_source",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.6363443241917129,
+      "cascade_semantic_break_probability": 0.15000000000000002,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.0840580852007936,
+      "reader_flag": false
+    },
+    {
+      "name": "total_neutron_source_rate_due_to_thermal_fusion",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.3582823524505767,
+      "cascade_semantic_break_probability": 0.15000000000000002,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.05009671452702447,
+      "reader_flag": false
+    },
+    {
+      "name": "resistance_of_shunt",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.2975934330638039,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.018934079987953024,
+      "reader_flag": false
+    },
+    {
+      "name": "gyrocenter_density_bessel_1",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.25166975580253215,
+      "cascade_semantic_break_probability": 0.27,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8530150127693796,
+      "reader_flag": true
+    },
+    {
+      "name": "binormal_coordinate_of_correction_coil",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.42158241204878166,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.1819947987282813,
+      "reader_flag": false
+    },
+    {
+      "name": "vertical_coordinate_of_active_wall_point",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.1744401513835322,
+      "cascade_semantic_break_probability": 0.17000000000000004,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.020874029160918097,
+      "reader_flag": false
+    },
+    {
+      "name": "tritium_tritium_neutron_source_rate_due_to_thermal_fusion",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.2972597157761032,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.033161801451420794,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_trapped_thermal_ion_torque_density_due_to_collisions",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.32217619884034077,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.2196286376868285,
+      "reader_flag": true
+    },
+    {
+      "name": "area_of_passive_loop",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.2092507483322601,
+      "cascade_semantic_break_probability": 0.18999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.5034157698433819,
+      "reader_flag": true
+    },
+    {
+      "name": "toroidal_current_density_due_to_heat_viscosity",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.3953306507452189,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.012928034351150747,
+      "reader_flag": false
+    },
+    {
+      "name": "per_toroidal_mode_flux_surface_averaged_parallel_wave_electric_field_amplitude",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.37872954063174913,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03616829067446527,
+      "reader_flag": false
+    },
+    {
+      "name": "first_local_tangential_width_of_reflector",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.2129524956032326,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.028052079774067828,
+      "reader_flag": false
+    },
+    {
+      "name": "volume_averaged_runaway_electron_pitch_angle",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.34411234426349946,
+      "cascade_semantic_break_probability": 0.07999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.19096694667656888,
+      "reader_flag": false
+    },
+    {
+      "name": "per_toroidal_mode_thermal_electron_absorbed_wave_power",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.10042656695906349,
+      "cascade_semantic_break_probability": 0.09999999999999998,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03899014753042311,
+      "reader_flag": false
+    },
+    {
+      "name": "neutral_energy_flux",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.42929876921953103,
+      "cascade_semantic_break_probability": 0.16000000000000003,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.012786828773620685,
+      "reader_flag": false
+    },
+    {
+      "name": "ratio_of_radial_ion_velocity_to_magnetic_field_magnitude",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.33721156903544547,
+      "cascade_semantic_break_probability": 0.29000000000000004,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8658347842366885,
+      "reader_flag": true
+    },
+    {
+      "name": "electrostatic_potential_real_part",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5810343903769897,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.016535588401631204,
+      "reader_flag": false
+    },
+    {
+      "name": "fusion_gain",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.3268907630416288,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.17143908546735237,
+      "reader_flag": false
+    },
+    {
+      "name": "implicit_ion_state_energy_source_rate",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5368698594656186,
+      "cascade_semantic_break_probability": 0.07999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8928813662926033,
+      "reader_flag": true
+    },
+    {
+      "name": "requested_voltage_of_spectrometer_channel",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.6773224936260616,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.05462271340406376,
+      "reader_flag": false
+    },
+    {
+      "name": "area_of_flux_loop",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.43797734588223336,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.1397486697524166,
+      "reader_flag": false
+    },
+    {
+      "name": "flux_surface_averaged_parallel_wave_electric_field_amplitude",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.5217498518606986,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.050397704993091,
+      "reader_flag": false
+    },
+    {
+      "name": "vertical_coordinate_of_plasma_boundary_gap_reference_point",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.3731733623527974,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.018773632062498644,
+      "reader_flag": false
+    },
+    {
+      "name": "fast_ion_power_at_inside_flux_surface",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.5626822718449314,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.7095025168330249,
+      "reader_flag": true
+    },
+    {
+      "name": "forward_power_of_ion_cyclotron_heating_antenna",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.6258505134480823,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04587247219862865,
+      "reader_flag": false
+    },
+    {
+      "name": "neutron_rate_due_to_beam_beam_fusion",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.19013604620712432,
+      "cascade_semantic_break_probability": 0.09999999999999998,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.05208281774457774,
+      "reader_flag": false
+    },
+    {
+      "name": "deuterium_tritium_density_at_internal_transport_barrier",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.30844594056553776,
+      "cascade_semantic_break_probability": 0.18000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8878488966272519,
+      "reader_flag": true
+    },
+    {
+      "name": "tritium_velocity",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.5028407699443576,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.4884254156830576,
+      "reader_flag": true
+    },
+    {
+      "name": "perturbed_electrostatic_potential_real_part",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.6245003570022092,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.019526335626200396,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_ion_velocity",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.09152433874949961,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.06788420264272713,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_magnetic_field_at_ferritic_element_centroid",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.26604173654492447,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.022059096086209273,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_krypton_velocity_at_plasma_boundary",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.11721943032680171,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9401979055034951,
+      "reader_flag": true
+    },
+    {
+      "name": "radial_ion_momentum_flux_limiter_coefficient",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.14305459903062023,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.1513064414073325,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_magnetic_flux",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.7053223296627376,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.014126152103170331,
+      "reader_flag": false
+    },
+    {
+      "name": "resistance_of_toroidal_field_coil",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.3081203722795752,
+      "cascade_semantic_break_probability": 0.6699999999999999,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.3186368992058258,
+      "reader_flag": true
+    },
+    {
+      "name": "toroidal_reference_magnetic_field",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.5025992622869332,
+      "cascade_semantic_break_probability": 0.24,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.13903615775425332,
+      "reader_flag": false
+    },
+    {
+      "name": "inner_radius_of_antenna_strap",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.2887654272351927,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.020795574400133212,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_distance_at_midplane",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.3823548003133872,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.4628457507470702,
+      "reader_flag": true
+    },
+    {
+      "name": "width_of_spectrometer_channel",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.42372165847658927,
+      "cascade_semantic_break_probability": 0.10999999999999999,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.2335055662911758,
+      "reader_flag": true
+    },
+    {
+      "name": "ion_torque_due_to_collisions",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.6538126935556565,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03744703123565287,
+      "reader_flag": false
+    },
+    {
+      "name": "inner_radius_of_poloidal_field_coil",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.2667272260145559,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.39626071324996837,
+      "reader_flag": true
+    },
+    {
+      "name": "toroidal_flux_coordinate_at_pedestal_top",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.4272207651951766,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.050196332116369126,
+      "reader_flag": false
+    },
+    {
+      "name": "deuterium_density_at_internal_transport_barrier",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.2974255543074873,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9155345738954651,
+      "reader_flag": true
+    },
+    {
+      "name": "iron_density",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.26705852252082485,
+      "cascade_semantic_break_probability": 0.13,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9764501206248125,
+      "reader_flag": true
+    },
+    {
+      "name": "alpha_angle_of_iron_core_segment",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.4766340066253808,
+      "cascade_semantic_break_probability": 0.07999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04271435874531983,
+      "reader_flag": false
+    },
+    {
+      "name": "boron_density_at_divertor_target",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.27147089570682714,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9848612969987012,
+      "reader_flag": true
+    },
+    {
+      "name": "radial_perturbed_plasma_velocity_real_part",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.36776057898219683,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.036812927641121,
+      "reader_flag": false
+    },
+    {
+      "name": "lithium_density_at_plasma_boundary",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.21349066618937573,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9671089681998309,
+      "reader_flag": true
+    },
+    {
+      "name": "carbon_equivalent_electron_source_rate_due_to_gas_injection",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.3272278677614512,
+      "cascade_semantic_break_probability": 0.18000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.06167222155182255,
+      "reader_flag": false
+    },
+    {
+      "name": "ratio_of_nuclear_energy_to_incident_neutron_energy",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.437028759081019,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.11245428959114216,
+      "reader_flag": false
+    },
+    {
+      "name": "co_passing_fast_ion_power_density_due_to_collisions",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.4423019254516203,
+      "cascade_semantic_break_probability": 0.18000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.5386656660647045,
+      "reader_flag": true
+    },
+    {
+      "name": "toroidal_counter_passing_current_density",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.27654291581902957,
+      "cascade_semantic_break_probability": 0.32999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04839824845936047,
+      "reader_flag": false
+    },
+    {
+      "name": "vertical_length_of_divertor_target",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.12438461405566481,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.019172899909477133,
+      "reader_flag": false
+    },
+    {
+      "name": "total_ion_density_at_internal_transport_barrier",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.16084071653903909,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.016871484260205665,
+      "reader_flag": false
+    },
+    {
+      "name": "width_of_wave_beam",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.1654631047448175,
+      "cascade_semantic_break_probability": 0.86,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.11699800091145784,
+      "reader_flag": false
+    },
+    {
+      "name": "x_coordinate_of_diagnostic_aperture",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.40482614480373647,
+      "cascade_semantic_break_probability": 0.52,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04673976454764013,
+      "reader_flag": false
+    },
+    {
+      "name": "second_local_tangential_coordinate_of_diagnostic_aperture",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.317953777710718,
+      "cascade_semantic_break_probability": 0.10999999999999999,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.076247393714281,
+      "reader_flag": false
+    },
+    {
+      "name": "ordinary_mode_fraction_of_electron_cyclotron_beam",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.09797540162040752,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.19365885661468762,
+      "reader_flag": false
+    },
+    {
+      "name": "perpendicular_fast_particle_pressure",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5932345375187017,
+      "cascade_semantic_break_probability": 0.07999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.01264338314103494,
+      "reader_flag": false
+    },
+    {
+      "name": "flux_due_to_radiation",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.5983189309252045,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.2078559023320455,
+      "reader_flag": false
+    },
+    {
+      "name": "electrostatic_potential",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.5299359238035883,
+      "cascade_semantic_break_probability": 0.12,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.0142482542536399,
+      "reader_flag": false
+    },
+    {
+      "name": "ion_heat_convection_velocity",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.46747892347618525,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04997541021532545,
+      "reader_flag": false
+    },
+    {
+      "name": "flux_surface_normal_ion_charge_state_particle_flux",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.2981195602406863,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04423722073580329,
+      "reader_flag": false
+    },
+    {
+      "name": "fast_electron_absorbed_wave_power_density",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.3743133195787315,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.0466562767711223,
+      "reader_flag": false
+    },
+    {
+      "name": "parallel_current_density_due_to_ion_inertia",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.4130591258458778,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.016209736796677168,
+      "reader_flag": false
+    },
+    {
+      "name": "rate_due_to_pumping",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.676882233815943,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9614120899749756,
+      "reader_flag": true
+    },
+    {
+      "name": "electron_density_at_magnetic_axis",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.14681817603038083,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.07094426202053672,
+      "reader_flag": false
+    },
+    {
+      "name": "angular_width_of_bragg_crystal",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.46794792357563686,
+      "cascade_semantic_break_probability": 0.69,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.7814682748759111,
+      "reader_flag": true
+    },
+    {
+      "name": "vertical_coordinate_of_measurement_position",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.36630295916391975,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.018781117412421305,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_electron_energy_convection_velocity",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.10626578325463099,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.029982816889116,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_coordinate_of_active_spatial_resolution_zone",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5095512491927945,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.08548702347497816,
+      "reader_flag": false
+    },
+    {
+      "name": "vertical_bulk_neutral_internal_state_velocity",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.3496409337332479,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.030997979697010857,
+      "reader_flag": false
+    },
+    {
+      "name": "parallel_fast_ion_charge_state_pressure",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.37658606483118995,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.017542777668081003,
+      "reader_flag": false
+    },
+    {
+      "name": "total_thermal_ion_energy",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.17036892431495376,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.0202650452025067,
+      "reader_flag": false
+    },
+    {
+      "name": "thermal_ion_charge_state_energy_diffusion_coefficient",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.44406487785653936,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.02082482128446663,
+      "reader_flag": false
+    },
+    {
+      "name": "elongation_of_plasma_boundary",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.3282298820261227,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.09532363776521549,
+      "reader_flag": false
+    },
+    {
+      "name": "power_of_beam_tracing_beam",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.4045913118865202,
+      "cascade_semantic_break_probability": 0.07999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.3422208790153451,
+      "reader_flag": true
+    },
+    {
+      "name": "right_hand_circularly_polarized_wave_electric_field_imaginary_part",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.7152772202634075,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04767870241454393,
+      "reader_flag": false
+    },
+    {
+      "name": "particle_flux_normalized_due_to_e_cross_b_drift",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.5256916124631716,
+      "cascade_semantic_break_probability": 0.26,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.017727703184660853,
+      "reader_flag": false
+    },
+    {
+      "name": "flux_surface_averaged_toroidal_deuterium_velocity_at_plasma_boundary",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.16117182586020562,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8456568593206766,
+      "reader_flag": true
+    },
+    {
+      "name": "ion_energy_convection_velocity",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5507752949624249,
+      "cascade_semantic_break_probability": 0.12,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03598760652250817,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_neutral_energy_convection_velocity",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.12308556708009566,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.025214867996020653,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_neutral_momentum_source",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.42850850243419525,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.1016138199722041,
+      "reader_flag": false
+    },
+    {
+      "name": "derivative_of_electron_temperature_at_pedestal_top_with_respect_to_normalized_poloidal_flux_coordinate",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.10773914858700107,
+      "cascade_semantic_break_probability": 0.27,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.32918804409378566,
+      "reader_flag": true
+    },
+    {
+      "name": "vertical_coordinate_of_polarizer",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.4412174122381127,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03534980121532342,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_flux_coordinate",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.7657457427432967,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.09338429550988808,
+      "reader_flag": false
+    },
+    {
+      "name": "neutral_beam_charge_number",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.27162055466287915,
+      "cascade_semantic_break_probability": 0.30000000000000004,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.16025685578116755,
+      "reader_flag": false
+    },
+    {
+      "name": "normalized_poloidal_flux_coordinate_of_pedestal",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.11961418785272782,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.017032898341271096,
+      "reader_flag": false
+    },
+    {
+      "name": "ion_energy_diffusion_coefficient",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.5865482287364532,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.016758298501563417,
+      "reader_flag": false
+    },
+    {
+      "name": "time_averaged_normalized_perturbed_parallel_magnetic_field_magnitude",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.3174709278281086,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.01578036136694436,
+      "reader_flag": false
+    },
+    {
+      "name": "inverse_of_major_radius",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.4241717114094815,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.02327386923142411,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_perturbed_plasma_magnetic_vector_potential",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.47104374877264876,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.031538010811736114,
+      "reader_flag": false
+    },
+    {
+      "name": "forward_wave_phase_of_ion_cyclotron_heating_antenna",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.48898153894659613,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04923635253048878,
+      "reader_flag": false
+    },
+    {
+      "name": "radiative_temperature_at_ece_channel",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.20492007652289768,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.15138655027725456,
+      "reader_flag": false
+    },
+    {
+      "name": "per_toroidal_mode_wave_cross_sectional_right_hand_circularly_polarized_electric_field_amplitude",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.33081587828586845,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03114444922614872,
+      "reader_flag": false
+    },
+    {
+      "name": "beam_power_normalized_of_beamlet_group",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.43474616614742434,
+      "cascade_semantic_break_probability": 0.24,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.13435776333157104,
+      "reader_flag": false
+    },
+    {
+      "name": "temperature_at_magnetic_axis",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.5248238257876668,
+      "cascade_semantic_break_probability": 0.29000000000000004,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.06857872208229122,
+      "reader_flag": false
+    },
+    {
+      "name": "neutral_internal_state_density",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.26736811711597774,
+      "cascade_semantic_break_probability": 0.15000000000000002,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.07382801562840108,
+      "reader_flag": false
+    },
+    {
+      "name": "launched_power_per_toroidal_and_poloidal_mode_number_of_lower_hybrid_antenna",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.4958232616396806,
+      "cascade_semantic_break_probability": 0.22999999999999998,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.1598114391210868,
+      "reader_flag": false
+    },
+    {
+      "name": "ion_torque_density_due_to_thermalization",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.5323397908931442,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.10068684064546243,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_magnetic_field_at_pedestal_top_low_field_side",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.30929735941913006,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.024136301222528158,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_magnetic_field",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.15022521871458383,
+      "cascade_semantic_break_probability": 0.31999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.01187952753217548,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_perturbed_plasma_magnetic_field_imaginary_part",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.34937098158360225,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.019698703508610714,
+      "reader_flag": false
+    },
+    {
+      "name": "vertical_coordinate_of_strike_point",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.09556556607974032,
+      "cascade_semantic_break_probability": 0.14,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.022933564232383716,
+      "reader_flag": false
+    },
+    {
+      "name": "line_integrated_neutral_beam_radiance_at_spectral_line",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.6451857692724423,
+      "cascade_semantic_break_probability": 0.09999999999999998,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.7285814338102639,
+      "reader_flag": true
+    },
+    {
+      "name": "radial_coordinate_of_filter_window",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.7140627075928945,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.0750039950384506,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_outline_of_iron_core_segment",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.3966874489570458,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.10472483108131325,
+      "reader_flag": false
+    },
+    {
+      "name": "flux_surface_averaged_total_ion_density_at_plasma_boundary",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.2042326398859673,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.05581552644034677,
+      "reader_flag": false
+    },
+    {
+      "name": "field_line_fraction",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.28273003409838227,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.22685304260323438,
+      "reader_flag": true
+    },
+    {
+      "name": "ion_temperature_at_divertor_target",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.5140226125561338,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.02548498860070088,
+      "reader_flag": false
+    },
+    {
+      "name": "perturbed_plasma_temperature_imaginary_part",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.47011082206486954,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.032639482342328024,
+      "reader_flag": false
+    },
+    {
+      "name": "ion_state_diamagnetic_momentum_source",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.45898691981402506,
+      "cascade_semantic_break_probability": 0.20999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9367632073565682,
+      "reader_flag": true
+    },
+    {
+      "name": "vacuum_poloidal_current_function",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5614185003144504,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.0185953811452309,
+      "reader_flag": false
+    },
+    {
+      "name": "vertical_coordinate_of_shunt",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.06501794761533553,
+      "cascade_semantic_break_probability": 0.25,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.6849624892973429,
+      "reader_flag": true
+    },
+    {
+      "name": "xenon_density_at_pedestal_top",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.13735545027105345,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9724778214917006,
+      "reader_flag": true
+    },
+    {
+      "name": "electron_decay_length_over_scrape_off_layer",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.23975992526077072,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.13273105715416933,
+      "reader_flag": false
+    },
+    {
+      "name": "vertical_coordinate_of_flux_loop",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.37829769365767096,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03221013577073405,
+      "reader_flag": false
+    },
+    {
+      "name": "coefficient_of_flux_surface",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.1828931257599885,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03501507586699238,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_ion_momentum_source",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.27971303778112433,
+      "cascade_semantic_break_probability": 0.09999999999999998,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.11648458940980616,
+      "reader_flag": false
+    },
+    {
+      "name": "particle_flux_at_wall_due_to_surface_emission",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.6297697024005432,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.05079164280559834,
+      "reader_flag": false
+    },
+    {
+      "name": "count_normalized_at_detector_pixel",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.5793961195701611,
+      "cascade_semantic_break_probability": 0.36,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.12226036157075576,
+      "reader_flag": false
+    },
+    {
+      "name": "flux_at_first_wall",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.5227360938875123,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.5481654653826118,
+      "reader_flag": true
+    },
+    {
+      "name": "boron_density",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.18916272325486239,
+      "cascade_semantic_break_probability": 0.14,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9727815849222952,
+      "reader_flag": true
+    },
+    {
+      "name": "toroidal_tritium_velocity_at_pedestal_top",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.18761851578983735,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.934471529760179,
+      "reader_flag": true
+    },
+    {
+      "name": "vertical_non_axisymmetric_magnetic_field",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.8431097308835706,
+      "cascade_semantic_break_probability": 0.09999999999999998,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.14122288157997773,
+      "reader_flag": false
+    },
+    {
+      "name": "fast_electron_torque_density_due_to_collisions",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5386835656231488,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.051689811119212656,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_perturbed_plasma_velocity_imaginary_part",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.3796446450032738,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03720525216716334,
+      "reader_flag": false
+    },
+    {
+      "name": "first_local_tangential_width_of_polarizer",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.1802663514478371,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.24527633234985013,
+      "reader_flag": true
+    },
+    {
+      "name": "neutral_state_diamagnetic_momentum_diffusivity",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.45041600343584387,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8587134930918572,
+      "reader_flag": true
+    },
+    {
+      "name": "radial_effective_neutral_diffusivity",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.12100955785730849,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.7407221904117639,
+      "reader_flag": true
+    },
+    {
+      "name": "efficiency_of_plant_system",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.4731365363387925,
+      "cascade_semantic_break_probability": 0.10999999999999999,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.1225446943285674,
+      "reader_flag": false
+    },
+    {
+      "name": "field_aligned_surface_tilt_angle_of_langmuir_probe",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.5573088817319236,
+      "cascade_semantic_break_probability": 0.18000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.11633754578233496,
+      "reader_flag": false
+    },
+    {
+      "name": "plasma_mass_density_real_part",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.4318067723257192,
+      "cascade_semantic_break_probability": 0.10999999999999999,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.030377801836239126,
+      "reader_flag": false
+    },
+    {
+      "name": "length_of_poloidal_magnetic_field_probe",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.23214759245292138,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04190679610870806,
+      "reader_flag": false
+    },
+    {
+      "name": "electron_power_at_outer_divertor_target",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.6163747649584488,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.4701324281665279,
+      "reader_flag": true
+    },
+    {
+      "name": "oxygen_equivalent_electron_source_rate_due_to_gas_injection",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.38844171284734386,
+      "cascade_semantic_break_probability": 0.10999999999999999,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.0419542063666446,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_helium_3_velocity_at_internal_transport_barrier",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.12855040126831874,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9335224263481646,
+      "reader_flag": true
+    },
+    {
+      "name": "radial_volumetric_force",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.6010350318488418,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.030123022715103063,
+      "reader_flag": false
+    },
+    {
+      "name": "distance_at_pellet_path",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.17823405535445502,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.10022668874221159,
+      "reader_flag": false
+    },
+    {
+      "name": "ratio_of_volume_averaged_oxygen_density_to_volume_averaged_electron_density",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.28160681569342716,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.6822707381382135,
+      "reader_flag": true
+    },
+    {
+      "name": "square_of_magnetic_field_magnitude",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5529234318269736,
+      "cascade_semantic_break_probability": 0.6,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8301632043397271,
+      "reader_flag": true
+    },
+    {
+      "name": "first_local_tangential_width_of_optical_element",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.47388733688846774,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.09387048175167613,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_separatrix_distance_at_outboard_midplane",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.4452347368371654,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.32338072734965334,
+      "reader_flag": true
+    },
+    {
+      "name": "toroidal_plasma_momentum_at_magnetic_axis",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.18614029645615404,
+      "cascade_semantic_break_probability": 0.76,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.17456701692003138,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_neutral_internal_state_velocity_due_to_e_cross_b_drift",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.3289573458853259,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.02257681278714222,
+      "reader_flag": false
+    },
+    {
+      "name": "surface_magnetic_field_of_poloidal_field_coil",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.8771983278565134,
+      "cascade_semantic_break_probability": 0.36,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.07627272097865802,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_ion_charge_state_momentum_diffusivity",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.2464854667154881,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.019525112367708645,
+      "reader_flag": false
+    },
+    {
+      "name": "linear_beat_length_of_fiber_optic_current_sensor",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.3093934766504086,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.023147738975047148,
+      "reader_flag": false
+    },
+    {
+      "name": "counter_passing_thermal_ion_power_density_due_to_collisions",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5329955159829313,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.5940201014812453,
+      "reader_flag": true
+    },
+    {
+      "name": "poloidal_ion_momentum_flux",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.25881472531006533,
+      "cascade_semantic_break_probability": 0.33999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03190261012247561,
+      "reader_flag": false
+    },
+    {
+      "name": "helium_4_density_at_pedestal_top",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.16806251818853302,
+      "cascade_semantic_break_probability": 0.21999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9598260555964009,
+      "reader_flag": true
+    },
+    {
+      "name": "fast_neutral_internal_state_number_density",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.4975887750108112,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.016915254226961433,
+      "reader_flag": false
+    },
+    {
+      "name": "wave_frequency",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.5119628984898925,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.029399459459387735,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_magnetic_flux_at_constraint_position",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.7333799061454699,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.020627436827526255,
+      "reader_flag": false
+    },
+    {
+      "name": "electron_power_density_due_to_collisions",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.45465672724884443,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.06615604451257831,
+      "reader_flag": false
+    },
+    {
+      "name": "nuclear_power_density_of_breeder_blanket_module",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.508309882865247,
+      "cascade_semantic_break_probability": 0.38,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.056802608402431905,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_distance_of_lower_hybrid_antenna",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.18126221414148547,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.07308977166376496,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_angular_width_of_spectrometer_channel",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.19080416137674305,
+      "cascade_semantic_break_probability": 0.18999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.01953280919184533,
+      "reader_flag": false
+    },
+    {
+      "name": "coulomb_logarithm_at_pedestal_top",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.42104158377804446,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.21438174203522523,
+      "reader_flag": true
+    },
+    {
+      "name": "derivative_of_volume_of_flux_surface_with_respect_to_toroidal_flux_coordinate",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.18035159586046445,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.05891591524672018,
+      "reader_flag": false
+    },
+    {
+      "name": "parallel_vorticity",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.45865817367216866,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.018207993349306954,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_coordinate_of_detector",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.6422445983074738,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04377369720761322,
+      "reader_flag": false
+    },
+    {
+      "name": "ion_state_particle_flux_limiter_coefficient",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.302911585703446,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.916023307977964,
+      "reader_flag": true
+    },
+    {
+      "name": "thermal_ion_energy_diffusion_coefficient",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.43066885222333184,
+      "cascade_semantic_break_probability": 0.18999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.061415216292915596,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_total_runaway_electron_current",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.06612057251155268,
+      "cascade_semantic_break_probability": 0.09999999999999998,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.0182403280664331,
+      "reader_flag": false
+    },
+    {
+      "name": "volume_averaged_total_ion_temperature",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.3140778198672851,
+      "cascade_semantic_break_probability": 0.20999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.023311544744550338,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_coordinate_of_diagnostic_aperture",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.700191050055339,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.12054549015332193,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_current_density_due_to_anomalous_transport",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5421659743731009,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.01196044457543716,
+      "reader_flag": false
+    },
+    {
+      "name": "total_absorbed_wave_power",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.31535925799291564,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04373924054703634,
+      "reader_flag": false
+    },
+    {
+      "name": "parallel_momentum_convection_velocity",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.2138610624387417,
+      "cascade_semantic_break_probability": 0.18000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.01989360959282996,
+      "reader_flag": false
+    },
+    {
+      "name": "first_local_tangential_coordinate_of_hard_xray_detector",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.34851217714208715,
+      "cascade_semantic_break_probability": 0.56,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.057866333445968046,
+      "reader_flag": false
+    },
+    {
+      "name": "ratio_of_plasma_upper_bound_current_to_plasma_initial_current_due_to_disruption",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.24242974566874487,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.10859337631249077,
+      "reader_flag": false
+    },
+    {
+      "name": "neutral_diamagnetic_momentum_diffusivity",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.3345651713112143,
+      "cascade_semantic_break_probability": 0.10999999999999999,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.047425119216410065,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_ion_state_particle_convection_velocity",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.23632739976899586,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9601305884858998,
+      "reader_flag": true
+    },
+    {
+      "name": "flux_surface_normal_ion_momentum_flux_due_to_diamagnetic_drift",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.21397576173866661,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.06996898695860407,
+      "reader_flag": false
+    },
+    {
+      "name": "perturbed_vacuum_magnetic_field",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.6893869164017619,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.038250024010309525,
+      "reader_flag": false
+    },
+    {
+      "name": "current_of_poloidal_field_coil",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.38686501422768216,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.013910990805193568,
+      "reader_flag": false
+    },
+    {
+      "name": "deuterium_tritium_emissivity_due_to_fusion",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.37368415528459176,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.5294784176453563,
+      "reader_flag": true
+    },
+    {
+      "name": "wavelength_of_visible_camera",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.6506676407256948,
+      "cascade_semantic_break_probability": 0.6,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.10166406428909149,
+      "reader_flag": false
+    },
+    {
+      "name": "derivative_of_electron_pressure_at_pedestal_top_with_respect_to_normalized_poloidal_flux_coordinate",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.4561806583914041,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.22299371639116317,
+      "reader_flag": true
+    },
+    {
+      "name": "width_of_iron_core_segment",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.1630107715647945,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.020013544256734846,
+      "reader_flag": false
+    },
+    {
+      "name": "temperature_of_coil_conductor",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.25982114850798355,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.26328185073756943,
+      "reader_flag": true
+    },
+    {
+      "name": "poloidal_current_density_due_to_ion_neutral_friction",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.41824676702536034,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.024427623666709267,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_neutral_momentum_flux",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.29198109449836285,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.021949338761129256,
+      "reader_flag": false
+    },
+    {
+      "name": "intensity_at_spectral_line",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5143238015841594,
+      "cascade_semantic_break_probability": 0.20999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.6643842467789856,
+      "reader_flag": true
+    },
+    {
+      "name": "particle_density",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.353123990944637,
+      "cascade_semantic_break_probability": 0.37,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.07235270009191315,
+      "reader_flag": false
+    },
+    {
+      "name": "parallel_magnetic_field",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.574200188247612,
+      "cascade_semantic_break_probability": 0.10999999999999999,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.02290154241698438,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_ion_diffusion_coefficient",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.24874194281692252,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8171470920141546,
+      "reader_flag": true
+    },
+    {
+      "name": "poloidal_current_function",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.5986121507172788,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.07619535261615833,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_coordinate",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.6067173838727027,
+      "cascade_semantic_break_probability": 0.14,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.07633429100326845,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_current_density_due_to_heat_viscosity",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.573834534839831,
+      "cascade_semantic_break_probability": 0.050000000000000044,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.011710556820789702,
+      "reader_flag": false
+    },
+    {
+      "name": "oxygen_density_at_internal_transport_barrier",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.2713907034406077,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9660822466827268,
+      "reader_flag": true
+    },
+    {
+      "name": "incident_ion_particle_flux_at_wall",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.47576423464598605,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03601403450751633,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_electron_particle_flux",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.370976536751932,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03724433566430403,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_outline_of_cryostat",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.28816202537867,
+      "cascade_semantic_break_probability": 0.4,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.1369537972958784,
+      "reader_flag": false
+    },
+    {
+      "name": "radius_of_coil_conductor_element",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.44630764797870237,
+      "cascade_semantic_break_probability": 0.13,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.5452679794043642,
+      "reader_flag": true
+    },
+    {
+      "name": "total_fast_ion_pressure",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.5262771776798796,
+      "cascade_semantic_break_probability": 0.07999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.0182591148553714,
+      "reader_flag": false
+    },
+    {
+      "name": "rotation_frequency_time_derivative_of_neoclassical_tearing_mode",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.3103306327285529,
+      "cascade_semantic_break_probability": 0.31000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.09326651986925723,
+      "reader_flag": false
+    },
+    {
+      "name": "electron_particle_velocity_due_to_convection",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.3633967256425188,
+      "cascade_semantic_break_probability": 0.09999999999999998,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.026735276523307844,
+      "reader_flag": false
+    },
+    {
+      "name": "effective_spectral_width_of_spectrometer_channel",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.5243739546562357,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03221860948450892,
+      "reader_flag": false
+    },
+    {
+      "name": "inverse_of_square_of_major_radius",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.5594095357854735,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03830884859542317,
+      "reader_flag": false
+    },
+    {
+      "name": "parallel_fast_electron_pressure",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.4784515131362862,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.011784299048427021,
+      "reader_flag": false
+    },
+    {
+      "name": "stray_breakdown_magnetic_field_magnitude",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.3799909501228048,
+      "cascade_semantic_break_probability": 0.10999999999999999,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.015233821370926916,
+      "reader_flag": false
+    },
+    {
+      "name": "perpendicular_momentum_flux_normalized_due_to_e_cross_b_drift",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.23092304762657412,
+      "cascade_semantic_break_probability": 0.07999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.058745593934832446,
+      "reader_flag": false
+    },
+    {
+      "name": "electron_volumetric_source_rate",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.2994060888342709,
+      "cascade_semantic_break_probability": 0.09999999999999998,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.09718729188207875,
+      "reader_flag": false
+    },
+    {
+      "name": "neutral_power_at_wall",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.47284113714569853,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.2461795723883769,
+      "reader_flag": true
+    },
+    {
+      "name": "neutral_species_center_of_mass_velocity",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.42446019939711055,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.10900199629186948,
+      "reader_flag": false
+    },
+    {
+      "name": "flux_surface_averaged_tungsten_density_at_plasma_boundary",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.13250920369692498,
+      "cascade_semantic_break_probability": 0.06000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.9480701308899305,
+      "reader_flag": true
+    },
+    {
+      "name": "deuterium_density_at_limiter",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.23393513041606484,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.964778818952179,
+      "reader_flag": true
+    },
+    {
+      "name": "accumulated_ethylene_count",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.3227734434514319,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8062175088894447,
+      "reader_flag": true
+    },
+    {
+      "name": "flux_at_divertor_target",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.6945554756332122,
+      "cascade_semantic_break_probability": 0.22999999999999998,
+      "cascade_route": "refine",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.6198153989031476,
+      "reader_flag": true
+    },
+    {
+      "name": "vorticity",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5546881645183371,
+      "cascade_semantic_break_probability": 0.18000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04006615245794513,
+      "reader_flag": false
+    },
+    {
+      "name": "turns_per_metre_of_rogowski_coil",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.31493453109599645,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.031587902244148695,
+      "reader_flag": false
+    },
+    {
+      "name": "volume_of_pellet_fragment",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.2968304733654348,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.009560473906077413,
+      "reader_flag": false
+    },
+    {
+      "name": "parallel_peak_launched_refractive_index_of_lower_hybrid_antenna",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.16077285504949346,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.08980563218497115,
+      "reader_flag": false
+    },
+    {
+      "name": "mhd_mode_reference_phase",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.48323489169741596,
+      "cascade_semantic_break_probability": 0.09999999999999998,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.02919977630661132,
+      "reader_flag": false
+    },
+    {
+      "name": "momentum_flux_limiter_coefficient",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5951397555583546,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.10363287150521834,
+      "reader_flag": false
+    },
+    {
+      "name": "wave_voltage",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.63094750743333,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.030945329419427358,
+      "reader_flag": false
+    },
+    {
+      "name": "ratio_of_poloidal_magnetic_field_at_outboard_midplane_separatrix_to_poloidal_magnetic_field_at_strike_point",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.5203682520364411,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.13079502131309956,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_current_of_vacuum_vessel",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.10839451461623173,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.03001048255968523,
+      "reader_flag": false
+    },
+    {
+      "name": "normalized_toroidal_flux_coordinate_at_beam_tracing_point",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.6073731017983843,
+      "cascade_semantic_break_probability": 0.12,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.024935129089568193,
+      "reader_flag": false
+    },
+    {
+      "name": "toroidal_deuterium_tritium_velocity_at_internal_transport_barrier",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.2657464673404497,
+      "cascade_semantic_break_probability": 0.15000000000000002,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.1429304330769029,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_flux_limiter_coefficient",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.19375554111470583,
+      "cascade_semantic_break_probability": 0.020000000000000018,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.7585359389485119,
+      "reader_flag": true
+    },
+    {
+      "name": "power_of_divertor_due_to_recombination",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.5396260494136498,
+      "cascade_semantic_break_probability": 0.08999999999999997,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.033874452757711754,
+      "reader_flag": false
+    },
+    {
+      "name": "radial_neutral_internal_state_momentum_source",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.4765373947707022,
+      "cascade_semantic_break_probability": 0.14,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.057440048274545456,
+      "reader_flag": false
+    },
+    {
+      "name": "density_at_internal_transport_barrier",
+      "label": "conforms",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.6106014838254665,
+      "cascade_semantic_break_probability": 0.39,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.08688258687236067,
+      "reader_flag": false
+    },
+    {
+      "name": "derivative_of_poloidal_magnetic_flux_with_respect_to_toroidal_flux_coordinate",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.39978414958099673,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.0686676222708639,
+      "reader_flag": false
+    },
+    {
+      "name": "accumulated_argon_equivalent_electron_count_due_to_gas_injection",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.29710476562039967,
+      "cascade_semantic_break_probability": 0.030000000000000027,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.06042599969129455,
+      "reader_flag": false
+    },
+    {
+      "name": "electron_temperature_at_pellet_path",
+      "label": "conforms",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.3156401508867911,
+      "cascade_semantic_break_probability": 0.010000000000000009,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.04057487985274121,
+      "reader_flag": false
+    },
+    {
+      "name": "poloidal_neutral_internal_state_diffusion_coefficient",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.1680141061188707,
+      "cascade_semantic_break_probability": 0.06999999999999995,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.8193486783232719,
+      "reader_flag": true
+    },
+    {
+      "name": "voltage_of_wall",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261207,
+      "cascade_break_probability": 0.16014914655372026,
+      "cascade_semantic_break_probability": 0.18000000000000005,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.23306769271285951,
+      "reader_flag": true
+    },
+    {
+      "name": "ion_charge_state_velocity_due_to_e_cross_b_drift",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.5235166877169305,
+      "cascade_semantic_break_probability": 0.30000000000000004,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.025737161706309308,
+      "reader_flag": false
+    },
+    {
+      "name": "first_local_tangential_radius_of_filter_window",
+      "label": "breaks_a_rule",
+      "fold_seed": 20261208,
+      "cascade_break_probability": 0.3847717690644168,
+      "cascade_semantic_break_probability": 0.07999999999999996,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.24828989543779395,
+      "reader_flag": true
+    },
+    {
+      "name": "etendue_of_soft_xray_detector",
+      "label": "conforms",
+      "fold_seed": 20261206,
+      "cascade_break_probability": 0.22556565082112,
+      "cascade_semantic_break_probability": 0.040000000000000036,
+      "cascade_route": "accept",
+      "cascade_failed_checks": [],
+      "reader_break_probability": 0.01641562346811647,
+      "reader_flag": false
+    }
+  ],
+  "design": {
+    "fold_seeds": [
+      20261206,
+      20261207,
+      20261208
+    ],
+    "fold_assignment": "sha256(f'{NODE}:fold:{name}') mod 3",
+    "bootstrap_seed": 20261208,
+    "replicates": 10000,
+    "reader_threshold_source": "\u00a71 final-holdout-score.json arm threshold",
+    "cascade_thresholds_source": "iter_codex/standard_names/review/cascade_thresholds.json",
+    "cascade_thresholds_sha256": "a0aa1e74be4b0a50c182de10f6da72e9974e3f04568736e3ddb2c13e3578024a"
+  },
+  "figure": {
+    "svg": "/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s12/operating-points.svg"
+  },
+  "decision": {
+    "adopt_reader": true,
+    "rule": "change the cascade only if the paired recall difference at a matched false-alarm rate has a 95% interval excluding zero in the reader's favour",
+    "paired_difference": 0.7126436781609196,
+    "interval_95": [
+      0.6441691795778309,
+      0.7771746170308628
+    ],
+    "excludes_zero": true,
+    "favours_reader": true,
+    "refusal_coverage": {
+      "cascade_refusals": 0,
+      "reader_refusals": 0,
+      "population": 300
+    },
+    "spend_usd": 0.05300492400000001,
+    "spend_note": "the cascade arm's spend on the deployed seat plus the reader's zero here; the diagnostic second seat is reported under arms.cascade.other_seats",
+    "semantic_dimension": {
+      "paired_difference": 0.6494252873563219,
+      "interval_95": [
+        0.5647058823529412,
+        0.7288161119052481
+      ],
+      "excludes_zero": true,
+      "favours_reader": true
+    },
+    "at_shipped_cutoffs": {
+      "paired_difference": 0.67816091954023,
+      "interval_95": [
+        0.5714285714285714,
+        0.7790697674418604
+      ],
+      "excludes_zero": true,
+      "favours_reader": true
+    }
+  }
+}
