@@ -86,14 +86,38 @@ def description_rules_text() -> str:
     return "\n\n".join(parts)
 
 
+def docs_stage_rules_text() -> str:
+    """The rules both documentation stages render, at the file's one version.
+
+    The house style says how a description is written; the description rules
+    say what it has to agree with. A first draft and a refinement are judged
+    against both, so both stages render them from this one call: appending only
+    part of the policy to one stage leaves that stage repairing text against
+    rules its reviewer applied and its prompt never showed it.
+    """
+    return house_style_rules_text() + "\n\n" + description_rules_text()
+
+
 def documentation_system_prompt(context: dict[str, Any]) -> str:
-    """Render the docs stage with the semantic rules its reader also loads."""
+    """Render a first draft with the rules its reviewer also loads."""
     from iter_codex.llm.prompt_loader import render_prompt
 
     return (
         render_prompt("sn/generate_docs_system", context)
         + "\n\n"
-        + description_rules_text()
+        + docs_stage_rules_text()
+    )
+
+
+def refine_documentation_system_prompt(context: dict[str, Any]) -> str:
+    """Render a refinement with the same rules the first draft was written
+    with."""
+    from iter_codex.llm.prompt_loader import render_prompt
+
+    return (
+        render_prompt("sn/refine_docs_system", context)
+        + "\n\n"
+        + docs_stage_rules_text()
     )
 
 

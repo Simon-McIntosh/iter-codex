@@ -235,10 +235,27 @@ async def process_refine_docs_batch(
             )
 
         try:
-            system_prompt = render_prompt("sn/refine_docs_system", prompt_context)
+            from iter_codex.standard_names.prose_policy import (
+                house_style_version,
+                refine_documentation_system_prompt,
+            )
+
+            system_prompt = refine_documentation_system_prompt(prompt_context)
+            rules_version = house_style_version()
         except Exception:
             logger.debug("refine_docs: system prompt render failed for %s", sn_id)
             system_prompt = None
+            rules_version = ""
+
+        from iter_codex.standard_names.context_receipt import record_stage_receipt
+
+        record_stage_receipt(
+            "documentation",
+            sn_id,
+            prompt_context,
+            prompt_text=f"{system_prompt or ''}\n\n{user_prompt}",
+            rules_version=rules_version,
+        )
 
         _messages = (
             [

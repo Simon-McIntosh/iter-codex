@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality">
+<title>Description refine renders the rules its first draft was written with</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<article id="decision-reading-lifts-sn-quality-s19">
+<h1 id="decision-reading-lifts-sn-quality-s19-title">Description refine renders the rules its first draft was written with</h1>
+
+<p id="decision-reading-lifts-sn-quality-s19-defect">The refine stage's system prompt carried neither the house
+style nor the description rules. Reproduced at revision
+<code>aec142550</code> with the live house-style file at version 1.2:
+<code>render_prompt("sn/refine_docs_system", ctx)</code> contained
+<code>House-style version:</code> × 0 and
+<code>Description rules version:</code> × 0, while generation's
+<code>documentation-system</code> prompt contained the description rules but
+not the house style. A description whose reviewer judged it against both rule
+documents was therefore repaired with neither.</p>
+
+<p id="decision-reading-lifts-sn-quality-s19-change">One shared renderer,
+<code>prose_policy.docs_stage_rules_text()</code>, returns the house style and
+the description rules at the single file version. Both
+<code>documentation_system_prompt</code> and the new
+<code>refine_documentation_system_prompt</code> append it, so the two stages
+cannot render different rule sets or different versions. The refine worker
+uses the refine renderer and writes a documentation stage receipt whose
+<code>rules_version</code> names the rendered version; the generation worker
+stamps the same field.</p>
+
+<p id="decision-reading-lifts-sn-quality-s19-after">Verified at the change's
+commit, the refine system prompt contains both rule documents and both version
+lines read <code>House-style version: 1.2</code> and
+<code>Description rules version: 1.2</code>, identical to generation's.</p>
+
+<h2>Gate</h2>
+
+<table id="decision-reading-lifts-sn-quality-s19-gate"><caption>tests/standard_names on all_debug, base versus the change.</caption>
+<thead><tr><th>arm</th><th>revision</th><th>passed</th><th>skipped</th><th>failed</th><th>exit</th></tr></thead>
+<tbody>
+<tr><td>base</td><td><code>aec142550</code></td><td>9256</td><td>12</td><td>0</td><td>0</td></tr>
+<tr><td>head</td><td><code>9e74f643</code></td><td>9260</td><td>11</td><td>0</td><td>0</td></tr>
+</tbody></table>
+
+<p id="decision-reading-lifts-sn-quality-s19-summaries">The gate logs' own
+summary lines are <code>9256 passed, 12 skipped, 578 deselected, 44 warnings
+in 939.69s (0:15:39)</code> at base and <code>9260 passed, 11 skipped, 578
+deselected, 44 warnings in 945.74s (0:15:45)</code> at the change; both logs
+end <code>EXIT=0</code>, and both carry a header naming the revision, the tree
+and the command they ran.</p>
+
+<p id="decision-reading-lifts-sn-quality-s19-control"><strong>Negative
+control.</strong> With <code>docs_stage_rules_text()</code> mutated to return
+the empty string, the two tests that assert the rendered rules fail at both the
+renderer and the worker level (2 failed, exit 1); restored, they pass. The
+test file also withholds each rule document in turn and a version line moved to
+<code>0.0</code>, and shows the shared check rejecting each.</p>
+
+</article></main></body></html>

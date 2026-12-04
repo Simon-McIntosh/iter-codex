@@ -403,6 +403,7 @@ class ContextReceipt(BaseModel):
     withheld: list[str]
     prompt_digest: str
     prompt_chars: int
+    rules_version: str = ""
 
 
 def expected_channels(stage: str, content: Mapping[str, Any]) -> list[str]:
@@ -433,11 +434,14 @@ def receipt_from_content(
     *,
     prompt_text: str = "",
     withhold: Sequence[str] = (),
+    rules_version: str = "",
 ) -> ContextReceipt:
     """Build the receipt *stage* writes for *name* from its case-file content.
 
     ``withhold`` names channels to force absent, which is how the section's
     negative control shows a stage reporting the omission it is given.
+    ``rules_version`` names the policy version the stage rendered into its
+    prompt, so a later read can tell which rules produced the text it sent.
     """
     if stage not in STAGE_CHANNELS:
         raise ValueError(f"unknown stage {stage!r}; expected one of {list(STAGES)}")
@@ -470,6 +474,7 @@ def receipt_from_content(
         withheld=sorted(set(withhold)),
         prompt_digest=prompt_digest(prompt_text) if prompt_text else "",
         prompt_chars=len(prompt_text),
+        rules_version=rules_version,
     )
 
 
@@ -1005,6 +1010,7 @@ def record_stage_receipt(
     *,
     prompt_text: str = "",
     sink: Path | None = None,
+    rules_version: str = "",
 ) -> ContextReceipt:
     """Record the receipt for a stage that has just rendered its prompt.
 
@@ -1017,7 +1023,11 @@ def record_stage_receipt(
     """
     content = content_from_prompt_context(context, name=name)
     receipt = receipt_from_content(
-        stage, str(name or content["target"]["id"]), content, prompt_text=prompt_text
+        stage,
+        str(name or content["target"]["id"]),
+        content,
+        prompt_text=prompt_text,
+        rules_version=rules_version,
     )
     record_receipt(receipt, sink=sink)
     return receipt
