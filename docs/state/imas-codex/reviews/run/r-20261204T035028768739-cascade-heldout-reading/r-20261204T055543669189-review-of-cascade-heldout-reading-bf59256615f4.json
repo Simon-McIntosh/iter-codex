@@ -1,0 +1,66 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_derivation": "the reviewed run records no baseline_suite or after_suite (a docs/evidence node with no armed suite), so its added-failure delta is zero; its own gate is the cascade-heldout-reading checker, which exits 0 on the delivered file and 1 on the planted missing-row control.",
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-04T06:03:57.435Z",
+  "dispatched_at": "2026-12-04T05:56:22Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-check.py",
+      "line": "60",
+      "severity": "non-blocking",
+      "text": "non-blocking: the packet-digest guard compares reading.packet_sha256 with packet.packet_sha256, a copy of the packet's own declared field, so it cannot detect a packet edited after the reading; the packet on disk hashes to 821c0603... over its bytes while both files carry 02ec3d0e..., and the packet file's mtime (2026-12-04T04:50:03) postdates the reviewed run's exit (04:18:52), so correspondence to the current definitions is asserted rather than checked; hashing the packet bytes as decision-reading-lifts-sn-quality-s8.py:453 does would make the guard real."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-check.py",
+      "line": "11",
+      "severity": "non-blocking",
+      "text": "non-blocking: PACKET_PATH is an absolute path into the operator's cache and the packet is not committed in the fragment, so no other reader or machine can re-run the gate; final-holdout/second-reading-check.py:30 resolves its packet relative to the script and the packet is committed beside it."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-check.py",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the script re-implements the coverage checker already owned at docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/second-reading-check.py (same item, name, reading, rule_broken and reason checks over a packet), neither importing nor wrapping the owner, so two copies must now be maintained."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call site: the change is three docs/evidence fragments, and no runtime code imports or invokes them",
+    "diff": "read cf00121ab, 3e3a533c5 and bf5925661 against base ef116fdc commit by commit; each adds one declared file (+74, +141, +4).",
+    "done_when": "the done_when names cascade-heldout-reading-check.py and the planted control; the manifest records EXIT=0 on the delivered file and EXIT=1 on the planted copy, and I reproduced EXIT=0 plus all three declared refusals.",
+    "goal": "read the goal and the landed cascade-heldout-reading.json; 64 unique items, names matching the packet row for row, counts 28 breaks / 36 conforms at line 4.",
+    "manifest": "read; status complete, literal checker command, two log paths, 28/36 counts and planted control all reproduce against the artefacts.",
+    "write_paths": "read the manifest's three declared paths and git diff --stat ef116fdc..bf59256; the three changed files are exactly those declared paths."
+  },
+  "justifications": {
+    "durability": "cascade-heldout-reading-check.py:118 and :100 fail on a missing packet row and a blanked reason (both reproduced with EXIT=1), and the checks compare against the packet loaded from disk rather than against values the test supplied, though nothing detects a packet whose content changed after the reading.",
+    "evidence": "the gate is cascade-heldout-reading-check.py; its logs end in PASS/EXIT=0 and ERROR: item 1/EXIT=1, and I reproduced both plus the two further refusal paths.",
+    "fit": "cascade-heldout-reading-check.py:1 follows the fragment-dir idiom of a standalone typed checker with no plan label, but line 11 hardcodes an absolute cache path where its sibling resolves the packet beside the script.",
+    "goal_fidelity": "cascade-heldout-reading.json holds 64 unique items whose names match the packet exactly, with counts {breaks_a_rule: 28, conforms: 36} matching the rows.",
+    "reuse": "cascade-heldout-reading-check.py duplicates the capability the repository already owns at final-holdout/second-reading-check.py without importing or extending it.",
+    "scope_discipline": "git diff --stat ef116fdc..bf59256 reports exactly the three declared paths with no product source touched."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read the node's goal and the landed docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading.json; all 64 packet items carry one row with item, name, reading, rule_broken and a one-line reason, the names match the live packet row for row, and the counts object states 28 breaks / 36 conforms.\nVERDICT done_when: the done_when names cascade-heldout-reading-check.py and the planted missing-row control; the manifest records EXIT=0 on the delivered file and EXIT=1 on the planted copy, and I reproduced EXIT=0 plus all three declared refusals (item 1 removed gives \"ERROR: item 1: packet item has no reading\"; item 999 gives \"not present in packet\"; a blanked reason gives \"missing one-line reason\").\nVERDICT write_paths: read the manifest's three declared paths and the diff ef116fdc..bf59256; the three changed files are exactly those declared paths and nothing else changed.\nVERDICT manifest: read; it carries status complete, the literal checker command, the two log paths, the 28/36 counts and the planted control, and its row count, exit codes and counts reproduce against the artefacts.\nVERDICT diff: read cf00121ab (reading), 3e3a533c5 (checker) and bf5925661 (negative-control log) against base ef116fdc commit by commit; each adds one of the declared files, 74, 141 and 4 lines respectively.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: cascade-heldout-reading.json holds 64 unique items (1..64) whose names match the packet exactly, with counts {breaks_a_rule: 28, conforms: 36} at line 4 matching the rows.\nSCORE evidence: 16\nJUSTIFICATION evidence: the gate is cascade-heldout-reading-check.py and its results are in cascade-heldout-reading-check.log (PASS, EXIT=0) and cascade-heldout-reading-negative-control.log (ERROR: item 1, EXIT=1); I reproduced both and the two further refusal paths, but the packet-provenance guard at line 60 is not independent of the packet it checks.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat ef116fdc..bf59256 reports exactly the three declared paths (+141, +4, +74) with no product source touched.\nSCORE durability: 18\nJUSTIFICATION durability: cascade-heldout-reading-check.py:118 and :100 fail on a missing packet row and a blanked reason (both reproduced with EXIT=1), and the checks compare against the packet loaded from disk rather than against values the test supplied, though nothing detects a packet whose content changed after the reading.\nSCORE fit: 16\nJUSTIFICATION fit: cascade-heldout-reading-check.py:1 follows the fragment-dir idiom of a standalone typed checker and carries no plan or version label, but line 11 hardcodes an absolute cache path where the sibling final-holdout/second-reading-check.py:30 resolves its packet beside the script and commits it.\nSCORE reuse: 4\nJUSTIFICATION reuse: cascade-heldout-reading-check.py duplicates the packet-coverage checker the repository already owns at docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/second-reading-check.py, neither importing nor extending it.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-check.py:60 non-blocking: the packet-digest guard compares reading.packet_sha256 with packet.packet_sha256, a copy of the packet's own declared field, so it cannot detect a packet edited after the reading; the packet on disk hashes to 821c0603... over its bytes while both files carry 02ec3d0e..., and the packet file's mtime (2026-12-04T04:50:03) postdates the reviewed run's exit (04:18:52), so correspondence to the current definitions is asserted rather than checked; hashing PACKET_PATH.read_bytes() as decision-reading-lifts-sn-quality-s8.py:453 does would make the guard real.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-check.py:11 non-blocking: PACKET_PATH is an absolute path into the operator's cache and the packet is not committed in the fragment, so no other reader or machine can re-run the gate; final-holdout/second-reading-check.py:30 resolves its packet relative to the script and the packet is committed beside it.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-check.py:1 non-blocking: the script re-implements the coverage checker already owned at docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/second-reading-check.py (same item, name, reading, rule_broken and reason checks over a packet), neither importing nor wrapping the owner, so two copies must now be maintained.",
+  "review_run_id": "r-20261204T055543669189-review-of-cascade-heldout-reading-bf59256615f4",
+  "reviewed_base_sha": "ef116fdc4eed9db93282bcb004b21f09150eed3a",
+  "reviewed_head_sha": "bf59256615f4adc36d778690eb8ed42d55aecdd7",
+  "reviewed_run_id": "r-20261204T035028768739-cascade-heldout-reading",
+  "scores": {
+    "durability": 18,
+    "evidence": 16,
+    "fit": 16,
+    "goal_fidelity": 19,
+    "reuse": 4,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T06:20:00Z",
+  "total": 93
+}
