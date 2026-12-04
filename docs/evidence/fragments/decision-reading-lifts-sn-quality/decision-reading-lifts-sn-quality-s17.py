@@ -678,7 +678,7 @@ async def _run_reader(out_dir: Path, model: str, out_name: str) -> None:
                             {"role": "system", "content": instruction},
                             {"role": "user", "content": name_reading._row_text(row)},
                         ],
-                        max_tokens=400,
+                        max_tokens=400 if model == BLIND_READER_MODEL else 2000,
                         temperature=0.0,
                         service="standard-names",
                     )
