@@ -1106,3 +1106,18 @@ def mock_llm():
     finally:
         for p in patches:
             p.stop()
+
+
+@pytest.fixture(autouse=True)
+def single_attempt_compose_fixtures(request, monkeypatch):
+    """Keep scripted per-attempt fixtures on the single composition setting."""
+    if request.module.__name__.rsplit(".", 1)[-1] in {
+        "test_retired_spelling_retry",
+        "test_canonical_order_adoption",
+        "test_dd_gap_automated_writers",
+        "test_self_refine",
+        "test_compose_batch_isolation",
+        "test_pool_batch_processors",
+        "test_pool_compose_retry",
+    }:
+        monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_SELECTION", "single")

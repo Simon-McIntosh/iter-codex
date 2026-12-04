@@ -1,5 +1,6 @@
 """Independent compose passes select the lowest whole-rule probability."""
 
+import json
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -7,8 +8,9 @@ import pytest
 
 from iter_codex.discovery.base.llm import LLMResult
 from iter_codex.standard_names import name_reading
-from iter_codex.standard_names.worker_tasks.worker_compose_and_validate import (
+from iter_codex.standard_names.compose_selection import (
     compose_candidate_selection,
+    composition_selection_record,
 )
 
 
@@ -53,7 +55,7 @@ async def test_twenty_paths_select_lowest(monkeypatch, mode, calls):
     assert call.await_count == calls
     assert len(result.parsed.candidates) == 20
     for candidate in result.parsed.candidates:
-        stamp = candidate._composition_selection
+        stamp = json.loads(composition_selection_record(result, candidate.source_id))
         assert stamp["candidate_count"] == calls
         assert stamp["candidate_order"] == (1 if mode == "reader" else 0)
         assert candidate.probability == (0.1 if mode == "reader" else 0.8)
@@ -129,3 +131,41 @@ async def test_successful_selection_leaves_aggregate_charge_to_caller(monkeypatc
     assert result.cost == pytest.approx(0.07)
     assert lease.charged == 0
     lease.release_unused()
+
+
+@pytest.mark.asyncio
+async def test_invalid_candidate_does_not_discard_valid_alternatives(monkeypatch):
+    monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_SELECTION", "reader")
+    monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_CANDIDATE_COUNT", "4")
+    invalid = Candidate("a", 0.0)
+
+    def refuse():
+        raise ValueError("operator chain changes semantic IR")
+
+    invalid.compose_name = refuse
+    candidates = [
+        invalid,
+        Candidate("a", 0.7),
+        Candidate("a", 0.2),
+        Candidate("a", 0.5),
+    ]
+    monkeypatch.setattr(
+        name_reading, "ask_adopted", lambda row: (next(probabilities), 0)
+    )
+    probabilities = iter([0.7, 0.2, 0.5])
+    call = AsyncMock(
+        side_effect=[LLMResult(Batch(candidates=[c]), 0, 0) for c in candidates]
+    )
+    output = await compose_candidate_selection(call, [{"path": "a"}])
+    assert output.parsed.candidates == [candidates[2]]
+    assert output.selections["a"]["candidate_probabilities"] == [None, 0.7, 0.2, 0.5]
+
+
+def test_production_defaults_are_reader_and_four(monkeypatch):
+    from iter_codex import settings
+
+    monkeypatch.delenv("ITER_CODEX_SN_COMPOSE_SELECTION", raising=False)
+    monkeypatch.delenv("ITER_CODEX_SN_COMPOSE_CANDIDATE_COUNT", raising=False)
+    monkeypatch.setattr(settings, "_get_section", lambda section: {})
+    assert settings.get_sn_compose_selection() == "reader"
+    assert settings.get_sn_compose_candidate_count() == 4
