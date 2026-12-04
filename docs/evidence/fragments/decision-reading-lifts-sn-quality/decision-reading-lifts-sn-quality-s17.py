@@ -79,6 +79,7 @@ BLIND_READER_MODEL = "openrouter/openai/gpt-6.1-sol"
 # for the coordinating session's adjudicating second reading, never the
 # reference itself: the measure stage never consumes this file.
 DRAFT_READER_MODEL = "deepseek-v4.1-flash"
+DRAFT_READER_CONCURRENCY = 2
 
 POOL_QUERY = """
 MATCH (n:IMASNode)-[:IN_IDS]->(ids:IDS)
@@ -646,7 +647,9 @@ async def _run_reader(out_dir: Path, model: str, out_name: str) -> None:
         + "\n\nReply with one JSON object and nothing else: "
         '{"breaks": <number between 0 and 1>}'
     )
-    semaphore = asyncio.Semaphore(READER_CONCURRENCY)
+    semaphore = asyncio.Semaphore(
+        READER_CONCURRENCY if model == BLIND_READER_MODEL else DRAFT_READER_CONCURRENCY
+    )
 
     def parse(text: str) -> float | None:
         body = text.strip()
@@ -665,7 +668,7 @@ async def _run_reader(out_dir: Path, model: str, out_name: str) -> None:
 
     async def one(item: dict[str, Any]) -> dict[str, Any]:
         row = _item_row(item)
-        probability, cost, raw = None, 0.0, ""
+        probability, cost, raw, error = None, 0.0, "", ""
         async with semaphore:
             for attempt in range(3):
                 try:
@@ -682,8 +685,9 @@ async def _run_reader(out_dir: Path, model: str, out_name: str) -> None:
                     cost += float(spent or 0.0)
                     raw = response.choices[0].message.content or ""
                     probability = parse(raw)
-                except Exception:
+                except Exception as exc:
                     probability = None
+                    error = f"{type(exc).__name__}: {exc}"[:300]
                 if probability is not None:
                     break
                 await asyncio.sleep(2 * (attempt + 1))
@@ -693,6 +697,7 @@ async def _run_reader(out_dir: Path, model: str, out_name: str) -> None:
             "label": None if probability is None else int(probability >= threshold),
             "cost": round(cost, 8),
             "raw": raw[:200],
+            "error": error,
         }
 
     results = await asyncio.gather(*(one(item) for item in packet["items"]))
