@@ -95,7 +95,7 @@ def main():
     args.records.write_text(json.dumps(records, indent=2) + "\n")
     by_ids = {}
     for r in records:
-        counts = by_ids.setdefault(r["id"].split("/")[0], Counter())
+        counts = by_ids.setdefault(r["id"].split("/")[0], Counter(present=0, absent=0))
         counts["present" if r["present"] else "absent"] += 1
     report = {
         "dd_version": dd_version,
