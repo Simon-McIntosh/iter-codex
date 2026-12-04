@@ -23,6 +23,7 @@ import argparse
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -153,6 +154,27 @@ def main() -> int:
     expect(
         len(contents) == len(packet["items"]),
         "the packet repeats a candidate that differs in nothing, so de-duplication missed one",
+    )
+    # The page states how many items carry a name string of their own and how
+    # the rest group. Both are recomputed here so the sentence cannot drift.
+    counts = Counter(item["name"] for item in packet["items"])
+    unique_items = sum(1 for name in counts if counts[name] == 1)
+    sizes = sorted(count for count in counts.values() if count > 1)
+    expect(
+        unique_items + sum(sizes) == len(packet["items"]),
+        "the packet's name-string groups do not cover its items",
+    )
+    grouping = (
+        f"{unique_items} of the {len(packet['items'])} carry a name string no other "
+        f"item carries; the remaining {len(packet['items']) - unique_items} fall into "
+        f"{len(sizes)} groups of {sizes[0]} to {sizes[-1]} that share a name string but "
+        "differ in unit, definition or sources, so de-duplication keeps them apart as "
+        "separate items."
+    )
+    expect(
+        grouping in " ".join(html.split()),
+        "the page's account of the packet's name strings does not match the packet: "
+        + grouping,
     )
     expect(
         packet["items_sha256"] == reading["packet_sha256"],
