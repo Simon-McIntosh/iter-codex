@@ -1,0 +1,66 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_derivation": "the reviewed run records no baseline_suite or after_suite (a docs/evidence node with no armed suite), so its added-failure delta is zero; its own gate is the second-reading checker, which exits 0 on the delivered file and 1 on the planted control.",
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-04T04:02:40.552Z",
+  "dispatched_at": "2026-12-04T03:53:58Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/second-reading-check.py",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: it re-implements the coverage checker the repository already owns at docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/second-reading-check.py (commit 15e872b5a), neither importing nor wrapping the owner, and the fork drops four checks that owner performs \u2014 reading-value validity, rule_broken presence/absence, recorded-counts agreement and item totals \u2014 so the duplicate is weaker than the artefact it copies."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/second-reading-check.py",
+      "line": "38",
+      "severity": "non-blocking",
+      "text": "non-blocking: check_reading validates item membership, name match and reason but never asserts that reading is breaks_a_rule or conforms, nor that rule_broken is set for a break and null for a conform, so a regression that blanked the record's core judgement column would still exit 0 (verified: planting \"reading\": \"banana\" at item 3 printed OK: 325 packet items ... with EXIT=0)."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/second-reading-negative-control.log",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the log's \"# revision:\" header names 70adf2480, a commit at which second-reading-check.py does not exist in git (it first lands in d4d930b25), so a reader reproducing from the named revision cannot run the check that produced the log; the tree path is named, which is why the control's EXIT=1 still stands."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read the eight commits against the base 70b0e18f commit by commit; rows land at 50, 100, 150, 200, 250, 300 and 325 items (satisfying the write-every-50 rule) and d4d930b2 adds only the checker and its negative-control log, leaving the reading unchanged.",
+    "done_when": "the done_when names second-reading-check.py and the planted missing-row control; the manifest records EXIT=0 on the delivered file and EXIT=1 on the planted copy, and I reproduced both against the live packet (325 items -> OK/EXIT=0; item 1 removed -> \"item 1: missing reading row\"/EXIT=1).",
+    "goal": "read the node's goal and the landed docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/second-reading.json; all 325 packet items carry one row with item, name, reading, rule_broken and a one-line reason, and payload counts 112 breaks_a_rule / 213 conforms are stated in the file's counts object.",
+    "manifest": "read the manifest; it carries status complete, the literal checker command, the two log paths, the 112/213 counts and the planted control, and each claim I checked \u2014 row count, exit codes, log bytes versus the committed log \u2014 reproduces.",
+    "write_paths": "read the manifest's declared three paths and the diff stat of 70b0e18f..d4d930b2; the three changed files are exactly those declared paths and nothing else changed."
+  },
+  "justifications": {
+    "durability": "second-reading-check.py:38 catches a removed row or blanked reason (planted item 1 gives EXIT=1) but never validates the reading field, so second-reading-check.py:51 lets a record whose readings are all invalid exit 0 - verified by planting \"reading\": \"banana\" at item 3 and seeing OK/EXIT=0.",
+    "evidence": "the gate names tests-equivalent second-reading-check.py and its logs at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T013315188928-fresh-holdout-second-reading/second-reading-check-replayable.log and second-reading-negative-control.log, both ending in a bare EXIT= line and both reproduced.",
+    "fit": "second-reading-check.py:1 follows the fragment-dir idiom of standalone argparse helpers with typed functions and chained raises, and carries no plan, ticket or version label.",
+    "goal_fidelity": "second-reading.json holds 325 unique items (1..325) whose names match the packet row for row, with counts asserting 112/213 at second-reading.json:3, and the sampled rows at items 24, 34, 48, 88, 169 and 325 read from their own definitions rather than copied.",
+    "reuse": "second-reading-check.py duplicates the capability the repository already owns at docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/second-reading-check.py without importing or extending it, and the copy is the weaker of the two.",
+    "scope_discipline": "git diff --stat 70b0e18f..d4d930b2 reports exactly the three declared paths and 2376 insertions with no product source touched."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read the node's goal and the landed docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/second-reading.json; all 325 packet items carry one row with item, name, reading, rule_broken and a one-line reason, and payload counts 112 breaks_a_rule / 213 conforms are stated in the file's counts object.\nVERDICT done_when: the done_when names second-reading-check.py and the planted missing-row control; the manifest records EXIT=0 on the delivered file and EXIT=1 on the planted copy, and I reproduced both against the live packet (325 items -> OK/EXIT=0; item 1 removed -> \"item 1: missing reading row\"/EXIT=1).\nVERDICT write_paths: read the manifest's declared three paths and the diff stat of 70b0e18f..d4d930b2; the three changed files are exactly those declared paths and nothing else changed.\nVERDICT manifest: read the manifest; it carries status complete, the literal checker command, the two log paths, the 112/213 counts and the planted control, and each claim I checked \u2014 row count, exit codes, log bytes versus the committed log \u2014 reproduces.\nVERDICT diff: read the eight commits against the base 70b0e18f commit by commit; rows land at 50, 100, 150, 200, 250, 300 and 325 items (satisfying the write-every-50 rule) and d4d930b2 adds only the checker and its negative-control log, leaving the reading unchanged.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: second-reading.json holds 325 unique items (1..325) whose names match the packet row for row, with counts asserting 112/213 at second-reading.json:3, and the sampled rows at items 24, 34, 48, 88, 169 and 325 read from their own definitions rather than copied.\nSCORE evidence: 17\nJUSTIFICATION evidence: the gate names tests-equivalent second-reading-check.py and its logs at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T013315188928-fresh-holdout-second-reading/second-reading-check-replayable.log and second-reading-negative-control.log, both ending in a bare EXIT= line and both reproduced.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat 70b0e18f..d4d930b2 reports exactly the three declared paths and 2376 insertions with no product source touched.\nSCORE durability: 13\nJUSTIFICATION durability: second-reading-check.py:38 catches a removed row or blanked reason (planted item 1 gives EXIT=1) but never validates the reading field, so second-reading-check.py:51 lets a record whose readings are all invalid exit 0 - verified by planting \"reading\": \"banana\" at item 3 and seeing OK/EXIT=0.\nSCORE fit: 17\nJUSTIFICATION fit: second-reading-check.py:1 follows the fragment-dir idiom of standalone argparse helpers with typed functions and chained raises, and carries no plan, ticket or version label.\nSCORE reuse: 4\nJUSTIFICATION reuse: second-reading-check.py duplicates the capability the repository already owns at docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/second-reading-check.py without importing or extending it, and the copy is the weaker of the two.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/second-reading-check.py:1 non-blocking: it re-implements the coverage checker the repository already owns at docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/second-reading-check.py (commit 15e872b5a), neither importing nor wrapping the owner, and the fork drops four checks that owner performs \u2014 reading-value validity, rule_broken presence/absence, recorded-counts agreement and item totals \u2014 so the duplicate is weaker than the artefact it copies.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/second-reading-check.py:38 non-blocking: check_reading validates item membership, name match and reason but never asserts that reading is breaks_a_rule or conforms, nor that rule_broken is set for a break and null for a conform, so a regression that blanked the record's core judgement column would still exit 0 (verified: planting \"reading\": \"banana\" at item 3 printed OK: 325 packet items ... with EXIT=0).\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/second-reading-negative-control.log:1 non-blocking: the log's \"# revision:\" header names 70adf2480, a commit at which second-reading-check.py does not exist in git (it first lands in d4d930b25), so a reader reproducing from the named revision cannot run the check that produced the log; the tree path is named, which is why the control's EXIT=1 still stands.",
+  "review_run_id": "r-20261204T035319883471-review-of-fresh-holdout-second-reading-d4d930b25cc0",
+  "reviewed_base_sha": "70b0e18f64e7b5b933e2509a11979a33f6b6dd8a",
+  "reviewed_head_sha": "d4d930b25cc0dbce0287d5cf1f62416a388b0a3e",
+  "reviewed_run_id": "r-20261204T013315188928-fresh-holdout-second-reading",
+  "scores": {
+    "durability": 13,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 19,
+    "reuse": 4,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T04:19:24.222097+00:00",
+  "total": 90
+}
