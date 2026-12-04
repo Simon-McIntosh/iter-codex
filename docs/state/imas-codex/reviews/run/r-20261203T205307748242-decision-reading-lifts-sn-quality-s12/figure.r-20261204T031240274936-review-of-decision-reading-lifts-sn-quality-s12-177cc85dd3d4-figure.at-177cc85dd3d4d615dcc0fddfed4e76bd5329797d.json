@@ -1,0 +1,54 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "artifact_judged": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T031240274936-review-of-decision-reading-lifts-sn-quality-s12-177cc85dd3d4-figure/image-0.png",
+  "completed_at": "2026-12-04T03:17:46.383Z",
+  "dispatched_at": "2026-12-04T03:13:32Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s12.py",
+      "line": 713,
+      "severity": "blocking",
+      "summary": "Panel 1 places its legend inside the plotting area at loc='center right', exactly where the dashed cascade curve climbs through false-alarm rate 0.75-0.95 and the dotted chance diagonal crosses the same height. In the rendered PNG the curves run through the legend text: the '3' of 'reader 0.931' is covered by a dash and reads as a bar ('0.9|1'), the '0' and '3' of 'cascade 0.374' are struck through by dashes, and the solid reader curve, which rises through fpr 0-0.02 at that recall band, cuts across the reader line-swatch so the sample reads as a plus sign rather than a line. The two area values are the panel's headline numbers and a reader cannot read them reliably, which is the clipped/overlapping-label case that blocks."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s12.py",
+      "line": 796,
+      "severity": "non-blocking",
+      "summary": "Panel 3's legend at loc='upper right' is crossed by the vertical dotted reader-threshold rule at x=0.2140 (axvline, line 785), which runs through the leading glyphs of 'rule-breaking name' and 'conforming name'. Both words remain legible at full resolution, so this does not stop a reader; it is still a reference line drawn through label text, and shortening the axvline below the legend or moving the legend into the empty upper-middle band would clear it."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s12.py",
+      "line": 764,
+      "severity": "non-blocking",
+      "summary": "Panel 2's 'cascade 0/174' square marker is drawn at x=0.0 with the x-limit set to exactly 0 by set_xlim(0, 1.0), so half the glyph is clipped by the axes boundary and renders as a right-hand bracket rather than a square. The value is still inferable at the axis and the interval line reads correctly, so this is not blocking; a few pixels of x-limit padding would show the marker whole."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s12.py",
+      "line": 794,
+      "severity": "non-blocking",
+      "summary": "Panel 3 sets set_xlim(0, 1) while at least one rule-breaking name scores a reader break probability of exactly 1.00, so that point sits on the right spine and is clipped to half a dot; a conforming point at x=0.00 is likewise flush with the left spine. The points are visible and their values lie at the axis, so this does not stop a reader, but the half-glyphs at both edges are avoidable with a small x-limit margin."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T031240274936-review-of-decision-reading-lifts-sn-quality-s12-177cc85dd3d4-figure",
+  "reviewed_base_sha": "d2a60a5b716baf0f3c5a52d421c5038fdec32024",
+  "reviewed_figures": [
+    "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s12/operating-points.svg"
+  ],
+  "reviewed_head_sha": "177cc85dd3d4d615dcc0fddfed4e76bd5329797d",
+  "reviewed_run_id": "r-20261203T205307748242-decision-reading-lifts-sn-quality-s12",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass \u2014 axis labels, tick labels and legend text are black or near-black on white and clear normal-text contrast; no text sits on a filled or shaded background.",
+    "data_ink": "pass \u2014 the ROC curves, the three recall intervals and the two-class scatter carry the ink in their panels; the empty space in panels 1 and 2 is the axes' own extent rather than an element spending ink elsewhere.",
+    "decoration": "pass \u2014 white background, no gradient, no fill and no styled theme. The only added rules are the chance diagonal and the two threshold lines, each a data-bearing reference the caption identifies.",
+    "label_collision": "fail \u2014 in panel 1 the legend is drawn inside the plotting area on top of the data: the dashed cascade curve and the dotted chance diagonal both pass through the legend text, obscuring the digits of 'reader 0.931' and 'cascade 0.374', and the solid reader curve runs through the reader line-swatch. In panel 3 the vertical reader-threshold rule crosses the first glyphs of the legend text, and two markers sit on the axes boundary and are half-clipped (panel 2's cascade square at x=0.0, panel 3's rule-breaking point at x=1.0).",
+    "legibility": "pass \u2014 the three panels read at a glance: every axis carries its quantity, the tick labels lie inside the canvas, and the reader, cascade and cascade-semantic arms are distinguished by line style, marker and colour. The one place reading fails is the panel-1 legend's numeric values, recorded under label_collision.",
+    "table_form": "pass \u2014 a rank-detection curve, a three-row interval plot and a two-class scatter are graphical relations; no panel draws a table's contents as a picture."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T03:19:56.696775+00:00",
+  "total": null
+}
