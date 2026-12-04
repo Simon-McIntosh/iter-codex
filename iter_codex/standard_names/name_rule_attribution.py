@@ -27,11 +27,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from iter_codex.standard_names.name_reading import (
-    record_text,
-    rules_config,
-    rules_version,
-)
+from iter_codex.standard_names import name_reading
 
 #: The prefix each per-rule question carries. It fixes what a probability
 #: means: this rule alone, judged at the rules version that carried it.
@@ -94,8 +90,7 @@ def rendered_rules(*, omit_examples: Sequence[str] = ()) -> dict[str, dict[str, 
     lead ruling attached to that rule, so a per-rule question asks the rule as
     the live version states it.
     """
-    config = rules_config()
-    omitted = set(omit_examples)
+    config = name_reading.rules_config()
     rulings: dict[str, list[str]] = {}
     for entry in config.get("edge_case_rulings") or []:
         rule = str(entry.get("rule") or "")
@@ -106,29 +101,18 @@ def rendered_rules(*, omit_examples: Sequence[str] = ()) -> dict[str, dict[str, 
         rule_id = str(rule.get("id") or "")
         if not rule_id:
             continue
-        parts = [
-            f"Rule {rule_id}: {rule.get('title') or rule_id}",
-            str(rule.get("rule") or "").strip(),
-        ]
-        good = [
-            str(item)
-            for item in rule.get("examples_good") or ()
-            if str(item) not in omitted
-        ]
-        bad = [
-            str(item)
-            for item in rule.get("examples_bad") or ()
-            if str(item) not in omitted
-        ]
-        if good:
-            parts.append("Conforming forms: " + ", ".join(good))
-        if bad:
-            parts.append("Breaking forms: " + ", ".join(bad))
-        for ruling in rulings.get(rule_id, ()):
-            parts.append("Ruling: " + ruling)
         rendered[rule_id] = {
             "title": str(rule.get("title") or rule_id),
-            "text": "\n".join(parts),
+            "text": "\n".join(
+                name_reading.rule_block(
+                    rule,
+                    rulings.get(rule_id, ()),
+                    heading="Rule {rule_id}: {title}",
+                    good_label="Conforming forms: ",
+                    bad_label="Breaking forms: ",
+                    omit_examples=omit_examples,
+                )
+            ),
         }
     return rendered
 
@@ -140,7 +124,7 @@ def rule_questions(*, omit_examples: Sequence[str] = ()) -> dict[str, dict[str, 
     from every question's forms, so a reading never sees the name it scores
     inside the rule text. Rulings remain, because they are the rule's reading.
     """
-    version = rules_version()
+    version = name_reading.rules_version()
     questions: dict[str, dict[str, Any]] = {}
     for rule_id, body in rendered_rules(omit_examples=omit_examples).items():
         questions[rule_id] = {
@@ -171,7 +155,7 @@ def _ask_decisions(
 
     answers, cost = call_decisions(
         get_model(ADOPTED_SEAT),
-        {"record": record_text(row)},
+        {"record": name_reading.record_text(row)},
         questions,
         service="standard-names",
     )
@@ -199,7 +183,7 @@ def read_rule_probabilities(
         if rule_id in questions
     }
     return RuleAttribution(
-        rules_version=rules_version(),
+        rules_version=name_reading.rules_version(),
         probabilities=answered,
         cost_usd=cost,
         refusals=tuple(sorted(set(questions) - set(answered))),

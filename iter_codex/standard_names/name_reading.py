@@ -321,6 +321,54 @@ def open_edge_case_names() -> tuple[str, ...]:
     return tuple(names)
 
 
+def rule_block(
+    rule: Mapping[str, Any],
+    rulings: Sequence[str] = (),
+    *,
+    heading: str = "## {rule_id} {title}",
+    good_label: str = "Good: ",
+    bad_label: str = "Bad: ",
+    ruling_label: str = "Ruling: ",
+    quote_forms: bool = False,
+    omit_examples: Sequence[str] = (),
+) -> list[str]:
+    """One rule's heading, text, conforming and breaking forms, and rulings.
+
+    This is the only place the rules file's per-rule shape is read, so the
+    whole-rules document and a single-rule question cannot drift apart in the
+    fields they carry. A caller supplies its own heading and labels because
+    the two are read in different registers, and ``omit_examples`` drops a
+    scored name from the forms it would otherwise be shown inside.
+    """
+    rule_id = str(rule.get("id") or "")
+    title = str(rule.get("title") or rule_id)
+    parts = [
+        heading.format(rule_id=rule_id, title=title),
+        str(rule.get("rule") or "").strip(),
+    ]
+    omitted = set(omit_examples)
+
+    def forms(key: str) -> list[str]:
+        return [
+            str(item)
+            for item in rule.get(key) or ()
+            if str(item) not in omitted
+        ]
+
+    def line(label: str, items: Sequence[str]) -> str:
+        shown = [f"`{item}`" for item in items] if quote_forms else list(items)
+        return label + ", ".join(shown)
+
+    good = forms("examples_good")
+    if good:
+        parts.append(line(good_label, good))
+    bad = forms("examples_bad")
+    if bad:
+        parts.append(line(bad_label, bad))
+    parts.extend(ruling_label + ruling for ruling in rulings)
+    return parts
+
+
 @lru_cache(maxsize=1)
 def reading_rules_text() -> str:
     """The rules, the lead's rulings and the open cases, rendered from the file.
@@ -335,15 +383,7 @@ def reading_rules_text() -> str:
         rule_id = str(rule.get("id") or "")
         if rule_id not in _RULE_IDS:
             continue
-        title = str(rule.get("title") or rule_id)
-        parts.append(f"## {rule_id} {title}")
-        parts.append(str(rule.get("rule") or "").strip())
-        good = rule.get("examples_good") or ()
-        if good:
-            parts.append("Good: " + ", ".join(f"`{item}`" for item in good))
-        bad = rule.get("examples_bad") or ()
-        if bad:
-            parts.append("Bad: " + ", ".join(f"`{item}`" for item in bad))
+        parts.extend(rule_block(rule, quote_forms=True))
         parts.append("")
     rulings = config.get("edge_case_rulings") or []
     if rulings:
