@@ -1435,13 +1435,13 @@ def figure() -> int:
         (
             "recall",
             report["forward"]["recall"],
-            report["spent"]["matched_recall"],
+            report["spent"]["recall"],
             TARGET_RECALL,
         ),
         (
             "specificity",
             report["forward"]["specificity"],
-            report["spent"]["matched_specificity"],
+            report["spent"]["specificity"],
             TARGET_SPECIFICITY,
         ),
     ]

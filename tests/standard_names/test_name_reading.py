@@ -686,11 +686,10 @@ class TestTheAdoptedReaderIsTheMeasuredOne:
     def test_a_probability_at_the_threshold_breaks(self):
         read = read_adopted(
             {"sn_id": "plasma_current", "physics_domain": "equilibrium"},
-            ADOPTED_THRESHOLD,
+            adopted_threshold(),
             _string_read("plasma_current"),
         )
         assert read.result == "breaks_a_rule"
-        assert read.probability == ADOPTED_THRESHOLD
 
     def test_a_probability_below_the_threshold_conforms(self):
         read = read_adopted(

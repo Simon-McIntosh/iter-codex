@@ -35,6 +35,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
+from packaging.version import Version
 from pydantic import BaseModel, ConfigDict, Field
 
 from iter_codex.standard_names.audits import (
@@ -272,10 +273,6 @@ def rules_version() -> str:
     return str(rules_config().get("version") or "unknown")
 
 
-def _version_tuple(version: str) -> tuple[int, ...]:
-    return tuple(int(part) for part in re.findall(r"\d+", str(version))) or (0,)
-
-
 def refuse_behind_adopted(version: str) -> None:
     """Refuse a read at a rules version older than the adopted one.
 
@@ -286,7 +283,7 @@ def refuse_behind_adopted(version: str) -> None:
     raises the version raises the question with it, and the record stamps the
     version each verdict was read at.
     """
-    if _version_tuple(version) < _version_tuple(ADOPTED_RULES_VERSION):
+    if Version(str(version)) < Version(ADOPTED_RULES_VERSION):
         raise RulesVersionBehindAdopted(
             f"rules version {version!r} is older than the adopted "
             f"{ADOPTED_RULES_VERSION}; a reading at it answers a different "
