@@ -236,14 +236,16 @@ def _apply_unit_overrides(
       ``StandardNameSource`` skip record.
 
     After rule-based resolution, a catch-all check validates the effective
-    unit via :func:`_is_unparseable_dd_unit`. Units that fail are skipped
-    with ``skip_reason='dd_unit_unresolvable'`` — preventing downstream
-    Pydantic validation errors from quarantining the resulting StandardName.
+    unit via :func:`_is_unparseable_dd_unit`. A unit that fails is set to
+    ``None`` and its original text is recorded on ``row['_unit_unresolved']``;
+    the row is kept, because a unit the DD leaves to a runtime template or a
+    heterogeneous array does not by itself make the path non-nameable.
+    Composition states the quantity or records a vocabulary gap.
 
     When ``write_skipped`` is True and there is at least one skipped row,
     the skip records are persisted via ``graph_ops.write_skipped_sources``.
 
-    Returns the filtered list of kept rows (skipped ones removed).
+    Returns the kept rows (rule-based skip matches removed).
     """
     kept: list[dict] = []
     skip_records: list[dict] = []
@@ -269,11 +271,11 @@ def _apply_unit_overrides(
             row["unit"] = effective_unit
             row["_unit_override"] = meta
 
-        # Catch-all: if the (possibly overridden) unit is still unparseable,
-        # skip it upstream so it never reaches LLM composition or Pydantic
-        # validation.  This guards against DD-corrupted unit strings like
+        # Catch-all: if the (possibly overridden) unit is unparseable, retain the
+        # row with the unit unresolved.  This covers DD placeholder units like
         # 'as_parent_level_2', whitespace-containing units, and non-numeric
-        # exponents that are not covered by explicit rules.
+        # exponents not covered by explicit rules; composition decides whether
+        # the quantity can be stated.
         final_unit = (
             row.get("unit") if meta and meta.get("rule") == "override" else unit
         )

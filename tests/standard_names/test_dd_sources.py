@@ -88,7 +88,7 @@ class TestApplyUnitOverrides:
         assert kept[0]["_unit_override"]["rule"] == "override"
         assert kept[0]["_unit_override"]["original_unit"] == "Elementary Charge Unit"
 
-    def test_skip_drops_row_and_queues_skip_record(self) -> None:
+    def test_unresolvable_unit_retains_row_without_skip_record(self) -> None:
         rows = [
             {
                 "path": "equilibrium/time_slice/ggd/grid/space/"
@@ -109,16 +109,16 @@ class TestApplyUnitOverrides:
             mock_write.return_value = 1
             kept = _apply_unit_overrides(rows, write_skipped=True)
 
-        # Only the valid row survives
-        assert len(kept) == 1
-        assert kept[0]["path"].endswith("/temperature")
+        # Both rows survive: a unit the DD leaves to a runtime template does
+        # not by itself make the path non-nameable.
+        assert len(kept) == 2
+        measure = next(r for r in kept if r["path"].endswith("/measure"))
+        assert measure["unit"] is None
+        assert measure["_unit_unresolved"] == "m^dimension"
+        assert kept[1]["path"].endswith("/temperature")
 
-        # Graph write was called with the skipped row
-        mock_write.assert_called_once()
-        records = mock_write.call_args[0][0]
-        assert len(records) == 1
-        assert records[0]["source_type"] == "dd"
-        assert records[0]["skip_reason"] == "dd_unit_unresolvable"
+        # No skip record is queued for a retained row.
+        mock_write.assert_not_called()
 
     def test_no_graph_write_when_no_skips(self) -> None:
         """Critical: when no rows are skipped, we must NOT call into the
@@ -223,9 +223,8 @@ class TestApplyUnitOverridesErrorHandling:
     def test_graph_exception_is_logged_not_raised(self, caplog) -> None:
         rows = [
             {
-                "path": "equilibrium/time_slice/ggd/grid/space/"
-                "objects_per_dimension/object/measure",
-                "unit": "m^dimension",
+                "path": "pulse_schedule/ec/beam/power_launched/reference",
+                "unit": "1",
                 "description": "",
             }
         ]
@@ -247,11 +246,11 @@ class TestApplyUnitOverridesErrorHandling:
         )
 
 
-class TestUnparseableUnitCatchAll:
-    """Catch-all validation: DD-corrupted units are skipped upstream."""
+class TestUnresolvedUnitRetention:
+    """An unparseable unit keeps the path and records the unresolved unit."""
 
-    def test_as_parent_level_2_skipped(self) -> None:
-        """``as_parent_level_2`` is not a valid SI unit → skip."""
+    def test_as_parent_level_2_is_retained(self) -> None:
+        """``as_parent_level_2`` is not a valid SI unit; the path is kept."""
         rows = [
             {
                 "path": "some/ggd/path/measure",
@@ -260,11 +259,12 @@ class TestUnparseableUnitCatchAll:
             }
         ]
         kept = _apply_unit_overrides(rows, write_skipped=False)
-        assert kept == []
+        assert len(kept) == 1
+        assert kept[0]["unit"] is None
+        assert kept[0]["_unit_unresolved"] == "as_parent_level_2"
 
-    def test_m_dimension_skipped_via_rule(self) -> None:
-        """``m^dimension`` is caught by the explicit override rule, not the
-        catch-all. Verify it still works end-to-end."""
+    def test_m_dimension_is_retained(self) -> None:
+        """``m^dimension`` names a grid-cell measure; the path is kept."""
         rows = [
             {
                 "path": "equilibrium/time_slice/ggd/grid/space/"
@@ -274,10 +274,13 @@ class TestUnparseableUnitCatchAll:
             }
         ]
         kept = _apply_unit_overrides(rows, write_skipped=False)
-        assert kept == []
+        assert len(kept) == 1
+        assert kept[0]["unit"] is None
+        assert kept[0]["_unit_unresolved"] == "m^dimension"
 
-    def test_whitespace_unit_skipped(self) -> None:
-        """A unit string with whitespace (e.g. ``'kg m'``) → skip."""
+    def test_whitespace_unit_is_retained(self) -> None:
+        """A unit string with whitespace (e.g. ``'kg m'``
+        ) keeps its path."""
         rows = [
             {
                 "path": "some/path/with/bad/unit",
@@ -286,7 +289,9 @@ class TestUnparseableUnitCatchAll:
             }
         ]
         kept = _apply_unit_overrides(rows, write_skipped=False)
-        assert kept == []
+        assert len(kept) == 1
+        assert kept[0]["unit"] is None
+        assert kept[0]["_unit_unresolved"] == "kg m"
 
     def test_valid_unit_passes_through(self) -> None:
         """``m^-3`` is a valid SI unit → kept."""
@@ -301,8 +306,8 @@ class TestUnparseableUnitCatchAll:
         assert len(kept) == 1
         assert kept[0]["unit"] == "m^-3"
 
-    def test_skip_reason_is_dd_unit_unresolvable(self) -> None:
-        """The skip record must carry ``skip_reason='dd_unit_unresolvable'``."""
+    def test_unresolved_unit_queues_no_skip_record(self) -> None:
+        """Retention writes no ``dd_unit_unresolvable`` skip record."""
         rows = [
             {
                 "path": "some/path",
@@ -316,8 +321,4 @@ class TestUnparseableUnitCatchAll:
             mock_write.return_value = 1
             _apply_unit_overrides(rows, write_skipped=True)
 
-        mock_write.assert_called_once()
-        records = mock_write.call_args[0][0]
-        assert len(records) == 1
-        assert records[0]["skip_reason"] == "dd_unit_unresolvable"
-        assert "as_parent_level_2" in records[0]["skip_reason_detail"]
+        mock_write.assert_not_called()

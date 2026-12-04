@@ -228,11 +228,8 @@ class TestResolveUnitSkips:
             "object/measure",
             "m^dimension",
         )
-        assert unit is None
-        assert meta is not None
-        assert meta["rule"] == "skip"
-        assert meta["skip_reason"] == "dd_unit_unresolvable"
-        assert "m^dimension" in meta["skip_reason_detail"]
+        assert unit == "m^dimension"
+        assert meta is None
 
     def test_pulse_schedule_reference_sentinel(self) -> None:
         unit, meta = resolve_unit(
