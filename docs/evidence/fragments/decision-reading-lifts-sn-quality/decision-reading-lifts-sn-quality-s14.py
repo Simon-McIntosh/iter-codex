@@ -1196,6 +1196,11 @@ def _score_record(reference: dict[str, Any]) -> dict[str, Any]:
         "forward": {
             "reader": adoption["forward_reader"],
             "rules_version": FORWARD_RULES_VERSION,
+            "question_sha256": sha256_bytes(
+                question_for(rules_text(FORWARD_RULES_VERSION))["breaks"][
+                    "instructions"
+                ].encode("utf-8")
+            ),
             "threshold": forward_threshold,
             "threshold_fixed_on": "the development labels in seed rotations",
             "refusals": int(np.isnan(forward).sum()),

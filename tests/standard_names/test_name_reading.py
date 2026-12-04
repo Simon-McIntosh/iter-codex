@@ -47,15 +47,34 @@ from iter_codex.standard_names.name_reading import (
 )
 
 _REPO = Path(__file__).resolve().parents[2]
-_HOLDOUT = (
-    _REPO
-    / "docs/evidence/fragments/decision-reading-lifts-sn-quality"
-    / "final-holdout/final-holdout-score.json"
+_EVIDENCE = _REPO / "docs/evidence/fragments/decision-reading-lifts-sn-quality"
+_HOLDOUT = _EVIDENCE / "final-holdout/final-holdout-score.json"
+_FRESH = _EVIDENCE / "fresh-holdout/score.json"
+
+#: Every record that scored the adopted reader, with the path to the block inside
+#: it that carries the rules version, the question's digest and the digest's
+#: value. The test looks the live rules version up among them, so the seat's
+#: question is compared against the reading of that version rather than against
+#: an older reading.
+_SCORED_QUESTIONS = (
+    (_HOLDOUT, ("design", "rules")),
+    (_FRESH, ("forward",)),
 )
 
 
 def holdout_record() -> dict:
     return json.loads(_HOLDOUT.read_text(encoding="utf-8"))
+
+
+def scored_question_shas() -> dict[str, str]:
+    """The question's digest, by the rules version each reading was made at."""
+    found: dict[str, str] = {}
+    for path, keys in _SCORED_QUESTIONS:
+        block = json.loads(path.read_text(encoding="utf-8"))
+        for key in keys:
+            block = block[key]
+        found[block.get("rules_version") or block["version"]] = block["question_sha256"]
+    return found
 
 
 def question_instructions(question: dict) -> str:
@@ -644,11 +663,16 @@ class TestTheAdoptedReaderIsTheMeasuredOne:
         assert get_sn_name_reading_threshold() == ADOPTED_THRESHOLD
 
     def test_the_question_is_the_one_the_holdout_scored(self):
-        record = holdout_record()
+        version = rules_version()
+        scored = scored_question_shas()
+        assert version in scored, (
+            f"no reading scored the adopted reader at rules version {version}; "
+            f"the seat's question is unmeasured at that version"
+        )
         sha = hashlib.sha256(
             question_instructions(whole_rule_question()).encode("utf-8")
         ).hexdigest()
-        assert sha == record["design"]["rules"]["question_sha256"]
+        assert sha == scored[version]
 
     def test_a_probability_at_the_threshold_breaks(self):
         read = read_adopted(
