@@ -34,25 +34,20 @@ from iter_codex.standard_names.worker_tasks import (
 _CALIBRATION_SHA256 = "4ae713f939c94e3a0a47d2ea276b2e9ab5cf9bd2cc6f1ad6e4e5d3908ce5db1f"
 
 
-@pytest.fixture(autouse=True)
-def _decision_key_exported(monkeypatch):
-    """Run every test as a checkout that exports the decisions key.
-
-    The variable, not the predicate, is what the suite sets: the real
-    :func:`decisions_key_present` then answers as it does in production, and a
-    test that means to exercise the absent-key branch removes the variable.
-    Without this fixture the absent-key branch preempts the lease and judgment
-    paths the unjudged tests plant, so they pass or fail according to the
-    machine.
-    """
-    monkeypatch.setenv("OPENROUTER_API_KEY_ITER_CODEX", "test-key")
+# Every test here runs in a tree that exports the decisions key, so the unjudged
+# without-winner tests exercise the lease and judgment paths they plant instead
+# of the absent-key early return. The fixture is the repository's own; a test
+# that means to exercise the absent-key branch removes the variable itself.
+pytestmark = pytest.mark.usefixtures("_decisions_key")
 
 
-def test_key_fixture_is_what_the_absent_key_tests_rest_on():
-    """The fixture is load-bearing: remove its variable and the branch changes."""
+def test_the_exported_key_is_what_the_absent_key_branch_reads(monkeypatch):
+    """Removing the fixture's variable moves the branch the cascade reads."""
     from iter_codex.discovery.base import judgment
 
     assert judgment.decisions_key_present() is True
+    monkeypatch.delenv("OPENROUTER_API_KEY_ITER_CODEX")
+    assert judgment.decisions_key_present() is False
 
 
 def _decision(route, probability, failed_checks=()):
