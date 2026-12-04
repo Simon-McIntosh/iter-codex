@@ -986,7 +986,17 @@ def _gate() -> str:
         ),
         "",
     )
-    return escape(summary.strip())
+    summary = summary.strip().strip("=").strip()
+    exit_line = next(
+        (
+            line.strip()
+            for line in reversed(text.splitlines())
+            if line.strip().startswith("EXIT=")
+        ),
+        "",
+    )
+    tail = f", {exit_line.lower()}" if exit_line else ""
+    return f"{escape(summary)}{escape(tail)}."
 
 
 def render_figure(
