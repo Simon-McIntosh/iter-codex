@@ -998,6 +998,8 @@ async def process_review_name_batch(
     from iter_codex.discovery.base.llm import acall_llm_structured
     from iter_codex.llm.prompt_loader import render_prompt
     from iter_codex.settings import (
+        get_sn_name_reading_threshold,
+        get_sn_name_score_source,
         get_sn_review_disagreement_threshold,
         get_sn_review_escalation_reasoning_effort,
         get_sn_review_names_models,
@@ -1435,19 +1437,38 @@ async def process_review_name_batch(
                 continue
 
             # ── Stage transition with winning score ────────────────────
+            decision_score = float(quorum["winning_score"])
+            decision_cost = float(quorum["total_cost"])
+            score_source = get_sn_name_score_source()
+            reader_stamp: dict[str, Any] | None = None
+            if score_source == "measured-reader":
+                from iter_codex.standard_names.review.cascade import (
+                    reader_decision_score,
+                    whole_rule_semantic,
+                )
+
+                probability, reader_cost, reader_stamp = await _asyncio.to_thread(
+                    whole_rule_semantic, item
+                )
+                decision_cost += float(reader_cost)
+                decision_score = reader_decision_score(
+                    probability,
+                    threshold=get_sn_name_reading_threshold(),
+                    min_score=DEFAULT_MIN_SCORE,
+                )
             new_stage = await _asyncio.to_thread(
                 persist_reviewed_name,
                 sn_id=sn_id,
                 claim_token=claim_token,
                 claim_seq=item.get("claim_seq"),
-                score=quorum["winning_score"],
+                score=decision_score,
                 scores=quorum["winning_scores"],
                 comments=quorum["winning_comments"],
                 comments_per_dim=quorum["winning_comments_per_dim"],
                 model=quorum["canonical_model"],
                 min_score=DEFAULT_MIN_SCORE,
                 rotation_cap=DEFAULT_REFINE_ROTATIONS,
-                llm_cost=quorum["total_cost"],
+                llm_cost=decision_cost,
                 llm_tokens_in=quorum["total_tokens_in"],
                 llm_tokens_out=quorum["total_tokens_out"],
                 llm_tokens_cached_read=0,
@@ -1481,12 +1502,13 @@ async def process_review_name_batch(
                 processed += 1
                 _comment_log = (quorum["winning_comments"] or "")[:80]
                 logger.info(
-                    "review_name: %s → %s (score=%.3f, cycles=%d, method=%s) %s",
+                    "review_name: %s → %s (score=%.3f, cycles=%d, method=%s, from=%s) %s",
                     sn_id,
                     new_stage,
-                    quorum["winning_score"],
+                    decision_score,
                     len(quorum["records"]),
                     quorum["resolution_method"],
+                    score_source,
                     _comment_log,
                 )
                 if on_event is not None:
@@ -1494,13 +1516,15 @@ async def process_review_name_batch(
                         {
                             "pool": "review_name",
                             "name": sn_id,
-                            "score": quorum["winning_score"],
+                            "score": decision_score,
                             "comment": quorum["winning_comments"] or "",
                             "stage": new_stage,
                             "model": quorum["canonical_model"],
-                            "cost": quorum["total_cost"],
+                            "cost": decision_cost,
                             "cycles": len(quorum["records"]),
                             "resolution_method": quorum["resolution_method"],
+                            "score_source": score_source,
+                            "reader_stamp": reader_stamp,
                         }
                     )
             else:
