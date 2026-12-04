@@ -57,55 +57,52 @@ def main() -> int:
         labels, [row["reader_probability"] for row in items]
     )
     chat_fa, chat_hits = _curve(labels, [1.0 - row["chat_score"] for row in items])
-    left.plot(reader_fa, reader_hits, color=SUBJECT, linewidth=3.0, zorder=3)
     left.plot(
-        chat_fa, chat_hits, color="#2b2b2b", linewidth=2.6, linestyle="--", zorder=2
+        reader_fa,
+        reader_hits,
+        color=SUBJECT,
+        linewidth=3.0,
+        zorder=3,
+        label=f"measured reader  area {record['names']['area']['first_auc']:.3f}",
     )
-    left.plot([0, 1], [0, 1], color="#929292", linewidth=1.2, linestyle=":", zorder=1)
+    left.plot(
+        chat_fa,
+        chat_hits,
+        color="#2b2b2b",
+        linewidth=2.6,
+        linestyle="--",
+        zorder=2,
+        label=f"chat review  area {record['names']['area']['second_auc']:.3f}",
+    )
+    left.plot(
+        [0, 1],
+        [0, 1],
+        color="#929292",
+        linewidth=1.2,
+        linestyle=":",
+        zorder=1,
+        label="chance",
+    )
     left.set_xlabel("share of conforming names flagged")
     left.set_ylabel("share of rule-breaking names flagged")
     left.set_xlim(0, 1)
     left.set_ylim(0, 1)
-    left.annotate(
-        f"measured reader (area {record['names']['area']['first_auc']:.3f})",
-        xy=(reader_fa[-1], reader_hits[-1]),
-        xytext=(0.42, 0.86),
-        color=SUBJECT,
-        fontsize=14,
-    )
-    left.annotate(
-        f"chat review (area {record['names']['area']['second_auc']:.3f})",
-        xy=(chat_fa[-1], chat_hits[-1]),
-        xytext=(0.42, 0.74),
-        color="#2b2b2b",
-        fontsize=14,
-    )
+    left.legend(frameon=False, loc="lower right", fontsize=14)
     left.set_title("name reviews, 300 holdout names")
 
     reliability = record["docs_measurement"]["reliability"]["readers"]
     readers = list(reliability)
     x = np.arange(len(readers))
+    readers_short = [reader.split("/")[0] for reader in readers]
     planted = [reliability[reader]["planted_flagged"]["rate"] for reader in readers]
     natural = [reliability[reader]["natural_flagged"]["rate"] for reader in readers]
     width = 0.32
-    right.bar(
-        x - width / 2,
-        planted,
-        width,
-        color="#b9b9b9",
-        label="planted documents flagged",
-    )
-    right.bar(
-        x + width / 2,
-        natural,
-        width,
-        color="#7f7f7f",
-        label="natural documents flagged",
-    )
+    right.bar(x - width / 2, planted, width, color="#929292", label="planted flagged")
+    right.bar(x + width / 2, natural, width, color="#c9c9c9", label="natural flagged")
     right.axhline(0.80, color=SUBJECT, linewidth=1.2, linestyle=":")
     right.axhline(0.20, color="#2b2b2b", linewidth=1.2, linestyle=":")
-    right.set_xticks(x, [reader.split("/")[0] for reader in readers])
-    right.set_ylabel("flagged share")
+    right.set_xticks(x, readers_short)
+    right.set_ylabel("share of documents flagged")
     right.set_ylim(0, 1)
     right.annotate(
         "80% planted floor",
@@ -117,14 +114,14 @@ def main() -> int:
     )
     right.annotate(
         "20% natural ceiling",
-        xy=(0.98, 0.26),
+        xy=(0.98, 0.14),
         xycoords="axes fraction",
         ha="right",
         color="#2b2b2b",
         fontsize=14,
     )
+    right.legend(frameon=False, loc="upper left", fontsize=14)
     right.set_title("docs reviews, blind-reading reliability")
-    figure.legend(loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.0))
 
     save_figure(figure, FIGURE)
     print(FIGURE)

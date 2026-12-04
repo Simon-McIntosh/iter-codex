@@ -227,43 +227,92 @@ def _cohort_items(names: list[str]):
     return _load("s12")._cohort_items(names)
 
 
-async def names_chat(slot: int, slots: int) -> dict[str, Any]:
+def _population_names(population: str) -> list[str]:
+    if population == "holdout":
+        return [row["name"] for row in holdout_rows()]
+    return _held_out_names()
+
+
+def _parts_dir(population: str) -> Path:
+    return RUN / ("names-parts" if population == "holdout" else "names-heldout-parts")
+
+
+def _chat_part_path(population: str, model: str, shard: int) -> Path:
+    return _parts_dir(population) / f"{model.replace('/', '_')}-{shard}.json"
+
+
+async def names_chat(
+    model: str, shard: int, shards: int, population: str = "holdout"
+) -> dict[str, Any]:
+    """Score one model's shard, checkpointing the file after every batch.
+
+    Each batch of ten names is a single review call; a process killed between
+    batches resumes from the file rather than from the first name.
+    """
     from iter_codex.standard_names.benchmark import score_with_reviewer
 
-    names = [row["name"] for row in holdout_rows()]
-    mine = [name for index, name in enumerate(names) if index % slots == slot]
+    names = _population_names(population)
+    mine = [name for index, name in enumerate(names) if index % shards == shard]
     items, context = _cohort_items(mine)
-    out: dict[str, Any] = {
-        "slot": slot,
-        "slots": slots,
-        "models": NAME_MODELS[:2],
-        "reviews": {},
-        "cost": 0.0,
-        "context": context,
-    }
-    for model in NAME_MODELS[:2]:
+    path = _chat_part_path(population, model, shard)
+    if path.exists():
+        out = read_json(path)
+    else:
+        out = {
+            "model": model,
+            "shard": shard,
+            "shards": shards,
+            "reviews": [],
+            "cost": 0.0,
+            "context": context,
+        }
+    seen = {row["name"] for row in out["reviews"]}
+    pending = [
+        item for item in items if (item.get("name") or item.get("id")) not in seen
+    ]
+    for start in range(0, len(pending), 10):
+        chunk = pending[start : start + 10]
         reviews, cost = await score_with_reviewer(
-            items, model, target="names", reasoning_effort="high"
+            chunk, model, target="names", reasoning_effort="high"
         )
-        out["reviews"][model] = reviews
-        out["cost"] += cost
-    write_json(RUN / f"names-chat-{slot}.json", out)
+        out["reviews"].extend(reviews)
+        out["cost"] = float(out["cost"]) + float(cost)
+        write_json(path, out)
     return {
-        "slot": slot,
-        "reviews": {m: len(r) for m, r in out["reviews"].items()},
+        "model": model,
+        "shard": shard,
+        "reviews": len(out["reviews"]),
         "cost": out["cost"],
+        "path": str(path),
     }
 
 
-def disputed_names() -> list[str]:
-    files = sorted(RUN.glob("names-chat-*.json"))
-    if not files:
-        raise SystemExit("no base-pair scores yet")
+def _chat_reviews(
+    population: str = "holdout",
+) -> tuple[dict[str, dict[str, dict[str, Any]]], float]:
     by_model: dict[str, dict[str, dict[str, Any]]] = {}
-    for path in files:
+    cost = 0.0
+    for path in (
+        sorted(RUN.glob("names-chat-*.json")) if population == "holdout" else []
+    ):
         data = read_json(path)
+        cost += float(data.get("cost") or 0.0)
         for model, reviews in data["reviews"].items():
             by_model.setdefault(model, {}).update({row["name"]: row for row in reviews})
+    for path in sorted(_parts_dir(population).glob("*.json")):
+        data = read_json(path)
+        cost += float(data.get("cost") or 0.0)
+        model = data["model"]
+        by_model.setdefault(model, {}).update(
+            {row["name"]: row for row in data.get("reviews", [])}
+        )
+    return by_model, cost
+
+
+def disputed_names(population: str = "holdout") -> list[str]:
+    by_model, _ = _chat_reviews(population)
+    if not by_model:
+        raise SystemExit("no base-pair scores yet")
     primary, secondary = NAME_MODELS[:2]
     dims = ("grammar", "semantic", "convention", "completeness")
     disputed = []
@@ -283,34 +332,51 @@ def disputed_names() -> list[str]:
     return disputed
 
 
-async def names_escalate(slot: int, slots: int) -> dict[str, Any]:
+async def names_escalate(
+    slot: int, slots: int, population: str = "holdout"
+) -> dict[str, Any]:
     from iter_codex.standard_names.benchmark import score_with_reviewer
 
-    disputed = disputed_names()
+    disputed = disputed_names(population)
     mine = [name for index, name in enumerate(disputed) if index % slots == slot]
     if not mine:
         return {"slot": slot, "names": 0, "cost": 0.0}
-    names = [row["name"] for row in holdout_rows()]
+    names = _population_names(population)
     by_name = {name: index for index, name in enumerate(names)}
     chosen = sorted(mine, key=lambda name: by_name[name])
     items, context = _cohort_items(chosen)
     model = NAME_MODELS[2]
-    reviews, cost = await score_with_reviewer(
-        items, model, target="names", reasoning_effort="high"
-    )
-    out = {
-        "slot": slot,
-        "model": model,
-        "reviews": reviews,
-        "cost": cost,
-        "context": context,
-        "escalation": "blind",
-    }
-    write_json(RUN / f"names-escalate-{slot}.json", out)
-    return {"slot": slot, "names": len(reviews), "cost": cost}
+    prefix = "names-escalate" if population == "holdout" else "names-heldout-escalate"
+    path = RUN / f"{prefix}-{slot}.json"
+    if path.exists():
+        out = read_json(path)
+    else:
+        out = {
+            "slot": slot,
+            "model": model,
+            "reviews": [],
+            "cost": 0.0,
+            "context": context,
+            "escalation": "blind",
+        }
+    seen = {row["name"] for row in out["reviews"]}
+    pending = [
+        item for item in items if (item.get("name") or item.get("id")) not in seen
+    ]
+    for start in range(0, len(pending), 10):
+        chunk = pending[start : start + 10]
+        reviews, cost = await score_with_reviewer(
+            chunk, model, target="names", reasoning_effort="high"
+        )
+        out["reviews"].extend(reviews)
+        out["cost"] = float(out["cost"]) + float(cost)
+        write_json(path, out)
+    return {"slot": slot, "names": len(out["reviews"]), "cost": out["cost"]}
 
 
-def chat_profile_scores(target: str) -> dict[str, dict[str, Any]]:
+def chat_profile_scores(
+    target: str, population: str = "holdout"
+) -> dict[str, dict[str, Any]]:
     """The profile's overall score per item, with its own quorum aggregation."""
     models = NAME_MODELS if target == "names" else DOCS_MODELS
     threshold = NAME_THRESHOLD if target == "names" else DOCS_THRESHOLD
@@ -324,18 +390,24 @@ def chat_profile_scores(target: str) -> dict[str, dict[str, Any]]:
             "physics_accuracy",
         )
     )
-    pattern = "names-chat-*.json" if target == "names" else "docs-chat-*.json"
-    by_model: dict[str, dict[str, dict[str, Any]]] = {}
-    cost = 0.0
-    for path in sorted(RUN.glob(pattern)):
-        data = read_json(path)
-        cost += float(data.get("cost") or 0.0)
-        for model, reviews in data["reviews"].items():
-            by_model.setdefault(model, {}).update({row["name"]: row for row in reviews})
+    if target == "names":
+        by_model, cost = _chat_reviews(population)
+    else:
+        by_model = {}
+        cost = 0.0
+        for path in sorted(RUN.glob("docs-chat-*.json")):
+            data = read_json(path)
+            cost += float(data.get("cost") or 0.0)
+            for model, reviews in data["reviews"].items():
+                by_model.setdefault(model, {}).update(
+                    {row["name"]: row for row in reviews}
+                )
     escalated: dict[str, dict[str, Any]] = {}
     escalate_pattern = (
         "names-escalate-*.json" if target == "names" else "docs-escalate-*.json"
     )
+    if target == "names" and population != "holdout":
+        escalate_pattern = "names-heldout-escalate-*.json"
     for path in sorted(RUN.glob(escalate_pattern)):
         data = read_json(path)
         cost += float(data.get("cost") or 0.0)
@@ -921,7 +993,6 @@ def _held_out_names() -> list[str]:
 
 async def held_out_batch() -> dict[str, Any]:
     from iter_codex.settings import get_sn_name_reading_threshold
-    from iter_codex.standard_names.benchmark import score_with_reviewer
     from iter_codex.standard_names.name_reading import reading_rules_text
 
     s14 = _load("s14")
@@ -930,11 +1001,9 @@ async def held_out_batch() -> dict[str, Any]:
     probabilities, reader_cost = await s14.read_probabilities(
         names, question, (NAME_READER,)
     )
-    items, _ = _cohort_items(names)
-    reviews, chat_cost = await score_with_reviewer(
-        items, NAME_MODELS[0], target="names", reasoning_effort="high"
-    )
-    chat = {row["name"]: float(row["score"]) for row in reviews}
+    chat_rows = chat_profile_scores("names", "heldout")
+    chat_cost = float(chat_rows.pop("_cost"))
+    chat = {name: float(row["score"]) for name, row in chat_rows.items()}
     gate = get_sn_name_reading_threshold()
     reader_p = dict(zip(names, probabilities[NAME_READER], strict=True))
     reader_accepts = [
@@ -990,7 +1059,11 @@ async def held_out_batch() -> dict[str, Any]:
     return {
         "population": len(names),
         "reader": NAME_READER,
-        "chat_model": NAME_MODELS[0],
+        "chat_arm": {
+            "profile": NAME_PROFILE,
+            "models": list(NAME_MODELS[:2]),
+            "escalator": {"model": NAME_MODELS[2], "seen": "blind"},
+        },
         "independent_reader": INDEPENDENT_READER,
         "reader_operating_point": gate,
         "chat_acceptance_minimum": ACCEPT_MINIMUM_SCORE,
@@ -1003,28 +1076,61 @@ async def held_out_batch() -> dict[str, Any]:
         "difference_switched_minus_incumbent": interval,
         "reverted": bool(interval["lower"] > 0),
         "cost": reader_cost + chat_cost + independent_cost,
+        "reader_cost": reader_cost,
+        "chat_cost": chat_cost,
+        "independent_reader_cost": independent_cost,
     }
 
 
 # ─── record ────────────────────────────────────────────────────────────────
 
 
-def _spend() -> dict[str, Any]:
-    spent = 0.0
+def _spend(extra_usd: float = 0.0) -> dict[str, Any]:
+    spent = float(_chat_reviews("holdout")[1]) + float(_chat_reviews("heldout")[1])
     files = {}
     for path in sorted(RUN.glob("*.json")):
         data = read_json(path)
+        if path.name.startswith("names-chat-"):
+            continue
         if isinstance(data, dict) and isinstance(data.get("cost"), (int, float)):
             files[path.name] = float(data["cost"])
             spent += float(data["cost"])
-    total = spent + PROBE_SPEND_USD
+    total = spent + extra_usd + PROBE_SPEND_USD
     return {
-        "measured_files_usd": round(spent, 6),
+        "measured_files_usd": round(spent + extra_usd, 6),
+        "held_out_batch_usd": round(extra_usd, 6),
         "probe_usd": PROBE_SPEND_USD,
         "total_usd": round(total, 6),
         "files": files,
         "cap_usd": 15.0,
         "within_cap": total <= 15.0,
+    }
+
+
+def _committed_docs_readings() -> dict[str, Any] | None:
+    """The two blind readings, by doc id, as committed evidence."""
+    seal_path = RUN / "docs-seal.json"
+    if not seal_path.exists():
+        return None
+    seal = read_json(seal_path)
+    readings = docs_readings()
+    return {
+        "planted": seal["planted"],
+        "packets": seal["packets"],
+        "readers": {
+            reader: {
+                "rules_version": rules_version(),
+                "rows": [
+                    {
+                        "doc_id": row["doc_id"],
+                        "probability": row["probability"],
+                        "flagged": row["flagged"],
+                    }
+                    for row in data["rows"]
+                ],
+            }
+            for reader, data in readings.items()
+        },
     }
 
 
@@ -1102,7 +1208,12 @@ def measure() -> dict[str, Any]:
         "docs_measurement": docs,
         "negative_controls": controls,
         "held_out_batch": batch,
-        "spend": _spend(),
+        "docs_readings": _committed_docs_readings(),
+        "spend": _spend(
+            0.0
+            if batch is None
+            else float(batch["reader_cost"]) + float(batch["independent_reader_cost"])
+        ),
         "decisions": {
             "name_score_source": "measured_reader"
             if names["adoption"]["switch"]
@@ -1128,6 +1239,8 @@ def main(argv: list[str] | None = None) -> int:
             "names-read",
             "names-chat",
             "names-escalate",
+            "heldout-chat",
+            "heldout-escalate",
             "docs-packet",
             "docs-read",
             "docs-measure",
@@ -1136,14 +1249,29 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--slot", type=int, default=0)
     parser.add_argument("--slots", type=int, default=1)
+    parser.add_argument("--model")
+    parser.add_argument("--shard", type=int, default=0)
+    parser.add_argument("--shards", type=int, default=1)
     parser.add_argument("--reader", choices=DOC_READERS)
     args = parser.parse_args(argv)
     if args.stage == "names-read":
         result = names_read()
     elif args.stage == "names-chat":
-        result = asyncio.run(names_chat(args.slot, args.slots))
+        if args.model is None:
+            parser.error("--model is required for names-chat")
+        result = asyncio.run(names_chat(args.model, args.shard, args.shards))
     elif args.stage == "names-escalate":
         result = asyncio.run(names_escalate(args.slot, args.slots))
+    elif args.stage == "heldout-chat":
+        if args.model is None:
+            parser.error("--model is required for heldout-chat")
+        result = asyncio.run(
+            names_chat(args.model, args.shard, args.shards, population="heldout")
+        )
+    elif args.stage == "heldout-escalate":
+        result = asyncio.run(
+            names_escalate(args.slot, args.slots, population="heldout")
+        )
     elif args.stage == "docs-packet":
         result = docs_packet()
     elif args.stage == "docs-read":
