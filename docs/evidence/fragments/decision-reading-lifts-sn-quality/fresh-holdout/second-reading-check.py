@@ -1,62 +1,19 @@
-"""Check packet coverage and reasons in an independent reading record."""
+"""Check a fresh reading through the repository's shared completeness checker."""
 
 import argparse
+import importlib.util
 import json
 import sys
+import tempfile
 from pathlib import Path
+from typing import Any
 
 
-def load_rows(path: Path) -> list[dict[str, object]]:
+def load_json(path: Path) -> Any:
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
         raise ValueError(f"cannot read JSON input {path}: {error}") from error
-
-    if not isinstance(value, dict) or not isinstance(value.get("rows"), list):
-        raise ValueError(f"JSON input {path} must contain a rows array")
-    if not all(isinstance(row, dict) for row in value["rows"]):
-        raise ValueError(f"JSON input {path} contains a non-object row")
-    return value["rows"]
-
-
-def check_reading(packet_rows: list[dict[str, object]], reading_rows: list[dict[str, object]]) -> list[str]:
-    packet_names: dict[int, str] = {}
-    errors: list[str] = []
-
-    for row in packet_rows:
-        item = row.get("item")
-        name = row.get("name")
-        if type(item) is not int or not isinstance(name, str):
-            errors.append("packet contains a row without an integer item and string name")
-            continue
-        if item in packet_names:
-            errors.append(f"item {item}: duplicate item in packet")
-            continue
-        packet_names[item] = name
-
-    seen: set[int] = set()
-    for row in reading_rows:
-        item = row.get("item")
-        if type(item) is not int:
-            errors.append("item <unknown>: reading row has no integer item")
-            continue
-        if item not in packet_names:
-            errors.append(f"item {item}: not present in packet")
-            continue
-        if item in seen:
-            errors.append(f"item {item}: duplicate reading row")
-            continue
-        seen.add(item)
-
-        if row.get("name") != packet_names[item]:
-            errors.append(f"item {item}: name does not match packet")
-        reason = row.get("reason")
-        if not isinstance(reason, str) or not reason.strip() or "\n" in reason or "\r" in reason:
-            errors.append(f"item {item}: missing one-line reason")
-
-    for item in sorted(packet_names.keys() - seen):
-        errors.append(f"item {item}: missing reading row")
-    return errors
 
 
 def main() -> int:
@@ -66,21 +23,60 @@ def main() -> int:
     arguments = parser.parse_args()
 
     try:
-        errors = check_reading(
-            load_rows(arguments.packet),
-            load_rows(arguments.reading),
-        )
+        packet = load_json(arguments.packet)
+        reading = load_json(arguments.reading)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2
 
-    if errors:
-        for error in errors:
-            print(error)
-        return 1
+    if not isinstance(packet, dict) or not isinstance(packet.get("rows"), list):
+        print("packet: expected an object with a rows array", file=sys.stderr)
+        return 2
+    if not isinstance(reading, dict) or not isinstance(reading.get("rows"), list):
+        print("reading: expected an object with a rows array", file=sys.stderr)
+        return 2
 
-    print(f"OK: {len(load_rows(arguments.packet))} packet items each have one named reading and a reason.")
-    return 0
+    owner_path = (
+        Path(__file__).resolve().parent.parent
+        / "final-holdout"
+        / "second-reading-check.py"
+    )
+    spec = importlib.util.spec_from_file_location("shared_reading_checker", owner_path)
+    if spec is None or spec.loader is None:
+        print(f"cannot load shared checker: {owner_path}", file=sys.stderr)
+        return 2
+    owner = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(owner)
+    except (OSError, ImportError) as error:
+        print(f"cannot load shared checker: {error}", file=sys.stderr)
+        return 2
+
+    with tempfile.TemporaryDirectory(prefix="fresh-reading-check-") as temporary:
+        scratch = Path(temporary)
+        (scratch / "reading-packet-second-reader.json").write_text(
+            json.dumps(packet["rows"], ensure_ascii=False), encoding="utf-8"
+        )
+        adapted_reading = {
+            "items": reading["rows"],
+            "packet_items": reading.get("packet_items", len(packet["rows"])),
+            "items_read": reading.get("items_read", len(reading["rows"])),
+            "counts": reading.get("counts"),
+        }
+        adapted_path = scratch / "second-reading.json"
+        adapted_path.write_text(
+            json.dumps(adapted_reading, ensure_ascii=False), encoding="utf-8"
+        )
+
+        original_file = owner.__file__
+        original_argv = sys.argv
+        try:
+            owner.__file__ = str(scratch / "second-reading-check.py")
+            sys.argv = [str(owner.__file__), "--reading-file", str(adapted_path)]
+            return owner.main()
+        finally:
+            owner.__file__ = original_file
+            sys.argv = original_argv
 
 
 if __name__ == "__main__":
