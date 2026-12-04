@@ -1,0 +1,82 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's own arm logs on disk: baseline.log at 9b197f6e2 records 9296 passed, 12 skipped, EXIT=0 and head-independent.log at e3586cb9f records 9297 passed, 11 skipped, EXIT=0, each with no FAILED line, so the set difference is empty (0).",
+  "call_site_count": 1,
+  "call_sites": [
+    "iter_codex/graph/build_dd.py:2419 (phase_build calls reconcile_node_lifecycle)"
+  ],
+  "completed_at": "2026-12-04T18:52:23.256Z",
+  "dimension_dispositions": {
+    "reuse": {
+      "kind": "folded",
+      "node": "repair-of-dd-lifecycle-reflects-current-version-a839c6751187",
+      "recorded_at": "2026-12-04T19:09:31.939356+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-04T18:42:11Z",
+  "findings": [
+    {
+      "file": "iter_codex/graph/dd_lifecycle.py",
+      "line": "37",
+      "severity": "non-blocking",
+      "text": "non-blocking: dd_lifecycle_index re-implements the recursive XML walk that dd_path_index already owns in this same module (iter_codex/graph/dd_lifecycle.py:55-107), and dd-lifecycle-repair.py carries a third copy; the existing owner could return the lifecycle map beside valid_paths, so a field-shape change to the dictionary must now be made in two production traversals."
+    },
+    {
+      "file": "iter_codex/graph/build_dd.py",
+      "line": "2419",
+      "severity": "non-blocking",
+      "text": "non-blocking: the ordering fix that is the crux of the change \u2014 reconcile_node_lifecycle moved after every metadata write so a field without an explicit lifecycle cannot clear an inherited value \u2014 has no test; restoring the call to its former position would leave tests/graph/test_dd_build.py and the new module green, so the regression this commit is about is not guarded."
+    },
+    {
+      "file": "tests/graph/test_dd_lifecycle_current_version.py",
+      "line": "15",
+      "severity": "non-blocking",
+      "text": "non-blocking: assert result[\"restored\"] == 1 compares against len(returned), which the function derives from the same fixture row the test supplied, so it holds whatever the write does; the independent guard in that test is the call.kwargs assertion at lines 16-20, not this line."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 1 production call site",
+    "diff": "read commits e3586cb9f and a839c6751 against base 9b197f6e2; build_dd.py relocates the reconcile call to the end of phase_build with its import left in the earlier block, dd_lifecycle.py adds dd_lifecycle_index and rewrites the present-path write, and the test, census and repair script are new files inside the declared scope.",
+    "done_when": "the done_when asks for a census, a named cause, a build fix with tests for both cases, a staged repair dry run and no added failures in tests/graph and tests/standard_names; docs/evidence/fragments/decision-reading-lifts-sn-quality/dd-lifecycle-repair.py performs all of them and census-control.log records present=0, absent=17216, dry_run_would_change=0 and EXIT=0, with tests/graph/test_dd_lifecycle_current_version.py covering the present and absent cases.",
+    "goal": "the node goal is that a DD path's lifecycle reflects the current version; iter_codex/graph/dd_lifecycle.py:37-56 adds dd_lifecycle_index and dd_lifecycle.py:130-142 writes each present path's current DD lifecycle instead of null, so the goal is implemented.",
+    "manifest": "read; it states status complete, baseline 9296 passed 12 skipped and head 9297 passed 11 skipped both EXIT=0, a focused arm 3 passed, a base reproduction arm 2 failed, and a mutation arm 1 failed; I opened baseline.log, head-independent.log, focused.log, reproduction.log, negative-control.log and census-control.log and every claimed figure matches.",
+    "write_paths": "the manifest declares five paths; the diff 9b197f6e2..a839c6751 touches exactly those five (dd_lifecycle.py, build_dd.py, the test, the census and the repair script) and nothing else."
+  },
+  "justifications": {
+    "durability": "tests/graph/test_dd_lifecycle_current_version.py:16-20 reddens when the present-path write is dropped (focused.log versus reproduction.log), but no test reddens if build_dd.py:2419 moves the reconcile call back before the metadata writes, which is the ordering defect the commit exists to fix.",
+    "evidence": "census-control.log records present=0, absent=17216 and EXIT=0, baseline.log and head-independent.log record the two suite arms at EXIT=0, and my own independent read of the packaged imas_data_dictionaries 4.1.0 and 4.1.1 XML finds no langmuir_probes position_static path, corroborating the census's contradicting the brief.",
+    "fit": "the new function follows the module's existing lru_cache and XML-traversal idiom of iter_codex/graph/dd_lifecycle.py:55, and no name or comment carries a plan or ticket identifier.",
+    "goal_fidelity": "iter_codex/graph/dd_lifecycle.py:130-142 sets lifecycle_status from dd_lifecycle_index for every path the current DD contains, which is the goal, though the census disproves the premise that the 17216 removed nodes were wrongly marked.",
+    "reuse": "iter_codex/graph/dd_lifecycle.py:37 duplicates the XML walk owned by dd_path_index at iter_codex/graph/dd_lifecycle.py:55 rather than extending it, and the census script restates the same traversal in a third place.",
+    "scope_discipline": "every path in the diff is one of the five declared in the manifest's orientation_write_paths, and no out-of-scope file is touched."
+  },
+  "negative_control_note": "the mutation log shows test_absent_path_stays_removed failing at EXIT=1 when absent paths are stamped active, and focused.log shows the same module green unmutated.",
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node goal is that a DD path's lifecycle reflects the current version; iter_codex/graph/dd_lifecycle.py:37-56 adds dd_lifecycle_index and dd_lifecycle.py:130-142 writes each present path's current DD lifecycle instead of null, so the goal is implemented.\nVERDICT done_when: the done_when asks for a census, a named cause, a build fix with tests for both cases, a staged repair dry run and no added failures in tests/graph and tests/standard_names; docs/evidence/fragments/decision-reading-lifts-sn-quality/dd-lifecycle-repair.py performs all of them and census-control.log records present=0, absent=17216, dry_run_would_change=0 and EXIT=0, with tests/graph/test_dd_lifecycle_current_version.py covering the present and absent cases.\nVERDICT write_paths: the manifest declares five paths; the diff 9b197f6e2..a839c6751 touches exactly those five and nothing else.\nVERDICT manifest: read; it states status complete, baseline 9296 passed 12 skipped and head 9297 passed 11 skipped both EXIT=0, a focused arm 3 passed, a base reproduction arm 2 failed and a mutation arm 1 failed; I opened every named log and each claimed figure matches.\nVERDICT diff: read commits e3586cb9f and a839c6751 against base 9b197f6e2; build_dd.py relocates the reconcile call to the end of phase_build, dd_lifecycle.py adds dd_lifecycle_index and rewrites the present-path write, and the test, census and repair script are new files inside the declared scope.\nCALL_SITES: iter_codex/graph/build_dd.py:2419 (phase_build calls reconcile_node_lifecycle)\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: iter_codex/graph/dd_lifecycle.py:130-142 sets lifecycle_status from dd_lifecycle_index for every path the current DD contains, which is the goal, though the census disproves the premise that the 17216 removed nodes were wrongly marked.\nSCORE evidence: 16\nJUSTIFICATION evidence: census-control.log records present=0, absent=17216 and EXIT=0, the two suite arms record EXIT=0, and an independent read of the packaged 4.1.0 and 4.1.1 XML corroborates the census's negative result.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: every path in the diff is one of the five declared in the manifest's orientation_write_paths.\nSCORE durability: 14\nJUSTIFICATION durability: tests/graph/test_dd_lifecycle_current_version.py:16-20 reddens when the present-path write is dropped, but no test reddens if build_dd.py:2419 moves the reconcile call back before the metadata writes, which is the ordering defect the commit exists to fix.\nSCORE fit: 16\nJUSTIFICATION fit: the new function follows the lru_cache and XML-traversal idiom of iter_codex/graph/dd_lifecycle.py:55 and carries no plan or ticket identifier.\nSCORE reuse: 8\nJUSTIFICATION reuse: iter_codex/graph/dd_lifecycle.py:37 duplicates the XML walk owned by dd_path_index at iter_codex/graph/dd_lifecycle.py:55 rather than extending it.\nFINDING iter_codex/graph/dd_lifecycle.py:37 non-blocking: dd_lifecycle_index re-implements the recursive XML walk dd_path_index already owns in this same module, and the census script carries a third copy, so a field-shape change to the dictionary must be made in three places.\nFINDING iter_codex/graph/build_dd.py:2419 non-blocking: the ordering fix that is the crux of the change has no test; restoring the call to its former position would leave both suites green.\nFINDING tests/graph/test_dd_lifecycle_current_version.py:15 non-blocking: assert result[\"restored\"] == 1 compares against a value the function derives from the fixture row the test supplied, so it holds whatever the write does; the independent guard is the kwargs assertion at lines 16-20.",
+  "review_node": "review-of-dd-lifecycle-reflects-current-version-a839c6751187",
+  "review_run_id": "r-20261204T184016939748-review-of-dd-lifecycle-reflects-current-version-a839c6751187",
+  "reviewed_base_sha": "9b197f6e240f99753f104061927d0c2e820a2881",
+  "reviewed_head_sha": "a839c67511875b64259026aadb9571f73f4bec44",
+  "reviewed_run_id": "r-20261204T182739366839-dd-lifecycle-reflects-current-version",
+  "reviewer": {
+    "backend": "clive",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261204T184016939748-review-of-dd-lifecycle-reflects-current-version-a839c6751187"
+  },
+  "scores": {
+    "durability": 14,
+    "evidence": 16,
+    "fit": 16,
+    "goal_fidelity": 16,
+    "reuse": 8,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T19:54:31.441442+00:00",
+  "total": 90
+}

@@ -1,0 +1,68 @@
+{
+  "absent": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's own manifest arms: baseline_suite repair-parent.log (revision a839c6751, 1 failed, failure_ids [tests/graph/test_dd_lifecycle_current_version.py::test_indexes_share_one_xml_read]) and after_suite repair-head.log (revision 8446ef1b7, 17 passed, 0 failed, EXIT=0); the set difference is empty (0).",
+  "call_site_count": 2,
+  "call_sites": [
+    "iter_codex/graph/build_dd.py:2419",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/dd-lifecycle-repair.py:38"
+  ],
+  "completed_at": "",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-12-04T19:07:14Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/dd-lifecycle-repair.py",
+      "id": "f7f5e9c87d4",
+      "line": "72",
+      "severity": "non-blocking",
+      "text": "non-blocking: the assert all(p[\"lifecycle_status\"] != \"removed\" for p in paths) iterates paths, which is empty because the census found present=0, so the 'never removed' guarantee is asserted vacuously and would also pass if dd_lifecycle_index mapped a present path to 'removed'; the only non-vacuous check is the single core_profiles temperature assert at line 41."
+    },
+    {
+      "file": "iter_codex/graph/build_dd.py",
+      "id": "f4907a32256",
+      "line": "2130",
+      "severity": "non-blocking",
+      "text": "non-blocking: the reconcile_node_lifecycle import is left in the earlier if-not-dry_run block ~290 lines before its new use at line 2419, so the name binding depends on a distant block; a future edit that guards or removes the early block turns the call into a NameError."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 2 production call sites: phase_build and the staged repair script.",
+    "diff": "read the three commits e3586cb9f, a839c6751 and 8446ef1b against base 9b197f6e2: dd_lifecycle.py folds both projections onto one cached _dd_index traversal, build_dd.py moves reconcile_node_lifecycle to the end of phase_build, and the test, census and repair script land inside scope.",
+    "done_when": "the done_when asks for a census, a named cause, a build fix with tests for both cases, a staged repair dry run and no added failures in tests/graph and tests/standard_names; census records present=0, absent=17216, dry_run_would_change=0, but the head arm recorded in the manifest covers only four tests/graph files.",
+    "goal": "the goal is that a DD path's lifecycle reflects the current dictionary; iter_codex/graph/dd_lifecycle.py:107-160 now writes each present path's current lifecycle and never 'removed', and docs/evidence/fragments/decision-reading-lifts-sn-quality/dd-lifecycle-repair.py stages the repair.",
+    "manifest": "read; it records status complete, 17 passed on the head arm, a parent-rollback control failing test_indexes_share_one_xml_read, and census present 0 / absent 17216 / would_change 0.",
+    "write_paths": "every path in 9b197f6e2..8446ef1b7 (dd_lifecycle.py, build_dd.py, the new test, the census and the repair script) is inside the five declared write paths."
+  },
+  "justifications": {
+    "durability": "tests/graph/test_dd_lifecycle_current_version.py:84 (test_build_finishes_with_current_lifecycle) reddens if the reconcile call is moved back before the metadata write, and test_indexes_share_one_xml_read reddens under the recorded parent-rollback control.",
+    "evidence": "the manifest's after_suite (repair-head.log) covers four tests/graph files (17 passed); done_when also names tests/standard_names, whose head-arm result is not recorded (suite-job.log shows the job CANCELLED at 19:32:57).",
+    "fit": "the shared _dd_index helper and the two thin wrappers at iter_codex/graph/dd_lifecycle.py:37-110 follow the module's existing lru_cache idiom and use no forbidden name.",
+    "goal_fidelity": "iter_codex/graph/dd_lifecycle.py:134-165 sets lifecycle_status from the current dictionary for every present path and keeps 'removed' only for absent ones.",
+    "reuse": "dd_lifecycle.py:37 _dd_index is the single XML traversal, extended by dd_path_index:98, dd_lifecycle_index:107 and reused by dd-lifecycle-repair.py:38; the prior review's duplication finding is folded.",
+    "scope_discipline": "all five paths of the diff are listed in the reviewed manifest's declared write paths; no path is outside."
+  },
+  "negative_control_note": "repair-parent.log loads the parent lifecycle module and fails test_indexes_share_one_xml_read because get_dd_xml is called twice; the repaired head has no such failure.",
+  "project": "imas-codex",
+  "raw_text": "review of 9b197f6e2..8446ef1b7: lifecycle now reflects the current DD from one shared index; census finds 0 present / 17216 absent so no existing node is repaired, which the record states; head arm covers tests/graph only.",
+  "review_node": "review-of-dd-lifecycle-reflects-current-version-8446ef1b701b",
+  "review_run_id": "r-20261204T190511906329-review-of-dd-lifecycle-reflects-current-version-8446ef1b701b",
+  "reviewed_base_sha": "9b197f6e240f99753f104061927d0c2e820a2881",
+  "reviewed_head_sha": "8446ef1b701b2346574698be7e232b1637eadc20",
+  "reviewed_run_id": "r-20261204T182739366839-dd-lifecycle-reflects-current-version",
+  "reviewer": "deepseek-v4.1-flash",
+  "scores": {
+    "durability": 18,
+    "evidence": 13,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T19:16:14.882041+00:00",
+  "total": 107
+}
