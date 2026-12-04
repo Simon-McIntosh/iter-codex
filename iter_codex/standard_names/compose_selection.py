@@ -76,9 +76,6 @@ async def compose_candidate_selection(
             probabilities = []
             source = sources.get(source_id, {})
             for candidate in candidates:
-                if mode == "single":
-                    probabilities.append(None)
-                    continue
                 try:
                     candidate_name = candidate.compose_name()
                 except ValueError:
@@ -102,7 +99,20 @@ async def compose_candidate_selection(
                 for i, probability in enumerate(probabilities)
                 if probability is not None
             ]
-            index = min(readable, key=lambda i: probabilities[i]) if readable else 0
+            if readable:
+                index = min(readable, key=lambda i: probabilities[i])
+            else:
+                # With no readable proposal, preserve the first pass's
+                # disposition and let the existing grammar gate judge it.
+                first_candidates = outputs[0].parsed.candidates
+                first_candidate = next(
+                    (c for c in first_candidates if c.source_id == source_id), None
+                )
+                if first_candidate is None:
+                    continue
+                index = next(
+                    i for i, c in enumerate(candidates) if c is first_candidate
+                )
             candidate = candidates[index]
             selections[source_id] = {
                 "passes_made": len(outputs),
@@ -112,6 +122,7 @@ async def compose_candidate_selection(
                 "probability": probabilities[index],
                 "candidate_order": index,
                 "candidate_probabilities": probabilities,
+                "outcome": "selected" if readable else "single_fallback",
                 "reader_seat": name_reading.ADOPTED_SEAT,
                 "reader_model": get_model(name_reading.ADOPTED_SEAT),
                 "threshold": name_reading.adopted_threshold(),
@@ -123,15 +134,18 @@ async def compose_candidate_selection(
         # candidate retain the first pass's gap, skip or attachment outcome.
         first = outputs[0].parsed
         update = {"candidates": chosen}
+        selected_sources = {candidate.source_id for candidate in chosen}
         for field in ("vocab_gaps", "attachments"):
             if hasattr(first, field):
                 update[field] = [
                     entry
                     for entry in getattr(first, field)
-                    if entry.source_id not in pools
+                    if entry.source_id not in selected_sources
                 ]
         if hasattr(first, "skipped"):
-            update["skipped"] = [sid for sid in first.skipped if sid not in pools]
+            update["skipped"] = [
+                sid for sid in first.skipped if sid not in selected_sources
+            ]
         result = first.model_copy(update=update)
         return ComposeSelectionResult(
             selections,
