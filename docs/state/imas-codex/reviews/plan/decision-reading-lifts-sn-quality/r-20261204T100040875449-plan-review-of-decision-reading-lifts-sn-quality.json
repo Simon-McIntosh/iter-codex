@@ -1,0 +1,107 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T10:15:06.422Z",
+  "dispatched_at": "2026-12-04T10:01:29Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:180",
+      "id": "done_when-1",
+      "reason": "without a specificity or agreement bound the docs arm can reach a state its own done-when calls reliable and its own measure cannot compute, so an author would add a bound on flagging conforming documents (or a cross-reader agreement floor) before anything is scored.",
+      "text": "s16's docs arm declares the readings reliable \"when each reader flags at least 80% of the planted documents\", which measures only sensitivity: a pair of readers that flag every document passes, their agreement on the natural set is then total, no disagreement is adjudicated, and the reference becomes all-defective so the area comparison the adoption rule rests on is undefined \u2014 the plan handles under-flagging (fewer than 80%) but has no false-positive bound, while s15 and s17 both gate on cross-reader disagreement for exactly this reason",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:184",
+      "id": "done_when-2",
+      "reason": "the adoption rule can switch composition on a gain that a random candidate pick would deliver, so a second reader would require a random-pick (or shuffled-probability) arm and a decision rule over it before the reader's selection can be adopted as the mechanism.",
+      "text": "s17 compares one composed name per path against the best-of-several candidates chosen by the reader, so every advantage of choosing among candidates is attributed to the reader's judgement, and its declared control (\"selection that keeps the candidate with the highest break probability gives a break rate no lower than the current form's\") still passes in the world where the reader's probabilities carry no information, because a random or anti-selection pick among several candidates also beats the single composition; the reader's contribution is never measured against a chance-selection arm",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "e8758c1efead9c9a95ba77249ac177f9306a05f9",
+  "plan_fingerprint": "dbc717af4b72b66b6f2c545b4e579739f9086a2e7f1a772f44a4f16e531ae8b2",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 127,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "21492b4dce6b3c78eca6803b7a0563f16305febe",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a716 (21492b4dc): reliability now also requires each reader to flag at most 20% of the natural documents; negative control adds a reading that flags every document.",
+      "reason": "",
+      "when": "2026-12-04T11:02:47.240982+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "21492b4dce6b3c78eca6803b7a0563f16305febe",
+      "commit_basis": "edit",
+      "finding": "done_when-2",
+      "note": "\u00a717 (21492b4dc): a third arm keeps a seeded pick among the same candidates; composition switches only when the reader's pick beats both the current form and the seeded pick with intervals wholly in its favour.",
+      "reason": "",
+      "when": "2026-12-04T11:03:11.880000+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "21492b4dce6b3c78eca6803b7a0563f16305febe",
+      "commit_basis": "edit",
+      "note": "\u00a716 (21492b4dc): reliability now also requires each reader to flag at most 20% of the natural documents; negative control adds a reading that flags every document.",
+      "reason": "",
+      "when": "2026-12-04T11:02:47.240982+00:00"
+    },
+    "done_when-2": {
+      "action": "acted",
+      "by": "",
+      "commit": "21492b4dce6b3c78eca6803b7a0563f16305febe",
+      "commit_basis": "edit",
+      "note": "\u00a717 (21492b4dc): a third arm keeps a seeded pick among the same candidates; composition switches only when the reader's pick beats both the current form and the seeded pick with intervals wholly in its favour.",
+      "reason": "",
+      "when": "2026-12-04T11:03:11.880000+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/imas-codex/plan-decision-reading-lifts-sn-quality.v127.json",
+  "review_run_id": "r-20261204T100040875449-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "d9bb8d14b61716e8b7106ed4ce212f2c9801c8c6",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 decision-model-bakeoff.json, name-reading-question-shape.json, name-reading-round-two.json, round-three/, final-holdout/final-holdout-score.json, sn-quality-decision-reading-inventory.html, iter_codex/settings.py (the 13 sn-* seats in MODEL_SECTIONS), sn-house-style and the archive anchors under docs/evidence/archive/decision-reading-lifts-sn-quality-landed.html all resolve.",
+    "done_when": "two findings \u2014 s16's docs-arm reliability gate tests only each reader's flag rate on planted defects, so an over-flagging pair passes it; s17's anti-selection control passes when the reader is uninformative, so the adoption rule can switch composition on best-of-N alone.",
+    "evidence_paths": "pass \u2014 every section commits its record under docs/evidence/fragments/decision-reading-lifts-sn-quality/ or docs/evidence/fragments/names-follow-the-rules/, and \u00a710's inventory under docs/research/, all durable versioned paths rather than a scratchpad.",
+    "naming": "pass \u2014 no plan label, stage name or ticket number reaches a symbol, filename or comment; the only version tags in the text are rule versions (3.4, 3.6, 3.7), which name a domain artefact rather than a plan stage.",
+    "reasoning": "pass \u2014 each open section's stated cause matches its cited record (s15's 39 of 66 template faults, best area 0.745, and zero template recall in all three held-out rotations reproduce exactly from family-verdicts-reading.json; s16's 5% document defect rate is 15/300 in decision-reading-lifts-sn-quality-s13.json, and its 67/100 disagreement at kappa 0.022 reproduces), each endpoint's measure can fail, and no open section names a code path, formula or function.",
+    "single_goal": "pass \u2014 each node names one deliverable; s16's two review surfaces are one goal (adopt the reader where it wins) with per-surface decisions and a shared adoption-rule shape.",
+    "wiring": "pass \u2014 every depends-on in the node table resolves to a section that exists and matches the followup's sequencing text, and s16's house-style input arrives transitively through s13, which declares s9."
+  },
+  "section_digests": {
+    "_document": "5176761dcf90b700799ea5725858fcb9ddf7eb8c9b590b624df9b6a6913f62c4",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "0f36118608ff8c663a3b06731dafba4b8eba4e9ef88f7e38e7baab7dc02fe89a",
+    "s17": "1e0fb7d280ec78c880e2a4839b5d75da943620bfb7a240181f7ac81578574c72",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T10:14:33.669772+00:00",
+  "total": null
+}
