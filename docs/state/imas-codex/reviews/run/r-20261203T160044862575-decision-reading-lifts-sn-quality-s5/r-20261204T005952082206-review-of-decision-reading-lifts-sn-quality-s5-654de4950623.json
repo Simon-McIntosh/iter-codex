@@ -1,0 +1,78 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-04T01:09:43.516Z",
+  "dispatched_at": "2026-12-04T01:00:42Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.py",
+      "line": "124",
+      "severity": "non-blocking",
+      "text": "non-blocking: rules_file_version() re-reads sn_composition_rules.yaml with yaml.safe_load rather than calling iter_codex/llm/prompt_loader.py:1490 composition_rules_version(), forking the repository's composition-rules version accessor; the owner also honours the cached prompt config the pipeline actually loaded, so the two can disagree."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.py",
+      "line": "290",
+      "severity": "non-blocking",
+      "text": "non-blocking: no test under tests/ exercises failures() or the check subcommand, so the guard this node exists for is proven only by a one-off log in the run directory and a regression in it would pass the repository suite."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.py",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: four files (this script, the ledger, the rules-history snapshot and the figure script) were written into the fragment directory the declared write paths did not include, so the delivered scope is wider than the fence declared."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5-figure.py",
+      "line": "23",
+      "severity": "non-blocking",
+      "text": "non-blocking: the description-series colour is a literal \"#2e8b57\" local to the figure rather than a named role in iter_codex/plotting/style.py, which the repository style rule makes the single home for component colours; a later figure showing the descriptions series would have to choose its own green."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "none: no runtime module imports or invokes the ledger script or the figure script; the only references to their names outside docs/ are their own LEDGER and HISTORY path constants.",
+    "diff": "read commit by commit against d2a60a5b716: cee3174b5 adds the ledger, the history snapshot, the check script, the figure script, the SVG and the fragment; 05fb2a3f4 adds the result-count line to both the script and the fragment; 654de4950 records the gate revision in the fragment; all six paths are the section's own evidence and figure artefacts.",
+    "done_when": "the done_when's three measures are the ledger rows, a break-rate figure and a planted-row refusal; check/check.log records \"checked 5 rows against 9 rules versions: 0 failed\" EXIT=0 and negative-control/negative-control.log records \"FAIL rules_version_in_history ... checked 6 rows against 9 rules versions: 1 failed\" EXIT=1, both at revision 05fb2a3f428f, and the figure is committed under docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5/.",
+    "goal": "the node's goal is one evidence record with a row per catalog reading carrying date, rules version, reader, threshold, live names read, breaks by rule and descriptions defective by kind, plus a figure and a check whose negative control fires; decision-reading-lifts-sn-quality-s5-ledger.json holds five such rows over rules 2.0 to 3.6 and the fragment describes the record, so the goal is met.",
+    "manifest": "read; status complete, commits cee3174b5, 05fb2a3f4 and 654de4950, tests names the check command, test_logs name both gate logs, negative_control_note records the planted 9.9 row, and baseline_suite and after_suite are empty because the node's gate is its own script rather than a pytest suite.",
+    "write_paths": "the declared write paths were docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.html and the docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5 directory; the diff also adds the .py, the ledger, the rules-history snapshot and the figure script inside the same fragment directory, so four files lie outside the literal declared paths while staying inside the section's evidence directory."
+  },
+  "justifications": {
+    "durability": "no file under tests/ invokes failures() or the check subcommand (grep tests/ finds no reference), so a regression removing the rules_version_in_history branch would be caught only by re-running the one-off record in the run directory, not by the suite.",
+    "evidence": "decision-reading-lifts-sn-quality-s5.py:290-346 asserts each done_when measure and its result is recorded at check/check.log and negative-control/negative-control.log with a revision header; I re-ran both at head and reproduced exit 0 and exit 1 naming rules_version_in_history.",
+    "fit": "the fragment and figure follow the sibling fragment conventions (decision-reading-lifts-sn-quality-s8.py, -s8-figure.py), but decision-reading-lifts-sn-quality-s5-figure.py:23 hardcodes DESCRIPTIONS = \"#2e8b57\" rather than naming the role in iter_codex/plotting/style.py, against the one-style-module rule.",
+    "goal_fidelity": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5-ledger.json rows 1-5 carry every field the done_when lists and include both the section's own reading (2026-12-04, rules 3.6) and the description reading (2026-12-03, rules 3.5), though appending is a manual subcommand rather than a step in the reading stage.",
+    "reuse": "decision-reading-lifts-sn-quality-s5.py:124 re-reads sn_composition_rules.yaml for its version instead of extending iter_codex/llm/prompt_loader.py:1490 composition_rules_version(), the repository's owner of that capability; only the figure extends an owner (iter_codex/plotting/style.py save_figure).",
+    "scope_discipline": "git show --stat d2a60a5b716..654de495062 lists four added files (the script, ledger, rules-history snapshot and figure script) that the declared write paths, which named only the fragment .html and the figures directory, did not cover."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is one evidence record with a row per catalog reading carrying date, rules version, reader, threshold, live names read, breaks by rule and descriptions defective by kind, plus a figure and a check whose negative control fires; decision-reading-lifts-sn-quality-s5-ledger.json holds five such rows over rules 2.0 to 3.6 and the fragment at decision-reading-lifts-sn-quality-s5.html:12-34 describes it.\nVERDICT done_when: the done_when's three measures are the ledger rows, a break-rate figure and a planted-row refusal; check/check.log records \"checked 5 rows against 9 rules versions: 0 failed\" EXIT=0 and negative-control/negative-control.log records \"FAIL rules_version_in_history ... checked 6 rows against 9 rules versions: 1 failed\" EXIT=1, both at revision 05fb2a3f428f, and the figure is committed under docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5/.\nVERDICT write_paths: the declared write paths were decision-reading-lifts-sn-quality-s5.html and the decision-reading-lifts-sn-quality-s5 figures directory; git show --stat d2a60a5b716..654de495062 adds four more files (the script, ledger, rules-history and figure script) inside the same fragment directory, outside the literal declared list.\nVERDICT manifest: read; status complete, commits cee3174b5, 05fb2a3f4 and 654de4950, tests names the check command, test_logs name both gate logs, negative_control_note records the planted 9.9 row, and baseline_suite and after_suite are empty because the gate is the node's own script rather than a pytest suite.\nVERDICT diff: read commit by commit against d2a60a5b716: cee3174b5 adds the ledger, history snapshot, script, figure script, SVG and fragment; 05fb2a3f4 adds the result-count line; 654de4950 records the gate revision in the fragment; all six paths are the section's own evidence and figure artefacts.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5-ledger.json rows 1-5 carry every field the done_when lists and include both the section's own reading (2026-12-04, rules 3.6) and the description reading (2026-12-03, rules 3.5), though appending is a manual subcommand rather than a step in the reading stage.\nSCORE evidence: 18\nJUSTIFICATION evidence: decision-reading-lifts-sn-quality-s5.py:290-346 asserts each done_when measure and its result is recorded at check/check.log and negative-control/negative-control.log with a revision header; I re-ran both at head and reproduced exit 0 and exit 1 naming rules_version_in_history.\nSCORE scope_discipline: 14\nJUSTIFICATION scope_discipline: git show --stat d2a60a5b716..654de495062 lists four added files (the script, ledger, rules-history snapshot and figure script) that the declared write paths, which named only the .html and the figures directory, did not cover.\nSCORE durability: 8\nJUSTIFICATION durability: no file under tests/ invokes failures() or the check subcommand (grep tests/ finds no reference), so a regression removing the rules_version_in_history branch would be caught only by re-running the one-off record in the run directory, not by the suite.\nSCORE fit: 15\nJUSTIFICATION fit: the fragment and figure follow the sibling fragment conventions (decision-reading-lifts-sn-quality-s8.py, -s8-figure.py), but decision-reading-lifts-sn-quality-s5-figure.py:23 hardcodes DESCRIPTIONS = \"#2e8b57\" rather than naming the role in iter_codex/plotting/style.py, against the one-style-module rule.\nSCORE reuse: 5\nJUSTIFICATION reuse: decision-reading-lifts-sn-quality-s5.py:124 re-reads sn_composition_rules.yaml for its version instead of extending iter_codex/llm/prompt_loader.py:1490 composition_rules_version(), the repository's owner of that capability; only the figure extends an owner (iter_codex/plotting/style.py save_figure).\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.py:124 non-blocking: rules_file_version() re-reads sn_composition_rules.yaml with yaml.safe_load rather than calling iter_codex/llm/prompt_loader.py:1490 composition_rules_version(), forking the repository's composition-rules version accessor; the owner also honours the cached prompt config the pipeline actually loaded, so the two can disagree.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.py:290 non-blocking: no test under tests/ exercises failures() or the check subcommand, so the guard this node exists for is proven only by a one-off log in the run directory and a regression in it would pass the repository suite.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.py:1 non-blocking: four files (this script, the ledger, the rules-history snapshot and the figure script) were written into the fragment directory the declared write paths did not include, so the delivered scope is wider than the fence declared.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5-figure.py:23 non-blocking: the description-series colour is a literal \"#2e8b57\" local to the figure rather than a named role in iter_codex/plotting/style.py, which the repository style rule makes the single home for component colours; a later figure showing the descriptions series would have to choose its own green.",
+  "review_run_id": "r-20261204T005952082206-review-of-decision-reading-lifts-sn-quality-s5-654de4950623",
+  "reviewed_base_sha": "d2a60a5b716baf0f3c5a52d421c5038fdec32024",
+  "reviewed_head_sha": "654de4950623cc1f6b1b9d460f107ef0c8ca588f",
+  "reviewed_run_id": "r-20261203T160044862575-decision-reading-lifts-sn-quality-s5",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261204T005952082206-review-of-decision-reading-lifts-sn-quality-s5-654de4950623"
+  },
+  "reviewer_run_id": "r-20261204T005952082206-review-of-decision-reading-lifts-sn-quality-s5-654de4950623",
+  "scores": {
+    "durability": 8,
+    "evidence": 18,
+    "fit": 15,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T01:12:55.288188+00:00",
+  "total": 78
+}
