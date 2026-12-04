@@ -851,6 +851,26 @@ class StandardNameComposeBatch(BaseModel):
 
     @model_validator(mode="before")
     @classmethod
+    def _normalise_skipped_sources(cls, data: Any) -> Any:
+        """Keep object skip identities and log their explanations independently."""
+        if not isinstance(data, dict) or not isinstance(data.get("skipped"), list):
+            return data
+        skipped = []
+        for entry in data["skipped"]:
+            if not isinstance(entry, dict):
+                skipped.append(entry)
+                continue
+            source_id = entry.get("source_id")
+            if not isinstance(source_id, str) or not source_id.strip():
+                logger.warning("Dropping skipped entry without source_id: %r", entry)
+                continue
+            skipped.append(source_id)
+            if entry.get("reason"):
+                logger.info("Compose skipped source %s: %s", source_id, entry["reason"])
+        return {**data, "skipped": skipped}
+
+    @model_validator(mode="before")
+    @classmethod
     def _normalise_gap_segments(cls, data: Any) -> Any:
         """Repair or drop gap reports naming a grammar class that does not exist.
 
