@@ -2129,8 +2129,6 @@ def phase_build(
     if not dry_run:
         from iter_codex.graph.dd_lifecycle import reconcile_node_lifecycle
 
-        stats["lifecycle"] = reconcile_node_lifecycle(gc=client)
-
         # Self-heal the embedding cache: non-embeddable nodes must not carry
         # embedding_text without a vector (legacy cruft from earlier category
         # schemes). Re-runnable; keeps embedding_text ⇔ genuine embedding.
@@ -2414,6 +2412,11 @@ def phase_build(
     # Pass 2: Relational reclassification using graph relationships
     if not dry_run:
         stats["pass2_reclassified"] = _reclassify_relational(client)
+
+    # Resolve lifecycle after all metadata writes so inherited current values
+    # cannot be cleared by a field without an explicit lifecycle declaration.
+    if not dry_run:
+        stats["lifecycle"] = reconcile_node_lifecycle(gc=client)
 
     return stats
 

@@ -34,10 +34,10 @@ LIFECYCLE_REMOVED = "removed"
 
 
 @lru_cache(maxsize=2)
-def dd_path_index(
+def _dd_index(
     dd_version: str | None = None,
-) -> tuple[frozenset[str], dict[str, str]]:
-    """Return ``(valid_paths, old_to_new)`` for *dd_version*.
+) -> tuple[frozenset[str], dict[str, str], dict[str, str]]:
+    """Return ``(valid_paths, old_to_new, lifecycles)`` for *dd_version*.
 
     ``valid_paths`` holds every machine path (``<ids>/<path>``) plus the bare
     IDS names. ``old_to_new`` maps pre-rename paths to their current spelling,
@@ -55,6 +55,7 @@ def dd_path_index(
 
     valid: set[str] = set()
     old_to_new: dict[str, str] = {}
+    lifecycles: dict[str, str] = {}
 
     def walk(
         el: ET.Element,
@@ -62,6 +63,7 @@ def dd_path_index(
         old_segs: list[str],
         ids: str,
         old_ids: str,
+        inherited: str,
     ) -> None:
         for f in el.findall("field"):
             name = f.get("name")
@@ -73,9 +75,11 @@ def dd_path_index(
             new_path = f"{ids}/{'/'.join(ns)}"
             old_path = f"{old_ids}/{'/'.join(os_)}"
             valid.add(new_path)
+            status = f.get("lifecycle_status") or inherited
+            lifecycles[new_path] = status
             if old_path != new_path:
                 old_to_new[old_path] = new_path
-            walk(f, ns, os_, ids, old_ids)
+            walk(f, ns, os_, ids, old_ids, status)
 
     for ids_el in root.iter("IDS"):
         ids_name = ids_el.get("name")
@@ -83,9 +87,26 @@ def dd_path_index(
             continue
         valid.add(ids_name)
         old_ids = ids_el.get("change_nbc_previous_name") or ids_name
-        walk(ids_el, [], [], ids_name, old_ids)
+        status = ids_el.get("lifecycle_status") or "active"
+        lifecycles[ids_name] = status
+        walk(ids_el, [], [], ids_name, old_ids, status)
 
-    return frozenset(valid), old_to_new
+    return frozenset(valid), old_to_new, lifecycles
+
+
+@lru_cache(maxsize=2)
+def dd_path_index(
+    dd_version: str | None = None,
+) -> tuple[frozenset[str], dict[str, str]]:
+    """Return current paths and inherited renames from the shared DD index."""
+    valid, old_to_new, _ = _dd_index(dd_version)
+    return valid, old_to_new
+
+
+@lru_cache(maxsize=2)
+def dd_lifecycle_index(dd_version: str | None = None) -> dict[str, str]:
+    """Return inherited lifecycle values from the shared DD index."""
+    return _dd_index(dd_version)[2]
 
 
 def reconcile_node_lifecycle(
@@ -99,6 +120,7 @@ def reconcile_node_lifecycle(
     from iter_codex.graph.client import GraphClient
 
     valid, old_to_new = dd_path_index(dd_version)
+    lifecycles = dd_lifecycle_index(dd_version)
     owns = gc is None
     gc = gc or GraphClient()
     try:
@@ -108,6 +130,11 @@ def reconcile_node_lifecycle(
         absent = [r["id"] for r in rows if r["id"] not in valid]
         returned = [
             r["id"] for r in rows if r["id"] in valid and r["ls"] == LIFECYCLE_REMOVED
+        ]
+        present = [
+            {"id": r["id"], "lifecycle_status": lifecycles[r["id"]]}
+            for r in rows
+            if r["id"] in valid
         ]
         renames = [{"id": p, "to": old_to_new[p]} for p in absent if p in old_to_new]
         if absent:
@@ -129,14 +156,14 @@ def reconcile_node_lifecycle(
                 """,
                 pairs=renames,
             )
-        if returned:
+        if present:
             gc.query(
                 """
-                UNWIND $ids AS nid
-                MATCH (n:IMASNode {id: nid})
-                SET n.lifecycle_status = null, n.renamed_to = null
+                UNWIND $paths AS p
+                MATCH (n:IMASNode {id: p.id})
+                SET n.lifecycle_status = p.lifecycle_status, n.renamed_to = null
                 """,
-                ids=returned,
+                paths=present,
             )
         result = {
             "total_nodes": len(rows),
