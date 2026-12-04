@@ -1,0 +1,146 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T17:16:21.486Z",
+  "dispatched_at": "2026-12-04T17:06:19Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:57",
+      "id": "done_when-1",
+      "reason": "the clause is unsatisfiable at the size it fixes, so a node can either hit the size and miss the precision or hit the precision and exceed the stated size; left as written it records a done-when the plan's own landed evidence already fails.",
+      "text": "\u00a71's done-when states \"Its size is chosen so the recall interval at the expected break rate is no wider than \u00b10.08\", but at the delivered break rate a 300-name holdout cannot meet it: the scored arm has 87 breaks and a Wilson interval 0.6102\u20130.7971 for recall 62/87, a half-width of 0.0935, and the two-reader reference is no tighter at 0.557\u20130.748 (\u00b10.0955); \u00b10.08 needs roughly 130 breaks, about 450 names at the ~30% prevalence the plan's own \u00a72 reading shows",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:24",
+      "id": "wiring-1",
+      "reason": "without the edge a queued \u00a74 can be released and built before the harness exists, which is exactly how a section comes to re-derive its own interval \u2014 the duplication \u00a711's check is written to refuse.",
+      "text": "\u00a74's `plan-section-depends-on` entry is `[s2, s3, s10]` with no `s11`, yet its done-when scores two forms with a paired 95% interval and \u00a711's page states that \"Every reader in this plan is measured the same way\" and that \"Each interval kind has exactly one implementation in the repository\"; \u00a74 is the only reader-measuring section in the plan (s1, s3, s12, s13, s16\u2013s18 all carry the edge) that omits it",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:188",
+      "id": "single_goal-1",
+      "reason": "one gate proves neither half, so the delivered half had to be closed as a partial landing and the remainder carried by a brief; as two sections each would carry its own gate and could be reviewed on one verdict.",
+      "text": "\u00a718's done-when carries two decisions with separate thresholds: a detection adoption that replaces the whole-rule reader if \"its paired area gain's interval excludes zero in its favour\", and a refine adoption that chooses among a per-rule form, a stored-attribution form and the bare veto on a separate 100-name repair measure; the section's recorded state shows the split in practice \u2014 the attribution arm landed and defaults to the failing-rules form, while \"the detection comparison against the whole-rule reader\" did not",
+      "type": "single_goal",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:370",
+      "id": "anchors_resolve-1",
+      "reason": "the brief exists one directory deeper and a reader finds it with one search, so correcting the prefix would save that search but change no node's work or gate.",
+      "text": "the \u00a718 comment says the undelivered work \"is carried by the follow-up brief `briefs/per-rule-detection-and-refine-default.md`\", but no `briefs/` directory exists at the repository root; the file resolves only as `docs/evidence/fragments/decision-reading-lifts-sn-quality/briefs/per-rule-detection-and-refine-default.md`",
+      "type": "anchors_resolve",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "3d24a6990beba20d0fa64d1d0d3eb2d7411544e8",
+  "plan_fingerprint": "2e2363a35fe10d0852d0c98f73d6fbe36befd388ea5cee55db423a0e201c6c0b",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 153,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "done_when-1",
+      "reason": "\u00a71 is landed and its holdout spent; the recall interval wider than its done-when asked is recorded as measured in final-holdout-score.json, and later holdouts (\u00a714, \u00a720) are sized afresh. Re-sizing a spent holdout changes no node's work.",
+      "when": "2026-12-04T18:16:17.600258+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "38cce50791cc5b5be1c285527b65db627aae5dc7",
+      "commit_basis": "edit",
+      "finding": "wiring-1",
+      "note": "s11 added to \u00a74's declared waits.",
+      "reason": "",
+      "when": "2026-12-04T18:16:32.506444+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "single_goal-1",
+      "reason": "the split is already made in execution: the refine-evidence half landed (d3b248528, default a96af0208) and the detection half is carried by its own follow-up node from docs/evidence/fragments/decision-reading-lifts-sn-quality/briefs/per-rule-detection-and-refine-default.md; splitting the section text now would cost a review round and change no node's work.",
+      "when": "2026-12-04T18:16:48.568205+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "",
+      "finding": "anchors_resolve-1",
+      "reason": "the comment lives in structured comment state that a text edit cannot reach; the full path is docs/evidence/fragments/decision-reading-lifts-sn-quality/briefs/per-rule-detection-and-refine-default.md, recorded here, and the review itself notes no node's work changes.",
+      "when": "2026-12-04T18:17:06.102582+00:00"
+    }
+  ],
+  "responses": {
+    "anchors_resolve-1": {
+      "action": "declined",
+      "by": "",
+      "reason": "the comment lives in structured comment state that a text edit cannot reach; the full path is docs/evidence/fragments/decision-reading-lifts-sn-quality/briefs/per-rule-detection-and-refine-default.md, recorded here, and the review itself notes no node's work changes.",
+      "when": "2026-12-04T18:17:06.102582+00:00"
+    },
+    "done_when-1": {
+      "action": "declined",
+      "by": "",
+      "reason": "\u00a71 is landed and its holdout spent; the recall interval wider than its done-when asked is recorded as measured in final-holdout-score.json, and later holdouts (\u00a714, \u00a720) are sized afresh. Re-sizing a spent holdout changes no node's work.",
+      "when": "2026-12-04T18:16:17.600258+00:00"
+    },
+    "single_goal-1": {
+      "action": "declined",
+      "by": "",
+      "reason": "the split is already made in execution: the refine-evidence half landed (d3b248528, default a96af0208) and the detection half is carried by its own follow-up node from docs/evidence/fragments/decision-reading-lifts-sn-quality/briefs/per-rule-detection-and-refine-default.md; splitting the section text now would cost a review round and change no node's work.",
+      "when": "2026-12-04T18:16:48.568205+00:00"
+    },
+    "wiring-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "38cce50791cc5b5be1c285527b65db627aae5dc7",
+      "commit_basis": "edit",
+      "note": "s11 added to \u00a74's declared waits.",
+      "reason": "",
+      "when": "2026-12-04T18:16:32.506444+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/imas-codex/plan-decision-reading-lifts-sn-quality.v153.json",
+  "review_run_id": "r-20261204T170522206882-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "e242416dcb2eb2a458dbf2075cb95ce4dc900038",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 `briefs/per-rule-detection-and-refine-default.md` does not resolve from the repository root; the file exists only under `docs/evidence/fragments/decision-reading-lifts-sn-quality/briefs/`. Every other cited path resolves, including the extensionless `/imas-codex/evidence/archive/decision-reading-lifts-sn-quality-landed.html` and `docs/plans/sn-definitions-by-construction.html#s10`.",
+    "done_when": "a finding \u2014 \u00a71's done-when fixes a 300-name holdout and simultaneously requires a recall interval no wider than \u00b10.08 at the expected break rate; its own delivered score (`final-holdout-score.json`) reads 62/87 with a Wilson interval of 0.610\u20130.797, a half-width of 0.0935.",
+    "evidence_paths": "pass \u2014 each section's record is committed under `docs/evidence/fragments/decision-reading-lifts-sn-quality/`, with gate logs beside the runs, and the not-yet-written records named by \u00a717 and \u00a720 belong to nodes still implementable.",
+    "naming": "pass \u2014 the plan's deltas carry rule identifiers (NR-1, NR-5), rules versions (3.4\u20133.7) and section ids, which are domain and plan structure, and no ticket, plan-label or version tag reaches a symbol, filename or comment it declares.",
+    "reasoning": "pass \u2014 the stated root causes match the cited records (\u00a715's 39/66 template faults and 0.745 area, \u00a72's 373-of-820 attributed flags, \u00a718's 60/91, \u00a716's \u00a713 kappa 0.022 and 5% defect rate all check out against their evidence files), every endpoint is obtainable from the system described, and no section prescribes a code path or a function to extend.",
+    "single_goal": "a finding \u2014 \u00a718 carries two independently adoptable deliverables (a per-rule detection reader and the refine evidence-attribution form) under one gate, and the record shows one landed while the other did not.",
+    "wiring": "a finding \u2014 \u00a74 declares `depends-on` s2, s3 and s10 but not s11, while \u00a711 states that every reader in this plan is measured through the one harness it delivers, so the edge \u00a74's paired interval needs is absent from its wire."
+  },
+  "section_digests": {
+    "_document": "1bd4ed762ac9dab7eac9e7329120b64b3df9ec5bfe9b9cd5a457f1014e200aa7",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "392f113e8ae1ba6f21ad8f681fdcaf5aeb1a33df34784cb5b723aaad5139ab51",
+    "s17": "6048d8549eb14c3974f8256ad217b83fdf2e8ad3a23f75367c93a8013d059ba5",
+    "s18": "2339892abc351c1750af5c2b63eda273274e0784e400e76e7a8342b7de1645ad",
+    "s19": "d2fbfbf58825d1119a2571d3babbcef7c4e5a4f91aaf71e5f434a08889a4cad0",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s20": "68a99e3773299cb8c5e3c6a40379719e73350d3495b97066602be8b791e2f3d2",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T18:10:45.569040+00:00",
+  "total": null
+}
