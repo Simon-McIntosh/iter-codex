@@ -1,0 +1,75 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:364",
+    "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:418"
+  ],
+  "completed_at": "2026-12-04T20:20:19.331Z",
+  "dispatched_at": "2026-12-04T20:13:19Z",
+  "findings": [
+    {
+      "description": "The outcome value 'single_fallback' is written when every proposal was unreadable, but no single-form call is made; the first pass's own candidate is kept for the grammar gate. The label misdescribes the audit record a reader will use to tell the two forms apart.",
+      "disposition": "folded: next compose-selects-among-candidates node",
+      "file": "iter_codex/standard_names/compose_selection.py",
+      "line": 125,
+      "severity": "non-blocking",
+      "text": "The outcome value 'single_fallback' is written when every proposal was unreadable, but no single-form call is made; the first pass's own candidate is kept for the grammar gate. The label misdescribes the audit record a reader will use to tell the two forms apart."
+    },
+    {
+      "description": "The receipt fixture now stamps source_id on every reader row, so the verifier's description-matching branch and its ambiguity assertion at line 277 are exercised by no test; a regression in the no-source_id path would pass the suite.",
+      "disposition": "folded: next compose-selects-among-candidates node",
+      "file": "tests/standard_names/test_compose_candidate_selection.py",
+      "line": 324,
+      "severity": "non-blocking",
+      "text": "The receipt fixture now stamps source_id on every reader row, so the verifier's description-matching branch and its ambiguity assertion at line 277 are exercised by no test; a regression in the no-source_id path would pass the suite."
+    }
+  ],
+  "justifications": {
+    "durability": "test_unreadable_pool_takes_first_pass_outcome reddens on the parent tree, shown by final-answer-inverse.log failing 3 tests at EXIT=1; the verifier's description-matching branch at test line 265 is untested.",
+    "evidence": "head-suite-final-repair.log records 9306 passed, 11 skipped and EXIT=0 at 90e4e983c074.",
+    "fit": "compose_selection.py:41 follows the module's existing async-call and selection-record idiom; the outcome label 'single_fallback' at line 125 misnames the disposition.",
+    "goal_fidelity": "compose_selection.py:99-125 now selects the minimum readable probability and falls back to the first pass only when none is readable.",
+    "reuse": "The change extends compose_selection.py, the owner of candidate selection, and reuses name_reading.ask_adopted rather than adding a second reading path.",
+    "scope_discipline": "git show --stat 942faddcf178..90e4e983c074 lists only compose_selection.py and test_compose_candidate_selection.py."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T201131932085-review-of-composition-selects-among-candidates-90e4e983c074",
+  "reviewed_base_sha": "942faddcf178a6e8d735431b55ae27a7d0ad0440",
+  "reviewed_head_sha": "90e4e983c074256d336fd8ba38702142e2056113",
+  "reviewed_run_id": "r-20261204T180721125871-composition-selects-among-candidates",
+  "scores": {
+    "durability": 15,
+    "evidence": 18,
+    "fit": 15,
+    "goal_fidelity": 17,
+    "reuse": 19,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T20:32:34.505291+00:00",
+  "total": 102,
+  "verdicts": [
+    {
+      "item": "goal",
+      "text": "The node's goal is full candidate selection per path with the lowest reader break probability by default; the two reviewed commits at compose_selection.py:41 harden that selection, not redefine it."
+    },
+    {
+      "item": "done_when",
+      "text": "The done_when names tests/standard_names adding no failure on all_debug; the manifest records a full standard_names run, not only the focused file."
+    },
+    {
+      "item": "write_paths",
+      "text": "The node declared eight write paths; the reviewed range touches only compose_selection.py and test_compose_candidate_selection.py, both declared."
+    },
+    {
+      "item": "manifest",
+      "text": "Read; it records 17 passed focused, 9306 passed on the full standard_names suite, and the live replay result."
+    },
+    {
+      "item": "diff",
+      "text": "942faddcf178..90e4e983c074 contains two commits across exactly the two scoped files: source-binding of reader rows and the unreadable-pool first-pass preservation."
+    }
+  ]
+}
