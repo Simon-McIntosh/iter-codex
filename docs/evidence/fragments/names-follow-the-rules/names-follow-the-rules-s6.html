@@ -20,8 +20,16 @@ distribution direct_url.json: {"url":"https://github.com/Simon-McIntosh/IMAS-Sta
 <h2 id="names-follow-the-rules-s6-suite">The whole standard-names suite adds no failure at head</h2>
 <p>Both arms ran to pytest's summary line with no collection or setup error, serially, on the same compute allocation, and differ only in the installed grammar. The head arm adds no failure and no skip against base.</p>
 <table id="names-follow-the-rules-s6-suite-table"><caption><code>tests/standard_names</code>, one serial run per arm</caption><thead><tr><th>arm</th><th><code>imas-standard-names</code></th><th>result</th></tr></thead><tbody>
-<tr><td>base <code>e685dae</code></td><td>0.11.1</td><td><code>9289 passed, 11 skipped, 578 deselected</code> in 920.28s, exit 0</td></tr>
-<tr><td>head <code>ae9066ad7</code></td><td>0.12.0rc3</td><td><code>9289 passed, 11 skipped, 578 deselected</code> in 941.79s, exit 0</td></tr>
+<tr><td>base <code>e685dae</code></td><td>0.11.1</td><td><code>9289 passed, 11 skipped, 578 deselected, 44 warnings in 920.28s (0:15:20)</code>, exit 0</td></tr>
+<tr><td>head <code>ae9066ad7</code></td><td>0.12.0rc3</td><td><code>9289 passed, 11 skipped, 578 deselected, 44 warnings in 941.79s (0:15:41)</code>, exit 0</td></tr>
+</tbody></table>
+<h2 id="names-follow-the-rules-s6-logs">The four cited logs, with the revision and result each recorded</h2>
+<p>Each arm's log carries its revision on its first line and ends with its own exit status. The result lines below are quoted from those logs, so a reader can check every figure in this record against the log it came from.</p>
+<table id="names-follow-the-rules-s6-cited-logs"><caption>The revision and final result line each cited log recorded</caption><thead><tr><th>log</th><th>revision</th><th>result line</th></tr></thead><tbody>
+<tr><td><code>base-standard_names.log</code></td><td><code>e685dae739c4c6d92f7fa2b705f62564c9d0bd03</code></td><td><code>9289 passed, 11 skipped, 578 deselected, 44 warnings in 920.28s (0:15:20)</code></td></tr>
+<tr><td><code>head-standard_names.log</code></td><td><code>ae9066ad7d4f8702e92c93aacabe76070331ed8f</code></td><td><code>9289 passed, 11 skipped, 578 deselected, 44 warnings in 941.79s (0:15:41)</code></td></tr>
+<tr><td><code>base-named-tests.log</code></td><td><code>e685dae739c4c6d92f7fa2b705f62564c9d0bd03</code></td><td><code>1 failed, 1 passed, 2 warnings in 7.09s</code></td></tr>
+<tr><td><code>head-named-tests.log</code></td><td><code>ae9066ad7d4f8702e92c93aacabe76070331ed8f</code></td><td><code>2 passed, 3 warnings in 20.98s</code></td></tr>
 </tbody></table>
 <h2 id="names-follow-the-rules-s6-limits">What this node could not measure, and what remains</h2>
 <p>The node's fence mounts the main checkout's <code>.venv</code> read-only, so the shared project environment could not be synced from inside the node: a write there is refused as a read-only file system. The verification environment was therefore built at a node-local path from the same committed files, which proves the files resolve and install the tag but does not itself update the shared environment. The main checkout needs <code>uv sync --extra test</code> from its own tree after this change is merged, so the shared environment carries 0.12.0rc3 rather than the 0.12.0rc3 pin over an 0.11.1 install.</p>
