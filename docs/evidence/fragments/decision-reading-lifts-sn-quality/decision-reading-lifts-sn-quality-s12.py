@@ -710,7 +710,16 @@ def figure() -> None:
     ax.set_ylim(0, 1.02)
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
     ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
-    ax.legend(frameon=False, loc="center right", fontsize=14, handlelength=2.4)
+    ax.legend(
+        frameon=False,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 1.0),
+        ncol=2,
+        fontsize=12,
+        handlelength=2.4,
+        columnspacing=1.6,
+        borderaxespad=0.0,
+    )
 
     # Panel 2 -- recall at the matched false-alarm rate, with its interval.
     ax = axes[1]
@@ -795,7 +804,7 @@ def figure() -> None:
     ax.set_ylim(0, 1)
     ax.legend(frameon=False, loc="upper right", fontsize=14, markerscale=1.4)
 
-    fig.tight_layout()
+    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.94))
     FIGURE.mkdir(parents=True, exist_ok=True)
     target = FIGURE / "operating-points.svg"
     receipt = save_figure(fig, target)
