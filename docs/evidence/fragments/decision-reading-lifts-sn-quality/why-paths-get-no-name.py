@@ -483,3 +483,234 @@ def report():
 
 if __name__ == "__main__" and sys.argv[1] == "report":
     report()
+
+
+def current_dictionary_membership(data):
+    import importlib.metadata
+    import xml.etree.ElementTree as ET
+
+    import imas_data_dictionaries
+
+    xml = imas_data_dictionaries.get_dd_xml("4.1.1")
+    root = ET.fromstring(xml)
+    assert root.findtext("version") == "4.1.1"
+    paths = {}
+
+    def walk(element, prefix):
+        for field in element.findall("field"):
+            path = prefix + "/" + field.attrib["name"]
+            paths[path] = dict(field.attrib)
+            walk(field, path)
+
+    for ids in root.findall("IDS"):
+        walk(ids, ids.attrib["name"])
+    assert len(paths) > 10000 and "equilibrium/time_slice" in paths
+    selected = [
+        r["path"]
+        for r in data["records"]
+        if r["attribution"]["reason"] == "lifecycle_removed"
+    ]
+    checks = {
+        p: {
+            "present": p in paths,
+            "lifecycle_status": paths.get(p, {}).get("lifecycle_status"),
+        }
+        for p in selected
+    }
+    controls = [
+        "langmuir_probes/probe/position_static/r",
+        "mhd/ggd/j_tor/values",
+        "equilibrium/time_slice/boundary_separatrix/closest_wall_point/z",
+    ]
+    receipt = {
+        "dd_version": "4.1.1",
+        "package": "imas-data-dictionaries",
+        "package_version": importlib.metadata.version("imas-data-dictionaries"),
+        "module_file": imas_data_dictionaries.__file__,
+        "xml_sha256": hashlib.sha256(xml).hexdigest(),
+        "dictionary_path_count": len(paths),
+        "cohort_size": len(selected),
+        "present": sum(r["present"] for r in checks.values()),
+        "absent": sum(not r["present"] for r in checks.values()),
+        "paths": checks,
+        "positive_controls": {p: paths.get(p) for p in controls},
+        "coordinator_finding": {
+            "removed_node_count": 17216,
+            "mechanism": "Graph lifecycle_status was stamped removed when deprecated at a historical version and not cleared on reappearance; graph removed is not proof of absence from the current DD.",
+            "examples": [
+                {
+                    "path": controls[0],
+                    "deprecated_in": "3.24.0",
+                    "present_in": "4.1.0",
+                    "lifecycle": "alpha",
+                },
+                {"path": controls[1], "deprecated_in": "4.0.0", "present_in": "4.1.0"},
+                {"path": controls[2], "deprecated_in": "4.0.0", "present_in": "4.1.0"},
+            ],
+            "provenance": "coordinator finding supplied at resume; membership independently checked against installed DD 4.1.1",
+        },
+    }
+    assert len(selected) == 657
+    write(RUN / "current-dd-membership.json", receipt)
+    print(
+        json.dumps(
+            {k: receipt[k] for k in ["dd_version", "cohort_size", "present", "absent"]}
+        ),
+        flush=True,
+    )
+    return receipt
+
+
+async def replay_missing_composition():
+    from typing import Literal
+
+    from pydantic import BaseModel, Field, model_validator
+
+    from iter_codex.discovery.base.llm import acall_llm_structured
+    from iter_codex.llm.prompt_loader import render_prompt
+    from iter_codex.settings import get_model, get_reasoning_effort
+    from iter_codex.standard_names.context import build_compose_context
+    from iter_codex.standard_names.models import StandardNameComposeBatch
+
+    data = json.loads((RUN / "full-attribution.json").read_text())
+    data["current_dd_membership"] = current_dictionary_membership(data)
+    missing = {
+        r["path"]
+        for r in data["records"]
+        if r["attribution"]["stage"] == "composition" and not r["attribution"]["detail"]
+    }
+    assert len(missing) == 79
+    original = json.loads((INPUT / f"{PREFIX}-batch.json").read_text())
+    context = build_compose_context()
+    context["compose_scored_examples"] = []
+    receipts = []
+    raw_receipts = []
+
+    class Decision(BaseModel):
+        source_id: str
+        outcome: Literal["candidate", "attachment", "skipped", "vocab_gap"]
+        reason: str = Field(min_length=1)
+
+    class AuditBatch(StandardNameComposeBatch):
+        dispositions: list[Decision]
+
+        @model_validator(mode="before")
+        @classmethod
+        def preserve_raw(cls, value):
+            raw_receipts.append(value)
+            write(RUN / "composition-replay-raw.json", raw_receipts)
+            return value
+
+    semaphore = asyncio.Semaphore(32)
+
+    async def one(batch):
+        items = [item for item in batch["items"] if item["path"] in missing]
+        if not items:
+            return
+        messages = [
+            {
+                "role": "system",
+                "content": render_prompt("sn/generate_name_system", context),
+            },
+            {
+                "role": "user",
+                "content": render_prompt(
+                    "sn/generate_name_dd",
+                    {
+                        **context,
+                        "items": items,
+                        "ids_name": batch["group_key"],
+                        "existing_names": batch["existing_names"],
+                        "cluster_context": batch["context"],
+                    },
+                )
+                + "\n\nAudit receipt: compose normally using the production rules. In the additional dispositions field, report every provided source_id exactly once, its actual output category (candidate, attachment, skipped, vocab_gap), and the specific reason for that outcome. Never omit a path. This is a fresh run; do not infer or explain any historical decision.",
+            },
+        ]
+        record = {
+            "batch": batch["index"],
+            "paths": [item["path"] for item in items],
+            "provenance": "fresh authorized composition replay; not an original-run reason",
+            "model": get_model("sn-compose"),
+        }
+        async with semaphore:
+            try:
+                result, cost, tokens = await acall_llm_structured(
+                    model=get_model("sn-compose"),
+                    messages=messages,
+                    response_model=AuditBatch,
+                    service="standard-names",
+                    reasoning_effort=get_reasoning_effort("sn-compose"),
+                    max_retries=1,
+                    timeout=150,
+                )
+                record.update(
+                    {
+                        "ok": True,
+                        "cost_usd": float(cost or 0),
+                        "response": result.model_dump(mode="json"),
+                    }
+                )
+            except Exception as exc:
+                record.update({"ok": False, "error": f"{type(exc).__name__}: {exc}"})
+            receipts.append(record)
+            write(RUN / "composition-replay.json", receipts)
+            print(
+                json.dumps(
+                    {
+                        "batch": batch["index"],
+                        "ok": record["ok"],
+                        "completed_batches": len(receipts),
+                    }
+                ),
+                flush=True,
+            )
+
+    await asyncio.gather(*(one(batch) for batch in original["batches"]))
+    decisions = {}
+    for receipt in receipts:
+        if receipt["ok"]:
+            for decision in receipt["response"]["dispositions"]:
+                if decision["source_id"] in receipt["paths"]:
+                    decisions[decision["source_id"]] = {
+                        **decision,
+                        "batch": receipt["batch"],
+                        "provenance": receipt["provenance"],
+                    }
+    for row in data["records"]:
+        if row["path"] in missing and row["path"] in decisions:
+            row["attribution"]["detail"] = [decisions[row["path"]]["reason"]]
+            row["attribution"]["replay"] = decisions[row["path"]]
+            row["attribution"]["provenance"] = (
+                "fresh authorized composition replay; historical reason not recovered"
+            )
+    data["composition_replay"] = {
+        "path_count": len(missing),
+        "covered": len(decisions),
+        "receipts": str(RUN / "composition-replay.json"),
+        "raw_receipts": str(RUN / "composition-replay-raw.json"),
+        "outcomes": dict(collections.Counter(d["outcome"] for d in decisions.values())),
+        "cost_usd": sum(r.get("cost_usd", 0) for r in receipts),
+        "decisions": decisions,
+        "prompt_change": "Production composition templates and response schema plus required per-path outcome/reason audit field; only missing-reason paths replayed in their original batch context.",
+    }
+    data["spend_usd"] += data["composition_replay"]["cost_usd"]
+    data["reason_receipts_missing"] = 79 - len(decisions)
+    data["completed"] = len(decisions) == 79
+    write(RUN / "full-attribution.json", data)
+    write(OUT, data)
+    assert len(decisions) == 79, f"Only {len(decisions)}/79 fresh reasons returned"
+    print(
+        json.dumps(
+            {
+                "replay_covered": len(decisions),
+                "outcomes": data["composition_replay"]["outcomes"],
+                "local_cost_usd": data["composition_replay"]["cost_usd"],
+            }
+        ),
+        flush=True,
+    )
+
+
+if __name__ == "__main__" and sys.argv[1] == "compose-missing":
+    asyncio.run(replay_missing_composition())
