@@ -1262,10 +1262,10 @@ url = "https://download.pytorch.org/whl/cu121"
 explicit = true
 
 [tool.uv.sources]
-# Sibling checkout, resolved relative to this file so the same lock works on
-# every machine the repo is cloned to. uv does not expand "~", so an absolute
-# home path here pins the project to one host.
-imas-standard-names = { path = "../imas-standard-names", editable = true }
+# imas-standard-names installs from its tagged release so the grammar the
+# pipeline composes against is the published one, not whatever a sibling
+# checkout happens to hold. The tag carries the species charge-class repairs.
+imas-standard-names = { git = "https://github.com/Simon-McIntosh/IMAS-Standard-Names.git", tag = "v0.12.0rc3" }
 torch = [
   { index = "pytorch-cpu", extra = "cpu" },
   { index = "pytorch-cpu", extra = "test" },
