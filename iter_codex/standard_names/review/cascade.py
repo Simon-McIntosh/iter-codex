@@ -672,6 +672,26 @@ def whole_rule_semantic(
     return probability, float(cost or 0.0), stamp
 
 
+def route_name_with_reader(
+    judgment: Mapping[str, Any], break_probability: float, threshold: float
+) -> CascadeRoute:
+    """Route a name with the measured reader answering the semantic question.
+
+    The reader's break probability replaces the judgment's semantic category,
+    and a verdict at or above the reader's threshold refuses acceptance. Every
+    other answer keeps its verdict, and the calibrated score still decides
+    every name the reader does not flag.
+    """
+    updated = apply_semantic_break_probability(judgment, break_probability)
+    score = score_name_review(updated)
+    if score is None:
+        raise ValueError("the name score is incomplete without its semantic answer")
+    route = route_name(updated, probability=score)
+    if reader_refuses(break_probability, threshold):
+        route = replace(route, route="refine")
+    return route
+
+
 async def _name_judgment(
     item: Mapping[str, Any], model: str
 ) -> tuple[CascadeRoute, dict, float]:
@@ -701,19 +721,13 @@ async def _name_judgment(
     if name_semantic_reader() == "incumbent":
         return route_name(judgment), answers, result.cost
     probability, reader_cost, stamp = await asyncio.to_thread(whole_rule_semantic, item)
-    judgment = apply_semantic_break_probability(judgment, probability)
-    score = score_name_review(judgment)
-    if score is None:
-        raise ValueError("the name score is incomplete without its semantic answer")
     answers["cascade:reader"] = {
         "noul": probability,
         "probabilities": {"break": probability, "conforms": 1.0 - probability},
         "confidence": None,
         **stamp,
     }
-    route = route_name(judgment, probability=score)
-    if reader_refuses(probability, stamp["threshold"]):
-        route = replace(route, route="refine")
+    route = route_name_with_reader(judgment, probability, stamp["threshold"])
     return route, answers, result.cost + reader_cost
 
 
