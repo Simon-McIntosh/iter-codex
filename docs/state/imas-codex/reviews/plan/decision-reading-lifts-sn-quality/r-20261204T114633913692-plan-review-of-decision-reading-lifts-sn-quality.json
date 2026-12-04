@@ -1,0 +1,137 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T11:58:37.426Z",
+  "dispatched_at": "2026-12-04T11:47:21Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:196",
+      "id": "reasoning-1",
+      "reason": "a worker must either repair the 3.6 flags (which \u00a720's own wording excludes) or run an unstated 3150-name re-read whose cost and record the section does not carry, so the node's population and spend are undecided as written.",
+      "text": "\u00a720 defines its repair population as \"every name \u00a72's reading flags at the live rules version\", but \u00a72's committed reading (docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s2.json: design.rules_version 3.6, threshold 0.214, 820 of 3150 names breaking) was taken at rules 3.6, the live rules file is now 3.7 (iter_codex/llm/config/sn_composition_rules.yaml:1) and the live seat threshold is 0.172 (iter_codex/settings.py:1413), so no reading exists at the version the section names; \u00a72 also refuses a reading at an older version than the adopted one, so the stale flags cannot simply be re-labelled",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:196",
+      "id": "done_when-1",
+      "reason": "without a floor the section's headline measurement can be built on chance-level labels and \u00a720 has no way to say so, so the plan would need the same floor-and-branch clause its sibling sections carry.",
+      "text": "\u00a720 gates its whole before/after claim on two independent readings \"adjudicated as in \u00a714\", and \u00a714's procedure (via \u00a71) reports agreement but sets no floor and no branch, so two readers that disagree on most documents still yield an adjudicated reference and a reported before-and-after difference; \u00a713's own recorded kappa of 0.022 on document-level labels is the evidence the plan already holds that this can happen, and \u00a715, \u00a716 and \u00a718 each added a 15% floor and a not-reliably-labelled branch for exactly this reason",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:196",
+      "id": "done_when-2",
+      "reason": "the 20 names are an illustration beside the committed JSON record, not part of the gate, so no worker decision or measured result turns on how they are chosen.",
+      "text": "\"At least 20 representative before-and-after names\" names no selection rule, so \"representative\" is satisfied by any 20 the worker chooses",
+      "type": "done_when",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "dc8577e97c5b3ee8efc1abf1b23a56d48631fefc",
+  "plan_fingerprint": "b7af4c9c583a66fbd0ed5a7e43852c7e1c8e82354cb7ebce29a1a6a309268000",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 139,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "6f87951ad1ca3553139ab1160996f296e1b98707",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "6f87951ad: \u00a720's repair population is now a fresh reading of every live name by the adopted reader at the live rules version and threshold, committed at node start (about USD 0.35 at the measured per-name cost), not \u00a72's rules-3.6 reading.",
+      "reason": "",
+      "when": "2026-12-04T12:10:57.322253+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "6f87951ad1ca3553139ab1160996f296e1b98707",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "6f87951ad: \u00a720's name readings need at most 15% disagreement; description readings use \u00a716's planted-defect floor (\u226580% planted caught, \u226420% natural flagged); an unreliable rate is reported not reliably labelled and no difference is claimed for it.",
+      "reason": "",
+      "when": "2026-12-04T12:11:28.850949+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "6f87951ad1ca3553139ab1160996f296e1b98707",
+      "commit_basis": "edit",
+      "finding": "done_when-2",
+      "note": "6f87951ad: the before-and-after examples are drawn by seed from the names the repair changed.",
+      "reason": "",
+      "when": "2026-12-04T12:11:56.255924+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "6f87951ad1ca3553139ab1160996f296e1b98707",
+      "commit_basis": "edit",
+      "note": "6f87951ad: \u00a720's name readings need at most 15% disagreement; description readings use \u00a716's planted-defect floor (\u226580% planted caught, \u226420% natural flagged); an unreliable rate is reported not reliably labelled and no difference is claimed for it.",
+      "reason": "",
+      "when": "2026-12-04T12:11:28.850949+00:00"
+    },
+    "done_when-2": {
+      "action": "acted",
+      "by": "",
+      "commit": "6f87951ad1ca3553139ab1160996f296e1b98707",
+      "commit_basis": "edit",
+      "note": "6f87951ad: the before-and-after examples are drawn by seed from the names the repair changed.",
+      "reason": "",
+      "when": "2026-12-04T12:11:56.255924+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "6f87951ad1ca3553139ab1160996f296e1b98707",
+      "commit_basis": "edit",
+      "note": "6f87951ad: \u00a720's repair population is now a fresh reading of every live name by the adopted reader at the live rules version and threshold, committed at node start (about USD 0.35 at the measured per-name cost), not \u00a72's rules-3.6 reading.",
+      "reason": "",
+      "when": "2026-12-04T12:10:57.322253+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/imas-codex/plan-decision-reading-lifts-sn-quality.v139.json",
+  "review_run_id": "r-20261204T114633913692-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "d055cf71c623c240ec978873ed356fa9f4804704",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the cited evidence directory, the census at docs/evidence/fragments/decision-reading-lifts-sn-quality/family-construction-census.json and the standard-names release recipe's batch manifest (iter_codex/standard_names/AGENTS.md:344) all resolve; catalog-repair.json is a new path under an existing directory.",
+    "done_when": "a finding \u2014 \u00a720's before-and-after rates rest on a two-reader adjudicated reference with no agreement floor and no not-reliably-labelled branch, unlike \u00a715, \u00a716 and \u00a718.",
+    "evidence_paths": "pass \u2014 every record it produces (both readings, the repair counts, the before-and-after list) is committed at docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.json, a durable path whose parent directory already exists.",
+    "naming": "pass \u2014 the new record's filename names what it holds, and no plan label, stage name or ticket number reaches the section.",
+    "reasoning": "a finding \u2014 the repair population named as \"every name \u00a72's reading flags at the live rules version\" has no record at that version: the only \u00a72 reading is at rules 3.6 with threshold 0.214, while the live rules file is 3.7 and the configured seat threshold is 0.172.",
+    "single_goal": "pass \u2014 \u00a720 delivers one record: a measured catalog repair, whose before/after reading has no meaning apart from that repair.",
+    "wiring": "pass \u2014 \u00a720's depends-on lists \u00a72, \u00a715, \u00a716, \u00a717, \u00a718 and \u00a719, and each is the node whose output its repair consumes; \u00a712 and \u00a714 are landed, so their absence from the waits does not reorder anything."
+  },
+  "section_digests": {
+    "_document": "1bd4ed762ac9dab7eac9e7329120b64b3df9ec5bfe9b9cd5a457f1014e200aa7",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "392f113e8ae1ba6f21ad8f681fdcaf5aeb1a33df34784cb5b723aaad5139ab51",
+    "s17": "aa58679124521195727189241e83f56d5176973a9bd721da2d3dadaa2d734108",
+    "s18": "cec3d01ee3236283963dff49f1b076c90adb9399ce035bb0a6139e4fc4038039",
+    "s19": "d2fbfbf58825d1119a2571d3babbcef7c4e5a4f91aaf71e5f434a08889a4cad0",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s20": "e7cd5639e78ccb3c013f7dbe803ede50ee08750706b54c00643dda67cba055e9",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T11:57:08.358845+00:00",
+  "total": null
+}
