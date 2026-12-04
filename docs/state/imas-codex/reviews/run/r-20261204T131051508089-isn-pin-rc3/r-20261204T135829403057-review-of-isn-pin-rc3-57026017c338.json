@@ -1,0 +1,64 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 4,
+  "call_sites": [
+    "iter_codex/standard_names/pipeline_version.py:81",
+    "iter_codex/standard_names/export.py:134",
+    "iter_codex/standard_names/graph_store/graph_foundation.py:671",
+    "iter_codex/standard_names/vocab_adjudication.py:119"
+  ],
+  "completed_at": "2026-12-04T14:09:06.829Z",
+  "dispatched_at": "2026-12-04T13:59:32Z",
+  "findings": [
+    {
+      "file": "pyproject.toml",
+      "line": "18",
+      "severity": "non-blocking",
+      "text": "non-blocking: the head arm was not run synced to the head lock as the done_when requires \u2014 both arm headers record `metadata.version 0.11.1` and the same `module.__file__` path, so the two arms differ only in tree text and the recorded \"adds no failure\" comparison cannot detect a regression caused by the pin itself; the manifest's retry_failures records the read-only uv cache that forced this."
+    },
+    {
+      "file": "tests/core/test_isn_pin_agreement.py",
+      "line": "84",
+      "severity": "non-blocking",
+      "text": "non-blocking: the landed pin makes this existing test fail in the shared environment, since pyproject now pins 0.12.0rc3 while importlib.metadata.version reports 0.11.1; the node ran only tests/standard_names so the repo's own pin-agreement guard was never exercised, and it stays red unless the main checkout is synced at landing as the manifest's evidence_inputs already names."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 4 production call site(s)",
+    "diff": "read revision 57026017c338be41e09d999e3a35db61dd26b6cb against base 638c767050aedc76a21fec011da55d9b2f8aa576; one file, two lines, both the pin string, and `git grep imas-standard-names==0.12.0rc2` at head returns only historical evidence documents, no live requirement.",
+    "done_when": "the pin sites are correct and the lock re-resolution is recorded as a zero-line diff over 306 packages, and tests/standard_names is recorded EXIT=0 on both arms (base 9256 passed/12 skipped, head 9257 passed/11 skipped, zero failures), but both arm headers record `metadata.version 0.11.1` and the same `module.__file__`, so the arms did not run \"synced to that arm's lock\" as the done_when requires and the grammar snapshot is reported as active 0.11.1 / newest 0.12.0rc2.",
+    "goal": "pyproject.toml:18 and pyproject.toml:185 both read imas-standard-names==0.12.0rc3 at head 57026017c, and uv.lock:1374-1375 records the package as an editable source with no version field, so the landed change is exactly the pin bump the goal states.",
+    "manifest": "read at .../r-20261204T131051508089-isn-pin-rc3/manifest.md; it records status complete, both arm summaries, the negative control, the four scaffolding retries with causes, and the stale-metadata follow-up, but its landing line's claim that the environment runs the rc3 distribution is contradicted by the head-arm header's `metadata.version 0.11.1`.",
+    "write_paths": "the node declared pyproject.toml and uv.lock; the diff of 57026017c against 638c76705 touches only pyproject.toml, +2 -2, inside the declared scope."
+  },
+  "justifications": {
+    "durability": "tests/core/test_isn_pin_agreement.py:84 already fails when the two pyproject pins disagree or when the pin and the installed distribution diverge, so the guard exists, but this node never ran it and the head arm ran the same environment as base, so the guard's current state is unrecorded and red.",
+    "evidence": "the head-arm log's header records `metadata.version 0.11.1` and the same `module.__file__` as the base arm, so the recorded arms did not run synced to each arm's lock as the done_when requires and the zero-added-failure result cannot measure the pin.",
+    "fit": "the two-line bump follows pyproject.toml's existing exact-pin idiom and the revision message is conventional with a body and no attribution.",
+    "goal_fidelity": "pyproject.toml:18 and :185 both pin imas-standard-names==0.12.0rc3 while uv.lock:1374-1375 carries no editable version, which is the deliverable the goal names.",
+    "reuse": "the diff adds no function, class or module; a capability search found tests/core/test_isn_pin_agreement.py already owns pin-versus-installed agreement and the node adds nothing that duplicates it.",
+    "scope_discipline": "the diff at pyproject.toml:18 and :185 is the only change against 638c76705, entirely inside the declared pyproject.toml/uv.lock scope."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: pyproject.toml:18 and pyproject.toml:185 both read imas-standard-names==0.12.0rc3 at head 57026017c, and uv.lock:1374-1375 records the package as an editable source with no version field, so the landed change is exactly the pin bump the goal states.\nVERDICT done_when: the pin sites are correct and the lock re-resolution is recorded as a zero-line diff over 306 packages, and tests/standard_names is recorded EXIT=0 on both arms (base 9256 passed/12 skipped, head 9257 passed/11 skipped, zero failures), but both arm headers record `metadata.version 0.11.1` and the same `module.__file__`, so the arms did not run \"synced to that arm's lock\" as the done_when requires and the grammar snapshot is reported as active 0.11.1 / newest 0.12.0rc2.\nVERDICT write_paths: the node declared pyproject.toml and uv.lock; the diff of 57026017c against 638c76705 touches only pyproject.toml, +2 -2, inside the declared scope.\nVERDICT manifest: read at .../r-20261204T131051508089-isn-pin-rc3/manifest.md; it records status complete, both arm summaries, the negative control, the four scaffolding retries with causes, and the stale-metadata follow-up, but its landing line's claim that the environment runs the rc3 distribution is contradicted by the head-arm header's `metadata.version 0.11.1`.\nVERDICT diff: read revision 57026017c338be41e09d999e3a35db61dd26b6cb against base 638c767050aedc76a21fec011da55d9b2f8aa576; one file, two lines, both the pin string, and `git grep imas-standard-names==0.12.0rc2` at head returns only historical evidence documents, no live requirement.\nCALL_SITES: iter_codex/standard_names/pipeline_version.py:81, iter_codex/standard_names/export.py:134, iter_codex/standard_names/graph_store/graph_foundation.py:671, iter_codex/standard_names/vocab_adjudication.py:119\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: pyproject.toml:18 and :185 both pin imas-standard-names==0.12.0rc3 while uv.lock:1374-1375 carries no editable version, which is the deliverable the goal names.\nSCORE evidence: 12\nJUSTIFICATION evidence: the head-arm log's header records `metadata.version 0.11.1` and the same `module.__file__` as the base arm, so the recorded arms did not run synced to each arm's lock as the done_when requires and the zero-added-failure result cannot measure the pin.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: the diff at pyproject.toml:18 and :185 is the only change against 638c76705, entirely inside the declared pyproject.toml/uv.lock scope.\nSCORE durability: 14\nJUSTIFICATION durability: tests/core/test_isn_pin_agreement.py:84 already fails when the two pyproject pins disagree or when the pin and the installed distribution diverge, so the guard exists, but this node never ran it and the head arm ran the same environment as base, so the guard's current state is unrecorded and red.\nSCORE fit: 19\nJUSTIFICATION fit: the two-line bump follows pyproject.toml's existing exact-pin idiom and the revision message is conventional with a body and no attribution.\nSCORE reuse: 20\nJUSTIFICATION reuse: the diff adds no function, class or module; a capability search found tests/core/test_isn_pin_agreement.py already owns pin-versus-installed agreement and the node adds nothing that duplicates it.\nFINDING pyproject.toml:18 non-blocking: the head arm was not run synced to the head lock as the done_when requires \u2014 both arm headers record `metadata.version 0.11.1` and the same `module.__file__` path, so the two arms differ only in tree text and the recorded \"adds no failure\" comparison cannot detect a regression caused by the pin itself; the manifest's retry_failures records the read-only uv cache that forced this.\nFINDING tests/core/test_isn_pin_agreement.py:84 non-blocking: the landed pin makes this existing test fail in the shared environment, since pyproject now pins 0.12.0rc3 while importlib.metadata.version reports 0.11.1; the node ran only tests/standard_names so the repo's own pin-agreement guard was never exercised, and it stays red unless the main checkout is synced at landing as the manifest's evidence_inputs already names.",
+  "review_run_id": "r-20261204T135829403057-review-of-isn-pin-rc3-57026017c338",
+  "reviewed_base_sha": "638c767050aedc76a21fec011da55d9b2f8aa576",
+  "reviewed_head_sha": "57026017c338be41e09d999e3a35db61dd26b6cb",
+  "reviewed_run_id": "r-20261204T131051508089-isn-pin-rc3",
+  "scores": {
+    "durability": 14,
+    "evidence": 12,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T14:39:59.598538+00:00",
+  "total": 103
+}
