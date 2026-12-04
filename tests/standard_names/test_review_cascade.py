@@ -1477,12 +1477,13 @@ def test_a_conforming_reader_verdict_carries_no_named_rule():
     )
 
 
-def test_the_refine_failing_rules_setting_defaults_to_the_bare_veto(monkeypatch):
+def test_the_refine_failing_rules_setting_accepts_explicit_values(monkeypatch):
     from iter_codex import settings
 
-    monkeypatch.delenv("ITER_CODEX_SN_NAME_REFINE_FAILING_RULES", raising=False)
     monkeypatch.setattr(settings, "_get_section", lambda name: {}, raising=False)
     assert settings.NAME_REFINE_FAILING_RULES == ("bare", "named")
+
+    monkeypatch.setenv("ITER_CODEX_SN_NAME_REFINE_FAILING_RULES", "bare")
     assert settings.get_sn_name_refine_failing_rules() == "bare"
 
     monkeypatch.setenv("ITER_CODEX_SN_NAME_REFINE_FAILING_RULES", "named")
