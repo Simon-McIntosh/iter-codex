@@ -18,7 +18,15 @@ if TYPE_CHECKING:
     from iter_codex.standard_names.state import StandardNameBuildState
 
 
-async def compose_candidate_selection(call, items, **kwargs):
+async def compose_candidate_selection(
+    call,
+    items,
+    *,
+    lease: BudgetLease | None = None,
+    batch_id: str | None = None,
+    phase: str = "generate_name",
+    **kwargs,
+):
     """Compose independent passes and read each source's candidates in order."""
     from iter_codex.discovery.base.llm import LLMResult
     from iter_codex.settings import (
@@ -31,71 +39,105 @@ async def compose_candidate_selection(call, items, **kwargs):
     mode = get_sn_compose_selection()
     count = get_sn_compose_candidate_count() if mode == "reader" else 1
     name_reading.refuse_behind_adopted(name_reading.rules_version())
-    outputs = [await call(**kwargs) for _ in range(count)]
-    pools = {}
-    for output in outputs:
-        for candidate in output.parsed.candidates:
-            pools.setdefault(candidate.source_id, []).append(candidate)
-    sources = {item.get("path") or item.get("id"): item for item in items}
-    chosen = []
+    outputs = []
     reader_cost = 0.0
-    for source_id, candidates in pools.items():
-        probabilities = []
-        source = sources.get(source_id, {})
-        for candidate in candidates:
-            if mode == "single":
-                probabilities.append(None)
-                continue
-            probability, cost = await asyncio.to_thread(
-                name_reading.ask_adopted,
+    try:
+        for _ in range(count):
+            outputs.append(await call(**kwargs))
+        pools = {}
+        for output in outputs:
+            for candidate in output.parsed.candidates:
+                pools.setdefault(candidate.source_id, []).append(candidate)
+        sources = {item.get("path") or item.get("id"): item for item in items}
+        chosen = []
+        for source_id, candidates in pools.items():
+            probabilities = []
+            source = sources.get(source_id, {})
+            for candidate in candidates:
+                if mode == "single":
+                    probabilities.append(None)
+                    continue
+                probability, cost = await asyncio.to_thread(
+                    name_reading.ask_adopted,
+                    {
+                        "sn_id": candidate.compose_name(),
+                        "unit": source.get("unit"),
+                        "description": candidate.description,
+                        "source_descriptions": [source.get("description") or ""],
+                    },
+                )
+                reader_cost += cost
+                if probability is None:
+                    raise ValueError("Compose candidate reader returned no probability")
+                probabilities.append(probability)
+            index = (
+                min(range(len(candidates)), key=lambda i: probabilities[i])
+                if mode == "reader"
+                else 0
+            )
+            candidate = candidates[index]
+            object.__setattr__(
+                candidate,
+                "_composition_selection",
                 {
-                    "sn_id": candidate.compose_name(),
-                    "unit": source.get("unit"),
-                    "description": candidate.description,
-                    "source_descriptions": [source.get("description") or ""],
+                    "candidate_count": count,
+                    "available_candidates": len(candidates),
+                    "probability": probabilities[index],
+                    "candidate_order": index,
+                    "reader_seat": name_reading.ADOPTED_SEAT,
+                    "reader_model": get_model(name_reading.ADOPTED_SEAT),
+                    "threshold": name_reading.adopted_threshold(),
+                    "rules_version": name_reading.rules_version(),
+                    "mode": mode,
                 },
             )
-            reader_cost += cost
-            if probability is None:
-                raise ValueError("Compose candidate reader returned no probability")
-            probabilities.append(probability)
-        index = (
-            min(range(len(candidates)), key=lambda i: probabilities[i])
-            if mode == "reader"
-            else 0
-        )
-        candidate = candidates[index]
-        object.__setattr__(
-            candidate,
-            "_composition_selection",
-            {
-                "candidate_count": count,
-                "available_candidates": len(candidates),
-                "probability": probabilities[index],
-                "candidate_order": index,
-                "reader_seat": name_reading.ADOPTED_SEAT,
-                "reader_model": get_model(name_reading.ADOPTED_SEAT),
-                "threshold": name_reading.adopted_threshold(),
-                "rules_version": name_reading.rules_version(),
-                "mode": mode,
+            chosen.append(candidate)
+        result = outputs[0].parsed.model_copy(update={"candidates": chosen})
+        return LLMResult(
+            result,
+            sum(o.cost for o in outputs) + reader_cost,
+            sum(o.tokens for o in outputs),
+            **{
+                key: sum(getattr(o, key, 0) for o in outputs)
+                for key in (
+                    "input_tokens",
+                    "output_tokens",
+                    "cache_read_tokens",
+                    "cache_creation_tokens",
+                )
             },
         )
-        chosen.append(candidate)
-    result = outputs[0].parsed.model_copy(update={"candidates": chosen})
-    return LLMResult(
-        result,
-        sum(o.cost for o in outputs) + reader_cost,
-        sum(o.tokens for o in outputs),
-        **{
-            key: sum(getattr(o, key, 0) for o in outputs)
-            for key in (
-                "input_tokens",
-                "output_tokens",
-                "cache_read_tokens",
-                "cache_creation_tokens",
-            )
-        },
-    )
+    except BaseException:
+        # Completed provider calls remain billable when selection is interrupted.
+        # The caller separately settles telemetry from the call that raised.
+        if lease is not None:
+            from iter_codex.standard_names.budget import LLMCostEvent
+
+            for output in outputs:
+                lease.charge_event(
+                    output.cost,
+                    LLMCostEvent(
+                        model=kwargs["model"],
+                        tokens_in=output.input_tokens,
+                        tokens_out=output.output_tokens,
+                        tokens_cached_read=output.cache_read_tokens,
+                        tokens_cached_write=output.cache_creation_tokens,
+                        batch_id=batch_id,
+                        phase=phase,
+                    ),
+                )
+            if reader_cost:
+                lease.charge_event(
+                    reader_cost,
+                    LLMCostEvent(
+                        model=get_model(name_reading.ADOPTED_SEAT),
+                        tokens_in=0,
+                        tokens_out=0,
+                        batch_id=batch_id,
+                        phase=phase,
+                    ),
+                )
+        raise
 
 
 async def compose_worker(
@@ -439,6 +481,9 @@ async def compose_worker(
                 llm_out = await compose_candidate_selection(
                     acall_llm_structured,
                     batch.items,
+                    lease=lease,
+                    batch_id=batch.group_key,
+                    phase=getattr(state, "budget_phase_tag", "") or "generate_name",
                     model=model,
                     messages=messages,
                     response_model=StandardNameComposeBatch,

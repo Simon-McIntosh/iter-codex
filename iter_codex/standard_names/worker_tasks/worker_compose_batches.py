@@ -417,6 +417,9 @@ async def compose_batch(
                 llm_out = await compose_candidate_selection(
                     acall_llm_structured,
                     batch,
+                    lease=lease,
+                    batch_id=group_key,
+                    phase=phase_tag,
                     model=model,
                     messages=messages,
                     response_model=StandardNameComposeBatch,

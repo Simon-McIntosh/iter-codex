@@ -86,3 +86,46 @@ def test_invalid_settings_refuse(monkeypatch):
     monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_SELECTION", "arbitrary")
     with pytest.raises(ValueError, match="Unknown"):
         get_sn_compose_selection()
+
+
+@pytest.mark.asyncio
+async def test_completed_pass_is_charged_when_next_call_fails(monkeypatch):
+    from iter_codex.standard_names.budget import BudgetManager
+
+    monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_SELECTION", "reader")
+    monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_CANDIDATE_COUNT", "4")
+    manager = BudgetManager(1.0)
+    lease = manager.reserve(0.5, phase="generate_name")
+    completed = LLMResult(
+        Batch(candidates=[Candidate("a", 0.1)]),
+        0.07,
+        30,
+        input_tokens=20,
+        output_tokens=10,
+    )
+    failure = RuntimeError("provider failed on second pass")
+    call = AsyncMock(side_effect=[completed, failure])
+    with pytest.raises(RuntimeError, match="second pass"):
+        await compose_candidate_selection(
+            call, [{"path": "a"}], lease=lease, model="compose-model"
+        )
+    assert call.await_count == 2
+    assert lease.charged == pytest.approx(0.07)
+    assert manager.spent == pytest.approx(0.07)
+    lease.release()
+
+
+@pytest.mark.asyncio
+async def test_successful_selection_leaves_aggregate_charge_to_caller(monkeypatch):
+    from iter_codex.standard_names.budget import BudgetManager
+
+    monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_SELECTION", "single")
+    manager = BudgetManager(1.0)
+    lease = manager.reserve(0.5)
+    call = AsyncMock(return_value=LLMResult(Batch(candidates=[]), 0.07, 30))
+    result = await compose_candidate_selection(
+        call, [], lease=lease, model="compose-model"
+    )
+    assert result.cost == pytest.approx(0.07)
+    assert lease.charged == 0
+    lease.release()
