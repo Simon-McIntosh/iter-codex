@@ -2,7 +2,7 @@
 
 ## Why
 
-imas-standard-names 0.12.0rc3 is published on PyPI. It carries the species
+imas-standard-names 0.12.0rc3 is tagged on the fork. RC releases are not published to PyPI; imas-codex resolves the package from the sibling editable checkout `../imas-standard-names`, which now reports 0.12.0rc3, so the `0.12.0rc2` pin no longer matches it. It carries the species
 charge-class reading and the positional species roles. The repair of the names
 flagged by decision-reading-lifts-sn-quality's catalog reading needs that
 grammar, and §20's repair run waits on it. imas-codex pins `0.12.0rc2`.
@@ -10,8 +10,8 @@ grammar, and §20's repair run waits on it. imas-codex pins `0.12.0rc2`.
 ## Done when
 
 - `pyproject.toml` pins `imas-standard-names==0.12.0rc3` in every place it
-  pins the package, and `uv.lock` resolves it from the package index. The local
-  editable source stays as declared.
+  pins the package, and `uv.lock` resolves it from the sibling editable source as
+  declared.
 - `uv.lock` changes no other package's version, or the manifest lists each
   change with the reason the resolver gave.
 - `tests/standard_names` adds no failure against base on `all_debug`. Each arm
