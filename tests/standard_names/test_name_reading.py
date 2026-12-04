@@ -7,26 +7,64 @@ against the rules file: its version, its seven rules and its open cases.
 
 from __future__ import annotations
 
-from iter_codex.settings import MODEL_SECTIONS, get_model
+import hashlib
+import json
+import tomllib
+from pathlib import Path
+
+import pytest
+
+from iter_codex.settings import MODEL_SECTIONS, get_model, get_sn_name_reading_threshold
 from iter_codex.standard_names.audits import (
+    NAMING_RULES,
     NameRuleRead,
     NamingRuleFinding,
     build_rules_read,
 )
 from iter_codex.standard_names.name_reading import (
+    ADOPTED_MODEL,
+    ADOPTED_SEAT,
+    ADOPTED_THRESHOLD,
     MODEL_SEAT,
+    AdoptedCatalogRead,
     ModelReadResult,
     NameModelAnswer,
     NameModelRead,
+    RulesVersionBehindAdopted,
+    adopted_threshold,
+    build_adopted_read,
     build_model_read,
     mechanical_hints,
     model_messages,
     open_edge_case_names,
+    read_adopted,
     read_name_with_model,
     reading_rules_text,
+    repair_set,
     rules_version,
     validate_answer,
+    whole_rule_question,
 )
+
+_REPO = Path(__file__).resolve().parents[2]
+_HOLDOUT = (
+    _REPO
+    / "docs/evidence/fragments/decision-reading-lifts-sn-quality"
+    / "final-holdout/final-holdout-score.json"
+)
+
+
+def holdout_record() -> dict:
+    return json.loads(_HOLDOUT.read_text(encoding="utf-8"))
+
+
+def question_instructions(question: dict) -> str:
+    return question["breaks"]["instructions"]
+
+
+def pyproject_section(name: str) -> dict:
+    data = tomllib.loads((_REPO / "pyproject.toml").read_text(encoding="utf-8"))
+    return data["tool"]["iter-codex"][name]
 
 
 def row(
@@ -36,6 +74,7 @@ def row(
     documentation: str = "",
     unit: str | None = None,
     source_descriptions: list[str] | None = None,
+    physics_domain: str = "",
 ) -> dict:
     return {
         "sn_id": name,
@@ -43,6 +82,7 @@ def row(
         "documentation": documentation,
         "unit": unit,
         "source_descriptions": source_descriptions or [],
+        "physics_domain": physics_domain,
     }
 
 
@@ -573,3 +613,225 @@ class TestATransientFailure:
         else:  # pragma: no cover - the raise above is the expected path
             raise AssertionError("a reader defect was swallowed")
         assert len(calls) == 1
+
+
+# ---------------------------------------------------------------------------
+# The adopted reader: one whole-rule question at the measured threshold
+# ---------------------------------------------------------------------------
+
+
+def _string_read(name: str, *, result: str = "conforms", findings=()):
+    return NameRuleRead(
+        sn_id=name,
+        name_stage="accepted",
+        result=result,
+        findings=tuple(findings),
+        rules_version=rules_version(),
+    )
+
+
+class TestTheAdoptedReaderIsTheMeasuredOne:
+    def test_the_seat_carries_the_measured_model(self):
+        assert get_model(ADOPTED_SEAT) == ADOPTED_MODEL
+        section = pyproject_section("sn-name-reading-whole-rule")
+        assert section["model"] == ADOPTED_MODEL
+        assert section["threshold"] == ADOPTED_THRESHOLD
+
+    def test_the_threshold_is_the_one_the_holdout_scored(self):
+        record = holdout_record()
+        arm = record["design"]["threshold"]["arms"][ADOPTED_MODEL]
+        assert adopted_threshold() == arm["threshold"] == ADOPTED_THRESHOLD
+        assert get_sn_name_reading_threshold() == ADOPTED_THRESHOLD
+
+    def test_the_question_is_the_one_the_holdout_scored(self):
+        record = holdout_record()
+        sha = hashlib.sha256(
+            question_instructions(whole_rule_question()).encode("utf-8")
+        ).hexdigest()
+        assert sha == record["design"]["rules"]["question_sha256"]
+
+    def test_a_probability_at_the_threshold_breaks(self):
+        read = read_adopted(
+            {"sn_id": "plasma_current", "physics_domain": "equilibrium"},
+            ADOPTED_THRESHOLD,
+            _string_read("plasma_current"),
+        )
+        assert read.result == "breaks_a_rule"
+        assert read.probability == ADOPTED_THRESHOLD
+
+    def test_a_probability_below_the_threshold_conforms(self):
+        read = read_adopted(
+            {"sn_id": "plasma_current", "physics_domain": "equilibrium"},
+            ADOPTED_THRESHOLD - 1e-9,
+            _string_read("plasma_current"),
+        )
+        assert read.result == "conforms"
+
+    def test_a_rules_reader_break_stands_when_the_model_conforms(self):
+        finding = NamingRuleFinding(
+            rule="NR-5",
+            verdict="breaks_a_rule",
+            words=("magnetic axis",),
+            evidence="the name carries a location the definition does not need",
+        )
+        read = read_adopted(
+            {"sn_id": "electron_temperature_at_magnetic_axis"},
+            0.01,
+            _string_read(
+                "electron_temperature_at_magnetic_axis",
+                result="breaks_a_rule",
+                findings=(finding,),
+            ),
+        )
+        assert read.result == "breaks_a_rule"
+        assert read.rule == "NR-5"
+        assert read.words == ("magnetic axis",)
+
+
+class TestTheCatalogRecord:
+    def _read(self, delta: float):
+        states = tuple(
+            read_adopted(
+                {"sn_id": f"name_{index}", "physics_domain": domain},
+                delta,
+                _string_read(f"name_{index}"),
+            )
+            for index, domain in enumerate(("equilibrium", "equilibrium", "transport"))
+        )
+        return AdoptedCatalogRead(
+            live_names=len(states),
+            rules_version=rules_version(),
+            model=ADOPTED_MODEL,
+            threshold=ADOPTED_THRESHOLD,
+            states=states,
+            model_calls=len(states),
+            usd=0.25,
+        )
+
+    def test_counts_by_result_and_domain(self):
+        reading = self._read(ADOPTED_THRESHOLD + 0.1)
+        assert reading.counts_by_result()["breaks_a_rule"] == 3
+        domains = reading.counts_by_domain()
+        assert domains["equilibrium"] == {
+            "live": 2,
+            "breaking": 2,
+            "edge_case": 0,
+            "refused": 0,
+        }
+        assert domains["transport"]["live"] == 1
+
+    def test_counts_by_rule_carry_an_unattributed_bucket(self):
+        reading = self._read(ADOPTED_THRESHOLD + 0.1)
+        counts = reading.counts_by_rule()
+        assert counts["unattributed"] == 3
+        assert set(counts) == set(NAMING_RULES) | {"unattributed"}
+
+    def test_the_record_carries_every_break_and_the_spend(self):
+        record = self._read(ADOPTED_THRESHOLD + 0.1).to_record(ceiling_usd=5.0)
+        assert len(record["breaks"]) == 3
+        assert all(break_["evidence"] for break_ in record["breaks"])
+        assert record["spend"]["usd"] == 0.25
+        assert record["spend"]["within_ceiling"] is True
+        assert record["design"]["question_sha256"]
+
+    def test_a_refusal_is_kept_in_the_record(self):
+        read = read_adopted(
+            {"sn_id": "plasma_current", "physics_domain": "equilibrium"},
+            None,
+            _string_read("plasma_current"),
+        )
+        assert read.result == "refused"
+        reading = AdoptedCatalogRead(
+            live_names=1,
+            rules_version=rules_version(),
+            model=ADOPTED_MODEL,
+            threshold=ADOPTED_THRESHOLD,
+            states=(read,),
+            model_calls=0,
+            usd=0.0,
+        )
+        assert reading.to_record()["refusals"] == [
+            {"name": "plasma_current", "reason": "no_probability"}
+        ]
+
+
+class TestEveryNameIsReadOnce:
+    def test_one_call_per_name_and_a_repair_set_from_the_same_reading(self):
+        rows = [
+            row(
+                "plasma_current",
+                description="Total plasma current.",
+                unit="A",
+                physics_domain="equilibrium",
+            ),
+            row(
+                "electron_temperature",
+                description="Electron temperature.",
+                unit="eV",
+                physics_domain="transport",
+            ),
+        ]
+        calls: list[str] = []
+
+        def ask(item):
+            calls.append(item["sn_id"])
+            return ADOPTED_THRESHOLD + 0.1, 0.01
+
+        reading = build_adopted_read(rows, ask=ask)
+        assert sorted(calls) == sorted(item["sn_id"] for item in rows)
+        assert reading.model_calls == 2
+        assert len(reading.breaks) == 2
+        repair = repair_set(reading)
+        assert len(repair) == 2
+        assert all(entry["rules_version"] == rules_version() for entry in repair)
+
+    def test_a_resumed_read_does_not_call_the_model_again(self, tmp_path):
+        rows = [
+            row(
+                "plasma_current",
+                description="Total plasma current.",
+                unit="A",
+                physics_domain="equilibrium",
+            )
+        ]
+        path = tmp_path / "checkpoint.jsonl"
+        build_adopted_read(rows, ask=lambda _item: (0.1, 0.0), checkpoint=path)
+        calls: list = []
+        second = build_adopted_read(
+            rows, ask=lambda item: calls.append(item) or (0.1, 0.0), checkpoint=path
+        )
+        assert calls == []
+        assert second.live_names == 1
+
+
+class TestAnOlderRulesVersionIsRefused:
+    def test_a_reading_at_a_rules_version_older_than_the_adopted_one_is_refused(self):
+        rows = [
+            row(
+                "plasma_current",
+                description="Total plasma current.",
+                unit="A",
+                physics_domain="equilibrium",
+            )
+        ]
+        calls: list = []
+        try:
+            build_adopted_read(
+                rows,
+                ask=lambda item: calls.append(item) or (0.1, 0.1),
+                rules_version_value="3.5",
+            )
+        except RulesVersionBehindAdopted as exc:
+            assert "3.5" in str(exc)
+        else:  # pragma: no cover - the refusal above is the expected path
+            raise AssertionError("an older rules version was read anyway")
+        assert calls == []
+
+    def test_one_name_read_at_an_older_version_is_refused(self):
+        with pytest.raises(RulesVersionBehindAdopted):
+            read_adopted(
+                {"sn_id": "plasma_current", "physics_domain": "equilibrium"},
+                0.1,
+                _string_read("plasma_current"),
+                rules_version_value="3.4",
+            )

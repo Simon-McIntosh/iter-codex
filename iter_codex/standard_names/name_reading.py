@@ -30,7 +30,7 @@ import re
 import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -53,6 +53,47 @@ MODEL_SEAT = "sn-name-reading"
 #: One read per name. A name's verdict is a reading of its text, not a sample
 #: of a varying flag rate, so a name is read once.
 MODEL_READS = 1
+
+#: The rules version the final holdout scored, and the oldest version a reading
+#: may report. The adopted reader's threshold and detection figures are
+#: measured at this version, so a reading at an older one answers a different
+#: question; the stage refuses it rather than mixing versions in one record.
+ADOPTED_RULES_VERSION = "3.6"
+
+#: The reader measured and adopted on the final holdout, the seat its model is
+#: configured under, and the threshold that holdout fixed on the 292 earlier
+#: labelled names. The stage's tests assert the seat's configured model and
+#: this threshold against the committed measurement, so neither can drift from
+#: what was measured without a test failing.
+ADOPTED_MODEL = "perplexity/pplx-decider-v1.2"
+ADOPTED_THRESHOLD = 0.21402409799709335
+#: The adopted whole-rule reader's own seat. It holds a decisions-endpoint
+#: model, so it is kept apart from the chat reader's seat rather than sharing
+#: one section across two request shapes.
+ADOPTED_SEAT = "sn-name-reading-whole-rule"
+
+#: The one whole-rule question the measurement rounds have asked verbatim
+#: since the decision-model bake-off. The rules text follows it, rendered from
+#: the rules file, so a ruling that raises the version changes the question
+#: with it. A change to this wording invalidates the fixed threshold.
+ADOPTED_QUESTION_PREFIX = (
+    "Does this standard name break at least one of the naming rules below, "
+    "when read together with its unit, definition, documentation and source "
+    "descriptions? Return the probability of yes. Read the definition and "
+    "unit as evidence about the quantity. A word that changes the number "
+    "belongs in the name; specifications of where or how the same quantity is "
+    "evaluated belong in the definition. A generic parent conforms when its "
+    "definition describes the general quantity its children specialise. A "
+    "case explicitly left open by the rules is not an established break."
+)
+
+#: The result a name carries when the reader returned no probability at all.
+RESULT_REFUSED = "refused"
+
+
+class RulesVersionBehindAdopted(ValueError):
+    """A reading was requested at a rules version older than the adopted one."""
+
 
 #: A read that spans thousands of names runs for an hour against a lane other
 #: sessions share, so one request that times out must not end it: the pool
@@ -229,6 +270,47 @@ def rules_config() -> dict[str, Any]:
 def rules_version() -> str:
     """The version of the rules file this reader renders."""
     return str(rules_config().get("version") or "unknown")
+
+
+def _version_tuple(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in re.findall(r"\d+", str(version))) or (0,)
+
+
+def refuse_behind_adopted(version: str) -> None:
+    """Refuse a read at a rules version older than the adopted one.
+
+    The adopted reader's threshold was fixed on probabilities produced at
+    :data:`ADOPTED_RULES_VERSION`. An older version asks a different question,
+    so its probability is not comparable at that threshold and the reading
+    would not be the one measured. Newer versions are read: a ruling that
+    raises the version raises the question with it, and the record stamps the
+    version each verdict was read at.
+    """
+    if _version_tuple(version) < _version_tuple(ADOPTED_RULES_VERSION):
+        raise RulesVersionBehindAdopted(
+            f"rules version {version!r} is older than the adopted "
+            f"{ADOPTED_RULES_VERSION}; a reading at it answers a different "
+            "question than the threshold was fixed on"
+        )
+
+
+def adopted_threshold() -> float:
+    """The adopted reader's threshold, from its configured seat."""
+    from iter_codex.settings import get_sn_name_reading_threshold
+
+    return get_sn_name_reading_threshold()
+
+
+def whole_rule_question(rules_text: str | None = None) -> dict[str, Any]:
+    """The adopted reader's one question, over the current rules text."""
+    return {
+        "breaks": {
+            "type": "noul",
+            "instructions": ADOPTED_QUESTION_PREFIX
+            + "\n\n"
+            + (rules_text or reading_rules_text()),
+        }
+    }
 
 
 @lru_cache(maxsize=1)
@@ -857,3 +939,476 @@ def build_model_read(
         usd=sum(state.usd for state in states),
         open_edge_cases=open_edge_case_names(),
     )
+
+
+# ---------------------------------------------------------------------------
+# The adopted reader: the whole-rule question at the threshold the final
+# holdout fixed, read over the whole catalogue.
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AdoptedNameRead:
+    """One name's verdict from the adopted reader and the rules reader.
+
+    ``probability`` is the adopted reader's answer to the whole-rule question,
+    or ``None`` when it returned none and the reading is recorded as refused.
+    A break's ``rule`` and ``words`` come from the rules reader's exact
+    detectors where they see the rule; a break only the model reads carries no
+    rule rather than a guessed one, so the by-rule counts say how much of the
+    reading is unattributed.
+    """
+
+    sn_id: str
+    result: str
+    rule: str | None
+    words: tuple[str, ...]
+    evidence: str
+    probability: float | None
+    refusal: str
+    rules_version: str
+    domain: str
+    string_result: str
+    string_rules: tuple[str, ...]
+    usd: float = 0.0
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.sn_id,
+            "result": self.result,
+            "rule": self.rule,
+            "words": list(self.words),
+            "evidence": self.evidence,
+            "probability": self.probability,
+            "refusal": self.refusal,
+            "rules_version": self.rules_version,
+            "domain": self.domain,
+            "string_result": self.string_result,
+            "string_rules": list(self.string_rules),
+            "usd": self.usd,
+        }
+
+
+def _state_from_adopted_record(record: Mapping[str, Any]) -> AdoptedNameRead:
+    """Rebuild a read written to a checkpoint, so a resumed read skips it."""
+    value = record.get("probability")
+    return AdoptedNameRead(
+        sn_id=str(record["name"]),
+        result=str(record.get("result") or ""),
+        rule=record.get("rule"),
+        words=tuple(record.get("words") or ()),
+        evidence=str(record.get("evidence") or ""),
+        probability=None if value is None else float(value),
+        refusal=str(record.get("refusal") or ""),
+        rules_version=str(record.get("rules_version") or ""),
+        domain=str(record.get("domain") or ""),
+        string_result=str(record.get("string_result") or ""),
+        string_rules=tuple(record.get("string_rules") or ()),
+        usd=float(record.get("usd") or 0.0),
+    )
+
+
+@dataclass
+class AdoptedCatalogRead:
+    """Every live name read once with the adopted reader, at one rules version."""
+
+    live_names: int
+    rules_version: str
+    model: str
+    threshold: float
+    states: tuple[AdoptedNameRead, ...]
+    model_calls: int
+    usd: float
+
+    def counts_by_result(self) -> dict[str, int]:
+        counts = {
+            RESULT_CONFORMS: 0,
+            RESULT_BREAKS: 0,
+            RESULT_EDGE: 0,
+            RESULT_REFUSED: 0,
+        }
+        for state in self.states:
+            counts[state.result] = counts.get(state.result, 0) + 1
+        return counts
+
+    def counts_by_rule(self) -> dict[str, int]:
+        counts = dict.fromkeys(NAMING_RULES, 0)
+        counts["unattributed"] = 0
+        for state in self.breaks:
+            key = state.rule if state.rule in NAMING_RULES else "unattributed"
+            counts[key] += 1
+        return counts
+
+    def counts_by_domain(self) -> dict[str, dict[str, int]]:
+        counts: dict[str, dict[str, int]] = {}
+        for state in self.states:
+            key = state.domain or "unclassified"
+            bucket = counts.setdefault(
+                key,
+                {"live": 0, "breaking": 0, "edge_case": 0, "refused": 0},
+            )
+            bucket["live"] += 1
+            if state.result == RESULT_BREAKS:
+                bucket["breaking"] += 1
+            elif state.result == RESULT_EDGE:
+                bucket["edge_case"] += 1
+            elif state.result == RESULT_REFUSED:
+                bucket["refused"] += 1
+        return dict(
+            sorted(counts.items(), key=lambda item: (-item[1]["live"], item[0]))
+        )
+
+    @property
+    def breaks(self) -> tuple[AdoptedNameRead, ...]:
+        return tuple(s for s in self.states if s.result == RESULT_BREAKS)
+
+    @property
+    def edge_cases(self) -> tuple[AdoptedNameRead, ...]:
+        return tuple(s for s in self.states if s.result == RESULT_EDGE)
+
+    @property
+    def refusals(self) -> tuple[AdoptedNameRead, ...]:
+        return tuple(s for s in self.states if s.result == RESULT_REFUSED)
+
+    def to_record(self, *, ceiling_usd: float = 5.0) -> dict[str, Any]:
+        """The reading as a committed record: counts, every break, and spend.
+
+        The per-name states carry whole definitions, so they are written to
+        the run directory rather than committed; this record carries what a
+        reader checks, and each break's own evidence.
+        """
+        breaks = [
+            {
+                "name": state.sn_id,
+                "domain": state.domain or "unclassified",
+                "rule": state.rule or "unattributed",
+                "probability": state.probability,
+                "words": list(state.words),
+                "evidence": state.evidence,
+            }
+            for state in self.breaks
+        ]
+        return {
+            "design": {
+                "reader": self.model,
+                "seat": ADOPTED_SEAT,
+                "rules_version": self.rules_version,
+                "adopted_rules_version": ADOPTED_RULES_VERSION,
+                "threshold": self.threshold,
+                "question_sha256": _sha256_text(
+                    str(whole_rule_question()["breaks"]["instructions"])
+                ),
+                "reads_per_name": MODEL_READS,
+            },
+            "live_names": self.live_names,
+            "counts_by_result": self.counts_by_result(),
+            "counts_by_rule": self.counts_by_rule(),
+            "counts_by_domain": self.counts_by_domain(),
+            "breaks": breaks,
+            "refusals": [
+                {"name": state.sn_id, "reason": state.refusal}
+                for state in self.refusals
+            ],
+            "spend": {
+                "usd": round(self.usd, 6),
+                "ceiling_usd": ceiling_usd,
+                "within_ceiling": self.usd <= ceiling_usd,
+                "model_calls": self.model_calls,
+            },
+        }
+
+
+def _sha256_text(text: str) -> str:
+    import hashlib
+
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def read_adopted(
+    row: Mapping[str, Any],
+    probability: float | None,
+    string_read: NameRuleRead,
+    *,
+    rules_version_value: str | None = None,
+    threshold: float | None = None,
+) -> AdoptedNameRead:
+    """Read one name from its whole-rule probability and the rules reader.
+
+    A probability at or above ``threshold`` is a break; below it the adopted
+    reader read the name as conforming. The rules reader is exact and quotes
+    the record, so its breaks stand even when the model reads conforming, and
+    it attributes the rule and the words wherever it sees them.
+
+    A name the rules file lists as an open case gets no verdict: it is
+    ``edge_case``, listed for the lead, and no model call is spent on it.
+    """
+    name = str(row.get("sn_id") or row.get("name") or "")
+    version = rules_version_value or string_read.rules_version
+    refuse_behind_adopted(version)
+    limit = adopted_threshold() if threshold is None else float(threshold)
+    domain = str(row.get("physics_domain") or "")
+    string_rules = tuple(string_read.breaking_rules)
+
+    if name in set(open_edge_case_names()):
+        rule = next(
+            (
+                str(entry.get("rule") or "")
+                for entry in rules_config().get("open_edge_cases") or []
+                if str(entry.get("example") or "") == name
+            ),
+            "",
+        )
+        return AdoptedNameRead(
+            sn_id=name,
+            result=RESULT_EDGE,
+            rule=rule or None,
+            words=(),
+            evidence="listed as an open case in the rules file; no verdict",
+            probability=probability,
+            refusal="",
+            rules_version=version,
+            domain=domain,
+            string_result=string_read.result,
+            string_rules=string_rules,
+        )
+
+    if probability is None:
+        return AdoptedNameRead(
+            sn_id=name,
+            result=RESULT_REFUSED,
+            rule=None,
+            words=(),
+            evidence="the adopted reader returned no probability; no verdict",
+            probability=None,
+            refusal="no_probability",
+            rules_version=version,
+            domain=domain,
+            string_result=string_read.result,
+            string_rules=string_rules,
+        )
+
+    value = float(probability)
+    reads_break = value >= limit
+    string_breaks = string_read.result == RESULT_BREAKS
+    rule = (_string_rule(string_read) or None) if string_breaks else None
+    words: tuple[str, ...] = ()
+    if reads_break or string_breaks:
+        result = RESULT_BREAKS
+        if rule is not None:
+            words = tuple(_string_words(string_read, rule))
+        else:
+            words = ()
+        if reads_break and words:
+            evidence = (
+                f"read as breaking at p={value:.3f}, at or above the adopted "
+                f"threshold {limit:.3f}; the rules reader quotes: " + "; ".join(words)
+            )
+        elif reads_break:
+            evidence = (
+                f"read as breaking at p={value:.3f}, at or above the adopted "
+                f"threshold {limit:.3f}; the rules reader names no rule"
+            )
+        else:
+            evidence = (
+                f"{_string_evidence(string_read, rule or '')} "
+                f"The adopted reader read conforming at p={value:.3f} but the "
+                "rules reader quotes the words."
+            ).strip()
+    elif string_read.result == RESULT_EDGE:
+        return AdoptedNameRead(
+            sn_id=name,
+            result=RESULT_EDGE,
+            rule=(string_read.edge_rules[0] if string_read.edge_rules else None),
+            words=(),
+            evidence="the rules reader lists the case as open; no verdict",
+            probability=value,
+            refusal="",
+            rules_version=version,
+            domain=domain,
+            string_result=string_read.result,
+            string_rules=string_rules,
+        )
+    else:
+        result = RESULT_CONFORMS
+        rule = None
+        words = ()
+        evidence = (
+            f"read as conforming at p={value:.3f}, below the adopted threshold "
+            f"{limit:.3f}"
+        )
+    return AdoptedNameRead(
+        sn_id=name,
+        result=result,
+        rule=rule,
+        words=words,
+        evidence=evidence,
+        probability=value,
+        refusal="",
+        rules_version=version,
+        domain=domain,
+        string_result=string_read.result,
+        string_rules=string_rules,
+    )
+
+
+def ask_adopted(row: Mapping[str, Any]) -> tuple[float | None, float]:
+    """Put one name's record to the adopted reader's configured seat.
+
+    Returns the probability of a break and the call's cost. The state and the
+    question are the ones the measurement asked, so the fixed threshold
+    applies unchanged.
+    """
+    from iter_codex.discovery.base.llm import call_decisions
+    from iter_codex.settings import get_model
+
+    answers, cost = call_decisions(
+        get_model(ADOPTED_SEAT),
+        {"record": _row_text(row)},
+        whole_rule_question(),
+        service="standard-names",
+    )
+    return _answer_probability(answers), float(cost or 0.0)
+
+
+def _answer_probability(answers: Mapping[str, Any]) -> float | None:
+    value = answers.get("breaks")
+    if not isinstance(value, Mapping):
+        return None
+    probability = value.get("noul")
+    if not isinstance(probability, int | float):
+        return None
+    number = float(probability)
+    if not 0.0 <= number <= 1.0:
+        return None
+    return number
+
+
+AdoptedAsk = Callable[[Mapping[str, Any]], tuple[float | None, float]]
+
+
+def build_adopted_read(
+    rows: Sequence[Mapping[str, Any]],
+    *,
+    ask: AdoptedAsk | None = None,
+    rules_version_value: str | None = None,
+    threshold: float | None = None,
+    workers: int = 8,
+    checkpoint: Path | None = None,
+) -> AdoptedCatalogRead:
+    """Read every row (one live name each) once with the adopted reader.
+
+    ``checkpoint`` is a JSON-lines file appended to as each name completes and
+    read back on a restart. A record written at another rules version is read
+    again, because a ruling that raised the version asks a different question
+    of that name. A rules version older than the adopted one is refused before
+    any call is spent.
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    from iter_codex.standard_names.audits import build_rules_read
+
+    version = rules_version_value or rules_version()
+    refuse_behind_adopted(version)
+    limit = adopted_threshold() if threshold is None else float(threshold)
+    reader = ask or ask_adopted
+    string_read = build_rules_read(list(rows), version)
+    ordered = sorted(rows, key=lambda item: str(item.get("sn_id") or ""))
+    open_cases = set(open_edge_case_names())
+
+    done: dict[str, AdoptedNameRead] = {}
+    if checkpoint is not None and checkpoint.is_file():
+        for line in checkpoint.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            state = _state_from_adopted_record(json.loads(line))
+            if state.rules_version == version:
+                done[state.sn_id] = state
+    lock = threading.Lock()
+
+    def read(row: Mapping[str, Any]) -> AdoptedNameRead | None:
+        name = str(row.get("sn_id") or "")
+        prior = string_read.state_for(name)
+        if prior is None:
+            return None
+        if name in done:
+            return done[name]
+        probability: float | None = None
+        usd = 0.0
+        if name not in open_cases:
+            for attempt in range(_READ_ATTEMPTS):
+                try:
+                    probability, cost = reader(row)
+                    usd += cost
+                    break
+                except Exception as exc:  # noqa: BLE001 - re-raised unless transient
+                    if attempt + 1 == _READ_ATTEMPTS or not _transient(exc):
+                        raise
+                    time.sleep(_READ_RETRY_SECONDS * (2**attempt))
+        state = read_adopted(
+            row,
+            probability,
+            prior,
+            rules_version_value=version,
+            threshold=limit,
+        )
+        if usd:
+            state = replace(state, usd=usd)
+        if checkpoint is not None:
+            with lock, checkpoint.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(state.to_dict()) + "\n")
+        return state
+
+    if workers > 1:
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            results = list(pool.map(read, ordered))
+    else:
+        results = [read(row) for row in ordered]
+
+    states = tuple(state for state in results if state is not None)
+    return AdoptedCatalogRead(
+        live_names=len(states),
+        rules_version=version,
+        model=_configured_reader_model(),
+        threshold=limit,
+        states=states,
+        model_calls=sum(1 for state in states if state.probability is not None),
+        usd=sum(state.usd for state in states),
+    )
+
+
+def _configured_reader_model() -> str:
+    from iter_codex.settings import get_model
+
+    return get_model(ADOPTED_SEAT)
+
+
+def repair_set(reading: AdoptedCatalogRead) -> tuple[dict[str, Any], ...]:
+    """The repair input: every name one reading found breaking, with evidence.
+
+    A repair step consumes this rather than reading the names again, so one
+    record is one reading and every repair cites the verdict it acts on.
+    """
+    return tuple(
+        {
+            "name": state.sn_id,
+            "domain": state.domain,
+            "rule": state.rule,
+            "words": list(state.words),
+            "evidence": state.evidence,
+            "probability": state.probability,
+            "rules_version": state.rules_version,
+        }
+        for state in reading.breaks
+    )
+
+
+def read_live_names_adopted(gc: Any | None = None, **kwargs: Any) -> AdoptedCatalogRead:
+    """Read every live standard name once with the adopted reader. Read-only.
+
+    The population is the live-name stage set the rules reader already reads,
+    now carrying each name's physics domain so counts by domain land in the
+    same record as counts by rule.
+    """
+    from iter_codex.standard_names.audits import live_name_rows
+
+    return build_adopted_read(live_name_rows(gc), **kwargs)

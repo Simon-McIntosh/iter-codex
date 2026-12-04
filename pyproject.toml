@@ -392,6 +392,16 @@ model = "openrouter/openai/gpt-6-luna"
 model = "typesafe/jev-1.14"
 threshold = 0.8
 
+[tool.iter-codex.sn-name-reading-whole-rule]
+# Whole-rule reader (name_reading): puts each name's record to a decisions
+# endpoint asking the probability that it breaks at least one naming rule, and
+# turns that probability into a verdict. The seat is the reader the threshold
+# was fixed on over 292 labelled names and then scored once on a held-out set,
+# so the model and the bar move together — changing either without re-measuring
+# answers a question the threshold was not calibrated for.
+model = "perplexity/pplx-decider-v1.2"
+threshold = 0.21402409799709335
+
 [tool.iter-codex.sn-prose-adjudicator]
 # Adjudicates banned-prose grep flags on refined docs at the campaign
 # convergence gate: decides whether a flagged doc genuinely reintroduced banned
