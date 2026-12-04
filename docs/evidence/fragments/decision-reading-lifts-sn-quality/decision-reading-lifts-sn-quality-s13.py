@@ -1101,7 +1101,11 @@ def read_gate_log(path: Path | None) -> dict[str, str] | None:
         "",
     )
     summary_line = next(
-        (line.strip() for line in reversed(text.splitlines()) if " passed" in line),
+        (
+            line.strip().strip("=").strip()
+            for line in reversed(text.splitlines())
+            if " passed" in line
+        ),
         "",
     )
     if not codes:
