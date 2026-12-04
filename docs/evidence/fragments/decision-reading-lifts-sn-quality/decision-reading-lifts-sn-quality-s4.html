@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence-fragment">
+<meta name="node-id" content="decision-reading-lifts-sn-quality-s4">
+<title>The name-definition hold is kept against the whole-rule reader</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<h1 id="decision-reading-lifts-sn-quality-s4-title">The name-definition hold is kept against the whole-rule reader</h1>
+
+<p>The highest-ranked judgment point in the reading inventory is the
+name-definition hold raised in docs review: one comparison per name, batched by
+ten, asking whether a name agrees with its definition under five qualifier
+classes, with a flag or a non-agreeing class raising a hold. It carries the
+highest task overlap with the adopted reader and the lowest inference cost of
+the points inventoried, which is why it is the first point measured.</p>
+
+<p>The measure is paired on the point's own labelled set. The set is the
+seeded stratified held-out split of the name-check prototype: <strong>1,021</strong>
+names, <strong>244</strong> flagged and <strong>777</strong> clear, where each
+label is the class both blind readers gave the name and a dispute is
+adjudicated by a third. Both arms read the same four fields as the name was
+read at label time — name, unit, definition, documentation — reconstructed from
+the committed reading sheets by matching each item's field digest against the
+reconciliation record, so no arm sees text that has since been edited. The
+first arm replays the current five-class seat's stored verdicts on this set;
+the second asks the adopted whole-rule reader its one probability question on
+the same text.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s4-negative-control">The negative control reproduces the recorded figure first</h2>
+
+<p>Before any comparison is scored, the point's current form is replayed on the
+same set and must reproduce its previously recorded figure within its interval.
+It does, exactly: recall <strong>200/244 = 0.8197</strong> with a Wilson
+interval of 0.7666–0.8628 against the recorded 0.8197, and specificity
+<strong>660/777 = 0.8494</strong> with 0.8226–0.8728 against the recorded
+0.8494. The replay is the negative control the stage declares, and it passes;
+the comparison below is therefore scored. The run is recorded in
+<code>decision-reading-lifts-sn-quality-s4-negative-control.log</code>.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s4-result">The reader detects less on this point's own labels</h2>
+
+<p>The comparison statistic is the detection-curve area: the probability that a
+flagged name is ranked above a clear one, counting a refused name as never
+flagged. The current form is a binary verdict, so its curve is the two
+segments through its own operating point. The reader's area is
+<strong>0.614</strong> with a 95% interval of 0.579–0.650, against the current
+form's <strong>0.835</strong> with 0.807–0.862. The paired difference, reader
+minus current form, is <strong>−0.221</strong> with a 95% interval of
+−0.265 to −0.179. The interval excludes zero, but not in the reader's favour.</p>
+
+<table id="decision-reading-lifts-sn-quality-s4-areas"><caption>Detection-curve area over 1,021 settled labels (2,000 bootstrap replicates)</caption><thead><tr><th>Form</th><th>Area</th><th>95% interval</th></tr></thead><tbody>
+<tr><td>Current five-class seat, stored verdicts</td><td>0.835</td><td>0.807–0.862</td></tr>
+<tr><td>Adopted whole-rule reader</td><td>0.614</td><td>0.579–0.650</td></tr>
+<tr><td>Paired difference (reader − seat)</td><td>−0.221</td><td>−0.265 to −0.179</td></tr>
+</tbody></table>
+
+<p>The same ordering holds where the two are compared at equal false alarms.
+At the seat's own operating point — 117 false holds in 777 clear names, 15.1% —
+the seat recalls <strong>200 of 244</strong> flagged names (82.0%) and the
+reader at the same false-alarm budget recalls <strong>14 of 244</strong>
+(5.7%). The reader's curve lies below the seat's recall across nearly the whole
+range, catching up only where almost every clear name is flagged as well.</p>
+
+<table id="decision-reading-lifts-sn-quality-s4-matched"><caption>Detection at equal false alarms (117 of 777)</caption><thead><tr><th>Form</th><th>Flagged names found</th><th>Recall</th><th>False holds</th></tr></thead><tbody>
+<tr><td>Current five-class seat</td><td>200 / 244</td><td>82.0%</td><td>15.1%</td></tr>
+<tr><td>Whole-rule reader at threshold 0.849</td><td>14 / 244</td><td>5.7%</td><td>15.1%</td></tr>
+</tbody></table>
+
+<p>Nor is this an artefact of choosing the operating point. At its deployed
+threshold of 0.21402 the reader's deployed reading flags 286 names over the
+set: <strong>85</strong> of them flagged (34.8% recall) and 181 clear (23.3%
+false holds), with the remaining 20 breaks named only by the exact rules
+reader underneath. Every reading of the two forms on these labels puts the
+reader below the seat.</p>
+
+<p>Two names are refused as open edge cases and are drawn as never flagged in
+both the curve and the area. The reading cost USD 0.108 for 1,021 calls on
+<code>perplexity/pplx-decider-v1.2</code> at rules version 3.6, against USD
+3.058 already spent on the seat's stored verdicts at labelling time; the whole
+measurement is USD 3.165.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s4-decision">The decision: keep the point as it is</h2>
+
+<p>The stage changes the point only if the paired difference's 95% interval
+excludes zero in the reader's favour. It does not: the interval excludes zero
+against the reader. The point is <strong>kept</strong>, and the follow-on
+clause is not triggered — no source change is made, so no held-out batch of
+newly composed names is read and none of the point's composed names change.
+The judgment point's current form is what stands.</p>
+
+<p>The reason is a target mismatch rather than a weak reader. The labels ask
+whether a name agrees with its definition; the reader answers whether the name
+breaks at least one naming rule. The two questions read the same fields and
+overlap in what they catch, but they are not the same question, and on this
+target the reader's probability is a poor ranker of definition agreement even
+though it is the measured instrument for rule breaks, where it reads the whole
+live catalogue at a 26% break rate. Using it here would replace a detector that
+finds four in five flagged names with one that finds one in twenty at the same
+false-hold budget.</p>
+
+<figure>
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4/reader-versus-name-definition-seat.svg" alt="Left: detection curves over the 1,021 settled labels. The whole-rule reader's full curve rises below the seat's two-segment step through its single operating point. Right: detection-curve areas with bootstrap intervals — seat 0.835, reader 0.614 — and the paired difference −0.221, which excludes zero against the reader.">
+<figcaption>Left: detection curves over the 1,021 settled blind-reader labels. The current five-class seat is one operating point, drawn as the two-segment step through it; the reader answers with a probability, so its curve is the full trace, with its two refusals counted as never flagged. Right: each form's detection-curve area with its 95% bootstrap interval, and the paired difference with its interval; the dotted line marks zero. Intervals are 2,000 bootstrap replicates at seed 20261207.</figcaption>
+</figure>
+
+<h2 id="decision-reading-lifts-sn-quality-s4-caveats">What the comparison does and does not settle</h2>
+
+<p><strong>The harness threshold rule degenerates on a binary arm.</strong> The
+shared measurement harness fits each arm's threshold by maximum recall at no
+more than ten percent false alarms. The seat's own operating point sits at
+<strong>15.1%</strong> false holds, above that budget, so no threshold meets it
+and the seat's pooled pass/flag rates collapse to zero flags. The decision
+therefore rests on the threshold-free area, which is the statistic the harness
+computes for both arms, and on the matched-false-alarm comparison. Both point
+the same way.</p>
+
+<p><strong>Neither arm gets its full production input.</strong> The snapshot
+carries the name, unit, definition and documentation the blind readers saw. It
+carries no data-dictionary source descriptions and no derived children, so
+neither form is given them here; in production the seat also receives derived
+children, and the reader's catalogue reading also receives source descriptions.
+Each form is therefore given less here than it gets in its own deployment, and
+the comparison measures the two on the shared subset only.</p>
+
+<p><strong>The current form is not perfectly reproducible.</strong> The same
+seats re-asked on a 60-name sample of the scored set agree with the stored
+verdict on 48 names (80%). The stored arm is the form's own record and is what
+the point is measured on, but a form that moves on one name in five carries
+some of that variance into any comparison against it.</p>
+
+<p><strong>The population has drifted since labelling, which the measurement
+avoids by construction.</strong> At read time on 2026-12-04, 36 of the 1,021
+names were no longer live, 695 of the remaining 985 still had all four fields
+textually identical, the description was unchanged on 725 and the unit on all
+985. Because both arms read the label-time text reconstructed from the
+committed sheets, this drift does not enter the score; it bounds how well the
+figures describe today's catalogue.</p>
+
+<p><strong>Prompt overlap is small and examined.</strong> Fourteen of the
+scored names appear somewhere in the current seat's prompt text, mostly as
+cross-links inside worked-example documentation; no scored name is a worked
+example and no label is shown to either arm. The reader's question text quotes
+no scored name or description.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s4-gates">Gates and records</h2>
+
+<table id="decision-reading-lifts-sn-quality-s4-gate-table"><caption>Gates and their logs</caption><thead><tr><th>Gate</th><th>Command</th><th>Result</th><th>Log</th></tr></thead><tbody>
+<tr><td>Negative control: replay of the current form</td><td><code>python decision-reading-lifts-sn-quality-s4.py negative-control</code></td><td>recall 200/244, specificity 660/777, both inside the recorded intervals; PASS</td><td><code>decision-reading-lifts-sn-quality-s4-negative-control.log</code></td></tr>
+<tr><td>Suite at base</td><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest tests/standard_names -p no:cacheprovider</code> on all_debug</td><td>At revision d2a60a5b: <code>9227 passed, 12 skipped, 578 deselected, 44 warnings in 914.42s (0:15:14)</code>, 0 failed</td><td><code>decision-reading-lifts-sn-quality-s4-tests-base.log</code></td></tr>
+<tr><td>Suite at head</td><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest tests/standard_names -p no:cacheprovider</code> on all_debug</td><td>At revision 9dbd5699: <code>9228 passed, 11 skipped, 578 deselected, 44 warnings in 921.36s (0:15:21)</code>, 0 failed; 0 added failures at head</td><td><code>decision-reading-lifts-sn-quality-s4-tests-head.log</code></td></tr>
+</tbody></table>
+
+<p>Every number above is reproduced by the committed scripts from the committed
+records. <code>decision-reading-lifts-sn-quality-s4.py</code> rebuilds the
+population from the reading sheets, reads it with the adopted reader, scores
+the measurement, re-asks the seat sample and reads corpus drift; the figure is
+drawn by <code>decision-reading-lifts-sn-quality-s4-figure.py</code>. The
+scored record, both arms, the reader's probabilities, the reproducibility
+sample and the drift read are committed beside this page.</p>
+
+<p>No source file changed. The point's current form is unchanged, so the suite
+carries no code delta from this stage; both arms are nevertheless run on a
+compute partition and recorded above.</p>
+</main></body></html>
