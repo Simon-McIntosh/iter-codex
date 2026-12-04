@@ -220,3 +220,120 @@ async def test_empty_pool_preserves_single_form_disposition(monkeypatch, outcome
     assert result.parsed.skipped == first.skipped
     assert call.await_count == 4
     reader.assert_not_called()
+
+
+def verify_live_selection_evidence(receipt):
+    """Require twenty distinct paired paths backed by provider receipts."""
+    choices = {row["group"]: row for row in receipt["chosen"]}
+    outcomes = {row["group"]: row for row in receipt["outcomes"]}
+    paired = []
+    for key, outcome in outcomes.items():
+        if not key.startswith("reader-") or not outcome["verified"]:
+            continue
+        single_key = key.replace("reader-", "single-", 1)
+        single = outcomes.get(single_key)
+        if single is None or not single["verified"] or key not in choices:
+            continue
+        assert single["path"] == outcome["path"]
+        reader_calls = receipt["calls"][key]
+        single_calls = receipt["calls"][single_key]
+        assert len(reader_calls) == outcome["passes_made"] == 4
+        assert len(single_calls) == single["passes_made"] == 1
+        produced = [
+            c
+            for call in reader_calls
+            for c in call["raw_response"]["candidates"]
+            if c["source_id"] == outcome["path"]
+        ]
+        choice = choices[key]
+        stamp = choice["selection"]
+        assert stamp["passes_made"] == 4
+        assert stamp["candidates_produced"] == stamp["candidate_count"] == len(produced)
+        assert outcome["candidates_produced"] == len(produced)
+        probabilities = stamp["candidate_probabilities"]
+        readable = [
+            probability for probability in probabilities if probability is not None
+        ]
+        assert len(probabilities) == len(produced) and readable
+        assert stamp["probability"] == min(readable)
+        assert stamp["candidate_order"] == probabilities.index(min(readable))
+        assert (
+            produced[stamp["candidate_order"]]["description"] == choice["description"]
+        )
+        scores = [row["probability"] for row in receipt["reads"][key]]
+        assert scores == readable
+        paired.append(
+            {
+                "path": outcome["path"],
+                "name": choice["name"],
+                "description": choice["description"],
+                "selection": stamp,
+            }
+        )
+    assert len({row["path"] for row in paired}) >= 20, (
+        f"only {len(paired)} verified paired paths"
+    )
+    return {
+        "measure_passed": True,
+        "paired_paths": paired,
+        "verified_paired_paths": len(paired),
+        "attempted_paths": len(receipt["calls"]) // 2,
+    }
+
+
+def _live_receipt_fixture(count):
+    receipt = {"calls": {}, "chosen": [], "outcomes": [], "reads": {}}
+    for index in range(count):
+        path = f"magnetics/current/{index}"
+        reader_key, single_key = f"reader-{index}", f"single-{index}"
+        candidate = {"source_id": path, "description": "Electric current."}
+        call = {"raw_response": {"candidates": [candidate]}}
+        receipt["calls"][reader_key] = [call] * 4
+        receipt["calls"][single_key] = [call]
+        probabilities = [0.8, 0.1, 0.4, 0.1]
+        receipt["chosen"].append(
+            {
+                "group": reader_key,
+                "name": "electric_current",
+                "description": candidate["description"],
+                "selection": {
+                    "passes_made": 4,
+                    "candidates_produced": 4,
+                    "candidate_count": 4,
+                    "candidate_probabilities": probabilities,
+                    "probability": 0.1,
+                    "candidate_order": 1,
+                },
+            }
+        )
+        receipt["reads"][reader_key] = [{"probability": p} for p in probabilities]
+        for key, passes in ((reader_key, 4), (single_key, 1)):
+            receipt["outcomes"].append(
+                {
+                    "group": key,
+                    "path": path,
+                    "verified": True,
+                    "passes_made": passes,
+                    "candidates_produced": passes,
+                }
+            )
+    return receipt
+
+
+def test_live_receipt_requires_twenty_paired_paths():
+    assert (
+        verify_live_selection_evidence(_live_receipt_fixture(20))[
+            "verified_paired_paths"
+        ]
+        == 20
+    )
+    with pytest.raises(AssertionError, match="only 19"):
+        verify_live_selection_evidence(_live_receipt_fixture(19))
+
+
+def test_live_receipt_rejects_nonminimum_selection():
+    receipt = _live_receipt_fixture(20)
+    receipt["chosen"][0]["selection"]["probability"] = 0.8
+    receipt["chosen"][0]["selection"]["candidate_order"] = 0
+    with pytest.raises(AssertionError):
+        verify_live_selection_evidence(receipt)
