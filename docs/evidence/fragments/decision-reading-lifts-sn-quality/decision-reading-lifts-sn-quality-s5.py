@@ -39,7 +39,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-import yaml
+from iter_codex.llm.prompt_loader import composition_rules_version
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
@@ -122,7 +122,8 @@ def relative(path: Path) -> str:
 
 
 def rules_file_version() -> str:
-    return str(yaml.safe_load(RULES_FILE.read_text(encoding="utf-8")).get("version"))
+    """The rules version read through the loader the pipeline itself uses."""
+    return composition_rules_version()
 
 
 def rules_version_history() -> dict[str, str]:
