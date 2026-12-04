@@ -1,0 +1,71 @@
+{
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 2,
+  "call_sites": [
+    "iter_codex/standard_names/grammar_adapter.py:15",
+    "iter_codex/standard_names/pipeline_version.py:81"
+  ],
+  "completed_at": "2026-12-04T18:49:01.375Z",
+  "dispatched_at": "2026-12-04T18:39:12Z",
+  "findings": [
+    {
+      "file": "tests/core/test_isn_pin_agreement.py",
+      "line": 76,
+      "severity": "non-blocking",
+      "summary": "the only guard compares the installed version with the declared pin, so a revert of pyproject.toml:1268 to an editable path source would stay green once the sibling reaches 0.12.0rc3, leaving the no-local-path-source clause unguarded."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s6.html",
+      "line": 35,
+      "severity": "non-blocking",
+      "summary": "the record states the main checkout's environment still carries 0.11.1 and needs a post-merge uv sync, which is the node's own done_when clause reported unmet rather than measured by the gate."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s6.html",
+      "line": 36,
+      "severity": "non-blocking",
+      "summary": "the fragment says tests/graph/test_isn_grammar_snapshot_pin.py must pass before and fail after the sync, reversing the direction the plan states."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/installed-release.log",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "the log lives at a path outside the node's four declared write paths even though the done_when requires it, so the declared scope and delivered evidence disagree."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "e685dae..c8e397c5 moves the dependency source from an editable path to the git tag, re-sorts uv.lock, adds the evidence fragment and log, and quotes each cited log's result line.",
+    "done_when": "five clauses are measured in the logs but the main-checkout environment clause is unmet and the round-trip test passed at base rather than failing.",
+    "goal": "the node's goal is to install imas-standard-names from the tag carrying the species charge-class repairs; pyproject.toml:18 and :185 pin ==0.12.0rc3, pyproject.toml:1268 names the git tag, and uv.lock resolves tag v0.12.0rc3 at 4400bc15.",
+    "manifest": "status complete with four logs and their results; the unsynced shared environment and graph step are recorded under outside_scope.",
+    "write_paths": "pyproject.toml, uv.lock, the fragment html and installed-release.log; all inside or implied by the declared paths."
+  },
+  "justifications": {
+    "durability": "tests/core/test_isn_pin_agreement.py:76 reddens on a version mismatch but nothing asserts the source is not a local path, so pyproject.toml:1268 could revert to editable without failing once the sibling reaches 0.12.0rc3.",
+    "evidence": "logs/base-named-tests.log and logs/head-named-tests.log are real and quoted, but the gate did not measure the main-checkout environment clause and the base arm contradicts the done_when's both-fail-at-base premise.",
+    "fit": "the comment at pyproject.toml:1265-1267 states the mechanism without plan or ticket labels, and no symbol or filename violates the naming rules.",
+    "goal_fidelity": "pyproject.toml:1268 and the uv.lock source deliver the tag install, but the main-checkout environment at /home/ITER/mcintos/Code/imas-codex/.venv still reports 0.11.1 from the editable sibling.",
+    "reuse": "no new definition; the change edits the existing [tool.uv.sources] entry and reuses the existing pin-agreement guard rather than forking another mechanism.",
+    "scope_discipline": "pyproject.toml, uv.lock and the fragment html are declared, and installed-release.log is implied by the done_when although outside the four declared paths."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is to install imas-standard-names from the tag carrying the species charge-class repairs; pyproject.toml:18 and :185 pin ==0.12.0rc3, pyproject.toml:1268 names the git tag, and uv.lock resolves tag v0.12.0rc3 at 4400bc15.\nVERDICT done_when: five clauses are measured in the logs (pin, lock, committed installed-release.log, two named tests, suite delta), but the main-checkout environment clause is unmet (it still imports 0.11.1 from the editable sibling at /home/ITER/mcintos/Code/imas-standard-names) and the round-trip test passed at base rather than failing.\nVERDICT write_paths: the diff touches pyproject.toml, uv.lock, the fragment html and installed-release.log; all are inside or implied by the declared paths, with installed-release.log required by the done_when though not among the four declared paths.\nVERDICT manifest: the manifest records status complete with four logs and their results, and names the unsynced shared environment and the graph step under outside_scope; baseline_suite and after_suite both record completed true, exit 0 and zero failures.\nVERDICT diff: the three commits e685dae..c8e397c5 move the dependency source from an editable path to the git tag, re-sort uv.lock, add the evidence fragment and log, then quote each cited log's own result line; no production source file changed.\nCALL_SITES: iter_codex/standard_names/grammar_adapter.py:15, iter_codex/standard_names/pipeline_version.py:81\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: pyproject.toml:1268 and uv.lock-source deliver the tag install, but the goal's main-checkout-environment element is unmet at /home/ITER/mcintos/Code/imas-codex/.venv, which still reports 0.11.1 from the editable sibling.\nSCORE evidence: 14\nJUSTIFICATION evidence: the logs at logs/base-named-tests.log and logs/head-named-tests.log are real and quoted, but the gate did not measure the main-checkout environment clause and the base arm contradicts the done_when's \"both fail at base\" premise.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: pyproject.toml, uv.lock and the fragment html are declared, and installed-release.log is implied by the done_when although outside the four declared paths.\nSCORE durability: 12\nJUSTIFICATION durability: tests/core/test_isn_pin_agreement.py:76 reddens on a version mismatch (it failed at base, passed at head) but nothing asserts the source is not a local path, so pyproject.toml:1268 could revert to editable without failing once the sibling reaches 0.12.0rc3.\nSCORE fit: 18\nJUSTIFICATION fit: the comment at pyproject.toml:1265-1267 states the mechanism without plan or ticket labels, and no symbol or filename violates the naming rules.\nSCORE reuse: 20\nJUSTIFICATION reuse: no new definition; the change edits the existing [tool.uv.sources] entry and reuses the existing pin-agreement guard rather than forking another mechanism.\nFINDING tests/core/test_isn_pin_agreement.py:76 non-blocking: the only guard compares the installed version with the declared pin, so a revert of pyproject.toml:1268 to an editable path source would stay green once the sibling reaches 0.12.0rc3, leaving the done_when's \"no local path source\" clause unguarded.\nFINDING docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s6.html:35 non-blocking: the record states the main checkout's environment still carries 0.11.1 and needs a post-merge uv sync, which is the node's own done_when clause reported unmet rather than measured by the gate.\nFINDING docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s6.html:36 non-blocking: the fragment says tests/graph/test_isn_grammar_snapshot_pin.py must \"pass before and fail after\" the sync, reversing the direction the plan states.\nFINDING docs/evidence/fragments/names-follow-the-rules/installed-release.log:1 non-blocking: the log lives at a path outside the node's four declared write paths even though the done_when requires it, so the declared scope and delivered evidence disagree.\n",
+  "review_run_id": "r-20261204T183842687353-review-of-names-follow-the-rules-s6-c8e397c5a3d3",
+  "reviewed_base_sha": "e685dae739c4c6d92f7fa2b705f62564c9d0bd03",
+  "reviewed_head_sha": "c8e397c5a3d39153d225e6e518b4ec4cf20a6080",
+  "reviewed_run_id": "r-20261202T115411671569-names-follow-the-rules-s6",
+  "scores": {
+    "durability": 12,
+    "evidence": 14,
+    "fit": 18,
+    "goal_fidelity": 15,
+    "reuse": 20,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T19:54:15.039755+00:00",
+  "total": 95
+}
