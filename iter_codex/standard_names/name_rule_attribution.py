@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from iter_codex.standard_names.name_reading import (
-    _row_text,
+    record_text,
     rules_config,
     rules_version,
 )
@@ -171,7 +171,7 @@ def _ask_decisions(
 
     answers, cost = call_decisions(
         get_model(ADOPTED_SEAT),
-        {"record": _row_text(row)},
+        {"record": record_text(row)},
         questions,
         service="standard-names",
     )

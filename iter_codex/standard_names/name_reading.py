@@ -668,7 +668,7 @@ def validate_answer(
     return RESULT_BREAKS, rule, words, ""
 
 
-def _row_text(row: Mapping[str, Any]) -> str:
+def record_text(row: Mapping[str, Any]) -> str:
     name = str(row.get("sn_id") or row.get("name") or "")
     lines = [f"Name: {name}"]
     if row.get("unit"):
@@ -702,7 +702,7 @@ def model_messages(
         for finding in string_read.findings:
             hints.append(f"- {finding.rule} {finding.verdict}: {finding.evidence}")
     hints.extend(f"- shape: {hint}" for hint in mechanical_hints(row))
-    user = _row_text(row)
+    user = record_text(row)
     user += "\n\nMechanical rule-match hints (verify, do not trust):\n"
     user += "\n".join(hints) if hints else "none"
     return [
@@ -1260,7 +1260,7 @@ def ask_adopted(row: Mapping[str, Any]) -> tuple[float | None, float]:
 
     answers, cost = call_decisions(
         get_model(ADOPTED_SEAT),
-        {"record": _row_text(row)},
+        {"record": record_text(row)},
         whole_rule_question(),
         service="standard-names",
     )

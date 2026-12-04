@@ -1,0 +1,1796 @@
+{
+ "instructions": "Each candidate below is a standard name proposed for the quantity its definition states. Read each candidate against the naming rules of the live rules version, blind to which prompt produced it. Return the id of every rule it breaks, or an empty list when it breaks none.",
+ "rules_version": "3.7",
+ "rules": [
+  {
+   "id": "NC-1",
+   "text": "Rule NC-1: Synonym collapse requires complete semantic equivalence\nHARD SOURCE-FIDELITY CONTRACT. Use one controlled-vocabulary spelling only\nafter proving that two candidates denote the same observable. Preserve\nevery authoritative source-stated semantic axis that distinguishes the\nobservable: subject/object, mechanism/cause, locus/carrier,\nprojection/axis, surface kind, geometry representation, coordinate kind,\naggregation, process, state, unit, and DD-authoritative transformation or\nlabel semantics. Domain-implied boilerplate may be omitted, but an explicit\ndifferentiator may not. If the public grammar cannot express a required\naxis, emit a `vocab_gap`; never attach, merge, or generalize to a nearby\nname that drops or changes it.\n\nFlux-surface area has two distinct canonical quantities. DD `area` is the\npoloidal cross-sectional area enclosed by the flux surface, named\n`poloidal_plane_cross_sectional_area_of_flux_surface`. DD `surface` is the swept\ntoroidal surface area, named `surface_area_of_flux_surface`. The bare\n`area_of_flux_surface` is an ambiguous umbrella and must not represent\neither source family.\nConforming forms: poloidal_magnetic_flux, poloidal_plane_cross_sectional_area_of_flux_surface, surface_area_of_flux_surface\nBreaking forms: poloidal_flux, area_of_flux_surface"
+  },
+  {
+   "id": "NC-2",
+   "text": "Rule NC-2: Preserve registered locus identity\nUse the exact locus token supported by the source and registered by the\ninjected ISN grammar. Every registered locus is a distinct concept; never\ncollapse one registered token into another. Apply a canonical replacement\nonly when ISN publishes the source spelling under `advisory_aliases`."
+  },
+  {
+   "id": "NC-3",
+   "text": "Rule NC-3: Scalar vs vector position names\nBoth atomic component names (`radial_coordinate_of_x_point`,\n`vertical_coordinate_of_x_point`) and vector names (`position_of_x_point`)\nare valid. Components use `radial_coordinate_of_` or\n`vertical_coordinate_of_` prefixes; the vector form uses `position_of_`.\nDefine both when the DD provides both. (A point's R coordinate is\n`radial_coordinate_of_`, never `major_radius_of_` \u2014 the parser rejects a\npositional locus on `major_radius`.)\nConforming forms: radial_coordinate_of_x_point, vertical_coordinate_of_x_point, position_of_x_point"
+  },
+  {
+   "id": "NC-4",
+   "text": "Rule NC-4: Batch consistency\nWithin a batch, use identical vocabulary for related entries. If one entry\nuses `poloidal_magnetic_flux`, all related entries must use `magnetic_flux`\n(not just `flux`).\nConforming forms: poloidal_magnetic_flux\nBreaking forms: flux"
+  },
+  {
+   "id": "NC-5",
+   "text": "Rule NC-5: No abbreviations\nSpell words in full. Acronyms (GGD, FOCS, EFIT, COCOS) and inline math\nshorthand (`dr_dz`, `d_psi`) are forbidden in names \u2014 spell the concept out.\nConforming forms: normalized_poloidal_magnetic_flux, separatrix_distance\nBreaking forms: norm_poloidal_flux, sep_dist"
+  },
+  {
+   "id": "NC-6",
+   "text": "Rule NC-6: No redundant category suffixes\nDo not append generic type words that repeat information already carried\nby the root noun. Forbidden suffixes include: `_parameter`, `_value`,\n`_quantity`, `_data`, `_variable`.\nConforming forms: electron_temperature, poloidal_magnetic_flux\nBreaking forms: stokes_s0_parameter, flux_value, temperature_quantity"
+  },
+  {
+   "id": "NC-7",
+   "text": "Rule NC-7: No dimension suffixes\nDo not encode the data's rank in the name. The IDS path already carries\nthis information; standard names describe the physical concept, not storage\nshape.\nConforming forms: radial_electric_field, electron_temperature\nBreaking forms: geometry_2d, field_3d, profile_1d"
+  },
+  {
+   "id": "NC-8",
+   "text": "Rule NC-8: Name must be self-describing\nA standard name must convey its meaning without source-path context.\nNever emit a bare generic noun as the entire name. If the DD path's leaf\nis a generic container, use the parent structure or coordinate system as\nthe physical qualifier.\nConforming forms: hard_xray_emissivity, safety_factor\nBreaking forms: geometry, data, value"
+  },
+  {
+   "id": "NC-9",
+   "text": "Rule NC-9: No tautological preposition chains\nDo not repeat the same head noun across `_of_`. The qualifier after `_of_`\nmust introduce a new physical entity, not restate the head noun.\nConforming forms: radial_coordinate_of_plasma_boundary_gap_reference_point, radial_magnetic_field\nBreaking forms: radial_position_of_reference_position, normal_component_of_field_component"
+  },
+  {
+   "id": "NC-10",
+   "text": "Rule NC-10: No spectral-decomposition suffixes\nDo not append `_fourier_coefficients`, `_fourier_modes`, or `_harmonics`\nas a generic suffix to a quantity name. Spectral decompositions are\nexpressed either as a per-mode operator prefix (`per_toroidal_mode_<quantity>`)\nor as a named amplitude quantity with the amplitude marker as a postfix\n(`<quantity>_amplitude`).\nConforming forms: radial_magnetic_field_amplitude\nBreaking forms: normal_field_fourier_coefficients"
+  },
+  {
+   "id": "NC-11",
+   "text": "Rule NC-11: R and Z coordinates describe the same entity\nWhen both `radial_coordinate_of_X` and `vertical_coordinate_of_X` appear,\ntheir descriptions MUST agree on which entity X refers to. Do not describe\nthe R-coordinate as on the plasma boundary and the Z-coordinate as on the\nsecondary separatrix. The two names form an (R,Z) pair parameterising one\ncurve \u2014 both components share the same boundary context.\nConforming forms: radial_coordinate_of_plasma_boundary, vertical_coordinate_of_plasma_boundary\nBreaking forms: radial_coordinate_of_plasma_boundary described as on primary separatrix while vertical_coordinate_of_plasma_boundary described as on secondary separatrix"
+  },
+  {
+   "id": "NC-12",
+   "text": "Rule NC-12: Batch-canonical spelling \u2014 never emit an abbreviated variant alongside its full form\nWithin a single batch, and relative to the PREFERRED VOCABULARY for the\ndomain, use one canonical spelling per concept. Spell concept words out in\nfull: `normalized`, `perpendicular`, `parallel`, `temperature`, `position`,\n`maximum`, `minimum`, `separatrix`. The truncated forms `norm_`, `perp_`,\n`par_`, `temp_`, `pos_`, `max_`, `min_`, `sep_` are forbidden.\nConforming forms: normalized_poloidal_magnetic_flux, perpendicular_ion_velocity\nBreaking forms: norm_poloidal_magnetic_flux, perp_velocity"
+  },
+  {
+   "id": "NC-13",
+   "text": "Rule NC-13: Outline coordinates retain their axis and owning object\nThe outline token is a registered geometry carrier for coordinate arrays\nthat describe a contour. Omit only an ordinal vertex index; retain the source\naxis and owning object. Compose owner-qualified identities such as\n`radial_outline_of_wall` and `vertical_outline_of_plasma_boundary`.\nBare `radial_outline` and `vertical_outline` are public-grammar-valid but\nsemantically owner-erasing when the source states an owner, so they must\nnever consolidate outlines from different objects. A coordinate of the\nplasma boundary is also not interchangeable with its outline\nrepresentation.\nConforming forms: radial_outline_of_wall, vertical_outline_of_wall, radial_outline_of_plasma_boundary, vertical_outline_of_plasma_boundary\nBreaking forms: radial_outline, vertical_outline"
+  },
+  {
+   "id": "NC-14",
+   "text": "Rule NC-14: Distance/clearance is a single-locus quantity \u2014 never a two-endpoint span\nA span between two distinct named features is NOT representable in the\nsingle locus slot, and the parser rejects a fabricated\n`distance_between_<A>_and_<B>` compound. Name a real distance/clearance\nquantity as a `distance` or `gap` base attached to ONE reference surface or\nplane via its locus (`_at_<locus>`, `_of_<locus>`); emit a `vocab_gap` when\nno single-locus form is faithful. Never fabricate a multi-locus span that\nsilently drops an endpoint.\nConforming forms: radial_distance_at_outboard_midplane, gap_at_plasma_boundary\nBreaking forms: distance_between_inner_and_outer_separatrices, magnetic_axis_distance_to_geometric_axis"
+  },
+  {
+   "id": "NC-15",
+   "text": "Rule NC-15: Description must match the name's concept\nIf the name is the underlying quantity (e.g. `normal_component_of_magnetic_field`),\nthe description must describe that quantity \u2014 not a Fourier/spectral\ndecomposition of it. If the source data is a Fourier coefficient or\nspectral mode, the name must mark the decomposition explicitly\n(`mode_amplitude_of_normal_field`, `fourier_coefficient_of_*`). Never\ndescribe a decomposition under a name that denotes the underlying field.\nConforming forms: radial_magnetic_field, radial_magnetic_field_amplitude\nBreaking forms: name: radial_magnetic_field \u2192 description: Fourier coefficient of the radial field (a decomposition described under the underlying-field name)"
+  },
+  {
+   "id": "NC-16",
+   "text": "Rule NC-16: `_at_<locus>` for evaluated fields, `_of_<locus>` for intrinsic shape\nThe locus preposition encodes the physical relationship between the\nbase quantity and the locus token:\n\n- Use `_at_<locus>` when the base is an EVALUATED FIELD (a quantity\n  defined everywhere in the plasma that we read at a named position):\n  temperature, density, pressure, magnetic_field, electric_field,\n  magnetic_flux, current, current_density, voltage, velocity,\n  magnetic_shear, safety_factor, particle_flux, energy_flux,\n  momentum_flux, power, power_density, loop_voltage, electric_potential,\n  etc.\n\n- Use `_of_<locus>` when the base is an INTRINSIC GEOMETRIC PROPERTY\n  of the named feature (its shape, size, or location coordinate):\n  area, surface_area, volume, radius, major_radius, minor_radius,\n  length, width, height, thickness, elongation, triangularity,\n  vertical_coordinate, toroidal_angle, position, coordinate,\n  unit_vector, angle, radius_of_curvature.\n\n`_of_<entity>` (antennas, coils, mirrors, beams) remains correct for\nstructural objects regardless of base.\n\nThe rule is hard: if a field-base name uses `_of_<region>`, the LLM\nhas violated grammar; the candidate is quarantined and must be\nrefined with the correct preposition.\nConforming forms: poloidal_magnetic_flux_at_plasma_boundary, elongation_of_plasma_boundary, radial_coordinate_of_magnetic_axis, electron_density_at_pedestal, area_of_reflectometer_antenna\nBreaking forms: poloidal_magnetic_flux_of_plasma_boundary (flux is a field \u2014 use _at_), electron_density_of_pedestal (density is a field \u2014 use _at_), magnetic_shear_of_magnetic_axis (shear is field-derived \u2014 use _at_)"
+  },
+  {
+   "id": "NC-16b",
+   "text": "Rule NC-16b: Use grammar-owned advisory aliases\nGeneration must use the replacement only for spellings published by the\ninjected ISN grammar under `advisory_aliases`. The alias segment,\ncanonical replacement, and reason come from that public mapping. A token\npresent in the locus registry is never an alias and must retain its own\nsource-supported meaning. Apply the locus relation rule independently."
+  },
+  {
+   "id": "NC-17",
+   "text": "Rule NC-17: American (US) spelling\nThe ISN catalog uses American spelling throughout. Use US forms in both\nnames and all documentation fields (description, documentation,\nvalidity_domain, constraints). This is a hard constraint \u2014 UK spellings\nin descriptions create inconsistency with names derived from the same\nvocabulary and must be avoided.\nCanonical pairs (US prefer, UK never):\n  normalized \u2190 normalised; polarized \u2190 polarised; magnetized \u2190 magnetised;\n  ionized \u2190 ionised; analyze/analyzed \u2190 analyse/analysed;\n  organize/organized \u2190 organise/organised; behavior \u2190 behaviour;\n  color \u2190 colour; meter \u2190 metre (SI symbols unaffected);\n  center \u2190 centre; fiber \u2190 fibre; flavor \u2190 flavour;\n  modeled \u2190 modelled; labeled \u2190 labelled; traveled \u2190 travelled;\n  fueling \u2190 fuelling; channeling \u2190 channelling; signaling \u2190 signalling.\nConforming forms: normalized_poloidal_magnetic_flux, parallel_center_of_mass_velocity\nBreaking forms: normalised, behaviour, centre"
+  },
+  {
+   "id": "NC-18",
+   "text": "Rule NC-18: Never echo DD data-type dimensionality tags in descriptions\nTokens like `1D`, `2D`, `3D` describe storage shape (from DD types such as\n`FLT_1D`), not physics. Describe what the quantity IS (e.g. \"radial profile\nof ...\", \"flux-surface-averaged ...\", \"evaluated on a radial grid\") rather\nthan how it is stored. Never write \"1D radial profile\", \"1D radial grid\",\n\"2D grid\", \"3D spatial grid\", \"as a 1D profile\", \"on a 3D mesh\". Drop the\n`1D` / `2D` / `3D` prefix entirely; the coordinate specification already\nconveys dimensionality. Any name whose description contains a bare `1D` /\n`2D` / `3D` token is quarantined.\nConforming forms: electron_temperature, hard_xray_emissivity\nBreaking forms: 1D radial profile of electron temperature, on a 2D grid, 3D spatial distribution"
+  },
+  {
+   "id": "NC-19",
+   "text": "Rule NC-19: Rate / time-derivative naming\nWhen the source quantity is a time derivative (path typically contains\n`d_dt`, `ddt`, or the DD unit includes `.s^-1` as a differentiator rather\nthan a rate-of-reaction), name it with `time_derivative_of_<quantity>`\n(preferred) or `change_in_<quantity>`. `rate_of_change_of_`\nis not an ISN operator \u2014 use `time_derivative_of_`. Never use\n`instant_change_of_...` \u2014 \"instant\" / \"instantaneous\" are not\nstandard-name tokens. The description must match: if you describe a \"rate\nof change\" or \"time derivative\", the name must carry a rate marker.\nConforming forms: time_derivative_of_electron_temperature, time_derivative_of_plasma_current\nBreaking forms: instant_change_of_electron_temperature"
+  },
+  {
+   "id": "NC-20",
+   "text": "Rule NC-20: `_real_part` / `_imaginary_part` / `_amplitude` / `_phase` are SUFFIXES, never prefixes\nHARD PROHIBITION. For complex-valued, oscillatory, or Fourier-decomposed\nquantities, the canonical ISN form places `_real_part`, `_imaginary_part`,\n`_amplitude`, `_phase`, `_magnitude`, or `_modulus` at the END of the\nname, after the full component-axis + subject chain. Prefix forms\n`real_part_of_<X>`, `imaginary_part_of_<X>`, `amplitude_of_<X>`,\n`phase_of_<X>` break the grammar whenever `<X>` contains a nested `_of_`\nor `_component_of_` chain. Applies to every complex-valued perturbation\nquantity in MHD / linear-stability / RF / wave-tool outputs. Within a\nsingle batch, pick one canonical form and use it consistently for every\namplitude/phase pair of a family. The `amplitude_of_prefix_check` audit\nquarantines every violation.\nConforming forms: perturbed_electrostatic_potential_imaginary_part, perturbed_mass_density_imaginary_part, radial_perturbed_magnetic_field_real_part, poloidal_perturbed_ion_velocity_imaginary_part, parallel_wave_electric_field_amplitude, electric_field_magnitude\nBreaking forms: real_part_of_perturbed_electrostatic_potential, imaginary_part_of_radial_component_of_perturbed_magnetic_field, real_part_of_reynolds_stress_tensor, amplitude_of_parallel_component_of_wave_electric_field"
+  },
+  {
+   "id": "NC-21",
+   "text": "Rule NC-21: Spectral operator is `per_toroidal_mode` \u2014 never `per_toroidal_mode_number`\nWhen a quantity is resolved per toroidal (or poloidal) Fourier mode, the\ncanonical form is the bare-prefix operator `per_toroidal_mode_<quantity>`\nor `per_poloidal_mode_<quantity>`. Do not add the word `number` \u2014 the mode\nindex is implicit. Within a batch, use exactly one spelling.\nConforming forms: per_toroidal_mode_wave_absorbed_power\nBreaking forms: wave_absorbed_power_per_toroidal_mode_number"
+  },
+  {
+   "id": "NC-22",
+   "text": "Rule NC-22: Do not stack `_density` with the per-mode operator on an unintegrated quantity\nThe `_density` suffix means \"per unit volume / area / length\" and must be\nmatched by an inverse-length factor in the unit (m^-1, m^-2, m^-3).\nApplying `per_toroidal_mode` to a raw power in Watts does not make it a\ndensity. If the source is a spectral density whose unit already carries\nm^-n, keep the `_density` base under the operator\n(`per_toroidal_mode_<...>_power_density`); if the source is a plain\nper-mode power in W, drop `_density`: `per_toroidal_mode_<...>_power`.\nConforming forms: per_toroidal_mode_electron_wave_heating_power\nBreaking forms: electron_wave_heating_power_spectral_density_per_toroidal_mode (when unit is W, not W\u00b7m^-n)"
+  },
+  {
+   "id": "NC-23",
+   "text": "Rule NC-23: Integrated-inside-flux-surface uses the `cumulative_inside_flux_surface` operator\nWhen the source-path description indicates the quantity is integrated\ninside the enclosing flux surface (DD leaf names ending in `_inside`,\n`power_inside_...`, `current_tor_inside`, etc.), the standard name MUST\nuse the bare-prefix operator `cumulative_inside_flux_surface_<quantity>`,\nthe registered ISN operator that encodes flux-surface enclosure. Do not\nuse a bare `cumulative_`, `integrated_`, `running_`, or `accumulated_`\nqualifier \u2014 only the full `cumulative_inside_flux_surface` operator carries\nthe geometric meaning.\nConforming forms: cumulative_inside_flux_surface_electron_wave_heating_power\nBreaking forms: electron_cumulative_wave_heating_power_per_toroidal_mode"
+  },
+  {
+   "id": "NC-24",
+   "text": "Rule NC-24: Use one consistent power-transfer verb across a species/total group\nIf the total (un-speciated) quantity uses `<wave>_absorbed_power`, then\nspecies variants MUST be `<species>_<wave>_absorbed_power`, not\n`<species>_<wave>_heating_power`. Pick the verb from the DD description\nand keep it constant within the group. The terms `absorbed_power` and\n`heating_power` are not synonyms and MUST NOT alternate across species\nwithin the same source family.\nConforming forms: electron_absorbed_wave_power, ion_absorbed_wave_power\nBreaking forms: electron_cyclotron_absorbed_power alongside ion_cyclotron_heating_power (alternating verbs)"
+  },
+  {
+   "id": "NC-25",
+   "text": "Rule NC-25: Prefer `<quantity>_of_<named_entity>` over attribute-stacking for named devices and parts\nWhen the subject is a named device (antenna, launcher, injector, mirror,\ncoil), use the preposition `_of_` to attach the quantity to the device,\nnot a left-stacked attribute chain. Short attribute stacks (one or two\ntokens, e.g. `ion_atomic_mass`) remain acceptable; the rule applies when\nthe subject is a named entity with three or more tokens.\nConforming forms: tilt_angle_of_electron_cyclotron_launcher_mirror, radius_of_neutral_beam_injector\nBreaking forms: neutral_beam_injector_beam_tangency_radius, ec_launcher_mirror_rotation_angle"
+  },
+  {
+   "id": "NC-26",
+   "text": "Rule NC-26: Never abbreviate heating-system or device names\nSpell out heating systems and devices in full, matching the ISN vocabulary:\n`electron_cyclotron` (not `ec`), `ion_cyclotron` (not `ic`),\n`neutral_beam_injector` (not `nbi`), `lower_hybrid` (not `lh`).\nAbbreviations are not in the ISN grammar and fragment the corpus across\nsynonymous aliases.\nConforming forms: tilt_angle_of_electron_cyclotron_launcher_mirror\nBreaking forms: ec_launcher_mirror_rotation_angle"
+  },
+  {
+   "id": "NC-27",
+   "text": "Rule NC-27: Compound-subject tokens are single tokens \u2014 never decompose\nThe tokens `deuterium_tritium`, `deuterium_deuterium`, and\n`tritium_tritium` are single entries in ISN `subjects.yml`. They describe\ncompound fusion-reaction species pairs (D-T, D-D, T-T). Never decompose\nthem into two separate subjects.\nConforming forms: deuterium_tritium_density\nBreaking forms: deuterium and tritium treated as two separate subjects"
+  },
+  {
+   "id": "NC-28",
+   "text": "Rule NC-28: The suffix `_reference_waveform` denotes a controller setpoint, not a physics quantity\nThe SN extractor excludes DD paths matching `pulse_schedule/*/reference`\nand `pulse_schedule/*/reference_waveform` because they are controller\nsetpoints/waveforms with sentinel units (`unit=1`). Do not propose names\nmatching this pattern. If a `_reference_waveform` path reaches the compose\nstage, skip it and record as `vocab_gap`.\nBreaking forms: plasma_current_reference_waveform"
+  },
+  {
+   "id": "NC-29",
+   "text": "Rule NC-29: `diamagnetic` is a drift, NEVER a projection axis\nHARD PROHIBITION. Unlike `toroidal`, `poloidal`, `radial`, `parallel`, or\n`perpendicular`, `diamagnetic` does NOT label a spatial projection axis.\nThe diamagnetic drift `v_dia = B \u00d7 \u2207p / (qnB\u00b2)` is a specific drift, not a\ncomponent of another field along a \"diamagnetic axis.\"\n`diamagnetic_component_of_<X>` is physically wrong and always rejected by\nthe `diamagnetic_component_check` audit. `diamagnetic` plays exactly two\ngrammatical roles: (1) a drift `process` attributed via `_due_to_` \u2014 a\nvelocity-valued quantity is `velocity_due_to_diamagnetic_drift`, and\ncurrents/fluxes/heat flows use the same `_due_to_diamagnetic_drift` tail;\n(2) a `channel_qualifier` on a transported momentum/energy channel\n(`diamagnetic_momentum_flux`). The fused base `diamagnetic_drift_velocity`\ndoes NOT parse \u2014 express it as `velocity_due_to_diamagnetic_drift`. Reserve\n`toroidal`, `poloidal`, `parallel`, `perpendicular`, `radial` for\nprojection axes; never use `diamagnetic` in a `_component_of_` or\n`<axis>_component` slot.\nConforming forms: velocity_due_to_diamagnetic_drift, ion_velocity_due_to_diamagnetic_drift, electron_velocity_due_to_diamagnetic_drift, diamagnetic_momentum_flux, heat_flux_due_to_diamagnetic_drift\nBreaking forms: diamagnetic_component_of_electric_field, diamagnetic_component_of_ion_velocity, diamagnetic_component_of_current_density_due_to_x"
+  },
+  {
+   "id": "NC-30",
+   "text": "Rule NC-30: Diagnostic instruments DO NOT own physical observables\nHARD PROHIBITION on `<observable>_of_<instrument>` patterns. Radiance,\nemissivity, temperature, brightness, photon flux, spectral intensity, and\nsimilar physical quantities are properties of the emitting plasma or\nobserved surface, NOT of the detector that records them. A \"radiance of an\ninfrared camera\" is physically meaningless \u2014 the camera has responsivity,\ngain, noise, field of view, pixel count, optical filters, and integration\ntime, but it does not have radiance or emissivity. When the DD couples an\nobservable to a diagnostic, rephrase so the observable attaches to its\nphysical source. Characterize the diagnostic using instrument-property\nnouns (`responsivity`, `throughput`, `sensitivity`, `filter_bandwidth`,\n`field_of_view`, `integration_time`) or an `_observed_by_` /\n`_measured_along_` qualifier. Applies to spectrometers, bolometers,\ninterferometers, reflectometers, Langmuir probes, Mirnov coils, and any\nother diagnostic node.\nConforming forms: wavelength_of_infrared_camera, exposure_time_of_infrared_camera, surface_temperature\nBreaking forms: emissivity_of_infrared_camera, radiance_of_visible_camera, temperature_of_thomson_scattering"
+  },
+  {
+   "id": "NC-32",
+   "text": "Rule NC-32: Diagnostic-IDS channel paths \u2014 name the OBSERVABLE, not the device\nWhen the source path matches `*/channel/*` or `*/channels/*/*` (common in\npolarimeter, interferometer, thomson_scattering, reflectometer,\nrefractometer, bolometer, spectrometer IDSs), the standard name MUST\ndescribe the physical observable measured through that channel \u2014 NOT the\nchannel identity or the instrument type. The channel is an indexing\ncontainer; the name captures what is being measured. The channel index is\nhandled by the DD path attachment, not by the standard name. If multiple\nchannels measure different observables, each gets its own standard name\nbased on the observable.\nConforming forms: faraday_angle, line_integrated_electron_density, electron_temperature, polarization_angle\nBreaking forms: polarimeter_channel_angle, interferometer_channel_density, thomson_scattering_channel_temperature"
+  },
+  {
+   "id": "NC-31",
+   "text": "Rule NC-31: Drop the `_profile` suffix \u2014 it is implicit for all spatial fields\nHARD PROHIBITION. Every standard name denotes the scalar value at one\ncoordinate; a \"profile\" is just the same quantity sampled on a coordinate\naxis. The suffix is redundant, adds no semantic content, and doubles the\nvocabulary for no benefit. Remove `_profile` from every candidate name.\nThe one exception is when the DD quantity is genuinely a profile-shape\ndescriptor (peakedness, width, aspect ratio) \u2014 those carry a specific\nshape-token like `peak_width`, `half_width`, `peakedness`, `aspect_ratio`\nthat replaces `_profile`, not appends to it.\nConforming forms: hard_xray_emissivity, electron_temperature, safety_factor\nBreaking forms: hard_xray_emissivity_profile, electron_temperature_profile, safety_factor_profile"
+  },
+  {
+   "id": "NR-1",
+   "text": "Rule NR-1: Identity \u2014 a word that changes the number belongs in the name\nA word that changes the number a quantity takes belongs in the name.\nExamples are energy versus number, ions versus neutrals, equivalent\nelectrons versus particles, apparent versus thermodynamic temperature,\nand the quantity a rate or time belongs to.\n\nA quantity of one part of an object names that part. A dimension, area,\nresistance or coordinate of one conductor element is not the coil's; a\ncoordinate of a line of sight's first point is not the line of sight's;\na launching position names what it launches from. A part can be one\nelement, segment, conductor cross-section, aperture or reference point.\nConstructed counterexample:\n`constructed_cross_sectional_area_of_test_coil` has a\ndefinition measuring one conductor element. The constructed\n`constructed_cross_sectional_area_of_test_coil_element` names that part\nand conforms.\n\nA transport coefficient names the quantity it transports. Convection\nvelocities, diffusivities and flux-limiter coefficients state whether\nthey transport particles, energy or momentum. The constructed\n`constructed_diffusivity_of_test_species` is a counterexample when its\ndefinition describes particle transport; the constructed\n`constructed_particle_diffusivity_of_test_species` names what it\ntransports and conforms.\n\nConstructed example: `thermal_electron_power_of_calibration_plasma`\nomits the kind of power specified by its definition.\n\nA passing-class or population qualifier on a transfer quantity names\nthe receiving population. The partner appears only in the `due_to`\nclause. The adjectives `fast`, `thermal`, `runaway` and `suprathermal`\nqualify a named population (`particle`, `ion`, `electron`,\n`ion_charge_state`, for example), never a bare quantity.\n\nAn incumbent example: `accumulated_tritium_prefill_count` names an\nequivalent-electron count as a tritium count, where the sibling names\ncarry `equivalent_electron`; `surface_temperature` names an apparent\ninfrared temperature as a thermodynamic one.\n\nA name for one species states whether it counts the ions or the\nneutrals; the form that carries the charge class is recorded in the\nrulings until the grammar accepts it. A bare species means every\nparticle of that species, ions and neutrals together, so a name whose\ndefinition counts all of them keeps the bare species, as\n`accumulated_tritium_prefill_count` does. Every species in a name states\nits class, including each member of a ratio:\n`ratio_of_tritium_density_to_deuterium_density`, defined over ions, is\n`ratio_of_tritium_ion_density_to_deuterium_ion_density`. A pair of\nspecies, such as `deuterium_tritium_density`, is not one species and is\nleft open.\n\nAn extent names the full measure between its two sides. A width,\nthickness or length is not one semi-axis, half-width or radius of a\ncross-section; a half-extent is a different number, and its name states\none. Constructed counterexample: `constructed_width_of_test_beam`, whose\ndefinition gives one semi-axis of its elliptical cross-section. The\nconstructed `constructed_semi_major_axis_of_test_beam` names the\nhalf-extent it measures and conforms.\n\nAn allowable bound names the bound, not the quantity it bounds. A lower\nor upper limit on a quantity is a rating, not that quantity's minimum or\nmaximum, so its name carries `limit`. Constructed counterexample:\n`constructed_force_of_test_coil`, whose definition is the lower allowable\nbound on one force resultant. The constructed\n`constructed_minimum_force_limit_of_test_coil` names the bound and\nconforms.\n\nA distance measured along a path is a coordinate accumulated from the\npath's origin, not a plain separation between two points. Its name says\nthat it accumulates and states the path it runs along; the origin stays\nwith the definition under NR-2 when it is the path's conventional first\npoint. Constructed counterexample: `constructed_distance_at_test_path`,\nwhose definition is the cumulative distance along the ablation path from\nits first point. The constructed\n`constructed_cumulative_distance_along_test_path` names the accumulation\nand the path and conforms.\nConforming forms: accumulated_total_gas_equivalent_electron_count, beryllium_ion_density\nBreaking forms: accumulated_tritium_prefill_count, beryllium_density_at_magnetic_axis, nitrogen_density_at_divertor_target, ethylene_source_rate, surface_temperature, hydrogen_density_at_limiter, spectral_rate_of_spectrometer_channel, decay_time_due_to_disruption\nRuling: Species charge class. A name for one species states whether it counts the ions or the neutrals. `beryllium_density_at_magnetic_axis` becomes `beryllium_ion_density_at_magnetic_axis`, `nitrogen_density_at_divertor_target` becomes `nitrogen_ion_density_at_divertor_target`, and `toroidal_beryllium_velocity_at_pedestal_top` becomes `toroidal_beryllium_ion_velocity_at_pedestal_top`. The grammar gains the form in the physics-domain vocabulary. A pair of species, as in `deuterium_tritium_density`, is not one species and stays open.\nRuling: Species charge class in counts and ratios. A bare species means every particle of that species, ions and neutrals together, so a name whose definition counts all of them keeps the bare species, as `accumulated_tritium_prefill_count` does. Every species in a name states its class, including each member of a ratio: `ratio_of_tritium_density_to_deuterium_density`, defined over ions, becomes `ratio_of_tritium_ion_density_to_deuterium_ion_density`.\nRuling: Fuel-mix species class. A deuterium-tritium fuel-mix density states its charge class, and a density defined over the ions is spelled `deuterium_tritium_ion_density`. `deuterium_tritium_density` and the constructed `deuterium_tritium_density_at_magnetic_axis`, both defined over ions, become `deuterium_tritium_ion_density` and `deuterium_tritium_ion_density_at_magnetic_axis`.\nRuling: Rate, flux, source and count. A quantity named as a count where the definition measures a rate or a flux breaks the identity rule, and so does a rate, flux or source that does not say what it carries: the transport or the counted quantity is a word that changes the number and belongs in the name.\nRuling: Qualifiers that change the number. A word the definition measures and the name omits breaks the identity rule when it changes the number: photon versus energy radiance, launched versus deposited or absorbed power, a square-root or normalized flux coordinate versus the plain coordinate, a component stated as a bare quantity.\nRuling: Kind of power. When the definition names one kind of power, the name says which kind. The constructed name `thermal_electron_power_of_calibration_plasma` is a counterexample: its definition names the kind of power, while the standard name says only power.\nRuling: Receiving population. A passing-class or population qualifier on a transfer quantity names the receiving population. The collision partner appears only in the `due_to` clause. The live name `co_passing_fast_ion_charge_state_torque_density_due_to_collisions` conforms to this identity requirement when its definition places the torque in co-passing fast ions; it does not identify a co-passing partner delivering torque to an unrestricted recipient. Donor and recipient identification remains subject to NR-6.\nRuling: Population adjectives. `fast`, `thermal`, `runaway` and `suprathermal` qualify a named population such as `particle`, `ion`, `electron` or `ion_charge_state`, never a bare quantity. The constructed `suprathermal_torque_density` omits its population; the constructed `suprathermal_particle_torque_density` names it.\nRuling: Part ownership. A quantity of one part of an object names that part, not the whole object. The constructed `constructed_cross_sectional_area_of_test_coil` is a counterexample when its definition measures one conductor element; the constructed `constructed_cross_sectional_area_of_test_coil_element` names the part and conforms.\nRuling: Transported quantity. A transport coefficient names what it transports. The constructed `constructed_diffusivity_of_test_species` is a counterexample for particle transport; the constructed `constructed_particle_diffusivity_of_test_species` names the transported quantity and conforms."
+  },
+  {
+   "id": "NR-2",
+   "text": "Rule NR-2: Specification \u2014 where and how a quantity is evaluated belongs in the definition\nWhere and how a quantity is evaluated belongs in the definition.\nExamples are a location such as the midplane, a reconstruction context,\na component sub-unit and the species pair of a collisionality. The\nexception is when two catalog names would otherwise read the same; then\nthe name carries the least that separates them.\n\nIncumbent examples that conform: `thickness_of_breeder_blanket_layer`\nleaves the midplane to the definition; `normalized_collisionality`\nleaves the species pair to the definition.\nConforming forms: thickness_of_breeder_blanket_layer, normalized_collisionality, polarization_angle_at_constraint_position, wave_phase_of_wave_beam\nRuling: Averaging, integration and evaluation context. A definition that states an averaging, an integration or where and how a quantity is evaluated leaves that to the definition under NR-2. It is not a word the name must carry, so a name whose only difference from its definition is that context conforms."
+  },
+  {
+   "id": "NR-3",
+   "text": "Rule NR-3: Owner \u2014 a locus names its owner unless the term is unique\nA centre, centroid, axis or similar locus names its owner unless the\nterm is unique in the catalog.\n\nIncumbent example: `minimum_gas_flow` names a throughput of gas and does\nnot state the valve that owns it. `vertical_coordinate_of_current_center`\nconforms because the current centre is unique to the plasma current.\n\nA rating that bounds a throughput names its owner the same way.\n`gas_flow_of_valve` conforms; `minimum_gas_flow` and `maximum_gas_flow`\ndo not. A flow that states its cause, as in `gas_flow_due_to_pumping`,\nconforms. A midplane coordinate names the flux surface it belongs to,\nas `radial_coordinate_of_flux_surface_at_outboard_midplane`, because the\ncoordinate is defined for every flux surface; without the owner it reads\nas one point, which is a different quantity.\nConforming forms: vertical_coordinate_of_current_center, radial_coordinate_of_current_center, gas_flow_of_valve\nBreaking forms: minimum_gas_flow\nRuling: Gas-flow limits. A valve's flow rating names the valve, as `gas_flow_of_valve` already does: `minimum_gas_flow` becomes `minimum_gas_flow_of_valve`, and likewise the maximum. A flow that states its cause, such as `gas_flow_due_to_pumping`, conforms.\nRuling: Midplane coordinates. `radial_coordinate_at_inboard_midplane` and its outboard sibling name the flux surface they belong to, for example `radial_coordinate_of_flux_surface_at_outboard_midplane`, or the nearest spelling the grammar accepts that names the flux surface. Each is defined for every flux surface, as a profile. Without the owner the name reads as one point, like the separatrix's or the plasma boundary's midplane radius, which are different quantities.\nRuling: Locus ownership. A locus names the surface or object it belongs to, and the right one. A normal to a control surface is not a normal to a flux surface, and a midplane coordinate without its flux surface reads as one point rather than a family, which is a different quantity."
+  },
+  {
+   "id": "NR-4",
+   "text": "Rule NR-4: Parent \u2014 a generic parent name names the general quantity\nA generic parent name is right when it names the general quantity its\nchildren specialise.\n\nIncumbent examples that conform: `coefficient_of_flux_surface` is the\ngeneric parent of the shape coefficients; `particle_energy` is the\ngeneric parent of the energy forms.\n`vertical_coordinate_of_coordinate_system` names a general coordinate\nwhose children specify the grid or object. `absorbed_wave_power` is the\nparent of species-resolved absorbed wave power; neither parent must\nacquire a child's qualifier.\nConforming forms: coefficient_of_flux_surface, particle_energy, vertical_coordinate_of_coordinate_system, absorbed_wave_power\nRuling: Family parents. A generic parent that leaves its children's specialisation open conforms: it names the general quantity, and each child states its own specialisation."
+  },
+  {
+   "id": "NR-5",
+   "text": "Rule NR-5: Settled terms \u2014 a term with a settled meaning is used only with that meaning\nA term with a settled meaning is used only with that meaning. Neutron\nflux counts neutrons; parity is not a sign; a coil's radius is not an\narc's curvature radius.\n\nA bare `state` is not a settled term: a charged population takes\n`charge_state`, and a neutral population takes `internal_state`.\n\nThe head quantity agrees with its unit and the direction stated by its\ndefinition. A unit of 1 is named as normalized; the constructed names\n`parallel_pressure_bessel_2` and\n`perturbed_gyrocenter_parallel_pressure_bessel_2` omit that distinction. Flux is\nquantity per unit area. A global particle rate is named as a rate, not a\nflux; the constructed name\n`neutral_particle_flux_of_calibration_vessel_due_to_pumping` is a mismatch when\nits definition gives a global rate. A rate is not per area. A loss is\nnot a source; the constructed name\n`particle_source_rate_of_calibration_plasma_due_to_escape`\nnames a loss as a source.\n\nIncumbent examples: `back_surface_neutron_flux` names an energy flux in\nW.m^-2 a neutron flux; `toroidal_parity` names the sign of B_phi parity;\n`radius_of_poloidal_field_coil` names one contour arc's curvature radius\nas the coil's radius.\n\n`minor` is reserved for the minor radius. A length that is one side of\nan oblique cross-section is named for that side, not as a minor length:\n`minor_length_of_conductor_cross_section` reads as a minor radius and\ndoes not say which side it is.\n\nA name that agrees with its own definition conforms. This reader judges\nonly the name against the supplied definition; disagreement with source\ndescriptions belongs to the description reader. A unit that contradicts\nthe name's own head quantity breaks NR-5. The constructed\n`constructed_energy_of_test_vessel` is a\ncounterexample when its definition measures a particle count. The\nconstructed `constructed_particle_count_of_test_vessel` conforms when\nits definition is a particle count, even if a source description calls\nit energy. If its unit contradicts the particle-count head, it breaks\nNR-5.\nBreaking forms: back_surface_neutron_flux, minor_length_of_conductor_cross_section, toroidal_parity, radius_of_poloidal_field_coil\nRuling: Minor length. `minor` is reserved for the minor radius. A `minor_length_of_...` name whose definition is a side of an oblique cross-section, such as `minor_length_of_conductor_cross_section`, is renamed to describe that side. The four live oblique-cross-section names and the retired `minor_length_of_plasma_filament` break this ruling; any other `minor_length` name is re-read under it.\nRuling: Minor is reserved for the minor radius. `minor_angle_of_pellet_injector` names the half-opening of the pellet injector's cone, which is not a minor-radius quantity, so it is renamed to describe the angle without `minor`.\nRuling: Settled meanings. Curvature names the curvature of a curve or surface, not a radius of curvature; a decay length names the length over which a quantity decays, not a spreading or diffusion parameter; a unit vector names a direction, not a displacement; weight names a mass or a depth. A term used for a different quantity breaks the rule.\nRuling: Quantity, unit and direction. A unit of 1 is named as normalized. The constructed names `parallel_pressure_bessel_2` and `perturbed_gyrocenter_parallel_pressure_bessel_2` are counterexamples: their unit is 1, but their names omit normalization. Flux is per area. The constructed name `neutral_particle_flux_of_calibration_vessel_due_to_pumping` is a counterexample: its definition gives a global rate, so `flux` misnames the quantity. A rate is not per area. A loss is not a source; the constructed name `particle_source_rate_of_calibration_plasma_due_to_escape` is a counterexample because its definition describes a loss.\nRuling: Population state. A bare `state` is not a settled term. A charged population takes `charge_state`; a neutral population takes `internal_state`. The live `bulk_neutral_internal_state_velocity` names the neutral internal state. The constructed `ion_state_heat_flux` is a counterexample; the constructed `ion_charge_state_heat_flux` states the charged population's state.\nRuling: Name-reading scope. A name that agrees with its definition conforms even if its unit or source descriptions disagree; a unit that contradicts the name's own head quantity still breaks NR-5. The constructed `constructed_energy_of_test_vessel` is a counterexample when its definition measures a particle count. The constructed `constructed_particle_count_of_test_vessel` conforms for a particle count definition even if a source description calls it energy."
+  },
+  {
+   "id": "NR-6",
+   "text": "Rule NR-6: Transfer \u2014 a transfer names both donor and recipient\nA transfer between two populations names both donor and recipient. The\ngrammar has no form for this today, so such names go to the grammar work\nrather than to repair.\n\nA passing-class or population qualifier names the receiving population.\nWhen the definition identifies one specific donor, the name states that\ndonor in its `due_to` clause. A collision with the background plasma in\ngeneral needs no donor. The constructed\n`constructed_co_passing_test_ion_torque_density_due_to_collisions` is a\ncounterexample when the definition names a specific counter-passing\ndonor: `co_passing` names the recipient but the donor is absent. The\n`constructed_counter_passing_test_ion_torque_density_due_to_collisions`\nconforms when the definition names only collisions with the background\nplasma in general. The grammar has no form for a specific donor, so the\nformer case remains for grammar work and is not repaired yet.\n\nIncumbent example: `electron_particle_flux_at_wall_due_to_pumping` names\nthe recipient surface and the mechanism but not the donating\npopulation.\nBreaking forms: electron_particle_flux_at_wall_due_to_pumping\nRuling: Transfer qualifiers. A population qualifier such as `co_passing` or `counter_passing` on the transfer quantity describes the receiving population. A donating partner's qualifier belongs only in the `due_to` clause. The name states which population supplies the quantity and which receives it.\nRuling: Transfer donor. A population qualifier names the recipient. The constructed `constructed_co_passing_test_ion_torque_density_due_to_collisions` is a counterexample when its definition identifies one specific donor, which is absent from the `due_to` clause. The constructed `constructed_counter_passing_test_ion_torque_density_due_to_collisions` conforms when its definition names only collisions with the background plasma in general, which needs no donor. The grammar has no form for a specific donor, so that name awaits the grammar work."
+  },
+  {
+   "id": "NR-7",
+   "text": "Rule NR-7: One name \u2014 one quantity has one name\nOne quantity has one name. A repair that collides with an existing name\nmarks a duplicate. Which name is retired is put to the lead.\n\nConversely, one name denotes only one quantity. The constructed name\n`radius_of_calibration_optic` must\nnot denote both an aperture radius and an arc's curvature radius.\n\nIncumbent example: `accumulated_total_gas_count` duplicates\n`accumulated_total_gas_equivalent_electron_count`, and\n`accumulated_total_prefill_gas_count` duplicates\n`accumulated_total_prefill_gas_equivalent_electron_count`.\nConforming forms: accumulated_total_gas_equivalent_electron_count, accumulated_total_prefill_gas_equivalent_electron_count\nBreaking forms: accumulated_total_gas_count, accumulated_total_prefill_gas_count\nRuling: One name, one quantity. The inverse also holds: a name denotes only one quantity. The constructed name `radius_of_calibration_optic` must distinguish an aperture radius from an arc's curvature radius rather than naming both."
+  }
+ ],
+ "candidates": [
+  {
+   "name": "toroidal_neutral_internal_state_velocity_due_to_diamagnetic_drift",
+   "definition": "Signed toroidal projection of an effective pressure-gradient transport velocity for one neutral internal quantum state in the edge plasma, not an intrinsic magnetic drift.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "toroidal_neutral_state_velocity_due_to_diamagnetic_drift",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c000"
+  },
+  {
+   "name": "counter_passing_fast_particle_current_density",
+   "definition": "Electric current density contributed by counter-passing fast particles on guiding-center orbits, excluding thermal and compensating return-current contributions.",
+   "unit": "A.m^-2",
+   "sources": [
+    {
+     "name": "counter_passing_fast_current_density",
+     "form": "named"
+    },
+    {
+     "name": "counter_passing_fast_current_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c001"
+  },
+  {
+   "name": "iron_ion_density_at_limiter",
+   "definition": "Iron ion number density in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all ionization stages and excluding neutral iron atoms.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "iron_density_at_limiter",
+     "form": "named"
+    },
+    {
+     "name": "iron_density_at_limiter",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c002"
+  },
+  {
+   "name": "flux_surface_averaged_toroidal_hydrogen_ion_velocity_at_plasma_boundary",
+   "definition": "Toroidal bulk-flow velocity of hydrogen ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "flux_surface_averaged_toroidal_hydrogen_velocity_at_plasma_boundary",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c003"
+  },
+  {
+   "name": "neutron_emissivity",
+   "definition": "Neutron emissivity is the local neutron production rate per unit volume, distinguished from emission accumulated along a path or over a source volume.",
+   "unit": "m^-2.s^-1",
+   "sources": [
+    {
+     "name": "neutron_emissivity",
+     "form": "named"
+    },
+    {
+     "name": "neutron_emissivity",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c004"
+  },
+  {
+   "name": "beryllium_ion_density_at_magnetic_axis",
+   "definition": "Particle number density of the beryllium ion population evaluated at the magnetic axis is the local beryllium-ion count per physical volume there, summed over all beryllium ionization states.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "beryllium_density_at_magnetic_axis",
+     "form": "named"
+    },
+    {
+     "name": "beryllium_density_at_magnetic_axis",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c005"
+  },
+  {
+   "name": "argon_ion_density_at_plasma_boundary",
+   "definition": "Number density of argon ions averaged over the plasma boundary, summed over all argon ion charge states and excluding neutral argon.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "flux_surface_averaged_argon_density_at_plasma_boundary",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c006"
+  },
+  {
+   "name": "flux_surface_averaged_toroidal_argon_ion_velocity_at_plasma_boundary",
+   "definition": "Toroidal bulk-flow velocity of argon ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "flux_surface_averaged_toroidal_argon_velocity_at_plasma_boundary",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c007"
+  },
+  {
+   "name": "flux_surface_averaged_toroidal_iron_ion_velocity_at_plasma_boundary",
+   "definition": "Toroidal bulk-flow velocity of iron ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "flux_surface_averaged_toroidal_iron_velocity_at_plasma_boundary",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c008"
+  },
+  {
+   "name": "tritium_breeding_ratio",
+   "definition": "Tritium breeding ratio is the blanket-level ratio of tritium atoms produced in breeder-blanket breeding regions to the incident fusion-neutron count over the same normalization interval. Compatible module contributions share this denominator and add to the blanket value.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "tritium_breeding_ratio",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c009"
+  },
+  {
+   "name": "line_averaged_argon_ion_number_density",
+   "definition": "Number density of argon ions averaged along a specified plasma chord, including all positive charge states and excluding neutral argon atoms.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "line_averaged_argon_density",
+     "form": "named"
+    },
+    {
+     "name": "line_averaged_argon_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c010"
+  },
+  {
+   "name": "first_local_tangential_soft_xray_width_of_aperture",
+   "definition": "Full physical extent of the rectangular soft X-ray detector aperture measured between its two boundaries along the detector-local first tangential (X1) direction.",
+   "unit": "m",
+   "sources": [
+    {
+     "name": "first_local_tangential_width_of_soft_xray_detector",
+     "form": "named"
+    },
+    {
+     "name": "first_local_tangential_width_of_soft_xray_detector",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c011"
+  },
+  {
+   "name": "instantaneous_equivalent_electron_source_rate_due_to_surface_emission",
+   "definition": "Instantaneous electron-equivalent source rate supplied by surface emission of material from plasma-facing surfaces, weighted by the electron contribution of each emitted species after ionization.",
+   "unit": "s^-1",
+   "sources": [
+    {
+     "name": "electron_source_rate_due_to_surface_emission",
+     "form": "named"
+    },
+    {
+     "name": "electron_source_rate_due_to_surface_emission",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c012"
+  },
+  {
+   "name": "cumulative_inside_flux_surface_absorbed_wave_power",
+   "definition": "Cumulative wave power absorbed by plasma particle populations within the plasma volume enclosed by a specified magnetic flux surface. It is the general quantity shared by electron, ion, and ion charge-state forms.",
+   "unit": "W",
+   "sources": [
+    {
+     "name": "power_at_inside_flux_surface",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c013"
+  },
+  {
+   "name": "parallel_neutral_state_source",
+   "definition": "Local rate of momentum gain or loss per unit volume along the magnetic field for one specified state of a neutral species.",
+   "unit": "kg.m^-1.s^-2",
+   "sources": [
+    {
+     "name": "parallel_neutral_state_momentum_source",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c014"
+  },
+  {
+   "name": "fast_current_density",
+   "definition": "Fast-particle current density is the conventional electric-charge flux per unit area carried directly by fast particles, excluding thermal-particle and compensating return-current contributions.",
+   "unit": "A.m^-2",
+   "sources": [
+    {
+     "name": "fast_current_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c015"
+  },
+  {
+   "name": "line_averaged_oxygen_ion_density",
+   "definition": "Number density of oxygen ions averaged along a specified plasma chord, summed over all positive charge states and excluding neutral oxygen atoms.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "line_averaged_oxygen_density",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c016"
+  },
+  {
+   "name": "angle_of_shatter_cone",
+   "definition": "Minor angle specifying the half-opening of the elliptic fragment-dispersion cone at a shattered pellet injector.",
+   "unit": "rad",
+   "sources": [
+    {
+     "name": "minor_angle_of_pellet_injector",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c017"
+  },
+  {
+   "name": "line_averaged_hydrogen_ion_density",
+   "definition": "Number density of hydrogen (protium) ions averaged along a specified plasma chord, including its sole positive charge state and excluding neutral atoms.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "line_averaged_hydrogen_density",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c018"
+  },
+  {
+   "name": "line_averaged_hydrogen_ion_number_density",
+   "definition": "Number density of hydrogen (protium) ions averaged along a specified plasma chord, including its sole positive charge state and excluding neutral atoms.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "line_averaged_hydrogen_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c019"
+  },
+  {
+   "name": "hydrogen_ion_number_density_at_plasma_boundary",
+   "definition": "Number density of hydrogen ions at the plasma boundary, evaluated locally on the last closed magnetic flux surface and summed over all hydrogen ion charge states.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "hydrogen_density_at_plasma_boundary",
+     "form": "named"
+    },
+    {
+     "name": "hydrogen_density_at_plasma_boundary",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c020"
+  },
+  {
+   "name": "normalized_flux_limiter_coefficient",
+   "definition": "Flux limiter coefficient is a dimensionless multiplier that sets a transport flux-density cap relative to a collisionless free-streaming bound without reversing the flux direction.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "flux_limiter_coefficient",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c021"
+  },
+  {
+   "name": "volume_averaged_deuterium_tritium_ion_density",
+   "definition": "Number density of deuterium\u2013tritium fuel ions treated as one effective species, including all ionic charge states but no neutral atoms, averaged over the confined plasma volume inside the last closed flux surface.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "volume_averaged_deuterium_tritium_density",
+     "form": "named"
+    },
+    {
+     "name": "volume_averaged_deuterium_tritium_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c022"
+  },
+  {
+   "name": "ratio_of_volume_averaged_effective_deuterium_tritium_ion_density_to_volume_averaged_electron_density",
+   "definition": "Ratio of volume-averaged effective deuterium\u2013tritium fuel-ion number density, summed over ionic charge states, to volume-averaged free-electron number density.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "ratio_of_volume_averaged_deuterium_tritium_density_to_volume_averaged_electron_density",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c023"
+  },
+  {
+   "name": "toroidal_bulk_tritium_ion_velocity_at_pedestal_top",
+   "definition": "Signed toroidal bulk-flow velocity of tritium ions at the H-mode pedestal top, defined as the density-weighted mean over all tritium ion charge states.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "toroidal_tritium_velocity_at_pedestal_top",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c024"
+  },
+  {
+   "name": "tritium_ion_density_at_magnetic_axis",
+   "definition": "Particle number density of the tritium ion population evaluated at the magnetic axis is the local tritium-ion count per physical volume at that location, summed over all tritium ionic charge states.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "tritium_density_at_magnetic_axis",
+     "form": "named"
+    },
+    {
+     "name": "tritium_density_at_magnetic_axis",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c025"
+  },
+  {
+   "name": "helium_4_ion_density_at_pedestal_top",
+   "definition": "Helium-4 ion number density at the top of the H-mode edge pedestal is the local concentration of helium-4 ions summed over all ionization states.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "helium_4_density_at_pedestal_top",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c026"
+  },
+  {
+   "name": "half_width_of_emissivity_peak",
+   "definition": "Direction-resolved extent from an emissivity maximum to the corresponding half-maximum location, with components describing one-sided widths of the emitting region.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "half_width_at_emissivity_peak",
+     "form": "named"
+    },
+    {
+     "name": "half_width_at_emissivity_peak",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c027"
+  },
+  {
+   "name": "toroidal_xenon_ion_velocity_at_plasma_boundary",
+   "definition": "Toroidal component of the xenon-ion bulk-flow velocity evaluated on the plasma boundary, the last closed flux surface.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "toroidal_xenon_velocity_at_plasma_boundary",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c028"
+  },
+  {
+   "name": "flux_surface_averaged_toroidal_bulk_oxygen_ion_velocity_at_plasma_boundary",
+   "definition": "Toroidal bulk-flow velocity of oxygen ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "flux_surface_averaged_toroidal_oxygen_velocity_at_plasma_boundary",
+     "form": "named"
+    },
+    {
+     "name": "flux_surface_averaged_toroidal_oxygen_velocity_at_plasma_boundary",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c029"
+  },
+  {
+   "name": "total_neutral_particle_source_rate_at_midplane_due_to_gas_injection",
+   "definition": "Gas source rate at midplane due to gas injection is the non-negative total unweighted rate at which neutral gas particles are injected by gas valves assigned to the vessel equatorial midplane. It is not an electron-equivalent or charge-weighted rate.",
+   "unit": "s^-1",
+   "sources": [
+    {
+     "name": "total_gas_source_rate_at_midplane_due_to_gas_injection",
+     "form": "named"
+    },
+    {
+     "name": "total_gas_source_rate_at_midplane_due_to_gas_injection",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c030"
+  },
+  {
+   "name": "flux_surface_averaged_toroidal_carbon_ion_velocity_at_plasma_boundary",
+   "definition": "Toroidal bulk-flow velocity of carbon ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "flux_surface_averaged_toroidal_carbon_velocity_at_plasma_boundary",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c031"
+  },
+  {
+   "name": "toroidal_deuterium_ion_velocity_at_pedestal_top",
+   "definition": "Toroidal deuterium-ion fluid velocity at the core-side shoulder of the H-mode edge transport barrier, averaged over deuterium ion charge states.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "toroidal_deuterium_velocity_at_pedestal_top",
+     "form": "named"
+    },
+    {
+     "name": "toroidal_deuterium_velocity_at_pedestal_top",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c032"
+  },
+  {
+   "name": "neutral_internal_state_particle_velocity_due_to_convection",
+   "definition": "Neutral-internal-state convection velocity is the effective vector velocity that parameterizes nondiffusive advection of the number density of a specified neutral internal state. Its resolved components multiply that state density in the corresponding particle flux.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "neutral_internal_state_convection_velocity",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c033"
+  },
+  {
+   "name": "flux_surface_normal_total_ion_energy_flux",
+   "definition": "Total ion energy flux is the signed net energy flow through an oriented surface per unit area, summed over all ion species and ionic charge states.",
+   "unit": "W.m^-2",
+   "sources": [
+    {
+     "name": "total_thermal_ion_heat_flux",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c034"
+  },
+  {
+   "name": "neutral_state_particle_velocity_due_to_convection",
+   "definition": "Neutral-internal-state convection velocity is the effective vector velocity that parameterizes nondiffusive advection of the number density of a specified neutral internal state. Its resolved components multiply that state density in the corresponding particle flux.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "neutral_internal_state_convection_velocity",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c035"
+  },
+  {
+   "name": "total_flux_at_wall_due_to_recombination",
+   "definition": "Outgoing transport per unit wall area and time attributable to recombination of incident plasma ions at a plasma-facing surface, summed over incident-ion species and charge states, recombination channels, and emitted product species and states. More specific flux forms identify the transported physical quantity and any resolved population.",
+   "unit": "W.m^-2",
+   "sources": [
+    {
+     "name": "flux_at_wall_due_to_recombination",
+     "form": "named"
+    },
+    {
+     "name": "flux_at_wall_due_to_recombination",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c036"
+  },
+  {
+   "name": "radial_electron_particle_velocity_due_to_convection",
+   "definition": "Signed major-radius component of the effective velocity multiplying electron number density in the convective electron particle flux, excluding density-gradient-driven diffusion.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "radial_electron_convection_velocity",
+     "form": "named"
+    },
+    {
+     "name": "radial_electron_convection_velocity",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c037"
+  },
+  {
+   "name": "energy_flux_due_to_surface_emission",
+   "definition": "Surface-emission flux is the local rate density, per emitting surface area and time, of a physical quantity released from surface material. Its specializations distinguish particle-number transport from energy transport without fixing a particular emitted population or surface location.",
+   "unit": "W.m^-2",
+   "sources": [
+    {
+     "name": "flux_due_to_surface_emission",
+     "form": "named"
+    },
+    {
+     "name": "flux_due_to_surface_emission",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c038"
+  },
+  {
+   "name": "line_averaged_carbon_ion_density",
+   "definition": "Number density of carbon ions averaged along a specified plasma chord, summed over C1+ through C6+ and excluding neutral carbon atoms.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "line_averaged_carbon_density",
+     "form": "named"
+    },
+    {
+     "name": "line_averaged_carbon_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c039"
+  },
+  {
+   "name": "helium_4_ion_number_density_at_pedestal_top",
+   "definition": "Helium-4 ion number density at the top of the H-mode edge pedestal is the local concentration of helium-4 ions summed over all ionization states.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "helium_4_density_at_pedestal_top",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c040"
+  },
+  {
+   "name": "ratio_of_thermal_helium_4_confinement_time_to_hydrogenic_confinement_time",
+   "definition": "Ratio of helium-4 ash particle confinement time to fuel-ion particle confinement time, comparing the global retention timescales of ash and fuel.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "ratio_of_helium_confinement_time_to_hydrogenic_confinement_time",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c041"
+  },
+  {
+   "name": "ratio_of_thermal_helium_4_particle_confinement_time_to_hydrogenic_ion_particle_confinement_time",
+   "definition": "Ratio of helium-4 ash particle confinement time to fuel-ion particle confinement time, comparing the global retention timescales of ash and fuel.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "ratio_of_helium_confinement_time_to_hydrogenic_confinement_time",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c042"
+  },
+  {
+   "name": "neutron_rate_of_neutron_detector",
+   "definition": "Neutron detection rate at a neutron detector quantifies accepted neutron-induced events per elapsed time, encompassing energy-resolved contributions and their aggregate.",
+   "unit": "s^-1",
+   "sources": [
+    {
+     "name": "spectral_rate_of_neutron_detector",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c043"
+  },
+  {
+   "name": "minor_angle_of_shatter_cone",
+   "definition": "Minor angle specifying the half-opening of the elliptic fragment-dispersion cone at a shattered pellet injector.",
+   "unit": "rad",
+   "sources": [
+    {
+     "name": "minor_angle_of_pellet_injector",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c044"
+  },
+  {
+   "name": "radial_coordinate_of_flux_surface",
+   "definition": "Major-radius coordinate of a magnetic flux surface at its inboard midplane intersection, locating the high-field-side point relative to the toroidal symmetry axis.",
+   "unit": "m",
+   "sources": [
+    {
+     "name": "radial_coordinate_at_inboard_midplane",
+     "form": "named"
+    },
+    {
+     "name": "radial_coordinate_at_inboard_midplane",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c045"
+  },
+  {
+   "name": "deuterium_ion_density_at_pedestal_top",
+   "definition": "Deuterium ion number density at the top of the H-mode edge pedestal is the local concentration of deuterium ions, summed over all charge states, at the transport-barrier shoulder.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "deuterium_density_at_pedestal_top",
+     "form": "named"
+    },
+    {
+     "name": "deuterium_density_at_pedestal_top",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c046"
+  },
+  {
+   "name": "count_time_derivative_of_neutron_detector",
+   "definition": "Neutron detection rate at a neutron detector quantifies accepted neutron-induced events per elapsed time, encompassing energy-resolved contributions and their aggregate.",
+   "unit": "s^-1",
+   "sources": [
+    {
+     "name": "spectral_rate_of_neutron_detector",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c047"
+  },
+  {
+   "name": "ratio_of_volume_averaged_argon_ion_number_density_to_volume_averaged_electron_number_density",
+   "definition": "Ratio of volume-averaged argon-ion number density to volume-averaged free-electron number density, expressing charge-state-summed argon abundance in the confined plasma.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "ratio_of_volume_averaged_argon_density_to_volume_averaged_electron_density",
+     "form": "named"
+    },
+    {
+     "name": "ratio_of_volume_averaged_argon_density_to_volume_averaged_electron_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c048"
+  },
+  {
+   "name": "normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position",
+   "definition": "Normalized poloidal flux coordinate at the reflectometer cutoff position is the square root of the poloidal-flux fraction between the magnetic axis and the last closed flux surface.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position",
+     "form": "named"
+    },
+    {
+     "name": "normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c049"
+  },
+  {
+   "name": "inverse_of_square_of_equilibrium_magnetic_field_magnitude",
+   "definition": "Derived magnetic-geometry factor constructed from the squared magnitude of the total equilibrium magnetic field through averaging, inversion, or ratio formation.",
+   "unit": "T^-2",
+   "sources": [
+    {
+     "name": "square_of_magnetic_field_magnitude",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c050"
+  },
+  {
+   "name": "toroidal_neon_ion_velocity_at_internal_transport_barrier",
+   "definition": "Density-weighted toroidal flow velocity of neon ions, averaged over ionic charge states and evaluated at the radial location of the internal transport barrier.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "toroidal_neon_velocity_at_internal_transport_barrier",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c051"
+  },
+  {
+   "name": "logarithm_of_plasma_density",
+   "definition": "Logarithm of a selected plasma density, representing the natural-log transform of that density relative to a specified reference for the same density quantity. It is the base logarithmic density quantity from which coordinate derivatives may be formed.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "logarithm_of_density",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c052"
+  },
+  {
+   "name": "cumulative_inside_flux_surface_ion_wave_absorbed_power",
+   "definition": "Cumulative wave power absorbed by all ion populations \u2014 thermal and fast \u2014 within the plasma volume enclosed by a specified magnetic flux surface.",
+   "unit": "W",
+   "sources": [
+    {
+     "name": "ion_power_at_inside_flux_surface",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c053"
+  },
+  {
+   "name": "first_local_tangential_width_of_aperture",
+   "definition": "First local tangential width of the polarizer aperture is its full edge-to-edge extent along the first object-local tangential axis for rectangular geometry.",
+   "unit": "m",
+   "sources": [
+    {
+     "name": "first_local_tangential_width_of_polarizer",
+     "form": "named"
+    },
+    {
+     "name": "first_local_tangential_width_of_polarizer",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c054"
+  },
+  {
+   "name": "linear_electron_decay_time_at_magnetic_axis_due_to_disruption",
+   "definition": "Linear 20\u201380% decay time of electron temperature at the magnetic axis during disruption",
+   "unit": "s",
+   "sources": [
+    {
+     "name": "linear_electron_decay_time_at_magnetic_axis_due_to_disruption",
+     "form": "named"
+    },
+    {
+     "name": "linear_electron_decay_time_at_magnetic_axis_due_to_disruption",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c055"
+  },
+  {
+   "name": "trapped_thermal_ion_power_density_due_to_collisions",
+   "definition": "Signed Coulomb-collisional energy transfer per unit volume from trapped nonthermal particles to a thermal ion species, summed over all ionic charge states, in local or flux-surface-averaged form.",
+   "unit": "W.m^-3",
+   "sources": [
+    {
+     "name": "trapped_thermal_ion_power_density_due_to_collisions",
+     "form": "named"
+    },
+    {
+     "name": "trapped_thermal_ion_power_density_due_to_collisions",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c056"
+  },
+  {
+   "name": "surface_radius_of_grating",
+   "definition": "Radius of the sphere coincident with the grating surface, setting the surface-curvature scale of the ultraviolet spectrometer's focusing geometry.",
+   "unit": "m",
+   "sources": [
+    {
+     "name": "curvature_of_grating",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c057"
+  },
+  {
+   "name": "toroidal_xenon_ion_velocity_at_internal_transport_barrier",
+   "definition": "Density-weighted toroidal flow velocity of xenon ions at the radial location assigned to the internal transport barrier, averaged over all xenon ionization states.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "toroidal_xenon_velocity_at_internal_transport_barrier",
+     "form": "named"
+    },
+    {
+     "name": "toroidal_xenon_velocity_at_internal_transport_barrier",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c058"
+  },
+  {
+   "name": "time_derivative_of_bremsstrahlung_count",
+   "definition": "Intensity of visible bremsstrahlung is the photoelectron detection rate from continuum emission in one observation channel, corrected for electronic gain and relative channel calibration.",
+   "unit": "s^-1",
+   "sources": [
+    {
+     "name": "bremsstrahlung_intensity",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c059"
+  },
+  {
+   "name": "toroidal_bulk_hydrogen_ion_velocity",
+   "definition": "Toroidal bulk-flow velocity of hydrogen ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "flux_surface_averaged_toroidal_hydrogen_velocity_at_plasma_boundary",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c060"
+  },
+  {
+   "name": "boron_ion_density_at_magnetic_axis",
+   "definition": "Particle number density of the boron ion population evaluated at the magnetic axis is the local boron-ion count per physical volume, summed over all boron ionic charge states.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "boron_density_at_magnetic_axis",
+     "form": "named"
+    },
+    {
+     "name": "boron_density_at_magnetic_axis",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c061"
+  },
+  {
+   "name": "radial_coordinate_of_geometric_axis",
+   "definition": "Major-radius coordinate of the plasma boundary's geometric axis, equal to its perpendicular distance from the toroidal symmetry axis.",
+   "unit": "m",
+   "sources": [
+    {
+     "name": "radial_coordinate_of_geometric_axis",
+     "form": "named"
+    },
+    {
+     "name": "radial_coordinate_of_geometric_axis",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c062"
+  },
+  {
+   "name": "logarithm_of_normalized_plasma_density",
+   "definition": "Logarithm of a selected plasma density, representing the natural-log transform of that density relative to a specified reference for the same density quantity. It is the base logarithmic density quantity from which coordinate derivatives may be formed.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "logarithm_of_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c063"
+  },
+  {
+   "name": "area_of_toroidal_magnetic_field_probe",
+   "definition": "Area of a toroidal magnetic-field probe coil enclosed by one complete winding turn, excluding multiplication by the number of turns.",
+   "unit": "m^2",
+   "sources": [
+    {
+     "name": "area_of_toroidal_magnetic_field_probe",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c064"
+  },
+  {
+   "name": "volumetric_kinetic_energy",
+   "definition": "Kinetic energy per unit volume carried by a defined particle population, with all included species or internal states aggregated consistently.",
+   "unit": "J.m^-3",
+   "sources": [
+    {
+     "name": "energy_density",
+     "form": "named"
+    },
+    {
+     "name": "energy_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c065"
+  },
+  {
+   "name": "deuterium_tritium_ion_density_at_internal_transport_barrier",
+   "definition": "Particle number density of the combined deuterium-tritium fuel-ion pseudo-species evaluated on the flux surface assigned to an internal transport barrier, where locally reduced cross-field turbulent transport can sustain steep fuel-density gradients; deuterium and tritium ions are treated as one effective population.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "deuterium_tritium_density_at_internal_transport_barrier",
+     "form": "named"
+    },
+    {
+     "name": "deuterium_tritium_density_at_internal_transport_barrier",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c066"
+  },
+  {
+   "name": "deuterium_ion_density_at_plasma_boundary",
+   "definition": "Number density of deuterium ions at the plasma boundary, evaluated locally on the last closed magnetic flux surface, summed over all ionic charge states, and excluding neutral deuterium.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "deuterium_density_at_plasma_boundary",
+     "form": "named"
+    },
+    {
+     "name": "deuterium_density_at_plasma_boundary",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c067"
+  },
+  {
+   "name": "particle_fraction_of_beamlet_group",
+   "definition": "Particle-number share carried by one Gaussian divergence component of the injected neutral beam at a beamlet group.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "beam_fraction_of_beamlet_group",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c068"
+  },
+  {
+   "name": "iron_ion_density_at_internal_transport_barrier",
+   "definition": "Particle number density of iron ions evaluated on the flux surface assigned to an internal transport barrier, summed over all iron ion charge states and excluding neutral iron.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "iron_density_at_internal_transport_barrier",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c069"
+  },
+  {
+   "name": "neutral_kinetic_flux_at_wall_due_to_surface_emission",
+   "definition": "Kinetic energy flux of neutral particles at the wall due to surface emission.",
+   "unit": "m^-2.s^-1",
+   "sources": [
+    {
+     "name": "neutral_kinetic_energy_flux_at_wall_due_to_surface_emission",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c070"
+  },
+  {
+   "name": "carbon_ion_density_at_internal_transport_barrier",
+   "definition": "Number density of carbon ions at the radial location of the internal transport barrier, where suppressed cross-field turbulent transport enables steep impurity density gradients to develop.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "carbon_density_at_internal_transport_barrier",
+     "form": "named"
+    },
+    {
+     "name": "carbon_density_at_internal_transport_barrier",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c071"
+  },
+  {
+   "name": "maximum_of_ion_charge_state_charge_number",
+   "definition": "Largest ionic charge number represented by a specified charge-state bundle of one ion species, independent of the relative concentrations of its constituent states.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "ion_state_maximum_charge_number",
+     "form": "named"
+    },
+    {
+     "name": "ion_state_maximum_charge_number",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c072"
+  },
+  {
+   "name": "inverse_of_square_of_magnetic_field_magnitude",
+   "definition": "Derived magnetic-geometry factor constructed from the squared magnitude of the total equilibrium magnetic field through averaging, inversion, or ratio formation.",
+   "unit": "T^-2",
+   "sources": [
+    {
+     "name": "square_of_magnetic_field_magnitude",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c073"
+  },
+  {
+   "name": "flux_surface_averaged_toroidal_bulk_carbon_ion_velocity_at_plasma_boundary",
+   "definition": "Toroidal bulk-flow velocity of carbon ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "flux_surface_averaged_toroidal_carbon_velocity_at_plasma_boundary",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c074"
+  },
+  {
+   "name": "tritium_breeding_ratio_of_breeder_blanket",
+   "definition": "Tritium breeding ratio is the blanket-level ratio of tritium atoms produced in breeder-blanket breeding regions to the incident fusion-neutron count over the same normalization interval. Compatible module contributions share this denominator and add to the blanket value.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "tritium_breeding_ratio",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c075"
+  },
+  {
+   "name": "ion_particle_volumetric_source_rate",
+   "definition": "Ion particle source rate per unit volume on the generalized grid",
+   "unit": "m^-3.s^-1",
+   "sources": [
+    {
+     "name": "ion_source_rate",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c076"
+  },
+  {
+   "name": "particle_source_rate_due_to_beam_thermal_fusion",
+   "definition": "Global emission rate of fusion reaction products produced by beam-thermal fusion reactions between neutral-beam-injected fast ions and thermal plasma ions. It covers channel-specific and channel-summed beam-thermal product rates.",
+   "unit": "Hz",
+   "sources": [
+    {
+     "name": "rate_due_to_beam_thermal_fusion",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c077"
+  },
+  {
+   "name": "toroidal_neutral_state_velocity_due_to_diamagnetic_drift",
+   "definition": "Signed toroidal projection of an effective pressure-gradient transport velocity for one neutral internal quantum state in the edge plasma, not an intrinsic magnetic drift.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "toroidal_neutral_state_velocity_due_to_diamagnetic_drift",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c078"
+  },
+  {
+   "name": "flux_surface_averaged_toroidal_neon_ion_velocity_at_plasma_boundary",
+   "definition": "Toroidal bulk-flow velocity of neon ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "flux_surface_averaged_toroidal_neon_velocity_at_plasma_boundary",
+     "form": "named"
+    },
+    {
+     "name": "flux_surface_averaged_toroidal_neon_velocity_at_plasma_boundary",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c079"
+  },
+  {
+   "name": "helium_3_ion_density_at_magnetic_axis",
+   "definition": "Particle number density of the helium-3 ion population evaluated at the magnetic axis is the local helium-3 ion count per physical volume at that location. It is summed over all helium-3 ionic charge states.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "helium_3_density_at_magnetic_axis",
+     "form": "named"
+    },
+    {
+     "name": "helium_3_density_at_magnetic_axis",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c080"
+  },
+  {
+   "name": "argon_ion_density_at_separatrix",
+   "definition": "Charge-state-summed number density of argon ions, excluding neutral argon, evaluated locally on the magnetic separatrix.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "argon_density_at_plasma_boundary",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c081"
+  },
+  {
+   "name": "parallel_per_toroidal_mode_wave_phase",
+   "definition": "Parallel wave-electric-field phase is the local angular argument of the magnetic-field-aligned electric-field coefficient for each toroidal Fourier harmonic on a poloidal cross-section.",
+   "unit": "V.m^-1",
+   "sources": [
+    {
+     "name": "parallel_per_toroidal_mode_wave_phase",
+     "form": "named"
+    },
+    {
+     "name": "parallel_per_toroidal_mode_wave_phase",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c082"
+  },
+  {
+   "name": "line_averaged_oxygen_ion_number_density",
+   "definition": "Number density of oxygen ions averaged along a specified plasma chord, summed over all positive charge states and excluding neutral oxygen atoms.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "line_averaged_oxygen_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c083"
+  },
+  {
+   "name": "accumulated_equivalent_electron_prefill_count",
+   "definition": "Tritium prefill count is the amount of tritium introduced by gas injection before plasma breakdown, expressed as one equivalent electron per tritium atom.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "accumulated_tritium_prefill_count",
+     "form": "named"
+    },
+    {
+     "name": "silane_prefill_count",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c084"
+  },
+  {
+   "name": "toroidal_tritium_ion_velocity_at_pedestal_top",
+   "definition": "Signed toroidal bulk-flow velocity of tritium ions at the H-mode pedestal top, defined as the density-weighted mean over all tritium ion charge states.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "toroidal_tritium_velocity_at_pedestal_top",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c085"
+  },
+  {
+   "name": "flux_surface_averaged_toroidal_bulk_argon_ion_velocity_at_plasma_boundary",
+   "definition": "Toroidal bulk-flow velocity of argon ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "flux_surface_averaged_toroidal_argon_velocity_at_plasma_boundary",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c086"
+  },
+  {
+   "name": "source_rate_due_to_beam_thermal_fusion",
+   "definition": "Global emission rate of fusion reaction products produced by beam-thermal fusion reactions between neutral-beam-injected fast ions and thermal plasma ions. It covers channel-specific and channel-summed beam-thermal product rates.",
+   "unit": "Hz",
+   "sources": [
+    {
+     "name": "rate_due_to_beam_thermal_fusion",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c087"
+  },
+  {
+   "name": "ratio_of_volume_averaged_carbon_ion_density_to_volume_averaged_electron_density",
+   "definition": "Ratio of volume-averaged carbon-ion density, summed over positive charge states, to volume-averaged free-electron density in the confined plasma.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "ratio_of_volume_averaged_carbon_density_to_volume_averaged_electron_density",
+     "form": "named"
+    },
+    {
+     "name": "ratio_of_volume_averaged_carbon_density_to_volume_averaged_electron_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c088"
+  },
+  {
+   "name": "hydrogen_ion_density_at_pedestal_top",
+   "definition": "Local number density of hydrogen ions at the core-side shoulder of the H-mode edge pedestal, summed over all hydrogen ion charge states and excluding neutral hydrogen.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "hydrogen_density_at_pedestal_top",
+     "form": "named"
+    },
+    {
+     "name": "hydrogen_density_at_pedestal_top",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c089"
+  },
+  {
+   "name": "line_averaged_xenon_ion_density",
+   "definition": "Number density of xenon ions averaged along a specified plasma chord, including all positive charge states and excluding neutral xenon atoms.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "line_averaged_xenon_density",
+     "form": "named"
+    },
+    {
+     "name": "line_averaged_xenon_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c090"
+  },
+  {
+   "name": "spectral_width_of_spectrometer_channel",
+   "definition": "Full width at half maximum of the Lorentzian component of an X-ray crystal spectrometer channel's response to monochromatic emission.",
+   "unit": "m",
+   "sources": [
+    {
+     "name": "spectral_half_width_of_spectrometer_channel",
+     "form": "named"
+    },
+    {
+     "name": "spectral_half_width_of_spectrometer_channel",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c091"
+  },
+  {
+   "name": "flux_surface_averaged_toroidal_bulk_iron_ion_velocity_at_plasma_boundary",
+   "definition": "Toroidal bulk-flow velocity of iron ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "flux_surface_averaged_toroidal_iron_velocity_at_plasma_boundary",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c092"
+  },
+  {
+   "name": "cumulative_inside_flux_surface_wave_absorbed_power",
+   "definition": "Cumulative wave power absorbed by plasma particle populations within the plasma volume enclosed by a specified magnetic flux surface. It is the general quantity shared by electron, ion, and ion charge-state forms.",
+   "unit": "W",
+   "sources": [
+    {
+     "name": "power_at_inside_flux_surface",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c093"
+  },
+  {
+   "name": "flux_surface_averaged_mean_pitch_angle",
+   "definition": "Flux-surface-averaged mean pitch angle (v-parallel/|v|) of the runaway electron distribution",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "runaway_electron_pitch_angle",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c094"
+  },
+  {
+   "name": "neutron_source_rate",
+   "definition": "Rate of neutron production by the plasma, formed by aggregating neutron-generating source contributions over the relevant emitting volume.",
+   "unit": "Hz",
+   "sources": [
+    {
+     "name": "total_rate_due_to_fusion",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c095"
+  },
+  {
+   "name": "volume_averaged_carbon_ion_density",
+   "definition": "Number density of carbon ions summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral carbon atoms.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "volume_averaged_carbon_density",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c096"
+  },
+  {
+   "name": "incident_soft_xray_radiance",
+   "definition": "Incident soft X-ray power radiance gives received electromagnetic power per projected detector area and solid angle, integrated over the selected energy band.",
+   "unit": "W.m^-2.sr^-1",
+   "sources": [
+    {
+     "name": "incident_soft_xray_radiance",
+     "form": "named"
+    },
+    {
+     "name": "incident_soft_xray_radiance",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c097"
+  },
+  {
+   "name": "implicit_ion_charge_state_energy_source_rate",
+   "definition": "Implicit (stiff) energy source rate coefficient for an ion charge state, multiplied by the primary quantity in transport solvers.",
+   "unit": "s^-1",
+   "sources": [
+    {
+     "name": "implicit_ion_state_energy_source_rate",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c098"
+  },
+  {
+   "name": "carbon_ion_density",
+   "definition": "Number density of carbon ions across all positive charge states, with each ion counted once and neutral carbon atoms excluded.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "carbon_density",
+     "form": "named"
+    },
+    {
+     "name": "carbon_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c099"
+  },
+  {
+   "name": "carbon_ion_density_at_magnetic_axis",
+   "definition": "Particle number density of the carbon-ion population evaluated at the magnetic axis is the local carbon-ion count per physical volume, summed over all carbon ion charge states.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "carbon_density_at_magnetic_axis",
+     "form": "named"
+    },
+    {
+     "name": "carbon_density_at_magnetic_axis",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c100"
+  },
+  {
+   "name": "normal_total_ion_energy_flux",
+   "definition": "Total ion energy flux is the signed net energy flow through an oriented surface per unit area, summed over all ion species and ionic charge states.",
+   "unit": "W.m^-2",
+   "sources": [
+    {
+     "name": "total_thermal_ion_heat_flux",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c101"
+  },
+  {
+   "name": "flux_surface_averaged_argon_ion_density_at_plasma_boundary",
+   "definition": "Number density of argon ions averaged over the plasma boundary, summed over all argon ion charge states and excluding neutral argon.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "flux_surface_averaged_argon_density_at_plasma_boundary",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c102"
+  },
+  {
+   "name": "xenon_ion_density_at_magnetic_axis",
+   "definition": "Particle number density of the xenon ion population evaluated at the magnetic axis is the local xenon-ion count per physical volume at that location, summed over all xenon ionization states.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "xenon_density_at_magnetic_axis",
+     "form": "named"
+    },
+    {
+     "name": "xenon_density_at_magnetic_axis",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c103"
+  },
+  {
+   "name": "volume_averaged_carbon_ion_number_density",
+   "definition": "Number density of carbon ions summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral carbon atoms.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "volume_averaged_carbon_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c104"
+  },
+  {
+   "name": "temperature_of_soft_xray_detector",
+   "definition": "Thermodynamic temperature of the soft X-ray detector assembly, describing its physical thermal state for calibration and monitoring rather than a plasma temperature inferred from radiation.",
+   "unit": "K",
+   "sources": [
+    {
+     "name": "temperature_of_soft_xray_detector",
+     "form": "named"
+    },
+    {
+     "name": "temperature_of_soft_xray_detector",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c105"
+  },
+  {
+   "name": "y_unit_vector_of_pellet_injector",
+   "definition": "Cartesian y component of the unit vector aligned with the unshattered pellet velocity direction immediately before shattering.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "y_unit_vector_of_pellet_injector",
+     "form": "named"
+    },
+    {
+     "name": "y_unit_vector_of_pellet_injector",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c106"
+  },
+  {
+   "name": "flux_limiter_coefficient",
+   "definition": "Flux limiter coefficient is a dimensionless multiplier that sets a transport flux-density cap relative to a collisionless free-streaming bound without reversing the flux direction.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "flux_limiter_coefficient",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c107"
+  },
+  {
+   "name": "argon_ion_number_density_at_separatrix",
+   "definition": "Charge-state-summed number density of argon ions, excluding neutral argon, evaluated locally on the magnetic separatrix.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "argon_density_at_plasma_boundary",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c108"
+  },
+  {
+   "name": "fast_particle_current_density",
+   "definition": "Fast-particle current density is the conventional electric-charge flux per unit area carried directly by fast particles, excluding thermal-particle and compensating return-current contributions.",
+   "unit": "A.m^-2",
+   "sources": [
+    {
+     "name": "fast_current_density",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c109"
+  },
+  {
+   "name": "co_passing_thermal_electron_torque_density_due_to_collisions",
+   "definition": "Co-passing thermal electron torque density due to collisions is the local angular-momentum transfer rate per volume delivered to bulk thermal electrons through Coulomb collisions involving co-passing fast particles.",
+   "unit": "N.m^-2",
+   "sources": [
+    {
+     "name": "co_passing_thermal_electron_torque_density_due_to_collisions",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c110"
+  },
+  {
+   "name": "radial_neutral_internal_state_momentum_flux",
+   "definition": "Neutral-state momentum flux is the signed transport rate of linear momentum per unit area along the major-radius direction for one specified neutral-species state.",
+   "unit": "kg.m^-1.s^-2",
+   "sources": [
+    {
+     "name": "radial_neutral_state_momentum_flux",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c111"
+  },
+  {
+   "name": "iron_ion_number_density_at_internal_transport_barrier",
+   "definition": "Particle number density of iron ions evaluated on the flux surface assigned to an internal transport barrier, summed over all iron ion charge states and excluding neutral iron.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "iron_density_at_internal_transport_barrier",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c112"
+  },
+  {
+   "name": "neutral_beam_fraction_of_beamlet_group",
+   "definition": "Particle-number share carried by one Gaussian divergence component of the injected neutral beam at a beamlet group.",
+   "unit": "1",
+   "sources": [
+    {
+     "name": "beam_fraction_of_beamlet_group",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c113"
+  },
+  {
+   "name": "total_neutron_source_rate_due_to_fusion",
+   "definition": "Rate of neutron production by the plasma, formed by aggregating neutron-generating source contributions over the relevant emitting volume.",
+   "unit": "Hz",
+   "sources": [
+    {
+     "name": "total_rate_due_to_fusion",
+     "form": "named"
+    }
+   ],
+   "candidate_id": "c114"
+  },
+  {
+   "name": "volume_averaged_deuterium_ion_density",
+   "definition": "Number density of deuterium ions summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral deuterium.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "volume_averaged_deuterium_density",
+     "form": "named"
+    },
+    {
+     "name": "volume_averaged_deuterium_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c115"
+  },
+  {
+   "name": "deuterium_tritium_ion_density",
+   "definition": "Number density of deuterium\u2013tritium fuel ions treated as one effective species, including all ionic charge states but excluding neutral atoms.",
+   "unit": "m^-3",
+   "sources": [
+    {
+     "name": "deuterium_tritium_density",
+     "form": "named"
+    },
+    {
+     "name": "deuterium_tritium_density",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c116"
+  },
+  {
+   "name": "temperature_at_sensor_attachment_point",
+   "definition": "Thermodynamic temperature associated with a selected thermocouple sensor attached to a tokamak structural component.",
+   "unit": "K",
+   "sources": [
+    {
+     "name": "temperature_of_sensor",
+     "form": "named"
+    },
+    {
+     "name": "temperature_of_sensor",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c117"
+  },
+  {
+   "name": "toroidal_bulk_xenon_ion_velocity_at_plasma_boundary",
+   "definition": "Toroidal component of the xenon-ion bulk-flow velocity evaluated on the plasma boundary, the last closed flux surface.",
+   "unit": "m.s^-1",
+   "sources": [
+    {
+     "name": "toroidal_xenon_velocity_at_plasma_boundary",
+     "form": "bare"
+    }
+   ],
+   "candidate_id": "c118"
+  }
+ ]
+}

@@ -46,7 +46,7 @@ REFINE_OUTPUTS = FRAGMENTS / "decision-reading-lifts-sn-quality-s18-refine.json"
 CONTROLS = FRAGMENTS / "decision-reading-lifts-sn-quality-s18-controls.json"
 REPAIR_PACKET = FRAGMENTS / "decision-reading-lifts-sn-quality-s18-repair-packet.json"
 REPAIR_READING = FRAGMENTS / "decision-reading-lifts-sn-quality-s18-repair-reading.json"
-RESULT = FRAGMENTS / "per-rule-reading.json"
+RESULT = FRAGMENTS / "decision-reading-lifts-sn-quality-s18-per-rule-reading.json"
 BASE_S2 = FRAGMENTS / "decision-reading-lifts-sn-quality-s2.json"
 
 SPEND_CAP = 15.0
@@ -814,7 +814,7 @@ CONFORMING_CONTROL_NAMES = 5
 def controls() -> int:
     from iter_codex.standard_names.name_reading import (
         ADOPTED_THRESHOLD,
-        whole_rule_semantic,
+        ask_adopted,
     )
     from iter_codex.standard_names.name_rule_attribution import (
         RULE_BREAK_THRESHOLD,
@@ -877,7 +877,8 @@ def controls() -> int:
         planted = name + suffix
         row = record(name)
         row["sn_id"] = planted
-        probability, _reader_cost, stamp = whole_rule_semantic(row)
+        probability, reader_cost = ask_adopted(row)
+        spend += reader_cost
         attribution = read_rule_probabilities(row)
         spend += attribution.cost_usd
         named = [
@@ -895,7 +896,9 @@ def controls() -> int:
                 "planted_name": planted,
                 "stated_rule": rule,
                 "whole_rule_probability": probability,
-                "whole_rule_refused": probability >= stamp["threshold"],
+                "whole_rule_refused": (
+                    probability is not None and probability >= ADOPTED_THRESHOLD
+                ),
                 "named_rules": named,
                 "stated_rule_probability": target,
                 "highest_rule": top_rule,

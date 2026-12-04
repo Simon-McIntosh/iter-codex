@@ -63,17 +63,17 @@ def main() -> None:
         linewidth=1.2,
     )
     left.text(
-        thresholds[-1],
-        conforming[-1],
+        0.55,
+        0.06,
         "conforming names\nwith a named rule",
         color=NAMED,
         fontsize=14,
-        ha="right",
+        ha="left",
         va="bottom",
     )
     left.text(
-        thresholds[0],
-        attributed[0],
+        0.34,
+        0.80,
         "breaking names\nwith a named rule",
         color=BARE,
         fontsize=14,
@@ -108,7 +108,7 @@ def main() -> None:
         )
         right.text(
             index,
-            high,
+            high + 0.035,
             f"{row['breaks']} of {row['names']}",
             color=colours[form],
             fontsize=14,
@@ -123,8 +123,8 @@ def main() -> None:
 
     paired = score["paired"]
     right.text(
-        0.98,
-        0.04,
+        0.02,
+        0.97,
         (
             f"paired difference (bare − named) {paired['point']:+.3f}\n"
             f"95% interval [{paired['interval_low']:+.3f}, "
@@ -132,8 +132,8 @@ def main() -> None:
         ),
         transform=right.transAxes,
         fontsize=14,
-        ha="right",
-        va="bottom",
+        ha="left",
+        va="top",
         color="#000000",
     )
 

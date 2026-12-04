@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality">
+<title>A refused name carries the rule it breaks, and naming it lowers the repair break rate</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<article id="decision-reading-lifts-sn-quality-s18">
+<h1 id="decision-reading-lifts-sn-quality-s18-title">A refused name carries the rule it breaks, and naming it lowers the repair break rate</h1>
+
+<p id="decision-reading-lifts-sn-quality-s18-summary">The whole-rule reader refuses a name with one
+probability and no rule. This node asks the same decision reader one bounded
+question per naming rule of the live rules file, so a refusal can carry the
+rules it breaks with a probability for each. On the 100 names drawn from the
+population the plan flagged, the per-rule reader attributes at least one rule
+to 75 of them, and an independent blind reading of the same names shares a
+rule on 65 (65.0%, Wilson 55.3%–73.6%). Refine was then run on the same names
+in two forms without any graph write: one shown the named rules, one shown only
+the bare veto. A third blind reading of the 119 pooled candidates finds a rule
+still broken in 15 of 88 named-form candidates (17.0%) against 20 of 81
+bare-form candidates (24.7%); the paired difference over the 77 names refined in
+both forms is 6.5 percentage points in the named form's favour, 95% interval
+1.3 to 13.0 percentage points. The interval lies wholly in the named form's
+favour, so the change is adopted and sits behind
+<code>sn-review.name-refine-failing-rules</code>, whose default stays
+<code>bare</code> until the lead flips it. Every figure, threshold, candidate
+and verdict is committed beside this page, and total spend is $0.356.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s18-attribution-heading">Per-rule attribution names a rule for 75 of the 100 drawn refusals</h2>
+
+<p>The question is fixed by
+<code>iter_codex/standard_names/name_rule_attribution.py</code>: one bounded
+question per rule of the live rules file, carrying that rule's own text, forms
+and rulings, and returning the probability that the name breaks that one rule.
+A rule is <em>attributed</em> at or above 0.3. The threshold was chosen on the
+labelled development names at the whole-rule reader's own operating point: on
+the 213 names labelled conforming, a rule is attributed to 7.5%, the same rate
+at which the adopted reader flags that set, and at that threshold 58.6% of the
+names labelled breaking draw at least one rule. Asking each rule alone loses
+cross-rule context and measures below the whole-rule area; the per-rule read
+therefore only attributes a refusal the whole-rule reader has already made and
+never decides acceptance.</p>
+
+<p>The draw is seeded (20261204) over the 820 names the §2 measurement flagged.
+All 100 were then read per rule at rules version 3.7, for $0.0271. The
+attribution record carries every rule's probability for every name, so the
+flag counts can be recomputed at any other threshold.</p>
+
+<table id="decision-reading-lifts-sn-quality-s18-calibration"><caption>The chosen attribution threshold against the labelled development names.</caption><thead><tr><th>threshold</th><th>conforming names with a rule</th><th>breaking names with a rule</th></tr></thead><tbody><tr><td>0.30 (chosen)</td><td>16 of 213 (7.5%)</td><td>102 of 174 (58.6%)</td></tr></tbody></table>
+
+<h2 id="decision-reading-lifts-sn-quality-s18-agreement-heading">A blind second reading shares a rule on 65% of the names</h2>
+
+<p>The 100 names were stripped of the attribution's own verdict and read blind
+against the same rules text of version 3.7, each judged on the name, unit,
+definition and source descriptions alone. That reading names a rule for 82 of
+the 100; the two agree on at least one rule for 65, and 46 name exactly the same
+rule set. Eighteen names are read clear by the independent reader; 10 of those the
+attribution also leaves clear, so 8 the attribution flags are read clear, while
+15 the attribution leaves clear are flagged by the reader. The shared-rule rate is 65.0% with a Wilson
+interval of 55.3%–73.6%.</p>
+
+<table id="decision-reading-lifts-sn-quality-s18-agreement"><caption>Attribution against the independent blind reading of the same 100 names.</caption><thead><tr><th>measure</th><th>count</th><th>rate (Wilson 95%)</th></tr></thead><tbody><tr><td>names with a shared rule</td><td>65 of 100</td><td>65.0% (55.3%–73.6%)</td></tr><tr><td>identical rule sets</td><td>46 of 100</td><td>46.0%</td></tr><tr><td>both name no rule</td><td>10 of 100</td><td>10.0%</td></tr><tr><td>reader names a rule, attribution none</td><td>18 of 100</td><td>18.0%</td></tr></tbody></table>
+
+<p>The residual disagreement is concentrated in two places. The attribution can
+name several rules where a hand reading names one primary rule, which is why
+exact-set agreement (46) is well below shared-rule agreement (65). And a large
+share of the reader's additions are the same identity family: a bare species
+where the definition counts ions (NR-1). The reading is recorded verbatim in
+<code>decision-reading-lifts-sn-quality-s18-agreement-reading.json</code>; its
+documented limitation is that the blind reading was performed inline by the
+coordinating worker rather than by a separate agent, because the harness refuses
+a nested background agent inside a crew run. It was made without access to the
+attribution's verdicts or to any refine output.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s18-repair-heading">Naming the rules lowers the break rate on repair</h2>
+
+<p>Each of the 100 names was refined once in each form by the
+<code>sn-refine</code> seat, with no graph write. The named form received the
+refusal probability and, for every attributed rule, its id, criterion,
+probability and a one-line reason drawn from the name and its record. The bare
+form received only the whole-rule veto, which is what refine receives today.
+Both forms used the same prompt templates and the same seat; the renderer for the
+failed checks is the production
+<code>cascade._failed_check_instructions</code> path, so the named form exercises the production path;
+the two hundred calls cost $0.2458.</p>
+
+<figure id="decision-reading-lifts-sn-quality-s18-figure-threshold-and-repair">
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s18/threshold-and-repair.svg" alt="Left: the share of labelled names that draw a rule as the attribution threshold sweeps, with the chosen threshold marked. Right: the share of refined candidates the blind reader still finds breaking a rule, for the named-rules and bare-veto forms, with Wilson intervals and the paired difference.">
+<figcaption>Left: on the labelled development names, the share of conforming names that draw a rule (blue) and of breaking names that draw one (grey) as the threshold sweeps; the chosen threshold, 0.3, is dotted. Right: the share of pooled refined candidates a blind reader still finds breaking a rule, by the candidate's form; error bars are Wilson 95% intervals, and the paired difference is over the 77 names refined in both forms.</figcaption>
+</figure>
+
+<p>Outputs were pooled, de-duplicated and shuffled with seed 20261205, then read
+blind with the form provenance withheld. The 200 calls emitted 169 candidates
+and 31 rejections; de-duplication left 119 candidates, 50 of which appear in
+both forms. A candidate is counted as still breaking a rule when the reading
+names any rule for it at version 3.7.</p>
+
+<table id="decision-reading-lifts-sn-quality-s18-repair"><caption>Break rate of refined candidates by the form refine was shown.</caption><thead><tr><th>form</th><th>candidates</th><th>candidates still breaking a rule</th><th>break rate (Wilson 95%)</th></tr></thead><tbody><tr><td>named rules</td><td>88</td><td>15</td><td>17.0% (10.6%–26.2%)</td></tr><tr><td>bare veto</td><td>81</td><td>20</td><td>24.7% (16.6%–35.1%)</td></tr></tbody></table>
+
+<p>The paired comparison uses the 77 names that produced a candidate in both
+forms. The point difference (bare minus named) is
+<strong>+0.0649</strong>, 95% interval
+<strong>[+0.0130, +0.1299]</strong> from 10,000 paired bootstrap resamples at seed
+20261205. The interval excludes zero in the named form's favour.</p>
+
+<p>Two limits are reported rather than folded away. First, the denominators
+differ because refine rejected 12 of the 100 names in the named form and 19 in
+the bare form — a parser or validation rejection, not a model abstention
+recorded against the name. The per-form rates are therefore conditioned on a
+candidate being emitted, and the differential missingness (bare loses seven more
+names; the errors are mostly a non-canonical parse and a `StandardName`
+validation error) could bias the comparison. Restricting both forms to the 77
+paired names leaves the point difference at the value above; a name that fails
+to parse in both forms contributes nothing. Second, "still breaking a rule" is
+one hand reading of 119 candidates; it shares the inline-reader limitation
+stated above, and a rule set can contain a rule that a different reader would
+call satisfied.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s18-adoption-heading">The change is adopted, and sits behind a configuration setting</h2>
+
+<p>The adoption rule is fixed in advance: named rules reach refine only if the
+paired-difference interval lies wholly in their favour. It does, so the result
+is adopted. The behaviour is reachable only through the configuration setting
+<code>sn-review.name-refine-failing-rules</code> (environment
+<code>ITER_CODEX_SN_NAME_REFINE_FAILING_RULES</code>), whose default remains
+<code>bare</code>; the per-rule reads cost one call per rule and are spent only
+on a name the whole-rule reader already refuses. Flipping the default to
+<code>named</code> is the lead's decision, and the measurement above is what
+justifies it.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s18-controls-heading">Negative controls: the check can fail, and one planted rule shows a coverage gap</h2>
+
+<p>Five names labelled conforming with the lowest whole-rule probabilities were
+read per rule: none draws any rule at 0.3, and their whole-rule probabilities
+sit at 0.010–0.012, well below the 0.172 refusal threshold. Two of those names
+were then given one planted break each of a stated rule and read again.</p>
+
+<table id="decision-reading-lifts-sn-quality-s18-controls"><caption>Planted-rule controls.</caption><thead><tr><th>planted form</th><th>stated rule</th><th>whole-rule probability</th><th>whole-rule refused</th><th>rule attributed</th><th>stated rule's probability</th><th>stated rule highest</th></tr></thead><tbody><tr><td><code>volume_of_pellet_fragment_2d</code></td><td>NC-7</td><td>0.264</td><td>yes</td><td>NC-7</td><td>0.994</td><td>yes</td></tr><tr><td><code>poloidal_current_density_due_to_heat_viscosity_profile</code></td><td>NC-31</td><td>0.112</td><td>no</td><td>NC-31</td><td>0.997</td><td>yes</td></tr></tbody></table>
+
+<p>The first plant passes cleanly: it is refused and the stated rule is named
+at 0.994, the highest of all rules. The second exposes a real limit, and it is
+recorded as such rather than counted as a pass. The per-rule path runs only on a
+name the whole-rule reader has already refused, and the <code>_profile</code>
+plant scored 0.112, below the 0.172 threshold. In the live cascade that break
+would never reach the per-rule reader, even though the per-rule reader names the
+planted rule at 0.997. Named-rule repair therefore inherits the whole-rule
+reader's recall: it can explain a refusal, but it cannot recover a break the
+per-rule questions catch and the whole-rule question misses.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s18-emitter-heading">What emits this and what checks it</h2>
+
+<p>The named rules are emitted by
+<code>iter_codex.standard_names.name_rule_attribution.py</code> and attached in
+<code>review/cascade.py</code> under the <code>rule:</code> check prefix; refine
+renders them through the production
+<code>_failed_check_instructions</code> path, each with the rule's id,
+criterion, probability and a reason built from the name and its record. The
+measurement and every artifact on this page are produced by
+<code>decision-reading-lifts-sn-quality-s18.py</code>; the figures by
+<code>decision-reading-lifts-sn-quality-s18-figure.py</code>, which refuses to
+write a figure whose labels leave the canvas or overlap data. The
+<code>tests/standard_names</code> suite is run on the <code>all_debug</code>
+partition against the base revision; the added private-name import the first full run caught (1 failing boundary
+test of 9270 passed) is fixed by exposing the record-text helper publicly, and
+the final run is recorded in the manifest.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s18-spend-heading">Spend</h2>
+
+<table id="decision-reading-lifts-sn-quality-s18-spend"><caption>Model spend for the measurement.</caption><thead><tr><th>step</th><th>calls</th><th>cost (USD)</th></tr></thead><tbody><tr><td>threshold calibration</td><td>per-rule reads over the labelled development names</td><td>0.0813</td></tr><tr><td>per-rule attribution, 100 drawn names</td><td>100 names &times; rules</td><td>0.0271</td></tr><tr><td>two-form refine, 200 calls</td><td>100 names &times; 2 forms</td><td>0.2458</td></tr><tr><td>negative controls</td><td>5 conforming reads and 2 planted reads</td><td>0.0021</td></tr></tbody></table>
+
+<p id="decision-reading-lifts-sn-quality-s18-spend-total">Total model spend is
+<strong>$0.3563</strong> against a cap of $15.</p>
+</article>
+</main></body></html>

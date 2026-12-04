@@ -1,0 +1,2310 @@
+{
+ "node": "decision-reading-lifts-sn-quality-s18",
+ "model": "openrouter/openai/gpt-6-luna",
+ "rules_version": "3.7",
+ "attribute_threshold": 0.3,
+ "names": {
+  "toroidal_xenon_velocity_at_plasma_boundary": {
+   "name": "toroidal_xenon_velocity_at_plasma_boundary",
+   "domain": "edge_plasma_physics",
+   "unit": "m.s^-1",
+   "definition": "Toroidal component of the xenon-ion bulk-flow velocity evaluated on the plasma boundary, the last closed flux surface.",
+   "refusal_probability": 0.9546297853426094,
+   "arms": {
+    "named": {
+     "candidate": "toroidal_xenon_ion_velocity_at_plasma_boundary",
+     "description": "Toroidal component of xenon-ion bulk-flow velocity on the last closed magnetic flux surface.",
+     "reason": "Adds the ion charge class required by NR-1 while preserving the xenon species, toroidal projection, local velocity, and plasma-boundary evaluation.",
+     "cost_usd": 0.0033138,
+     "error": null
+    },
+    "bare": {
+     "candidate": "toroidal_bulk_xenon_ion_velocity_at_plasma_boundary",
+     "description": "Toroidal component of the bulk velocity of xenon ions at the last closed flux surface.",
+     "reason": "Makes the bulk-flow meaning and xenon ion class explicit while preserving the toroidal projection and evaluation at the plasma boundary.",
+     "cost_usd": 0.0033278,
+     "error": null
+    }
+   }
+  },
+  "total_rate_due_to_fusion": {
+   "name": "total_rate_due_to_fusion",
+   "domain": "plasma_state",
+   "unit": "Hz",
+   "definition": "Rate of neutron production by the plasma, formed by aggregating neutron-generating source contributions over the relevant emitting volume.",
+   "refusal_probability": 0.9404906737356712,
+   "arms": {
+    "bare": {
+     "candidate": "neutron_source_rate",
+     "description": "Rate at which the plasma produces neutrons, aggregated over the emitting volume.",
+     "reason": "Names the produced particles explicitly and avoids restricting the aggregate rate to fusion alone.",
+     "cost_usd": 0.00325955,
+     "error": null
+    },
+    "named": {
+     "candidate": "total_neutron_source_rate_due_to_fusion",
+     "description": "Total rate of neutron production by fusion, summed over the emitting plasma volume.",
+     "reason": "Adds the missing identity of what the rate counts\u2014neutrons\u2014while retaining the total aggregation and fusion attribution.",
+     "cost_usd": 0.003692425,
+     "error": null
+    }
+   }
+  },
+  "flux_surface_averaged_toroidal_argon_velocity_at_plasma_boundary": {
+   "name": "flux_surface_averaged_toroidal_argon_velocity_at_plasma_boundary",
+   "domain": "edge_plasma_physics",
+   "unit": "m.s^-1",
+   "definition": "Toroidal bulk-flow velocity of argon ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "refusal_probability": 0.8874160036637457,
+   "arms": {
+    "named": {
+     "candidate": "flux_surface_averaged_toroidal_argon_ion_velocity_at_plasma_boundary",
+     "description": "Density-weighted toroidal bulk-flow velocity of argon ions, flux-surface averaged at the plasma boundary.",
+     "reason": "Adds the ion charge class required by NR-1, distinguishing argon ions from neutrals. Retains the averaging and boundary context to distinguish this quantity from the pointwise boundary velocity.",
+     "cost_usd": 0.004047175,
+     "error": null
+    },
+    "bare": {
+     "candidate": "flux_surface_averaged_toroidal_bulk_argon_ion_velocity_at_plasma_boundary",
+     "description": "Flux-surface-averaged toroidal bulk velocity of argon ions, density-weighted across charge states at plasma boundary.",
+     "reason": "Adds the missing bulk and ion qualifiers to distinguish the density-weighted argon-ion velocity from neutral argon or an unspecified argon velocity, while preserving its toroidal projection, flux-surface average, and plasma-boundary locus.",
+     "cost_usd": 0.0038823,
+     "error": null
+    }
+   }
+  },
+  "radial_neutral_internal_state_diffusion_coefficient": {
+   "name": "radial_neutral_internal_state_diffusion_coefficient",
+   "domain": "transport",
+   "unit": "m^2.s^-1",
+   "definition": "Effective Fickian diffusivity relating neutral-particle flux along the major-radius direction to the opposing number-density gradient for one specified atomic or molecular internal state.",
+   "refusal_probability": 0.8402880318250028,
+   "arms": {
+    "named": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'radial_neutral_internal_state_particle_diffusivity'\")"
+    },
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'radial_neutral_state_particle_diffusivity'\")"
+    }
+   }
+  },
+  "area_of_toroidal_magnetic_field_probe": {
+   "name": "area_of_toroidal_magnetic_field_probe",
+   "domain": "magnetic_field_diagnostics",
+   "unit": "m^2",
+   "definition": "Area of a toroidal magnetic-field probe coil enclosed by one complete winding turn, excluding multiplication by the number of turns.",
+   "refusal_probability": 0.22582200569883967,
+   "arms": {
+    "named": {
+     "candidate": "area_of_toroidal_magnetic_field_probe",
+     "description": "Area enclosed by one complete winding turn of a toroidal magnetic-field probe, excluding turn-count multiplication.",
+     "reason": "The review provides only an aggregate whole-rule flag and identifies no specific defect. Retain the existing grammatical identity to avoid changing the defined single-turn area.",
+     "cost_usd": 0.0009291,
+     "error": null
+    },
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "1 validation error for StandardName\n  Value error, cross-sectional identities require a section_plane; use 'poloidal_plane' for a tokamak poloidal cross section [type=value_error, input_value={'physical_base': 'cross_...l_magnetic_field_probe'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/value_error"
+    }
+   }
+  },
+  "curvature_of_grating": {
+   "name": "curvature_of_grating",
+   "domain": "spectroscopy",
+   "unit": "m",
+   "definition": "Radius of the sphere coincident with the grating surface, setting the surface-curvature scale of the ultraviolet spectrometer's focusing geometry.",
+   "refusal_probability": 0.9519862175942556,
+   "arms": {
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "ValueError(\"ISN rejected operator chain inverse -> magnitude: operator 'magnitude' requires one of ['vector', 'complex'], got 'scalar'. Reorder the outer-to-inner operators or correct their operands.\")"
+    },
+    "named": {
+     "candidate": "surface_radius_of_grating",
+     "description": "Radius of the grating's spherical optical surface, defining its curvature scale.",
+     "reason": "Names the measured radius rather than curvature itself, while specifying the grating surface to distinguish it from an aperture radius.",
+     "cost_usd": 0.001740975,
+     "error": null
+    }
+   }
+  },
+  "energy_density": {
+   "name": "energy_density",
+   "domain": "plasma_state",
+   "unit": "J.m^-3",
+   "definition": "Kinetic energy per unit volume carried by a defined particle population, with all included species or internal states aggregated consistently.",
+   "refusal_probability": 0.5338619383256751,
+   "arms": {
+    "bare": {
+     "candidate": "volumetric_kinetic_energy",
+     "description": "Local kinetic energy per unit volume for the defined particle population.",
+     "reason": "Adds the missing kinetic-energy meaning and uses the registered volumetric qualifier to express energy per unit volume.",
+     "cost_usd": 0.00123211,
+     "error": null
+    },
+    "named": {
+     "candidate": "volumetric_kinetic_energy",
+     "description": "Kinetic energy per unit volume of the included particle population.",
+     "reason": "The current name says only energy density and omits the source\u2019s kinetic-energy distinction. This names both kinetic energy and its volumetric basis.",
+     "cost_usd": 0.001541975,
+     "error": null
+    }
+   }
+  },
+  "total_thermal_ion_heat_flux": {
+   "name": "total_thermal_ion_heat_flux",
+   "domain": "transport",
+   "unit": "W.m^-2",
+   "definition": "Total ion energy flux is the signed net energy flow through an oriented surface per unit area, summed over all ion species and ionic charge states.",
+   "refusal_probability": 0.23344728095008066,
+   "arms": {
+    "bare": {
+     "candidate": "flux_surface_normal_total_ion_energy_flux",
+     "description": "Total ion energy flux projected along the oriented surface normal, summed over ion species and charge states.",
+     "reason": "Replaces the misleading thermal heat-flux wording with total ion energy flux and explicitly identifies its surface-normal projection.",
+     "cost_usd": 0.00099556,
+     "error": null
+    },
+    "named": {
+     "candidate": "normal_total_ion_energy_flux",
+     "description": "Signed total energy flux carried by all ions, projected onto the oriented surface normal.",
+     "reason": "Replaces the unsupported thermal and heat labels with total ion energy flux and makes the signed normal projection explicit.",
+     "cost_usd": 0.00136435,
+     "error": null
+    }
+   }
+  },
+  "rate_due_to_beam_thermal_fusion": {
+   "name": "rate_due_to_beam_thermal_fusion",
+   "domain": "fast_particles",
+   "unit": "Hz",
+   "definition": "Global emission rate of fusion reaction products produced by beam-thermal fusion reactions between neutral-beam-injected fast ions and thermal plasma ions. It covers channel-specific and channel-summed beam-thermal product rates.",
+   "refusal_probability": 0.6894642906459181,
+   "arms": {
+    "bare": {
+     "candidate": "source_rate_due_to_beam_thermal_fusion",
+     "description": "Global production rate of fusion products from neutral-beam fast ions reacting with thermal plasma ions.",
+     "reason": "Using source_rate makes product production explicit while retaining the beam-thermal fusion cause. The registry has no generic fusion-product subject, so I avoid inventing one or narrowing the channel-summed quantity.",
+     "cost_usd": 0.00111785,
+     "error": null
+    },
+    "named": {
+     "candidate": "particle_source_rate_due_to_beam_thermal_fusion",
+     "description": "Global rate of fusion-product particles emitted by beam-thermal reactions of fast beam ions with thermal plasma ions.",
+     "reason": "Adds the emitted particle source to identify what the rate counts, while retaining beam-thermal fusion as its cause.",
+     "cost_usd": 0.001640975,
+     "error": null
+    }
+   }
+  },
+  "y_unit_vector_of_pellet_injector": {
+   "name": "y_unit_vector_of_pellet_injector",
+   "domain": "plant_systems",
+   "unit": "1",
+   "definition": "Cartesian y component of the unit vector aligned with the unshattered pellet velocity direction immediately before shattering.",
+   "refusal_probability": 0.1330138328178518,
+   "arms": {
+    "named": {
+     "candidate": "y_unit_vector_of_pellet_injector",
+     "description": "Pellet velocity unit-vector y component immediately before shattering in the right-handed Cartesian (x, y, z) frame.",
+     "reason": "The only reported concern is a whole-rule break probability below the stated threshold, with no specific defect identified. I return the current identity unchanged rather than rotate to a synonym; its y projection, unit-vector carrier, and pellet-injector association match the source meaning.",
+     "cost_usd": 0.0014131,
+     "error": null
+    },
+    "bare": {
+     "candidate": "y_unit_vector_of_pellet_injector",
+     "description": "Y component of injector's unit vector aligned with pre-shattering pellet velocity in right-handed Cartesian (x, y, z).",
+     "reason": "The reviewer identified no specific naming defect, and the break probability is below the stated threshold. I retain the current name because it encodes the y projection, unit-vector carrier, and pellet-injector association.",
+     "cost_usd": 0.00138166,
+     "error": null
+    }
+   }
+  },
+  "radial_ion_state_particle_convection_velocity": {
+   "name": "radial_ion_state_particle_convection_velocity",
+   "domain": "transport",
+   "unit": "m.s^-1",
+   "definition": "Effective radial convection velocity (pinch velocity) for ion charge state particle density transport on GGD grid subsets.",
+   "refusal_probability": 0.9562090547671125,
+   "arms": {
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'radial_effective_ion_charge_state_particle_velocity_due_to_convection'\")"
+    },
+    "named": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'radial_effective_ion_charge_state_particle_velocity_due_to_convection'\")"
+    }
+   }
+  },
+  "ratio_of_helium_confinement_time_to_hydrogenic_confinement_time": {
+   "name": "ratio_of_helium_confinement_time_to_hydrogenic_confinement_time",
+   "domain": "transport",
+   "unit": "1",
+   "definition": "Ratio of helium-4 ash particle confinement time to fuel-ion particle confinement time, comparing the global retention timescales of ash and fuel.",
+   "refusal_probability": 0.2227420733816086,
+   "arms": {
+    "bare": {
+     "candidate": "ratio_of_thermal_helium_4_confinement_time_to_hydrogenic_confinement_time",
+     "description": "Ratio of thermalized helium-4 ash particle confinement time to hydrogenic fuel-ion particle confinement time.",
+     "reason": "Specifies the numerator as thermal helium-4, distinguishing ash from energetic fusion-born alpha particles, while retaining the hydrogenic fuel-ion denominator.",
+     "cost_usd": 0.001356725,
+     "error": null
+    },
+    "named": {
+     "candidate": "ratio_of_thermal_helium_4_particle_confinement_time_to_hydrogenic_ion_particle_confinement_time",
+     "description": "Ratio of thermal helium-4 ash particle confinement time to hydrogenic fuel-ion particle confinement time.",
+     "reason": "Specifies thermal helium-4 ash and makes the particle and ion nature of both confinement times explicit, replacing the broader helium and hydrogenic labels. The grammar has no registered fuel qualifier, so hydrogenic is retained as the closest available descriptor for the fuel-ion population.",
+     "cost_usd": 0.004843695,
+     "error": null
+    }
+   }
+  },
+  "minor_angle_of_pellet_injector": {
+   "name": "minor_angle_of_pellet_injector",
+   "domain": "plant_systems",
+   "unit": "rad",
+   "definition": "Minor angle specifying the half-opening of the elliptic fragment-dispersion cone at a shattered pellet injector.",
+   "refusal_probability": 0.9783054250390628,
+   "arms": {
+    "bare": {
+     "candidate": "minor_angle_of_shatter_cone",
+     "description": "Minor half-opening angle of the elliptic fragment-dispersion cone.",
+     "reason": "The source defines an intrinsic cone angle, not an angle of the injector; the registered shatter_cone locus preserves that owner.",
+     "cost_usd": 0.000662975,
+     "error": null
+    },
+    "named": {
+     "candidate": "angle_of_shatter_cone",
+     "description": "Half-opening angle in the minor-axis plane of the elliptic fragment-dispersion cone.",
+     "reason": "Removes the prohibited \u201cminor\u201d wording and identifies the cone rather than its injector. The registry has no allowed token to distinguish this minor-axis opening from the major-axis opening, so this is the closest grammatical name; that distinction needs a vocabulary addition.",
+     "cost_usd": 0.00170085,
+     "error": null
+    }
+   }
+  },
+  "incident_soft_xray_radiance": {
+   "name": "incident_soft_xray_radiance",
+   "domain": "radiation_measurement_diagnostics",
+   "unit": "W.m^-2.sr^-1",
+   "definition": "Incident soft X-ray power radiance gives received electromagnetic power per projected detector area and solid angle, integrated over the selected energy band.",
+   "refusal_probability": 0.22364900274513586,
+   "arms": {
+    "named": {
+     "candidate": "incident_soft_xray_radiance",
+     "description": "Incident soft X-ray power per projected area and solid angle, integrated over the selected energy band.",
+     "reason": "Return incident_soft_xray_radiance unchanged: the review flags only a general rule concern, not a specific defect. The registered radiance base denotes power radiance, distinguishing it from photon radiance.",
+     "cost_usd": 0.000880725,
+     "error": null
+    },
+    "bare": {
+     "candidate": "incident_soft_xray_radiance",
+     "description": "Band-integrated incident soft X-ray power per projected area and solid angle.",
+     "reason": "The review gives no specific naming defect. The current name already identifies incident soft X-ray radiance; returning it unchanged avoids an unsupported synonym or falsely assigning the observable to the detector.",
+     "cost_usd": 0.00090347,
+     "error": null
+    }
+   }
+  },
+  "flux_surface_averaged_toroidal_oxygen_velocity_at_plasma_boundary": {
+   "name": "flux_surface_averaged_toroidal_oxygen_velocity_at_plasma_boundary",
+   "domain": "edge_plasma_physics",
+   "unit": "m.s^-1",
+   "definition": "Toroidal bulk-flow velocity of oxygen ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "refusal_probability": 0.9029459243777526,
+   "arms": {
+    "named": {
+     "candidate": "flux_surface_averaged_toroidal_bulk_oxygen_ion_velocity_at_plasma_boundary",
+     "description": "Density-weighted toroidal bulk-flow velocity of oxygen ions, flux-surface averaged at the plasma boundary.",
+     "reason": "Adds the ion charge class required by NR-1. Retains the averaging and boundary locus because they distinguish this source quantity's aggregation and evaluation context.",
+     "cost_usd": 0.002264475,
+     "error": null
+    },
+    "bare": {
+     "candidate": "flux_surface_averaged_toroidal_bulk_oxygen_ion_velocity_at_plasma_boundary",
+     "description": "Boundary flux-surface average of oxygen-ion bulk velocity along toroidal phi in right-handed cylindrical (R, \u03c6, Z).",
+     "reason": "Makes the bulk-flow and ion-only scope explicit with registered qualifiers while preserving the toroidal projection, flux-surface average, and plasma-boundary locus.",
+     "cost_usd": 0.00246035,
+     "error": null
+    }
+   }
+  },
+  "parallel_neutral_state_momentum_source": {
+   "name": "parallel_neutral_state_momentum_source",
+   "domain": "transport",
+   "unit": "kg.m^-1.s^-2",
+   "definition": "Local rate of momentum gain or loss per unit volume along the magnetic field for one specified state of a neutral species.",
+   "refusal_probability": 0.9630391334517742,
+   "arms": {
+    "bare": {
+     "candidate": "parallel_neutral_state_source",
+     "description": "Parallel local momentum source per unit volume for one specified neutral-species state.",
+     "reason": "This removes the unregistered compound base `momentum_source` and retains the parallel projection and neutral-state qualifier. The available base registry has no momentum-source-density concept, so this is only the closest grammatical form; the name cannot fully encode the momentum being sourced.",
+     "cost_usd": 0.0020115,
+     "error": null
+    },
+    "named": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'parallel_neutral_state_momentum_volumetric_source'\")"
+    }
+   }
+  },
+  "toroidal_deuterium_velocity_at_pedestal_top": {
+   "name": "toroidal_deuterium_velocity_at_pedestal_top",
+   "domain": "edge_plasma_physics",
+   "unit": "m.s^-1",
+   "definition": "Toroidal deuterium-ion fluid velocity at the core-side shoulder of the H-mode edge transport barrier, averaged over deuterium ion charge states.",
+   "refusal_probability": 0.917426715387189,
+   "arms": {
+    "named": {
+     "candidate": "toroidal_deuterium_ion_velocity_at_pedestal_top",
+     "description": "Density-weighted toroidal fluid velocity of deuterium ions, averaged over charge states at the pedestal shoulder.",
+     "reason": "Adds the ion charge class required by NR-1 and NR-5 while preserving the toroidal component and evaluation locus.",
+     "cost_usd": 0.00145635,
+     "error": null
+    },
+    "bare": {
+     "candidate": "toroidal_deuterium_ion_velocity_at_pedestal_top",
+     "description": "Charge-state-averaged deuterium-ion toroidal velocity at shoulder in right-handed cylindrical (R, phi, Z) frame.",
+     "reason": "Adds the ion class missing from the draft, distinguishing deuterium ions from an unspecified deuterium population. Retains the registered pedestal-top locus for the shoulder; the registry has no more specific core-side-shoulder token.",
+     "cost_usd": 0.0030731,
+     "error": null
+    }
+   }
+  },
+  "flux_limiter_coefficient": {
+   "name": "flux_limiter_coefficient",
+   "domain": "transport",
+   "unit": "1",
+   "definition": "Flux limiter coefficient is a dimensionless multiplier that sets a transport flux-density cap relative to a collisionless free-streaming bound without reversing the flux direction.",
+   "refusal_probability": 0.29559893403682985,
+   "arms": {
+    "bare": {
+     "candidate": "flux_limiter_coefficient",
+     "description": "Dimensionless factor setting a transport flux-density cap relative to a collisionless free-streaming bound.",
+     "reason": "Returning the current name unchanged: the whole-rule flag identifies no specific defect, and the registered atomic base precisely names this general coefficient. Adding a channel or component qualifier would narrow its stated scope.",
+     "cost_usd": 0.000650225,
+     "error": null
+    },
+    "named": {
+     "candidate": "normalized_flux_limiter_coefficient",
+     "description": "Dimensionless ratio setting the permitted flux-density cap relative to the collisionless free-streaming bound.",
+     "reason": "The normalized operator marks the dimensionless coefficient and addresses NR-5. The source specifies no transported channel, so adding one would change the quantity; this retains the generic parent meaning of its energy, momentum, and particle specializations.",
+     "cost_usd": 0.001597475,
+     "error": null
+    }
+   }
+  },
+  "toroidal_tritium_velocity_at_pedestal_top": {
+   "name": "toroidal_tritium_velocity_at_pedestal_top",
+   "domain": "edge_plasma_physics",
+   "unit": "m.s^-1",
+   "definition": "Signed toroidal bulk-flow velocity of tritium ions at the H-mode pedestal top, defined as the density-weighted mean over all tritium ion charge states.",
+   "refusal_probability": 0.934471529760179,
+   "arms": {
+    "named": {
+     "candidate": "toroidal_tritium_ion_velocity_at_pedestal_top",
+     "description": "Signed toroidal bulk velocity of tritium ions evaluated at the H-mode pedestal top.",
+     "reason": "Adds the ion charge class required by NR-1 while preserving the toroidal component and pedestal-top evaluation locus.",
+     "cost_usd": 0.001335725,
+     "error": null
+    },
+    "bare": {
+     "candidate": "toroidal_bulk_tritium_ion_velocity_at_pedestal_top",
+     "description": "Signed toroidal bulk velocity of tritium ions evaluated at the H-mode pedestal top.",
+     "reason": "Adds the registered bulk-population and ion-class qualifiers, making clear this is tritium-ion bulk motion rather than neutral tritium or thermal velocity spread; preserves the toroidal projection and pedestal-top evaluation locus.",
+     "cost_usd": 0.0009686,
+     "error": null
+    }
+   }
+  },
+  "boron_density_at_magnetic_axis": {
+   "name": "boron_density_at_magnetic_axis",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Particle number density of the boron ion population evaluated at the magnetic axis is the local boron-ion count per physical volume, summed over all boron ionic charge states.",
+   "refusal_probability": 0.9865400787237726,
+   "arms": {
+    "named": {
+     "candidate": "boron_ion_density_at_magnetic_axis",
+     "description": "Local number density of boron ions, summed over charge states, at the magnetic axis.",
+     "reason": "Adds the ion charge class required by NR-1, distinguishing boron ions from neutral boron while preserving the magnetic-axis evaluation locus.",
+     "cost_usd": 0.000906225,
+     "error": null
+    },
+    "bare": {
+     "candidate": "boron_ion_density_at_magnetic_axis",
+     "description": "Boron ion number density at the magnetic axis, summed over all boron ionic charge states.",
+     "reason": "Adds the ion class omitted by the draft, distinguishing boron ions from neutral boron while preserving the magnetic-axis evaluation locus.",
+     "cost_usd": 0.000832475,
+     "error": null
+    }
+   }
+  },
+  "spectral_rate_of_neutron_detector": {
+   "name": "spectral_rate_of_neutron_detector",
+   "domain": "neutronics",
+   "unit": "s^-1",
+   "definition": "Neutron detection rate at a neutron detector quantifies accepted neutron-induced events per elapsed time, encompassing energy-resolved contributions and their aggregate.",
+   "refusal_probability": 0.28443700543520023,
+   "arms": {
+    "bare": {
+     "candidate": "neutron_rate_of_neutron_detector",
+     "description": "Rate of accepted neutron-induced events registered by a neutron detector.",
+     "reason": "Removes \u201cspectral,\u201d which implies energy resolution, and identifies the counted events as neutron-related and associated with the detector.",
+     "cost_usd": 0.001079975,
+     "error": null
+    },
+    "named": {
+     "candidate": "count_time_derivative_of_neutron_detector",
+     "description": "Rate of accepted neutron-induced events registered by the neutron detector.",
+     "reason": "Replaces the misleading spectral label with the time derivative of the detector's neutron count, identifying what is counted and the rate operation; the grammar has no token for the accepted-event selection.",
+     "cost_usd": 0.001885975,
+     "error": null
+    }
+   }
+  },
+  "hydrogen_density_at_pedestal_top": {
+   "name": "hydrogen_density_at_pedestal_top",
+   "domain": "edge_plasma_physics",
+   "unit": "m^-3",
+   "definition": "Local number density of hydrogen ions at the core-side shoulder of the H-mode edge pedestal, summed over all hydrogen ion charge states and excluding neutral hydrogen.",
+   "refusal_probability": 0.9671515933894378,
+   "arms": {
+    "named": {
+     "candidate": "hydrogen_ion_density_at_pedestal_top",
+     "description": "Local density of hydrogen ions, summed across positive charge states, at the pedestal top.",
+     "reason": "Adds the ion-class qualifier required by NR-1 to distinguish hydrogen ions from neutral hydrogen while preserving the pedestal-top evaluation locus and charge-state-summed meaning.",
+     "cost_usd": 0.001179975,
+     "error": null
+    },
+    "bare": {
+     "candidate": "hydrogen_ion_density_at_pedestal_top",
+     "description": "Local number density of hydrogen ions, summed over charge states, at the core-side shoulder of the H-mode edge pedestal.",
+     "reason": "The previous name omitted the ion class, leaving hydrogen density ambiguous with respect to neutral hydrogen. This names hydrogen ions explicitly while preserving the pedestal-top evaluation locus.",
+     "cost_usd": 0.00088735,
+     "error": null
+    }
+   }
+  },
+  "radial_electron_convection_velocity": {
+   "name": "radial_electron_convection_velocity",
+   "domain": "edge_plasma_physics",
+   "unit": "m.s^-1",
+   "definition": "Signed major-radius component of the effective velocity multiplying electron number density in the convective electron particle flux, excluding density-gradient-driven diffusion.",
+   "refusal_probability": 0.8977032181850644,
+   "arms": {
+    "named": {
+     "candidate": "radial_electron_particle_velocity_due_to_convection",
+     "description": "Signed radial effective velocity for convective electron particle transport, excluding density-gradient-driven diffusion.",
+     "reason": "Adds the transported particle channel required by NR-1 while retaining the electron subject and radial projection; convection is represented by its registered process token.",
+     "cost_usd": 0.00146185,
+     "error": null
+    },
+    "bare": {
+     "candidate": "radial_electron_particle_velocity_due_to_convection",
+     "description": "Signed radial electron particle-convection velocity in right-handed cylindrical (R, phi, Z) frame, excluding diffusion.",
+     "reason": "Adds the particle-transport channel required to identify what the convection velocity transports, while preserving the electron subject, radial projection, and convection mechanism.",
+     "cost_usd": 0.001636725,
+     "error": null
+    }
+   }
+  },
+  "deuterium_tritium_density_at_internal_transport_barrier": {
+   "name": "deuterium_tritium_density_at_internal_transport_barrier",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Particle number density of the combined deuterium-tritium fuel-ion pseudo-species evaluated on the flux surface assigned to an internal transport barrier, where locally reduced cross-field turbulent transport can sustain steep fuel-density gradients; deuterium and tritium ions are treated as one effective population.",
+   "refusal_probability": 0.8878488966272519,
+   "arms": {
+    "named": {
+     "candidate": "deuterium_tritium_ion_density_at_internal_transport_barrier",
+     "description": "Combined deuterium-tritium ion number density evaluated at the internal transport barrier.",
+     "reason": "Adds the ion charge class required by the NR-1 ruling while preserving the combined fuel population and its evaluation locus.",
+     "cost_usd": 0.001264225,
+     "error": null
+    },
+    "bare": {
+     "candidate": "deuterium_tritium_ion_density_at_internal_transport_barrier",
+     "description": "Combined deuterium and tritium ion number density evaluated at the internal transport barrier.",
+     "reason": "Adds the ion class missing from the prior name while preserving the combined deuterium-tritium species and its evaluation locus.",
+     "cost_usd": 0.00216035,
+     "error": null
+    }
+   }
+  },
+  "tritium_density_at_magnetic_axis": {
+   "name": "tritium_density_at_magnetic_axis",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Particle number density of the tritium ion population evaluated at the magnetic axis is the local tritium-ion count per physical volume at that location, summed over all tritium ionic charge states.",
+   "refusal_probability": 0.9727036278379552,
+   "arms": {
+    "named": {
+     "candidate": "tritium_ion_density_at_magnetic_axis",
+     "description": "Number density of tritium ions, summed over ionic charge states, evaluated at the magnetic axis.",
+     "reason": "Adds the ion charge class required by NR-1, distinguishing tritium ions from neutral tritium. Retains the magnetic-axis locus to identify this quantity and distinguish it from the boundary value.",
+     "cost_usd": 0.001133225,
+     "error": null
+    },
+    "bare": {
+     "candidate": "tritium_ion_density_at_magnetic_axis",
+     "description": "Local tritium-ion number density at the magnetic axis, summed over ionic charge states.",
+     "reason": "Adds the ion-class qualifier so the name distinguishes tritium ions from neutral tritium, while preserving the magnetic-axis evaluation locus.",
+     "cost_usd": 0.00079435,
+     "error": null
+    }
+   }
+  },
+  "implicit_ion_state_energy_source_rate": {
+   "name": "implicit_ion_state_energy_source_rate",
+   "domain": "transport",
+   "unit": "s^-1",
+   "definition": "Implicit (stiff) energy source rate coefficient for an ion charge state, multiplied by the primary quantity in transport solvers.",
+   "refusal_probability": 0.8928813662926033,
+   "arms": {
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'implicit_ion_charge_state_energy_source_rate'\")"
+    },
+    "named": {
+     "candidate": "implicit_ion_charge_state_energy_source_rate",
+     "description": "Implicit energy-source rate coefficient for an ion charge state in transport solvers.",
+     "reason": "Replaces the ambiguous ion_state with the registered ion_charge_state, identifying the charged population while retaining the same implicit energy source-rate meaning.",
+     "cost_usd": 0.00247635,
+     "error": null
+    }
+   }
+  },
+  "flux_due_to_surface_emission": {
+   "name": "flux_due_to_surface_emission",
+   "domain": "plasma_wall_interactions",
+   "unit": "W.m^-2",
+   "definition": "Surface-emission flux is the local rate density, per emitting surface area and time, of a physical quantity released from surface material. Its specializations distinguish particle-number transport from energy transport without fixing a particular emitted population or surface location.",
+   "refusal_probability": 0.5838673597003801,
+   "arms": {
+    "bare": {
+     "candidate": "energy_flux_due_to_surface_emission",
+     "description": "Energy released from an emitting material surface per unit area and time.",
+     "reason": "The generic flux label leaves the transported quantity unclear. The W.m^-2 unit identifies energy transport; this retains the surface-emission process without adding a population or location.",
+     "cost_usd": 0.000976975,
+     "error": null
+    },
+    "named": {
+     "candidate": "energy_flux_due_to_surface_emission",
+     "description": "Energy carried away per unit area and time by surface emission from material.",
+     "reason": "Adds the transported quantity required by NR-1: the stated W.m^-2 unit identifies energy flux. It retains surface emission without adding a population or location.",
+     "cost_usd": 0.001278225,
+     "error": null
+    }
+   }
+  },
+  "accumulated_tritium_prefill_count": {
+   "name": "accumulated_tritium_prefill_count",
+   "domain": "fueling",
+   "unit": "1",
+   "definition": "Tritium prefill count is the amount of tritium introduced by gas injection before plasma breakdown, expressed as one equivalent electron per tritium atom.",
+   "refusal_probability": 0.9479950967199171,
+   "arms": {
+    "named": {
+     "candidate": "accumulated_equivalent_electron_prefill_count",
+     "description": "Accumulated tritium gas injected before plasma breakdown, counted as one equivalent electron per atom.",
+     "reason": "Adds the equivalent-electron qualifier required to distinguish this accounting count, while retaining tritium, prefill timing, and accumulation.",
+     "cost_usd": 0.001007975,
+     "error": null
+    },
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'tritium_neutral_equivalent_electron_prefill_count_due_to_gas_injection'\")"
+    }
+   }
+  },
+  "beryllium_density_at_magnetic_axis": {
+   "name": "beryllium_density_at_magnetic_axis",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Particle number density of the beryllium ion population evaluated at the magnetic axis is the local beryllium-ion count per physical volume there, summed over all beryllium ionization states.",
+   "refusal_probability": 0.9922024603646727,
+   "arms": {
+    "named": {
+     "candidate": "beryllium_ion_density_at_magnetic_axis",
+     "description": "Number density of beryllium ions at the magnetic axis, summed over all ionization states.",
+     "reason": "Adds the ion charge class required by NR-1 while preserving the beryllium population, magnetic-axis locus, and charge-state aggregation.",
+     "cost_usd": 0.001058975,
+     "error": null
+    },
+    "bare": {
+     "candidate": "beryllium_ion_density_at_magnetic_axis",
+     "description": "Number density of beryllium ions summed over charge states at the magnetic axis.",
+     "reason": "The current name omits the ion class and can imply neutral beryllium is included. Adding the ion qualifier identifies the counted population while preserving the magnetic-axis locus and charge-state aggregation.",
+     "cost_usd": 0.0009196,
+     "error": null
+    }
+   }
+  },
+  "toroidal_neon_velocity_at_internal_transport_barrier": {
+   "name": "toroidal_neon_velocity_at_internal_transport_barrier",
+   "domain": "plasma_state",
+   "unit": "m.s^-1",
+   "definition": "Density-weighted toroidal flow velocity of neon ions, averaged over ionic charge states and evaluated at the radial location of the internal transport barrier.",
+   "refusal_probability": 0.9566659990553674,
+   "arms": {
+    "named": {
+     "candidate": "toroidal_neon_ion_velocity_at_internal_transport_barrier",
+     "description": "Density-weighted toroidal velocity of neon ions across charge states at the internal transport barrier.",
+     "reason": "Adds the ion charge class required by NR-1, distinguishing this neon-ion velocity from a quantity that includes neutral neon while preserving its toroidal projection and evaluation location.",
+     "cost_usd": 0.001181975,
+     "error": null
+    },
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'toroidal_neon_ion_average_velocity_at_internal_transport_barrier'\")"
+    }
+   }
+  },
+  "radial_coordinate_at_inboard_midplane": {
+   "name": "radial_coordinate_at_inboard_midplane",
+   "domain": "equilibrium",
+   "unit": "m",
+   "definition": "Major-radius coordinate of a magnetic flux surface at its inboard midplane intersection, locating the high-field-side point relative to the toroidal symmetry axis.",
+   "refusal_probability": 0.9887895405302647,
+   "arms": {
+    "named": {
+     "candidate": "radial_coordinate_of_flux_surface",
+     "description": "Major-radius coordinate of a magnetic flux surface at its inboard midplane intersection.",
+     "reason": "Adds the owning flux surface required by NR-3. The available locus field cannot encode both the owner and inboard-midplane position, so the evaluation location is stated in the description.",
+     "cost_usd": 0.00159185,
+     "error": null
+    },
+    "bare": {
+     "candidate": "radial_coordinate_of_flux_surface",
+     "description": "Major-radius coordinate of a magnetic flux surface at its inboard midplane intersection.",
+     "reason": "Makes the owning flux surface explicit, addressing the reviewer\u2019s likely owner ambiguity. The available single locus slot cannot also encode the inboard-midplane evaluation point, so that location remains a grammar limitation rather than being replaced with a different locus.",
+     "cost_usd": 0.00299385,
+     "error": null
+    }
+   }
+  },
+  "deuterium_density_at_pedestal_top": {
+   "name": "deuterium_density_at_pedestal_top",
+   "domain": "edge_plasma_physics",
+   "unit": "m^-3",
+   "definition": "Deuterium ion number density at the top of the H-mode edge pedestal is the local concentration of deuterium ions, summed over all charge states, at the transport-barrier shoulder.",
+   "refusal_probability": 0.9738019108464924,
+   "arms": {
+    "named": {
+     "candidate": "deuterium_ion_density_at_pedestal_top",
+     "description": "Local deuterium ion number density, summed over charge states, at the H-mode pedestal top.",
+     "reason": "Adds the ion class required by NR-1, distinguishing this density from neutral deuterium while preserving the pedestal-top evaluation locus.",
+     "cost_usd": 0.0011776,
+     "error": null
+    },
+    "bare": {
+     "candidate": "deuterium_ion_density_at_pedestal_top",
+     "description": "Local deuterium ion number density, summed over charge states, at the pedestal top.",
+     "reason": "Adds the ion class missing from the prior name, distinguishing this charge-state-summed density from neutral deuterium density while preserving its pedestal-top evaluation locus.",
+     "cost_usd": 0.0009061,
+     "error": null
+    }
+   }
+  },
+  "radial_neutral_state_energy_convection_velocity": {
+   "name": "radial_neutral_state_energy_convection_velocity",
+   "domain": "transport",
+   "unit": "m.s^-1",
+   "definition": "Radial convection velocity for the energy density of a neutral charge state, taken along the major-radius direction R in the right-handed cylindrical (R, \u03c6, Z) frame. It multiplies neutral energy density in the convective part of the radial energy flux.",
+   "refusal_probability": 0.8306070004193787,
+   "arms": {
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'radial_neutral_state_energy_velocity_due_to_convection'\")"
+    },
+    "named": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'radial_neutral_internal_state_energy_velocity_due_to_convection'\")"
+    }
+   }
+  },
+  "line_averaged_oxygen_density": {
+   "name": "line_averaged_oxygen_density",
+   "domain": "particle_measurement_diagnostics",
+   "unit": "m^-3",
+   "definition": "Number density of oxygen ions averaged along a specified plasma chord, summed over all positive charge states and excluding neutral oxygen atoms.",
+   "refusal_probability": 0.9454305718143584,
+   "arms": {
+    "named": {
+     "candidate": "line_averaged_oxygen_ion_density",
+     "description": "Line-averaged number density of oxygen ions, summed over positive charge states and excluding neutral atoms.",
+     "reason": "Adds the ion class required by NR-1 to distinguish oxygen ions from neutral oxygen, while retaining the line-averaging operator and the stated charge-state scope.",
+     "cost_usd": 0.001080475,
+     "error": null
+    },
+    "bare": {
+     "candidate": "line_averaged_oxygen_ion_number_density",
+     "description": "Line-averaged number density of oxygen ions, summed over positive charge states and excluding neutral atoms.",
+     "reason": "Adds the ion-class distinction missing from the prior name while retaining oxygen, number density, and the line-averaging operation.",
+     "cost_usd": 0.000949725,
+     "error": null
+    }
+   }
+  },
+  "per_toroidal_mode_thermal_ion_power_density": {
+   "name": "per_toroidal_mode_thermal_ion_power_density",
+   "domain": "auxiliary_heating",
+   "unit": "W.m^-3",
+   "definition": "Flux-surface-averaged volumetric rate of coherent-wave energy absorption by thermal ions of one species, summed over all charge states and resolved per toroidal mode number.",
+   "refusal_probability": 0.6161133184175271,
+   "arms": {
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "ValueError(\"ISN rejected operator chain per_toroidal_mode -> flux_surface_averaged: operator 'flux_surface_averaged' with precedence 30 cannot wrap 'per_toroidal_mode' with precedence 35. Reorder the outer-to-inner operators or correct their operands.\")"
+    },
+    "named": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "ValueError(\"ISN rejected operator chain per_toroidal_mode -> flux_surface_averaged: operator 'flux_surface_averaged' with precedence 30 cannot wrap 'per_toroidal_mode' with precedence 35. Reorder the outer-to-inner operators or correct their operands.\")"
+    }
+   }
+  },
+  "line_averaged_xenon_density": {
+   "name": "line_averaged_xenon_density",
+   "domain": "particle_measurement_diagnostics",
+   "unit": "m^-3",
+   "definition": "Number density of xenon ions averaged along a specified plasma chord, including all positive charge states and excluding neutral xenon atoms.",
+   "refusal_probability": 0.920935449445243,
+   "arms": {
+    "named": {
+     "candidate": "line_averaged_xenon_ion_density",
+     "description": "Line-averaged number density of xenon ions, including positive charge states and excluding neutral atoms.",
+     "reason": "Adds the ion charge class required by NR-1 while retaining the line-average operator to identify the chord-averaged quantity.",
+     "cost_usd": 0.001119975,
+     "error": null
+    },
+    "bare": {
+     "candidate": "line_averaged_xenon_ion_density",
+     "description": "Number density of xenon ions, summed over positive charge states and averaged along a plasma chord.",
+     "reason": "Adds the ion-class qualifier to distinguish the counted xenon ions from neutral xenon, while preserving the line average.",
+     "cost_usd": 0.00127035,
+     "error": null
+    }
+   }
+  },
+  "ratio_of_volume_averaged_carbon_density_to_volume_averaged_electron_density": {
+   "name": "ratio_of_volume_averaged_carbon_density_to_volume_averaged_electron_density",
+   "domain": "plasma_wall_interactions",
+   "unit": "1",
+   "definition": "Ratio of volume-averaged carbon-ion density, summed over positive charge states, to volume-averaged free-electron density in the confined plasma.",
+   "refusal_probability": 0.7138835474920538,
+   "arms": {
+    "named": {
+     "candidate": "ratio_of_volume_averaged_carbon_ion_density_to_volume_averaged_electron_density",
+     "description": "Ratio of volume-averaged carbon-ion density to volume-averaged free-electron density in the confined plasma.",
+     "reason": "Adds the ion-class qualifier to carbon as required by NR-1, while retaining the ratio of the two volume averages rather than naming an average of local ratios.",
+     "cost_usd": 0.00140885,
+     "error": null
+    },
+    "bare": {
+     "candidate": "ratio_of_volume_averaged_carbon_ion_density_to_volume_averaged_electron_density",
+     "description": "Ratio of volume-averaged carbon-ion density over positive charge states to volume-averaged free-electron density.",
+     "reason": "The prior name omitted the ion class. The registry has no free-electron token, so this is the closest grammatical form; the description preserves that distinction.",
+     "cost_usd": 0.00175085,
+     "error": null
+    }
+   }
+  },
+  "logarithm_of_density": {
+   "name": "logarithm_of_density",
+   "domain": "gyrokinetics",
+   "unit": "1",
+   "definition": "Logarithm of a selected plasma density, representing the natural-log transform of that density relative to a specified reference for the same density quantity. It is the base logarithmic density quantity from which coordinate derivatives may be formed.",
+   "refusal_probability": 0.29427240496570745,
+   "arms": {
+    "named": {
+     "candidate": "logarithm_of_plasma_density",
+     "description": "Natural logarithm of plasma density relative to a reference value for the same density.",
+     "reason": "Adds the registered plasma qualifier to make the density being transformed explicit, while retaining the logarithm operator and not implying a derivative.",
+     "cost_usd": 0.000782225,
+     "error": null
+    },
+    "bare": {
+     "candidate": "logarithm_of_normalized_plasma_density",
+     "description": "Natural logarithm of plasma density normalized to a reference value for the same density.",
+     "reason": "Makes the reference normalization explicit while retaining the logarithmic density itself, not a coordinate derivative.",
+     "cost_usd": 0.00213854,
+     "error": null
+    }
+   }
+  },
+  "ratio_of_volume_averaged_deuterium_tritium_density_to_volume_averaged_electron_density": {
+   "name": "ratio_of_volume_averaged_deuterium_tritium_density_to_volume_averaged_electron_density",
+   "domain": "plasma_state",
+   "unit": "1",
+   "definition": "Ratio of volume-averaged effective deuterium\u2013tritium fuel-ion number density, summed over ionic charge states, to volume-averaged free-electron number density.",
+   "refusal_probability": 0.3535916632744612,
+   "arms": {
+    "named": {
+     "candidate": "ratio_of_volume_averaged_effective_deuterium_tritium_ion_density_to_volume_averaged_electron_density",
+     "description": "Ratio of volume-averaged effective deuterium-tritium ion density summed over charge states to volume-averaged electron density.",
+     "reason": "Adds the ion charge class to the effective deuterium-tritium numerator as required by NR-1, while retaining the ratio of the two volume averages.",
+     "cost_usd": 0.00183935,
+     "error": null
+    },
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "ParseError(\"Two 'subject' tokens ('ion' and 'deuterium_tritium') cannot stack in a single name; the subject segment admits at most one species token. Atomic multi-word subjects (deuterium_tritium, runaway_electron, ...) are single tokens and unaffected.\")"
+    }
+   }
+  },
+  "toroidal_neutral_state_velocity_due_to_diamagnetic_drift": {
+   "name": "toroidal_neutral_state_velocity_due_to_diamagnetic_drift",
+   "domain": "edge_plasma_physics",
+   "unit": "m.s^-1",
+   "definition": "Signed toroidal projection of an effective pressure-gradient transport velocity for one neutral internal quantum state in the edge plasma, not an intrinsic magnetic drift.",
+   "refusal_probability": 0.8470261896236114,
+   "arms": {
+    "named": {
+     "candidate": "toroidal_neutral_internal_state_velocity_due_to_diamagnetic_drift",
+     "description": "Signed toroidal component of effective pressure-gradient transport velocity for a neutral internal state in the edge plasma.",
+     "reason": "Replaces the ambiguous neutral-state qualifier with the reviewer's specified neutral internal state while preserving the toroidal projection, velocity quantity, and diamagnetic-drift attribution.",
+     "cost_usd": 0.001336475,
+     "error": null
+    },
+    "bare": {
+     "candidate": "toroidal_neutral_state_velocity_due_to_diamagnetic_drift",
+     "description": "Signed toroidal component of the effective pressure-gradient velocity for a neutral internal state in the edge plasma.",
+     "reason": "Returning the current name unchanged: the review gives only a generic whole-rule-break flag and identifies no specific defect. The name preserves the toroidal projection and attributes the velocity to diamagnetic drift, consistent with the registered neutral_state token and the rule against treating diamagnetic as a projection axis.",
+     "cost_usd": 0.001137725,
+     "error": null
+    }
+   }
+  },
+  "electron_source_rate_due_to_surface_emission": {
+   "name": "electron_source_rate_due_to_surface_emission",
+   "domain": "plasma_wall_interactions",
+   "unit": "s^-1",
+   "definition": "Instantaneous electron-equivalent source rate supplied by surface emission of material from plasma-facing surfaces, weighted by the electron contribution of each emitted species after ionization.",
+   "refusal_probability": 0.34369809527918616,
+   "arms": {
+    "named": {
+     "candidate": "instantaneous_equivalent_electron_source_rate_due_to_surface_emission",
+     "description": "Instantaneous rate of electron-equivalent particles supplied to plasma by ionized surface-emitted material.",
+     "reason": "Adds the missing instantaneous and electron-equivalent distinctions while preserving the global source rate and its surface-emission cause.",
+     "cost_usd": 0.00066335,
+     "error": null
+    },
+    "bare": {
+     "candidate": "instantaneous_equivalent_electron_source_rate_due_to_surface_emission",
+     "description": "Instantaneous electron-equivalent rate at which ionized surface-emitted material supplies particles to the plasma.",
+     "reason": "Adds the registered equivalent_electron qualifier to distinguish this rate from a count of actual electrons, and preserves the instantaneous character and surface-emission cause.",
+     "cost_usd": 0.00069002,
+     "error": null
+    }
+   }
+  },
+  "co_passing_thermal_electron_torque_density_due_to_collisions": {
+   "name": "co_passing_thermal_electron_torque_density_due_to_collisions",
+   "domain": "transport",
+   "unit": "N.m^-2",
+   "definition": "Co-passing thermal electron torque density due to collisions is the local angular-momentum transfer rate per volume delivered to bulk thermal electrons through Coulomb collisions involving co-passing fast particles.",
+   "refusal_probability": 0.3305906379390701,
+   "arms": {
+    "named": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "ParseError(\"Two 'population' tokens ('fast' and 'thermal') cannot stack in a single name; the population segment admits at most one token.\")"
+    },
+    "bare": {
+     "candidate": "co_passing_thermal_electron_torque_density_due_to_collisions",
+     "description": "Angular-momentum transfer rate per volume delivered to bulk thermal electrons through collisions involving co-passing fast particles.",
+     "reason": "Returning the current name unchanged: the review gives no specific actionable correction, and the grammar cannot separately encode the co-passing fast-particle donor. A new label would either lose that distinction or misassign it to the receiving electrons; this needs grammar support.",
+     "cost_usd": 0.00260016,
+     "error": null
+    }
+   }
+  },
+  "runaway_electron_pitch_angle": {
+   "name": "runaway_electron_pitch_angle",
+   "domain": "runaway_electrons",
+   "unit": "1",
+   "definition": "Flux-surface-averaged mean pitch angle (v-parallel/|v|) of the runaway electron distribution",
+   "refusal_probability": 0.21504439977861245,
+   "arms": {
+    "bare": {
+     "candidate": "flux_surface_averaged_mean_pitch_angle",
+     "description": "Flux-surface-averaged mean pitch angle of runaway electrons, defined as parallel velocity divided by speed.",
+     "reason": "The whole-rule concern is addressed by making both the mean statistic and flux-surface averaging explicit while preserving the runaway-electron pitch-angle quantity.",
+     "cost_usd": 0.00055178,
+     "error": null
+    },
+    "named": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'runaway_electron_mean_pitch_angle'\")"
+    }
+   }
+  },
+  "deuterium_tritium_density": {
+   "name": "deuterium_tritium_density",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Number density of deuterium\u2013tritium fuel ions treated as one effective species, including all ionic charge states but excluding neutral atoms.",
+   "refusal_probability": 0.9426501904827592,
+   "arms": {
+    "named": {
+     "candidate": "deuterium_tritium_ion_density",
+     "description": "Number density of deuterium and tritium ions summed across charge states, excluding neutral atoms.",
+     "reason": "Adds the ion class required by NR-1 to distinguish this ion-only density from a density that includes neutral atoms, while preserving the combined deuterium\u2013tritium population.",
+     "cost_usd": 0.001120225,
+     "error": null
+    },
+    "bare": {
+     "candidate": "deuterium_tritium_ion_density",
+     "description": "Number density of deuterium-tritium ions summed over charge states, excluding neutral atoms.",
+     "reason": "Adds the ion-class qualifier so the name distinguishes this effective fuel-ion density from a density that includes neutral atoms, while retaining deuterium_tritium as one compound species.",
+     "cost_usd": 0.001095475,
+     "error": null
+    }
+   }
+  },
+  "spectral_half_width_of_spectrometer_channel": {
+   "name": "spectral_half_width_of_spectrometer_channel",
+   "domain": "spectroscopy",
+   "unit": "m",
+   "definition": "Full width at half maximum of the Lorentzian component of an X-ray crystal spectrometer channel's response to monochromatic emission.",
+   "refusal_probability": 0.7050468164847336,
+   "arms": {
+    "named": {
+     "candidate": "spectral_width_of_spectrometer_channel",
+     "description": "Full width at half maximum of the Lorentzian component of the channel response to monochromatic X-ray emission.",
+     "reason": "Replacing half_width with width addresses the full-versus-half-extent concern. The registry has no Lorentzian token, so this is the closest grammatical name and a vocabulary gap remains for that distinguishing component.",
+     "cost_usd": 0.001186475,
+     "error": null
+    },
+    "bare": {
+     "candidate": "spectral_width_of_spectrometer_channel",
+     "description": "Full width at half maximum of the Lorentzian component of the channel response to monochromatic emission.",
+     "reason": "Replaces half_width with width to name the full width. The registry has no Lorentzian qualifier, so this closest grammatical name cannot distinguish the Lorentzian component from the channel's effective spectral width; that distinction requires a vocabulary addition.",
+     "cost_usd": 0.0010151,
+     "error": null
+    }
+   }
+  },
+  "power_at_inside_flux_surface": {
+   "name": "power_at_inside_flux_surface",
+   "domain": "auxiliary_heating",
+   "unit": "W",
+   "definition": "Cumulative wave power absorbed by plasma particle populations within the plasma volume enclosed by a specified magnetic flux surface. It is the general quantity shared by electron, ion, and ion charge-state forms.",
+   "refusal_probability": 0.647601059672817,
+   "arms": {
+    "bare": {
+     "candidate": "cumulative_inside_flux_surface_wave_absorbed_power",
+     "description": "Cumulative wave power transferred directly to plasma particles inside an enclosing magnetic flux surface.",
+     "reason": "Adds the required cumulative-inside-flux-surface operator and identifies the power as wave energy absorbed by plasma particles.",
+     "cost_usd": 0.0007211,
+     "error": null
+    },
+    "named": {
+     "candidate": "cumulative_inside_flux_surface_absorbed_wave_power",
+     "description": "Cumulative wave power absorbed by all plasma particle populations inside the enclosing magnetic flux surface.",
+     "reason": "Adds the required cumulative_inside_flux_surface operator and identifies the power as absorbed; retains the general population-independent quantity.",
+     "cost_usd": 0.00162285,
+     "error": null
+    }
+   }
+  },
+  "fast_current_density": {
+   "name": "fast_current_density",
+   "domain": "fast_particles",
+   "unit": "A.m^-2",
+   "definition": "Fast-particle current density is the conventional electric-charge flux per unit area carried directly by fast particles, excluding thermal-particle and compensating return-current contributions.",
+   "refusal_probability": 0.799638733265994,
+   "arms": {
+    "named": {
+     "candidate": "fast_particle_current_density",
+     "description": "Vector conventional charge-current density carried by fast particles, excluding thermal and return-current contributions.",
+     "reason": "Adds the named particle population required by NR-1, so \u201cfast\u201d does not modify a bare quantity; it preserves the inclusive fast-particle contribution without narrowing it to ions.",
+     "cost_usd": 0.00140385,
+     "error": null
+    },
+    "bare": {
+     "candidate": "fast_current_density",
+     "description": "Conventional electric-charge flux per unit area carried directly by fast particles.",
+     "reason": "The review provides only a generic whole-rule flag and identifies no specific defect. Retaining fast_current_density is deliberate: it composes the registered fast population qualifier with current_density and preserves the unrestricted vector quantity; a more specific particle label is not registered.",
+     "cost_usd": 0.0014721,
+     "error": null
+    }
+   }
+  },
+  "deuterium_density_at_plasma_boundary": {
+   "name": "deuterium_density_at_plasma_boundary",
+   "domain": "edge_plasma_physics",
+   "unit": "m^-3",
+   "definition": "Number density of deuterium ions at the plasma boundary, evaluated locally on the last closed magnetic flux surface, summed over all ionic charge states, and excluding neutral deuterium.",
+   "refusal_probability": 0.9699148885247769,
+   "arms": {
+    "named": {
+     "candidate": "deuterium_ion_density_at_plasma_boundary",
+     "description": "Local number density of deuterium ions, summed over positive charge states, at the plasma boundary.",
+     "reason": "Adds the missing ion-class qualifier to distinguish deuterium ions from neutral deuterium while preserving the local boundary evaluation.",
+     "cost_usd": 0.00110085,
+     "error": null
+    },
+    "bare": {
+     "candidate": "deuterium_ion_density_at_plasma_boundary",
+     "description": "Local number density of deuterium ions, summed over positive charge states, at the plasma boundary.",
+     "reason": "Adds the ion class to distinguish deuterium ions from neutral deuterium while retaining the local boundary evaluation.",
+     "cost_usd": 0.000778475,
+     "error": null
+    }
+   }
+  },
+  "ratio_of_volume_averaged_argon_density_to_volume_averaged_electron_density": {
+   "name": "ratio_of_volume_averaged_argon_density_to_volume_averaged_electron_density",
+   "domain": "plasma_state",
+   "unit": "1",
+   "definition": "Ratio of volume-averaged argon-ion number density to volume-averaged free-electron number density, expressing charge-state-summed argon abundance in the confined plasma.",
+   "refusal_probability": 0.7386243368881097,
+   "arms": {
+    "named": {
+     "candidate": "ratio_of_volume_averaged_argon_ion_number_density_to_volume_averaged_electron_number_density",
+     "description": "Ratio of volume-averaged argon-ion number density to volume-averaged free-electron number density.",
+     "reason": "Adds the ion charge class and explicitly names number density, addressing NR-1 while preserving the ratio of the two volume averages.",
+     "cost_usd": 0.00161535,
+     "error": null
+    },
+    "bare": {
+     "candidate": "ratio_of_volume_averaged_argon_ion_number_density_to_volume_averaged_electron_number_density",
+     "description": "Ratio of volume-averaged argon-ion number density to volume-averaged free-electron number density.",
+     "reason": "The review flags a whole-rule break without a specific rationale. This makes the number-density quantity and ion population explicit while preserving the ratio of separate volume averages.",
+     "cost_usd": 0.001417225,
+     "error": null
+    }
+   }
+  },
+  "iron_density_at_limiter": {
+   "name": "iron_density_at_limiter",
+   "domain": "plasma_wall_interactions",
+   "unit": "m^-3",
+   "definition": "Iron ion number density in the boundary plasma immediately adjacent to a plasma-facing limiter surface, summed over all ionization stages and excluding neutral iron atoms.",
+   "refusal_probability": 0.9817739436890781,
+   "arms": {
+    "named": {
+     "candidate": "iron_ion_density_at_limiter",
+     "description": "Iron ion number density at the plasma side of the limiter, summed over charge states and excluding neutral iron.",
+     "reason": "Adds the ion class required by NR-1 to distinguish this density from neutral iron, while retaining the same density and limiter evaluation locus.",
+     "cost_usd": 0.0010441,
+     "error": null
+    },
+    "bare": {
+     "candidate": "iron_ion_density_at_limiter",
+     "description": "Local number density of iron ions at the plasma side of a limiter, summed over charge states.",
+     "reason": "Adds the ion class to distinguish iron ions from neutral iron while preserving the local density evaluated at the limiter.",
+     "cost_usd": 0.001098975,
+     "error": null
+    }
+   }
+  },
+  "ion_source_rate": {
+   "name": "ion_source_rate",
+   "domain": "transport",
+   "unit": "m^-3.s^-1",
+   "definition": "Ion particle source rate per unit volume on the generalized grid",
+   "refusal_probability": 0.2259377355622335,
+   "arms": {
+    "named": {
+     "candidate": "ion_particle_volumetric_source_rate",
+     "description": "Ion particle production rate per unit volume.",
+     "reason": "The current name omits the particle channel and volumetric meaning; these qualifiers make both explicit without treating the generalized grid as a physical locus.",
+     "cost_usd": 0.0012321,
+     "error": null
+    },
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'ion_source_particle_volumetric_rate'\")"
+    }
+   }
+  },
+  "half_width_at_emissivity_peak": {
+   "name": "half_width_at_emissivity_peak",
+   "domain": "radiation_measurement_diagnostics",
+   "unit": "1",
+   "definition": "Direction-resolved extent from an emissivity maximum to the corresponding half-maximum location, with components describing one-sided widths of the emitting region.",
+   "refusal_probability": 0.3133389169351226,
+   "arms": {
+    "named": {
+     "candidate": "half_width_of_emissivity_peak",
+     "description": "One-sided extent from an emissivity maximum to its half-maximum location.",
+     "reason": "Uses \u201cof\u201d because the half-width is an intrinsic shape extent of the emissivity peak, not a field evaluated at a position.",
+     "cost_usd": 0.000932225,
+     "error": null
+    },
+    "bare": {
+     "candidate": "half_width_of_emissivity_peak",
+     "description": "Vector of one-sided extents from the emissivity maximum to its half-maximum locations.",
+     "reason": "Uses \u201cof\u201d to identify the half-width as an intrinsic extent of the emissivity peak, rather than a field evaluated at that position.",
+     "cost_usd": 0.00078633,
+     "error": null
+    }
+   }
+  },
+  "volume_averaged_deuterium_tritium_density": {
+   "name": "volume_averaged_deuterium_tritium_density",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Number density of deuterium\u2013tritium fuel ions treated as one effective species, including all ionic charge states but no neutral atoms, averaged over the confined plasma volume inside the last closed flux surface.",
+   "refusal_probability": 0.7711671581466433,
+   "arms": {
+    "bare": {
+     "candidate": "volume_averaged_deuterium_tritium_ion_density",
+     "description": "Volume-averaged number density of deuterium-tritium fuel ions across all charge states, excluding neutrals.",
+     "reason": "Adds the ion class to identify the counted population while retaining the combined deuterium-tritium species and volume average.",
+     "cost_usd": 0.001085475,
+     "error": null
+    },
+    "named": {
+     "candidate": "volume_averaged_deuterium_tritium_ion_density",
+     "description": "Volume-averaged number density of deuterium-tritium ions inside the last closed flux surface, summed over charge states.",
+     "reason": "Adds the ion charge class required by NR-1 while retaining the combined deuterium-tritium population and volume averaging.",
+     "cost_usd": 0.00194585,
+     "error": null
+    }
+   }
+  },
+  "carbon_density_at_internal_transport_barrier": {
+   "name": "carbon_density_at_internal_transport_barrier",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Number density of carbon ions at the radial location of the internal transport barrier, where suppressed cross-field turbulent transport enables steep impurity density gradients to develop.",
+   "refusal_probability": 0.9106062795817966,
+   "arms": {
+    "bare": {
+     "candidate": "carbon_ion_density_at_internal_transport_barrier",
+     "description": "Total number density of carbon ions, summed over charge states, evaluated at the internal transport barrier.",
+     "reason": "Adds the ion-class qualifier missing from the generic carbon density name, while preserving the all-charge-state quantity and its evaluation at the internal transport barrier.",
+     "cost_usd": 0.000691975,
+     "error": null
+    },
+    "named": {
+     "candidate": "carbon_ion_density_at_internal_transport_barrier",
+     "description": "Number density of carbon ions, summed over charge states, evaluated at the internal transport barrier.",
+     "reason": "Adds the ion charge class required by NR-1 while preserving the carbon species and evaluation location.",
+     "cost_usd": 0.001015475,
+     "error": null
+    }
+   }
+  },
+  "flux_surface_averaged_toroidal_neon_velocity_at_plasma_boundary": {
+   "name": "flux_surface_averaged_toroidal_neon_velocity_at_plasma_boundary",
+   "domain": "edge_plasma_physics",
+   "unit": "m.s^-1",
+   "definition": "Toroidal bulk-flow velocity of neon ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "refusal_probability": 0.9302058783968622,
+   "arms": {
+    "bare": {
+     "candidate": "flux_surface_averaged_toroidal_neon_ion_velocity_at_plasma_boundary",
+     "description": "Toroidal bulk velocity of neon ions, averaged across charge states and over the plasma-boundary flux surface.",
+     "reason": "The name now specifies neon ions, distinguishing them from neutral neon while retaining the toroidal projection, flux-surface average, and plasma-boundary evaluation.",
+     "cost_usd": 0.000887225,
+     "error": null
+    },
+    "named": {
+     "candidate": "flux_surface_averaged_toroidal_neon_ion_velocity_at_plasma_boundary",
+     "description": "Density-weighted toroidal bulk velocity of neon ions in the right-handed (R, phi, Z) frame.",
+     "reason": "Adds the ion charge-class qualifier to distinguish neon ions from neutral neon, addressing NR-1. Retains the toroidal projection, flux-surface average, and plasma-boundary locus so the name continues to identify the same quantity.",
+     "cost_usd": 0.00310185,
+     "error": null
+    }
+   }
+  },
+  "radius_of_coil_conductor_element": {
+   "name": "radius_of_coil_conductor_element",
+   "domain": "magnetic_field_systems",
+   "unit": "m",
+   "definition": "Radius of curvature of an individual circular arc forming the cross-sectional contour of a poloidal-field coil conductor element.",
+   "refusal_probability": 0.5452679794043642,
+   "arms": {
+    "named": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "1 validation error for StandardName\n  Value error, cross-sectional identities require a section_plane; use 'poloidal_plane' for a tokamak poloidal cross section [type=value_error, input_value={'physical_base': 'cross_...coil_conductor_element'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/value_error"
+    },
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "1 validation error for StandardName\n  Value error, cross-sectional identities require a section_plane; use 'poloidal_plane' for a tokamak poloidal cross section [type=value_error, input_value={'physical_base': 'cross_...coil_conductor_element'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/value_error"
+    }
+   }
+  },
+  "radial_coordinate_of_geometric_axis": {
+   "name": "radial_coordinate_of_geometric_axis",
+   "domain": "equilibrium",
+   "unit": "m",
+   "definition": "Major-radius coordinate of the plasma boundary's geometric axis, equal to its perpendicular distance from the toroidal symmetry axis.",
+   "refusal_probability": 0.32029267778752,
+   "arms": {
+    "named": {
+     "candidate": "radial_coordinate_of_geometric_axis",
+     "description": "Nonnegative radial coordinate of the plasma boundary's geometric axis, measured from the toroidal symmetry axis.",
+     "reason": "The review provides only a generic probability-based whole-rule flag, with no specific defect to repair. I retain the canonical name rather than inventing a compound locus or changing the quantity.",
+     "cost_usd": 0.00117535,
+     "error": null
+    },
+    "bare": {
+     "candidate": "radial_coordinate_of_geometric_axis",
+     "description": "Major-radius coordinate of the plasma boundary's geometric axis.",
+     "reason": "The review flags only an aggregate whole-rule concern and identifies no specific defect. The current name faithfully identifies the radial coordinate of the geometric axis; changing the locus to plasma_boundary would instead name a boundary coordinate and lose the geometric-axis distinction, so I return it unchanged.",
+     "cost_usd": 0.00086288,
+     "error": null
+    }
+   }
+  },
+  "temperature_of_soft_xray_detector": {
+   "name": "temperature_of_soft_xray_detector",
+   "domain": "radiation_measurement_diagnostics",
+   "unit": "K",
+   "definition": "Thermodynamic temperature of the soft X-ray detector assembly, describing its physical thermal state for calibration and monitoring rather than a plasma temperature inferred from radiation.",
+   "refusal_probability": 0.5445899527033797,
+   "arms": {
+    "named": {
+     "candidate": "temperature_of_soft_xray_detector",
+     "description": "Thermodynamic temperature of the soft X-ray detector hardware.",
+     "reason": "Return the current name unchanged: the source explicitly identifies the detector\u2019s own hardware temperature, not a plasma observable attributed to a diagnostic, so NC-30 does not identify a defect in this case.",
+     "cost_usd": 0.0007811,
+     "error": null
+    },
+    "bare": {
+     "candidate": "temperature_of_soft_xray_detector",
+     "description": "Thermodynamic temperature of the soft X-ray detector hardware for calibration and condition monitoring.",
+     "reason": "Return the current name unchanged: the source explicitly describes the detector hardware's thermal state, not a plasma observable recorded by the diagnostic.",
+     "cost_usd": 0.000768225,
+     "error": null
+    }
+   }
+  },
+  "toroidal_xenon_velocity_at_internal_transport_barrier": {
+   "name": "toroidal_xenon_velocity_at_internal_transport_barrier",
+   "domain": "plasma_state",
+   "unit": "m.s^-1",
+   "definition": "Density-weighted toroidal flow velocity of xenon ions at the radial location assigned to the internal transport barrier, averaged over all xenon ionization states.",
+   "refusal_probability": 0.9642263372987321,
+   "arms": {
+    "named": {
+     "candidate": "toroidal_xenon_ion_velocity_at_internal_transport_barrier",
+     "description": "Density-weighted toroidal velocity of xenon ions averaged over ionization states.",
+     "reason": "Adds the ion charge class omitted by the draft, excluding neutral xenon while preserving the toroidal projection and internal-transport-barrier location.",
+     "cost_usd": 0.001280475,
+     "error": null
+    },
+    "bare": {
+     "candidate": "toroidal_xenon_ion_velocity_at_internal_transport_barrier",
+     "description": "Density-weighted toroidal velocity of xenon ions, averaged across ionization states at the internal transport barrier.",
+     "reason": "Adds the omitted ion-class qualifier to distinguish xenon ions from neutral xenon, while preserving the toroidal projection and evaluation locus.",
+     "cost_usd": 0.001375975,
+     "error": null
+    }
+   }
+  },
+  "poloidal_electron_convection_velocity": {
+   "name": "poloidal_electron_convection_velocity",
+   "domain": "transport",
+   "unit": "m.s^-1",
+   "definition": "Poloidal component of the effective electron particle convection velocity, the advective coefficient multiplying electron density in a poloidal particle-transport flux law.",
+   "refusal_probability": 0.8771952678309095,
+   "arms": {
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'poloidal_electron_particle_velocity_due_to_convection'\")"
+    },
+    "named": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'poloidal_electron_particle_convection_velocity'\")"
+    }
+   }
+  },
+  "line_averaged_carbon_density": {
+   "name": "line_averaged_carbon_density",
+   "domain": "particle_measurement_diagnostics",
+   "unit": "m^-3",
+   "definition": "Number density of carbon ions averaged along a specified plasma chord, summed over C1+ through C6+ and excluding neutral carbon atoms.",
+   "refusal_probability": 0.9488439654926416,
+   "arms": {
+    "bare": {
+     "candidate": "line_averaged_carbon_ion_density",
+     "description": "Line-averaged number density of carbon ions, summed over charge states and excluding neutral atoms.",
+     "reason": "Adds the ion class omitted by the previous name, distinguishing this density from neutral carbon density while retaining the line average.",
+     "cost_usd": 0.000744975,
+     "error": null
+    },
+    "named": {
+     "candidate": "line_averaged_carbon_ion_density",
+     "description": "Chord-averaged number density of carbon ions across charge states C1+ through C6+, excluding neutral atoms.",
+     "reason": "Adds the ion charge class required by NR-1. Retains the line-average operator to identify the chord-averaged quantity and distinguish it from volume-averaged carbon density.",
+     "cost_usd": 0.0015161,
+     "error": null
+    }
+   }
+  },
+  "volume_averaged_carbon_density": {
+   "name": "volume_averaged_carbon_density",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Number density of carbon ions summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral carbon atoms.",
+   "refusal_probability": 0.9112281659942129,
+   "arms": {
+    "named": {
+     "candidate": "volume_averaged_carbon_ion_density",
+     "description": "Volume-averaged number density of carbon ions across positive charge states inside the last closed flux surface, excluding neutral carbon.",
+     "reason": "Adds the ion charge class required by NR-1, distinguishing the counted carbon ions from neutral atoms while retaining the volume average.",
+     "cost_usd": 0.0012336,
+     "error": null
+    },
+    "bare": {
+     "candidate": "volume_averaged_carbon_ion_number_density",
+     "description": "Volume-averaged number density of all carbon ions inside the last closed flux surface, excluding neutral atoms.",
+     "reason": "Adds the missing number-density and ion-class distinctions while preserving the carbon-only volume average.",
+     "cost_usd": 0.001638975,
+     "error": null
+    }
+   }
+  },
+  "argon_density_at_plasma_boundary": {
+   "name": "argon_density_at_plasma_boundary",
+   "domain": "general",
+   "unit": "m^-3",
+   "definition": "Charge-state-summed number density of argon ions, excluding neutral argon, evaluated locally on the magnetic separatrix.",
+   "refusal_probability": 0.978370262301219,
+   "arms": {
+    "bare": {
+     "candidate": "argon_ion_density_at_separatrix",
+     "description": "Charge-state-summed number density of argon ions, excluding neutral argon, evaluated at the separatrix.",
+     "reason": "Names the counted population as argon ions, distinguishing them from neutral argon, and uses the source's exact separatrix evaluation locus instead of the broader plasma boundary.",
+     "cost_usd": 0.000811225,
+     "error": null
+    },
+    "named": {
+     "candidate": "argon_ion_number_density_at_separatrix",
+     "description": "Charge-state-summed number density of argon ions, excluding neutrals, evaluated at the magnetic separatrix.",
+     "reason": "Adds the ion class to distinguish the quantity from neutral argon and replaces the broader plasma-boundary locus with the specified separatrix.",
+     "cost_usd": 0.001438975,
+     "error": null
+    }
+   }
+  },
+  "line_averaged_argon_density": {
+   "name": "line_averaged_argon_density",
+   "domain": "particle_measurement_diagnostics",
+   "unit": "m^-3",
+   "definition": "Number density of argon ions averaged along a specified plasma chord, including all positive charge states and excluding neutral argon atoms.",
+   "refusal_probability": 0.9275778199364048,
+   "arms": {
+    "named": {
+     "candidate": "line_averaged_argon_ion_number_density",
+     "description": "Chord-averaged number density of argon ions across all positive charge states, excluding neutral argon.",
+     "reason": "Adds the ion class and explicit number-density head to address NR-1. Retains line averaging because the chord aggregation distinguishes this quantity from volume-averaged argon density.",
+     "cost_usd": 0.001475475,
+     "error": null
+    },
+    "bare": {
+     "candidate": "line_averaged_argon_ion_number_density",
+     "description": "Number density of argon ions averaged along a plasma chord, summed over positive charge states.",
+     "reason": "The source specifies ions, not neutral argon, and a number density. This makes both distinctions explicit while retaining the line-averaging operation.",
+     "cost_usd": 0.00110735,
+     "error": null
+    }
+   }
+  },
+  "flux_at_wall_due_to_recombination": {
+   "name": "flux_at_wall_due_to_recombination",
+   "domain": "plasma_wall_interactions",
+   "unit": "W.m^-2",
+   "definition": "Outgoing transport per unit wall area and time attributable to recombination of incident plasma ions at a plasma-facing surface, summed over incident-ion species and charge states, recombination channels, and emitted product species and states. More specific flux forms identify the transported physical quantity and any resolved population.",
+   "refusal_probability": 0.584361050860083,
+   "arms": {
+    "named": {
+     "candidate": "total_flux_at_wall_due_to_recombination",
+     "description": "Inclusive outgoing flux per unit plasma-facing wall area caused by recombination at the surface.",
+     "reason": "Adds the registered total qualifier to capture the explicitly inclusive aggregation. The source does not identify a more specific transported quantity, so naming one would change the quantity; the grammar has no carrier-agnostic flux qualifier.",
+     "cost_usd": 0.0019831,
+     "error": null
+    },
+    "bare": {
+     "candidate": "total_flux_at_wall_due_to_recombination",
+     "description": "Total outgoing transport per unit plasma-facing wall area attributable to surface recombination.",
+     "reason": "The reviewer flagged a whole-rule concern without identifying a specific defect. Adding the registered total qualifier makes the source\u2019s inclusive aggregation explicit while retaining the generic flux meaning; naming it as energy flux would instead select the distinct, more specific energy-resolved quantity.",
+     "cost_usd": 0.0022741,
+     "error": null
+    }
+   }
+  },
+  "flux_surface_averaged_toroidal_carbon_velocity_at_plasma_boundary": {
+   "name": "flux_surface_averaged_toroidal_carbon_velocity_at_plasma_boundary",
+   "domain": "edge_plasma_physics",
+   "unit": "m.s^-1",
+   "definition": "Toroidal bulk-flow velocity of carbon ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "refusal_probability": 0.8895480562128772,
+   "arms": {
+    "named": {
+     "candidate": "flux_surface_averaged_toroidal_carbon_ion_velocity_at_plasma_boundary",
+     "description": "Toroidal carbon-ion bulk velocity, density-weighted across charge states and flux-surface averaged at the plasma boundary.",
+     "reason": "Adds the missing ion-class qualifier required to distinguish carbon ions from neutral carbon while preserving the toroidal projection, flux-surface average, and plasma-boundary locus.",
+     "cost_usd": 0.00148485,
+     "error": null
+    },
+    "bare": {
+     "candidate": "flux_surface_averaged_toroidal_bulk_carbon_ion_velocity_at_plasma_boundary",
+     "description": "Flux-surface-averaged toroidal bulk velocity of carbon ions, density-weighted across charge states at the plasma boundary.",
+     "reason": "The current name does not distinguish carbon ions from neutral carbon or identify the bulk-flow quantity. This adds both distinctions while preserving the toroidal projection, averaging operation, and locus.",
+     "cost_usd": 0.001486725,
+     "error": null
+    }
+   }
+  },
+  "linear_electron_decay_time_at_magnetic_axis_due_to_disruption": {
+   "name": "linear_electron_decay_time_at_magnetic_axis_due_to_disruption",
+   "domain": "general",
+   "unit": "s",
+   "definition": "Linear 20\u201380% decay time of electron temperature at the magnetic axis during disruption",
+   "refusal_probability": 0.28520336557552056,
+   "arms": {
+    "bare": {
+     "candidate": "linear_electron_decay_time_at_magnetic_axis_due_to_disruption",
+     "description": "Linear 20\u201380% decay time of electron temperature at the magnetic axis during disruption.",
+     "reason": "The reviewer concern is valid: the name does not specify that temperature is what decays. The registered grammar has no way to express that relationship while retaining decay_time as the quantity, so any distinct alternative would either misstate the quantity or use an unsupported token. These segments therefore compose to the closest grammatical name, which is unchanged; a faithful successor requires a grammar vocabulary extension.",
+     "cost_usd": 0.002380975,
+     "error": null
+    },
+    "named": {
+     "candidate": "linear_electron_decay_time_at_magnetic_axis_due_to_disruption",
+     "description": "Linear 20\u201380% decay time of electron temperature at the magnetic axis during disruption.",
+     "reason": "NR-1 correctly identifies that the name does not say the decaying quantity is electron temperature. The registered grammar has no segment or operator that connects the decay_time base to electron_temperature. This is the closest grammar-valid decomposition, but it composes to the existing name; a distinct, source-faithful successor requires a grammar extension for that relationship.",
+     "cost_usd": 0.003009975,
+     "error": null
+    }
+   }
+  },
+  "volume_averaged_deuterium_density": {
+   "name": "volume_averaged_deuterium_density",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Number density of deuterium ions summed over positive charge states and averaged over the confined plasma volume inside the last closed flux surface, excluding neutral deuterium.",
+   "refusal_probability": 0.876494815618006,
+   "arms": {
+    "bare": {
+     "candidate": "volume_averaged_deuterium_ion_density",
+     "description": "Deuterium-ion number density averaged over the volume enclosed by the last closed flux surface.",
+     "reason": "Adds the ion class to distinguish the counted deuterium ions from neutral deuterium, while preserving the volume average.",
+     "cost_usd": 0.00120935,
+     "error": null
+    },
+    "named": {
+     "candidate": "volume_averaged_deuterium_ion_density",
+     "description": "Volume-averaged number density of deuterium ions summed over positive charge states, excluding neutral deuterium.",
+     "reason": "Adds the ion class required by NR-1. Retains volume_averaged to distinguish this mean from the local deuterium-ion density it is related to.",
+     "cost_usd": 0.002210725,
+     "error": null
+    }
+   }
+  },
+  "carbon_density_at_magnetic_axis": {
+   "name": "carbon_density_at_magnetic_axis",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Particle number density of the carbon-ion population evaluated at the magnetic axis is the local carbon-ion count per physical volume, summed over all carbon ion charge states.",
+   "refusal_probability": 0.9860367678597156,
+   "arms": {
+    "named": {
+     "candidate": "carbon_ion_density_at_magnetic_axis",
+     "description": "Local number density of carbon ions at the magnetic axis, summed over all carbon ion charge states.",
+     "reason": "Adds the ion charge class required by NR-1 while preserving the carbon population and magnetic-axis evaluation locus.",
+     "cost_usd": 0.0009566,
+     "error": null
+    },
+    "bare": {
+     "candidate": "carbon_ion_density_at_magnetic_axis",
+     "description": "Local number density of carbon ions, summed over charge states, at the magnetic axis.",
+     "reason": "Adds the ion class required to distinguish carbon ions from neutral carbon while preserving the density and magnetic-axis evaluation locus.",
+     "cost_usd": 0.000940975,
+     "error": null
+    }
+   }
+  },
+  "iron_density_at_internal_transport_barrier": {
+   "name": "iron_density_at_internal_transport_barrier",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Particle number density of iron ions evaluated on the flux surface assigned to an internal transport barrier, summed over all iron ion charge states and excluding neutral iron.",
+   "refusal_probability": 0.9808358679146145,
+   "arms": {
+    "bare": {
+     "candidate": "iron_ion_density_at_internal_transport_barrier",
+     "description": "Number density of iron ions at the internal transport barrier, summed over charge states and excluding neutral iron.",
+     "reason": "Adds the ion class omitted by iron_density, distinguishing the counted iron ions from neutral iron while preserving the evaluation locus.",
+     "cost_usd": 0.000883725,
+     "error": null
+    },
+    "named": {
+     "candidate": "iron_ion_number_density_at_internal_transport_barrier",
+     "description": "Iron-ion number density on the internal transport barrier flux surface, summed over charge states; neutrals are excluded.",
+     "reason": "Adds the number-density base and ion-class qualifier to distinguish iron ions from neutral iron and generic iron density. Retains the specified evaluation locus to preserve source identity.",
+     "cost_usd": 0.0013116,
+     "error": null
+    }
+   }
+  },
+  "xenon_density_at_magnetic_axis": {
+   "name": "xenon_density_at_magnetic_axis",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Particle number density of the xenon ion population evaluated at the magnetic axis is the local xenon-ion count per physical volume at that location, summed over all xenon ionization states.",
+   "refusal_probability": 0.983069641597938,
+   "arms": {
+    "named": {
+     "candidate": "xenon_ion_density_at_magnetic_axis",
+     "description": "Local xenon-ion number density at the magnetic axis, summed over all xenon ionization states.",
+     "reason": "Adds the ion class required by NR-1, distinguishing xenon ions from neutral xenon while preserving the magnetic-axis locus and charge-state-summed population.",
+     "cost_usd": 0.00092135,
+     "error": null
+    },
+    "bare": {
+     "candidate": "xenon_ion_density_at_magnetic_axis",
+     "description": "Number density of xenon ions, summed over ionization states, at the magnetic axis.",
+     "reason": "Adds the ion-class qualifier required to distinguish xenon ions from neutral xenon while preserving the density and magnetic-axis locus.",
+     "cost_usd": 0.0010306,
+     "error": null
+    }
+   }
+  },
+  "silane_prefill_count": {
+   "name": "silane_prefill_count",
+   "domain": "fueling",
+   "unit": "1",
+   "definition": "Accumulated equivalent-electron count of silane (SiH4) gas injected during the prefill phase before plasma breakdown, where each SiH4 molecule contributes 18 equivalent electrons.",
+   "refusal_probability": 0.5458524565563797,
+   "arms": {
+    "named": {
+     "candidate": "accumulated_equivalent_electron_prefill_count",
+     "description": "Accumulated equivalent-electron count of silane injected during vessel prefill before plasma breakdown.",
+     "reason": "Adds the equivalent-electron convention omitted by the draft and retains the prefill distinction, separating this tally from the post-breakdown silane count.",
+     "cost_usd": 0.0013701,
+     "error": null
+    },
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'silane_equivalent_electron_prefill_count_due_to_gas_injection'\")"
+    }
+   }
+  },
+  "total_gas_source_rate_at_midplane_due_to_gas_injection": {
+   "name": "total_gas_source_rate_at_midplane_due_to_gas_injection",
+   "domain": "plant_systems",
+   "unit": "s^-1",
+   "definition": "Gas source rate at midplane due to gas injection is the non-negative total unweighted rate at which neutral gas particles are injected by gas valves assigned to the vessel equatorial midplane. It is not an electron-equivalent or charge-weighted rate.",
+   "refusal_probability": 0.38388848607089765,
+   "arms": {
+    "bare": {
+     "candidate": "total_neutral_particle_source_rate_at_midplane_due_to_gas_injection",
+     "description": "Total unweighted rate of neutral gas particles injected by valves assigned to the vessel midplane.",
+     "reason": "The current name does not identify what the rate counts. This names the total neutral-particle rate while preserving its midplane association and gas-injection cause.",
+     "cost_usd": 0.0014996,
+     "error": null
+    },
+    "named": {
+     "candidate": "total_neutral_particle_source_rate_at_midplane_due_to_gas_injection",
+     "description": "Total unweighted rate of neutral particles injected by gas-injection valves assigned to the vessel equatorial midplane.",
+     "reason": "Adds the neutral-particle identity missing under NR-1 while retaining the total, midplane valve group, and gas-injection mechanism; the midplane assignment selects the contributing valves, not merely an evaluation context.",
+     "cost_usd": 0.002042725,
+     "error": null
+    }
+   }
+  },
+  "helium_3_density_at_magnetic_axis": {
+   "name": "helium_3_density_at_magnetic_axis",
+   "domain": "plasma_state",
+   "unit": "m^-3",
+   "definition": "Particle number density of the helium-3 ion population evaluated at the magnetic axis is the local helium-3 ion count per physical volume at that location. It is summed over all helium-3 ionic charge states.",
+   "refusal_probability": 0.9616310436048893,
+   "arms": {
+    "named": {
+     "candidate": "helium_3_ion_density_at_magnetic_axis",
+     "description": "Local number density of helium-3 ions at the magnetic axis, summed over all ionic charge states.",
+     "reason": "Adds the ion class required by NR-1 while retaining the magnetic-axis locus to distinguish this quantity from the unlocalized helium-3 density.",
+     "cost_usd": 0.00108835,
+     "error": null
+    },
+    "bare": {
+     "candidate": "helium_3_ion_density_at_magnetic_axis",
+     "description": "Helium-3 ion number density at the magnetic axis, summed over ionic charge states.",
+     "reason": "Adds the missing ion-population class required to distinguish helium-3 ions from neutral helium-3, while preserving the magnetic-axis locus and charge-state-summed quantity.",
+     "cost_usd": 0.000726725,
+     "error": null
+    }
+   }
+  },
+  "flux_surface_averaged_argon_density_at_plasma_boundary": {
+   "name": "flux_surface_averaged_argon_density_at_plasma_boundary",
+   "domain": "edge_plasma_physics",
+   "unit": "m^-3",
+   "definition": "Number density of argon ions averaged over the plasma boundary, summed over all argon ion charge states and excluding neutral argon.",
+   "refusal_probability": 0.9336671017266635,
+   "arms": {
+    "named": {
+     "candidate": "argon_ion_density_at_plasma_boundary",
+     "description": "Flux-surface-averaged number density of argon ions, summed over charge states and excluding neutrals.",
+     "reason": "Adds the ion class to distinguish the counted population from neutral argon. Leaves the averaging method to the description, addressing NR-2.",
+     "cost_usd": 0.001239725,
+     "error": null
+    },
+    "bare": {
+     "candidate": "flux_surface_averaged_argon_ion_density_at_plasma_boundary",
+     "description": "Flux-surface-averaged number density of argon ions, summed over charge states, at the plasma boundary.",
+     "reason": "Adds the ion-class distinction missing from the prior name, identifying argon ions while excluding neutral argon and retaining the flux-surface average at the plasma boundary.",
+     "cost_usd": 0.00105585,
+     "error": null
+    }
+   }
+  },
+  "helium_4_density_at_pedestal_top": {
+   "name": "helium_4_density_at_pedestal_top",
+   "domain": "edge_plasma_physics",
+   "unit": "m^-3",
+   "definition": "Helium-4 ion number density at the top of the H-mode edge pedestal is the local concentration of helium-4 ions summed over all ionization states.",
+   "refusal_probability": 0.9598260555964009,
+   "arms": {
+    "named": {
+     "candidate": "helium_4_ion_density_at_pedestal_top",
+     "description": "Local number density of helium-4 ions, summed over ionization states, at the pedestal top.",
+     "reason": "Adds the ion-class qualifier required by NR-1, distinguishing helium-4 ion density from a density that includes neutral helium-4.",
+     "cost_usd": 0.000985975,
+     "error": null
+    },
+    "bare": {
+     "candidate": "helium_4_ion_number_density_at_pedestal_top",
+     "description": "Local number density of helium-4 ions, summed over ionization states, at the pedestal top.",
+     "reason": "Makes the ion class explicit, distinguishing this charge-state-summed ion density from a density that includes neutral helium-4, while preserving the isotope and evaluation locus.",
+     "cost_usd": 0.0009656,
+     "error": null
+    }
+   }
+  },
+  "neutral_internal_state_convection_velocity": {
+   "name": "neutral_internal_state_convection_velocity",
+   "domain": "transport",
+   "unit": "m.s^-1",
+   "definition": "Neutral-internal-state convection velocity is the effective vector velocity that parameterizes nondiffusive advection of the number density of a specified neutral internal state. Its resolved components multiply that state density in the corresponding particle flux.",
+   "refusal_probability": 0.8509668825826461,
+   "arms": {
+    "named": {
+     "candidate": "neutral_internal_state_particle_velocity_due_to_convection",
+     "description": "Vector transport coefficient for nondiffusive advection of particles in a specified neutral internal state.",
+     "reason": "Adds the transported quantity, particles, to address NR-1 while retaining the neutral internal-state scope; it decomposes convection as the process acting on velocity.",
+     "cost_usd": 0.00154035,
+     "error": null
+    },
+    "bare": {
+     "candidate": "neutral_state_particle_velocity_due_to_convection",
+     "description": "Velocity coefficient for nondiffusive particle transport of a specified neutral internal state.",
+     "reason": "Decomposes the compound convection-velocity label into the registered velocity base and convection process, while retaining the neutral-state scope and particle transport.",
+     "cost_usd": 0.00137785,
+     "error": null
+    }
+   }
+  },
+  "temperature_of_sensor": {
+   "name": "temperature_of_sensor",
+   "domain": "mechanical_measurement_diagnostics",
+   "unit": "K",
+   "definition": "Thermodynamic temperature associated with a selected thermocouple sensor attached to a tokamak structural component.",
+   "refusal_probability": 0.2778907433984829,
+   "arms": {
+    "named": {
+     "candidate": "temperature_at_sensor_attachment_point",
+     "description": "Thermodynamic temperature of the attached structural component at the thermocouple junction.",
+     "reason": "Locates the temperature at the sensor attachment point instead of assigning the physical observable to the diagnostic sensor.",
+     "cost_usd": 0.0008501,
+     "error": null
+    },
+    "bare": {
+     "candidate": "temperature_at_sensor_attachment_point",
+     "description": "Thermodynamic temperature of the structural component at the thermocouple attachment point.",
+     "reason": "Uses the registered attachment-point locus so the name identifies the measured temperature at its location without implying that the diagnostic sensor owns the physical observable.",
+     "cost_usd": 0.000751475,
+     "error": null
+    }
+   }
+  },
+  "tritium_breeding_ratio": {
+   "name": "tritium_breeding_ratio",
+   "domain": "structural_components",
+   "unit": "1",
+   "definition": "Tritium breeding ratio is the blanket-level ratio of tritium atoms produced in breeder-blanket breeding regions to the incident fusion-neutron count over the same normalization interval. Compatible module contributions share this denominator and add to the blanket value.",
+   "refusal_probability": 0.1211870924766686,
+   "arms": {
+    "named": {
+     "candidate": "tritium_breeding_ratio_of_breeder_blanket",
+     "description": "Ratio of tritium atoms produced in the breeder blanket to incident fusion neutrons over one normalization interval.",
+     "reason": "Adds the blanket owner specified by the source, distinguishing this blanket-level ratio from module contributions.",
+     "cost_usd": 0.000764475,
+     "error": null
+    },
+    "bare": {
+     "candidate": "tritium_breeding_ratio",
+     "description": "Ratio of tritium atoms bred in the blanket to incident fusion neutrons over the same normalization interval.",
+     "reason": "The whole-rule check reports no concrete naming defect, and tritium_breeding_ratio is a registered atomic base that matches the specified blanket-level quantity. I leave the name unchanged rather than rotate to a synonym.",
+     "cost_usd": 0.00047853,
+     "error": null
+    }
+   }
+  },
+  "flux_surface_averaged_toroidal_hydrogen_velocity_at_plasma_boundary": {
+   "name": "flux_surface_averaged_toroidal_hydrogen_velocity_at_plasma_boundary",
+   "domain": "edge_plasma_physics",
+   "unit": "m.s^-1",
+   "definition": "Toroidal bulk-flow velocity of hydrogen ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "refusal_probability": 0.8694007708567099,
+   "arms": {
+    "bare": {
+     "candidate": "flux_surface_averaged_toroidal_hydrogen_ion_velocity_at_plasma_boundary",
+     "description": "Toroidal hydrogen-ion bulk-flow velocity, density-weighted over ionic charge states and averaged on the plasma boundary flux surface.",
+     "reason": "The source specifies hydrogen ions, but the prior name says only hydrogen; adding the ion class removes ambiguity while preserving the projection, averaging, and locus.",
+     "cost_usd": 0.001167475,
+     "error": null
+    },
+    "named": {
+     "candidate": "toroidal_bulk_hydrogen_ion_velocity",
+     "description": "Hydrogen-ion bulk velocity, density-weighted across charge states and flux-surface averaged at plasma boundary.",
+     "reason": "Adds the ion charge class required by NR-1. Omits the averaging operator and boundary locus from the identity because NR-2 treats these as evaluation context, retained in the description.",
+     "cost_usd": 0.0020081,
+     "error": null
+    }
+   }
+  },
+  "neutron_emissivity": {
+   "name": "neutron_emissivity",
+   "domain": "neutronics",
+   "unit": "m^-2.s^-1",
+   "definition": "Neutron emissivity is the local neutron production rate per unit volume, distinguished from emission accumulated along a path or over a source volume.",
+   "refusal_probability": 0.727963928692775,
+   "arms": {
+    "bare": {
+     "candidate": "neutron_emissivity",
+     "description": "Local neutron production rate per unit volume, without energy weighting.",
+     "reason": "The name already identifies the local neutron emissivity unambiguously. The supplied unit matches the line-integrated child, but changing the label to that quantity would alter the source meaning rather than repair the name.",
+     "cost_usd": 0.0006982,
+     "error": null
+    },
+    "named": {
+     "candidate": "neutron_emissivity",
+     "description": "Local neutron production rate per unit volume, counting particles rather than emitted energy.",
+     "reason": "The flagged whole-rule concern identifies no defect in the name: neutron_emissivity names the local particle-production quantity and distinguishes it from energy-weighted radiation. The stated unit matches the line-integrated child, not this local quantity; changing the label would not resolve that source-assignment inconsistency.",
+     "cost_usd": 0.00096935,
+     "error": null
+    }
+   }
+  },
+  "trapped_thermal_ion_power_density_due_to_collisions": {
+   "name": "trapped_thermal_ion_power_density_due_to_collisions",
+   "domain": "transport",
+   "unit": "W.m^-3",
+   "definition": "Signed Coulomb-collisional energy transfer per unit volume from trapped nonthermal particles to a thermal ion species, summed over all ionic charge states, in local or flux-surface-averaged form.",
+   "refusal_probability": 0.4202152394396686,
+   "arms": {
+    "bare": {
+     "candidate": "trapped_thermal_ion_power_density_due_to_collisions",
+     "description": "Signed collisional power density transferred from trapped nonthermal particles to thermal ions.",
+     "reason": "Returning the current name unchanged: the review gives only a generic whole-rule flag and identifies no specific repair. The name preserves the trapped-donor and thermal-ion distinctions; rearranging or dropping either would risk changing the quantity.",
+     "cost_usd": 0.002313975,
+     "error": null
+    },
+    "named": {
+     "candidate": "trapped_thermal_ion_power_density_due_to_collisions",
+     "description": "Signed Coulomb-collisional power density received by thermal ions from trapped particles.",
+     "reason": "NR-6 identifies a real donor-role defect, but the grammar has no donor operand. No distinct free canonical name can preserve the trapped-donor distinction; this is the closest grammatical form and requires grammar work, not a semantic rewrite.",
+     "cost_usd": 0.00325685,
+     "error": null
+    }
+   }
+  },
+  "bremsstrahlung_intensity": {
+   "name": "bremsstrahlung_intensity",
+   "domain": "radiation_measurement_diagnostics",
+   "unit": "s^-1",
+   "definition": "Intensity of visible bremsstrahlung is the photoelectron detection rate from continuum emission in one observation channel, corrected for electronic gain and relative channel calibration.",
+   "refusal_probability": 0.3208871772648984,
+   "arms": {
+    "named": {
+     "candidate": "time_derivative_of_bremsstrahlung_count",
+     "description": "Corrected photoelectron count rate from visible continuum bremsstrahlung in one observation channel.",
+     "reason": "Replaces the ambiguous intensity label with a time derivative of count, matching the s^-1 unit and the defined detection-rate quantity. The registry has no photoelectron token, so the description preserves that distinction explicitly.",
+     "cost_usd": 0.0015286,
+     "error": null
+    },
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'electron_bremsstrahlung_count'\")"
+    }
+   }
+  },
+  "counter_passing_fast_current_density": {
+   "name": "counter_passing_fast_current_density",
+   "domain": "fast_particles",
+   "unit": "A.m^-2",
+   "definition": "Electric current density contributed by counter-passing fast particles on guiding-center orbits, excluding thermal and compensating return-current contributions.",
+   "refusal_probability": 0.752196958656862,
+   "arms": {
+    "named": {
+     "candidate": "counter_passing_fast_particle_current_density",
+     "description": "Counter-passing fast-particle current density on guiding-center orbits, excluding thermal and return current.",
+     "reason": "Adds particle to name the population qualified by fast, addressing NR-1 while preserving the counter-passing orbit class and current-density quantity.",
+     "cost_usd": 0.001627225,
+     "error": null
+    },
+    "bare": {
+     "candidate": "counter_passing_fast_particle_current_density",
+     "description": "Current density carried by fast particles on counter-passing guiding-center orbits.",
+     "reason": "The prior name lets \u201cfast\u201d modify current density. This makes the particle population explicit while preserving its fast and counter-passing classifications.",
+     "cost_usd": 0.0016416,
+     "error": null
+    }
+   }
+  },
+  "hydrogen_density_at_plasma_boundary": {
+   "name": "hydrogen_density_at_plasma_boundary",
+   "domain": "edge_plasma_physics",
+   "unit": "m^-3",
+   "definition": "Number density of hydrogen ions at the plasma boundary, evaluated locally on the last closed magnetic flux surface and summed over all hydrogen ion charge states.",
+   "refusal_probability": 0.9538606326487256,
+   "arms": {
+    "bare": {
+     "candidate": "hydrogen_ion_number_density_at_plasma_boundary",
+     "description": "Local number density of hydrogen ions, summed over ion charge states, at the plasma boundary.",
+     "reason": "Adds the ion class omitted by the prior name, distinguishing hydrogen ions from neutral hydrogen, and uses the explicit number-density base.",
+     "cost_usd": 0.000853975,
+     "error": null
+    },
+    "named": {
+     "candidate": "hydrogen_ion_number_density_at_plasma_boundary",
+     "description": "Local number density of hydrogen ions, summed over all charge states, at the plasma boundary.",
+     "reason": "Adds the missing ion charge class to distinguish hydrogen ions from neutral hydrogen, and names number density explicitly to address NR-1 and NR-5.",
+     "cost_usd": 0.001780225,
+     "error": null
+    }
+   }
+  },
+  "carbon_density": {
+   "name": "carbon_density",
+   "domain": "edge_plasma_physics",
+   "unit": "m^-3",
+   "definition": "Number density of carbon ions across all positive charge states, with each ion counted once and neutral carbon atoms excluded.",
+   "refusal_probability": 0.9791090260106914,
+   "arms": {
+    "named": {
+     "candidate": "carbon_ion_density",
+     "description": "Number density of carbon ions summed across positive charge states; neutral carbon is excluded.",
+     "reason": "Adds the ion-class qualifier to distinguish carbon-ion density from density that includes neutral carbon, addressing the NR-1 and NR-5 concerns.",
+     "cost_usd": 0.0011731,
+     "error": null
+    },
+    "bare": {
+     "candidate": "carbon_ion_density",
+     "description": "Number density of carbon ions summed over all positive charge states, excluding neutral carbon.",
+     "reason": "The generic name carbon_density does not distinguish ions from neutral carbon; adding the registered carbon and ion qualifiers makes the counted population explicit.",
+     "cost_usd": 0.0007281,
+     "error": null
+    }
+   }
+  },
+  "neutral_kinetic_energy_flux_at_wall_due_to_surface_emission": {
+   "name": "neutral_kinetic_energy_flux_at_wall_due_to_surface_emission",
+   "domain": "plasma_wall_interactions",
+   "unit": "m^-2.s^-1",
+   "definition": "Kinetic energy flux of neutral particles at the wall due to surface emission.",
+   "refusal_probability": 0.4650052484062986,
+   "arms": {
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'neutral_kinetic_energy_flux_at_wall_due_to_surface_emission'\")"
+    },
+    "named": {
+     "candidate": "neutral_kinetic_flux_at_wall_due_to_surface_emission",
+     "description": "Kinetic energy flux carried by neutral particles at the wall due to surface emission.",
+     "reason": "The reviewer flagged a whole-name rule issue. This decomposes the unregistered compound base while retaining the neutral population, kinetic qualifier, wall locus, and emission process. The registry has no energy-flux base, so this is the closest grammatical expression of the fixed quantity.",
+     "cost_usd": 0.002593725,
+     "error": null
+    }
+   }
+  },
+  "area_of_poloidal_field_coil": {
+   "name": "area_of_poloidal_field_coil",
+   "domain": "magnetic_field_systems",
+   "unit": "m^2",
+   "definition": "Non-negative full geometric area of the conducting cross section of one poloidal-field-coil element in a poloidal plane at fixed toroidal angle \u03c6 of the right-handed cylindrical (R, \u03c6, Z) frame, where R is major radius and Z is vertical height.",
+   "refusal_probability": 0.8257378412129396,
+   "arms": {
+    "named": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "1 validation error for StandardName\n  Value error, cross-sectional identities require a section_plane; use 'poloidal_plane' for a tokamak poloidal cross section [type=value_error, input_value={'physical_base': 'cross_...coil_conductor_element'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/value_error"
+    },
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "1 validation error for StandardName\n  Value error, cross-sectional identities require a section_plane; use 'poloidal_plane' for a tokamak poloidal cross section [type=value_error, input_value={'physical_base': 'cross_...coil_conductor_element'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.12/v/value_error"
+    }
+   }
+  },
+  "ion_power_at_inside_flux_surface": {
+   "name": "ion_power_at_inside_flux_surface",
+   "domain": "auxiliary_heating",
+   "unit": "W",
+   "definition": "Cumulative wave power absorbed by all ion populations \u2014 thermal and fast \u2014 within the plasma volume enclosed by a specified magnetic flux surface.",
+   "refusal_probability": 0.5697970144081619,
+   "arms": {
+    "bare": {
+     "candidate": "cumulative_inside_flux_surface_ion_wave_absorbed_power",
+     "description": "Cumulative wave power absorbed by thermal and fast ion populations inside an enclosing magnetic flux surface.",
+     "reason": "Adds the required cumulative_inside_flux_surface operator and identifies wave absorption while preserving the aggregate ion channel.",
+     "cost_usd": 0.001002725,
+     "error": null
+    },
+    "named": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "_NonCanonicalParseError(\"name is not canonical: flat segment order renders as 'ion_wave_absorbed_power'\")"
+    }
+   }
+  },
+  "radial_neutral_state_momentum_flux": {
+   "name": "radial_neutral_state_momentum_flux",
+   "domain": "transport",
+   "unit": "kg.m^-1.s^-2",
+   "definition": "Neutral-state momentum flux is the signed transport rate of linear momentum per unit area along the major-radius direction for one specified neutral-species state.",
+   "refusal_probability": 0.9304994652395231,
+   "arms": {
+    "named": {
+     "candidate": "radial_neutral_internal_state_momentum_flux",
+     "description": "Signed neutral internal-state momentum flux toward increasing major radius in the right-handed cylindrical (R, \u03c6, Z) frame.",
+     "reason": "Replaces the ambiguous bare state with internal_state, identifying the state of the neutral population while preserving the radial momentum-flux component.",
+     "cost_usd": 0.0014631,
+     "error": null
+    },
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "LLMStructuredCallError(\"LLM structured call failed after 1 provider response(s): 1 validation error for RefinedName\\nsegments\\n  Value error, base_token 'momentum_flux' is not a registered physical_base. Use a vocab_gap entry instead. [type=value_error, input_value={'base_token': 'm\")"
+    }
+   }
+  },
+  "normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position": {
+   "name": "normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position",
+   "domain": "electromagnetic_wave_diagnostics",
+   "unit": "1",
+   "definition": "Normalized poloidal flux coordinate at the reflectometer cutoff position is the square root of the poloidal-flux fraction between the magnetic axis and the last closed flux surface.",
+   "refusal_probability": 0.32361698603559863,
+   "arms": {
+    "named": {
+     "candidate": "normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position",
+     "description": "Square-root normalized poloidal flux coordinate evaluated at the reflectometer cutoff position.",
+     "reason": "Return the current name unchanged: it uses the registered square-root normalized flux coordinate and preserves its evaluation position. The review gives no specific defect, and the registry offers no more faithful alternative.",
+     "cost_usd": 0.00091885,
+     "error": null
+    },
+    "bare": {
+     "candidate": "normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position",
+     "description": "Square-root normalized poloidal flux coordinate evaluated at the reflectometer cutoff position.",
+     "reason": "Returning the current name unchanged: the whole-rule finding identifies no specific naming defect, and the registered geometric base and position locus are correctly composed. No square-root operator is registered, so adding one would be ungrammatical.",
+     "cost_usd": 0.00123258,
+     "error": null
+    }
+   }
+  },
+  "square_of_magnetic_field_magnitude": {
+   "name": "square_of_magnetic_field_magnitude",
+   "domain": "equilibrium",
+   "unit": "T^-2",
+   "definition": "Derived magnetic-geometry factor constructed from the squared magnitude of the total equilibrium magnetic field through averaging, inversion, or ratio formation.",
+   "refusal_probability": 0.8301632043397271,
+   "arms": {
+    "bare": {
+     "candidate": "inverse_of_square_of_magnetic_field_magnitude",
+     "description": "Reciprocal square of the total equilibrium magnetic-field magnitude.",
+     "reason": "The T^-2 unit and source meaning indicate the reciprocal of B squared, not B squared. This canonical identity is already cited as existing, so it cannot be minted as a successor; the pipeline should handle the identity collision rather than persist this refinement.",
+     "cost_usd": 0.0017816,
+     "error": null
+    },
+    "named": {
+     "candidate": "inverse_of_square_of_equilibrium_magnetic_field_magnitude",
+     "description": "Reciprocal square of the total equilibrium magnetic-field magnitude.",
+     "reason": "The T^-2 unit supports an inverse-square expression, correcting the square-only label flagged by NR-1 and NR-5. The equilibrium qualifier retains the source context and distinguishes this from the existing unqualified inverse-square name.",
+     "cost_usd": 0.00225585,
+     "error": null
+    }
+   }
+  },
+  "flux_surface_averaged_toroidal_iron_velocity_at_plasma_boundary": {
+   "name": "flux_surface_averaged_toroidal_iron_velocity_at_plasma_boundary",
+   "domain": "edge_plasma_physics",
+   "unit": "m.s^-1",
+   "definition": "Toroidal bulk-flow velocity of iron ions, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "refusal_probability": 0.8948292741322434,
+   "arms": {
+    "named": {
+     "candidate": "flux_surface_averaged_toroidal_iron_ion_velocity_at_plasma_boundary",
+     "description": "Plasma-boundary flux-surface average of toroidal iron-ion bulk velocity in right-handed cylindrical (R, phi, Z) frame.",
+     "reason": "Adds the required ion class to distinguish iron ions from neutral iron. Retains flux-surface averaging because it is explicit in the source and distinguishes this quantity from the unaveraged boundary velocity.",
+     "cost_usd": 0.00187835,
+     "error": null
+    },
+    "bare": {
+     "candidate": "flux_surface_averaged_toroidal_bulk_iron_ion_velocity_at_plasma_boundary",
+     "description": "Toroidal iron-ion bulk velocity averaged over the plasma-boundary surface in right-handed cylindrical (R, phi, Z) frame.",
+     "reason": "The whole-rule flag does not identify a specific defect, but this makes the authoritative iron-ion population and bulk-flow character explicit while preserving the toroidal projection, flux-surface average, and boundary locus.",
+     "cost_usd": 0.002699225,
+     "error": null
+    }
+   }
+  },
+  "parallel_per_toroidal_mode_wave_phase": {
+   "name": "parallel_per_toroidal_mode_wave_phase",
+   "domain": "waves",
+   "unit": "V.m^-1",
+   "definition": "Parallel wave-electric-field phase is the local angular argument of the magnetic-field-aligned electric-field coefficient for each toroidal Fourier harmonic on a poloidal cross-section.",
+   "refusal_probability": 0.8938606378737224,
+   "arms": {
+    "bare": {
+     "candidate": "parallel_per_toroidal_mode_wave_phase",
+     "description": "Phase angle of the parallel wave electric-field coefficient for each toroidal Fourier harmonic.",
+     "reason": "Places the per-toroidal-mode operator outermost, addressing the flagged rule break. The grammar lacks a field-carrier marker for phase.",
+     "cost_usd": 0.001457725,
+     "error": null
+    },
+    "named": {
+     "candidate": "parallel_per_toroidal_mode_wave_phase",
+     "description": "Angular phase of the parallel electric-field coefficient for each toroidal Fourier harmonic.",
+     "reason": "Places the mode operator in canonical outermost position. The authoritative quantity is phase, so relabeling it as electric field to match the inconsistent V.m^-1 unit would change the quantity; the grammar has no separate field-carrier segment for phase.",
+     "cost_usd": 0.0016836,
+     "error": null
+    }
+   }
+  },
+  "line_averaged_hydrogen_density": {
+   "name": "line_averaged_hydrogen_density",
+   "domain": "particle_measurement_diagnostics",
+   "unit": "m^-3",
+   "definition": "Number density of hydrogen (protium) ions averaged along a specified plasma chord, including its sole positive charge state and excluding neutral atoms.",
+   "refusal_probability": 0.9088457727305719,
+   "arms": {
+    "named": {
+     "candidate": "line_averaged_hydrogen_ion_density",
+     "description": "Line-averaged number density of protium ions, excluding neutral atoms.",
+     "reason": "Adding the ion qualifier states the counted charge class and excludes neutrals, addressing NR-1. I retain line_averaged to distinguish this chord average from the volume-averaged hydrogen density, consistent with NR-2\u2019s exception when names would otherwise coincide.",
+     "cost_usd": 0.00161235,
+     "error": null
+    },
+    "bare": {
+     "candidate": "line_averaged_hydrogen_ion_number_density",
+     "description": "Line-averaged number density of protium ions, excluding neutral hydrogen atoms.",
+     "reason": "The current name does not distinguish hydrogen ions from neutral hydrogen. This names the ion class explicitly, uses the number-density base, and preserves the line average.",
+     "cost_usd": 0.001129725,
+     "error": null
+    }
+   }
+  },
+  "beam_fraction_of_beamlet_group": {
+   "name": "beam_fraction_of_beamlet_group",
+   "domain": "auxiliary_heating",
+   "unit": "1",
+   "definition": "Particle-number share carried by one Gaussian divergence component of the injected neutral beam at a beamlet group.",
+   "refusal_probability": 0.2700773302443883,
+   "arms": {
+    "named": {
+     "candidate": "neutral_beam_fraction_of_beamlet_group",
+     "description": "Fraction of injected neutral-beam particle number assigned to a Gaussian divergence component in a beamlet group.",
+     "reason": "Names the neutral-beam share and retains its beamlet-group association, improving on the ambiguous \u201cbeam fraction.\u201d The registry has no particle-number or Gaussian-component qualifier, so this is the closest grammatical identity without inventing tokens.",
+     "cost_usd": 0.001665725,
+     "error": null
+    },
+    "bare": {
+     "candidate": "particle_fraction_of_beamlet_group",
+     "description": "Share of injected neutral-beam particles assigned to one Gaussian divergence component.",
+     "reason": "Names the particle share explicitly, distinguishing it from beam power fraction. The registry has no Gaussian-divergence-component token, so the description preserves that detail.",
+     "cost_usd": 0.00146817,
+     "error": null
+    }
+   }
+  },
+  "first_local_tangential_width_of_soft_xray_detector": {
+   "name": "first_local_tangential_width_of_soft_xray_detector",
+   "domain": "radiation_measurement_diagnostics",
+   "unit": "m",
+   "definition": "Full physical extent of the rectangular soft X-ray detector aperture measured between its two boundaries along the detector-local first tangential (X1) direction.",
+   "refusal_probability": 0.22354966650060465,
+   "arms": {
+    "named": {
+     "candidate": "first_local_tangential_soft_xray_width_of_aperture",
+     "description": "Full width of a soft X-ray detector aperture along its first local tangential direction.",
+     "reason": "The revised name identifies the aperture as the owner of the width, rather than incorrectly assigning this aperture dimension to the detector as a whole.",
+     "cost_usd": 0.000862475,
+     "error": null
+    },
+    "bare": {
+     "candidate": "first_local_tangential_soft_xray_width_of_aperture",
+     "description": "Full soft X-ray detector aperture width along its first local tangential axis.",
+     "reason": "Names the aperture as the measured entity rather than attributing its width to the detector as a whole, while retaining the soft X-ray qualifier and first local tangential direction.",
+     "cost_usd": 0.00098313,
+     "error": null
+    }
+   }
+  },
+  "first_local_tangential_width_of_polarizer": {
+   "name": "first_local_tangential_width_of_polarizer",
+   "domain": "spectroscopy",
+   "unit": "m",
+   "definition": "First local tangential width of the polarizer aperture is its full edge-to-edge extent along the first object-local tangential axis for rectangular geometry.",
+   "refusal_probability": 0.24527633234985013,
+   "arms": {
+    "bare": {
+     "candidate": "first_local_tangential_width_of_aperture",
+     "description": "Full edge-to-edge width of the polarizer aperture along its first local tangential axis.",
+     "reason": "Names the aperture rather than the broader polarizer, distinguishing its opening width from the polarizer body's dimensions. The grammar's single locus slot cannot also identify the aperture's polarizer owner.",
+     "cost_usd": 0.00080811,
+     "error": null
+    },
+    "named": {
+     "candidate": "first_local_tangential_width_of_aperture",
+     "description": "Full edge-to-edge aperture extent along the first local tangential axis of the polarizer.",
+     "reason": "Names the aperture as the measured part, distinguishing its width from the polarizer body's outer dimensions. The grammar has no nested aperture-of-polarizer locus, so that owner relationship cannot be encoded in the name.",
+     "cost_usd": 0.001363225,
+     "error": null
+    }
+   }
+  },
+  "ion_state_maximum_charge_number": {
+   "name": "ion_state_maximum_charge_number",
+   "domain": "plasma_state",
+   "unit": "1",
+   "definition": "Largest ionic charge number represented by a specified charge-state bundle of one ion species, independent of the relative concentrations of its constituent states.",
+   "refusal_probability": 0.8624822391310943,
+   "arms": {
+    "named": {
+     "candidate": "maximum_of_ion_charge_state_charge_number",
+     "description": "Largest ion charge number in the bundle, independent of the concentrations of its charge states.",
+     "reason": "Uses the registered ion_charge_state subject to make the charged population explicit, avoiding the ambiguous bare \u201cstate\u201d; the maximum operator states the aggregation.",
+     "cost_usd": 0.001374475,
+     "error": null
+    },
+    "bare": {
+     "candidate": "maximum_of_ion_charge_state_charge_number",
+     "description": "Maximum ionic charge number among charge states assigned to one ion-species bundle.",
+     "reason": "Makes the maximum aggregation explicit with the registered operator and uses the registered ion_charge_state subject instead of the noncanonical ion_state wording.",
+     "cost_usd": 0.001288475,
+     "error": null
+    }
+   }
+  },
+  "accumulated_helium_3_prefill_equivalent_electron_count_due_to_gas_injection": {
+   "name": "accumulated_helium_3_prefill_equivalent_electron_count_due_to_gas_injection",
+   "domain": "plant_systems",
+   "unit": "1",
+   "definition": "Cumulative equivalent-electron count of the neutral helium-3 atoms delivered by gas injection as prefill before plasma breakdown.",
+   "refusal_probability": 0.26361865077525204,
+   "arms": {
+    "bare": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "ParseError(\"Two 'subject' tokens ('neutral' and 'helium_3') cannot stack in a single name; the subject segment admits at most one species token. Atomic multi-word subjects (deuterium_tritium, runaway_electron, ...) are single tokens and unaffected.\")"
+    },
+    "named": {
+     "candidate": null,
+     "description": null,
+     "reason": null,
+     "cost_usd": 0.0,
+     "error": "ParseError(\"Two 'subject' tokens ('neutral' and 'helium_3') cannot stack in a single name; the subject segment admits at most one species token. Atomic multi-word subjects (deuterium_tritium, runaway_electron, ...) are single tokens and unaffected.\")"
+    }
+   }
+  }
+ },
+ "spend_usd": 0.24583235000000014,
+ "document_sha256": "a81fda35555b6fe4cad02b4628bf441fef3379a4fae82e989d4529ff19f2d5b3"
+}
