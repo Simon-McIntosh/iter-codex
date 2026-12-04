@@ -1,0 +1,67 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_source": "Read the reviewed run's own manifest baseline_suite and after_suite blocks and both committed arm logs: base d2a60a5b reports '9227 passed, 12 skipped, 578 deselected' EXIT=0 and head 9dbd5699 reports '9228 passed, 0 failed, 11 skipped, 578 deselected' EXIT=0, each selecting 9239 tests. The delta is one test that was skipped at base and passes at head (test_export_determinism.py), so no failure id is added.",
+  "call_sites": [],
+  "completed_at": "2026-12-04T01:57:46.254Z",
+  "dispatched_at": "2026-12-04T01:44:22Z",
+  "findings": [
+    {
+      "dimension": "evidence",
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4.py",
+      "line": 355,
+      "severity": "non-blocking",
+      "summary": "The scored path does not gate on the declared negative control. measure() calls run_measure() at line 355, computes the replay only afterwards at line 369, and writes the scored record unconditionally at line 473 without asserting replay['reproduced']; a corrupted population would still emit a comparison record and a decision, so the done_when's 'before any comparison is scored' ordering is enforced only by the separate negative-control subcommand (line 626-643) and not where the scoring happens. The delivered evidence is sound because the control was run and passed (log PASS, EXIT=0), but a future re-run of 'measure' alone would not refuse."
+    },
+    {
+      "dimension": "durability",
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4.py",
+      "line": 253,
+      "severity": "non-blocking",
+      "summary": "negative_control_replay() compares the rebuild against literal copies of the recorded figure (0.8197 / 0.8494 with their Wilson bounds) transcribed into the script rather than read from the record that holds them, so a transcription error would make the control pass against a wrong target and no check would notice. I verified the literals match the manifest's recorded figures and the replay guard does fire on a corrupted copy (120 flipped labels gives reproduced=False, 168/274), so the guard is real; only its target is hardcoded."
+    }
+  ],
+  "notes": "The population rebuild check (scratch, no node modification): running the committed 'population' mode against the committed sheets reproduced sha256 34399b246eebfcfdadf7399dab8b8d057b17277646cccaca2aa79b3f5307ed46, the same full digest the run record s4-population.json carries, missing_text empty, 1021 items, 244 positives, 777 negatives, and 0 digest-fallback text selections. The deployed-threshold decomposition in the HTML was replayed independently: 266 names at probability >= 0.21402 (85 labelled positive, 181 labelled negative), 286 'breaks_a_rule' results, 20 breaks below the deployed threshold, matching s4.html:71-76. The replay guard was falsified on a copy (120 flipped labels -> reproduced False).",
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T014213358356-review-of-decision-reading-lifts-sn-quality-s4-48c16618d88a",
+  "reviewed_base_sha": "d2a60a5b716baf0f3c5a52d421c5038fdec32024",
+  "reviewed_head_sha": "48c16618d88a83f81b84eca10d3d62016443a3bd",
+  "reviewed_paths": [
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4.html",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4.py",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4.json",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4-arms.json",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4-reader.json",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4-stability.json",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4-stability.jsonl",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4-drift.json",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4-figure.py",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4-negative-control.log",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4-tests-base.log",
+    "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4-tests-head.log",
+    "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s4/reader-versus-name-definition-seat.svg"
+  ],
+  "reviewed_run_id": "r-20261203T165219343651-decision-reading-lifts-sn-quality-s4",
+  "rubric": "code",
+  "scores": {
+    "durability": 14,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T01:55:55+00:00",
+  "total": 102,
+  "verdict": "Parsed review of commits 9dbd56991, afd304019 and 48c16618d over base d2a60a5b. The first-ranked judgment point (the name-definition docs hold) is measured on its 1,021-name settled label set in two forms: the current five-class seat's stored verdicts (detection-curve area 0.835 [0.807, 0.862]) and the adopted whole-rule reader's one probability question (0.614 [0.579, 0.650]); the paired difference is -0.221 [-0.265, -0.179], excluding zero against the reader, so the decision is keep and the conditional newly-composed-names clause is correctly not triggered. The negative control replays the current form on the same set and reproduces recall 200/244 and specificity 660/777 inside the recorded intervals (PASS, EXIT=0). Both suite arms ran on all_debug, base 9227 passed / head 9228 passed, 0 failures either side. I rebuilt the population from the committed reading sheets and it reproduces the run's record exactly at sha256 34399b24..., with all 1,021 names matching their reconciliation digest and zero fallbacks. I re-rendered the committed SVG through its own script and inspected the PNG: two panels, no clipped or overlapping labels.",
+  "verdicts": {
+    "call_sites": "No production code path reaches this change: it is a committed evidence fragment, record, figure and script, and its imports resolve to existing production modules rather than being called by them.",
+    "diff": "Read commit by commit against the base: 9dbd56991 adds the 639-line measure script, reader/arms/stability/drift/population records, the figure script and the SVG; afd304019 moves the oversized population record out of the repository, adds the negative-control and suite logs and the 166-line HTML, and adds the negative-control subcommand; 48c16618d fixes the suite summary caveat in the HTML. No path outside the section's evidence scope.",
+    "done_when": "The done_when's measure is asserted: s4.py:355-473 runs the shared harness for both arms, records the bootstrap area and paired interval, applies the stated change rule, records the negative-control replay, and the two committed all_debug arm logs carry the 'adds no failure against base' result; the conditional held-out-batch clause is correctly not triggered because the point is kept.",
+    "goal": "The node goal is to measure the first-ranked judgment point in its current form and as the whole-rule reader's one question, changing it only if the paired interval excludes zero in the reader's favour and recording the decision with figures; decision-reading-lifts-sn-quality-s4.py:294-474 and s4.html:84-106 do exactly that, and the record's decision.outcome is 'keep' with in_readers_favour false.",
+    "manifest": "Read; it states status complete, cites commits 9dbd56991/afd304019/48c16618d, both suite arms (exit 0, 0 failures, both on all_debug), the negative-control log path, the artifacts and the metric values, all of which reconcile with the committed logs and record.",
+    "write_paths": "The declared paths were the s4.html fragment and the s4 figure directory; the diff also lands eleven sibling evidence/script/log files in the same fragment directory, all inside the section's expected evidence scope, with no product source, test, or plan file touched."
+  }
+}
