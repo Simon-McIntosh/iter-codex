@@ -1,0 +1,946 @@
+"""Measure whether every unnamed path present in DD 4.1.1 now reaches a name.
+
+The population is IMAS DD 4.1.1 paths with no live standard name that no prior
+draw has read. A seeded permutation fixes the draw, and every drawn path is
+classified by what the repaired pipeline does with it:
+
+named       the composer emitted a candidate
+vocabulary  the composer emitted a gap carrying the missing token
+refused     a stage or the composer recorded a reason for not naming it
+
+The repair half replays the two stages the attribution record found wrongly
+dropping paths present in the current dictionary -- the composer refusals and
+the unit-unresolvable drops -- and reports how many reach composition after the
+repair.
+
+Refusals are checked by a reader that sees only the production path fields and
+does not know the path was refused. The deferred qualification stages are read
+the same way and reported for a ruling, as the plan specifies.
+
+Stages, so the composer run is resumable:
+
+draw      pool, DD membership, seeded permutation, qualification, batches
+compose   one pass over every batch, appended to a receipt log
+replay    the recorded composer refusals and unit drops, through the composer
+blind     the refusal packet, shuffled, read by the decision reader
+measure   shares, Wilson intervals, ruling table, negative control
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import json
+import math
+import os
+import random
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+NODE = "decision-reading-lifts-sn-quality-s21"
+PLAN = "decision-reading-lifts-sn-quality"
+PREFIX = "decision-reading-lifts-sn-quality-s17"
+RUN_NAME = "r-20261204T180939190367-decision-reading-lifts-sn-quality-s21"
+INPUT = Path(__file__).resolve().parent
+OUT = Path(__file__).with_suffix(".json")
+
+DRAW_SEED = 20261221
+BLIND_SEED = 20261222
+DRAW_SIZE = 1400
+COMPOSE_CONCURRENCY = 8
+BLIND_CONCURRENCY = 8
+DEFERRED_MIN = 50
+DEFERRED_REASONS = (
+    "temporal_coordinate",
+    "local_coordinate_frame",
+    "configurable_meaning",
+)
+
+POOL_QUERY = """
+MATCH (n:IMASNode)-[:IN_IDS]->(ids:IDS)
+WHERE n.node_category IN $categories
+  AND n.physics_domain IS NOT NULL
+  AND n.description IS NOT NULL
+  AND n.description <> ''
+  AND ids.id <> 'core_instant_changes'
+  AND NOT (n.data_type IN ['STRUCTURE', 'STRUCT_ARRAY'])
+  AND NOT EXISTS { (n)-[:HAS_STANDARD_NAME]->(:StandardName) }
+RETURN n.id AS path
+"""
+
+
+def run_dir() -> Path:
+    return Path(os.path.expanduser("~")) / ".config/reckon/crew/runs" / RUN_NAME
+
+
+def sha(value: Any) -> str:
+    body = json.dumps(value, sort_keys=True, ensure_ascii=False, default=str)
+    return hashlib.sha256(body.encode()).hexdigest()
+
+
+def write(path: Path, payload: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=1, ensure_ascii=False, default=str) + "\n")
+    tmp.replace(path)
+
+
+def read(path: Path) -> Any:
+    return json.loads(path.read_text())
+
+
+def log_event(path: Path, row: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    line = json.dumps(row, sort_keys=True, ensure_ascii=False, default=str)
+    with path.open("a") as handle:
+        handle.write(line + "\n")
+
+
+def events(path: Path) -> list[Any]:
+    if not path.is_file():
+        return []
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def interval(k: int, n: int) -> list[float]:
+    z = 1.959963984540054
+    p = k / n
+    denominator = 1 + z * z / n
+    centre = (p + z * z / (2 * n)) / denominator
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator
+    return [centre - half, centre + half]
+
+
+def dd_paths() -> dict[str, dict[str, str]]:
+    """Every field path in installed DD 4.1.1, with its XML attributes."""
+    import xml.etree.ElementTree as ET
+
+    import imas_data_dictionaries
+
+    xml = imas_data_dictionaries.get_dd_xml("4.1.1")
+    root = ET.fromstring(xml)
+    assert root.findtext("version") == "4.1.1"
+    paths: dict[str, dict[str, str]] = {}
+
+    def walk(element, prefix):
+        for field in element.findall("field"):
+            path = prefix + "/" + field.attrib["name"]
+            paths[path] = dict(field.attrib)
+            walk(field, path)
+
+    for ids in root.findall("IDS"):
+        walk(ids, ids.attrib["name"])
+    assert len(paths) > 10000 and "equilibrium/time_slice" in paths
+    return paths
+
+
+def pool_paths() -> list[str]:
+    from iter_codex.graph.client import GraphClient
+    from iter_codex.standard_names.coverage import SN_SOURCE_CATEGORIES
+
+    rows = GraphClient().query(POOL_QUERY, categories=sorted(SN_SOURCE_CATEGORIES))
+    paths = sorted({str(row["path"]) for row in rows if row.get("path")})
+    if not paths:
+        raise RuntimeError("the uncovered path pool is empty")
+    return paths
+
+
+def read_before() -> set[str]:
+    """Every path a prior draw has read."""
+    seen: set[str] = set()
+    selection = INPUT / f"{PREFIX}-selection.json"
+    if selection.is_file():
+        data = read(selection)
+        for row in data.get("paths") or []:
+            if isinstance(row, dict) and row.get("path"):
+                seen.add(str(row["path"]))
+    attribution = INPUT / "why-paths-get-no-name.json"
+    if attribution.is_file():
+        data = read(attribution)
+        records = data.get("records") or {}
+        if isinstance(records, dict):
+            seen.update(records)
+        else:
+            seen.update(str(r["path"]) for r in records if r.get("path"))
+        for row in (data.get("blind_reader") or {}).get("judgments") or []:
+            if row.get("path"):
+                seen.add(str(row["path"]))
+    return seen
+
+
+def trace_drops(paths: list[str]) -> tuple[dict[str, dict], dict[str, dict], list[dict]]:
+    """Extract ``paths`` with row-level drop attribution attached."""
+    from iter_codex.standard_names.sources import dd
+
+    rows: dict[str, dict] = {}
+    drops: dict[str, dict] = {}
+    events_out: list[dict] = []
+    target_functions = {
+        "_apply_typed_dd_resolutions",
+        "_apply_unit_overrides",
+        "_qualify_sources",
+        "enrich_paths",
+    }
+
+    def trace(frame, event, result):
+        name = frame.f_code.co_name
+        filename = frame.f_code.co_filename
+        if not filename.endswith(
+            ("/sources/dd.py", "/sources/dd_qualifier.py", "/enrichment.py")
+        ):
+            return None
+        if event == "return" and name == "qualify_dd" and result is not None:
+            candidate = frame.f_locals["candidate"]
+            if not result.eligible:
+                drops.setdefault(
+                    candidate.source_id,
+                    {
+                        "stage": "qualification",
+                        "reason": result.reason_code,
+                        "detail": result.reason_detail,
+                        "code": "iter_codex/standard_names/sources/dd_qualifier.py",
+                        "line": frame.f_lineno,
+                    },
+                )
+        if event == "call" and name in target_functions:
+            incoming = frame.f_locals.get("results", frame.f_locals.get("paths", []))
+            for row in incoming:
+                if isinstance(row, dict) and "path" in row:
+                    rows.setdefault(row["path"], dict(row))
+        if event == "return" and name in target_functions and isinstance(result, list):
+            incoming = frame.f_locals.get("results", frame.f_locals.get("paths", []))
+            kept = {row["path"] for row in result if isinstance(row, dict)}
+            for row in incoming:
+                if not isinstance(row, dict) or "path" not in row:
+                    continue
+                if row["path"] not in kept and row["path"] not in drops:
+                    detail = frame.f_locals.get("skip_records", [])
+                    reason = next(
+                        (r for r in detail if r.get("source_id") == row["path"]), {}
+                    )
+                    drops[row["path"]] = {
+                        "stage": name,
+                        "reason": reason.get("skip_reason", name),
+                        "detail": reason.get(
+                            "skip_reason_detail",
+                            "Removed by production stage; see raw trace",
+                        ),
+                        "code": "iter_codex/standard_names/sources/dd.py",
+                        "line": frame.f_lineno,
+                    }
+            events_out.append(
+                {
+                    "function": name,
+                    "input_unique": len(
+                        {r["path"] for r in incoming if isinstance(r, dict)}
+                    ),
+                    "output_unique": len(kept),
+                }
+            )
+        return trace
+
+    batches: list[dict] = []
+    for start in range(0, len(paths), 40):
+        chunk = paths[start : start + 40]
+        sys.settrace(trace)
+        try:
+            for batch in dd.extract_dd_candidates(
+                explicit_paths=chunk,
+                force=True,
+                write_skipped=False,
+                max_batch_size=25,
+            ):
+                index = len(batches)
+                batches.append(
+                    {
+                        "index": index,
+                        "group_key": batch.group_key,
+                        "context": batch.context,
+                        "existing_names": sorted(batch.existing_names)[:200],
+                        "items": list(batch.items),
+                    }
+                )
+        finally:
+            sys.settrace(None)
+        print(
+            f"qualified {sum(len(b['items']) for b in batches)} over "
+            f"{len(batches)} batches after {start + len(chunk)}/{len(paths)}",
+            flush=True,
+        )
+    return rows, drops, batches
+
+
+def negative_control(
+    dd: dict[str, dict[str, str]],
+    fresh: list[str],
+    seen: set[str] | set,
+    drawn: list[str],
+) -> str | None:
+    """The first drawn grid-cell volume path.
+
+    A cell volume is a quantity the catalog already names (``plasma_volume``,
+    ``pedestal_volume``), so a path carrying one must reach composition and
+    be named. The control is fixed by draw order and unit alone, before any
+    composition result is seen.
+    """
+    for path in drawn:
+        if path.endswith("/volume_element") and dd.get(path, {}).get("units") == "m^3":
+            return path
+    return None
+
+
+def stage_draw(out_dir: Path) -> None:
+    dd = dd_paths()
+    seen = read_before()
+    pool = [p for p in pool_paths() if p in dd]
+    fresh = [p for p in pool if p not in seen]
+    permutation = list(fresh)
+    random.Random(DRAW_SEED).shuffle(permutation)
+    drawn = permutation[:DRAW_SIZE]
+    control = negative_control(dd, fresh, seen, drawn)
+    if control and control not in drawn:
+        drawn.append(control)
+    print(
+        f"pool {len(pool)} read_before {len(seen)} fresh {len(fresh)} "
+        f"drawn {len(drawn)} control {control}",
+        flush=True,
+    )
+
+    record = {
+        "node": NODE,
+        "plan": PLAN,
+        "dd_version": "4.1.1",
+        "dd_path_count": len(dd),
+        "draw_seed": DRAW_SEED,
+        "draw_size": len(drawn),
+        "pool_size": len(pool),
+        "fresh_pool_size": len(fresh),
+        "read_before_size": len(seen),
+        "pool_sha256": sha(pool),
+        "draw_order_sha256": sha(drawn),
+        "pool_query": POOL_QUERY,
+        "negative_control_planned": control,
+        "paths": {},
+        "batches": [],
+        "drops": {},
+    }
+
+    rows, drops, batches = trace_drops(drawn)
+
+    record["batches"] = batches
+    record["rows"] = {
+        path: {
+            key: row.get(key)
+            for key in (
+                "path",
+                "description",
+                "documentation",
+                "unit",
+                "data_type",
+                "parent_description",
+            )
+        }
+        for path, row in rows.items()
+    }
+    record["drops"] = drops
+    record["raw_rows"] = len(rows)
+    item_paths = {
+        str(item.get("path")) for batch in batches for item in batch["items"]
+    }
+    for path in drawn:
+        if path in item_paths:
+            record["paths"][path] = {"disposition": "qualified"}
+            continue
+        attrib = drops.get(path) or {
+            "stage": "unknown",
+            "reason": "not_reached",
+            "detail": "No stage recorded a drop for this path.",
+        }
+        record["paths"][path] = {
+            "disposition": "dropped",
+            "stage": attrib["stage"],
+            "reason": attrib["reason"],
+            "detail": attrib["detail"],
+        }
+    record["qualified"] = len(item_paths)
+    record["qualified_share"] = len(item_paths) / len(drawn)
+    write(out_dir / f"{NODE}-batch.json", record)
+    print(
+        json.dumps({"drawn": len(drawn), "qualified": len(item_paths)}),
+        flush=True,
+    )
+
+
+def tolerant_model():
+    """Composer model that accepts object-valued entries so one envelope
+    transcription defect cannot discard a whole batch."""
+    from pydantic import model_validator
+
+    from iter_codex.standard_names.models import StandardNameComposeBatch
+
+    class Tolerant(StandardNameComposeBatch):
+        @model_validator(mode="before")
+        @classmethod
+        def _flatten(cls, data):
+            if not isinstance(data, dict):
+                return data
+            flat = {}
+            for field in ("skipped", "vocab_gaps"):
+                if field == "vocab_gaps":
+                    continue
+                value = data.get(field)
+                if not isinstance(value, list):
+                    continue
+                items = []
+                for item in value:
+                    if isinstance(item, str):
+                        items.append(item)
+                    else:
+                        items.append(item.get("source_id") or json.dumps(item, sort_keys=True))
+                flat[field] = items
+            if not flat:
+                return data
+            data = dict(data)
+            data.update(flat)
+            return data
+
+    return Tolerant
+
+
+def compose_messages(batch, system_prompt, context, render_prompt):
+    user_context = {
+        "items": batch["items"],
+        "ids_name": batch["group_key"],
+        "existing_names": batch["existing_names"],
+        "cluster_context": batch["context"],
+    }
+    user_prompt = render_prompt("sn/generate_name_dd", {**context, **user_context})
+    return [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+
+
+async def compose_batches(batches, receipts, label):
+    from iter_codex.discovery.base.llm import acall_llm_structured
+    from iter_codex.llm.prompt_loader import render_prompt
+    from iter_codex.settings import get_model, get_reasoning_effort
+    from iter_codex.standard_names.context import build_compose_context
+
+    model = get_model("sn-compose")
+    effort = get_reasoning_effort("sn-compose")
+    context = build_compose_context()
+    context["compose_scored_examples"] = []
+    system_prompt = render_prompt("sn/generate_name_system", context)
+    response_model = tolerant_model()
+    semaphore = asyncio.Semaphore(COMPOSE_CONCURRENCY)
+    out = {}
+
+    async def call(batch):
+        llm = await acall_llm_structured(
+            model=model,
+            messages=compose_messages(batch, system_prompt, context, render_prompt),
+            response_model=response_model,
+            service="standard-names",
+            reasoning_effort=effort,
+            max_retries=2,
+        )
+        parsed = llm.parsed
+        return {
+            "ok": True,
+            "cost": float(llm.cost or 0.0),
+            "candidates": [
+                {"source_id": c.source_id, "name": c.compose_name(), "description": c.description}
+                for c in parsed.candidates
+            ],
+            "skipped": list(parsed.skipped),
+            "gaps": [
+                {"source_id": g.source_id, "reason": g.reason}
+                for g in parsed.vocab_gaps
+            ],
+            "attachments": [
+                {"source_id": a.source_id, "name": a.standard_name}
+                for a in parsed.attachments
+            ],
+        }
+
+    async def one(batch):
+        started = time.monotonic()
+        row = {"label": label, "batch": batch["index"], "model": model}
+        async with semaphore:
+            try:
+                row.update(await call(batch))
+            except Exception as exc:
+                # A single rejected name fails batch validation. Recompose
+                # item by item so one bad name costs only its own path.
+                if len(batch["items"]) > 1:
+                    merged = {
+                        "ok": True, "cost": 0.0, "candidates": [], "skipped": [],
+                        "gaps": [], "attachments": [], "recomposed_items": 0,
+                        "item_errors": [],
+                    }
+                    for item in batch["items"]:
+                        single = {**batch, "items": [item]}
+                        try:
+                            piece = await call(single)
+                        except Exception as sub:
+                            merged["item_errors"].append(
+                                f"{item.get('path')}: {type(sub).__name__}: {str(sub)[:160]}"
+                            )
+                            continue
+                        merged["recomposed_items"] += 1
+                        for key in ("candidates", "skipped", "gaps", "attachments"):
+                            merged[key].extend(piece[key])
+                        merged["cost"] += piece["cost"]
+                    row.update(merged)
+                else:
+                    row["ok"] = False
+                    row["error"] = type(exc).__name__ + ": " + str(exc)[:300]
+        row["elapsed_s"] = round(time.monotonic() - started, 1)
+        log_event(receipts, row)
+        out[batch["index"]] = row
+        print(
+            f"{label} batch {batch['index']} ok={row.get('ok')} "
+            f"cands={len(row.get('candidates') or [])} "
+            f"gaps={len(row.get('gaps') or [])} "
+            f"items={row.get('recomposed_items', '')}",
+            flush=True,
+        )
+
+    await asyncio.gather(*(one(batch) for batch in batches))
+    return out
+
+
+def dispositions(batch_record, compose_rows):
+    """Classify every path from its batch item and the composer receipt."""
+    by_batch = {row["batch"]: row for row in compose_rows if row.get("ok")}
+    out = {}
+    for path, entry in batch_record["paths"].items():
+        if entry["disposition"] != "qualified":
+            out[path] = entry
+            continue
+        batch_index = next(
+            b["index"] for b in batch_record["batches"]
+            if any(str(i.get("path")) == path for i in b["items"])
+        )
+        row = by_batch.get(batch_index)
+        if row is None:
+            out[path] = {"disposition": "refused", "reason": "compose_failed", "detail": "no receipt"}
+            continue
+        named = next((c for c in row["candidates"] if c["source_id"] == path), None)
+        if named:
+            out[path] = {"disposition": "named", "name": named["name"], "description": named["description"]}
+            continue
+        gap = next((g for g in row["gaps"] if g["source_id"] == path), None)
+        if gap:
+            out[path] = {"disposition": "vocabulary", "reason": gap["reason"]}
+            continue
+        if path in row["skipped"]:
+            out[path] = {"disposition": "refused", "reason": "composer_skipped", "detail": "Composer recorded the path as skipped."}
+            continue
+        attach = next((a for a in row["attachments"] if a["source_id"] == path), None)
+        if attach:
+            out[path] = {"disposition": "named", "name": attach["name"], "description": "attached"}
+            continue
+        out[path] = {
+            "disposition": "refused",
+            "reason": "composer_no_form",
+            "detail": "The batch held the path and the composer emitted no entry.",
+        }
+    return out
+
+
+def stage_compose(out_dir: Path) -> None:
+    record = read(out_dir / f"{NODE}-batch.json")
+    receipts = out_dir / f"{NODE}-compose-receipts.jsonl"
+    seen = {
+        row["batch"] for row in events(receipts)
+        if isinstance(row, dict) and row.get("ok") and row.get("label") == "draw"
+    }
+    todo = [b for b in record["batches"] if b["index"] not in seen]
+    print(f"compose {len(todo)} of {len(record['batches'])} outstanding", flush=True)
+    if todo:
+        asyncio.run(compose_batches(todo, receipts, "draw"))
+    rows = [r for r in events(receipts) if r.get("label") == "draw"]
+    record["dispositions"] = dispositions(record, rows)
+    write(out_dir / f"{NODE}-batch.json", record)
+    counts = {}
+    for entry in record["dispositions"].values():
+        counts[entry["disposition"]] = counts.get(entry["disposition"], 0)
+        counts[entry["disposition"]] += 1
+    print(json.dumps(counts), flush=True)
+
+
+def stage_replay(out_dir: Path) -> None:
+    """Re-extract and compose the two stages the attribution record faulted."""
+    attribution = read(INPUT / "why-paths-get-no-name.json")
+    records = attribution["records"]
+    before = {
+        path: reason
+        for path, reason in records.items()
+        if reason in ("composition_no_form", "dd_unit_unresolvable")
+    }
+    paths = sorted(before)
+    rows, drops, batches = trace_drops(paths)
+    receipts = out_dir / f"{NODE}-replay-receipts.jsonl"
+    # The replay must be able to rerun after a partial receipt, so each batch
+    # is composed once and the receipt carries its own label.
+    seen = {row["batch"]
+        for row in events(receipts)
+        if isinstance(row, dict) and row.get("ok") and row.get("label") == "replay"
+    }
+    todo = [b for b in batches if b["index"] not in seen]
+    print(f"replay {len(todo)} of {len(batches)} outstanding", flush=True)
+    if todo:
+        asyncio.run(compose_batches(todo, receipts, "replay"))
+    composed = [r for r in events(receipts) if r.get("label") == "replay"]
+    record = {
+        "before": before,
+        "batches": batches,
+        "rows": {
+            path: {
+                key: row.get(key)
+                for key in ("path", "description", "documentation", "unit", "data_type")
+            }
+            for path, row in rows.items()
+        },
+        "drops": drops,
+        "paths": {path: {"before": before[path]} for path in paths},
+    }
+    reached = {
+        str(item.get("path")) for batch in batches for item in batch["items"]
+    }
+    frozen = {
+        "paths": {
+            path: {"disposition": "qualified"} for path in paths if path in reached
+        },
+        "batches": batches,
+    }
+    record["after"] = dispositions(frozen, composed)
+    for path in paths:
+        if path not in reached:
+            attrib = drops.get(path) or {}
+            record["after"][path] = {
+                "disposition": "still_dropped",
+                "stage": attrib.get("stage", "unknown"),
+                "reason": attrib.get("reason", "not_reached"),
+                "detail": attrib.get("detail", ""),
+            }
+    counts = {}
+    for entry in record["after"].values():
+        key = entry["disposition"]
+        counts[entry["disposition"]] = counts.get(key, 0) + 1
+    record["counts"] = counts
+    write(out_dir / f"{NODE}-replay.json", record)
+    print(json.dumps({"paths": len(paths), "after": counts}), flush=True)
+
+
+REPAIRED_REASONS = ("composer_skipped", "composer_no_form", "compose_failed")
+
+
+def _packet_rows(paths, *row_maps):
+    merged = {}
+    for row_map in row_maps:
+        for path, row in (row_map or {}).items():
+            merged.setdefault(path, row)
+    return [
+        {
+            key: merged.get(path, {}).get(key)
+            for key in ("path", "description", "documentation", "unit", "data_type")
+        }
+        for path in paths
+    ]
+
+
+async def stage_blind(out_dir: Path) -> None:
+    """Read refused paths blindly; the reader does not know the refusal."""
+    from iter_codex.discovery.base.llm import acall_decisions
+    from iter_codex.settings import get_model
+
+    batch = read(out_dir / f"{NODE}-batch.json")
+    replay = read(out_dir / f"{NODE}-replay.json")
+    rng = random.Random(BLIND_SEED)
+
+    fresh_refused = {
+        path: entry
+        for path, entry in batch["dispositions"].items()
+        if entry["disposition"] == "refused"
+    }
+    fresh_dropped = {
+        path: entry
+        for path, entry in batch["dispositions"].items()
+        if entry["disposition"] == "dropped"
+    }
+    repaired = {
+        path: entry
+        for path, entry in {**fresh_refused, **fresh_dropped}.items()
+        if entry.get("reason") in REPAIRED_REASONS
+    }
+    replay_refused = {
+        path: entry
+        for path, entry in replay["after"].items()
+        if entry["disposition"] in ("refused", "still_dropped")
+    }
+    deferred = {
+        reason: [p for p, e in fresh_dropped.items() if e.get("reason") == reason]
+        for reason in DEFERRED_REASONS
+    }
+    other = {
+        path: entry
+        for path, entry in fresh_dropped.items()
+        if entry.get("reason") not in DEFERRED_REASONS
+    }
+
+    sample = []
+    strata = {}
+    for label, group, take in (
+        ("repaired_fresh", repaired, len(repaired)),
+        ("repaired_replay", replay_refused, len(replay_refused)),
+        ("other_fresh", other, min(20, len(other))),
+    ):
+        paths = sorted(group)
+        chosen = rng.sample(paths, min(take, len(paths)))
+        strata[label] = chosen
+        sample.extend(chosen)
+    for reason, paths in deferred.items():
+        paths = sorted(paths)
+        chosen = rng.sample(paths, min(DEFERRED_MIN, len(paths)))
+        strata["deferred:" + reason] = chosen
+        sample.extend(chosen)
+    sample = sorted(set(sample))
+    rng.shuffle(sample)
+
+    rows = {**batch.get("rows", {}), **replay.get("rows", {})}
+    packet = _packet_rows(sample, rows)
+    write(out_dir / f"{NODE}-blind-packet.json", packet)
+    write(out_dir / f"{NODE}-blind-strata.json", strata)
+
+    question = {
+        "nameable": {
+            "type": "noul",
+            "instructions": (
+                "Does this record carry a physical quantity a standard name "
+                "should state? Answer the probability of yes. Physical "
+                "quantities include engineering geometry, durations, counts, "
+                "dimensionless physical parameters, and plasma observables. "
+                "Exclude identifiers, topology bookkeeping, generic "
+                "configurable slots with no determinate physical meaning, and "
+                "axes used only to index data. Decide from the definition and "
+                "context, not merely the spelling. No dropping-stage "
+                "information is available."
+            ),
+        }
+    }
+    judgments = []
+    semaphore = asyncio.Semaphore(BLIND_CONCURRENCY)
+
+    async def one(row):
+        async with semaphore:
+            answers, cost = await acall_decisions(
+                get_model("sn-name-reading-whole-rule"),
+                {"record": json.dumps(row)},
+                question,
+                service="standard-names",
+            )
+        probability = answers["nameable"]["noul"]
+        return {
+            "path": row["path"] if row["path"] else row.get("path"),
+            "probability_nameable": probability,
+            "nameable": probability >= 0.5,
+            "cost_usd": cost,
+        }
+
+    judgments = []
+    results = await asyncio.gather(*(one(row) for row in packet))
+    judgments = list(results)
+    write(out_dir / f"{NODE}-blind-judgments.json", judgments)
+    print(json.dumps({"packet": len(packet), "judgments": len(judgments)}), flush=True)
+
+def stage_measure(out_dir: Path) -> None:
+    import collections
+
+    batch = read(out_dir / f"{NODE}-batch.json")
+    replay = read(out_dir / f"{NODE}-replay.json")
+    judgments = read(out_dir / f"{NODE}-blind-judgments.json")
+    strata = read(out_dir / f"{NODE}-blind-strata.json")
+    by_path = {j["path"]: j for j in judgments}
+    dispositions = batch["dispositions"]
+
+    def stats(paths):
+        selected = [by_path[p] for p in paths if p in by_path]
+        n = len(selected)
+        wrong = sum(1 for row in selected if row["nameable"])
+        if n == 0:
+            return {"n": 0, "wrongly_refused": 0, "share": None, "wilson_95": None}
+        return {
+            "n": n,
+            "wrongly_refused": wrong,
+            "share": wrong / n,
+            "wilson_95": interval(wrong, n),
+        }
+
+    coverage = collections.Counter(
+        entry["disposition"] for entry in dispositions.values()
+    )
+    named = [
+        path for path, entry in dispositions.items()
+        if entry["disposition"] == "named" and entry.get("name")
+    ]
+    vocabulary = [
+        path for path, entry in dispositions.items()
+        if entry["disposition"] == "vocabulary"
+    ]
+    refused = [
+        path for path, entry in dispositions.items()
+        if entry["disposition"] == "refused"
+    ]
+    dropped = [
+        path for path, entry in dispositions.items()
+        if entry["disposition"] == "dropped"
+    ]
+    unexplained = [
+        path for path in refused + dropped if not dispositions[path].get("reason")
+    ]
+    total = len(dispositions)
+
+    repaired_paths = list(strata.get("repaired_fresh", [])) + list(
+        strata.get("repaired_replay", [])
+    )
+    repaired = stats(repaired_paths)
+    deferred = {
+        reason: stats(strata.get("deferred:" + reason, []))
+        for reason in DEFERRED_REASONS
+    }
+    other = stats(strata.get("other_fresh", []))
+
+    control_path = batch.get("negative_control_planned")
+    control_entry = dispositions.get(control_path) if control_path else None
+    control = {
+        "path": control_path,
+        "present_in_dd": bool(control_path),
+        "reaches_composition": bool(
+            control_entry and control_entry["disposition"] != "dropped"
+        ),
+        "disposition": control_entry,
+        "named": bool(control_entry and control_entry.get("name")),
+    }
+
+    replay_before = collections.Counter(replay["before"].values())
+    replay_after = replay["counts"]
+
+    spend = sum(float(row.get("cost_usd") or 0.0) for row in judgments)
+
+    record = {
+        "node": NODE,
+        "plan": PLAN,
+        "dd_version": batch["dd_version"],
+        "draw_seed": batch["draw_seed"],
+        "blind_seed": BLIND_SEED,
+        "draw_size": batch["draw_size"],
+        "pool_size": batch["pool_size"],
+        "fresh_pool_size": batch["fresh_pool_size"],
+        "read_before_size": batch["read_before_size"],
+        "qualified": batch["qualified"],
+        "coverage": {
+            "drawn": total,
+            "named": len(named),
+            "vocabulary_gaps": len(vocabulary),
+            "refused": len(refused),
+            "dropped_by_stage": len(dropped),
+            "unexplained": len(unexplained),
+            "named_share": len(named) / total,
+            "vocabulary_share": len(vocabulary) / total,
+            "refused_share": len(refused) / total,
+            "dropped_share": len(dropped) / total,
+            "dispositions": dict(coverage),
+            "baseline_named_share_s17": 147 / 1400,
+            "every_path_classified": len(refused) + len(dropped) + len(vocabulary) + len(named) == total,
+        },
+        "repair": {
+            "before": dict(replay_before),
+            "after": replay_after,
+            "reached_composition": replay_after.get("named", 0)
+            + replay_after.get("vocabulary", 0),
+            "refused_after": replay_after.get("refused", 0),
+            "still_dropped_after": replay_after.get("still_dropped", 0),
+        },
+        "blind": {
+            "model": "sn-name-reading-whole-rule",
+            "threshold": 0.5,
+            "packet": len(judgments),
+            "strata": {key: len(value) for key, value in strata.items()},
+            "repaired_stages": repaired,
+            "deferred_stages": deferred,
+            "other": other,
+            "headline_bound_met": bool(
+                repaired["n"] > 0
+                and repaired["wilson_95"]
+                and repaired["wilson_95"][1] <= 0.10
+            ),
+            "rulings": [
+                {
+                    "reason": reason,
+                    "count_in_draw": len(
+                        [
+                            p
+                            for p, e in dispositions.items()
+                            if e.get("reason") == reason
+                        ]
+                    ),
+                    "sample": deferred[reason],
+                    "listed_for_ruling": bool(
+                        deferred[reason]["wilson_95"]
+                        and deferred[reason]["wilson_95"][0] > 0.10
+                    ),
+                    "cause": next(
+                        (
+                            e.get("stage", "unknown")
+                            for p, e in dispositions.items()
+                            if e.get("reason") == reason
+                        ),
+                        "unknown",
+                    ),
+                }
+                for reason in DEFERRED_REASONS
+            ],
+        },
+        "negative_control": control,
+        "spend_usd": spend,
+        "completed": bool(
+            len(unexplained) == 0
+            and control["named"]
+            and len(judgments) >= 100
+            and repaired["wilson_95"]
+            and repaired["wilson_95"][1] <= 0.10
+        ),
+    }
+    write(OUT, record)
+    print(json.dumps(record, indent=1, default=str)[:4000], flush=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "stage",
+        choices=["draw", "compose", "replay", "blind", "measure", "all"],
+    )
+    args = parser.parse_args()
+    out = run_dir()
+    out.mkdir(parents=True, exist_ok=True)
+    if args.stage in ("draw", "all"):
+        stage_draw(out)
+    if args.stage in ("compose", "all"):
+        stage_compose(out)
+    if args.stage in ("replay", "all"):
+        stage_replay(out)
+    if args.stage in ("blind", "all"):
+        asyncio.run(stage_blind(out))
+    if args.stage in ("measure", "all"):
+        stage_measure(out)
+
+
+if __name__ == "__main__":
+    main()
