@@ -352,10 +352,18 @@ def check(path: Path) -> int:
     problems = failures(ledger, history)
     for problem in problems:
         print(f"FAIL {problem}", file=sys.stderr)
+    rows = len(ledger["rows"])
     if problems:
+        # A result-count line closes every run, so a log of a failed check
+        # states the count the same way a passing one does.
+        print(
+            f"checked {rows} rows against {len(history['versions'])} rules versions: "
+            f"{len(problems)} failed"
+        )
         return 1
     print(
-        f"OK {len(ledger['rows'])} rows against {len(history['versions'])} rules versions"
+        f"checked {rows} rows against {len(history['versions'])} rules versions: "
+        "0 failed"
     )
     return 0
 
