@@ -93,17 +93,25 @@ def main() -> int:
     reliability = record["docs_measurement"]["reliability"]["readers"]
     readers = list(reliability)
     x = np.arange(len(readers))
-    readers_short = [reader.split("/")[0] for reader in readers]
+    readers_short = [reader.split("/")[1] for reader in readers]
     planted = [reliability[reader]["planted_flagged"]["rate"] for reader in readers]
     natural = [reliability[reader]["natural_flagged"]["rate"] for reader in readers]
     width = 0.32
-    right.bar(x - width / 2, planted, width, color="#929292", label="planted flagged")
-    right.bar(x + width / 2, natural, width, color="#c9c9c9", label="natural flagged")
+    right.bar(x - width / 2, planted, width, color="#4d4d4d", label="planted flagged")
+    right.bar(x + width / 2, natural, width, color="#929292", label="natural flagged")
     right.axhline(0.80, color=SUBJECT, linewidth=1.2, linestyle=":")
     right.axhline(0.20, color="#2b2b2b", linewidth=1.2, linestyle=":")
     right.set_xticks(x, readers_short)
     right.set_ylabel("share of documents flagged")
     right.set_ylim(0, 1)
+    right.annotate(
+        f"{planted[-1]:.2f}\nbelow the 0.80 floor",
+        xy=(x[-1] - width / 2, planted[-1] + 0.02),
+        ha="center",
+        va="bottom",
+        color="#b3261e",
+        fontsize=13,
+    )
     right.annotate(
         "80% planted floor",
         xy=(0.98, 0.82),
@@ -113,14 +121,15 @@ def main() -> int:
         fontsize=14,
     )
     right.annotate(
-        "20% natural ceiling",
-        xy=(0.98, 0.14),
+        "20% ceiling",
+        xy=(0.30, 0.22),
         xycoords="axes fraction",
-        ha="right",
+        ha="left",
+        va="bottom",
         color="#2b2b2b",
         fontsize=14,
     )
-    right.legend(frameon=False, loc="upper left", fontsize=14)
+    right.legend(frameon=False, loc="upper center", fontsize=14)
     right.set_title("docs reviews, blind-reading reliability")
 
     save_figure(figure, FIGURE)
