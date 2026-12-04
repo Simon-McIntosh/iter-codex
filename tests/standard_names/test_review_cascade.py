@@ -1112,3 +1112,195 @@ async def test_failed_incumbent_cycle_writes_no_shadow_row(monkeypatch):
     )
     assert result is None
     assert writes == []
+
+
+def _full_judgment(semantic_unambiguous: float = 1.0) -> dict:
+    from iter_codex.standard_names.review.jev_review import _DIMENSION_LEVELS
+
+    fit = cascade._calibration()["name"]
+    categories: dict[str, dict] = {}
+    for key in fit["score_weights"]:
+        kind, identifier = key.split(":", 1)
+        if kind != "dimension":
+            continue
+        levels = _DIMENSION_LEVELS[identifier]
+        accepted = levels[0]
+        values = dict.fromkeys(levels, 0.0)
+        values[accepted] = semantic_unambiguous if identifier == "semantic" else 1.0
+        categories[identifier] = {
+            "answer": {"choice": accepted},
+            "probabilities": values,
+            "answered": True,
+        }
+    check_ids = {
+        key.split(":", 1)[1] for key in fit["score_weights"] if key.startswith("check:")
+    }
+    check_ids |= set(cascade._rubric_check_dimensions("name"))
+    checks = {
+        check_id: {
+            "answer": {"noul": 0.01},
+            "failure_probability": 0.01,
+            "answered": True,
+        }
+        for check_id in check_ids
+    }
+    return {"categories": categories, "checks": checks, "answered": True}
+
+
+def test_whole_rule_semantic_asks_the_configured_reader_seat(monkeypatch):
+    from iter_codex import settings
+    from iter_codex.discovery.base import llm
+    from iter_codex.standard_names import name_reading
+
+    seen: dict = {}
+
+    def get_model(seat):
+        seen["seat"] = seat
+        return "reader-model"
+
+    def call_decisions(model, state, question, service=None):
+        seen["model"] = model
+        seen["state"] = state
+        seen["question"] = question
+        return {"breaks": {"noul": 0.42}}, 0.03
+
+    monkeypatch.setattr(settings, "get_model", get_model)
+    monkeypatch.setattr(llm, "call_decisions", call_decisions)
+
+    probability, cost, stamp = cascade.whole_rule_semantic(
+        {"id": "core_profiles/x", "name": "electron_temperature", "unit": "eV"}
+    )
+
+    assert seen["seat"] == name_reading.ADOPTED_SEAT
+    assert seen["model"] == "reader-model"
+    assert seen["question"] == name_reading.whole_rule_question()
+    assert probability == 0.42
+    assert cost == 0.03
+    assert stamp == {
+        "seat": name_reading.ADOPTED_SEAT,
+        "rules_version": name_reading.rules_version(),
+        "threshold": name_reading.adopted_threshold(),
+    }
+
+
+def test_reader_refuses_a_rules_version_behind_the_adopted_one(monkeypatch):
+    from iter_codex.discovery.base import llm
+    from iter_codex.standard_names import name_reading
+
+    calls: list = []
+    monkeypatch.setattr(name_reading, "ADOPTED_RULES_VERSION", "3.6")
+    monkeypatch.setattr(name_reading, "rules_version", lambda: "3.5")
+    monkeypatch.setattr(
+        llm,
+        "call_decisions",
+        lambda *args, **kwargs: (calls.append(args), ({"breaks": {"noul": 0.0}}, 0.0))[
+            1
+        ],
+    )
+
+    with pytest.raises(name_reading.RulesVersionBehindAdopted):
+        cascade.whole_rule_semantic({"id": "a", "name": "b"})
+
+    assert calls == []
+
+
+def test_semantic_break_probability_replaces_only_the_semantic_answer():
+    judgment = _full_judgment()
+    updated = cascade.apply_semantic_break_probability(judgment, 0.9)
+
+    assert updated["categories"]["semantic"]["probabilities"] == {
+        "unambiguous": pytest.approx(0.1),
+        "ambiguous": pytest.approx(0.9),
+    }
+    assert judgment["categories"]["semantic"]["probabilities"]["unambiguous"] == 1.0
+    for name in ("grammar", "convention", "completeness"):
+        assert updated["categories"][name] == judgment["categories"][name]
+    assert updated["checks"] == judgment["checks"]
+
+    weight = cascade._calibration()["name"]["score_weights"]["dimension:semantic"]
+    low_break = cascade.apply_semantic_break_probability(judgment, 0.0)
+    high_break = cascade.apply_semantic_break_probability(judgment, 1.0)
+    moved = (
+        cascade.route_name(high_break).probability
+        - cascade.route_name(low_break).probability
+    )
+    assert moved * weight < 0
+
+
+@pytest.mark.asyncio
+async def test_name_judgment_reads_the_configured_reader_and_keeps_check_verdicts(
+    monkeypatch,
+):
+    from iter_codex.standard_names.review import jev_review
+
+    judgment = _full_judgment()
+    asked: list = []
+
+    async def review_names(items, *, model=None):
+        return jev_review.NameAxisReview(items=[judgment], cost=0.05)
+
+    def whole_rule(item):
+        asked.append(item)
+        assert item["id"] == "temperature"
+        return 0.9, 0.02, {"seat": "sn-name-reading-whole-rule", "rules_version": "3.6"}
+
+    monkeypatch.setattr(jev_review, "review_names", review_names)
+    monkeypatch.setattr(cascade, "name_semantic_reader", lambda: "whole-rule")
+    monkeypatch.setattr(cascade, "whole_rule_semantic", whole_rule)
+
+    route, answers, cost = await cascade._name_judgment(
+        {"id": "temperature", "name": "temperature"}, "judge-model"
+    )
+
+    assert asked == [{"id": "temperature", "name": "temperature"}]
+    assert cost == pytest.approx(0.07)
+    assert answers["cascade:reader"]["noul"] == 0.9
+    assert answers["cascade:reader"]["rules_version"] == "3.6"
+    assert all(
+        answers[f"check:{check_id}"] == {"noul": 0.01}
+        for check_id in judgment["checks"]
+    )
+    expected = cascade.apply_semantic_break_probability(judgment, 0.9)
+    assert route.probability == pytest.approx(cascade.score_name_review(expected))
+    assert cascade._judgment_payload(answers, route)["cascade:route"]["answer"] == (
+        route.route
+    )
+
+
+@pytest.mark.asyncio
+async def test_incumbent_reader_keeps_the_jev_judgment(monkeypatch):
+    from iter_codex.standard_names.review import jev_review
+
+    judgment = _full_judgment()
+
+    async def review_names(items, *, model=None):
+        return jev_review.NameAxisReview(items=[judgment], cost=0.05)
+
+    def whole_rule(item):
+        raise AssertionError("the incumbent reader must not call the whole-rule reader")
+
+    monkeypatch.setattr(jev_review, "review_names", review_names)
+    monkeypatch.setattr(cascade, "name_semantic_reader", lambda: "incumbent")
+    monkeypatch.setattr(cascade, "whole_rule_semantic", whole_rule)
+
+    route, answers, cost = await cascade._name_judgment(
+        {"id": "temperature", "name": "temperature"}, "judge-model"
+    )
+
+    assert cost == pytest.approx(0.05)
+    assert "cascade:reader" not in answers
+    assert route.probability == pytest.approx(cascade.score_name_review(judgment))
+
+
+def test_semantic_reader_setting_selects_the_incumbent(monkeypatch):
+    from iter_codex import settings
+
+    monkeypatch.setenv("ITER_CODEX_SN_NAME_SEMANTIC_READER", "incumbent")
+    assert settings.get_sn_name_semantic_reader() == "incumbent"
+
+    monkeypatch.setenv("ITER_CODEX_SN_NAME_SEMANTIC_READER", "whole_rule")
+    assert settings.get_sn_name_semantic_reader() == "whole-rule"
+
+    monkeypatch.setenv("ITER_CODEX_SN_NAME_SEMANTIC_READER", "other")
+    with pytest.raises(ValueError):
+        settings.get_sn_name_semantic_reader()
