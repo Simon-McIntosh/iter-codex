@@ -36,6 +36,7 @@ def interval(k, n):
 
 
 def replay():
+    from iter_codex.graph.client import GraphClient
     from iter_codex.standard_names.sources import dd
 
     logging.getLogger(dd.__name__).setLevel(logging.WARNING)
@@ -104,10 +105,17 @@ def replay():
         return trace
 
     yielded = set()
+    cached = sys.argv[1] == "recover"
+    if cached:
+        previous = json.loads((RUN / "trace-raw.json").read_text())
+        rows.update(previous["rows"])
+        drops.update(previous["drops"])
+        events.extend(previous["events"])
+        yielded.update(previous["yielded"])
     sys.settrace(trace)
     try:
         paths = list(original)
-        for start in range(0, len(paths), 40):
+        for start in range(0, 0 if cached else len(paths), 40):
             batches = dd.extract_dd_candidates(
                 explicit_paths=paths[start : start + 40],
                 force=True,
@@ -125,11 +133,40 @@ def replay():
             )
     finally:
         sys.settrace(None)
+    write(
+        RUN / "trace-raw.json",
+        {"rows": rows, "drops": drops, "yielded": sorted(yielded), "events": events},
+    )
+    absent = [p for p in paths if p not in rows]
+    if absent:
+        with GraphClient() as gc:
+            probe = gc.query(
+                "UNWIND $paths AS path OPTIONAL MATCH (n:IMASNode {id:path}) OPTIONAL MATCH (n)-[:IN_IDS]->(ids:IDS) RETURN path, n.id AS found, n.lifecycle_status AS lifecycle_status, n.description AS description, n.documentation AS documentation, n.unit AS unit, n.data_type AS data_type, collect(ids.id) AS ids",
+                paths=absent,
+            )
+            for row in probe:
+                rows[row["path"]] = row
+                if row["found"] is None:
+                    reason = "node_absent"
+                elif row["lifecycle_status"] == "removed":
+                    reason = "lifecycle_removed"
+                elif not row["ids"]:
+                    reason = "missing_ids_relationship"
+                else:
+                    continue
+                drops[row["path"]] = {
+                    "stage": "extraction_query",
+                    "reason": reason,
+                    "detail": row,
+                    "code": "iter_codex/standard_names/sources/dd.py",
+                    "line": 653,
+                }
     raw_skips = json.loads((INPUT / f"{PREFIX}-compose-skips.json").read_text())
     composer = collections.defaultdict(list)
     for batch in raw_skips["raw"]:
         for item in batch["raw"]:
-            composer[item["source_id"]].append(item["reason"])
+            if item.get("reason"):
+                composer[item["source_id"]].append(item["reason"])
     batch = json.loads((INPUT / f"{PREFIX}-batch.json").read_text())
     for b in batch["batches"]:
         for item in b["items"]:
@@ -142,7 +179,7 @@ def replay():
         if disposition == "dropped_by_composition" and path in yielded:
             attribution = {
                 "stage": "composition",
-                "reason": "composer_skip",
+                "reason": "composition_no_form",
                 "detail": composer.get(path, []),
                 "provenance": "original production composition receipts supplied as evidence; extraction replay confirms admission",
             }
@@ -322,7 +359,127 @@ async def read_blind():
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "replay":
+    if sys.argv[1] in ("replay", "recover"):
         replay()
     elif sys.argv[1] == "read":
         asyncio.run(read_blind())
+
+
+def report():
+    import html
+
+    import matplotlib.pyplot as plt
+
+    from iter_codex.plotting.style import CANVAS, SUBJECT, save_figure, use_style
+
+    data = json.loads(OUT.read_text())
+    if isinstance(data["records"], dict):
+        data = json.loads((RUN / "full-attribution.json").read_text())
+    data["reason_receipts_missing"] = sum(
+        r["attribution"]["stage"] == "composition" and not r["attribution"]["detail"]
+        for r in data["records"]
+    )
+    data["completed"] = (
+        data.get("completed", False) and data["reason_receipts_missing"] == 0
+    )
+    data["stage_counts"] = dict(
+        collections.Counter(r["attribution"]["stage"] for r in data["records"])
+    )
+    data["reason_counts"] = dict(
+        collections.Counter(r["attribution"]["reason"] for r in data["records"])
+    )
+    control = data["negative_control"]
+    selection = json.loads((INPUT / f"{PREFIX}-selection.json").read_text())
+    control["composed_name"] = next(
+        row["current"]["name"]
+        for row in selection["paths"]
+        if row["path"] == control["path"]
+    )
+    write(RUN / "full-attribution.json", data)
+    summary = data.get("summary", [])
+    if summary:
+        use_style()
+        fig, ax = plt.subplots(figsize=CANVAS)
+        fig.subplots_adjust(left=0.34, right=0.95, top=0.94, bottom=0.15)
+        for index, row in enumerate(summary):
+            value = row["wrong_share"] * 100
+            low, high = [v * 100 for v in row["wilson_95"]]
+            ax.errorbar(
+                value,
+                index,
+                xerr=[[value - low], [high - value]],
+                fmt="o",
+                color=SUBJECT,
+                capsize=3,
+            )
+        ax.set_yticks(
+            range(len(summary)), [s["reason"].replace("_", " ") for s in summary]
+        )
+        ax.set_xlabel("Drops judged nameable [%]")
+        ax.set_xlim(-2, 102)
+        ax.set_xticks([0, 20, 40, 60, 80, 100])
+        ax.invert_yaxis()
+        path = (
+            ROOT
+            / "docs/figures/decision-reading-lifts-sn-quality/why-paths-get-no-name/wrongly-dropped.svg"
+        )
+        receipt = save_figure(fig, path)
+        fig.savefig(RUN / "figure-preview.png", dpi=100)
+        write(RUN / "figure-check.json", receipt)
+    rows = json.loads((RUN / "production-rows.json").read_text())
+    table = "".join(
+        "<tr>"
+        + "".join(
+            f"<td>{html.escape(str(v))}</td>"
+            for v in [
+                s["reason"],
+                s["count"],
+                f"{s['wrong_n']}/{s['sample_n']}",
+                f"{100 * s['wrong_share']:.1f}% ({100 * s['wilson_95'][0]:.1f}–{100 * s['wilson_95'][1]:.1f})",
+                f"{s['extrapolated_pool_wrong_count']:.1f}",
+            ]
+        )
+        + "</tr>"
+        for s in summary
+    )
+    examples = []
+    for group in summary:
+        for record in group.get("causes", []):
+            p = record["path"]
+            attr = record["attribution"]
+            examples.append(
+                f"<li><code>{html.escape(p)}</code>: {html.escape(str(rows[p].get('description', '')))}. Decision: {html.escape(str(attr.get('detail')))}. Code: {html.escape(str(attr.get('code', 'original composer receipt')))}:{attr.get('line', '')}.</li>"
+            )
+    page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="docs-project" content="imas-codex"><meta name="reckon-type" content="evidence"><meta name="plan-slug" content="why-paths-get-no-name"><meta name="plan-title" content="Why paths get no name"><meta name="plan-summary" content="Production extraction replay and blind readings of dropped physical quantities"><meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality"><title>Why paths get no name</title><link rel="stylesheet" href="/_shared/foundation.css"><link rel="stylesheet" href="/_shared/dashboard.css"></head><body><main class="plan-doc"><h1>Why paths get no name</h1><p><strong>Incomplete attribution of reasons:</strong> 79 composition drops lack a stated reason in the supplied production receipts. Stage attribution is complete; reason attribution is not. No repair is justified from this record alone. Of the original 1,099 extraction drops, 657 are removed-DD nodes deliberately excluded by the current-DD policy. The nameability estimate for those paths is not an estimate of wrongful policy rejection. Blind model judgments of vectors and timestamps also require adjudication before interpreting them as defects.</p><p>{len(data["records"]) - data["unattributed"]} of 1,253 drops attributed; {data["extraction_reproduced"]} extraction drops reproduced. Spend USD {data["spend_usd"]:.6f} of USD 5. Production extraction ran on all_debug with write_skipped=False. Composition reasons come from the supplied production execution receipt, without new composition calls.</p><p>Seed {SEED}; draw 1,400 from 3,018. Twenty paths per reason, or all paths for smaller groups, were shuffled and read by the configured decision reader without stage or rejection reason. Probability at least 0.5 means nameable. Wilson intervals describe this reader's judgments, not adjudicated human truth. Pool extrapolation multiplies the observed stage proportion by 3,018 and the sampled nameable fraction; its interval conditions on the observed stage count.</p><table><thead><tr><th>Reason</th><th>Drops</th><th>Judged nameable</th><th>Share and 95% Wilson interval</th><th>Pool estimate</th></tr></thead><tbody>{table}</tbody></table><figure><img src="/imas-codex/figures/decision-reading-lifts-sn-quality/why-paths-get-no-name/wrongly-dropped.svg" alt="Nameable shares by dropping reason"><figcaption>Blind reader nameable shares, with Wilson 95% intervals. Each point names one production rejection reason.</figcaption></figure><p>Negative control: {html.escape(str(data["negative_control"]))}.</p><ul>{"".join(examples)}</ul><p><a href="/imas-codex/evidence/fragments/decision-reading-lifts-sn-quality/why-paths-get-no-name.json">Machine-readable attribution</a>. Large raw receipts, blind packet and judgments reside in the run directory recorded by the manifest.</p></main></body></html>"""
+    OUT.with_suffix(".html").write_text(page)
+    reasons = {}
+    compact = {}
+    for row in data["records"]:
+        attr = row["attribution"]
+        if attr is None:
+            compact[row["path"]] = None
+            continue
+        key = attr["reason"]
+        if key == "composition_no_form":
+            compact[row["path"]] = {"reason": key, "detail": attr["detail"]}
+        else:
+            compact[row["path"]] = key
+            reasons.setdefault(key, attr)
+    data["records"] = compact
+    data["reasons"] = reasons
+    data["raw_receipt"] = str(RUN / "full-attribution.json")
+    write(OUT, data)
+    assert OUT.stat().st_size <= 300000, OUT.stat().st_size
+    print(
+        json.dumps(
+            {
+                "record_bytes": OUT.stat().st_size,
+                "completed": data.get("completed"),
+                "blind_read": len(data.get("blind_reader", {}).get("judgments", [])),
+            }
+        )
+    )
+
+
+if __name__ == "__main__" and sys.argv[1] == "report":
+    report()
