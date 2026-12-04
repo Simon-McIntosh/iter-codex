@@ -803,10 +803,6 @@ def main(argv: Sequence[str]) -> int:
     return commands[argv[0]]()
 
 
-if __name__ == "__main__":
-    raise SystemExit(main(sys.argv[1:]))
-
-
 # ----------------------------------------------------------------------
 # Negative controls.
 # ----------------------------------------------------------------------
@@ -919,3 +915,7 @@ def controls() -> int:
     }
     write_json(CONTROLS, document)
     return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
