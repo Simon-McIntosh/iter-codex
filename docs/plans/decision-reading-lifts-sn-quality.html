@@ -25,7 +25,7 @@
 <title>Decision Reading Lifts SN Quality | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="78">
+<meta name="plan-version" content="79">
 <meta name="plan-modified" content="2026-12-04">
 </head>
 <body>
@@ -252,6 +252,9 @@
 </div>
 <div class="r-comment" data-section="s2" data-id="c-close-s2" data-who="reckon-build" data-when="2026-12-04T00:32:47.745414+00:00">
     <div class="r-comment-body"><p>Landed r-20261203T165132642953-decision-reading-lifts-sn-quality-s2 on the measured suite pair; <a href="/imas-codex/evidence/archive/decision-reading-lifts-sn-quality-landed.html#decision-reading-lifts-sn-quality-s2">evidence</a></p></div>
+</div>
+<div class="r-comment" data-section="s2" data-id="c-s2-outcome" data-who="8e101d1f-e306-47cb-a56a-48cba5e5c742" data-when="2026-12-04T00:45:00+00:00">
+    <div class="r-comment-body"><p>Landed (r-20261203T165132642953, merged at 4a8058336). Every live name was read once by the configured seat <code>sn-name-reading-whole-rule</code>: <code>pplx-decider-v1.2</code> at threshold 0.214, rules 3.6.</p><ul><li><strong>Verdicts:</strong> of 3,150 names, 820 (26.0%) break a rule, 2,318 conform and 12 are edge cases.</li><li><strong>Breaks by rule:</strong> NR-1 317, NR-5 22, NR-6 17, NR-2 13, NR-3 4, and 447 read by the model with no exact rule named.</li><li><strong>Spend and controls:</strong> USD 0.331 of the USD 5 ceiling. A reading at an older rules version is refused.</li><li><strong>Gate:</strong> on the merged tree, <code>tests/standard_names</code> passed 9,228 with no failures.</li></ul><p>At the measured recall of 0.71 and specificity of 0.94, a 26% flag rate implies that about 30% of live names break a rule. Roughly 130 of the 820 flags are expected to be false alarms.</p><p>The review raised two non-blocking points:</p><ul><li><code>repair_set</code> has no production caller yet. names-follow-the-rules §3 must read it.</li><li><code>build_adopted_read</code> duplicates the read driver of <code>build_model_read</code>. Reuse scored 5 of 20, which is a code-health cleanup.</li></ul></div>
 </div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261203T184023834080-review-of-decision-reading-lifts-sn-quality-s3-5070b3659918" data-who="reckon-build" data-when="2026-12-03T18:50:09.974Z">
     <div class="r-comment-body"><p>review of run r-20261203T165214487877-decision-reading-lifts-sn-quality-s3 at head 5070b3659918815dfd0d5863805428df80550108 scores goal_fidelity 19, evidence 17, scope_discipline 16, durability 8, fit 18, reuse 18 (total 96), with two non-blocking findings: a stale labels.sample count in description-reading.json and an uncommitted live-snapshot dependency in description-reading.py.</p></div>
