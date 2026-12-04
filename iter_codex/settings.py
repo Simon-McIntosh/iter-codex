@@ -1462,11 +1462,11 @@ def get_sn_name_refine_failing_rules() -> str:
 
     Priority: ITER_CODEX_SN_NAME_REFINE_FAILING_RULES env
               → [sn-review].name-refine-failing-rules
-              → ``bare``.
+              → ``named``.
     """
     raw = os.getenv("ITER_CODEX_SN_NAME_REFINE_FAILING_RULES")
     if raw is None:
-        raw = _get_section("sn-review").get("name-refine-failing-rules", "bare")
+        raw = _get_section("sn-review").get("name-refine-failing-rules", "named")
     value = str(raw).strip().lower().replace("_", "-")
     if value not in NAME_REFINE_FAILING_RULES:
         raise ValueError(
