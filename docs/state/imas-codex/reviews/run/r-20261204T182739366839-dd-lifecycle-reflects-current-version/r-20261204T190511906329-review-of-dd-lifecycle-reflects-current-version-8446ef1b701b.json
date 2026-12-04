@@ -8,20 +8,18 @@
     "iter_codex/graph/build_dd.py:2419",
     "docs/evidence/fragments/decision-reading-lifts-sn-quality/dd-lifecycle-repair.py:38"
   ],
-  "completed_at": "",
+  "completed_at": "2026-12-04T19:16:09.577Z",
   "dimension_dispositions": {},
   "dispatched_at": "2026-12-04T19:07:14Z",
   "findings": [
     {
       "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/dd-lifecycle-repair.py",
-      "id": "f7f5e9c87d4",
       "line": "72",
       "severity": "non-blocking",
       "text": "non-blocking: the assert all(p[\"lifecycle_status\"] != \"removed\" for p in paths) iterates paths, which is empty because the census found present=0, so the 'never removed' guarantee is asserted vacuously and would also pass if dd_lifecycle_index mapped a present path to 'removed'; the only non-vacuous check is the single core_profiles temperature assert at line 41."
     },
     {
       "file": "iter_codex/graph/build_dd.py",
-      "id": "f4907a32256",
       "line": "2130",
       "severity": "non-blocking",
       "text": "non-blocking: the reconcile_node_lifecycle import is left in the earlier if-not-dry_run block ~290 lines before its new use at line 2419, so the name binding depends on a distant block; a future edit that guards or removes the early block turns the call into a NameError."
@@ -63,6 +61,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-04T19:16:14.882041+00:00",
+  "timestamp": "2026-12-04T19:55:24.005013+00:00",
   "total": 107
 }
