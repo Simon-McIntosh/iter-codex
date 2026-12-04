@@ -85,8 +85,13 @@ def reconciliation_digests() -> dict[str, str]:
     return digests
 
 
-def build_population() -> dict:
-    """The 1,021 held-out names with the text their blind readers saw."""
+def build_population(out: Path | None = None) -> dict:
+    """The held-out names with the text their blind readers saw.
+
+    The population record carries every name's full text, so it lives in the
+    run directory rather than the repository; it is written only when the
+    caller names an output path.
+    """
 
     proto = json.loads(PROTO.read_text())
     readings = proto["readings"]
@@ -138,7 +143,9 @@ def build_population() -> dict:
         "missing_text": missing_text,
         "items": items,
     }
-    POPULATION.write_text(json.dumps(payload, indent=1))
+    if out is None:
+        return payload
+    out.write_text(json.dumps(payload, indent=1))
     ARMS.write_text(
         json.dumps(
             {
@@ -595,7 +602,8 @@ def main() -> None:
     mode = sys.argv[1] if len(sys.argv) > 1 else "measure"
     payload = load_population()
     if mode == "population":
-        payload = build_population()
+        out = Path(sys.argv[2]) if len(sys.argv) > 2 else POPULATION
+        payload = build_population(out)
         print(
             json.dumps(
                 {key: value for key, value in payload.items() if key != "items"},
@@ -615,6 +623,24 @@ def main() -> None:
                 indent=1,
             )
         )
+    elif mode == "negative-control":
+        replay = negative_control_replay(payload)
+        recorded = replay["recorded"]
+        print(
+            "negative control: the point's current form replayed on its own "
+            "labelled set; it must reproduce its recorded figure within its "
+            "interval before any comparison is scored"
+        )
+        print(f"population {len(payload['items'])} names")
+        for metric in ("recall", "specificity"):
+            value = replay[metric]
+            low, high = value["wilson_95"]
+            print(
+                f"{metric} {value['count']}/{value['total']} = {value['rate']:.4f}  "
+                f"wilson {low:.4f}-{high:.4f}  recorded {recorded[metric]:.4f}"
+            )
+        print("PASS" if replay["reproduced"] else "FAIL")
+        raise SystemExit(0 if replay["reproduced"] else 1)
     elif mode == "measure":
         reader = json.loads(READER.read_text())
         record = measure(payload, reader)

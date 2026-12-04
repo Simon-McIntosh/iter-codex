@@ -9,8 +9,8 @@ detection-curve area with its bootstrap interval, and the paired difference.
 
 from __future__ import annotations
 
+import argparse
 import json
-import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -55,8 +55,18 @@ def curve(labels: list[int], scores: list[float]) -> tuple[list[float], list[flo
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--population",
+        type=Path,
+        default=POPULATION,
+        help="population record; rebuild it with the measure script's population mode",
+    )
+    parser.add_argument("--png", type=Path, help="also write a PNG preview here")
+    args = parser.parse_args()
+
     record = json.loads(RECORD.read_text())
-    population = json.loads(POPULATION.read_text())
+    population = json.loads(args.population.read_text())
     reader = json.loads(READER.read_text())
 
     names = [item["name"] for item in population["items"]]
@@ -172,12 +182,9 @@ def main() -> None:
     right.set_xlabel("detection-curve area")
 
     print(json.dumps(save_figure(figure, OUT, decoration=(zero_line,)), indent=2))
-    if len(sys.argv) > 1:
+    if args.png:
         print(
-            json.dumps(
-                save_figure(figure, Path(sys.argv[1]), decoration=(zero_line,)),
-                indent=2,
-            )
+            json.dumps(save_figure(figure, args.png, decoration=(zero_line,)), indent=2)
         )
 
 
