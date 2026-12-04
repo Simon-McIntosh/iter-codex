@@ -1,0 +1,45 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-04T14:06:41.402Z",
+  "dispatched_at": "2026-12-04T14:02:19Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_review_cascade.py",
+      "line": 859,
+      "severity": "non-blocking",
+      "text": "assert message in stored[0][\"reason\"] compares against the string the test itself supplied through the monkeypatched decisions_key_absent_reason, so both sides move together; it guards pass-through wiring only, and the absent-key branch itself is guarded by the independent calls == [[\"primary\"]] and len(stored) == 0/1 assertions at :858."
+    },
+    {
+      "file": "tests/standard_names/test_review_cascade.py",
+      "line": 37,
+      "severity": "non-blocking",
+      "text": "the autouse fixture that forces decisions_key_present true has no assertion proving it is what makes the previously environment-dependent tests pass, and the declared negative control does not reproduce at base 021c9d2 (base-arm.log: 76 passed, EXIT=0), so the nine-failure claim is unverified at the revision reviewed."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T140134888177-review-of-review-cascade-tests-without-key-fdaabc44f597",
+  "reviewed_base_sha": "021c9d2178c099c7dcc0df61123d31de9d252eba",
+  "reviewed_head_sha": "fdaabc44f597b51656fb8cf7918cda06230027df",
+  "reviewed_run_id": "r-20261204T121457865710-review-cascade-tests-without-key",
+  "scores": {
+    "durability": 13,
+    "evidence": 9,
+    "fit": 18,
+    "goal_fidelity": 16,
+    "reuse": 18,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T14:08:17.692200+00:00",
+  "total": 94,
+  "verdicts": {
+    "call_sites": "iter_codex/standard_names/review/cascade.py:923, iter_codex/ids/candidates.py:310, iter_codex/discovery/base/judgment.py:456",
+    "diff": "Read commit fdaabc44f against 021c9d2: one file, +49/-0, adding an autouse fixture and one async test; no production code changed.",
+    "done_when": "done_when requires the base run with the key unset to log nine failures ending EXIT=1; base-arm.log records 76 passed, EXIT=0, so the third clause is measured and unmet at base 021c9d2.",
+    "goal": "The goal is that test_review_cascade.py passes with the provider key unset and set; tests/standard_names/test_review_cascade.py:37-51 forces decisions_key_present true through an autouse fixture and :828-859 drives the absent-key branch explicitly.",
+    "manifest": "Read; it states 77/77 with key unset and set, 9257 after vs 9256 base on all_debug, and records the negative control as not reproducing.",
+    "write_paths": "Declared paths are tests/standard_names/test_review_cascade.py and optionally iter_codex/standard_names/review/cascade.py; the single delivered path is the test file."
+  }
+}
