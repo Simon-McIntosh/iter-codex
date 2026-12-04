@@ -1,0 +1,92 @@
+# installed-release gate; revision base e685dae739c4c6d92f7fa2b705f62564c9d0bd03 head ae9066ad7; tree /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/names-follow-the-rules-s6; command UV_CACHE_DIR=<scratch> UV_PROJECT_ENVIRONMENT=/tmp/reckon-crew-scratch/r-20261202T115411671569-names-follow-the-rules-s6/isn-verify-venv PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/names-follow-the-rules-s6 uv run --no-sync pytest -p no:cacheprovider --no-header -rA tests/core/test_isn_pin_agreement.py::test_isn_pin_matches_the_installed_package tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density]
+# base_arm_env: /home/ITER/mcintos/Code/imas-codex/.venv (imas-standard-names 0.11.1, as found)
+# head_arm_env: /tmp/reckon-crew-scratch/r-20261202T115411671569-names-follow-the-rules-s6/isn-verify-venv (uv sync --frozen --extra test from the committed pyproject.toml and uv.lock)
+# measurement_cwd: /tmp
+#
+# ===== arm 1: named tests at base (fails on the pin; round-trip passes) =====
+============================= test session starts ==============================
+collected 2 items
+
+tests/core/test_isn_pin_agreement.py F                                   [ 50%]
+tests/standard_names/test_compose_prompt_examples_round_trip.py .        [100%]
+
+=================================== FAILURES ===================================
+__________________ test_isn_pin_matches_the_installed_package __________________
+tests/core/test_isn_pin_agreement.py:84: in test_isn_pin_matches_the_installed_package
+    assert installed == pinned, (
+E   AssertionError: pyproject pins imas-standard-names==0.12.0rc3 but the installed package is 0.11.1; bump the pin with the package
+E   assert <Version('0.11.1')> == <Version('0.12.0rc3')>
+=============================== warnings summary ===============================
+../../../../imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+============================= slowest 10 durations =============================
+4.98s setup    tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density]
+0.42s call     tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density]
+0.02s call     tests/core/test_isn_pin_agreement.py::test_isn_pin_matches_the_installed_package
+0.01s setup    tests/core/test_isn_pin_agreement.py::test_isn_pin_matches_the_installed_package
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+PASSED tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density]
+FAILED tests/core/test_isn_pin_agreement.py::test_isn_pin_matches_the_installed_package
+=================== 1 failed, 1 passed, 2 warnings in 7.09s ====================
+#
+# ===== arm 2: named tests at head (both pass) =====
+============================= test session starts ==============================
+collected 2 items
+
+tests/core/test_isn_pin_agreement.py .                                   [ 50%]
+tests/standard_names/test_compose_prompt_examples_round_trip.py .        [100%]
+
+=============================== warnings summary ===============================
+../../../../../../../../tmp/reckon-crew-scratch/r-20261202T115411671569-names-follow-the-rules-s6/isn-verify-venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /tmp/reckon-crew-scratch/r-20261202T115411671569-names-follow-the-rules-s6/isn-verify-venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../../../../../tmp/reckon-crew-scratch/r-20261202T115411671569-names-follow-the-rules-s6/isn-verify-venv/lib/python3.12/site-packages/hdbscan/robust_single_linkage_.py:175
+  /tmp/reckon-crew-scratch/r-20261202T115411671569-names-follow-the-rules-s6/isn-verify-venv/lib/python3.12/site-packages/hdbscan/robust_single_linkage_.py:175: SyntaxWarning: invalid escape sequence '\{'
+    $max \{ core_k(a), core_k(b), 1/\alpha d(a,b) \}$.
+
+../../../../../../../../tmp/reckon-crew-scratch/r-20261202T115411671569-names-follow-the-rules-s6/isn-verify-venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /tmp/reckon-crew-scratch/r-20261202T115411671569-names-follow-the-rules-s6/isn-verify-venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+==================================== PASSES ====================================
+============================= slowest 10 durations =============================
+18.63s setup    tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density]
+0.06s call     tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density]
+0.02s call     tests/core/test_isn_pin_agreement.py::test_isn_pin_matches_the_installed_package
+0.01s setup    tests/core/test_isn_pin_agreement.py::test_isn_pin_matches_the_installed_package
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+PASSED tests/core/test_isn_pin_agreement.py::test_isn_pin_matches_the_installed_package
+PASSED tests/standard_names/test_compose_prompt_examples_round_trip.py::test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density]
+======================== 2 passed, 3 warnings in 19.69s ========================
+#
+# ===== arm 3: installed-release import probe, run from /tmp in the head env =====
+importlib.metadata.version(imas-standard-names): 0.12.0rc3
+module __file__: /tmp/reckon-crew-scratch/r-20261202T115411671569-names-follow-the-rules-s6/isn-verify-venv/lib/python3.12/site-packages/imas_standard_names/__init__.py
+distribution direct_url.json: {"url":"https://github.com/Simon-McIntosh/IMAS-Standard-Names.git","vcs_info":{"vcs":"git","commit_id":"4400bc159550175b4c469e1770dbec1c193fde1e","requested_revision":"v0.12.0rc3"}}
+#
+# ===== arm 4: tests/standard_names at base =====
+# command: UV_CACHE_DIR=<scratch> UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/names-follow-the-rules-s6 uv run --no-sync pytest -p no:cacheprovider --no-header -rN tests/standard_names
+== 9289 passed, 11 skipped, 578 deselected, 44 warnings in 920.28s (0:15:20) ===
+# EXIT=0
+#
+# ===== arm 5: tests/standard_names at head =====
+# command: UV_CACHE_DIR=<scratch> UV_PROJECT_ENVIRONMENT=/tmp/reckon-crew-scratch/r-20261202T115411671569-names-follow-the-rules-s6/isn-verify-venv PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/names-follow-the-rules-s6 uv run --no-sync pytest -p no:cacheprovider --no-header -rN tests/standard_names
+== 9289 passed, 11 skipped, 578 deselected, 44 warnings in 941.79s (0:15:41) ===
+# EXIT=0
+EXIT=0
