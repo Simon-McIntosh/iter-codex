@@ -78,7 +78,7 @@ BLIND_READER_MODEL = "openrouter/openai/gpt-6.1-sol"
 # A second, different reader over the same blind packet. Its output is a draft
 # for the coordinating session's adjudicating second reading, never the
 # reference itself: the measure stage never consumes this file.
-DRAFT_READER_MODEL = "local/deepseek-v4.1-flash"
+DRAFT_READER_MODEL = "deepseek-v4.1-flash"
 
 POOL_QUERY = """
 MATCH (n:IMASNode)-[:IN_IDS]->(ids:IDS)
