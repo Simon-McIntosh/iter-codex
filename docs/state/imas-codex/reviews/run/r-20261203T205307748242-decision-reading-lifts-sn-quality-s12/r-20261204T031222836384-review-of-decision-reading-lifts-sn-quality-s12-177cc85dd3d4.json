@@ -1,0 +1,58 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-04T03:24:21.159Z",
+  "dimension_dispositions": {
+    "reuse": {
+      "kind": "folded",
+      "node": "repair-of-decision-reading-lifts-sn-quality-s12-177cc85dd3d4",
+      "recorded_at": "2026-12-04T03:47:59.277509+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-04T03:14:26Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "decision-reading-lifts-sn-quality-s12",
+      "recorded_at": "2026-12-04T03:52:27.251881+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/review/cascade.py",
+      "line": 691,
+      "severity": "non-blocking",
+      "text": "a reader-refused name is forced to route refine while the judgment's failed_checks stay empty, so failed_check_instructions (cascade.py:526) returns [] and worker_refine_names.py:460-461 hands the refiner no reason for the round, while the fan-out gate at worker_refine_names.py:494-499 is never armed; every name the reader flags is refined blind, which is the downstream half of the change and is not wired."
+    },
+    {
+      "file": "iter_codex/standard_names/review/cascade.py",
+      "line": 575,
+      "severity": "non-blocking",
+      "text": "NAME_SEMANTIC_READERS is defined and referenced nowhere, while settings.py:1432 validates its own inline tuple, so the two lists can drift apart without a test noticing."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-reader-heldout.py",
+      "line": 136,
+      "severity": "non-blocking",
+      "text": "paired_interval re-implements the paired bootstrap owner at iter_codex/discovery/base/evaluation.py:144 rather than taking its scores_b arm, so the held-out interval and the primary comparison's interval are computed by two different resamplers."
+    }
+  ],
+  "project": "imas-codex",
+  "review": "Reviewed the increment c5eaceeeb..177cc85dd of r-20261203T205307748242-decision-reading-lifts-sn-quality-s12, which is what the run gained after the review stored at c5eaceeeb; the run's own base is d2a60a5b7.\n\nVERDICT goal: the node's goal is that the name review cascade uses the measured reader; iter_codex/standard_names/review/cascade.py:730 feeds the reader's break probability into route_name_with_reader and iter_codex/settings.py:1421 makes whole-rule the default with the incumbent selectable in one setting, so the adoption the plan records is implemented in production code.\nVERDICT done_when: every clause of the section's done-when is answered in docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s12.html and reconciles with the JSON receipts: the 300 adjudicated names and both arms' operating points at html:14, the reader held at its fixed 0.214 threshold at html:14, the fold-fitted comparison at html:41 and the shipped-cutoff robustness row at html:43, the adoption rule at html:46, the 64-name held-out batch at html:57-67, and the 98/156 and 21/103 replay at html:25 with a SystemExit in s12.py:242 when it fails.\nVERDICT write_paths: the declared set names nine paths; the five commits change seven files, five inside the declaration (cascade.py, settings.py, pyproject.toml, tests/standard_names/test_review_cascade.py, the s12 fragment html) and two outside it, docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-reader-heldout.py and .json, which the manifest's changed_paths does declare.\nVERDICT manifest: read; status complete, commits ending 177cc85dd, gate 9228 passed/exit 0 at base d2a60a5b7 against 9236 passed/exit 0 at head 55b9ace7a, the mutation log at scratch/mutation/mutation.log, and spend USD 0.018 against the USD 5 ceiling; I opened both gate logs and the mutation log and they carry the stated totals and EXIT lines.\nVERDICT diff: read commit by commit -- c72c8921b adds the reader path, fccb4bc21 withholds acceptance at the reader's threshold rather than through the fitted weight, d7ac51429 factors route_name_with_reader for both paths, 55b9ace7a adds the held-out draw and measure, 177cc85dd records the change; the eight tests added are exactly the 9236-9228 delta.\nCALL_SITES: iter_codex/standard_names/review/cascade.py:906, iter_codex/standard_names/worker_tasks/worker_review_names.py:1394, iter_codex/standard_names/review/cascade.py:590\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: iter_codex/standard_names/review/cascade.py:730 replaces the semantic answer with the reader's and forces refine at its threshold, but the forced refine carries no named failing check, so the refine stage is not told why a reader-flagged name was routed.\nSCORE evidence: 17\nJUSTIFICATION evidence: the html:41 fitted row shows the arm at 0 of 174 recall, so the arm is compared at zero false alarms against the reader's 5.6% and 0.713 is the reader's own recall, while html:43's shipped-cutoff row and the 0.374 against 0.931 areas carry the decision independently, which makes this a stated caveat rather than a defect.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: only docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-reader-heldout.py and its .json fall outside the nine declared paths, and both are the receipt of the held-out clause the plan makes conditional on the change.\nSCORE durability: 18\nJUSTIFICATION durability: tests/standard_names/test_review_cascade.py:1308 reddens when reader_refuses is disabled (scratch/mutation/mutation.log records 2 failed, 71 passed, EXIT=1), and :1273 fails if the reader's veto stops forcing refine, though the stamp assertion at :1179 compares against the same name_reading accessors the code reads.\nSCORE fit: 17\nJUSTIFICATION fit: the readers and the settings accessor follow the surrounding section patterns (iter_codex/settings.py:1418 sits beside get_sn_name_reading_threshold and shares its env-then-section order), but NAME_SEMANTIC_READERS at cascade.py:575 is defined and never used.\nSCORE reuse: 5\nJUSTIFICATION reuse: cascade-reader-heldout.py:136 re-implements the paired percentile bootstrap that iter_codex/discovery/base/evaluation.py:144 bootstrap_interval already owns, which the sibling s12 script uses at s12.py:180.\nFINDING iter_codex/standard_names/review/cascade.py:691 non-blocking: a reader-refused name is forced to route refine while the judgment's failed_checks stay empty, so failed_check_instructions (cascade.py:526) returns [] and worker_refine_names.py:460-461 hands the refiner no reason for the round, while the fan-out gate at worker_refine_names.py:494-499 is never armed; every name the reader flags is refined blind, which is the downstream half of the change and is not wired.\nFINDING iter_codex/standard_names/review/cascade.py:575 non-blocking: NAME_SEMANTIC_READERS is defined and referenced nowhere, while settings.py:1432 validates its own inline tuple, so the two lists can drift apart without a test noticing.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-reader-heldout.py:136 non-blocking: paired_interval re-implements the paired bootstrap owner at iter_codex/discovery/base/evaluation.py:144 rather than taking its scores_b arm, so the held-out interval and the primary comparison's interval are computed by two different resamplers.\n",
+  "review_run_id": "r-20261204T031222836384-review-of-decision-reading-lifts-sn-quality-s12-177cc85dd3d4",
+  "reviewed_base_sha": "c5eaceeeb26ef3ee4a9136d28cf6c5cd9ee77e26",
+  "reviewed_head_sha": "177cc85dd3d4d615dcc0fddfed4e76bd5329797d",
+  "reviewed_run_id": "r-20261203T205307748242-decision-reading-lifts-sn-quality-s12",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 16,
+    "reuse": 5,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T03:26:35.368655+00:00",
+  "total": 89
+}

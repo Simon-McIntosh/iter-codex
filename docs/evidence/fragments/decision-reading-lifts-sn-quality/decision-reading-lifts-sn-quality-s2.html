@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence-fragment">
+<meta name="node-id" content="decision-reading-lifts-sn-quality-s2">
+<title>The catalog is read once with the adopted reader</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<h1 id="decision-reading-lifts-sn-quality-s2-title">The catalog is read once with the adopted reader</h1>
+
+<p>Every live standard name was read once, whole, by one configured seat. The
+seat asks the single question the reader was measured on — the probability
+that the name breaks at least one naming rule, given its name, unit,
+definition, documentation and data-dictionary source text. A probability at or
+above <strong>0.21402</strong> is a break. The rules reader stays underneath as
+an exact pre-filter: its breaks stand even when the model reads conforming, it
+attributes a rule and quotes the words where it sees them, and a break only the
+model reads is counted as <em>unattributed</em> rather than given a guessed
+rule.</p>
+
+<p>The reading is fixed to the measured reader. The model and the threshold
+live together in configuration, so a change to either is a config change rather
+than a silent drift, and the question is byte-identical to the one the threshold
+was fixed on: its SHA-256 is
+<code>d1f8723b5a0e5ccc2e6ede7f96591c8e368c344ce1849c89099d7146fec828e4</code>,
+the same digest the final holdout recorded. The rules file is version 3.6,
+<code>d0d3d394…f961</code>, and a reading at an older rules version is refused
+before any call is spent.</p>
+
+<p>Of <strong>3,150</strong> live names, <strong>820</strong> (26.0%) are read as
+breaking a rule, <strong>2,318</strong> conform, <strong>12</strong> are edge
+cases the rules leave open, and none were refused. The reading cost
+<strong>USD 0.331</strong> against the USD 5 ceiling, one call per name.</p>
+
+<table id="decision-reading-lifts-sn-quality-s2-results"><caption>Verdicts over the live catalog</caption><thead><tr><th>Verdict</th><th>Names</th><th>Share</th></tr></thead><tbody>
+<tr><td>conforms</td><td>2,318</td><td>73.6%</td></tr>
+<tr><td>breaks a rule</td><td>820</td><td>26.0%</td></tr>
+<tr><td>edge case</td><td>12</td><td>0.4%</td></tr>
+</tbody></table>
+
+<table id="decision-reading-lifts-sn-quality-s2-rules"><caption>Breaks by rule</caption><thead><tr><th>Rule</th><th>Names</th></tr></thead><tbody>
+<tr><td><code>NR-1</code></td><td>317</td></tr>
+<tr><td><code>NR-2</code></td><td>13</td></tr>
+<tr><td><code>NR-3</code></td><td>4</td></tr>
+<tr><td><code>NR-4</code></td><td>0</td></tr>
+<tr><td><code>NR-5</code></td><td>22</td></tr>
+<tr><td><code>NR-6</code></td><td>17</td></tr>
+<tr><td><code>NR-7</code></td><td>0</td></tr>
+<tr><td><code>unattributed</code></td><td>447</td></tr>
+</tbody></table>
+
+<p>Most breaks are unattributed: 447 of 820 are read by the model and named by
+no exact rule, which is the class the string reader cannot see and the reason
+the whole-rule reading exists. Among attributed breaks NR-1 dominates at 317,
+with NR-5 at 22 and NR-6 at 17; NR-4 and NR-7 see none. The full list of 820
+breaks, each with its model probability, quoted words where the rules reader
+supplies them, and its evidence sentence, is the committed record
+<code>decision-reading-lifts-sn-quality-s2.json</code>.</p>
+
+<figure>
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s2/break-rates-by-domain-and-rule.svg" alt="Break rate per physics domain, sorted, with the live-name count beside each bar; and breaks per naming rule with the unattributed class separated">
+<figcaption>Left: the share of each physics domain's live names read as breaking a rule, ordered by rate, with the count of breaking names over live names beside each bar. Right: breaks per naming rule; the unattributed class, read by the model and named by no exact rule, is drawn apart in colour. Fifteen live names carry no physics domain and appear as <code>unclassified</code>. Reading of 2026-12-04 at rules version 3.6.</figcaption>
+</figure>
+
+<h2 id="decision-reading-lifts-sn-quality-s2-gates">Gates</h2>
+<table id="decision-reading-lifts-sn-quality-s2-gate-table"><caption>Gates and their logs</caption><thead><tr><th>Gate</th><th>Command</th><th>Result</th><th>Log</th></tr></thead><tbody>
+<tr><td>Focused stage tests</td><td><code>pytest tests/standard_names/test_name_reading.py tests/standard_names/test_naming_rule_reading.py</code></td><td>88 passed</td><td>run record</td></tr>
+<tr><td>Suite at HEAD</td><td><code>pytest tests/standard_names</code> on all_debug</td><td>At revision 669246f9af38eeabbc265a4176328d451a6b6620: <code>9228 passed, 11 skipped, 578 deselected, 44 warnings in 941.98s (0:15:41)</code>, 0 failed</td><td><code>decision-reading-lifts-sn-quality-s2-tests-head.log</code></td></tr>
+<tr><td>Suite at base</td><td><code>pytest tests/standard_names</code> on all_debug</td><td>At revision a3888cf6573c36797ba52c4f0f80c2831b24caab: <code>9213 passed, 12 skipped, 578 deselected, 44 warnings in 936.50s (0:15:36)</code>, 0 failed; 0 added failures at HEAD</td><td><code>decision-reading-lifts-sn-quality-s2-tests-base.log</code></td></tr>
+<tr><td>Negative control: refusal made a no-op</td><td>same tests, <code>refuse_behind_adopted</code> returning immediately</td><td>2 failed (the refusal tests)</td><td><code>decision-reading-lifts-sn-quality-s2-negative-control.log</code></td></tr>
+</tbody></table>
+
+<p>The negative control is the one the stage exists to provide: with the
+refusal reduced to a no-op, reading a name at rules version 3.5 is accepted and
+the two tests that name the refusal fail. Restored, they pass. The catalogue
+read itself wrote nothing to the graph and changed no catalogue text; it is a
+reading.</p>

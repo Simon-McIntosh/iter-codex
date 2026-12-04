@@ -1,0 +1,44 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-04T01:52:28.173Z",
+  "dispatched_at": "2026-12-04T01:42:37Z",
+  "findings": [
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5/defective-share-by-reading-date.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Only the first and last name points carry a rules-version label ('rules 2.0' at 11-29, 'rules 3.6' at 12-04). The two intermediate name points at 12-01 and 12-03 carry none, so from the image alone those points cannot be attributed to rules 3.1 and 3.3; the date comes from the x tick, the version does not. The rising trend is still fully readable and the caption names all four versions in order, so this does not stop a reader."
+    },
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5/defective-share-by-reading-date.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The description series and its direct label 'descriptions, rules 3.5' are drawn in grey (146,146,146), measured at 3.11:1 against the white background. That is acceptable for the square (3:1 is the non-text threshold) but below the 4.5:1 AA threshold for the 12 pt label text, so the label reads faint beside the near-black legend and tick text. The blue name labels, drawn from the subject colour (40,120,165, 4.86:1), are noticeably stronger. The grey is inherited as the reference-series role in the figure script (line 98, color=DESCRIPTIONS); using a darker neutral for the square's label while keeping the grey square would raise the text contrast without changing the series encoding."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5-figure.py",
+      "line": 103,
+      "severity": "non-blocking",
+      "summary": "The y-axis label reads 'read as defective [% of live items read]', using 'read' twice in two senses: the verdict (read as defective) and the denominator (items read). It is understood with the caption, but standing alone it is momentarily ambiguous; a wording such as 'share of live items read as defective [%]' would remove the double sense."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T014159096807-review-of-decision-reading-lifts-sn-quality-s5-f39faab0299e-figure",
+  "reviewed_base_sha": "d2a60a5b716baf0f3c5a52d421c5038fdec32024",
+  "reviewed_head_sha": "f39faab0299e35b7f7725926e7b8938aa560c073",
+  "reviewed_run_id": "r-20261203T160044862575-decision-reading-lifts-sn-quality-s5",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Mostly pass, with one measured shortfall. Legend, tick and axis text is near-black (11,11,11) at 19.7:1. The blue subject line (40,120,165) is 4.86:1 and clears AA for text as well as for a mark. The grey direct label 'descriptions, rules 3.5' and the grey square (146,146,146) measure 3.11:1: the square clears the 3:1 threshold for a non-text graphic object, but that same grey is used for 12 pt label text, where 3.11:1 is below the 4.5:1 AA threshold. The label is legible at full size but faint, which is recorded as a non-blocking finding.",
+    "data_ink": "Pass. The data carry the weight: one 3 pt blue line, four 7 pt markers, one 9 pt grey square and five direct labels on an otherwise white field. No fill, band, gridline, shadow or annotation box is drawn.",
+    "decoration": "Pass. The background is pure white across the canvas, the top and right spines are absent (only the bottom and left axes are drawn), and no gradient, fill or styling competes with the data.",
+    "label_collision": "Pass. A pixel scan of the top, bottom, left and right 3-pixel borders found no non-white pixel on any of them, and the canvas corners are pure white, so nothing is clipped at the edge. 'rules 2.0' sits below-left of the first marker, 'rules 3.6' above the last marker, and 'descriptions, rules 3.5' above-left of the grey square; none overlaps another label, a marker or the line, and the legend at upper left sits in empty space.",
+    "legibility": "Pass with a noted wording weakness. The chart reads at a glance: one blue line with four round markers rising left to right across four labelled dates (11-29, 12-01, 12-03, 12-04), and one grey square at 12-03. The y axis runs 0 to 32 with ticks every 5, so it is not truncated and the 26.0% maximum sits clear of the top. Both axes are named with their unit ('reading date'; 'read as defective [% of live items read]'). The y-axis label uses 'read' in two senses at once, which is the one thing a reader may stumble on.",
+    "table_form": "Pass. Five readings over four dates plot a trend in time, which is a chart's job. The per-reading detail already lives in the ledger table directly above the figure, so the image does not restate a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T01:53:32.180162+00:00",
+  "total": null
+}

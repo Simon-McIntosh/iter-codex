@@ -1,0 +1,105 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T01:23:57.621Z",
+  "dispatched_at": "2026-12-04T01:17:31Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:176",
+      "id": "done_when-1",
+      "reason": "without a control that an agreeing second reading yields a reference and an adopted form, this node's gate cannot tell a genuinely unusable label set from a bug that always reports \"not reliably labelled\", and the whole section can close having delivered nothing.",
+      "text": "the negative-control preface \"the first three apply to each verdict that has an adopted form; a verdict reported as not reliably labelled is covered by the fourth alone\" leaves the control set passable by a labels step that rejects every verdict: the three construction controls then have no verdict to apply to, the fourth fires only on the rejection branch, and the census's \"lists no faults\" outcome closes every other done-when item with no reference, no adopted form and no listed family",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:176",
+      "id": "reasoning-1",
+      "reason": "as written the spelling check is likely reported \"not reliably labelled\" for a reason that measures the verdict's label prevalence rather than the readers' agreement, so the section would drop half its work on a threshold that does not mean what it says; a prevalence-robust floor, or a per-verdict floor, changes which checks the census can carry.",
+      "text": "\"The two readings agree on a verdict when their disagreement is at most 15% of families and kappa is at least 0.60\" applies one kappa floor to verdicts whose prevalences differ sixfold: at the spelling verdict's 8-of-66 inconsistency a 0.60 kappa needs about five disagreements (7.6%) while the 15% clause allows nine, so the conjunction's operative floor is not the stated 15% and the spelling verdict is rejected at the 28-of-300 = 9.3% disagreement \u00a71 measured between its own two blind readers",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "1aa16a88f108e97a914b75ae7794e9dd6bc94821",
+  "plan_fingerprint": "904c41a8df855861732ab1f19ebb871265ae7e00ef9ab35634b60430607fcd95",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 88,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "873afa34628104f8c0590e3c04dc18620a13b55f",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a715 adds a positive control: a planted second reading identical to the first must yield a reference and a scored, adopted form for both verdicts, so a labels step that always rejects fails the gate",
+      "reason": "",
+      "when": "2026-12-04T01:31:49.793641+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "00ca5d05138e2f2af634811b1e7a8c08dc325839",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "the kappa floor is replaced by a prevalence-robust condition: disagreement at most 15% of families and both readings flag at least 50% of the families either one flags",
+      "reason": "",
+      "when": "2026-12-04T01:32:03.897728+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "873afa34628104f8c0590e3c04dc18620a13b55f",
+      "commit_basis": "edit",
+      "note": "\u00a715 adds a positive control: a planted second reading identical to the first must yield a reference and a scored, adopted form for both verdicts, so a labels step that always rejects fails the gate",
+      "reason": "",
+      "when": "2026-12-04T01:31:49.793641+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "00ca5d05138e2f2af634811b1e7a8c08dc325839",
+      "commit_basis": "edit",
+      "note": "the kappa floor is replaced by a prevalence-robust condition: disagreement at most 15% of families and both readings flag at least 50% of the families either one flags",
+      "reason": "",
+      "when": "2026-12-04T01:32:03.897728+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/imas-codex/docs/state/imas-codex/reviews/plan/decision-reading-lifts-sn-quality/r-20261204T011658924926-plan-review-of-decision-reading-lifts-sn-quality.json",
+  "review_run_id": "r-20261204T011658924926-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "7aa4ae5695335f3e62959ac15d759197a105a573",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the cited \u00a77 record `family-verdicts-reading.json` resolves and carries the figures \u00a715 quotes (39/66 template-inconsistent, decision-reader template area 0.745, quantity area 0.948), and the cross-plan anchor resolves.",
+    "done_when": "a finding \u2014 \u00a715's negative-control preface exempts the three construction controls whenever no verdict has an adopted form, so the labels step can report both verdicts \"not reliably labelled\" and satisfy every remaining control and done-when item while delivering no reference, no check and an empty census.",
+    "evidence_paths": "pass \u2014 the labels, comparison and census records each name a path under `docs/evidence/fragments/decision-reading-lifts-sn-quality/`, all durable and openable by a later reader.",
+    "naming": "pass \u2014 no plan labels, stage names, ticket numbers or version tags reach a symbol, file or comment in the section.",
+    "reasoning": "a finding \u2014 the agreement floor is stated as a conjunction whose kappa arm is prevalence-dependent, so on the spelling verdict (\u00a77 recorded 8 of 66 inconsistent) kappa 0.60 admits only about five disagreements where the 15% clause admits nine, making the stated 15% unreachable and rejecting the level of reader agreement \u00a71 actually measured.",
+    "single_goal": "pass \u2014 the node delivers one body of work, the construction census and its adoption comparison.",
+    "wiring": "pass \u2014 s15 declares `plan-section-depends-on` s7 and s11, both done, the followup's build order names \u00a715 after \u00a77 and \u00a711, and its `data-links` target `sn-definitions-by-construction#s10` resolves to a section that exists."
+  },
+  "section_digests": {
+    "_document": "06d919734ac21ad88cb1192f5a1cf0f822ad3685597aa85aaa2e2be64153c5b3",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "a075ac154a75a4b3709aabbe28c91af4c8a5daaef16843b3d45d5218ac7f9b5b",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T01:23:31.595662+00:00",
+  "total": null
+}

@@ -1,0 +1,134 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T03:55:16.035Z",
+  "dispatched_at": "2026-12-04T03:47:35Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:190",
+      "id": "wiring-1",
+      "reason": "the repair is a dependency edge (and one clause binding the measurement to a rules version), and without it \u00a716 can land a stale switch that no node is scheduled to re-measure.",
+      "text": "\u00a716 measures the chat name and docs reviews' scores and compares them with the measured reader, but \u00a714's Rules bullet re-renders \"the reader, composition and review prompts\" at a new rules version and may adopt a combined reader, and \u00a716 declares no wait on \u00a714; a node ordered before \u00a714 measures an incumbent review and a reader that a later node changes, so its adoption decision is taken against instruments no longer in force.",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:180",
+      "id": "done_when-1",
+      "reason": "the sign is the whole of the revert rule, and a guard whose condition cannot be met on the harmful outcome is the defect a negative control exists to catch; one clause fixes it.",
+      "text": "the held-out batch says \"If that interval lies wholly above zero, the switch is reverted\" without naming the subtraction order, while \u00a712 states the same rule explicitly (\"so the switch raised the break rate, the change is reverted\"); a worker computing the incumbent minus the switched rate sees an interval wholly below zero exactly when the switch made things worse, so the revert branch never fires.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:180",
+      "id": "reasoning-1",
+      "reason": "it would add the same reliability gate \u00a715 and \u00a717 already carry, or a fresh blind read of the docs set, and without it a switched docs acceptance rests on one adjudicator's judgement of two thirds of the read subset.",
+      "text": "the docs arm adopts a switch against \"\u00a713's 300 adjudicated documents\", but \u00a713's own record reports inter-reader agreement at Cohen's kappa 0.022 with 67 of 100 disputed, and \u00a716 imposes no reliability condition before an adoption decision; \u00a715 reports such a verdict \"not reliably labelled ... nothing ... adopted\" and \u00a717 reports \"the labels are reported as not reliable, nothing is adopted\", so \u00a716 is the one adoption rule in the plan that would act on a reference its evidence shows carried no agreement between independent readers.",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "09c7c68c9e35aeb26c71f87527d776fbc9b8130f",
+  "plan_fingerprint": "bf30f009017aa5fa4a1438b9f85eb1d2349f537881ddd4fcd1202681a4329756",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 112,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "b2014569bbac039b40e0b344f6837a280ecfec0a",
+      "commit_basis": "edit",
+      "finding": "wiring-1",
+      "note": "s16 now waits on s14, and both arms are measured at the rules version in force when the node starts, named in the record",
+      "reason": "",
+      "when": "2026-12-04T04:22:19.093380+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "b2014569bbac039b40e0b344f6837a280ecfec0a",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a716 now states the difference as switched minus incumbent; an interval wholly above zero means the switch raised the rate and is reverted",
+      "reason": "",
+      "when": "2026-12-04T04:22:40.751053+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "b2014569bbac039b40e0b344f6837a280ecfec0a",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "\u00a716's docs arm now acts only if a fresh double reading of at least 100 of \u00a713's documents disagrees on at most 15%; otherwise docs reviews are reported not reliably labelled and nothing is adopted; \u00a713's kappa 0.022 is recorded on \u00a713",
+      "reason": "",
+      "when": "2026-12-04T04:23:02.990723+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "b2014569bbac039b40e0b344f6837a280ecfec0a",
+      "commit_basis": "edit",
+      "note": "\u00a716 now states the difference as switched minus incumbent; an interval wholly above zero means the switch raised the rate and is reverted",
+      "reason": "",
+      "when": "2026-12-04T04:22:40.751053+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "b2014569bbac039b40e0b344f6837a280ecfec0a",
+      "commit_basis": "edit",
+      "note": "\u00a716's docs arm now acts only if a fresh double reading of at least 100 of \u00a713's documents disagrees on at most 15%; otherwise docs reviews are reported not reliably labelled and nothing is adopted; \u00a713's kappa 0.022 is recorded on \u00a713",
+      "reason": "",
+      "when": "2026-12-04T04:23:02.990723+00:00"
+    },
+    "wiring-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "b2014569bbac039b40e0b344f6837a280ecfec0a",
+      "commit_basis": "edit",
+      "note": "s16 now waits on s14, and both arms are measured at the rules version in force when the node starts, named in the record",
+      "reason": "",
+      "when": "2026-12-04T04:22:19.093380+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/imas-codex/plan-decision-reading-lifts-sn-quality.v112.json",
+  "review_run_id": "r-20261204T034655500576-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "bc038f4d313ead1aa6fa173c5c0a61117dd3e17c",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 every cited file, section and plan link resolves, including extensionless hrefs resolved as `<path>.html` and both label sets present at the stated size.",
+    "done_when": "a finding \u2014 the held-out batch reverts the switch when the paired interval \"lies wholly above zero\" without stating which form is subtracted from which, so the revert gate has no sign.",
+    "evidence_paths": "pass \u2014 the measurements, batch reading and adoption decisions are committed at `docs/evidence/fragments/decision-reading-lifts-sn-quality/review-scoring.json`, and both input label sets already sit on durable paths.",
+    "naming": "pass \u2014 \u00a716 names no code path, symbol, plan label, ticket number or version tag.",
+    "reasoning": "a finding \u2014 the docs arm's adoption decision rests on \u00a713's reference labels, whose own record reports the two readers agreeing at kappa 0.022 (33 agreed, 67 disputed of the 100 read by both), while \u00a716 sets no label-reliability condition of the kind \u00a715 and \u00a717 impose before anything is adopted.",
+    "single_goal": "pass \u2014 \u00a716 carries one goal, switching review scoring to the measured reader, applied under one adoption rule to two judgment points.",
+    "wiring": "a finding \u2014 \u00a716 consumes the review prompts and the adopted reader, both of which \u00a714 re-renders at a new rules version, yet no dependency on \u00a714 is declared (line 190 orders \u00a716 after \u00a71, \u00a73, \u00a711 and \u00a713 only)."
+  },
+  "section_digests": {
+    "_document": "5176761dcf90b700799ea5725858fcb9ddf7eb8c9b590b624df9b6a6913f62c4",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "965aa1100c589f75b83e0b636cb196478335a26504a88f27a18a4e59f1e2fcef",
+    "s17": "1e0fb7d280ec78c880e2a4839b5d75da943620bfb7a240181f7ac81578574c72",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T03:54:54.949312+00:00",
+  "total": null
+}

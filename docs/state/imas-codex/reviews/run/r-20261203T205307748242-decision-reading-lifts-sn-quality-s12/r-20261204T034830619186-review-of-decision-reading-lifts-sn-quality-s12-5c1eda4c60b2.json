@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-04T03:59:42.463Z",
+  "dispatched_at": "2026-12-04T03:49:19Z",
+  "findings": [
+    {
+      "file": "manifest.md",
+      "line": 19,
+      "severity": "non-blocking",
+      "text": "the reviewed run's `tests:` field is a prose description of the two gate arms rather than the literal command a shell was handed, and the manifest carries no baseline_suite/after_suite keys; a promotion reader can still recover the command from the `command:` header of each log named on test_logs, but the record itself cannot be re-run."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s12.py",
+      "line": 713,
+      "severity": "non-blocking",
+      "text": "the legend placement repaired by fc4716013 is covered by no committed check: the collision detector that recorded the pre-repair crossing lives only at scratch/mutation2/legend_clear_of_data.py, so a later edit can move the legend back over the curves without reddening any test in the repository."
+    }
+  ],
+  "project": "imas-codex",
+  "review": "Reviewed the increment 177cc85dd..5c1eda4c6 of r-20261203T205307748242-decision-reading-lifts-sn-quality-s12, which is what the run gained after the review stored at 177cc85dd; the run's own base is d2a60a5b7 and its declared head is 5c1eda4c6.\n\nVERDICT goal: the node's goal is that the name review cascade uses the measured reader; iter_codex/standard_names/review/cascade.py:699 route_name_with_reader now records the reader's refusal as its own named failure (cascade.py:51, :718, :721), so a flagged name reaches the refine stage with a reason instead of an empty failure list, which is the gap the review at 177cc85dd named, and settings.py:1421 keeps the single revertible selector.\nVERDICT done_when: the done_when's test clause is that tests/standard_names adds no failure against base on all_debug; the manifest records base d2a60a5b7 at 9228 passed/EXIT=0 and head f8d5a3fc1 at 9239 passed/EXIT=0, and I opened both logs and confirmed those totals, the revision headers and the EXIT lines, with zero FAILED or ERROR ids in either arm.\nVERDICT write_paths: read the declared ten paths; the increment changes six files (the s12 fragment html and py, operating-points.svg, cascade.py, settings.py and tests/standard_names/test_review_cascade.py) and every one lies inside the declaration.\nVERDICT manifest: read; status complete, commits ending 5c1eda4c6, and the negative control at scratch/mutation2/negative-control.log records the pre-repair legend crossing three plotted lines and the three added cascade tests failing when their source commit is reverted; the `tests:` field at manifest.md:19 is a prose description rather than the literal command and no baseline_suite/after_suite keys are present, so the gate receipt is only recoverable from each log's `command:` header.\nVERDICT diff: read commit by commit against 177cc85dd -- fc4716013 moves panel 1's legend above the axes (s12.py:713, layout rect at :807) and regenerates the SVG, f8d5a3fc1 names the refusal and consolidates the reader value set (cascade.py:51, :505, :718; settings.py:1421), 5c1eda4c6 updates the fragment's gate totals; I rendered the landed SVG and the panel-1 legend sits in one row above the axes with no plotted line crossing it.\nCALL_SITES: iter_codex/standard_names/review/cascade.py:773, iter_codex/standard_names/review/cascade.py:437, iter_codex/standard_names/worker_tasks/worker_refine_names.py:460, iter_codex/standard_names/worker_tasks/worker_refine_docs.py:113, iter_codex/settings.py:1425\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: iter_codex/standard_names/review/cascade.py:718 attaches whole_rule_break to the route when the reader refuses, so the reader-backed route the node adopted is now actionable downstream rather than a refine with no stated reason.\nSCORE evidence: 18\nJUSTIFICATION evidence: the gate is tests/standard_names on all_debug and both arms are recorded in the manifest's test_logs, which I opened at revision d2a60a5b7 (9228 passed, EXIT=0) and f8d5a3fc1 (9239 passed, EXIT=0) and found complete; the prose `tests:` field at manifest.md:19 costs it a point on re-runnability, not on whether the measure was taken.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff 177cc85dd..5c1eda4c6 names exactly six files and every one is inside the run's declared write paths.\nSCORE durability: 17\nJUSTIFICATION durability: tests/standard_names/test_review_cascade.py:1357 fails if a refusal stops recording whole_rule_break (the negative control's reversion records exactly that FAILED id), :1390 fails if the check is recorded on a conforming verdict, and :1399 fails if a second reader value set returns; the legend repair at s12.py:713 is guarded only by an uncommitted scratch script.\nSCORE fit: 19\nJUSTIFICATION fit: the new constant and helper at iter_codex/standard_names/review/cascade.py:51 and :505 follow the module's existing check-id and detail-dict idiom, and the consolidated tuple at iter_codex/settings.py:1421 sits beside the accessor's other vocabularies.\nSCORE reuse: 18\nJUSTIFICATION reuse: the increment introduces no parallel mechanism -- it moves the reader vocabulary into iter_codex/settings.py:1421 where the accessor validates against it and extends the existing _failed_check_instructions at cascade.py:493 rather than adding a second renderer; the paired-bootstrap fork previously recorded in cascade-reader-heldout.py is outside this increment.\nFINDING manifest.md:19 non-blocking: the reviewed run's `tests:` field is a prose description of the two gate arms rather than the literal command a shell was handed, and there are no baseline_suite/after_suite keys, so the gate receipt is recoverable only from each log's `command:` header.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s12.py:713 non-blocking: the repaired legend placement has no committed regression check; the collision detector lives only at scratch/mutation2/legend_clear_of_data.py, so a later edit can move the legend back over the curves without reddening a repository test.",
+  "review_run_id": "r-20261204T034830619186-review-of-decision-reading-lifts-sn-quality-s12-5c1eda4c60b2",
+  "reviewed_base_sha": "177cc85dd3d4d615dcc0fddfed4e76bd5329797d",
+  "reviewed_head_sha": "5c1eda4c60b2615c6a6658647c935b03325922df",
+  "reviewed_run_id": "r-20261203T205307748242-decision-reading-lifts-sn-quality-s12",
+  "scores": {
+    "durability": 17,
+    "evidence": 18,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T04:19:35.154107+00:00",
+  "total": 111
+}

@@ -1,0 +1,82 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-04T01:51:57.675Z",
+  "dispatched_at": "2026-12-04T01:42:02Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-04T03:52:29.184021+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261203T160044862575-decision-reading-lifts-sn-quality-s5",
+      "section": "\u00a75"
+    },
+    "1": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-04T03:52:29.184021+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261203T160044862575-decision-reading-lifts-sn-quality-s5",
+      "section": "\u00a75"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.html",
+      "line": "92",
+      "severity": "non-blocking",
+      "text": "non-blocking: the directory suite log's header names revision 654de4950623, a revision in which tests/standard_names/test_catalog_quality_ledger.py does not exist (git cat-file confirms it is absent), so the 9230-pass run cannot be reproduced from the revision the log names; the fragment discloses that the run read a working tree whose changes were recorded after it started, and gates/focused.log anchors the new test at 51738bafb32c, so the record is usable but its provenance line is wrong."
+    },
+    {
+      "file": "tests/standard_names/test_catalog_quality_ledger.py",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the guard test the gained commits add lies outside the node's two declared write paths; it is required by the prior review's folded durability finding and the coordinator reconciled the path, so this records the scope rather than holding the node."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "none: no runtime module imports or invokes the ledger script or the figure script; a repository search finds only the test's dynamic import and docs/state run records.",
+    "diff": "read the six commits gained since 654de4950: 5e2dbaa64 delegates the rules version to composition_rules_version(), b2e7711e4 adds the guard test, 51738bafb moves the descriptions colour to REFERENCE, and dfa7adc55, 88d99d923, f39faab02 carry the gate revision and totals into the fragment.",
+    "done_when": "the ledger rows, the break-rate figure and the planted-row refusal are each present and recorded at check/check.log (EXIT=0) and negative-control/negative-control.log (EXIT=1 naming rules_version_in_history) at revision 51738bafb32c, and both reproduce from the delivered tree.",
+    "goal": "the node's goal is the catalog-quality ledger, its figure, and a check whose negative control fires; decision-reading-lifts-sn-quality-s5-ledger.json holds five rows over rules 2.0 to 3.6 and the fragment describes them, so the goal is met.",
+    "manifest": "read; status complete, commits cee3174b5 through f39faab02, tests names the check and pytest commands, test_logs name the check, negative-control, mutation, focused and directory logs, and baseline_suite and after_suite are empty because the gate is the node's own script.",
+    "write_paths": "the declared paths were the fragment html and the s5 figures directory; the gained commits also change the .py and figure.py and add tests/standard_names/test_catalog_quality_ledger.py, outside the literal list but inside the section's evidence tree."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_catalog_quality_ledger.py:33-48 plants a rules version 9.9 row and asserts a non-zero exit naming rules_version_in_history, an assertion independent of any value it supplies, and gates/mutation.log proves it reddens when the branch at decision-reading-lifts-sn-quality-s5.py:318-323 is disabled.",
+    "evidence": "decision-reading-lifts-sn-quality-s5.html:84-92 quotes the gate totals, the check and negative control reproduce at the delivered tree, and the only blemish is that gates/standard-names.log:1 names revision 654de4950, which does not contain the test that run executed.",
+    "fit": "decision-reading-lifts-sn-quality-s5-figure.py:23 now uses REFERENCE, the named role already used for a second series at iter_codex/plotting/style.py:15 and iter_codex/plotting/signals.py:174, and no gained name carries a plan or ticket identifier.",
+    "goal_fidelity": "decision-reading-lifts-sn-quality-s5-ledger.json rows 1-5 carry every field the section lists, including the 2026-12-04 rules 3.6 name reading and the rules 3.5 description reading, and the gained commits change no field of that deliverable.",
+    "reuse": "decision-reading-lifts-sn-quality-s5.py:42-43,125 delegates rules_file_version() to iter_codex/llm/prompt_loader.py:1490 composition_rules_version(), the repository's owner of the composition-rules version, so the fork the prior review found is gone.",
+    "scope_discipline": "git diff --stat 654de4950..f39faab02 shows five paths, of which only the fragment and the SVG are inside the two declared write paths; the script, figure script and new test lie in the section's own evidence tree and answer the prior review's folded findings."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is one evidence record with a row per catalog reading carrying date, rules version, reader, threshold, live names read, breaks by rule and descriptions defective by kind, plus a figure and a check whose negative control fires; docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5-ledger.json holds five rows over rules 2.0 to 3.6 and docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.html:12-34 describes it, so the gained commits keep the delivered goal intact.\nVERDICT done_when: the done_when's three measures are the ledger rows, a break-rate figure and a planted-row refusal; check/check.log records \"checked 5 rows against 9 rules versions: 0 failed\" EXIT=0 and negative-control/negative-control.log records \"FAIL rules_version_in_history ... checked 6 rows against 9 rules versions: 1 failed\" EXIT=1 at revision 51738bafb32c, and I reproduced both from the delivered tree (EXIT=0 on the committed ledger, EXIT=1 naming rules_version_in_history on the planted 9.9 row).\nVERDICT write_paths: the declared write paths were docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.html and the docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5 directory; the six gained commits also change docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.py and docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5-figure.py and add tests/standard_names/test_catalog_quality_ledger.py, all inside the section's evidence tree but outside the literal declared list.\nVERDICT manifest: read; status complete, commits cee3174b5 through f39faab02, the fragment now names the gate revision and quotes the focused, mutation and directory totals; baseline_suite and after_suite are empty because the node's gate is its own script, and gates/standard-names.log records 9230 passed, 11 skipped, EXIT=0.\nVERDICT diff: read the six commits gained since the prior review at 654de4950: 5e2dbaa64 delegates the rules version to composition_rules_version(), b2e7711e4 adds the guard test, 51738bafb moves the descriptions colour to the REFERENCE role, and dfa7adc55, 88d99d923 and f39faab02 carry the gate revision and totals into the fragment; the four prior findings on reuse, durability, fit and scope are addressed in that order.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5-ledger.json rows 1-5 carry every field the section lists, including the 2026-12-04 rules 3.6 name reading and the rules 3.5 description reading, and the gained commits change no field of that deliverable.\nSCORE evidence: 18\nJUSTIFICATION evidence: docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.html:84-92 quotes the gate totals, the check and the negative control reproduce at the delivered tree, and the only blemish is that gates/standard-names.log:1 names revision 654de4950, which does not contain the test that run executed.\nSCORE scope_discipline: 15\nJUSTIFICATION scope_discipline: git diff --stat 654de4950..f39faab02 shows five paths, of which only the fragment and the SVG are inside the two declared write paths; the script, figure script and new test lie in the section's own evidence tree and answer the prior review's folded findings.\nSCORE durability: 19\nJUSTIFICATION durability: tests/standard_names/test_catalog_quality_ledger.py:33-48 plants a rules version 9.9 row and asserts a non-zero exit naming rules_version_in_history, an assertion independent of any value it supplies to the code (it reads the history itself and requires 9.9 absent), and gates/mutation.log proves it reddens when the branch at docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.py:318-323 is disabled.\nSCORE fit: 18\nJUSTIFICATION fit: docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5-figure.py:23 now uses REFERENCE, the named role already used for a second series at iter_codex/plotting/style.py:15 and iter_codex/plotting/signals.py:174, and no gained name carries a plan or ticket identifier.\nSCORE reuse: 20\nJUSTIFICATION reuse: docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.py:42-43,125 delegates rules_file_version() to iter_codex/llm/prompt_loader.py:1490 composition_rules_version(), the repository's owner of the composition-rules version, so the fork the prior review found is gone.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5.html:92 non-blocking: the directory suite log's header names revision 654de4950623, a revision in which tests/standard_names/test_catalog_quality_ledger.py does not exist (git cat-file confirms it is absent), so the 9230-pass run cannot be reproduced from the revision the log names; the fragment discloses that the run read a working tree whose changes were recorded after it started, and gates/focused.log anchors the new test at 51738bafb32c, so the record is usable but its provenance line is wrong.\nFINDING tests/standard_names/test_catalog_quality_ledger.py:1 non-blocking: the guard test the gained commits add lies outside the node's two declared write paths; it is required by the prior review's folded durability finding and the coordinator reconciled the path, so this records the scope rather than holding the node.\n",
+  "review_run_id": "r-20261204T014130320060-review-of-decision-reading-lifts-sn-quality-s5-f39faab0299e",
+  "reviewed_base_sha": "654de4950623cc1f6b1b9d460f107ef0c8ca588f",
+  "reviewed_head_sha": "f39faab0299e35b7f7725926e7b8938aa560c073",
+  "reviewed_run_id": "r-20261203T160044862575-decision-reading-lifts-sn-quality-s5",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261204T014130320060-review-of-decision-reading-lifts-sn-quality-s5-f39faab0299e"
+  },
+  "reviewer_run_id": "r-20261204T014130320060-review-of-decision-reading-lifts-sn-quality-s5-f39faab0299e",
+  "scores": {
+    "durability": 19,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T01:52:10.966233+00:00",
+  "total": 109
+}

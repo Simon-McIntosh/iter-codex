@@ -1,0 +1,39 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "artifact": {
+    "caption_path": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.html",
+    "figure": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14/detection.svg",
+    "rendered_png_reviewed": "image-0.png (1399x720)"
+  },
+  "completed_at": "2026-12-04T02:13:54.521Z",
+  "dispatched_at": "2026-12-04T02:03:23Z",
+  "findings": [
+    {
+      "disposition": "folded: repair-of-decision-reading-lifts-sn-quality-s14-5c3e6ae16d4e \u2014 the legend and caption should name the grey specificity as \u00a71 at matched specificity (threshold 0.253877), or the panel should plot \u00a71's own operating point in both panels, so the figure and the operating-point table name the same quantity.",
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py",
+      "line": 1416,
+      "severity": "non-blocking",
+      "summary": "The right panel's grey mark is drawn from the threshold-matched arm, not from \u00a71's operating point, while the legend calls it \"\u00a71 operating point\" and the caption promises \"recall and specificity at those operating points\". Measured from the rendered PNG against the right panel's own scale (0.5 at row 638, 0.1 per 109 px), the grey square sits at specificity 0.907, which is 225/248 at the matched threshold; \u00a71's own operating point is specificity 0.879 (218/248). The left panel's grey square is drawn at \u00a71's own point, a false-alarm rate of 0.12 with recall 0.865, so one legend entry marks two different operating points across the two panels. A reader who checks the figure against the report's operating-point table finds \u00a71's specificity as 0.907 in the figure and 0.879 in the table, with nothing in the figure or caption saying the right panel switched to the matched threshold."
+    }
+  ],
+  "notes": "Read-only figure review judged only from the rendered PNG. Plotted values reconcile with fresh-holdout/score.json at the reviewed head: forward recall 0.885 [0.770, 0.946], specificity 0.863 [0.815, 0.900]; rules-3.6 reader own operating point recall 0.865 [0.747, 0.933], specificity 0.879 [0.833, 0.914]; that reader at matched specificity 0.865 recall, 0.907 [0.865, 0.937]. The caption describes both panels and the target values and does not merely repeat a title.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T020228363255-review-of-decision-reading-lifts-sn-quality-s14-5c3e6ae16d4e-figure",
+  "reviewed_base_sha": "b997eeadff503394c20825adda60c350bc881fa6",
+  "reviewed_head_sha": "5c3e6ae16d4eec0af7ef53815b2712dfe18b11c7",
+  "reviewed_run_id": "r-20261203T221845262431-decision-reading-lifts-sn-quality-s14",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. Axis text and tick labels are near-black on white; the blue and mid-grey marks and the grey dotted target segment all stand clearly away from the page.",
+    "data_ink": "Pass. The ink is the two step curves, four markers, four interval bars, two dotted target segments and the legend swatches. There is no gradient, no fill and no stylisation.",
+    "decoration": "Pass. White plot background, no shading or banded regions, and the top and right spines are absent on both panels.",
+    "label_collision": "Pass. No label is clipped: the ink stops 20 px inside the left and right canvas edges (1399 px wide) and 27 px above the bottom (720 px high). The five legend entries sit on one row above both panels and clear the axes, and no tick label touches another label or the data.",
+    "legibility": "Pass. Two panels read at a glance: detection curves with recall against false-alarm rate on the left, recall and specificity operating points with Wilson intervals on the right. Both axes carry their quantity, the legend names every mark once, and no mark is too small to read at full size.",
+    "table_form": "Pass. The detection curve cannot be a table, and the right panel is read for its position against the two dotted target levels, which a table cannot show. The report already carries the same rates and intervals as a table beneath the figure, so the chart does not replace a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T02:14:14.942701+00:00",
+  "total": null
+}

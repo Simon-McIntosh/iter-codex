@@ -1,0 +1,105 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T00:08:34.314Z",
+  "dispatched_at": "2026-12-04T00:04:34Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:176",
+      "id": "done_when-1",
+      "reason": "a worker that lands below the floor has no instruction it can execute to a verdict, so it must either loop on rereads or invent a stopping rule and a reference construction, and whichever it invents fixes the labels every recall, specificity and census entry in this section is then scored against.",
+      "text": "the Labels bullet makes the whole section conditional on kappa at least 0.60 per verdict, but says only that below the floor \"the verdict's criteria are restated and its families read a third time before any check is scored\", with no stopping rule if the third reading also falls short and no statement of which pair's disagreements are adjudicated into the reference once three readings exist",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:176",
+      "id": "reasoning-1",
+      "reason": "the figure still matches the verdict the sentence goes on to blame, so no section, threshold or check changes; it only reads as a wider count than the record supports.",
+      "text": "the opening sentence reports \"39 of 66 blind-labelled families describe their members in more than one form\", but 39 is the template verdict alone in family-verdicts-reading.json while the union over verdicts is 41 and spelling alone is 8",
+      "type": "reasoning",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "0ea4a46acd1d751c4a1464daccc71b8080a3d763",
+  "plan_fingerprint": "d6daae484f0726dbafc7f1502dfcad58316692d2de6a23516e044cecc5d4a082",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 72,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "33b5823d37f2c7b77d121ac86ed2e9a16a8b5900",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a715: after a third reading the majority of the three is the reference; if the third reading's kappa with either earlier reading is still below 0.60 the verdict is reported as not reliably labelled and no check is adopted for it",
+      "reason": "",
+      "when": "2026-12-04T00:31:28.796633+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "33b5823d37f2c7b77d121ac86ed2e9a16a8b5900",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "\u00a715's opening now says the 39 families open their definitions in more than one form, the template verdict the figure counts",
+      "reason": "",
+      "when": "2026-12-04T00:31:40.826162+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "33b5823d37f2c7b77d121ac86ed2e9a16a8b5900",
+      "commit_basis": "edit",
+      "note": "\u00a715: after a third reading the majority of the three is the reference; if the third reading's kappa with either earlier reading is still below 0.60 the verdict is reported as not reliably labelled and no check is adopted for it",
+      "reason": "",
+      "when": "2026-12-04T00:31:28.796633+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "33b5823d37f2c7b77d121ac86ed2e9a16a8b5900",
+      "commit_basis": "edit",
+      "note": "\u00a715's opening now says the 39 families open their definitions in more than one form, the template verdict the figure counts",
+      "reason": "",
+      "when": "2026-12-04T00:31:40.826162+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/imas-codex/docs/state/imas-codex/reviews/plan/decision-reading-lifts-sn-quality/r-20261204T000359456557-plan-review-of-decision-reading-lifts-sn-quality.json",
+  "review_run_id": "r-20261204T000359456557-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "61c6bccb0fc6cba54d1f5ecb998764e938739d26",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the data-links target sn-definitions-by-construction#s10 resolves to a section in that plan, and each cited \u00a77 figure resolves in family-verdicts-reading.json (39/66 template, best area 0.7455, zero template recall in all three rotations, quantity area 0.9475).",
+    "done_when": "a finding \u2014 the new Labels bullet's kappa fallback has no termination and no defined reference, so the section can neither close nor fail on a persisting disagreement.",
+    "evidence_paths": "pass \u2014 the census, the artifact a repair consumes, is named at docs/evidence/fragments/decision-reading-lifts-sn-quality/family-construction-census.json, and the family verdict records it extends already live under the same durable fragments directory.",
+    "naming": "pass \u2014 the section's new criterion (kappa at least 0.60) and its verdict names carry no plan label, stage name or ticket number into code.",
+    "reasoning": "pass \u2014 the stated root cause matches the cited record (39 of 66 template inconsistent; decision-reader template area 0.7455 with held-out recall 0 in every rotation; spelling recall 0 in every rotation; quantity area 0.9475), the endpoint is obtainable from the family verdicts the plan already holds, and the section fixes only what counts as done.",
+    "single_goal": "pass \u2014 the section delivers one thing: family construction faults listed for repair, with spelling and template as the two verdicts of that one goal.",
+    "wiring": "pass \u2014 s15 declares depends-on s7 and s11, both done at plan.html:24, and the followup build order names \u00a715 after \u00a77 and \u00a711."
+  },
+  "section_digests": {
+    "_document": "06d919734ac21ad88cb1192f5a1cf0f822ad3685597aa85aaa2e2be64153c5b3",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "69c75a1a5e4ef97182bb16da49aa3ed436cc7b94df03135d6c32ded577d6049c",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T00:27:48.195270+00:00",
+  "total": null
+}

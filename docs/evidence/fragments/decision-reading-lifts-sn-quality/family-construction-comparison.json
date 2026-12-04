@@ -1,0 +1,594 @@
+{
+ "schema": "imas-codex.family-construction-comparison/1",
+ "measured_at": "2026-12-04T02:20:42.173722+00:00",
+ "packet_digest": "5f042ddd99f42240216003cb0234349db0c920e8cbc57bf848224ac765ee3a50",
+ "verdicts": {
+  "spelling": {
+   "status": "reliable",
+   "reference": {
+    "positives": 7,
+    "total": 66,
+    "items": [
+     7,
+     16,
+     30,
+     52,
+     53,
+     56,
+     58
+    ]
+   },
+   "check": {
+    "tp": 7,
+    "fn": 0,
+    "tn": 59,
+    "fp": 0,
+    "recall": 1.0,
+    "specificity": 1.0,
+    "balanced_accuracy": 1.0,
+    "recall_detail": {
+     "count": 7,
+     "total": 7,
+     "rate": 1.0,
+     "wilson_95": [
+      0.6456695649333125,
+      0.9999999999999999
+     ]
+    },
+    "specificity_detail": {
+     "count": 59,
+     "total": 59,
+     "rate": 1.0,
+     "wilson_95": [
+      0.9388706294732116,
+      1.0
+     ]
+    },
+    "flagged": [
+     7,
+     16,
+     30,
+     52,
+     53,
+     56,
+     58
+    ]
+   },
+   "reader": {
+    "tp": 5,
+    "fn": 9,
+    "tn": 86,
+    "fp": 32,
+    "recall": 0.35714285714285715,
+    "specificity": 0.7288135593220338,
+    "balanced_accuracy": 0.5429782082324455,
+    "recall_detail": {
+     "count": 5,
+     "total": 14,
+     "rate": 0.35714285714285715,
+     "wilson_95": [
+      0.16344731753554134,
+      0.612355768960926
+     ]
+    },
+    "specificity_detail": {
+     "count": 86,
+     "total": 118,
+     "rate": 0.7288135593220338,
+     "wilson_95": [
+      0.6423312850307673,
+      0.8008676106708029
+     ]
+    },
+    "rotations": [
+     {
+      "calibration_seed": 20261210,
+      "threshold": 0.9,
+      "test_seeds": [
+       20261211,
+       20261212
+      ],
+      "calibration": {
+       "tp": 1,
+       "fn": 1,
+       "tn": 19,
+       "fp": 1,
+       "recall": 0.5,
+       "specificity": 0.95,
+       "balanced_accuracy": 0.725
+      },
+      "held_out": {
+       "tp": 0,
+       "fn": 5,
+       "tn": 37,
+       "fp": 2,
+       "recall": 0.0,
+       "specificity": 0.9487179487179487,
+       "balanced_accuracy": 0.47435897435897434
+      }
+     },
+     {
+      "calibration_seed": 20261211,
+      "threshold": 0.75,
+      "test_seeds": [
+       20261210,
+       20261212
+      ],
+      "calibration": {
+       "tp": 1,
+       "fn": 0,
+       "tn": 11,
+       "fp": 10,
+       "recall": 1.0,
+       "specificity": 0.5238095238095238,
+       "balanced_accuracy": 0.7619047619047619
+      },
+      "held_out": {
+       "tp": 3,
+       "fn": 3,
+       "tn": 27,
+       "fp": 11,
+       "recall": 0.5,
+       "specificity": 0.7105263157894737,
+       "balanced_accuracy": 0.6052631578947368
+      }
+     },
+     {
+      "calibration_seed": 20261212,
+      "threshold": 0.3,
+      "test_seeds": [
+       20261210,
+       20261211
+      ],
+      "calibration": {
+       "tp": 3,
+       "fn": 1,
+       "tn": 11,
+       "fp": 7,
+       "recall": 0.75,
+       "specificity": 0.6111111111111112,
+       "balanced_accuracy": 0.6805555555555556
+      },
+      "held_out": {
+       "tp": 2,
+       "fn": 1,
+       "tn": 22,
+       "fp": 19,
+       "recall": 0.6666666666666666,
+       "specificity": 0.5365853658536586,
+       "balanced_accuracy": 0.6016260162601625
+      }
+     }
+    ],
+    "pooled_predictions": 132,
+    "threshold_median": 0.75
+   },
+   "paired_difference_balanced_accuracy_check_minus_reader": {
+    "point": 0.45702179176755453,
+    "bootstrap_95": [
+     0.3038793103448276,
+     0.6023706896551724
+    ],
+    "replicates": 3999,
+    "seed": 20261213,
+    "method": "paired percentile bootstrap over families; each family contributes its two held-out reader predictions in every resample"
+   },
+   "adopted": "check"
+  },
+  "template": {
+   "status": "not reliably labelled",
+   "reason": "the two readings disagree on 25 of 66 families and share only 15 of the 40 either one flags, so the verdict fails both agreement conditions; no reference is used and no check or reader is scored or adopted for it",
+   "reference": null,
+   "check": null,
+   "reader": null,
+   "paired_difference": null,
+   "adopted": null
+  }
+ },
+ "reader_reread": {
+  "seat": "sn-family-consistency",
+  "model": "local/deepseek-v4.1-flash",
+  "reads_per_family": 2,
+  "calls": 132,
+  "usd": 0.0,
+  "probabilities": {
+   "1": {
+    "quantity": 0.05,
+    "spelling": 0.9,
+    "template": 0.85,
+    "combined": 0.9
+   },
+   "2": {
+    "quantity": 0.05,
+    "spelling": 0.1,
+    "template": 0.85,
+    "combined": 0.85
+   },
+   "3": {
+    "quantity": 0.1,
+    "spelling": 0.15,
+    "template": 0.25,
+    "combined": 0.25
+   },
+   "4": {
+    "quantity": 0.1,
+    "spelling": 0.15,
+    "template": 0.15,
+    "combined": 0.15
+   },
+   "5": {
+    "quantity": 0.1,
+    "spelling": 0.1,
+    "template": 0.25,
+    "combined": 0.25
+   },
+   "6": {
+    "quantity": 0.15,
+    "spelling": 0.2,
+    "template": 0.8,
+    "combined": 0.8
+   },
+   "7": {
+    "quantity": 0.95,
+    "spelling": 0.9,
+    "template": 0.85,
+    "combined": 0.95
+   },
+   "8": {
+    "quantity": 0.1,
+    "spelling": 0.75,
+    "template": 0.8,
+    "combined": 0.8
+   },
+   "9": {
+    "quantity": 0.05,
+    "spelling": 0.15,
+    "template": 0.85,
+    "combined": 0.85
+   },
+   "10": {
+    "quantity": 0.1,
+    "spelling": 0.8,
+    "template": 1.0,
+    "combined": 1.0
+   },
+   "11": {
+    "quantity": 0.15,
+    "spelling": 0.25,
+    "template": 0.75,
+    "combined": 0.75
+   },
+   "12": {
+    "quantity": 0.1,
+    "spelling": 0.15,
+    "template": 0.8,
+    "combined": 0.8
+   },
+   "13": {
+    "quantity": 0.1,
+    "spelling": 0.75,
+    "template": 0.15,
+    "combined": 0.75
+   },
+   "14": {
+    "quantity": 0.1,
+    "spelling": 0.15,
+    "template": 0.8,
+    "combined": 0.8
+   },
+   "15": {
+    "quantity": 0.9,
+    "spelling": 0.1,
+    "template": 0.8,
+    "combined": 0.9
+   },
+   "16": {
+    "quantity": 0.1,
+    "spelling": 0.15,
+    "template": 0.8,
+    "combined": 0.8
+   },
+   "17": {
+    "quantity": 0.15,
+    "spelling": 0.2,
+    "template": 0.8,
+    "combined": 0.8
+   },
+   "18": {
+    "quantity": 0.05,
+    "spelling": 0.05,
+    "template": 0.1,
+    "combined": 0.1
+   },
+   "19": {
+    "quantity": 0.1,
+    "spelling": 0.85,
+    "template": 0.7,
+    "combined": 0.85
+   },
+   "20": {
+    "quantity": 0.05,
+    "spelling": 0.1,
+    "template": 0.85,
+    "combined": 0.85
+   },
+   "21": {
+    "quantity": 0.85,
+    "spelling": 0.2,
+    "template": 0.75,
+    "combined": 0.85
+   },
+   "22": {
+    "quantity": 0.1,
+    "spelling": 0.2,
+    "template": 0.25,
+    "combined": 0.25
+   },
+   "23": {
+    "quantity": 0.1,
+    "spelling": 0.85,
+    "template": 0.8,
+    "combined": 0.85
+   },
+   "24": {
+    "quantity": 0.07,
+    "spelling": 0.6,
+    "template": 0.6,
+    "combined": 0.6
+   },
+   "25": {
+    "quantity": 0.9,
+    "spelling": 0.8,
+    "template": 0.85,
+    "combined": 0.9
+   },
+   "26": {
+    "quantity": 0.9,
+    "spelling": 0.85,
+    "template": 0.9,
+    "combined": 0.9
+   },
+   "27": {
+    "quantity": 0.1,
+    "spelling": 0.25,
+    "template": 0.7,
+    "combined": 0.7
+   },
+   "28": {
+    "quantity": 0.78,
+    "spelling": 0.65,
+    "template": 1.0,
+    "combined": 1.0
+   },
+   "29": {
+    "quantity": 0.1,
+    "spelling": 0.75,
+    "template": 0.8,
+    "combined": 0.8
+   },
+   "30": {
+    "quantity": 0.1,
+    "spelling": 0.75,
+    "template": 0.75,
+    "combined": 0.75
+   },
+   "31": {
+    "quantity": 0.1,
+    "spelling": 0.15,
+    "template": 0.8,
+    "combined": 0.8
+   },
+   "32": {
+    "quantity": 0.1,
+    "spelling": 0.7,
+    "template": 0.8,
+    "combined": 0.8
+   },
+   "33": {
+    "quantity": 0.1,
+    "spelling": 0.85,
+    "template": 0.9,
+    "combined": 0.9
+   },
+   "34": {
+    "quantity": 0.75,
+    "spelling": 0.4,
+    "template": 0.75,
+    "combined": 0.75
+   },
+   "35": {
+    "quantity": 0.1,
+    "spelling": 0.8,
+    "template": 0.8,
+    "combined": 0.8
+   },
+   "36": {
+    "quantity": 0.05,
+    "spelling": 0.1,
+    "template": 0.75,
+    "combined": 0.75
+   },
+   "37": {
+    "quantity": 0.1,
+    "spelling": 0.25,
+    "template": 0.8,
+    "combined": 0.8
+   },
+   "38": {
+    "quantity": 0.1,
+    "spelling": 0.8,
+    "template": 0.75,
+    "combined": 0.8
+   },
+   "39": {
+    "quantity": 0.05,
+    "spelling": 0.9,
+    "template": 0.85,
+    "combined": 0.9
+   },
+   "40": {
+    "quantity": 0.1,
+    "spelling": 0.85,
+    "template": 0.8,
+    "combined": 0.85
+   },
+   "41": {
+    "quantity": 0.1,
+    "spelling": 0.15,
+    "template": 0.2,
+    "combined": 0.2
+   },
+   "42": {
+    "quantity": 0.85,
+    "spelling": 0.75,
+    "template": 0.75,
+    "combined": 0.85
+   },
+   "43": {
+    "quantity": 0.15,
+    "spelling": 0.25,
+    "template": 0.85,
+    "combined": 0.85
+   },
+   "44": {
+    "quantity": 0.1,
+    "spelling": 0.2,
+    "template": 0.85,
+    "combined": 0.85
+   },
+   "45": {
+    "quantity": 0.1,
+    "spelling": 0.15,
+    "template": 0.7,
+    "combined": 0.7
+   },
+   "46": {
+    "quantity": 0.15,
+    "spelling": 0.2,
+    "template": 0.7,
+    "combined": 0.7
+   },
+   "47": {
+    "quantity": 0.1,
+    "spelling": 0.8,
+    "template": 0.8,
+    "combined": 0.8
+   },
+   "48": {
+    "quantity": 0.05,
+    "spelling": 0.15,
+    "template": 0.3,
+    "combined": 0.3
+   },
+   "49": {
+    "quantity": 0.05,
+    "spelling": 0.9,
+    "template": 0.15,
+    "combined": 0.9
+   },
+   "50": {
+    "quantity": 0.85,
+    "spelling": 0.2,
+    "template": 0.8,
+    "combined": 0.85
+   },
+   "51": {
+    "quantity": 0.05,
+    "spelling": 0.05,
+    "template": 0.72,
+    "combined": 0.72
+   },
+   "52": {
+    "quantity": 0.05,
+    "spelling": 0.85,
+    "template": 0.8,
+    "combined": 0.85
+   },
+   "53": {
+    "quantity": 0.85,
+    "spelling": 0.3,
+    "template": 0.8,
+    "combined": 0.85
+   },
+   "54": {
+    "quantity": 0.05,
+    "spelling": 0.85,
+    "template": 0.8,
+    "combined": 0.85
+   },
+   "55": {
+    "quantity": 0.05,
+    "spelling": 0.1,
+    "template": 0.75,
+    "combined": 0.75
+   },
+   "56": {
+    "quantity": 0.1,
+    "spelling": 0.8,
+    "template": 0.85,
+    "combined": 0.85
+   },
+   "57": {
+    "quantity": 0.9,
+    "spelling": 0.22,
+    "template": 0.85,
+    "combined": 0.9
+   },
+   "58": {
+    "quantity": 0.9,
+    "spelling": 0.15,
+    "template": 0.85,
+    "combined": 0.9
+   },
+   "59": {
+    "quantity": 0.1,
+    "spelling": 0.85,
+    "template": 0.8,
+    "combined": 0.85
+   },
+   "60": {
+    "quantity": 0.05,
+    "spelling": 0.05,
+    "template": 0.2,
+    "combined": 0.2
+   },
+   "61": {
+    "quantity": 0.1,
+    "spelling": 0.15,
+    "template": 0.85,
+    "combined": 0.85
+   },
+   "62": {
+    "quantity": 0.1,
+    "spelling": 0.8,
+    "template": 0.75,
+    "combined": 0.8
+   },
+   "63": {
+    "quantity": 0.05,
+    "spelling": 0.1,
+    "template": 0.15,
+    "combined": 0.15
+   },
+   "64": {
+    "quantity": 0.05,
+    "spelling": 0.1,
+    "template": 0.15,
+    "combined": 0.15
+   },
+   "65": {
+    "quantity": 0.1,
+    "spelling": 0.85,
+    "template": 0.8,
+    "combined": 0.85
+   },
+   "66": {
+    "quantity": 0.7,
+    "spelling": 0.7,
+    "template": 0.75,
+    "combined": 0.75
+   }
+  }
+ },
+ "spend_usd": 0.0
+}

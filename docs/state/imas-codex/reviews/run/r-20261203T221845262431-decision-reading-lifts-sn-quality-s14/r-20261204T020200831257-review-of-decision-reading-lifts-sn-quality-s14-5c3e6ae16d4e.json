@@ -1,0 +1,65 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "call_sites_emission": "none",
+  "completed_at": "2026-12-04T02:16:55.226Z",
+  "dispatched_at": "2026-12-04T02:04:13Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py",
+      "line": "1183",
+      "severity": "non-blocking",
+      "text": "_score_record indexes reference[\"agreement\"][\"repeat_stability\"] directly while every sibling metadata field uses .get, so a supplied independent reference that omits that key raises KeyError and rescore cannot score the independent reference it was added to score."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py",
+      "line": "1299",
+      "severity": "non-blocking",
+      "text": "rescore and the shared-bootstrap path have no automated test; check() verifies only point recall, specificity and area, so reverting the commit would leave the suite green and nothing guards the repair."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "the gained commit writes decision-reading-lifts-sn-quality-s14.py, which is outside the three declared write paths; the repair resume itself names this file among its tasks, so the scope should be ratified rather than read as a stray write."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read the delivered diff b997eead..5c3e6ae16 commit by commit and focused on the one commit gained since the prior review at 70b0e18f6; 5c3e6ae16 changes one file, replacing the local percentile bootstrap in _auc_bootstrap and _paired_recall with iter_codex/discovery/base/evaluation.py bootstrap_interval, correcting the provenance docstring, and adding the rescore subcommand.",
+    "done_when": "the gained commit changes none of the done_when measures; the run's suite arms read logs/standard-names-base.log (b997eead, 9213 passed, EXIT=0) and logs/standard-names.log (5c3e6ae16, 9216 passed, EXIT=0), so the Tests clause holds with zero added failures, and the added rescore reproduces score.json in every value.",
+    "goal": "the section goal is that name detection rises past the first final holdout; the gained commit 5c3e6ae16 adds no claim of a rise and fresh-holdout/score.json's paired interval [-0.0444, +0.0889] crosses zero, so no rise is demonstrated and the record reports that plainly.",
+    "manifest": "read the run manifest: it records the repair checkpoint at 5c3e6ae16, the focused gate (88 passed, EXIT=0) and tests/standard_names (9216 passed, EXIT=0) logs, and answers the prior blocking finding and the reuse dimension, though baseline_suite and after_suite remain prose rather than the armed-only JSON the field asks for.",
+    "write_paths": "the declared paths are the s14 HTML, the s14 figure directory and fresh-holdout/reference-labels.json; the gained commit edits only decision-reading-lifts-sn-quality-s14.py, which the repair resume's own tasks name but which is outside those three declared paths."
+  },
+  "justifications": {
+    "call_sites": "no production code imports or invokes the evidence script; it is operator-run from docs/evidence.",
+    "durability": "no test guards the new bootstrap path or rescore; check() at decision-reading-lifts-sn-quality-s14.py:1573 recomputes only point recall, specificity and area and never the interval or rescore, so a regression would leave the suite green.",
+    "evidence": "I ran rescore against docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/reference-labels.json at 5c3e6ae16 and its output was byte-identical to the committed score.json, including the [-0.0444, +0.0889] interval and control mean 0.4967.",
+    "fit": "the docstring at decision-reading-lifts-sn-quality-s14.py:12 now states the single-reader provenance in the same terms as score.json's provenance_limit, and rescore follows the existing subcommand dispatch at decision-reading-lifts-sn-quality-s14.py:1698.",
+    "goal_fidelity": "docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/score.json's paired interval [-0.0444, +0.0889] crosses zero and the gained commit honestly preserves that outcome rather than claiming a rise.",
+    "reuse": "_auc_bootstrap and _paired_recall now call iter_codex/discovery/base/evaluation.py bootstrap_interval (the owner) instead of a local reimplementation; _area_statistic and _recall_statistic are adapter callables passed to that owner.",
+    "scope_discipline": "the gained commit edits only docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py, which lies outside the declared s14.html, figure-directory and reference-labels.json paths."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the section goal is that name detection rises past the first final holdout; the gained commit 5c3e6ae16 adds no claim of a rise and docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/score.json's paired interval [-0.0444, +0.0889] crosses zero, so no rise is demonstrated and the record reports that plainly.\nVERDICT done_when: the gained commit changes none of the done_when measures; the run's suite arms read logs/standard-names-base.log (b997eead, 9213 passed, EXIT=0) and logs/standard-names.log (5c3e6ae16, 9216 passed, EXIT=0), so the Tests clause holds with zero added failures, and the added rescore reproduces score.json in every value.\nVERDICT write_paths: the declared paths are the s14 HTML, the s14 figure directory and fresh-holdout/reference-labels.json; the gained commit edits only docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py, which the repair resume's own tasks name but which is outside those three declared paths.\nVERDICT manifest: read the run manifest: it records the repair checkpoint at 5c3e6ae16, the focused gate (88 passed, EXIT=0) and tests/standard_names (9216 passed, EXIT=0) logs, and answers the prior review's blocking finding and reuse dimension, though baseline_suite and after_suite remain prose rather than the armed-only JSON the field asks for.\nVERDICT diff: read the delivered diff b997eead..5c3e6ae16 commit by commit and focused on the one commit gained since the prior review at 70b0e18f6; 5c3e6ae16 changes one file, replacing the local percentile bootstrap in _auc_bootstrap and _paired_recall with iter_codex/discovery/base/evaluation.py bootstrap_interval, correcting the provenance docstring, and adding the rescore subcommand.\nCALL_SITES: none\nSCORE goal_fidelity: 14\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/score.json's paired interval [-0.0444, +0.0889] crosses zero and the gained commit honestly preserves that outcome rather than claiming a rise.\nSCORE evidence: 18\nJUSTIFICATION evidence: I ran rescore against docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/reference-labels.json at 5c3e6ae16 and its output was byte-identical to the committed score.json, including the [-0.0444, +0.0889] interval and control mean 0.4967.\nSCORE scope_discipline: 15\nJUSTIFICATION scope_discipline: the gained commit edits only docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py, which lies outside the declared s14.html, figure-directory and reference-labels.json paths.\nSCORE durability: 11\nJUSTIFICATION durability: no test guards the new bootstrap path or rescore; check() at decision-reading-lifts-sn-quality-s14.py:1573 recomputes only point recall, specificity and area and never the interval or rescore, so a regression would leave the suite green.\nSCORE fit: 18\nJUSTIFICATION fit: the docstring at decision-reading-lifts-sn-quality-s14.py:12 now states the single-reader provenance in the same terms as score.json's provenance_limit, and rescore follows the existing subcommand dispatch at decision-reading-lifts-sn-quality-s14.py:1698.\nSCORE reuse: 19\nJUSTIFICATION reuse: _auc_bootstrap and _paired_recall now call iter_codex/discovery/base/evaluation.py bootstrap_interval (the owner) instead of a local reimplementation, and _area_statistic and _recall_statistic are adapter callables above it.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py:1183 non-blocking: _score_record indexes reference[\"agreement\"][\"repeat_stability\"] directly while every sibling metadata field uses .get, so a supplied independent reference that omits that key raises KeyError and rescore cannot score the independent reference it was added to score.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py:1299 non-blocking: rescore and the shared-bootstrap path have no automated test; check() verifies only point recall, specificity and area, so reverting the commit would leave the suite green and nothing guards the repair.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py:1 non-blocking: the gained commit writes decision-reading-lifts-sn-quality-s14.py, which is outside the three declared write paths; the repair resume itself names this file among its tasks, so the scope should be ratified rather than read as a stray write.",
+  "review_run_id": "r-20261204T020200831257-review-of-decision-reading-lifts-sn-quality-s14-5c3e6ae16d4e",
+  "reviewed_base_sha": "b997eeadff503394c20825adda60c350bc881fa6",
+  "reviewed_head_sha": "5c3e6ae16d4eec0af7ef53815b2712dfe18b11c7",
+  "reviewed_run_id": "r-20261203T221845262431-decision-reading-lifts-sn-quality-s14",
+  "reviewer_run_id": "r-20261204T020200831257-review-of-decision-reading-lifts-sn-quality-s14-5c3e6ae16d4e",
+  "scores": {
+    "durability": 11,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 14,
+    "reuse": 19,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T02:17:57.137818+00:00",
+  "total": 95
+}

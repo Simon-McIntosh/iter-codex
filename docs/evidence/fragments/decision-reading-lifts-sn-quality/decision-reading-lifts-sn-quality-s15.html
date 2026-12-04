@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality">
+<title>Family faults are found by construction and listed for repair</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<article id="decision-reading-lifts-sn-quality-s15">
+<h1 id="decision-reading-lifts-sn-quality-s15-title">Family faults are found by construction and listed for repair</h1>
+
+<p id="decision-reading-lifts-sn-quality-s15-summary">A family is the live children of one parent standard
+name. Two construction checks are defined in
+<code>iter_codex.standard_names.family_construction.py</code>. The spelling check
+flags a family whose member names do not build the shared part with one grammar
+construction; the axis, population, location and averaging qualifier values are
+free and never count as a fault. The template check flags a family whose member
+definitions open with different constructions. Both questions were put to two
+independent blind hand readings of the same 66 families. Only spelling produced a
+reference, because only its readings agreed, and each verdict is adopted, or not,
+on that measurement. Spelling is adopted and every live family
+is checked with it: 42 of the
+306 live multi-member families are flagged, each with
+its majority construction and outlying members listed below for repair. Template
+is not reliably labelled, so no template form is scored or adopted and the census
+lists no template faults.</p>
+
+<h2>Two blind readings agree on spelling and not on template</h2>
+
+<p>The packet is the 66 families drawn for the family-verdicts measurement: 22
+families from each of three draw seeds, drawn with seed 20261209.
+It is regenerated deterministically from the live catalog and matched to the
+recorded digest <code>5f042ddd99f42240216003cb0234349db0c920e8cbc57bf848224ac765ee3a50</code>. A verdict's readings
+agree only when they disagree on at most 15% of families and share at least 50%
+of the families either one flags.</p>
+
+<table id="decision-reading-lifts-sn-quality-s15-agreement"><caption>Agreement between two independent blind readings of the same 66 families.</caption><thead><tr><th>verdict</th><th>first reading flags</th><th>second reading flags</th><th>disagreements</th><th>Cohen's kappa</th><th>flagged by both</th><th>agreement</th></tr></thead><tbody><tr><td>spelling</td><td>8</td><td>7</td><td>1 of 66 (1.5%)</td><td>0.925</td><td>7 of 8 (87.5%)</td><td>reliable</td></tr><tr><td>template</td><td>39</td><td>16</td><td>25 of 66 (37.9%)</td><td>0.307</td><td>15 of 40 (37.5%)</td><td>not reliably labelled</td></tr></tbody></table>
+
+<p>Spelling agrees: one disagreement in 66, Cohen's kappa 0.925. The
+single disagreement is <code>volume_of_flux_surface</code>, whose members
+differentiate with respect to the poloidal magnetic flux coordinate and the
+toroidal flux coordinate. A coordinate is an axis qualifier value, which the
+criterion leaves free, and both names build the shared part identically, so the
+disagreement is adjudicated <strong>consistent</strong>. The adjudicated second
+reading is the reference: 7 positive families of 66.</p>
+
+<p>Template does not agree: 25 disagreements in 66, Cohen's kappa
+0.307, and the two readings share only 15 of the 40 families
+either one flags. The family definitions admit several readings of what "the
+same opening construction" means, and two careful readings did not converge on
+one. The verdict is therefore <strong>not reliably labelled</strong>: it has no
+reference, neither the check nor the reader is scored or adopted for it, and the
+census lists no template faults. Nothing is claimed for template beyond that.</p>
+
+<h2>The spelling check is adopted on a paired comparison</h2>
+
+<p>The reader is re-read on the same 66 families at its own seat,
+<code>sn-family-consistency</code> on
+<code>local/deepseek-v4.1-flash</code>, with
+2 reads per family:
+132 calls at
+$0.0000. Because each family belongs to one
+draw seed, its threshold is fitted on one seed and scored on the other two,
+pooled over the three rotations; each family therefore contributes two held-out
+predictions. The construction check is deterministic and needs no threshold.
+Every family's probability is committed in the comparison record, so the pooled
+rates can be recomputed from it.</p>
+
+<table id="decision-reading-lifts-sn-quality-s15-comparison"><caption>Each arm against the adjudicated spelling reference on the same 66 families. Reader counts are pooled over three rotations, so each family contributes two held-out predictions.</caption><thead><tr><th>arm</th><th>recall (Wilson 95%)</th><th>specificity (Wilson 95%)</th><th>balanced accuracy</th></tr></thead><tbody><tr><td>construction check</td><td>7/7 (100.0%; Wilson 64.6%–100.0%)</td><td>59/59 (100.0%; Wilson 93.9%–100.0%)</td><td>1.000</td></tr><tr><td>reader at its own seat</td><td>5/14 (35.7%; Wilson 16.3%–61.2%)</td><td>86/118 (72.9%; Wilson 64.2%–80.1%)</td><td>0.543</td></tr></tbody></table>
+
+<table id="decision-reading-lifts-sn-quality-s15-rotations"><caption>The reader's held-out rates for each rotation. The median of the three fitted thresholds is reported beside them.</caption><thead><tr><th>threshold fitted on seed</th><th>threshold</th><th>held-out recall</th><th>held-out specificity</th><th>held-out balanced accuracy</th></tr></thead><tbody><tr><td>20261210</td><td>0.90</td><td>0/5</td><td>37/39</td><td>0.474</td></tr><tr><td>20261211</td><td>0.75</td><td>3/6</td><td>27/38</td><td>0.605</td></tr><tr><td>20261212</td><td>0.30</td><td>2/3</td><td>22/41</td><td>0.602</td></tr></tbody></table>
+
+<p>Paired difference in balanced accuracy, check minus reader:
+<strong>0.457</strong>, 95% interval
+[0.304, 0.602] from
+3999 paired bootstrap replicates (seed
+20261213). The interval excludes zero in the check's favour, so the
+construction check is adopted for spelling. It recalls all 7 reference faults,
+so it is a working detector rather than one that recalls none.</p>
+
+<figure><img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s15/family-construction-faults.svg" alt="Recall and specificity of the construction check and the reader against the adjudicated spelling reference, and the census's flagged families by reason">
+<figcaption>Left: recall and specificity of the construction check and of the
+reader at its own seat, against the adjudicated spelling reference, with Wilson
+95% intervals. Right: the 42 flagged families of
+306 live multi-member families by reason; a family may
+carry more than one reason, so the bars sum above the family count. The template
+verdict has no adopted form and appears in neither panel.</figcaption></figure>
+
+<h2>Every live family is checked with the adopted form</h2>
+
+<p>The live catalog holds 724 parent names:
+306 with more than one live member and
+418 with one. A family of one has nothing to compare
+and is not checked, so all 306 multi-member families
+were checked with the adopted spelling form.
+42 are flagged.</p>
+
+<table id="decision-reading-lifts-sn-quality-s15-reasons"><caption>Flagged families by reason. A family may carry more than one reason.</caption><thead><tr><th>reason</th><th>flagged families</th></tr></thead><tbody><tr><td>structure</td><td>37</td></tr><tr><td>word order</td><td>23</td></tr><tr><td>connector</td><td>13</td></tr><tr><td>phrase collision</td><td>3</td></tr></tbody></table>
+
+<p>The reader is not retained for spelling; its three rotation-fitted thresholds
+(0.90, 0.75, 0.30, median
+0.75) are reported beside this record so a future
+retention decision has them. In the three families that carry only a phrase
+collision, each of the two phrases names the same number of members, so neither
+phrase is the minority and no outlying member is listed.</p>
+
+<table id="decision-reading-lifts-sn-quality-s15-flagged"><caption>Every flagged live family, with its majority construction as the members that share it and its outlying members. This table is the repair list: a repair reads it directly.</caption><thead><tr><th>family</th><th>domain</th><th>members</th><th>reasons</th><th>majority construction</th><th>outlying members</th></tr></thead><tbody><tr><td><code>angle_of_electron_cyclotron_launcher_mirror</code></td><td>auxiliary_heating</td><td>2</td><td>structure, word order</td><td>tie, 1 of 2: angle_minimum_of_electron_cyclotron_launcher_mirror</td><td>maximum_angle_of_electron_cyclotron_launcher_mirror</td></tr><tr><td><code>current_density</code></td><td>equilibrium</td><td>13</td><td>structure, word order</td><td>12 of 13: counter_passing_current_density, diamagnetic_current_density, fast_current_density, inductive_current_density, ion_current_density, parallel_current_density, pfirsch_schlueter_current_density, radial_current_density, runaway_electron_current_density, toroidal_current_density, total_current_density, trapped_current_density</td><td>product_of_current_density_and_major_radius</td></tr><tr><td><code>current_density_due_to_wave_driven_current_drive</code></td><td>auxiliary_heating</td><td>3</td><td>structure, word order</td><td>tie, 1 of 3: flux_surface_averaged_current_density_due_to_wave_driven_current_drive</td><td>current_density_per_toroidal_mode_due_to_wave_driven_current_drive, parallel_current_density_due_to_wave_driven_current_drive</td></tr><tr><td><code>current_due_to_wave_driven_current_drive</code></td><td>auxiliary_heating</td><td>2</td><td>word order</td><td>tie, 1 of 2: toroidal_current_due_to_wave_driven_current_drive</td><td>current_per_toroidal_mode_due_to_wave_driven_current_drive</td></tr><tr><td><code>deuterium_density</code></td><td>radiation_measurement_diagnostics</td><td>3</td><td>structure, connector</td><td>2 of 3: line_averaged_deuterium_density, volume_averaged_deuterium_density</td><td>ratio_of_tritium_density_to_deuterium_density</td></tr><tr><td><code>diamagnetic_momentum_diffusivity</code></td><td>transport</td><td>5</td><td>phrase collision</td><td>5 of 5: ion_charge_state_diamagnetic_momentum_diffusivity, ion_diamagnetic_momentum_diffusivity, ion_state_diamagnetic_momentum_diffusivity, neutral_diamagnetic_momentum_diffusivity, neutral_state_diamagnetic_momentum_diffusivity</td><td>none, the two phrases split the family evenly</td></tr><tr><td><code>electron_density</code></td><td>equilibrium</td><td>13</td><td>structure, connector</td><td>7 of 13: fast_electron_density, line_averaged_electron_density, pedestal_electron_density, scrape_off_layer_electron_density, thermal_electron_density, total_electron_density, volume_averaged_electron_density</td><td>ratio_of_hydrogen_density_to_electron_density, ratio_of_ion_density_to_electron_density, ratio_of_iron_density_to_electron_density, ratio_of_lithium_density_to_electron_density, ratio_of_total_ion_density_to_electron_density, time_derivative_of_electron_density</td></tr><tr><td><code>electron_power_density</code></td><td>edge_plasma_physics</td><td>2</td><td>structure</td><td>tie, 1 of 2: volume_integrated_electron_power_density</td><td>thermal_electron_power_density</td></tr><tr><td><code>electrostatic_potential</code></td><td>magnetohydrodynamics</td><td>6</td><td>structure, word order</td><td>3 of 6: electrostatic_potential_amplitude, electrostatic_potential_imaginary_part, electrostatic_potential_real_part</td><td>electrostatic_potential_at_langmuir_probe_position, electrostatic_potential_at_wall, floating_electrostatic_potential</td></tr><tr><td><code>hydrogen_density</code></td><td>plasma_state</td><td>3</td><td>structure, word order</td><td>2 of 3: line_averaged_hydrogen_density, volume_averaged_hydrogen_density</td><td>ratio_of_hydrogen_density_to_electron_density</td></tr><tr><td><code>ion_density</code></td><td>plasma_state</td><td>4</td><td>structure, word order</td><td>3 of 4: fast_ion_density, thermal_ion_density, volume_averaged_ion_density</td><td>ratio_of_ion_density_to_electron_density</td></tr><tr><td><code>ion_density_at_plasma_boundary</code></td><td>edge_plasma_physics</td><td>2</td><td>structure</td><td>tie, 1 of 2: flux_surface_averaged_ion_density_at_plasma_boundary</td><td>total_ion_density_at_plasma_boundary</td></tr><tr><td><code>iron_density</code></td><td>edge_plasma_physics</td><td>3</td><td>structure, word order</td><td>2 of 3: line_averaged_iron_density, volume_averaged_iron_density</td><td>ratio_of_iron_density_to_electron_density</td></tr><tr><td><code>left_hand_circularly_polarized_wave_electric_field</code></td><td>waves</td><td>3</td><td>structure, word order</td><td>2 of 3: left_hand_circularly_polarized_wave_electric_field_imaginary_part, left_hand_circularly_polarized_wave_electric_field_real_part</td><td>per_toroidal_mode_left_hand_circularly_polarized_wave_electric_field</td></tr><tr><td><code>magnetic_field</code></td><td>equilibrium</td><td>15</td><td>structure, word order</td><td>11 of 15: breakdown_magnetic_field, maximum_magnetic_field, non_axisymmetric_magnetic_field, parallel_magnetic_field, plasma_magnetic_field, poloidal_magnetic_field, radial_magnetic_field, reference_magnetic_field, toroidal_magnetic_field, vacuum_magnetic_field, vertical_magnetic_field</td><td>magnetic_field_at_pedestal_top_high_field_side, magnetic_field_at_pedestal_top_low_field_side, magnetic_field_magnitude, magnetic_field_of_poloidal_field_coil</td></tr><tr><td><code>magnetic_field_magnitude</code></td><td>spectroscopy</td><td>7</td><td>structure, connector</td><td>4 of 7: ratio_of_parallel_ion_velocity_to_magnetic_field_magnitude, ratio_of_parallel_plasma_velocity_to_magnetic_field_magnitude, ratio_of_radial_ion_velocity_to_magnetic_field_magnitude, ratio_of_toroidal_ion_velocity_to_magnetic_field_magnitude</td><td>flux_surface_averaged_magnetic_field_magnitude, minimum_over_flux_surface_magnetic_field_magnitude, square_of_magnetic_field_magnitude</td></tr><tr><td><code>major_radius</code></td><td>equilibrium</td><td>9</td><td>structure, connector</td><td>3 of 9: ratio_of_diamagnetic_vorticity_to_major_radius, ratio_of_vertical_vorticity_to_major_radius, ratio_of_vorticity_to_major_radius</td><td>flux_surface_averaged_major_radius, inverse_of_major_radius, perturbed_major_radius, product_of_current_density_and_major_radius, reference_major_radius, square_of_major_radius</td></tr><tr><td><code>momentum_diffusivity</code></td><td>transport</td><td>6</td><td>phrase collision</td><td>6 of 6: diamagnetic_momentum_diffusivity, ion_charge_state_momentum_diffusivity, ion_state_momentum_diffusivity, neutral_momentum_diffusivity, plasma_momentum_diffusivity, total_momentum_diffusivity</td><td>none, the two phrases split the family evenly</td></tr><tr><td><code>normalized_poloidal_flux_coordinate</code></td><td>magnetohydrodynamics</td><td>4</td><td>structure, connector</td><td>tie, 2 of 4: normalized_poloidal_flux_coordinate_at_minimum_absolute_safety_factor, normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position</td><td>normalized_poloidal_flux_coordinate_of_pedestal, normalized_poloidal_flux_coordinate_of_plasma_boundary</td></tr><tr><td><code>normalized_toroidal_flux_coordinate</code></td><td>equilibrium</td><td>14</td><td>structure, connector</td><td>11 of 14: normalized_toroidal_flux_coordinate_at_beam_tracing_point, normalized_toroidal_flux_coordinate_at_constraint_position, normalized_toroidal_flux_coordinate_at_ece_channel_emission_position, normalized_toroidal_flux_coordinate_at_internal_transport_barrier, normalized_toroidal_flux_coordinate_at_measurement_position, normalized_toroidal_flux_coordinate_at_minimum_absolute_safety_factor, normalized_toroidal_flux_coordinate_at_pedestal_top, normalized_toroidal_flux_coordinate_at_pellet_path, normalized_toroidal_flux_coordinate_at_plasma_boundary, normalized_toroidal_flux_coordinate_at_sawtooth_inversion_radius, normalized_toroidal_flux_coordinate_at_sawtooth_mixing_radius</td><td>normalized_toroidal_flux_coordinate_of_line_of_sight, normalized_toroidal_flux_coordinate_of_neoclassical_tearing_mode_center, normalized_toroidal_flux_coordinate_of_reflectometer_cutoff_position</td></tr><tr><td><code>particle_count</code></td><td>plasma_state</td><td>2</td><td>structure, word order</td><td>tie, 1 of 2: ratio_of_particle_count_to_particle_simulated_count</td><td>total_particle_count</td></tr><tr><td><code>particle_flux_limiter_coefficient</code></td><td>transport</td><td>6</td><td>phrase collision</td><td>6 of 6: electron_particle_flux_limiter_coefficient, ion_charge_state_particle_flux_limiter_coefficient, ion_particle_flux_limiter_coefficient, ion_state_particle_flux_limiter_coefficient, neutral_particle_flux_limiter_coefficient, neutral_state_particle_flux_limiter_coefficient</td><td>none, the two phrases split the family evenly</td></tr><tr><td><code>perpendicular_wave_vector</code></td><td>waves</td><td>2</td><td>structure, word order</td><td>tie, 1 of 2: flux_surface_averaged_perpendicular_wave_vector</td><td>perpendicular_wave_vector_magnitude</td></tr><tr><td><code>plasma_mass_density</code></td><td>magnetohydrodynamics</td><td>3</td><td>structure, word order</td><td>2 of 3: plasma_mass_density_imaginary_part, plasma_mass_density_real_part</td><td>total_plasma_mass_density</td></tr><tr><td><code>plasma_potential</code></td><td>magnetohydrodynamics</td><td>3</td><td>structure, word order</td><td>2 of 3: plasma_potential_imaginary_part, plasma_potential_real_part</td><td>perturbed_plasma_potential</td></tr><tr><td><code>poloidal_current_function</code></td><td>equilibrium</td><td>2</td><td>structure, word order</td><td>tie, 1 of 2: product_of_poloidal_current_function_and_derivative_of_poloidal_current_function_with_respect_to_poloidal_magnetic_flux_coordinate</td><td>vacuum_poloidal_current_function</td></tr><tr><td><code>power_due_to_conduction</code></td><td>divertor_physics</td><td>3</td><td>structure, connector</td><td>2 of 3: power_at_divertor_target_due_to_conduction, power_at_wall_due_to_conduction</td><td>power_of_divertor_due_to_conduction</td></tr><tr><td><code>power_due_to_convection</code></td><td>divertor_physics</td><td>3</td><td>structure, connector</td><td>2 of 3: power_at_divertor_target_due_to_convection, power_at_wall_due_to_convection</td><td>power_of_divertor_due_to_convection</td></tr><tr><td><code>power_due_to_recombination</code></td><td>divertor_physics</td><td>3</td><td>structure, connector</td><td>2 of 3: power_at_divertor_target_due_to_recombination, power_at_wall_due_to_recombination</td><td>power_of_divertor_due_to_recombination</td></tr><tr><td><code>radial_coordinate</code></td><td>equilibrium</td><td>53</td><td>structure, connector</td><td>51 of 53: radial_coordinate_of_active_wall_point, radial_coordinate_of_annulus_center, radial_coordinate_of_antenna_strap, radial_coordinate_of_arc_of_circle_center, radial_coordinate_of_beamlet_group, radial_coordinate_of_bragg_crystal, radial_coordinate_of_camera, radial_coordinate_of_closest_wall_point, radial_coordinate_of_coil_conductor_element, radial_coordinate_of_conductor_cross_section, radial_coordinate_of_control_surface, radial_coordinate_of_coordinate_system, radial_coordinate_of_cryostat, radial_coordinate_of_current_center, radial_coordinate_of_detector, radial_coordinate_of_detector_pixel, radial_coordinate_of_diagnostic_aperture, radial_coordinate_of_dr_dz_zero_point, radial_coordinate_of_electron_cyclotron_launcher_mirror, radial_coordinate_of_ferritic_element, radial_coordinate_of_ferritic_element_centroid, radial_coordinate_of_filter_window, radial_coordinate_of_flux_loop, radial_coordinate_of_flux_surface, radial_coordinate_of_geometric_axis, radial_coordinate_of_ion_cyclotron_heating_antenna, radial_coordinate_of_launching_position, radial_coordinate_of_line_of_sight, radial_coordinate_of_magnetic_axis, radial_coordinate_of_measurement_position, radial_coordinate_of_neutral_beam_injector, radial_coordinate_of_optical_element, radial_coordinate_of_outlet, radial_coordinate_of_passive_loop_element, radial_coordinate_of_pellet_path_point, radial_coordinate_of_plasma_boundary_gap_reference_point, radial_coordinate_of_plasma_filament, radial_coordinate_of_polarizer, radial_coordinate_of_poloidal_field_coil, radial_coordinate_of_poloidal_magnetic_field_probe, radial_coordinate_of_rectangle_center, radial_coordinate_of_reflectometer_antenna, radial_coordinate_of_reflector, radial_coordinate_of_rogowski_coil, radial_coordinate_of_shatter_cone, radial_coordinate_of_shunt, radial_coordinate_of_spectrometer_channel, radial_coordinate_of_strike_point, radial_coordinate_of_thomson_scattering_laser, radial_coordinate_of_vacuum_vessel, radial_coordinate_of_x_point</td><td>radial_coordinate_at_inboard_midplane, radial_coordinate_at_outboard_midplane</td></tr><tr><td><code>rotation_frequency_due_to_e_cross_b_drift</code></td><td>plasma_state</td><td>2</td><td>word order</td><td>tie, 1 of 2: toroidal_rotation_frequency_due_to_e_cross_b_drift</td><td>rotation_frequency_change_in_due_to_e_cross_b_drift</td></tr><tr><td><code>runaway_electron_density</code></td><td>runaway_electrons</td><td>2</td><td>structure</td><td>tie, 1 of 2: volume_integrated_runaway_electron_density</td><td>volume_averaged_runaway_electron_density</td></tr><tr><td><code>safety_factor</code></td><td>equilibrium</td><td>6</td><td>structure, word order</td><td>4 of 6: safety_factor_at_internal_transport_barrier, safety_factor_at_magnetic_axis, safety_factor_at_pedestal_top, safety_factor_at_plasma_boundary</td><td>minimum_safety_factor, safety_factor_at_normalized_poloidal_magnetic_flux_equal_to_0_95</td></tr><tr><td><code>square_of_magnetic_field_magnitude</code></td><td>equilibrium</td><td>3</td><td>structure, word order</td><td>tie, 1 of 3: ratio_of_square_of_toroidal_flux_coordinate_gradient_magnitude_to_square_of_magnetic_field_magnitude</td><td>flux_surface_averaged_square_of_magnetic_field_magnitude, inverse_of_square_of_magnetic_field_magnitude</td></tr><tr><td><code>square_of_major_radius</code></td><td>equilibrium</td><td>2</td><td>structure, word order</td><td>tie, 1 of 2: ratio_of_square_of_toroidal_flux_coordinate_gradient_magnitude_to_square_of_major_radius</td><td>inverse_of_square_of_major_radius</td></tr><tr><td><code>square_of_toroidal_flux_coordinate_gradient_magnitude</code></td><td>equilibrium</td><td>3</td><td>structure, word order</td><td>tie, 1 of 3: ratio_of_square_of_toroidal_flux_coordinate_gradient_magnitude_to_square_of_magnetic_field_magnitude</td><td>flux_surface_averaged_square_of_toroidal_flux_coordinate_gradient_magnitude, ratio_of_square_of_toroidal_flux_coordinate_gradient_magnitude_to_square_of_major_radius</td></tr><tr><td><code>toroidal_flux_coordinate</code></td><td>equilibrium</td><td>5</td><td>structure, connector</td><td>3 of 5: toroidal_flux_coordinate_at_internal_transport_barrier, toroidal_flux_coordinate_at_pedestal_top, toroidal_flux_coordinate_at_plasma_boundary</td><td>toroidal_flux_coordinate_of_magnetic_axis, toroidal_flux_coordinate_of_neoclassical_tearing_mode_center</td></tr><tr><td><code>toroidal_flux_coordinate_gradient_magnitude</code></td><td>equilibrium</td><td>2</td><td>structure, connector</td><td>tie, 1 of 2: flux_surface_averaged_toroidal_flux_coordinate_gradient_magnitude</td><td>square_of_toroidal_flux_coordinate_gradient_magnitude</td></tr><tr><td><code>total_absorbed_wave_power_density</code></td><td>waves</td><td>2</td><td>structure, connector</td><td>tie, 1 of 2: flux_surface_averaged_total_absorbed_wave_power_density</td><td>per_toroidal_mode_total_absorbed_wave_power_density</td></tr><tr><td><code>tritium_density</code></td><td>radiation_measurement_diagnostics</td><td>3</td><td>structure, word order</td><td>2 of 3: line_averaged_tritium_density, volume_averaged_tritium_density</td><td>ratio_of_tritium_density_to_deuterium_density</td></tr><tr><td><code>vorticity</code></td><td>magnetohydrodynamics</td><td>6</td><td>structure, word order</td><td>5 of 6: parallel_vorticity, poloidal_vorticity, radial_vorticity, toroidal_vorticity, vertical_vorticity</td><td>ratio_of_vorticity_to_major_radius</td></tr><tr><td><code>wave_current_of_antenna_strap</code></td><td>auxiliary_heating</td><td>2</td><td>structure, word order</td><td>tie, 1 of 2: wave_current_amplitude_of_antenna_strap</td><td>root_mean_square_wave_current_of_antenna_strap</td></tr></tbody></table>
+
+<h2>Negative controls</h2>
+
+<table id="decision-reading-lifts-sn-quality-s15-controls"><caption>Five planted controls. The template-reopened-member control is not applicable because no template form is adopted.</caption><thead><tr><th>control</th><th>verdict</th><th>outcome</th></tr></thead><tbody><tr><td>spelling conforming and rebuilt member</td><td>spelling</td><td>pass</td></tr><tr><td>template reopened member</td><td>template</td><td>not applicable: the template verdict is not reliably labelled, so no template form is adopted and this control does not apply</td></tr><tr><td>free axis and population values</td><td>spelling</td><td>pass</td></tr><tr><td>planted disagreeing second reading</td><td>both verdicts</td><td>pass</td></tr><tr><td>planted identical second reading</td><td>both verdicts</td><td>pass</td></tr></tbody></table>
+
+<p>A conforming family is not flagged, and rebuilding one member's name in a
+different construction is flagged. A family that differs only in axis and
+population values is flagged by neither check. A planted second reading that
+disagrees with the first is not reliably labelled and nothing is scored from it.
+A planted second reading identical to the first yields a reference and a scored,
+adopted form for both verdicts. Each outcome is recorded in
+<code>family-construction-negative-control.log</code>.</p>
+
+<h2>What is and is not independent here</h2>
+
+<p>The reference is a hand reading, made blind to the first reading's
+per-family labels; the disclosure of what was seen while reconstructing the
+packet is recorded in the label artifact. The construction check is a
+deterministic rule over the parser's output, but it was written while the same
+66 families were in hand, so its zero errors on those families are not an
+independent estimate of its live accuracy; the census is the measurement that
+matters for live use, and its list is the deliverable. The agreement fraction,
+kappa and the paired interval are computed from the committed records by
+<code>family-construction.py verify</code>.</p>
+
+<p>Gate: <code>tests/standard_names</code> was run on <code>all_debug</code>
+at revision 071f9ddb9: 9241 passed, 11 skipped, 578 deselected, 44 warnings in 937.93s (0:15:37), exit=0. The run is recorded in <code>family-construction-tests-head.log</code>.</p>
+</article>
+</body>
+</html>

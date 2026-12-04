@@ -1,0 +1,59 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-04T03:03:03.567Z",
+  "dispatched_at": "2026-12-04T02:53:01Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-04T03:52:16.696989+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261204T011622015453-decision-reading-lifts-sn-quality-s15",
+      "section": "\u00a715"
+    },
+    "1": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-04T03:52:16.696989+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261204T011622015453-decision-reading-lifts-sn-quality-s15",
+      "section": "\u00a715"
+    }
+  },
+  "findings": [
+    {
+      "severity": "non-blocking",
+      "text": "the census writes check_template(family).flagged into every family entry while adopted_forms.template reports faults_listed 0 and the entry note says no template faults are listed, so 19 families carry template.flagged true and a repair reader filtering that field acts on faults the record says do not exist."
+    },
+    {
+      "severity": "non-blocking",
+      "text": "the page says every family's probability is committed so the pooled rates can be recomputed from it, but family-construction-comparison.json commits no per-family draw seed, so the held-out rotation each family contributes to cannot be recovered from the committed record."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read all 11 changed paths across commits 071f9ddb9, b8174f631, 369d2a4e6 and 2fabade20 against base cc4da00a: a 413-line check module, 221 lines of tests (13 tests), the measurement records, logs and figure.",
+    "done_when": "the done_when's arms are landed and recorded: labels agreement with adjudication, spelling recall and specificity with Wilson intervals, template reported not reliably labelled, a pooled paired comparison whose interval excludes zero, a census and negative controls; the suite gate is recorded at 9241 passed and 0 failed.",
+    "goal": "the goal is that family faults are found by construction and listed for repair; iter_codex/standard_names/family_construction.py:267 adds check_spelling and check_template and the census lists 42 flagged live families of 306 multi-member parents.",
+    "manifest": "read the reviewed run's manifest.md; it records status complete, four commits, 13 passing tests and the tests/standard_names gate, and its tests line is a description rather than a literal command.",
+    "write_paths": "the reviewed manifest declares only the evidence HTML and the figure directory, while the diff also lands iter_codex/standard_names/family_construction.py, tests/standard_names/test_family_construction.py and seven evidence artifacts, all outside the declared pair."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the goal is that family faults are found by construction and listed for repair; iter_codex/standard_names/family_construction.py:267 adds check_spelling and check_template and the census lists 42 flagged live families of 306 multi-member parents.\nVERDICT done_when: the done_when's arms are landed and recorded: labels agreement with adjudication, spelling recall and specificity with Wilson intervals, template reported not reliably labelled, a pooled paired comparison whose interval excludes zero, a census and negative controls; the suite gate is recorded at 9241 passed and 0 failed.\nVERDICT write_paths: the reviewed manifest declares only the evidence HTML and the figure directory, while the diff also lands iter_codex/standard_names/family_construction.py, tests/standard_names/test_family_construction.py and seven evidence artifacts, all outside the declared pair.\nVERDICT manifest: read the reviewed run's manifest.md; it records status complete, four commits, 13 passing tests and the tests/standard_names gate, and its tests line is a description rather than a literal command.\nVERDICT diff: read all 11 changed paths across commits 071f9ddb9, b8174f631, 369d2a4e6 and 2fabade20 against base cc4da00a: a 413-line check module, 221 lines of tests (13 tests), the measurement records, logs and figure.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: iter_codex/standard_names/family_construction.py:267 returns flagged, reasons, majority construction and outliers, and family-construction-census.json lists 42 of 306 multi-member families for repair.\nSCORE evidence: 17\nJUSTIFICATION evidence: I recomputed the agreement (7 positives of 66, kappa 0.925), the reader's pooled 5/14 recall and 86/118 specificity, the three fitted thresholds 0.90/0.75/0.30 and the paired difference 0.457 [0.304, 0.602] from family-construction-comparison.json and family-construction-labels.json and matched the record exactly.\nSCORE scope_discipline: 13\nJUSTIFICATION scope_discipline: family-construction-census.json and iter_codex/standard_names/family_construction.py sit outside the two declared write paths in the reviewed manifest, although the section's done-when entailed them.\nSCORE durability: 15\nJUSTIFICATION durability: tests/standard_names/test_family_construction.py:99-129 fail if the structure, word-order or connector detections regress, but no test pins the 7-of-7 reference recall or the 42-family census the page reports.\nSCORE fit: 17\nJUSTIFICATION fit: iter_codex/standard_names/family_construction.py:68-88 follows the repo's frozen-dataclass record idiom and carries no plan or stage label in a symbol or comment.\nSCORE reuse: 18\nJUSTIFICATION reuse: the nearest owners are iter_codex/standard_names/family_consistency.py:1206 _shape, a token-category naming pattern, and iter_codex/standard_names/families.py:711 _house_style_template, a judge prompt; neither computes a grammar-IR construction signature, so the addition extends rather than duplicates.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s15.py:657 non-blocking: the census writes check_template(family).flagged into every family entry while adopted_forms.template reports faults_listed 0 and the entry note says no template faults are listed, so 19 families carry template.flagged true and a repair reader filtering that field acts on faults the record says do not exist.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s15.html:67 non-blocking: the page says every family's probability is committed so the pooled rates can be recomputed from it, but family-construction-comparison.json commits no per-family draw seed, so the held-out rotation each family contributes to cannot be recovered from the committed record.\n",
+  "review_run_id": "r-20261204T025052918520-review-of-decision-reading-lifts-sn-quality-s15-2fabade20cf6",
+  "reviewed_base_sha": "cc4da00a672e626c270c51d85da84f40c53d1fcb",
+  "reviewed_head_sha": "2fabade20cf6fae7822c1edce76f1dc1ea01c59a",
+  "reviewed_run_id": "r-20261204T011622015453-decision-reading-lifts-sn-quality-s15",
+  "scores": {
+    "durability": 15,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T03:04:22.039794+00:00",
+  "total": 99
+}

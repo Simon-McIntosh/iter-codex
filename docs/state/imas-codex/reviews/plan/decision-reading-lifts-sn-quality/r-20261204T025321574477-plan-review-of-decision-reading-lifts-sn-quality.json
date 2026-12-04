@@ -1,0 +1,107 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T02:57:12.329Z",
+  "dispatched_at": "2026-12-04T02:53:57Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:180",
+      "id": "done_when-1",
+      "reason": "the revert gate is not computable as stated, so the worker must invent the pairing rule on which a revert decision turns; \u00a717 already states the fix for exactly this shape (\"pooled, de-duplicated and shuffled, then read blind\"), and \u00a712 states its pairing explicitly (\"the same names reviewed before the change\").",
+      "text": "the held-out batch reads each form's accepted items and compares \"their break or defect rates ... with a paired interval\", but the two accept sets differ in membership and size and the section states no pooling, de-duplication or single-read rule, so a name or document both forms accept can be read twice with different labels and the two rates cannot be paired",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:180",
+      "id": "evidence_paths-1",
+      "reason": "a switched review's measurement and the batch reading that permits or reverts it would have no address, so the section's adoption verdict cannot be re-checked from the repository.",
+      "text": "\u00a716 records both reviews' measurements, the held-out batch readings and the adoption decisions, and commits none of them to a durable path, while \u00a714, \u00a715 and \u00a717 each name their evidence; the switch sits behind a configured seat, so a later reader cannot open which score drove it",
+      "type": "evidence_paths",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "f461ec0d474f17e6881597b2b019c4929f669369",
+  "plan_fingerprint": "8eeb76b3ca5d4458f7887e7d660f8acdcb07a4cb9511e425a691d70c54ee9a55",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 107,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "3a5ea6578ee8ea17fd8d25c9fc9a8924eae52cf0",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a716's batch now pools, de-duplicates and shuffles the items either form accepts, reads them once blind, takes each form's rate from that one reading and compares by a paired bootstrap over batch items",
+      "reason": "",
+      "when": "2026-12-04T03:46:21.512775+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "3a5ea6578ee8ea17fd8d25c9fc9a8924eae52cf0",
+      "commit_basis": "edit",
+      "finding": "evidence_paths-1",
+      "note": "\u00a716 commits its measurements, batch reading and adoption decisions at docs/evidence/fragments/decision-reading-lifts-sn-quality/review-scoring.json",
+      "reason": "",
+      "when": "2026-12-04T03:46:40.034191+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "3a5ea6578ee8ea17fd8d25c9fc9a8924eae52cf0",
+      "commit_basis": "edit",
+      "note": "\u00a716's batch now pools, de-duplicates and shuffles the items either form accepts, reads them once blind, takes each form's rate from that one reading and compares by a paired bootstrap over batch items",
+      "reason": "",
+      "when": "2026-12-04T03:46:21.512775+00:00"
+    },
+    "evidence_paths-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "3a5ea6578ee8ea17fd8d25c9fc9a8924eae52cf0",
+      "commit_basis": "edit",
+      "note": "\u00a716 commits its measurements, batch reading and adoption decisions at docs/evidence/fragments/decision-reading-lifts-sn-quality/review-scoring.json",
+      "reason": "",
+      "when": "2026-12-04T03:46:40.034191+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/imas-codex/docs/state/imas-codex/reviews/plan/decision-reading-lifts-sn-quality/r-20261204T025321574477-plan-review-of-decision-reading-lifts-sn-quality.json",
+  "review_run_id": "r-20261204T025321574477-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "9ec8f65498e52c4b777b40ea99986c1da8fc64df",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a716's only references are internal sections (\u00a71, \u00a73, \u00a712, \u00a713) and each section id resolves in the snapshot; it cites no file or commit.",
+    "done_when": "a finding \u2014 \u00a716's held-out batch compares the two forms' differently-sized accept sets with \"a paired interval\" and states no pooling, de-duplication or single-read rule, so the revert statistic is undefined.",
+    "evidence_paths": "a finding \u2014 \u00a716 commits no durable path for either review's measurement or for the held-out batch readings, while \u00a714 and \u00a715 name their records.",
+    "naming": "pass \u2014 \u00a716 carries no plan labels, stage names, ticket numbers or changelog prose into any symbol, file or comment it names.",
+    "reasoning": "pass \u2014 the stated root cause is supported by the plan's own \u00a712 record (cascade area 0.374 against the reader's 0.931, comment `c-s12-lead-switch`), so \"below chance\" is not argued past its data; the unit names no code path, step sequence or formula, and its measure can fail (a revert lowers the switched form's standing) apart from the pairing defect recorded under done_when.",
+    "single_goal": "pass \u2014 one rule is applied to two review populations, and the adoption decision for each is recorded separately with its figures, so the node closes on a record of both measurements rather than on a conflated verdict.",
+    "wiring": "pass \u2014 s16 declares s1, s3, s11 and s13, and each is used by the unit: \u00a71's final-holdout adjudicated labels for the name arm, \u00a73's description reader for the docs arm, \u00a711's harness, \u00a713's 300 documents. No relationship points at the wrong node and none is missing."
+  },
+  "section_digests": {
+    "_document": "5176761dcf90b700799ea5725858fcb9ddf7eb8c9b590b624df9b6a6913f62c4",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "88222e1f954c0743b05fcb86332e487dddf435fcac9ded573d182f055cac8ad8",
+    "s17": "1e0fb7d280ec78c880e2a4839b5d75da943620bfb7a240181f7ac81578574c72",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T02:57:21.581000+00:00",
+  "total": null
+}

@@ -1,0 +1,100 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "b997eeadff503394c20825adda60c350bc881fa6",
+  "call_site_count": 5,
+  "call_sites": [
+    "iter_codex/llm/prompt_loader.py:1490 composition_rules_version",
+    "iter_codex/standard_names/benchmark.py:1019 render_prompt(sn/generate_name_system)",
+    "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:212 render_prompt",
+    "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:186 render_prompt",
+    "iter_codex/standard_names/graph_store/graph_catalog.py:853 composition_rules_version"
+  ],
+  "completed_at": "2026-12-04T01:29:42.525Z",
+  "dimension_dispositions": {
+    "reuse": {
+      "kind": "folded",
+      "node": "repair-of-decision-reading-lifts-sn-quality-s14-70b0e18f64e7",
+      "recorded_at": "2026-12-04T02:01:00.477397+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-04T01:10:22Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "fresh-holdout-second-reading",
+      "recorded_at": "2026-12-04T02:04:54.727878+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/reference-labels.json",
+      "line": "1",
+      "severity": "blocking",
+      "text": "the fresh holdout's reference labels were produced by one session's two passes, not the two independent readers the plan section and done_when require; the record discloses this honestly, but the scored recall, specificity and kappa all rest on labels carrying one reader's style, so the node's central measure does not meet its own done-when and a repair needs a genuinely independent second reading before the numbers can be treated as a two-reader measurement."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py",
+      "line": "14",
+      "severity": "non-blocking",
+      "text": "the module docstring states the fresh holdout is 'read blind by two independent readers', contradicting score.json's provenance_limit and the report's Limitation paragraph; the script a later reader opens is told the independence the plan requires was achieved."
+    },
+    {
+      "file": "iter_codex/llm/config/sn_composition_rules.yaml",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "the rules bump to 3.7, its test cases in tests/standard_names/test_naming_rules_file.py and the name-reading-round-four.py repair are outside the node's declared write paths; the done-when requires the rules change, so the merge lands product source the node was not fenced to write, and the coordinator should ratify those paths rather than discover them at merge."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py",
+      "line": "1022",
+      "severity": "non-blocking",
+      "text": "_auc_bootstrap (:1022) and _paired_recall (:1045) re-implement the percentile paired bootstrap that iter_codex/discovery/base/evaluation.py:144 bootstrap_interval already owns and reader_measurement._paired_differences calls, so the fresh-holdout interval is computed by a second implementation and need not agree with the intervals earlier rounds report."
+    }
+  ],
+  "head_log_revision": "bb13051f3d0b8e3e42ca5e200ec1334979396e9f",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "iter_codex/llm/prompt_loader.py:1490 composition_rules_version, iter_codex/standard_names/benchmark.py:1019 render_prompt(sn/generate_name_system), iter_codex/standard_names/worker_tasks/worker_compose_batches.py:212 render_prompt, iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:186 render_prompt, iter_codex/standard_names/graph_store/graph_catalog.py:853 composition_rules_version",
+    "diff": "read commit by commit against b997eeadff503394c20825adda60c350bc881fa6: eight commits land the 3.7 rule paragraphs and version, the prompt-render test cases, the holdout draw/seal/readings/adjudication/score records, the evidence script, the figure and the per-arm gate drivers, with the final commit 70b0e18f6 adding only gate/gate-head.sh.",
+    "done_when": "the Rules, Combined-reader, Tests and negative-control clauses each carry a recorded measure - iter_codex/llm/config/sn_composition_rules.yaml states version 3.7 with three counterexample/conforming pairs, decision.json records the combined reader rejected on an out-of-sample paired area interval crossing zero, the two suite arms end 9213 and 9216 passed with zero failures, and the shuffled-label control reads 0.497 inside 0.40-0.60 - but the Fresh-holdout clause's requirement that the packet be read blind by two independent readers is unmet: reference-labels.json's provenance_limit says both passes were made by the coordinating session.",
+    "goal": "the goal is that name detection rises past the first final holdout; docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/score.json records the paired recall change at matched specificity as +0.019 [-0.044, +0.089], an interval crossing zero, so the landed measurement does not show a demonstrated rise past \u00a71's holdout, and the report and manifest state that plainly rather than claiming one.",
+    "manifest": "read; it records status complete, the eight commits, the negative-control log at the run's logs/negative-control.txt, and base/head suite results of 9213 and 9216 passed with zero failures, but its baseline_suite and after_suite fields are prose sentences rather than the armed-only JSON the field description asks for, so a promotion reader expecting JSON would have to fall back to the logs.",
+    "write_paths": "the declared paths were docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.html and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14; the 18-path diff also changes iter_codex/llm/config/sn_composition_rules.yaml, tests/standard_names/test_naming_rules_file.py, docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py and the node's own fresh-holdout evidence directory, and the manifest's own four declared grants add s14.py and fresh-holdout but still do not cover the three product/test paths."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_naming_rules_file.py:143 fails if any of the three ruling paragraphs is removed from the rules file because the rendered prompt would then lack the literal sentence, and the pre-existing test_submitted_reading_report_passes_checks reddens if the round-four repair at name-reading-round-four.py:586 is reverted, but the evidence script's own scoring has no suite-level guard.",
+    "evidence": "logs/standard-names-base.log and logs/standard-names-head.log both end with zero failed and EXIT=0, re-running the fragment's own check against the sealed packet reproduced recall 0.885, specificity 0.863, area 0.9575 and control 0.4967 and reddened on a perturbed rate, and intersecting the 300 packet names against the 35 committed exclusion sources reproduced the recorded union of 2868 with zero overlap.",
+    "fit": "the three rulings follow the file's existing constructed_ example convention at iter_codex/llm/config/sn_composition_rules.yaml:779-800 and the figure is drawn through iter_codex.plotting.style.save_figure at decision-reading-lifts-sn-quality-s14.py:1303, though the module docstring at s14.py:14 still claims two independent readers.",
+    "goal_fidelity": "fresh-holdout/score.json's comparison.paired interval [-0.0444, +0.0889] crosses zero, so the landed work reports no demonstrated detection rise, which is the node's stated goal.",
+    "reuse": "the added _auc_bootstrap and _paired_recall at docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py:1022 and :1045 re-implement the percentile paired bootstrap owned by iter_codex/discovery/base/evaluation.py:144 bootstrap_interval (the routine reader_measurement._paired_differences uses) instead of wrapping it.",
+    "scope_discipline": "the diff's iter_codex/llm/config/sn_composition_rules.yaml, tests/standard_names/test_naming_rules_file.py and name-reading-round-four.py changes are outside the declared write paths."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the goal is that name detection rises past the first final holdout; docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/score.json records the paired recall change at matched specificity as +0.019 [-0.044, +0.089], an interval crossing zero, so the landed measurement does not show a demonstrated rise past \u00a71's holdout, and the report and manifest state that plainly rather than claiming one.\nVERDICT done_when: the Rules, Combined-reader, Tests and negative-control clauses each carry a recorded measure - iter_codex/llm/config/sn_composition_rules.yaml states version 3.7 with three counterexample/conforming pairs, decision.json records the combined reader rejected on an out-of-sample paired area interval crossing zero, the two suite arms end 9213 and 9216 passed with zero failures, and the shuffled-label control reads 0.497 inside 0.40-0.60 - but the Fresh-holdout clause's requirement that the packet be read blind by two independent readers is unmet: reference-labels.json's provenance_limit says both passes were made by the coordinating session.\nVERDICT write_paths: the declared paths were docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.html and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14; the 18-path diff also changes iter_codex/llm/config/sn_composition_rules.yaml, tests/standard_names/test_naming_rules_file.py, docs/evidence/fragments/names-follow-the-rules/name-reading-round-four.py and the node's own fresh-holdout evidence directory, and the manifest's own four declared grants add s14.py and fresh-holdout but still do not cover the three product/test paths.\nVERDICT manifest: read; it records status complete, the eight commits, the negative-control log at the run's logs/negative-control.txt, and base/head suite results of 9213 and 9216 passed with zero failures, but its baseline_suite and after_suite fields are prose sentences rather than the armed-only JSON the field description asks for, so a promotion reader expecting JSON would have to fall back to the logs.\nVERDICT diff: read commit by commit against b997eeadff503394c20825adda60c350bc881fa6: eight commits land the 3.7 rule paragraphs and version, the prompt-render test cases, the holdout draw/seal/readings/adjudication/score records, the evidence script, the figure and the per-arm gate drivers, with the final commit 70b0e18f6 adding only gate/gate-head.sh.\nCALL_SITES: iter_codex/llm/prompt_loader.py:1490 composition_rules_version, iter_codex/standard_names/benchmark.py:1019 render_prompt(sn/generate_name_system), iter_codex/standard_names/worker_tasks/worker_compose_batches.py:212 render_prompt, iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:186 render_prompt, iter_codex/standard_names/graph_store/graph_catalog.py:853 composition_rules_version\nSCORE goal_fidelity: 12\nSCORE evidence: 16\nSCORE scope_discipline: 12\nSCORE durability: 15\nSCORE fit: 17\nSCORE reuse: 5\nJUSTIFICATION goal_fidelity: fresh-holdout/score.json's comparison.paired interval [-0.0444, +0.0889] crosses zero, so the landed work reports no demonstrated detection rise, which is the node's stated goal.\nJUSTIFICATION evidence: logs/standard-names-base.log and logs/standard-names-head.log both end with zero failed and EXIT=0, re-running the fragment's own check against the sealed packet reproduced recall 0.885, specificity 0.863, area 0.9575 and control 0.4967 and reddened on a perturbed rate, and intersecting the 300 packet names against the 35 committed exclusion sources reproduced the recorded union of 2868 with zero overlap.\nJUSTIFICATION scope_discipline: the diff's iter_codex/llm/config/sn_composition_rules.yaml, tests/standard_names/test_naming_rules_file.py and name-reading-round-four.py changes are outside the declared write paths.\nJUSTIFICATION durability: tests/standard_names/test_naming_rules_file.py:143 fails if any of the three ruling paragraphs is removed from the rules file because the rendered prompt would then lack the literal sentence, and the pre-existing test_submitted_reading_report_passes_checks reddens if the round-four repair at name-reading-round-four.py:586 is reverted, but the evidence script's own scoring has no suite-level guard.\nJUSTIFICATION fit: the three rulings follow the file's existing constructed_ example convention at iter_codex/llm/config/sn_composition_rules.yaml:779-800 and the figure is drawn through iter_codex.plotting.style.save_figure at decision-reading-lifts-sn-quality-s14.py:1303, though the module docstring at s14.py:14 still claims two independent readers.\nJUSTIFICATION reuse: the added _auc_bootstrap and _paired_recall at docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py:1022 and :1045 re-implement the percentile paired bootstrap owned by iter_codex/discovery/base/evaluation.py:144 bootstrap_interval (the routine reader_measurement._paired_differences uses) instead of wrapping it.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-holdout/reference-labels.json:1 blocking: the fresh holdout's reference labels were produced by one session's two passes, not the two independent readers the plan section and done_when require; the record discloses this honestly, but the scored recall, specificity and kappa all rest on labels carrying one reader's style, so the node's central measure does not meet its own done-when and a repair needs a genuinely independent second reading before the numbers can be treated as a two-reader measurement.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py:14 non-blocking: the module docstring states the fresh holdout is 'read blind by two independent readers', contradicting score.json's provenance_limit and the report's Limitation paragraph; the script a later reader opens is told the independence the plan requires was achieved.\nFINDING iter_codex/llm/config/sn_composition_rules.yaml:1 non-blocking: the rules bump to 3.7, its test cases in tests/standard_names/test_naming_rules_file.py and the name-reading-round-four.py repair are outside the node's declared write paths; the done-when requires the rules change, so the merge lands product source the node was not fenced to write, and the coordinator should ratify those paths rather than discover them at merge.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s14.py:1022 non-blocking: _auc_bootstrap (:1022) and _paired_recall (:1045) re-implement the percentile paired bootstrap that iter_codex/discovery/base/evaluation.py:144 bootstrap_interval already owns and reader_measurement._paired_differences calls, so the fresh-holdout interval is computed by a second implementation and need not agree with the intervals earlier rounds report.",
+  "review_run_id": "r-20261204T010807481084-review-of-decision-reading-lifts-sn-quality-s14-70b0e18f64e7",
+  "reviewed_base_sha": "b997eeadff503394c20825adda60c350bc881fa6",
+  "reviewed_head_sha": "70b0e18f64e7b5b933e2509a11979a33f6b6dd8a",
+  "reviewed_run_id": "r-20261203T221845262431-decision-reading-lifts-sn-quality-s14",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261204T010807481084-review-of-decision-reading-lifts-sn-quality-s14-70b0e18f64e7"
+  },
+  "reviewer_run_id": "r-20261204T010807481084-review-of-decision-reading-lifts-sn-quality-s14-70b0e18f64e7",
+  "scores": {
+    "durability": 15,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 12,
+    "reuse": 5,
+    "scope_discipline": 12
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T01:30:11.537927+00:00",
+  "total": 77
+}

@@ -1,0 +1,66 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "call_sites_emission": "none",
+  "completed_at": "2026-12-04T00:41:59.682Z",
+  "dispatched_at": "2026-12-04T00:30:46Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13.py",
+      "line": "1248",
+      "severity": "non-blocking",
+      "text": "non-blocking: assigning record[\"negative_control\"] replaces the block reader_measurement.measure writes, which carries the harness's own refusal evidence (refused, reason, named_arm, provenance), so the stored record loses the only durable proof that the shared harness's planted-label refusal fired on this run."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13.py",
+      "line": "1289",
+      "severity": "non-blocking",
+      "text": "non-blocking: the suite gate's exit code is parsed into the record and printed but never asserted, so a failing tests/standard_names run still produces a complete record with an adoption decision and the Tests clause is reported rather than enforced."
+    },
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13/whole-document-acceptance.svg",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the right panel draws the same four-row recall-by-kind table the fragment prints immediately below it, and the plotting mandate forbids a figure that is an image of what is naturally a table."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read commit by commit from e72a6db2 against 138485e9; the nine commits add the labels record, the measurement record, the script, the fragment and one SVG, and the last commit after the gate revision da3288ad2 changes only suite-gate log parsing (three lines of string handling plus the quoted summary), so the gated code and the delivered code differ nowhere that can affect the measure.",
+    "done_when": "the done_when asks for 300 blind-read documents, two readers on 100 with adjudicated disagreements, a threshold fitted on one seed and tested on the others, out-of-sample recall and specificity with Wilson intervals by defect kind, the adoption rule, and no added suite failure on all_debug; the measurement record at docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13.json carries each of these.",
+    "goal": "the node's goal is that whole documents are judged acceptable by one measured question; the diff delivers docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13.py:760, which scores one liquid/d1.3-ultra question against the current documentation acceptance on 300 documents and records the adoption decision at line 1248.",
+    "manifest": "read; it records status complete, nine commits, all five changed paths, the gate command and its log, the landing line and an answered rubric line per dimension, and its stated suite result (9181 passed, 11 skipped, 578 deselected, exit 0) matches the gate log it names.",
+    "write_paths": "the node declared docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13.html and the figure directory; the diff's five paths stay inside the fragments directory for this plan and the node's own figure directory, and no product source, test or plan file is touched."
+  },
+  "justifications": {
+    "durability": "no test guards this change \u2014 the node adds no test file and decision-reading-lifts-sn-quality-s13.py:1289 reads the suite gate's exit code without ever refusing a non-zero one, so a failing gate still yields a complete record.",
+    "evidence": "the record reconciles with an independent recomputation of both arms' detection-curve areas (0.8702 and 0.8720) from the stored per-document rows, and the gate log at s13-suite-gate.log carries both arms' summary lines and EXIT=0; the reference labels rest on near-chance inter-reader agreement (kappa 0.022, 65 of 67 adjudications siding with reader A), so the recall figures are reported honestly but support less than their precision suggests.",
+    "fit": "the script follows the evidence-script idiom of its siblings (a --stage CLI, a receipts cache, one render function) and its symbols carry no plan labels, though the module docstring at line 6 has a broken clause (\"it carries no contradiction is the defect\").",
+    "goal_fidelity": "decision-reading-lifts-sn-quality-s13.py:760 runs the single-question arm against the current acceptance and line 1248 records the held adoption, which is the deliverable the goal names.",
+    "reuse": "it calls the shared owners rather than re-deriving them \u2014 iter_codex/standard_names/reader_measurement.py:410 for scoring, iter_codex/discovery/base/evaluation.py for kappa and the bootstrap, iter_codex/standard_names/review/cascade.py:337 for the baseline route, and iter_codex/plotting/style.py for the figure; the search over iter_codex/standard_names found no existing owner for a blind population draw, a label assembler or a fragment renderer.",
+    "scope_discipline": "three of the five landed paths (the labels JSON, the measurement JSON and the script) sit outside the two declared paths, but all are evidence artefacts of this same node in its own fragment directory and no product code or plan state is touched."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is that whole documents are judged acceptable by one measured question; the diff delivers docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13.py:760, which scores one liquid/d1.3-ultra question against the current documentation acceptance on 300 documents and records the adoption decision at line 1248.\nVERDICT done_when: the done_when asks for 300 blind-read documents, two readers on 100 with adjudicated disagreements, a threshold fitted on one seed and tested on the others, out-of-sample recall and specificity with Wilson intervals by defect kind, the adoption rule, and no added suite failure on all_debug; the measurement record at docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13.json carries each of these.\nVERDICT write_paths: the node declared docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13.html and the figure directory; the diff's five paths stay inside the fragments directory for this plan and the node's own figure directory, and no product source, test or plan file is touched.\nVERDICT manifest: read; it records status complete, nine commits, all five changed paths, the gate command and its log, the landing line and an answered rubric line per dimension, and its stated suite result (9181 passed, 11 skipped, 578 deselected, exit 0) matches the gate log it names.\nVERDICT diff: read commit by commit from e72a6db2 against 138485e9; the nine commits add the labels record, the measurement record, the script, the fragment and one SVG, and the last commit after the gate revision da3288ad2 changes only suite-gate log parsing (three lines of string handling plus the quoted summary), so the gated code and the delivered code differ nowhere that can affect the measure.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: decision-reading-lifts-sn-quality-s13.py:760 runs the single-question arm against the current acceptance and line 1248 records the held adoption, which is the deliverable the goal names.\nSCORE evidence: 15\nJUSTIFICATION evidence: the record reconciles with an independent recomputation of both arms' detection-curve areas (0.8702 and 0.8720) from the stored per-document rows, and the gate log at s13-suite-gate.log carries both arms' summary lines and EXIT=0; the reference labels rest on near-chance inter-reader agreement (kappa 0.022, 65 of 67 adjudications siding with reader A), so the recall figures are reported honestly but support less than their precision suggests.\nSCORE scope_discipline: 17\nJUSTIFICATION scope_discipline: three of the five landed paths (the labels JSON, the measurement JSON and the script) sit outside the two declared paths, but all are evidence artefacts of this same node in its own fragment directory and no product code or plan state is touched.\nSCORE durability: 10\nJUSTIFICATION durability: no test guards this change \u2014 the node adds no test file and decision-reading-lifts-sn-quality-s13.py:1289 reads the suite gate's exit code without ever refusing a non-zero one, so a failing gate still yields a complete record.\nSCORE fit: 17\nJUSTIFICATION fit: the script follows the evidence-script idiom of its siblings (a --stage CLI, a receipts cache, one render function) and its symbols carry no plan labels, though the module docstring at line 6 has a broken clause (\"it carries no contradiction is the defect\").\nSCORE reuse: 19\nJUSTIFICATION reuse: it calls the shared owners rather than re-deriving them \u2014 iter_codex/standard_names/reader_measurement.py:410 for scoring, iter_codex/discovery/base/evaluation.py for kappa and the bootstrap, iter_codex/standard_names/review/cascade.py:337 for the baseline route, and iter_codex/plotting/style.py for the figure; the search over iter_codex/standard_names found no existing owner for a blind population draw, a label assembler or a fragment renderer.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13.py:1248 non-blocking: assigning record[\"negative_control\"] replaces the block reader_measurement.measure writes, which carries the harness's own refusal evidence (refused, reason, named_arm, provenance), so the stored record loses the only durable proof that the shared harness's planted-label refusal fired on this run.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13.py:1289 non-blocking: the suite gate's exit code is parsed into the record and printed but never asserted, so a failing tests/standard_names run still produces a complete record with an adoption decision and the Tests clause is reported rather than enforced.\nFINDING docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s13/whole-document-acceptance.svg:1 non-blocking: the right panel draws the same four-row recall-by-kind table the fragment prints immediately below it, and the plotting mandate forbids a figure that is an image of what is naturally a table.",
+  "review_run_id": "r-20261204T002936469334-review-of-decision-reading-lifts-sn-quality-s13-138485e9c353",
+  "reviewed_base_sha": "e72a6db2a7a71960b291dbc73e736b1278ba16b9",
+  "reviewed_head_sha": "138485e9c35300a51319d378e3000f342ff0d5f2",
+  "reviewed_run_id": "r-20261203T205315014203-decision-reading-lifts-sn-quality-s13",
+  "scores": {
+    "durability": 10,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T00:42:48.901958+00:00",
+  "total": 96
+}

@@ -1,0 +1,107 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T02:40:04.830Z",
+  "dispatched_at": "2026-12-04T02:32:17Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:180",
+      "id": "done_when-1",
+      "reason": "without an independent judge the revert gate measures nothing for the switched form, so a bad switch is never reverted, and \u00a71, \u00a713 and \u00a717 all use independent readings, establishing the bar this batch departs from.",
+      "text": "\u00a716's held-out batch reads the break/defect rate \"among items each form accepts... by the matching reader\"; for a review switched to the measured reader that reader is the acceptance instrument, so the items it accepts are its own conforming set and its rate is zero by construction, and the \"revert if the interval lies wholly above zero\" gate can never fire",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:184",
+      "id": "done_when-2",
+      "reason": "a threshold with no branch leaves the node unable to act on its own measurement, and \u00a715 defines exactly such a non-agreement branch (no reference, no adoption, census lists no faults), which \u00a717 needs to match.",
+      "text": "\u00a717 requires the two readings to show \"disagreement at most 15% of names\" but states no outcome when they exceed it, so a node measuring 20% has no rule on whether the reference stands or the adoption decision may be made",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "15d30ad1a72fdf860a7b1519ffe344b3f3bfe591",
+  "plan_fingerprint": "6c33156a3a61981fa607fea088c42ce3440fca2aca2a719fd8d96921dd94eac9",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 104,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "5a97cb4691337b091278370d53141683e8d94343",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a716's held-out batch now has the accepted items read blind by an independent reader that is neither form, so the revert gate can fire on a switched review",
+      "reason": "",
+      "when": "2026-12-04T02:52:39.320553+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "5a97cb4691337b091278370d53141683e8d94343",
+      "commit_basis": "edit",
+      "finding": "done_when-2",
+      "note": "\u00a717 now states the branch: when the readings disagree on more than 15% of names, the labels are reported as not reliable, nothing is adopted and composition is unchanged",
+      "reason": "",
+      "when": "2026-12-04T02:52:56.729822+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "5a97cb4691337b091278370d53141683e8d94343",
+      "commit_basis": "edit",
+      "note": "\u00a716's held-out batch now has the accepted items read blind by an independent reader that is neither form, so the revert gate can fire on a switched review",
+      "reason": "",
+      "when": "2026-12-04T02:52:39.320553+00:00"
+    },
+    "done_when-2": {
+      "action": "acted",
+      "by": "",
+      "commit": "5a97cb4691337b091278370d53141683e8d94343",
+      "commit_basis": "edit",
+      "note": "\u00a717 now states the branch: when the readings disagree on more than 15% of names, the labels are reported as not reliable, nothing is adopted and composition is unchanged",
+      "reason": "",
+      "when": "2026-12-04T02:52:56.729822+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/imas-codex/docs/state/imas-codex/reviews/plan/decision-reading-lifts-sn-quality/r-20261204T023138424716-plan-review-of-decision-reading-lifts-sn-quality.json",
+  "review_run_id": "r-20261204T023138424716-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "e59f2d0a0e4d1975b4938bfa776d3cc6619e0b4f",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 every section \u00a716/\u00a717 cite (s1, s2, s3, s11, s12, s13, s14) exists and the dependency meta resolves; neither new section cites a file path that fails to resolve.",
+    "done_when": "a finding \u2014 \u00a716's held-out batch reads accepted items with \"the matching reader,\" which for a switched review is the acceptance instrument itself, so the revert gate cannot fire (line 180); \u00a717's \"disagreement at most 15% of names\" cap names no outcome when it is exceeded (line 184).",
+    "evidence_paths": "pass \u2014 neither section directs a record to a scratchpad or node-local temporary path; the plan's evidence records live under docs/evidence/fragments.",
+    "naming": "pass \u2014 no plan labels, ticket numbers or changelog prose reach the new text.",
+    "reasoning": "pass \u2014 the cited evidence supports the stated causes (\u00a72's 26% flag rate; \u00a712's cascade area 0.374, below chance), and neither section prescribes a code path; the one unfalsifiable gate is filed under done_when.",
+    "single_goal": "pass \u2014 \u00a716 applies one adoption rule to the two review surfaces it names, and \u00a717 carries a single deliverable.",
+    "wiring": "pass \u2014 \u00a716's declared waits (s1, s3, s11, s13) cover its final-holdout labels, the description reader, the harness and \u00a713's 300 documents, and \u00a717's (s2, s11, s14) cover the reader, harness and rules version; the followup text and the declarations agree."
+  },
+  "section_digests": {
+    "_document": "5176761dcf90b700799ea5725858fcb9ddf7eb8c9b590b624df9b6a6913f62c4",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "15bf00e3186d64be5704be7eb8448c04e16df8f8b1a047b2849903ac51980ac8",
+    "s17": "5991dd57f6b7869223b4f02bd2ad2243a1d7c811564f60f0a0f2fd285dd44ffc",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T02:39:54.916192+00:00",
+  "total": null
+}

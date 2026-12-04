@@ -1,0 +1,97 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T23:30:12.760Z",
+  "dispatched_at": "2026-12-03T23:20:37Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/sn-audited-group-release.html:46",
+      "id": "done_when-1",
+      "reason": "the section's release set is built from two lists it never reconciles, and the unreconciled group is one the placement demonstrably empties, so the one group whose cut is vacuous is also the one no clause refuses.",
+      "text": "s5 runs over \"each group of the partition measured after that placement, in the order ruled in \u00a72\" and provides only for \"any group the placement adds taken before transport\", but \u00a72's ruled order names `core_plasma_physics` (`domain-groups.json` `ruling.sequence.rest[5]`, 45 live names in the same file's census) and the now-landed `domains-follow-the-physics` \u00a74 empties it \u2014 its done-when is \"every live name that carried `core_plasma_physics` carries `plasma_state`\", its close records 47 names moved off the value and calls it retired \u2014 so the loop meets a group the partition no longer contains; auditing zero members yields a rate of zero, which meets the bar of \u00a73 (`max_defect_rate` 0) and is cut as an empty release candidate.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/sn-audited-group-release.html:46",
+      "id": "reasoning-1",
+      "reason": "a clause that holds names out of the release until a condition nothing in the plan can produce either strands them permanently or releases them later without the per-member audit every other released name receives, and one clause naming the route (the \u00a73 exception path, or a ruled placement before the group's turn) closes it.",
+      "text": "the added row says the names carrying no physics domain after the placement \"are not released until a domain is placed on them\", but no node in the plan or in `domains-follow-the-physics` can place a domain on them: that plan's \u00a74 places only the transport names and those carrying `core_plasma_physics`, and its own control requires a name outside those to keep its domain, while s5's group loop has already passed \u2014 and cut \u2014 whichever group a later placement would put such a name into; so the row's condition can never be met and its implied release can never be performed.",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "7b8ecf6bb000ed9e24b24edd53aa812e4e7b1e42",
+  "plan_fingerprint": "29bf22011be56e9aea131557183e57f31d9b825b3c5c9c0dd3cbb23c19540497",
+  "plan_slug": "sn-audited-group-release",
+  "plan_version": 72,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "7b8ecf6bb000ed9e24b24edd53aa812e4e7b1e42",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "\u00a75: a group of \u00a72's order the placement leaves empty is recorded as empty and not cut",
+      "reason": "",
+      "when": "2026-12-03T23:35:41.456754+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "7b8ecf6bb000ed9e24b24edd53aa812e4e7b1e42",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "\u00a75: names still without a physics domain after the placement are audited, repaired and cut as one final group of their own after transport under the same bar, so they have a route",
+      "reason": "",
+      "when": "2026-12-03T23:35:53.732158+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "7b8ecf6bb000ed9e24b24edd53aa812e4e7b1e42",
+      "commit_basis": "edit",
+      "note": "\u00a75: a group of \u00a72's order the placement leaves empty is recorded as empty and not cut",
+      "reason": "",
+      "when": "2026-12-03T23:35:41.456754+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "7b8ecf6bb000ed9e24b24edd53aa812e4e7b1e42",
+      "commit_basis": "edit",
+      "note": "\u00a75: names still without a physics domain after the placement are audited, repaired and cut as one final group of their own after transport under the same bar, so they have a route",
+      "reason": "",
+      "when": "2026-12-03T23:35:53.732158+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/imas-codex/docs/state/imas-codex/reviews/plan/sn-audited-group-release/r-20261203T232006355354-plan-review-of-sn-audited-group-release.json",
+  "review_run_id": "r-20261203T232006355354-plan-review-of-sn-audited-group-release",
+  "reviewed_blob_sha": "305ec946e1b993f57ea68919499feeb3fe4b8400",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a72, \u00a73 and \u00a74 resolve within the plan; `domains-follow-the-physics` \u00a74 resolves to a done section whose placement file is committed; the \"exception record \u00a72 committed\" resolves to `docs/evidence/fragments/sn-audited-group-release/domain-groups.json`, whose `ruling.sequence` and per-family rulings are present.",
+    "done_when": "a finding \u2014 s5 iterates \"each group of the partition measured after that placement, in the order ruled in \u00a72\", but \u00a72's committed order names `core_plasma_physics`, the one group the landed placement empties, and s5 has a clause for a group the placement adds and none for a group it retires, so a group with zero members meets `max_defect_rate` 0 and can be cut.",
+    "evidence_paths": "pass \u2014 the table and its page are committed under `docs/evidence/fragments/sn-audited-group-release/`, the durable fragment directory \u00a71\u2013\u00a74 already write to, and no temporary path is named.",
+    "naming": "pass \u2014 no plan labels, stage names, ticket numbers or version tags reach the added text or the `group-release-table.json` name, and the group names are the physics-domain vocabulary's own.",
+    "reasoning": "a finding \u2014 the new no-domain row says those names \"are not released until a domain is placed on them\", but nothing in the plan or in the landed placement can place a domain on them, so the release the clause conditions on has no route.",
+    "single_goal": "pass \u2014 s5 has one deliverable kind, a release candidate with its audit record per remaining group plus the single committed group-release table; the clauses are facets of that one cut, not a second goal.",
+    "wiring": "pass \u2014 s5's `plan-section-depends-on` names sn-audited-group-release#s4 and domains-follow-the-physics#s4, both of which resolve, and the latter is landed (\u00a74 dependency note) and carries the placement s5's opening clause runs after."
+  },
+  "section_digests": {
+    "_document": "90ca33c7dd15425302dec156b9f80888680d0e40aeec0cb85fde00d2f43e81b6",
+    "s1": "f0aa244fbb34760385f051b8660b9c1e0b722c2779a0d4b8c973a08fcae4a9e5",
+    "s2": "3073ba4c58fc1374d8568d8e8798f5c1fac407860517b8ac0c4e0ca15a6a4a2b",
+    "s3": "a302e5d7f08618c4b0b55889eb4a8df491abf4aed370ac9e8014d8e48c4cd5a9",
+    "s4": "832528002cca31cc42f36a5dcbe391b3e6e4f3a6662af5b963964dfcda9fccdd",
+    "s5": "c8e41fab38eaee910d44f54ab982b8cbd2fe3ee771392ea22ab6086d1c438b26",
+    "s6": "90a0463c758d22b32611805f931c843f2382e2bc89a2e1ef318231acd72f2fca",
+    "s7": "c00231603538a13a9d760a0a7f3e06c28b97eb1c5682e0dc7a2708499b5571a9"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T23:30:42.887447+00:00",
+  "total": null
+}

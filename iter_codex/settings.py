@@ -171,6 +171,7 @@ MODEL_SECTIONS = frozenset(
         "sn-release-notes",
         "sn-family-consistency",
         "sn-name-reading",
+        "sn-name-reading-whole-rule",
     }
 )
 
@@ -248,6 +249,10 @@ _MODEL_DEFAULTS: dict[str, str] = {
     # seat for the same reason as the family reader: the string detectors
     # pre-filter and the model call is the section's only spend.
     "sn-name-reading": "local/deepseek-v4.1-flash",
+    # Asks one whole-rule question of each name's whole record and takes the
+    # probability the decisions endpoint returns. The seat is the reader the
+    # threshold was measured on, so model and threshold move together.
+    "sn-name-reading-whole-rule": "perplexity/pplx-decider-v1.2",
 }
 
 # Environment variable names per section
@@ -273,6 +278,7 @@ _MODEL_ENV_VARS: dict[str, str] = {
     "sn-release-notes": "ITER_CODEX_SN_RELEASE_NOTES_MODEL",
     "sn-family-consistency": "ITER_CODEX_SN_FAMILY_CONSISTENCY_MODEL",
     "sn-name-reading": "ITER_CODEX_SN_NAME_READING_MODEL",
+    "sn-name-reading-whole-rule": "ITER_CODEX_SN_NAME_READING_WHOLE_RULE_MODEL",
 }
 
 
@@ -310,7 +316,7 @@ def get_model(section: str) -> str:
 
 def _validate_model_identifier(model: str, owner: str) -> None:
     """Refuse a seat whose model does not identify a supported route."""
-    prefixes = ("openrouter/", "typesafe/", *_LOCAL_ENDPOINT_PREFIXES)
+    prefixes = ("openrouter/", "typesafe/", "perplexity/", *_LOCAL_ENDPOINT_PREFIXES)
     if not isinstance(model, str) or not any(
         model.startswith(prefix) and model.removeprefix(prefix).strip()
         for prefix in prefixes
@@ -1392,6 +1398,24 @@ def get_sn_domain_tree_threshold() -> float:
         return float(env)
     section = _get_section("sn-domain-tree")
     return float(section.get("threshold", 0.9))
+
+
+def get_sn_name_reading_threshold() -> float:
+    """Probability bar above which the whole-rule reader calls a break.
+
+    The reader returns the probability that a name breaks at least one naming
+    rule; a probability at or above this bar is a break. The bar was fixed on
+    the labelled names the reader was measured on, so it belongs to the seat
+    section rather than to the reader as a constant.
+
+    Priority: ITER_CODEX_SN_NAME_READING_THRESHOLD env
+              → [sn-name-reading-whole-rule].threshold
+              → ``0.21402409799709335``.
+    """
+    if env := os.getenv("ITER_CODEX_SN_NAME_READING_THRESHOLD"):
+        return float(env)
+    section = _get_section("sn-name-reading-whole-rule")
+    return float(section.get("threshold", 0.21402409799709335))
 
 
 def get_sn_staging_dir() -> Path:

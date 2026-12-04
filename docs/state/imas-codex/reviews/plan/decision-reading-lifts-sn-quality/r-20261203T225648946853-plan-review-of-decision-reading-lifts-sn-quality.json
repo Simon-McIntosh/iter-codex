@@ -1,0 +1,105 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T23:04:37.728Z",
+  "dispatched_at": "2026-12-03T22:57:14Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261203T225648946853-plan-review-of-decision-reading-lifts-sn-quality/plan.html:176",
+      "id": "reasoning-1",
+      "reason": "the Comparison's whole pairing rests on a stored quantity that does not exist, so the node's method and the record it reads must be settled before build both arms.",
+      "text": "the Comparison says \"The reader's stored \u00a77 probabilities are re-scored against the same adjudicated reference\", but \u00a77's committed record carries no per-family probabilities: docs/evidence/fragments/decision-reading-lifts-sn-quality/family-verdicts-reading.json stores only each arm's area, rotation rates and pooled rates, `grep -c probabilit` over that file returns 0, and family-verdicts-reading.py hands the probabilities to the harness (probabilities=_by_verdict(...)) which persists aggregates only \u2014 so the node either re-runs the reader at a stale seat or has nothing to re-score, and the \u00a77 arm cannot be paired on the adjudicated labels as written",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261203T225648946853-plan-review-of-decision-reading-lifts-sn-quality/plan.html:176",
+      "id": "done_when-1",
+      "reason": "the fallback branch makes the section's endpoint an empty repair list while its declared controls pass, so the adoption rule must state what completion means when the reader is retained, or require the controls to exercise whichever form the census adopts.",
+      "text": "the new fallback, \"Otherwise \u00a77's reader stays the form for that verdict\", puts in charge of the census a form the same section's opening records as unable to flag these faults (no seed rotation recalled a template fault; spelling recall 0 of 8 in every rotation), and the negative controls name \"the spelling check\" and \"the template check\" rather than the adopted form, so a node can satisfy every bullet with a census that lists nothing and controls that never touched the form the census used",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "65ddbce2141a80b2863470e1387ef3002e143bcc",
+  "plan_fingerprint": "a8a037888ce7bec741060e27e653a63b19fe055329b339dc5abd9a0c6fe279f1",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 68,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "65ddbce2141a80b2863470e1387ef3002e143bcc",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "\u00a77 stored aggregates only; \u00a715 now re-reads the reader on the 66 families at its \u00a77 seat and question, commits the per-family probabilities, and scores both arms on the adjudicated reference",
+      "reason": "",
+      "when": "2026-12-03T23:08:51.085285+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "65ddbce2141a80b2863470e1387ef3002e143bcc",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "negative controls now exercise the form adopted for each verdict, and a verdict whose adopted form recalls none of its reference faults is reported as having no working detector, with the census stating so",
+      "reason": "",
+      "when": "2026-12-03T23:08:59.630651+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "65ddbce2141a80b2863470e1387ef3002e143bcc",
+      "commit_basis": "edit",
+      "note": "negative controls now exercise the form adopted for each verdict, and a verdict whose adopted form recalls none of its reference faults is reported as having no working detector, with the census stating so",
+      "reason": "",
+      "when": "2026-12-03T23:08:59.630651+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "65ddbce2141a80b2863470e1387ef3002e143bcc",
+      "commit_basis": "edit",
+      "note": "\u00a77 stored aggregates only; \u00a715 now re-reads the reader on the 66 families at its \u00a77 seat and question, commits the per-family probabilities, and scores both arms on the adjudicated reference",
+      "reason": "",
+      "when": "2026-12-03T23:08:51.085285+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/imas-codex/docs/state/imas-codex/reviews/plan/decision-reading-lifts-sn-quality/r-20261203T225648946853-plan-review-of-decision-reading-lifts-sn-quality.json",
+  "review_run_id": "r-20261203T225648946853-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "2a2e3a9402e8e9f979bc4f7a0397b752e0effba1",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 sn-definitions-by-construction#s10 resolves to the section \"One stored sentence per species family\", and \u00a77 refers to the section with id s7.",
+    "done_when": "a finding \u2014 the new fallback leaves \u00a77's reader, whose held-out recall is zero, driving the census, and the declared controls exercise the construction checks rather than the adopted form.",
+    "evidence_paths": "pass \u2014 the section mandates no scratch path, and its census and label records sit where its sibling sections keep theirs under the plan's evidence directory.",
+    "naming": "pass \u2014 no code path, symbol, ticket or plan label appears in the changed text.",
+    "reasoning": "a finding \u2014 the Comparison re-scores \"\u00a77's stored probabilities\" that the cited record does not store; the opening figures themselves check out against family-verdicts-reading.json (template area 0.7455 with zero held-out recall in all three rotations, spelling area 0.6412 with zero held-out recall, quantity area 0.9475, 39 of 66 template-inconsistent).",
+    "single_goal": "pass \u2014 one deliverable: find family spelling and template faults by construction and list them for repair.",
+    "wiring": "pass \u2014 s15's declared waits resolve (s7 and s11, both done) and the followup build order names \u00a715 after \u00a77 and \u00a711."
+  },
+  "section_digests": {
+    "_document": "06d919734ac21ad88cb1192f5a1cf0f822ad3685597aa85aaa2e2be64153c5b3",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "fde96e3304deedc7f4d6d66789ceb25328b28dcf448632e19f6d01393cab3824",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T23:05:05.965818+00:00",
+  "total": null
+}

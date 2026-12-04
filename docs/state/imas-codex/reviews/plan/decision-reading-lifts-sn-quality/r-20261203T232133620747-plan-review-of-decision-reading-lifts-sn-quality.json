@@ -1,0 +1,105 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-03T23:31:34.157Z",
+  "dispatched_at": "2026-12-03T23:22:08Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:176",
+      "id": "reasoning-1",
+      "reason": "a worker taking the fallback branch must invent the census's threshold, and which threshold it invents changes the set of live families it flags.",
+      "text": "the Comparison now fixes the reader's evaluation point to seed-rotated held-out thresholds pooled over three rotations and forbids \"a threshold fitted on all families\", but the Census applies \"the adopted form\" to every live family; in the branch where the check is not adopted and \u00a77's reader stays, the section leaves three rotated thresholds and excludes the only single whole-reference threshold, so no rule exists for what threshold classifies a live family",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:176",
+      "id": "evidence_paths-1",
+      "reason": "without a declared durable path the repair node cannot open the census, and the plan's own convention for consumed evidence puts such a path in the section.",
+      "text": "the census output, the one artifact this section hands to a later repair, is named only as \"a record that a re-render or rename repair can read directly\" with no path, while the plan elsewhere cites the concrete evidence files its consumers open (s14 cites docs/evidence/fragments/decision-reading-lifts-sn-quality/final-holdout/final-holdout-score.json)",
+      "type": "evidence_paths",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "0c472ec46d7bac312fa409f1928d84964b8a8a86",
+  "plan_fingerprint": "a879258b38e9b29c62bc7b2cf297a958d4bae3774f7d41011e2e0273f37014ee",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 70,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "0c472ec46d7bac312fa409f1928d84964b8a8a86",
+      "commit_basis": "edit",
+      "finding": "reasoning-1",
+      "note": "\u00a715: a retained reader classifies live families at the median of its three rotation-fitted thresholds, reported beside them",
+      "reason": "",
+      "when": "2026-12-03T23:35:57.099320+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "0c472ec46d7bac312fa409f1928d84964b8a8a86",
+      "commit_basis": "edit",
+      "finding": "evidence_paths-1",
+      "note": "\u00a715 names the census path docs/evidence/fragments/decision-reading-lifts-sn-quality/family-construction-census.json",
+      "reason": "",
+      "when": "2026-12-03T23:36:06.911980+00:00"
+    }
+  ],
+  "responses": {
+    "evidence_paths-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "0c472ec46d7bac312fa409f1928d84964b8a8a86",
+      "commit_basis": "edit",
+      "note": "\u00a715 names the census path docs/evidence/fragments/decision-reading-lifts-sn-quality/family-construction-census.json",
+      "reason": "",
+      "when": "2026-12-03T23:36:06.911980+00:00"
+    },
+    "reasoning-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "0c472ec46d7bac312fa409f1928d84964b8a8a86",
+      "commit_basis": "edit",
+      "note": "\u00a715: a retained reader classifies live families at the median of its three rotation-fitted thresholds, reported beside them",
+      "reason": "",
+      "when": "2026-12-03T23:35:57.099320+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/imas-codex/docs/state/imas-codex/reviews/plan/decision-reading-lifts-sn-quality/r-20261203T232133620747-plan-review-of-decision-reading-lifts-sn-quality.json",
+  "review_run_id": "r-20261203T232133620747-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "af15335d363bbf7a7fa6019334b6140365ef6d54",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a77 and \u00a711 resolve in the snapshot, and the cross-plan href sn-definitions-by-construction#s10 resolves to an existing section in that plan.",
+    "done_when": "pass \u2014 each bullet reports a counted quantity with an interval (recall and specificity with Wilson intervals, agreement as a count and Cohen's kappa, a paired difference with its 95% interval) and the section declares three negative controls, each exercised by the form adopted for its verdict so neither branch can pass the control by proxy.",
+    "evidence_paths": "a finding \u2014 the census, the section's only consumed artifact, is delivered as \"a record that a re-render or rename repair can read directly\" with no location, while this plan names evidence paths for the artifacts a later node consumes (s14 names final-holdout/final-holdout-score.json).",
+    "naming": "pass \u2014 no plan labels, stage names, ticket numbers or version tags appear in the section, and the \u00a7-references are plan-internal section names rather than code symbols.",
+    "reasoning": "a finding \u2014 the cited evidence reproduces (\u00a77's committed record gives the template count 39 of 66, the reader's best non-quantity area 0.745, and quantity mixing at 0.9475 written as 0.948; every held-out rotation recalls 0 template faults), but the Comparison's new operating-point rule leaves the census without a threshold to classify a live family by when the fallback retains \u00a77's reader.",
+    "single_goal": "pass \u2014 one deliverable, a construction-derived detector for family spelling and template faults plus the census that lists them; the labels, comparison and tests are inputs and gates to that one verdict.",
+    "wiring": "pass \u2014 s15's declared waits on s7 and s11 both resolve to sections present in the snapshot and marked done, and the followup build order names \u00a715 after \u00a77 and \u00a711."
+  },
+  "section_digests": {
+    "_document": "06d919734ac21ad88cb1192f5a1cf0f822ad3685597aa85aaa2e2be64153c5b3",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "84743be5e3f00e9ea216049a99803575e11a0a6e59689f40bed30c7585a91b4a",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-03T23:33:53.284902+00:00",
+  "total": null
+}
