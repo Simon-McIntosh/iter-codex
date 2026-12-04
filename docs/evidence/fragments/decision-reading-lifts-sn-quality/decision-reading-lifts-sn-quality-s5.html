@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence-fragment">
+<meta name="node-id" content="decision-reading-lifts-sn-quality-s5">
+<title>Catalog quality is tracked by rule version</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<h1 id="decision-reading-lifts-sn-quality-s5-title">Catalog quality is tracked by rule version</h1>
+
+<p>One ledger holds a row per catalog reading. A row records the reading's
+date, the rules version it was read at, the reader and its threshold, how many
+live names were read, and what it found: breaks by rule for a name reading,
+defective descriptions by kind for a description reading. A new reading appends
+a row; earlier rows are never edited, so the series is a record of what was
+measured rather than of what a reader remembers measuring.</p>
+
+<p>The ledger is
+<code>decision-reading-lifts-sn-quality-s5-ledger.json</code>, built and checked
+by <code>decision-reading-lifts-sn-quality-s5.py</code>. Every reading the two
+reading stages have made is present: the three pre-adoption catalog reads at
+rules 2.0, 3.1 and 3.3, the description reading at rules 3.5, and the adopted
+name reading at rules 3.6.</p>
+
+<table id="decision-reading-lifts-sn-quality-s5-rows"><caption>Every catalog reading, in date order</caption>
+<thead><tr><th>date</th><th>reading</th><th>rules version</th><th>reader</th><th>threshold</th><th>live read</th><th>breaks by rule</th><th>defective descriptions by kind</th></tr></thead>
+<tbody>
+<tr><td>2026-11-29</td><td>names</td><td>2.0</td><td>deterministic rules reader</td><td>0.0</td><td>3,149</td><td>NR-1 237, NR-2 31, NR-5 18, NR-6 17; 289 total</td><td>—</td></tr>
+<tr><td>2026-12-01</td><td>names</td><td>3.1</td><td>deterministic rules reader</td><td>0.0</td><td>3,149</td><td>NR-1 305, NR-2 31, NR-3 4, NR-5 22, NR-6 17; 362 total</td><td>—</td></tr>
+<tr><td>2026-12-03</td><td>names</td><td>3.3</td><td>string rules pre-filter plus a model read of every name</td><td>none: categorical verdict</td><td>3,149</td><td>NR-1 473, NR-2 11, NR-3 7, NR-4 1, NR-5 41, NR-6 25; 558 total</td><td>—</td></tr>
+<tr><td>2026-12-03</td><td>descriptions</td><td>3.5</td><td><code>liquid/d1.3-ultra</code></td><td>0.2036</td><td>3,149</td><td>—</td><td>contradicts_name 36, contradicts_unit 52, contradicts_source 21, omits_identification 33, different_quantity 9; 718 flagged, of which 567 carry no kind</td></tr>
+<tr><td>2026-12-04</td><td>names</td><td>3.6</td><td><code>perplexity/pplx-decider-v1.2</code></td><td>0.21402</td><td>3,150</td><td>NR-1 317, NR-2 13, NR-3 4, NR-5 22, NR-6 17, unattributed 447; 820 total</td><td>—</td></tr>
+</tbody></table>
+
+<figure>
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5/defective-share-by-reading-date.svg" alt="Share of live items read as defective, against reading date, for name readings at rules 2.0, 3.1, 3.3 and 3.6, and one description reading at rules 3.5">
+<figcaption>The share of live items a reading flagged, against its date. The name series rises from 9.2% at rules 2.0 to 26.0% at rules 3.6; the description reading at rules 3.5 flags 22.8%. The rise is not by itself a fall in catalog quality: every point has its own reader and threshold, and stricter rules and a more sensitive reader both raise the share. The ledger exists so each change stays attributable to the row that made it.</figcaption>
+</figure>
+
+<p>The name readings are from a changing instrument as well as a changing rule
+set: the deterministic reader at rules 2.0 and 3.1 sees only what a string
+rule can name, the model reading at 3.3 sees more, and the adopted whole-rule
+reader at 3.6 sees the 447 breaks no exact rule can attribute. The adopted
+reading measures 26.0% at one configured seat and one fixed threshold, which is
+the figure later readings at rules 3.6 must be compared with; a reading at a
+different rules version is a different measurement and gets its own row rather
+than replacing this one.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s5-gates">Check and negative control</h2>
+<p>The check validates that every row carries its required fields, that its date
+is ISO, that its counts are counts, and — the check this record exists for —
+that its rules version appears in the rules file's own history. That history is
+committed as <code>decision-reading-lifts-sn-quality-s5-rules-history.json</code>,
+regenerated from <code>git log -p</code> over
+<code>iter_codex/llm/config/sn_composition_rules.yaml</code>, and the check also
+fails if the rules file's current version is absent from it, so a stale history
+cannot pass silently. The nine recorded versions are 1.0, 2.0, 3.0, 3.1, 3.2,
+3.3, 3.4, 3.5 and 3.6.</p>
+
+<p>The negative control plants one row at rules version
+<code>9.9</code> and runs the check on that copy. It exits <strong>1</strong>,
+naming the check and the row:</p>
+
+<pre>FAIL rules_version_in_history: names-2026-12-05-9.9 records rules version '9.9',
+absent from the history of iter_codex/llm/config/sn_composition_rules.yaml
+(1.0, 2.0, 3.0, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6)</pre>
+
+<p>On the delivered ledger the check exits 0: <code>OK 5 rows against 9 rules
+versions</code>. A later reading is appended with
+<code>append --record &lt;reading record&gt; --kind names|descriptions
+--date &lt;ISO date&gt; --reader &lt;seat&gt; --threshold &lt;value&gt;</code>,
+which derives the row from the record and refuses a reading already present, so
+a re-run does not double count.</p>
+</main></body></html>
