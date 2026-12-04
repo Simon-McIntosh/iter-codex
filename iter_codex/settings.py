@@ -1446,6 +1446,36 @@ def get_sn_name_semantic_reader() -> str:
     return value
 
 
+NAME_REFINE_FAILING_RULES = ("bare", "named")
+"""The forms a cascade refusal may hand refine: the bare veto, or named rules."""
+
+
+def get_sn_name_refine_failing_rules() -> str:
+    """Whether a cascade refusal hands refine its failing rules.
+
+    ``named`` asks the per-rule reader which rules a refused name breaks and
+    renders each one, with its text and probability, into refine's failure
+    list. ``bare`` keeps the single whole-rule refusal, so refine reads the
+    rules text and a veto and infers the rule to repair itself. Either is one
+    setting away, so an adopted attribution is reverted by configuration
+    rather than by code.
+
+    Priority: ITER_CODEX_SN_NAME_REFINE_FAILING_RULES env
+              → [sn-review].name-refine-failing-rules
+              → ``bare``.
+    """
+    raw = os.getenv("ITER_CODEX_SN_NAME_REFINE_FAILING_RULES")
+    if raw is None:
+        raw = _get_section("sn-review").get("name-refine-failing-rules", "bare")
+    value = str(raw).strip().lower().replace("_", "-")
+    if value not in NAME_REFINE_FAILING_RULES:
+        raise ValueError(
+            "[sn-review].name-refine-failing-rules must be one of "
+            f"{', '.join(map(repr, NAME_REFINE_FAILING_RULES))}, not {raw!r}"
+        )
+    return value
+
+
 def get_sn_staging_dir() -> Path:
     """Default staging directory for sn export/preview/publish.
 

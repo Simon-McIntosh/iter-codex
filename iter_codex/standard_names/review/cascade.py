@@ -18,6 +18,7 @@ import asyncio
 import json
 import logging
 import math
+import re
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
@@ -49,6 +50,41 @@ ROUTE_HOLD_AXIS = "docs"
 # carries it, the persisted mirror hands it to the refiner as the reason for
 # the round, and no taxonomy entry is claimed to have failed on its behalf.
 READER_REFUSAL_CHECK = "whole_rule_break"
+
+#: The prefix a per-rule attributed rule's check id carries. A rule the
+#: per-rule reader attributes to a refused name is recorded as ``rule:NR-5``,
+#: so the id cannot collide with a taxonomy check id and refine renders the
+#: rule's own identity, text and probability.
+RULE_CHECK_PREFIX = "rule:"
+
+
+def _rule_reason(
+    item: Mapping[str, Any], check_id: str, detail: Mapping[str, Any]
+) -> str:
+    """One line of evidence for an attributed rule, drawn from the name and its
+    record, with the probability the rule was attributed at."""
+    rule_id = check_id[len(RULE_CHECK_PREFIX) :]
+    probability = detail.get("probability")
+    cutoff = detail.get("cutoff")
+    version = detail.get("rules_version")
+    name = str(item.get("id", ""))
+    record = str(
+        item.get("description")
+        or item.get("definition")
+        or item.get("documentation")
+        or ""
+    ).strip()
+    sentence = re.split(r"(?<=[.;])\s", record, maxsplit=1)[0][:160]
+    line = f"name `{name}` with its record `{sentence}`"
+    if isinstance(probability, int | float):
+        line += f" gives rule {rule_id} a break probability {float(probability):.4f}"
+    else:
+        line += f" is attributed rule {rule_id}"
+    if isinstance(cutoff, int | float):
+        line += f" at or above {float(cutoff):.4f}"
+    if version:
+        line += f" (rules {version})"
+    return line
 
 
 @dataclass(frozen=True)
@@ -501,6 +537,26 @@ def _failed_check_instructions(
     instructions = []
     for check_id in sorted(set(route.failed_checks) | set(route.check_details)):
         check = taxonomy.get(check_id)
+        if check is None and check_id.startswith(RULE_CHECK_PREFIX):
+            detail = route.check_details.get(check_id, {})
+            instructions.append(
+                {
+                    "id": check_id,
+                    "criterion": str(detail.get("criterion") or ""),
+                    "evidence": _rule_reason(item, check_id, detail),
+                    "probability": detail.get("probability"),
+                    "veto": True,
+                    "cutoff": detail.get("cutoff"),
+                    "judgment_evidence": detail.get("evidence"),
+                    "veto_criterion": str(detail.get("criterion") or ""),
+                    "segment": str(item.get("id", "")) if axis == "name" else "",
+                    "sentence": str(item.get("documentation", ""))[:200]
+                    if axis == "docs"
+                    else "",
+                    "rules_version": detail.get("rules_version"),
+                }
+            )
+            continue
         if check is None:
             if check_id == READER_REFUSAL_CHECK:
                 detail = route.check_details.get(check_id, {})
@@ -697,7 +753,11 @@ def whole_rule_semantic(
 
 
 def route_name_with_reader(
-    judgment: Mapping[str, Any], break_probability: float, threshold: float
+    judgment: Mapping[str, Any],
+    break_probability: float,
+    threshold: float,
+    *,
+    failing_rules: Sequence[Mapping[str, Any]] = (),
 ) -> CascadeRoute:
     """Route a name with the measured reader answering the semantic question.
 
@@ -705,6 +765,12 @@ def route_name_with_reader(
     and a verdict at or above the reader's threshold refuses acceptance. Every
     other answer keeps its verdict, and the calibrated score still decides
     every name the reader does not flag.
+
+    ``failing_rules`` are the per-rule reader's attributed rules for this name,
+    each carrying its id, text and probability. They are added beside the
+    whole-rule refusal so refine receives the rules to repair rather than a
+    bare veto. The whole-rule refusal remains either way, because it is the
+    verdict that decided the route.
     """
     updated = apply_semantic_break_probability(judgment, break_probability)
     score = score_name_review(updated)
@@ -712,10 +778,23 @@ def route_name_with_reader(
         raise ValueError("the name score is incomplete without its semantic answer")
     route = route_name(updated, probability=score)
     if reader_refuses(break_probability, threshold):
+        rule_checks = {
+            str(rule["id"]): {
+                "probability": rule.get("probability"),
+                "cutoff": rule.get("cutoff"),
+                "criterion": str(rule.get("criterion") or ""),
+                "evidence": str(rule.get("evidence") or ""),
+                "rules_version": rule.get("rules_version"),
+            }
+            for rule in failing_rules
+            if rule.get("id")
+        }
         route = replace(
             route,
             route="refine",
-            failed_checks=tuple(sorted({*route.failed_checks, READER_REFUSAL_CHECK})),
+            failed_checks=tuple(
+                sorted({*route.failed_checks, READER_REFUSAL_CHECK, *rule_checks})
+            ),
             check_details={
                 **route.check_details,
                 READER_REFUSAL_CHECK: {
@@ -730,6 +809,7 @@ def route_name_with_reader(
                         f"reader's fixed threshold {threshold:.4f}"
                     ),
                 },
+                **rule_checks,
             },
         )
     return route
@@ -748,6 +828,7 @@ async def _name_judgment(
     accepted. The calibrated score still decides every other name, so the
     change can only withhold acceptance, never grant it.
     """
+    from iter_codex.settings import get_sn_name_refine_failing_rules
     from iter_codex.standard_names.review.jev_review import review_names
 
     result = await review_names([item], model=model)
@@ -771,6 +852,22 @@ async def _name_judgment(
         **stamp,
     }
     route = route_name_with_reader(judgment, probability, stamp["threshold"])
+    if reader_refuses(probability, stamp["threshold"]) and (
+        get_sn_name_refine_failing_rules() == "named"
+    ):
+        from iter_codex.standard_names.name_rule_attribution import (
+            read_rule_probabilities,
+            refusal_documents,
+        )
+
+        attribution = await asyncio.to_thread(read_rule_probabilities, item)
+        route = route_name_with_reader(
+            judgment,
+            probability,
+            stamp["threshold"],
+            failing_rules=tuple(refusal_documents(attribution)),
+        )
+        reader_cost += attribution.cost_usd
     return route, answers, result.cost + reader_cost
 
 
