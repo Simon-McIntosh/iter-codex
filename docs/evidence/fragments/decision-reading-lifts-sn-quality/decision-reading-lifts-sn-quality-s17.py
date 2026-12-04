@@ -994,6 +994,79 @@ def stage_measure(out_dir: Path, write_paths: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
+# describe
+
+
+def stage_describe(out_dir: Path, write_paths: Path) -> None:
+    """Describe the forms from the first reading alone.
+
+    This is not a measurement the plan accepts: the reference labels come from
+    one reader, so the rates are a reading of the instrument rather than an
+    adoption. It is recorded so a reader can see what the forms look like while
+    the adjudicating second reading is outstanding, and so the two readers'
+    agreement is visible as an instrument check.
+    """
+    selection = _read(out_dir / f"{NODE}-selection.json")
+    reading_a = _reading_labels(out_dir / f"{NODE}-reading-a.json")
+    draft_path = out_dir / f"{NODE}-reading-b-draft.json"
+    record: dict[str, Any] = {
+        "node": NODE,
+        "plan": PLAN,
+        "basis": (
+            "first blind reading alone; descriptive only, not an adoption. "
+            "the plan requires a second reading and its adjudication before a "
+            "form can be scored"
+        ),
+        "paths_with_a_form": len(selection["paths"]),
+        "reader_a_flagged": sum(
+            1 for row in reading_a.values() if row.get("label") == 1
+        ),
+    }
+    if draft_path.is_file():
+        record["agreement_a_vs_draft"] = {
+            key: value
+            for key, value in _agreement(reading_a, _reading_labels(draft_path)).items()
+            if key != "disagreements"
+        }
+    paths = [
+        row
+        for row in selection["paths"]
+        if all(
+            row["item_ids"][form] in reading_a
+            for form in ("current", "select", "seeded", "control")
+        )
+    ]
+    forms = {}
+    for form in ("current", "select", "seeded", "control"):
+        labels = [int(reading_a[row["item_ids"][form]]["label"]) for row in paths]
+        breaks = sum(labels)
+        forms[form] = {
+            "paths": len(labels),
+            "breaks": breaks,
+            "break_rate": round(breaks / len(labels), 4),
+            "wilson": _wilson(breaks, len(labels)),
+        }
+    record["forms"] = forms
+    record["paths_scored"] = len(paths)
+    if len(paths) >= 2:
+        select_labels = [
+            int(reading_a[row["item_ids"]["select"]]["label"]) for row in paths
+        ]
+        current_labels = [
+            int(reading_a[row["item_ids"]["current"]]["label"]) for row in paths
+        ]
+        seeded_labels = [
+            int(reading_a[row["item_ids"]["seeded"]]["label"]) for row in paths
+        ]
+        record["comparisons"] = {
+            "select_minus_current": _paired(select_labels, current_labels),
+            "select_minus_seeded": _paired(select_labels, seeded_labels),
+        }
+    _write(write_paths / f"{NODE}-descriptive.json", record)
+    print(json.dumps({"paths": len(paths), "forms": forms}), flush=True)
+
+
+# ---------------------------------------------------------------------------
 # entry point
 
 
@@ -1001,7 +1074,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "stage",
-        choices=("draw", "compose", "selecting", "packet", "reading", "measure"),
+        choices=(
+            "draw",
+            "compose",
+            "selecting",
+            "packet",
+            "reading",
+            "reading-draft",
+            "measure",
+            "describe",
+        ),
     )
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument(
@@ -1019,8 +1101,12 @@ def main() -> int:
         stage_packet(args.out_dir)
     elif args.stage == "reading":
         asyncio.run(stage_reading(args.out_dir))
+    elif args.stage == "reading-draft":
+        asyncio.run(stage_reading_draft(args.out_dir))
     elif args.stage == "measure":
         stage_measure(args.out_dir, args.write_paths)
+    elif args.stage == "describe":
+        stage_describe(args.out_dir, args.write_paths)
     return 0
 
 
