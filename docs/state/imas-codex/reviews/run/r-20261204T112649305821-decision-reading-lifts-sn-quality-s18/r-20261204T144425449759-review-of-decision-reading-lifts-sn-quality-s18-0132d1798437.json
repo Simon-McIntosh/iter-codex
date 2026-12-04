@@ -1,0 +1,78 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "The reviewed run records no baseline_suite or after_suite block; it records one after-arm gate log (s18-tests-final2.log) whose header names revision 862bdca54 and whose last line is EXIT=0 with 9271 passed, 11 skipped and no FAILED id, so added failures are 0 regardless of any base arm and no failure id exists to list.",
+  "call_site_count": 1,
+  "call_sites": [
+    "iter_codex/standard_names/review/cascade.py:1046"
+  ],
+  "completed_at": "2026-12-04T15:08:48.981Z",
+  "dimension_dispositions": {
+    "reuse": {
+      "kind": "folded",
+      "node": "per-rule-detection-and-refine-default",
+      "recorded_at": "2026-12-04T15:19:10.167027+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-04T14:45:17Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/review/cascade.py",
+      "line": "858",
+      "severity": "non-blocking",
+      "text": "non-blocking: the production call read_rule_probabilities(item) omits omit_examples, while the measurement that justifies adoption used omit_examples=[name] at decision-reading-lifts-sn-quality-s18.py:202 and :292, so a refused name that appears in a rule's own example list is scored with that example visible in the shipped path and was not in the measured one."
+    },
+    {
+      "file": "iter_codex/standard_names/name_rule_attribution.py",
+      "line": "90",
+      "severity": "non-blocking",
+      "text": "non-blocking: rendered_rules duplicates the rule-rendering capability owned by name_reading.py:325 reading_rules_text (same config, title, rule text, good/bad forms and rulings assembly) as a parallel implementation rather than a shared per-rule block builder, so a change to how rules are rendered must now be made twice."
+    },
+    {
+      "file": "iter_codex/settings.py",
+      "line": "1449",
+      "severity": "non-blocking",
+      "text": "non-blocking: NAME_REFINE_FAILING_RULES defaults to bare although repair-score.json records adopted true and the paired interval [+0.013, +0.130] lies wholly in the named form's favour, so the measured adoption does not reach refine unless an operator sets ITER_CODEX_SN_NAME_REFINE_FAILING_RULES."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s18-agreement.json",
+      "line": "4",
+      "severity": "non-blocking",
+      "text": "non-blocking: the blind reading the done_when calls independent was performed inline by the coordinating worker on deepseek-v4.1-flash rather than by a separately dispatched agent; the model differs from both the reader under test (settings.py:255) and the two refine forms (refine.json model gpt-6-luna) and was blind to the attribution's verdicts, but one agent authored the pipeline, chose the reading prompt and ran the reading, so the measure is model-independent rather than agent-independent and the page states this limitation honestly."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "verified 1 production call site(s)",
+    "diff": "read the nine commits c1e0aea..0132d1798 commit by commit; six touch source and tests, seven touch evidence artefacts, and the last three are evidence-page edits only.",
+    "done_when": "read the done_when and checked every clause against the recorded evidence; naming, agreement with Wilson interval, two-form refine with paired bootstrap, negative controls and spend $0.3563/$15 are recorded, but both blind readings were performed inline by the coordinating worker rather than by an independent reader.",
+    "goal": "read the node goal (name the rule each cascade refusal breaks, each with a one-line reason, rendered by refine) against name_rule_attribution.py:90-239, review/cascade.py:755-812 and refine_name_user.md:110-116; the capability is implemented but is reachable only when sn-review.name-refine-failing-rules is named.",
+    "manifest": "read the reviewed run's manifest; it records nine commits, the gate command and 9271 passed / 11 skipped / EXIT=0 at revision 862bdca54, and carries no baseline_suite or after_suite block.",
+    "write_paths": "read the node's declared evidence fragment and figure paths in node.json and compared with the 23 delivered paths; 21 are outside the declared pair and each is required by the done_when the node carries."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_name_rule_attribution.py:104 fails when name_rule_attribution.py:113 is made exclusive, and test_review_cascade.py:1542 fails when cascade.py:864 drops the rule propagation, both confirmed by mutation.",
+    "evidence": "agreement.json:4 and repair-reading.json:2 record the blind readings as performed inline by the coordinating worker on deepseek-v4.1-flash, which is a different model from the reader under test (settings.py:255 pplx-decider-v1.2) and from both refine forms (gpt-6-luna), so the reading is model-independent though not agent-independent; every count, interval and spend figure is stored.",
+    "fit": "name_rule_attribution.py:52-240 follows the frozen-dataclass and docstring idiom of name_reading.py and no added symbol carries a plan, stage or ticket label.",
+    "goal_fidelity": "cascade.py:856 gates the whole per-rule path on get_sn_name_refine_failing_rules() == \"named\", whose default at settings.py:1449 is bare, so a refusal carries no named rule in the shipped configuration.",
+    "reuse": "name_rule_attribution.py:90 rendered_rules re-assembles a rule's title, text, forms and rulings, which name_reading.py:325 reading_rules_text already owns, and does not call or extend it.",
+    "scope_discipline": "21 of the 23 delivered paths lie outside the solved declared pair in node.json, though each is demanded by the done_when the same node carries."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read the node goal (name the rule each cascade refusal breaks, each with a one-line reason, rendered by refine) against iter_codex/standard_names/name_rule_attribution.py:90-239, review/cascade.py:755-812 and llm/prompts/sn/refine_name_user.md:110-116, and the capability is implemented but only reachable when sn-review.name-refine-failing-rules is set to named.\nVERDICT done_when: read the node's done_when and checked each clause against the evidence under docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s18-*.json; naming, the seeded 100-name blind agreement with a Wilson interval, the two-form refine with paired bootstrap, the negative controls and the spend ($0.3563 of $15) are all recorded, and the two blind readings were made on deepseek-v4.1-flash, a different model from the reader under test (pplx-decider-v1.2) and from both refine forms (gpt-6-luna), though they were orchestrated inline by the coordinating worker rather than by a separately dispatched agent.\nVERDICT write_paths: read the source node's declared paths (its evidence fragment and its figure directory) from node.json and compared them with the 23 delivered paths; the delivered source, settings, prompt and test files lie outside the declared pair, and every one of them is required by the done_when that same node carries.\nVERDICT manifest: read the reviewed run's manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T112649305821-decision-reading-lifts-sn-quality-s18/manifest.md; it records nine commits, the gate command and its passing suite result (9271 passed, 11 skipped, EXIT=0 at revision 862bdca54), and it carries no baseline_suite or after_suite block.\nVERDICT diff: read the nine commits c1e0aeaeb7b44d1d01e6cf7f19072a604f9a7ab5..0132d1798437f561f41c2530e3c11453f5ab39a0 commit by commit; six touch source and tests, seven touch the evidence artefacts, and the last three are evidence-page edits only.\nCALL_SITES: iter_codex/standard_names/review/cascade.py:1046\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: cascade.py:856 gates the whole per-rule path on get_sn_name_refine_failing_rules() == \"named\", whose default at settings.py:1449 is bare, so a refusal carries no named rule in the shipped configuration.\nSCORE evidence: 16\nJUSTIFICATION evidence: agreement.json:4 and repair-reading.json:2 name deepseek-v4.1-flash as the reader, a different model from settings.py:255 pplx-decider-v1.2 and from refine.json's gpt-6-luna, so the reading is model-independent though not agent-independent, and the paired interval in repair-score.json is recomputable.\nSCORE scope_discipline: 15\nJUSTIFICATION scope_discipline: 21 of the 23 delivered paths lie outside the two declared in node.json, and while each is demanded by the done_when (name_rule_attribution.py:90, cascade.py:755, settings.py:1449, tests/standard_names/test_name_rule_attribution.py), the dispatch scope was too narrow to have permitted them.\nSCORE durability: 18\nJUSTIFICATION durability: tests/standard_names/test_name_rule_attribution.py:104 fails when name_rule_attribution.py:113 comparison is made exclusive, and test_review_cascade.py:1542 fails when cascade.py:864 drops the rule propagation, both confirmed by mutation on a scratch copy.\nSCORE fit: 18\nJUSTIFICATION fit: name_rule_attribution.py:52-240 follows the frozen-dataclass and docstring idiom of name_reading.py, and no added symbol carries a plan, stage or ticket label.\nSCORE reuse: 5\nJUSTIFICATION reuse: name_rule_attribution.py:90 rendered_rules re-assembles a rule's title, text, forms and rulings from rules_config(), which name_reading.py:325 reading_rules_text already owns, and does not call or extend that owner.\nFINDING iter_codex/standard_names/review/cascade.py:858 non-blocking: the production call read_rule_probabilities(item) omits omit_examples, while the measurement that justifies adoption used omit_examples=[name] at decision-reading-lifts-sn-quality-s18.py:202 and :292, so a refused name that appears in a rule's own example list is scored with that example visible in the shipped path and was not in the measured one.\nFINDING iter_codex/standard_names/name_rule_attribution.py:90 non-blocking: rendered_rules duplicates the rule-rendering capability owned by name_reading.py:325 reading_rules_text (same config, title, rule text, good/bad forms and rulings assembly) as a parallel implementation rather than a shared per-rule block builder, so a change to how rules are rendered must now be made twice.\nFINDING iter_codex/settings.py:1449 non-blocking: NAME_REFINE_FAILING_RULES defaults to bare although repair-score.json records adopted true and the paired interval [+0.013, +0.130] lies wholly in the named form's favour, so the measured adoption does not reach refine unless an operator sets ITER_CODEX_SN_NAME_REFINE_FAILING_RULES.\ndeepseek-v4.1-flash against the pplx-decider-v1.2 reader) but not agent-independent.\n",
+  "review_run_id": "r-20261204T144425449759-review-of-decision-reading-lifts-sn-quality-s18-0132d1798437",
+  "reviewed_base_sha": "c1e0aeaeb7b44d1d01e6cf7f19072a604f9a7ab5",
+  "reviewed_head_sha": "0132d1798437f561f41c2530e3c11453f5ab39a0",
+  "reviewed_run_id": "r-20261204T112649305821-decision-reading-lifts-sn-quality-s18",
+  "scores": {
+    "durability": 18,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 15,
+    "reuse": 5,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T15:00:46.667998+00:00",
+  "total": 87
+}
