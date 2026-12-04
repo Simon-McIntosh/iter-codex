@@ -1,0 +1,74 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-04T00:28:25.695Z",
+  "dispatched_at": "2026-12-04T00:21:58Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/name_reading.py",
+      "line": 1289,
+      "severity": "non-blocking",
+      "text": "build_adopted_read duplicates the concurrent ThreadPool/checkpoint/retry driver owned by build_model_read at iter_codex/standard_names/name_reading.py:869 (same loop, same _READ_ATTEMPTS/_transient retry, same JSON-lines checkpoint schema), so the two copies will drift; the shared driver should be parameterised on the per-name reader and result type."
+    },
+    {
+      "file": "iter_codex/standard_names/name_reading.py",
+      "line": 1405,
+      "severity": "non-blocking",
+      "text": "read_live_names_adopted and repair_set (line 1385) have no production caller; findall over iter_codex/ and tests/ finds only their definitions and the evidence script, so the repair stage the section says reads from this reading is not wired to it."
+    },
+    {
+      "file": "tests/standard_names/test_name_reading.py",
+      "line": 660,
+      "severity": "non-blocking",
+      "text": "assert read.probability == ADOPTED_THRESHOLD compares the threshold the test itself passed into read_adopted against the field the code stored, so it holds whatever the code does; the boundary guard is the preceding result assertion at line 659."
+    },
+    {
+      "file": "tests/standard_names/test_name_reading.py",
+      "line": 733,
+      "severity": "non-blocking",
+      "text": "assert record[\"spend\"][\"usd\"] == 0.25 compares against the 0.25 the fixture itself set on AdoptedCatalogRead, a weak propagation check rather than an independent spend measurement."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "pass",
+    "diff": "pass",
+    "done_when": "pass",
+    "goal": "pass",
+    "manifest": "pass",
+    "write_paths": "pass"
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_name_reading.py:788 reinstates an older rules version and both refusal tests redden (negative-control log EXIT=1, 2 FAILED); line 660 and line 733 are weaker, tautological assertions the score does not rest on.",
+    "evidence": "The committed record docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s2.json carries 3150 live names, 820 breaks with per-break evidence, counts by rule and domain and spend USD 0.331 against USD 5, and the head/base logs at 0 failures either side.",
+    "fit": "iter_codex/standard_names/name_reading.py:1289 follows the module's existing seat/constant idiom (MODEL_SEAT, MODEL_READS at :57) with no plan label or version suffix in any new symbol.",
+    "goal_fidelity": "iter_codex/standard_names/name_reading.py:1405 read_live_names_adopted yields the adopted reading and :1385 repair_set the repair input, but no production caller consumes either: the only caller is docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-adopted-reading.py, and the manifest's outside_scope states the repair stage is not yet implemented.",
+    "reuse": "iter_codex/standard_names/name_reading.py:1289 build_adopted_read re-implements the concurrent, checkpointed, retrying read driver already owned by build_model_read at :869 rather than extending it.",
+    "scope_discipline": "The diff touches iter_codex/settings.py, iter_codex settings validation, name_reading.py, audits.py and tests/standard_names/test_name_reading.py, outside the three declared write paths, though all sit inside the section's expected stage-and-seat scope."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261204T002121945416-review-of-decision-reading-lifts-sn-quality-s2-36a43dcc4001",
+  "reviewed_base_sha": "a3888cf6573c36797ba52c4f0f80c2831b24caab",
+  "reviewed_head_sha": "36a43dcc40010c6f044219cd45c4e44857b4e6a4",
+  "reviewed_node": "decision-reading-lifts-sn-quality-s2",
+  "reviewed_run_id": "r-20261203T165132642953-decision-reading-lifts-sn-quality-s2",
+  "scores": {
+    "durability": 17,
+    "evidence": 18,
+    "fit": 16,
+    "goal_fidelity": 16,
+    "reuse": 5,
+    "scope_discipline": 12
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T00:30:13.600505+00:00",
+  "total": 84,
+  "verdicts": {
+    "call_sites": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-adopted-reading.py is the only consumer of build_adopted_read, live_name_rows and repair_set; iter_codex/standard_names/audits.py:6277 read_live_names_against_rules delegates to the refactored live_name_rows.",
+    "diff": "Read commit by commit from a3888cf6573c36797ba52c4f0f80c2831b24caab to 36a43dcc40010c6f044219cd45c4e44857b4e6a4: one feature commit adds the adopted reader, its seat and tests, and three evidence commits add the record, the figure and the logs.",
+    "done_when": "The done_when's measures are asserted by the gate: iter_codex/standard_names/name_reading.py:279 refuses an older rules version and tests/standard_names/test_name_reading.py:788 names that refusal; the head/base logs show 0 failures either side and the record carries counts by rule and domain, every break's evidence and spend against USD 5.",
+    "goal": "The node's goal is to read every live name once with the adopted whole-rule reader and yield the repair input; iter_codex/standard_names/name_reading.py:1405 read_live_names_adopted and :1385 repair_set implement it, and the committed record shows 3150 names read once.",
+    "manifest": "The manifest records status complete, four commits, the suite command and both arm logs at 0 added failures, and the negative control; it discloses in outside_scope that the repair stage's execution is not implemented here.",
+    "write_paths": "The source node declared docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s2.html, docs/figures/.../decision-reading-lifts-sn-quality-s2 and pyproject.toml; the diff also edits iter_codex/settings.py, iter_codex/standard_names/audits.py, iter_codex/standard_names/name_reading.py and tests/standard_names/test_name_reading.py, all expected for this section but outside the literal fence."
+  }
+}
