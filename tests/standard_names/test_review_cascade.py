@@ -1231,10 +1231,15 @@ def test_semantic_break_probability_replaces_only_the_semantic_answer():
 async def test_name_judgment_reads_the_configured_reader_and_keeps_check_verdicts(
     monkeypatch,
 ):
+    from iter_codex import settings
+    from iter_codex.standard_names import name_rule_attribution as attribution
     from iter_codex.standard_names.review import jev_review
 
     judgment = _full_judgment()
     asked: list = []
+    attributed: list = []
+    rule_id = next(iter(attribution.rendered_rules()))
+    item = {"id": "temperature", "name": "temperature"}
 
     async def review_names(items, *, model=None):
         return jev_review.NameAxisReview(items=[judgment], cost=0.05)
@@ -1252,18 +1257,30 @@ async def test_name_judgment_reads_the_configured_reader_and_keeps_check_verdict
             },
         )
 
+    def read_rule_probabilities(row):
+        attributed.append(row)
+        return attribution.RuleAttribution(
+            rules_version="3.6",
+            probabilities={rule_id: 0.8},
+            cost_usd=0.005,
+        )
+
     monkeypatch.setattr(jev_review, "review_names", review_names)
+    monkeypatch.delenv("ITER_CODEX_SN_NAME_REFINE_FAILING_RULES", raising=False)
+    monkeypatch.setattr(settings, "_get_section", lambda name: {}, raising=False)
     monkeypatch.setattr(cascade, "name_semantic_reader", lambda: "whole-rule")
     monkeypatch.setattr(cascade, "whole_rule_semantic", whole_rule)
+    monkeypatch.setattr(attribution, "read_rule_probabilities", read_rule_probabilities)
 
-    route, answers, cost = await cascade._name_judgment(
-        {"id": "temperature", "name": "temperature"}, "judge-model"
-    )
+    route, answers, cost = await cascade._name_judgment(item, "judge-model")
 
-    assert asked == [{"id": "temperature", "name": "temperature"}]
-    assert cost == pytest.approx(0.07)
+    assert asked == [item]
+    assert attributed == [item]
+    assert cost == pytest.approx(0.075)
     assert answers["cascade:reader"]["noul"] == 0.9
     assert answers["cascade:reader"]["rules_version"] == "3.6"
+    assert f"{cascade.RULE_CHECK_PREFIX}{rule_id}" in route.failed_checks
+    assert cascade.READER_REFUSAL_CHECK in route.failed_checks
     assert all(
         answers[f"check:{check_id}"] == {"noul": 0.01}
         for check_id in judgment["checks"]
