@@ -581,13 +581,33 @@ def build_report(
     return report
 
 
+def _version_tuple(value: str) -> tuple[int, ...] | None:
+    try:
+        return tuple(int(part) for part in value.split("."))
+    except (TypeError, ValueError):
+        return None
+
+
 def check(report: dict[str, Any]) -> list[str]:
     failures: list[str] = []
+    # This report is a historical measurement at rules 3.6 and cannot be
+    # rebuilt once the live rules move on, so it is checked against the rules
+    # text it carries rather than the live text. A live rules version older
+    # than the report's still fails: that would mean a rolled-back rules file.
+    archived_text = str(report.get("rules_text", ""))
     current_text = name_reading.reading_rules_text()
+    live_version = _version_tuple(name_reading.rules_version())
+    report_version = _version_tuple(str(report.get("rules_version", "")))
     question_text = report.get("question", {}).get("breaks", {}).get("instructions", "")
-    expected_suffix = "\n\n" + current_text
-    if report.get("rules_version") != "3.6" or current_text != report.get("rules_text"):
-        failures.append("current_rules_text")
+    expected_suffix = "\n\n" + archived_text
+    if (
+        report.get("rules_version") != "3.6"
+        or not archived_text.startswith("Rules version: 3.6\n")
+        or live_version is None
+        or report_version is None
+        or live_version < report_version
+    ):
+        failures.append("archived_rules_text")
     if not question_text.endswith(expected_suffix):
         failures.append("current_question_rules")
 
@@ -617,7 +637,7 @@ def check(report: dict[str, Any]) -> list[str]:
 
     failures.extend(
         name_quotation_failures(
-            [report.get("rules_text", ""), question_text],
+            [archived_text, question_text],
             current_text,
             scored_names,
             holdout_names,
