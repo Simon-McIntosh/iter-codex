@@ -1,0 +1,29 @@
+<article id="names-follow-the-rules-s6"><h1>The project installs the released grammar candidate from its tag</h1>
+<p>The dependency on <code>imas-standard-names</code> now names the git tag <code>v0.12.0rc3</code> instead of the editable sibling checkout. That is the candidate whose species charge-class repairs were verified in the grammar repository: the tag's peeled commit is <code>4400bc15</code>. Both dependency declarations in <code>pyproject.toml</code> still name one exact version, <code>==0.12.0rc3</code>, and the lock file resolves that same tag rather than a local path.</p>
+<table id="names-follow-the-rules-s6-pin"><caption>The declaration, the source and the resolved lock entry</caption><thead><tr><th>field</th><th>before</th><th>after</th></tr></thead><tbody>
+<tr><td>dependency specifier (both entries)</td><td><code>imas-standard-names==0.12.0rc3</code></td><td><code>imas-standard-names==0.12.0rc3</code></td></tr>
+<tr><td><code>[tool.uv.sources]</code></td><td><code>{ path = "../imas-standard-names", editable = true }</code></td><td><code>{ git = "https://github.com/Simon-McIntosh/IMAS-Standard-Names.git", tag = "v0.12.0rc3" }</code></td></tr>
+<tr><td><code>uv.lock</code> source</td><td><code>{ editable = "../imas-standard-names" }</code></td><td><code>{ git = "...IMAS-Standard-Names.git?tag=v0.12.0rc3#4400bc15..." }</code></td></tr>
+</tbody></table>
+<h2 id="names-follow-the-rules-s6-installed">The resolved install reports the tagged version from outside any checkout</h2>
+<p>A clean environment built from the committed <code>pyproject.toml</code> and <code>uv.lock</code> with <code>uv sync --frozen --extra test</code> reports <code>importlib.metadata.version("imas-standard-names")</code> as <code>0.12.0rc3</code>. The imported module sits in that environment's <code>site-packages</code>, not in a checkout, and its distribution's <code>direct_url.json</code> records the git source with <code>requested_revision</code> <code>v0.12.0rc3</code> at <code>commit_id</code> <code>4400bc159550175b4c469e1770dbec1c193fde1e</code>.</p>
+<pre><code>importlib.metadata.version(imas-standard-names): 0.12.0rc3
+module __file__: /tmp/reckon-crew-scratch/r-20261202T115411671569-names-follow-the-rules-s6/isn-verify-venv/lib/python3.12/site-packages/imas_standard_names/__init__.py
+distribution direct_url.json: {"url":"https://github.com/Simon-McIntosh/IMAS-Standard-Names.git","vcs_info":{"vcs":"git","commit_id":"4400bc159550175b4c469e1770dbec1c193fde1e","requested_revision":"v0.12.0rc3"}}</code></pre>
+<h2 id="names-follow-the-rules-s6-tests">The pin-agreement test fails at base and passes at head</h2>
+<p>At the base revision the main checkout's environment carried <code>imas-standard-names</code> 0.11.1, so the pin-agreement test failed exactly as drift, and the endorsed-name round-trip test already passed: with the 0.11.1 grammar, <code>ratio_of_ion_to_electron_density</code> parses and composes under <code>strict=True</code>, and the tag's grammar is unchanged in this respect. Both tests pass at head against the tagged candidate.</p>
+<table id="names-follow-the-rules-s6-named-tests"><caption>The two named tests, base against head</caption><thead><tr><th>test</th><th>base (0.11.1)</th><th>head (0.12.0rc3)</th></tr></thead><tbody>
+<tr><td><code>test_isn_pin_matches_the_installed_package</code></td><td>failed: <code>pyproject pins imas-standard-names==0.12.0rc3 but the installed package is 0.11.1</code></td><td>passed</td></tr>
+<tr><td><code>test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density]</code></td><td>passed</td><td>passed</td></tr>
+</tbody></table>
+<p>The failure is quoted from the base arm of the committed log, which is the reproduction the repair is measured against: the pin named 0.12.0rc3 while the runtime imported 0.11.1.</p>
+<h2 id="names-follow-the-rules-s6-suite">The whole standard-names suite adds no failure at head</h2>
+<p>Both arms ran to pytest's summary line with no collection or setup error, serially, on the same compute allocation, and differ only in the installed grammar. The head arm adds no failure and no skip against base.</p>
+<table id="names-follow-the-rules-s6-suite-table"><caption><code>tests/standard_names</code>, one serial run per arm</caption><thead><tr><th>arm</th><th><code>imas-standard-names</code></th><th>result</th></tr></thead><tbody>
+<tr><td>base <code>e685dae</code></td><td>0.11.1</td><td><code>9289 passed, 11 skipped, 578 deselected</code> in 920.28s, exit 0</td></tr>
+<tr><td>head <code>ae9066ad7</code></td><td>0.12.0rc3</td><td><code>9289 passed, 11 skipped, 578 deselected</code> in 941.79s, exit 0</td></tr>
+</tbody></table>
+<h2 id="names-follow-the-rules-s6-limits">What this node could not measure, and what remains</h2>
+<p>The node's fence mounts the main checkout's <code>.venv</code> read-only, so the shared project environment could not be synced from inside the node: a write there is refused as a read-only file system. The verification environment was therefore built at a node-local path from the same committed files, which proves the files resolve and install the tag but does not itself update the shared environment. The main checkout needs <code>uv sync --extra test</code> from its own tree after this change is merged, so the shared environment carries 0.12.0rc3 rather than the 0.12.0rc3 pin over an 0.11.1 install.</p>
+<p>The plan's section also asks that the live graph's active grammar snapshot be synced to the same version through the repository's grammar-snapshot sync, and that <code>tests/graph/test_isn_grammar_snapshot_pin.py</code> pass before and fail after. This node's declared measure does not include the graph sync, so no graph write was made; that step remains for the coordinator.</p>
+</article>
