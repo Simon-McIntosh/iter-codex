@@ -1364,6 +1364,27 @@ def get_sn_desc_name_similarity_threshold() -> float:
     return float(section.get("desc-name-similarity-threshold", 0.55))
 
 
+def get_sn_compose_selection() -> str:
+    """Select ``reader`` (default) or ``single`` via [sn-compose].selection."""
+    value = os.getenv("ITER_CODEX_SN_COMPOSE_SELECTION") or _get_section(
+        "sn-compose"
+    ).get("selection", "reader")
+    if value not in ("reader", "single"):
+        raise ValueError(f"Unknown compose selection: {value!r}")
+    return value
+
+
+def get_sn_compose_candidate_count() -> int:
+    """Number of independent passes from [sn-compose].candidate-count."""
+    value = int(
+        os.getenv("ITER_CODEX_SN_COMPOSE_CANDIDATE_COUNT")
+        or _get_section("sn-compose").get("candidate-count", 4)
+    )
+    if value < 1:
+        raise ValueError("Compose candidate count must be positive")
+    return value
+
+
 def get_sn_dedup_threshold() -> float:
     """Cosine bar for the in-pipeline component-token reuse check.
 

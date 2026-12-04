@@ -10,6 +10,11 @@ import re as _re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
+from iter_codex.standard_names.compose_selection import (
+    compose_candidate_selection,
+    composition_selection_record,
+)
+
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
@@ -356,7 +361,12 @@ async def compose_worker(
         _editorial_should_retry = False
         for _compose_attempt in range(_max_retries + 1):
             try:
-                llm_out = await acall_llm_structured(
+                llm_out = await compose_candidate_selection(
+                    acall_llm_structured,
+                    batch.items,
+                    lease=lease,
+                    batch_id=batch.group_key,
+                    phase=getattr(state, "budget_phase_tag", "") or "generate_name",
                     model=model,
                     messages=messages,
                     response_model=StandardNameComposeBatch,
@@ -800,6 +810,9 @@ async def compose_worker(
                         )
                         for p in (c.dd_paths or [])
                     ],
+                    "composition_selection": composition_selection_record(
+                        llm_out, c.source_id
+                    ),
                     "reason": c.reason,
                     "unit": unit,
                     "physics_domain": physics_domain,

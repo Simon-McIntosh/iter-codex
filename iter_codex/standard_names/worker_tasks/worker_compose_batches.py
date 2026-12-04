@@ -14,6 +14,8 @@ import logging
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
+from iter_codex.standard_names.compose_selection import composition_selection_record
+
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
@@ -409,7 +411,16 @@ async def compose_batch(
 
         for _compose_attempt in range(_max_retries + 1):
             try:
-                llm_out = await acall_llm_structured(
+                from iter_codex.standard_names.compose_selection import (
+                    compose_candidate_selection,
+                )
+
+                llm_out = await compose_candidate_selection(
+                    acall_llm_structured,
+                    batch,
+                    lease=lease,
+                    batch_id=group_key,
+                    phase=phase_tag,
                     model=model,
                     messages=messages,
                     response_model=StandardNameComposeBatch,
@@ -977,6 +988,9 @@ async def compose_batch(
                     _worker_dependency("encode_source_path")(source_kind, p)
                     for p in (c.dd_paths or [])
                 ],
+                "composition_selection": composition_selection_record(
+                    llm_out, c.source_id
+                ),
                 "reason": c.reason,
                 "unit": unit,
                 "physics_domain": physics_domain,
