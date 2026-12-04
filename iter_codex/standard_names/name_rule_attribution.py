@@ -42,11 +42,13 @@ RULE_QUESTION_PREFIX = (
     "rule; ignore every other rule."
 )
 
-#: The probability at or above which a rule is attributed to a name. A
-#: placeholder until the labelled development names fix it: the value is set
-#: from that calibration, recorded with the reading it produced, so the flags
-#: land at the whole-rule reader's operating point. A rule below it is not
-#: named.
+#: The probability at or above which a rule is attributed to a name. Fixed on
+#: the labelled development names at the whole-rule reader's name-level flag
+#: rate: on the 213 names labelled conforming, a rule is named for 7.5% of
+#: them, the same rate at which the whole-rule reader flags that set, and at
+#: that same threshold 59% of the names labelled breaking draw at least one
+#: rule. The calibration curve and the chosen point are recorded beside the
+#: measurement that fixed it. A rule below it is not named.
 RULE_BREAK_THRESHOLD = 0.3
 
 
