@@ -1,0 +1,97 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-04T00:07:05.691Z",
+  "dispatched_at": "2026-12-04T00:02:02Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/sn-audited-group-release.html:46",
+      "id": "done_when-1",
+      "reason": "without a rate and a control for that group a node either cuts it unaudited, contrary to \u00a73's rule that a group is cut only when it meets a bar fixed from the audit, or stalls deciding, and the fix is one clause restoring the final group to the same audit, repair and bar.",
+      "text": "the paragraph states \"The final cut is one group of the live names still carrying no physics domain after the placement, taken after `transport`\", but binds the audit, the post-repair reading, the rate and \u00a73's bar to \"Each group in that sequence\", whose antecedent is the placed-group order that ends with `transport`; the wording this change replaced bound that group to being \"audited, repaired and cut ... under the same bar\", so the no-domain group can now be cut with no audit, no rate and no planted control",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/sn-audited-group-release.html:46",
+      "id": "done_when-2",
+      "reason": "the set of groups the node iterates is ambiguous; it either repeats a 208-name blind adjudication and issues a second release candidate for the same group, or must infer \"further\" from the section heading, and naming the excluded first group fixes it in one phrase.",
+      "text": "the done-when iterates \"each group of the partition measured after that placement, in the order ruled in \u00a72\", while \u00a72's ruled order records equilibrium first (`domain-groups.json` `ruling.first` and `ruling.sequence[0]`) and \u00a74 has already cut equilibrium as the first group, so as written the node is sent to audit and cut equilibrium a second time",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "8605087e01c8b2e3c39013b29b25adaa341045b4",
+  "plan_fingerprint": "80de4c494664ab225f2d80d47028a404c8cd29bad65288fc2e1ec72aa43e4c2a",
+  "plan_slug": "sn-audited-group-release",
+  "plan_version": 74,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "8605087e01c8b2e3c39013b29b25adaa341045b4",
+      "commit_basis": "edit",
+      "finding": "done_when-1",
+      "note": "the no-domain group is now the last group of the same sequence, so 'Each group in that sequence is audited in full' binds it to the same audit, repair and bar",
+      "reason": "",
+      "when": "2026-12-04T00:31:11.714859+00:00"
+    },
+    {
+      "action": "acted",
+      "by": "",
+      "commit": "8605087e01c8b2e3c39013b29b25adaa341045b4",
+      "commit_basis": "edit",
+      "finding": "done_when-2",
+      "note": "\u00a75 now iterates every group other than equilibrium, which \u00a74 cut",
+      "reason": "",
+      "when": "2026-12-04T00:31:26.034194+00:00"
+    }
+  ],
+  "responses": {
+    "done_when-1": {
+      "action": "acted",
+      "by": "",
+      "commit": "8605087e01c8b2e3c39013b29b25adaa341045b4",
+      "commit_basis": "edit",
+      "note": "the no-domain group is now the last group of the same sequence, so 'Each group in that sequence is audited in full' binds it to the same audit, repair and bar",
+      "reason": "",
+      "when": "2026-12-04T00:31:11.714859+00:00"
+    },
+    "done_when-2": {
+      "action": "acted",
+      "by": "",
+      "commit": "8605087e01c8b2e3c39013b29b25adaa341045b4",
+      "commit_basis": "edit",
+      "note": "\u00a75 now iterates every group other than equilibrium, which \u00a74 cut",
+      "reason": "",
+      "when": "2026-12-04T00:31:26.034194+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/.config/reckon/crew/reviews/imas-codex/plan-sn-audited-group-release.v74.json",
+  "review_run_id": "r-20261204T000127067015-plan-review-of-sn-audited-group-release",
+  "reviewed_blob_sha": "2bf5d7f427758776c46f786d55915d9122d1acfd",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `domains-follow-the-physics#s4` resolves to the section id in that plan; the \"order ruled in \u00a72\" resolves to `ruling.sequence` and `ruling.first` in `docs/evidence/fragments/sn-audited-group-release/domain-groups.json`, which exist; the \u00a73 bar and \u00a74 route cited resolve to s3 and s4.",
+    "done_when": "a finding \u2014 the final cut of the live names carrying no physics domain is stated as a cut taken after `transport` but the audit/repair/rate and \u00a73 bar are bound only to \"Each group in that sequence\", whose antecedent is the placed-group order that ends with `transport`.",
+    "evidence_paths": "pass \u2014 the group table and the page beside it are committed under `docs/evidence/fragments/sn-audited-group-release/`, a durable evidence path, not a scratch or node-local one.",
+    "naming": "pass \u2014 s5's text and its committed table path carry no plan labels, stage names, ticket numbers or version tags.",
+    "reasoning": "pass \u2014 the stated cost basis and order both trace to \u00a74 and \u00a72, the endpoint (a cut per group with a post-repair rate) is obtainable from the system described, and no code path, formula or symbol is prescribed.",
+    "single_goal": "pass \u2014 s5 carries one deliverable, the release of each further group in the ruled order, with the group table as its record.",
+    "wiring": "pass \u2014 s5 declares `sn-audited-group-release#s4` and `domains-follow-the-physics#s4`, both resolve, and the placement section it waits on has landed (domains-follow-the-physics status done, \u00a74 landed 2026-12-03)."
+  },
+  "section_digests": {
+    "_document": "90ca33c7dd15425302dec156b9f80888680d0e40aeec0cb85fde00d2f43e81b6",
+    "s1": "f0aa244fbb34760385f051b8660b9c1e0b722c2779a0d4b8c973a08fcae4a9e5",
+    "s2": "3073ba4c58fc1374d8568d8e8798f5c1fac407860517b8ac0c4e0ca15a6a4a2b",
+    "s3": "a302e5d7f08618c4b0b55889eb4a8df491abf4aed370ac9e8014d8e48c4cd5a9",
+    "s4": "832528002cca31cc42f36a5dcbe391b3e6e4f3a6662af5b963964dfcda9fccdd",
+    "s5": "c6697148a8bcb221654b884ce59b2a6682fc6bf235df3a3f89729c0e11b561d4",
+    "s6": "90a0463c758d22b32611805f931c843f2382e2bc89a2e1ef318231acd72f2fca",
+    "s7": "c00231603538a13a9d760a0a7f3e06c28b97eb1c5682e0dc7a2708499b5571a9"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-04T00:27:27.619771+00:00",
+  "total": null
+}
