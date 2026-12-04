@@ -105,8 +105,10 @@ READER_B = FRESH / "reading-b.json"
 DISAGREEMENTS = FRESH / "disagreements.json"
 ADJUDICATIONS = FRESH / "adjudications.json"
 REFERENCE = FRESH / "reference-labels.json"
+ADJUDICATED_REFERENCE = FRESH / "adjudicated-reference-labels.json"
 DECISION = FRESH / "decision.json"
 REPORT = FRESH / "score.json"
+ADJUDICATED_RECORD = FRESH / "rescore-adjudicated.json"
 HTML = FRAGMENTS / f"{NODE}.html"
 FIGURE = ROOT / "docs/figures" / PLAN / NODE / "detection.svg"
 
@@ -200,6 +202,14 @@ def write_json(path: Path, value: Any, compact: bool = True) -> None:
 
 def read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def relative_to_repo(path: Path) -> str:
+    """A path written into a record, relative where the repository holds it."""
+    try:
+        return str(path.resolve().relative_to(ROOT.resolve()))
+    except ValueError:
+        return str(path)
 
 
 def snapshot() -> dict[str, dict[str, Any]]:
@@ -1180,10 +1190,12 @@ def _score_record(reference: dict[str, Any]) -> dict[str, Any]:
             "breaks": int(labels.sum()),
             "conforms": int((labels == 0).sum()),
             "repeated_presentations": len(read_json(READER_A)["rows"]) - FRESH_SIZE,
-            "repeat_stability": reference["agreement"]["repeat_stability"],
+            "repeat_stability": reference["agreement"].get("repeat_stability")
+            or reference["agreement"].get("second_repeat_stability"),
         },
         "labels": {
             "rules_version": reference.get("rules_version"),
+            "readers": reference.get("readers"),
             "agreement": {
                 key: reference.get("agreement", {}).get(key)
                 for key in ("agree", "of", "cohens_kappa")
@@ -1277,6 +1289,16 @@ def _summary(record: dict[str, Any], extra: dict[str, Any] | None = None) -> str
 
 def score() -> int:
     record = _score_record(read_json(REFERENCE))
+    record["superseded_by"] = {
+        "record": relative_to_repo(ADJUDICATED_RECORD),
+        "reference": relative_to_repo(ADJUDICATED_REFERENCE),
+        "reason": (
+            "the holdout was read a second time independently and the two "
+            "readings adjudicated; the two-reader reference is the section's "
+            "reference, and this record is the single reader's score kept as "
+            "what it was"
+        ),
+    }
     control = record["negative_control"]
     write_json(REPORT, record, compact=False)
     CONTROL_LOG.write_text(
@@ -1307,6 +1329,7 @@ def rescore(reference_path: Path, out_path: Path | None = None) -> int:
     Reads no model: the probabilities and both thresholds are the stored ones.
     """
     record = _score_record(read_json(reference_path))
+    record["reference_path"] = relative_to_repo(reference_path)
     destination = out_path or STATE / f"rescore-{reference_path.stem}.json"
     write_json(destination, record, compact=False)
     print(_summary(record, {"wrote": str(destination)}))
@@ -1348,9 +1371,9 @@ def figure() -> int:
     )
 
     use_style()
-    report = read_json(REPORT)
+    report = read_json(ADJUDICATED_RECORD)
     cache = probability_cache()
-    reference = read_json(REFERENCE)
+    reference = read_json(ADJUDICATED_REFERENCE)
     names = [row["name"] for row in read_json(FRESH_PACKET) if not row["decoy"]]
     by_name = {row["name"]: row["label"] for row in reference["labels"]}
     labels = np.array([int(by_name[name] == "breaks_a_rule") for name in names])
@@ -1499,8 +1522,10 @@ def figure() -> int:
 
 
 def report() -> int:
-    record = read_json(REPORT)
-    reference = read_json(FRESH / "reference-labels.json")
+    record = read_json(ADJUDICATED_RECORD)
+    reference = read_json(ADJUDICATED_REFERENCE)
+    single = read_json(REPORT)
+    adjudication = reference["adjudication"]
     forward = record["forward"]
     spent = record["spent"]
     paired = record["comparison"]["paired"]
@@ -1558,15 +1583,16 @@ def report() -> int:
     area_low, area_high = forward["area"]["bootstrap_95"]
     html = f"""<article id="{NODE}"><h1>The forward reader on a fresh holdout it never saw</h1>
 <p>A fresh holdout of {record["population"]["size"]} live names was drawn at seed 20261214 after excluding all {read_json(SEAL)["excluded_names_in_snapshot"]} names any committed reading, label set or packet names. The packet was sealed under sha256 <code>{read_json(SEAL)["packet"]["sha256"]}</code> before any reader opened it, and carried {record["population"]["repeated_presentations"]} repeated presentations as a stability control.</p>
-<p>The forward reader is {escape(forward["reader"])} at rules {forward["rules_version"]}, with threshold {forward["threshold"]:.6f} fixed on the development labels in seed rotations. It was scored once on these {record["population"]["breaks"]} breaks and {record["population"]["conforms"]} conforming names. Its detection-curve area is {forward["area"]["value"]:.3f} [{area_low:.3f}, {area_high:.3f}].</p>
+<p>The forward reader is {escape(forward["reader"])} at rules {forward["rules_version"]}, with threshold {forward["threshold"]:.6f} fixed on the development labels in seed rotations. It was scored once, against the adjudicated two-reader reference, on these {record["population"]["breaks"]} breaks and {record["population"]["conforms"]} conforming names. Its detection-curve area is {forward["area"]["value"]:.3f} [{area_low:.3f}, {area_high:.3f}].</p>
 <table id="{NODE}-operating-points"><caption>Operating points on the fresh holdout</caption><thead><tr><th>reader</th><th>configuration</th><th>recall</th><th>specificity</th><th>targets 0.90 / 0.95</th></tr></thead><tbody>
 {body}
 </tbody></table>
 <p>At matched specificity the forward reader's recall changes by {paired["difference"]:+.3f} [{low:+.3f}, {high:+.3f}] against §1's adopted reader at rules {spent["rules_version"]} on the same names, with {paired["forward_only_detections"]} breaks detected only by the forward reader and {paired["spent_only_detections"]} only by §1's. The shuffled-label control returns a mean detection-curve area of {control["mean_area"]:.3f} over {control["shuffles"]} shuffles, inside the declared band {control["band"][0]:.2f}&ndash;{control["band"][1]:.2f}, so the measure is reading the names rather than the labels' prevalence.</p>
 <figure id="{NODE}-detection"><img src="{fig_src}" alt="Detection curves and operating points on the fresh holdout"><figcaption>Left: detection curves of the forward reader (blue) and §1's adopted reader (grey) on the {record["population"]["size"]} fresh names, with each reader's operating point marked. Right: recall and specificity at those operating points with Wilson intervals, against the 0.90 and 0.95 targets.</figcaption></figure>
 <h2 id="{NODE}-labels">What the labels rest on</h2>
-<p>Two passes read the packet against rules 3.7: {reference["agreement"]["agree"]} of {reference["agreement"]["of"]} distinct names agree (Cohen's kappa {reference["agreement"]["cohens_kappa"]:.3f}), {reference["adjudication"]["disagreements"]} disagreement was adjudicated by the coordinating session, and the {record["population"]["repeated_presentations"]} repeated presentations were read as they came and held {reference["agreement"]["repeat_stability"]["first"]} times.</p>
-<p><strong>Limitation.</strong> {escape(reference["provenance_limit"])}</p>
+<p>Two independent readings read the packet against rules {reference["rules_version"]}: {reference["agreement"]["agree"]} of {reference["agreement"]["of"]} distinct names agree (Cohen's kappa {reference["agreement"]["cohens_kappa"]:.3f}). The coordinating session adjudicated the {adjudication["disagreements"]} disagreements before this score was made, resolving {adjudication["resolved_as_first"]} as the first reading had and {adjudication["resolved_as_second"]} as the second. The {record["population"]["repeated_presentations"]} repeated presentations were read as they came, and the second reading held {reference["agreement"]["second_repeat_stability"]} of them.</p>
+<p><strong>Limitation.</strong> The adjudication was made by the session that coordinated the run, which had seen both readings; no model was called to break a tie, so a disagreement rests on a person's reading of the forward rules rather than on a third measurement. The forward reader was scored once against the adjudicated reference, and no alternative reference was tried.</p>
+<p>The first reading was also scored on its own, before the second arrived: recall {single["forward"]["recall"]["rate"]:.3f} and specificity {single["forward"]["specificity"]["rate"]:.3f}, detection-curve area {single["forward"]["area"]["value"]:.3f}, against labels whose two passes agreed on {single["labels"]["agreement"]["agree"]} of {single["labels"]["agreement"]["of"]} names (kappa {single["labels"]["agreement"]["cohens_kappa"]:.3f}). That agreement measures one reader's own stability, not two readers' agreement. The record is kept as what it was — one reader's score on one reader's labels — and is superseded by the two-reader reference this section reports.</p>
 <p>The measure, the labels, the decision, the figure and this report are emitted by <code>docs/evidence/fragments/{PLAN}/{NODE}.py</code>; <code>check</code> recomputes every rate from the sealed packet and the cached reader probabilities and exits non-zero on any disagreement.</p>
 </article>
 """
@@ -1620,12 +1646,43 @@ def check() -> int:
         )
 
     reference = read_json(REFERENCE)
+    adjudicated_reference = read_json(ADJUDICATED_REFERENCE)
+    for path, label in (
+        (REFERENCE, "single"),
+        (ADJUDICATED_REFERENCE, "adjudicated"),
+    ):
+        held = read_json(path)["labels"]
+        require(len(held) == FRESH_SIZE, f"reference_rows:{label}")
+        require(
+            len({row["name"] for row in held}) == FRESH_SIZE,
+            f"reference_unique:{label}",
+        )
+        require(
+            all(row["label"] in {"breaks_a_rule", "conforms"} for row in held),
+            f"reference_vocabulary:{label}",
+        )
     labels = reference["labels"]
-    require(len(labels) == FRESH_SIZE, "reference_rows")
-    require(len({row["name"] for row in labels}) == FRESH_SIZE, "reference_unique")
     require(
-        all(row["label"] in {"breaks_a_rule", "conforms"} for row in labels),
-        "reference_vocabulary",
+        adjudicated_reference["packet_sha256"] == seal["packet"]["sha256"],
+        "adjudicated_reference_packet_digest",
+    )
+    adjudicated_labels = {
+        row["name"]: row["label"] for row in adjudicated_reference["labels"]
+    }
+    for row in adjudicated_reference["adjudication"]["rows"]:
+        require(
+            adjudicated_labels[row["name"]] == row["adjudicated"],
+            f"adjudicated_label_matches_row:{row['name']}",
+        )
+    require(
+        {
+            label: sum(
+                1 for row in adjudicated_reference["labels"] if row["label"] == label
+            )
+            for label in ("breaks_a_rule", "conforms")
+        }
+        == adjudicated_reference["counts"],
+        "adjudicated_reference_counts",
     )
     first = {
         row["name"]: row["reading"] for row in _distinct(read_json(READER_A)["rows"])
@@ -1647,34 +1704,69 @@ def check() -> int:
         )
 
     record = read_json(REPORT)
+    rescored = read_json(ADJUDICATED_RECORD)
     cache = probability_cache()
     names = [row["name"] for row in items if not row["decoy"]]
-    labels_array = np.array(
-        [int(adjudicated[name] == "breaks_a_rule") for name in names]
-    )
-    forward = _forward_scores(cache, record["forward"]["reader"], names)
-    forward_operating = _operating(
-        labels_array, forward, record["forward"]["threshold"]
-    )
-    require(
-        abs(forward_operating["recall"]["rate"] - record["forward"]["recall"]["rate"])
-        < 1e-12,
-        "score_recall",
-    )
-    require(
-        abs(
-            forward_operating["specificity"]["rate"]
-            - record["forward"]["specificity"]["rate"]
+
+    def verify_scored(scored: dict[str, Any], held: dict[str, Any], label: str) -> None:
+        by_name = {row["name"]: row["label"] for row in held["labels"]}
+        labels_array = np.array(
+            [int(by_name[name] == "breaks_a_rule") for name in names]
         )
-        < 1e-12,
-        "score_specificity",
+        forward = _forward_scores(cache, scored["forward"]["reader"], names)
+        forward_operating = _operating(
+            labels_array, forward, scored["forward"]["threshold"]
+        )
+        require(
+            abs(
+                forward_operating["recall"]["rate"]
+                - scored["forward"]["recall"]["rate"]
+            )
+            < 1e-12,
+            f"{label}_score_recall",
+        )
+        require(
+            abs(
+                forward_operating["specificity"]["rate"]
+                - scored["forward"]["specificity"]["rate"]
+            )
+            < 1e-12,
+            f"{label}_score_specificity",
+        )
+        require(
+            abs(_area(labels_array, forward) - scored["forward"]["area"]["value"])
+            < 1e-12,
+            f"{label}_score_area",
+        )
+        require(
+            scored["negative_control"]["passed"],
+            f"{label}_negative_control_outside_band",
+        )
+        require(
+            scored["status"] == "complete", f"{label}_score_status:{scored['status']}"
+        )
+
+    verify_scored(record, reference, "single")
+    verify_scored(rescored, adjudicated_reference, "adjudicated")
+    require(
+        record.get("superseded_by", {}).get("reference")
+        == relative_to_repo(ADJUDICATED_REFERENCE),
+        "single_score_names_its_successor",
     )
     require(
-        abs(_area(labels_array, forward) - record["forward"]["area"]["value"]) < 1e-12,
-        "score_area",
+        rescored.get("reference_path") == relative_to_repo(ADJUDICATED_REFERENCE),
+        "adjudicated_score_reference_path",
     )
-    require(record["negative_control"]["passed"], "negative_control_outside_band")
-    require(record["status"] == "complete", f"score_status:{record['status']}")
+    question_sha = sha256_bytes(
+        question_for(rules_text(FORWARD_RULES_VERSION))["breaks"][
+            "instructions"
+        ].encode("utf-8")
+    )
+    for label, scored in (("single", record), ("adjudicated", rescored)):
+        require(
+            scored["forward"]["question_sha256"] == question_sha,
+            f"{label}_question_digest",
+        )
     require(FIGURE.exists() and FIGURE.stat().st_size > 0, "figure_missing")
     require(
         HTML.exists() and "/figures/" in HTML.read_text(encoding="utf-8"),
@@ -1689,10 +1781,12 @@ def check() -> int:
                 "ok": True,
                 "packet_rows": len(items),
                 "labels": len(labels),
-                "recall": record["forward"]["recall"]["rate"],
-                "specificity": record["forward"]["specificity"]["rate"],
-                "area": record["forward"]["area"]["value"],
-                "negative_control": record["negative_control"]["mean_area"],
+                "adjudicated_labels": len(adjudicated_reference["labels"]),
+                "recall": rescored["forward"]["recall"]["rate"],
+                "specificity": rescored["forward"]["specificity"]["rate"],
+                "area": rescored["forward"]["area"]["value"],
+                "negative_control": rescored["negative_control"]["mean_area"],
+                "single_reader_recall": record["forward"]["recall"]["rate"],
             },
             indent=1,
         )
