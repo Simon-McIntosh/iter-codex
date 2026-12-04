@@ -81,6 +81,19 @@ failing test. The rules version is read through
 the pipeline itself resolves the rules file with, so the ledger's notion of the
 current version cannot drift from the pipeline's.</p>
 
+<p>That test is proved by mutation rather than by assertion alone: with the
+rules-version branch in the check disabled, it fails
+(<code>FAILED ...::test_row_with_a_rules_version_the_file_never_had_is_refused</code>,
+<code>1 failed, 1 passed</code>, <code>EXIT=1</code>), and with the
+branch restored it passes (<code>2 passed</code>, <code>EXIT=0</code>). The
+whole <code>tests/standard_names</code> directory passes: <code>9,230 passed,
+11 skipped, 578 deselected</code>, <code>EXIT=0</code>. The focused, mutation, check and
+negative-control logs were captured at revision <code>51738bafb32c</code>; the
+directory run started at <code>654de4950623</code> and read the same tree, since
+the three commits that separate the two revisions record the changes already
+present in the working tree when the run started, and no source file the tests
+read changed while it ran.</p>
+
 <p>A later reading is appended with
 <code>append --record &lt;reading record&gt; --kind names|descriptions
 --date &lt;ISO date&gt; --reader &lt;seat&gt; --threshold &lt;value&gt;</code>,
