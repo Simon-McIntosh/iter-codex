@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-"""Check that every held-out packet item has one complete independent reading."""
+"""Bind the packet snapshot and delegate reading validation to its shared checker."""
 
 from __future__ import annotations
 
+import gzip
+import hashlib
 import json
+import os
+import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
-PACKET_PATH = Path(
-    "/home/ITER/mcintos/.cache/imas-codex-name-reading/cascade-heldout/reading-packet.json"
-)
 DEFAULT_READING_PATH = Path(__file__).with_name("cascade-heldout-reading.json")
+OWNER_CHECKER_PATH = (
+    Path(__file__).resolve().parent / "final-holdout" / "second-reading-check.py"
+)
 
 
 def load_json(path: Path, label: str) -> Any:
@@ -21,112 +27,143 @@ def load_json(path: Path, label: str) -> Any:
         raise ValueError(f"cannot read {label}: {exc}") from exc
 
 
+def packet_from_snapshot(reading: dict[str, Any]) -> dict[str, Any]:
+    if reading.get("packet_snapshot_encoding") != "gzip+hex":
+        raise ValueError("unsupported packet snapshot encoding")
+    encoded = reading.get("packet_snapshot_gzip_hex")
+    if not isinstance(encoded, str):
+        raise ValueError("packet snapshot is missing")
+    try:
+        compressed = bytes.fromhex(encoded)
+        packet_bytes = gzip.decompress(compressed)
+    except (ValueError, OSError) as exc:
+        raise ValueError(f"cannot decode packet snapshot: {exc}") from exc
+
+    actual_digest = hashlib.sha256(packet_bytes).hexdigest()
+    if reading.get("packet_sha256") != actual_digest:
+        raise ValueError(
+            f"packet snapshot digest mismatch: expected {reading.get('packet_sha256')}, "
+            f"found {actual_digest}"
+        )
+    try:
+        packet = json.loads(packet_bytes)
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"packet snapshot is not valid JSON: {exc}") from exc
+    if not isinstance(packet, dict):
+        raise ValueError("packet snapshot root is not an object")
+    if reading.get("rules_version") != packet.get("rules_version"):
+        raise ValueError("rules version does not match packet snapshot")
+    if not isinstance(packet.get("rows"), list):
+        raise ValueError("packet snapshot rows are not a list")
+    return packet
+
+
+def run_owner_check(packet: dict[str, Any], reading: dict[str, Any]) -> int:
+    if not OWNER_CHECKER_PATH.is_file():
+        print(
+            f"ERROR: shared checker is missing: {OWNER_CHECKER_PATH}", file=sys.stderr
+        )
+        return 1
+    temporary_root = os.environ.get("TMPDIR")
+    if not temporary_root or not Path(temporary_root).is_dir():
+        print("ERROR: TMPDIR is not an available directory", file=sys.stderr)
+        return 1
+
+    packet_rows = packet["rows"]
+    reading_rows = reading.get("rows")
+    if not isinstance(reading_rows, list):
+        print("ERROR: reading rows are not a list", file=sys.stderr)
+        return 1
+
+    temporary_path = ""
+    try:
+        with tempfile.TemporaryDirectory(
+            prefix="cascade-reading-check-", dir=temporary_root
+        ) as directory:
+            temporary_path = str(Path(directory).resolve())
+            root = Path(temporary_path)
+            packet_view = [
+                {"item": row.get("item"), "name": row.get("name")}
+                if isinstance(row, dict)
+                else row
+                for row in packet_rows
+            ]
+            owner_reading = {
+                "packet_items": len(packet_rows),
+                "items_read": len(reading_rows),
+                "counts": reading.get("counts"),
+                "items": reading_rows,
+            }
+            (root / "reading-packet-second-reader.json").write_text(
+                json.dumps(packet_view), encoding="utf-8"
+            )
+            (root / "second-reading.json").write_text(
+                json.dumps(owner_reading), encoding="utf-8"
+            )
+            owner_copy = root / "second-reading-check.py"
+            shutil.copyfile(OWNER_CHECKER_PATH, owner_copy)
+            completed = subprocess.run(
+                [sys.executable, str(owner_copy)],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            if completed.stdout:
+                sys.stdout.write(completed.stdout)
+            if completed.stderr:
+                sys.stderr.write(completed.stderr)
+            print(f"shared checker EXIT={completed.returncode}")
+            print(
+                f"temporary workspace before cleanup: {sorted(p.name for p in root.iterdir())}"
+            )
+            listing = subprocess.run(
+                ["ls", "-la", str(root)],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+            if listing.stdout:
+                sys.stdout.write(listing.stdout)
+            if listing.stderr:
+                sys.stderr.write(listing.stderr)
+            disk_use = subprocess.run(
+                ["du", "-sh", str(root)],
+                capture_output=True,
+                text=True,
+                timeout=10,
+                check=False,
+            )
+            if disk_use.stdout:
+                sys.stdout.write(disk_use.stdout)
+            if disk_use.stderr:
+                sys.stderr.write(disk_use.stderr)
+            return completed.returncode
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"ERROR: shared checker could not run: {exc}", file=sys.stderr)
+        return 1
+    finally:
+        if temporary_path:
+            print(f"temporary workspace removed: {temporary_path}")
+
+
 def check_reading(reading_path: Path) -> int:
     try:
-        packet = load_json(PACKET_PATH, "reading packet")
         reading = load_json(reading_path, "reading file")
     except ValueError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
-
-    packet_rows = packet.get("rows")
-    if not isinstance(packet_rows, list):
-        print("ERROR: packet rows are not a list", file=sys.stderr)
-        return 1
-
-    packet_names: dict[int, str] = {}
-    for row in packet_rows:
-        if not isinstance(row, dict) or type(row.get("item")) is not int:
-            print(
-                "ERROR: packet contains a row without an integer item", file=sys.stderr
-            )
-            return 1
-        item = row["item"]
-        if item in packet_names:
-            print(f"ERROR: item {item}: duplicate packet item", file=sys.stderr)
-            return 1
-        name = row.get("name")
-        if not isinstance(name, str):
-            print(f"ERROR: item {item}: packet name is missing", file=sys.stderr)
-            return 1
-        packet_names[item] = name
-
     if not isinstance(reading, dict):
         print("ERROR: reading file root is not an object", file=sys.stderr)
         return 1
-    if reading.get("rules_version") != packet.get("rules_version"):
-        print("ERROR: rules version does not match packet", file=sys.stderr)
+    try:
+        packet = packet_from_snapshot(reading)
+    except ValueError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
         return 1
-    if reading.get("packet_sha256") != packet.get("packet_sha256"):
-        print("ERROR: packet digest does not match", file=sys.stderr)
-        return 1
-
-    rows = reading.get("rows")
-    if not isinstance(rows, list):
-        print("ERROR: reading rows are not a list", file=sys.stderr)
-        return 1
-
-    seen: set[int] = set()
-    totals = {"breaks_a_rule": 0, "conforms": 0}
-    for index, row in enumerate(rows, start=1):
-        if not isinstance(row, dict) or type(row.get("item")) is not int:
-            print(f"ERROR: row {index}: missing integer item", file=sys.stderr)
-            return 1
-        item = row["item"]
-        if item not in packet_names:
-            print(f"ERROR: item {item}: not present in packet", file=sys.stderr)
-            return 1
-        if item in seen:
-            print(f"ERROR: item {item}: duplicate reading", file=sys.stderr)
-            return 1
-        seen.add(item)
-        if row.get("name") != packet_names[item]:
-            print(f"ERROR: item {item}: name does not match packet", file=sys.stderr)
-            return 1
-
-        verdict = row.get("reading")
-        if not isinstance(verdict, str) or verdict not in totals:
-            print(f"ERROR: item {item}: invalid reading", file=sys.stderr)
-            return 1
-        totals[verdict] += 1
-
-        reason = row.get("reason")
-        if (
-            not isinstance(reason, str)
-            or not reason.strip()
-            or "\n" in reason
-            or "\r" in reason
-        ):
-            print(f"ERROR: item {item}: missing one-line reason", file=sys.stderr)
-            return 1
-
-        broken_rule = row.get("rule_broken")
-        if verdict == "breaks_a_rule" and (
-            not isinstance(broken_rule, str) or not broken_rule.strip()
-        ):
-            print(f"ERROR: item {item}: broken rule is missing", file=sys.stderr)
-            return 1
-        if verdict == "conforms" and broken_rule is not None:
-            print(
-                f"ERROR: item {item}: conforming row must have a null rule",
-                file=sys.stderr,
-            )
-            return 1
-
-    for item in sorted(packet_names):
-        if item not in seen:
-            print(f"ERROR: item {item}: packet item has no reading", file=sys.stderr)
-            return 1
-
-    if reading.get("counts") != totals:
-        print("ERROR: stated counts do not match the reading rows", file=sys.stderr)
-        return 1
-
-    print(
-        f"PASS: {len(seen)} rows; {totals['breaks_a_rule']} breaks, "
-        f"{totals['conforms']} conforms"
-    )
-    return 0
+    return run_owner_check(packet, reading)
 
 
 def main() -> int:
