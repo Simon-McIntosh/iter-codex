@@ -1352,3 +1352,59 @@ def test_semantic_reader_setting_selects_the_incumbent(monkeypatch):
     monkeypatch.setenv("ITER_CODEX_SN_NAME_SEMANTIC_READER", "other")
     with pytest.raises(ValueError):
         settings.get_sn_name_semantic_reader()
+
+
+def test_a_reader_refusal_names_its_failure_for_the_refiner():
+    judgment = _full_judgment()
+    route = cascade.route_name_with_reader(judgment, 0.9, 0.214)
+
+    assert route.route == "refine"
+    assert cascade.READER_REFUSAL_CHECK in route.failed_checks
+
+    result = cascade._direct_result(
+        route,
+        "judge-model",
+        0.0,
+        {"id": "temperature", "documentation": "the temperature"},
+        "name",
+    )
+    checks = cascade.failed_check_instructions(
+        {
+            "reviewer_comments_per_dim_name": json.dumps(
+                result["winning_comments_per_dim"]
+            )
+        },
+        "name",
+    )
+    entry = next(
+        check for check in checks if check["id"] == cascade.READER_REFUSAL_CHECK
+    )
+    assert entry["veto"] is True
+    assert entry["probability"] == pytest.approx(0.9)
+    assert entry["cutoff"] == pytest.approx(0.214)
+    assert entry["segment"] == "temperature"
+    assert "0.9000" in entry["evidence"]
+    assert "0.2140" in entry["evidence"]
+
+
+def test_a_conforming_reader_verdict_names_no_reader_failure():
+    route = cascade.route_name_with_reader(_full_judgment(), 0.05, 0.214)
+
+    assert cascade.READER_REFUSAL_CHECK not in route.failed_checks
+    assert cascade.READER_REFUSAL_CHECK not in route.check_details
+    checks = cascade._failed_check_instructions(route, {"id": "temperature"}, "name")
+    assert all(check["id"] != cascade.READER_REFUSAL_CHECK for check in checks)
+
+
+def test_the_reader_setting_values_are_declared_in_one_place(monkeypatch):
+    from iter_codex import settings
+
+    assert settings.NAME_SEMANTIC_READERS == ("whole-rule", "incumbent")
+    assert not hasattr(cascade, "NAME_SEMANTIC_READERS")
+    for value in settings.NAME_SEMANTIC_READERS:
+        monkeypatch.setenv("ITER_CODEX_SN_NAME_SEMANTIC_READER", value)
+        assert settings.get_sn_name_semantic_reader() == value
+        assert cascade.name_semantic_reader() == value
+    monkeypatch.setenv("ITER_CODEX_SN_NAME_SEMANTIC_READER", "other")
+    with pytest.raises(ValueError, match="whole-rule"):
+        settings.get_sn_name_semantic_reader()

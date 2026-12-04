@@ -1418,6 +1418,10 @@ def get_sn_name_reading_threshold() -> float:
     return float(section.get("threshold", 0.21402409799709335))
 
 
+NAME_SEMANTIC_READERS = ("whole-rule", "incumbent")
+"""The judges the cascade's semantic name judgment may be configured to use."""
+
+
 def get_sn_name_semantic_reader() -> str:
     """Which judge supplies the review cascade's semantic name judgment.
 
@@ -1434,10 +1438,10 @@ def get_sn_name_semantic_reader() -> str:
     if raw is None:
         raw = _get_section("sn-review").get("name-semantic-reader", "whole-rule")
     value = str(raw).strip().lower().replace("_", "-")
-    if value not in ("whole-rule", "incumbent"):
+    if value not in NAME_SEMANTIC_READERS:
         raise ValueError(
-            "[sn-review].name-semantic-reader must be 'whole-rule' or "
-            f"'incumbent', not {raw!r}"
+            "[sn-review].name-semantic-reader must be one of "
+            f"{', '.join(map(repr, NAME_SEMANTIC_READERS))}, not {raw!r}"
         )
     return value
 

@@ -43,6 +43,13 @@ ROUTE_HOLD_KINDS = frozenset({"cascade_contradiction"})
 # found none and clears an open documentation contradiction.
 ROUTE_HOLD_AXIS = "docs"
 
+# The check id a reader refusal is recorded under. The whole-rule reader
+# answers one question over the whole rules text rather than the taxonomy's
+# per-rule questions, so its refusal is its own named failure: the route
+# carries it, the persisted mirror hands it to the refiner as the reason for
+# the round, and no taxonomy entry is claimed to have failed on its behalf.
+READER_REFUSAL_CHECK = "whole_rule_break"
+
 
 @dataclass(frozen=True)
 class CascadeRoute:
@@ -495,6 +502,27 @@ def _failed_check_instructions(
     for check_id in sorted(set(route.failed_checks) | set(route.check_details)):
         check = taxonomy.get(check_id)
         if check is None:
+            if check_id == READER_REFUSAL_CHECK:
+                detail = route.check_details.get(check_id, {})
+                instructions.append(
+                    {
+                        "id": check_id,
+                        "criterion": str(detail.get("criterion") or ""),
+                        "evidence": str(
+                            detail.get("evidence")
+                            or "The whole-rule reader returned no evidence text"
+                        ),
+                        "probability": detail.get("probability"),
+                        "veto": True,
+                        "cutoff": detail.get("cutoff"),
+                        "judgment_evidence": detail.get("evidence"),
+                        "veto_criterion": detail.get("criterion"),
+                        "segment": str(item.get("id", "")) if axis == "name" else "",
+                        "sentence": str(item.get("documentation", ""))[:200]
+                        if axis == "docs"
+                        else "",
+                    }
+                )
             continue
         evidence = "; ".join(
             f"{field}={item[field]!r}"
@@ -570,10 +598,6 @@ def _direct_result(
         "resolution_method": "jev_cascade_" + route.route,
         "dd_gaps": [],
     }
-
-
-NAME_SEMANTIC_READERS = ("incumbent", "whole-rule")
-"""The judges the cascade's semantic name judgment may be configured to use."""
 
 
 def name_semantic_reader() -> str:
@@ -688,7 +712,26 @@ def route_name_with_reader(
         raise ValueError("the name score is incomplete without its semantic answer")
     route = route_name(updated, probability=score)
     if reader_refuses(break_probability, threshold):
-        route = replace(route, route="refine")
+        route = replace(
+            route,
+            route="refine",
+            failed_checks=tuple(sorted({*route.failed_checks, READER_REFUSAL_CHECK})),
+            check_details={
+                **route.check_details,
+                READER_REFUSAL_CHECK: {
+                    "probability": break_probability,
+                    "cutoff": threshold,
+                    "criterion": (
+                        "Does the name break a naming rule as the whole-rule "
+                        "reader reads the rules?"
+                    ),
+                    "evidence": (
+                        f"break probability {break_probability:.4f} at the "
+                        f"reader's fixed threshold {threshold:.4f}"
+                    ),
+                },
+            },
+        )
     return route
 
 
