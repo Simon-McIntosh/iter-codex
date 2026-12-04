@@ -18,7 +18,7 @@ data-dictionary paths with no name, 1400 were drawn by seed and 301 qualified;
 the composer returned a name for 147 of them across four passes, in four forms:
 the current single composition, the candidate with the lowest reader
 probability, a candidate chosen by seed, and a control that keeps the highest
-reader probability. The 250 distinct names were shuffled and read blind by an
+reader probability. The 250 distinct candidates were shuffled and read blind by an
 independent reader at rules 3.7, which flagged 136. On that one reading,
 selection breaks 46.9% of paths against 55.8% for the current form (paired
 difference −8.8 points, 95% interval −13.6 to −4.1) and 51.0% for the seeded
@@ -52,8 +52,9 @@ changes no candidate. With it, 1038 of 1200 compose calls returned a batch and
 not an instrument fault.</p>
 
 <p>Four passes were composed per qualifying path, so a path can offer several
-candidates. De-duplication leaves 184 distinct names over the 147 paths that
-carry one, and the candidate pools are small: 59 paths carry a single candidate,
+candidates. De-duplication leaves 259 distinct candidates over the 147 paths
+that carry a form, carried by 184 distinct name strings, and the candidate pools
+are small: 59 paths carry a single candidate,
 65 carry two, 20 carry three and 3 carry four. Selection therefore differs from
 the current form on 49 paths and on 98 paths keeps the name the current
 composition already gave, because the current composition's name is usually the
@@ -61,9 +62,12 @@ only one on offer or already the lowest-probability one.</p>
 
 <h2>The first blind reading is complete and the second is outstanding</h2>
 
-<p>The 250 distinct names were shuffled under seed 20261205 and read blind at
-rules 3.7 against the adopted question. Nothing in an item says which form
-produced it.</p>
+<p>The four forms' chosen candidates were pooled and de-duplicated to 250
+distinct items, shuffled under seed 20261205 and read blind at rules 3.7
+against the adopted question. Nothing in an item says which form produced it.
+182 of the 250 carry a name string no other item carries; the remaining 93 fall
+into 25 groups of two to four that share a name string but differ in unit,
+definition or sources, so de-duplication keeps them apart as separate items.</p>
 
 <table id="decision-reading-lifts-sn-quality-s17-readings"><caption>The two blind readings of the same 250-item packet.</caption><thead><tr><th>reading</th><th>reader</th><th>items parsed</th><th>flagged</th><th>spend (USD)</th></tr></thead><tbody><tr><td>first, complete</td><td><code>openrouter/openai/gpt-6.1-sol</code></td><td>250 of 250</td><td>136</td><td>0.92</td></tr><tr><td>draft second</td><td><code>deepseek-v4.1-flash</code></td><td>63 of 250</td><td>44</td><td>0.90</td></tr></tbody></table>
 
@@ -79,10 +83,18 @@ at an 8000-token budget, ending with no content either way. The failure is a
 reasoning loop that does not terminate, not an answer cut off before it was
 written.</p>
 
-<p>On the 63 items both readings decided, they agree on 56, or 88.9%, with
-Cohen's kappa 0.761. That is inside the plan's 15% disagreement rule, but 63 is
-below the 100 the plan sets, so the labels are recorded as not reliable and no
-form is scored against them.</p>
+<p>On the 63 items both readings decided, they agree on 56, or 88.9%, and
+disagree on 7, or 11.1%, which is inside the 15% the plan allows; Cohen's kappa
+is 0.761. But 63 is below the 100 the plan sets, so the labels are recorded as
+not reliable and no form is scored against them.</p>
+
+<table id="decision-reading-lifts-sn-quality-s17-agreement"><caption>The two readings' verdicts on the 63 items both decided.</caption><thead><tr><th>first reading</th><th>draft: break</th><th>draft: conform</th></tr></thead><tbody><tr><td>break</td><td>37</td><td>0</td></tr><tr><td>conform</td><td>7</td><td>19</td></tr></tbody></table>
+
+<p>The four counts are the whole of that comparison: the agreement, the
+disagreement rate and Cohen's kappa are computed from them, so each can be
+recomputed from this page alone. The draft reader's per-item replies are kept
+in the run's own scratch directory and are not in the repository; this table is
+what the record keeps of them.</p>
 
 <h2>What the four forms look like on that one reading</h2>
 
@@ -125,6 +137,21 @@ setting is switched, because a switch with nothing to adopt would carry a
 behaviour the measurement does not support; the setting the plan asks for
 belongs to the change that adopts selection, and this record does not adopt it.</p>
 
+<p id="decision-reading-lifts-sn-quality-s17-open-gate"><strong>This record does
+not close the gate, and the section stays open.</strong> The second reading is
+the coordinating session's to make: at least 100 of the 250 items, read blind
+and adjudicated. Delivering it repeats no composition and no reading: write the
+reading over the packet as
+<code>decision-reading-lifts-sn-quality-s17-reading-b.json</code> beside the
+packet in the run's output directory, then run
+<code>python decision-reading-lifts-sn-quality-s17.py measure --out-dir
+&lt;that directory&gt;</code>. The measure stage reads both readings, reports
+their agreement and the adjudicated disagreements, recomputes the four forms
+and the paired differences, and records whether adoption follows. That reading
+closes the label gate only: the comparison against the seeded pick would still
+have to clear zero, so the section cannot close on the reading alone unless the
+recomputed interval moves.</p>
+
 <p>The negative control passes on this reading: the form that keeps the highest
 reader probability breaks 86 of 147 paths, 58.5%, against the current form's
 82 of 147, 55.8%. Keeping the worst candidate is therefore not better than the
@@ -132,12 +159,18 @@ current composition, which is what the control asks.</p>
 
 <table id="decision-reading-lifts-sn-quality-s17-spend"><caption>Spend by stage, against a ceiling of USD 15.</caption><thead><tr><th>stage</th><th>calls</th><th>spend (USD)</th></tr></thead><tbody><tr><td>composition (local seat)</td><td>1200</td><td>0.000</td></tr><tr><td>selection reader over 298 candidates</td><td>298</td><td>0.031</td></tr><tr><td>first blind reading, 250 items</td><td>250</td><td>0.923</td></tr><tr><td>draft second reading, 250 items attempted</td><td>250</td><td>0.902</td></tr><tr><td><strong>total</strong></td><td>1998</td><td><strong>1.857</strong></td></tr></tbody></table>
 
-<p>Production cost is not the same quantity as measurement cost. Composing a
-name is free on the local seat, so the current form costs nothing per accepted
-name; running selection adds one reader call per path, 0.031 USD over 147 paths,
-or 0.0004 USD per accepted name across the 78 paths selection leaves conforming.
-The two blind readings are the cost of measuring, not of naming, and are not
-carried by any form.</p>
+<p>Production cost is not the same quantity as measurement cost. Composition is
+free on the local seat, so a form that needs no reader call costs nothing per
+name it produces: the current form and a seeded pick both choose without
+reading, and the seeded pick is therefore as cheap as the current form. A form
+that keeps a candidate by its reader probability reads every candidate once,
+which is the 0.0274 USD the candidate pools carry over their 261 returned
+candidates; the table below charges that pass, once, to each form that needs it.
+The spend table above counts the same pass at 0.031 USD over 298 calls, because
+37 calls returned no candidate. The two blind readings are the cost of
+measuring, not of naming, and are carried by no form.</p>
+
+<table id="decision-reading-lifts-sn-quality-s17-spend-per-accepted"><caption>Reader spend per accepted name, by form, over the same 147 paths. An accepted name is one the first blind reading does not flag; composition costs nothing on the local seat.</caption><thead><tr><th>form</th><th>accepted names</th><th>reader spend (USD)</th><th>per accepted name (USD)</th></tr></thead><tbody><tr><td>current single composition</td><td>65</td><td>0.0000</td><td>0.000000</td></tr><tr><td>keep the lowest reader probability</td><td>78</td><td>0.0274</td><td>0.000351</td></tr><tr><td>seeded pick from the same candidates</td><td>72</td><td>0.0000</td><td>0.000000</td></tr><tr><td>keep the highest reader probability</td><td>61</td><td>0.0274</td><td>0.000449</td></tr></tbody></table>
 
 <h2>The gate does not change any test outcome</h2>
 
@@ -154,6 +187,11 @@ deselected, 44 warnings in 900.03s (0:15:00)</code>, and each ends
 <code>EXIT=0</code>.</p>
 
 <h2>Artefacts</h2>
+
+<p>These files carry, in order, what the section asks to be committed: the
+drawn paths and their dispositions, the four forms' chosen names with the
+reader's probability and cost for each candidate, the shuffled packet, the
+first reading, and the adoption decision. No other file carries them.</p>
 
 <ul>
 <li><code>decision-reading-lifts-sn-quality-s17-batch.json</code> — the pool
@@ -174,6 +212,17 @@ raw entries the composer put where the schema wants source ids.</li>
 with the descriptive block and the adoption decision.</li>
 <li><code>decision-reading-lifts-sn-quality-s17.py</code> — the harness that
 draws, composes, selects, builds the packet, reads and measures.</li>
+<li><code>check-composition-form-record.py</code>, in the figure directory
+beside the drawing script — recomputes every figure on this page from the
+records above, including each form's break count, Wilson interval and paired
+difference, the agreement table's kappa and the per-accepted-name spend, and
+exits non-zero when one disagrees. Run it from the repository root with
+<code>UV_PROJECT_ENVIRONMENT=&lt;main checkout&gt;/.venv PYTHONPATH=$PWD uv run
+--no-sync python
+docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/check-composition-form-record.py</code>.</li>
+<li><code>break-rate-by-composition-form.svg</code> and
+<code>break-rate-by-composition-form.py</code> — the figure and the script that
+draws it from the node record.</li>
 </ul>
 
 </article>
