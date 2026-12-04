@@ -48,7 +48,7 @@ different rules version is a different measurement and gets its own row rather
 than replacing this one.</p>
 
 <h2 id="decision-reading-lifts-sn-quality-s5-gates">Check and negative control</h2>
-<p>Both logs were captured at revision <code>05fb2a3f428f</code>.
+<p>Both logs were captured at revision <code>51738bafb32c</code>.
 The check validates that every row carries its required fields, that its date
 is ISO, that its counts are counts, and — the check this record exists for —
 that its rules version appears in the rules file's own history. That history is
@@ -69,7 +69,19 @@ absent from the history of iter_codex/llm/config/sn_composition_rules.yaml
 checked 6 rows against 9 rules versions: 1 failed</pre>
 
 <p>On the delivered ledger the check exits 0: <code>checked 5 rows against 9
-rules versions: 0 failed</code>. A later reading is appended with
+rules versions: 0 failed</code>.</p>
+
+<p>Both assertions are covered as a repository test,
+<code>tests/standard_names/test_catalog_quality_ledger.py</code>: it requires the
+committed ledger to pass, then plants a row at rules version <code>9.9</code> in
+a temporary copy and requires the check to exit non-zero naming
+<code>rules_version_in_history</code>, so the guard cannot be removed without a
+failing test. The rules version is read through
+<code>iter_codex.llm.prompt_loader.composition_rules_version()</code>, the loader
+the pipeline itself resolves the rules file with, so the ledger's notion of the
+current version cannot drift from the pipeline's.</p>
+
+<p>A later reading is appended with
 <code>append --record &lt;reading record&gt; --kind names|descriptions
 --date &lt;ISO date&gt; --reader &lt;seat&gt; --threshold &lt;value&gt;</code>,
 which derives the row from the record and refuses a reading already present, so
