@@ -1008,10 +1008,6 @@ async def stage_measure() -> None:
         "paired_difference": difference,
         "spelling": spelling,
         "unify_changes": len(unify_changes),
-        "repair": {
-            "accepted": len((read_json(WORK / "final.json") or {}).get("accepted", [])),
-            "kept": len((read_json(WORK / "final.json") or {}).get("rejected", [])),
-        },
         "spend_usd": round(costs, 6),
         "gates": gates,
         "completed": True,
