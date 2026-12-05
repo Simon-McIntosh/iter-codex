@@ -99,9 +99,17 @@ def retryable(text: str) -> bool:
     """A router overload or a dropped connection is worth retrying after a
     pause; a malformed response is not."""
     low = (text or "").lower()
-    return any(marker in low for marker in
-               ("529", "overloaded", "router generation", "timeout",
-                "timed out", "connection"))
+    return any(
+        marker in low
+        for marker in (
+            "529",
+            "overloaded",
+            "router generation",
+            "timeout",
+            "timed out",
+            "connection",
+        )
+    )
 
 
 # ---------------------------------------------------------------- readers
@@ -732,8 +740,6 @@ def blind_items() -> list[dict]:
         ("control", control_entries, adopted_names(control_entries)),
     ):
         for path, entry in sorted(entries.items()):
-            if arm == "default" and control_entries and path not in control_entries:
-                continue
             items.append(
                 {
                     "arm": arm,
@@ -801,6 +807,12 @@ async def stage_measure() -> None:
         if row.get("value") is not None:
             values[row["id"]][row["reader"]] = float(row["value"])
             costs += float(row.get("cost") or 0.0)
+    # A failed compose attempt reports no cost, so this counts the calls that
+    # answered; the provider does not bill a refused request.
+    for receipt in ("compose-default.jsonl", "compose-control.jsonl"):
+        costs += sum(
+            float(row.get("cost") or 0.0) for row in read_receipts(WORK / receipt)
+        )
     log(f"measure: {len(values)} ids read")
 
     adjudicated = read_json(WORK / "adjudicated.json", {})
