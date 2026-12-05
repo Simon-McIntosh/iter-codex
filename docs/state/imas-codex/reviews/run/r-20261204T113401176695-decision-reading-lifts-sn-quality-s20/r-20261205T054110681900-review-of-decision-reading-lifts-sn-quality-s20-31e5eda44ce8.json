@@ -1,0 +1,59 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-05T05:42:55Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py",
+      "id": "ff011113d11",
+      "line": 71,
+      "severity": "non-blocking",
+      "text": "assert_marks_readable iterates axis.lines and axis.texts only, so a value-carrying mark drawn as a patch (axis.bar) or collection (axis.scatter) is not measured even though the docstring says it reads the finished figure; today every row is drawn with axis.plot, so the guard covers what is emitted, but the next bar or scatter added to the panel would be unguarded."
+    }
+  ],
+  "justifications": {
+    "durability": "The owner guard is covered at tests/plotting/test_figure_scripts.py:122-126, but no automated gate builds this evidence figure, so re-adding zero to decoration at catalog-repair-figure.py:243 would pass every test.",
+    "evidence": "decision-reading-lifts-sn-quality-s20-tests-base.log:1184-1185 records 9289 passed / EXIT=0, and in scratch I reproduced both refusals ('direct label overlaps data: -5.7 / _child20' and 'marks below the 3.0:1 floor on white: #6aa6c6 2.66:1') and rebuilt the SVG byte-identically (sha256 c36ef12b).",
+    "fit": "catalog-repair-figure.py:19-20 imports to_hex/to_rgba/Line2D from matplotlib and the helpers are named by mechanism (_mark_colours, assert_marks_readable) with no plan or ticket identifier.",
+    "goal_fidelity": "catalog-repair-figure.py:240-243 passes decoration=(separator,) so save_figure's own guard at iter_codex/plotting/style.py:144-155 now checks the zero line, and :239 calls the rewritten assert_marks_readable.",
+    "reuse": "The label guard is now iter_codex/plotting/style.py:144-155, reached by leaving zero out of decoration at catalog-repair-figure.py:243, and no WCAG contrast owner exists (searched contrast, luminance, wcag), so assert_marks_readable forks nothing.",
+    "scope_discipline": "git diff f4bdef6a..31e5eda44 touches only catalog-repair-figure.py, which is inside the declared write paths."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the delta this node gained since its last review answers the reuse finding against section 20's figure: docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py:222-243 now leaves the zero line out of save_figure's decoration tuple and measures every drawn line and label, and the figure it writes is unchanged.\nVERDICT done_when: the node's done_when gate is tests/standard_names adding no failure; the reviewed run's committed log decision-reading-lifts-sn-quality-s20-tests-base.log:1 names revision c0b65677d and :1184-1185 records 9289 passed, 11 skipped, 578 deselected, EXIT=0; the delta writes no source, so the base arm is the gate and it adds no failure.\nVERDICT write_paths: the declared paths are the s20 fragment page, the s20 figures directory and catalog-repair-figure.py; git diff f4bdef6a..31e5eda44 --stat shows exactly catalog-repair-figure.py (+46 -37) and nothing else.\nVERDICT manifest: the reviewed manifest reads status: complete, cites 31e5eda44 in its \"Repair round (review of f4bdef6a3)\" block, and records the reuse story and a five-row negative-control table.\nVERDICT diff: read commit by commit against f4bdef6a; 31e5eda44 is the only delta commit, removes assert_labels_clear_of_zero, stops listing the zero line in decoration, and rewrites assert_marks_readable at catalog-repair-figure.py:51-87 to read figure.axes instead of the palette constants.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: catalog-repair-figure.py:240-243 passes decoration=(separator,) so save_figure's own guard at iter_codex/plotting/style.py:144-155 now checks the zero line, and :239 calls the rewritten assert_marks_readable.\nSCORE evidence: 18\nJUSTIFICATION evidence: decision-reading-lifts-sn-quality-s20-tests-base.log:1184-1185 records 9289 passed / EXIT=0, and in scratch I reproduced both refusals (\"direct label overlaps data: -5.7 / _child20\" and \"marks below the 3.0:1 floor on white: #6aa6c6 2.66:1\") and rebuilt the SVG byte-identically (sha256 c36ef12b).\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff f4bdef6a..31e5eda44 touches only catalog-repair-figure.py, which is inside the declared write paths.\nSCORE durability: 16\nJUSTIFICATION durability: the owner guard is covered at tests/plotting/test_figure_scripts.py:122-126, but no automated gate builds this evidence figure, so re-adding zero to decoration at catalog-repair-figure.py:243 would pass every test.\nSCORE fit: 18\nJUSTIFICATION fit: catalog-repair-figure.py:19-20 imports to_hex/to_rgba/Line2D from matplotlib and the helpers are named by mechanism (_mark_colours, assert_marks_readable) with no plan or ticket identifier.\nSCORE reuse: 20\nJUSTIFICATION reuse: the label guard is now iter_codex/plotting/style.py:144-155, reached by leaving zero out of decoration at catalog-repair-figure.py:243, and no WCAG contrast owner exists (searched contrast, luminance, wcag), so assert_marks_readable forks nothing.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py:71 non-blocking: assert_marks_readable iterates axis.lines and axis.texts only, so a value-carrying mark drawn as a patch (axis.bar) or collection (axis.scatter) is not measured even though the docstring says it reads the finished figure; today every row is drawn with axis.plot, so the guard covers what is emitted, but the next bar or scatter added to the panel would be unguarded.",
+  "review_run_id": "r-20261205T054110681900-review-of-decision-reading-lifts-sn-quality-s20-31e5eda44ce8",
+  "reviewed_base": "f4bdef6a337dc0a0439aed2d2787b16759788214",
+  "reviewed_base_sha": "f4bdef6a337dc0a0439aed2d2787b16759788214",
+  "reviewed_head": "31e5eda44ce80bd4e1b00b4f0fda9de421d3f59e",
+  "reviewed_head_sha": "31e5eda44ce80bd4e1b00b4f0fda9de421d3f59e",
+  "reviewed_run_id": "r-20261204T113401176695-decision-reading-lifts-sn-quality-s20",
+  "rubric_self_check": {
+    "durability": "answered",
+    "evidence": "answered",
+    "fit": "answered",
+    "goal_fidelity": "answered",
+    "reuse": "answered",
+    "scope_discipline": "answered"
+  },
+  "scores": {
+    "durability": 16,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T06:06:57.597797+00:00",
+  "total": 111,
+  "verdicts": {
+    "diff": "Read commit by commit against f4bdef6a; 31e5eda44 is the only delta commit, removes assert_labels_clear_of_zero, stops listing the zero line in decoration, and rewrites assert_marks_readable at catalog-repair-figure.py:51-87 to read figure.axes instead of the palette constants.",
+    "done_when": "The node's done_when gate is tests/standard_names adding no failure; the reviewed run's committed log decision-reading-lifts-sn-quality-s20-tests-base.log:1 names revision c0b65677d and :1184-1185 records 9289 passed, 11 skipped, 578 deselected, EXIT=0; the delta writes no source, so the base arm is the gate and it adds no failure.",
+    "goal": "The delta this node gained since its last review answers the reuse finding against section 20's figure: catalog-repair-figure.py:222-243 now leaves the zero line out of save_figure's decoration tuple and measures every drawn line and label, and the figure it writes is unchanged.",
+    "manifest": "The reviewed manifest reads status: complete, cites 31e5eda44 in its 'Repair round (review of f4bdef6a3)' block, and records the reuse story and a five-row negative-control table.",
+    "write_paths": "The declared paths are the s20 fragment page, the s20 figures directory and catalog-repair-figure.py; git diff f4bdef6a..31e5eda44 --stat shows exactly catalog-repair-figure.py (+46 -37) and nothing else."
+  }
+}
