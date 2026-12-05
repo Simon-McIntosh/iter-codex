@@ -1,0 +1,49 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T07:34:36.474Z",
+  "dispatched_at": "2026-12-05T07:24:03Z",
+  "figures_reviewed": [
+    "docs/figures/discovery-to-mapping/flux-loop.svg",
+    "docs/figures/discovery-to-mapping/mapping-lifecycle.svg",
+    "docs/figures/discovery-to-mapping/pipeline.svg"
+  ],
+  "findings": [
+    {
+      "file": "scripts/figures_discovery_to_mapping.py",
+      "line": 497,
+      "severity": "non-blocking",
+      "summary": "In the flux-loop JSON figure, a wrapped line continues at column zero, so a wrapped string tail such as 'MDAC', 'magFlxLp6', t1, t2), begins at the same left edge as the opening brace and reads like a new top-level element of the hand-off row; a reader must re-read both panels to see it belongs to the preceding source_id/id split. An indented or continuation-marked wrap would remove the ambiguity."
+    },
+    {
+      "file": "scripts/figures_discovery_to_mapping.py",
+      "line": 511,
+      "severity": "non-blocking",
+      "summary": "The JSON figure header draws the source kind (LIVE EXPORT) and a long source path but never the example title, so the standalone flux-loop PNG published in the slide-ready PNG set shows nothing naming it as the flux loop example; on a slide only the document caption supplies that identity."
+    },
+    {
+      "file": "scripts/figures_discovery_to_mapping.py",
+      "line": 439,
+      "severity": "non-blocking",
+      "summary": "In the lifecycle figure, 'map run' floats above the 'generated' state with no edge attached, while 'map validate' and 'map activate' each label an arrow; a reader can take 'map run' for a section heading rather than the command that produces the generated state."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261205T072330249473-review-of-generated-map-handoff-s5-5bfb31e1c6c8-figure",
+  "reviewed_base_sha": "d3091b9ed70474ca9da9301a2b8ca48f17967f22",
+  "reviewed_head_sha": "5bfb31e1c6c8c21fe412b9c9c3365aba5f96e6ad",
+  "reviewed_run_id": "r-20261205T015202728086-generated-map-handoff-s5",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Passes for all three. Body ink is near-black (#242424, about 14:1 on white), reference grey #666666 (about 5.7:1), and the JSON blue clears 4.5:1 (about 5.2:1); this covers the 12 pt source path and 15-20 pt footer notes as well as all stage and label text.",
+    "data_ink": "Passes for all three. The content is glyph, arrow and line ink on white: JSON glyphs and one dotted refusal branch in the lifecycle figure, and eight arrows plus stage text in the pipeline figure. No fill, panel or bar competes with the data.",
+    "decoration": "Passes for all three. No gradient, background fill, frame box, shadow, band or gridline is visible; the lifecycle and pipeline nodes are bare text joined by 1.2 pt arrows, and the JSON figure is syntax-coloured glyphs on white.",
+    "label_collision": "Passes for all three. No label is clipped and none overlaps another or the data: measured ink sits 74/105/119 px inside the right canvas edge and 25/39/53 px inside the bottom edge of the flux-loop, lifecycle and pipeline canvases; the flux-loop columns are separated by an about 87 px gutter, and its footer note clears the last JSON line by about 30 px.",
+    "legibility": "Readable at a glance, with two non-blocking caveats on the flux-loop PNG. Flux loop (flux-loop.svg): two columns of 14 pt monospace JSON with a clear gutter; the continuation of a wrapped line starts at column zero, so a wrapped string tail reads like a separate JSON element (finding 1), and the standalone PNG carries no example title (finding 2). Mapping lifecycle (mapping-lifecycle.svg): 24 pt state names with 20 pt command and detail labels read at a glance. Pipeline (pipeline.svg): 22 pt stage names and 20 pt counts read at a glance.",
+    "table_form": "Passes for all three. None depicts tabular data: the lifecycle is a three-state diagram with one refusal branch, the pipeline is a flow diagram whose counts annotate stages, and the two-panel JSON figure shows a code excerpt whose nesting and syntax a table would lose (the document also offers the same excerpt as selectable text)."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T07:34:53.895594+00:00",
+  "total": null
+}
