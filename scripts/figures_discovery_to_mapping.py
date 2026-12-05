@@ -564,7 +564,9 @@ def select_examples(reader: Reader, document: dict[str, Any]) -> list[dict[str, 
                 if row.get("target_path") == target
             ]
             if not candidates:
-                raise ValueError(f"Neither hand-off document has a {title} row")
+                # Neither source carries this system; it is optional, and a
+                # missing optional example must not stop the required two.
+                continue
             origin = {
                 "source_path": shown_path(FIXTURE),
                 "source_kind": "CONTRACT FIXTURE",

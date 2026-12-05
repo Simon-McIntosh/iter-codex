@@ -18,7 +18,7 @@
 <header><p class="eyebrow">JT-60SA · imas-codex chapter</p>
 <h1>Discovery to mapping</h1>
 <p class="lead">Discovery turns facility files, documentation and signal inventories into graph-backed mapping proposals. A generated mapping is a draft: imas-ambix still has to resolve machine indices, validate the rules against data and write the tokamap directory and IDS.</p></header>
-<section id="snapshot"><h2>What this snapshot establishes</h2><p>Graph reads ran from <strong>2026-12-05T07:00:51.709509+00:00</strong> to <strong>2026-12-05T07:00:56.498577+00:00</strong>. They found <strong>15,111 signals</strong>, <strong>6,865 sources</strong>, <strong>6,338 sources with a candidate route</strong>, <strong>7 mapping records</strong> and <strong>159 field bindings</strong> for JT-60SA. These are sequential live reads, not an atomic snapshot; concurrent discovery can change the totals.</p>
+<section id="snapshot"><h2>What this snapshot establishes</h2><p>Graph reads ran from <strong>2026-12-05T07:04:27.139419+00:00</strong> to <strong>2026-12-05T07:04:31.826070+00:00</strong>. They found <strong>15,111 signals</strong>, <strong>6,865 sources</strong>, <strong>6,338 sources with a candidate route</strong>, <strong>7 mapping records</strong> and <strong>159 field bindings</strong> for JT-60SA. These are sequential live reads, not an atomic snapshot; concurrent discovery can change the totals.</p>
 <p><strong>Example provenance: LIVE EXPORT.</strong> The JSON renders use <code>/work/projects/imas_gpu/jt60sa/handoff/jt-60sa-mapping-handoff.json</code>, SHA-256 <code>2d6a95486c8777aacd380f04950ef34c73ff23bff0c9a31baeccc3f27946949b</code>. Its export timestamp is <code>2026-10-09T11:21:44Z</code>; it is separate from the graph observation time. Fixture values are illustrative contract data, including confidence and units, and are not measurements of live mapping quality.</p>
 <p>The hand-off document carries <code>magnetics</code>. Its rows supply Pickup probe, Flux loop. The document has no PF coil current row, so that example is drawn from the contract fixture and labelled as such on the figure. Missing graph records are labelled explicitly; no record, transform, convention or machine index is invented.</p></section>
 <section id="discovery"><h2>From facility context to candidate targets</h2><p>The discovery sequence starts with paths. Code discovery reads those paths to recover source files and data-access logic; document discovery reads the same path inventory. Wiki discovery is an independent source of descriptions and operating context. Signal scanning inventories the facility data systems and creates signal identities. Enrichment adds physical meaning using code and wiki context, and access checks establish whether the signal can be read.</p><p>The diagram separates required stage inputs from context. Counts are inventories at the observation time, not an attrition funnel: files, sources, signals and bindings are different entities. Signal status counts are current states, not cumulative counts of completed transitions. In particular, checked means access was attempted; CHECKED_WITH.success holds the outcome, so checked is not a success count. Documents are part of the evidence inventory; the sequence explicitly lists code and wiki as enrichment context.</p>
@@ -158,9 +158,9 @@
 }</pre></details>
 <p>JSON syntax uses Pygments <code>friendly</code> on white. The style is not yet matched to imas-ambix. Node projections show selected schema-declared fields; the edge projection shows the persisted transform, units, convention, confidence and evidence fields. Null records mean the exact source or edge was not found, not that another source with a similar name is equivalent. The same excerpt appears as selectable text above.</p></section>
 <section id="method"><h2>Reproduce and inspect the evidence</h2><p>Run the single script below. It prefers the live hand-off when present and otherwise uses the contract fixture in the main checkout. It regenerates all four SVGs, all four slide PNGs, the evidence receipt and this report. It never accesses the facility over SSH or writes the graph.</p><pre>UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH="$PWD" uv run --no-sync python scripts/figures_discovery_to_mapping.py</pre>
-<p>Repository base revision <code>d3091b9ed70474ca9da9301a2b8ca48f17967f22</code>; script SHA-256 <code>20e58cc48f523513f144c44a98be92c6c5bc0d48c03dee399d0cb352985f34e3</code>. Schema property checks are recorded with schema hashes in <a href="/imas-codex/figures/discovery-to-mapping/evidence.json">the machine-readable evidence receipt</a>. Each query uses a nine-second server timeout and is rejected if measured wall time reaches ten seconds. Online range indexes are checked first; facility and identity hints enforce indexed starts. The known JT-60SA Facility and nonzero signals/sources act as positive controls. A zero inventory triggers an identity-index witness lookup for that label, and the schema check prevents a misspelled facility or status property from masquerading as an empty result.</p>
+<p>Repository base revision <code>fe4b8fb85cec189615b4cff835db2f2b28b1e1d7</code>; script SHA-256 <code>fc61fd2adab3b4806257b0bb15854db4d752793251a795afa5623e9378df3692</code>. Schema property checks are recorded with schema hashes in <a href="/imas-codex/figures/discovery-to-mapping/evidence.json">the machine-readable evidence receipt</a>. Each query uses a nine-second server timeout and is rejected if measured wall time reaches ten seconds. Online range indexes are checked first; facility and identity hints enforce indexed starts. The known JT-60SA Facility and nonzero signals/sources act as positive controls. A zero inventory triggers an identity-index witness lookup for that label, and the schema check prevents a misspelled facility or status property from masquerading as an empty result.</p>
 <p>Every query, parameters, result and elapsed time is printed by the script and preserved below. A zero with no identity witness means that label has no indexed identity to inspect; it is explicitly weaker evidence than a populated positive control.</p>
-<details><summary>index_inventory · 0.0117 s</summary><pre>SHOW INDEXES YIELD labelsOrTypes, properties, state, type WHERE any(label IN labelsOrTypes WHERE
+<details><summary>index_inventory · 0.0082 s</summary><pre>SHOW INDEXES YIELD labelsOrTypes, properties, state, type WHERE any(label IN labelsOrTypes WHERE
 label IN $labels) AND type IN [&#x27;RANGE&#x27;, &#x27;TEXT&#x27;] RETURN labelsOrTypes, properties, state, type LIMIT
 100
 PARAMS {
@@ -726,7 +726,7 @@ RESULT [
     &quot;type&quot;: &quot;RANGE&quot;
   }
 ]</pre></details>
-<details><summary>facility_control · 0.0011 s</summary><pre>MATCH (f:Facility {id: $facility}) USING INDEX f:Facility(id) RETURN f.id AS id LIMIT 1
+<details><summary>facility_control · 0.0007 s</summary><pre>MATCH (f:Facility {id: $facility}) USING INDEX f:Facility(id) RETURN f.id AS id LIMIT 1
 PARAMS {
   &quot;facility&quot;: &quot;jt-60sa&quot;
 }
@@ -735,7 +735,7 @@ RESULT [
     &quot;id&quot;: &quot;jt-60sa&quot;
   }
 ]</pre></details>
-<details><summary>FacilityPath · 0.0341 s</summary><pre>MATCH (n:FacilityPath {facility_id: $facility}) USING INDEX n:FacilityPath(facility_id) RETURN
+<details><summary>FacilityPath · 0.0331 s</summary><pre>MATCH (n:FacilityPath {facility_id: $facility}) USING INDEX n:FacilityPath(facility_id) RETURN
 count(n) AS total, count(n.facility_id) AS with_facility_id, count(n.status) AS with_status
 PARAMS {
   &quot;facility&quot;: &quot;jt-60sa&quot;
@@ -747,7 +747,7 @@ RESULT [
     &quot;with_status&quot;: 9916
   }
 ]</pre></details>
-<details><summary>CodeFile · 0.1291 s</summary><pre>MATCH (n:CodeFile {facility_id: $facility}) USING INDEX n:CodeFile(facility_id) RETURN count(n) AS
+<details><summary>CodeFile · 0.1281 s</summary><pre>MATCH (n:CodeFile {facility_id: $facility}) USING INDEX n:CodeFile(facility_id) RETURN count(n) AS
 total, count(n.facility_id) AS with_facility_id, count(n.status) AS with_status
 PARAMS {
   &quot;facility&quot;: &quot;jt-60sa&quot;
@@ -759,7 +759,7 @@ RESULT [
     &quot;with_status&quot;: 68268
   }
 ]</pre></details>
-<details><summary>Document · 0.0029 s</summary><pre>MATCH (n:Document {facility_id: $facility}) USING INDEX n:Document(facility_id) RETURN count(n) AS
+<details><summary>Document · 0.0036 s</summary><pre>MATCH (n:Document {facility_id: $facility}) USING INDEX n:Document(facility_id) RETURN count(n) AS
 total, count(n.facility_id) AS with_facility_id, count(n.status) AS with_status
 PARAMS {
   &quot;facility&quot;: &quot;jt-60sa&quot;
@@ -771,7 +771,7 @@ RESULT [
     &quot;with_status&quot;: 1057
   }
 ]</pre></details>
-<details><summary>WikiPage · 0.0125 s</summary><pre>MATCH (n:WikiPage {facility_id: $facility}) USING INDEX n:WikiPage(facility_id) RETURN count(n) AS
+<details><summary>WikiPage · 0.0127 s</summary><pre>MATCH (n:WikiPage {facility_id: $facility}) USING INDEX n:WikiPage(facility_id) RETURN count(n) AS
 total, count(n.facility_id) AS with_facility_id, count(n.status) AS with_status
 PARAMS {
   &quot;facility&quot;: &quot;jt-60sa&quot;
@@ -783,7 +783,7 @@ RESULT [
     &quot;with_status&quot;: 4484
   }
 ]</pre></details>
-<details><summary>FacilitySignal · 0.0246 s</summary><pre>MATCH (n:FacilitySignal {facility_id: $facility}) USING INDEX n:FacilitySignal(facility_id) RETURN
+<details><summary>FacilitySignal · 0.0250 s</summary><pre>MATCH (n:FacilitySignal {facility_id: $facility}) USING INDEX n:FacilitySignal(facility_id) RETURN
 count(n) AS total, count(n.facility_id) AS with_facility_id, count(n.status) AS with_status
 PARAMS {
   &quot;facility&quot;: &quot;jt-60sa&quot;
@@ -795,7 +795,7 @@ RESULT [
     &quot;with_status&quot;: 15111
   }
 ]</pre></details>
-<details><summary>SignalSource · 0.0090 s</summary><pre>MATCH (n:SignalSource {facility_id: $facility}) USING INDEX n:SignalSource(facility_id) RETURN
+<details><summary>SignalSource · 0.0091 s</summary><pre>MATCH (n:SignalSource {facility_id: $facility}) USING INDEX n:SignalSource(facility_id) RETURN
 count(n) AS total, count(n.facility_id) AS with_facility_id, count(n.status) AS with_status
 PARAMS {
   &quot;facility&quot;: &quot;jt-60sa&quot;
@@ -807,7 +807,7 @@ RESULT [
     &quot;with_status&quot;: 6865
   }
 ]</pre></details>
-<details><summary>IMASMapping · 0.0005 s</summary><pre>MATCH (n:IMASMapping {facility_id: $facility}) USING INDEX n:IMASMapping(facility_id) RETURN
+<details><summary>IMASMapping · 0.0007 s</summary><pre>MATCH (n:IMASMapping {facility_id: $facility}) USING INDEX n:IMASMapping(facility_id) RETURN
 count(n) AS total, count(n.facility_id) AS with_facility_id, count(n.status) AS with_status
 PARAMS {
   &quot;facility&quot;: &quot;jt-60sa&quot;
@@ -819,7 +819,7 @@ RESULT [
     &quot;with_status&quot;: 7
   }
 ]</pre></details>
-<details><summary>signal_statuses · 0.0236 s</summary><pre>MATCH (n:FacilitySignal {facility_id: $facility}) USING INDEX n:FacilitySignal(facility_id) RETURN
+<details><summary>signal_statuses · 0.0230 s</summary><pre>MATCH (n:FacilitySignal {facility_id: $facility}) USING INDEX n:FacilitySignal(facility_id) RETURN
 n.status AS status, count(n) AS count ORDER BY status LIMIT 30
 PARAMS {
   &quot;facility&quot;: &quot;jt-60sa&quot;
@@ -838,7 +838,7 @@ RESULT [
     &quot;count&quot;: 212
   }
 ]</pre></details>
-<details><summary>candidate_routes · 0.0071 s</summary><pre>MATCH (n:SignalSource {facility_id: $facility}) USING INDEX n:SignalSource(facility_id) RETURN
+<details><summary>candidate_routes · 0.0067 s</summary><pre>MATCH (n:SignalSource {facility_id: $facility}) USING INDEX n:SignalSource(facility_id) RETURN
 n.candidate_route AS route, count(n) AS count ORDER BY route LIMIT 20
 PARAMS {
   &quot;facility&quot;: &quot;jt-60sa&quot;
@@ -853,7 +853,7 @@ RESULT [
     &quot;count&quot;: 527
   }
 ]</pre></details>
-<details><summary>bindings · 0.0117 s</summary><pre>MATCH (s:SignalSource {facility_id: $facility}) USING INDEX s:SignalSource(facility_id) MATCH
+<details><summary>bindings · 0.0118 s</summary><pre>MATCH (s:SignalSource {facility_id: $facility}) USING INDEX s:SignalSource(facility_id) MATCH
 (s)-[r:MAPS_TO_IMAS]-&gt;(n:IMASNode) RETURN count(r) AS count
 PARAMS {
   &quot;facility&quot;: &quot;jt-60sa&quot;
@@ -921,7 +921,7 @@ RESULT [
     }
   }
 ]</pre></details>
-<details><summary>pickup-probe_edge · 0.0012 s</summary><pre>MATCH (s:SignalSource {id: $source, facility_id: $facility}) USING INDEX s:SignalSource(id) MATCH
+<details><summary>pickup-probe_edge · 0.0007 s</summary><pre>MATCH (s:SignalSource {id: $source, facility_id: $facility}) USING INDEX s:SignalSource(id) MATCH
 (s)-[r:MAPS_TO_IMAS]-&gt;(n:IMASNode {id: $target}) RETURN r {.source_property, .transform_expression,
 .source_units, .target_units, .cocos_label, .confidence, .evidence, .mapping_type, .error_type,
 .derived_from} AS record LIMIT 2
@@ -946,7 +946,7 @@ RESULT [
     }
   }
 ]</pre></details>
-<details><summary>pickup-probe_target · 0.0010 s</summary><pre>MATCH (n:IMASNode {id: $target}) USING INDEX n:IMASNode(id) RETURN n {.id, .data_type, .unit,
+<details><summary>pickup-probe_target · 0.0009 s</summary><pre>MATCH (n:IMASNode {id: $target}) USING INDEX n:IMASNode(id) RETURN n {.id, .data_type, .unit,
 .cocos_transformation_type} AS record LIMIT 1
 PARAMS {
   &quot;target&quot;: &quot;magnetics/b_field_pol_probe/field/data&quot;
@@ -961,14 +961,14 @@ RESULT [
     }
   }
 ]</pre></details>
-<details><summary>pf-coil-current_source · 0.0025 s</summary><pre>MATCH (s:SignalSource {id: $source, facility_id: $facility}) USING INDEX s:SignalSource(id) RETURN s
+<details><summary>pf-coil-current_source · 0.0005 s</summary><pre>MATCH (s:SignalSource {id: $source, facility_id: $facility}) USING INDEX s:SignalSource(id) RETURN s
 {.id, .group_key, .status, .description} AS record LIMIT 1
 PARAMS {
   &quot;source&quot;: &quot;jt-60sa:pf_active:coil_current&quot;,
   &quot;facility&quot;: &quot;jt-60sa&quot;
 }
 RESULT []</pre></details>
-<details><summary>pf-coil-current_edge · 0.0030 s</summary><pre>MATCH (s:SignalSource {id: $source, facility_id: $facility}) USING INDEX s:SignalSource(id) MATCH
+<details><summary>pf-coil-current_edge · 0.0005 s</summary><pre>MATCH (s:SignalSource {id: $source, facility_id: $facility}) USING INDEX s:SignalSource(id) MATCH
 (s)-[r:MAPS_TO_IMAS]-&gt;(n:IMASNode {id: $target}) RETURN r {.source_property, .transform_expression,
 .source_units, .target_units, .cocos_label, .confidence, .evidence, .mapping_type, .error_type,
 .derived_from} AS record LIMIT 2
@@ -978,7 +978,7 @@ PARAMS {
   &quot;facility&quot;: &quot;jt-60sa&quot;
 }
 RESULT []</pre></details>
-<details><summary>pf-coil-current_target · 0.0021 s</summary><pre>MATCH (n:IMASNode {id: $target}) USING INDEX n:IMASNode(id) RETURN n {.id, .data_type, .unit,
+<details><summary>pf-coil-current_target · 0.0005 s</summary><pre>MATCH (n:IMASNode {id: $target}) USING INDEX n:IMASNode(id) RETURN n {.id, .data_type, .unit,
 .cocos_transformation_type} AS record LIMIT 1
 PARAMS {
   &quot;target&quot;: &quot;pf_active/coil/current/data&quot;
@@ -1009,7 +1009,7 @@ RESULT [
     }
   }
 ]</pre></details>
-<details><summary>flux-loop_edge · 0.0006 s</summary><pre>MATCH (s:SignalSource {id: $source, facility_id: $facility}) USING INDEX s:SignalSource(id) MATCH
+<details><summary>flux-loop_edge · 0.0005 s</summary><pre>MATCH (s:SignalSource {id: $source, facility_id: $facility}) USING INDEX s:SignalSource(id) MATCH
 (s)-[r:MAPS_TO_IMAS]-&gt;(n:IMASNode {id: $target}) RETURN r {.source_property, .transform_expression,
 .source_units, .target_units, .cocos_label, .confidence, .evidence, .mapping_type, .error_type,
 .derived_from} AS record LIMIT 2
