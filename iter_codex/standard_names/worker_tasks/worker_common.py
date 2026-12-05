@@ -768,6 +768,9 @@ def _sanitize_compose_result_sources(
     only the sources in the graph-claimed batch may be attached, skipped,
     marked with a vocabulary gap, or persisted through a candidate.
     """
+    from iter_codex.standard_names.models import reconcile_compose_sources
+
+    reconcile_compose_sources(result, set(allowed_source_ids))
     rejected: set[str] = set()
     kept_candidates = []
     for candidate in result.candidates:
