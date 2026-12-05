@@ -44,6 +44,13 @@ def observe(output: Path, inventory: Path) -> None:
                 OPTIONAL MATCH (source)-[:FROM_DD_PATH]->(dd:IMASNode)
                 RETURN collect(DISTINCT {path:source.id, description:coalesce(dd.documentation,source.description)}) AS bindings
             }
+            CALL (sn) {
+                OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(event:StandardNameChange)
+                WHERE event.operation IN ['pool_admission','pool_exhausted']
+                RETURN collect({id:event.id, operation:event.operation, pool:event.origin,
+                                fingerprint:event.from_name, scope:event.run_id,
+                                reason:event.reason}) AS admission_events
+            }
             RETURN sn.id AS id, sn.name_stage AS name_stage, sn.docs_stage AS docs_stage,
                    sn.description AS description, sn.documentation AS documentation,
                    coalesce(unit.id,sn.unit) AS unit, sn.physics_domain AS physics_domain,
@@ -56,6 +63,7 @@ def observe(output: Path, inventory: Path) -> None:
                    sn.docs_chain_length AS docs_chain_length,
                    sn.refine_attempts AS refine_attempts, docs_reviews, name_reviews,
                    [binding IN bindings WHERE binding.path IS NOT NULL] AS bindings,
+                   [event IN admission_events WHERE event.id IS NOT NULL] AS admission_events,
                    [(next:StandardName)-[:REFINED_FROM]->(sn) | next.id] AS successors
             ORDER BY id
             """,
@@ -286,7 +294,9 @@ def _scope_state(graph: GraphClient, run_id: str | None, target: str) -> list[di
     )
 
 
-def settle_one(output: Path, plans: Path, name: str, cost_limit: float) -> None:
+def settle_one(
+    output: Path, plans: Path, name: str, cost_limit: float, rotation_cap: int = 1
+) -> None:
     """Resume one sanctioned operation, retaining actual attempt receipts."""
     import fcntl
     import math
@@ -300,9 +310,12 @@ def settle_one(output: Path, plans: Path, name: str, cost_limit: float) -> None:
         rescore_name,
         run_inline_review,
     )
+    from iter_codex.standard_names.pool_limits import admission_limit
 
     if not math.isfinite(cost_limit) or not 0 < cost_limit <= 1:
         raise ValueError("One settlement needs a finite grant of at most USD 1")
+    if admission_limit(rotation_cap) != rotation_cap:
+        raise ValueError("Recovery rotation cap exceeds the existing pool bound")
     item = next(
         row for row in json.loads(plans.read_text())["rows"] if row["id"] == name
     )
@@ -332,7 +345,10 @@ def settle_one(output: Path, plans: Path, name: str, cost_limit: float) -> None:
                     run_id=run_id,
                 )
                 outcome = run_inline_review(
-                    operation, cost_limit=cost_limit, rotation_cap=1, gc=graph
+                    operation,
+                    cost_limit=cost_limit,
+                    rotation_cap=rotation_cap,
+                    gc=graph,
                 )
             elif item["path"] == "docs_hint":
                 current = next(row for row in before_state if row["id"] == name)
@@ -371,10 +387,15 @@ def settle_one(output: Path, plans: Path, name: str, cost_limit: float) -> None:
                         "Documentation-only scope unexpectedly includes source composition"
                     )
                 outcome = run_inline_review(
-                    operation, cost_limit=cost_limit, rotation_cap=1, gc=graph
+                    operation,
+                    cost_limit=cost_limit,
+                    rotation_cap=rotation_cap,
+                    gc=graph,
                 )
             elif item["path"] == "rescore":
-                recovered = rescore_name(name, cost_limit=cost_limit, rotation_cap=1)
+                recovered = rescore_name(
+                    name, cost_limit=cost_limit, rotation_cap=rotation_cap
+                )
                 run_id = recovered.get("run_id")
                 if not recovered.get("ok"):
                     raise ValueError(recovered.get("reason") or "Rescore refused")
@@ -405,6 +426,7 @@ def settle_one(output: Path, plans: Path, name: str, cost_limit: float) -> None:
         "path": item["path"],
         "run_id": run_id,
         "cost_limit": cost_limit,
+        "rotation_cap": rotation_cap,
         "before": before_state,
         "after": after_state,
         "error": error,
@@ -557,9 +579,12 @@ if __name__ == "__main__":
     parser.add_argument("--plans", type=Path)
     parser.add_argument("--settle-one")
     parser.add_argument("--cost-limit", type=float, default=1.0)
+    parser.add_argument("--rotation-cap", type=int, default=1)
     args = parser.parse_args()
     if args.plans and args.settle_one:
-        settle_one(args.output, args.plans, args.settle_one, args.cost_limit)
+        settle_one(
+            args.output, args.plans, args.settle_one, args.cost_limit, args.rotation_cap
+        )
     elif args.inventory and args.observation:
         plan_cohort(args.output, args.inventory, args.observation)
     elif args.inventory:
