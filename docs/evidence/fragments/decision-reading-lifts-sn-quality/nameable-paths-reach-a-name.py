@@ -22,6 +22,8 @@ Stages, so the composer run is resumable:
 draw      pool, DD membership, seeded permutation, qualification, batches
 compose   one pass over every batch, appended to a receipt log
 replay    the recorded composer refusals and unit drops, through the composer
+repair    every refusal the draw and replay produced, composed again after the
+          two stages were corrected
 blind     the refusal packet, shuffled, read by the decision reader
 measure   shares, Wilson intervals, ruling table, negative control
 """
@@ -84,7 +86,9 @@ def sha(value: Any) -> str:
 def write(path: Path, payload: Any) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(payload, indent=1, ensure_ascii=False, default=str) + "\n")
+    tmp.write_text(
+        json.dumps(payload, indent=1, ensure_ascii=False, default=str) + "\n"
+    )
     tmp.replace(path)
 
 
@@ -171,7 +175,9 @@ def read_before() -> set[str]:
     return seen
 
 
-def trace_drops(paths: list[str]) -> tuple[dict[str, dict], dict[str, dict], list[dict]]:
+def trace_drops(
+    paths: list[str],
+) -> tuple[dict[str, dict], dict[str, dict], list[dict]]:
     """Extract ``paths`` with row-level drop attribution attached."""
     from iter_codex.standard_names.sources import dd
 
@@ -294,9 +300,7 @@ def negative_control(
         "WHERE x.source_id IS NOT NULL "
         "RETURN x.source_id AS path, s.id AS name"
     )
-    candidates = sorted(
-        {str(row["path"]) for row in rows if row.get("path") in dd}
-    )
+    candidates = sorted({str(row["path"]) for row in rows if row.get("path") in dd})
     if not candidates:
         return None
     random.Random(DRAW_SEED).shuffle(candidates)
@@ -358,9 +362,7 @@ def stage_draw(out_dir: Path) -> None:
     }
     record["drops"] = drops
     record["raw_rows"] = len(rows)
-    item_paths = {
-        str(item.get("path")) for batch in batches for item in batch["items"]
-    }
+    item_paths = {str(item.get("path")) for batch in batches for item in batch["items"]}
     for path in drawn:
         if path in item_paths:
             record["paths"][path] = {"disposition": "qualified"}
@@ -410,7 +412,9 @@ def tolerant_model():
                     if isinstance(item, str):
                         items.append(item)
                     else:
-                        items.append(item.get("source_id") or json.dumps(item, sort_keys=True))
+                        items.append(
+                            item.get("source_id") or json.dumps(item, sort_keys=True)
+                        )
                 flat[field] = items
             if not flat:
                 return data
@@ -440,6 +444,7 @@ async def compose_batches(batches, receipts, label):
     from iter_codex.llm.prompt_loader import render_prompt
     from iter_codex.settings import get_model, get_reasoning_effort
     from iter_codex.standard_names.context import build_compose_context
+    from iter_codex.standard_names.models import reconcile_compose_sources
 
     model = get_model("sn-compose")
     effort = get_reasoning_effort("sn-compose")
@@ -460,11 +465,19 @@ async def compose_batches(batches, receipts, label):
             max_retries=2,
         )
         parsed = llm.parsed
+        reconcile_compose_sources(
+            parsed,
+            {str(item.get("path")) for item in batch["items"] if item.get("path")},
+        )
         return {
             "ok": True,
             "cost": float(llm.cost or 0.0),
             "candidates": [
-                {"source_id": c.source_id, "name": c.compose_name(), "description": c.description}
+                {
+                    "source_id": c.source_id,
+                    "name": c.compose_name(),
+                    "description": c.description,
+                }
                 for c in parsed.candidates
             ],
             "skipped": list(parsed.skipped),
@@ -489,8 +502,13 @@ async def compose_batches(batches, receipts, label):
                 # item by item so one bad name costs only its own path.
                 if len(batch["items"]) > 1:
                     merged = {
-                        "ok": True, "cost": 0.0, "candidates": [], "skipped": [],
-                        "gaps": [], "attachments": [], "recomposed_items": 0,
+                        "ok": True,
+                        "cost": 0.0,
+                        "candidates": [],
+                        "skipped": [],
+                        "gaps": [],
+                        "attachments": [],
+                        "recomposed_items": 0,
                         "item_errors": [],
                     }
                     for item in batch["items"]:
@@ -534,27 +552,44 @@ def dispositions(batch_record, compose_rows):
             out[path] = entry
             continue
         batch_index = next(
-            b["index"] for b in batch_record["batches"]
+            b["index"]
+            for b in batch_record["batches"]
             if any(str(i.get("path")) == path for i in b["items"])
         )
         row = by_batch.get(batch_index)
         if row is None:
-            out[path] = {"disposition": "refused", "reason": "compose_failed", "detail": "no receipt"}
+            out[path] = {
+                "disposition": "refused",
+                "reason": "compose_failed",
+                "detail": "no receipt",
+            }
             continue
         named = next((c for c in row["candidates"] if c["source_id"] == path), None)
         if named:
-            out[path] = {"disposition": "named", "name": named["name"], "description": named["description"]}
+            out[path] = {
+                "disposition": "named",
+                "name": named["name"],
+                "description": named["description"],
+            }
             continue
         gap = next((g for g in row["gaps"] if g["source_id"] == path), None)
         if gap:
             out[path] = {"disposition": "vocabulary", "reason": gap["reason"]}
             continue
         if path in row["skipped"]:
-            out[path] = {"disposition": "refused", "reason": "composer_skipped", "detail": "Composer recorded the path as skipped."}
+            out[path] = {
+                "disposition": "refused",
+                "reason": "composer_skipped",
+                "detail": "Composer recorded the path as skipped.",
+            }
             continue
         attach = next((a for a in row["attachments"] if a["source_id"] == path), None)
         if attach:
-            out[path] = {"disposition": "named", "name": attach["name"], "description": "attached"}
+            out[path] = {
+                "disposition": "named",
+                "name": attach["name"],
+                "description": "attached",
+            }
             continue
         out[path] = {
             "disposition": "refused",
@@ -568,7 +603,8 @@ def stage_compose(out_dir: Path) -> None:
     record = read(out_dir / f"{NODE}-batch.json")
     receipts = out_dir / f"{NODE}-compose-receipts.jsonl"
     seen = {
-        row["batch"] for row in events(receipts)
+        row["batch"]
+        for row in events(receipts)
         if isinstance(row, dict) and row.get("ok") and row.get("label") == "draw"
     }
     todo = [b for b in record["batches"] if b["index"] not in seen]
@@ -589,6 +625,7 @@ def stage_replay(out_dir: Path) -> None:
     """Re-extract and compose the two stages the attribution record faulted."""
     attribution = read(INPUT / "why-paths-get-no-name.json")
     records = attribution["records"]
+
     def _reason(entry):
         return entry if isinstance(entry, str) else (entry or {}).get("reason")
 
@@ -604,7 +641,8 @@ def stage_replay(out_dir: Path) -> None:
     receipts = out_dir / f"{NODE}-replay-receipts-full.jsonl"
     # The replay must be able to rerun after a partial receipt, so each batch
     # is composed once and the receipt carries its own label.
-    seen = {row["batch"]
+    seen = {
+        row["batch"]
         for row in events(receipts)
         if isinstance(row, dict) and row.get("ok") and row.get("label") == "replay"
     }
@@ -626,9 +664,7 @@ def stage_replay(out_dir: Path) -> None:
         "drops": drops,
         "paths": {path: {"before": before[path]} for path in paths},
     }
-    reached = {
-        str(item.get("path")) for batch in batches for item in batch["items"]
-    }
+    reached = {str(item.get("path")) for batch in batches for item in batch["items"]}
     frozen = {
         "paths": {
             path: {"disposition": "qualified"} for path in paths if path in reached
@@ -657,6 +693,97 @@ def stage_replay(out_dir: Path) -> None:
 REPAIRED_REASONS = ("composer_skipped", "composer_no_form", "compose_failed")
 
 
+def stage_repair(out_dir: Path) -> None:
+    """Ask every path a repaired stage refused again, on the repaired stages.
+
+    The draw and replay receipts predate the source-id reconciliation and the
+    corrected skip rule, so a path they refused is composed once more. A stalled
+    call is retried; a path the composer still refuses keeps the new reason.
+    """
+    batch = read(out_dir / f"{NODE}-batch.json")
+    replay = read(out_dir / f"{NODE}-replay.json")
+    targets = sorted(
+        {
+            path
+            for path, entry in batch["dispositions"].items()
+            if entry["disposition"] == "refused"
+            and entry.get("reason") in REPAIRED_REASONS
+        }
+        | {
+            path
+            for path, entry in replay["after"].items()
+            if (
+                entry["disposition"] == "refused"
+                and entry.get("reason") in REPAIRED_REASONS
+            )
+            or (
+                entry["disposition"] == "still_dropped"
+                and entry.get("reason") == "dd_unit_unresolvable"
+            )
+        }
+    )
+    rows, drops, batches = trace_drops(targets)
+    receipts = out_dir / f"{NODE}-repair-receipts.jsonl"
+    seen = {
+        row["batch"]
+        for row in events(receipts)
+        if isinstance(row, dict) and row.get("ok") and row.get("label") == "repair"
+    }
+    todo = [b for b in batches if b["index"] not in seen]
+    print(f"repair {len(todo)} of {len(batches)} outstanding", flush=True)
+    if todo:
+        asyncio.run(compose_batches(todo, receipts, "repair"))
+    composed = [r for r in events(receipts) if r.get("label") == "repair"]
+    reached = {str(item.get("path")) for batch_ in batches for item in batch_["items"]}
+    frozen = {
+        "paths": {
+            path: {"disposition": "qualified"} for path in targets if path in reached
+        },
+        "batches": batches,
+    }
+    after = dispositions(frozen, composed)
+    for path in targets:
+        if path not in reached:
+            attrib = drops.get(path) or {}
+            after[path] = {
+                "disposition": "still_dropped",
+                "stage": attrib.get("stage", "unknown"),
+                "reason": attrib.get("reason", "not_reached"),
+                "detail": attrib.get("detail", ""),
+            }
+    record = {
+        "targets": targets,
+        "after": after,
+        "batches": batches,
+        "drops": drops,
+        "rows": {
+            path: {
+                key: row.get(key)
+                for key in ("path", "description", "documentation", "unit", "data_type")
+            }
+            for path, row in rows.items()
+        },
+    }
+    write(out_dir / f"{NODE}-repair.json", record)
+    counts: dict[str, int] = {}
+    for entry in after.values():
+        counts[entry["disposition"]] = counts.get(entry["disposition"], 0) + 1
+    print(json.dumps({"targets": len(targets), "after": counts}), flush=True)
+
+
+def merged_dispositions(batch, replay, repair):
+    """Every path's latest outcome, with the repair pass overlaying the rest."""
+    out = dict(batch["dispositions"])
+    for path, entry in replay["after"].items():
+        out[path] = entry
+    for path, entry in (repair or {}).get("after", {}).items():
+        out[path] = entry
+    for path, entry in out.items():
+        if entry["disposition"] == "still_dropped":
+            out[path] = {**entry, "disposition": "dropped"}
+    return out
+
+
 def _packet_rows(paths, *row_maps):
     merged = {}
     for row_map in row_maps:
@@ -678,43 +805,61 @@ async def stage_blind(out_dir: Path) -> None:
 
     batch = read(out_dir / f"{NODE}-batch.json")
     replay = read(out_dir / f"{NODE}-replay.json")
+    repair = read(out_dir / f"{NODE}-repair.json")
+    outcomes = merged_dispositions(batch, replay, repair)
     rng = random.Random(BLIND_SEED)
+    draw_paths = set(batch["dispositions"])
 
-    fresh_refused = {
-        path: entry
-        for path, entry in batch["dispositions"].items()
-        if entry["disposition"] == "refused"
-    }
-    fresh_dropped = {
-        path: entry
-        for path, entry in batch["dispositions"].items()
-        if entry["disposition"] == "dropped"
-    }
+    def repaired_reason(entry):
+        return (
+            entry["disposition"] == "refused"
+            and entry.get("reason") in REPAIRED_REASONS
+        ) or (
+            entry["disposition"] == "dropped"
+            and entry.get("reason") == "dd_unit_unresolvable"
+        )
+
+    # The draw's own refusals carry the headline bound; the attribution
+    # record's paths are read separately so a repaired stage is checked on
+    # both universes without mixing them.
     repaired = {
         path: entry
-        for path, entry in {**fresh_refused, **fresh_dropped}.items()
-        if entry.get("reason") in REPAIRED_REASONS
+        for path, entry in outcomes.items()
+        if path in draw_paths and repaired_reason(entry)
     }
-    replay_refused = {
+    attribution_repaired = {
         path: entry
-        for path, entry in replay["after"].items()
-        if entry["disposition"] in ("refused", "still_dropped")
+        for path, entry in outcomes.items()
+        if path not in draw_paths and repaired_reason(entry)
     }
     deferred = {
-        reason: [p for p, e in fresh_dropped.items() if e.get("reason") == reason]
+        reason: [
+            path
+            for path, entry in outcomes.items()
+            if path in draw_paths
+            and entry["disposition"] == "dropped"
+            and entry.get("reason") == reason
+        ]
         for reason in DEFERRED_REASONS
     }
     other = {
         path: entry
-        for path, entry in fresh_dropped.items()
-        if entry.get("reason") not in DEFERRED_REASONS
+        for path, entry in outcomes.items()
+        if path in draw_paths
+        and entry["disposition"] in ("refused", "dropped")
+        and path not in repaired
+        and entry.get("reason") not in DEFERRED_REASONS
     }
 
     sample = []
     strata = {}
     for label, group, take in (
-        ("repaired_fresh", repaired, len(repaired)),
-        ("repaired_replay", replay_refused, len(replay_refused)),
+        ("repaired", repaired, len(repaired)),
+        (
+            "attribution_repaired",
+            attribution_repaired,
+            min(50, len(attribution_repaired)),
+        ),
         ("other_fresh", other, min(20, len(other))),
     ):
         paths = sorted(group)
@@ -729,7 +874,11 @@ async def stage_blind(out_dir: Path) -> None:
     sample = sorted(set(sample))
     rng.shuffle(sample)
 
-    rows = {**batch.get("rows", {}), **replay.get("rows", {})}
+    rows = {
+        **batch.get("rows", {}),
+        **replay.get("rows", {}),
+        **repair.get("rows", {}),
+    }
     packet = _packet_rows(sample, rows)
     write(out_dir / f"{NODE}-blind-packet.json", packet)
     write(out_dir / f"{NODE}-blind-strata.json", strata)
@@ -775,15 +924,18 @@ async def stage_blind(out_dir: Path) -> None:
     write(out_dir / f"{NODE}-blind-judgments.json", judgments)
     print(json.dumps({"packet": len(packet), "judgments": len(judgments)}), flush=True)
 
+
 def stage_measure(out_dir: Path) -> None:
     import collections
 
     batch = read(out_dir / f"{NODE}-batch.json")
     replay = read(out_dir / f"{NODE}-replay.json")
+    repair = read(out_dir / f"{NODE}-repair.json")
     judgments = read(out_dir / f"{NODE}-blind-judgments.json")
     strata = read(out_dir / f"{NODE}-blind-strata.json")
     by_path = {j["path"]: j for j in judgments}
-    dispositions = batch["dispositions"]
+    outcomes = merged_dispositions(batch, replay, repair)
+    dispositions = {path: outcomes[path] for path in batch["dispositions"]}
 
     def stats(paths):
         selected = [by_path[p] for p in paths if p in by_path]
@@ -802,19 +954,23 @@ def stage_measure(out_dir: Path) -> None:
         entry["disposition"] for entry in dispositions.values()
     )
     named = [
-        path for path, entry in dispositions.items()
+        path
+        for path, entry in dispositions.items()
         if entry["disposition"] == "named" and entry.get("name")
     ]
     vocabulary = [
-        path for path, entry in dispositions.items()
+        path
+        for path, entry in dispositions.items()
         if entry["disposition"] == "vocabulary"
     ]
     refused = [
-        path for path, entry in dispositions.items()
+        path
+        for path, entry in dispositions.items()
         if entry["disposition"] == "refused"
     ]
     dropped = [
-        path for path, entry in dispositions.items()
+        path
+        for path, entry in dispositions.items()
         if entry["disposition"] == "dropped"
     ]
     unexplained = [
@@ -822,15 +978,23 @@ def stage_measure(out_dir: Path) -> None:
     ]
     total = len(dispositions)
 
-    repaired_paths = list(strata.get("repaired_fresh", [])) + list(
-        strata.get("repaired_replay", [])
-    )
+    repaired_paths = list(strata.get("repaired", []))
     repaired = stats(repaired_paths)
+    attribution_repaired = stats(strata.get("attribution_repaired", []))
     deferred = {
         reason: stats(strata.get("deferred:" + reason, []))
         for reason in DEFERRED_REASONS
     }
     other = stats(strata.get("other_fresh", []))
+    draw_sample = sorted(
+        {
+            path
+            for key, group in strata.items()
+            if not key.startswith("attribution")
+            for path in group
+        }
+    )
+    pooled = stats(draw_sample)
 
     control_path = batch.get("negative_control_planned")
     control_entry = dispositions.get(control_path) if control_path else None
@@ -846,6 +1010,12 @@ def stage_measure(out_dir: Path) -> None:
 
     replay_before = collections.Counter(replay["before"].values())
     replay_after = replay["counts"]
+    repair_after = collections.Counter(
+        outcomes[path]["disposition"] for path in repair["after"]
+    )
+    faulted_after = collections.Counter(
+        outcomes[path]["disposition"] for path in replay["before"]
+    )
 
     spend = sum(float(row.get("cost_usd") or 0.0) for row in judgments)
 
@@ -873,15 +1043,29 @@ def stage_measure(out_dir: Path) -> None:
             "dropped_share": len(dropped) / total,
             "dispositions": dict(coverage),
             "baseline_named_share_s17": 147 / 1400,
-            "every_path_classified": len(refused) + len(dropped) + len(vocabulary) + len(named) == total,
+            "baseline_named_share_s17_current": 147 / 743,
+            "every_path_classified": len(refused)
+            + len(dropped)
+            + len(vocabulary)
+            + len(named)
+            == total,
         },
         "repair": {
-            "before": dict(replay_before),
-            "after": replay_after,
-            "reached_composition": replay_after.get("named", 0)
+            "faulted_before": dict(replay_before),
+            "replay_after": replay_after,
+            "replay_reached_composition": replay_after.get("named", 0)
             + replay_after.get("vocabulary", 0),
-            "refused_after": replay_after.get("refused", 0),
-            "still_dropped_after": replay_after.get("still_dropped", 0),
+            "replay_refused": replay_after.get("refused", 0),
+            "replay_still_dropped": replay_after.get("still_dropped", 0),
+            "repair_targets": len(repair["after"]),
+            "faulted_total": len(faulted_after),
+            "faulted_after": dict(faulted_after),
+            "faulted_reached_composition": faulted_after.get("named", 0)
+            + faulted_after.get("vocabulary", 0),
+            "faulted_refused": faulted_after.get("refused", 0),
+            "faulted_dropped": faulted_after.get("dropped", 0)
+            + faulted_after.get("still_dropped", 0),
+            "repair_pass_after": dict(repair_after),
         },
         "blind": {
             "model": "sn-name-reading-whole-rule",
@@ -889,8 +1073,16 @@ def stage_measure(out_dir: Path) -> None:
             "packet": len(judgments),
             "strata": {key: len(value) for key, value in strata.items()},
             "repaired_stages": repaired,
+            "attribution_repaired_stages": attribution_repaired,
+            "repaired_stages_origin": {
+                "draw": len([p for p in repaired_paths if p in batch["dispositions"]]),
+                "replay": len(
+                    [p for p in repaired_paths if p not in batch["dispositions"]]
+                ),
+            },
             "deferred_stages": deferred,
             "other": other,
+            "pooled_draw_sample": pooled,
             "headline_bound_met": bool(
                 repaired["n"] > 0
                 and repaired["wilson_95"]
@@ -941,7 +1133,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "stage",
-        choices=["draw", "compose", "replay", "blind", "measure", "all"],
+        choices=["draw", "compose", "replay", "repair", "blind", "measure", "all"],
     )
     args = parser.parse_args()
     out = run_dir()
@@ -952,6 +1144,8 @@ def main() -> None:
         stage_compose(out)
     if args.stage in ("replay", "all"):
         stage_replay(out)
+    if args.stage in ("repair", "all"):
+        stage_repair(out)
     if args.stage in ("blind", "all"):
         asyncio.run(stage_blind(out))
     if args.stage in ("measure", "all"):
