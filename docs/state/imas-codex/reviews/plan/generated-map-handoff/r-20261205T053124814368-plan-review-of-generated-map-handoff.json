@@ -1,0 +1,83 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-05T05:51:10.288Z",
+  "dispatched_at": "2026-12-05T05:39:18Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/generated-map-handoff.html:172",
+      "id": "reuse_search-1",
+      "reason": "the section's premise is wrong, so its done-when cannot be met and the node would either invent a command or silently do nothing.",
+      "text": "\u00a73 says \"Rename the click command `discover map` to `discover candidates`\", but no such click command exists: `iter_codex/cli/discover/__init__.py` registers only status, clear, seed, group-enrich, inspect and run, and its `_CleanupGroup.parse_args` (`iter_codex/cli/discover/__init__.py:25`) actively refuses `map` as a domain with a UsageError; the name `candidates` is already the domain in `DOMAINS` (`iter_codex/cli/discover/sequence.py:33`) and is already what `discover FACILITY --only candidates` accepts and `tests/cli/test_discover_map.py:13` exercises, so \u00a73's \"rename\" is a no-op and its done-when \"`imas-codex discover candidates --help` resolves\" asks a worker to create a command the plan does not intend (a `--help` for a command that runs discovery)",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/iter_codex/cli/discover/common.py:33",
+      "id": "duplicate_owner-1",
+      "reason": "\u00a73 must name the owner it is renaming (`DISCOVERY_DOMAINS`, plus the four `\"map\"` literals in `discover/__init__.py`) or the rename lands on one table and leaves `discover status --domain candidates` and `discover clear --domain candidates` broken.",
+      "text": "the discovery domain vocabulary is owned by two tables that disagree: `DISCOVERY_DOMAINS = (\"paths\", \"wiki\", \"signals\", \"code\", \"documents\", \"map\")` here feeds `domain_option`'s `click.Choice` (`common.py:453`, used at `iter_codex/cli/discover/__init__.py:105` and `:184`), while `DOMAINS` at `iter_codex/cli/discover/sequence.py:33` says `candidates`; the consequence is live and self-contradictory \u2014 `iter_codex/cli/discover/__init__.py:25` rewrites `map` to `candidates` and then prints \"Use 'iter-codex discover FACILITY --only candidates'\", a value `domain_option` rejects for `status`/`clear`, and 18 months of drift is visible in the literals `iter_codex/cli/discover/__init__.py:157,160,166,275` that still test `domain == \"map\"`",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/iter_codex/ids/handoff.py:20",
+      "id": "duplicate_owner-2",
+      "reason": "the cross-repository contract is the plan's central deliverable, and a declared model (or emitted JSON Schema) turns \"both sessions build to this definition\" from prose into one executable owner instead of a prose copy that has already diverged.",
+      "text": "the hand-off contract has no single owner: `DOCUMENT_KEYS`, `IDS_KEYS`, `SIGNAL_KEYS` and `UNEXPANDED_KEYS` are hand-written frozensets validated by `_check_keys` (`handoff.py:48`), while the repository's schema owner is pydantic in `iter_codex/ids/models.py:59` onward, and the copy has already drifted from the plan in the week since it landed \u2014 the plan's prose lists 14 signal keys at `generated-map-handoff.html:90-105` but `SIGNAL_KEYS` at `handoff.py:31` carries 15 (it adds `cocos_label_source`), and the format token is `\"iter-codex-mapping-handoff\"` at `handoff.py:19` where the plan says `\"imas-codex-mapping-handoff\"` at `:78`; imas-ambix's reader test is told to consume a fixture (`tests/fixtures/mapping_handoff_example.json`) because there is no machine-readable contract to import",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/iter_codex/cli/__init__.py:32",
+      "id": "duplicate_owner-3",
+      "reason": "the node will extend the wrong mechanism unless the brief names `_COMMANDS`, and the regression would be invisible (no test asserts the lazy property \u2014 `grep -rn \"DeferredCommandGroup\\|_COMMANDS\" tests/` returns nothing).",
+      "text": "the top-level command registry is the deferred `_COMMANDS` table, and the group's contract is stated at `iter_codex/cli/__init__.py:1-6` (\"starting one command does not pay for every other command's imports\") and implemented by `DeferredCommandGroup` at `:94-116`; \u00a73 says only \"Mount `map_cmd` on the top-level command group\", which invites `main.add_command(map_cmd)` and an eager `from iter_codex.cli.map import map_cmd` at import time, paying the 1105-line map module's imports for every invocation including `--help`; the same eager import is what \u00a73 removes from `iter_codex/cli/imas_dd.py:56-58`",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/generated-map-handoff.html:126",
+      "id": "interface_budget-1",
+      "reason": "with no headroom the section must either state its accounting in its own text or name the surface it removes, and \u00a73 shows the plan knows how to do this (it explicitly removes `imas map`, keeps no alias, and renames rather than adds).",
+      "text": "\u00a71 adds a new `export` subcommand to the map group (`iter_codex/cli/map.py:98`) and says nothing about what it retires, merges, or why nothing can be, against a week with zero headroom in every family (public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0); it also adds a public builder and validator to `iter_codex/ids/handoff.py` (public_definitions) with no countervailing withdrawal",
+      "type": "interface_budget",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/generated-map-handoff.html:189",
+      "id": "interface_budget-2",
+      "reason": "the retirement is already stated, so the plan's own contract is met; only the brief needs the mechanism named.",
+      "text": "\u00a73 does the accounting correctly for the command group (removes `map` from `imas`, keeps no alias for the old spelling) but its done-when lists seven top-level subcommands with no statement of whether `_COMMANDS` gains a seventh entry and what, if anything, that costs in top-level help density; the section's own text does name the retirement, so this is the accounting half only",
+      "type": "interface_budget",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "3d268b123f0d983fb07a420cd9719755134c48e1",
+  "plan_fingerprint": "56f4064f5f86d29bdc0fc3760e9080a06aa22a2db4c0270ccc7c738aaa55ce6e",
+  "plan_slug": "generated-map-handoff",
+  "plan_version": 12,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261205T053124814368-plan-review-of-generated-map-handoff",
+  "reviewed_blob_sha": "d083bc653da9d73ee676de2a1a8245f147b68d1f",
+  "rubric": "design",
+  "rubric_items": {
+    "deep_module": "pass \u2014 `build_mapping_handoff` (`iter_codex/ids/handoff.py:201`) hides the two graph reads, the member expansion, the cocos resolution and the null policy behind one call plus one validator; the CLI surface is a one-line wrapper over it.",
+    "duplicate_owner": "a finding \u2014 the discovery domain is owned twice (`iter_codex/cli/discover/common.py:33` carries `map`, `iter_codex/cli/discover/sequence.py:33` carries `candidates`), and \u00a73 touches only `iter_codex/cli/discover/__init__.py`, leaving `discover status` and `discover clear` on the old vocabulary.",
+    "interface_budget": "a finding \u2014 public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0; \u00a71 adds an `export` subcommand family without naming anything it retires or merging anything, and without stating why nothing can be.",
+    "reuse_search": "a finding \u2014 \u00a73 proposes to rename a click command `discover map` that does not exist; the mechanism it is actually reaching for is the discovery-domain vocabulary, which the sequence side already names `candidates` (`iter_codex/cli/discover/sequence.py:33`), and the plan searched neither side.",
+    "thin_wrapper": "pass \u2014 `map_export` (`iter_codex/cli/map.py:115`) forwards to `build_mapping_handoff` and adds only file writing, which is the CLI layer's job; the hand-off builder extends `search_existing_mappings` rather than wrapping it."
+  },
+  "section_digests": {
+    "_document": "08b4b050f9a061cd1d876f481031d349178978eb6b8de77c498bfa82372d8b28",
+    "s1": "f70aec81e2fc3bb599a749706a4df68a5cf2d27d8e8bd61b2d43bbdc66d6d5bd",
+    "s2": "5e779affaad2461f8fd5f51b44213eac00860505094d1e19d8d96e212d2b9466",
+    "s3": "4b0bb9982c60bf2ceb1f9bab24cc1a21e7431d83d85deaa00d69d137d8830def",
+    "s4": "d3ebdc25b5dd0028ec0acbdba9a2af13c382a4a8b6b93e5169b0ab00707a3861",
+    "s5": "01f8588ba404c7f1ff65f83d98913204a56fdc3efa91b68e03e98a8809ca587d"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T05:51:12.670599+00:00",
+  "total": null
+}
