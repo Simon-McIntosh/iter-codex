@@ -1,0 +1,163 @@
+<section id="jt60sa-discovery-completion-s51" data-node="jt60sa-discovery-completion-s51">
+  <h2 id="jt60sa-discovery-completion-s51-heading">Every answering JT-60SA database is wired into the signal scanner with its metadata</h2>
+
+  <p id="jt60sa-discovery-completion-s51-summary">
+    All five JT-60SA data sources that answer carry their signals in the graph,
+    each bound to a native access route: 15,111 signals across EDDB, UDDB,
+    LCDB, EQDB records and G-EQDSK fields. Every signal has a description,
+    4,615 carry a unit where the source declares one, and every one is bound to
+    one of five <code>DataAccess</code> nodes. The facility configuration
+    records nine database routes with their read call, catalogue call, metadata
+    source, status and the date each was observed. This record is the census
+    that closes the section; the metadata parsers themselves landed in
+    <a href="/imas-codex/evidence/fragments/jt60sa-discovery-completion/uddb-lcdb-signal-metadata.html">the UDDB and LCDB metadata record</a>
+    and the route persistence in
+    <a href="/imas-codex/evidence/fragments/jt60sa-discovery-completion/remaining-edas-databases.html">the database routes record</a>.
+  </p>
+
+  <table id="jt60sa-discovery-completion-s51-coverage">
+    <thead>
+      <tr>
+        <th>Database</th>
+        <th>Graph route</th>
+        <th title="FacilitySignal rows">Signals</th>
+        <th title="Signals whose unit is non-empty">With unit</th>
+        <th title="Signals whose description is non-empty">With description</th>
+        <th title="Signals that carry the reference shot they were enumerated at">Example shot</th>
+        <th title="Signals whose status has passed check, enrichment or an underspecified verdict">Past check</th>
+        <th>Embedded</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>EDDB</td>
+        <td><code>jt-60sa:edas:eddb</code></td>
+        <td>6,338</td><td>4,608</td><td>6,338</td><td>6,338</td><td>6,338</td><td>6,338</td>
+      </tr>
+      <tr>
+        <td>UDDB</td>
+        <td><code>jt-60sa:edas:uddb</code></td>
+        <td>189</td><td>1</td><td>189</td><td>189</td><td>189</td><td>189</td>
+      </tr>
+      <tr>
+        <td>LCDB</td>
+        <td><code>jt-60sa:edas:lcdb</code></td>
+        <td>8,562</td><td>6</td><td>8,562</td><td>8,562</td><td>8,562</td><td>8,562</td>
+      </tr>
+      <tr>
+        <td>EQDB records</td>
+        <td><code>jt-60sa:eqdb:local_record</code></td>
+        <td>10</td><td>0</td><td>10</td><td>10</td><td>10</td><td>10</td>
+      </tr>
+      <tr>
+        <td>G-EQDSK fields</td>
+        <td><code>jt-60sa:equilibrium:g_eqdsk_file</code></td>
+        <td>12</td><td>0</td><td>12</td><td>12</td><td>12</td><td>12</td>
+      </tr>
+      <tr>
+        <td><strong>Total</strong></td>
+        <td>5 routes</td>
+        <td><strong>15,111</strong></td><td><strong>4,615</strong></td><td><strong>15,111</strong></td><td><strong>15,111</strong></td><td><strong>15,111</strong></td><td><strong>15,111</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <figure id="jt60sa-discovery-completion-s51-figure">
+    <img src="/imas-codex/figures/jt60sa-discovery-completion/jt60sa-discovery-completion-s51/signal-coverage.svg"
+         alt="Horizontal log-scale bars per JT-60SA database: signals in graph against signals carrying a declared unit.">
+    <figcaption>
+      Signals per database at 2026-12-05, against the subset carrying a unit the
+      source declares. The unit bars are short where the source itself declares
+      few units, not where the graph dropped them: EDDB declares units for
+      4,588 of its native rows, LCDB for 6 dataset fields and UDDB for one
+      readable header. Descriptions are omitted because all 15,111 signals carry
+      one, so that bar would sit at the full count on every row.
+    </figcaption>
+  </figure>
+
+  <p id="jt60sa-discovery-completion-s51-units">
+    A unit is present wherever the source declares one and absent where it does
+    not. A source sometimes writes a placeholder in place of a declaration:
+    <code>-</code> for EDDB and <code>DEBUG</code> for LCDB. A placeholder is
+    not a unit, so the census counts it in its own block and excludes it from
+    every unit total. EDDB's native catalogue reported 4,588 unit-bearing rows
+    out of 6,298 when it was enumerated; the graph holds 6,338 rows, 40 more,
+    and 4,608 of them carry a declared unit — the native 4,588 plus 20 of the
+    40. The other 20 added rows carry the literal <code>-</code>. Those 20 are
+    the entire population the JSON's <code>placeholder_units</code> block
+    reports, so no native declaration was dropped. LCDB declares
+    <code>XUNIT</code> in 6 of its 298 dataset files and the graph carries
+    exactly those 6; the other files declare an empty unit or the placeholder
+    <code>DEBUG</code>, which is retained in the per-field evidence rather than
+    written into the unit slot. UDDB headers returned one readable unit
+    (<code>V</code>) and returned 1301 or 1013 for the rest, and the graph
+    carries that one. EQDB record and G-EQDSK field tags carry no unit, so those
+    22 signals have none. Descriptions are complete for all 15,111 signals:
+    EDDB, UDDB and LCDB supply their own text, and the EQDB and G-EQDSK fields
+    carry theirs from the record tags and grid headers.
+  </p>
+
+  <p id="jt60sa-discovery-completion-s51-non-answering">
+    Four declared databases do not answer, and the configuration records each
+    with the call and the failure it returns rather than dropping it: PMDB
+    (<code>catalogue_unavailable</code>, wildcard reads return 301 and the
+    wrapper exposes no channel list), FSMD and EASY (<code>missing_library</code>,
+    the configured shared objects are absent on the analysis host), and MBDB
+    (<code>no_readable_case</code>, two visible case files are zero bytes and
+    both opens return 1012). FLEDD is an access route rather than a field
+    catalogue: its list call returns time revisions, and the equilibrium field
+    identities it serves are represented by the EQDB and G-EQDSK routes above.
+    The route statuses carry their observation date; the facility was not
+    reachable from this compute partition to re-probe them today, and no status
+    is claimed fresher than the date in the configuration.
+  </p>
+
+  <p id="jt60sa-discovery-completion-s51-config">
+    <code>iter_codex/config/facilities/jt-60sa.yaml</code> holds nine
+    <code>data_systems.edas.database_routes</code> entries — EDDB, UDDB, PMDB,
+    FSMD, EASY, LCDB, MBDB, EQDB and FLEDD — and each carries a
+    <code>read_call</code>, a <code>catalogue_call</code>, a
+    <code>metadata_source</code>, a <code>status</code>, a
+    <code>status_detail</code>, an <code>access_path</code> and an
+    <code>observed_on</code>. EDDB's rows are labelled with the data system
+    (<code>data_source_name = edas</code>) while the other databases name
+    themselves, so the census groups by the <code>DATA_ACCESS</code> route,
+    which is unambiguous.
+  </p>
+
+  <p id="jt60sa-discovery-completion-s51-controls">
+    The census is a live graph read, and the committed
+    <a href="/imas-codex/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-census.py">census script</a>
+    is what emits
+    <a href="/imas-codex/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-coverage.json">the coverage JSON</a>:
+    running it against the graph rewrites the file, including the
+    <code>controls</code> block it records the instrument checks in — total
+    signals, bound signals, distinct ids, empty names and empty descriptions.
+    The unit totals and the placeholder block come from the same run, so a
+    reader can reproduce every number in this record rather than trusting the
+    JSON as an artifact that no code produced. The checks they carry are these.
+    Total rows, rows with a
+    <code>DATA_ACCESS</code> edge and distinct ids are all 15,111, so a broken
+    relationship name would have read 0 bound against a nonzero total rather
+    than passing silently, and a duplicated write would have shown fewer
+    distinct ids than rows. A negative-control query for a source named
+    <code>NOT_A_DATABASE</code> returns 0 while the five named sources return
+    rows. Empty names and empty descriptions each return 0 over the same
+    population. The unbound-signal query returns 0 with the bound count proving
+    the pattern resolves.
+  </p>
+
+  <p id="jt60sa-discovery-completion-s51-gate">
+    <code>pytest tests/discovery/test_edas_scanner.py
+    tests/config/test_facility_config_compliance.py
+    tests/config/test_jt60sa_exclusions.py</code> ran at revision
+    <code>3697c468032c</code> and passed with the summary line <code>91 passed, 2 warnings in 4.86s</code>, <code>EXIT=0</code>.
+    The full <code>tests/config</code> run ended <code>2 failed, 476 passed, 26 deselected, 3 warnings in 6.92s</code>, both on the <code>sn-name-reading-whole-rule.model</code> seat
+    that belongs to the standard-names decision-reading work and resolves
+    through a different route than it declares; that seat is unreachable from
+    this node's write grant, which excludes <code>pyproject.toml</code>, and is
+    reported with the delivery rather than repaired here. The same three files
+    ran again at revision <code>0c0459dc92dc</code> after the census repair and
+    ended <code>91 passed, 2 warnings in 5.29s</code>, <code>EXIT=0</code>.
+  </p>
+</section>
