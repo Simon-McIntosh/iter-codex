@@ -1,0 +1,68 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed run is an evidence node and stores no baseline_suite or after_suite gate logs (manifest tests: none); no suite ran before or after, so there is no failing test to add at this head and added_failure_ids = []. The change touches two documentation fragments and no source file.",
+  "call_site_count": 2,
+  "call_sites": [
+    "docs/plans/jt60sa-imas-maps.html:271 (embeds example-map-run.html in the \u00a712 evidence page)",
+    "docs/evidence/fragments/jt60sa-imas-maps/jt60sa-imas-maps-s12.html:4 (cross-links example-map-run.html)"
+  ],
+  "completed_at": "2026-12-05T08:37:09.550Z",
+  "dispatched_at": "2026-12-05T08:27:06Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/jt60sa-imas-maps/example-map-run.html",
+      "line": "67",
+      "severity": "non-blocking",
+      "text": "the sentence 'Two focused sources have no binding in the two mapped IDSs' undercounts: graph-audit-table.json shows three sources with has_binding false in those IDSs (magPbTC1, cur1TFLKAT, cur2TFLKAT), so the count disagrees with its own following TF explanation."
+    },
+    {
+      "file": "docs/evidence/fragments/jt60sa-imas-maps/jt60sa-imas-maps-s12.html",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "the fragment filename and its section and element ids carry the plan section label s12 (jt60sa-imas-maps-s12), which the repository naming rules forbid in filenames and symbols; name it by the capability it records instead."
+    },
+    {
+      "file": "docs/evidence/fragments/jt60sa-imas-maps/jt60sa-imas-maps-s12.html",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "the new node-record fragment is not linked from docs/plans/jt60sa-imas-maps.html or any other document, so it renders nowhere; the \u00a712 node and the plan link only example-map-run.html."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "docs/plans/jt60sa-imas-maps.html:271 and jt60sa-imas-maps-s12.html:4 are the reachable consumers; no runtime code reaches either fragment.",
+    "diff": "read commit by commit against d603328ad; 2e6a6195a rewrites example-map-run.html to the successful run while keeping the 2026-10-09 attempt as a superseded note, and 3e488f04a adds the quoted result lines and the node-record fragment; 120 insertions, 74 deletions over two paths.",
+    "done_when": "all eight done_when clauses are present in example-map-run.html: per-source targets/transform/units beside the fixture target and sign (lines 25-66), target agreement 14/19 (line 69), pickup signs 9/9 (line 79), PF signs unscored (line 80), spend and wall time (lines 99-104), mapping nodes generated with none active (lines 83-92), and the clear commands (lines 95-96).",
+    "goal": "the node goal is '\u00a712 \u2014 Example maps for a checkable cohort'; example-map-run.html documents the 36-source cohort's map run end to end and its per-source table.",
+    "manifest": "read; it records the candidate stage (36 judged, 918 candidates, USD 0.02, 42.8 s) and the map stage (15 bindings, USD 0.0000, 15 m 29 s) with both logs, the graph audit, and the eight written sources.",
+    "write_paths": "the declared paths are the two fragments plus the figure directory; the diff at d603328ad..3e488f04a touches only the two fragment files and creates no figure, so every changed path is inside the grant."
+  },
+  "justifications": {
+    "call_sites": "docs/plans/jt60sa-imas-maps.html:271 embeds example-map-run.html; docs/evidence/fragments/jt60sa-imas-maps/jt60sa-imas-maps-s12.html:4 links example-map-run.html; no runtime code reaches either fragment.",
+    "durability": "the diff adds no test or runtime assertion to guard the fragment's claims against drift; the only check is manual reconciliation of example-map-run.html against the logs, so a later edit can silently contradict them.",
+    "evidence": "every headline figure reconciles with the run's own logs (discover_candidates.log result: 36 sources judged, 918 candidates written, cost $0.02; map_run.log result: 2 IDS mapped, 15 bindings persisted, cost $0.0000, EXIT=0) and with graph-audit-table.json's fixture rows.",
+    "fit": "the fragment follows the surrounding evidence idiom (a section with data-reckon=\"evidence\" and anchored <p> ids) but jt60sa-imas-maps-s12.html:1 and its filename embed the plan section label s12, which the naming rules forbid in filenames and ids.",
+    "goal_fidelity": "example-map-run.html:1-114 delivers the \u00a712 example with the full 36-source cohort table, the 15 persisted bindings and the run's figures.",
+    "reuse": "the change is documentation with no new definition; it adds no capability to fork, and a search over docs/evidence/fragments/jt60sa-imas-maps found only the existing fragment family.",
+    "scope_discipline": "the diff touches only docs/evidence/fragments/jt60sa-imas-maps/example-map-run.html and docs/evidence/fragments/jt60sa-imas-maps/jt60sa-imas-maps-s12.html, both declared, and adds no source or test change."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The node goal is '\u00a712 \u2014 Example maps for a checkable cohort'; docs/evidence/fragments/jt60sa-imas-maps/example-map-run.html documents the 36-source cohort's map run end to end.\nVERDICT done_when: all eight done_when clauses are present in example-map-run.html \u2014 per-source targets/transform/units beside the fixture target and sign (lines 25-66), target agreement 14/19 (line 69), pickup signs 9/9 (line 79), PF signs unscored (line 80), spend and wall time (lines 99-104), mapping nodes at generated with none active (lines 83-92), and the clear commands (lines 95-96).\nVERDICT write_paths: the declared paths are the two fragments plus the figure directory; the diff at d603328ad..3e488f04a touches only the two fragment files and creates no figure, so every changed path is inside the grant.\nVERDICT manifest: read; it records the candidate stage (36 judged, 918 candidates, USD 0.02, 42.8 s) and the map stage (15 bindings, USD 0.0000, 15 m 29 s) with both logs, the graph audit, and the eight written sources.\nVERDICT diff: read commit by commit against d603328ad; 2e6a6195a rewrites example-map-run.html to the successful run while keeping the 2026-10-09 attempt as a superseded note, and 3e488f04a adds the quoted result lines and the node-record fragment; 120 insertions, 74 deletions over two paths.\nCALL_SITES: docs/plans/jt60sa-imas-maps.html:271 (embeds example-map-run.html), docs/evidence/fragments/jt60sa-imas-maps/jt60sa-imas-maps-s12.html:4 (cross-links example-map-run.html); no runtime code reaches either fragment.\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: example-map-run.html:1-114 delivers the \u00a712 example with the full 36-source cohort table, the 15 persisted bindings and the run's figures.\nSCORE evidence: 17\nJUSTIFICATION evidence: every headline figure reconciles with the run's own logs (discover_candidates.log:160 '36 sources judged, 918 candidates written, cost $0.02'; map_run.log:464 '2 IDS mapped, 15 bindings persisted ... EXIT=0') and with graph-audit-table.json's fixture rows.\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: the diff touches only docs/evidence/fragments/jt60sa-imas-maps/example-map-run.html and docs/evidence/fragments/jt60sa-imas-maps/jt60sa-imas-maps-s12.html, both declared, and adds no source or test change.\nSCORE durability: 6\nJUSTIFICATION durability: the diff adds no test or runtime assertion to guard the fragment's claims against drift; the only check is manual reconciliation of example-map-run.html against the logs, so a later edit can silently contradict them.\nSCORE fit: 13\nJUSTIFICATION fit: the fragment follows the surrounding evidence idiom (a section with data-reckon=\"evidence\" and anchored <p> ids) but jt60sa-imas-maps-s12.html:1 and its filename embed the plan section label s12, which the naming rules forbid in filenames and ids.\nSCORE reuse: 20\nJUSTIFICATION reuse: the change is documentation with no new definition; it adds no capability to fork, and a search over docs/evidence/fragments/jt60sa-imas-maps found only the existing fragment family.\nFINDING docs/evidence/fragments/jt60sa-imas-maps/example-map-run.html:67 non-blocking: the sentence 'Two focused sources have no binding in the two mapped IDSs' undercounts \u2014 graph-audit-table.json shows three sources with has_binding false in those IDSs (magPbTC1, cur1TFLKAT, cur2TFLKAT), so the count disagrees with its own following TF explanation.\nFINDING docs/evidence/fragments/jt60sa-imas-maps/jt60sa-imas-maps-s12.html:1 non-blocking: the fragment filename and its section and element ids carry the plan section label s12 (jt60sa-imas-maps-s12), which the repository naming rules forbid in filenames and symbols; name it by the capability it records instead.\nFINDING docs/evidence/fragments/jt60sa-imas-maps/jt60sa-imas-maps-s12.html:1 non-blocking: the new node-record fragment is not linked from docs/plans/jt60sa-imas-maps.html or any other document, so it renders nowhere; the \u00a712 node and the plan link only example-map-run.html.",
+  "review_run_id": "r-20261205T082647173582-review-of-jt60sa-imas-maps-s12-3e488f04a207",
+  "reviewed_base_sha": "d603328ade8717a4283ea616876f67a63b9a9395",
+  "reviewed_head_sha": "3e488f04a207469b5761adb1b15f97225e01bc45",
+  "reviewed_run_id": "r-20261205T015252933128-jt60sa-imas-maps-s12",
+  "scores": {
+    "durability": 6,
+    "evidence": 17,
+    "fit": 13,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T08:35:04Z",
+  "total": 92,
+  "verdict": "SOUND WITH NON-BLOCKING FINDINGS"
+}
