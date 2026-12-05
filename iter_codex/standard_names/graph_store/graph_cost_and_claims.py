@@ -7,6 +7,7 @@ from datetime import UTC
 from typing import Any
 
 from iter_codex.discovery.base.claims import retry_on_deadlock
+from iter_codex.standard_names.cost_identity import llm_cost_id
 from iter_codex.standard_names.defaults import (
     DEFAULT_MIN_SCORE,
 )
@@ -68,8 +69,9 @@ def record_llm_cost(
     if llm_at is None:
         llm_at = services.datetime.now(UTC)
     llm_at_iso = llm_at.isoformat() if not isinstance(llm_at, str) else llm_at
-    id_seed = f"{run_id}|{phase}|{batch_id}|{model}|{llm_at_iso}|{cost}|{tokens_in}|{tokens_out}"
-    spend_id = str(services.uuid.uuid5(services.uuid.NAMESPACE_DNS, id_seed))
+    spend_id = llm_cost_id(
+        run_id, phase, batch_id, model, llm_at_iso, cost, tokens_in, tokens_out
+    )
     sn_ids_clean = list(sn_ids) if sn_ids else []
     if (
         model == "test-model"
@@ -117,12 +119,15 @@ def record_llm_cost(
     return spend_id
 
 
-def aggregate_spend_for_run(run_id: str, *, services: Any) -> float:
-    """Return total LLM cost for a run by summing ``LLMCost`` nodes."""
+def aggregate_spend_for_run(
+    run_id: str, *, exclude_ids: list[str] | None = None, services: Any
+) -> float:
+    """Sum stored bills, excluding cost ids represented by pending entries."""
     with services.GraphClient() as gc:
         result = gc.query(
-            "MATCH (c:LLMCost {run_id: $run_id}) RETURN coalesce(sum(c.llm_cost), 0.0) AS total",
+            "MATCH (c:LLMCost {run_id: $run_id}) WHERE NOT c.id IN $exclude_ids RETURN coalesce(sum(c.llm_cost), 0.0) AS total",
             run_id=run_id,
+            exclude_ids=exclude_ids or [],
         )
         return float(result[0]["total"]) if result else 0.0
 
