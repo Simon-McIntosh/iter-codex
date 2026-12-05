@@ -288,8 +288,10 @@ def _scope_state(graph: GraphClient, run_id: str | None, target: str) -> list[di
 
 def settle_one(output: Path, plans: Path, name: str, cost_limit: float) -> None:
     """Resume one sanctioned operation, retaining actual attempt receipts."""
+    import fcntl
     import math
     import subprocess
+    import time
     from dataclasses import asdict
 
     from iter_codex.standard_names.edit import (
@@ -336,20 +338,26 @@ def settle_one(output: Path, plans: Path, name: str, cost_limit: float) -> None:
                 current = next(row for row in before_state if row["id"] == name)
                 if current.get("claim_token") or current.get("claimed_at"):
                     raise ValueError("Documentation hint refuses recorded ownership")
-                operation = apply_edit(
-                    target=name,
-                    hint=item["hint"],
-                    axis="docs",
-                    scope="only_self",
-                    origin="agent",
-                    reason="Resolve an over-reviewed or unfinished description through bounded pipeline regeneration",
-                    gc=graph,
-                )
+                # Timestamp scopes need distinct staging seconds within a batch.
+                with (output.parent / "edit-admission.lock").open("a") as lock:
+                    fcntl.flock(lock, fcntl.LOCK_EX)
+                    operation = apply_edit(
+                        target=name,
+                        hint=item["hint"],
+                        axis="docs",
+                        scope="only_self",
+                        origin="agent",
+                        reason="Resolve an over-reviewed or unfinished description through bounded pipeline regeneration",
+                        gc=graph,
+                    )
+                    time.sleep(1.05)
                 if operation.blocked or not operation.applied:
                     raise ValueError(
                         operation.blocked or "Documentation hint was not applied"
                     )
                 run_id = operation.run_id
+                if {row["id"] for row in _scope_state(graph, run_id, name)} != {name}:
+                    raise ValueError("A fresh documentation scope is not exclusive")
                 if _scope_bills(graph, run_id):
                     raise ValueError(
                         "A fresh edit unexpectedly already has provider attempts"
