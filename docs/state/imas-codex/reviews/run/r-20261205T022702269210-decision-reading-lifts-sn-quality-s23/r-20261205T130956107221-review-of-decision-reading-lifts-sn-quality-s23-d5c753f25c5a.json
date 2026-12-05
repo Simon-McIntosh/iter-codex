@@ -1,0 +1,68 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/budget.py:BudgetManager.get_total_spent",
+    "iter_codex/standard_names/graph_store/graph_cost_and_claims.py:record_llm_cost",
+    "iter_codex/standard_names/graph_store/__init__.py:_bind_services",
+    "iter_codex/cli/sn.py:aggregate_spend_for_run",
+    "iter_codex/discovery/base/llm.py:get_openrouter_max_price"
+  ],
+  "completed_at": "2026-12-05T13:20:46.804Z",
+  "dispatched_at": "2026-12-05T13:12:42Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "decision-reading-lifts-sn-quality-s23",
+      "recorded_at": "2026-12-05T14:05:08.332812+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/bounded-loops.json",
+      "line": 1,
+      "severity": "blocking",
+      "text": "The committed record still sets status=blocked and done_when_met=false, and its generation_name_admission_refusals.status reads 'coordinator ruling pending; no exception claimed', while the run manifest's coordinator_ruling grants the three refused names as terminal exceptions under this section. The artefact a reader is pointed to therefore still asserts the plan's s23 done-when is unmet, contradicting the goal the node is declared to have achieved; the evidence record and the s23 fragment must record the ruling and flip done_when_met before the node can claim the goal."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/bounded-loops.json",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "reader_authority records readings_performed=0, failing_share=null and wilson_95=null, while the same record's description_readings_before/after carry 263 calibrated pair readings with consensus 3/263=1.14% [0.39,3.30] against the 6.33% [4.09,9.68] catalog rate. A reader consulting the block built for the done-when's reading clause would conclude no readings were performed; the block is stale or its fields were never populated."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "Verified the change against BudgetManager.get_total_spent (iter_codex/standard_names/budget.py:1393), record_llm_cost and the facade binding of aggregate_spend_for_run (graph_store/__init__.py:631), the sn.py cost hooks, and get_openrouter_max_price's dispatch call at iter_codex/discovery/base/llm.py:2224; all reach the delta at runtime.",
+    "diff": "Read the 19 commits from cfd410069c66 to d5c753f25c5a commit by commit: one code commit (67713dbf3, budget.py/cost_identity.py/graph_cost_and_claims.py and two tests) and eighteen evidence-only commits (bounded-loops.json/.py, the s23 fragment) that fill in the recovery, rename and 263-reading records.",
+    "done_when": "The delta completes the done-when's recovery (179/179 terminal), 20/20 rename rows and 263/263 calibrated readings with a Wilson interval (consensus 1.14% [0.39,3.30] vs catalog 6.33% [4.09,9.68]), and 11 regenerated descriptions re-read with 0 flags; the final all_debug arm records 9354 passed against base 9306 passed, both EXIT=0. Three descriptions remain unregenerated but are ruled terminal exceptions in the manifest, and the JSON has not been updated to say so.",
+    "goal": "The node goal is that the plan's s23 done-when holds; docs/evidence/fragments/decision-reading-lifts-sn-quality/bounded-loops.json:1 records done_when_met=false and status blocked, so on the committed artefact the goal is still unmet even though the substantive deliverables (bounds, 179 identities, 20 renames, 263 readings, 11 regenerations) have landed.",
+    "manifest": "The manifest reports all 179 identities terminal, 20/20 rename rows, 263/263 calibrated pairs (consensus 1.14% [0.39,3.30]), 11 regenerated and re-read descriptions, wire bills USD 5.675321832 plus USD 0.020357484 exposure within USD 10, and a final all_debug arm of 9354 passed with zero added failures; its coordinator_ruling grants the three refused names as terminal exceptions.",
+    "write_paths": "Seven of the eight changed paths are inside the declared scope (iter_codex/standard_names, tests/standard_names, and the bounded-loops/s23 evidence files); tests/discovery/test_llm_openrouter_routing.py lies outside the declared paths but is named in this review's scope and carries a coordinator scope ratification."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_budget_graph_backed.py:test_pending_provider_bills_replace_persisted_costs reddens on revert (the old spend() returns graph_total + _pending_cost = twice the bill sum and passes no exclude_ids, failing both assertions), and tests/discovery/test_llm_openrouter_routing.py:test_rate_ceiling_equals_its_price_authority pins exact configured and catalog ceilings.",
+    "evidence": "The final all_debug arm is recorded in final-head.log (9354 passed, 11 skipped, EXIT=0 at 39c8310d) against base.log (9306 passed, EXIT=0), giving added_failure_count=0, and the 263 readings carry a Wilson interval beside the catalog rate; but bounded-loops.json:1 still sets done_when_met=false and reader_authority misreports 0 readings.",
+    "fit": "iter_codex/standard_names/cost_identity.py names the shared deterministic id by mechanism and budget.py and graph_cost_and_claims.py extend the same helper rather than forking the seed construction; no plan-stage label appears in the added names.",
+    "goal_fidelity": "bounded-loops.json:1 records done_when_met=false, and the html fragment states the complete done-when is not met, so the committed artefact does not yet match the goal even though the manifest's coordinator_ruling resolves the three refusals.",
+    "reuse": "llm_cost_id in iter_codex/standard_names/cost_identity.py lifts the id-seed construction record_llm_cost already owned and both callers now share it, so the addition extends the owner rather than duplicating a capability.",
+    "scope_discipline": "Seven of the eight delta paths are inside the declared write paths; only tests/discovery/test_llm_openrouter_routing.py lies outside, and it is the route-pricing test implied by the provider-ceiling work and ratified in the manifest."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261205T130956107221-review-of-decision-reading-lifts-sn-quality-s23-d5c753f25c5a",
+  "reviewed_base_sha": "cfd410069c66c14d9db86453a83c69694b04953f",
+  "reviewed_head_sha": "d5c753f25c5a4258e659f2616708aa3bdebe8421",
+  "reviewed_run_id": "r-20261205T022702269210-decision-reading-lifts-sn-quality-s23",
+  "score_total": 97,
+  "scores": {
+    "durability": 17,
+    "evidence": 14,
+    "fit": 18,
+    "goal_fidelity": 14,
+    "reuse": 18,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T13:21:29.629419+00:00",
+  "total": 97
+}
