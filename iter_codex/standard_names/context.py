@@ -162,12 +162,17 @@ def build_compose_context() -> dict[str, Any]:
     try:
         _rules_cfg = load_prompt_config("sn_composition_rules")
         ctx["composition_rules"] = _rules_cfg.get("composition_rules", [])
+        # Settled rulings are binding rules that the rule prose does not yet
+        # carry. A composer that never sees them composes against a different
+        # rule set than the reader that judges its names.
+        ctx["composition_edge_case_rulings"] = _rules_cfg.get("edge_case_rulings", [])
         ctx["composition_rules_version"] = str(_rules_cfg.get("version", ""))
     except Exception:
         logger.warning(
             "Failed to load sn_composition_rules.yaml; NC rules will be empty"
         )
         ctx["composition_rules"] = []
+        ctx["composition_edge_case_rulings"] = []
         ctx["composition_rules_version"] = ""
 
     # Component-token reuse threshold — surfaced to the prompt so the agent
