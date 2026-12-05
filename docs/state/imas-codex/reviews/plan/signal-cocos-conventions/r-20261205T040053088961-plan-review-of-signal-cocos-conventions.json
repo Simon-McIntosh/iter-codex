@@ -1,0 +1,57 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-05T04:14:08.079Z",
+  "dispatched_at": "2026-12-05T04:05:47Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/signal-cocos-conventions.html:323",
+      "id": "anchors_resolve-1",
+      "reason": "an anchor to a renamed path is worse than none, and every implementation node in s6 and s9 resolves its write target through it.",
+      "text": "the \u00a76 and \u00a79 write paths name imas_codex/schemas/facility.yaml, imas_codex/discovery/static/geometry.py and imas_codex/discovery/signals/parallel.py, but the package was renamed to iter_codex in commit 187843a6d (2026-11-21) and no imas_codex/ tree exists at HEAD, so a node handed these anchors opens nothing",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/signal-cocos-conventions.html:338",
+      "id": "done_when-1",
+      "reason": "without a row known to differ (or a deliberately perturbed excerpt) the 0.1\u00b0/1 mm cross-check cannot show it would ever detect a discrepancy.",
+      "text": "jt60sa-sensor-geometry's done-when requires the fragment to list \"every position or angle that differs from imas-ambix beyond 1 mm or 0.1\u00b0\" but declares no negative control, so a comparison that fails to match any sensor produces an empty list that reads as perfect agreement",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "bffd9157ff2246a06678aae4953312fe8e22bbe1",
+  "plan_fingerprint": "a34761ffb31fc68117fea005cd8e04cb21c8e12b518865b71a7f09232f4ff681",
+  "plan_slug": "signal-cocos-conventions",
+  "plan_version": 22,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261205T040053088961-plan-review-of-signal-cocos-conventions",
+  "reviewed_blob_sha": "2cd137a9cc24579c4b8121bf2e783a048780771a",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 the \u00a76 and \u00a79 write paths (\u00a76:323, \u00a76:332, \u00a79:406, \u00a79:417) carry the pre-rename package prefix imas_codex/, which no longer exists anywhere in the repository.",
+    "done_when": "a finding \u2014 jt60sa-sensor-geometry's done-when adds a positive deck-reader test but names no negative control for its geo.in-vs-imas-ambix cross-check, so an empty difference list reads as agreement.",
+    "evidence_paths": "pass \u2014 both \u00a76 and \u00a79 write their fragments to docs/evidence/fragments/signal-cocos-conventions/ and their tests under tests/, all durable repository paths, none in a scratchpad or node-local temp dir.",
+    "naming": "pass \u2014 regroup_sources_by_kind, SensorGeometry and HAS_GEOMETRY name the mechanism, and the \"like a rename\" analogy resolves to the existing RENAMED_TO lineage in iter_codex/graph/build_dd.py; no ticket numbers or stage labels reach a symbol.",
+    "reasoning": "pass \u2014 the \u00a79 mechanism now checks out against the code: _accessor_to_source_key uses `\\d{2,}` (parallel.py:2505), so single-digit loops 1\u20139 form one-member sources and loops 10\u201334 one 25-member source, matching the plan's arithmetic; detect_signal_sources reads only signals with `NOT EXISTS { (s)-[:MEMBER_OF]->(:SignalSource) } (parallel.py:2556), so existing groups are correctly said to be unreached; and every `discover signals` pass does run the preflight that calls detect_signal_sources (run_parallel_data_discovery -> _preflight, parallel.py:6225), so the named production caller is real.",
+    "single_goal": "pass \u2014 sensor-geometry-inventory, sensor-geometry-graph and jt60sa-sensor-geometry each name one deliverable, and measurement-kind-sources names one (the split), not \u00a79's four threads in the body of the section.",
+    "wiring": "pass \u2014 the node ordering is declared in prose (\"after jt60sa-sensor-geometry\" \u00a79:417, \"after sensor-geometry-graph\" \u00a76:329) and the gates resolve: g-scc-2 gates s8 on signal-cocos-conventions#s9, g-scc-3 gates s9 on external-map-rules#s3, and both target plans exist at docs/plans/."
+  },
+  "section_digests": {
+    "_document": "5d503df1c0fb897e5acd4610a090011064676ccddbd138586ec0fc46b9c591d8",
+    "s1": "b474f50e663d4eeb459a19ec861f44c6afd0861521b2e1ae043ae12881d43192",
+    "s2": "f3bf9d3f711147548dac78d62796f77c8ff7cb581d5836a5380c85ae16697fd1",
+    "s3": "60d12734ae36ce5fedcd3b9af30a4dabcc90d9a235fc965b559a79d6c0f6eb45",
+    "s4": "f0a2c2928d4bc9a0668a027bd6b0805a53e562bc2e31f76da819e8d9f464fd79",
+    "s5": "41d5052e3c98cbacbdeac5d198c352f683d9951a6f42a5e7c614bbbf6a33cef9",
+    "s6": "70035a6036ef64fc3949890237cdfa63878132e3167dd9bcc3d3ab4d9836e206",
+    "s7": "b478b26c1a2560685846a5ec9701d8151aafbddeb18c7fceb34613467a89f092",
+    "s8": "7a17b5dd927373efb5082039905f3646e11365670d3a801411fd5e730a501eb6",
+    "s9": "6305ff4d59ee9cfbe14ef8f4a6a8779614a512f2574ef05cb85b083f4fdbf04a"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T04:14:11.720494+00:00",
+  "total": null
+}
