@@ -1,0 +1,77 @@
+{
+  "added_failure_basis": "Derived from the reviewed run's own gate logs because its manifest records baseline_suite and after_suite as null. logs/tests-config.log at 3697c468032c reports 2 failed, 476 passed (EXIT=1) with the two sn-name-reading-whole-rule.model seat ids; the repair gate logs/scanner-tests-repair.log at 0c0459dc92dc reports 91 passed (EXIT=0), and the delta contains no source or test change, so the failure set cannot differ from baseline.",
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-05T06:43:46.255Z",
+  "dispatched_at": "2026-12-05T06:28:37Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html",
+      "line": 24,
+      "severity": "non-blocking",
+      "text": "The With unit column title still reads Signals whose unit is non-empty, but the census this delta lands excludes placeholder strings (- for EDDB, DEBUG for LCDB), so the EDDB row's 4,608 contradicts a title describing the old 4,628 rule; the title should say the source declares a unit."
+    },
+    {
+      "file": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html",
+      "line": 137,
+      "severity": "non-blocking",
+      "text": "The controls paragraph claims a reader can reproduce every number in this record from the census script, but the native-catalogue figures (4,588 of 6,298, LCDB's 298 files, UDDB's 1301/1013 codes), the nine route statuses and the gate counts are not emitted by that script; the claim should be limited to the graph-count numbers it does emit."
+    },
+    {
+      "file": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-census.py",
+      "line": 118,
+      "severity": "non-blocking",
+      "text": "The payload's observation date is the hardcoded string 2026-12-05, so any later rerun rewrites the JSON with the same stale date; the observed field should come from the run's clock so a regenerated record states when it was actually read."
+    },
+    {
+      "file": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-census.py",
+      "line": 119,
+      "severity": "non-blocking",
+      "text": "DECLARED_DATABASES is written into the JSON but never compared with the coverage rows, so a declared database that stops answering simply disappears from the table and every total shrinks without the census flagging it; a check that each declared name appears in the coverage keys would make the script's silence meaningful."
+    }
+  ],
+  "justifications": {
+    "durability": "No assertion is added anywhere in the delta; the census script and the figure script are executable artefacts with no test, so nothing fails if the coverage numbers or the placeholder rule regress, and the only falsification evidence is the recorded negative control at logs/negative-control.log.",
+    "evidence": "logs/scanner-tests-repair.log records 91 passed and EXIT=0 at 0c0459dc9, and the census script at docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-census.py:114-133 emits the committed coverage JSON including its controls block; the shortfall is that no full tests/config arm was run at the repair revision, only the three scoped files.",
+    "fit": "The figure script at docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py:19-24 now imports CANVAS, REFERENCE, SUBJECT, save_figure and use_style from iter_codex/plotting/style.py, matching the repository idiom, though the fragment's :24 column title still describes the pre-delta unit rule.",
+    "goal_fidelity": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html:29-72 still carries a per-database signal, unit and description census and the five graph routes, with the unit rule now stated at :78-95.",
+    "reuse": "The figure script now extends iter_codex/plotting/style.py's use_style and save_figure rather than restating them, and a search of iter_codex/ and docs/evidence/fragments found no existing per-database facility-signal census: the only census() is iter_codex/graph/plant_ontology_migration.py:159, which counts plant-ontology migration labels, so the census has no owner to fork.",
+    "scope_discipline": "The delta touches only docs/evidence/fragments/jt60sa-discovery-completion/ and docs/figures/jt60sa-discovery-completion/, but the census script and coverage JSON at :1 are new files in that shared directory which the node's two declared write paths do not name."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261205T062745437750-review-of-jt60sa-discovery-completion-s51-2b5dad91e5ad",
+  "reviewed_base": "5cb580bb0407ae7cf9011da6a0b91e00b30ed463",
+  "reviewed_base_sha": "5cb580bb0407ae7cf9011da6a0b91e00b30ed463",
+  "reviewed_head": "2b5dad91e5ad853a61081f3e1d0804f189188e82",
+  "reviewed_head_sha": "2b5dad91e5ad853a61081f3e1d0804f189188e82",
+  "reviewed_run_id": "r-20261205T015234400799-jt60sa-discovery-completion-s51",
+  "rubric_self_check": {
+    "durability": "answered",
+    "evidence": "answered",
+    "fit": "answered",
+    "goal_fidelity": "answered",
+    "reuse": "answered",
+    "scope_discipline": "answered"
+  },
+  "scores": {
+    "durability": 12,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T07:40:00.000000+00:00",
+  "total": 103,
+  "verdicts": {
+    "call_sites": "none",
+    "diff": "Read commit by commit from 5cb580bb0 (the head the previous review covered) to 2b5dad91e; 0c0459dc9 changes the census rule, adds the census script, rewrites the figure onto the shared style, corrects the JSON and fragment and regenerates the SVG, and 2b5dad91e adds three lines recording the gate rerun; no product source, test, config or plan file changes.",
+    "done_when": "The done_when asks for per-database coverage counts, every database's route and status, and tests/config passing; the counts are in the fragment table and JSON, the nine routes and statuses are in iter_codex/config/facilities/jt-60sa.yaml, and the scoped gate at 0c0459dc9 records 91 passed, EXIT=0, with the two pre-existing sn-name-reading-whole-rule.model seat failures reported under outside_scope.",
+    "goal": "Section 51 requires a per-database coverage census in the fragment and the facility config's routes and statuses; the delta at docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html:1-160 keeps the per-database table, corrects the unit rule to 4,615 and points readers at the committed census script that emits it.",
+    "manifest": "Read at run r-20261205T015234400799-jt60sa-discovery-completion-s51; it states status complete, names the scoped gate command, cites logs/scanner-tests-repair.log (91 passed, EXIT=0 at 0c0459dc9) and logs/tests-config.log (2 failed, 476 passed, EXIT=1 at 3697c4680), and lists both failing seat ids under outside_scope.",
+    "write_paths": "The node declared docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html and docs/figures/jt60sa-discovery-completion/jt60sa-discovery-completion-s51; the delta writes the html, the SVG and the figure script inside those spans and adds the census script and coverage JSON beside the html, outside the declared pair."
+  }
+}
