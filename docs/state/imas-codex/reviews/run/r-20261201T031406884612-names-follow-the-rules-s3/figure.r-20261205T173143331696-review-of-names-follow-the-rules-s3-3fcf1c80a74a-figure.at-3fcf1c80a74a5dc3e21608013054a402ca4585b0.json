@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T17:43:14.020Z",
+  "dispatched_at": "2026-12-05T17:32:32Z",
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s3/repairs.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The right panel sorts its seven repair states by descending count except between two adjacent bars: 'deferred: rules reader' (20) is drawn above 'deferred: adopted reader' (21). Every other pair in both panels descends, so the single inversion reads as a sorting slip rather than a grouping, and a reader scanning the panel by bar length sees the fourth bar shorter than the fifth. The counts are printed beside each bar and the sum is correct at 355, so nothing is misread; the ordering is the defect only."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s3/repairs.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Three of the right panel's labels are not used or defined in the surrounding evidence text: 'deferred: rules reader' 20, 'deferred: adopted reader' 21 and 'not yet staged' 13. The prose above the figure instead reports '54 rejected before any write', '10 did not settle inside their review budget', '3 were reviewed but not accepted' and '1 blocked on the grammar', and the figure's 'review did not settle' 14 merges three of those prose items while its three unnamed-by-prose buckets total 54. Both partitions sum to 355, so this is a labelling mismatch rather than a counting error, but a reader cannot map the panel's four lower bars to the paragraph that explains them without doing the arithmetic. Nothing in the figure's own text defines what 'deferred' defers to or which reader is 'rules' versus 'adopted', so the panel is readable as magnitudes but not as dispositions."
+    }
+  ],
+  "notes": "Read-only figure review of the single rendered PNG named in this review. Only that PNG was opened, plus crops of it measured under the run's scratch directory; the SVG was not opened and no verdict rests on its markup. One `git grep` run intended to locate the figure's disposition labels in the docs tree matched the figure's own SVG path and printed three of its text elements before the match was noticed; that output was discarded and it informs no verdict; the finding about undefined labels is established from the evidence fragment's prose alone. No file was edited, created, moved, deleted, redrawn, relabelled or reformatted. The figure carries no drawing script in the run's diff, so both findings anchor to the figure path rather than to a script line. The caption in docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s3.html reads 'Left: the reading verdict for every flagged name. Right: the staged outcome of every name the readers called a repair. Counts are quoted from repairs.json.' \u2014 it explains the panels rather than repeating a title, so no caption finding is recorded. No suite ran for this figure review.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261205T173143331696-review-of-names-follow-the-rules-s3-3fcf1c80a74a-figure",
+  "reviewed_base_sha": "c0b65677df69da322cc80387a76e2e9edbd8ef4b",
+  "reviewed_commits": [
+    "3fcf1c80a74a5dc3e21608013054a402ca4585b0"
+  ],
+  "reviewed_figures": [
+    {
+      "drawing_script": null,
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T173143331696-review-of-names-follow-the-rules-s3-3fcf1c80a74a-figure/image-0.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/names-follow-the-rules/names-follow-the-rules-s3/repairs.svg"
+    }
+  ],
+  "reviewed_head_sha": "3fcf1c80a74a5dc3e21608013054a402ca4585b0",
+  "reviewed_run_id": "r-20261201T031406884612-names-follow-the-rules-s3",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass \u2014 measured on the rendered PNG, the text colour #222222 on white measures 16.4:1; the grey bar fill #929292 on white measures 3.0:1, at the data-mark floor and comfortably visible at this bar size; the SeaGreen highlight #2E8B57 on white measures about 4.0:1. Bar fills and labels are legible against their background in both panels.",
+    "data_ink": "pass \u2014 the marks are twelve horizontal bars and twelve value labels. The non-highlighted population is mid-grey #929292 (24,993 pixels) and the highlighted category in each panel is SeaGreen #2E8B57 (47,935 pixels): 'a repair to stage' 355 on the left and 'accepted' 241 on the right. Text is #222222 (8,702 pixels). There is no area fill, band, reference region or decorative mark anywhere in the figure.",
+    "decoration": "pass \u2014 measured on the rendered PNG, 905,976 of 1,008,000 pixels are pure white (255,255,255), and the only large uniform colour runs are the twelve bars themselves. No gridline, no gradient, no background fill and no drop shadow is drawn; the top and right spines are absent and each panel keeps only its bottom axis line. SeaGreen is a clean hue, not the reserved agentic-orange or the muddy brown family.",
+    "label_collision": "pass \u2014 measured on the rendered PNG, no label is clipped at the canvas edge and no label overlaps another or a bar. The longest left-panel category label, 'an edge case for a ruling', has its ink start at x=6 px, so it is inside the canvas but tight; every left-panel category label ends about 7 px before its bar begins at x=251. All twelve value labels sit in clear space just beyond their bar ends, and no label is drawn on a bar.",
+    "legibility": "pass \u2014 the rendered PNG is 1400x720 with two horizontal-bar panels, 14 pt category labels and 16 pt axis titles. Left panel 'Left: the verdict for each of the 558 names read' carries five categories summing to 558 (355 + 111 + 38 + 29 + 25); the right panel carries seven categories summing to 355 (241 + 28 + 20 + 21 + 18 + 14 + 13). Every bar is direct-labelled with its count, so both distributions and the highlighted category in each panel read at a glance. The two panels carry independent count axes (left 0-400, right 0-250), both tick-labelled and both value-labelled, so no magnitude has to be inferred by comparing bar lengths across panels. The one rough edge is on the right panel's lower labels, recorded as a finding.",
+    "table_form": "pass \u2014 the figure depicts two categorical count distributions (five reading verdicts; seven repair states) with one highlighted category in each. The reader's task is proportional magnitude within a small category set with the highlighted category called out, which is what a bar chart carries and a table of twelve numbers does not; it is not scalar information dressed as a picture."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T18:40:00Z",
+  "total": null
+}
