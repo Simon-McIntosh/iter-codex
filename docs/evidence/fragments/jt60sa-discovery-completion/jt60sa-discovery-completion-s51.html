@@ -5,7 +5,7 @@
     All five JT-60SA data sources that answer carry their signals in the graph,
     each bound to a native access route: 15,111 signals across EDDB, UDDB,
     LCDB, EQDB records and G-EQDSK fields. Every signal has a description,
-    4,635 carry a unit where the source declares one, and every one is bound to
+    4,615 carry a unit where the source declares one, and every one is bound to
     one of five <code>DataAccess</code> nodes. The facility configuration
     records nine database routes with their read call, catalogue call, metadata
     source, status and the date each was observed. This record is the census
@@ -32,7 +32,7 @@
       <tr>
         <td>EDDB</td>
         <td><code>jt-60sa:edas:eddb</code></td>
-        <td>6,338</td><td>4,628</td><td>6,338</td><td>6,338</td><td>6,338</td><td>6,338</td>
+        <td>6,338</td><td>4,608</td><td>6,338</td><td>6,338</td><td>6,338</td><td>6,338</td>
       </tr>
       <tr>
         <td>UDDB</td>
@@ -57,7 +57,7 @@
       <tr>
         <td><strong>Total</strong></td>
         <td>5 routes</td>
-        <td><strong>15,111</strong></td><td><strong>4,635</strong></td><td><strong>15,111</strong></td><td><strong>15,111</strong></td><td><strong>15,111</strong></td><td><strong>15,111</strong></td>
+        <td><strong>15,111</strong></td><td><strong>4,615</strong></td><td><strong>15,111</strong></td><td><strong>15,111</strong></td><td><strong>15,111</strong></td><td><strong>15,111</strong></td>
       </tr>
     </tbody>
   </table>
@@ -77,14 +77,20 @@
 
   <p id="jt60sa-discovery-completion-s51-units">
     A unit is present wherever the source declares one and absent where it does
-    not. EDDB's native catalogue reported 4,588 unit-bearing rows out of 6,298
-    when it was enumerated; the graph holds 4,628 units over 6,338 rows, the
-    same 40-row surplus in both counts, so no native unit was dropped. LCDB
-    declares <code>XUNIT</code> in 6 of its 298 dataset files and the graph
-    carries exactly those 6; the other files declare an empty unit or the
-    placeholder <code>DEBUG</code>, which is retained in the per-field evidence
-    rather than written into the unit slot. UDDB headers returned one readable
-    unit (<code>V</code>) and returned 1301 or 1013 for the rest, and the graph
+    not. A source sometimes writes a placeholder in place of a declaration:
+    <code>-</code> for EDDB and <code>DEBUG</code> for LCDB. A placeholder is
+    not a unit, so the census counts it in its own block and excludes it from
+    every unit total. EDDB's native catalogue reported 4,588 unit-bearing rows
+    out of 6,298 when it was enumerated; the graph holds 6,338 rows, 40 more,
+    and 4,608 of them carry a declared unit — the native 4,588 plus 20 of the
+    40. The other 20 added rows carry the literal <code>-</code>. Those 20 are
+    the entire population the JSON's <code>placeholder_units</code> block
+    reports, so no native declaration was dropped. LCDB declares
+    <code>XUNIT</code> in 6 of its 298 dataset files and the graph carries
+    exactly those 6; the other files declare an empty unit or the placeholder
+    <code>DEBUG</code>, which is retained in the per-field evidence rather than
+    written into the unit slot. UDDB headers returned one readable unit
+    (<code>V</code>) and returned 1301 or 1013 for the rest, and the graph
     carries that one. EQDB record and G-EQDSK field tags carry no unit, so those
     22 signals have none. Descriptions are complete for all 15,111 signals:
     EDDB, UDDB and LCDB supply their own text, and the EQDB and G-EQDSK fields
@@ -120,9 +126,17 @@
   </p>
 
   <p id="jt60sa-discovery-completion-s51-controls">
-    The census is a live graph read, written to
-    <a href="/imas-codex/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-coverage.json">the coverage JSON</a>.
-    Its instrument checks are these. Total rows, rows with a
+    The census is a live graph read, and the committed
+    <a href="/imas-codex/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-census.py">census script</a>
+    is what emits
+    <a href="/imas-codex/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-coverage.json">the coverage JSON</a>:
+    running it against the graph rewrites the file, including the
+    <code>controls</code> block it records the instrument checks in — total
+    signals, bound signals, distinct ids, empty names and empty descriptions.
+    The unit totals and the placeholder block come from the same run, so a
+    reader can reproduce every number in this record rather than trusting the
+    JSON as an artifact that no code produced. The checks they carry are these.
+    Total rows, rows with a
     <code>DATA_ACCESS</code> edge and distinct ids are all 15,111, so a broken
     relationship name would have read 0 bound against a nonzero total rather
     than passing silently, and a duplicated write would have shown fewer
