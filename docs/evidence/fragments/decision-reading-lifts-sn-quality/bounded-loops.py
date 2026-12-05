@@ -287,6 +287,9 @@ def _scope_state(graph: GraphClient, run_id: str | None, target: str) -> list[di
                sn.reviewer_comments_docs AS reviewer_comments_docs,sn.claim_token AS claim_token,
                toString(sn.claimed_at) AS claimed_at,sn.description AS description,
                sn.documentation AS documentation,unit.id AS unit,
+               toString(sn.docs_generated_at) AS docs_generated_at,
+               sn.docs_model AS docs_model,
+               coalesce(sn.generate_docs_count,0) AS generate_docs_count,
                sn.reviewer_score_name AS reviewer_score_name,sn.reviewer_score_docs AS reviewer_score_docs,
                [(source:StandardNameSource)-[:PRODUCED_NAME]->(sn) WHERE coalesce(source.status,'') <> 'stale' | source.id] AS source_paths
         ORDER BY id""",
