@@ -1,0 +1,56 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T19:26:26.779Z",
+  "dispatched_at": "2026-12-05T19:11:08Z",
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s3/repairs.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The right panel's seven bars descend by count except for one adjacent pair: 'deferred: rules reader' (20) is drawn above 'deferred: adopted reader' (21). Every other pair in both panels descends, so the single inversion reads as a finding rather than a grouping, and a reader scanning by bar length sees the third bar shorter than the fourth. The counts are printed beside each bar and the total is right at 355, so nothing is misread; it is an ordering defect only. This reproduces at the reviewed head the same inversion a prior figure review recorded at 3fcf1c80a74a."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s3/repairs.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Two of the right panel's counts disagree with the artifact the caption cites as their source. The figure shows 'accepted' 241 and 'already present' 28; repairs.json at the reviewed head records 242 accepted and 27 already_present, and the prose directly above the figure repeats '242 are settled as accepted, 27 already carried the proposed spelling'. Both partitions sum to 355, so this is a one-name disagreement in two categories rather than a counting error, but a reader comparing the bar numbers to the paragraph sees two different answers and cannot tell which is authoritative. The figure was evidently rendered from an earlier repair set than the one it ships beside."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s3/repairs.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The right panel's three lower labels are not used in the prose and are not defined in the figure: 'deferred: rules reader' 20, 'deferred: adopted reader' 21 and 'not yet staged' 13. The paragraph above reports '54 were never written' as a single bucket; the figure splits that 54 across three bars without saying what 'deferred' defers to or which reader is 'rules' versus 'adopted'. The bars are readable as magnitudes, but a reader cannot map them to the explanation without doing the arithmetic, so the panel shows dispositions without naming them."
+    }
+  ],
+  "notes": "Read-only figure review of the single rendered PNG named in this review. Only that PNG was opened, plus crops of the same PNG written under the run's scratch directory; no SVG was opened, read, searched or shown, and no verdict rests on markup. The run's diff contains repairs.py but that script does not draw the figure, so no finding anchors to a script line and all three anchor to the figure path with line null. The evidence fragment's caption reads 'Left: the reading verdict for every flagged name. Right: the staged outcome of every name the readers called a repair. Counts are quoted from repairs.json.' \u2014 it names both panels and their source rather than repeating a title, so no caption finding is recorded. Counts were checked against repairs.json at the reviewed head (accepted 242, already_present 27, refused 18, review_timeout 10, not_accepted 3, blocked 1, outcome null 54; verdict_counts duplicate 38, repair 355, deferred_edge 111, unchanged 29, transfer 25). No file was edited, created, moved, deleted, redrawn, relabelled or reformatted. No suite ran for this figure review.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261205T190431939120-review-of-names-follow-the-rules-s3-701fde751154-figure",
+  "reviewed_base_sha": "c0b65677df69da322cc80387a76e2e9edbd8ef4b",
+  "reviewed_commits": [
+    "701fde751154980b705263fbe30d1846e6cb37f2"
+  ],
+  "reviewed_figures": [
+    {
+      "drawing_script": null,
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T190431939120-review-of-names-follow-the-rules-s3-701fde751154-figure/image-0.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/names-follow-the-rules/names-follow-the-rules-s3/repairs.svg"
+    }
+  ],
+  "reviewed_head_sha": "701fde751154980b705263fbe30d1846e6cb37f2",
+  "reviewed_run_id": "r-20261201T031406884612-names-follow-the-rules-s3",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass \u2014 measured on the rendered PNG, text #222222 on white is 15.9:1; grey bar fill #929292 on white is 3.1:1, at the data-mark floor and plainly visible at this bar size; green #2E8B57 on white is 4.2:1. Bar fills and every label clear their background.",
+    "data_ink": "pass \u2014 the marks are twelve horizontal bars plus twelve value labels. The population is mid-grey #929292 (26,299 pixels) and the highlighted category in each panel is green #2E8B57 (48,391 pixels); text is #222222 (8,981 pixels). There is no area fill, band, reference region or decorative mark; the reader's eye lands on bar length and the two green bars.",
+    "decoration": "pass \u2014 904,127 of 1,008,000 pixels are pure white, and the only large uniform colour runs are the twelve bars. No gridline, gradient, background fill, frame or drop shadow is drawn; the top and right spines are absent and each panel keeps only its bottom axis line. The green is a clean hue, not the reserved agentic-orange or the muddy brown family.",
+    "label_collision": "pass \u2014 the non-white ink bounding box is x 5-1396, y 4-710 inside a 1400x720 canvas, so nothing is clipped at an edge. No label overlaps another label or a bar: the longest left-panel category, 'an edge case for a ruling', starts at x=5 px and clears its bar, and all twelve value labels sit in clear space beyond their bar ends. No label is drawn on a bar. The tight left margin is noted but readable.",
+    "legibility": "pass \u2014 the rendered PNG is 1400x720 and carries two horizontal-bar panels. The left panel, titled '558 names read against their own definition', has five categories summing to 558 (355 + 111 + 38 + 29 + 25); the right panel, titled '355 repairs, and where each stands', has seven categories summing to 355 (241 + 28 + 20 + 21 + 18 + 14 + 13). Every bar is direct-labelled with its count, so each distribution reads at a glance, and the highlighted category in each panel (green) carries its value. Each panel has its own tick-labelled count axis (left 0-400, right 0-250), so no magnitude has to be inferred across panels.",
+    "table_form": "pass \u2014 the image depicts two categorical count distributions (five reading verdicts; seven repair states) with one highlighted category in each. The reader's task is proportional magnitude within a small category set with the highlighted category called out, which a bar chart carries and a twelve-row table does not; it is not scalar information dressed as a picture."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T19:20:00Z",
+  "total": null
+}
