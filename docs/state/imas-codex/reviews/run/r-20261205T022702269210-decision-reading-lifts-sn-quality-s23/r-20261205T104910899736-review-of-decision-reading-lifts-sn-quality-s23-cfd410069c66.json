@@ -1,0 +1,77 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/loop.py:run_sn_pools",
+    "iter_codex/standard_names/loop.py:_build_pool_specs",
+    "iter_codex/standard_names/graph_store/graph_cost_and_claims.py:_claim_sn_atomic",
+    "iter_codex/standard_names/graph_store/graph_cost_and_claims.py:claim_review_name_batch",
+    "iter_codex/standard_names/graph_store/graph_review_persistence.py:claim_review_docs_batch",
+    "iter_codex/standard_names/graph_store/graph_review_persistence.py:persist_reviewed_docs",
+    "iter_codex/standard_names/graph_store/graph_docs_persistence.py:claim_generate_docs_batch",
+    "iter_codex/standard_names/graph_store/graph_refinement.py:claim_refine_name_batch",
+    "iter_codex/standard_names/graph_store/graph_parent_lifecycle.py:claim_enrich_parents_batch",
+    "iter_codex/standard_names/graph_store/graph_claim_release.py:release_refine_name_claims",
+    "iter_codex/standard_names/edit.py:run_inline_review",
+    "iter_codex/standard_names/edit.py:_apply_docs",
+    "iter_codex/standard_names/review/cascade.py:adjudicate_review",
+    "iter_codex/discovery/base/llm.py:call_llm_structured",
+    "iter_codex/discovery/base/llm.py:call_decisions"
+  ],
+  "completed_at": "2026-12-05T11:00:59.427Z",
+  "dispatched_at": "2026-12-05T10:52:36Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/bounded-loops.json",
+      "line": 1,
+      "severity": "blocking",
+      "text": "The record itself sets done_when_met=false: 69 of 179 recovery identities, 2 of 20 rename rows and all 263 successor description readings/regeneration/re-readings are unfinished, so the plan's s23 done-when (20 renames reported row-per-name; 263 descriptions read by the two reliable readers with a Wilson interval; every failing description regenerated and re-read) is not delivered and the node goal 'the s23 done-when holds' is not satisfied."
+    },
+    {
+      "file": "iter_codex/llm/provider_attempts.py",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "Four changed paths lie outside the declared write paths (iter_codex/discovery/base/llm.py, iter_codex/llm/provider_attempts.py, iter_codex/schemas/standard_name.yaml, tests/discovery/test_llm_openrouter_routing.py); the transport ContextVar seam is the mechanism that makes the per-name provider bound reach every call surface, so it is implied by the done-when, but the node did not declare a scope extension for the shared LLM transport and generated-schema file."
+    },
+    {
+      "file": "tests/discovery/test_llm_openrouter_routing.py",
+      "line": 213,
+      "severity": "non-blocking",
+      "text": "The exact max_price assertion was weakened to 0 < ceiling <= the old literal values to accommodate the configured-price path in get_openrouter_max_price; a regression that silently under-prices a route (ceiling far below the catalogued rate) now passes where the exact equality caught it, so the routing-ceiling guard is less specific than before."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "Validated the change against run_sn_pools, _claim_sn_atomic and the six pool claimers, run_inline_review, adjudicate_review, and the litellm call surfaces in iter_codex/discovery/base/llm.py.",
+    "diff": "Read commit by commit from d60b3f2010d9b262ac163c139468a475fdb03b2d to cfd410069c66c14d9db86453a83c69694b04953f over 47 paths: new pool_limits.py/provider_limits.py/provider_attempts.py, cascade deciding-record persistence, inline terminal settlement, and matching tests.",
+    "done_when": "The done_when asks for per-pool bounds with failing tests, inline per-name call/spend limits, 20 rename rows and 263 reader-scored successor descriptions; the recorded gate (run dir price-head.log) asserts 9336 passed and zero added failures for the suite clause, but no 263-description reading or 20-row report was produced.",
+    "goal": "The node goal is that the plan's s23 done-when holds; docs/evidence/fragments/decision-reading-lifts-sn-quality/bounded-loops.json:1 records done_when_met=false with 69 identities, two rename rows and all 263 readings outstanding, so only the instrumentation half of the goal landed.",
+    "manifest": "The manifest reports status complete for the delivered parts and states full done_when_met=false, 110/179 terminal identities, 18/20 rename rows, 9336 passed with zero added failures, and a second accounting discrepancy stopping paid continuation at USD 0.681333319 wire.",
+    "write_paths": "Declared paths are iter_codex/standard_names, tests/standard_names and the bounded-loops/s23 evidence files; the diff additionally changes iter_codex/discovery/base/llm.py, iter_codex/llm/provider_attempts.py, iter_codex/schemas/standard_name.yaml and tests/discovery/test_llm_openrouter_routing.py."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_pool_identity_limits.py:test_unchanged_identity_cannot_reenter_pool_forever is parametrized over all six pools and reddens in 5 cases under the declared mutation (repaired-negative.log), so it fails if the bound is removed.",
+    "evidence": "The suite clause is evidenced by price-head.log (9336 passed, 0 failed) and the bound removal by repaired-negative.log (5 failed, EXIT=1), but no log or record exists for the done-when's 263-description Wilson-interval measure or the 20-row rename report.",
+    "fit": "pool_limits.py and provider_limits.py follow the surrounding graph-store idiom (retry_on_deadlock, Cypher transactions, dataclass account) and introduce mechanism names, not plan labels.",
+    "goal_fidelity": "bounded-loops.json:1 records done_when_met=false, leaving the 20-rename report and all 263 description readings undelivered against the plan's s23 goal.",
+    "reuse": "pool_limits.scoped_pending_counts reuses pools.pool_admission_where/pool_admission_params and get_openrouter_max_price was extended rather than forked; the durable per-name reservation in provider_limits.py parallels budget.py:BudgetManager but adds restart-surviving per-name accounting it does not own.",
+    "scope_discipline": "iter_codex/discovery/base/llm.py and iter_codex/llm/provider_attempts.py carry the provider-limit seam outside the declared iter_codex/standard_names write path."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261205T104910899736-review-of-decision-reading-lifts-sn-quality-s23-cfd410069c66",
+  "reviewed_base_sha": "d60b3f2010d9b262ac163c139468a475fdb03b2d",
+  "reviewed_head_sha": "cfd410069c66c14d9db86453a83c69694b04953f",
+  "reviewed_run_id": "r-20261205T022702269210-decision-reading-lifts-sn-quality-s23",
+  "score_total": 79,
+  "scores": {
+    "durability": 17,
+    "evidence": 10,
+    "fit": 17,
+    "goal_fidelity": 8,
+    "reuse": 16,
+    "scope_discipline": 11
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T11:01:15.016875+00:00",
+  "total": 79
+}
