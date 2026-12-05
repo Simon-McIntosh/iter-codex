@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib.colors import to_rgb
 
 from iter_codex.plotting.style import CANVAS, REFERENCE, save_figure, use_style
 
@@ -29,9 +30,31 @@ OUT = (
 )
 
 NAME = "#2878a5"
-NAME_LIGHT = "#6aa6c6"
+NAME_LIGHT = "#3f86af"
 DESCRIPTION = "#2e8b57"
-DESCRIPTION_LIGHT = "#6cb08d"
+DESCRIPTION_LIGHT = "#3f9168"
+
+CONTRAST_FLOOR = 3.0
+
+
+def contrast_on_white(colour: str) -> float:
+    """Return the WCAG contrast ratio of ``colour`` against white."""
+    channels = [
+        channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+        for channel in to_rgb(colour)
+    ]
+    luminance = 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+    return 1.05 / (luminance + 0.05)
+
+
+def assert_marks_readable() -> None:
+    """Every mark that carries a value must hold the contrast floor on white."""
+    for colour in (NAME, NAME_LIGHT, DESCRIPTION, DESCRIPTION_LIGHT):
+        ratio = contrast_on_white(colour)
+        if ratio < CONTRAST_FLOOR:
+            raise ValueError(
+                f"{colour} is {ratio:.2f}:1 on white, below the {CONTRAST_FLOOR:.1f}:1 floor"
+            )
 
 
 def _bar(axis, value, low, high, row, colour, *, open_marker=False):
@@ -166,6 +189,29 @@ def draw_differences(axis, record: dict):
     return zero
 
 
+def assert_labels_clear_of_zero(figure, axis) -> None:
+    """A difference label must not straddle the zero reference line.
+
+    The zero line is paint rather than data, so ``save_figure`` accepts a label
+    laid over it. Read the laid-out extents instead: a label whose text box
+    spans zero is where a reader loses the sign of the row.
+    """
+    figure.canvas.draw()
+    renderer = figure.canvas.get_renderer()
+    inverse = axis.transData.inverted()
+    for label in axis.texts:
+        if not label.get_text().strip():
+            continue
+        box = label.get_window_extent(renderer=renderer)
+        edges = inverse.transform([[box.x0, box.y0], [box.x1, box.y1]])
+        low, high = sorted(edge[0] for edge in edges)
+        if low < 0.0 < high:
+            raise ValueError(
+                f"difference label {label.get_text()} spans the zero line: "
+                f"[{low:+.4f}, {high:+.4f}]"
+            )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--record", type=Path, default=RECORD)
@@ -173,6 +219,7 @@ def main() -> None:
     args = parser.parse_args()
     record = json.loads(args.record.read_text())
 
+    assert_marks_readable()
     use_style()
     figure, (left, right) = plt.subplots(
         1,
@@ -183,6 +230,7 @@ def main() -> None:
     figure.subplots_adjust(left=0.12, right=0.97, top=0.94, bottom=0.14)
     separator = draw_rates(left, record)
     zero = draw_differences(right, record)
+    assert_labels_clear_of_zero(figure, right)
     print(json.dumps(save_figure(figure, args.out, decoration=(separator, zero))))
 
 
