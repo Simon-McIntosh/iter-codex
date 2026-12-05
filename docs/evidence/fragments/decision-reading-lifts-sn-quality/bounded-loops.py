@@ -125,6 +125,136 @@ def observe(output: Path, inventory: Path) -> None:
     )
 
 
+def plan_cohort(output: Path, inventory: Path, observation: Path) -> None:
+    """Preview sanctioned recovery paths for the fixed unsettled cohort."""
+    from dataclasses import asdict
+
+    from iter_codex.standard_names.edit import apply_edit, rescore_name
+
+    before = json.loads(inventory.read_text())
+    current = json.loads(observation.read_text())
+    by_id = {row["id"]: row for row in current["rows"]}
+    renamed = {
+        row["id"]: row
+        for row in before["successors_before"]
+        if row["docs_stage"] != "accepted"
+    }
+    ids = sorted({row["id"] for row in before["stuck_before"]} | renamed.keys())
+    plans = []
+    with GraphClient() as graph:
+        rename_rows = graph.query(
+            "UNWIND $ids AS wanted MATCH (sn:StandardName {id:wanted}) OPTIONAL MATCH (sn)-[:REFINED_FROM]->(prior:StandardName) RETURN sn.id AS id,sn.edit_mode AS mode,sn.run_id AS run_id,collect(prior.id) AS predecessors",
+            ids=sorted(renamed),
+        )
+        rename_by_id = {row["id"]: row for row in rename_rows}
+        for name in ids:
+            row = by_id[name]
+            name_stage, docs_stage = row["name_stage"], row["docs_stage"]
+            reason = None
+            if name_stage in {"superseded", "archived", "approved", "contested"}:
+                reason = row.get("reviewer_comments_name") or (
+                    "Replaced by " + ", ".join(row["successors"])
+                    if row["successors"]
+                    else None
+                )
+            elif name_stage == "accepted" and docs_stage == "accepted":
+                reason = "Both axes accepted"
+            elif (
+                name_stage in {"accepted", "exhausted"}
+                and docs_stage == "exhausted"
+                and row.get("reviewer_comments_docs")
+            ):
+                reason = row["reviewer_comments_docs"]
+            item = {
+                "id": name,
+                "name_stage_before": name_stage,
+                "docs_stage_before": docs_stage,
+                "docs_reviews_before": row["docs_reviews"],
+                "name_reviews_before": row["name_reviews"],
+            }
+            if reason:
+                item.update(path="already_terminal", reason=reason)
+            elif row.get("claim_token") or row.get("claimed_at"):
+                item.update(path="refused", reason="Active ownership is preserved")
+            elif (
+                name in renamed
+                and rename_by_id.get(name, {}).get("mode") == "rename"
+                and rename_by_id[name].get("run_id")
+                and renamed[name]["predecessor"] in rename_by_id[name]["predecessors"]
+            ):
+                scope = rename_by_id[name]["run_id"]
+                scope_rows = graph.query(
+                    "MATCH (sn:StandardName {run_id:$run_id}) RETURN sn.id AS id",
+                    run_id=scope,
+                )
+                extra = sorted({entry["id"] for entry in scope_rows} - by_id.keys())
+                if extra:
+                    item.update(
+                        path="refused",
+                        reason="Rename scope contains unrecorded identities",
+                        extra_ids=extra,
+                    )
+                else:
+                    item.update(
+                        path="resume_rename",
+                        run_id=scope,
+                        predecessor=renamed[name]["predecessor"],
+                        scope_ids=[entry["id"] for entry in scope_rows],
+                    )
+            elif name_stage in {"reviewed", "exhausted"}:
+                preview = rescore_name(name, stage_only=True, dry_run=True)
+                item.update(
+                    path="rescore" if preview.get("ok") else "refused", preview=preview
+                )
+            elif name_stage == "accepted":
+                findings = "; ".join(
+                    str(hold.get("finding") or hold.get("reason") or hold)
+                    for hold in row["holds"]
+                )
+                hint = (
+                    f"Regenerate the documentation of {name} from its bound source descriptions. Define the quantity denoted by the full name, including the named ion species, population, coordinate, averaging and normalization. Preserve its units and source-supported physics. Do not silently reinterpret the source quantity to fit the name. Resolve documentation checks: "
+                    + findings
+                )
+                preview = apply_edit(
+                    target=name,
+                    hint=hint,
+                    axis="docs",
+                    scope="only_self",
+                    origin="agent",
+                    reason="Resolve an over-reviewed or unfinished description through bounded pipeline regeneration",
+                    dry_run=True,
+                    gc=graph,
+                )
+                item.update(
+                    path="docs_hint" if preview.blocked is None else "refused",
+                    hint=hint,
+                    preview=asdict(preview),
+                )
+            else:
+                item.update(
+                    path="refused",
+                    reason="Current lifecycle needs a separately governed transition",
+                )
+            plans.append(item)
+    record = {
+        "record_kind": "sanctioned_cohort_preview",
+        "observation_sha256": hashlib.sha256(observation.read_bytes()).hexdigest(),
+        "graph_name": current["graph_name"],
+        "cohort_size": len(ids),
+        "paths": dict(Counter(row["path"] for row in plans)),
+        "rows": plans,
+    }
+    output.write_text(
+        json.dumps(record, indent=1, ensure_ascii=False, default=str) + "\n"
+    )
+    print(
+        json.dumps(
+            {key: record[key] for key in ("cohort_size", "graph_name", "paths")}
+        ),
+        flush=True,
+    )
+
+
 def census(output: Path) -> None:
     with GraphClient() as graph:
         control = graph.query(
@@ -231,8 +361,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
     parser.add_argument("--inventory", type=Path)
+    parser.add_argument("--observation", type=Path)
     args = parser.parse_args()
-    if args.inventory:
+    if args.inventory and args.observation:
+        plan_cohort(args.output, args.inventory, args.observation)
+    elif args.inventory:
         observe(args.output, args.inventory)
     else:
         census(args.output)
