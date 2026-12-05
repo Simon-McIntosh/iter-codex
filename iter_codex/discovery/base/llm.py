@@ -64,6 +64,7 @@ import yaml
 from pydantic import BaseModel, ValidationError
 
 from iter_codex.discovery.base.rate_governor import get_rate_governor
+from iter_codex.llm.provider_attempts import aprovider_call, provider_call
 
 if TYPE_CHECKING:
     pass
@@ -2255,10 +2256,13 @@ def call_llm_structured(
 
     for attempt in range(max_retries):
         try:
-            response = (
-                _completion_local(kwargs)
-                if _use_local
-                else litellm.completion(**kwargs)
+            response = provider_call(
+                kwargs,
+                lambda: (
+                    _completion_local(kwargs)
+                    if _use_local
+                    else litellm.completion(**kwargs)
+                ),
             )
             total_cost += extract_cost(response, model=model)
             input_tokens = response.usage.prompt_tokens or 0
@@ -2498,10 +2502,14 @@ async def acall_llm_structured(
                     raise
             try:
                 if _use_local:
-                    response = await _acompletion_local(kwargs)
+                    response = await aprovider_call(
+                        kwargs, lambda: _acompletion_local(kwargs)
+                    )
                 else:
                     async with governor.slot():
-                        response = await litellm.acompletion(**kwargs)
+                        response = await aprovider_call(
+                            kwargs, lambda: litellm.acompletion(**kwargs)
+                        )
                     # The call returned without a 429 — probe the ceiling up.
                     governor.record_success()
                 cost_delta = extract_cost(response, model=model)
@@ -2843,7 +2851,10 @@ def _call_frozen_structured_transport(
         attempt_count += 1
         try:
             try:
-                response = litellm.completion(**request._transport_copy())
+                wire = request._transport_copy()
+                response = provider_call(
+                    wire, lambda wire=wire: litellm.completion(**wire)
+                )
             except Exception as exc:
                 raise _ambiguous_typed_send_error(
                     exc,
@@ -2958,11 +2969,15 @@ async def _acall_frozen_structured_transport(
             try:
                 try:
                     if use_local:
-                        response = await _acompletion_local(request._transport_copy())
+                        wire = request._transport_copy()
+                        response = await aprovider_call(
+                            wire, lambda wire=wire: _acompletion_local(wire)
+                        )
                     else:
                         async with governor.slot():
-                            response = await litellm.acompletion(
-                                **request._transport_copy()
+                            wire = request._transport_copy()
+                            response = await aprovider_call(
+                                wire, lambda wire=wire: litellm.acompletion(**wire)
                             )
                         governor.record_success()
                 except Exception as exc:
@@ -3122,7 +3137,7 @@ def call_llm(
     last_error: Exception | None = None
     for attempt in range(max_retries):
         try:
-            response = litellm.completion(**kwargs)
+            response = provider_call(kwargs, lambda: litellm.completion(**kwargs))
             cost = extract_cost(response, model=model)
             _log_cache_metrics(response, model)
             return response, cost
@@ -3212,7 +3227,9 @@ async def acall_llm(
     last_error: Exception | None = None
     for attempt in range(max_retries):
         try:
-            response = await litellm.acompletion(**kwargs)
+            response = await aprovider_call(
+                kwargs, lambda: litellm.acompletion(**kwargs)
+            )
             cost = extract_cost(response, model=model)
             _log_cache_metrics(response, model)
             return response, cost
@@ -3577,7 +3594,11 @@ def call_decisions(
     last_error: Exception | None = None
     for attempt in range(max_retries):
         try:
-            response = _post_decisions(request_headers, body, DECISIONS_TIMEOUT)
+            response = provider_call(
+                body,
+                lambda: _post_decisions(request_headers, body, DECISIONS_TIMEOUT),
+                decisions=True,
+            )
             answers, cost, release = _parse_decisions_response(response, questions)
             if record_release is not None and release is not None:
                 record_release(release)
@@ -3626,7 +3647,11 @@ async def acall_decisions(
     last_error: Exception | None = None
     for attempt in range(max_retries):
         try:
-            response = await _apost_decisions(request_headers, body, DECISIONS_TIMEOUT)
+            response = await aprovider_call(
+                body,
+                lambda: _apost_decisions(request_headers, body, DECISIONS_TIMEOUT),
+                decisions=True,
+            )
             answers, cost, release = _parse_decisions_response(response, questions)
             if record_release is not None and release is not None:
                 record_release(release)

@@ -3755,6 +3755,12 @@ classes:
       cost_limit:
         description: Cost budget supplied to this run (USD)
         range: float
+      provider_reserved_cost:
+        description: >-
+          Maximum provider exposure reserved before StandardName wire attempts
+          (USD). Reservations survive failures and are never refunded.
+        range: float
+        ifabsent: float(0.0)
       compose_cost:
         description: >-
           LLM cost attributable to the generate and regen phases (USD).
