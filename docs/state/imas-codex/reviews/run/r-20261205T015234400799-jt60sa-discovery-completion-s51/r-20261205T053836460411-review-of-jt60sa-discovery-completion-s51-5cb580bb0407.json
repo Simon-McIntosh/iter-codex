@@ -1,0 +1,82 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-05T05:58:52.892Z",
+  "dispatched_at": "2026-12-05T05:40:55Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py",
+      "line": 58,
+      "severity": "non-blocking",
+      "text": "The script writes its PNG to the hardcoded fleet-allocation path /tmp/39486-fleet-1319168/signal-coverage.png, so re-running the committed script fails at its last line once that allocation is gone and it plants a named tree in shared /tmp in the meantime; the PNG is not a deliverable and the line should be dropped or replaced by a path under the run's scratch."
+    },
+    {
+      "file": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py",
+      "line": 28,
+      "severity": "non-blocking",
+      "text": "The script loads the style from Path.home()/.config/matplotlib/stylelib/data-ink.mplstyle and calls fig.savefig directly, duplicating iter_codex/plotting/style.py:27 use_style and :105 save_figure; because the export bypasses save_figure it also skips the clipped-text and overlapping-text refusals that module runs on every save, so the figure's layout was never checked by the repository's own guard (it does render cleanly, verified by rendering the committed SVG)."
+    },
+    {
+      "file": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py",
+      "line": 19,
+      "severity": "non-blocking",
+      "text": "The feature colour #1f6feb is chosen inline while iter_codex/plotting/style.py:14-15 already names the roles SUBJECT (#2878a5) and REFERENCE (#929292); a repository figure script should take both from the style module so a restyle is one file, as docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/break-rate-by-composition-form.py:17 does."
+    },
+    {
+      "file": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html",
+      "line": 8,
+      "severity": "non-blocking",
+      "text": "The headline '4,635 carry a unit' includes 20 EDDB rows whose unit is the literal string '-', which reads as no declared unit; the fragment already treats the equivalent LCDB placeholder DEBUG as not-a-unit at :85, so the same standard applied to both gives 4,615, and the count is otherwise exactly the live value so the imprecision is in the placeholder rule rather than the query."
+    },
+    {
+      "file": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html",
+      "line": 126,
+      "severity": "non-blocking",
+      "text": "The controls paragraph claims distinct ids, empty names and empty descriptions as instrument checks, but the committed JSON's controls block is not produced by the run's census script (evidence/jt-60sa-coverage-census.py emits coverage, unit_values, unbound, negative_control and access_nodes only); those three figures came from a separate query recorded in logs/coverage-controls.log, and neither the script nor the JSON can regenerate them, so the committed JSON is not reproducible from anything committed."
+    }
+  ],
+  "justifications": {
+    "durability": "The diff adds no assertion, so nothing fails if a database's signals leave the graph or the coverage JSON drifts; the config-shape half is guarded only by the existing tests/discovery/test_edas_scanner.py::TestConfiguredDatabases, and the census script that produced the JSON is not committed to the repository.",
+    "evidence": "I reproduced the census independently at the reviewed head: a live read returned 15,111 total signals, 15,111 bound over 15,111 DATA_ACCESS edges, 4,635 unit-bearing rows, 0 for the NOT_A_DATABASE control, and the same per-route counts as the JSON (6338/4628, 8562/6, 189/1, 10/0, 12/0); the shortfall is that the committed gate log runs at the base 3697c4680 and no after-arm at the node head is recorded.",
+    "fit": "The fragment follows the sibling jt60sa-discovery-completion evidence pages and the rendered SVG shows no clipped or overlapping text, but docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py:28 loads the style from the reviewer's home directory and :19 hardcodes its own blue rather than the repository's SUBJECT role.",
+    "goal_fidelity": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html:29-60 carries a per-database signal, unit and description count for all five answering routes, and the nine configured routes it describes verify against iter_codex/config/facilities/jt-60sa.yaml.",
+    "reuse": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py:28-57 re-implements the style load, the checked export, the centimetre size declaration and the trailing-newline normalisation that iter_codex/plotting/style.py already owns at use_style (line 27) and save_figure (line 105), without importing them.",
+    "scope_discipline": "No product, test or plan file is touched, but docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-coverage.json:1 and docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py:1 are new files in a shared fragments directory that the node's two declared write paths do not name."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: Section 51 asks for per-database signal coverage in the fragment and the facility config's routes; docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html:1-147 delivers the census table, the unit accounting and the non-answering databases, and iter_codex/config/facilities/jt-60sa.yaml carries all nine database_routes with read_call, catalogue_call, metadata_source, status, status_detail and observed_on.\nVERDICT done_when: The done_when asks for coverage counts per database, every database's access route and status, and tests/config passing; the counts are in the fragment table and the run's logs/tests-config.log at revision 3697c4680 records 476 passed and 2 failed, both on the sn-name-reading-whole-rule.model seat that resolves through a different route than it declares and that the node reports under outside_scope.\nVERDICT write_paths: The manifest declares docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html and docs/figures/jt60sa-discovery-completion/jt60sa-discovery-completion-s51; the diff places the html and the SVG inside them and adds two supporting files (the coverage JSON and the fragment's figure script) beside the html, outside the declared pair.\nVERDICT manifest: Read at run r-20261205T015234400799-jt60sa-discovery-completion-s51; it states status complete, names the gate command, cites logs/scanner-tests.log (91 passed, EXIT=0) and logs/tests-config.log (2 failed, 476 passed, EXIT=1), and reports both failing seats under outside_scope with the reason they are unreachable from its write grant.\nVERDICT diff: Read commit by commit from 3697c4680 to 5cb580bb0; four docs commits add the fragment (+147), the coverage JSON (+502), the figure script (+59) and the SVG (+1650), and no product source, test, config or plan file changes.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html:29-60 carries a per-database signal, unit and description count for all five answering routes, and the nine configured routes it describes verify against iter_codex/config/facilities/jt-60sa.yaml.\nSCORE evidence: 17\nJUSTIFICATION evidence: I reproduced the census independently at the reviewed head: a live read returned 15,111 total signals, 15,111 bound over 15,111 DATA_ACCESS edges, 4,635 unit-bearing rows, 0 for the NOT_A_DATABASE control, and the same per-route counts as the JSON (6338/4628, 8562/6, 189/1, 10/0, 12/0); the shortfall is that the committed gate log runs at the base 3697c4680 and no after-arm at the node head is recorded.\nSCORE scope_discipline: 17\nJUSTIFICATION scope_discipline: No product, test or plan file is touched, but docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-coverage.json:1 and docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py:1 are new files in a shared fragments directory that the node's two declared write paths do not name.\nSCORE durability: 11\nJUSTIFICATION durability: The diff adds no assertion, so nothing fails if a database's signals leave the graph or the coverage JSON drifts; the config-shape half is guarded only by the existing tests/discovery/test_edas_scanner.py::TestConfiguredDatabases, and the census script that produced the JSON is not committed to the repository.\nSCORE fit: 13\nJUSTIFICATION fit: The fragment follows the sibling jt60sa-discovery-completion evidence pages and the rendered SVG shows no clipped or overlapping text, but docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py:28 loads the style from the reviewer's home directory and :19 hardcodes its own blue rather than the repository's SUBJECT role.\nSCORE reuse: 5\nJUSTIFICATION reuse: docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py:28-57 re-implements the style load, the checked export, the centimetre size declaration and the trailing-newline normalisation that iter_codex/plotting/style.py already owns at use_style (line 27) and save_figure (line 105), without importing them.\nFINDING docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py:58 non-blocking: The script writes its PNG to the hardcoded fleet-allocation path /tmp/39486-fleet-1319168/signal-coverage.png, so re-running the committed script fails at its last line once that allocation is gone and it plants a named tree in shared /tmp in the meantime; the PNG is not a deliverable and the line should be dropped or replaced by a path under the run's scratch.\nFINDING docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py:28 non-blocking: The script loads the style from Path.home()/.config/matplotlib/stylelib/data-ink.mplstyle and calls fig.savefig directly, duplicating iter_codex/plotting/style.py:27 use_style and :105 save_figure; because the export bypasses save_figure it also skips the clipped-text and overlapping-text refusals that module runs on every save, so the figure's layout was never checked by the repository's own guard (it does render cleanly, verified by rendering the committed SVG).\nFINDING docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py:19 non-blocking: The feature colour #1f6feb is chosen inline while iter_codex/plotting/style.py:14-15 already names the roles SUBJECT (#2878a5) and REFERENCE (#929292); a repository figure script should take both from the style module so a restyle is one file, as docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s17/break-rate-by-composition-form.py:17 does.\nFINDING docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html:8 non-blocking: The headline '4,635 carry a unit' includes 20 EDDB rows whose unit is the literal string '-', which reads as no declared unit; the fragment already treats the equivalent LCDB placeholder DEBUG as not-a-unit at :85, so the same standard applied to both gives 4,615, and the count is otherwise exactly the live value so the imprecision is in the placeholder rule rather than the query.\nFINDING docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html:126 non-blocking: The controls paragraph claims distinct ids, empty names and empty descriptions as instrument checks, but the committed JSON's controls block is not produced by the run's census script (evidence/jt-60sa-coverage-census.py emits coverage, unit_values, unbound, negative_control and access_nodes only); those three figures came from a separate query recorded in logs/coverage-controls.log, and neither the script nor the JSON can regenerate them, so the committed JSON is not reproducible from anything committed.",
+  "review_run_id": "r-20261205T053836460411-review-of-jt60sa-discovery-completion-s51-5cb580bb0407",
+  "reviewed_base": "3697c468032c5af16b598f2eb5f78256e8166707",
+  "reviewed_base_sha": "3697c468032c5af16b598f2eb5f78256e8166707",
+  "reviewed_head": "5cb580bb0407ae7cf9011da6a0b91e00b30ed463",
+  "reviewed_head_sha": "5cb580bb0407ae7cf9011da6a0b91e00b30ed463",
+  "reviewed_run_id": "r-20261205T015234400799-jt60sa-discovery-completion-s51",
+  "rubric_self_check": {
+    "durability": "answered",
+    "evidence": "answered",
+    "fit": "answered",
+    "goal_fidelity": "answered",
+    "reuse": "answered",
+    "scope_discipline": "answered"
+  },
+  "scores": {
+    "durability": 11,
+    "evidence": 17,
+    "fit": 13,
+    "goal_fidelity": 18,
+    "reuse": 5,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T05:56:40.265155+00:00",
+  "total": 81,
+  "verdicts": {
+    "diff": "Read commit by commit from 3697c4680 to 5cb580bb0; four docs commits add the fragment (+147), the coverage JSON (+502), the figure script (+59) and the SVG (+1650), and no product source, test, config or plan file changes.",
+    "done_when": "The done_when asks for coverage counts per database, every database's access route and status, and tests/config passing; the counts are in the fragment table and the run's logs/tests-config.log at revision 3697c4680 records 476 passed and 2 failed, both on the sn-name-reading-whole-rule.model seat that resolves through a different route than it declares and that the node reports under outside_scope.",
+    "goal": "Section 51 asks for per-database signal coverage in the fragment and the facility config's routes; docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html:1-147 delivers the census table, the unit accounting and the non-answering databases, and iter_codex/config/facilities/jt-60sa.yaml carries all nine database_routes with read_call, catalogue_call, metadata_source, status, status_detail and observed_on.",
+    "manifest": "Read at run r-20261205T015234400799-jt60sa-discovery-completion-s51; it states status complete, names the gate command, cites logs/scanner-tests.log (91 passed, EXIT=0) and logs/tests-config.log (2 failed, 476 passed, EXIT=1), and reports both failing seats under outside_scope with the reason they are unreachable from its write grant.",
+    "write_paths": "The manifest declares docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51.html and docs/figures/jt60sa-discovery-completion/jt60sa-discovery-completion-s51; the diff places the html and the SVG inside them and adds two supporting files (the coverage JSON and the fragment's figure script) beside the html, outside the declared pair."
+  }
+}
