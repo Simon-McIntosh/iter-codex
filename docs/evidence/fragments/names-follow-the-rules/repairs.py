@@ -422,7 +422,10 @@ def report(args: argparse.Namespace) -> int:
     receipts: dict[str, dict] = {}
     for path in args.receipts:
         for rec in _read_jsonl(Path(path)):
-            receipts.setdefault(rec["name"], rec)
+            if str(rec.get("detail", "")).startswith("KeyError"):
+                continue
+            # last receipt wins: a retried name reports what its retry did
+            receipts[rec["name"]] = rec
     deferred = {}
     if args.deferred:
         deferred = json.loads(Path(args.deferred).read_text(encoding="utf-8"))
@@ -511,7 +514,7 @@ def report(args: argparse.Namespace) -> int:
             "  <header>\n"
             '    <h1 id="nftr-repairs-title">Broken names repaired, '
             "conforming names left alone</h1>\n"
-            '    <p id="nftr-repairs-meta">Node <code>nftr-repairs</code> · plan '
+            '    <p id="nftr-repairs-meta">Node <code>names-follow-the-rules-s3</code> · plan '
             "<code>names-follow-the-rules</code> §3 · "
             f"{payload['repair_set_size']} names read one at a time against their "
             "own definitions by the rules reader and the adopted reader · "
