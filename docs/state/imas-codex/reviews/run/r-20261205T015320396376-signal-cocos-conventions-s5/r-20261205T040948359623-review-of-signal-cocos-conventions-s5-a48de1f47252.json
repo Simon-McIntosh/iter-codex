@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T04:23:09.351Z",
+  "dispatched_at": "2026-12-05T04:12:13Z",
+  "findings": [
+    {
+      "file": "docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/build_convention_probe_flow.py",
+      "line": 127,
+      "severity": "non-blocking",
+      "text": "The builder duplicates the repository's owned figure exporter, iter_codex/plotting/style.py:107 save_figure, rather than extending or wrapping it: it re-implements the canvas size 14x7.2, the 31.1x16 cm width/height declaration, the Date=None metadata and the attribute rewrite, and bypasses save_figure's clipped- and overlapping-text validation. A capability the repository already owns is forked, so a style change in the owner will not reach this figure."
+    },
+    {
+      "file": "docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/check_convention_probe_flow.py",
+      "line": 110,
+      "severity": "non-blocking",
+      "text": "The legibility guard is a standalone script invoked under __main__; no pytest target, gate command or CI step calls it, so a regenerated or edited figure that reintroduces <text> labels would be delivered without anything reddening. The repair's durability therefore rests on a person running the check, not on the suite."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the source node's goal is the convention probe \u2014 read a source's signs through its stored DataAccess template, score the sixteen canonical conventions and persist the verdict; this review covers only the increment gained since the prior review at 0d055ee87, commit a48de1f47, which repairs the figure the prior figure review found blank (docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/convention-probe-flow.svg).\nVERDICT done_when: the source node's done_when names uv run --no-sync pytest tests/discovery/test_convention_probe.py tests/remote -p no:cacheprovider; gate-tests-remote.log records 254 passed, EXIT=0 at 7a2335360, and the increment does not touch that code or its tests.\nVERDICT write_paths: the declared paths are docs/evidence/fragments/signal-cocos-conventions/signal-cocos-conventions-s5.html and the figure directory docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5; a48de1f47 changes the fragment and three files inside that figure directory, and nothing else.\nVERDICT manifest: read; it reports status complete, the literal gate command, 254 passed with EXIT=0, and negative-control.log; the increment's artifact control is repair-negative-control.log, whose base arm exits 1 with 32 text elements and whose repair arm exits 0 \u2014 I reproduced both arms independently.\nVERDICT diff: read a48de1f47 against its parent 0d055ee87; it adds build_convention_probe_flow.py and check_convention_probe_flow.py, regenerates convention-probe-flow.svg with 0 <text> elements and labels as outlines, and rewords the fragment caption to say so.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/convention-probe-flow.svg now renders every label, which the rendered PNG and check_convention_probe_flow.py both confirm (0 <text> elements).\nSCORE evidence: 18\nJUSTIFICATION evidence: repair-negative-control.log records the base arm at EXIT=1 with 32 text elements and the repair arm at EXIT=0, and I reproduced both arms against the two artifacts.\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: all four paths in a48de1f47 are the evidence fragment and files inside the declared figure directory, with no probe source or test touched.\nSCORE durability: 14\nJUSTIFICATION durability: check_convention_probe_flow.py reddens on the pre-repair SVG and passes on the repaired one, but no pytest target or CI invokes it, so a regression is caught only when a person runs it.\nSCORE fit: 14\nJUSTIFICATION fit: build_convention_probe_flow.py follows the surrounding matplotlib diagram idiom with no banned names, but line 127 calls fig.savefig directly rather than the shared exporter the other docs/figures scripts use.\nSCORE reuse: 4\nJUSTIFICATION reuse: build_convention_probe_flow.py:127-130 duplicates iter_codex/plotting/style.py:107 save_figure \u2014 canvas 14x7.2, the 31.1x16 cm declaration, the Date=None metadata and the width/height rewrite \u2014 instead of extending that owner.\nFINDING docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/build_convention_probe_flow.py:127 non-blocking: the builder duplicates the repository's owned figure exporter, iter_codex/plotting/style.py:107 save_figure, re-implementing its canvas, centimetre size declaration, Date=None metadata and attribute rewrite, and bypassing its clipped- and overlapping-text validation, instead of extending or wrapping it.\nFINDING docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/check_convention_probe_flow.py:110 non-blocking: the legibility guard is a standalone script that no pytest target, gate command or CI step invokes, so a regenerated figure with <text> labels would be delivered without anything reddening.\n",
+  "review_run_id": "r-20261205T040948359623-review-of-signal-cocos-conventions-s5-a48de1f47252",
+  "reviewed_base_sha": "0d055ee874467f56190be148eb90977339d3455a",
+  "reviewed_head_sha": "a48de1f472521f9e1aab32e76033044642372a53",
+  "reviewed_run_id": "r-20261205T015320396376-signal-cocos-conventions-s5",
+  "scores": {
+    "durability": 14,
+    "evidence": 18,
+    "fit": 14,
+    "goal_fidelity": 19,
+    "reuse": 4,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T04:23:25.169842+00:00",
+  "total": 87
+}
