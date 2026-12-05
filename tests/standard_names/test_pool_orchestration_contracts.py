@@ -214,6 +214,7 @@ class TestClaimReturnScalarPhysicsDomain:
 
     # ── claim_enrich ──────────────────────────────────────────────────
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_claim_enrich_returns_scalar_physics_domain(self) -> None:
         from iter_codex.standard_names.graph_store.graph_cost_and_claims import (
             claim_enrich_seed_and_expand,
@@ -246,6 +247,7 @@ class TestClaimReturnScalarPhysicsDomain:
 
     # ── claim_review_names ────────────────────────────────────────────
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_claim_review_names_returns_scalar_physics_domain(self) -> None:
         from iter_codex.standard_names.graph_store.graph_cost_and_claims import (
             claim_review_names_seed_and_expand,
@@ -279,6 +281,7 @@ class TestClaimReturnScalarPhysicsDomain:
 
     # ── claim_review_docs ─────────────────────────────────────────────
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_claim_review_docs_returns_scalar_physics_domain(self) -> None:
         from iter_codex.standard_names.graph_store.graph_review_persistence import (
             claim_review_docs_batch,
@@ -313,6 +316,7 @@ class TestClaimReturnScalarPhysicsDomain:
 
     # ── claim_refine_name ─────────────────────────────────────────────
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_claim_refine_name_returns_scalar_physics_domain(self) -> None:
         from iter_codex.standard_names.graph_store.graph_refinement import (
             claim_refine_name_batch,

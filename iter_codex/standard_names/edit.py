@@ -4832,7 +4832,9 @@ def run_inline_review(
     if gc is None:
         gc = GraphClient()
     try:
-        from iter_codex.standard_names.pool_limits import exhaust_inline_docs
+        from iter_codex.standard_names.graph_store.graph_claim_release import (
+            exhaust_inline_docs,
+        )
 
         if plan.mode in ("rename", "docs"):
             exhaust_inline_docs(

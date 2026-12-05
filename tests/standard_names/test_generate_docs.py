@@ -195,6 +195,7 @@ def test_claim_only_when_name_accepted():
     assert "pending" in first_call_cypher
 
 
+@pytest.mark.usefixtures("mock_admission_ledger")
 def test_claim_eligible_accepted_pending():
     """SN with name_stage='accepted', docs_stage='pending' IS claimed."""
     from iter_codex.standard_names.graph_store.graph_docs_persistence import (
@@ -240,6 +241,7 @@ def test_claim_skips_already_drafted_docs():
 # =============================================================================
 
 
+@pytest.mark.usefixtures("mock_admission_ledger")
 def test_claim_includes_reviewer_feedback():
     """Claimed items include reviewer_score_name and reviewer_comments_name."""
     from iter_codex.standard_names.graph_store.graph_docs_persistence import (

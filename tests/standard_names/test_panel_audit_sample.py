@@ -133,7 +133,7 @@ def _install_cascade(monkeypatch, *, axis, rate, panel_result, declare=True):
     async def judgment(_item, _model):
         return _route(axis), {}, 0.0
 
-    async def store(*_args):
+    async def store(*_args, **_kwargs):
         routes.append(True)
 
     monkeypatch.setattr(settings, "get_model", lambda _seat: "judge-model")
@@ -315,7 +315,7 @@ async def test_audit_runs_the_quorum_without_persisting_its_rows(monkeypatch):
     async def judgment(_item, _model):
         return _route("name"), {}, 0.0
 
-    async def store(*_args):
+    async def store(*_args, **_kwargs):
         pass
 
     monkeypatch.setattr(settings, "get_model", lambda _seat: "judge-model")

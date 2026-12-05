@@ -32,7 +32,6 @@ _GC_WORKERS_PATH = "iter_codex.graph.client.GraphClient"
 _CHAIN_HISTORY_PATH = "iter_codex.standard_names.chain_history.name_chain_history"
 
 
-
 def _mock_worker_gc():
     """Return a context-manager-aware MagicMock for GraphClient in workers."""
     gc = MagicMock()
@@ -124,6 +123,7 @@ def _make_refine_item(
 class TestClaimRefinesEligibleSN:
     """claim_refine_name_batch selects reviewed + low-score + chain < cap."""
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_claim_refines_eligible_sn(self):
         from iter_codex.standard_names.graph_store.graph_refinement import (
             claim_refine_name_batch,
@@ -185,6 +185,7 @@ class TestClaimRefinesEligibleSN:
 
         assert items == []
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_claim_enriches_chain_history(self):
         """Each claimed item gets chain_history from name_chain_history()."""
         from iter_codex.standard_names.graph_store.graph_refinement import (

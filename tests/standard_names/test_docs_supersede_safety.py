@@ -172,7 +172,9 @@ class TestPersistGuardsNameStage:
         )
 
         gc = transaction_double(
-            by_statement={"RETURN sn.docs_stage AS docs_stage": [{"docs_stage": "drafted"}]}
+            by_statement={
+                "RETURN sn.docs_stage AS docs_stage": [{"docs_stage": "drafted"}]
+            }
         )
 
         with _patch_gc(gc):
@@ -304,6 +306,7 @@ class TestNoInfiniteLoopOnSupersede:
     together break the infinite retry loop: claim skips superseded → even if race slips through,
     persist produces 0 rows → ValueError → release → next claim skips."""
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_claim_then_persist_race_does_not_loop(self):
         """Simulate the race: claim succeeds (node not yet superseded),
         then persist fails (node superseded between claim and persist).

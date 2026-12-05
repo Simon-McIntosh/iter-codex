@@ -32,6 +32,25 @@ _ARCHIVE_PROVENANCE_EPOCH = "1783591200"
 
 
 @pytest.fixture
+def mock_admission_ledger(monkeypatch):
+    """Isolate scripted claim payloads at the admission ledger boundary.
+
+    Seed, expand and read-back doubles script their own transaction protocol.
+    The durable ledger's Cypher and refusal belong to the disposable
+    graph checks in test_pool_identity_limits.py. Only tests that request this
+    fixture replace that boundary; the graph controls keep the real writer.
+    """
+    from iter_codex.standard_names import pool_limits
+
+    def admit(_transaction, items, *, pool, rotation_cap):
+        assert pool in pool_limits.IDENTITY_POOLS
+        assert rotation_cap >= 1
+        return items
+
+    monkeypatch.setattr(pool_limits, "admit_claimed_names", admit)
+
+
+@pytest.fixture
 def pinned_export_provenance(monkeypatch):
     """Supply the provenance an archive or install build carries.
 

@@ -121,6 +121,7 @@ def _make_refine_docs_item(
 class TestClaimRefineDocsEligible:
     """claim_refine_docs_batch selects reviewed + low docs score + chain < cap."""
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_claim_eligibility(self):
         """docs_stage='reviewed' + score < min_score + chain < cap → claimable."""
         from iter_codex.standard_names.graph_store.graph_docs_persistence import (
@@ -187,6 +188,7 @@ class TestClaimRefineDocsEligible:
         assert "docs_chain_length" in seed_cypher
         assert "$rotation_cap" in seed_cypher
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_claim_enriches_chain_history(self):
         """Each claimed item gets docs_chain_history from docs_chain_history()."""
         from iter_codex.standard_names.graph_store.graph_docs_persistence import (

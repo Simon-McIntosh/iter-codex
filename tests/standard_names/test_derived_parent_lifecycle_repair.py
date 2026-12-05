@@ -680,6 +680,7 @@ def test_derived_parent_lifecycle_repair_is_idempotent() -> None:
     assert len(graph.sources) == 1
 
 
+@pytest.mark.usefixtures("mock_admission_ledger")
 def test_repaired_parent_is_claimable_for_generate_docs() -> None:
     from iter_codex.standard_names.graph_store.graph_docs_persistence import (
         claim_generate_docs_batch,

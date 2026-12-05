@@ -149,5 +149,5 @@ def test_stranded_docs_predicate_is_complete() -> None:
     predicate = graph_audits.PROMOTE_STRANDED_DOCS_WHERE
     assert "{docs_review_eligibility_where}" not in predicate
     assert hashlib.sha256(predicate.encode()).hexdigest() == (
-        "34a804254c71f1dab1148e22a7d282f9aa92daee0814d32da22d13e67ae7f9f7"
+        "f5d15621988b3877e1e2acca64654573ea6996069aa6364f6c5e81a25e4941fb"
     )
