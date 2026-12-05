@@ -479,7 +479,7 @@ def _html(payload: dict, samples: dict | None) -> str:
                     [r["name"], r.get("new_name") or "unchanged", r.get("status") or ""]
                     for r in rulings
                 ],
-                "nftr-repairs-rulings",
+                "nftr-repairs-rulings-table",
             )
         )
         untouched = [r for r in rulings if not r.get("new_name")]
