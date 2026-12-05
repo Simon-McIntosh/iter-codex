@@ -928,6 +928,57 @@ async def stage_measure() -> None:
             control_entries, adopted_names(control_entries)
         ),
     }
+    default_reading = report.get("default", {}).get("adjudicated", {})
+    default_rate = default_reading.get("rate")
+    default_upper = (default_reading.get("wilson") or [None, None])[1]
+    vibrational_spellings = sorted(
+        {
+            spelling_name
+            for row in spelling["after_unify"]["vibrational"]
+            for spelling_name in row["spellings"]
+        }
+    )
+    gates = {
+        "one_spelling": {
+            "share": spelling["after_unify"]["share"],
+            "multi_spelling_quantities": spelling["after_unify"][
+                "multi_spelling_quantities"
+            ],
+            "multi_path_quantities": spelling["after_unify"]["multi_path_quantities"],
+            "vibrational_spellings": vibrational_spellings,
+            "bound": 0.05,
+            "passes": bool(
+                spelling["after_unify"]["multi_path_quantities"]
+                and spelling["after_unify"]["share"] <= 0.05
+                and len(vibrational_spellings) == 1
+            ),
+        },
+        "break_rate": {
+            "rate": default_rate,
+            "wilson_upper": default_upper,
+            "bound": 0.20,
+            "reference_rate": 0.469,
+            "passes": bool(default_upper is not None and default_upper <= 0.20),
+        },
+        "readers_agree": {
+            "rate": disagreement["rate"],
+            "bound": 0.15,
+            "passes": disagreement["rate"] <= 0.15,
+        },
+        "negative_control": {
+            "difference": difference["difference"],
+            "interval": difference["interval"],
+            "bound": 0.0,
+            "passes": bool(
+                difference["excludes_zero"] and difference["difference"] > 0
+            ),
+        },
+        "spend": {
+            "usd": round(costs, 6),
+            "bound": 25.0,
+            "passes": costs <= 25.0,
+        },
+    }
     record = {
         "draw": {
             key: value
@@ -946,6 +997,7 @@ async def stage_measure() -> None:
             "kept": len((read_json(WORK / "final.json") or {}).get("rejected", [])),
         },
         "spend_usd": round(costs, 6),
+        "gates": gates,
         "completed": True,
     }
     write_json(FRAGMENT.parent / "fresh-composition-follows-the-rules.json", record)
