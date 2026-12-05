@@ -1,0 +1,62 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/review/cascade.py:887",
+    "iter_codex/standard_names/review/cascade.py:1070"
+  ],
+  "completed_at": "2026-12-05T09:44:01.341Z",
+  "dispatched_at": "2026-12-05T09:36:57Z",
+  "evidence_inputs": [
+    "The reviewed head 2d501ba68 is not an ancestor of current main (cb4e45090): main and the reviewed base 62ef75164 share merge-base 8cda61c5e and diverged, so this repair only matters if the rule-block line is merged; current main's cascade.py carries no omit_examples argument on the named path at all.",
+    "The after-suite ran against the uncommitted fixed working tree at revision 62ef75164 (named-after.log 10:20, after-1362015.log 10:28, commit 2d501ba68 at 10:30); baseline was serial and after used -n 4 --dist=loadfile.",
+    "The negative control adds a genuine red: removing the omit_examples argument from cascade.py's named path fails test_the_named_form_reads_every_rule_for_a_refused_name with assert () == ('temperature',), EXIT=1."
+  ],
+  "findings": [
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T084604776701-rule-block-round-merge-repair/manifest.md",
+      "line": 23,
+      "severity": "non-blocking",
+      "summary": "after_suite records revision 62ef75164 (the base) rather than the head 2d501ba68, because the after run measured the fixed working tree before the fix was committed at 10:30; the tree content is identical to the head and the log is complete, but a reader comparing revisions sees base fail and base pass without a marker separating them."
+    },
+    {
+      "file": "tests/standard_names/test_review_cascade.py",
+      "line": 1313,
+      "severity": "non-blocking",
+      "summary": "the added assertion expects (\"temperature\",) but the test item sets id and name to the same string, so it cannot distinguish the cascade omitting the id from omitting the name; the production expression item.get(\"id\") or item.get(\"name\") is only partly pinned."
+    }
+  ],
+  "justifications": {
+    "durability": "The added assertion at tests/standard_names/test_review_cascade.py:1313 fails when the cascade stops passing omit_examples, as negative-control-final.log shows on the sibling fake at line 1645.",
+    "evidence": "baseline-1361910.log shows 1 failed at base and after-1362015.log shows 0 failed with EXIT=0, but the after log header names the base revision 62ef75164 because it ran on the uncommitted fixed tree.",
+    "fit": "The new fake mirrors the existing signature at tests/standard_names/test_review_cascade.py:1645, def read_rule_probabilities(row, *, omit_examples=()).",
+    "goal_fidelity": "tests/standard_names/test_review_cascade.py:1312 now accepts the omit_examples keyword the production call at iter_codex/standard_names/review/cascade.py:887 passes.",
+    "reuse": "No new mechanism is added; the change extends the file's existing reader-fake pattern and the search of iter_codex/standard_names found read_rule_probabilities already owned there.",
+    "scope_discipline": "git show --stat 2d501ba68 reports only tests/standard_names/test_review_cascade.py, 2 insertions and 1 deletion."
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261205T093334136210-review-of-rule-block-round-merge-repair-2d501ba68ce7",
+  "reviewed_base_sha": "62ef751646aacee69c25d17d0e3fdb17720c5f88",
+  "reviewed_head_sha": "2d501ba68ce7f9b5e0e9455a5efca6f7cd67b763",
+  "reviewed_run_id": "r-20261205T084604776701-rule-block-round-merge-repair",
+  "scores": {
+    "durability": 17,
+    "evidence": 16,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T09:44:57.034972+00:00",
+  "total": 111,
+  "verdicts": {
+    "call_sites": "The landed test double stands in for iter_codex/standard_names/review/cascade.py:887-891, whose _name_judgment is reached from cascade.py:1070 in the real review pipeline.",
+    "diff": "Read against the base 62ef75164: one commit 2d501ba68 touching one file, adding the omit_examples keyword to the fake and its assertion, and removing nothing else.",
+    "done_when": "The done_when asks for no added failure at base 62ef75164 and that the named test passes; the manifest's baseline_suite (1 failed) and after_suite (0 failed) logs plus named-after.log (1 passed) assert that measure.",
+    "goal": "The node goal is to make the merged rule-block repair round pass tests/standard_names with zero failures added against main; the landed diff at tests/standard_names/test_review_cascade.py:1312-1313 makes the configured-reader fake accept and assert omit_examples, which is the only failing test.",
+    "manifest": "Read; it reports status complete with baseline 9310 passed/1 failed and after 9311 passed/0 failed, records the negative control, and names each log.",
+    "write_paths": "The declared path is tests/standard_names/test_review_cascade.py only; the whole diff is inside it (+2 -1)."
+  }
+}
