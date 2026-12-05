@@ -21,9 +21,9 @@
   <title>JT-60SA IMAS Maps | imas-codex</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="90">
+<meta name="plan-version" content="91">
 <meta name="plan-modified" content="2026-12-05">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;done&quot;,&quot;s12&quot;:&quot;implementable&quot;,&quot;s13&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;done&quot;,&quot;s12&quot;:&quot;implementable&quot;,&quot;s13&quot;:&quot;implementable&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;implementable&quot;,&quot;s6&quot;:&quot;implementable&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;}">
 <meta name="plan-sprint" content="S17">
 </head>
 <body>
@@ -329,14 +329,6 @@
 
     <section data-reckon="decisions" id="decisions" class="r-decisions">
 <h2><span class="sec">§</span> Decisions</h2>
-<div class="r-dec" data-key="standalone-signals" data-choice="singleton-source" data-by="lead" data-when="2026-10-07T06:01:18+00:00" data-recommended="singleton-source" data-recommended-by="reckon-build">
-    <p class="r-dec-q">How does a signal in no SignalSource reach the mapping pipeline?</p>
-    <p class="r-dec-opts">
-      <button class="r-opt chosen" data-value="singleton-source">a singleton SignalSource per standalone signal</button>
-      <button class="r-opt" data-value="claim-signals">the mapping stages also claim FacilitySignals</button>
-      </p>
-    <p class="r-dec-rat">Lead approved §3 on 2026-10-07, and §3 is written for this option. detect_signal_sources gains a final pass that makes each signal it left ungrouped a one-member source through its own MERGE, so every mapping stage keeps keying on SignalSource and no second claim path is built for bare signals.</p>
-    </div>
 <div class="r-dec" data-key="jt60sa-activation" data-choice="" data-by="" data-when="" data-recommended="after-audit" data-recommended-by="reckon-build">
     <p class="r-dec-q">When are JT-60SA mappings activated?</p>
     <p class="r-dec-opts">
@@ -345,6 +337,14 @@
       </p>
     <p class="r-dec-rat">The recommendation is after the audit, per IDS. Validation checks that a
           binding executes, not that it chose the right home.</p>
+    </div>
+<div class="r-dec" data-key="standalone-signals" data-choice="singleton-source" data-by="lead" data-when="2026-10-07T06:01:18+00:00" data-recommended="singleton-source" data-recommended-by="reckon-build">
+    <p class="r-dec-q">How does a signal in no SignalSource reach the mapping pipeline?</p>
+    <p class="r-dec-opts">
+      <button class="r-opt chosen" data-value="singleton-source">a singleton SignalSource per standalone signal</button>
+      <button class="r-opt" data-value="claim-signals">the mapping stages also claim FacilitySignals</button>
+      </p>
+    <p class="r-dec-rat">Lead approved §3 on 2026-10-07, and §3 is written for this option. detect_signal_sources gains a final pass that makes each signal it left ungrouped a one-member source through its own MERGE, so every mapping stage keeps keying on SignalSource and no second claim path is built for bare signals.</p>
     </div>
 </section>
 
@@ -363,6 +363,48 @@
     </article>
 </section>
   <section data-reckon="comments" id="comments" class="r-comments">
+<div class="r-comment" data-section="s10" data-id="c-run-r-20261007T091146945195-review-of-local-llm-seats" data-who="reckon-build" data-when="2026-10-07T09:29:33.370Z">
+    <div class="r-comment-body"><p>review-of-local-llm-seats: independent review of r-20261007T084110554429-local-llm-seats stored, SOUND at 102/120 (goal_fidelity 16, evidence 14, scope_discipline 19, durability 15, fit 19, reuse 19); the ids-mapping half of the seat move is real and gate-green, the cluster-labels half routes no call.</p></div>
+</div>
+<div class="r-comment" data-section="s10" data-id="c-run-r-20261007T094751748702-review-of-local-llm-seats" data-who="reckon-build" data-when="2026-10-07T10:02:37.725Z">
+    <div class="r-comment-body"><p>review-of-local-llm-seats: independent review of r-20261007T084110554429-local-llm-seats stored SOUND 106/120 (goal_fidelity 18, evidence 15, scope_discipline 19, durability 16, fit 19, reuse 19) over the delta b6f39b490 -&gt; 1fec69664 (the two commits gained since the prior review at b6f39b49); added_failure_count 0 derived from the reviewed run's own gate logs.</p></div>
+</div>
+<div class="r-comment" data-section="s10" data-id="c-run-r-20261007T084110554429-local-llm-seats" data-who="reckon-build" data-when="2026-10-07T10:16:52.805Z">
+    <div class="r-comment-body"><p>local-llm-seats: ids-mapping (reasoning-effort high, forwarded) and only ids-mapping resolve the ambix-local route; cluster-labels stays OpenRouter; imas map run's start-up probe names ids-mapping; the no-signals metadata test asserts the fallback text; gate 1477 passed / 7 skipped / 3 deselected, EXIT=0 at 5e3a97399.</p></div>
+</div>
+<div class="r-comment" data-section="s11" data-id="c-run-r-20261007T123205644425-member-identifier-varying-segments" data-who="reckon-build" data-when="2026-10-07T12:40:01.814Z">
+    <div class="r-comment-body"><p>§11 member-identifier-varying-segments — extract_member_identifier now builds each member identifier only from the accessor's numeric runs that differ across the source's members, dropping constant runs (the JT-60SA reference shot 101173 no longer appears); tests/discovery/test_member_identifier.py pins the JT-60SA 81..86 case, the two-varying-run 010/048 case and the constant-first-run case, and tests/discovery/test_signals_pipeline.py still passes (49 passed, EXIT=0).</p></div>
+</div>
+<div class="r-comment" data-section="s11" data-id="c-run-r-20261007T124038267181-review-of-member-identifier-varying-segments" data-who="reckon-build" data-when="2026-10-07T12:59:06.075Z">
+    <div class="r-comment-body"><p>§11 member-identifier-varying-segments reviewed — verdict passed on the reviewed work: extract_member_identifier now keeps only the accessor runs that vary across a source's members (constant JT-60SA shot 101173 dropped, 81..86; two varying runs still join 010/048); head 49 passed EXIT=0, base 45 passed EXIT=0, negative control fires 4 failed EXIT=1; total 113/120; two follow-ons recorded (mislabeled gate-log revision header; an unreachable untested all-constant branch).</p></div>
+</div>
+<div class="r-comment" data-section="s11" data-id="c-run-r-20261007T132458025035-jt60sa-member-reindividualize" data-who="reckon-build" data-when="2026-10-07T13:37:57.630Z">
+    <div class="r-comment-body"><p>reset members_described=false on all 2,249 JT-60SA SignalSources and ran one enrich-only signals pass, which individualized 3,772 members across 280 multi-member sources; the count of JT-60SA FacilitySignal names or descriptions containing 101173 fell from 3,565 to 0 (log: signals-pass.log, EXIT=0 at 346.1 s).</p></div>
+</div>
+<div class="r-comment" data-section="s11" data-id="c-run-r-20261007T151847243217-review-of-jt60sa-member-reindividualize" data-who="reckon-build" data-when="2026-10-07T15:25:37.438Z">
+    <div class="r-comment-body"><p>reviewed run r-20261007T132458025035-jt60sa-member-reindividualize at head 8fd27af13 (base 839b5a5c): parsed review record stored, verdict passed, total 111/120 over 6 dimensions; independently reproduced the done-when census ANY_HITS 0 of 6,298 JT-60SA FacilitySignals with a positive control.</p></div>
+</div>
+<div class="r-comment" data-section="s12" data-id="c-run-r-20261009T014404552885-example-map-run" data-who="reckon-build" data-when="2026-10-09T02:22:57Z">
+    <div class="r-comment-body"><p>Committed a fixture-backed pickup example record: 3 candidate sources/63 edges, local map 4 selected candidate edges but 0 bindings and 0 generated or active IMASMapping nodes; target and sign agreement each 0/0 evaluated, with 45 excluded fixture entries itemized at their observed statuses.</p></div>
+</div>
+<div class="r-comment" data-section="s12" data-id="c-run-r-20261205T082647173582-review-of-jt60sa-imas-maps-s12-3e488f04a207" data-who="reckon-build" data-when="2026-12-05T08:37:09.550Z">
+    <div class="r-comment-body"><p>Independent review of r-20261205T015252933128-jt60sa-imas-maps-s12 stored parsed: all six done_when clauses present in example-map-run.html and reconciled with the run's own candidate/map logs, fixture and graph audit; scores goal_fidelity 18 / evidence 17 / scope_discipline 18 / durability 6 / fit 13 / reuse 20 = 92; no blocking finding, three non-blocking findings (unbound-count sentence, plan-label in the new fragment's name/ids, and the new node-record fragment being unreferenced).</p></div>
+</div>
+<div class="r-comment" data-section="s12" data-id="c-run-r-20261205T084551429180-review-of-jt60sa-imas-maps-s12-0e673479d404" data-who="reckon-build" data-when="2026-12-05T08:55:52.338Z">
+    <div class="r-comment-body"><p>Independent review of r-20261205T015252933128-jt60sa-imas-maps-s12 at base d603328ad / head 0e673479d stored parsed, scoring goal_fidelity 18 / evidence 16 / scope_discipline 18 / durability 6 / fit 15 / reuse 20 (total 93); all §12 done_when clauses present and reconciled with the run logs and audit, added_failure_count 0 against an evidence node with no suite arms, no blocking finding, and two non-blocking findings (TF fixture class over-generalised in the compact node record; the 35/36 all-IDS count resting on tf edges the audit artifact does not record).</p></div>
+</div>
+<div class="r-comment" data-section="s12" data-id="c-run-r-20261205T090425719762-review-of-jt60sa-imas-maps-s12-3ea2e8730c3d" data-who="reckon-build" data-when="2026-12-05T09:10:48.441Z">
+    <div class="r-comment-body"><p>Review of r-20261205T015252933128-jt60sa-imas-maps-s12 at base 0e673479d / head 3ea2e8730 stored parsed: the gained commit splits the PF and TF sign reasons and cites graph-audit-tf-edges.json for the three tf edges from the two TF sources, repairing both prior non-blocking findings; scores goal_fidelity 18 / evidence 18 / scope_discipline 18 / durability 6 / fit 15 / reuse 20, no findings.</p></div>
+</div>
+<div class="r-comment" data-section="s2" data-id="c-run-r-20261007T114010863641-jt60sa-signal-enrichment" data-who="reckon-build" data-when="2026-10-07T12:26:43.482Z">
+    <div class="r-comment-body"><p>docs/evidence/fragments/jt60sa-imas-maps/jt60sa-signal-enrichment.html — four foreground enrich-only passes; enriched SignalSource 13→953 of 2,249 (1,296 left, none failed), Jev rerank spend USD 0.31 of the USD 50 cap, run stopped at the 50-minute mark with 1,256 signals still claimable</p></div>
+</div>
+<div class="r-comment" data-section="s2" data-id="c-run-r-20261007T122816180096-jt60sa-signal-enrichment-remainder" data-who="reckon-build" data-when="2026-10-07T13:22:28.525Z">
+    <div class="r-comment-body"><p>docs/evidence/fragments/jt60sa-imas-maps/jt60sa-signal-enrichment-remainder.html — eight foreground enrich-only passes (--time 8 --cost-limit 10) took JT-60SA SignalSource enriched 953 -&gt; 2,249 of 2,249, discovered signals 3,439 -&gt; 0, failed 0; Jev rerank spend USD 0.51 (this run) / USD 0.82 (both runs) of the USD 50 cap; no source enriched without retrieved context (high 1,910 / medium 339, no empty tier)</p></div>
+</div>
+<div class="r-comment" data-section="s2" data-id="c-run-r-20261007T132409054748-review-of-jt60sa-signal-enrichment-remainder" data-who="reckon-build" data-when="2026-10-07T13:36:55.602Z">
+    <div class="r-comment-body"><p>Stored the review for r-20261007T122816180096-jt60sa-signal-enrichment-remainder (operational node jt60sa-signal-enrichment-remainder, §2 of jt60sa-imas-maps): parsed record scoring all six dimensions (109/120) at reviewed_base_sha 81c602aaf / reviewed_head_sha 91020cd5b, added_failure_count 0 with added_failure_ids [] derived from the run's own census gate arms (counts-before.log -&gt; counts-after8.log), with two follow-on findings (per-pass cost column does not sum to its stated total; the source-level context-quality figure has no retained arm).</p></div>
+</div>
 <div class="r-comment" data-section="s3" data-id="c-run-r-20261007T064700072212-review-of-singleton-signal-sources" data-who="reckon-build" data-when="2026-10-07T07:11:34.869Z">
     <div class="r-comment-body"><p>landing: independent review of r-20261007T061522316683-singleton-signal-sources stored as a parsed record at reviewed_base_sha 52f616dd261ce21072921abca93d8f2291fe3c19 and reviewed_head_sha 1b8457bbf16b057141a52193b629e5cab20d16d3, scoring all six dimensions (goal_fidelity 19, evidence 17, scope_discipline 20, durability 17, fit 19, reuse 19; total 111) with added_failure_count 0 and added_failure_ids []; the one-member-source pass is correct as implemented and four follow-ons are recorded.</p></div>
 </div>
@@ -381,45 +423,6 @@
 <div class="r-comment" data-section="s4" data-id="c-run-r-20261007T094737293400-review-of-eddb-unit-normalisation" data-who="reckon-build" data-when="2026-10-07T10:08:36.171Z">
     <div class="r-comment-body"><p>reviewed the single commit 66cdc2c16 (parent a8998c5a4) gained since the prior review at a8998c5a4; stored a parsed record scoring all 6 dimensions (goal_fidelity 19, evidence 19, fit 19, reuse 18, scope_discipline 20, durability 18; total 113/120) at both scope paths, reviewed_base_sha a8998c5a4 and reviewed_head_sha 66cdc2c1.</p></div>
 </div>
-<div class="r-comment" data-section="s10" data-id="c-run-r-20261007T091146945195-review-of-local-llm-seats" data-who="reckon-build" data-when="2026-10-07T09:29:33.370Z">
-    <div class="r-comment-body"><p>review-of-local-llm-seats: independent review of r-20261007T084110554429-local-llm-seats stored, SOUND at 102/120 (goal_fidelity 16, evidence 14, scope_discipline 19, durability 15, fit 19, reuse 19); the ids-mapping half of the seat move is real and gate-green, the cluster-labels half routes no call.</p></div>
-</div>
-<div class="r-comment" data-section="s10" data-id="c-run-r-20261007T094751748702-review-of-local-llm-seats" data-who="reckon-build" data-when="2026-10-07T10:02:37.725Z">
-    <div class="r-comment-body"><p>review-of-local-llm-seats: independent review of r-20261007T084110554429-local-llm-seats stored SOUND 106/120 (goal_fidelity 18, evidence 15, scope_discipline 19, durability 16, fit 19, reuse 19) over the delta b6f39b490 -&gt; 1fec69664 (the two commits gained since the prior review at b6f39b49); added_failure_count 0 derived from the reviewed run's own gate logs.</p></div>
-</div>
-<div class="r-comment" data-section="s10" data-id="c-run-r-20261007T084110554429-local-llm-seats" data-who="reckon-build" data-when="2026-10-07T10:16:52.805Z">
-    <div class="r-comment-body"><p>local-llm-seats: ids-mapping (reasoning-effort high, forwarded) and only ids-mapping resolve the ambix-local route; cluster-labels stays OpenRouter; imas map run's start-up probe names ids-mapping; the no-signals metadata test asserts the fallback text; gate 1477 passed / 7 skipped / 3 deselected, EXIT=0 at 5e3a97399.</p></div>
-</div>
-<div class="r-comment" data-section="s9" data-id="c-run-r-20261007T105942922793-review-of-enrichment-context-rerank" data-who="reckon-build" data-when="2026-10-07T11:13:23.919Z">
-    <div class="r-comment-body"><p>review of enrichment-context-rerank stored status=parsed total=103/120 (goal_fidelity 13, evidence 12, scope_discipline 20, durability 19, fit 19, reuse 20); §9 code is faithful and green, §9 fragment lacks the 15-source before/after precision and per-source spend</p></div>
-</div>
-<div class="r-comment" data-section="s9" data-id="c-run-r-20261007T103117703398-enrichment-context-rerank" data-who="reckon-build" data-when="2026-10-07T11:34:09.549Z">
-    <div class="r-comment-body"><p>docs/evidence/fragments/jt60sa-imas-maps/enrichment-context-rerank.html</p></div>
-</div>
-<div class="r-comment" data-section="s9" data-id="c-run-r-20261007T114055038119-rerank-pool-return-annotation" data-who="reckon-build" data-when="2026-10-07T11:48:52.762Z">
-    <div class="r-comment-body"><p>rerank_pool's return annotation in imas_codex/discovery/base/judgment.py now reads tuple[list[Mapping[str, Any]], str | None, float]; typing.get_type_hints(rerank_pool)['return'] third arg is float, mypy reports no return-value error at rerank_pool, tests/discovery/test_judgment.py + tests/discovery/test_enrichment_context_rerank.py + tests/llm/test_search_tools.py pass 118 passed/8 skipped, and the diff is that one annotation line only.</p></div>
-</div>
-<div class="r-comment" data-section="s2" data-id="c-run-r-20261007T114010863641-jt60sa-signal-enrichment" data-who="reckon-build" data-when="2026-10-07T12:26:43.482Z">
-    <div class="r-comment-body"><p>docs/evidence/fragments/jt60sa-imas-maps/jt60sa-signal-enrichment.html — four foreground enrich-only passes; enriched SignalSource 13→953 of 2,249 (1,296 left, none failed), Jev rerank spend USD 0.31 of the USD 50 cap, run stopped at the 50-minute mark with 1,256 signals still claimable</p></div>
-</div>
-<div class="r-comment" data-section="s2" data-id="c-run-r-20261007T122816180096-jt60sa-signal-enrichment-remainder" data-who="reckon-build" data-when="2026-10-07T13:22:28.525Z">
-    <div class="r-comment-body"><p>docs/evidence/fragments/jt60sa-imas-maps/jt60sa-signal-enrichment-remainder.html — eight foreground enrich-only passes (--time 8 --cost-limit 10) took JT-60SA SignalSource enriched 953 -&gt; 2,249 of 2,249, discovered signals 3,439 -&gt; 0, failed 0; Jev rerank spend USD 0.51 (this run) / USD 0.82 (both runs) of the USD 50 cap; no source enriched without retrieved context (high 1,910 / medium 339, no empty tier)</p></div>
-</div>
-<div class="r-comment" data-section="s2" data-id="c-run-r-20261007T132409054748-review-of-jt60sa-signal-enrichment-remainder" data-who="reckon-build" data-when="2026-10-07T13:36:55.602Z">
-    <div class="r-comment-body"><p>Stored the review for r-20261007T122816180096-jt60sa-signal-enrichment-remainder (operational node jt60sa-signal-enrichment-remainder, §2 of jt60sa-imas-maps): parsed record scoring all six dimensions (109/120) at reviewed_base_sha 81c602aaf / reviewed_head_sha 91020cd5b, added_failure_count 0 with added_failure_ids [] derived from the run's own census gate arms (counts-before.log -&gt; counts-after8.log), with two follow-on findings (per-pass cost column does not sum to its stated total; the source-level context-quality figure has no retained arm).</p></div>
-</div>
-<div class="r-comment" data-section="s11" data-id="c-run-r-20261007T123205644425-member-identifier-varying-segments" data-who="reckon-build" data-when="2026-10-07T12:40:01.814Z">
-    <div class="r-comment-body"><p>§11 member-identifier-varying-segments — extract_member_identifier now builds each member identifier only from the accessor's numeric runs that differ across the source's members, dropping constant runs (the JT-60SA reference shot 101173 no longer appears); tests/discovery/test_member_identifier.py pins the JT-60SA 81..86 case, the two-varying-run 010/048 case and the constant-first-run case, and tests/discovery/test_signals_pipeline.py still passes (49 passed, EXIT=0).</p></div>
-</div>
-<div class="r-comment" data-section="s11" data-id="c-run-r-20261007T124038267181-review-of-member-identifier-varying-segments" data-who="reckon-build" data-when="2026-10-07T12:59:06.075Z">
-    <div class="r-comment-body"><p>§11 member-identifier-varying-segments reviewed — verdict passed on the reviewed work: extract_member_identifier now keeps only the accessor runs that vary across a source's members (constant JT-60SA shot 101173 dropped, 81..86; two varying runs still join 010/048); head 49 passed EXIT=0, base 45 passed EXIT=0, negative control fires 4 failed EXIT=1; total 113/120; two follow-ons recorded (mislabeled gate-log revision header; an unreachable untested all-constant branch).</p></div>
-</div>
-<div class="r-comment" data-section="s11" data-id="c-run-r-20261007T132458025035-jt60sa-member-reindividualize" data-who="reckon-build" data-when="2026-10-07T13:37:57.630Z">
-    <div class="r-comment-body"><p>reset members_described=false on all 2,249 JT-60SA SignalSources and ran one enrich-only signals pass, which individualized 3,772 members across 280 multi-member sources; the count of JT-60SA FacilitySignal names or descriptions containing 101173 fell from 3,565 to 0 (log: signals-pass.log, EXIT=0 at 346.1 s).</p></div>
-</div>
-<div class="r-comment" data-section="s11" data-id="c-run-r-20261007T151847243217-review-of-jt60sa-member-reindividualize" data-who="reckon-build" data-when="2026-10-07T15:25:37.438Z">
-    <div class="r-comment-body"><p>reviewed run r-20261007T132458025035-jt60sa-member-reindividualize at head 8fd27af13 (base 839b5a5c): parsed review record stored, verdict passed, total 111/120 over 6 dimensions; independently reproduced the done-when census ANY_HITS 0 of 6,298 JT-60SA FacilitySignals with a positive control.</p></div>
-</div>
 <div class="r-comment" data-section="s5" data-id="c-run-r-20261007T152544505853-jt60sa-candidate-run" data-who="reckon-build" data-when="2026-10-07T15:30:20.034Z">
     <div class="r-comment-body"><p>Stopped after about 150 of 2,249 JT-60SA sources were judged for USD 0.07 (about USD 0.0004 a source, 3.1 s a source), so that candidates do not run ahead of the reconstruction-database code re-judge; the run is idempotent and resumes after re-enrichment.</p></div>
 </div>
@@ -431,6 +434,9 @@
 </div>
 <div class="r-comment" data-section="s5" data-id="c-route-rejudge-20261012" data-who="reckon-build" data-when="2026-10-12T09:06:00Z">
     <div class="r-comment-body"><p><strong>Every JT-60SA route is current as of 11:05 on 2026-10-12.</strong> The sequence ran as planned.</p><ol><li><strong>This morning's candidate stage</strong> judged 5,334 sources that had no route ($2.33 Jev).</li><li><strong>Judged text recorded</strong> on the 5,010 of those routes that were judged after today's enrichment.</li><li><strong>Grouped signals re-individualised:</strong> all 1,153 enriched grouped sources (11,040 signals) with the fixed prompt, on the local model ($0, 740 s, no failures). That followed <code>580ae33c8</code>, which stops a model-written <code>{member_id:02d}</code> template from aborting the pass; this morning that abort had left 406 grouped sources undescribed. In 1,110 sources every member now has its own description; the 61 CryoHRS valves each name their own valve and function. The 42 sources whose members still share one description are LCDB analysis records and single EQDB quantities, whose members differ only by shot or run.</li><li><strong>One candidate pass</strong> re-judged the 2,540 sources whose route no longer matched its text ($1.09 Jev, 52 min, no decision or write failures).</li></ol><p><strong>Result:</strong></p><ul><li>All 6,338 enriched sources hold an escalated route judged today, each carrying its judged text.</li><li><code>has_pending_candidate_work('jt-60sa')</code> is False.</li><li>The 111 bound sources keep their <code>MAPS_TO_IMAS</code> bindings.</li><li>The 231 sources the choose step had marked <code>selected</code> were stale and are escalated again, so the next <code>imas map run</code> chooses for them from fresh shortlists.</li><li>8 sources remain at <code>discovered</code> and have no route.</li></ul><p><strong>Spend:</strong> $3.42 of Jev today against the $50 JT-60SA authorisation. §5 stays open behind gate g-jim-6.</p></div>
+</div>
+<div class="r-comment" data-section="s7" data-id="c-20261012T0020-map-code-review" data-who="reckon-build" data-when="2026-10-11T22:20:00Z">
+    <div class="r-comment-body"><p>Map-code review, 2026-10-11. Two investigate runs read the generation half and the validation/persistence/export half at <code>93bfb7e9d</code>. Independent claims reviews reproduced all six top-ranked findings. Fixes on main:</p><ul><li><code>7fa932305</code>: the survival filter and <code>all_passed</code> now count every recorded error, so a COCOS-sensitive target without sign handling, or an identity transform across a unit factor, is no longer persisted. <code>imas map validate</code> passes the sign-flip set and reads each binding's <code>cocos_label</code>. The assembler stopped converting units a second time (a kA→A scalar had come out 1000× too large). The transform probe retries index expressions on an array. The loader stopped reading three properties nothing writes.</li><li><code>ac0710097</code>: error bounds are read from whole words (‘low’ inside ‘flow’ had made a lower bound), cross-IDS cluster siblings now reach the mapping prompt (the slot had always been empty), the dead <code>POPULATES.config</code> read is gone, and the section counter is renamed to match what it counts.</li></ul><p>Still open: (1) mapping state is tracked per IDS, not per selected section, so a second selected home in one IDS that got an empty answer is never retried and the source reads <code>validated</code>. (2) Error derivation's substring parent fallback depends on dict order. (3) A candidate run with <code>--ids</code> that filters out every routed IDS falls back to a whole-DD search. Each needs a design choice and is not patched.</p><p>Candidate trial: 579 unrouted sources from the regenerated cohort (PSRC, DCSV, MMSYS, TF), 59 judged before the graph service expired at midnight. The 256 MDAC/MMSYS/DCSV routes judged from scrambled pre-fix descriptions still need <code>discover clear jt-60sa -d map</code>; the auto-mode classifier refused that clear as a shared-resource change, so it waits for the lead.</p></div>
 </div>
 <div class="r-comment" data-section="s8" data-id="c-run-r-20261007T154716614606-review-of-dd-path-search-rerank" data-who="reckon-build" data-when="2026-10-07T15:47:41Z">
     <div class="r-comment-body"><p>Stopped by the coordinator: it was reviewing dd-path-search-rerank at 743db9b52, whose measurement the resumed run is replacing with completed labels; a fresh review follows the new head.</p></div>
@@ -465,17 +471,14 @@
 <div class="r-comment" data-section="s8" data-id="c-run-r-20261007T164051199743-review-of-dd-search-rerank-note" data-who="reckon-build" data-when="2026-10-07T16:56:52.075Z">
     <div class="r-comment-body"><p>review of dd-search-rerank-note (r-20261007T163030363738) stored at head 54c5a3f66 — §8 dd-search-rerank-note scored 116/120, status parsed; the note rerank_candidates returns now reaches SearchPathsResult.summary["rerank_note"] and the formatted DD report; two follow-ons (record omits baseline/after arms; a pre-existing live-graph gate test flaked once under contention).</p></div>
 </div>
-<div class="r-comment" data-section="s12" data-id="c-run-r-20261009T014404552885-example-map-run" data-who="reckon-build" data-when="2026-10-09T02:22:57Z">
-    <div class="r-comment-body"><p>Committed a fixture-backed pickup example record: 3 candidate sources/63 edges, local map 4 selected candidate edges but 0 bindings and 0 generated or active IMASMapping nodes; target and sign agreement each 0/0 evaluated, with 45 excluded fixture entries itemized at their observed statuses.</p></div>
+<div class="r-comment" data-section="s9" data-id="c-run-r-20261007T105942922793-review-of-enrichment-context-rerank" data-who="reckon-build" data-when="2026-10-07T11:13:23.919Z">
+    <div class="r-comment-body"><p>review of enrichment-context-rerank stored status=parsed total=103/120 (goal_fidelity 13, evidence 12, scope_discipline 20, durability 19, fit 19, reuse 20); §9 code is faithful and green, §9 fragment lacks the 15-source before/after precision and per-source spend</p></div>
 </div>
-<div class="r-comment" data-section="s12" data-id="c-run-r-20261205T082647173582-review-of-jt60sa-imas-maps-s12-3e488f04a207" data-who="reckon-build" data-when="2026-12-05T08:37:09.550Z">
-    <div class="r-comment-body"><p>Independent review of r-20261205T015252933128-jt60sa-imas-maps-s12 stored parsed: all six done_when clauses present in example-map-run.html and reconciled with the run's own candidate/map logs, fixture and graph audit; scores goal_fidelity 18 / evidence 17 / scope_discipline 18 / durability 6 / fit 13 / reuse 20 = 92; no blocking finding, three non-blocking findings (unbound-count sentence, plan-label in the new fragment's name/ids, and the new node-record fragment being unreferenced).</p></div>
+<div class="r-comment" data-section="s9" data-id="c-run-r-20261007T103117703398-enrichment-context-rerank" data-who="reckon-build" data-when="2026-10-07T11:34:09.549Z">
+    <div class="r-comment-body"><p>docs/evidence/fragments/jt60sa-imas-maps/enrichment-context-rerank.html</p></div>
 </div>
-<div class="r-comment" data-section="s12" data-id="c-run-r-20261205T084551429180-review-of-jt60sa-imas-maps-s12-0e673479d404" data-who="reckon-build" data-when="2026-12-05T08:55:52.338Z">
-    <div class="r-comment-body"><p>Independent review of r-20261205T015252933128-jt60sa-imas-maps-s12 at base d603328ad / head 0e673479d stored parsed, scoring goal_fidelity 18 / evidence 16 / scope_discipline 18 / durability 6 / fit 15 / reuse 20 (total 93); all §12 done_when clauses present and reconciled with the run logs and audit, added_failure_count 0 against an evidence node with no suite arms, no blocking finding, and two non-blocking findings (TF fixture class over-generalised in the compact node record; the 35/36 all-IDS count resting on tf edges the audit artifact does not record).</p></div>
-</div>
-<div class="r-comment" data-section="s7" data-id="c-20261012T0020-map-code-review" data-who="reckon-build" data-when="2026-10-11T22:20:00Z">
-    <div class="r-comment-body"><p>Map-code review, 2026-10-11. Two investigate runs read the generation half and the validation/persistence/export half at <code>93bfb7e9d</code>. Independent claims reviews reproduced all six top-ranked findings. Fixes on main:</p><ul><li><code>7fa932305</code>: the survival filter and <code>all_passed</code> now count every recorded error, so a COCOS-sensitive target without sign handling, or an identity transform across a unit factor, is no longer persisted. <code>imas map validate</code> passes the sign-flip set and reads each binding's <code>cocos_label</code>. The assembler stopped converting units a second time (a kA→A scalar had come out 1000× too large). The transform probe retries index expressions on an array. The loader stopped reading three properties nothing writes.</li><li><code>ac0710097</code>: error bounds are read from whole words (‘low’ inside ‘flow’ had made a lower bound), cross-IDS cluster siblings now reach the mapping prompt (the slot had always been empty), the dead <code>POPULATES.config</code> read is gone, and the section counter is renamed to match what it counts.</li></ul><p>Still open: (1) mapping state is tracked per IDS, not per selected section, so a second selected home in one IDS that got an empty answer is never retried and the source reads <code>validated</code>. (2) Error derivation's substring parent fallback depends on dict order. (3) A candidate run with <code>--ids</code> that filters out every routed IDS falls back to a whole-DD search. Each needs a design choice and is not patched.</p><p>Candidate trial: 579 unrouted sources from the regenerated cohort (PSRC, DCSV, MMSYS, TF), 59 judged before the graph service expired at midnight. The 256 MDAC/MMSYS/DCSV routes judged from scrambled pre-fix descriptions still need <code>discover clear jt-60sa -d map</code>; the auto-mode classifier refused that clear as a shared-resource change, so it waits for the lead.</p></div>
+<div class="r-comment" data-section="s9" data-id="c-run-r-20261007T114055038119-rerank-pool-return-annotation" data-who="reckon-build" data-when="2026-10-07T11:48:52.762Z">
+    <div class="r-comment-body"><p>rerank_pool's return annotation in imas_codex/discovery/base/judgment.py now reads tuple[list[Mapping[str, Any]], str | None, float]; typing.get_type_hints(rerank_pool)['return'] third arg is float, mypy reports no return-value error at rerank_pool, tests/discovery/test_judgment.py + tests/discovery/test_enrichment_context_rerank.py + tests/llm/test_search_tools.py pass 118 passed/8 skipped, and the diff is that one annotation line only.</p></div>
 </div>
 </section>
 </main>
