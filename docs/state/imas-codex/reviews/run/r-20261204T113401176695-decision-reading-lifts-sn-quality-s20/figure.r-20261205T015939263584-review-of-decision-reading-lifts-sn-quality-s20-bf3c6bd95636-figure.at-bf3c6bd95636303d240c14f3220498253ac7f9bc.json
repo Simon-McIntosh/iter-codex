@@ -1,0 +1,53 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T02:40:12.398Z",
+  "dispatched_at": "2026-12-05T02:19:34Z",
+  "figures": [
+    "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s20/sampled-quality-before-and-after.svg"
+  ],
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py",
+      "line": 32,
+      "severity": "non-blocking",
+      "summary": "The control rows are drawn and labelled in the light tints (#6aa6c6 at line 32, #6cb08d at line 34). Measured from the rendered PNG, the '+1.4' label is 2.66:1 and the '-4.7' label 2.55:1 against white, below the 4.5:1 that 14 pt text needs and below 3:1 even as large text, so the two control rows - which carry the negative control the plan turns on - are the hardest text in the figure to read. The green whole-sample labels are 4.10:1, also under 4.5:1. Darkening the light tints toward the primary hues would fix this without changing the series encoding."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py",
+      "line": 100,
+      "severity": "non-blocking",
+      "summary": "The after name reading is drawn with a hollow marker (open_marker=True at line 73) because its two readers disagreed above the 15% gate, but neither the left panel's row label 'name breaks after' (lines 100-101) nor any in-figure text says so: the caption carries the meaning and the right panel labels the same measure '(not reliably labelled)'. A reader who sees the after-name row beside 25.0% reads 19.3% as a like-for-like drop, which the record explicitly does not claim. Naming the unreliability in the left row label, or in a one-line in-figure note, would remove the misreading."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py",
+      "line": 141,
+      "severity": "non-blocking",
+      "summary": "The negative-interval label placement sends the top-right value to x = low - 0.006, right-aligned. On the rendered PNG '-5.7' therefore ends 10 px from the closing parenthesis of the row label '(not reliably labelled)' - about one inter-word space - so the row reads '(not reliably -5.7 labelled)', with the value embedded mid-parenthetical. The other three value labels have 51-61 px of clearance from their row labels and sit in a consistent place beside their bars. Widening the right panel's xlim, or shortening that row label, would give the value its own space."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py",
+      "line": 63,
+      "severity": "non-blocking",
+      "summary": "The description-after interval is narrow (point 2.0%, Wilson 95% [0.92, 4.29]) relative to the 11 pt marker, so on the rendered PNG its lower cap is drawn 1.5 px outside the marker's edge and reads as part of the one 17 px-wide dot; the interval's lower end cannot be seen as a separate bound. The other seven intervals have cap-to-marker clearance of several pixels or a wide bar. A smaller marker, or a marker sized to the interval, would let the lower bound show."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261205T015939263584-review-of-decision-reading-lifts-sn-quality-s20-bf3c6bd95636-figure",
+  "reviewed_base_sha": "c0b65677df69da322cc80387a76e2e9edbd8ef4b",
+  "reviewed_head_sha": "bf3c6bd95636303d240c14f3220498253ac7f9bc",
+  "reviewed_run_id": "r-20261204T113401176695-decision-reading-lifts-sn-quality-s20",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Fails: the two control-row labels and bars render in #6aa6c6 and #6cb08d, measured at 2.66:1 and 2.55:1 against white - below the 4.5:1 a 14 pt label needs and below 3:1 even for large text; the green whole-sample labels measure 4.10:1. The primary blue label (4.86:1) and the grey row labels pass.",
+    "data_ink": "Passes: the intervals and their point estimates carry the ink; there is no gradient, fill, grid, theme shading or drop shadow, and the only non-data ink is the grey zero line and the grey separator between the name and description groups.",
+    "decoration": "Passes: no gradient, no background fill, no decorative band or frame; the two grey reference lines mark the zero difference and the group break, and both are structural.",
+    "label_collision": "Passes on the strict test: no label is clipped at the canvas or axes edge, none overlaps another label, and none overlaps the zero line or the data. The top-right value (-5.7) sits 10 px from its row label's closing parenthesis where the other three values have 51-61 px, and the description-after lower interval cap sits 1.5 px from its marker; both are recorded as non-blocking findings.",
+    "legibility": "Passes: at 100% the two panels read at a glance - eight intervals with their point estimates, one labelled x-axis per panel, and no unexplained mark except the hollow after-name marker (recorded as a finding). The left panel repeats 'before'/'after' in both the row label and the value label ('name breaks before' ... 'before 25.0%'), which is redundant but not confusing.",
+    "table_form": "Passes: the figure is two interval panels rather than a table; the uncertainty bars are the message and a tabulation would not carry them."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T02:41:10.257736+00:00",
+  "total": null
+}
