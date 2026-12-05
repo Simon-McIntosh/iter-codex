@@ -1,0 +1,133 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-05T06:07:51.614Z",
+  "dispatched_at": "2026-12-05T05:59:25Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:279",
+      "id": "anchors_resolve-1",
+      "reason": "a node handed a non-existent write path would create a second package directory or stop on the missing file, and a reader checking the stated line numbers finds different code.",
+      "text": "\u00a713 cites `imas_codex/ids/workers.py` (also at line 287 as a write path), but that directory does not exist in the repository; the package is `iter_codex`, and `iter_codex/ids/workers.py` holds the cited symbols. The stated line numbers are also stale: `claim_sources_for_mapping` is at 289 (stated \"near line 263\"), `refresh_mapping_status` at 381 (stated \"near line 353\") and `map_worker` at 884 (stated \"near line 768\")",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:161",
+      "id": "anchors_resolve-2",
+      "reason": "click rejects an unknown option, so the node's map command fails at invocation before any costly work starts.",
+      "text": "\u00a77, \u00a712 (line 239) and \u00a713 (line 291) all direct the node to run `imas-codex imas map run \u2026 --no-activate`, but `map run` defines no such option (iter_codex/cli/map.py:140-195); mappings already stay `generated` until the separate `imas map activate` subcommand runs, so the flag is both nonexistent and unnecessary",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:79",
+      "id": "anchors_resolve-3",
+      "reason": "the node's named command exits with a UsageError instead of running, and the corrective form changes the operator's invocation.",
+      "text": "\u00a75 and \u00a712 (line 238) name `imas-codex discover map jt-60sa [--focus]`, but the `discover` group treats `map` as a discovery domain and raises a usage error for that form (iter_codex/cli/discover/__init__.py:25-38); the supported form is `iter-codex discover jt-60sa --only candidates`",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:114",
+      "id": "anchors_resolve-4",
+      "reason": "the enrichment pass cannot be launched as written, and the flag change alters what the node actually runs.",
+      "text": "\u00a75's re-enrichment node names `imas-codex discover signals jt-60sa --enrich-only`, but the signals stage exposes `--flush` for that behaviour (iter_codex/cli/discover/signals.py:12,277) and `signals` is likewise a domain of `discover`, not a subcommand",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:324",
+      "id": "wiring-1",
+      "reason": "the gate would release the candidate run on partial code, which is the re-enrichment-ordering defect the section exists to prevent.",
+      "text": "gate g-jim-6 measures \"\u00a738 \u2026 and \u00a739 \u2026 have both landed\" and never mentions \u00a741, while \u00a75's text (line 107) says the gate holds the section until \u00a738, \u00a739 and \u00a741 land and the declared depends-on for s5 lists `jt60sa-discovery-completion#s41`; a gate passed on \u00a738+\u00a739 therefore releases s5 before the home-directory widening lands",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:20",
+      "id": "wiring-2",
+      "reason": "without the edge the navigator can dispatch the repair before any \u00a712 candidates exist, and its live gate would fail for lack of inputs rather than for the defect it repairs.",
+      "text": "the depends-on map declares nothing for s12 or s13; \u00a713 consumes \u00a712's cohort and its fragment (line 285) and runs on \"the \u00a712 sources\", so s13 is dispatchable before the work it consumes exists",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:128",
+      "id": "done_when-1",
+      "reason": "a done-when that a wholly failed run satisfies cannot distinguish success from failure.",
+      "text": "`jt60sa-candidate-run`'s done-when is \"no enriched JT-60SA source lacks a `candidate_route`, except failures listed with their error\"; the exception is unbounded and no negative control is declared, so a run that fails every source can satisfy it by listing 6,338 errors",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:79",
+      "id": "reasoning-1",
+      "reason": "the node's time and cost budget and its resume count are derived from a source count the plan itself has superseded.",
+      "text": "\u00a75 states the run set as \"the 280 grouped sources, plus the singletons from \u00a73\" (2,249 sources, 1.5 h at 3\u20134 s a source), but the plan's own 2026-10-12 record (line 433) reports all 6,338 enriched JT-60SA sources and \u00a739's widening; the sizing is understated roughly threefold",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:433",
+      "id": "reasoning-2",
+      "reason": "as written the section would re-run and re-spend a stage the plan records as complete, and a reviewer cannot tell which of \u00a75's two nodes still has work.",
+      "text": "the same comment records that all 6,338 routes are escalated and current, `has_pending_candidate_work('jt-60sa')` is False and 2,540 routes were re-judged for USD 1.09, i.e. the candidate-run node's done-when is already met, yet \u00a75 remains `implementable` behind an open g-jim-6",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "ba967721570e9ad4a02708451fa8ebff4a3b75b9",
+  "plan_fingerprint": "1e7963aa7f496b743ca79d9dc9f123f76371c05f65b9796581bf446f6fafeb29",
+  "plan_slug": "jt60sa-imas-maps",
+  "plan_version": 88,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261205T055435209367-plan-review-of-jt60sa-imas-maps",
+  "reviewed_blob_sha": "66b44ce6bb194e2dcfcbb7163995f7e5e7f06639",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 \u00a713's `imas_codex/ids/workers.py` does not exist (the package directory is `iter_codex`), its line numbers are stale, and three operational commands the sections tell a node to run are rejected by the CLI as written.",
+    "done_when": "a finding \u2014 the `jt60sa-candidate-run` done-when admits an unbounded list of exceptions (\"except failures listed with their error\") and declares no negative control, so it can pass with zero routes written.",
+    "evidence_paths": "pass \u2014 every fragment path sits under `docs/evidence/fragments/jt60sa-imas-maps/`, which exists and is durable, and the existing fragments resolve.",
+    "naming": "pass \u2014 the new test path and node names describe their behaviour; no plan label, sprint or ticket number reaches a symbol, path or comment.",
+    "reasoning": "a finding \u2014 \u00a75 sizes the candidate run for 2,249 sources and leaves it `implementable`, while the plan's own 2026-10-12 comment records all 6,338 enriched sources already carrying current escalated routes.",
+    "single_goal": "pass \u2014 each of the six dispatched nodes names one deliverable; s5 carries two nodes rather than one node carrying two goals.",
+    "wiring": "a finding \u2014 no `plan-section-depends-on` entry exists for s12 or s13, and gate g-jim-6's measure omits jt60sa-discovery-completion \u00a741 although s5's own text and its depends-on both require it."
+  },
+  "section_digests": {
+    "_document": "1e5a728645d2126da510e7924e039762cb9429e33e6587303df9c00dbff1a75f",
+    "s1": "226d78d808808a04d5f33b9c8b9a67053eb401abb1e885cc65a939290365e2d5",
+    "s10": "3fc0a64ca02f968afc81eb560c02aadfeb793cda80273e2c4afa744b8027be02",
+    "s11": "d9fcdd08a1c996f69348e8f7cdc8a32bc7b6c56cf3a6ab0e1301a14d4bc957e8",
+    "s12": "66d3240c122cfe5b386557417113bab233a81afa640087a76ff1368b8c3c953e",
+    "s13": "726b751ba2ffe5811c4daaf253561b8083d5c58b1c0441151d43d0b4724900c3",
+    "s2": "ec12b68b27d9fe45d424182af7a29c640912f8ab8b3aa2200ded5e4deec8de73",
+    "s3": "81226fd50e1cdc02995c58d7f8954618538bf64995a0acb21d681bd389b115d8",
+    "s4": "041e5533b9d33cc7c81f6c737f0587a039a19bf613e80258f43670a27eec606e",
+    "s5": "496eab033950b8b3fc454977304ebe57ea9fb9047703589854a83caae6c93822",
+    "s6": "c8d788838af5f57d060c70a9a1c105fa692a0f4daf01d4b374564068bb4aa11b",
+    "s7": "870f8831f29f1cb26aaf8b9ec37bb093d06599b43c60a41e770a7816e0884396",
+    "s8": "8a6769e6e5632946e18d65204aa0b6db327a1b3a89b34952fccdc4156f6ecc99",
+    "s9": "5c962a36890e82edc97a2c7d51d9f14378218e494190d4c9fa86922a23880df9"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T06:07:39.297431+00:00",
+  "total": null,
+  "traced_units": [
+    "_document",
+    "s1",
+    "s10",
+    "s11",
+    "s12",
+    "s13",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8",
+    "s9"
+  ]
+}
