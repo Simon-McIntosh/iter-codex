@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T01:40:02.426Z",
+  "dispatched_at": "2026-12-05T01:19:13Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py",
+      "line": 138,
+      "severity": "blocking",
+      "summary": "In the right panel, the whole-sample name difference (-5.7), whole-sample description difference (-4.3) and untouched-description control (-4.7) are negative intervals whose high end sits within ~1 point of zero. The value label is placed at data['high'] + 0.006 and is left-aligned, so for each of these three rows the text runs past x = 0 and across the zero reference line drawn at line 146. In the rendered PNG the line cuts the '.' of every one of the three labels (they display as '-5 7', '-4.3' with a struck dot, '-4.7' with a struck dot), so a reader cannot tell -5.7 from -57 and the negative-control values the caption relies on are hard to read. Visible at the top-right, middle-right and bottom-right rows of the attached PNG."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py",
+      "line": 32,
+      "severity": "non-blocking",
+      "summary": "The two control rows and their direct value labels use the light variants NAME_LIGHT (#6aa6c6, line 32) and DESCRIPTION_LIGHT (#6cb08d, line 34), which measure 2.66:1 and 2.55:1 against the white background \u2014 below the 3:1 that the project's figure guidance treats as the floor for readable data, and well below WCAG AA 4.5:1 for 14 pt text. They read faint in the rendered PNG. Legible but weak, and they carry the negative-control numbers the caption uses to decide that the description movement is a reader swap rather than the repair."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261205T011607561056-review-of-decision-reading-lifts-sn-quality-s20-2bba5a900720-figure",
+  "reviewed_base_sha": "c0b65677df69da322cc80387a76e2e9edbd8ef4b",
+  "reviewed_head_sha": "2bba5a90072039f1ce69c0182bf55d6c92e7467f",
+  "reviewed_run_id": "r-20261204T113401176695-decision-reading-lifts-sn-quality-s20",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Axis and category text is near-black on white (~21:1). The dark series colours clear the bar: blue #2878a5 at 4.86:1, green #2e8b57 at 4.25:1 (just under WCAG AA 4.5:1). The two lighter control-row text colours, #6aa6c6 and #6cb08d, measure 2.66:1 and 2.55:1 against white, below 3:1 and well below WCAG AA 4.5:1; the control labels read faint (non-blocking finding).",
+    "data_ink": "Pass. The point estimates and their Wilson intervals carry the visual weight; each row is one estimate and one interval with a direct end label. No decorative fills, no gridlines, no redundant ink.",
+    "decoration": "Pass. No gradients, background fills or stylisation. The only non-data lines are the group separator in the left panel and the zero reference in the right panel, both functional.",
+    "label_collision": "Fail. Three negative paired-difference labels (-5.7, -4.3, -4.7) in the right panel are drawn across the vertical zero reference line, which strikes the decimal point of each (see blocking finding). Every other label is inside the canvas and clear of other labels and the marks.",
+    "legibility": "Readable at a glance. Direct end labels and the caption's open-marker explanation match what is drawn. The three negative paired-difference values in the right panel have their decimal point struck by the zero line, so those three numbers cannot be read with confidence (see blocking finding).",
+    "table_form": "Pass. The figure does not depict a table. Its subject is the visual overlap of each interval with zero, which a table of rates and bounds would not communicate at a glance."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T01:40:48.278523+00:00",
+  "total": null
+}

@@ -1,0 +1,80 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-05T01:16:44Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.py",
+      "id": "fdf9173973d",
+      "line": 98,
+      "severity": "non-blocking",
+      "text": "wilson() re-implements iter_codex/standard_names/benchmark.py:2372 wilson_interval with identical arithmetic, and bootstrap_mean_ci() at :115 re-implements iter_codex/discovery/base/evaluation.py:144 bootstrap_interval (which already accepts a custom statistic), against reader_measurement.py:18-20's explicit rule that a caller needing a new figure extends the owners rather than deriving the statistic in the script."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.py",
+      "id": "f7637f088d3",
+      "line": 1000,
+      "severity": "non-blocking",
+      "text": "cmd_result reads its repair outcomes, retry outcomes, extra outcomes and logs from /tmp/reckon-crew-scratch/... and writes catalog states to /tmp/39486-fleet-1319168, none of which survive the run or exist in a fresh checkout, so the manifest's claim that re-running result reproduces catalog-repair.json exactly holds only inside the still-live scratch tree, and the batch manifest the done_when requires is nowhere committed."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.json",
+      "id": "f37491d43cc",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "the before_and_after list carries description_before null for accumulated_ethylene_equivalent_electron_count and krypton_density_at_magnetic_axis because both were repaired before the sample and are absent from it, so 2 of the 20 pairs the done_when requires listed with their descriptions have only an after description."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.py",
+      "id": "f0b945af367",
+      "line": 1322,
+      "severity": "non-blocking",
+      "text": "the record labels the 75 sampled breaks as the adopted reader's count, but 75 is the two-round independent readers' adjudicated consensus in catalog-repair-before.json while the adopted pipeline reader's figure is the 893 of 3150 the same sentence also quotes; the evidence page repeats the mislabel at decision-reading-lifts-sn-quality-s20.html:42-43."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node goal is \"The flagged catalog is repaired with the adopted checks, and quality is measured before and after\"; catalog-repair.json:1320-1333 records 20 names changed, 2 refused and 55 left unchanged, and decision-reading-lifts-sn-quality-s20.html:61-85 reports a before/after sample read, with the after name round reported as not reliably labelled.\nVERDICT done_when: the done_when's base gate is tests/standard_names adds no failure on all_debug; the committed log decision-reading-lifts-sn-quality-s20-tests-base.log:1-3 names revision c0b65677d and the command and :1184-1185 records \"9289 passed, 11 skipped, 578 deselected\" with EXIT=0, and catalog-repair.json reports every Wilson interval and paired difference the done_when names.\nVERDICT write_paths: the declared paths were only decision-reading-lifts-sn-quality-s20.html and the s20 figure directory; the diff adds those two plus 11 further evidence files under docs/evidence/fragments/decision-reading-lifts-sn-quality/, every one of which the node's own done_when requires (catalog-repair record, both readings, calibrations, sample, catalog reading, gate log, instrument scripts).\nVERDICT manifest: read the delivered manifest; it records the 20-name cohort as a lead ruling with the inbox receipt quoted, the docs-settle diagnosis, the adjudicator check, the base gate at c0b65677d with 9289 passed and exit 0, spend USD 2.3623 of 40, and the negative-control outcome.\nVERDICT diff: read both commits against c0b65677d; 78e2a8c1e adds the measurement instrument, the readings, the record, the figure and the evidence page, and 2bba5a900 adds the gate log with its command and revision, with the catalog-repair-candidates.json cohort and the result no source file under iter_codex/ or tests/ changed.\nCALL_SITES: none\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: catalog-repair.json:1321-1324 caps the repaired cohort at 20 of the 893 live names catalog-repair.py:1323 says the adopted reader flagged, a cap the manifest quotes from the coordinator's 2026-12-04 23:45Z ruling rather than from the plan.\nSCORE evidence: 16\nJUSTIFICATION evidence: decision-reading-lifts-sn-quality-s20-tests-base.log:1184-1185 records the 9289-passed, EXIT=0 base arm and every Wilson and calibration figure in catalog-repair.json reproduces from the committed readings, but catalog-repair.json's before_and_after list has 2 of 20 entries with description_before null.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: every file in the diff is required by \u00a720's done_when or its figure, but 11 of the 13 paths lie outside the two declared write paths, so the declaration under-described the section's expected scope.\nSCORE durability: 5\nJUSTIFICATION durability: the node adds no test or assertion; catalog-repair.py:1088-1114 rebuilds the repair counts from outcome files under a node-local /tmp scratch directory, so a regression or a fresh checkout silently yields changed=2 instead of 20 with nothing failing.\nSCORE fit: 17\nJUSTIFICATION fit: catalog-repair-figure.py:20 uses iter_codex.plotting.style's CANVAS/save_figure/use_style and the committed SVG renders cleanly at 31.1x16 cm, and the evidence page follows the fragment convention, though catalog-repair.py:1000-1008 records absolute /tmp and worktree paths as provenance.\nSCORE reuse: 4\nJUSTIFICATION reuse: catalog-repair.py:98-131 re-derives wilson and a percentile bootstrap while iter_codex/standard_names/reader_measurement.py:14-20 states that interval mathematics is not owned in the calling script and routes callers to benchmark.wilson_interval and discovery.base.evaluation.bootstrap_interval.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.py:98 non-blocking: wilson() re-implements iter_codex/standard_names/benchmark.py:2372 wilson_interval with identical arithmetic, and bootstrap_mean_ci() at :115 re-implements iter_codex/discovery/base/evaluation.py:144 bootstrap_interval (which already accepts a custom statistic), against reader_measurement.py:18-20's explicit rule that a caller needing a new figure extends the owners rather than deriving the statistic in the script.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.py:1000 non-blocking: cmd_result reads its repair outcomes, retry outcomes, extra outcomes and logs from /tmp/reckon-crew-scratch/... and writes catalog states to /tmp/39486-fleet-1319168, none of which survive the run or exist in a fresh checkout, so the manifest's claim that re-running result reproduces catalog-repair.json exactly holds only inside the still-live scratch tree, and the batch manifest \u00a720's done_when requires is nowhere committed.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.json:1 non-blocking: the before_and_after list carries description_before null for accumulated_ethylene_equivalent_electron_count and krypton_density_at_magnetic_axis because both were repaired before the sample and are absent from it, so 2 of the 20 pairs the done_when requires \"listed with their descriptions\" have only an after description.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.py:1322 non-blocking: the record labels the 75 sampled breaks as \"the adopted reader flagged 75 of 300 sampled names\", but 75 is the two-round independent readers' adjudicated consensus in catalog-repair-before.json while the adopted pipeline reader's figure is the 893 of 3150 that the same sentence also quotes; decision-reading-lifts-sn-quality-s20.html:42-43 repeats the mislabel.\n",
+  "review_run_id": "r-20261205T011547210322-review-of-decision-reading-lifts-sn-quality-s20-2bba5a900720",
+  "reviewed_base": "c0b65677df69da322cc80387a76e2e9edbd8ef4b",
+  "reviewed_base_sha": "c0b65677df69da322cc80387a76e2e9edbd8ef4b",
+  "reviewed_head": "2bba5a90072039f1ce69c0182bf55d6c92e7467f",
+  "reviewed_head_sha": "2bba5a90072039f1ce69c0182bf55d6c92e7467f",
+  "reviewed_run_id": "r-20261204T113401176695-decision-reading-lifts-sn-quality-s20",
+  "rubric_self_check": {
+    "durability": "answered",
+    "evidence": "answered",
+    "fit": "answered",
+    "goal_fidelity": "answered",
+    "reuse": "answered",
+    "scope_discipline": "answered"
+  },
+  "scores": {
+    "durability": 5,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 15,
+    "reuse": 4,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "suite_delta": {
+    "exit_code": 0,
+    "failed": 0,
+    "gate_log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T113401176695-decision-reading-lifts-sn-quality-s20/tests-base.log",
+    "gate_log_committed": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s20-tests-base.log",
+    "note": "the reviewed node changes no file under iter_codex/ or tests/, so it filed only a base arm: tests/standard_names at c0b65677d, 9289 passed, 0 failed, EXIT=0",
+    "passed": 9289
+  },
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T01:40:32.436193+00:00",
+  "total": 73,
+  "verdicts": {
+    "diff": "78e2a8c1e adds the instrument, readings, record, figure and page; 2bba5a900 adds the gate log; no iter_codex/ or tests/ source changed.",
+    "done_when": "the committed gate log records revision c0b65677d and EXIT=0 with 9289 passed, and catalog-repair.json reports the Wilson intervals and paired differences the done_when names.",
+    "goal": "catalog-repair.json:1320-1333 records 20 changed, 2 refused, 55 unchanged; the evidence page reports the before/after sample read with the after name round marked not reliably labelled.",
+    "manifest": "records the lead-ruled 20-name cohort, the docs-settle diagnosis, the adjudicator check, the base gate and USD 2.3623 of USD 40 spend.",
+    "write_paths": "the diff adds the 2 declared paths plus 11 further evidence files the node's own done_when requires."
+  }
+}
