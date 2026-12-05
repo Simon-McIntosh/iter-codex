@@ -11,6 +11,7 @@ from pathlib import Path
 from time import monotonic
 
 from iter_codex.graph.client import GraphClient
+from iter_codex.standard_names.defaults import DEFAULT_REFINE_ROTATIONS
 from iter_codex.standard_names.graph_store.graph_doc_links import _doc_link_mismatches
 from iter_codex.standard_names.pools import pool_admission_params, pool_admission_where
 from iter_codex.standard_names.review.holds import open_holds
@@ -294,8 +295,49 @@ def _scope_state(graph: GraphClient, run_id: str | None, target: str) -> list[di
     )
 
 
+def reconcile_provider_cost(
+    reported: float, attempts: list[dict], cost_rows: list[dict]
+) -> dict:
+    """Compare a rounded LLMCost aggregate with exact provider receipts.
+
+    The cost writer stores each LLMCost at six decimal places. Its aggregate
+    therefore has at most half a microdollar of rounding error per row. This
+    allowance affects reconciliation only; provider bills remain unrounded.
+    """
+    import math
+    from decimal import Decimal
+
+    known = sum(
+        (Decimal(str(row["billed"])) for row in attempts if row["billed"] is not None),
+        Decimal(0),
+    )
+    unknown = sum(
+        (Decimal(str(row["reserved"])) for row in attempts if row["billed"] is None),
+        Decimal(0),
+    )
+    rounding = Decimal("0.0000005") * len(cost_rows)
+    proven = (
+        math.isfinite(reported)
+        and reported >= 0
+        and Decimal(str(reported)) <= known + unknown + rounding + Decimal("1e-12")
+    )
+    return {
+        "known_billed_usd": float(known),
+        "unknown_exposure_usd": float(unknown),
+        "accounting_proven": proven,
+        "reported_pipeline_cost": reported,
+        "recorded_cost_rows": cost_rows,
+        "summary_rounding_allowance_usd": float(rounding),
+        "maximum_charge_usd": float(known + unknown),
+    }
+
+
 def settle_one(
-    output: Path, plans: Path, name: str, cost_limit: float, rotation_cap: int = 1
+    output: Path,
+    plans: Path,
+    name: str,
+    cost_limit: float,
+    rotation_cap: int = DEFAULT_REFINE_ROTATIONS,
 ) -> None:
     """Resume one sanctioned operation, retaining actual attempt receipts."""
     import fcntl
@@ -412,10 +454,19 @@ def settle_one(
         attempts = [
             row for row in _scope_bills(graph, run_id) if row["id"] not in old_ids
         ]
-    known = sum(row["billed"] for row in attempts if row["billed"] is not None)
-    unknown = sum(row["reserved"] for row in attempts if row["billed"] is None)
+        runtime_ids = sorted({row["runtime_run_id"] for row in attempts})
+        cost_rows = (
+            graph.query(
+                "MATCH (cost:LLMCost) WHERE cost.run_id IN $ids "
+                "RETURN cost.id AS id,cost.run_id AS run_id,cost.llm_cost AS cost,"
+                "cost.llm_model AS model,cost.phase AS phase ORDER BY id",
+                ids=runtime_ids,
+            )
+            if runtime_ids
+            else []
+        )
     reported = float(getattr(outcome, "cost", 0) or 0)
-    accounting_proven = reported <= known + unknown + 1e-8
+    accounting = reconcile_provider_cost(reported, attempts, cost_rows)
     record = {
         "record_kind": "sanctioned_settlement_receipt",
         "completed": True,
@@ -436,11 +487,10 @@ def settle_one(
         "outcome": asdict(outcome) if outcome is not None else None,
         "attempts": attempts,
         "provider_calls": len(attempts),
-        "known_billed_usd": known,
-        "unknown_exposure_usd": unknown,
-        "reported_pipeline_cost": reported,
-        "accounting_proven": accounting_proven,
-        "maximum_charge_usd": known + unknown if accounting_proven else cost_limit,
+        **accounting,
+        "maximum_charge_usd": accounting["maximum_charge_usd"]
+        if accounting["accounting_proven"]
+        else cost_limit,
     }
     output.write_text(
         json.dumps(record, indent=1, ensure_ascii=False, default=str) + "\n"
@@ -463,7 +513,7 @@ def settle_one(
         ),
         flush=True,
     )
-    if not accounting_proven:
+    if not accounting["accounting_proven"]:
         raise RuntimeError(
             "Pipeline cost exceeds the durable provider receipts; stop paid work"
         )
@@ -579,7 +629,7 @@ if __name__ == "__main__":
     parser.add_argument("--plans", type=Path)
     parser.add_argument("--settle-one")
     parser.add_argument("--cost-limit", type=float, default=1.0)
-    parser.add_argument("--rotation-cap", type=int, default=1)
+    parser.add_argument("--rotation-cap", type=int, default=DEFAULT_REFINE_ROTATIONS)
     args = parser.parse_args()
     if args.plans and args.settle_one:
         settle_one(
