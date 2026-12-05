@@ -869,50 +869,46 @@ SPECIES_FAMILY_WORDS: dict[str, str] = {
 #: neutral atoms because that is the quantity it counts, not a density
 #: population, and states no charge-state sum.
 SPECIES_FAMILY_SENTENCES: dict[str, str] = {
-    "<X>_density": ("Number density of <X> ions. " + SPECIES_POPULATION_SENTENCE),
-    "<X>_density_at_divertor_target": (
+    "<X>_ion_density": ("Number density of <X> ions. " + SPECIES_POPULATION_SENTENCE),
+    "<X>_ion_density_at_divertor_target": (
         "Number density of <X> ions at the divertor target. "
         + SPECIES_POPULATION_SENTENCE
     ),
-    "<X>_density_at_internal_transport_barrier": (
+    "<X>_ion_density_at_internal_transport_barrier": (
         "Number density of <X> ions at the internal transport barrier. "
         + SPECIES_POPULATION_SENTENCE
     ),
-    "<X>_density_at_limiter": (
+    "<X>_ion_density_at_limiter": (
         "Number density of <X> ions at the limiter. " + SPECIES_POPULATION_SENTENCE
     ),
-    "<X>_density_at_magnetic_axis": (
+    "<X>_ion_density_at_magnetic_axis": (
         "Number density of <X> ions at the magnetic axis. "
         + SPECIES_POPULATION_SENTENCE
     ),
-    "<X>_density_at_pedestal_top": (
+    "<X>_ion_density_at_pedestal_top": (
         "Number density of <X> ions at the pedestal top. " + SPECIES_POPULATION_SENTENCE
     ),
     "<X>_density_at_plasma_boundary": (
         "Number density of <X> ions at the plasma boundary. "
         + SPECIES_POPULATION_SENTENCE
     ),
-    "<X>_prefill_count": (
+    "<X>_ion_density_at_plasma_boundary": (
+        "Number density of <X> ions at the plasma boundary. "
+        + SPECIES_POPULATION_SENTENCE
+    ),
+    "<X>_prefill_equivalent_electron_count": (
         "Equivalent-electron count of the neutral <X> atoms introduced as "
         "prefill before plasma breakdown."
     ),
-    "<X>_source_rate_due_to_gas_injection": (
+    "<X>_equivalent_electron_source_rate_due_to_gas_injection": (
         "Equivalent-electron source rate of the neutral <X> atoms injected "
         "to the vessel by gas injection."
     ),
-    "accumulated_<X>_count": (
-        "Cumulative equivalent-electron count of the neutral <X> atoms "
-        "delivered to the vessel after plasma breakdown."
-    ),
-    "accumulated_<X>_count_due_to_gas_injection": (
+    "accumulated_<X>_equivalent_electron_count_due_to_gas_injection": (
         "Cumulative equivalent-electron count of the neutral <X> atoms "
         "delivered by gas injection after plasma breakdown."
     ),
-    "accumulated_<X>_prefill_count": (
-        "Cumulative equivalent-electron count of the neutral <X> atoms "
-        "delivered as prefill before plasma breakdown."
-    ),
-    "accumulated_<X>_prefill_count_due_to_gas_injection": (
+    "accumulated_<X>_prefill_equivalent_electron_count_due_to_gas_injection": (
         "Cumulative equivalent-electron count of the neutral <X> atoms "
         "delivered by gas injection as prefill before plasma breakdown."
     ),
@@ -920,33 +916,36 @@ SPECIES_FAMILY_SENTENCES: dict[str, str] = {
         "Flux-surface-averaged number density of <X> ions at the plasma "
         "boundary. " + SPECIES_POPULATION_SENTENCE
     ),
-    "flux_surface_averaged_toroidal_<X>_velocity_at_plasma_boundary": (
+    "flux_surface_averaged_toroidal_<X>_ion_velocity_at_plasma_boundary": (
         "Flux-surface-averaged density-weighted toroidal velocity of <X> ions "
         "at the plasma boundary."
     ),
-    "line_averaged_<X>_density": (
+    "line_averaged_<X>_ion_density": (
         "Line-averaged number density of <X> ions. " + SPECIES_POPULATION_SENTENCE
     ),
-    "volume_averaged_<X>_density": (
+    "volume_averaged_<X>_ion_density": (
         "Volume-averaged number density of <X> ions. " + SPECIES_POPULATION_SENTENCE
     ),
-    "ratio_of_<X>_density_to_electron_density": (
+    "ratio_of_<X>_ion_density_to_electron_density": (
         "Ratio of the <X> ion number density to the electron number density. "
         + SPECIES_POPULATION_SENTENCE
     ),
-    "ratio_of_volume_averaged_<X>_density_to_volume_averaged_electron_density": (
+    "ratio_of_volume_averaged_<X>_ion_density_to_volume_averaged_electron_density": (
         "Ratio of the volume-averaged <X> ion number density to the "
         "volume-averaged electron number density. " + SPECIES_POPULATION_SENTENCE
     ),
-    "toroidal_<X>_velocity_at_internal_transport_barrier": (
+    "toroidal_<X>_ion_velocity_at_internal_transport_barrier": (
         "Density-weighted toroidal velocity of <X> ions at the internal "
         "transport barrier."
     ),
-    "toroidal_<X>_velocity_at_magnetic_axis": (
+    "toroidal_<X>_ion_velocity_at_magnetic_axis": (
         "Density-weighted toroidal velocity of <X> ions at the magnetic axis."
     ),
-    "toroidal_<X>_velocity_at_pedestal_top": (
+    "toroidal_<X>_ion_velocity_at_pedestal_top": (
         "Density-weighted toroidal velocity of <X> ions at the pedestal top."
+    ),
+    "toroidal_<X>_ion_velocity_at_plasma_boundary": (
+        "Density-weighted toroidal velocity of <X> ions at the plasma boundary."
     ),
     "toroidal_<X>_velocity_at_plasma_boundary": (
         "Density-weighted toroidal velocity of <X> ions at the plasma boundary."
@@ -1007,7 +1006,11 @@ def is_species_density_name(name: str) -> bool:
     except ParseError:
         return False
     subjects = [q.token for q in ir.qualifiers if q.token in load_subjects()]
-    if len(subjects) != 1 or name.split("_")[-1] != "density":
+    # An ion density names the species and qualifies it as the ion population,
+    # so the bare aggregate ``ion`` beside a species is that qualification
+    # rather than the subject being counted.
+    atomic = [token for token in subjects if token not in {"ion", "ion_species"}]
+    if len(atomic) != 1 or name.split("_")[-1] != "density":
         return False
     # The population rule counts ions over charge states, which describes an
     # atomic species rather than a lepton or an aggregate such as a beam.
@@ -1028,7 +1031,7 @@ def is_species_density_name(name: str) -> bool:
         "shattered_pellet_fragment",
         "shattered_pellet_species",
     }
-    return subjects[0] not in single | aggregate
+    return atomic[0] not in single | aggregate
 
 
 # Longest species first, so ``helium_3`` is read before ``helium`` and
@@ -1368,16 +1371,19 @@ def replace_altered_shared_parts(
     """State each shared part in its stored wording, dropping a paraphrase.
 
     The writer's own sentences are kept; a sentence that restates a shared part
-    in other words is removed and the stored sentence is appended, so the
-    definition carries one wording per shared part rather than two. Text that
-    already states the part in its stored wording is left untouched: the
-    presence test below skips that part, so the per-sentence filter only ever
-    has paraphrases to drop.
+    in other words is removed and the stored sentence is placed, so the
+    definition carries one wording per shared part rather than two. A species
+    family's sentence opens the definition's own text: it becomes its own
+    paragraph directly after the opening paragraph and before anything the name
+    states for itself. Every other stored part is appended. Text that already
+    states the part in its stored wording is left untouched: the presence test
+    below skips that part, so the per-sentence filter only ever has paraphrases
+    to drop.
     """
 
     lines = documentation.splitlines()
     added: list[str] = []
-    for _, sentence in parts:
+    for anchor, sentence in parts:
         stored = _collapsed(sentence)
         present = any(stored in _collapsed(text) for text in [*lines, *added])
         if present:
@@ -1394,11 +1400,28 @@ def replace_altered_shared_parts(
             ]
             kept_lines.append(" ".join(kept))
         lines = kept_lines
-        added.append(sentence)
+        if anchor.startswith("species_family:"):
+            lines = _after_opening_paragraph(lines, sentence)
+        else:
+            added.append(sentence)
     text = "\n".join(lines).strip()
     if added:
         text = "\n\n".join([text, *added])
     return text
+
+
+def _after_opening_paragraph(lines: list[str], sentence: str) -> list[str]:
+    """Give *sentence* its own paragraph directly after the opening one."""
+
+    body = "\n".join(lines).strip()
+    if not body:
+        return [sentence]
+    boundary = body.find("\n\n")
+    if boundary == -1:
+        body = f"{body}\n\n{sentence}"
+    else:
+        body = f"{body[:boundary]}\n\n{sentence}{body[boundary:]}"
+    return body.splitlines()
 
 
 def _collapsed(text: str) -> str:

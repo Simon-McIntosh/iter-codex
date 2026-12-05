@@ -35,18 +35,19 @@ from iter_codex.standard_names.worker_tasks import (
 #: The families whose members count a species number density. The ruled
 #: population statement is the one every such family states.
 DENSITY_FAMILIES = (
-    "<X>_density",
-    "<X>_density_at_divertor_target",
-    "<X>_density_at_internal_transport_barrier",
-    "<X>_density_at_limiter",
-    "<X>_density_at_magnetic_axis",
-    "<X>_density_at_pedestal_top",
+    "<X>_ion_density",
+    "<X>_ion_density_at_divertor_target",
+    "<X>_ion_density_at_internal_transport_barrier",
+    "<X>_ion_density_at_limiter",
+    "<X>_ion_density_at_magnetic_axis",
+    "<X>_ion_density_at_pedestal_top",
     "<X>_density_at_plasma_boundary",
+    "<X>_ion_density_at_plasma_boundary",
     "flux_surface_averaged_<X>_density_at_plasma_boundary",
-    "line_averaged_<X>_density",
-    "volume_averaged_<X>_density",
-    "ratio_of_<X>_density_to_electron_density",
-    "ratio_of_volume_averaged_<X>_density_to_volume_averaged_electron_density",
+    "line_averaged_<X>_ion_density",
+    "volume_averaged_<X>_ion_density",
+    "ratio_of_<X>_ion_density_to_electron_density",
+    "ratio_of_volume_averaged_<X>_ion_density_to_volume_averaged_electron_density",
 )
 
 #: One member name per family: the family key with its species substituted.
@@ -71,7 +72,7 @@ def test_every_stored_family_sentence_varies_only_in_the_species() -> None:
 def test_the_density_families_state_the_ruled_population_statement() -> None:
     """The ruled statement appears as ruled in every density family's sentence."""
 
-    assert len(DENSITY_FAMILIES) == 12
+    assert len(DENSITY_FAMILIES) == 13
     for key in DENSITY_FAMILIES:
         assert SPECIES_POPULATION_SENTENCE in SPECIES_FAMILY_SENTENCES[key], key
 
@@ -108,8 +109,8 @@ def test_a_rendered_member_carries_its_family_sentence() -> None:
     """The writer installs the family sentence, with the species substituted."""
 
     families = (
-        "<X>_density",
-        "line_averaged_<X>_density",
+        "<X>_ion_density",
+        "line_averaged_<X>_ion_density",
         "toroidal_<X>_velocity_at_plasma_boundary",
     )
     for key in families:
@@ -172,3 +173,16 @@ def test_a_family_sentence_is_carried_beside_the_operator_wording() -> None:
     )
     assert "Flux-surface-averaged number density of argon ions" in rendered
     assert SPECIES_POPULATION_SENTENCE in rendered
+
+
+def test_a_family_sentence_is_the_second_paragraph_of_the_rendering() -> None:
+    """The family sentence comes directly after the opening, not at the end."""
+
+    name = "<X>_ion_density".replace("<X>", "argon")
+    sentence = species_family_sentence(name)
+    assert sentence is not None
+    rendered = _render(name)
+    paragraphs = rendered.split("\n\n")
+    assert len(paragraphs) > 1, rendered
+    assert paragraphs[1] == sentence, rendered
+    assert rendered.count(sentence) == 1, rendered
