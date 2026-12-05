@@ -1,0 +1,32 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T06:40:39.717Z",
+  "dispatched_at": "2026-12-05T06:29:59Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/jt60sa-discovery-completion/jt60sa-discovery-completion-s51-figure.py",
+      "line": 77,
+      "severity": "non-blocking",
+      "summary": "The log axis spans xlim(1, 30000), so a zero-valued subset bar cannot be drawn and a value of 1 draws a zero-width mark. In the rendered PNG the blue 'with a declared unit' series therefore appears as a floating number with no bar behind it for EQDB records (0), G-EQDSK fields (0) and UDDB (1), and the labels are placed at max(value,1)*1.35, hard against the left baseline. The value itself is legible as text, so no data is hidden and a reader is not blocked, but a bare '0' in the subset colour can read as a plotting gap rather than a measured zero. An explicit not-plottable marker or a linear/broken axis for the subset would make a measured zero distinguishable from an absent bar."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261205T062857049419-review-of-jt60sa-discovery-completion-s51-2b5dad91e5ad-figure",
+  "reviewed_base_sha": "3697c468032c5af16b598f2eb5f78256e8166707",
+  "reviewed_head_sha": "2b5dad91e5ad853a61081f3e1d0804f189188e82",
+  "reviewed_run_id": "r-20261205T015234400799-jt60sa-discovery-completion-s51",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. Near-black tick and value text on white, and the blue #1f77b4 label text is about 4.8:1 on white, which clears the 4.5:1 threshold for body-size text.",
+    "data_ink": "Pass. Solid grouped bars carry the visual weight; the only added ink is the frameless legend and the value labels, and no marks are drawn that the text does not use.",
+    "decoration": "Pass. No gradients, gridlines or background fills; the top and right spines are removed so the axis carries only its scale.",
+    "label_collision": "Pass. In the rendered 1399 x 720 PNG every value label sits in clear space past its bar end, the y tick labels clear the left spine, and the lower-right legend sits in empty space below the last bar with no overlap of text on text or text on data; nothing is clipped at the canvas edge.",
+    "legibility": "Pass. The five database rows, the two series (grey signals in graph, blue with a declared unit) and the log-scaled count axis read at a glance; every bar carries its exact count beside it, so the picture and the numbers agree.",
+    "table_form": "Pass. This is a chart, not a table rendered as an image: a per-database comparison spanning four orders of magnitude is what the bar layout is for, and the exact counts stay labelled."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T06:41:07.574444+00:00",
+  "total": null
+}
