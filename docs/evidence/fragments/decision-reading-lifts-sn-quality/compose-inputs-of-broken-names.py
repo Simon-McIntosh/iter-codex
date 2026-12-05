@@ -21,6 +21,8 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from iter_codex.standard_names.name_consistency import quantity_key
+
 HERE = Path(__file__).resolve().parent
 RECORD = HERE / "compose-inputs-of-broken-names.json"
 FORMS = ("select", "current")
@@ -41,7 +43,7 @@ def diagnose(record: dict) -> dict:
         groups: dict = defaultdict(list)
         for path in table:
             item = items.get(path, {})
-            groups[(item.get("cluster_id"), item.get("unit"))].append(path)
+            groups[quantity_key(path, item.get("unit"))].append(path)
         multi = {k: v for k, v in groups.items() if len(v) > 1}
         split = {k: v for k, v in multi.items()
                  if len({table[p]["name"] for p in v}) > 1}
@@ -86,7 +88,7 @@ def causes(record: dict) -> dict:
         groups: dict = defaultdict(list)
         for path in table:
             item = items.get(path, {})
-            groups[(item.get("cluster_id"), item.get("unit"))].append(path)
+            groups[quantity_key(path, item.get("unit"))].append(path)
         split = {k: v for k, v in groups.items()
                  if len(v) > 1 and len({table[p]["name"] for p in v}) > 1}
         split_paths = {p for paths in split.values() for p in paths}

@@ -11,9 +11,8 @@ carry almost every flagged name.
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
-
 import json
+from pathlib import Path
 
 import matplotlib.pyplot as plt
 
@@ -51,7 +50,7 @@ def draw(record: dict) -> None:
          form["singleton_paths"], form["paths"]),
     ]
     ys = list(range(len(rows)))[::-1]
-    for y, (label, hits, total) in zip(ys, rows):
+    for y, (_label, hits, total) in zip(ys, rows, strict=True):
         share = hits / total
         low, high = wilson_interval(hits, total)
         left.barh(y, _pct(share), height=0.42, color=SELECT, zorder=3)
@@ -68,7 +67,7 @@ def draw(record: dict) -> None:
     left.set_xlim(0, 108)
     left.set_xticks([0, 20, 40, 60, 80, 100])
     left.set_xlabel("share of paths or quantities [%]", fontsize=16)
-    left.set_title("The inputs leave no model of the quantity", fontsize=16, loc="left")
+    left.set_title("Composition input on the earlier draw", fontsize=16, loc="left")
     left.spines[["top", "right"]].set_visible(False)
 
     rules = ("NR-5", "NR-1")
@@ -78,11 +77,14 @@ def draw(record: dict) -> None:
     }
     xs = [0, 1]
     width = 0.34
-    for offset, (name, colour) in zip((-width / 2, width / 2),
-                                      (("select", SELECT), ("current", CURRENT))):
+    for offset, (name, colour) in zip(
+        (-width / 2, width / 2),
+        (("select", SELECT), ("current", CURRENT)),
+        strict=True,
+    ):
         right.bar([x + offset for x in xs], counts[name], width=width,
                   color=colour, zorder=3, label=name)
-        for x, value in zip(xs, counts[name]):
+        for x, value in zip(xs, counts[name], strict=True):
             right.text(x + offset, value + 2.5, str(value), ha="center",
                        fontsize=13, color="#1d1d1d")
     right.set_xticks(xs, [f"rule {rule}" for rule in rules], fontsize=14)

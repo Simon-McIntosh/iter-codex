@@ -22,7 +22,7 @@ import random
 import re
 import sys
 import time
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -144,6 +144,7 @@ def reader_row(item: dict) -> dict:
 
 async def chat_reading(model: str, item: dict):
     from pydantic import BaseModel, Field
+
     from iter_codex.discovery.base.llm import acall_llm_structured
     from iter_codex.standard_names import name_reading
 
@@ -288,6 +289,7 @@ def stage_draw() -> None:
 
 def tolerant_compose_model():
     from pydantic import model_validator
+
     from iter_codex.standard_names.models import StandardNameComposeBatch
 
     class Tolerant(StandardNameComposeBatch):
@@ -424,7 +426,7 @@ async def run_batches(batches, label, prompt, context, note=None, note_for=None)
                         timeout=BATCH_TIMEOUT,
                     )
                     break
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     row = {
                         "label": label,
                         "batch_key": batch["group_key"],
@@ -511,11 +513,9 @@ def arm_entries(label: str) -> dict[str, dict]:
 
 
 def quantity_groups(entries: dict[str, dict]) -> dict[tuple, list[str]]:
-    groups = defaultdict(list)
-    for path, entry in entries.items():
-        if entry.get("cluster_id"):
-            groups[(entry["cluster_id"], entry.get("unit"))].append(path)
-    return {key: paths for key, paths in groups.items() if len(paths) > 1}
+    from iter_codex.standard_names.name_consistency import group_quantities
+
+    return group_quantities(entries)
 
 
 def spelling_record(entries, names, vibrational_label="vibrational"):
@@ -526,8 +526,7 @@ def spelling_record(entries, names, vibrational_label="vibrational"):
         spellings = sorted({names[path] for path in paths})
         label = entries[paths[0]].get("cluster_label") or ""
         row = {
-            "cluster_id": key[0],
-            "unit": key[1],
+            "quantity": key,
             "cluster_label": label,
             "paths": len(paths),
             "spellings": spellings,
@@ -548,34 +547,9 @@ def spelling_record(entries, names, vibrational_label="vibrational"):
 
 def unify_names(entries, names) -> tuple[dict[str, str], list[dict]]:
     """Adopt one spelling per quantity, ranked by the reader's probability."""
-    names = dict(names)
-    changes = []
-    for key, paths in sorted(quantity_groups(entries).items()):
-        spellings = Counter(names[path] for path in paths)
-        ranked = sorted(
-            paths,
-            key=lambda path: (
-                entries[path].get("probability")
-                if entries[path].get("probability") is not None
-                else 1.0,
-                -spellings[names[path]],
-                names[path],
-            ),
-        )
-        chosen = names[ranked[0]]
-        for path in paths:
-            if names[path] != chosen:
-                changes.append(
-                    {
-                        "path": path,
-                        "before": names[path],
-                        "after": chosen,
-                        "cluster_id": key[0],
-                        "unit": key[1],
-                    }
-                )
-                names[path] = chosen
-    return names, changes
+    from iter_codex.standard_names.name_consistency import adopt_one_spelling
+
+    return adopt_one_spelling(entries)
 
 
 def stage_unify() -> None:
@@ -681,7 +655,14 @@ async def stage_repair() -> None:
             ][:3]
         gate = asyncio.Semaphore(CONCURRENCY)
 
-        async def repair_item(path: str):
+        async def repair_item(
+            path: str,
+            attributions=attributions,
+            gate=gate,
+            round_index=round_index,
+            flagged=flagged,
+            prob=prob,
+        ):
             batch = batches[entries[path]["batch_key"]]
             item = next((it for it in batch["items"] if it.get("path") == path), None)
             if item is None:
@@ -750,13 +731,17 @@ async def stage_repair() -> None:
 
 
 def adopted_names(entries: dict[str, dict]) -> dict[str, str]:
-    """The names the pipeline emits: the composed candidate for each path.
+    """The names the pipeline emits.
 
-    No cross-batch pass rewrites a spelling, so both arms are read exactly as
-    composition produced them. The probability-ranked unification is recorded
-    beside the measurement as what such a pass would do, not applied here.
+    Composition runs a batch at a time, so a quantity carried on paths in
+    different batches can be named differently. The pipeline adopts one
+    spelling per quantity before a name leaves composition, which is what the
+    reader is shown.
     """
-    return {path: entry["name"] for path, entry in entries.items()}
+    from iter_codex.standard_names.name_consistency import adopt_one_spelling
+
+    names, _changes = adopt_one_spelling(entries)
+    return names
 
 
 def blind_items() -> list[dict]:
