@@ -39,7 +39,12 @@ WORK = Path(
 DRAW_SEED = 20261221
 BLIND_SEED = 20261222
 DRAW_SIZE = 1400
-CONCURRENCY = 4
+# Eight concurrent batches, because four composed 66 of the 396 drawn paths in
+# the first two hours against a router that other sessions were saturating. The
+# router refuses a request that waits too long in its queue, so more client
+# concurrency cannot carry a peer past that bound; it only lets this run retry
+# sooner.
+CONCURRENCY = 8
 BATCH_TIMEOUT = 5400
 ATTEMPTS = 4
 RETRY_DELAYS = (60, 180, 420)
