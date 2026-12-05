@@ -1,0 +1,80 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-05T20:01:16.914Z",
+  "dispatched_at": "2026-12-05T19:49:14Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:212",
+      "id": "done_when-1",
+      "reason": "the gate is unreachable for one of the three stages, and the author must either size the sample per stage (\"50 or every drop if fewer\") or widen the tolerated interval.",
+      "text": "the first bullet requires \"a fresh seeded draw of at least 50 drops per stage, from DD 4.1.1 paths not read before\", but \u00a721's own record shows `configurable_meaning` dropped only 39 paths in the whole 886-path fresh draw (`blind/rulings[2].count_in_draw = 39`; the same 39 are the blind sample: `blind/deferred_stages/configurable_meaning/n = 39`), and after the repair the stage drops fewer still; with 743 paths remaining outside \u00a721's draw, at the pre-repair rate a 50-drop sample would need about 1,135 fresh paths, so the node cannot close on this bullet",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:24",
+      "id": "wiring-1",
+      "reason": "s24 can be dispatched before \u00a722 produces its reference, leaving the comparison with nothing to compare against; declaring `s21` and `s22` as waits fixes it at no cost.",
+      "text": "`plan-section-depends-on` carries no `s24` key, yet s24's premise and its last measure both run off \u00a721's draw and its \"rate for names from paths the stages already passed\"; \u00a721's committed record reports no break rate (keys read: it reports `wrongly_refused` shares, coverage counts and repair dispositions only), and the only planned source of that rate is \u00a722's `fresh-composition-follows-the-rules.json`, which does not exist and whose section is still `implementable`",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:212",
+      "id": "reasoning-1",
+      "reason": "a node sent to this bullet will either invent a pairing or report an unpaired two-sample difference labelled as paired, either of which is a different measure from the one the section gates on.",
+      "text": "\"Their break rate is no worse than \u00a721's rate for names from paths the stages already passed, compared by paired difference with its interval\" cannot be computed as a paired difference: the newly passed paths and the already-passed names are disjoint populations with no stated pairing rule, and \u00a722's measured break rate is an aggregate proportion with a Wilson interval, not per-name paired readings",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "ee7c8bf686113eada1cb069a7fe6a4cf29eae7c8",
+  "plan_fingerprint": "c08c7dc8ad64f4ea2919b411bec2935a6cc54c3ff8b01aec765e4ea0d8826e64",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 192,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261205T194843587821-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "6e672229b7fdf3660b81c333954ee2a341a95f53",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a721 resolves in the plan, the evidence directory exists, and no cited file anchor is stale.",
+    "done_when": "a finding \u2014 the \u226550-drops-per-stage fresh draw is unattainable for `configurable_meaning`, whose entire drop population in \u00a721's fresh draw was 39 paths.",
+    "evidence_paths": "pass \u2014 the node's record is committed at `docs/evidence/fragments/decision-reading-lifts-sn-quality/qualification-stages-name-quantities.json`, a durable path in the existing evidence tree.",
+    "naming": "pass \u2014 no plan labels, ticket numbers, version tags or changelog prose reach code or symbols.",
+    "reasoning": "a finding \u2014 the \"paired difference\" compares two disjoint name populations, and the reference rate it names is not present in \u00a721's committed record.",
+    "single_goal": "pass \u2014 s24 names one deliverable (the three qualification stages stop dropping nameable quantities), with sub-measures that all support it.",
+    "wiring": "a finding \u2014 s24 has no `plan-section-depends-on` entry at all, though its gate consumes \u00a721's draw and a break rate that only \u00a722's undelivered record supplies."
+  },
+  "section_digests": {
+    "_document": "c56142fbf1309775013a5dc22833fcb98ad47ae10862ab7a4a358585912b8c9d",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "392f113e8ae1ba6f21ad8f681fdcaf5aeb1a33df34784cb5b723aaad5139ab51",
+    "s17": "6048d8549eb14c3974f8256ad217b83fdf2e8ad3a23f75367c93a8013d059ba5",
+    "s18": "2339892abc351c1750af5c2b63eda273274e0784e400e76e7a8342b7de1645ad",
+    "s19": "d2fbfbf58825d1119a2571d3babbcef7c4e5a4f91aaf71e5f434a08889a4cad0",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s20": "68a99e3773299cb8c5e3c6a40379719e73350d3495b97066602be8b791e2f3d2",
+    "s21": "59d9e7c0b0b5aff49435f5d27bf63d7c481408ca9ced36d84629886d388e3ca1",
+    "s22": "1347bdb4ce13386d6dd9773d554a73721dda2c922537e0f2937c737536dffdb0",
+    "s23": "fd8dccee6ffdca90ecc6b709fd0a262304901fb2e172638f5a74f5114f8f1b60",
+    "s24": "372790da1ce45f08bf55dcde168a72a97c43ddcba1d6468abc7cb7d3a967477b",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T20:01:55.857159+00:00",
+  "total": null
+}
