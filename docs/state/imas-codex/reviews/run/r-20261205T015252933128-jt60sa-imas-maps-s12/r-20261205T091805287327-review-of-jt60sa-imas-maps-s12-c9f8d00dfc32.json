@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed run is an evidence node (manifest tests: none) and stores no baseline_suite or after_suite gate logs, so no suite ran before or after and there is no added failing test id; the change touches two documentation fragments and one check script and no source file.",
+  "call_sites": [
+    "docs/plans/jt60sa-imas-maps.html:271 (embeds example-map-run.html)",
+    "docs/evidence/fragments/jt60sa-imas-maps/example-map-run.html:17 (links checkable-cohort-map-run.html)"
+  ],
+  "completed_at": "2026-12-05T09:26:44.515Z",
+  "dispatched_at": "2026-12-05T09:19:20Z",
+  "findings": [
+    {
+      "file": "docs/figures/jt60sa-imas-maps/jt60sa-imas-maps-s12/check_fragment_claims.py",
+      "line": "5",
+      "severity": "non-blocking",
+      "text": "the docstring says the script re-derives 'each one' of the fragments' counts and figures, but it does not check the 35-of-36 across-IDS total, the per-IDS 8/9 and 6/10 splits, the 5-of-6 restriction, the IMASMapping status/count table, or the spend and wall-time figures, so a regression in any of those passes."
+    },
+    {
+      "file": "docs/figures/jt60sa-imas-maps/jt60sa-imas-maps-s12/check_fragment_claims.py",
+      "line": "27",
+      "severity": "non-blocking",
+      "text": "the default RUN_DIR is an absolute home path to one crew run and the checked artifacts live outside the repository, so the committed guard cannot run in another checkout or in CI without an explicit override."
+    },
+    {
+      "file": "docs/evidence/fragments/jt60sa-imas-maps/checkable-cohort-map-run.html",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "the delivered node-record path differs from the declared jt60sa-imas-maps-s12.html; the rename is mandated by the naming rule and was a prior review finding, so it needs coordinator ratification rather than repair."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the reviewed node's goal is the \u00a712 example map for the checkable JT-60SA cohort (docs/plans/jt60sa-imas-maps.html:259); the landed docs/evidence/fragments/jt60sa-imas-maps/example-map-run.html:14-195 documents the run end to end and the node record summarises it.\nVERDICT done_when: all eight done_when clauses are present in example-map-run.html \u2014 per-source targets/transform/units beside the fixture target and sign (lines 28-93), target agreement 14/19 (line 145), pickup signs 9/9 (line 159), PF signs unscored (line 160), spend and wall time (lines 179-184), both written IMASMapping nodes at generated with none active (lines 162-172), and the clear commands (lines 175-176).\nVERDICT write_paths: the declared paths are example-map-run.html, jt60sa-imas-maps-s12.html and the figures directory; the diff uses example-map-run.html and docs/figures/jt60sa-imas-maps/jt60sa-imas-maps-s12/, and commit 0e673479d renames the declared node-record fragment to the capability name checkable-cohort-map-run.html, which the naming rule requires.\nVERDICT manifest: read; it records complete status, five commits, an evidence node with tests: none, the candidate and map logs, graph-audit-table.json and graph-audit-tf-edges.json, and the negative control repair-negative-control-3.log.\nVERDICT diff: read commit by commit across d603328ade..c9f8d00dfc \u2014 2e6a6195a rewrites example-map-run.html and adds the node record, 3e488f04a quotes the result lines, 0e673479d corrects the unbound count and renames the record, 3ea2e8730 separates the TF sign reason and cites the TF artifact, c9f8d00df adds the claim check; three paths, 257 insertions and 74 deletions, all inside the section's expected evidence scope.\nCALL_SITES: docs/plans/jt60sa-imas-maps.html:271 (embeds example-map-run.html), docs/evidence/fragments/jt60sa-imas-maps/example-map-run.html:17 (links checkable-cohort-map-run.html); no runtime code reaches either fragment.\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: example-map-run.html:14-195 delivers the \u00a712 example with the full 36-source cohort table, the 15 persisted bindings and the run's figures.\nSCORE evidence: 17\nJUSTIFICATION evidence: every headline figure reconciles with the run's own artifacts \u2014 map_run.log:451 'Bindings persisted: 15', graph-audit-table.json confirms 19 evaluated and 14 agreed, and check_fragment_claims.py reproduces PASS at head.\nSCORE scope_discipline: 17\nJUSTIFICATION scope_discipline: the diff touches only example-map-run.html, checkable-cohort-map-run.html and the figures directory, with the node-record rename (0e673479d) a rule-mandated deviation from the declared jt60sa-imas-maps-s12.html that a coordinator should ratify.\nSCORE durability: 17\nJUSTIFICATION durability: check_fragment_claims.py:47-121 re-derives the unbound count, PF/TF sign reasons, 14/19 agreement, 9/9 pickup signs and 15-binding totals independently of the fragment text; I reproduced PASS at head and five FAILs with EXIT=1 against the parent fragments.\nSCORE fit: 14\nJUSTIFICATION fit: the fragments follow the evidence idiom and the node record is now named by capability, but the check script sits in docs/figures/jt60sa-imas-maps/jt60sa-imas-maps-s12/ (line 27) rather than beside the evidence as docs/evidence/fragments/sn-definitions-by-construction/check_evidence.py does, and its directory retains the s12 label.\nSCORE reuse: 18\nJUSTIFICATION reuse: no shared owner for fragment-claim checking exists; a search over docs/figures, docs/evidence, scripts and tests found per-evidence scripts (docs/evidence/fragments/sn-definitions-by-construction/check_evidence.py) as the repository idiom, and this follows it rather than duplicating a shared mechanism.\nFINDING docs/figures/jt60sa-imas-maps/jt60sa-imas-maps-s12/check_fragment_claims.py:5 non-blocking: the docstring says the script re-derives 'each one' of the fragments' counts and figures, but it does not check the 35-of-36 across-IDS total, the per-IDS 8/9 and 6/10 splits, the 5-of-6 restriction, the IMASMapping status/count table, or the spend and wall-time figures, so a regression in any of those passes.\nFINDING docs/figures/jt60sa-imas-maps/jt60sa-imas-maps-s12/check_fragment_claims.py:27 non-blocking: the default RUN_DIR is an absolute home path to one crew run and the checked artifacts live outside the repository, so the committed guard cannot run in another checkout or in CI without an explicit override.\nFINDING docs/evidence/fragments/jt60sa-imas-maps/checkable-cohort-map-run.html:1 non-blocking: the delivered node-record path differs from the declared jt60sa-imas-maps-s12.html; the rename is mandated by the naming rule and was a prior review finding, so it needs coordinator ratification rather than repair.\n",
+  "review_run_id": "r-20261205T091805287327-review-of-jt60sa-imas-maps-s12-c9f8d00dfc32",
+  "reviewed_base_sha": "d603328ade8717a4283ea616876f67a63b9a9395",
+  "reviewed_head_sha": "c9f8d00dfc327256bea7af59cf218653d25b279a",
+  "reviewed_run_id": "r-20261205T015252933128-jt60sa-imas-maps-s12",
+  "scores": {
+    "durability": 17,
+    "evidence": 17,
+    "fit": 14,
+    "goal_fidelity": 18,
+    "reuse": 18,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T10:25:00Z",
+  "total": 101,
+  "verdict": "SOUND WITH NON-BLOCKING FINDINGS"
+}
