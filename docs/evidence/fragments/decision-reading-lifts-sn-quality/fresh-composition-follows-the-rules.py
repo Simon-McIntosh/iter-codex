@@ -729,11 +729,17 @@ async def stage_repair() -> None:
 # ---------------------------------------------------------------- read
 
 
-def arm_names(arm: str, entries: dict[str, dict]) -> dict[str, str]:
-    final = read_json(WORK / "final.json") or read_json(WORK / "unified.json")
-    return final["names"] if final and arm == "default" else {
-        path: entry["name"] for path, entry in entries.items()
-    }
+def adopted_names(entries: dict[str, dict]) -> dict[str, str]:
+    """The names a pipeline produces: composed, then one spelling per quantity.
+
+    Both arms pass through the same unification, which ranks spellings by the
+    candidate probability and reads no naming rule, so the read compares the
+    effect of the rules rather than the effect of the post-processing. A
+    rules-based repair is recorded separately and is not part of either arm.
+    """
+    composed = {path: entry["name"] for path, entry in entries.items()}
+    names, _changes = unify_names(entries, composed)
+    return names
 
 
 def blind_items() -> list[dict]:
@@ -743,12 +749,8 @@ def blind_items() -> list[dict]:
         raise SystemExit("compose the default arm first")
     items = []
     for arm, entries, names in (
-        ("default", default_entries, arm_names("default", default_entries)),
-        (
-            "control",
-            control_entries,
-            {p: e["name"] for p, e in control_entries.items()},
-        ),
+        ("default", default_entries, adopted_names(default_entries)),
+        ("control", control_entries, adopted_names(control_entries)),
     ):
         for path, entry in sorted(entries.items()):
             if arm == "default" and control_entries and path not in control_entries:
@@ -920,6 +922,9 @@ async def stage_measure() -> None:
         "composed": spelling_record(default_entries, default_names),
         "after_unify": spelling_record(default_entries, unified),
         "control_composed": spelling_record(control_entries, control_names),
+        "control_after_unify": spelling_record(
+            control_entries, adopted_names(control_entries)
+        ),
     }
     record = {
         "draw": {
