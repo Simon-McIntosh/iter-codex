@@ -1,0 +1,71 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-05T05:28:50.855Z",
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-12-05T05:08:49Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py",
+      "line": 192,
+      "severity": "non-blocking",
+      "text": "assert_labels_clear_of_zero duplicates the direct-label-over-line check that iter_codex/plotting/style.py:139-155 already owns (save_figure rejects a label whose box intersects a visible axis line unless that line is named in decoration). The zero line is passed as decoration at catalog-repair-figure.py:234, so the owner is switched off for it and the same extent test is re-implemented here; dropping zero from the decoration tuple would reuse the owner's guard with no new code. The addition neither extends nor wraps style.py."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py",
+      "line": 50,
+      "severity": "non-blocking",
+      "text": "assert_marks_readable checks only the four palette constants (NAME, NAME_LIGHT, DESCRIPTION, DESCRIPTION_LIGHT); a future mark drawn in any colour outside that tuple is unguarded even though the docstring claims every value-carrying mark is checked. Folding the actual plotted colours into the check, or asserting on the colours handed to the drawing functions, would make the guard cover what it claims."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.json",
+      "line": 226,
+      "severity": "non-blocking",
+      "text": "repair.cohort_limit_source still attributes the sampled 75 breaks to the adopted reader; this is the earlier non-blocking finding, and the file is outside this round's write path. The delta mitigates it by naming the stale note and the corrected reading on the page, so the page no longer repeats the misattribution, but the machine-readable record the page cites remains misdescribed."
+    }
+  ],
+  "justifications": {
+    "durability": "catalog-repair-figure.py:50-57 and :192-212 are build-time guards that refuse to write the figure; I reinstated both regressions on scratch copies and each refused, so a revert reddens the build rather than only a reviewer's note, though neither guard is wired into an automated gate that runs the figure build.",
+    "evidence": "The gate that the done_when asserts is committed at decision-reading-lifts-sn-quality-s20-tests-base.log:1-2 and its tail (9289 passed, EXIT=0), and I independently reproduced both new guard refusals under mutation: reverting the label placement raises 'difference label -5.7 spans the zero line: [-0.0107, +0.0093]' and reverting NAME_LIGHT raises '#6aa6c6 is 2.66:1 on white, below the 3.0:1 floor'.",
+    "fit": "catalog-repair-figure.py:19 imports matplotlib.colors.to_rgb, :40-47 keeps the sRGB linearisation inline, and the new functions are named by mechanism (contrast_on_white, assert_marks_readable, assert_labels_clear_of_zero) with no plan or ticket identifier.",
+    "goal_fidelity": "catalog-repair-figure.py:32-35 and :163-176 raise the control-row contrast and move every negative label to the far side of its interval, and the regenerated SVG carries #3f86af/#3f9168 (12 occurrences) with no #6aa6c6/#6cb08d, so the target state is in the artefact.",
+    "reuse": "contrast_on_white and assert_marks_readable extend no existing owner because iter_codex has no WCAG luminance helper (searched 'contrast', 'luminance', 'wcag'), but assert_labels_clear_of_zero at catalog-repair-figure.py:192 re-implements the extent-over-line guard owned by iter_codex/plotting/style.py:139-155 rather than extending it.",
+    "scope_discipline": "git diff bf3c6bd95..f4bdef6a3 touches only catalog-repair-figure.py, decision-reading-lifts-sn-quality-s20.html and the s20 SVG, all three inside the round's declared paths."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the reviewed node is section 20's repair-and-measure deliverable; the delta it gained since its last review (bf3c6bd95..f4bdef6a3) raises the control-row contrast above 3:1 and makes every negative paired-difference label sit clear of the zero line at docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py:32-35 and :160-189.\nVERDICT done_when: the gate is tests/standard_names adding no failure against base on all_debug; the reviewed run's committed log decision-reading-lifts-sn-quality-s20-tests-base.log:1-2 names c0b65677d and the literal command, and its tail records 9289 passed, 578 deselected, EXIT=0, so the delta adds no failure.\nVERDICT write_paths: the declared paths are the s20 fragment page, the s20 figures directory and catalog-repair-figure.py; git diff --stat bf3c6bd95..f4bdef6a3 shows exactly three files and nothing else.\nVERDICT manifest: the reviewed manifest reads complete, records f4bdef6a3 and the repair round, quotes both guard refusal messages, and names the stale cohort_limit_source note it cannot edit.\nVERDICT diff: read commit by commit against bf3c6bd95; f4bdef6a3 is the only delta commit, names both guards in its body, and changes the figure script (+52), the fragment page (+7/-1) and the regenerated SVG.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: catalog-repair-figure.py:32-35 and :163-176 raise the control-row contrast and move every negative label to the far side of its interval, and the regenerated SVG carries #3f86af/#3f9168 with no #6aa6c6/#6cb08d.\nSCORE evidence: 18\nJUSTIFICATION evidence: the committed gate log records 9289 passed / EXIT=0 at c0b65677d, and I reproduced both guard refusals under mutation ('difference label -5.7 spans the zero line: [-0.0107, +0.0093]' and '#6aa6c6 is 2.66:1 on white, below the 3.0:1 floor').\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff bf3c6bd95..f4bdef6a3 touches only catalog-repair-figure.py, decision-reading-lifts-sn-quality-s20.html and the s20 SVG, all three inside the round's declared paths.\nSCORE durability: 15\nJUSTIFICATION durability: catalog-repair-figure.py:50-57 and :192-212 are build-time guards that refuse to write the figure, and reinstating each regression on a scratch copy made the build refuse, though no automated gate runs the figure build.\nSCORE fit: 18\nJUSTIFICATION fit: catalog-repair-figure.py:19 imports matplotlib.colors.to_rgb and the new functions are named by mechanism with no plan or ticket identifier.\nSCORE reuse: 5\nJUSTIFICATION reuse: assert_labels_clear_of_zero at catalog-repair-figure.py:192 re-implements the direct-label-over-line guard in iter_codex/plotting/style.py:139-155 instead of extending it, following the zero-line exception installed at :234.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py:192 non-blocking: assert_labels_clear_of_zero duplicates the direct-label-over-line check that iter_codex/plotting/style.py:139-155 already owns; the zero line is passed as decoration at :234 so the owner is switched off for it; dropping zero from the decoration tuple would reuse the owner's guard with no new code, and the addition neither extends nor wraps style.py.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py:50 non-blocking: assert_marks_readable checks only the four palette constants, so a future mark drawn in any colour outside that tuple is unguarded although the docstring claims every value-carrying mark is checked.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.json:226 non-blocking: repair.cohort_limit_source still attributes the sampled 75 breaks to the adopted reader; the file is outside this round's write path, and the delta only mitigates it by naming the stale note on the page.",
+  "review_run_id": "r-20261205T025756294567-review-of-decision-reading-lifts-sn-quality-s20-f4bdef6a337d",
+  "reviewed_base": "bf3c6bd95636303d240c14f3220498253ac7f9bc",
+  "reviewed_base_sha": "bf3c6bd95636303d240c14f3220498253ac7f9bc",
+  "reviewed_head": "f4bdef6a337dc0a0439aed2d2787b16759788214",
+  "reviewed_head_sha": "f4bdef6a337dc0a0439aed2d2787b16759788214",
+  "reviewed_run_id": "r-20261204T113401176695-decision-reading-lifts-sn-quality-s20",
+  "rubric_self_check": {
+    "durability": "answered",
+    "evidence": "answered",
+    "fit": "answered",
+    "goal_fidelity": "answered",
+    "reuse": "answered",
+    "scope_discipline": "answered"
+  },
+  "scores": {
+    "durability": 15,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 5,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T05:33:23.985497+00:00",
+  "total": 95,
+  "verdicts": {
+    "diff": "Read commit by commit against bf3c6bd95; f4bdef6a3 is the only delta commit, carries a body naming both guards and their negative-control messages, and changes the figure script (+52), the fragment page (+7/-1) and the regenerated SVG (colour and text fills).",
+    "done_when": "The node's done_when gate is tests/standard_names adding no failure against base on all_debug; the reviewed run's committed log docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s20-tests-base.log:1-2 names revision c0b65677d and the literal command, and its tail records 9289 passed, 11 skipped, 578 deselected, 44 warnings in 1422.41s with EXIT=0, so the delta adds no failure.",
+    "goal": "The reviewed node is section 20's repair-and-measure deliverable; the delta it gained since its last review (bf3c6bd95..f4bdef6a3) raises the two control-row colours from 2.55/2.66:1 to above the 3:1 floor and makes every negative paired-difference label sit clear of the zero line, at docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py:32-35 and :160-189.",
+    "manifest": "The reviewed manifest reads status: complete, records commit f4bdef6a3 and the repair round, quotes both guard refusal messages as its negative control, and acknowledges the stale cohort_limit_source note survives in catalog-repair.json outside its write path.",
+    "write_paths": "The round's declared write paths are the s20 fragment page, the s20 figures directory and catalog-repair-figure.py; git diff --stat bf3c6bd95..f4bdef6a3 shows exactly those three files (catalog-repair-figure.py, decision-reading-lifts-sn-quality-s20.html, sampled-quality-before-and-after.svg) and nothing else."
+  }
+}
