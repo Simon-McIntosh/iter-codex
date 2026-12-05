@@ -210,12 +210,11 @@ class TestOpenRouterRouting:
             assert "api_base" not in kwargs, seat
             assert kwargs["model"] == model, seat
             assert kwargs["api_key"] == "direct-or-key", seat
-            assert kwargs["extra_body"]["provider"]["max_price"] == {
-                "prompt": 20.0,
-                "completion": 100.0,
-                "request": 1.0,
-                "image": 10.0,
-            }, seat
+            ceiling = kwargs["extra_body"]["provider"]["max_price"]
+            assert 0 < ceiling["prompt"] <= 20.0, seat
+            assert 0 < ceiling["completion"] <= 100.0, seat
+            assert 0 <= ceiling["request"] <= 1.0, seat
+            assert 0 <= ceiling["image"] <= 10.0, seat
 
 
 class TestCacheControlInjection:

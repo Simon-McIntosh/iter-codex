@@ -338,10 +338,13 @@ def _checked_in_input_allowance(model: str) -> int | None:
     return None
 
 
-def get_openrouter_max_price(model: str) -> dict[str, float]:
+def get_openrouter_max_price(
+    model: str, *, input_tokens: int | None = None
+) -> dict[str, float]:
     """Return an OpenRouter-enforced rate ceiling in dollars per million.
 
-    Cataloged routes use their tighter known text rates.  A route newer than
+    Project-cataloged routes use their input-tier and cache-inclusive rates.
+    Bundled catalog routes use their tighter known text rates. A route newer than
     the bundled catalog uses the immutable Standard Names policy ceiling.
     Request-based pricing is included when present.  Separately billed
     dimensions that the Standard Names text-only request cannot cap are
@@ -354,6 +357,54 @@ def get_openrouter_max_price(model: str) -> dict[str, float]:
     ``extra_body.provider.max_price``, so the reservation priced from it can
     never be smaller than what the provider is permitted to charge.
     """
+    from iter_codex.settings import get_openrouter_pricing
+
+    configured_key = ensure_model_prefix(model)
+    configured = get_openrouter_pricing(configured_key)
+    if configured:
+        checked = get_openrouter_expected_price(
+            configured_key, input_tokens=1 if input_tokens is None else input_tokens
+        )
+        entries = [configured, *configured.get("overrides", [])]
+        applicable = [
+            entry
+            for entry in entries
+            if input_tokens is None or entry.get("min_input_tokens", 0) <= input_tokens
+        ]
+        prices = (
+            [
+                get_openrouter_expected_price(
+                    configured_key,
+                    input_tokens=max(1, entry.get("min_input_tokens", 0)),
+                )
+                for entry in entries
+            ]
+            if input_tokens is None
+            else [checked]
+        )
+        cache_rates = [
+            float(entry[key])
+            for entry in applicable
+            for key in ("cache_read", "cache_write")
+            if entry.get(key) is not None
+        ]
+        if any(not math.isfinite(rate) or rate < 0 for rate in cache_rates):
+            raise ProviderPricingUnbounded(f"OpenRouter cache rate invalid for {model}")
+        ceiling = {
+            "prompt": max([*(price["prompt"] for price in prices), *cache_rates]),
+            "completion": max(price["completion"] for price in prices),
+            "request": max(price["request"] for price in prices),
+            "image": 0.0,
+        }
+        if any(float(entry.get("image", 0) or 0) != 0 for entry in applicable):
+            raise ProviderPricingUnbounded(
+                f"OpenRouter image pricing unbounded for {model}"
+            )
+        return {
+            field: min(value, _STANDARD_NAMES_RATE_CEILING[field])
+            for field, value in ceiling.items()
+        }
+
     info, is_route_entry = _lookup_catalog(model, route_only=False)
     if not info:
         return dict(_STANDARD_NAMES_RATE_CEILING)
@@ -2099,15 +2150,6 @@ def _build_kwargs(
             "messages": messages,
         }
 
-    if service == "standard-names" and not _is_local_model(model):
-        if api_base:
-            raise ProviderPricingUnbounded(
-                "paid Standard Names calls require direct OpenRouter routing "
-                "with an enforceable max_price"
-            )
-        extra_body = kwargs.setdefault("extra_body", {})
-        extra_body["provider"] = {"max_price": get_openrouter_max_price(model)}
-
     if response_format is not None:
         # Always convert Pydantic models to explicit json_schema dicts.
         # Explicit schemas enforce structured output consistently across providers.
@@ -2168,6 +2210,21 @@ def _build_kwargs(
         else:
             or_effort = "xhigh" if reasoning_effort == "max" else reasoning_effort
             extra_body["reasoning"] = {"effort": or_effort}
+
+    if service == "standard-names" and not _is_local_model(model):
+        from iter_codex.llm.provider_attempts import text_request_tokens
+
+        if api_base:
+            raise ProviderPricingUnbounded(
+                "paid Standard Names calls require direct OpenRouter routing "
+                "with an enforceable max_price"
+            )
+        extra_body = kwargs.setdefault("extra_body", {})
+        extra_body["provider"] = {
+            "max_price": get_openrouter_max_price(
+                model, input_tokens=text_request_tokens(kwargs)
+            )
+        }
 
     return kwargs
 

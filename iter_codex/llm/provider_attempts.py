@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import math
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -23,6 +24,16 @@ _ACCOUNT: ContextVar[AttemptAccount | None] = ContextVar(
 
 class ProviderAttemptRefused(ValueError):
     """Admission failed before the provider transport was invoked."""
+
+
+def text_request_tokens(request: dict[str, Any]) -> int:
+    """Bound text input by serialized UTF-8 bytes plus framing allowance."""
+    body = {
+        key: request[key]
+        for key in ("messages", "response_format", "tools")
+        if key in request
+    }
+    return len(json.dumps(body, ensure_ascii=False).encode()) + 4096
 
 
 def _reserve(account: AttemptAccount, request: dict[str, Any], decisions: bool) -> str:

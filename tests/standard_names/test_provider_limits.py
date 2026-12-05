@@ -194,6 +194,69 @@ def test_chat_exposure_uses_enforced_maximum_and_full_output_allowance():
         ProviderLimits("run", 1).exposure(request, False)
 
 
+def test_configured_route_cap_funds_a_full_document_request(monkeypatch):
+    from iter_codex import settings
+
+    catalog = {
+        "prompt": 2.0,
+        "completion": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.5,
+        "request": 0.0,
+        "image": 0.0,
+        "source": "https://openrouter.ai/api/v1/model/example/text",
+        "verified_at": "2026-11-14",
+        "overrides": [
+            {
+                "min_input_tokens": 272_000,
+                "prompt": 4.0,
+                "completion": 15.0,
+                "cache_read": 0.2,
+                "cache_write": 5.0,
+            }
+        ],
+    }
+    monkeypatch.setattr(settings, "get_openrouter_pricing", lambda model: catalog)
+    monkeypatch.setattr(llm, "_lookup_catalog", lambda *args, **kwargs: ({}, False))
+    request = llm._build_kwargs(
+        model="openrouter/example/text",
+        api_key="test-key",
+        messages=[{"role": "user", "content": "i" * 34_000}],
+        response_format=None,
+        max_tokens=64_000,
+        temperature=None,
+        timeout=None,
+        service="standard-names",
+    )
+    assert request["extra_body"]["provider"]["max_price"] == {
+        "prompt": 2.5,
+        "completion": 10.0,
+        "request": 0.0,
+        "image": 0.0,
+    }
+    amount, _ = ProviderLimits("run", 1).exposure(request, False)
+    assert 0.7 < amount < 1
+    assert request["max_tokens"] == 64_000
+    assert llm.get_openrouter_max_price(
+        "openrouter/example/text", input_tokens=300_000
+    ) == {"prompt": 5.0, "completion": 15.0, "request": 0.0, "image": 0.0}
+
+
+def test_unknown_chat_route_keeps_the_enforced_policy_cap(monkeypatch):
+    from iter_codex import settings
+
+    monkeypatch.setattr(settings, "get_openrouter_pricing", lambda model: {})
+    monkeypatch.setattr(llm, "_lookup_catalog", lambda *args, **kwargs: ({}, False))
+    assert llm.get_openrouter_max_price(
+        "openrouter/example/text", input_tokens=100
+    ) == {
+        "prompt": 20.0,
+        "completion": 100.0,
+        "request": 1.0,
+        "image": 10.0,
+    }
+
+
 @pytest.mark.parametrize(
     "model", ["local/test", "hosted_vllm/test", "ollama/test", "openai/localhost"]
 )

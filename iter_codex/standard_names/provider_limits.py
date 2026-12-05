@@ -52,6 +52,7 @@ class ProviderLimits:
 
     def exposure(self, request: dict[str, Any], decisions: bool) -> tuple[float, str]:
         from iter_codex.discovery.base.llm import _is_local_model
+        from iter_codex.llm.provider_attempts import text_request_tokens
 
         model = request["model"]
         if _is_local_model(model):
@@ -121,10 +122,9 @@ class ProviderLimits:
             for key in ("messages", "response_format", "tools")
             if key in request
         }
-        encoded = json.dumps(body, ensure_ascii=False)
         if _has_media(body):
             raise NameProviderLimit("Non-text request has no token exposure bound")
-        tokens = len(encoded.encode()) + 4096
+        tokens = text_request_tokens(request)
         output = int(request.get("max_tokens") or 0)
         if output <= 0:
             raise NameProviderLimit("Chat request has no output-token ceiling")
