@@ -1,0 +1,61 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed run is an evidence node and stores no baseline_suite or after_suite gate logs (manifest tests: none, test_logs carry the two run logs); no suite ran before or after, so there is no failing test to add at this head and added_failure_ids = []. The change touches two documentation fragments and no source or test file.",
+  "call_site_count": 2,
+  "call_sites": [
+    "reckon/evidence.py:1913 compose_landed_record (called from reckon/serve.py:2893 and reckon/mcp.py:1353), which composes every fragment under docs/evidence/fragments/jt60sa-imas-maps/",
+    "docs/plans/jt60sa-imas-maps.html:271 (links example-map-run.html)"
+  ],
+  "completed_at": "2026-12-05T08:55:52.338Z",
+  "dispatched_at": "2026-12-05T08:46:28Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/jt60sa-imas-maps/checkable-cohort-map-run.html",
+      "line": "5",
+      "severity": "non-blocking",
+      "text": "'all their fixture records are ip_like with sign_adjudicated: false' is false for the TF sources: tests/fixtures/conventions/reference_labels.json:1144 gives cur1TFLKAT dd_class \"none\" and cur2TFLKAT has no fixture record, so the stated reason applies only to the ten PF sources; the full record at example-map-run.html:81 states TF separately and correctly."
+    },
+    {
+      "file": "docs/evidence/fragments/jt60sa-imas-maps/checkable-cohort-map-run.html",
+      "line": "4",
+      "severity": "non-blocking",
+      "text": "the '35 of 36 across all IDSs' figure, and the TF written-target rows at example-map-run.html:65-66 it depends on, are not carried by the cited audit artifact: graph-audit-table.json records targets [] and has_binding false for both cur1TFLKAT and cur2TFLKAT and its tf section is empty, so the number rests on a tf-ID edge read no stored artifact records even though example-map-run.html:113 says the audit read each source's MAPS_TO_IMAS edges."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read commit by commit: 2e6a6195a rewrites example-map-run.html to the successful run and keeps the 2026-10-09 attempt as a superseded note; 3e488f04a adds the quoted result lines and the compact node record; 0e673479d corrects the unmapped count from two to three, ties it to graph-audit-table.json, renames the node record from jt60sa-imas-maps-s12.html to checkable-cohort-map-run.html with matching ids, and links it from example-map-run.html:5.",
+    "done_when": "All \u00a712 done_when clauses are present at head and reconciled with the run logs: per-source targets/transform/units beside the fixture target and sign (example-map-run.html:13-67), target agreement 14/19 (line 70), pickup signs 9/9 with no disagreement (line 80), PF signs unscored (line 81), spend USD 0.02 and wall 16 m 12 s (lines 100-105), the seven IMASMapping nodes all generated and none active (lines 83-92), and both clear commands (lines 96-97).",
+    "goal": "The node goal is '\u00a712 \u2014 Example maps for a checkable cohort'; docs/evidence/fragments/jt60sa-imas-maps/example-map-run.html documents the 36-source cohort's map run end to end with its per-source table.",
+    "manifest": "Read; it records the candidate stage (36 judged, 918 candidates, USD 0.02, 42.8 s) and the map stage (15 bindings, USD 0.0000, 15 m 29 s), names both logs, the graph audit, the eight written sources, and records tests: none for an evidence node.",
+    "write_paths": "The manifest declares example-map-run.html, jt60sa-imas-maps-s12.html and the figure directory; the landed diff touches example-map-run.html plus checkable-cohort-map-run.html, which is the declared jt60sa-imas-maps-s12.html renamed by the repair round, and creates no figure."
+  },
+  "justifications": {
+    "durability": "The repair adds no committed test or runtime assertion; its negative control is a scratch script (/tmp/reckon-crew-scratch/.../repair_negative_control.py, not in the repo), so a later edit to example-map-run.html or checkable-cohort-map-run.html can silently contradict the logs again.",
+    "evidence": "Every headline figure reconciles with the run's own logs and audit (discover_candidates.log '36 sources judged, 918 candidates written, cost $0.02'; map_run.log:464 '2 IDS mapped, 15 bindings persisted'; graph-audit-table.json recomputes 14/19, pickup 8/9, PF 6/10, 5/6 run-written, three unbound in the two mapped IDSs), except the TF edges and the 35/36 figure, which no stored artifact carries (checkable-cohort-map-run.html:4).",
+    "fit": "The renamed fragment follows the evidence idiom (data-reckon=\"evidence\", capability ids at checkable-cohort-map-run.html:1), and the plan-label filename and ids the earlier review flagged are gone; the remaining concern is that the compact record at checkable-cohort-map-run.html:3-5 restates the full record's numbers, so the two fragments can drift.",
+    "goal_fidelity": "docs/evidence/fragments/jt60sa-imas-maps/example-map-run.html:1-115 delivers the \u00a712 example with the full 36-source cohort table, the 15 persisted bindings, the agreement counts and the mapping state.",
+    "reuse": "No owner for a checkable-cohort evidence record exists; the change is documentation with no new definition, and a search over docs/evidence/fragments/jt60sa-imas-maps found only the existing fragment family.",
+    "scope_discipline": "The diff touches only docs/evidence/fragments/jt60sa-imas-maps/example-map-run.html and checkable-cohort-map-run.html (the declared jt60sa-imas-maps-s12.html renamed), and changes no source, test or figure file."
+  },
+  "negative_control_note": "The repair's declared negative control (repair-negative-control.log) re-checks each answering change against its parent and reports FAIL on the parent for the count, the naming and the linkage, PASS at head \u2014 a real falsification of the three repair items, though it guards only that one round.",
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The node goal is '\u00a712 \u2014 Example maps for a checkable cohort'; docs/evidence/fragments/jt60sa-imas-maps/example-map-run.html documents the 36-source cohort's map run end to end with its per-source table.\nVERDICT done_when: All \u00a712 done_when clauses are present at head and reconciled with the run logs \u2014 per-source targets/transform/units beside the fixture target and sign (example-map-run.html:13-67), target agreement 14/19 (line 70), pickup signs 9/9 with no disagreement (line 80), PF signs unscored (line 81), spend USD 0.02 and wall 16 m 12 s (lines 100-105), the seven IMASMapping nodes all generated and none active (lines 83-92), and both clear commands (lines 96-97).\nVERDICT write_paths: The manifest declares example-map-run.html, jt60sa-imas-maps-s12.html and the figure directory; the landed diff touches example-map-run.html plus checkable-cohort-map-run.html, which is the declared jt60sa-imas-maps-s12.html renamed by the repair round, and creates no figure.\nVERDICT manifest: Read; it records the candidate stage (36 judged, 918 candidates, USD 0.02, 42.8 s) and the map stage (15 bindings, USD 0.0000, 15 m 29 s), names both logs, the graph audit, the eight written sources, and records tests: none for an evidence node.\nVERDICT diff: Read commit by commit \u2014 2e6a6195a rewrites example-map-run.html to the successful run and keeps the 2026-10-09 attempt as a superseded note; 3e488f04a adds the quoted result lines and the compact node record; 0e673479d corrects the unmapped count from two to three, ties it to graph-audit-table.json, renames the node record from jt60sa-imas-maps-s12.html to checkable-cohort-map-run.html with matching ids, and links it from example-map-run.html:5.\nCALL_SITES: reckon/evidence.py:1913 compose_landed_record (called from reckon/serve.py:2893 and reckon/mcp.py:1353, composing every fragment under docs/evidence/fragments/jt60sa-imas-maps/), docs/plans/jt60sa-imas-maps.html:271 (links example-map-run.html)\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: example-map-run.html:1-115 delivers the \u00a712 example with the full 36-source cohort table, the 15 persisted bindings, the agreement counts and the mapping state.\nSCORE evidence: 16\nJUSTIFICATION evidence: every headline figure reconciles with discover_candidates.log, map_run.log and graph-audit-table.json except the TF edges and the 35/36 figure, which no stored artifact carries (checkable-cohort-map-run.html:4).\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: the diff touches only example-map-run.html and checkable-cohort-map-run.html (the declared jt60sa-imas-maps-s12.html renamed), and changes no source, test or figure file.\nSCORE durability: 6\nJUSTIFICATION durability: the repair adds no committed test or runtime assertion; its negative control is a scratch script outside the repo, so a later edit can silently contradict the logs again.\nSCORE fit: 15\nJUSTIFICATION fit: the renamed fragment follows the evidence idiom and the plan-label filename and ids are gone, but checkable-cohort-map-run.html:3-5 restates the full record's numbers, so the two fragments can drift.\nSCORE reuse: 20\nJUSTIFICATION reuse: no owner for a checkable-cohort evidence record exists; the change is documentation with no new definition, and a search over docs/evidence/fragments/jt60sa-imas-maps found only the existing fragment family.\nFINDING docs/evidence/fragments/jt60sa-imas-maps/checkable-cohort-map-run.html:5 non-blocking: 'all their fixture records are ip_like with sign_adjudicated: false' is false for the TF sources \u2014 reference_labels.json:1144 gives cur1TFLKAT dd_class none and cur2TFLKAT has no fixture record \u2014 so the stated reason applies only to the ten PF sources; the full record at example-map-run.html:81 states TF separately and correctly.\nFINDING docs/evidence/fragments/jt60sa-imas-maps/checkable-cohort-map-run.html:4 non-blocking: the '35 of 36 across all IDSs' figure, and the TF written-target rows at example-map-run.html:65-66 it depends on, are not carried by the cited audit artifact \u2014 graph-audit-table.json records targets [] and has_binding false for both cur1TFLKAT and cur2TFLKAT and its tf section is empty \u2014 so the number rests on a tf-ID edge read no stored artifact records even though example-map-run.html:113 says the audit read each source's MAPS_TO_IMAS edges.",
+  "review_run_id": "r-20261205T084551429180-review-of-jt60sa-imas-maps-s12-0e673479d404",
+  "reviewed_base_sha": "d603328ade8717a4283ea616876f67a63b9a9395",
+  "reviewed_head_sha": "0e673479d404cbb097c691df7b80921bec38dcfe",
+  "reviewed_run_id": "r-20261205T015252933128-jt60sa-imas-maps-s12",
+  "scores": {
+    "durability": 6,
+    "evidence": 16,
+    "fit": 15,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T08:56:09.873415+00:00",
+  "total": 93,
+  "verdict": "SOUND WITH NON-BLOCKING FINDINGS"
+}
