@@ -438,9 +438,12 @@ def settle_one(
                     gc=graph,
                 )
             elif item["path"] == "rescore":
-                recovered = rescore_name(
-                    name, cost_limit=cost_limit, rotation_cap=rotation_cap
-                )
+                with (output.parent / "edit-admission.lock").open("a") as lock:
+                    fcntl.flock(lock, fcntl.LOCK_EX)
+                    recovered = rescore_name(
+                        name, cost_limit=cost_limit, rotation_cap=rotation_cap
+                    )
+                    time.sleep(1.05)
                 run_id = recovered.get("run_id")
                 if not recovered.get("ok"):
                     raise ValueError(recovered.get("reason") or "Rescore refused")
