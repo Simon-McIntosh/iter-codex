@@ -574,7 +574,7 @@ def dispositions(batch_record, compose_rows):
             continue
         batch_index = next(
             b["index"]
-            for b in batch_record["batches"]
+            for b in reversed(batch_record["batches"])
             if any(str(i.get("path")) == path for i in b["items"])
         )
         row = by_batch.get(batch_index)
