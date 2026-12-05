@@ -1,0 +1,46 @@
+<section id="generated-map-handoff-s5" class="evidence-fragment">
+  <h3 id="generated-map-handoff-s5-title">Discovery-to-mapping report: rendered from the live hand-off</h3>
+
+  <p id="generated-map-handoff-s5-source">The report renders
+    <code>/work/projects/imas_gpu/jt60sa/handoff/jt-60sa-mapping-handoff.json</code>
+    at SHA-256
+    <code>2d6a95486c8777aacd380f04950ef34c73ff23bff0c9a31baeccc3f27946949b</code>,
+    exported <code>2026-10-09T11:21:44Z</code>. It carries one IDS:
+    <code>magnetics</code>, status <code>generated</code>, 26 expanded rows and
+    0 unexpanded. The graph reads ran 2026-12-05 and found 15,111 signals,
+    6,865 sources, 6,338 sources with a candidate route, 7 mapping records and
+    159 field bindings; the export time is separate from that observation.</p>
+
+  <h4 id="generated-map-handoff-s5-format">The document predates the repository rename</h4>
+  <p id="generated-map-handoff-s5-format-defect">The document declares
+    <code>"format": "imas-codex-mapping-handoff"</code>. The package emitter now
+    writes <code>iter-codex-mapping-handoff</code>, and renderer revision
+    <code>d3091b9ed</code> refused the only live document before any graph read:</p>
+  <pre id="generated-map-handoff-s5-format-repro">ValueError: Unexpected hand-off format/facility: /work/projects/imas_gpu/jt60sa/handoff/jt-60sa-mapping-handoff.json</pre>
+  <p id="generated-map-handoff-s5-format-fix">The renderer now accepts either
+    identifier for the same contract and version, because the hand-off is a
+    cross-repository contract rather than a local API: imas-ambix's importer still
+    requires the pre-rename spelling
+    (<code>imas_ambix/data/generated_mapping_import.py</code> compares against
+    <code>"imas-codex-mapping-handoff"</code>). A newly exported document and the
+    existing imas-ambix reader therefore disagree. That is a cross-repository
+    defect recorded under the node's <code>outside_scope</code>, not repaired
+    here.</p>
+
+  <h4 id="generated-map-handoff-s5-examples">Example provenance</h4>
+  <p id="generated-map-handoff-s5-examples-body">Pickup probe and flux loop rows
+    come from the live document and resolve to a live <code>SignalSource</code>,
+    <code>MAPS_TO_IMAS</code> edge and <code>IMASNode</code>. The document has no
+    PF coil-current row, so that example is drawn from the contract fixture and
+    labelled <code>CONTRACT FIXTURE</code> on its figure; the graph lookup for
+    <code>jt-60sa:pf_active:coil_current</code> returned no record, and only the
+    <code>pf_active/coil/current/data</code> IMASNode exists. A third system is
+    available from the document as the flux loop.</p>
+
+  <h4 id="generated-map-handoff-s5-png">Slide PNGs</h4>
+  <p id="generated-map-handoff-s5-png-body">The script wrote the 2800-pixel-wide
+    PNG twins to this run's directory because
+    <code>/work/projects/imas_gpu/jt60sa/presentation</code> is read-only under the
+    worker fence. The report lists the five files with their pixel size and byte
+    count; the coordinator copies them to the presentation directory.</p>
+</section>
