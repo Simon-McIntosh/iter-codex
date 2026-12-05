@@ -1,0 +1,70 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_basis": "the reviewed run's manifest records baseline_suite and after_suite as null and carries no suite-delta waiver, so no suite pair exists to difference; its only gate, gate.log, records `reckon audit-doc docs/research/discovery-to-mapping-pipeline.html` EXIT=0 at head with 0 errors and 0 warnings, so no added failure id exists",
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 2,
+  "call_sites": [
+    "tests/plotting/test_figure_text.py:54 load_script(\"figures_discovery_to_mapping\") imports scripts/figures_discovery_to_mapping.py",
+    "iter_codex/ids/handoff.py:16 FORMAT is the owned format identifier the new HANDOFF_FORMATS tolerates"
+  ],
+  "completed_at": "2026-12-05T07:38:04.584Z",
+  "dispatched_at": "2026-12-05T07:23:08Z",
+  "findings": [
+    {
+      "file": "scripts/figures_discovery_to_mapping.py",
+      "line": "49",
+      "severity": "non-blocking",
+      "text": "HANDOFF_FORMATS hardcodes both hand-off format identifiers instead of importing FORMAT from iter_codex/ids/handoff.py:16, so a change to the owner's constant leaves this copy silently stale; the legacy spelling should be an explicit compatibility alias beside the owned value."
+    },
+    {
+      "file": "docs/research/discovery-to-mapping-pipeline.html",
+      "line": "1052",
+      "severity": "non-blocking",
+      "text": "the PNG table lists bare file names and the prose names /work/projects/imas_gpu/jt60sa/presentation as the destination, while the delivered PNGs were written to the run directory because that path is read-only under the fence; a reader of the report alone cannot locate the delivered set, so the report should state the delivered location or link the fragment that does."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified tests/plotting/test_figure_text.py:54 importing the changed script and iter_codex/ids/handoff.py:16 as the owner of the format identifier the new set tolerates; no runtime module imports the script.",
+    "diff": "read commit by commit against base d3091b9; fe4b8fb regenerates the report from the live hand-off, 02d3a56 makes the third example optional, fc76625 rewrites the count and heading text, and 5bfb31e restores evidence.json to valid JSON, which I confirmed parses with 22 query receipts.",
+    "done_when": "the done_when names four properties; gate.log records `reckon audit-doc docs/research/discovery-to-mapping-pipeline.html` EXIT=0 with 0 errors and 0 warnings, covering the first; the render-final4.log SUMMARY line records figures=5 queries=22 from the live source and the report at lines 1052-1058 lists the five PNGs with pixels and bytes, covering the other three.",
+    "goal": "plan section 5 asks for docs/research/discovery-to-mapping-pipeline.html regenerated with a pipeline chart, a lifecycle figure, three JSON examples and slide PNGs; the landed report at docs/research/discovery-to-mapping-pipeline.html:12-44 carries the live 2026-12-05 counts and three examples, and scripts/figures_discovery_to_mapping.py:48-50 plus the new flux-loop entry make it render from the live hand-off, so the goal is met.",
+    "manifest": "read; status complete, the four landed revisions fe4b8fb85, 02d3a566d, fc7662561 and 5bfb31e1c recorded, changed_paths the seven landed paths, tests `reckon audit-doc docs/research/discovery-to-mapping-pipeline.html`, test_logs naming gate.log, and a negative_control_log showing the head renderer refusing a `not-a-handoff` document with exit 1.",
+    "write_paths": "the declared write paths were docs/research/discovery-to-mapping-pipeline.html, docs/figures/discovery-to-mapping, scripts/figures_discovery_to_mapping.py, the s5 evidence fragment and docs/figures/generated-map-handoff/generated-map-handoff-s5; git diff --stat d3091b9..5bfb31e touches exactly seven paths, every one inside those five entries and none outside."
+  },
+  "justifications": {
+    "durability": "no test was added for the new format acceptance or the optional-example branch; tests/plotting/test_figure_text.py:54 only imports scripts/figures_discovery_to_mapping.py and exercises styled_lines, so reverting HANDOFF_FORMATS at scripts/figures_discovery_to_mapping.py:48-50 would redden no committed test, and the format guard is shown only by the one-off negative-control.log run.",
+    "evidence": "gate.log records `reckon audit-doc docs/research/discovery-to-mapping-pipeline.html` EXIT=0 with 0 errors against head 5bfb31e1, but that gate asserts only the done-when's first property; the figure, query and PNG properties are recorded in render-final4.log and in the report's own PNG table, both of which I read and verified, but neither is a gate.",
+    "fit": "the changed code follows the script's existing structure at scripts/figures_discovery_to_mapping.py:303-316 with mechanism comments that name the cross-repository contract and no plan, ticket or version identifier.",
+    "goal_fidelity": "docs/research/discovery-to-mapping-pipeline.html:12-14 and :44 report the live 26-row magnetics document and three examples, matching plan section 5's report; the PNGs sit in the run directory rather than the plan's presentation path because that path is read-only under the fence, recorded in the fragment.",
+    "reuse": "the report reuses the script's existing figure, query and receipt helpers, but scripts/figures_discovery_to_mapping.py:48-50 re-declares the hand-off format identifiers that iter_codex/ids/handoff.py:16 owns.",
+    "scope_discipline": "git diff --stat d3091b9..5bfb31e lists exactly the seven paths of the declared report, figure directory, script and fragment, with no path outside the declared write paths."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: plan section 5 asks for docs/research/discovery-to-mapping-pipeline.html regenerated with a pipeline chart, a lifecycle figure, three JSON examples and slide PNGs; the landed report at docs/research/discovery-to-mapping-pipeline.html:12-44 carries the live 2026-12-05 counts and three examples, and scripts/figures_discovery_to_mapping.py:48-50 plus the new flux-loop entry make it render from the live hand-off, so the goal is met.\nVERDICT done_when: the done_when names four properties; gate.log records `reckon audit-doc docs/research/discovery-to-mapping-pipeline.html` EXIT=0 with 0 errors and 0 warnings, covering the first; the render-final4.log SUMMARY line records figures=5 queries=22 from the live source and the report at lines 1052-1058 lists the five PNGs with pixels and bytes, covering the other three.\nVERDICT write_paths: the declared write paths were docs/research/discovery-to-mapping-pipeline.html, docs/figures/discovery-to-mapping, scripts/figures_discovery_to_mapping.py, the s5 evidence fragment and docs/figures/generated-map-handoff/generated-map-handoff-s5; git diff --stat d3091b9..5bfb31e touches exactly seven paths, every one inside those five entries and none outside.\nVERDICT manifest: read; status complete, the four landed revisions recorded, changed_paths the seven landed paths, tests `reckon audit-doc docs/research/discovery-to-mapping-pipeline.html`, test_logs naming gate.log, and a negative_control_log showing the head renderer refusing a `not-a-handoff` document with exit 1.\nVERDICT diff: read commit by commit against base d3091b9; fe4b8fb regenerates the report from the live hand-off, 02d3a56 makes the third example optional, fc76625 rewrites the count and heading text, and 5bfb31e restores evidence.json to valid JSON, which I confirmed parses with 22 query receipts.\nCALL_SITES: tests/plotting/test_figure_text.py:54 load_script(\"figures_discovery_to_mapping\") imports scripts/figures_discovery_to_mapping.py, iter_codex/ids/handoff.py:16 FORMAT is the owned format identifier the new HANDOFF_FORMATS tolerates\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: docs/research/discovery-to-mapping-pipeline.html:12-14 and :44 report the live 26-row magnetics document and three examples, matching plan section 5's report; the PNGs sit in the run directory rather than the plan's presentation path because that path is read-only under the fence, recorded in the fragment.\nSCORE evidence: 14\nJUSTIFICATION evidence: gate.log records `reckon audit-doc docs/research/discovery-to-mapping-pipeline.html` EXIT=0 with 0 errors against head 5bfb31e1, but that gate asserts only the done-when's first property; the figure, query and PNG properties are recorded in render-final4.log and the report I verified, not in a gate.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --stat d3091b9..5bfb31e lists exactly the seven paths of the declared report, figure directory, script and fragment, with no path outside the declared write paths.\nSCORE durability: 6\nJUSTIFICATION durability: no test was added for the new format acceptance or the optional-example branch; tests/plotting/test_figure_text.py:54 only imports scripts/figures_discovery_to_mapping.py and exercises styled_lines, so reverting HANDOFF_FORMATS at scripts/figures_discovery_to_mapping.py:48-50 would redden no committed test, and the format guard is shown only by the one-off negative-control.log run.\nSCORE fit: 18\nJUSTIFICATION fit: the changed code follows the script's existing structure at scripts/figures_discovery_to_mapping.py:303-316 with mechanism comments that name the cross-repository contract and no plan, ticket or version identifier.\nSCORE reuse: 13\nJUSTIFICATION reuse: the report reuses the script's existing figure, query and receipt helpers, but scripts/figures_discovery_to_mapping.py:48-50 re-declares the hand-off format identifiers that iter_codex/ids/handoff.py:16 owns.\nFINDING scripts/figures_discovery_to_mapping.py:49 non-blocking: HANDOFF_FORMATS hardcodes both hand-off format identifiers instead of importing FORMAT from iter_codex/ids/handoff.py:16, so a change to the owner's constant leaves this copy silently stale; the legacy spelling should be an authored compatibility alias beside the owned value.\nFINDING docs/research/discovery-to-mapping-pipeline.html:1052 non-blocking: the PNG table lists bare file names and the prose names /work/projects/imas_gpu/jt60sa/presentation as the destination, while the delivered PNGs were written to the run directory because that path is read-only under the fence; a reader of the report alone cannot locate the delivered set, so the report should state the delivered location or link the fragment that does.",
+  "review_run_id": "r-20261205T072141956461-review-of-generated-map-handoff-s5-5bfb31e1c6c8",
+  "reviewed_base_sha": "d3091b9ed70474ca9da9301a2b8ca48f17967f22",
+  "reviewed_head_sha": "5bfb31e1c6c8c21fe412b9c9c3365aba5f96e6ad",
+  "reviewed_run_id": "r-20261205T015202728086-generated-map-handoff-s5",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261205T072141956461-review-of-generated-map-handoff-s5-5bfb31e1c6c8"
+  },
+  "reviewer_run_id": "r-20261205T072141956461-review-of-generated-map-handoff-s5-5bfb31e1c6c8",
+  "scores": {
+    "durability": 6,
+    "evidence": 14,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 13,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T07:38:34.279393+00:00",
+  "total": 88
+}
