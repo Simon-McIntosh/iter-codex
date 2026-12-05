@@ -1,0 +1,180 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-05T07:20:06.463Z",
+  "dispatched_at": "2026-12-05T07:13:55Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:324",
+      "id": "wiring-1",
+      "reason": "the gate as written would dispatch re-enrichment on code that is not yet settled, forcing a second re-enrichment the plan exists to avoid.",
+      "text": "gate g-jim-6 measures \"\u00a738 \u2026 and \u00a739 \u2026 have both landed\" and never mentions \u00a741, while \u00a75's text (line 107) says the gate holds the section until \u00a738, \u00a739 and \u00a741 land and the declared depends-on for s5 lists `jt60sa-discovery-completion#s41`; a gate passed on \u00a738+\u00a739 releases s5 and its re-enrichment before the home-directory widening lands",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:20",
+      "id": "wiring-2",
+      "reason": "without the declaration the DAG releases s13 ahead of \u00a712, and its done-when cannot be met on sources that were never mapped.",
+      "text": "the `plan-section-depends-on` map declares no entry at all for s12 or s13, though \u00a713 runs on \"the \u00a712 sources\" and cites the \u00a712 fragment; s13 is therefore dispatchable before the cohort and fragment it consumes exist",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:128",
+      "id": "done_when-1",
+      "reason": "a done-when with an open exception measures nothing and cannot distinguish a finished run from a wholly failed one.",
+      "text": "`jt60sa-candidate-run`'s done-when is \"no enriched JT-60SA source lacks a candidate_route, except failures listed with their error\"; the exception is unbounded and no negative control is declared, so a run that fails every one of the 6,338 sources satisfies it by listing 6,338 errors",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:243",
+      "id": "done_when-2",
+      "reason": "the section's whole claim is that a disagreeing sign is caught, and without a control a run that never compares can pass.",
+      "text": "\u00a712's done-when states targets, agreement, sign agreement, spend and node status but declares no negative control, so nothing shows the section's sign audit fires when a sign is wrong",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:291",
+      "id": "done_when-3",
+      "reason": "the declared control cannot fail on the unfixed code, so it proves nothing about the repair the node exists to make.",
+      "text": "the only negative control \u00a713 names is a test in which \"a source with selected edges and a stale assign claim is claimed and mapped by the map worker rather than skipped\", but `claim_batch` admits a row whose claim is older than the claim timeout (`CLAIM_TIMEOUT_SECONDS = 300`, iter_codex/ids/workers.py:69; iter_codex/discovery/base/claims.py:50), so a stale claim is already claimable, so such a test passes at HEAD without any change",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:279",
+      "id": "anchors_resolve-1",
+      "reason": "a write path that does not exist fails the worker's first edit, and the stale numbers point a reader at the wrong code.",
+      "text": "\u00a713 cites `imas_codex/ids/workers.py` (also line 287 as a write path), but no `imas_codex` package exists in the repository; it is `iter_codex/ids/workers.py`, and the stated line numbers are stale: `claim_sources_for_mapping` is at 289 (stated \"near line 263\"), `refresh_mapping_status` at 381 (stated \"near line 353\"), `map_worker` at 884 (stated \"near line 768\")",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:161",
+      "id": "anchors_resolve-2",
+      "reason": "click rejects the unknown option and the three nodes fail at their first command.",
+      "text": "\u00a77, \u00a712 (line 239) and \u00a713 (line 291) all direct the node to run `imas-codex imas map run \u2026 --no-activate`, but `map run` defines no such option (iter_codex/cli/map.py:140-195) and mappings already stay `generated` until the separate activate subcommand runs; the flag is both nonexistent and unnecessary",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:79",
+      "id": "anchors_resolve-3",
+      "reason": "the command as written errors out, so the candidate stage never starts.",
+      "text": "\u00a75 and \u00a712 (line 238) name `imas-codex discover map jt-60sa [--focus]`, but the `discover` group treats `map` as a discovery domain and raises a usage error for that form (iter_codex/cli/discover/__init__.py:25-38); the supported form is `iter-codex discover <facility> --only candidates`",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:114",
+      "id": "anchors_resolve-4",
+      "reason": "the named command is rejected, so a worker following the section literally cannot run the re-enrichment.",
+      "text": "\u00a75's re-enrichment node names `imas-codex discover signals jt-60sa --enrich-only`, but `signals` is a domain of `discover`, not a subcommand, and the signals stage selects enrichment with `--flush` (iter_codex/cli/discover/signals.py:12,277)",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:272",
+      "id": "anchors_resolve-5",
+      "reason": "the evidence the finding rests on cannot be opened at the stated path, so the node cannot confirm its own premise before repairing it.",
+      "text": "\u00a713 cites `~/.local/share/imas-codex/logs/map_jt-60sa.log`, but that directory does not exist; the cited log lives at `~/.local/share/iter-codex/logs/map_jt-60sa.log`",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:283",
+      "id": "reasoning-1",
+      "reason": "a node sent to repair a removed symptom will either do nothing on the current code or reintroduce the regression, and its live gate cannot reproduce the defect it was built to fix.",
+      "text": "\u00a713's cited evidence is a pre-fix symptom: at `e94cedbd8` (2026-10-09 07:25 +0200, \"hand selected sources from assignment to mapping\") `assign_worker` gains the `release_mapping_claim` call after selection (iter_codex/ids/workers.py:857) and `map_worker`'s exit changes to `if state.assign_phase.done and not pending:` with a poll on `has_pending_mapping_work` (workers.py:1051-1073); both halves of the stated symptom \u2014 a selected source left holding `mapping_claimed_at`, and the map worker exiting while work is pending \u2014 are exactly what that commit removed, and the plan's text is dated 2026-10-12, after it",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:238",
+      "id": "reasoning-2",
+      "reason": "the first step of the section is a no-op against the state the plan records, so the node's ordering and its justification are wrong.",
+      "text": "\u00a712 premises the run on \"None of them has a candidate route yet, so the candidate stage runs first on exactly those sources\", but the plan's own 2026-10-12 record (line 433) reports that all 6,338 enriched JT-60SA sources, including this cohort, hold an escalated route judged that day and that `has_pending_candidate_work('jt-60sa')` is False, so the candidate pass the section makes its first step has nothing to claim",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:79",
+      "id": "reasoning-3",
+      "reason": "an effort estimate and a run budget sized on 2,249 sources will stop mid-run on 6,338.",
+      "text": "\u00a75 states the run set as \"the 280 grouped sources, plus the singletons from \u00a73\" (2,249 sources, 1.5 h at 3\u20134 s a source), but the plan's own 2026-10-12 record (line 433) reports all 6,338 enriched JT-60SA sources and \u00a739's widening; the sizing is understated roughly threefold",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:433",
+      "id": "reasoning-4",
+      "reason": "the section would dispatch a run whose endpoint already holds, so the work and its spend are wasted.",
+      "text": "the same comment records that all 6,338 routes are escalated and current, `has_pending_candidate_work('jt-60sa')` is False and 2,540 routes were re-judged for USD 1.09, i.e. the candidate-run node's done-when is already met, yet \u00a75 remains `implementable` behind an open g-jim-6",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:279",
+      "id": "reasoning-5",
+      "reason": "the plan fixes a method the code may already have moved past (as it has), so the node's premise is untested rather than its endpoint.",
+      "text": "\u00a713 prescribes implementation rather than an endpoint: it names the module and functions to change (`map_worker` in `imas_codex/ids/workers.py`, `claim_sources_for_mapping`, `refresh_mapping_status`), the predicates to inspect, and the diagnostic order (\"from the claim predicate, the status the assign stage leaves, and the worker's exit condition\")",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/jt60sa-imas-maps.html:291",
+      "id": "reasoning-6",
+      "reason": "the measured endpoint cannot observe the second-home gap the plan records as open, because its audit counts only bindings that exist, so a silently dropped home passes.",
+      "text": "\u00a713's done-when (and \u00a77's audit table) enumerates each *written* binding and a hand audit of those, never the selected homes that produced no binding; \u00a77's own comment `c-20261012T0020-map-code-review` records that mapping state is tracked per IDS, so a second selected home in one IDS that got an empty answer is never retried and the source reads `validated`",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "ba967721570e9ad4a02708451fa8ebff4a3b75b9",
+  "plan_fingerprint": "1e7963aa7f496b743ca79d9dc9f123f76371c05f65b9796581bf446f6fafeb29",
+  "plan_slug": "jt60sa-imas-maps",
+  "plan_version": 88,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261205T071322103057-plan-review-of-jt60sa-imas-maps",
+  "reviewed_blob_sha": "66b44ce6bb194e2dcfcbb7163995f7e5e7f06639",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 \u00a713's module path `imas_codex/ids/workers.py` and log path `~/.local/share/imas-codex/logs/map_jt-60sa.log` do not exist, \u00a77/\u00a712/\u00a713 cite a `--no-activate` option `map run` does not define, and \u00a75/\u00a712 cite `discover map \u2026` and `discover signals \u2026 --enrich-only` forms the CLI rejects.",
+    "done_when": "a finding \u2014 `jt60sa-candidate-run`'s done-when has an unbounded \"except failures listed\" clause with no negative control, \u00a712 declares no negative control at all, and \u00a713's only control (a stale claim being claimable) already passes at HEAD.",
+    "evidence_paths": "pass \u2014 every node's fragment sits under docs/evidence/fragments/jt60sa-imas-maps/, a durable repository path rather than a scratchpad or node-local temporary directory.",
+    "naming": "pass \u2014 no plan label, stage name, ticket number or version tag reaches a symbol, filename or comment, and the sections carry no changelog prose.",
+    "reasoning": "a finding \u2014 \u00a713's stated root cause is a symptom commit e94cedbd8 removed before the plan's own 2026-10-12 date, \u00a712 premises a candidate pass the plan's own record says has nothing to claim, \u00a75's task sizing is understated roughly threefold, and \u00a713 prescribes implementation rather than an endpoint.",
+    "single_goal": "pass \u2014 each node (jt60sa-reenrich-after-code, jt60sa-candidate-run, jt60sa-candidate-audit, jt60sa-map-run, example-map-run, map-worker-selected-homes) names one deliverable endpoint.",
+    "wiring": "a finding \u2014 gate g-jim-6 measures only \u00a738 and \u00a739 while s5's depends-on lists jt60sa-discovery-completion#s41 and \u00a75's text (line 107) names all three, and the `plan-section-depends-on` map declares nothing for s12/s13 although \u00a713 consumes \u00a712."
+  },
+  "section_digests": {
+    "_document": "1e5a728645d2126da510e7924e039762cb9429e33e6587303df9c00dbff1a75f",
+    "s1": "226d78d808808a04d5f33b9c8b9a67053eb401abb1e885cc65a939290365e2d5",
+    "s10": "3fc0a64ca02f968afc81eb560c02aadfeb793cda80273e2c4afa744b8027be02",
+    "s11": "d9fcdd08a1c996f69348e8f7cdc8a32bc7b6c56cf3a6ab0e1301a14d4bc957e8",
+    "s12": "66d3240c122cfe5b386557417113bab233a81afa640087a76ff1368b8c3c953e",
+    "s13": "726b751ba2ffe5811c4daaf253561b8083d5c58b1c0441151d43d0b4724900c3",
+    "s2": "ec12b68b27d9fe45d424182af7a29c640912f8ab8b3aa2200ded5e4deec8de73",
+    "s3": "81226fd50e1cdc02995c58d7f8954618538bf64995a0acb21d681bd389b115d8",
+    "s4": "041e5533b9d33cc7c81f6c737f0587a039a19bf613e80258f43670a27eec606e",
+    "s5": "496eab033950b8b3fc454977304ebe57ea9fb9047703589854a83caae6c93822",
+    "s6": "c8d788838af5f57d060c70a9a1c105fa692a0f4daf01d4b374564068bb4aa11b",
+    "s7": "870f8831f29f1cb26aaf8b9ec37bb093d06599b43c60a41e770a7816e0884396",
+    "s8": "8a6769e6e5632946e18d65204aa0b6db327a1b3a89b34952fccdc4156f6ecc99",
+    "s9": "5c962a36890e82edc97a2c7d51d9f14378218e494190d4c9fa86922a23880df9"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T07:20:15.154615+00:00",
+  "total": null,
+  "traced_units": [
+    "_document",
+    "s12",
+    "s13",
+    "s5",
+    "s7"
+  ]
+}
