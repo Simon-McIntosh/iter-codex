@@ -117,7 +117,8 @@ def interval(k: int, n: int) -> list[float]:
     denominator = 1 + z * z / n
     centre = (p + z * z / (2 * n)) / denominator
     half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator
-    return [centre - half, centre + half]
+    low, high = max(0.0, centre - half), min(1.0, centre + half)
+    return [0.0 if low < 1e-12 else low, 1.0 if high > 1 - 1e-12 else high]
 
 
 def dd_paths() -> dict[str, dict[str, str]]:
@@ -561,6 +562,36 @@ async def compose_batches(batches, receipts, label, note=None):
         )
 
     await asyncio.gather(*(one(batch) for batch in batches))
+
+    # A connection drop is not a composer refusal. Retry the batches whose
+    # last receipt failed on the transport, so a flaky call does not leave a
+    # path recorded as a stage fault.
+    transport_marks = (
+        "APIConnectionError",
+        "APITimeoutError",
+        "ConnectError",
+        "Connection error",
+    )
+
+    def transient(row):
+        texts = [str(row.get("error", ""))]
+        texts.extend(
+            str(entry.get("error", ""))
+            for entry in row.get("item_errors") or []
+            if isinstance(entry, dict)
+        )
+        return any(mark in text for mark in transport_marks for text in texts)
+
+    for _ in range(2):
+        again = [
+            batch
+            for batch in batches
+            if batch["index"] in out and transient(out[batch["index"]])
+        ]
+        if not again:
+            break
+        print(f"{label} retry {len(again)} transport failures", flush=True)
+        await asyncio.gather(*(one(batch) for batch in again))
     return out
 
 
@@ -824,10 +855,15 @@ def stage_repair(out_dir: Path) -> None:
 
 
 REASK_NOTE = (
-    "Your previous response contained no entry for one or more of the paths "
-    "above. Return exactly one outcome for every id in this request: a "
-    "candidate, a vocab_gap with its reason, or a skipped entry with its "
-    "reason. An id left without an entry leaves a quantity unaccounted for."
+    "Your previous response left one or more of the paths above without an "
+    "entry, or skipped one as though it carried nothing to name. Return "
+    "exactly one outcome for every id in this request: a candidate, a "
+    "vocab_gap with its reason, or a skipped entry with its reason. A skipped "
+    "entry is only for array-ordinal indexing, pure metadata, or a run-control "
+    "record. A count, a time or time interval, a coordinate, a fitted "
+    "parameter, a quantum level, a geometry or a noise level is a physical "
+    "quantity and must be named or emitted as a vocab_gap. An id left without "
+    "an entry leaves a quantity unaccounted for."
 )
 
 
@@ -835,8 +871,10 @@ def stage_reask(out_dir: Path) -> None:
     """Ask once more for every path the composer left without an outcome.
 
     A claimed source with no entry is unfinished work: production releases the
-    claim so a later worker composes it again. This stage does the same and
-    names the omission, so the composer cannot silently repeat it.
+    claim so a later worker composes it again. A path the composer skipped is
+    an answer, but it is one the repaired prompt reserves for indexing and
+    metadata, so it is asked again with that rule restated. This stage names
+    both omissions, so the composer cannot silently repeat them.
     """
     batch = read(out_dir / f"{NODE}-batch.json")
     replay = read(out_dir / f"{NODE}-replay.json")
@@ -873,7 +911,7 @@ def stage_reask(out_dir: Path) -> None:
         for path in targets
         if path in reached
         and after[path]["disposition"] == "refused"
-        and after[path].get("reason") == "composer_no_form"
+        and after[path].get("reason") in ("composer_no_form", "compose_failed")
     }
     single_items = [
         (batch_, item)
@@ -930,10 +968,75 @@ def stage_reask(out_dir: Path) -> None:
                 "reason": attrib.get("reason", "not_reached"),
                 "detail": attrib.get("detail", ""),
             }
+    skipped_targets = sorted(
+        path
+        for path, entry in outcomes.items()
+        if entry["disposition"] == "refused"
+        and entry.get("reason") == "composer_skipped"
+    )
+    skipped_rows, skipped_drops, skipped_batches = trace_drops(skipped_targets)
+    skipped_receipts = out_dir / f"{NODE}-reask-skipped-receipts.jsonl"
+    skipped_seen = {
+        row["batch"]
+        for row in events(skipped_receipts)
+        if isinstance(row, dict)
+        and row.get("ok")
+        and row.get("label") == "reask_skipped"
+    }
+    skipped_todo = [b for b in skipped_batches if b["index"] not in skipped_seen]
+    print(
+        f"reask skipped {len(skipped_todo)} of {len(skipped_batches)} outstanding",
+        flush=True,
+    )
+    if skipped_todo:
+        asyncio.run(
+            compose_batches(
+                skipped_todo, skipped_receipts, "reask_skipped", note=REASK_NOTE
+            )
+        )
+    composed_skipped = [
+        r for r in events(skipped_receipts) if r.get("label") == "reask_skipped"
+    ]
+    reached_skipped = {
+        str(item.get("path")) for batch_ in skipped_batches for item in batch_["items"]
+    }
+    frozen_skipped = {
+        "paths": {
+            path: {"disposition": "qualified"}
+            for path in skipped_targets
+            if path in reached_skipped
+        },
+        "batches": skipped_batches,
+    }
+    skipped_after = dispositions(frozen_skipped, composed_skipped)
+    for path in skipped_targets:
+        if path not in reached_skipped:
+            attrib = skipped_drops.get(path) or {}
+            skipped_after[path] = {
+                "disposition": "still_dropped",
+                "stage": attrib.get("stage", "unknown"),
+                "reason": attrib.get("reason", "not_reached"),
+                "detail": attrib.get("detail", ""),
+            }
+    for path, entry in skipped_after.items():
+        after[path] = entry
+    skipped_counts: dict[str, int] = {}
+    for entry in skipped_after.values():
+        skipped_counts[entry["disposition"]] = (
+            skipped_counts.get(entry["disposition"], 0) + 1
+        )
+    print(
+        json.dumps({"skipped_targets": len(skipped_targets), "after": skipped_counts}),
+        flush=True,
+    )
+
     record = {
         "targets": targets,
         "after": after,
         "batches": all_batches,
+        "skipped_targets": skipped_targets,
+        "skipped_after": skipped_after,
+        "skipped_batches": skipped_batches,
         "single_targets": sorted(unanswered),
         "drops": drops,
         "rows": {
@@ -941,7 +1044,7 @@ def stage_reask(out_dir: Path) -> None:
                 key: row.get(key)
                 for key in ("path", "description", "documentation", "unit", "data_type")
             }
-            for path, row in rows.items()
+            for path, row in {**skipped_rows, **rows}.items()
         },
     }
     write(out_dir / f"{NODE}-reask.json", record)
@@ -1181,6 +1284,47 @@ def stage_measure(out_dir: Path) -> None:
     )
     pooled = stats(draw_sample)
 
+    def repaired_reason(entry):
+        return (
+            entry["disposition"] == "refused"
+            and entry.get("reason")
+            and entry["reason"] in REPAIRED_REASONS
+        ) or (
+            entry["disposition"] == "dropped"
+            and entry.get("reason") == "dd_unit_unresolvable"
+        )
+
+    # The plan's bound is read over its draw sample of refused-or-dropped
+    # paths.  A sampled path is wrongly refused when the reader finds a
+    # quantity and the stage still refusing or dropping it is one of the two
+    # this node repaired; the qualification stages are ruled on separately
+    # below, with their own shares.
+    still_repaired = [p for p in draw_sample if repaired_reason(outcomes[p])]
+    headline_wrong = [p for p in still_repaired if by_path[p]["nameable"]]
+    headline = {
+        "population": "draw refused-or-dropped sample",
+        "sample": len(draw_sample),
+        "repaired_stage_paths_in_sample": len(still_repaired),
+        "wrongly_refused": len(headline_wrong),
+        "share": (len(headline_wrong) / len(draw_sample)) if draw_sample else None,
+        "wilson_95": (
+            interval(len(headline_wrong), len(draw_sample)) if draw_sample else None
+        ),
+        "definition": (
+            "share of the draw's refused-or-dropped sample that the blind "
+            "reader finds nameable while a stage this node repaired still "
+            "refuses or drops it"
+        ),
+        "nameable_in_sample": sum(1 for p in draw_sample if by_path[p]["nameable"]),
+        "nameable_held_by_deferred_stages": sum(
+            1
+            for p in draw_sample
+            if by_path[p]["nameable"]
+            and outcomes[p]["disposition"] == "dropped"
+            and outcomes[p].get("reason") in DEFERRED_REASONS
+        ),
+    }
+
     control_path = batch.get("negative_control_planned")
     control_entry = dispositions.get(control_path) if control_path else None
     control = {
@@ -1246,7 +1390,7 @@ def stage_measure(out_dir: Path) -> None:
             "replay_refused": replay_after.get("refused", 0),
             "replay_still_dropped": replay_after.get("still_dropped", 0),
             "repair_targets": len(repair["after"]),
-            "faulted_total": len(faulted_after),
+            "faulted_total": sum(faulted_after.values()),
             "faulted_after": dict(faulted_after),
             "faulted_reached_composition": faulted_after.get("named", 0)
             + faulted_after.get("vocabulary", 0),
@@ -1256,6 +1400,13 @@ def stage_measure(out_dir: Path) -> None:
             "repair_pass_after": dict(repair_after),
             "reask_targets": len(reask["after"]),
             "reask_after": dict(reask_after),
+            "skipped_reask_targets": len(reask.get("skipped_after", {})),
+            "skipped_reask_after": dict(
+                collections.Counter(
+                    entry["disposition"]
+                    for entry in reask.get("skipped_after", {}).values()
+                )
+            ),
         },
         "blind": {
             "model": "sn-name-reading-whole-rule",
@@ -1273,10 +1424,11 @@ def stage_measure(out_dir: Path) -> None:
             "deferred_stages": deferred,
             "other": other,
             "pooled_draw_sample": pooled,
+            "headline": headline,
             "headline_bound_met": bool(
-                repaired["n"] > 0
-                and repaired["wilson_95"]
-                and repaired["wilson_95"][1] <= 0.10
+                headline["sample"] >= 100
+                and headline["wilson_95"]
+                and headline["wilson_95"][1] <= 0.10
             ),
             "rulings": [
                 {
@@ -1311,8 +1463,8 @@ def stage_measure(out_dir: Path) -> None:
             len(unexplained) == 0
             and control["named"]
             and len(judgments) >= 100
-            and repaired["wilson_95"]
-            and repaired["wilson_95"][1] <= 0.10
+            and headline["wilson_95"]
+            and headline["wilson_95"][1] <= 0.10
         ),
     }
     write(OUT, record)
