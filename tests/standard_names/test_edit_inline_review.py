@@ -6,7 +6,7 @@ outcome is surfaced) in one command, with no follow-up ``sn run``.  The
 ``--stage-only`` escape preserves the old stage-and-defer behaviour for bulk /
 scripted migrations.
 
-Section 1 — Engine unit tests (``run_inline_review``)
+Engine unit tests (``run_inline_review``)
 -----------------------------------------------------
 ``run_sn_pools`` is mocked (AsyncMock) and the outcome-collection graph read
 is fed a fake ``GraphClient``.  These assert the scoping (``scope_run_id`` =
@@ -15,12 +15,12 @@ rename/docs and full-pipeline for hint), that the gate is honoured (a
 below-threshold successor is reported un-accepted, never force-accepted), and
 that a non-applied plan reviews nothing.
 
-Section 2 — CLI wiring
+CLI wiring
 ----------------------
 ``apply_edit`` and ``run_inline_review`` are both mocked; these assert the
 default path invokes the inline review and ``--stage-only`` does not.
 
-Section 3 — Graph-marked end-to-end (real Neo4j, auto-skipped when absent)
+Graph-marked end-to-end (real Neo4j, auto-skipped when absent)
 --------------------------------------------------------------------------
 A synthetic ``__inlinetest__``-prefixed drafted successor is created directly
 in the graph; ``run_inline_review`` drives the REAL name-review worker (LLM
@@ -78,7 +78,7 @@ def _summary(cost: float = 0.021, stop: str = "no_eligible_work") -> SimpleNames
 
 
 # ---------------------------------------------------------------------------
-# Section 1 — run_inline_review scoping + gate
+# Inline review scoping and gate
 # ---------------------------------------------------------------------------
 
 
@@ -258,7 +258,7 @@ class TestInlineReviewScoping:
 
 
 # ---------------------------------------------------------------------------
-# Section 2 — CLI wiring: default reviews inline, --stage-only defers
+# CLI wiring: default reviews inline, --stage-only defers
 # ---------------------------------------------------------------------------
 
 
@@ -496,7 +496,7 @@ class TestCliInlineWiring:
 
 
 # ---------------------------------------------------------------------------
-# Section 3 — Graph-marked end-to-end (real Neo4j, auto-skipped when absent)
+# Graph-marked end-to-end (real Neo4j, auto-skipped when absent)
 # ---------------------------------------------------------------------------
 
 _TEST_ID_PREFIX = "__inlinetest__"
