@@ -1,0 +1,64 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-05T23:20:45.106Z",
+  "dispatched_at": "2026-12-05T22:54:49Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:114",
+      "id": "wiring-1",
+      "reason": "\u00a73, \u00a74 and \u00a75 are all landed done, so the missing edge changes no dispatch today; it is recorded so a reopened upstream cannot release \u00a77 early.",
+      "text": "\u00a77 rules \u00a73's 172 deferred cases through the \u00a74/\u00a75 readers but declares no `depends-on`, so the DAG would release it ahead of its inputs if \u00a73 or either reader were reopened",
+      "type": "wiring",
+      "would_change": false
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:118",
+      "id": "wiring-2",
+      "reason": "without an install of that release the pass's repair set is silently limited to the old grammar's forms, so the before/after gain understates the fix and part of the section's endpoint is unreachable.",
+      "text": "\u00a78's Why conditions the pass on \"the new grammar vocabulary release\" and declares `imas-standard-names:vocabulary-for-current-gaps#s4`, but that section tags a release after `v0.12.0rc3` and nothing in this plan pins or installs it in imas-codex (\u00a76 pinned `v0.12.0rc3`), so the composer pre-read would run against the older grammar and any repair needing a \u00a73 token would be left unchanged",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:54",
+      "id": "done_when-1",
+      "reason": "\u00a71 is landed and its other bullets carry the section's gate; the clause would only matter if the suite clause were re-run.",
+      "text": "\u00a71's suite clause says only \"adds no failure at head against base\"; a collection abort yields zero failures on both arms and reads as a pass, whereas \u00a7\u00a73, \u00a75, \u00a76, \u00a77 and \u00a78 require both arms to reach pytest's summary line with no collection or setup errors",
+      "type": "done_when",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "9144b0c52391842d5cd1e4f5a3dba942330a2733",
+  "plan_fingerprint": "96f793af26cc62706b22333ca547fd5bfc57af87ff8068a0bf470d8dc6465380",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 70,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261205T225423128481-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "dc505a7db3555296be11ddfbcb3f592db2c51a2f",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the incumbent-failures JSON, every fragment/command/archive page the sections cite, and the cross-repo sections `imas-standard-names:physics-domain-vocabulary#s2`/`#s5`, `species-charge-class-repairs#s4` and `vocabulary-for-current-gaps#s4` all resolve (extensionless plan hrefs resolve as `<path>.html`).",
+    "done_when": "a finding \u2014 \u00a71's suite clause accepts a collection-aborted run as \"adds no failure\", unlike \u00a7\u00a73 and \u00a7\u00a75\u2013\u00a78, which require both arms to reach pytest's summary line with no collection or setup error.",
+    "evidence_paths": "pass \u2014 every gate log and evidence file sits under `docs/evidence/fragments/names-follow-the-rules/` or `docs/evidence/archive/`, durable and committed.",
+    "naming": "pass \u2014 `NR-1`..`NR-7` and the 3.x rules-file versions are identifiers of the rules file itself, not plan labels or ticket numbers, and no plan label or `_v` suffix reaches a symbol or filename.",
+    "reasoning": "pass \u2014 the stated causes match the cited evidence: 362 breaks at rules 3.1 against 289 at 2.0 with 65 moved by the species ruling (`catalog-rereading.json`), 60 against 54 of 87 inside the interval (`benchmark-second-round-scores.json`), 78/100 hand agreement, 558 model breaks, 172 deferred = 111+42+19 (`names-follow-the-rules-s3.html`), and the 25/100 hand read behind the \"about a quarter\" claim.",
+    "single_goal": "pass \u2014 each node names one deliverable and its acceptance; \u00a78's repair and its before/after reading close on the one verdict the pass is measured by.",
+    "wiring": "a finding \u2014 \u00a77 declares no `plan-section-depends-on` although its 172 cases come from \u00a73 and its method needs the \u00a74/\u00a75 readers, and \u00a78's vocabulary edge names a grammar release that no node in this plan installs."
+  },
+  "section_digests": {
+    "_document": "4507ca0a4b4f44879ad43320b6959e00c996fd3c973ae3f56170be19321b8322",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "01a7195154783e4b70f0bf784ae01a9d880830b7a056c899fd0828381f79c497",
+    "s4": "63fdd1d51683e9bbafe7afeecbe76183309142262cb787e4998b85bafa0bd4c7",
+    "s5": "9d8f9ffa66cee6f4b087b85df524087a174567727de84f22d293b506b90d4a5a",
+    "s6": "ed45ca30b5cde89eb5c9152800bd94294f59b26ba420ee6baa96c7be53a018e1",
+    "s7": "a28466837d4f119a5a48e1f423d5168082a9e6c707be61d02b29d4b60f83e96b",
+    "s8": "85911a84412fcf353bd713b829cfddf465acc8ae772faca4177b18a9584abeea"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T23:35:30.821066+00:00",
+  "total": null
+}
