@@ -279,17 +279,28 @@ def negative_control(
     seen: set[str] | set,
     drawn: list[str],
 ) -> str | None:
-    """The first drawn grid-cell volume path.
+    """A DD path the catalog already names, planted into the draw.
 
-    A cell volume is a quantity the catalog already names (``plasma_volume``,
-    ``pedestal_volume``), so a path carrying one must reach composition and
-    be named. The control is fixed by draw order and unit alone, before any
-    composition result is seen.
+    Taken by seed from the catalog's own source bindings, so the quantity is
+    named somewhere by construction and composition must name it again. A
+    cell-volume path is not a control: the catalog names plasma and
+    flux-surface volumes but no grid-cell locus, and a vocabulary gap is the
+    correct answer for it.
     """
-    for path in drawn:
-        if path.endswith("/volume_element") and dd.get(path, {}).get("units") == "m^3":
-            return path
-    return None
+    from iter_codex.graph.client import GraphClient
+
+    rows = GraphClient().query(
+        "MATCH (x:StandardNameSource)-[:PRODUCED_NAME]->(s:StandardName) "
+        "WHERE x.source_id IS NOT NULL "
+        "RETURN x.source_id AS path, s.id AS name"
+    )
+    candidates = sorted(
+        {str(row["path"]) for row in rows if row.get("path") in dd}
+    )
+    if not candidates:
+        return None
+    random.Random(DRAW_SEED).shuffle(candidates)
+    return candidates[0]
 
 
 def stage_draw(out_dir: Path) -> None:
@@ -578,14 +589,19 @@ def stage_replay(out_dir: Path) -> None:
     """Re-extract and compose the two stages the attribution record faulted."""
     attribution = read(INPUT / "why-paths-get-no-name.json")
     records = attribution["records"]
+    def _reason(entry):
+        return entry if isinstance(entry, str) else (entry or {}).get("reason")
+
     before = {
-        path: reason
-        for path, reason in records.items()
-        if reason in ("composition_no_form", "dd_unit_unresolvable")
+        path: _reason(entry)
+        for path, entry in records.items()
+        if _reason(entry) in ("composition_no_form", "dd_unit_unresolvable")
     }
     paths = sorted(before)
     rows, drops, batches = trace_drops(paths)
-    receipts = out_dir / f"{NODE}-replay-receipts.jsonl"
+    # A fresh receipt path, because batch indices shift when the path set
+    # changes and a reused receipt would skip batches that were never composed.
+    receipts = out_dir / f"{NODE}-replay-receipts-full.jsonl"
     # The replay must be able to rerun after a partial receipt, so each batch
     # is composed once and the receipt carries its own label.
     seen = {row["batch"]
