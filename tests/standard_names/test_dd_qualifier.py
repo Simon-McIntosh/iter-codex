@@ -247,30 +247,32 @@ GOLD_SET: list[tuple[str, bool, str]] = [
         "placeholder_container",
     ),
     # -------------------------------------------------------------------
-    # Ineligible — S4: configurable meaning (/process/)
+    # Eligible — S4: a /process/ slot states its quantity in its path and
+    # documentation, so it reaches composition.
     # -------------------------------------------------------------------
     (
         "edge_transport/model/ggd/process/density",
-        False,
-        "configurable_meaning",
+        True,
+        "",
     ),
     # -------------------------------------------------------------------
-    # Ineligible — S8: local coordinate frame unit vectors
+    # Eligible — S8: local coordinate frame unit-vector components are
+    # geometric quantities.
     # -------------------------------------------------------------------
     (
         "bolometer/channel/line_of_sight/x1_unit_vector/r",
-        False,
-        "local_coordinate_frame",
+        True,
+        "",
     ),
     (
         "camera_visible/channel/detector/x3_unit_vector/phi",
-        False,
-        "local_coordinate_frame",
+        True,
+        "",
     ),
     (
         "interferometer/channel/line_of_sight/x2_unit_vector/z",
-        False,
-        "local_coordinate_frame",
+        True,
+        "",
     ),
     # -------------------------------------------------------------------
     # Ineligible — S9: GGD structural metadata
@@ -414,12 +416,11 @@ class TestS6UnparseableUnits:
 
 
 class TestS7TemporalCoordinates:
-    """S7: nested time coordinate arrays → skip.
+    """S7: a nested time *array* that names no physical time is a time base.
 
-    Top-level <ids>/time paths (depth 2) are ELIGIBLE — they represent
-    the IDS-level time array and may warrant a standard name.
-    Nested time paths (depth >= 3) with node_category=coordinate are
-    dimension axes for time-varying data — not physics quantities.
+    Top-level <ids>/time paths (depth 2) are eligible. A nested scalar "time"
+    is a timestamp handed to composition, and a time whose documentation names
+    an event time or duration is a physical quantity and passes.
     """
 
     @pytest.mark.parametrize(
@@ -433,13 +434,36 @@ class TestS7TemporalCoordinates:
         ],
     )
     def test_nested_time_coordinate_skipped(self, path: str) -> None:
-        """Deeply nested time coordinate arrays are skipped."""
+        """Nested time base arrays are skipped."""
         c = _candidate(path, data_type="FLT_1D", unit="s")
         # Simulate node_category=coordinate via the raw row
         c.metadata["node_category"] = "coordinate"
         q = qualify_dd(c)
         assert not q.eligible
         assert q.reason_code == "temporal_coordinate"
+
+    def test_nested_time_quantity_documentation_eligible(self) -> None:
+        """An array whose documentation names an event time is a quantity."""
+        c = _candidate(
+            "langmuir_probes/reciprocating/plunge/time",
+            data_type="FLT_0D",
+            unit="s",
+            documentation="Time of maximum penetration of the probe during a given plunge",
+        )
+        c.metadata["node_category"] = "coordinate"
+        q = qualify_dd(c)
+        assert q.eligible
+
+    def test_nested_scalar_time_eligible(self) -> None:
+        """A scalar timestamp is handed to composition rather than dropped."""
+        c = _candidate(
+            "core_profiles/statistics/time",
+            data_type="FLT_0D",
+            unit="s",
+        )
+        c.metadata["node_category"] = "coordinate"
+        q = qualify_dd(c)
+        assert q.eligible
 
     @pytest.mark.parametrize(
         "path",
@@ -478,9 +502,9 @@ class TestS7TemporalCoordinates:
 
 
 class TestS8UnitVectors:
-    """S8: x1/x2/x3_unit_vector paths → skip."""
+    """S8: unit-vector components are geometric quantities and pass."""
 
-    def test_unit_vector_component(self) -> None:
+    def test_unit_vector_component_eligible(self) -> None:
         q = qualify_dd(
             _candidate(
                 "bolometer/channel/line_of_sight/x1_unit_vector/r",
@@ -488,8 +512,7 @@ class TestS8UnitVectors:
                 data_type="FLT_0D",
             )
         )
-        assert not q.eligible
-        assert q.reason_code == "local_coordinate_frame"
+        assert q.eligible
 
     def test_non_unit_vector_geometry_eligible(self) -> None:
         """Normal line_of_sight geometry is eligible."""

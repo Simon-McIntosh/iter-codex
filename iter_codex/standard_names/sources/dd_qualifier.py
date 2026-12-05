@@ -33,16 +33,27 @@ _PLACEHOLDER_RE = re.compile(
     r"|^generic_(float|integer)$"
 )
 
-# Path segments indicating configurable-meaning slots.
-_CONFIGURABLE_SEGMENTS: tuple[str, ...] = ("process",)
-
-# Local coordinate frame unit vector segments — abstract reference frame
-# definitions (dimensionless basis vectors), not measurable quantities.
-_UNIT_VECTOR_SEGMENTS: tuple[str, ...] = (
-    "x1_unit_vector",
-    "x2_unit_vector",
-    "x3_unit_vector",
+# Documentation phrases that name a physical time rather than a time axis:
+# an event time ("time of the thermal quench"), a duration, an elapsed time.
+_TIME_QUANTITY_PHRASES: tuple[str, ...] = (
+    "time of",
+    "time at which",
+    "time when",
+    "time from",
+    "time between",
+    "time since",
+    "time after",
+    "time before",
+    "time until",
+    "duration",
+    "elapsed time",
+    "time taken",
+    "time elapsed",
 )
+
+# Data-type suffixes marking an array value. A generic "time" leaf that is an
+# array is a time base; a scalar one is a timestamp handed to composition.
+_ARRAY_TYPE_RE = re.compile(r"_[1-6]D$")
 
 # GGD grid-topology leaves that state a geometric quantity rather than
 # structural metadata: the object coordinates and the object measure.
@@ -121,14 +132,12 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
             f"Generic container leaf ({leaf}) — describes data type, not physics.",
         )
 
-    # S4: Configurable-meaning process slots.
     hierarchy = candidate.hierarchy
-    if any(seg in _CONFIGURABLE_SEGMENTS for seg in hierarchy):
-        return skip(
-            "configurable_meaning",
-            "Path inside a /process/ structure — concrete quantity is "
-            "determined by sibling identifier at runtime.",
-        )
+
+    # S4: A /process/ subtree is no longer rejected wholesale. The concrete
+    # quantity is stated by the path and its documentation; the composer reads
+    # the process context and either names the path, records a vocabulary gap,
+    # or refuses with its reason.
 
     # S5: Unit eligibility — mixed units are ineligible by definition.
     if candidate.unit == "mixed":
@@ -145,25 +154,27 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
             f"Unit '{candidate.unit}' is not a valid SI expression.",
         )
 
-    # S7: Temporal coordinate arrays — dimension axes for time-varying
-    # data, not physics quantities. Top-level <ids>/time (depth 1) is
-    # exempt; nested time paths (depth >= 3 segments) with coordinate
-    # category are filtered.
-    if leaf == "time" and len(hierarchy) >= 3 and node_category == "coordinate":
+    # S7: Time axes versus time quantities. A nested "time" leaf that is an
+    # array and whose documentation names no physical time is the time base of
+    # its sibling data — a dimension axis, not a quantity. A path whose
+    # documentation names an event time or a duration is a physical time and
+    # passes to composition. A scalar "time" is a timestamp the composer judges.
+    if (
+        leaf == "time"
+        and len(hierarchy) >= 3
+        and node_category == "coordinate"
+        and _ARRAY_TYPE_RE.search(candidate.value_type or "")
+        and not _is_time_quantity(candidate)
+    ):
         return skip(
             "temporal_coordinate",
-            "Nested time coordinate array — dimension axis for "
-            "time-varying data, not a physical quantity.",
+            "Nested time coordinate array — time base of its sibling data, "
+            "not a physical quantity.",
         )
 
-    # S8: Local coordinate frame unit vectors — abstract reference frame
-    # basis vector definitions (x1/x2/x3_unit_vector), not measurable.
-    if any(seg in hierarchy for seg in _UNIT_VECTOR_SEGMENTS):
-        return skip(
-            "local_coordinate_frame",
-            "Local coordinate frame unit vector component — abstract "
-            "reference frame definition, not a measurable quantity.",
-        )
+    # S8: Local coordinate frame unit-vector components are geometric
+    # quantities (direction cosines of an axis in the instrument frame) and
+    # pass to composition like any other geometry leaf.
 
     # S9: GGD grid topology subtree — structural mesh metadata defining
     # spaces, subsets, coordinate types. Physics values live under ggd/*
@@ -196,6 +207,12 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
         )
 
     return ELIGIBLE
+
+
+def _is_time_quantity(candidate: SourceCandidate) -> bool:
+    """Return True if the documentation names a physical time or duration."""
+    document = f"{candidate.documentation or ''} {candidate.description or ''}".lower()
+    return any(phrase in document for phrase in _TIME_QUANTITY_PHRASES)
 
 
 def _is_configuration_flag(candidate: SourceCandidate) -> bool:
