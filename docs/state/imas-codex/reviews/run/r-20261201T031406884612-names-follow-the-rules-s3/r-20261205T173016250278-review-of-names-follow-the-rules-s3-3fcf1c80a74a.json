@@ -1,0 +1,118 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 1,
+  "added_failure_ids": [
+    "tests/standard_names/test_catalog_layout_hierarchy.py::TestPartialExportPublishSafety::test_manifest_domain_mismatch_aborts"
+  ],
+  "base_log_revision": "c0b65677df69da322cc80387a76e2e9edbd8ef4b",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-05T17:58:49.001Z",
+  "dispatched_at": "2026-12-05T17:30:59Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-names-follow-the-rules-s3-3fcf1c80a74a",
+      "recorded_at": "2026-12-05T19:03:24.652176+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/repairs.py",
+      "line": "603",
+      "severity": "blocking",
+      "text": "the duplicates list emits keep from r.get(\"keep\"), which is absent from all 38 duplicate verdicts, so repairs.json carries keep=null for every duplicate row and drops the verdicts' new_name (the live name each collides with); the done_when requires each duplicate be listed with the name proposed to keep for the lead to rule on which is retired, so that deliverable is missing."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/repairs.py",
+      "line": "547",
+      "severity": "blocking",
+      "text": "receipts are keyed by rec[\"name\"], but the two correction receipts use the rejected spellings as their keys, so they never attach to the sampled originals; repairs.json records helium_confinement_time's successor as the rejected helium_4_ion_confinement_time and radial_momentum_convection_velocity with no successor, while the same file's sample.corrections records helium_particle_confinement_time and radial_effective_neutral_momentum_convection_velocity as applied, a self-contradiction in the committed evidence about the two corrections it credits."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/repairs.py",
+      "line": "576",
+      "severity": "non-blocking",
+      "text": "new_reads_conforming is pre.get(\"result\")==\"conforms\", so a name absent from the preread reads as non-conforming; 12 DT rows show outcome accepted with new_reads_conforming=false and no note that the 2026-12-02 ruling superseded the pre-read, and the manifest's \"54 names rejected before any write\" is contradicted by those accepted rows."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s3.html",
+      "line": "60",
+      "severity": "non-blocking",
+      "text": "the \"233 documentation links resolved, 7 removed, no dangling link\" and the unchanged-digest claim at line 57 are prose only; no committed artifact records the link or digest check, so the done_when's \"every documentation link resolves\" cannot be read off the evidence."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s3.html",
+      "line": "68",
+      "severity": "non-blocking",
+      "text": "the final head arm at 650afc909 adds test_manifest_domain_mismatch_aborts against base, so the done_when's \"adds no failure at head against base\" holds only at f212c34e; the environmental attribution rests on a standalone rerun at ad1bf2824, not on an assertion that the landed revision ran green."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/repairs.py",
+      "line": "625",
+      "severity": "non-blocking",
+      "text": "the sample block records only the total 98/100 verdicts; the done_when requires each set to meet its threshold on its own, but per-set species (50/50) and other (48/50) conformance is derivable only from the sealed key in the run directory, not from the committed evidence."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/repairs-sample.json",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "the file is delivered in the diff but omitted from the manifest's changed_paths, so the node's own record of what it shipped is incomplete."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/repairs.py",
+      "line": "141",
+      "severity": "non-blocking",
+      "text": "grammar_errors re-implements grammar validation with imas_standard_names.parse(strict=False) rather than the repo owner iter_codex/standard_names/grammar_adapter.py:117 parse_canonical_name, so the two will drift."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/repairs.py",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "four of the six delivered paths (repairs.py, repairs.json, repairs.html, repairs-sample.json) lie outside the node's two declared write paths, so the exclusive scope the node was given does not describe what it shipped."
+    }
+  ],
+  "head_log_revision": "650afc909552d0b815e67f59be6385c448dd1512",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "diff": "read commits 47cfa37b7..3fcf1c80a against c0b65677; eight commits deliver the repair reporter, the repair JSON/HTML, the seed-blind sample, the figure and the node fragment, the last five being docs-only, and every path is within the evidence and figure trees.",
+    "done_when": "the done_when names a green tests/standard_names arm and a seed-blind 100-name sample with per-set thresholds; the manifest records base c0b65677 at 38 failed/1 error and head f212c34e green, but the final head arm at 650afc909 adds one failure and repairs.json records only the total sample verdict, not the per-set thresholds.",
+    "goal": "the node's goal is to repair the names \u00a74's re-reading reads as breaking a rule and commit the delta as evidence; repairs.json records 241 accepted renames applied through the edit path, but two explicit deliverables (the duplicates' name to keep and the two sample corrections) are not carried correctly in the committed evidence.",
+    "manifest": "the manifest states status complete and records both suite arms with log paths and exit codes, but its changed_paths omits the delivered repairs-sample.json and its \"54 names rejected before any write\" is contradicted by 12 DT rows that repairs.json records as accepted.",
+    "write_paths": "the declared write paths are names-follow-the-rules-s3.html and the figure directory; the diff delivers those plus repairs.py, repairs.json, repairs.html and repairs-sample.json, so four of six delivered paths are outside the declared scope, two of them (repairs.html, repairs.json) named by the done_when."
+  },
+  "justifications": {
+    "durability": "repairs.py:538 report() has no test and no assertion in the diff fails if the reporter regresses; the suite arms do not exercise the evidence script.",
+    "evidence": "tests-base.log and tests-head-final.log record both arms with EXIT lines, but the final head arm at 650afc909 adds test_manifest_domain_mismatch_aborts and repairs.json:625 records only the total sample verdict rather than the per-set thresholds the done_when asserts.",
+    "fit": "repairs.py:320-330 and the fragment follow the sibling evidence-fragment convention and the SVG uses the data-ink style with direct labels and no gridlines.",
+    "goal_fidelity": "repairs.json records 241 accepted renames applied through the edit path, but its duplicates list (repairs.py:603) carries keep=null for all 38 rows, so the done_when's \"name proposed to keep\" is absent from the deliverable.",
+    "reuse": "repairs.py:141 grammar_errors calls imas_standard_names.parse(strict=False) rather than the repo owner iter_codex/standard_names/grammar_adapter.py:117 parse_canonical_name, a second implementation of grammar validation.",
+    "scope_discipline": "repairs.py:1 and three sibling evidence files lie outside the two declared write paths, though repairs.html and repairs.json are named by the done_when."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is to repair the names \u00a74's re-reading reads as breaking a rule and commit the delta as evidence; repairs.json records 241 accepted renames applied through the edit path, but two explicit deliverables (the duplicates' name to keep and the two sample corrections) are not carried correctly in the committed evidence.\nVERDICT done_when: the done_when names a green tests/standard_names arm and a seed-blind 100-name sample with per-set thresholds; the manifest records base c0b65677 at 38 failed/1 error and head f212c34e green, but the final head arm at 650afc909 adds one failure and repairs.json records only the total sample verdict, not the per-set thresholds.\nVERDICT write_paths: the declared write paths are names-follow-the-rules-s3.html and the figure directory; the diff delivers those plus repairs.py, repairs.json, repairs.html and repairs-sample.json, so four of six delivered paths are outside the declared scope, two of them (repairs.html, repairs.json) named by the done_when.\nVERDICT manifest: the manifest states status complete and records both suite arms with log paths and exit codes, but its changed_paths omits the delivered repairs-sample.json and its \"54 names rejected before any write\" is contradicted by 12 DT rows that repairs.json records as accepted.\nVERDICT diff: read commits 47cfa37b7..3fcf1c80a against c0b65677; eight commits deliver the repair reporter, the repair JSON/HTML, the seed-blind sample, the figure and the node fragment, the last five being docs-only, and every path is within the evidence and figure trees.\nCALL_SITES: none\nSCORE goal_fidelity: 14\nJUSTIFICATION goal_fidelity: repairs.json records 241 accepted renames applied through the edit path, but its duplicates list (repairs.py:603) carries keep=null for all 38 rows, so the done_when's \"name proposed to keep\" is absent from the deliverable.\nSCORE evidence: 12\nJUSTIFICATION evidence: tests-base.log and tests-head-final.log record both arms with EXIT lines, but the final head arm at 650afc909 adds test_manifest_domain_mismatch_aborts and repairs.json:625 records only the total sample verdict rather than the per-set thresholds the done_when asserts.\nSCORE scope_discipline: 13\nJUSTIFICATION scope_discipline: repairs.py:1 and three sibling evidence files lie outside the two declared write paths, though repairs.html and repairs.json are named by the done_when.\nSCORE durability: 8\nJUSTIFICATION durability: repairs.py:538 report() has no test and no assertion in the diff fails if the reporter regresses; the suite arms do not exercise the evidence script.\nSCORE fit: 17\nJUSTIFICATION fit: repairs.py:320-330 and the fragment follow the sibling evidence-fragment convention and the SVG uses the data-ink style with direct labels and no gridlines.\nSCORE reuse: 14\nJUSTIFICATION reuse: repairs.py:141 grammar_errors calls imas_standard_names.parse(strict=False) rather than the repo owner iter_codex/standard_names/grammar_adapter.py:117 parse_canonical_name, a second implementation of grammar validation.\nFINDING docs/evidence/fragments/names-follow-the-rules/repairs.py:603 blocking: the duplicates list emits keep from r.get(\"keep\"), which is absent from all 38 duplicate verdicts, so repairs.json carries keep=null for every duplicate row and drops the verdicts' new_name (the live name each collides with); the done_when requires each duplicate be listed with the name proposed to keep for the lead to rule on which is retired, so that deliverable is missing.\nFINDING docs/evidence/fragments/names-follow-the-rules/repairs.py:547 blocking: receipts are keyed by rec[\"name\"], but the two correction receipts use the rejected spellings as their keys, so they never attach to the sampled originals; repairs.json records helium_confinement_time's successor as the rejected helium_4_ion_confinement_time and radial_momentum_convection_velocity with no successor, while the same file's sample.corrections records helium_particle_confinement_time and radial_effective_neutral_momentum_convection_velocity as applied, a self-contradiction in the committed evidence about the two corrections it credits.\nFINDING docs/evidence/fragments/names-follow-the-rules/repairs.py:576 non-blocking: new_reads_conforming is pre.get(\"result\")==\"conforms\", so a name absent from the preread reads as non-conforming; 12 DT rows show outcome accepted with new_reads_conforming=false and no note that the 2026-12-02 ruling superseded the pre-read, and the manifest's \"54 names rejected before any write\" is contradicted by those accepted rows.\nFINDING docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s3.html:60 non-blocking: the \"233 documentation links resolved, 7 removed, no dangling link\" and the unchanged-digest claim at line 57 are prose only; no committed artifact records the link or digest check, so the done_when's \"every documentation link resolves\" cannot be read off the evidence.\nFINDING docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s3.html:68 non-blocking: the final head arm at 650afc909 adds test_manifest_domain_mismatch_aborts against base, so the done_when's \"adds no failure at head against base\" holds only at f212c34e; the environmental attribution rests on a standalone rerun at ad1bf2824, not on an assertion that the landed revision ran green.\nFINDING docs/evidence/fragments/names-follow-the-rules/repairs.py:625 non-blocking: the sample block records only the total 98/100 verdicts; the done_when requires each set to meet its threshold on its own, but per-set species (50/50) and other (48/50) conformance is derivable only from the sealed key in the run directory, not from the committed evidence.\nFINDING docs/evidence/fragments/names-follow-the-rules/repairs-sample.json:1 non-blocking: the file is delivered in the diff but omitted from the manifest's changed_paths, so the node's own record of what it shipped is incomplete.\nFINDING docs/evidence/fragments/names-follow-the-rules/repairs.py:141 non-blocking: grammar_errors re-implements grammar validation with imas_standard_names.parse(strict=False) rather than the repo owner iter_codex/standard_names/grammar_adapter.py:117 parse_canonical_name, so the two will drift.\nFINDING docs/evidence/fragments/names-follow-the-rules/repairs.py:1 non-blocking: four of the six delivered paths (repairs.py, repairs.json, repairs.html, repairs-sample.json) lie outside the node's two declared write paths, so the exclusive scope the node was given does not describe what it shipped.\n",
+  "review_run_id": "r-20261205T173016250278-review-of-names-follow-the-rules-s3-3fcf1c80a74a",
+  "reviewed_base_sha": "c0b65677df69da322cc80387a76e2e9edbd8ef4b",
+  "reviewed_head_sha": "3fcf1c80a74a5dc3e21608013054a402ca4585b0",
+  "reviewed_run_id": "r-20261201T031406884612-names-follow-the-rules-s3",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261205T173016250278-review-of-names-follow-the-rules-s3-3fcf1c80a74a"
+  },
+  "reviewer_run_id": "r-20261205T173016250278-review-of-names-follow-the-rules-s3-3fcf1c80a74a",
+  "scores": {
+    "durability": 8,
+    "evidence": 12,
+    "fit": 17,
+    "goal_fidelity": 14,
+    "reuse": 14,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T17:59:08.350335+00:00",
+  "total": 78
+}
