@@ -1,0 +1,59 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-05T04:44:15Z",
+  "findings": [
+    {
+      "disposition": "exempted: the run landed this figure at its reviewed head and no repair node was named for it; the colour encoding is a design ambiguity that does not block a reader.",
+      "file": "docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/build_convention_probe_flow.py",
+      "id": "f135d81b18a",
+      "line": 88,
+      "severity": "non-blocking",
+      "summary": "Outline colour does not encode path membership the way the caption says it does. The caption states the measured path is drawn in green and the failure and declaration paths in grey, but in the rendered image the SignalSource + DataAccess template box (line 88), the remote script box (line 89) and the ConventionObservation sink (line 95) - all on the measured path - carry grey edges, while only the measured-sign, score, verdict and two right-hand sinks are green. A reader who takes outline colour as path membership, which the caption invites, reads the source and the read step as failure or declaration components. The connectors still carry the flow, so nothing is unreadable; the colour layer is misleading rather than decorative."
+    },
+    {
+      "disposition": "exempted: the run landed this figure at its reviewed head and no repair node was named for it; the arrow still leads to the correct sink and the textual label carries the meaning.",
+      "file": "docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/build_convention_probe_flow.py",
+      "id": "f7aa10c50cc",
+      "line": 111,
+      "severity": "non-blocking",
+      "summary": "The failed-read branch leaves from the box that asserts a sign was measured. The dashed grey arrow starts at the bottom edge of the 'measured sign per read +1 / -1' box and ends at 'failed read: error recorded, no sign', so the diagram shows a successful measurement producing no sign. The caption says a read that returns no sign never reaches the scorer, which places the branch upstream of the measured-sign box, off the read itself. As drawn, a reader tracing the grey path is told a failed read is a special case of a measured sign."
+    },
+    {
+      "disposition": "exempted: the run landed this figure at its reviewed head and no repair node was named for it; the ambiguity costs an inference, not the reading.",
+      "file": "docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/build_convention_probe_flow.py",
+      "id": "f597b498388",
+      "line": 126,
+      "severity": "non-blocking",
+      "summary": "The 'stored code' note is placed across the gap between two boxes rather than under the one it annotates. In the rendered image its text spans x 226-322 px while the SignalSource box's right edge is at x 250 and the remote-script box's left edge at x 299, so it straddles both and sits under neither. A reader cannot tell whether the stored access template belongs to the source or to the remote script; the caption attributes it to the source."
+    },
+    {
+      "disposition": "exempted: the run landed this figure at its reviewed head and no repair node was named for it; the per-read persistence is stated in the box label and the caption, so the gap is an omission of one edge rather than a contradiction.",
+      "file": "docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/build_convention_probe_flow.py",
+      "id": "f5642528932",
+      "line": 105,
+      "severity": "non-blocking",
+      "summary": "All three persistence sinks are fed from the verdict box's rail, so ConventionObservation is drawn as written once per verdict, even though its own label says 'one per read' and the caption says one observation is persisted per read. The failed-read box terminates with no edge at all, so the diagram never shows an error being recorded as an observation. A reader following the connector sees only the successful per-verdict provenance and cannot see that a failed read also writes an observation row."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "RUBRIC legibility: passes - all ten box labels render as readable text in the attached PNG (text-pixel counts per box interior: measured sign 1579, facility prior 1659, verdict 1720, score 16 1732, failed read 1856, SignalSource 2135, remote script 2562, ConventionObservation 2638, SignalSource survivors 2718, MappingEvidence 3243), so the empty-box defect recorded at an earlier head does not reproduce; the flow reads left to right at a glance, with four content ambiguities recorded as non-blocking findings.\nRUBRIC data_ink: passes - thin 1.2 pt outlines and 1.8 pt connectors are the only marks, with no fills beyond white box interiors; the verdict-to-sinks bus is visible as a continuous line across the canvas at y=519 (x 188-1220) and the three branch arrows are present.\nRUBRIC decoration: passes - white canvas, no gradients, background fills, shading, shadows, grid or styled theme.\nRUBRIC contrast: passes - near-black labels (#1a1a1a) and dark-grey notes (#444444) on white sit well above 4.5:1; the green (#2e8b57) and grey (#929292) strokes are distinguishable from each other and from the white ground.\nRUBRIC table_form: passes - a left-to-right process flow of ten stages, not information naturally presented as a table.\nRUBRIC label_collision: passes - no label is clipped by a box or the canvas; the tightest is 'failed read: error recorded, no sign' at 7 px above and 5 px below its box border, and every other label clears its border by at least 8 px. No label overlaps another or the routing: the 'prior contradicted: own survivors kept' note ends at x=1156, 62 px clear of the verdict connector at x=1218-1220.\nFINDING docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/build_convention_probe_flow.py 88 non-blocking: grey outlines mark the SignalSource template, the remote script and the ConventionObservation sink, all on the measured path, so outline colour contradicts the caption's green/grey encoding and cannot be read as path membership.\nFINDING docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/build_convention_probe_flow.py 111 non-blocking: the failed-read branch leaves from the 'measured sign per read +1/-1' box, so a measured sign is shown producing 'no sign'; the branch belongs upstream of that box, off the read, per the caption.\nFINDING docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/build_convention_probe_flow.py 126 non-blocking: the 'stored code' note straddles the gap between the SignalSource and remote-script boxes, so it does not attach to the component it labels.\nFINDING docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/build_convention_probe_flow.py 105 non-blocking: the three persistence sinks are fed only from the verdict rail, so ConventionObservation reads as one per verdict while its label says one per read, and the failed-read path has no edge to any sink.",
+  "review_run_id": "r-20261205T044019844674-review-of-signal-cocos-conventions-s5-fcbdc2f8771c-figure",
+  "reviewed_base_sha": "88712cdf398374ebeb788d7fd804638d1bc9bacd",
+  "reviewed_head_sha": "fcbdc2f8771c3c1b00d8cb25947f127bf15545f6",
+  "reviewed_run_id": "r-20261205T015320396376-signal-cocos-conventions-s5",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes: the ten box labels are near-black (#1a1a1a) and the two free annotations dark grey (#444444) on a plain white canvas, all far above 4.5:1; the green (#2e8b57) outlines and connectors and the grey (#929292) failure and declaration strokes are distinguishable from each other and from the white ground.",
+    "data_ink": "passes: the visual weight is the diagram itself - thin box outlines, 1.8 pt connectors and arrowheads, white box interiors and no fill, gradient or shading anywhere. The connector carrying the verdict to the three sinks is visible as a continuous bus at y=519 across x 188-1220, so the bottom row reads as connected rather than as three orphan boxes.",
+    "decoration": "passes: no gradient, background fill, drop shadow, grid or styled theme distracts from the data; the canvas is white and the only marks are box outlines, arrows and text.",
+    "label_collision": "passes: no label is clipped by a box or the canvas edge - the tightest is 'failed read: error recorded, no sign' (box y 299-380, text y 306-375) and every other label clears its box border by at least 8 px. No label overlaps another label: 'prior contradicted: own survivors kept' ends at x=1156 while the verdict connector runs at x=1218-1220, 62 px clear. No label overlaps an arrow or the routing bus.",
+    "legibility": "passes: every box carries readable text and the flow reads left to right at a glance - SignalSource and its DataAccess template, the two-shot remote read, the measured sign, the sixteen-convention score against the facility prior, the verdict, and three persistence sinks. The empty-box defect recorded at an earlier head no longer reproduces: sampled box interiors carry 1,579 to 3,243 text pixels each. Four content ambiguities are recorded as non-blocking findings.",
+    "table_form": "passes: the image is a left-to-right process flow of ten connected stages, not a set of values that would read better as a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T04:57:47.498110+00:00",
+  "total": null
+}

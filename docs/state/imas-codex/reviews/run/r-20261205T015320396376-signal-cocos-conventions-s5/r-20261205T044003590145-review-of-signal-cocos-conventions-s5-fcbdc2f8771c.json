@@ -1,0 +1,44 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T04:57:07.920Z",
+  "dispatched_at": "2026-12-05T04:44:47Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/signal-cocos-conventions/signal-cocos-conventions-s5.html",
+      "line": 145,
+      "severity": "non-blocking",
+      "text": "the receipts paragraph names 7a23353608 as \"the delivered commit\" while the same paragraph now records a gate at a29525a5f and the node landed at fcbdc2f87, so a reader cannot tell which revision the evidence describes."
+    },
+    {
+      "file": "docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/test_convention_probe_flow.py",
+      "line": 27,
+      "severity": "non-blocking",
+      "text": "the added assertion checks only label form and box ink; it never asserts the SVG's width/height declaration in centimetres, so reverting the builder to its hand-rolled savefig keeps the suite green and the shared-exporter change has no regression test."
+    },
+    {
+      "file": "docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/check_convention_probe_flow.py",
+      "line": 96,
+      "severity": "non-blocking",
+      "text": "the ink-sampling arm this test now invokes has never been shown to fire: the recorded control and my rerun both fail the pre-repair artifact on the <text> arm alone, so a blank-box regression is checked by an arm no observed run has demonstrated refusing."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node goal is the convention probe that scores a source's convention from its own facility data; this review reads only the increment a48de1f47..fcbdc2f87, which moves the probe-flow figure onto the shared exporter and makes its legibility guard a pytest target (docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/build_convention_probe_flow.py:17,129 and test_convention_probe_flow.py:24-27).\nVERDICT done_when: the node's done_when: the done_when names uv run --no-sync pytest tests/discovery/test_convention_probe.py tests/remote -p no:cacheprovider; that command plus the figure target ran at a29525a5f and gate-figure-guard.log records 255 passed, EXIT=0; the increment leaves that probe code and its tests untouched by design.\nVERDICT write_paths: the declared paths are the evidence fragment and the figure directory; all four files in a48de1f47..fcbdc2f87 sit inside them, the builder, svg and test under docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5 and the fragment under docs/evidence/fragments/signal-cocos-conventions.\nVERDICT manifest: read; it reports status complete, the literal gate command including the figure test, 255 passed with EXIT=0 at a29525a5f, and names gate-figure-guard.log; I reproduced the guard's pass and fail arms independently against the committed and pre-repair SVGs.\nVERDICT diff: read both commits against a48de1f47 \u2014 a29525a5f replaces the hand-rolled savefig and attribute rewrite with CANVAS, save_figure and use_style and adds test_convention_probe_flow.py; fcbdc2f87 adds four lines to the fragment recording the 255-passed gate at a29525a5f.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: build_convention_probe_flow.py:129 exports through save_figure and test_convention_probe_flow.py:27 asserts the committed SVG passes the legibility guard.\nSCORE evidence: 18\nJUSTIFICATION evidence: gate-figure-guard.log carries revision a29525a5f, dirty 0 and a bare EXIT=0 line after 255 passed, and the fragment's gate paragraph quotes that summary exactly.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: all four changed paths are the fragment and files inside docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5, inside the declared write paths.\nSCORE durability: 15\nJUSTIFICATION durability: test_convention_probe_flow.py:27 reddens if the SVG regresses to <text> labels, but reverting build_convention_probe_flow.py:129 to a hand-rolled export leaves the suite green because the centimetre canvas declaration the refactor exists to share is never asserted.\nSCORE fit: 19\nJUSTIFICATION fit: build_convention_probe_flow.py:17 imports CANVAS, save_figure and use_style exactly as other docs/figures scripts do, and no added name carries a plan, sprint or ticket label.\nSCORE reuse: 20\nJUSTIFICATION reuse: build_convention_probe_flow.py:129 extends iter_codex/plotting/style.py through its own CANVAS, use_style and save_figure API and removes the forked exporter, so no added definition re-implements an owned capability.\nFINDING docs/evidence/fragments/signal-cocos-conventions/signal-cocos-conventions-s5.html:145 non-blocking: the receipts paragraph names 7a23353608 as \"the delivered commit\" while the same paragraph now records a gate at a29525a5f and the node landed at fcbdc2f87, so a reader cannot tell which revision the evidence describes.\nFINDING docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/test_convention_probe_flow.py:27 non-blocking: the added assertion checks only label form and box ink; it never asserts the SVG's width/height declaration in centimetres, so reverting the builder to its hand-rolled savefig keeps the suite green and the shared-exporter change has no regression test.\nFINDING docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/check_convention_probe_flow.py:96 non-blocking: the ink-sampling arm this test now invokes has never been shown to fire \u2014 the recorded control (repair-negative-control.log) and my rerun both fail the pre-repair artifact on the <text> arm alone, whose ImageMagick render still shows the letters, so a blank-box regression would be asserted by code no observed run has demonstrated refusing.\n",
+  "review_run_id": "r-20261205T044003590145-review-of-signal-cocos-conventions-s5-fcbdc2f8771c",
+  "reviewed_base_sha": "a48de1f472521f9e1aab32e76033044642372a53",
+  "reviewed_head_sha": "fcbdc2f8771c3c1b00d8cb25947f127bf15545f6",
+  "reviewed_run_id": "r-20261205T015320396376-signal-cocos-conventions-s5",
+  "scores": {
+    "durability": 15,
+    "evidence": 18,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T04:58:07.761576+00:00",
+  "total": 111
+}
