@@ -3,6 +3,7 @@
 import pytest
 
 from iter_codex.standard_names import name_rule_attribution as attribution
+from iter_codex.standard_names.audits import NAMING_RULES
 from iter_codex.standard_names.name_reading import rules_config, rules_version
 
 ROW = {
@@ -175,3 +176,47 @@ def test_the_rules_a_refusal_names_render_in_the_refine_prompt():
     assert "Probability: 0.8700" in text
     assert checks[0]["criterion"] in text
     assert "break probability 0.8700" in text
+
+
+def test_the_whole_rules_document_and_a_rule_question_share_one_builder(
+    monkeypatch,
+):
+    from iter_codex.standard_names import name_reading
+
+    seen: list[str] = []
+    original = name_reading.rule_block
+
+    def recording(rule, rulings=(), **kwargs):
+        seen.append(str(rule.get("id")))
+        return original(rule, rulings, **kwargs)
+
+    monkeypatch.setattr(name_reading, "rule_block", recording)
+    name_reading.reading_rules_text.cache_clear()
+    try:
+        name_reading.reading_rules_text()
+        whole_document = list(seen)
+        seen.clear()
+        attribution.rendered_rules()
+        per_rule = list(seen)
+    finally:
+        name_reading.reading_rules_text.cache_clear()
+
+    assert whole_document == [
+        rule_id for rule_id in _live_rule_ids() if rule_id in NAMING_RULES
+    ]
+    assert per_rule == _live_rule_ids()
+
+
+def test_a_scored_name_is_dropped_from_the_forms_it_would_appear_in():
+    rule = next(
+        rule
+        for rule in rules_config()["composition_rules"]
+        if rule.get("examples_bad")
+    )
+    rule_id = str(rule["id"])
+    scored = str(rule["examples_bad"][0])
+
+    assert scored in attribution.rendered_rules()[rule_id]["text"]
+    without = attribution.rendered_rules(omit_examples=[scored])[rule_id]["text"]
+    assert scored not in without
+    assert str(rule["rule"]).strip() in without

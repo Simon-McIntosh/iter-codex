@@ -884,7 +884,11 @@ async def _name_judgment(
             refusal_documents,
         )
 
-        attribution = await asyncio.to_thread(read_rule_probabilities, item)
+        attribution = await asyncio.to_thread(
+            read_rule_probabilities,
+            item,
+            omit_examples=(str(item.get("id") or item.get("name") or ""),),
+        )
         route = route_name_with_reader(
             judgment,
             probability,
