@@ -69,7 +69,25 @@ def _rename_plan(**overrides) -> EditPlan:
 
 def _fake_gc(rows: list[dict]) -> MagicMock:
     gc = MagicMock()
-    gc.query = MagicMock(return_value=rows)
+
+    def query(statement, **parameters):
+        for axis in ("name", "docs"):
+            if f"inline-{axis}-stop:" not in statement:
+                continue
+            terminal = (
+                {"accepted", "approved", "contested", "superseded", "archived"}
+                if axis == "name"
+                else {"accepted"}
+            )
+            for row in rows:
+                if row.get(f"{axis}_stage") not in terminal:
+                    row[f"{axis}_stage"] = "exhausted"
+                    row[f"reviewer_comments_{axis}"] = parameters["reason"]
+                    if row.get("edit_status") == "open":
+                        row["edit_status"] = "exhausted"
+        return rows
+
+    gc.query = MagicMock(side_effect=query)
     return gc
 
 
@@ -192,8 +210,8 @@ class TestInlineReviewScoping:
 
         r = outcome.results[0]
         assert r.accepted is False
-        assert r.name_stage == "reviewed"
-        assert r.edit_status == "open"
+        assert r.name_stage == "exhausted"
+        assert r.edit_status == "exhausted"
         assert r.reviewer_score_name == pytest.approx(0.52)
         assert outcome.all_accepted is False
         assert outcome.ran is True

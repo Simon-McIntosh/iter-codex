@@ -1474,12 +1474,43 @@ def exhaust_inline_docs(
         """
         MATCH (sn:StandardName)
         WHERE sn.id IN $ids AND sn.run_id = $run_id
-          AND NOT (coalesce(sn.docs_stage, '') IN ['accepted', 'exhausted'])
+          AND NOT (coalesce(sn.name_stage, '') IN ['approved', 'contested'])
+          AND (NOT (coalesce(sn.docs_stage, '') IN ['accepted', 'exhausted'])
+               OR (sn.docs_stage = 'exhausted' AND coalesce(sn.reviewer_comments_docs, '') = ''))
           AND sn.claim_token IS NULL AND sn.claimed_at IS NULL
         SET sn.docs_stage = 'exhausted', sn.reviewer_comments_docs = $reason,
             sn.edit_status = CASE WHEN sn.edit_status = 'open' THEN 'exhausted' ELSE sn.edit_status END,
             sn.updated_at = datetime()
         MERGE (event:StandardNameChange {id: 'inline-docs-stop:' + $run_id + ':' + sn.id})
+        ON CREATE SET event.operation = 'pool_exhausted', event.to_name = sn.id,
+                      event.origin = 'inline_review', event.reason = $reason,
+                      event.run_id = $run_id, event.changed_at = datetime(), event.internal = true
+        MERGE (sn)-[:HAS_INTERNAL_CHANGE]->(event)
+        RETURN sn.id AS id
+        """,
+        ids=ids,
+        run_id=run_id,
+        reason=reason,
+    )
+    return [row["id"] for row in rows]
+
+
+def exhaust_inline_names(
+    graph: Any, *, run_id: str, ids: list[str], reason: str
+) -> list[str]:
+    """Exhaust a stopped edit's mutable name axis without taking a claim."""
+    rows = graph.query(
+        """
+        MATCH (sn:StandardName)
+        WHERE sn.id IN $ids AND sn.run_id = $run_id
+          AND (NOT (coalesce(sn.name_stage, '') IN
+                    ['accepted', 'exhausted', 'superseded', 'archived', 'approved', 'contested'])
+               OR (sn.name_stage = 'exhausted' AND coalesce(sn.reviewer_comments_name, '') = ''))
+          AND sn.claim_token IS NULL AND sn.claimed_at IS NULL
+        SET sn.name_stage = 'exhausted', sn.reviewer_comments_name = $reason,
+            sn.edit_status = CASE WHEN sn.edit_status = 'open' THEN 'exhausted' ELSE sn.edit_status END,
+            sn.updated_at = datetime()
+        MERGE (event:StandardNameChange {id: 'inline-name-stop:' + $run_id + ':' + sn.id})
         ON CREATE SET event.operation = 'pool_exhausted', event.to_name = sn.id,
                       event.origin = 'inline_review', event.reason = $reason,
                       event.run_id = $run_id, event.changed_at = datetime(), event.internal = true
