@@ -1,0 +1,66 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:457",
+    "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:608",
+    "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:1120",
+    "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:404",
+    "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:191",
+    "iter_codex/standard_names/sources/dd.py:767",
+    "iter_codex/standard_names/sources/dd.py:988",
+    "iter_codex/standard_names/enrichment.py:263"
+  ],
+  "completed_at": "2026-12-05T07:20:33.130Z",
+  "dispatched_at": "2026-12-05T07:03:36Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/nameable-paths-reach-a-name.py",
+      "line": 1153,
+      "severity": "non-blocking",
+      "summary": "The deferred-stage sample is capped with min(DEFERRED_MIN, len(paths)); configurable_meaning had only 39 drops in the draw, so it was read on 39 paths where the done-when states at least 50. The ruling share 0.974 with Wilson lower 0.868 is robust, but the sample shortfall should be recorded in the section as a stated deviation or supplemented from the wider pool."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/nameable-paths-reach-a-name.json",
+      "line": 159,
+      "severity": "non-blocking",
+      "summary": "The headline wrongly-refused share 0/156 with Wilson upper 0.024 uses a denominator of 156, but only 3 of those paths are held by a repaired stage; 153 are deferred-stage drops the plan expects to be wrongly refused. The bound is met on the literal sample yet the evidence that the repaired stages refuse no nameable path rests on 3 paths, not 156, and the section should say so."
+    },
+    {
+      "file": "suite/base.sh",
+      "line": 24,
+      "severity": "non-blocking",
+      "summary": "Both suite arms ran the pytest command in a /tmp extraction tree on the worker's own node allocation; the plan's done-when names all_debug. The two arms are comparable and share the same placement, so no failure is added, but the named partition requirement is not met and should be noted."
+    },
+    {
+      "file": "tests/standard_names/golden_edit_prompts/generate_name_dd.txt",
+      "line": 520,
+      "severity": "non-blocking",
+      "summary": "The file now ends without a trailing newline, which the golden-prompt fixtures and repository hygiene normally require; it is a byte-level regression in a golden artefact and should be restored."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261205T065950369336-review-of-decision-reading-lifts-sn-quality-s21-a1e8912a87f1",
+  "reviewed_base_sha": "c0b65677df69da322cc80387a76e2e9edbd8ef4b",
+  "reviewed_head_sha": "a1e8912a87f16afd9f45fb2e8f8bdbdb0b734342",
+  "reviewed_run_id": "r-20261204T180939190367-decision-reading-lifts-sn-quality-s21",
+  "scores": {
+    "durability": 16,
+    "evidence": 15,
+    "fit": 16,
+    "goal_fidelity": 17,
+    "reuse": 17,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T07:22:39.187079+00:00",
+  "total": 95,
+  "verdicts": {
+    "diff": "Read commit by commit from c0b65677 to a1e8912a: two production repairs (unit retention in sources/dd.py, echoed-id reconciliation in models.py called from worker_common.py), qualifier and prompt widening, the evidence script/JSON/HTML and figure; the three commits after the gate revision 375aec4aa change only the section HTML.",
+    "done_when": "The done-when requires a fresh draw >=400, >=100 refused-or-dropped read blind with Wilson upper <=0.10, records committed, spend <=USD25, and no test failure against base on all_debug; the evidence JSON records draw 886, blind sample 156 with upper 2.4%, spend 0.00072, and the head gate is EXIT=0 against a base of 1 setup error, but one deferred stage is sampled on 39 drops rather than the stated 50 and the suite ran in the worker's own scratch tree rather than on all_debug.",
+    "goal": "The plan section's goal is that every nameable path reaches a name; the diff repairs the two faulted stages in iter_codex/standard_names/sources/dd.py:271 and iter_codex/standard_names/models.py:974 (reconciled onto claimed ids in worker_tools/worker_common.py:771) and reports coverage of every drawn path.",
+    "manifest": "The reviewed manifest records status complete, 14 commits ending a1e8912a, the full 17-path changed list, the suite command and two gate logs; its checkpoint states 886 drawn, 261 named, 490 deferred drops, blind 0/156, spend 0.00072.",
+    "write_paths": "The review dispatch declared only the section evidence HTML and the figure directory; the landed diff touches 17 paths including production code and tests, all of which the run's own manifest declared and the plan's Repair bullet requires, with no dependency or pyproject change."
+  }
+}
