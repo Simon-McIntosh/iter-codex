@@ -210,12 +210,59 @@ class TestOpenRouterRouting:
             assert "api_base" not in kwargs, seat
             assert kwargs["model"] == model, seat
             assert kwargs["api_key"] == "direct-or-key", seat
-            assert kwargs["extra_body"]["provider"]["max_price"] == {
-                "prompt": 20.0,
-                "completion": 100.0,
-                "request": 1.0,
-                "image": 10.0,
-            }, seat
+            ceiling = kwargs["extra_body"]["provider"]["max_price"]
+            from iter_codex.settings import get_openrouter_pricing
+
+            configured = get_openrouter_pricing(model)
+            if configured:
+                expected = {
+                    "prompt": max(
+                        float(configured[key])
+                        for key in ("prompt", "cache_read", "cache_write")
+                        if configured.get(key) is not None
+                    ),
+                    "completion": configured["completion"],
+                    "request": configured["request"],
+                    "image": configured["image"],
+                }
+            else:
+                expected = llm._STANDARD_NAMES_RATE_CEILING
+            assert ceiling == expected, seat
+
+
+@pytest.mark.parametrize("configured", [False, True])
+def test_rate_ceiling_equals_its_price_authority(monkeypatch, configured):
+    """The configured price takes precedence over the bundled route catalog."""
+    monkeypatch.setattr(
+        "iter_codex.settings.get_openrouter_pricing",
+        lambda model: (
+            {
+                "prompt": 2.5,
+                "completion": 10.0,
+                "request": 0.0,
+                "source": "https://openrouter.ai/api/v1/model/example/text",
+                "verified_at": "2026-12-05",
+            }
+            if configured
+            else {}
+        ),
+    )
+    monkeypatch.setattr(
+        llm,
+        "_lookup_catalog",
+        lambda model, route_only: (
+            {"input_cost_per_token": 0.000003, "output_cost_per_token": 0.000015},
+            True,
+        ),
+    )
+    assert llm.get_openrouter_max_price(
+        "openrouter/example/text", input_tokens=100
+    ) == {
+        "prompt": 2.5 if configured else 3.0,
+        "completion": 10.0 if configured else 15.0,
+        "request": 0.0,
+        "image": 0.0,
+    }
 
 
 class TestCacheControlInjection:

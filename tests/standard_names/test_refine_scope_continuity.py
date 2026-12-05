@@ -353,6 +353,7 @@ async def test_pool_adapter_passes_explicit_refine_scope() -> None:
     assert captured["scope_run_id"] == "source-focus-scope"
 
 
+@pytest.mark.usefixtures("mock_admission_ledger")
 def test_atomic_claim_returns_canonical_scope_identity() -> None:
     from iter_codex.standard_names import graph_ops
 

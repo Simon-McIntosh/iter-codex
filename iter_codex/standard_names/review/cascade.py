@@ -419,8 +419,7 @@ def sync_route_holds(
     capped decision score, so the refusal is visible as a distinct dimension a
     triager can act on and can dismiss.
 
-    The reconciliation runs in both directions on every deciding pass, mirroring
-    the per-pass recomputation the score mapping used to do. A check the route
+    The reconciliation runs in both directions on every deciding pass. A check the route
     still fails raises its hold; a check it no longer fails clears the hold
     previously raised for it. Without the second direction a resolved
     contradiction would keep the document held for the life of the name — the
@@ -450,6 +449,7 @@ async def _store_route(
     cost: float,
     *,
     reason: str | None = None,
+    deciding: bool = False,
 ) -> None:
     from iter_codex.standard_names.graph_store.graph_catalog import write_reviews
     from iter_codex.standard_names.review.pipeline import _build_review_record
@@ -478,11 +478,25 @@ async def _store_route(
     )
     record.update(
         review_axis=axis,
+        review_group_id=record["id"],
         cycle_index=-1,
         resolution_role="shadow",
         resolution_method="cascade_route",
     )
-    await asyncio.to_thread(write_reviews, [record])
+    if deciding:
+        # A deciding pass owns the score consumed by refinement and export.
+        # Preserve its question answers alongside that scalar authority.
+        record.update(
+            is_canonical=True,
+            score=route.decision_score,
+            scores_json=json.dumps(dict(route.scores)),
+            cycle_index=0,
+            resolution_role="primary",
+            resolution_method="jev_cascade_" + route.route,
+        )
+    written = await asyncio.to_thread(write_reviews, [record])
+    if deciding and written == 0:
+        raise RuntimeError("Deciding review did not persist its winning record")
 
 
 async def _store_unjudged(
@@ -1098,11 +1112,12 @@ async def adjudicate_review(
             logger.exception("Jev cascade lease release failed for %s", item.get("id"))
     if deciding_enabled(axis):
         try:
-            await _store_route(item, axis, model, route, answers, spent)
+            await _store_route(item, axis, model, route, answers, spent, deciding=True)
         except Exception:
             logger.exception(
                 "Jev cascade route could not be stored for %s", item.get("id")
             )
+            return None
         try:
             # Run for every deciding pass, not only a vetoing one: a pass that
             # reports no contradiction is what clears the hold an earlier pass

@@ -449,7 +449,7 @@ class TestGetTotalSpent:
         """get_total_spent should cache the graph result for TTL period."""
         call_count = 0
 
-        def mock_aggregate(run_id):
+        def mock_aggregate(run_id, *, exclude_ids=None):
             nonlocal call_count
             call_count += 1
             return 1.0
@@ -578,3 +578,27 @@ class TestBudgetManagerNewProperties:
         # Clean up
         await mgr._write_queue.put(None)
         await first_task
+
+
+@pytest.mark.parametrize("wire_bills", [(0.113056,), (0.013, 0.021)])
+async def test_pending_provider_bills_replace_persisted_costs(monkeypatch, wire_bills):
+    """A visible bill replaces its pending entry, including each retry bill."""
+    mgr = BudgetManager(total_budget=1.0, run_id="run-wire-bills")
+    lease = mgr.reserve(0.9)
+    assert lease is not None
+    for bill in wire_bills:
+        lease.charge_event(bill, _make_event())
+    persisted_ids = []
+
+    def aggregate(run_id, *, exclude_ids=()):
+        assert run_id == "run-wire-bills"
+        persisted_ids.extend(exclude_ids)
+        return 0.0 if exclude_ids else sum(wire_bills)
+
+    monkeypatch.setattr(
+        "iter_codex.standard_names.graph_store.graph_cost_and_claims.aggregate_spend_for_run",
+        aggregate,
+    )
+    total = await mgr.get_total_spent(force_refresh=True)
+    assert total == pytest.approx(sum(wire_bills))
+    assert len(set(persisted_ids)) == len(wire_bills)

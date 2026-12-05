@@ -6,7 +6,7 @@ outcome is surfaced) in one command, with no follow-up ``sn run``.  The
 ``--stage-only`` escape preserves the old stage-and-defer behaviour for bulk /
 scripted migrations.
 
-Section 1 — Engine unit tests (``run_inline_review``)
+Engine unit tests (``run_inline_review``)
 -----------------------------------------------------
 ``run_sn_pools`` is mocked (AsyncMock) and the outcome-collection graph read
 is fed a fake ``GraphClient``.  These assert the scoping (``scope_run_id`` =
@@ -15,12 +15,12 @@ rename/docs and full-pipeline for hint), that the gate is honoured (a
 below-threshold successor is reported un-accepted, never force-accepted), and
 that a non-applied plan reviews nothing.
 
-Section 2 — CLI wiring
+CLI wiring
 ----------------------
 ``apply_edit`` and ``run_inline_review`` are both mocked; these assert the
 default path invokes the inline review and ``--stage-only`` does not.
 
-Section 3 — Graph-marked end-to-end (real Neo4j, auto-skipped when absent)
+Graph-marked end-to-end (real Neo4j, auto-skipped when absent)
 --------------------------------------------------------------------------
 A synthetic ``__inlinetest__``-prefixed drafted successor is created directly
 in the graph; ``run_inline_review`` drives the REAL name-review worker (LLM
@@ -69,7 +69,25 @@ def _rename_plan(**overrides) -> EditPlan:
 
 def _fake_gc(rows: list[dict]) -> MagicMock:
     gc = MagicMock()
-    gc.query = MagicMock(return_value=rows)
+
+    def query(statement, **parameters):
+        for axis in ("name", "docs"):
+            if f"inline-{axis}-stop:" not in statement:
+                continue
+            terminal = (
+                {"accepted", "approved", "contested", "superseded", "archived"}
+                if axis == "name"
+                else {"accepted"}
+            )
+            for row in rows:
+                if row.get(f"{axis}_stage") not in terminal:
+                    row[f"{axis}_stage"] = "exhausted"
+                    row[f"reviewer_comments_{axis}"] = parameters["reason"]
+                    if row.get("edit_status") == "open":
+                        row["edit_status"] = "exhausted"
+        return rows
+
+    gc.query = MagicMock(side_effect=query)
     return gc
 
 
@@ -78,7 +96,7 @@ def _summary(cost: float = 0.021, stop: str = "no_eligible_work") -> SimpleNames
 
 
 # ---------------------------------------------------------------------------
-# Section 1 — run_inline_review scoping + gate
+# Inline review scoping and gate
 # ---------------------------------------------------------------------------
 
 
@@ -192,8 +210,8 @@ class TestInlineReviewScoping:
 
         r = outcome.results[0]
         assert r.accepted is False
-        assert r.name_stage == "reviewed"
-        assert r.edit_status == "open"
+        assert r.name_stage == "exhausted"
+        assert r.edit_status == "exhausted"
         assert r.reviewer_score_name == pytest.approx(0.52)
         assert outcome.all_accepted is False
         assert outcome.ran is True
@@ -258,7 +276,7 @@ class TestInlineReviewScoping:
 
 
 # ---------------------------------------------------------------------------
-# Section 2 — CLI wiring: default reviews inline, --stage-only defers
+# CLI wiring: default reviews inline, --stage-only defers
 # ---------------------------------------------------------------------------
 
 
@@ -496,7 +514,7 @@ class TestCliInlineWiring:
 
 
 # ---------------------------------------------------------------------------
-# Section 3 — Graph-marked end-to-end (real Neo4j, auto-skipped when absent)
+# Graph-marked end-to-end (real Neo4j, auto-skipped when absent)
 # ---------------------------------------------------------------------------
 
 _TEST_ID_PREFIX = "__inlinetest__"

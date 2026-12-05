@@ -18,7 +18,15 @@ from iter_codex.standard_names.graph_store import (
 _METHOD = "semantic_similarity_gate"
 _MODEL_IDENTITY = "(semantic_similarity_gate)"
 _WINNING_METHODS = frozenset(
-    {"quorum_consensus", "authoritative_escalation", "single_review"}
+    {
+        "quorum_consensus",
+        "authoritative_escalation",
+        "single_review",
+        "jev_cascade_accept",
+        "jev_cascade_refine",
+        "jev_cascade_chat_review",
+        "jev_cascade_chat_below_reject",
+    }
 )
 
 

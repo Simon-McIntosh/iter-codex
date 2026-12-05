@@ -625,7 +625,7 @@ async def test_deciding_name_pass_does_not_reconcile_docs_holds(monkeypatch):
     async def judgment(_item, _model):
         return route, {}, 0.0
 
-    async def store(*_args):
+    async def store(*_args, **_kwargs):
         pass
 
     async def audit(*_args, **_kwargs):
@@ -755,7 +755,7 @@ async def test_deciding_never_calls_chat(
     async def judgment(_item, _model):
         return cascade._route(axis, {"quality": raw, "checks": {}}, raw), {}, 0.0
 
-    async def store(*_args):
+    async def store(*_args, **_kwargs):
         pass
 
     async def chat_reviewer(*, models):

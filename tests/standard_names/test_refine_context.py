@@ -164,6 +164,7 @@ def _make_prompt_context(
 class TestClaimRefineChainHistory:
     """claim_refine_name_batch enriches returned items with REFINED_FROM ancestors."""
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_chain_history_is_populated(self):
         """Returned item carries chain_history matching name_chain_history output."""
         from iter_codex.standard_names.graph_store.graph_refinement import (
@@ -187,6 +188,7 @@ class TestClaimRefineChainHistory:
         assert len(items) == 1
         assert items[0]["chain_history"] == ancestor_chain
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_chain_history_entry_has_per_dim_comments(self):
         """Ancestor entry in chain_history exposes reviewer_comments_per_dim dict."""
         from iter_codex.standard_names.graph_store.graph_refinement import (
@@ -209,6 +211,7 @@ class TestClaimRefineChainHistory:
         assert isinstance(entry["reviewer_comments_per_dim"], dict)
         assert entry["reviewer_comments_per_dim"]["grammar"] == "missing subject"
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_chain_history_entry_has_reviewer_score(self):
         """Ancestor entry in chain_history exposes a numeric reviewer_score."""
         from iter_codex.standard_names.graph_store.graph_refinement import (
@@ -235,6 +238,7 @@ class TestClaimRefineChainHistory:
     # node's own review is never merged into a unified prior_reviews list.
     # -------------------------------------------------------------------------
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_prior_reviews_key_present_with_full_chain(self):
         """Returned item should carry prior_reviews with EVERY review in the chain.
 

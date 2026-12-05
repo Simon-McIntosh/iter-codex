@@ -65,6 +65,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
+from iter_codex.standard_names.cost_identity import llm_cost_id
+
 logger = logging.getLogger(__name__)
 
 EPSILON = 1e-9
@@ -217,6 +219,19 @@ class _PendingWrite:
     overspend: float
     run_id: str
     llm_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+
+    @property
+    def cost_id(self) -> str:
+        return llm_cost_id(
+            self.run_id,
+            self.event.phase,
+            self.event.batch_id,
+            self.event.model,
+            self.llm_at,
+            self.cost,
+            self.event.tokens_in,
+            self.event.tokens_out,
+        )
 
 
 class BudgetExceeded(RuntimeError):
@@ -698,6 +713,7 @@ class BudgetManager:
         self.run_id: str | None = run_id
         self._write_queue: asyncio.Queue[_PendingWrite | None] = asyncio.Queue()
         self._pending_cost: float = 0.0  # in-flight cost not yet flushed
+        self._pending_bills: dict[str, float] = {}
         self._pending_lock = threading.Lock()
         self._writer_task: asyncio.Task[None] | None = None
         self._write_failed: bool = False
@@ -824,6 +840,8 @@ class BudgetManager:
             finally:
                 with self._pending_lock:
                     self._pending_cost -= item.cost
+                    self._pending_bills.pop(item.cost_id, None)
+                    self._graph_total_ts = 0.0
                 self._write_queue.task_done()
 
     async def _write_single(self, item: _PendingWrite) -> None:
@@ -913,9 +931,18 @@ class BudgetManager:
         if self.run_id is None:
             return
 
+        pw = _PendingWrite(
+            cost=cost,
+            event=event,
+            overspend=overspend,
+            run_id=self.run_id,
+            llm_at=event.llm_at or datetime.now(UTC),
+        )
         # Check writer health under lock (TOCTOU-safe).
         with self._pending_lock:
             self._pending_cost += cost
+            self._pending_bills[pw.cost_id] = cost
+            self._graph_total_ts = 0.0
             if self._writer_task is not None and self._writer_task.done():
                 try:
                     exc = self._writer_task.exception()
@@ -924,13 +951,6 @@ class BudgetManager:
                 logger.error("writer_task died unexpectedly (%s) — recreating", exc)
                 self._writer_task = asyncio.create_task(self._writer_loop())
 
-        pw = _PendingWrite(
-            cost=cost,
-            event=event,
-            overspend=overspend,
-            run_id=self.run_id,
-            llm_at=event.llm_at or datetime.now(UTC),
-        )
         try:
             qsize = self._write_queue.qsize()
             if qsize > 256:
@@ -944,6 +964,7 @@ class BudgetManager:
             logger.error("Write queue full — dropping LLMCost event")
             with self._pending_lock:
                 self._pending_cost -= cost
+                self._pending_bills.pop(pw.cost_id, None)
             self._write_failed = True
 
     # ------------------------------------------------------------------
@@ -1372,22 +1393,35 @@ class BudgetManager:
             with self._lock:
                 return self._spent
 
+        with self._pending_lock:
+            pending = dict(self._pending_bills)
         now = time.monotonic()
-        if force_refresh or (now - self._graph_total_ts) > self._graph_cache_ttl:
+        if (
+            pending
+            or force_refresh
+            or (now - self._graph_total_ts) > self._graph_cache_ttl
+        ):
             try:
                 from iter_codex.standard_names.graph_store.graph_cost_and_claims import (
                     aggregate_spend_for_run,
                 )
 
-                self._graph_total_cache = aggregate_spend_for_run(self.run_id)
-                self._graph_total_ts = now
+                # A writer can commit before acknowledging its queued bill.
+                # Exclude that snapshot's ids so each billed attempt counts once.
+                graph_total = aggregate_spend_for_run(
+                    self.run_id, exclude_ids=list(pending)
+                )
+                with self._pending_lock:
+                    if not pending and not self._pending_bills:
+                        self._graph_total_cache = graph_total
+                        self._graph_total_ts = now
+                return graph_total + sum(pending.values())
             except Exception:  # noqa: BLE001
                 logger.debug("graph aggregate failed, using in-memory fallback")
                 with self._lock:
                     return self._spent
 
-        with self._pending_lock:
-            return self._graph_total_cache + self._pending_cost
+        return self._graph_total_cache
 
     # ------------------------------------------------------------------
     # Diagnostics

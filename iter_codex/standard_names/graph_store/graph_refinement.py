@@ -215,6 +215,7 @@ def claim_refine_name_batch(
     from iter_codex.standard_names.chain_history import name_chain_history
 
     items = services._claim_sn_atomic(
+        pool="refine_name",
         eligibility_where=REFINE_NAME_ELIGIBILITY_WHERE,
         query_params=pool_admission_params(
             min_score=min_score, rotation_cap=rotation_cap

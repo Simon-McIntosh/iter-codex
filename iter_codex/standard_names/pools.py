@@ -483,7 +483,8 @@ def standard_name_pool_predicates(
 
     Unvalidated name candidates belong to review_name for deterministic
     validation before a reviewer is called. Reviewed documents without a
-    winning review belong to review_docs, never to paid refinement. Explicit
+    winning review return to review unless a durable check provides a
+    concrete revision finding. Explicit
     docs scopes retain their existing exemption from the name-score gate.
     """
     live = ~(
@@ -560,6 +561,7 @@ def standard_name_pool_predicates(
             _state_is("docs_stage", "reviewed")
             & (
                 ~_state_is("has_winning_docs_review", True)
+                & ~_state_is("has_open_docs_hold", True)
                 | (
                     ~_state_is("docs_score_state", "below")
                     & ~_state_is("has_open_docs_hold", True)
@@ -578,7 +580,10 @@ def standard_name_pool_predicates(
             )
             & ~_state_is("docs_score_state", "missing")
             & _state_is("docs_attempts_under_cap", True)
-            & _state_is("has_winning_docs_review", True)
+            & (
+                _state_is("has_winning_docs_review", True)
+                | _state_is("has_open_docs_hold", True)
+            )
         )
     )
     return tuple(

@@ -4380,14 +4380,11 @@ def _apply_docs(
     # Docs-edit claim precondition: the write below is the protection, not
     # this test — it moves docs_stage to 'refining' under a fresh
     # claim_token, the compare-and-set that excludes every docs-pool writer.
-    # So this gate only has to refuse the docs stages a pool worker may be
-    # holding: 'drafted' (a generate_docs claim), 'refining' (a review_docs
-    # claim) and 'reviewed' (a review mid-flight). It admits the rest —
-    # 'pending' (the un-started state, an identity carrying no documentation
-    # yet, which is exactly what a docs edit seeds) and the settled
-    # 'accepted'/'exhausted'.
+    # Drafted and refining documents belong to a worker. Reviewed documents
+    # may be repaired by an operator; the write also compares ownership so a
+    # concurrently claimed revision cannot be overwritten.
     docs_stage = target_row.get("docs_stage")
-    if docs_stage not in ("pending", "accepted", "exhausted"):
+    if docs_stage not in ("pending", "reviewed", "accepted", "exhausted"):
         return _blocked(
             target,
             "docs",
@@ -4395,7 +4392,7 @@ def _apply_docs(
             scope,
             f"target docs_stage={docs_stage!r} — docs edits require the docs "
             "axis to be un-started or settled (docs_stage in "
-            "pending/accepted/exhausted)",
+            "pending/reviewed/accepted/exhausted)",
         )
 
     # Catalog-edit protection: `documentation` is a catalog-authoritative
@@ -4445,6 +4442,8 @@ def _apply_docs(
         // EDIT_CLAIM_FOR_DOCS_REFINE
         MATCH (sn:StandardName {id: $id})
         WHERE sn.name_stage = 'accepted'
+          AND sn.claim_token IS NULL AND sn.claimed_at IS NULL
+          AND sn.docs_stage IN ['pending', 'reviewed', 'accepted', 'exhausted']
         SET sn.docs_stage = 'refining', sn.claim_token = $token,
             sn.claimed_at = datetime(),
             sn.updated_at = datetime()
@@ -4657,21 +4656,27 @@ def _apply_hint(
 # ---------------------------------------------------------------------------
 
 
-def _inline_review_ids(plan: EditPlan) -> list[str]:
+def _inline_review_ids(plan: EditPlan, gc: GraphClient) -> list[str]:
     """The StandardName ids an inline review over *plan* should report on.
 
-    A rename lands its own successor plus every cascade descendant it staged;
-    docs / hint edits settle the target in place.
+    Include actual scoped descendants, including any successors made during
+    refinement. Deferred cascade proposals that never applied own no work.
     """
-    if plan.mode == "rename" and plan.successor:
-        ids = [plan.successor]
-        ids += [c["to"] for c in plan.cascade_deferred if c.get("to")]
-        return ids
-    return [plan.target]
+    root = plan.successor if plan.mode == "rename" and plan.successor else plan.target
+    rows = gc.query(
+        "// EDIT_INLINE_SCOPE_IDS\nMATCH (sn:StandardName {run_id:$run_id}) RETURN sn.id AS id",
+        run_id=plan.run_id,
+    )
+    ids = {row["id"] for row in rows}
+    if root not in ids:
+        raise ValueError(
+            f"Inline review refused: {root!r} no longer belongs to its edit scope"
+        )
+    return [root, *sorted(ids - {root})]
 
 
 def _collect_inline_outcomes(
-    gc: GraphClient, ids: list[str], *, axis: str
+    gc: GraphClient, ids: list[str], *, axis: str, terminal_axes: tuple[str, ...] = ()
 ) -> list[InlineReviewResult]:
     """Read the post-review state of *ids* and classify each as accepted or not.
 
@@ -4689,6 +4694,9 @@ def _collect_inline_outcomes(
                sn.name_stage AS name_stage,
                sn.docs_stage AS docs_stage,
                sn.edit_status AS edit_status,
+               sn.claim_token AS claim_token, sn.claimed_at AS claimed_at,
+               sn.reviewer_comments_name AS reviewer_comments_name,
+               sn.reviewer_comments_docs AS reviewer_comments_docs,
                sn.reviewer_score_name AS reviewer_score_name,
                sn.reviewer_score_docs AS reviewer_score_docs
         """,
@@ -4698,6 +4706,32 @@ def _collect_inline_outcomes(
     results: list[InlineReviewResult] = []
     for _id in ids:
         r = by_id.get(_id, {})
+        if terminal_axes:
+            if r.get("claim_token") is not None or r.get("claimed_at") is not None:
+                raise ValueError(
+                    f"Inline review refused: {_id!r} retains an active claim"
+                )
+            for terminal_axis in terminal_axes:
+                terminal = (
+                    {"accepted", "exhausted"}
+                    if terminal_axis == "docs"
+                    else {
+                        "accepted",
+                        "exhausted",
+                        "superseded",
+                        "archived",
+                        "approved",
+                        "contested",
+                    }
+                )
+                stage = r.get(f"{terminal_axis}_stage")
+                if stage not in terminal or (
+                    stage == "exhausted"
+                    and not r.get(f"reviewer_comments_{terminal_axis}")
+                ):
+                    raise ValueError(
+                        f"Inline review refused: {_id!r} has unsettled {terminal_axis} stage {stage!r} or no exhaustion reason"
+                    )
         name_stage = r.get("name_stage")
         docs_stage = r.get("docs_stage")
         accepted = (
@@ -4751,12 +4785,30 @@ def _run_scoped_pipeline(
     requires is already satisfied here by ``scope_run_id``.
     """
     import asyncio
+    import math
 
+    from iter_codex.standard_names.defaults import (
+        DEFAULT_MIN_SCORE,
+        DEFAULT_REFINE_ROTATIONS,
+    )
     from iter_codex.standard_names.loop import run_sn_pools
+    from iter_codex.standard_names.pool_limits import scoped_pending_counts
+
+    if pending_fn is None:
+
+        def pending_fn():
+            return scoped_pending_counts(
+                run_id,
+                rotation_cap=rotation_cap or DEFAULT_REFINE_ROTATIONS,
+                min_score=min_score if min_score is not None else DEFAULT_MIN_SCORE,
+            )
 
     async def _main() -> Any:
         return await run_sn_pools(
-            cost_limit=cost_limit,
+            cost_limit=cost_limit
+            if math.isfinite(cost_limit) and cost_limit > 0
+            else 1.0,
+            time_limit_s=600,
             min_score=min_score,
             rotation_cap=rotation_cap,
             scope_run_id=run_id,
@@ -4802,23 +4854,46 @@ def run_inline_review(
     # edit reset its sources and must regenerate, so keep the generate pool.
     skip_generate = plan.entry in ("review_name", "review_docs")
 
-    summary = _run_scoped_pipeline(
-        run_id=plan.run_id,
-        skip_generate=skip_generate,
-        cost_limit=cost_limit,
-        min_score=min_score,
-        rotation_cap=rotation_cap,
-        pending_fn=pending_fn,
-    )
-
-    owns_gc = gc is None
-    if gc is None:
-        gc = GraphClient()
+    summary = None
+    stop_reason = "pipeline failed"
     try:
-        results = _collect_inline_outcomes(gc, _inline_review_ids(plan), axis=plan.axis)
+        summary = _run_scoped_pipeline(
+            run_id=plan.run_id,
+            skip_generate=skip_generate,
+            cost_limit=cost_limit,
+            min_score=min_score,
+            rotation_cap=rotation_cap,
+            pending_fn=pending_fn,
+        )
+        stop_reason = str(getattr(summary, "stop_reason", "completed"))
+    except Exception as exc:
+        stop_reason = "pipeline error: " + str(exc)
+        raise
     finally:
-        if owns_gc:
-            gc.close()
+        owns_gc = gc is None
+        if gc is None:
+            gc = GraphClient()
+        try:
+            from iter_codex.standard_names.graph_store.graph_claim_release import (
+                exhaust_inline_docs,
+                exhaust_inline_names,
+            )
+
+            ids = _inline_review_ids(plan, gc)
+            reason = "Inline review stopped: " + stop_reason
+            terminal_axes = []
+            if plan.axis in ("name", "both"):
+                exhaust_inline_names(gc, run_id=plan.run_id, ids=ids, reason=reason)
+                terminal_axes.append("name")
+            if plan.mode == "rename" or plan.axis in ("docs", "both"):
+                exhaust_inline_docs(gc, run_id=plan.run_id, ids=ids, reason=reason)
+                terminal_axes.append("docs")
+            results = _collect_inline_outcomes(
+                gc, ids, axis=plan.axis, terminal_axes=tuple(terminal_axes)
+            )
+        finally:
+            if owns_gc:
+                gc.close()
 
     return InlineReviewOutcome(
         ran=True,

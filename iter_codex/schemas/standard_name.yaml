@@ -543,10 +543,22 @@ enums:
     description: >-
       How the final scores for a review group were determined.
       Only groups with ``quorum_consensus``, ``authoritative_escalation``,
-      or ``single_review`` are eligible as winning groups for aggregate
+      ``single_review``, ``jev_cascade_accept``, ``jev_cascade_refine``,
+      ``jev_cascade_chat_review``, or ``jev_cascade_chat_below_reject``
+      are eligible as winning groups for aggregate
       slot mirroring. ``max_cycles_reached`` and ``retry_item`` are
       non-winning terminal states.
     permissible_values:
+      cascade_route:
+        description: Diagnostic routing evidence without scalar review authority.
+      jev_cascade_accept:
+        description: The configured deciding reader accepted the document or name.
+      jev_cascade_refine:
+        description: The configured deciding reader found a defect requiring revision.
+      jev_cascade_chat_review:
+        description: The deciding cascade used a chat review to resolve the item.
+      jev_cascade_chat_below_reject:
+        description: The deciding cascade's chat review rejected the item.
       quorum_consensus:
         description: >-
           Cycles 0 and 1 agreed within tolerance on all dimensions.
@@ -3743,6 +3755,12 @@ classes:
       cost_limit:
         description: Cost budget supplied to this run (USD)
         range: float
+      provider_reserved_cost:
+        description: >-
+          Maximum provider exposure reserved before StandardName wire attempts
+          (USD). Reservations survive failures and are never refunded.
+        range: float
+        ifabsent: float(0.0)
       compose_cost:
         description: >-
           LLM cost attributable to the generate and regen phases (USD).

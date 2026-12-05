@@ -1,8 +1,7 @@
 """Tests for the single-transaction claim primitive ``_claim_sn_atomic``.
 
-Verifies atomicity, stage parametrisation, token handling, and
-randomised ordering of the new claim primitive that replaces the
-old 3-query ``_seed_and_expand_sn`` helper.
+Verifies atomicity, stage parametrisation, token handling, randomised seed
+ordering and payload read-back within one transaction.
 
 All tests mock :class:`GraphClient` — no live Neo4j required.
 """
@@ -207,6 +206,7 @@ class TestAtomicClaimFiltersByFromStage:
 class TestAtomicClaimReturnsExpandedPayload:
     """Returned dicts have all expected keys (same as old _seed_and_expand_sn)."""
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_payload_keys_enrich(self):
         """claim_enrich_seed_and_expand returns standard SN payload + enriched_at."""
         from iter_codex.standard_names.graph_store.graph_cost_and_claims import (
@@ -253,6 +253,7 @@ class TestAtomicClaimReturnsExpandedPayload:
         ]:
             assert key in item, f"missing key: {key}"
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_payload_keys_refine_name(self):
         """claim_refine_name_batch returns SN payload + refine-specific fields."""
         from iter_codex.standard_names.graph_store.graph_refinement import (
@@ -425,6 +426,7 @@ class TestAtomicClaimNoPartialState:
         # Transaction should be closed (rollback)
         tx.close.assert_called()
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_retry_decorator_creates_new_token(self):
         """When @retry_on_deadlock retries a caller, a new token is generated
         for the next attempt."""

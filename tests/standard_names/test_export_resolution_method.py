@@ -127,6 +127,10 @@ def test_export_resolves_accepting_docs_review_method_and_keeps_absence_closed(
     ) in graph.population_query
     assert graph.population_params["docs_review_winning_methods"] == [
         "authoritative_escalation",
+        "jev_cascade_accept",
+        "jev_cascade_chat_below_reject",
+        "jev_cascade_chat_review",
+        "jev_cascade_refine",
         "quorum_consensus",
         "single_review",
     ]

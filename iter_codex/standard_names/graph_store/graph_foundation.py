@@ -169,6 +169,7 @@ def docs_review_winner_query_body() -> str:
           AND NOT EXISTS {
               MATCH (sn)-[:HAS_REVIEW]->(non_winner:StandardNameReview)
               WHERE non_winner.review_axis = 'docs'
+                AND non_winner.review_group_id = review.review_group_id
                 AND non_winner.resolution_method
                     IN $docs_review_non_winning_methods
           }

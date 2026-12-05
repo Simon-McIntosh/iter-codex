@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import json as _json
 import logging
+import math
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -508,6 +509,7 @@ def _build_pool_specs(
     skip_review: bool = False,
     skip_generate: bool = False,
     only_pool: str | None = None,
+    provider_limits: Any = None,
 ) -> list[Any]:
     """Construct 7 :class:`PoolSpec` objects wiring claims → batch processors.
 
@@ -711,15 +713,26 @@ def _build_pool_specs(
                 *,
                 beat_stop: asyncio.Event | None = None,
             ) -> int:
+                async def _invoke() -> int:
+                    if provider_limits is None or pool_name == "generate_name":
+                        return await process_fn(
+                            items, mgr, stop_event, on_event=on_event, **kwargs
+                        )
+                    from iter_codex.llm.provider_attempts import provider_account
+
+                    completed = 0
+                    for item in items:
+                        with provider_account(provider_limits.account(item, pool_name)):
+                            completed += await process_fn(
+                                [item], mgr, stop_event, on_event=on_event, **kwargs
+                            )
+                    return completed
+
                 if beat_stop is None:
-                    return await process_fn(
-                        items, mgr, stop_event, on_event=on_event, **kwargs
-                    )
+                    return await _invoke()
                 beat = asyncio.create_task(_heartbeat_loop(sn_ids, token, beat_stop))
                 try:
-                    return await process_fn(
-                        items, mgr, stop_event, on_event=on_event, **kwargs
-                    )
+                    return await _invoke()
                 finally:
                     beat_stop.set()
                     beat.cancel()
@@ -1636,8 +1649,17 @@ async def run_sn_pools(
     drain_heartbeat_task: asyncio.Task[None] | None = None
 
     # Shared BudgetManager — all six pools draw from the same pot.
-    # Treat cost_limit <= 0 as unlimited (local GPU = zero cost).
-    effective_budget = cost_limit if cost_limit > 0 else 1e9
+    from iter_codex.standard_names.provider_limits import (
+        DEFAULT_RUN_SPEND_LIMIT,
+        ProviderLimits,
+    )
+
+    # Free routes still need a finite ceiling if a later phase uses a paid seat.
+    effective_budget = (
+        cost_limit
+        if math.isfinite(cost_limit) and cost_limit > 0
+        else DEFAULT_RUN_SPEND_LIMIT
+    )
     shared_mgr = BudgetManager(effective_budget, run_id=run_id)
     await shared_mgr.start()
 
@@ -2413,6 +2435,7 @@ async def run_sn_pools(
             skip_review=skip_review,
             skip_generate=skip_generate,
             only_pool=only_pool,
+            provider_limits=ProviderLimits(run_id, effective_budget),
         )
 
         # ── Wire pool health into display state ───────────────────

@@ -161,6 +161,7 @@ class TestSeedIsRandom:
         # With random seeds from 1..100, 10 draws should NOT all be the same
         assert len(seen_ids) > 1, f"all seeds identical: {seen_ids}"
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_sn_seed_is_random(self):
         """StandardName-based claims use ORDER BY rand()."""
         from iter_codex.standard_names.graph_store.graph_cost_and_claims import (
@@ -205,6 +206,7 @@ class TestSeedIsRandom:
 class TestBatchIsCoherent:
     """Returned batch items all share the seed's (cluster_id, unit)."""
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_enrich_batch_coherent(self):
         from iter_codex.standard_names.graph_store.graph_cost_and_claims import (
             claim_enrich_seed_and_expand,
@@ -257,6 +259,7 @@ class TestBatchIsCoherent:
 class TestFallbackToPhysicsDomain:
     """When seed has no cluster_id, expand uses (physics_domain, unit)."""
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_fallback_domain(self):
         from iter_codex.standard_names.graph_store.graph_cost_and_claims import (
             claim_review_names_seed_and_expand,
@@ -313,6 +316,7 @@ class TestFallbackToPhysicsDomain:
 class TestReviewExcludesLowScore:
     """review_names claim with min_score=0.5 excludes reviewer_score<0.5."""
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_review_names_eligibility(self):
         from iter_codex.standard_names.graph_store.graph_cost_and_claims import (
             claim_review_names_seed_and_expand,
@@ -369,6 +373,7 @@ class TestReviewExcludesLowScore:
 class TestRefineNameEligibility:
     """Refine-name claim requires name_stage = 'reviewed'."""
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_refine_name_excludes_unreviewed_names(self):
         from iter_codex.standard_names.graph_store.graph_refinement import (
             claim_refine_name_batch,
@@ -433,6 +438,7 @@ class TestRefineNameEligibility:
 class TestReviewAndRefineDisjoint:
     """Review and refine-name claim predicates are mutually exclusive."""
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_review_and_refine_disjoint(self):
         """review_names requires reviewed_name_at IS NULL;
         refine_name requires name_stage = 'reviewed'.
@@ -689,6 +695,7 @@ class TestClaimTokenTwoStep:
         assert "WITH sns ORDER BY rand() LIMIT $expand_limit" in query
         assert "WITH sns ORDER BY sns.id" in query
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_enrich_two_step(self):
         from iter_codex.standard_names.graph_store.graph_cost_and_claims import (
             claim_enrich_seed_and_expand,
@@ -716,6 +723,7 @@ class TestClaimTokenTwoStep:
             batch_size=5,
         )
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_review_names_two_step(self):
         from iter_codex.standard_names.graph_store.graph_cost_and_claims import (
             claim_review_names_seed_and_expand,
@@ -744,6 +752,7 @@ class TestClaimTokenTwoStep:
             batch_size=5,
         )
 
+    @pytest.mark.usefixtures("mock_admission_ledger")
     def test_refine_name_two_step(self):
         from iter_codex.standard_names.graph_store.graph_refinement import (
             claim_refine_name_batch,

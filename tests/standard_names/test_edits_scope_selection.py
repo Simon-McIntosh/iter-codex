@@ -187,6 +187,7 @@ class _RecordingGraph:
         return _RecordingSession(self.transaction)
 
 
+@pytest.mark.usefixtures("mock_admission_ledger")
 @pytest.mark.parametrize("edits_only", [True, False])
 def test_review_claim_seed_carries_exactly_the_edits_predicate(
     edits_only: bool,
