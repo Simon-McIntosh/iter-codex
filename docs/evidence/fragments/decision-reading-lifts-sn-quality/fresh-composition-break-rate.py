@@ -88,30 +88,36 @@ def draw(record: dict) -> None:
                 color="#1d1d1d",
             )
 
-    axis.axhline(_pct(BOUND), color=REFERENCE, lw=1.2, ls=":", zorder=2)
-    axis.axhline(_pct(REFERENCE_RATE), color="#6a6a6a", lw=1.2, ls="--", zorder=2)
-    axis.text(
-        len(xs) - 0.55,
-        _pct(REFERENCE_RATE) + 1.0,
-        "candidate selection",
+    axis.axhline(
+        _pct(REFERENCE_RATE),
         color="#6a6a6a",
-        fontsize=13,
-        ha="right",
+        lw=1.2,
+        ls="--",
+        zorder=2,
+        label="candidate selection",
     )
-    axis.text(
-        len(xs) - 0.55,
-        _pct(BOUND) + 1.0,
-        "gate upper bound",
-        color="#6a6a6a",
-        fontsize=13,
-        ha="right",
+    axis.axhline(
+        _pct(BOUND),
+        color=REFERENCE,
+        lw=1.2,
+        ls=":",
+        zorder=2,
+        label="gate upper bound",
     )
     axis.set_xticks(xs, ["chat reader", "decision model", "adjudicated"], fontsize=14)
     axis.set_ylabel("names that break a rule [%]", fontsize=16)
-    axis.set_ylim(0, 100)
-    axis.set_yticks([0, 20, 40, 60, 80, 100])
+    axis.set_ylim(0, 70)
+    axis.set_yticks([0, 20, 40, 60])
     axis.spines[["top", "right"]].set_visible(False)
-    axis.legend(frameon=False, fontsize=13, loc="upper right")
+    axis.legend(
+        frameon=False,
+        fontsize=13,
+        ncol=4,
+        loc="lower left",
+        bbox_to_anchor=(0.0, 1.01, 1.0, 0.1),
+        mode="expand",
+        borderaxespad=0.0,
+    )
 
     figure.tight_layout()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
