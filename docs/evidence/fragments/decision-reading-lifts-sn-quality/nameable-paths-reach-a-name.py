@@ -491,6 +491,16 @@ async def compose_batches(batches, receipts, label):
             ],
         }
 
+    def error_kind(exc: Exception) -> str:
+        """A name the grammar rejects is an answer, not a stage fault."""
+        text = f"{type(exc).__name__}: {exc}"
+        if type(exc).__name__ == "ValidationError" or any(
+            marker in text
+            for marker in ("ISN rejected", "not canonical", "NonCanonicalParseError")
+        ):
+            return "candidate_rejected"
+        return "call_failed"
+
     async def one(batch):
         started = time.monotonic()
         row = {"label": label, "batch": batch["index"], "model": model}
@@ -517,7 +527,11 @@ async def compose_batches(batches, receipts, label):
                             piece = await call(single)
                         except Exception as sub:
                             merged["item_errors"].append(
-                                f"{item.get('path')}: {type(sub).__name__}: {str(sub)[:160]}"
+                                {
+                                    "path": str(item.get("path")),
+                                    "kind": error_kind(sub),
+                                    "error": f"{type(sub).__name__}: {str(sub)[:160]}",
+                                }
                             )
                             continue
                         merged["recomposed_items"] += 1
@@ -527,6 +541,7 @@ async def compose_batches(batches, receipts, label):
                     row.update(merged)
                 else:
                     row["ok"] = False
+                    row["error_kind"] = error_kind(exc)
                     row["error"] = type(exc).__name__ + ": " + str(exc)[:300]
         row["elapsed_s"] = round(time.monotonic() - started, 1)
         log_event(receipts, row)
@@ -545,7 +560,7 @@ async def compose_batches(batches, receipts, label):
 
 def dispositions(batch_record, compose_rows):
     """Classify every path from its batch item and the composer receipt."""
-    by_batch = {row["batch"]: row for row in compose_rows if row.get("ok")}
+    by_batch = {row["batch"]: row for row in compose_rows}
     out = {}
     for path, entry in batch_record["paths"].items():
         if entry["disposition"] != "qualified":
@@ -562,6 +577,37 @@ def dispositions(batch_record, compose_rows):
                 "disposition": "refused",
                 "reason": "compose_failed",
                 "detail": "no receipt",
+            }
+            continue
+        if not row.get("ok"):
+            kind = row.get("error_kind") or "call_failed"
+            out[path] = {
+                "disposition": "refused",
+                "reason": (
+                    "candidate_rejected"
+                    if kind == "candidate_rejected"
+                    else "compose_failed"
+                ),
+                "detail": row.get("error", ""),
+            }
+            continue
+        item_error = next(
+            (
+                e
+                for e in row.get("item_errors") or []
+                if isinstance(e, dict) and e.get("path") == path
+            ),
+            None,
+        )
+        if item_error:
+            out[path] = {
+                "disposition": "refused",
+                "reason": (
+                    "candidate_rejected"
+                    if item_error.get("kind") == "candidate_rejected"
+                    else "compose_failed"
+                ),
+                "detail": item_error.get("error", ""),
             }
             continue
         named = next((c for c in row["candidates"] if c["source_id"] == path), None)
