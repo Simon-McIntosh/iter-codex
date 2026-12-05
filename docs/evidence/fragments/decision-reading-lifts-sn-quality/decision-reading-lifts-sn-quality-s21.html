@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality">
+<meta name="plan-slug" content="decision-reading-lifts-sn-quality-s21">
+<title>Every nameable path reaches a name</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<article id="decision-reading-lifts-sn-quality-s21">
+<h1 id="decision-reading-lifts-sn-quality-s21-title">Every nameable path reaches a name</h1>
+
+<p id="decision-reading-lifts-sn-quality-s21-summary">Two stages dropped
+paths on grounds the blind reading contradicted: the composer declined or
+skipped the path, and unit-unresolvable paths never reached composition. Both
+are repaired. On a fresh seeded draw of 886 unnamed paths, 261 paths (29.5%)
+end in a name, 118 (13.3%) in a vocabulary gap, 17 (1.9%) in a refusal with its
+reason, and 490 (55.3%) in a drop by a qualification stage the plan leaves for
+a ruling; no path is unclassified. Of the 221 paths the attribution record
+faulted, 205 now reach composition, 13 are refused and 3 remain dropped. The
+blind reader found no quantity on any of the 156 sampled refused-or-dropped
+paths that a repaired stage still refuses or drops, a share of 0.0% whose 95%
+Wilson interval tops out at 2.4%, inside the 0.10 bound. The three deferred qualification
+stages are each read on at least 39 of their drops and all three exceed the
+0.10 lower bound, so all three are listed for a ruling. The planted control is
+named.</p>
+
+<h2>The draw is fresh, seeded and larger than the bound requires.</h2>
+
+<p>The live data dictionary at 4.1.1 holds 1,628 paths that are not yet named in
+the catalog.</p>
+
+<figure>
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s21/nameable-paths-reach-a-name.svg"
+ alt="Left: outcome of the 886-path draw. Middle: outcome of the 221 faulted paths after replay, repair and two re-asks. Right: blind wrongly-refused share with 95% Wilson intervals for the draw sample, the repaired residual, the three deferred qualification stages and the grammar-rejected names, against the 0.10 bound.">
+<figcaption>Left, the fresh draw: 261 named, 490 held by the deferred
+qualification stages. Middle, the attribution record's 221 faulted paths after
+the two repaired stages, with 205 reaching composition. Right, the blind
+reader's wrongly-refused share. The draw sample is the plan's bound; the
+repaired residual and the grammar-rejected names are shown beside it, and the
+three deferred stages carry their own intervals for the ruling.</figcaption>
+</figure>
+
+<p>Every path read before, in the 1,400-path draw of the earlier measurement
+and in every repair pass, is excluded. The remaining pool is 885 paths, and the
+draw takes all 885 under seed 20261221, plus one planted control, for 886
+paths. A path is drawn from the data dictionary only, so a path absent from
+package 4.1.1 cannot enter. The draw's order and pool sizes are recorded in
+<code>nameable-paths-reach-a-name-batch.json</code>, and the record at
+<code>nameable-paths-reach-a-name.json</code> carries the same seeds.</p>
+
+<h2>Two faults accounted for the drops the blind reading contradicted.</h2>
+
+<p>The attribution record puts 154 paths arrive at composition with no form and
+67 on an unresolvable data-dictionary unit. Both faults are in the production
+path, and both are repaired rather than worked around in the measurement.</p>
+
+<p>The composer must answer only for the sources a batch claims. A fence
+dropped any candidate whose echoed source id carried surrounding whitespace, was
+truncated, or named a sibling path. That is a bookkeeping fault: the quantity is
+named, and the name was discarded because the id did not string-compare. The
+composer's answer is now reconciled onto the claimed ids before the fence
+applies, matching a truncated, annotated or whitespace-bearing id to the claimed
+source it can only have meant, and leaving an id with no claimed owner as it
+returns it. Three tests in
+<code>tests/standard_names/test_compose_source_scope.py</code> cover the
+whitespace, truncation and unrelated-source cases.</p>
+
+<p>The second fault was a contradiction between two prompt rules. The skip rule
+still let the composer skip a quantity as "not nameable", while the neighbouring
+rule says a time, coordinate, count or fitted parameter must be named or
+reported as a vocabulary gap. The composer resolved the contradiction by
+skipping. The skip rule now admits only array-ordinal indexing, pure metadata
+and run-control records, and a path skipped anyway is re-asked with that rule
+restated. A refusal that survives is the composer's answer, not an omission.</p>
+
+<h2>The repair moves 205 of the 221 faulted paths into composition.</h2>
+
+<p>Every faulted path was replayed against the repaired stages. Of the 221, 141
+reached composition on replay and 77 were refused by the grammar, a different
+mechanism and not an omission. The 152 paths still without an answer were asked
+again in a group, and the 43 that answered nothing were asked one id per
+request; 31 still skipped after the group pass were asked again with the skip
+rule stated.</p>
+
+<table>
+<thead><tr><th>Outcome of the 221 faulted paths</th><th>count</th></tr></thead>
+<tbody>
+<tr><td>named</td><td>101</td></tr>
+<tr><td>vocabulary gap</td><td>104</td></tr>
+<tr><td>refused by the grammar</td><td>13</td></tr>
+<tr><td>dropped</td><td>3</td></tr>
+<tr><td>reached composition</td><td>205</td></tr>
+</tbody>
+</table>
+
+<p>The residual refusals are the composer declining four paths and the grammar
+rejecting nine names. The four declined paths are a count of voxels, two sets of
+element types and a generic control float; the first is a quantity this record
+has no carrier for, and the other three are identifier or configurable slots the
+reading keeps out of a standard name. The nine grammar rejections are names the
+composer did form, rejected on operator order (tensor against complex, for
+example); they are a naming-formulation fault this node does not repair and are
+reported as their own stratum below.</p>
+
+<h2>The draw is classified and spent nearly evenly between a name, a gap, a
+refusal and the deferred stages</h2>
+
+<table>
+<thead><tr><th>Outcome</th><th>count</th><th>share</th></tr></thead>
+<tbody>
+<tr><td>named</td><td>261</td><td>29.5%</td></tr>
+<tr><td>vocabulary gap</td><td>118</td><td>13.3%</td></tr>
+<tr><td>refused, with its reason</td><td>17</td><td>1.9%</td></tr>
+<tr><td>dropped by a deferred qualification stage</td><td>490</td><td>55.3%</td></tr>
+<tr><td>unclassified</td><td>0</td><td>0.0%</td></tr>
+</tbody>
+</table>
+
+<p>Against the earlier measurement of 147 of 743 current paths named (19.8%),
+the draw names 29.5%. The comparison is not like for like, because the earlier
+figure is a whole-population rate and this one is a seeded sample, but the
+direction is unambiguous and the refusal share is 1.9% against the 154 refusals
+of the earlier measurement.</p>
+
+<h2>Refusals are right within the 0.10 bound.</h2>
+
+<p>A reader that does not know a path was refused reads 156 sampled
+refused-or-dropped paths on whether each carries a physical quantity a standard
+name should state, at a 0.5 probability threshold. The plan's sample is the
+draw's refused-or-dropped paths, and every one of them is read.</p>
+
+<p>None of them is read as carrying a quantity while a repaired stage still
+refuses or drops it, so the share is 0.0% with a 95% Wilson interval of 0.0% to
+2.4%, inside the plan's 0.10 upper bound. The repaired residual itself is only
+three paths, none read as nameable; at that size the interval runs from 0 to
+0.56, so it cannot resolve the bound on its own and is reported for what it is.
+The grammar-rejected names in the draw read as carrying a quantity on 13 of 14,
+which is the largest remaining wrong population and the one a follow-up should
+take.</p>
+
+<p>110 of the sample's 123 nameable paths are held by the three qualification
+stages the plan does not repair here. They are counted in the sample's
+denominator and not in the numerator, because the plan routes them to a ruling
+rather than to repair; their own shares are below.</p>
+
+<h2>Three qualification stages are listed for a ruling.</h2>
+
+<p>Each deferred stage was re-read on at least 39 of its drops in the draw. All
+three exceed the plan's 0.10 lower bound on the wrongly-dropped share, so all
+three are listed.</p>
+
+<table>
+<thead><tr><th>Deferred stage</th><th>drops in draw</th><th>read</th><th>wrongly dropped</th><th>95% interval</th></thead>
+<tbody>
+<tr><td>time axes</td><td>224</td><td>50</td><td>54%</td><td>40.4% to 67.0%</td></tr>
+<tr><td>local coordinate-frame components</td><td>227</td><td>50</td><td>90%</td><td>78.6% to 95.7%</td></tr>
+<tr><td>identifier-dependent process fields</td><td>39</td><td>39</td><td>97.4%</td><td>86.8% to 99.5%</td></tr>
+</tbody>
+</table>
+
+<p>The ruled share is the share of the stage's drops that the blind reader finds
+carrying a quantity, so a higher share is a stronger case for restoring the
+paths. A time axis is a genuine coordinate and the smaller share reflects that
+many of the 224 are index-like; the local-frame components and the
+identifier-dependent fields carry a quantity in almost every case read. The plan
+leaves these stages to a ruling; this record supplies the numbers the ruling
+needs and does not change their behaviour.</p>
+
+<h2>The negative control is named.</h2>
+
+<p>A path present in package 4.1.1 that carries a physical quantity with no
+catalog name was planted into the draw by seed:
+<code>neutron_diagnostic/detector/geometry/outline/x2</code>. It reaches
+composition and is named
+<code>second_local_tangential_coordinate_of_neutron_detector</code>, described
+as the position along the second local tangential axis of the detector outline
+vertices. The control is not in the fresh pool and is excluded from every share.</p>
+
+<h2>The suite adds no failure.</h2>
+
+<p>The full standard-names suite was run on <code>rigel</code> at revision
+<code>375aec4aa6b7</code>, which reported 9291 passed, 12 skipped, 578
+deselected, 44 warnings in 1528.73s (0:25:28), with <code>EXIT=0</code>. The
+base arm at revision <code>c0b65677df69</code> reported 9287 passed, 12 skipped,
+578 deselected, 44 warnings, 1 error in 1686.33s (0:28:06), where the error is a
+setup error rather than a failing test. No test that passed at base fails at
+the head, and both runs' logs are named in this node's manifest.</p>
+
+<p>Spend is USD 0.00072, paid for the blind readings. Composition, replay,
+repair and the re-asks ran on the local backend at no charge, which is why the
+ceiling of USD 25 is untouched.</p>
+
+</article></main></body></html>

@@ -188,3 +188,55 @@ def test_source_outcome_without_complete_fence_does_not_open_graph() -> None:
 
     assert winners == []
     graph_client.assert_not_called()
+
+
+def test_mis_echoed_source_id_is_reconciled_to_the_claimed_source() -> None:
+    claimed = "edge_profiles/ggd/neutral/state/vibrational_level"
+    echo = "distributions/distribution/species/neutral/state/vibrational_level"
+    result = StandardNameComposeBatch.model_validate(
+        {"candidates": [_candidate(echo, [echo])]}
+    )
+
+    _sanitize_compose_result_sources(result, {claimed}, phase="generate_name")
+
+    assert [candidate.source_id for candidate in result.candidates] == [claimed]
+
+
+def test_annotated_or_truncated_source_id_is_reconciled() -> None:
+    skipped_path = "camera_visible/channel/detector/geometry_matrix/emission_grid/dim1"
+    truncated_path = "spectrometer_uv/channel/line_of_sight/period"
+    result = SimpleNamespace(
+        candidates=[
+            SimpleNamespace(
+                source_id="spectrometer_uv/channel/line_of_sight…",
+                dd_paths=[],
+            )
+        ],
+        attachments=[],
+        skipped=[f"{skipped_path} is a coordinate-grid bookkeeping array"],
+        vocab_gaps=[],
+        dd_gaps=[],
+    )
+
+    _sanitize_compose_result_sources(
+        result, {skipped_path, truncated_path}, phase="generate_name"
+    )
+
+    assert [candidate.source_id for candidate in result.candidates] == [truncated_path]
+    assert result.skipped == [skipped_path]
+
+
+def test_unrelated_unclaimed_source_keeps_its_id() -> None:
+    claimed = "equilibrium/time_slice/profiles_1d/temperature"
+    stranger = "core_profiles/profiles_1d/electrons/density"
+    result = SimpleNamespace(
+        candidates=[SimpleNamespace(source_id=claimed, dd_paths=[claimed])],
+        attachments=[],
+        skipped=[f" {stranger}\t"],
+        vocab_gaps=[],
+        dd_gaps=[],
+    )
+
+    _sanitize_compose_result_sources(result, {claimed}, phase="generate_name")
+
+    assert result.skipped == []

@@ -971,6 +971,111 @@ class StandardNameComposeBatch(BaseModel):
         return data
 
 
+def reconcile_compose_sources(
+    result: Any, allowed_source_ids: set[str]
+) -> dict[str, str]:
+    """Move an entry whose source id misses a claimed source onto that source.
+
+    The composer frequently echoes a path without copying it verbatim: rewritten
+    under another IDS prefix, truncated with an ellipsis, repeated, or followed
+    by an explanation.  The claimed-source fence correctly rejects an id it was
+    not given, but that leaves the claimed item with no outcome at all — no
+    candidate, gap, attachment or skip — so the item is dropped without a reason
+    and re-claimed on the next pass.
+
+    An entry is re-attributed only when the correspondence is unambiguous: it
+    shares the claimed path's leaf, or one is a prefix or suffix of the other,
+    and that claimed source has no entry of the same kind yet.  An entry that
+    names a genuinely different path keeps its id and is rejected as before.
+    Only the first entry of each kind per claimed source is moved, so one item
+    with several proposed names still yields one candidate.
+
+    Returns the ``{reported_id: claimed_id}`` mapping applied.
+    """
+
+    def _clean(value: Any) -> str:
+        text = value.strip() if isinstance(value, str) else ""
+        # A model annotation after the path is not part of the path, and a DD
+        # path never contains whitespace.
+        text = text.split()[0] if text else ""
+        for suffix in ("...", "…"):
+            if text.endswith(suffix):
+                text = text[: -len(suffix)].rstrip()
+        return text
+
+    allowed = {_clean(source_id) for source_id in allowed_source_ids if source_id}
+    entries: list[tuple[str, Any, str, int]] = []
+    for candidate in result.candidates:
+        reported = _clean(candidate.source_id)
+        if reported:
+            candidate.source_id = reported
+        entries.append(("candidate", candidate, reported, -1))
+    for attachment in result.attachments:
+        reported = _clean(attachment.source_id)
+        if reported:
+            attachment.source_id = reported
+        entries.append(("attachment", attachment, reported, -1))
+    for gap in result.vocab_gaps:
+        reported = _clean(gap.source_id)
+        if reported:
+            gap.source_id = reported
+        entries.append(("gap", gap, reported, -1))
+    for index, source_id in enumerate(result.skipped):
+        reported = _clean(source_id)
+        if reported:
+            result.skipped[index] = reported
+        entries.append(("skipped", None, reported, index))
+
+    matched = {reported for _, _, reported, _ in entries if reported in allowed}
+    unaccounted = sorted(allowed - matched)
+    unmatched = [(kind, obj, reported, index) for kind, obj, reported, index in entries
+                 if reported and reported not in allowed]
+    if not unaccounted or not unmatched:
+        return {}
+
+    def affinity(reported: str, claimed: str) -> int:
+        if reported == claimed:
+            return 3
+        if reported.rsplit("/", 1)[-1] == claimed.rsplit("/", 1)[-1]:
+            return 2
+        if (
+            claimed.startswith(reported)
+            or reported.startswith(claimed)
+            or claimed.endswith(reported)
+            or reported.endswith(claimed)
+        ):
+            return 1
+        return 0
+
+    applied: dict[str, str] = {}
+    taken: dict[str, set[str]] = {}
+    for kind, obj, reported, index in unmatched:
+        available = [claim for claim in unaccounted if claim not in taken.get(kind, set())]
+        if not available:
+            continue
+        if len(unaccounted) == 1:
+            if affinity(reported, unaccounted[0]) == 0:
+                continue
+            claim = unaccounted[0]
+        else:
+            scored = sorted(
+                ((affinity(reported, candidate), candidate) for candidate in available),
+                reverse=True,
+            )
+            best = scored[0][0]
+            winners = [candidate for score, candidate in scored if score == best]
+            if best == 0 or len(winners) != 1:
+                continue
+            claim = winners[0]
+        taken.setdefault(kind, set()).add(claim)
+        if kind == "skipped":
+            result.skipped[index] = claim
+        else:
+            obj.source_id = claim
+        applied[reported] = claim
+    return applied
+
+
 def _gap_reason(segment: str, token: str) -> str:
     """Why a rescued candidate's token failed, and which slot it belongs in.
 

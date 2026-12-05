@@ -220,15 +220,38 @@ These constrain *what you emit at all* (skip vs vocab_gap vs compose) and a few 
 
 ### When NOT to name — route to `skipped`
 
-Some DD paths carry **coordinate or infrastructure bookkeeping**, not a physics observable. A bare name for one of these fails the semantic-similarity gate then burns every refine rotation before exhausting. Recognise these at compose time and add the `source_id` to the `skipped` list (with a `reason`) — NEVER emit a candidate. Skip when the path is:
+Reserve `skipped` for a path that carries **no physical or geometric quantity at
+all**. A path whose description states a measurable quantity must end in a
+candidate, an attachment, or a `vocab_gap` — never in `skipped`. Add the
+`source_id` to the `skipped` list (with a `reason`) only when the path is:
 
-- **A time coordinate or timestamp** — `time`, `time_stamp`, `time_begin`, `time_end`, `time_width`, real-time-network timestamps, simulation start/stop times. Time is the independent coordinate of a signal, not a named quantity. (e.g. `real_time_data/topic/time_stamp`, `summary/simulation/time_begin`.)
-- **Signal-chain timing infrastructure** — `latency`, `delay`, acquisition `period`, sampling `interval`, hardware `dead_time` (the data pipeline, not the plasma; e.g. `bremsstrahlung_visible/latency`).
-- **Counters, indices, array bookkeeping** — `*_index`, `count`, `*_count`, channel/element/segment ordinals, connectivity arrays.
-- **Pure metadata** — version strings, identifiers, comment/name strings, status/validity flags, scenario labels.
-- **Array indices, structural containers, coordinate grids** (`rho_tor_norm`, `psi`, etc.).
+- **An array index or ordinal used only to index a Fourier or grid array** —
+  `*/index`, `*/element_index`, a bare `n_*` leaf that exists solely to size an
+  array, connectivity arrays.
+- **Pure metadata** — version strings, identifiers, comment/name strings,
+  status/validity flags, enumeration members.
+- **A simulation run-control record of when the run or record was made**, where
+  the description states nothing about the plasma or the measurement.
 
-Tie-breaker: if a path's unit is `s` and its description names a timestamp/latency/acquisition timing → `skipped`. A genuine physics time *interval* (confinement time, decay time constant) IS nameable — the rare exception, using a registered `time`-class base only when the physics, not the plumbing, is the subject.
+Everything else is a quantity, including:
+
+- **Time coordinates, timestamps, durations, latencies and delays.** An
+  independent time base, a measurement timestamp, an acquisition period, a
+  diagnostic latency or a hardware dead time states a time point or a duration.
+  Attach `time` or `duration` where the description says so, or compose a
+  quantity-specific name; emit a `vocab_gap` when the base is missing.
+- **Spatial coordinate values and components** — `r`, `z`, `phi`,
+  `coordinate1`/`coordinate2`/`coordinate3`, grid cell coordinates, a volume or
+  area element, a geometry `measure`. These are geometric quantities.
+- **Counts, levels and quantum numbers of a physical state** — a number of
+  species, channels or modules, a vibrational or harmonic level, a mode number
+  that labels a physical state rather than an array position.
+- **Fitted or derived numerical parameters** — profile-fit coefficients, rms
+  noise levels, lookup tables of physical rate data.
+
+Tie-breaker: "would a domain expert reading the description call this a
+property of the plasma, the machine or the measurement?" If yes, it is a
+quantity. When in doubt, emit a `vocab_gap`; `skipped` erases the quantity.
 
 ### Inverse-problem role wrappers — SKIP
 

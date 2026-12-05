@@ -208,10 +208,11 @@ class TestNonNameableAndMissingBaseGuidance:
         assert "phase shift" in self.system or "phase_shift" in self.system
         assert "vocab_gap" in self.system
 
-    def test_user_prompt_has_non_nameable_skip_table(self) -> None:
+    def test_user_prompt_has_non_nameable_section(self) -> None:
         assert "Non-Nameable Paths" in self.user
         assert "real_time_data/topic/time_stamp" in self.user
-        assert "bremsstrahlung_visible/latency" in self.user
+        assert "A time coordinate IS a physical quantity" in self.user
+        assert "emit a `vocab_gap`" in self.user
 
     def test_user_prompt_guides_missing_base_vocab_gap(self) -> None:
         # The user prompt's Vocabulary Gaps section must distinguish a genuine

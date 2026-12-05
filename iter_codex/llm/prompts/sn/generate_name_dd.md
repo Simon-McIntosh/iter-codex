@@ -280,25 +280,35 @@ intrinsic owning object where it changes the quantity. Do NOT emit
 `x1_coordinate` / `x2_coordinate`, call X2 `vertical`, or infer a principal
 curvature direction from an opaque local-axis label.
 
-## Non-Nameable Paths — route to `skipped` (do NOT compose)
+## Non-Nameable Paths — the only cases for `skipped`
 
-Some DD paths are **coordinate or infrastructure bookkeeping**, not physics
-observables. Composing a bare name for one of these fails the semantic gate and
-then burns every refine rotation to exhaustion. Add the `source_id` to the
-`skipped` list instead of emitting a candidate.
+Reserve `skipped` for a path that carries **no physical or geometric quantity
+at all**. A path whose description states a measurable quantity must end in a
+candidate, an attachment, or a `vocab_gap` — never in `skipped`.
 
-| ❌ Do NOT compose | DD path example | Why it is non-nameable |
-|-------------------|-----------------|------------------------|
-| `time` | `real_time_data/topic/time_stamp` | Time is the independent coordinate of a signal, not a named quantity |
-| `initial_time_of_simulation` | `summary/simulation/time_begin` | Simulation start/stop timestamps are run metadata |
-| `delay` | `bremsstrahlung_visible/latency` | Signal-chain latency is data-pipeline infrastructure, not plasma physics |
-| `acquisition_period`, `dead_time` | diagnostic timing fields | Acquisition timing describes the instrument chain |
-| `channel_index`, `element_count` | `*/index`, `*/count` | Counters and ordinals are array bookkeeping |
-| version / comment / status strings | metadata leaves | Pure metadata, not a measurable quantity |
+| ❌ Do NOT compose (`skipped`) | DD path example | Why it is non-nameable |
+|-------------------------------|-----------------|------------------------|
+| array index / ordinal / counter | `*/index`, `*/count`, an `n_*` leaf used only to index a Fourier array | Array bookkeeping — not a quantity |
+| pure metadata strings | version, comment, status, `*/types` enumerations | Not measurable |
+| simulation run-control timestamps | `summary/simulation/time_begin`, `real_time_data/topic/time_stamp` | When the run or record was made, not a property of the plasma or the measurement |
 
-**Rule of thumb:** unit `s` + a description naming a timestamp / latency /
-acquisition interval → `skipped`. A genuine physics time constant (confinement
-time, decay time) is the rare nameable exception.
+**A time coordinate IS a physical quantity.** An independent time base — unit
+`s`, a description that says "Data field in <IDS>", a `time` or
+`time_measurement` leaf, a measurement timestamp, or a diagnostic
+latency/delay — states a duration, an elapsed interval, or a time point.
+Attach it to the existing standard name `time` (or `duration` where the
+description names a width), or compose a quantity-specific time name. Never add
+it to `skipped`.
+
+**A coordinate component IS a geometric quantity.** An `r`, `z`, `phi`, or
+`coordinate1`/`coordinate2`/`coordinate3` component of a described geometry is
+a spatial coordinate and must be composed, not skipped.
+
+**When you cannot name a quantity, emit a `vocab_gap`.** A missing registered
+token, an unavailable carrier or locus, or a structure the grammar cannot
+express is a vocabulary gap carrying the missing segment; it is recorded and
+actionable. `skipped` erases the quantity. Never use `skipped` as a fallback
+for "hard to name".
 
 ## Segment Routing — Common Confusions
 
