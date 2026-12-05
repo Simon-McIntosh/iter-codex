@@ -64,7 +64,11 @@ import yaml
 from pydantic import BaseModel, ValidationError
 
 from iter_codex.discovery.base.rate_governor import get_rate_governor
-from iter_codex.llm.provider_attempts import aprovider_call, provider_call
+from iter_codex.llm.provider_attempts import (
+    ProviderAttemptRefused,
+    aprovider_call,
+    provider_call,
+)
 
 if TYPE_CHECKING:
     pass
@@ -2855,6 +2859,8 @@ def _call_frozen_structured_transport(
                 response = provider_call(
                     wire, lambda wire=wire: litellm.completion(**wire)
                 )
+            except ProviderAttemptRefused:
+                raise
             except Exception as exc:
                 raise _ambiguous_typed_send_error(
                     exc,
@@ -2980,6 +2986,8 @@ async def _acall_frozen_structured_transport(
                                 wire, lambda wire=wire: litellm.acompletion(**wire)
                             )
                         governor.record_success()
+                except ProviderAttemptRefused:
+                    raise
                 except Exception as exc:
                     raise _ambiguous_typed_send_error(
                         exc,

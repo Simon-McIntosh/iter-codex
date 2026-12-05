@@ -133,8 +133,9 @@ async def test_all_call_surfaces_refuse_before_third_send(
     with provider_account(account):
         await invoke()
         await invoke()
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError) as refused:
             await invoke()
+        assert "billability is indeterminate" not in str(refused.value)
     assert account.calls == 2
     assert (asend if asynchronous else send).call_count == 2
     assert account.receipts == [("1", 0.001), ("2", 0.001)]

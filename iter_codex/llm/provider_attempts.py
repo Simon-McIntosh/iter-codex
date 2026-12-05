@@ -21,6 +21,17 @@ _ACCOUNT: ContextVar[AttemptAccount | None] = ContextVar(
 )
 
 
+class ProviderAttemptRefused(ValueError):
+    """Admission failed before the provider transport was invoked."""
+
+
+def _reserve(account: AttemptAccount, request: dict[str, Any], decisions: bool) -> str:
+    try:
+        return account.reserve(request, decisions)
+    except Exception as exc:
+        raise ProviderAttemptRefused(str(exc)) from exc
+
+
 @contextmanager
 def provider_account(account: AttemptAccount) -> Iterator[None]:
     """Propagate a name's account through child tasks and thread adapters."""
@@ -54,7 +65,7 @@ def provider_call(
     account = _ACCOUNT.get()
     if account is None:
         return send()
-    ticket = account.reserve(request, decisions)
+    ticket = _reserve(account, request, decisions)
     if not decisions:
         request["num_retries"] = 0
     response = send()
@@ -68,7 +79,7 @@ async def aprovider_call(
     account = _ACCOUNT.get()
     if account is None:
         return await send()
-    ticket = await asyncio.to_thread(account.reserve, request, decisions)
+    ticket = await asyncio.to_thread(_reserve, account, request, decisions)
     if not decisions:
         request["num_retries"] = 0
     response = await send()
