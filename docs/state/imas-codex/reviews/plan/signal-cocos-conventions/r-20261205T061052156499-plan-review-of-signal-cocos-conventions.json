@@ -1,0 +1,77 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-05T06:22:38.967Z",
+  "dispatched_at": "2026-12-05T06:11:38Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/signal-cocos-conventions.html:312",
+      "id": "anchors_resolve-1",
+      "reason": "every write path in the two units under review is unresolvable, so the node's scope cannot be taken from the plan.",
+      "text": "\u00a76 and \u00a79 write paths name `imas_codex/schemas/facility.yaml`, `imas_codex/discovery/static/geometry.py`, `imas_codex/schemas/facility.yaml` and `imas_codex/discovery/signals/parallel.py`, but at HEAD the package is `iter_codex` (no `imas_codex/` directory exists, verified by `ls` in the worktree) and the plan carries 23 `imas_codex/` references and zero `iter_codex/` code paths, so a dispatched node opening these anchors finds nothing and must guess the real location",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/signal-cocos-conventions.html:466",
+      "id": "wiring-1",
+      "reason": "as wired, \u00a76's geometry node can be dispatched and pass its own gate while the rules it needs to set the kind are absent, and \u00a79 inherits an unexplained block.",
+      "text": "gate `g-scc-3` declares `data-section=\"s9\" data-gated-sections=\"s9\"` and its measure is that the imas-ambix rules are pulled so \"a sensor's differential kind and reference can be read from a pulled binding\", but \u00a79's node reads the kind from the `SensorGeometry` nodes \u00a76 writes, and \u00a76's `sensor-geometry-graph` is the node that must read the pulled binding to record that kind (it states the kind \"comes from the pulled imas-ambix rules\"); \u00a76 itself carries no gate on that pull, so the gated relationship points at the consumer rather than at the producer",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/signal-cocos-conventions.html:338",
+      "id": "done_when-1",
+      "reason": "the node's only cross-check can pass by measuring nothing, so the evidence that the deck reader is correct rests on an assertion that cannot fail.",
+      "text": "`jt60sa-sensor-geometry`'s done-when requires the fragment to list \"every position or angle that differs from imas-ambix beyond 1 mm or 0.1\u00b0\" and declares no negative control, so a comparison that fails to match any sensor, or a reader that returns no rows, produces an empty list that satisfies the done-when and reads as perfect agreement",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/signal-cocos-conventions.html:405",
+      "id": "reasoning-1",
+      "reason": "a node implementing the statement literally has to invent the signature change and the geometry lookup the plan does not describe, and the stated locus of the change is wrong.",
+      "text": "\u00a79 states the grouping key \"becomes kind-aware there\" in `_accessor_to_source_key`, but at HEAD that function takes only the accessor string (`def _accessor_to_source_key(accessor: str) -> str`, iter_codex/discovery/signals/parallel.py:2508) and returns a regex substitution of digit runs, with no signal identity and no graph access; making the key kind-aware requires resolving each signal's `SensorGeometry` in `detect_signal_sources`, where the signal rows are in scope, so the plan names the one place the change cannot be made",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "385f0f10ecf4ce893ab37103493cfde71b8170cd",
+  "plan_fingerprint": "a34761ffb31fc68117fea005cd8e04cb21c8e12b518865b71a7f09232f4ff681",
+  "plan_slug": "signal-cocos-conventions",
+  "plan_version": 26,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261205T061052156499-plan-review-of-signal-cocos-conventions",
+  "reviewed_blob_sha": "4c16a5e6d9ecd49fec4c1a3740845014192601b5",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 every code write path in \u00a76 and \u00a79 names `imas_codex/...`, a package that does not exist at HEAD (`iter_codex` is the tree), so a node handed these anchors opens nothing.",
+    "done_when": "a finding \u2014 `jt60sa-sensor-geometry` (docs/plans/signal-cocos-conventions.html:338) names no negative control, so an empty disagreement list reads as perfect agreement.",
+    "evidence_paths": "pass \u2014 every fragment the two sections deliver lands under `docs/evidence/fragments/signal-cocos-conventions/`, and the live counts the code nodes measure are reproducible from the graph rather than from a scratchpad.",
+    "naming": "pass \u2014 no plan label, stage name, ticket number or version tag reaches a symbol or comment in the \u00a76 and \u00a79 content; the node names are mechanism-descriptive.",
+    "reasoning": "a finding \u2014 \u00a79 (docs/plans/signal-cocos-conventions.html:405) states the kind-aware group key \"becomes kind-aware there\", in `_accessor_to_source_key`, a function of the accessor string alone.",
+    "single_goal": "pass \u2014 each of the three nodes in \u00a76 and the one in \u00a79 names one deliverable (inventory, geometry graph, deck ingest, kind-aware regroup).",
+    "wiring": "a finding \u2014 gate `g-scc-3` (docs/plans/signal-cocos-conventions.html:466) attaches the `external-map-rules#s3` pull requirement to \u00a79, while the node that reads the pulled binding to set the measurement kind is \u00a76's `sensor-geometry-graph`."
+  },
+  "section_digests": {
+    "_document": "5d503df1c0fb897e5acd4610a090011064676ccddbd138586ec0fc46b9c591d8",
+    "s1": "b474f50e663d4eeb459a19ec861f44c6afd0861521b2e1ae043ae12881d43192",
+    "s2": "f3bf9d3f711147548dac78d62796f77c8ff7cb581d5836a5380c85ae16697fd1",
+    "s3": "60d12734ae36ce5fedcd3b9af30a4dabcc90d9a235fc965b559a79d6c0f6eb45",
+    "s4": "f0a2c2928d4bc9a0668a027bd6b0805a53e562bc2e31f76da819e8d9f464fd79",
+    "s5": "41d5052e3c98cbacbdeac5d198c352f683d9951a6f42a5e7c614bbbf6a33cef9",
+    "s6": "70035a6036ef64fc3949890237cdfa63878132e3167dd9bcc3d3ab4d9836e206",
+    "s7": "b478b26c1a2560685846a5ec9701d8151aafbddeb18c7fceb34613467a89f092",
+    "s8": "7a17b5dd927373efb5082039905f3646e11365670d3a801411fd5e730a501eb6",
+    "s9": "6305ff4d59ee9cfbe14ef8f4a6a8779614a512f2574ef05cb85b083f4fdbf04a"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T06:22:50.662515+00:00",
+  "total": null,
+  "traced_units": [
+    "s6",
+    "s9"
+  ]
+}
