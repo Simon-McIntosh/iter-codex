@@ -1,0 +1,147 @@
+<section id="signal-cocos-conventions-s5" data-reckon="fragment">
+  <h2 id="signal-cocos-conventions-s5-title">A source's convention is scored from its own facility data</h2>
+  <p id="signal-cocos-conventions-s5-scope">
+    The convention probe reads the signs a source's stored DataAccess template
+    returns at reference shots of both plasma-current polarities, turns each
+    read into a COCOS sign observation, scores the sixteen canonical
+    conventions, and writes the verdict to the graph. It is built from two
+    modules and one test file:
+    <code>iter_codex/remote/scripts/convention_probe.py</code> runs on the
+    facility host and executes the template the graph stores;
+    <code>iter_codex/discovery/signals/convention_probe.py</code> plans the
+    reads, parses the returned signs and persists the score. The remote call
+    goes through <code>run_python_script</code>, the same executor every other
+    facility script uses, and never through an inline ssh command. The test
+    file replaces the executor with a stub, so the scoring and persistence
+    paths run against mocked remote output without a facility.
+  </p>
+
+  <figure id="signal-cocos-conventions-s5-flow-figure">
+    <img src="/imas-codex/figures/signal-cocos-conventions/signal-cocos-conventions-s5/convention-probe-flow.svg"
+         alt="A signal source and its stored access template feed a remote script that reads the same quantity at positive and negative plasma-current shots. Each read yields a measured sign; a read that returns no sign becomes an error record on the grey path rather than entering the scorer. The signs are scored against the sixteen canonical conventions with the facility prior and its coefficient declarations, producing a survivor set and a confidence, which is persisted as one observation per read, as the source's survivors and confidence, and as one data-validation evidence row carrying the class factor and its unanimity."/>
+    <figcaption>
+      The probe's measured path is drawn in green and its failure and
+      declaration paths in grey; each box names a component the probe
+      reaches. The labels are outlines rather than font-dependent text, so
+      the diagram renders its meaning wherever it is opened. The figure is
+      exported through the repository's checked <code>save_figure</code>, so
+      its canvas declaration and its text layout are the shared exporter's
+      responsibility, and the pytest module beside it asserts that the
+      committed SVG carries no font-dependent labels and that every box
+      interior carries ink. A source
+      carries the access template, so the same code serves any facility whose
+      DataAccess node stores its own read. The facility prior enters the
+      scorer only as coefficient declarations and never as proof, so a source
+      whose data contradict it keeps its own survivors. Each read persists a
+      <code>ConventionObservation</code>, the source persists its survivors,
+      confidence and probed status, and one <code>data_validation</code>
+      <code>MappingEvidence</code> row records the class factor and whether
+      every survivor agrees on it.
+    </figcaption>
+  </figure>
+
+  <h3 id="signal-cocos-conventions-s5-what-is-measured-title">What each read can settle</h3>
+  <p id="signal-cocos-conventions-s5-what-is-measured">
+    A read is one shot and one quantity, sampled by a selector: the plateau
+    median (<code>flat_top</code>), the largest magnitude (<code>peak</code>),
+    or the mean. A value that is zero everywhere, below the selector threshold,
+    or not returned at all carries no sign, because a zero is not a sign and the
+    scorer is never given one. The quantity's class fixes what its sign
+    constrains. A raw flux loop's response, a poloidal-flux gradient and a
+    pressure gradient each measure σ<sub>Bp</sub> through their own relation; a
+    safety factor measures the product σ<sub>Ip</sub>σ<sub>B0</sub>σ<sub>ρθφ</sub>.
+    An <code>ip_like</code> or <code>b0_like</code> source is instead read as a
+    reference and checked against the facility's declared current and
+    toroidal-field directions: its own sign is the direction, so it settles no
+    coefficient and a disagreement is recorded. The 2π exponent
+    e<sub>Bp</sub> and the handedness σ<sub>RφZ</sub> cannot be read from array
+    values at all, so the facility prior may declare them, and a declaration
+    narrows the survivor set. One current polarity cannot separate a convention
+    error from a current-sign error, so a one-polarity cohort is reported
+    <code>polarity-incomplete</code> with lowered confidence, and a set no
+    convention fits is reported <code>not-cocos-expressible</code> rather than
+    rounded to the nearest.
+  </p>
+
+  <h3 id="signal-cocos-conventions-s5-gate-title">The delivered gate</h3>
+  <p id="signal-cocos-conventions-s5-gate">
+    <code>uv run --no-sync pytest tests/discovery/test_convention_probe.py
+    tests/remote -p no:cacheprovider</code> ran at revision
+    <code>7a23353608d5028ded998a9cec6dc05f4a60557b</code> on a clean tree and
+    returned <strong><code>254 passed, 2 warnings in 7.00s</code></strong> with
+    <code>EXIT=0</code>.
+    The two warnings are the environment's read-only joblib cache and an unknown
+    pytest <code>cache_dir</code> option, the latter because the cache plugin is
+    disabled for a one-shot run; neither is a test failure. The full log is
+    <code>gate-tests-remote.log</code> in the node run directory, with the
+    revision, tree and command in its header and the exit sentinel in its last
+    line. The same command with the figure's pytest target added ran at
+    <code>a29525a5f07ed04a82c623a4af2087ac76290fdc</code> on a clean tree and
+    returned <strong><code>255 passed, 2 warnings in 8.34s</code></strong> with
+    <code>EXIT=0</code>; that log is <code>gate-figure-guard.log</code>.
+  </p>
+
+  <h3 id="signal-cocos-conventions-s5-tests-title">What the tests establish</h3>
+  <p id="signal-cocos-conventions-s5-tests-method">
+    Each row names the test and a representative value from its assertions.
+    The mocked remote output is a batch of sign rows, so the scoring and
+    persistence code runs through exactly the objects the remote script
+    produces.
+  </p>
+  <table id="signal-cocos-conventions-s5-tests-table">
+    <thead><tr><th>Required property</th><th>Test</th><th>What the assertions show</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>An observation is written per shot</td>
+        <td><code>test_each_shot_writes_an_observation_and_the_source_carries_the_verdict</code></td>
+        <td>Four reads at shots 101 and 102 write four <code>ConventionObservation</code> rows, each bound to the source and the DataAccess; the measured signs are <code>[-1, 1, -1, 1]</code> and no row carries an error. The source is written once, with survivors <code>[3, 4, 13, 14]</code> and status <code>probed</code>, because the two polarities of a flux loop and q leave four conventions standing. No unique <code>cocos</code> is written.</td>
+      </tr>
+      <tr>
+        <td>Survivors, unanimity and confidence are persisted</td>
+        <td><code>test_prior_narrows_and_the_psi_class_factor_is_unanimous</code>, <code>test_the_same_survivors_split_the_ip_class_factor</code></td>
+        <td>Declaring e<sub>Bp</sub> = 0 narrows the same data to survivors <code>{3, 4}</code>, for which a <code>psi_like</code> source's factor to COCOS 17 is 2π for every survivor and is persisted as unanimous. The identical survivors split the <code>ip_like</code> factor, which is persisted as no factor with <code>class_factor_unanimous: false</code>. The evidence row carries the factor, its unanimity, the declarations used and the survivor list.</td>
+      </tr>
+      <tr>
+        <td>A failed read is an observation error, never a sign</td>
+        <td><code>test_a_failed_read_is_an_observation_error_not_a_sign</code>, <code>test_a_transport_failure_records_every_read_as_an_error</code></td>
+        <td>A read returning <code>ok=False, irc=1013, ntime=0</code> writes its observation with that exact error and no <code>observed_sign</code>; the successful flux read beside it keeps sign −1. The batch is reported <code>polarity-incomplete</code> with confidence below 0.65. A raised transport error records every read as an error naming <code>transport failed</code>, so a dead host produces failed-read rows rather than missing ones.</td>
+      </tr>
+      <tr>
+        <td>A source contradicting the prior keeps its own survivors</td>
+        <td><code>test_data_contradicting_the_prior_keep_their_own_survivors</code></td>
+        <td>With the prior declaring COCOS 1 for data whose survivors are <code>{3}</code>, the outcome reports <code>prior_contradicted</code> true, excludes 1 from the survivors, writes survivors <code>[3]</code> and <code>cocos: 3</code> to the source, and lowers the confidence. The prior narrows on its own declarations and never overrides a measured verdict.</td>
+      </tr>
+      <tr>
+        <td>The remote script measures the plateau and reports every failure</td>
+        <td><code>test_remote_script_reports_the_plateau_sign_and_every_failed_read</code></td>
+        <td>Against an in-memory data template, samples <code>[10, 600, 650]</code> above a 50-unit threshold give a plateau value of 625 and sign +1; <code>[-120, -400]</code> gives sign −1. A below-threshold array, an empty array and an absent key each return <code>ok: false</code> with <code>sign: null</code> and an error naming the cause, the last a <code>KeyError</code> from the template.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 id="signal-cocos-conventions-s5-negative-control-title">Negative control</h3>
+  <p id="signal-cocos-conventions-s5-negative-control">
+    The failed-read guard in <code>_read_records</code> was replaced by an
+    always-false condition, so a remote row with <code>ok: false</code> would
+    be turned into an observation with <code>int(None)</code> instead of an
+    error record. The same gate command then returned <strong>1 failed, 253
+    passed</strong> with <code>EXIT=1</code>: only
+    <code>test_a_failed_read_is_an_observation_error_not_a_sign</code> failed,
+    at the conversion <code>int(sign)</code> with
+    <code>TypeError: int() argument must be … not 'NoneType'</code>. The guard
+    was restored and its file hash matched the pre-mutation hash. The red log is
+    <code>negative-control.log</code>, whose header states the mutation, the
+    revision and the command.
+  </p>
+
+  <p id="signal-cocos-conventions-s5-receipts">
+    Run receipts: <code>gate-tests-remote.log</code> and
+    <code>negative-control.log</code> in the node run directory. Each names its
+    source revision, tree and command in the header and ends with its exit
+    sentinel. The figure's legibility guard is
+    <code>uv run --no-sync pytest
+    docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/test_convention_probe_flow.py
+    -p no:cacheprovider</code>. The delivered commit is
+    <code>7a23353608d5028ded998a9cec6dc05f4a60557b</code>.
+  </p>
+</section>
