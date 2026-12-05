@@ -15,10 +15,11 @@ quantity's location and population belong to its definition (a vibrational
 level of an ion in an edge profile and of a neutral in a core profile are one
 quantity).
 
-The spelling adopted for a quantity is the one carried by the candidate the
-reader ranked highest, preferring the spelling more paths produced when the
-reader gives no ranking. Adoption rewrites only the spelling; a path's
-definition and unit are untouched.
+The spelling adopted for a quantity is the shortest one it was composed to,
+because a spelling that restates a path's own population or location is wrong
+for the quantity's other paths; ties go to the reader's lower break
+probability. Adoption rewrites only the spelling; a path's definition and unit
+are untouched.
 """
 
 from __future__ import annotations
@@ -116,11 +117,23 @@ def group_quantities(entries: dict[str, dict]) -> dict[tuple, list[str]]:
     return {key: paths for key, paths in groups.items() if len(paths) > 1}
 
 
+def _tokens(name: str) -> int:
+    return name.count("_") + 1
+
+
 def _rank(entry: dict, spellings: Counter) -> tuple:
-    """A candidate is ranked by the reader's break probability, lowest first;
-    equally ranked spellings keep the one more paths produced."""
+    """Rank a candidate for its quantity.
+
+    The shortest spelling wins, because the qualifiers a path already states —
+    its population, zone, IDS or structural level — belong to the definition,
+    not to the name; a longer spelling restates them and is then wrong for the
+    quantity's other paths. Ties go to the reader's lower break probability,
+    then to the spelling more paths produced, then to the alphabetically first
+    so the choice is deterministic.
+    """
     probability = entry.get("probability")
     return (
+        _tokens(entry["name"]),
         probability if probability is not None else 1.0,
         -spellings[entry["name"]],
         entry["name"],

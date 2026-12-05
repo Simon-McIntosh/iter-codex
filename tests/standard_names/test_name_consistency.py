@@ -72,26 +72,43 @@ def test_one_spelling_is_adopted_for_a_quantity():
     assert changes[0]["before"] == "ion_state_vibrational_level"
 
 
-def test_equal_probabilities_keep_the_spelling_more_paths_produced():
+def test_the_shortest_spelling_wins_even_when_a_longer_one_was_produced_more():
     entries = {
         "a/state/vibrational_level": {
             "name": "vibrational_level",
             "unit": "1",
-            "probability": 0.1,
+            "probability": 0.3,
         },
         "b/state/vibrational_level": {
-            "name": "vibrational_level",
+            "name": "ion_state_vibrational_level",
             "unit": "1",
             "probability": 0.1,
         },
         "c/state/vibrational_level": {
-            "name": "state_vibrational_level",
+            "name": "ion_state_vibrational_level",
             "unit": "1",
             "probability": 0.1,
         },
     }
     names, _changes = adopt_one_spelling(entries)
     assert set(names.values()) == {"vibrational_level"}
+
+
+def test_equal_length_spellings_keep_the_one_the_reader_ranked_lower():
+    entries = {
+        "a/state/vibrational_level": {
+            "name": "ion_vibrational_level",
+            "unit": "1",
+            "probability": 0.4,
+        },
+        "b/state/vibrational_level": {
+            "name": "neutral_vibrational_level",
+            "unit": "1",
+            "probability": 0.2,
+        },
+    }
+    names, _changes = adopt_one_spelling(entries)
+    assert set(names.values()) == {"neutral_vibrational_level"}
 
 
 def test_a_quantity_carried_once_keeps_its_name():
