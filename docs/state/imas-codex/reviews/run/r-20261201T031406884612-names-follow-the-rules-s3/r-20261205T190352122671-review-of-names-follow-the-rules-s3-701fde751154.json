@@ -1,0 +1,82 @@
+{
+  "added_failure_count": 1,
+  "added_failure_ids": [
+    "tests/standard_names/test_catalog_layout_hierarchy.py::TestPartialExportPublishSafety::test_manifest_domain_mismatch_aborts"
+  ],
+  "added_failure_note": "Derived from the reviewed run's own arms: base c0b65677 fails 38 tests and errors on 1 (tests-base.log); the final head 650afc909 fails this one test (tests-head-final.log) and it is absent from the base failure list. The same test at the same revision 650afc909, from an archived tree, records 1 passed / 28.48s / exit 0 (tests-head-650afc909-single.log), so the head arm's single failure is the shared checkout's git-describe latency, not a regression the increment carries. The increment itself is docs-only.",
+  "after_suite": {
+    "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/tmp/mcintos-headfinal-KXzI /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest tests/standard_names -p no:cacheprovider --tb=short --no-header --durations=10",
+    "completed": true,
+    "exit_status": 1,
+    "failure_count": 1,
+    "failure_ids": [
+      "tests/standard_names/test_catalog_layout_hierarchy.py::TestPartialExportPublishSafety::test_manifest_domain_mismatch_aborts"
+    ],
+    "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T031406884612-names-follow-the-rules-s3/tests-head-final.log",
+    "revision": "650afc909552d0b815e67f59be6385c448dd1512"
+  },
+  "baseline_suite": {
+    "command": "PYTHONPATH=/tmp/mcintos-arms-ewtj/base /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest tests/standard_names -p no:cacheprovider --tb=short --no-header --durations=10",
+    "completed": true,
+    "exit_status": 1,
+    "failure_count": 39,
+    "failure_ids_note": "38 FAILED ids plus 1 ERROR id, each listed in tests-base.log",
+    "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261201T031406884612-names-follow-the-rules-s3/tests-base.log",
+    "revision": "c0b65677df69da322cc80387a76e2e9edbd8ef4b"
+  },
+  "call_sites": "none",
+  "completed_at": "2026-12-05T19:40:44.175Z",
+  "dispatched_at": "2026-12-05T19:13:07Z",
+  "evidence": {
+    "counts_reconciled": "355 repairs = 242 accepted + 27 already_present + 18 refused + 10 review_timeout + 3 not_accepted + 1 blocked + 54 never written; verdict counts 558 = 355 repair + 111 deferred_edge + 38 duplicate + 29 unchanged + 25 transfer",
+    "guard_falsified_per_check": "mutating the committed report one field at a time makes verify exit 1 for each check: duplicate keep null (38), wrong correction successor (1), override removed (12), stratum ratio 0.5 (1), dangling_after 3 (1), digest 28/29 (1), spend total 99.0 (1)",
+    "link_and_digest_values": "233 dangling before, 226 resolved, 7 removed, 0 after, 0 audit dangling; 29/29 documentation and 29/29 prose digests identical, each copied from the recorded JSON",
+    "negative_control_reproduced": "the pre-commit report from 3fcf1c80a read by the repaired verify prints 52 problems (38 duplicate-keep, 2 correction-successor, 12 missing override) and exits 1, matching negative-control.log",
+    "preread_arithmetic": "301 of 355 successors cleared by the pre-read; 54 not cleared split 41 never written, 9 accepted + 3 already_present under the ruling, 1 blocked, matching the fragment prose and repairs.json",
+    "rubric_note": "scope of this review is the increment only; the figure and repairs-sample.json were reviewed at 3fcf1c80a and are not re-judged here",
+    "suite_arms": "base c0b65677: 38 failed, 9249 passed, 12 skipped, 578 deselected, 44 warnings, 1 error, exit 1 (tests-base.log); head f212c34e: 9288 passed, 12 skipped, 44 warnings, exit 0 (tests-head.log); final head 650afc909: 1 failed, 9287 passed, exit 1, that test passing alone at the same revision (tests-head-650afc909-single.log); graph arm identical 50 failed/508 passed at base and head",
+    "verify_on_committed_report": "problems [], exit 0"
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/repairs.py",
+      "line": "687",
+      "severity": "non-blocking",
+      "text": "The correction alias replaces the original name's receipt with the rejected spelling's receipt (receipts[correction['name']] = receipts[rejected]) instead of merging the successor into it, and the id-dedup at line 782 then counts the correction cost once. For helium_confinement_time the original repair receipt (review_cost 0.091655) is overwritten by the correction receipt (0.026448, already counted under the rejected key), so the report's review_usd falls from the true receipt sum 17.0943 to 17.0027 and total from 17.1321 to 17.0405. repairs.html and repairs.json therefore state USD 17.0405 while names-follow-the-rules-s3.html line 130 and the reviewed run's manifest still state USD 17.1321: two committed artifacts of one node now disagree on money spent, and verify's own spend check (total == preread + review, line 887) cannot see the dropped receipt because it only compares the total to its two declared parts."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/repairs.py",
+      "line": "879",
+      "severity": "non-blocking",
+      "text": "The verify subcommand treats an absent input as a pass: links dangling_after and audit_dangling accept None at lines 879 and 883, the digest check compares None to None at line 888, and _sample_by_set returns {} when the sealed key is absent (line 359) so the stratum loop at line 869 iterates nothing. A report regenerated without --sample-key, --link-resolution, --link-audit or --digest-check therefore prints problems [] and exits 0 with no link, digest or stratum evidence behind the prose. The committed report is covered because run_report.sh passes all four, but the guard's coverage is conditional on optional arguments rather than asserted."
+    }
+  ],
+  "plan": "names-follow-the-rules",
+  "project": "imas-codex",
+  "review_run_id": "r-20261205T190352122671-review-of-names-follow-the-rules-s3-701fde751154",
+  "reviewed_base_sha": "3fcf1c80a74a5dc3e21608013054a402ca4585b0",
+  "reviewed_head_sha": "701fde751154980b705263fbe30d1846e6cb37f2",
+  "reviewed_run_id": "r-20261201T031406884612-names-follow-the-rules-s3",
+  "revision_read": "3fcf1c80a74a5dc3e21608013054a402ca4585b0..701fde751154980b705263fbe30d1846e6cb37f2",
+  "scope": "the increment 3fcf1c80a..701fde751, the one commit gained since the prior review at 3fcf1c80a; it touches exactly names-follow-the-rules-s3.html, repairs.html, repairs.json and repairs.py",
+  "scores": {
+    "durability": 15,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 17,
+    "reuse": 18,
+    "scope_discipline": 17
+  },
+  "section": "s3",
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T19:41:05.401393+00:00",
+  "total": 99,
+  "verdicts": {
+    "diff": "Read the single commit 701fde751 against base 3fcf1c80a: 4 files, +1219/-94, fixing all three prior findings (duplicate keep, correction successor, preread override) and adding a verify subcommand with a recorded negative control, plus the spend-accounting regression above.",
+    "done_when": "The plan's 3 done_when asks for duplicate proposals with the kept spelling, evidence at repairs.py/repairs.html/repairs.json, resolving links and stated spend; the duplicate requirement is now met and the link/digest numbers are recorded copies of resolve-links.json, doc-links.json and unchanged-digest.json rather than prose, while the spend figure regressed (finding at repairs.py:687).",
+    "goal": "The increment does what the prior review demanded of the landing: it lists all 38 duplicate verdicts with the spelling kept (repairs.py:763; repairs.json duplicates[].keep non-null for 38/38) and attaches both corrections to the names the sample credits them to (repairs.py:682-688), so the committed evidence no longer drops the deliverable the plan's done_when requires.",
+    "manifest": "Read; it reports the repair set, the suite arms, the negative control and spend USD 17.1321, but its spend line now disagrees with the regenerated repairs.html/repairs.json at USD 17.0405, so the manifest is accurate on the repair and stale on the money after this increment.",
+    "write_paths": "The increment touches exactly the four paths this review's goal names, all four being the source node's declared repair-evidence set, and repairs.json/repairs.html are repairs.py's own generated output, the same generated pair the plan's done_when names."
+  }
+}
