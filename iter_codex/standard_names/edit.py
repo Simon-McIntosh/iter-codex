@@ -4380,14 +4380,11 @@ def _apply_docs(
     # Docs-edit claim precondition: the write below is the protection, not
     # this test — it moves docs_stage to 'refining' under a fresh
     # claim_token, the compare-and-set that excludes every docs-pool writer.
-    # So this gate only has to refuse the docs stages a pool worker may be
-    # holding: 'drafted' (a generate_docs claim), 'refining' (a review_docs
-    # claim) and 'reviewed' (a review mid-flight). It admits the rest —
-    # 'pending' (the un-started state, an identity carrying no documentation
-    # yet, which is exactly what a docs edit seeds) and the settled
-    # 'accepted'/'exhausted'.
+    # Drafted and refining documents belong to a worker. Reviewed documents
+    # may be repaired by an operator; the write also compares ownership so a
+    # concurrently claimed revision cannot be overwritten.
     docs_stage = target_row.get("docs_stage")
-    if docs_stage not in ("pending", "accepted", "exhausted"):
+    if docs_stage not in ("pending", "reviewed", "accepted", "exhausted"):
         return _blocked(
             target,
             "docs",
@@ -4395,7 +4392,7 @@ def _apply_docs(
             scope,
             f"target docs_stage={docs_stage!r} — docs edits require the docs "
             "axis to be un-started or settled (docs_stage in "
-            "pending/accepted/exhausted)",
+            "pending/reviewed/accepted/exhausted)",
         )
 
     # Catalog-edit protection: `documentation` is a catalog-authoritative
@@ -4445,6 +4442,8 @@ def _apply_docs(
         // EDIT_CLAIM_FOR_DOCS_REFINE
         MATCH (sn:StandardName {id: $id})
         WHERE sn.name_stage = 'accepted'
+          AND sn.claim_token IS NULL AND sn.claimed_at IS NULL
+          AND sn.docs_stage IN ['pending', 'reviewed', 'accepted', 'exhausted']
         SET sn.docs_stage = 'refining', sn.claim_token = $token,
             sn.claimed_at = datetime(),
             sn.updated_at = datetime()
@@ -4751,12 +4750,30 @@ def _run_scoped_pipeline(
     requires is already satisfied here by ``scope_run_id``.
     """
     import asyncio
+    import math
 
+    from iter_codex.standard_names.defaults import (
+        DEFAULT_MIN_SCORE,
+        DEFAULT_REFINE_ROTATIONS,
+    )
     from iter_codex.standard_names.loop import run_sn_pools
+    from iter_codex.standard_names.pool_limits import scoped_pending_counts
+
+    if pending_fn is None:
+
+        def pending_fn():
+            return scoped_pending_counts(
+                run_id,
+                rotation_cap=rotation_cap or DEFAULT_REFINE_ROTATIONS,
+                min_score=min_score if min_score is not None else DEFAULT_MIN_SCORE,
+            )
 
     async def _main() -> Any:
         return await run_sn_pools(
-            cost_limit=cost_limit,
+            cost_limit=cost_limit
+            if math.isfinite(cost_limit) and cost_limit > 0
+            else 1.0,
+            time_limit_s=600,
             min_score=min_score,
             rotation_cap=rotation_cap,
             scope_run_id=run_id,
@@ -4815,6 +4832,16 @@ def run_inline_review(
     if gc is None:
         gc = GraphClient()
     try:
+        from iter_codex.standard_names.pool_limits import exhaust_inline_docs
+
+        if plan.mode in ("rename", "docs"):
+            exhaust_inline_docs(
+                gc,
+                run_id=plan.run_id,
+                ids=_inline_review_ids(plan),
+                reason="Inline review stopped: "
+                + str(getattr(summary, "stop_reason", "completed")),
+            )
         results = _collect_inline_outcomes(gc, _inline_review_ids(plan), axis=plan.axis)
     finally:
         if owns_gc:

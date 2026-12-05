@@ -136,8 +136,8 @@ def test_clearing_hold_accepts_passing_document(planted_name: str) -> None:
     assert holds.docs_accepted(0.875, 0.85, planted_name)
 
 
-def test_cap_hold_can_be_dismissed_into_acceptance(planted_name: str) -> None:
-    """A terminal rotation must leave a held passing document triageable."""
+def test_cap_hold_stays_terminal_after_dismissal(planted_name: str) -> None:
+    """Clearing a finding does not refund an exhausted revision budget."""
     with GraphClient() as graph:
         graph.query(
             "MATCH (sn:StandardName {id: $id}) "
@@ -145,11 +145,11 @@ def test_cap_hold_can_be_dismissed_into_acceptance(planted_name: str) -> None:
             id=planted_name,
         )
     hold = _raise(planted_name)
-    assert _review(planted_name) == "reviewed"
-    assert _state(planted_name) == {"stage": "reviewed", "score": 0.875}
+    assert _review(planted_name) == "exhausted"
+    assert _state(planted_name) == {"stage": "exhausted", "score": 0.875}
     assert holds.dismiss_hold(hold["id"], "triager", "Source confirms the claim")
-    assert _state(planted_name) == {"stage": "accepted", "score": 0.875}
-    assert _edit_status(planted_name) == "applied"
+    assert _state(planted_name) == {"stage": "exhausted", "score": 0.875}
+    assert _edit_status(planted_name) == "exhausted"
 
 
 def test_stranded_promotion_respects_docs_holds(planted_name: str) -> None:

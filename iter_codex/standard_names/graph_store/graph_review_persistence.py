@@ -675,6 +675,7 @@ def claim_review_docs_batch(
         query_params["facility"] = facility
     query_params["drain_scope_id"] = drain_scope_id
     items = foundation.get_services()._claim_sn_atomic(
+        pool="review_docs",
         eligibility_where=where,
         query_params=query_params,
         batch_size=batch_size,
@@ -913,8 +914,14 @@ def persist_reviewed_docs(
                         score, min_score, sn_id, graph=graph
                     )
                 ):
-                    # Keep a held passing document triageable even at the cap.
-                    target_stage = "reviewed"
+                    target_stage = (
+                        "exhausted" if docs_chain_length >= rotation_cap else "reviewed"
+                    )
+                    if target_stage == "exhausted":
+                        comments = (
+                            (comments or "")
+                            + "\nDocumentation refinement limit reached with unresolved checks"
+                        )
 
                 if target_stage == "accepted":
                     foundation.get_services()._normalize_bare_doc_links(

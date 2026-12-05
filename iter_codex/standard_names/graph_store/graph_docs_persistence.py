@@ -52,6 +52,7 @@ def claim_generate_docs_batch(
     )
     query_params = pool_admission_params()
     items = services._claim_sn_atomic(
+        pool="generate_docs",
         eligibility_where=where,
         query_params=query_params,
         batch_size=batch_size,
@@ -237,6 +238,7 @@ def claim_refine_docs_batch(
     )
     query_params = pool_admission_params(min_score=min_score, rotation_cap=rotation_cap)
     items = services._claim_sn_atomic(
+        pool="refine_docs",
         eligibility_where=where,
         query_params=query_params,
         batch_size=batch_size,

@@ -891,13 +891,22 @@ def release_refine_name_claims(
                 n.claimed_at = null,
                 n.claim_token = null,
                 n.name_stage = CASE
+                    WHEN n.name_stage = 'refining'
+                     AND coalesce(n.refine_attempts, coalesce(n.chain_length, 0)) >= $rotation_cap
+                    THEN 'exhausted'
                     WHEN n.name_stage = 'refining' THEN 'reviewed'
                     ELSE n.name_stage
-                END
+                END,
+                n.reviewer_comments_name = CASE
+                    WHEN n.name_stage IN ['refining', 'exhausted']
+                     AND coalesce(n.refine_attempts, coalesce(n.chain_length, 0)) >= $rotation_cap
+                    THEN 'Name refinement admission limit reached without a successor'
+                    ELSE n.reviewer_comments_name END
             RETURN count(n) AS released
             """,
             ids=sn_ids,
             token=claim_token,
+            rotation_cap=DEFAULT_REFINE_ROTATIONS,
             **extra,
         )
     released: int = result[0]["released"] if result else 0

@@ -325,6 +325,7 @@ def claim_enrich_parents_batch(
     where = pool_admission_where("enrich_parents")
     query_params = pool_admission_params()
     items = services._claim_sn_atomic(
+        pool="enrich_parents",
         eligibility_where=where,
         query_params=query_params,
         batch_size=batch_size,

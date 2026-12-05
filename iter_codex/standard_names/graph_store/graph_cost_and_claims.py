@@ -224,6 +224,7 @@ _MAX_COMPOSE_CLAIM_ATTEMPTS = 5
 def _claim_sn_atomic(
     *,
     eligibility_where: str,
+    pool: str | None = None,
     query_params: dict[str, Any],
     batch_size: int,
     timeout_seconds: int = _CLAIM_TIMEOUT_SECONDS,
@@ -396,6 +397,17 @@ def _claim_sn_atomic(
                     )
                 )
                 items = [dict(r) for r in results]
+                if pool is not None:
+                    from iter_codex.standard_names.pool_limits import (
+                        admit_claimed_names,
+                    )
+
+                    items = admit_claimed_names(
+                        tx,
+                        items,
+                        pool=pool,
+                        rotation_cap=query_params.get("rotation_cap", 3),
+                    )
                 tx.commit()
             except BaseException:
                 if tx.closed is False:
@@ -577,6 +589,7 @@ def claim_enrich_seed_and_expand(
     where = "sn.validation_status = 'valid' AND sn.enriched_at IS NULL"
     params: dict[str, services.Any] = {}
     return services._claim_sn_atomic(
+        pool="generate_docs",
         eligibility_where=where,
         query_params=params,
         batch_size=batch_size,
@@ -605,6 +618,7 @@ def claim_review_names_seed_and_expand(
     """
     where = "sn.reviewed_name_at IS NULL AND sn.validation_status = 'valid' AND coalesce(sn.reviewer_score_name, 1.0) >= $min_score"
     return services._claim_sn_atomic(
+        pool="review_name",
         eligibility_where=where,
         query_params={"min_score": min_score},
         batch_size=batch_size,
@@ -658,11 +672,14 @@ def claim_review_name_batch(
         + " AND ($facility IS NULL OR sn.facility = $facility)"
     )
     items = services._claim_sn_atomic(
+        pool="review_name",
         eligibility_where=where,
         query_params=query_params,
         batch_size=batch_size,
         timeout_seconds=timeout_seconds,
-        extra_return_fields=", sn.name AS name, sn.tags AS tags, coalesce(sn.chain_length, 0) AS chain_length, sn.name_stage AS name_stage, sn.origin AS origin, sn.edit_mode AS edit_mode, sn.name_hint AS name_hint, sn.docs_hint AS docs_hint, sn.edit_reason AS edit_reason, sn.edit_origin AS edit_origin, sn.physical_base AS physical_base, sn.geometry AS geometry, sn.grammar_parse_version AS grammar_parse_version, " + source_paths_projection() + " AS source_paths, [(source:StandardNameSource)-[:PRODUCED_NAME]->(sn) | {     id: source.id,     source_type: source.source_type,     source_id: source.source_id,     status: source.status,     description: source.description,     physics_domain: source.physics_domain,     compose_hint: source.compose_hint,     compose_hint_reason: source.compose_hint_reason,     dd_path: source.dd_path,     dd_version: source.dd_version,     dd_documentation: source.dd_documentation,     dd_snapshot_pinned: source.dd_snapshot_pinned,     dd_parent_path: source.dd_parent_path,     dd_parent_documentation: source.dd_parent_documentation,     dd_data_type: source.dd_data_type,     dd_unit: source.dd_unit,     dd_coordinates: source.dd_coordinates,     dd_lifecycle_status: source.dd_lifecycle_status,     enhanced_description: source.enhanced_description }] AS source_bindings",
+        extra_return_fields=", sn.name AS name, sn.tags AS tags, coalesce(sn.chain_length, 0) AS chain_length, sn.name_stage AS name_stage, sn.origin AS origin, sn.edit_mode AS edit_mode, sn.name_hint AS name_hint, sn.docs_hint AS docs_hint, sn.edit_reason AS edit_reason, sn.edit_origin AS edit_origin, sn.physical_base AS physical_base, sn.geometry AS geometry, sn.grammar_parse_version AS grammar_parse_version, "
+        + source_paths_projection()
+        + " AS source_paths, [(source:StandardNameSource)-[:PRODUCED_NAME]->(sn) | {     id: source.id,     source_type: source.source_type,     source_id: source.source_id,     status: source.status,     description: source.description,     physics_domain: source.physics_domain,     compose_hint: source.compose_hint,     compose_hint_reason: source.compose_hint_reason,     dd_path: source.dd_path,     dd_version: source.dd_version,     dd_documentation: source.dd_documentation,     dd_snapshot_pinned: source.dd_snapshot_pinned,     dd_parent_path: source.dd_parent_path,     dd_parent_documentation: source.dd_parent_documentation,     dd_data_type: source.dd_data_type,     dd_unit: source.dd_unit,     dd_coordinates: source.dd_coordinates,     dd_lifecycle_status: source.dd_lifecycle_status,     enhanced_description: source.enhanced_description }] AS source_bindings",
         domain=domain,
         scope_run_id=scope_run_id,
         drain_scope_id=drain_scope_id,
