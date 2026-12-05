@@ -1309,7 +1309,8 @@ async def test_name_judgment_reads_the_configured_reader_and_keeps_check_verdict
             },
         )
 
-    def read_rule_probabilities(row):
+    def read_rule_probabilities(row, *, omit_examples=()):
+        assert tuple(omit_examples) == ("temperature",)
         attributed.append(row)
         return attribution.RuleAttribution(
             rules_version="3.6",
