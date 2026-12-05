@@ -134,11 +134,19 @@ def draw_differences(axis, record: dict):
     ]
     for row, data, colour, _label in rows:
         _bar(axis, data["point"], data["low"], data["high"], row, colour)
+        # A negative interval meets the zero line at its high end, so its
+        # label goes beyond the far (low) end, right-aligned; a positive one
+        # goes beyond its high end. Either way the text never crosses zero.
+        if data["point"] < 0:
+            x, align = data["low"] - 0.006, "right"
+        else:
+            x, align = data["high"] + 0.006, "left"
         axis.text(
-            data["high"] + 0.006,
+            x,
             row,
             f"{data['point'] * 100:+.1f}",
             va="center",
+            ha=align,
             fontsize=14,
             color=colour,
             zorder=4,
@@ -147,7 +155,8 @@ def draw_differences(axis, record: dict):
     axis.set_yticks([3, 2, 1, 0])
     axis.set_yticklabels([label for _row, _data, _colour, label in rows])
     axis.set_ylim(-0.6, 3.6)
-    axis.set_xlim(-0.10, 0.10)
+    axis.set_xlim(-0.125, 0.10)
+    axis.set_xticks([-0.10, -0.05, 0.0, 0.05, 0.10])
     axis.set_xlabel("after minus before [% points]")
     axis.xaxis.set_major_formatter(
         lambda value, _pos: "0" if value == 0 else f"{value * 100:+.0f}"
