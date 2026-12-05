@@ -49,11 +49,13 @@ _TIME_QUANTITY_PHRASES: tuple[str, ...] = (
     "elapsed time",
     "time taken",
     "time elapsed",
+    "time interval",
+    "time difference",
+    "time constant",
+    "rise time",
+    "fall time",
 )
 
-# Data-type suffixes marking an array value. A generic "time" leaf that is an
-# array is a time base; a scalar one is a timestamp handed to composition.
-_ARRAY_TYPE_RE = re.compile(r"_[1-6]D$")
 
 # GGD grid-topology leaves that state a geometric quantity rather than
 # structural metadata: the object coordinates and the object measure.
@@ -154,16 +156,17 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
             f"Unit '{candidate.unit}' is not a valid SI expression.",
         )
 
-    # S7: Time axes versus time quantities. A nested "time" leaf that is an
-    # array and whose documentation names no physical time is the time base of
-    # its sibling data — a dimension axis, not a quantity. A path whose
-    # documentation names an event time or a duration is a physical time and
-    # passes to composition. A scalar "time" is a timestamp the composer judges.
+    # S7: Time axes versus time quantities. A nested "time" leaf whose
+    # documentation names no physical time is the time base of its sibling
+    # data — a dimension axis, not a quantity, whatever its data type: the
+    # DD writes a per-slice coordinate as a plain scalar and an array is only
+    # one of the shapes an axis takes. A path whose documentation or
+    # description names an event time or a duration is a physical time and
+    # passes to composition. Top-level <ids>/time is exempt by depth.
     if (
         leaf == "time"
         and len(hierarchy) >= 3
         and node_category == "coordinate"
-        and _ARRAY_TYPE_RE.search(candidate.value_type or "")
         and not _is_time_quantity(candidate)
     ):
         return skip(

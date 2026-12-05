@@ -416,11 +416,13 @@ class TestS6UnparseableUnits:
 
 
 class TestS7TemporalCoordinates:
-    """S7: a nested time *array* that names no physical time is a time base.
+    """S7: a nested "time" that names no physical time is a time base.
 
-    Top-level <ids>/time paths (depth 2) are eligible. A nested scalar "time"
-    is a timestamp handed to composition, and a time whose documentation names
-    an event time or duration is a physical quantity and passes.
+    Top-level <ids>/time paths (depth 2) are eligible. A nested "time" is the
+    axis its sibling data is sampled on, whatever its data type: the DD writes
+    a per-slice coordinate as a scalar and a whole-pulse axis as an array, and
+    both index sibling values. A time whose documentation or description names
+    an event time or a duration is a physical quantity and passes.
     """
 
     @pytest.mark.parametrize(
@@ -454,12 +456,35 @@ class TestS7TemporalCoordinates:
         q = qualify_dd(c)
         assert q.eligible
 
-    def test_nested_scalar_time_eligible(self) -> None:
-        """A scalar timestamp is handed to composition rather than dropped."""
-        c = _candidate(
+    @pytest.mark.parametrize(
+        "path",
+        [
             "core_profiles/statistics/time",
+            "breeding_blanket/time_slice/time",
+            "camera_ir/channel/camera/frame/time",
+        ],
+    )
+    def test_nested_scalar_time_base_skipped(self, path: str) -> None:
+        """A nested scalar is still the axis its sibling data is sampled on."""
+        c = _candidate(
+            path,
             data_type="FLT_0D",
             unit="s",
+            description="Time base for time slice.",
+            documentation="Time",
+        )
+        c.metadata["node_category"] = "coordinate"
+        q = qualify_dd(c)
+        assert not q.eligible
+        assert q.reason_code == "temporal_coordinate"
+
+    def test_nested_scalar_time_quantity_eligible(self) -> None:
+        """A scalar whose documentation names an event time is a quantity."""
+        c = _candidate(
+            "equilibrium/time_slice/global_quantities/time_of_current_quench",
+            data_type="FLT_0D",
+            unit="s",
+            documentation="Time at which the plasma current reaches zero",
         )
         c.metadata["node_category"] = "coordinate"
         q = qualify_dd(c)
