@@ -1,0 +1,78 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "The reviewed run armed no suite pair: its manifest records baseline_suite 'not run' and after_suite absent, so no added failure can be derived and none is recorded. Its focused gate (tests/discovery/test_sensor_geometry.py) ran 7 passed EXIT=0 and the related discovery modules ran 14 passed, 1 deselected EXIT=0.",
+  "base_log_revision": "7a1e856eb205fa77ffecbe38c1fd023b618a6fdf",
+  "call_site_count": 2,
+  "call_sites": [
+    "iter_codex/discovery/signals/parallel.py:2867 detect_signal_sources (pre-existing caller; new signal_ids branch not exercised)",
+    "iter_codex/discovery/signals/parallel.py:6242 detect_signal_sources (pre-existing caller; new signal_ids branch not exercised)"
+  ],
+  "completed_at": "2026-12-05T08:09:44.122Z",
+  "dispatched_at": "2026-12-05T08:01:37Z",
+  "findings": [
+    {
+      "file": "tests/discovery/test_sensor_geometry.py",
+      "line": "223",
+      "severity": "non-blocking",
+      "text": "non-blocking: the comparison test builds its expected description from the same records it then compares (r, z and poloidal_angle read off each record), so its 105-field, one-exceeding result holds whatever positions build_jt60sa_records reads; it guards compare_to_description's arithmetic but cannot detect a reader that disagrees with imas-ambix, which is exactly the agreement the done_when asks to cross-check."
+    },
+    {
+      "file": "iter_codex/discovery/static/geometry.py",
+      "line": "747",
+      "severity": "non-blocking",
+      "text": "non-blocking: write_sensor_geometry and the whole ingestion have no production call site \u2014 no CLI subcommand, discover pass or committed script invokes them \u2014 so the live 131/131/0 and 88/88/0 counts in the fragment cannot be reproduced from the shipped tree and a re-run depends on an uncommitted ad-hoc script."
+    },
+    {
+      "file": "tests/discovery/test_sensor_geometry.py",
+      "line": "253",
+      "severity": "non-blocking",
+      "text": "non-blocking: the census test's CensusClient returns canned rows that the test then asserts unchanged, so it verifies which query is issued and that rows pass through, but would stay green if a census Cypher counted or grouped wrongly."
+    }
+  ],
+  "head_log_revision": "94d9f1b5e8e029d40ea312c73ba48f02bf393278",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "iter_codex/discovery/signals/parallel.py:2867 and :6242 call detect_signal_sources (signature unchanged, new signal_ids branch unexercised there); no production call site reaches iter_codex/discovery/static/geometry.py.",
+    "diff": "read commit by commit against 7a1e856: e089b2c85 adds the SensorGeometry class, two enums and FacilitySignal.has_geometry; 36ac62eba adds the 956-line geometry module; 9c7e439cf adds the optional signal_ids argument to detect_signal_sources; 4b250f17e adds the 7-test file and 94d9f1b adds the evidence fragment and one two-panel SVG.",
+    "done_when": "the done_when names pytest tests/discovery/test_sensor_geometry.py plus a live count of one HAS_GEOMETRY edge per joined JET sensor with an unjoinable sensor left unlinked and listed; the manifest records 7 passed EXIT=0 and the fragment records 131/131/0 JET and 88/88/0 JT-60SA, and tests/discovery/test_sensor_geometry.py:148 proves the unjoined sensor stays unlinked under a mutation, so the gate asserts the measure except that the live count is recorded rather than reproducible.",
+    "goal": "the node's goal is to give each joined magnetic sensor a SensorGeometry node linked HAS_GEOMETRY from its measurement, per phase, with its kind and source; iter_codex/discovery/static/geometry.py:289-420 builds the JT-60SA per-phase records (FL7 absolute, the other 26 differential referencing FL7) and :509-700 the JET records, and :747 write_sensor_geometry merges the nodes and edges, so the qualitative goal is met.",
+    "manifest": "read; status complete, commits e089b2c85, 36ac62eba, 9c7e439cf, 4b250f17e, 94d9f1b5e, changed_paths the six landed files, tests the 7-passed and 14-passed runs, test_logs naming both, a negative control at EXIT=1, baseline_suite recorded as not run and after_suite empty, plus evidence_gaps and follow_ons.",
+    "write_paths": "the review node's declared paths are the two evidence fragments and the s6 figure directory, while the section's sensor-geometry nodes declare imas_codex/schemas/facility.yaml, imas_codex/discovery/static/geometry.py, tests/discovery/test_sensor_geometry.py and the jt60sa fragment; git diff 7a1e856..94d9f1b touches exactly those plus parallel.py (declared by the sibling measurement-kind-sources node), and sensor-geometry-inventory.html already existed at the base."
+  },
+  "justifications": {
+    "durability": "the declared mutation in attach_measurements reddens test_a_sensor_whose_key_joins_no_measurement_stays_unlinked at negative-control.log EXIT=1 ('[] == [\"MP2\", \"FL1\"]'), but the tolerance test at tests/discovery/test_sensor_geometry.py:223 builds its expected description from the same records under test so it cannot fail on a mis-read deck.",
+    "evidence": "the gate logs test-sensor-geometry.log (7 passed, EXIT=0) and test-related.log (14 passed, 1 deselected, EXIT=0) assert the pytest half of the done_when, and the fragment records the live 131/131/0 JET and 88/88/0 JT-60SA counts and the 105-field cross-check, but the live count has no committed runner to reproduce it and no suite base/head pair was armed.",
+    "fit": "the new module and schema class follow the surrounding idiom (dataclass records with a properties() projection, class_uri facility:SensorGeometry beside the other facility classes) and carry no plan, ticket or attribution label.",
+    "goal_fidelity": "iter_codex/discovery/static/geometry.py builds one SensorGeometryRecord per sensor per phase with position, orientation and its convention, kind and reference, source file, hash and shot range, and write_sensor_geometry links each HAS_GEOMETRY from its measurement; the only shortfall is that no committed command invokes the ingestion.",
+    "reuse": "no owner for a sensor-geometry store existed; the module is the first, and it reads JET's geometry from the existing JEC2020 SignalNodes and magnetics_config rows in iter_codex/discovery/static/geometry.py:448-505 rather than re-parsing device XML.",
+    "scope_discipline": "git diff --stat 7a1e856..94d9f1b lists only facility.yaml, geometry.py, parallel.py, the new test file, the evidence fragment and one figure, all inside the section's declared write paths; parallel.py is declared by the sibling measurement-kind-sources node rather than the sensor-geometry nodes, though this node's own done_when requires it."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is to give each joined magnetic sensor a SensorGeometry node linked HAS_GEOMETRY from its measurement, per phase, with its kind and source; iter_codex/discovery/static/geometry.py:289-420 builds the JT-60SA per-phase records (FL7 absolute, the other 26 differential referencing FL7) and :509-700 the JET records, and :747 write_sensor_geometry merges the nodes and edges.\nVERDICT done_when: the done_when names pytest tests/discovery/test_sensor_geometry.py plus a live count of one HAS_GEOMETRY edge per joined JET sensor with an unjoinable sensor left unlinked and listed; the manifest records 7 passed EXIT=0 and the fragment records 131/131/0 JET and 88/88/0 JT-60SA, and tests/discovery/test_sensor_geometry.py:148 proves the unjoined sensor stays unlinked under a mutation, so the gate asserts the measure except that the live count is recorded rather than reproducible.\nVERDICT write_paths: the review node's declared paths are the two evidence fragments and the s6 figure directory, while the section's sensor-geometry nodes declare imas_codex/schemas/facility.yaml, imas_codex/discovery/static/geometry.py, tests/discovery/test_sensor_geometry.py and the jt60sa fragment; git diff 7a1e856..94d9f1b touches exactly those plus parallel.py (declared by the sibling measurement-kind-sources node), and sensor-geometry-inventory.html already existed at the base.\nVERDICT manifest: read; status complete, commits e089b2c85, 36ac62eba, 9c7e439cf, 4b250f17e, 94d9f1b5e, changed_paths the six landed files, tests the 7-passed and 14-passed runs, test_logs naming both, a negative control at EXIT=1, baseline_suite recorded as not run and after_suite empty, plus evidence_gaps and follow_ons.\nVERDICT diff: read commit by commit against 7a1e856: e089b2c85 adds the SensorGeometry class, two enums and FacilitySignal.has_geometry; 36ac62eba adds the 956-line geometry module; 9c7e439cf adds the optional signal_ids argument to detect_signal_sources; 4b250f17e adds the 7-test file and 94d9f1b adds the evidence fragment and one two-panel SVG.\nCALL_SITES: iter_codex/discovery/signals/parallel.py:2867 detect_signal_sources (pre-existing caller; new signal_ids branch not exercised), iter_codex/discovery/signals/parallel.py:6242 detect_signal_sources (pre-existing caller; new signal_ids branch not exercised); no production call site reaches iter_codex/discovery/static/geometry.py\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: iter_codex/discovery/static/geometry.py builds one SensorGeometryRecord per sensor per phase with position, orientation and its convention, kind and reference, source file, hash and shot range, and write_sensor_geometry links each HAS_GEOMETRY from its measurement; the only shortfall is that no committed command invokes the ingestion.\nSCORE evidence: 16\nJUSTIFICATION evidence: the gate logs test-sensor-geometry.log (7 passed, EXIT=0) and test-related.log (14 passed, 1 deselected, EXIT=0) assert the pytest half of the done_when, and the fragment records the live 131/131/0 JET and 88/88/0 JT-60SA counts and the 105-field cross-check, but the live count has no committed runner to reproduce it and no suite base/head pair was armed.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: git diff --stat 7a1e856..94d9f1b lists only facility.yaml, geometry.py, parallel.py, the new test file, the evidence fragment and one figure, all inside the section's declared write paths; parallel.py is declared by the sibling measurement-kind-sources node rather than the sensor-geometry nodes, though this node's own done_when requires it.\nSCORE durability: 14\nJUSTIFICATION durability: the declared mutation in attach_measurements reddens test_a_sensor_whose_key_joins_no_measurement_stays_unlinked at negative-control.log EXIT=1 ('[] == [\"MP2\", \"FL1\"]'), but the tolerance test at tests/discovery/test_sensor_geometry.py:223 builds its expected description from the same records under test so it cannot fail on a mis-read deck.\nSCORE fit: 17\nJUSTIFICATION fit: the new module and schema class follow the surrounding idiom (dataclass records with a properties() projection, class_uri facility:SensorGeometry beside the other facility classes) and carry no plan, ticket or attribution label.\nSCORE reuse: 18\nJUSTIFICATION reuse: no owner for a sensor-geometry store existed; the module is the first, and it reads JET's geometry from the existing JEC2020 SignalNodes and magnetics_config rows in iter_codex/discovery/static/geometry.py:448-505 rather than re-parsing device XML.\nFINDING tests/discovery/test_sensor_geometry.py:223 non-blocking: the comparison test builds its expected description from the same records it then compares (r, z and poloidal_angle read off each record), so its 105-field, one-exceeding result holds whatever positions build_jt60sa_records reads; it guards compare_to_description's arithmetic but cannot detect a reader that disagrees with imas-ambix, which is exactly the agreement the done_when asks to cross-check.\nFINDING iter_codex/discovery/static/geometry.py:747 non-blocking: write_sensor_geometry and the whole ingestion have no production call site \u2014 no CLI subcommand, discover pass or committed script invokes them \u2014 so the live 131/131/0 and 88/88/0 counts in the fragment cannot be reproduced from the shipped tree and a re-run depends on an uncommitted ad-hoc script.\nFINDING tests/discovery/test_sensor_geometry.py:253 non-blocking: the census test's CensusClient returns canned rows that the test then asserts unchanged, so it verifies which query is issued and that rows pass through, but would stay green if a census Cypher counted or grouped wrongly.",
+  "review_run_id": "r-20261205T080015382867-review-of-signal-cocos-conventions-s6-94d9f1b5e8e0",
+  "reviewed_base_sha": "7a1e856eb205fa77ffecbe38c1fd023b618a6fdf",
+  "reviewed_head_sha": "94d9f1b5e8e029d40ea312c73ba48f02bf393278",
+  "reviewed_run_id": "r-20261205T015326482681-signal-cocos-conventions-s6",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261205T080015382867-review-of-signal-cocos-conventions-s6-94d9f1b5e8e0"
+  },
+  "reviewer_run_id": "r-20261205T080015382867-review-of-signal-cocos-conventions-s6-94d9f1b5e8e0",
+  "scores": {
+    "durability": 14,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 18,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T08:10:02.353943+00:00",
+  "total": 99
+}
