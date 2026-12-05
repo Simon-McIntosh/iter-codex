@@ -39,8 +39,8 @@ WORK = Path(
 DRAW_SEED = 20261221
 BLIND_SEED = 20261222
 DRAW_SIZE = 1400
-CONCURRENCY = 10
-BATCH_TIMEOUT = 2400
+CONCURRENCY = 24
+BATCH_TIMEOUT = 5400
 REPAIR_ROUNDS = 2
 
 
@@ -438,6 +438,12 @@ async def stage_compose(label: str, rules: bool, limit: int | None = None) -> No
         raise SystemExit("run the draw stage first")
     prompt, context = compose_context(rules)
     batches = draw["batches"]
+    if label == "control":
+        # The paired comparison uses paths composed in both arms, so the
+        # control composes a fixed half of the batches. A quantity that falls
+        # entirely in the unsampled half is excluded from the comparison
+        # rather than counted as agreeing.
+        batches = batches[::2]
     if limit:
         batches = batches[:limit]
     await run_batches(batches, label, prompt, context)
@@ -520,12 +526,9 @@ def spelling_record(entries, names, vibrational_label="vibrational"):
     }
 
 
-def stage_unify() -> None:
-    entries = arm_entries("default")
-    if not entries:
-        raise SystemExit("compose the default arm first")
-    names = {path: entry["name"] for path, entry in entries.items()}
-    before = spelling_record(entries, names)
+def unify_names(entries, names) -> tuple[dict[str, str], list[dict]]:
+    """Adopt one spelling per quantity, ranked by the reader's probability."""
+    names = dict(names)
     changes = []
     for key, paths in sorted(quantity_groups(entries).items()):
         spellings = Counter(names[path] for path in paths)
@@ -552,6 +555,16 @@ def stage_unify() -> None:
                     }
                 )
                 names[path] = chosen
+    return names, changes
+
+
+def stage_unify() -> None:
+    entries = arm_entries("default")
+    if not entries:
+        raise SystemExit("compose the default arm first")
+    names = {path: entry["name"] for path, entry in entries.items()}
+    before = spelling_record(entries, names)
+    names, changes = unify_names(entries, names)
     write_json(
         WORK / "unified.json",
         {
@@ -716,15 +729,21 @@ async def stage_repair() -> None:
 # ---------------------------------------------------------------- read
 
 
-def blind_items() -> list[dict]:
+def arm_names(arm: str, entries: dict[str, dict]) -> dict[str, str]:
     final = read_json(WORK / "final.json") or read_json(WORK / "unified.json")
-    if not final:
-        raise SystemExit("run the repair or unify stage first")
+    return final["names"] if final and arm == "default" else {
+        path: entry["name"] for path, entry in entries.items()
+    }
+
+
+def blind_items() -> list[dict]:
     default_entries = arm_entries("default")
     control_entries = arm_entries("control")
+    if not default_entries:
+        raise SystemExit("compose the default arm first")
     items = []
     for arm, entries, names in (
-        ("default", default_entries, final["names"]),
+        ("default", default_entries, arm_names("default", default_entries)),
         (
             "control",
             control_entries,
@@ -732,6 +751,8 @@ def blind_items() -> list[dict]:
         ),
     ):
         for path, entry in sorted(entries.items()):
+            if arm == "default" and control_entries and path not in control_entries:
+                continue
             items.append(
                 {
                     "arm": arm,
@@ -764,7 +785,7 @@ async def stage_read(reader: str) -> None:
         async with gate:
             if reader == "chat":
                 value, cost, err = await chat_reading(
-                    "openrouter/openai/gpt-6-luna", item
+                    "openrouter/openai/gpt-6.1-sol", item
                 )
             else:
                 value, cost, err = await decisions_reading(item)
@@ -890,14 +911,15 @@ async def stage_measure() -> None:
         "gate": 0.15,
     }
 
-    final = read_json(WORK / "final.json") or read_json(WORK / "unified.json")
     default_entries = arm_entries("default")
     control_entries = arm_entries("control")
-    default_names = final["names"]
+    default_names = {path: entry["name"] for path, entry in default_entries.items()}
     control_names = {path: entry["name"] for path, entry in control_entries.items()}
+    unified, unify_changes = unify_names(default_entries, default_names)
     spelling = {
-        "default": spelling_record(default_entries, default_names),
-        "control": spelling_record(control_entries, control_names),
+        "composed": spelling_record(default_entries, default_names),
+        "after_unify": spelling_record(default_entries, unified),
+        "control_composed": spelling_record(control_entries, control_names),
     }
     record = {
         "draw": {
@@ -911,9 +933,7 @@ async def stage_measure() -> None:
         "disagreement": disagreement,
         "paired_difference": difference,
         "spelling": spelling,
-        "unify_changes": len(
-            (read_json(WORK / "unified.json") or {}).get("changes", [])
-        ),
+        "unify_changes": len(unify_changes),
         "repair": {
             "accepted": len((read_json(WORK / "final.json") or {}).get("accepted", [])),
             "kept": len((read_json(WORK / "final.json") or {}).get("rejected", [])),
