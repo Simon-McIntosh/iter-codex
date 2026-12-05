@@ -334,7 +334,7 @@ def _sample_table(samples: dict) -> str:
     rows = samples.get("verdicts") or []
     counts = Counter(row.get("verdict") for row in rows)
     parts = [
-        '<h2 id="names-follow-the-rules-s3-sample">The seed-blind sample</h2>',
+        '<h2 id="nftr-repairs-sample">The seed-blind sample</h2>',
         (
             f"<p>{len(rows)} names were drawn with seed "
             f"<code>{samples.get('seed', 'unknown')}</code> and each was read on its "
@@ -360,7 +360,7 @@ def _sample_table(samples: dict) -> str:
                     ]
                     for row in wrong
                 ],
-                "names-follow-the-rules-s3-sample-wrong",
+                "nftr-repairs-sample-wrong",
             )
         )
     corrections = samples.get("corrections") or []
@@ -379,7 +379,7 @@ def _sample_table(samples: dict) -> str:
                     ]
                     for row in corrections
                 ],
-                "names-follow-the-rules-s3-sample-corrections",
+                "nftr-repairs-sample-corrections",
             )
         )
     return "\n".join(parts) + "\n"
@@ -390,7 +390,7 @@ def _html(payload: dict, samples: dict | None) -> str:
     repairs = payload["repairs"]
     applied = [r for r in repairs if r["outcome"] == "accepted"]
     parts = [
-        '<article id="names-follow-the-rules-s3-repairs">',
+        '<article id="nftr-repairs-repairs">',
         (
             f"<p>{payload['repair_set_size']} live names were read one at a time "
             "against their own definitions by both readers. "
@@ -406,7 +406,7 @@ def _html(payload: dict, samples: dict | None) -> str:
             "The repair set by verdict",
             ["verdict", "names"],
             [[k, str(v)] for k, v in sorted(counts.items())],
-            "names-follow-the-rules-s3-counts",
+            "nftr-repairs-counts",
         ),
     ]
 
@@ -416,7 +416,7 @@ def _html(payload: dict, samples: dict | None) -> str:
             "Each proposed repair by what the edit path did with it",
             ["outcome", "names"],
             [[k, str(v)] for k, v in sorted(by_outcome.items())],
-            "names-follow-the-rules-s3-outcomes",
+            "nftr-repairs-outcomes",
         )
     )
 
@@ -429,7 +429,7 @@ def _html(payload: dict, samples: dict | None) -> str:
             "Every name renamed, beside the spelling it carried",
             ["before", "after", "set", "rule"],
             renamed,
-            "names-follow-the-rules-s3-renames",
+            "nftr-repairs-renames",
         )
     )
 
@@ -451,14 +451,14 @@ def _html(payload: dict, samples: dict | None) -> str:
                 "Proposed repairs the pipeline did not accept",
                 ["name", "proposed", "cause", "reader probability"],
                 declined,
-                "names-follow-the-rules-s3-declined",
+                "nftr-repairs-declined",
             )
         )
 
     rulings = payload.get("rulings") or []
     if rulings:
         parts.append(
-            '<h2 id="names-follow-the-rules-s3-rulings">Names the fuel-mix and '
+            '<h2 id="nftr-repairs-rulings">Names the fuel-mix and '
             "pellet-injector rulings reach</h2>"
         )
         parts.append(
@@ -479,7 +479,7 @@ def _html(payload: dict, samples: dict | None) -> str:
                     [r["name"], r.get("new_name") or "unchanged", r.get("status") or ""]
                     for r in rulings
                 ],
-                "names-follow-the-rules-s3-rulings",
+                "nftr-repairs-rulings",
             )
         )
         untouched = [r for r in rulings if not r.get("new_name")]
@@ -502,7 +502,7 @@ def _html(payload: dict, samples: dict | None) -> str:
                         ]
                         for r in untouched
                     ],
-                    "names-follow-the-rules-s3-rulings-unchanged",
+                    "nftr-repairs-rulings-unchanged",
                 )
             )
 
@@ -515,7 +515,7 @@ def _html(payload: dict, samples: dict | None) -> str:
                 "Names read and left alone",
                 ["name", "why unchanged"],
                 [[r["name"], r["reason"]] for r in payload["unchanged"]],
-                "names-follow-the-rules-s3-unchanged",
+                "nftr-repairs-unchanged",
             )
         )
 
@@ -529,7 +529,7 @@ def _html(payload: dict, samples: dict | None) -> str:
                 ["pipeline reviews", f"{spend['review_usd']:.4f}"],
                 ["total", f"{spend['total_usd']:.4f}"],
             ],
-            "names-follow-the-rules-s3-spend",
+            "nftr-repairs-spend",
         )
     )
     return "\n".join(parts) + "\n</article>\n"
