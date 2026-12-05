@@ -39,8 +39,10 @@ WORK = Path(
 DRAW_SEED = 20261221
 BLIND_SEED = 20261222
 DRAW_SIZE = 1400
-CONCURRENCY = 24
+CONCURRENCY = 4
 BATCH_TIMEOUT = 5400
+ATTEMPTS = 4
+RETRY_DELAYS = (60, 180, 420)
 REPAIR_ROUNDS = 2
 
 
@@ -91,6 +93,15 @@ def latest_receipts(path: Path, label: str) -> list[dict]:
 
 def did_work(row: dict) -> bool:
     return bool(row.get("ok")) or row.get("error_kind") == "candidate_rejected"
+
+
+def retryable(text: str) -> bool:
+    """A router overload or a dropped connection is worth retrying after a
+    pause; a malformed response is not."""
+    low = (text or "").lower()
+    return any(marker in low for marker in
+               ("529", "overloaded", "router generation", "timeout",
+                "timed out", "connection"))
 
 
 # ---------------------------------------------------------------- readers
@@ -396,32 +407,41 @@ async def run_batches(batches, label, prompt, context, note=None, note_for=None)
     async def one(batch):
         async with gate:
             started = time.monotonic()
-            try:
-                row = await asyncio.wait_for(
-                    compose_one(
-                        batch,
-                        prompt,
-                        context,
-                        label,
-                        note_for(batch) if note_for else note,
-                    ),
-                    timeout=BATCH_TIMEOUT,
-                )
-            except asyncio.TimeoutError:
-                row = {
-                    "label": label,
-                    "batch_key": batch["group_key"],
-                    "ok": False,
-                    "error_kind": "timeout",
-                }
-            except Exception as exc:
-                row = {
-                    "label": label,
-                    "batch_key": batch["group_key"],
-                    "ok": False,
-                    "error_kind": "call_failed",
-                    "error": f"{type(exc).__name__}: {str(exc)[:400]}",
-                }
+            row = None
+            for attempt, delay in enumerate((0, *RETRY_DELAYS), start=1):
+                if delay:
+                    log(f"{label}: retry {batch['group_key']} in {delay}s")
+                    await asyncio.sleep(delay)
+                try:
+                    row = await asyncio.wait_for(
+                        compose_one(
+                            batch,
+                            prompt,
+                            context,
+                            label,
+                            note_for(batch) if note_for else note,
+                        ),
+                        timeout=BATCH_TIMEOUT,
+                    )
+                    break
+                except asyncio.TimeoutError:
+                    row = {
+                        "label": label,
+                        "batch_key": batch["group_key"],
+                        "ok": False,
+                        "error_kind": "timeout",
+                    }
+                except Exception as exc:
+                    row = {
+                        "label": label,
+                        "batch_key": batch["group_key"],
+                        "ok": False,
+                        "error_kind": "call_failed",
+                        "error": f"{type(exc).__name__}: {str(exc)[:400]}",
+                    }
+                if not retryable(row.get("error", "") or row["error_kind"]):
+                    break
+                row["attempts"] = attempt
             row["seconds"] = round(time.monotonic() - started, 2)
             row["items"] = len(batch["items"])
             append_receipt(receipts, row)
