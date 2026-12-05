@@ -1,0 +1,64 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_source": "the reviewed run records no baseline_suite or after_suite arm: it is a plan-document node whose gate answers findings on the stored review, so it adds no test failure",
+  "base_log_revision": "133747da4a5d8eb6d155402f1bca1c3407ce1836",
+  "call_sites": [
+    "reckon/crew/plan_review.py:2727 unanswered_findings (the dispatch gate that reads the responses this node wrote)",
+    "reckon/crew/plan_review.py:2741 _committed_copy_of (prefers the committed review record over a staging copy)",
+    "reckon/crew/admission/wait_refs.py:28 (reads the plan-section-depends-on meta this node added)"
+  ],
+  "completed_at": "2026-12-05T19:57:27.540Z",
+  "dispatched_at": "2026-12-05T19:41:47Z",
+  "findings": [
+    {
+      "file": "docs/plans/discovery-judgments-through-jev.html",
+      "line": "26",
+      "severity": "non-blocking",
+      "text": "non-blocking: the plan-section-depends-on map declares s7 after s4, s5, s6, s6b and s17 but omits s7 <- s3, while s7's own prose at :117 says 'After \u00a73\u2013\u00a76 land' and at :123 'as \u00a73's claim admits', and finding wiring-2 named '\u00a77 after \u00a73\u2013\u00a76'; the omission is inert today because s3 is done, but the declaration does not yet match the ordering the body states."
+    },
+    {
+      "file": "docs/plans/discovery-judgments-through-jev.html",
+      "line": "28",
+      "severity": "non-blocking",
+      "text": "non-blocking: plan-impl is left at 0.762 after the \u00a76 split into s6 and s6b changed the derived figure to 0.671289, and audit-doc records impl-meta-stale at gate/audit-doc.log, so the committed file and the server disagree until the next write lands."
+    }
+  ],
+  "head_log_revision": "ce04c2aefbccddace42d72f86f43ca4acf963ec8",
+  "item_verdicts": {
+    "diff": "read commit by commit from 133747da4 to ce04c2aef: 06f870dc4 carries the whole plan edit (+48/-27 over six sections and two metas, which matches the plan-section-declarations line that was rewritten wholesale) and the other twelve commits each write one answer event and the responses map; no other file changed.",
+    "done_when": "the done_when asks for a response on every open finding plus a manifest naming each id and its action; gate/answers-gate.log records all eleven as acted with a commit and a note at EXIT=0, and the manifest's artifacts list names every id with its action and commit, so both halves are produced, not claimed.",
+    "goal": "the node's goal is to answer every finding the stored plan review leaves open, and all eleven ids named in its brief (wiring-1, wiring-2, done_when-1, done_when-2, done_when-3, single_goal-1, anchors_resolve-1, anchors_resolve-2, reasoning-1, reasoning-2, reasoning-3) carry an acted response citing commit 06f870dc4 in the review record at ce04c2aef, with plan edits that carry each change.",
+    "manifest": "read; status complete, the thirteen commits are listed, tests names /home/ITER/mcintos/Code/reckon/.venv/bin/python3 .../gate/answers-gate.py, test_logs are on disk with a revision header and a bare EXIT line, and the negative control log is present.",
+    "write_paths": "the node declared docs/plans/discovery-judgments-through-jev.html, docs/state/imas-codex/reviews, its evidence fragment and a figures directory; git diff 133747da4..ce04c2aef touches two files, the plan HTML and the review JSON under docs/state/imas-codex/reviews/plan/discovery-judgments-through-jev/, both inside the declaration, and touches no evidence fragment or figure."
+  },
+  "justifications": {
+    "durability": "gate/mutation-control.log removes the wiring-1 answer from a copy of the delivered record and the reader reports wiring-1 unanswered at EXIT=1, so the answers half of the change has a guard that reddens on regression; no committed test asserts the new s6/s6b/s7/s13/s17/s21 text, so a later edit could strip a done-when and every recorded gate would still pass.",
+    "evidence": "gate/answers-gate.log (revision ce04c2aef) prints each of the eleven ids as acted with commit=06f870dc4 and note=yes, reports 'unanswered on the stored record: []', and ends EXIT=0, so the gate asserts the done_when's own measure; the run took no suite arms, so added_failure_count is zero by absence rather than by a green suite.",
+    "fit": "the added sections follow the document's own idiom (docs/plans/discovery-judgments-through-jev.html:100-113 use the same h2 plus data-reckon section shape as s7 at :116), and the only new identifier, the section id s6b, continues the plan's sN scheme and appears in both the declarations meta at :25 and the depends-on meta at :26.",
+    "goal_fidelity": "docs/state/imas-codex/reviews/plan/discovery-judgments-through-jev/r-20261205T011946774822-plan-review-of-discovery-judgments-through-jev.json at ce04c2aef carries an acted answer with commit 06f870dc4 and a note for all eleven findings the brief names, and the plan text at docs/plans/discovery-judgments-through-jev.html:100-129,164,220-247,272-286 backs each one.",
+    "reuse": "the change adds no code: the ordering is declared in the plan's own plan-section-depends-on meta at docs/plans/discovery-judgments-through-jev.html:26, the mechanism reckon already owns at reckon/_schema.py:391 and reads at reckon/crew/admission/wait_refs.py:28, so nothing is forked.",
+    "scope_discipline": "git diff 133747da4..ce04c2aef --name-only lists exactly docs/plans/discovery-judgments-through-jev.html and docs/state/imas-codex/reviews/plan/discovery-judgments-through-jev/r-20261205T011946774822-plan-review-of-discovery-judgments-through-jev.json, both inside the node's four declared write paths, and nothing else changed across the thirteen commits."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read the stored review at ce04c2aef and the plan at 133747da4..ce04c2aef; all eleven findings the brief names carry an acted answer citing 06f870dc4. VERDICT done_when: the done_when asks for a response per open finding plus a manifest listing each id; gate/answers-gate.log records that at EXIT=0 and the manifest artifacts name every id. VERDICT write_paths: the node declared the plan HTML, docs/state/imas-codex/reviews, an evidence fragment and a figures dir; the diff touches only the plan HTML and the review JSON under docs/state. VERDICT manifest: read; status complete, thirteen commits, the gate script as tests, logs with EXIT lines and a negative control. VERDICT diff: read all thirteen commits; 06f870dc4 holds the plan edit and twelve commits record one answer each in the review JSON, nothing outside. CALL_SITES: reckon/crew/plan_review.py:2727, reckon/crew/plan_review.py:2741, reckon/crew/admission/wait_refs.py:28",
+  "review_run_id": "r-20261205T194020955234-review-of-answers-of-discovery-judgments-through-jev-ad0cd62dda-ce04c2aefbcc",
+  "reviewed_base_sha": "133747da4a5d8eb6d155402f1bca1c3407ce1836",
+  "reviewed_head_sha": "ce04c2aefbccddace42d72f86f43ca4acf963ec8",
+  "reviewed_run_id": "r-20261205T190604926033-answers-of-discovery-judgments-through-jev-ad0cd62dda",
+  "reviewer_run_id": "r-20261205T194020955234-review-of-answers-of-discovery-judgments-through-jev-ad0cd62dda-ce04c2aefbcc",
+  "scores": {
+    "durability": 15,
+    "evidence": 17,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T19:57:48.926929+00:00",
+  "total": 109
+}
