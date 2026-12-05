@@ -1,0 +1,167 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-05T01:28:34.402Z",
+  "dispatched_at": "2026-12-05T01:20:01Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/discovery-judgments-through-jev.html#s7",
+      "id": "wiring-1",
+      "reason": "a worker or coordinator checking \u00a77's spend against a nonexistent \u00a73 estimate has no bound to compare with and would either invent one or run unbounded.",
+      "text": "the section says spend is \"recorded against the estimate in \u00a73\", but \u00a73 states no spend estimate; the only figures are a landed spend (USD 0.0034 of a USD 3 authorisation) in \u00a74's comments and the USD 50 authorisation in \u00a77's own comment",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/discovery-judgments-through-jev.html#s7",
+      "id": "wiring-2",
+      "reason": "the queue orders only what the plan declares, so \u00a77 and \u00a721 can be dispatched against unlanded upstream work and their measures would rest on absent foundations.",
+      "text": "no `plan-section-depends-on` is declared on any section (`grep -c plan-section-depends-on` returns 0; all 19 `data-links` are empty), so the ordering the body states in prose \u2014 \u00a77 after \u00a73\u2013\u00a76, \u00a77 after the category gate, \u00a721 after \u00a716, \u00a717 node 2 after node 1 and \u00a715 \u2014 is invisible to the dispatch queue",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/discovery-judgments-through-jev.html#s6",
+      "id": "done_when-1",
+      "reason": "a measure that passes on a null result cannot show the Jev judgment replaces the language-model classification, so \u00a76 could be closed with the new judgments strictly worse.",
+      "text": "the done-when is \"both deploy behind a prototype that measures agreement with a labelled sample, with the change against the current assignments reported\": reporting the change holds whether agreement improves, is unchanged or degrades, and no negative control is named",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/discovery-judgments-through-jev.html#s7",
+      "id": "done_when-2",
+      "reason": "without a done-when the node's gate cannot exist, and the settled exchange rate between spend and coverage recorded on it is unmeasurable.",
+      "text": "the section carries `data-status=\"implementable\"` and no done-when line at all; it states ordering and a re-admission policy but never names a record, tolerance or control that would tell a worker the re-judge is finished",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/discovery-judgments-through-jev.html#s6",
+      "id": "done_when-3",
+      "reason": "an unspecified sample makes the reported change non-comparable with the landed \u00a74 and \u00a75 figures it will be read against.",
+      "text": "the done-when fixes neither a threshold on agreement nor the labelled sample's size or source, so two workers measuring on different samples both pass",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/discovery-judgments-through-jev.html#s6",
+      "id": "single_goal-1",
+      "reason": "one verdict cannot close both; if the signal prototype fails and the DD one passes the node is neither done nor cleanly failed, and the review would have to score two deliverables as one.",
+      "text": "the section carries two independent pipelines (signal enrichment and the DD domain classifier) under one done-when and one prototype",
+      "type": "single_goal",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/discovery-judgments-through-jev.html#s17",
+      "id": "anchors_resolve-1",
+      "reason": "a dispatch composed from this text cites a file that does not exist, and a worker either recreating it or failing to find it burns the node on a naming artefact rather than on the measure.",
+      "text": "node 1's text names `labelled-paths-v2.json` as the committed file, but the plan's own landing comment requires that file renamed to `labelled-path-categories.json`, and that is the file that exists under `docs/evidence/fragments/discovery-judgments-through-jev/`; no `labelled-paths-v2.json` is present",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/discovery-judgments-through-jev.html#s2",
+      "id": "anchors_resolve-2",
+      "reason": "\u00a72 is the census every later node reads to know which response models carry judgments, and \u00a721 promises to leave `prompt_loader.py` consistent while missing this import, so a worker in either section would leave a broken schema provider.",
+      "text": "the census cites `ImageScoreBatch` in `discovery/wiki/models.py`, where the image response model is `ImageCaptionBatch` (`iter_codex/discovery/wiki/models.py:81`); the only remaining reference to `ImageScoreBatch` is a live import in `iter_codex/llm/prompt_loader.py:777` that the class no longer satisfies",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/discovery-judgments-through-jev.html#s17",
+      "id": "reasoning-1",
+      "reason": "a dispatched \u00a717 would relabel 244 paths already labelled from source and redo an AUC already reproduced at 0.924, spending the ledger's largest effort (6 h) on landed work.",
+      "text": "the section declares `data-status=\"implementable\"` and lays out node 1 as work still to do and node 2 as a single node, while its own comments record node 1 merged (`4ec0b2f22`, review 17/19/20/12/16/19) and node 2 split into 2a (merged `5b2158158`) and 2b; the done-when still asks for both nodes' fragments as if neither exist",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/discovery-judgments-through-jev.html#s6",
+      "id": "reasoning-2",
+      "reason": "a prescribed interface the reviewer has not tested against the code \u2014 the signal enrichment response model is shared with source-level enrichment (`SignalSourceEnrichmentResult`), which carries `physics_domain` too and is out of the paragraph's scope \u2014 is exactly the cost the endpoint rule exists to keep out of plan text.",
+      "text": "the \"Interface account\" paragraph prescribes the implementation: signal enrichment \"supplies \u00a73's three functions for its classifications and retires those classification fields from its language-model response model\", and the DD classifier's call \"retires for the same physics-domain judgment\"",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/discovery-judgments-through-jev.html#s13",
+      "id": "reasoning-3",
+      "reason": "the conclusion does not turn on this; relabelling the lifted candidates answers the question the section asks, and the depth question is correctly left to a future pool-size node.",
+      "text": "the section presents the whole-set nDCG@10 recomputation as the reconciliation between the two readings, but the disagreement is structural, not an arithmetic gap; no control is proposed over `RERANK_POOL`'s depth, and \u00a79's rerank can only score pools the 5 s budget admits",
+      "type": "reasoning",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "6ad64fa48c41e44858f5613078d8bf9addd88298",
+  "plan_fingerprint": "d1786bcd1470f19d3ba25f0a2ff201df935a1bfe369b4e000a571a3ef545720f",
+  "plan_slug": "discovery-judgments-through-jev",
+  "plan_version": 96,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261205T011946774822-plan-review-of-discovery-judgments-through-jev",
+  "reviewed_blob_sha": "e5bdc11c3a662e801f0fdc46089aea06f445e763",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 \u00a717's node 1 requires `labelled-paths-v2.json`, which the plan's own landing it must be renamed to `labelled-path-categories.json` (the file on disk is `labelled-path-categories.json`; no `labelled-paths-v2.json` exists); \u00a72 cites `ImageScoreBatch` in `iter_codex/discovery/wiki/models.py`, where the model is `ImageCaptionBatch`.",
+    "done_when": "a finding \u2014 \u00a76's done-when reports a measurement without a threshold or negative control (it holds whatever agreement is found), \u00a77 declares no done-when at all despite `implementable`, and \u00a713's evidence-only measure cannot fail.",
+    "evidence_paths": "pass \u2014 \u00a713's script and data paths under `~/.config/reckon/crew/reports/imas-codex/` resolve (sweep.json present, search-rerank-prototype/ populated) and the landed sections cite fragments under `docs/evidence/` or the landed archive.",
+    "naming": "pass \u2014 the plan body carries no plan labels, stage names or ticket numbers into the symbols it names, and its landed summaries describe mechanisms rather than changelog steps.",
+    "reasoning": "a finding \u2014 \u00a717's body still describes node 1 as unbuilt work and node 2 as one node, while its own comments record node 1 merged (`4ec0b2f22`) and node 2 split into 2a/2b with 2a merged (`5b2158158`); \u00a76 prescribes implementation (\"supplies \u00a73's three functions ... retires those classification fields from its language-model response model\") rather than an endpoint.",
+    "single_goal": "a finding \u2014 \u00a76 carries both signal enrichment and the DD domain classifier under one done-when, so one verdict cannot close either.",
+    "wiring": "a finding \u2014 no `plan-section-depends-on` is declared anywhere in the plan, so the cross-section order its prose states (\u00a77 after \u00a76, \u00a721 after \u00a716, \u00a717 node 2 after node 1 and \u00a715) cannot order the queue; \u00a77 additionally points at an estimate \"in \u00a73\" that \u00a73 does not contain."
+  },
+  "section_digests": {
+    "_document": "33cff93ae21a429dd32773da455dab435b002eea78dda51c6de5eda2d7e6d18e",
+    "s1": "e6ed0dfe853f3f242923d7b9bca83fb125586f4f1620d4a6becb8392c02c5fe7",
+    "s10": "90c0038b2e3ee1f52a792eaf54834086ddeceb46b160ae70554db5fdb5bf8de1",
+    "s11": "64c3adbcbcb984ce3247ada0491a64d7ffee9b6d6a6a09b35e47fe9925d4090e",
+    "s12": "23574d65acadb53959590a337a85547278ce3be1d3defd4fb37757608100ef48",
+    "s13": "11478cfae21b624f4d7b9e92ed299df4f48d81f4afc5265f3cad4054289601e6",
+    "s14": "11ab9c5ea73522645a3372950b3347e3ab4d157e3346feb74f0a1a7ebe2fc6e9",
+    "s15": "5cd2f1232be44b694f050dea840fafd6637e3ec5955f1464008b1422e465956f",
+    "s16": "9dbcb3648e205774321405fd4cfa679c172a9bf232a899d02a61921ea308ef31",
+    "s17": "57a5442d306102dcb15678151bc9ac94579a30bd0c7503afab0981937f103a81",
+    "s18": "c15c8be19ec4c97bb0cba265f69dd18958147ddd361c3152f11121da9272a8d0",
+    "s19": "ceb2f9335bc99471aeb1afafd37182defe0fa9a69aafbae2b1bc455bbbf5a722",
+    "s2": "3954043ce6681dd06ada6f055e557149c56b5a63b9ce7d9598401861d4607af1",
+    "s20": "6918e6bceaccad337b10e426262991aa948c89a6bec438e589ddb9238f7a9024",
+    "s21": "86201319254c1f52086285c80d682719e732c026a1831466c6f884384c400b41",
+    "s22": "e1e53402f748ce78a219c0e1228c8a324acdcb74266a8019238e5812caa909b6",
+    "s3": "20ca80baab61d9f11a420495df68241db449c2909dbf9a8db3c8330d021aa6de",
+    "s4": "e77fc93aab4d2b31b5e338863b9bdbf97ed5062c355215478216d56ba4440561",
+    "s5": "8b0e62be8576be1c68baba32301d053092df1b7be5f4c7ed90ed46e436856b9e",
+    "s6": "597594c4c02e7635ea02376655d175f85a55bc27850abada9847438b56c7faf3",
+    "s7": "65815dcec23706975640bf842758839232a604a86ca763c940b639b3af0dae0e",
+    "s8": "68bde356f797a7fe5b15c463a024d795c2ad717dd336e0b43cf20e08572d709f",
+    "s9": "70581aa7cb9862b9f81129b6f556f6213d0e586ba0ff663443963a6b8976e854"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T01:28:39.129831+00:00",
+  "total": null,
+  "traced_units": [
+    "_document",
+    "s1",
+    "s10",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s16",
+    "s17",
+    "s18",
+    "s19",
+    "s2",
+    "s20",
+    "s21",
+    "s22",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8",
+    "s9"
+  ]
+}
