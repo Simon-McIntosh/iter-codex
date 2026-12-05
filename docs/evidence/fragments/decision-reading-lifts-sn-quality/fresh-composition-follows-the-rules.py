@@ -730,16 +730,13 @@ async def stage_repair() -> None:
 
 
 def adopted_names(entries: dict[str, dict]) -> dict[str, str]:
-    """The names a pipeline produces: composed, then one spelling per quantity.
+    """The names the pipeline emits: the composed candidate for each path.
 
-    Both arms pass through the same unification, which ranks spellings by the
-    candidate probability and reads no naming rule, so the read compares the
-    effect of the rules rather than the effect of the post-processing. A
-    rules-based repair is recorded separately and is not part of either arm.
+    No cross-batch pass rewrites a spelling, so both arms are read exactly as
+    composition produced them. The probability-ranked unification is recorded
+    beside the measurement as what such a pass would do, not applied here.
     """
-    composed = {path: entry["name"] for path, entry in entries.items()}
-    names, _changes = unify_names(entries, composed)
-    return names
+    return {path: entry["name"] for path, entry in entries.items()}
 
 
 def blind_items() -> list[dict]:
