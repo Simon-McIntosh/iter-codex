@@ -120,7 +120,9 @@ def collect(args: argparse.Namespace) -> int:
                 "unit": row.get("unit"),
                 "definition": row.get("description") or "",
                 "documentation": (row.get("documentation") or "")[:400],
-                "sources": [s[:200] for s in (row.get("source_descriptions") or [])][:3],
+                "sources": [s[:200] for s in (row.get("source_descriptions") or [])][
+                    :3
+                ],
                 "model_rule": model.get("rule"),
                 "model_rules": model.get("rules") or [],
                 "model_evidence": (model.get("evidence") or "")[:600],
@@ -181,7 +183,9 @@ def check_plan(args: argparse.Namespace) -> int:
             if new in taken:
                 problems.append(f"{name}: new name {new} collides with a live name")
             if new in archived:
-                problems.append(f"{name}: new name {new} collides with an archived name")
+                problems.append(
+                    f"{name}: new name {new} collides with an archived name"
+                )
             if new in proposed:
                 problems.append(f"{name}->{new}: also proposed by {proposed[new]}")
             proposed[new] = name
@@ -313,11 +317,10 @@ def _spend(receipts: list[dict], preread_usd: float) -> dict:
     }
 
 
-def _table(
-    caption: str, head: list[str], body: list[list[str]], ident: str
-) -> str:
+def _table(caption: str, head: list[str], body: list[list[str]], ident: str) -> str:
     rows = "\n".join(
-        "<tr>" + "".join(f"<td>{escape(str(cell))}</td>" for cell in row) + "</tr>" for row in body
+        "<tr>" + "".join(f"<td>{escape(str(cell))}</td>" for cell in row) + "</tr>"
+        for row in body
     )
     header = "".join(f"<th>{h}</th>" for h in head)
     return (
@@ -330,7 +333,6 @@ def _html(payload: dict, samples: dict | None) -> str:
     counts = payload["verdict_counts"]
     repairs = payload["repairs"]
     applied = [r for r in repairs if r["outcome"] == "accepted"]
-    deferred = [r for r in repairs if r["outcome"] is None or r["deferred_cause"]]
     parts = [
         '<article id="names-follow-the-rules-s3-repairs">',
         (
@@ -362,7 +364,10 @@ def _html(payload: dict, samples: dict | None) -> str:
         )
     )
 
-    renamed = [[r["name"], r["proposed"], r["set"], r["rule"] or ""] for r in applied]
+    renamed = [
+        [r["name"], r["successor"] or r["proposed"], r["set"], r["rule"] or ""]
+        for r in applied
+    ]
     parts.append(
         _table(
             "Every name renamed, beside the spelling it carried",
@@ -373,8 +378,14 @@ def _html(payload: dict, samples: dict | None) -> str:
     )
 
     declined = [
-        [r["name"], r["proposed"], r["deferred_cause"] or "",
-         f"{r['deferred_score']:.3f}" if isinstance(r["deferred_score"], float) else ""]
+        [
+            r["name"],
+            r["proposed"],
+            r["deferred_cause"] or "",
+            f"{r['deferred_score']:.3f}"
+            if isinstance(r["deferred_score"], float)
+            else "",
+        ]
         for r in repairs
         if r["outcome"] in ("not_accepted", "review_timeout", "blocked", "refused")
     ]
@@ -387,6 +398,57 @@ def _html(payload: dict, samples: dict | None) -> str:
                 "names-follow-the-rules-s3-declined",
             )
         )
+
+    rulings = payload.get("rulings") or []
+    if rulings:
+        parts.append(
+            '<h2 id="names-follow-the-rules-s3-rulings">Names the fuel-mix and '
+            "pellet-injector rulings reach</h2>"
+        )
+        parts.append(
+            "<p>The deuterium-tritium ruling respells a density or velocity "
+            "whose definition counts the fuel ions, keeps a fusion-reaction "
+            "name as it is, and leaves a name alone where neither its "
+            "definition nor its DD source establishes ions; a name reached by "
+            "the ruling is listed here whatever the readers said about it. The "
+            "pellet-injector ruling names the ellipse axis the half-opening "
+            "angle is measured along, because a bare <code>minor</code> reads "
+            "as the minor radius.</p>"
+        )
+        parts.append(
+            _table(
+                "Every name a ruling reaches, with what happened to it",
+                ["name", "after", "what the ruling did"],
+                [
+                    [r["name"], r.get("new_name") or "unchanged", r.get("status") or ""]
+                    for r in rulings
+                ],
+                "names-follow-the-rules-s3-rulings",
+            )
+        )
+        untouched = [r for r in rulings if not r.get("new_name")]
+        if untouched:
+            parts.append(
+                _table(
+                    "Names a ruling reached and left as they are, with both texts",
+                    [
+                        "name",
+                        "definition",
+                        "DD source text",
+                        "successor spelling a ruling would give",
+                    ],
+                    [
+                        [
+                            r["name"],
+                            r.get("definition") or "",
+                            r.get("source_text") or "none recorded",
+                            r.get("proposed") or "",
+                        ]
+                        for r in untouched
+                    ],
+                    "names-follow-the-rules-s3-rulings-unchanged",
+                )
+            )
 
     if payload["unchanged"] and samples is None:
         parts.append(
@@ -416,9 +478,7 @@ def _html(payload: dict, samples: dict | None) -> str:
 
 def report(args: argparse.Namespace) -> int:
     rows = _read_verdicts(Path(args.verdicts))
-    preread = {
-        row["name"]: row for row in _read_records(Path(args.preread))
-    }
+    preread = {row["name"]: row for row in _read_records(Path(args.preread))}
     receipts: dict[str, dict] = {}
     for path in args.receipts:
         for rec in _read_jsonl(Path(path)):
@@ -430,9 +490,7 @@ def report(args: argparse.Namespace) -> int:
     if args.deferred:
         deferred = json.loads(Path(args.deferred).read_text(encoding="utf-8"))
     deferred_rows = {
-        e["name"]: (cause, e)
-        for cause, entries in deferred.items()
-        for e in entries
+        e["name"]: (cause, e) for cause, entries in deferred.items() for e in entries
     }
     progress = {}
     if args.progress:
@@ -489,11 +547,20 @@ def report(args: argparse.Namespace) -> int:
             if r["verdict"] == "duplicate"
         ],
         "deferred": [
-            {"name": r["name"], "proposed": r["new_name"], "set": r["set"],
-             "reason": r["reason"]}
+            {
+                "name": r["name"],
+                "proposed": r["new_name"],
+                "set": r["set"],
+                "reason": r["reason"],
+            }
             for r in rows
             if r["verdict"] == "deferred_edge"
         ],
+        "rulings": (
+            json.loads(Path(args.rulings).read_text(encoding="utf-8"))
+            if args.rulings
+            else []
+        ),
         "graph": progress,
         "spend": _spend(list(receipts.values()), args.preread_usd),
     }
@@ -557,6 +624,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--json", required=True)
     r.add_argument("--html", default=None)
     r.add_argument("--sample", default=None)
+    r.add_argument("--rulings", default=None)
     r.set_defaults(func=report)
     args = parser.parse_args(argv)
     return args.func(args)
