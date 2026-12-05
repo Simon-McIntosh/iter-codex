@@ -6,8 +6,8 @@ startup, background and post-drain maintenance unless ``skip_global_maintenance`
 is set, and its own default is ``False`` — so whether a single-identity edit
 escalates into sourceless-name, attachment-consistency, source-ledger and
 derived-parent reconciliation is decided at the edit path's launch, not by the
-loop.  An operator running a fenced edit therefore used to get a graph-wide pass
-they did not ask for, which refuses on protected identities outside their fence.
+loop. A fenced edit's launch must suppress graph-wide writers that can reach
+protected identities outside that scope.
 
 These tests pin that launch at the boundary where ``run_sn_pools`` is called,
 from the CLI in (the entry point an operator uses) and from the shared pipeline
@@ -57,7 +57,7 @@ def _landed_successor() -> list[InlineReviewResult]:
         InlineReviewResult(
             id="ion_temperature",
             name_stage="accepted",
-            docs_stage="pending",
+            docs_stage="accepted",
             edit_status="applied",
             reviewer_score_name=0.86,
             reviewer_score_docs=None,
@@ -70,11 +70,13 @@ def test_sn_edit_launch_reaches_the_pool_orchestrator_without_global_maintenance
     """The CLI an operator runs lands on the pool orchestrator carrying the bypass."""
     plan = _rename_plan()
     pools = AsyncMock(return_value=_summary())
+    graph = MagicMock()
+    graph.query.return_value = [{"id": "ion_temperature"}]
 
     with (
         patch(f"{_EDIT}.apply_edit", return_value=plan),
         patch(f"{_EDIT}._collect_inline_outcomes", return_value=_landed_successor()),
-        patch(f"{_EDIT}.GraphClient", MagicMock()),
+        patch(f"{_EDIT}.GraphClient", return_value=graph),
         patch("iter_codex.cli.sn._require_embed_ready"),
         patch(_RUN_SN_POOLS, pools),
     ):

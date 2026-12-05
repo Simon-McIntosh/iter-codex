@@ -51,7 +51,8 @@ def _billed_cost(response: Any, decisions: bool, model: str) -> float | None:
         if decisions:
             value = response.json().get("usage", {}).get("cost")
         else:
-            value = getattr(response, "_hidden_params", {}).get("response_cost")
+            hidden = getattr(response, "_hidden_params", None)
+            value = hidden.get("response_cost") if isinstance(hidden, dict) else None
         if isinstance(value, bool) or value is None:
             return None
         cost = float(value)
