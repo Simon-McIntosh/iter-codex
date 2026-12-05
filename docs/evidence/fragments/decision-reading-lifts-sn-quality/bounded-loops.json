@@ -1,8 +1,8 @@
 {
- "status": "incomplete",
+ "status": "blocked",
  "done_when_met": false,
  "base_revision": "d60b3f2010d9b262ac163c139468a475fdb03b2d",
- "implementation_revision": "c6fc5ba136978c80e252d102c75f18058e1da60b",
+ "implementation_revision": "71fc46462e91d97f32d351af4b3517e7324637f0",
  "budget": {
   "authorized_usd": 10,
   "actual_usd": 0,
@@ -128,7 +128,12 @@
   "default_spend_usd": 1,
   "positive_finite_operator_budget_is_preserved": true,
   "strict_per_name_provider_call_bound": null,
-  "normal_pipeline_strict_per_name_spend_bound": null
+  "normal_pipeline_strict_per_name_spend_bound": null,
+  "stopped_docs_hook": "iter_codex/standard_names/graph_store/graph_claim_release.py:exhaust_inline_docs",
+  "remaining_terminal_cases": [
+   "The stopped name axis is not forced terminal when a global time or dollar limit fires before the admission cap.",
+   "An active foreign claim is preserved and may leave the returned description unfinished; a refusal/settlement contract still needs completion."
+  ]
  },
  "reproduction": {
   "log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/reproduce-unsquash.log",
@@ -166,10 +171,20 @@
  "bound_removal_control": {
   "declared_mutation": "With the bound removed, the per-pool test fails on a name whose reviews all resolve as cascade_route .",
   "actual_mutation": "Replace only admit_claimed_names exhausted predicate with False in memory using pytest plugin remove_bound.",
-  "log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/negative.log",
+  "log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/final-negative.log",
   "exit_status": 1,
-  "summary": "5 failed, 1 passed, 3 deselected, 2 warnings in 67.02s",
-  "independent_existing_cap": "refine_name remains bounded by its existing refinement rotation limit."
+  "summary": "5 failed, 1 passed, 5 deselected, 2 warnings in 47.91s",
+  "independent_existing_cap": "refine_name remains bounded by its existing refinement rotation limit.",
+  "revision": "20e7d805317231ab5a99c7d965188b6bbfb4da44",
+  "failure_ids": [
+   "tests/standard_names/test_pool_identity_limits.py::test_unchanged_identity_cannot_reenter_pool_forever[review_name]",
+   "tests/standard_names/test_pool_identity_limits.py::test_unchanged_identity_cannot_reenter_pool_forever[generate_docs]",
+   "tests/standard_names/test_pool_identity_limits.py::test_unchanged_identity_cannot_reenter_pool_forever[review_docs]",
+   "tests/standard_names/test_pool_identity_limits.py::test_unchanged_identity_cannot_reenter_pool_forever[refine_docs]",
+   "tests/standard_names/test_pool_identity_limits.py::test_unchanged_identity_cannot_reenter_pool_forever[enrich_parents]"
+  ],
+  "admission_source_unchanged_at_head": true,
+  "admission_source_sha256": "04d3a79dfece83eb6051354b33032a5113fbcc553ae427754fe5b3c50596084c"
  },
  "default_base": {
   "log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/base.log",
@@ -177,30 +192,26 @@
   "exit_status": 0
  },
  "default_head": {
-  "log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/head.log",
-  "complete": false,
-  "job_id": 1361540
+  "revision": "71fc46462e91d97f32d351af4b3517e7324637f0",
+  "command": "uv run --no-sync pytest -p no:cacheprovider /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/decision-reading-lifts-sn-quality-s23/tests/standard_names",
+  "exit_status": 1,
+  "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/head-settled.log",
+  "completed": true,
+  "failure_count": 1,
+  "failure_ids": [
+   "tests/standard_names/test_facade_closure.py::test_owner_map_covers_every_public_definition"
+  ],
+  "summary": "1 failed, 9309 passed, 11 skipped, 589 deselected, 44 warnings in 1365.63s (0:22:45)"
  },
  "focused": {
-  "log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/own-gate.log",
-  "summary": "104 passed, 2 warnings in 83.65s",
+  "revision": "20e7d805317231ab5a99c7d965188b6bbfb4da44",
+  "command": "uv run --no-sync pytest -p no:cacheprovider -m 'graph or not graph' tests/standard_names/test_claim_atomic.py::TestAtomicClaimReturnsExpandedPayload::test_payload_keys_enrich tests/standard_names/test_claim_atomic.py::TestAtomicClaimReturnsExpandedPayload::test_payload_keys_refine_name tests/standard_names/test_claim_atomic.py::TestAtomicClaimNoPartialState::test_retry_decorator_creates_new_token tests/standard_names/test_derived_parent_lifecycle_repair.py::test_repaired_parent_is_claimable_for_generate_docs tests/standard_names/test_docs_gates.py::test_both_documentation_writers_share_one_docs_exhaust_transition tests/standard_names/test_docs_supersede_safety.py::TestNoInfiniteLoopOnSupersede::test_claim_then_persist_race_does_not_loop 'tests/standard_names/test_edits_scope_selection.py::test_review_claim_seed_carries_exactly_the_edits_predicate[True]' 'tests/standard_names/test_edits_scope_selection.py::test_review_claim_seed_carries_exactly_the_edits_predicate[False]' tests/standard_names/test_generate_docs.py::test_claim_eligible_accepted_pending tests/standard_names/test_generate_docs.py::test_claim_includes_reviewer_feedback tests/standard_names/test_package_import_boundaries.py::test_stranded_docs_predicate_is_complete 'tests/standard_names/test_panel_audit_sample.py::test_audited_item_keeps_jev_stage_score_route[name]' 'tests/standard_names/test_panel_audit_sample.py::test_audited_item_keeps_jev_stage_score_route[docs]' tests/standard_names/test_panel_audit_sample.py::test_audit_row_is_excluded_from_the_review_aggregates tests/standard_names/test_panel_audit_sample.py::test_exhausted_budget_skips_the_audit_without_failing_the_decision tests/standard_names/test_panel_audit_sample.py::test_audit_runs_the_quorum_without_persisting_its_rows tests/standard_names/test_panel_audit_sample.py::test_rate_zero_audits_nothing tests/standard_names/test_panel_audit_sample.py::test_unprovable_incumbent_is_skipped_without_running_the_panel tests/standard_names/test_pool_orchestration_contracts.py::TestClaimReturnScalarPhysicsDomain::test_claim_enrich_returns_scalar_physics_domain tests/standard_names/test_pool_orchestration_contracts.py::TestClaimReturnScalarPhysicsDomain::test_claim_review_names_returns_scalar_physics_domain tests/standard_names/test_pool_orchestration_contracts.py::TestClaimReturnScalarPhysicsDomain::test_claim_review_docs_returns_scalar_physics_domain tests/standard_names/test_pool_orchestration_contracts.py::TestClaimReturnScalarPhysicsDomain::test_claim_refine_name_returns_scalar_physics_domain tests/standard_names/test_refine_context.py::TestClaimRefineChainHistory::test_chain_history_is_populated tests/standard_names/test_refine_context.py::TestClaimRefineChainHistory::test_chain_history_entry_has_per_dim_comments tests/standard_names/test_refine_context.py::TestClaimRefineChainHistory::test_chain_history_entry_has_reviewer_score tests/standard_names/test_refine_context.py::TestClaimRefineChainHistory::test_prior_reviews_key_present_with_full_chain tests/standard_names/test_refine_docs_chain.py::TestClaimRefineDocsEligible::test_claim_eligibility tests/standard_names/test_refine_docs_chain.py::TestClaimRefineDocsEligible::test_claim_enriches_chain_history tests/standard_names/test_refine_name_chain.py::TestClaimRefinesEligibleSN::test_claim_refines_eligible_sn tests/standard_names/test_refine_name_chain.py::TestClaimRefinesEligibleSN::test_claim_enriches_chain_history tests/standard_names/test_refine_scope_continuity.py::test_atomic_claim_returns_canonical_scope_identity tests/standard_names/test_seed_expand_claims.py::TestSeedIsRandom::test_sn_seed_is_random tests/standard_names/test_seed_expand_claims.py::TestBatchIsCoherent::test_enrich_batch_coherent tests/standard_names/test_seed_expand_claims.py::TestFallbackToPhysicsDomain::test_fallback_domain tests/standard_names/test_seed_expand_claims.py::TestReviewExcludesLowScore::test_review_names_eligibility tests/standard_names/test_seed_expand_claims.py::TestRefineNameEligibility::test_refine_name_excludes_unreviewed_names tests/standard_names/test_seed_expand_claims.py::TestReviewAndRefineDisjoint::test_review_and_refine_disjoint tests/standard_names/test_seed_expand_claims.py::TestClaimTokenTwoStep::test_enrich_two_step tests/standard_names/test_seed_expand_claims.py::TestClaimTokenTwoStep::test_review_names_two_step tests/standard_names/test_seed_expand_claims.py::TestClaimTokenTwoStep::test_refine_name_two_step tests/standard_names/test_pool_identity_limits.py tests/standard_names/test_inline_docs_settlement.py tests/standard_names/test_deciding_review_record.py tests/standard_names/test_review_cascade.py tests/standard_names/test_docs_review_eligibility.py",
   "exit_status": 0,
-  "later_pool_tests": {
-   "log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/revision-gate.log",
-   "pool_tests_passed": 11,
-   "whole_run_summary": "1 failed, 34 passed, 2 warnings in 94.80s",
-   "existing_failure": "test_cascade_veto_raises_a_hold_and_keeps_the_decision_score"
-  }
- },
- "existing_graph_failures": {
-  "base_revision": "d60b3f2010d9b262ac163c139468a475fdb03b2d",
-  "base_log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/graph-base.log",
-  "summary": "3 failed, 2 warnings in 54.29s",
-  "ids": [
-   "test_inline_review_lands_successor_accepted",
-   "test_inline_review_below_threshold_stays_unaccepted",
-   "test_cascade_veto_raises_a_hold_and_keeps_the_decision_score"
-  ]
+  "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/repair.log",
+  "completed": true,
+  "failure_count": 0,
+  "failure_ids": [],
+  "summary": "146 passed, 2 warnings in 65.23s (0:01:05)"
  },
  "reader_authority": {
   "required_reference": "section 16",
@@ -9250,11 +9261,94 @@
  },
  "regenerated_descriptions": [],
  "remaining": [
+  "Register the moved exhaust_inline_docs public definition in the graph-store owner map and remove the one added default-suite failure; the repeated-command stop rule prevents another fix in this turn.",
   "Strict per-name provider-call and spend limits and measured call/spend rows for inline edit and normal pipeline.",
+  "Complete the inline stopped-name and active-foreign-claim terminal/refusal cases before claiming every edit settles.",
   "Prove review-node increments, including fallback reviews, do not exceed the pool bound.",
   "Settle the live stuck cohort and record after counts plus terminal reasons.",
   "Run and record 20 actual sanctioned renames with accepted/exhausted descriptions.",
   "Resolve reader authority, read all 263 successors, compare the failing share with the natural rate, regenerate every failure including beryllium_ion_velocity, and read them again."
  ],
- "raw_census": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/census-stamped.json"
+ "raw_census": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/census-stamped.json",
+ "default_head_attempts": [
+  {
+   "revision": "c6fc5ba136978c80e252d102c75f18058e1da60b",
+   "command": "uv run --no-sync pytest -p no:cacheprovider /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/decision-reading-lifts-sn-quality-s23/tests/standard_names",
+   "exit_status": 1,
+   "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/head.log",
+   "completed": true,
+   "failure_count": 40,
+   "failure_ids": [
+    "tests/standard_names/test_claim_atomic.py::TestAtomicClaimReturnsExpandedPayload::test_payload_keys_enrich",
+    "tests/standard_names/test_claim_atomic.py::TestAtomicClaimReturnsExpandedPayload::test_payload_keys_refine_name",
+    "tests/standard_names/test_claim_atomic.py::TestAtomicClaimNoPartialState::test_retry_decorator_creates_new_token",
+    "tests/standard_names/test_derived_parent_lifecycle_repair.py::test_repaired_parent_is_claimable_for_generate_docs",
+    "tests/standard_names/test_docs_gates.py::test_both_documentation_writers_share_one_docs_exhaust_transition",
+    "tests/standard_names/test_docs_supersede_safety.py::TestNoInfiniteLoopOnSupersede::test_claim_then_persist_race_does_not_loop",
+    "tests/standard_names/test_edits_scope_selection.py::test_review_claim_seed_carries_exactly_the_edits_predicate[True]",
+    "tests/standard_names/test_edits_scope_selection.py::test_review_claim_seed_carries_exactly_the_edits_predicate[False]",
+    "tests/standard_names/test_generate_docs.py::test_claim_eligible_accepted_pending",
+    "tests/standard_names/test_generate_docs.py::test_claim_includes_reviewer_feedback",
+    "tests/standard_names/test_package_import_boundaries.py::test_stranded_docs_predicate_is_complete",
+    "tests/standard_names/test_panel_audit_sample.py::test_audited_item_keeps_jev_stage_score_route[name]",
+    "tests/standard_names/test_panel_audit_sample.py::test_audited_item_keeps_jev_stage_score_route[docs]",
+    "tests/standard_names/test_panel_audit_sample.py::test_audit_row_is_excluded_from_the_review_aggregates",
+    "tests/standard_names/test_panel_audit_sample.py::test_exhausted_budget_skips_the_audit_without_failing_the_decision",
+    "tests/standard_names/test_panel_audit_sample.py::test_audit_runs_the_quorum_without_persisting_its_rows",
+    "tests/standard_names/test_panel_audit_sample.py::test_rate_zero_audits_nothing",
+    "tests/standard_names/test_panel_audit_sample.py::test_unprovable_incumbent_is_skipped_without_running_the_panel",
+    "tests/standard_names/test_pool_orchestration_contracts.py::TestClaimReturnScalarPhysicsDomain::test_claim_enrich_returns_scalar_physics_domain",
+    "tests/standard_names/test_pool_orchestration_contracts.py::TestClaimReturnScalarPhysicsDomain::test_claim_review_names_returns_scalar_physics_domain",
+    "tests/standard_names/test_pool_orchestration_contracts.py::TestClaimReturnScalarPhysicsDomain::test_claim_review_docs_returns_scalar_physics_domain",
+    "tests/standard_names/test_pool_orchestration_contracts.py::TestClaimReturnScalarPhysicsDomain::test_claim_refine_name_returns_scalar_physics_domain",
+    "tests/standard_names/test_refine_context.py::TestClaimRefineChainHistory::test_chain_history_is_populated",
+    "tests/standard_names/test_refine_context.py::TestClaimRefineChainHistory::test_chain_history_entry_has_per_dim_comments",
+    "tests/standard_names/test_refine_context.py::TestClaimRefineChainHistory::test_chain_history_entry_has_reviewer_score",
+    "tests/standard_names/test_refine_context.py::TestClaimRefineChainHistory::test_prior_reviews_key_present_with_full_chain",
+    "tests/standard_names/test_refine_docs_chain.py::TestClaimRefineDocsEligible::test_claim_eligibility",
+    "tests/standard_names/test_refine_docs_chain.py::TestClaimRefineDocsEligible::test_claim_enriches_chain_history",
+    "tests/standard_names/test_refine_name_chain.py::TestClaimRefinesEligibleSN::test_claim_refines_eligible_sn",
+    "tests/standard_names/test_refine_name_chain.py::TestClaimRefinesEligibleSN::test_claim_enriches_chain_history",
+    "tests/standard_names/test_refine_scope_continuity.py::test_atomic_claim_returns_canonical_scope_identity",
+    "tests/standard_names/test_seed_expand_claims.py::TestSeedIsRandom::test_sn_seed_is_random",
+    "tests/standard_names/test_seed_expand_claims.py::TestBatchIsCoherent::test_enrich_batch_coherent",
+    "tests/standard_names/test_seed_expand_claims.py::TestFallbackToPhysicsDomain::test_fallback_domain",
+    "tests/standard_names/test_seed_expand_claims.py::TestReviewExcludesLowScore::test_review_names_eligibility",
+    "tests/standard_names/test_seed_expand_claims.py::TestRefineNameEligibility::test_refine_name_excludes_unreviewed_names",
+    "tests/standard_names/test_seed_expand_claims.py::TestReviewAndRefineDisjoint::test_review_and_refine_disjoint",
+    "tests/standard_names/test_seed_expand_claims.py::TestClaimTokenTwoStep::test_enrich_two_step",
+    "tests/standard_names/test_seed_expand_claims.py::TestClaimTokenTwoStep::test_review_names_two_step",
+    "tests/standard_names/test_seed_expand_claims.py::TestClaimTokenTwoStep::test_refine_name_two_step"
+   ],
+   "summary": "40 failed, 9270 passed, 11 skipped, 589 deselected, 44 warnings in 1520.26s (0:25:20)"
+  },
+  {
+   "revision": "71fc46462e91d97f32d351af4b3517e7324637f0",
+   "command": "uv run --no-sync pytest -p no:cacheprovider /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/decision-reading-lifts-sn-quality-s23/tests/standard_names",
+   "exit_status": 1,
+   "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/head-settled.log",
+   "completed": true,
+   "failure_count": 1,
+   "failure_ids": [
+    "tests/standard_names/test_facade_closure.py::test_owner_map_covers_every_public_definition"
+   ],
+   "summary": "1 failed, 9309 passed, 11 skipped, 589 deselected, 44 warnings in 1365.63s (0:22:45)"
+  }
+ ],
+ "default_added_failures": 1,
+ "stop_rule": {
+  "triggered": true,
+  "same_command_failed_arms": 2,
+  "remaining_failure": "tests/standard_names/test_facade_closure.py::test_owner_map_covers_every_public_definition",
+  "cause": "graph_claim_release: exhaust_inline_docs is missing from the graph-store ownership map.",
+  "next_fix": "Register exhaust_inline_docs under graph_claim_release in iter_codex/standard_names/graph_store/__init__.py, then prove facade closure and the default-suite delta in a resumed turn."
+ },
+ "measurement_environment": {
+  "partition": "all_debug",
+  "UV_PROJECT_ENVIRONMENT": "/home/ITER/mcintos/Code/imas-codex/.venv",
+  "PYTHONPATH": "/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/decision-reading-lifts-sn-quality-s23:/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23",
+  "UV_NO_CACHE": "1",
+  "TMPDIR": "/tmp",
+  "runner": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T022702269210-decision-reading-lifts-sn-quality-s23/gate.py"
+ }
 }
