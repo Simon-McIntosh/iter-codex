@@ -23,7 +23,12 @@
       The probe's measured path is drawn in green and its failure and
       declaration paths in grey; each box names a component the probe
       reaches. The labels are outlines rather than font-dependent text, so
-      the diagram renders its meaning wherever it is opened. A source
+      the diagram renders its meaning wherever it is opened. The figure is
+      exported through the repository's checked <code>save_figure</code>, so
+      its canvas declaration and its text layout are the shared exporter's
+      responsibility, and the pytest module beside it asserts that the
+      committed SVG carries no font-dependent labels and that every box
+      interior carries ink. A source
       carries the access template, so the same code serves any facility whose
       DataAccess node stores its own read. The facility prior enters the
       scorer only as coefficient declarations and never as proof, so a source
@@ -130,7 +135,10 @@
     Run receipts: <code>gate-tests-remote.log</code> and
     <code>negative-control.log</code> in the node run directory. Each names its
     source revision, tree and command in the header and ends with its exit
-    sentinel. The delivered commit is
+    sentinel. The figure's legibility guard is
+    <code>uv run --no-sync pytest
+    docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5/test_convention_probe_flow.py
+    -p no:cacheprovider</code>. The delivered commit is
     <code>7a23353608d5028ded998a9cec6dc05f4a60557b</code>.
   </p>
 </section>

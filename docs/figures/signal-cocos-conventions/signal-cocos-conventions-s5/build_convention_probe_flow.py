@@ -5,7 +5,6 @@ without a usable font still shows every box's meaning instead of empty
 rectangles.
 """
 
-import re
 from pathlib import Path
 
 import matplotlib
@@ -15,6 +14,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyArrowPatch, Rectangle
 
+from iter_codex.plotting.style import CANVAS, save_figure, use_style
+
 GREEN = "#2e8b57"
 GREY = "#929292"
 INK = "#1a1a1a"
@@ -22,10 +23,11 @@ NOTE = "#444444"
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "convention-probe-flow.svg"
 
-plt.rcParams["svg.fonttype"] = "path"
-plt.rcParams["font.family"] = "DejaVu Sans"
+# Labels are outlines rather than text so a renderer without a usable font
+# still shows them.
+use_style(**{"svg.fonttype": "path", "font.family": "DejaVu Sans"})
 
-fig = plt.figure(figsize=(14, 7.2))
+fig = plt.figure(figsize=CANVAS)
 ax = fig.add_axes((0, 0, 1, 1))
 ax.set_xlim(0, 14)
 ax.set_ylim(7.2, 0)
@@ -124,9 +126,5 @@ label(9.10, 6.10, "MappingEvidence\ndata_validation\nclass factor, unanimity")
 label(2.75, 2.50, "stored code", size=12, color=NOTE)
 ax.text(10.00, 2.50, "prior contradicted:\nown survivors kept", ha="left", va="center", fontsize=12, color=NOTE)
 
-fig.savefig(OUT, format="svg", metadata={"Date": None})
-svg = OUT.read_text()
-svg = re.sub(r'width="[\d.]+pt" height="[\d.]+pt"',
-             'width="31.1cm" height="16cm"', svg, count=1)
-OUT.write_text(svg)
+save_figure(fig, OUT)
 print(OUT)
