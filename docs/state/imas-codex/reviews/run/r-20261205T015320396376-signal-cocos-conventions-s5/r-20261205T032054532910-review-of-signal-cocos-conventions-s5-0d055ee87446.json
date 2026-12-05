@@ -1,0 +1,50 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-05T03:45:13.772Z",
+  "dispatched_at": "2026-12-05T03:22:07Z",
+  "findings": [
+    {
+      "file": "iter_codex/discovery/signals/convention_probe.py",
+      "line": 115,
+      "severity": "non-blocking",
+      "text": "ConventionPrior.positive_ip and positive_bt are read from the facility conventions block and documented (line 82) as the declared directions a reference read is checked against, but no code reads them: _read_records (lines 300-312) compares a reference read only against the per-read plasma_current_sign / b0_sign. A facility declaring reversed Ip or Bt directions gets no check, and the documented check reads as implemented."
+    },
+    {
+      "file": "tests/discovery/test_convention_probe.py",
+      "line": 156,
+      "severity": "non-blocking",
+      "text": "assert outcome.factor_unanimous is False is entailed by assert outcome.factor is None on line 155, because iter_codex/discovery/signals/convention_probe.py:406 defines factor_unanimous as 'factor is not None'. The two assertions cannot fail independently, so the unanimity assertion adds no coverage; the same shape appears at line 137."
+    },
+    {
+      "file": "iter_codex/remote/scripts/convention_probe.py",
+      "line": 103,
+      "severity": "non-blocking",
+      "text": "_selected_time(times, chosen, values) indexes the unfiltered times list with a value selected from windowed values, so any read that carries a time_window reports a selected_time from the wrong sample index. Dormant from this caller because _remote_payload never emits time_window, but the parameter is accepted and described in the script's input contract."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T015320396376-signal-cocos-conventions-s5/negative-control.log",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "The negative-control log's revision header reads 88712cdf (the review base), but the test file it collects and fails was added at 7a233536 and does not exist at the base. The receipt names a revision at which the collected test could not exist, so a reader comparing it with gate-tests-remote.log at 7a233536 sees one command recorded at two revisions."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the goal is section 5, facility data validates the convention; the landed probe reads a source's signs through its stored DataAccess template, scores them and persists the verdict (iter_codex/discovery/signals/convention_probe.py:355-413).\nVERDICT done_when: the done_when requires uv run --no-sync pytest tests/discovery/test_convention_probe.py tests/remote -p no:cacheprovider with tests for per-shot observations, survivors, unanimity, confidence, a failed read recorded as an error rather than a sign, and prior contradiction; gate-tests-remote.log records 254 passed and EXIT=0 at 7a233536, and the seven tests in tests/discovery/test_convention_probe.py cover each named property.\nVERDICT write_paths: read the dispatch's declared paths (docs/evidence/fragments/signal-cocos-conventions/convention-probe-prototype.html, docs/evidence/fragments/signal-cocos-conventions/signal-cocos-conventions-s5.html and docs/figures/signal-cocos-conventions/signal-cocos-conventions-s5); the diff also changes iter_codex/discovery/signals/convention_probe.py, iter_codex/remote/scripts/convention_probe.py and tests/discovery/test_convention_probe.py, which are the plan's section 5 convention-probe node write paths under the package's current iter_codex name, and the reviewed manifest records the stale declaration under outside_scope.\nVERDICT manifest: read; it states the gate command and its 254-passed result, names gate-tests-remote.log and negative-control.log, and lists commits 7a23353608d5028ded998a9cec6dc05f4a60557b, 08301ac2a and 0d055ee87.\nVERDICT diff: read commit by commit against 88712cdf through 0d055ee87; 7a233536 adds the two probe modules and the test file, 08301ac2a adds the evidence fragment and the figure, and 0d055ee87 corrects the fragment's quoted gate summary.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: iter_codex/discovery/signals/convention_probe.py:355-413 turns remote rows into SignObservation values, scores them through score_cocos_survivors, and _persist writes ConventionObservation, SignalSource and MappingEvidence rows.\nSCORE evidence: 18\nJUSTIFICATION evidence: gate-tests-remote.log records 254 passed, 2 warnings in 7.00s and EXIT=0 at revision 7a233536, and docs/evidence/fragments/signal-cocos-conventions/signal-cocos-conventions-s5.html quotes that summary verbatim.\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: every code path in the diff is one the plan's section 5 convention-probe node names, but the dispatch's declared paths omit them because they still carry the pre-rename imas_codex prefix, and the manifest discloses that rather than editing the plan.\nSCORE durability: 15\nJUSTIFICATION durability: negative-control.log mutates the failed-read guard in _read_records and test_a_failed_read_is_an_observation_error_not_a_sign fails (1 failed, 253 passed, EXIT=1), though tests/discovery/test_convention_probe.py:118 compares two outputs of one call and lines 137 and 156 restate factor non-None as factor_unanimous.\nSCORE fit: 15\nJUSTIFICATION fit: the modules follow the surrounding dataclass and docstring idiom, but iter_codex/discovery/signals/convention_probe.py:115-116 loads positive_ip and positive_bt that nothing reads.\nSCORE reuse: 19\nJUSTIFICATION reuse: the change imports score_cocos_survivors, SignObservation and cocos_to_parameters from iter_codex/cocos/calculator.py, run_python_script from iter_codex/remote/tools.py and get_facility, and no existing module executes a stored DataAccess template (iter_codex/remote/scripts/check_signals.py reads MDSplus accessors instead).\nFINDING iter_codex/discovery/signals/convention_probe.py:115 non-blocking: ConventionPrior.positive_ip and positive_bt are loaded from the facility conventions block and documented as the declared directions a reference read is checked against, but _read_records (lines 300-312) compares only against the per-read plasma_current_sign and b0_sign, so a facility declaring reversed Ip or Bt directions gets no check.\nFINDING tests/discovery/test_convention_probe.py:156 non-blocking: assert outcome.factor_unanimous is False is entailed by assert outcome.factor is None on line 155 because convention_probe.py:406 defines factor_unanimous as factor is not None, so the assertion cannot fail independently and adds no coverage (same shape at line 137).\nFINDING iter_codex/remote/scripts/convention_probe.py:103 non-blocking: _selected_time indexes the unfiltered times list with a value chosen from windowed values, so any read carrying a time_window reports a selected_time from the wrong index; dormant because _remote_payload never emits time_window.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T015320396376-signal-cocos-conventions-s5/negative-control.log:1 non-blocking: the log header's revision reads 88712cdf but the collected test file was added at 7a233536, so the receipt names a revision at which the test it fails could not exist.\n",
+  "review_run_id": "r-20261205T032054532910-review-of-signal-cocos-conventions-s5-0d055ee87446",
+  "reviewed_base_sha": "88712cdf398374ebeb788d7fd804638d1bc9bacd",
+  "reviewed_head_sha": "0d055ee874467f56190be148eb90977339d3455a",
+  "reviewed_run_id": "r-20261205T015320396376-signal-cocos-conventions-s5",
+  "scores": {
+    "durability": 15,
+    "evidence": 18,
+    "fit": 15,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T03:46:39.355844+00:00",
+  "total": 101
+}
