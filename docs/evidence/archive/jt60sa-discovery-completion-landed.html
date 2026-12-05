@@ -205,6 +205,11 @@
     <p>Merged to main at <code>43d10fc87</code> from <code>f904e54b1</code>, <code>723410cb9</code> and <code>0fd78701e</code>, reviewed independently at 111/120 with no added failures.</p><p>What changed:</p><ul><li><code>SignalDataClass</code> gains <code>image</code>, <code>binary</code> and <code>comment</code>.</li><li>The EDAS scanner maps the manual's J to parameter, M to image, G to binary and N to comment, and keeps every signal's raw EDDB letter.</li><li><code>imas_codex/remote/scripts/check_edas.py</code> reads each class through its native call (<code>eddbreadTime</code>, <code>eddbreadOne</code>, <code>eddbreadPara</code>, <code>eddbreadImage</code>, <code>eddbreadBinary</code>, <code>eddbreadComment</code>), and refuses an unknown class instead of reading it as a time series.</li><li>An EDAS rescan now refreshes scanner-owned fields on existing rows (accessor, data class, raw letter and unit), and leaves enrichment, status and claims untouched.</li></ul><p>P keeps its <code>parameter</code> mapping. The graph held no raw letters yet (0 of 6,338 EDAS signals) against 3,770 parameter rows, so the P versus J question can be checked once the next EDAS re-enumeration records the letters. A, C, K and V stay unset. The English eDAS quick reference is metadata-only in the graph, so it has not been read for them.</p><p>The worker's focused tests passed 29, and the negative control, which drops J, fails its read-call test. The node first stopped because <code>check_edas.py</code> was outside its scope. Its scope was widened and it was resumed with instructions to open no SSH, after its earlier bounded probe hit the closed tunnel. At the merged head, <code>tests/discovery</code>, <code>tests/graph</code>, <code>tests/core</code>, <code>tests/cli</code> and <code>tests/remote</code> had 1 failure against main's 3; the two that differ fail only in archived trees.</p>
   </section>
 
+  <section id="jt60sa-discovery-completion-s51" data-evidence-origin="append">
+    <h2>s51 landed</h2>
+    <p>Run <code>r-20261205T015234400799-jt60sa-discovery-completion-s51</code> landed after the landing pass measured its suite at base and head.</p>
+  </section>
+
 </main>
 </body>
 </html>
