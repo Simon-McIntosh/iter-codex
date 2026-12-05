@@ -1,0 +1,64 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-05T02:38:23.895Z",
+  "dispatched_at": "2026-12-05T02:19:33Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.json",
+      "line": 226,
+      "severity": "non-blocking",
+      "text": "repair.cohort_limit_source still reads \"the adopted reader flagged 75 of 300 sampled names and 893 of 3150 live names\", so the machine-readable record the page cites keeps the misattribution bf3c6bd95 removed from the page; the fix corrected the fragment but not its source record, which lies outside this round's write path."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py",
+      "line": 32,
+      "severity": "non-blocking",
+      "text": "NAME_LIGHT (#6aa6c6, 2.66:1) and DESCRIPTION_LIGHT (#6cb08d, 2.55:1) are still below the 3:1 floor for readable data and carry the control rows and labels the caption relies on; this earlier non-blocking finding was not addressed by the repair round, though the figure script is in its write path."
+    }
+  ],
+  "justifications": {
+    "durability": "No test or assertion was added for the label placement, so a regression to data['high']+0.006 left-alignment would redden nothing; the regression is caught only by the manually measured extents in bf3c6bd95's body.",
+    "evidence": "The commit body records the before extents ([\u22120.0107,+0.0071] etc.) and after extents ([\u22120.1226,\u22120.1027] etc.), and rendering both SVGs confirms the before revision's three negative labels cross zero and the after revision's do not, though no log file commits that measurement.",
+    "fit": "catalog-repair-figure.py:137-149 uses the existing matplotlib idiom and a mechanism comment, and introduces no new identifier or plan label.",
+    "goal_fidelity": "catalog-repair-figure.py:137-149 now places each negative label beyond the interval's low end (right-aligned) so no label crosses the zero line, which is the repair the round exists to make.",
+    "reuse": "The delta adds no definition and extends no capability; it edits an existing drawing function that already uses iter_codex.plotting.style at catalog-repair-figure.py:22.",
+    "scope_discipline": "git diff 2bba5a900..bf3c6bd95 touches only catalog-repair-figure.py, decision-reading-lifts-sn-quality-s20.html and the s20 SVG, all three named as the round's write paths."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node goal is section 20's repair-and-measure deliverable; three commits land it, and the delta under review (2bba5a900..bf3c6bd95) fixes the paired-difference label placement at docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py:137-146 and corrects the page's attribution of the 75 sampled breaks at decision-reading-lifts-sn-quality-s20.html:41-46.\nVERDICT done_when: the done_when's gate is tests/standard_names adding no failure on all_debug; the reviewed run's committed log decision-reading-lifts-sn-quality-s20-tests-base.log:1-2 names revision c0b65677d and the literal command, and :1184-1185 record 9289 passed, 578 deselected, EXIT=0, so the delta adds no failure.\nVERDICT write_paths: the declared repair-round paths are the s20 fragment page, the s20 figure directory and catalog-repair-figure.py; the delta 2bba5a900..bf3c6bd95 changes exactly those three files and nothing else.\nVERDICT manifest: read the reviewed manifest; it records the repair round, the measured label extents before and after, and that the durability and reuse dimension findings were declined as outside the round's write scope; it omits the earlier non-blocking control-colour finding.\nVERDICT diff: read commit by commit against 2bba5a900; bf3c6bd95 is the only delta commit, carries a body stating the before/after text extents, and changes the figure script, the fragment page and the regenerated SVG.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: catalog-repair-figure.py:137-149 now places each negative label beyond the interval's low end (right-aligned) so no label crosses the zero line, which is the repair the round exists to make.\nSCORE evidence: 15\nJUSTIFICATION evidence: the commit body records the before extents ([\u22120.0107,+0.0071] etc.) and after extents ([\u22120.1226,\u22120.1027] etc.), and rendering both SVGs confirms the before revision's three negative labels cross zero and the after revision's do not, though no log file commits that measurement.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff 2bba5a900..bf3c6bd95 touches only catalog-repair-figure.py, decision-reading-lifts-sn-quality-s20.html and the s20 SVG, all three named as the round's write paths.\nSCORE durability: 6\nJUSTIFICATION durability: no test or assertion was added for the label placement, so a regression to data['high']+0.006 left-alignment would redden nothing; the regression is caught only by the manually measured extents in bf3c6bd95's body.\nSCORE fit: 18\nJUSTIFICATION fit: catalog-repair-figure.py:137-149 uses the existing matplotlib idiom and a mechanism comment, and introduces no new identifier or plan label.\nSCORE reuse: 20\nJUSTIFICATION reuse: the delta adds no definition and extends no capability; it edits an existing drawing function that already uses iter_codex.plotting.style at catalog-repair-figure.py:22.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair.json:226 non-blocking: repair.cohort_limit_source still reads \"the adopted reader flagged 75 of 300 sampled names and 893 of 3150 live names\", so the machine-readable record the page cites keeps the misattribution bf3c6bd95 removed from the page; the fix corrected the fragment but not its source record, which lies outside this round's write path.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/catalog-repair-figure.py:32 non-blocking: NAME_LIGHT (#6aa6c6, 2.66:1) and DESCRIPTION_LIGHT (#6cb08d, 2.55:1) are still below the 3:1 floor for readable data and carry the control rows and labels the caption relies on; this earlier non-blocking finding was not addressed by the repair round, though the figure script is in its write path.",
+  "review_run_id": "r-20261205T015903495145-review-of-decision-reading-lifts-sn-quality-s20-bf3c6bd95636",
+  "reviewed_base": "2bba5a90072039f1ce69c0182bf55d6c92e7467f",
+  "reviewed_base_sha": "2bba5a90072039f1ce69c0182bf55d6c92e7467f",
+  "reviewed_head": "bf3c6bd95636303d240c14f3220498253ac7f9bc",
+  "reviewed_head_sha": "bf3c6bd95636303d240c14f3220498253ac7f9bc",
+  "reviewed_run_id": "r-20261204T113401176695-decision-reading-lifts-sn-quality-s20",
+  "rubric_self_check": {
+    "durability": "answered",
+    "evidence": "answered",
+    "fit": "answered",
+    "goal_fidelity": "answered",
+    "reuse": "answered",
+    "scope_discipline": "answered"
+  },
+  "scores": {
+    "durability": 6,
+    "evidence": 15,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T02:39:58.380242+00:00",
+  "total": 97,
+  "verdicts": {
+    "diff": "Read commit by commit against 2bba5a900; bf3c6bd95 is the only delta commit, carries a body stating the before/after text extents, and changes the figure script, the fragment page and the regenerated SVG.",
+    "done_when": "The done_when's gate is tests/standard_names adding no failure on all_debug; the reviewed run's decision-reading-lifts-sn-quality-s20-tests-base.log:1-2 names revision c0b65677d and the literal command, and :1184-1185 record 9289 passed, 578 deselected, EXIT=0, so the delta adds no failure.",
+    "goal": "The node goal is section 20's repair-and-measure deliverable; three commits land it, and the delta under review (2bba5a900..bf3c6bd95) fixes the paired-difference label placement at catalog-repair-figure.py:137-146 and corrects the page's attribution of the 75 sampled breaks at decision-reading-lifts-sn-quality-s20.html:41-46.",
+    "manifest": "Read; it records the repair round, the measured label extents before and after, and the decline of the durability and reuse dimension findings as outside the round's write scope; it omits the earlier non-blocking control-colour finding.",
+    "write_paths": "The declared repair-round paths are the s20 fragment page, the s20 figure directory and catalog-repair-figure.py; the delta 2bba5a900..bf3c6bd95 changes exactly those three files."
+  }
+}
