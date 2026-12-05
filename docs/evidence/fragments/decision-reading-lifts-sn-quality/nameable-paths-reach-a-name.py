@@ -24,6 +24,8 @@ compose   one pass over every batch, appended to a receipt log
 replay    the recorded composer refusals and unit drops, through the composer
 repair    every refusal the draw and replay produced, composed again after the
           two stages were corrected
+reask     the paths the composer answered nothing about, asked once more with
+          the omission named, as a released claim is composed again
 blind     the refusal packet, shuffled, read by the decision reader
 measure   shares, Wilson intervals, ruling table, negative control
 """
@@ -425,7 +427,7 @@ def tolerant_model():
     return Tolerant
 
 
-def compose_messages(batch, system_prompt, context, render_prompt):
+def compose_messages(batch, system_prompt, context, render_prompt, note=None):
     user_context = {
         "items": batch["items"],
         "ids_name": batch["group_key"],
@@ -433,13 +435,15 @@ def compose_messages(batch, system_prompt, context, render_prompt):
         "cluster_context": batch["context"],
     }
     user_prompt = render_prompt("sn/generate_name_dd", {**context, **user_context})
+    if note:
+        user_prompt = f"{user_prompt}\n\n{note}"
     return [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_prompt},
     ]
 
 
-async def compose_batches(batches, receipts, label):
+async def compose_batches(batches, receipts, label, note=None):
     from iter_codex.discovery.base.llm import acall_llm_structured
     from iter_codex.llm.prompt_loader import render_prompt
     from iter_codex.settings import get_model, get_reasoning_effort
@@ -458,7 +462,9 @@ async def compose_batches(batches, receipts, label):
     async def call(batch):
         llm = await acall_llm_structured(
             model=model,
-            messages=compose_messages(batch, system_prompt, context, render_prompt),
+            messages=compose_messages(
+                batch, system_prompt, context, render_prompt, note
+            ),
             response_model=response_model,
             service="standard-names",
             reasoning_effort=effort,
@@ -817,12 +823,88 @@ def stage_repair(out_dir: Path) -> None:
     print(json.dumps({"targets": len(targets), "after": counts}), flush=True)
 
 
-def merged_dispositions(batch, replay, repair):
+REASK_NOTE = (
+    "Your previous response contained no entry for one or more of the paths "
+    "above. Return exactly one outcome for every id in this request: a "
+    "candidate, a vocab_gap with its reason, or a skipped entry with its "
+    "reason. An id left without an entry leaves a quantity unaccounted for."
+)
+
+
+def stage_reask(out_dir: Path) -> None:
+    """Ask once more for every path the composer left without an outcome.
+
+    A claimed source with no entry is unfinished work: production releases the
+    claim so a later worker composes it again. This stage does the same and
+    names the omission, so the composer cannot silently repeat it.
+    """
+    batch = read(out_dir / f"{NODE}-batch.json")
+    replay = read(out_dir / f"{NODE}-replay.json")
+    repair = read(out_dir / f"{NODE}-repair.json")
+    outcomes = merged_dispositions(batch, replay, repair)
+    targets = sorted(
+        path
+        for path, entry in outcomes.items()
+        if entry["disposition"] == "refused"
+        and entry.get("reason") in ("composer_no_form", "compose_failed")
+    )
+    rows, drops, batches = trace_drops(targets)
+    receipts = out_dir / f"{NODE}-reask-receipts.jsonl"
+    seen = {
+        row["batch"]
+        for row in events(receipts)
+        if isinstance(row, dict) and row.get("ok") and row.get("label") == "reask"
+    }
+    todo = [b for b in batches if b["index"] not in seen]
+    print(f"reask {len(todo)} of {len(batches)} outstanding", flush=True)
+    if todo:
+        asyncio.run(compose_batches(todo, receipts, "reask", note=REASK_NOTE))
+    composed = [r for r in events(receipts) if r.get("label") == "reask"]
+    reached = {str(item.get("path")) for batch_ in batches for item in batch_["items"]}
+    frozen = {
+        "paths": {
+            path: {"disposition": "qualified"} for path in targets if path in reached
+        },
+        "batches": batches,
+    }
+    after = dispositions(frozen, composed)
+    for path in targets:
+        if path not in reached:
+            attrib = drops.get(path) or {}
+            after[path] = {
+                "disposition": "still_dropped",
+                "stage": attrib.get("stage", "unknown"),
+                "reason": attrib.get("reason", "not_reached"),
+                "detail": attrib.get("detail", ""),
+            }
+    record = {
+        "targets": targets,
+        "after": after,
+        "batches": batches,
+        "drops": drops,
+        "rows": {
+            path: {
+                key: row.get(key)
+                for key in ("path", "description", "documentation", "unit", "data_type")
+            }
+            for path, row in rows.items()
+        },
+    }
+    write(out_dir / f"{NODE}-reask.json", record)
+    counts: dict[str, int] = {}
+    for entry in after.values():
+        counts[entry["disposition"]] = counts.get(entry["disposition"], 0) + 1
+    print(json.dumps({"targets": len(targets), "after": counts}), flush=True)
+
+
+def merged_dispositions(batch, replay, repair, reask=None):
     """Every path's latest outcome, with the repair pass overlaying the rest."""
     out = dict(batch["dispositions"])
     for path, entry in replay["after"].items():
         out[path] = entry
     for path, entry in (repair or {}).get("after", {}).items():
+        out[path] = entry
+    for path, entry in (reask or {}).get("after", {}).items():
         out[path] = entry
     for path, entry in out.items():
         if entry["disposition"] == "still_dropped":
@@ -852,7 +934,8 @@ async def stage_blind(out_dir: Path) -> None:
     batch = read(out_dir / f"{NODE}-batch.json")
     replay = read(out_dir / f"{NODE}-replay.json")
     repair = read(out_dir / f"{NODE}-repair.json")
-    outcomes = merged_dispositions(batch, replay, repair)
+    reask = read(out_dir / f"{NODE}-reask.json")
+    outcomes = merged_dispositions(batch, replay, repair, reask)
     rng = random.Random(BLIND_SEED)
     draw_paths = set(batch["dispositions"])
 
@@ -924,6 +1007,7 @@ async def stage_blind(out_dir: Path) -> None:
         **batch.get("rows", {}),
         **replay.get("rows", {}),
         **repair.get("rows", {}),
+        **reask.get("rows", {}),
     }
     packet = _packet_rows(sample, rows)
     write(out_dir / f"{NODE}-blind-packet.json", packet)
@@ -977,10 +1061,11 @@ def stage_measure(out_dir: Path) -> None:
     batch = read(out_dir / f"{NODE}-batch.json")
     replay = read(out_dir / f"{NODE}-replay.json")
     repair = read(out_dir / f"{NODE}-repair.json")
+    reask = read(out_dir / f"{NODE}-reask.json")
     judgments = read(out_dir / f"{NODE}-blind-judgments.json")
     strata = read(out_dir / f"{NODE}-blind-strata.json")
     by_path = {j["path"]: j for j in judgments}
-    outcomes = merged_dispositions(batch, replay, repair)
+    outcomes = merged_dispositions(batch, replay, repair, reask)
     dispositions = {path: outcomes[path] for path in batch["dispositions"]}
 
     def stats(paths):
@@ -1062,6 +1147,9 @@ def stage_measure(out_dir: Path) -> None:
     faulted_after = collections.Counter(
         outcomes[path]["disposition"] for path in replay["before"]
     )
+    reask_after = collections.Counter(
+        outcomes[path]["disposition"] for path in reask["after"]
+    )
 
     spend = sum(float(row.get("cost_usd") or 0.0) for row in judgments)
 
@@ -1112,6 +1200,8 @@ def stage_measure(out_dir: Path) -> None:
             "faulted_dropped": faulted_after.get("dropped", 0)
             + faulted_after.get("still_dropped", 0),
             "repair_pass_after": dict(repair_after),
+            "reask_targets": len(reask["after"]),
+            "reask_after": dict(reask_after),
         },
         "blind": {
             "model": "sn-name-reading-whole-rule",
@@ -1179,7 +1269,16 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "stage",
-        choices=["draw", "compose", "replay", "repair", "blind", "measure", "all"],
+        choices=[
+            "draw",
+            "compose",
+            "replay",
+            "repair",
+            "reask",
+            "blind",
+            "measure",
+            "all",
+        ],
     )
     args = parser.parse_args()
     out = run_dir()
@@ -1192,6 +1291,8 @@ def main() -> None:
         stage_replay(out)
     if args.stage in ("repair", "all"):
         stage_repair(out)
+    if args.stage in ("reask", "all"):
+        stage_reask(out)
     if args.stage in ("blind", "all"):
         asyncio.run(stage_blind(out))
     if args.stage in ("measure", "all"):
