@@ -174,6 +174,7 @@ _OWNERS_BY_MODULE = {
         "_verify_docs_claim_winners",
         "_verify_name_claim_winners",
         "_verify_source_claim_winners",
+        "exhaust_inline_docs",
         "release_enrich_claims",
         "release_enrich_failed_claims",
         "release_generate_name_claims",
