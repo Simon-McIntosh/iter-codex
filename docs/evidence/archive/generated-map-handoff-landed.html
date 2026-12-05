@@ -35,6 +35,11 @@
     <p>Document <code>/work/projects/imas_gpu/jt60sa/handoff/jt-60sa-mapping-handoff.json</code>: 45,635 bytes, <code>dd_version</code> 4.1.1, exported 2026-10-09T03:23:24Z.</p><ul><li><strong>magnetics</strong>, mapping <code>jt-60sa:magnetics</code>, status <code>generated</code>, from 9 bindings: 74 signal rows and 0 unexpanded. They cover 15 pickup probes (MDAC magPbTC5 and magPbTC10–23) to <code>b_field_pol_probe/field/data</code>, with transform <code>value</code> in T, and 14 rows to <code>field/time</code> (source_property <code>time</code>). The other 45 rows are derived error rows on <code>data_error_upper</code>, <code>data_error_lower</code> and <code>data_error_index</code>. Those map the probe value itself and are a defect.</li><li><strong>pf_active</strong>: no mapping. 12 of 26 MMSYS coil currents are still unenriched.</li></ul><p>Example row: <code>signal_id jt-60sa:general/mdac_magpbtc10, source_group MDAC, source_array magPbTC10, member_identifier 10, target_path magnetics/b_field_pol_probe/field/data, transform_expression value, T→T, confidence 0.85</code>. No PF coil-current row exists to quote.</p><p>The map ran on the local <code>ids-mapping</code> seat at USD 0, through two fixes on main. <code>8b3bb695f</code> gives the mapping prompts their field lists, because the local lane sends no <code>response_format</code>. <code>926e5a021</code> makes <code>map run</code> record the configured DD version. It also used the unmerged claim fix <code>19dd9128c</code> from <code>jt60sa-imas-maps</code>. An earlier attempt moved the seat to OpenRouter, where every Anthropic provider rejected the schema grammar as too large. It was stopped at USD 0.08.</p>
   </section>
 
+  <section id="generated-map-handoff-s5" data-evidence-origin="append">
+    <h2>s5 landed</h2>
+    <p>Run <code>r-20261205T015202728086-generated-map-handoff-s5</code> landed after the landing pass measured its suite at base and head.</p>
+  </section>
+
 </main>
 </body>
 </html>
