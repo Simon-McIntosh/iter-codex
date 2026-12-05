@@ -45,6 +45,9 @@ FACILITY = "jt-60sa"
 INK = "#242424"
 REFERENCE = "#666666"
 SCHEMA_FILES = ("facility.yaml", "imas_dd.yaml", "common.yaml")
+HANDOFF_FORMATS = frozenset(
+    {"imas-codex-mapping-handoff", "iter-codex-mapping-handoff"}
+)
 SOURCE_FIELDS = ("id", "group_key", "status", "description")
 TARGET_FIELDS = ("id", "data_type", "unit", "cocos_transformation_type")
 EDGE_FIELDS = (
@@ -300,9 +303,12 @@ def read_record(reader: Reader, row: dict[str, Any], kind: str) -> dict[str, Any
 def load_handoff(path: Path | None) -> tuple[Path, dict[str, Any], str]:
     source = path or (LIVE_HANDOFF if LIVE_HANDOFF.exists() else FIXTURE)
     document = json.loads(source.read_text())
-    if (
-        document.get("format") != "iter-codex-mapping-handoff"
-        or document.get("facility") != FACILITY
+    # The hand-off format is a cross-repository contract with imas-ambix, whose
+    # importer requires the pre-rename identifier. The repository rename changed
+    # the emitter, so a document in the field carries either spelling; both are
+    # the same contract and version.
+    if document.get("format") not in HANDOFF_FORMATS or (
+        document.get("facility") != FACILITY
     ):
         raise ValueError(f"Unexpected hand-off format/facility: {source}")
     if document.get("format_version") != 1:
@@ -536,6 +542,7 @@ def select_examples(reader: Reader, document: dict[str, Any]) -> list[dict[str, 
     wanted = [
         ("pickup-probe", "Pickup probe", "magnetics/b_field_pol_probe/field/data"),
         ("pf-coil-current", "PF coil current", "pf_active/coil/current/data"),
+        ("flux-loop", "Flux loop", "magnetics/flux_loop/flux/data"),
     ]
     examples = []
     for stem, title, target in wanted:
@@ -557,7 +564,9 @@ def select_examples(reader: Reader, document: dict[str, Any]) -> list[dict[str, 
                 if row.get("target_path") == target
             ]
             if not candidates:
-                raise ValueError(f"Neither hand-off document has a {title} row")
+                # Neither source carries this system; it is optional, and a
+                # missing optional example must not stop the required two.
+                continue
             origin = {
                 "source_path": shown_path(FIXTURE),
                 "source_kind": "CONTRACT FIXTURE",
@@ -601,21 +610,21 @@ def report_html(receipt: dict[str, Any]) -> str:
         """<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="docs-project" content="iter-codex">
+<meta name="docs-project" content="imas-codex">
 <meta name="reckon-type" content="research">
 <meta name="plan-slug" content="discovery-to-mapping-pipeline">
 <meta name="plan-title" content="Discovery to mapping: the JT-60SA hand-off">
-<meta name="plan-summary" content="Live discovery counts, draft mapping provenance and the hand-off boundary between iter-codex and imas-ambix.">
+<meta name="plan-summary" content="Live discovery counts, draft mapping provenance and the hand-off boundary between imas-codex and imas-ambix.">
 <meta name="plan-status" content="reference">
 <meta name="plan-tags" content="jt-60sa">
 <meta name="plan-evidence-for" content="generated-map-handoff">
 <meta name="plan-informs" content="imas-ambix:jt60sa-tokamap-from-generated-maps">
 <meta name="plan-source-quality" content="primary">
-<title>Discovery to mapping | iter-codex</title>
+<title>Discovery to mapping | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
 </head><body><main class="plan-doc">
-<header><p class="eyebrow">JT-60SA · iter-codex chapter</p>
+<header><p class="eyebrow">JT-60SA · imas-codex chapter</p>
 <h1>Discovery to mapping</h1>
 <p class="lead">Discovery turns facility files, documentation and signal inventories into graph-backed mapping proposals. A generated mapping is a draft: imas-ambix still has to resolve machine indices, validate the rules against data and write the tokamap directory and IDS.</p></header>"""
     ]
@@ -625,8 +634,30 @@ def report_html(receipt: dict[str, Any]) -> str:
     parts.append(
         f"<p><strong>Example provenance: {e(source['kind'])}.</strong> The JSON renders use <code>{e(source['path'])}</code>, SHA-256 <code>{e(source['sha256'])}</code>. Its export timestamp is <code>{e(source['exported_at'])}</code>; it is separate from the graph observation time. Fixture values are illustrative contract data, including confidence and units, and are not measurements of live mapping quality.</p>"
     )
+    ids_names = ", ".join(
+        f"<code>{e(entry['ids_name'])}</code>" for entry in receipt["handoff"]["ids"]
+    )
+    live = [
+        item["title"]
+        for item in receipt["examples"]
+        if item.get("source_kind", source["kind"]) == "LIVE EXPORT"
+    ]
+    drawn = [
+        item["title"]
+        for item in receipt["examples"]
+        if item.get("source_kind") == "CONTRACT FIXTURE"
+    ]
+    provenance = f"The hand-off document carries {ids_names}."
+    if live:
+        provenance += " Its rows supply " + ", ".join(live) + "."
+    if drawn:
+        provenance += (
+            " The document has no " + ", ".join(drawn) + " row, so that example is"
+            " drawn from the contract fixture and labelled as such on the figure."
+        )
     parts.append(
-        "<p>No third system has a generated mapping in the hand-off available for this report. The examples cover pickup probes and PF coil currents only. Missing graph records are labelled explicitly; no record, transform, convention or machine index is invented.</p></section>"
+        f"<p>{provenance} Missing graph records are labelled explicitly; no record,"
+        " transform, convention or machine index is invented.</p></section>"
     )
     parts.append(
         '<section id="discovery"><h2>From facility context to candidate targets</h2><p>The discovery sequence starts with paths. Code discovery reads those paths to recover source files and data-access logic; document discovery reads the same path inventory. Wiki discovery is an independent source of descriptions and operating context. Signal scanning inventories the facility data systems and creates signal identities. Enrichment adds physical meaning using code and wiki context, and access checks establish whether the signal can be read.</p><p>The diagram separates required stage inputs from context. Counts are inventories at the observation time, not an attrition funnel: files, sources, signals and bindings are different entities. Signal status counts are current states, not cumulative counts of completed transitions. In particular, checked means access was attempted; CHECKED_WITH.success holds the outcome, so checked is not a success count. Documents are part of the evidence inventory; the sequence explicitly lists code and wiki as enrichment context.</p>'
@@ -679,7 +710,13 @@ def report_html(receipt: dict[str, Any]) -> str:
                 f"<p>Unexpanded <code>{e(row['source_id'])}</code> → <code>{e(row['target_path'])}</code>: {e(row['reason'])}</p>"
             )
     parts.append(
-        '</section><section id="examples"><h2>Two signal examples and their provenance</h2>'
+        '</section><section id="examples"><h2>'
+        + {
+            1: "One signal example and its provenance",
+            2: "Two signal examples and their provenance",
+            3: "Three signal examples and their provenance",
+        }.get(len(receipt["examples"]), "Signal examples and their provenance")
+        + "</h2>"
     )
     for example in receipt["examples"]:
         parts.append(
@@ -698,7 +735,7 @@ def report_html(receipt: dict[str, Any]) -> str:
         f"<p>JSON syntax uses Pygments <code>{PYGMENTS_STYLE}</code> on white. The style is not yet matched to imas-ambix. Node projections show selected schema-declared fields; the edge projection shows the persisted transform, units, convention, confidence and evidence fields. Null records mean the exact source or edge was not found, not that another source with a similar name is equivalent. The same excerpt appears as selectable text above.</p></section>"
     )
     parts.append(
-        '<section id="method"><h2>Reproduce and inspect the evidence</h2><p>Run the single script below. It prefers the live hand-off when present and otherwise uses the contract fixture in the main checkout. It regenerates all four SVGs, all four slide PNGs, the evidence receipt and this report. It never accesses the facility over SSH or writes the graph.</p><pre>UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH="$PWD" uv run --no-sync python scripts/figures_discovery_to_mapping.py</pre>'
+        '<section id="method"><h2>Reproduce and inspect the evidence</h2><p>Run the single script below. It prefers the live hand-off when present and otherwise uses the contract fixture in the main checkout. It regenerates every SVG and slide PNG, the evidence receipt and this report. It never accesses the facility over SSH or writes the graph.</p><pre>UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH="$PWD" uv run --no-sync python scripts/figures_discovery_to_mapping.py</pre>'
     )
     parts.append(
         f'<p>Repository base revision <code>{e(receipt["revision"])}</code>; script SHA-256 <code>{e(receipt["renderer_sha256"])}</code>. Schema property checks are recorded with schema hashes in <a href="/imas-codex/figures/discovery-to-mapping/evidence.json">the machine-readable evidence receipt</a>. Each query uses a nine-second server timeout and is rejected if measured wall time reaches ten seconds. Online range indexes are checked first; facility and identity hints enforce indexed starts. The known JT-60SA Facility and nonzero signals/sources act as positive controls. A zero inventory triggers an identity-index witness lookup for that label, and the schema check prevents a misspelled facility or status property from masquerading as an empty result.</p>'
@@ -711,11 +748,11 @@ def report_html(receipt: dict[str, Any]) -> str:
             f"<details><summary>{e(query['name'])} · {query['seconds']:.4f} s</summary><pre>{e(textwrap.fill(query['query'], width=100, break_long_words=False, break_on_hyphens=False))}\nPARAMS {e(dumps(query['parameters']))}\nRESULT {e(dumps(query['rows']))}</pre></details>"
         )
     parts.append(
-        "<h3>Slide-ready PNG set</h3><p>SVGs use a 14-inch canvas at 100 dpi. PNGs have twice the pixel dimensions and live outside the repository.</p><table><thead><tr><th>Figure</th><th>PNG path</th><th>Pixels</th><th>Bytes</th></tr></thead><tbody>"
+        f"<h3>Slide-ready PNG set</h3><p>SVGs use a 14-inch canvas at 100 dpi. PNGs have twice the pixel dimensions and are written to the presentation directory (default <code>{e(PRESENTATION)}</code>, or the directory given with <code>--presentation-dir</code>), never beside the SVGs.</p><table><thead><tr><th>Figure</th><th>PNG file</th><th>Pixels</th><th>Bytes</th></tr></thead><tbody>"
     )
     for stem, artifact in figures.items():
         parts.append(
-            f"<tr><td>{e(stem)}</td><td><code>{e(artifact['png'])}</code></td><td>{artifact['png_width']} × {artifact['png_height']}</td><td>{artifact['png_bytes']:,}</td></tr>"
+            f"<tr><td>{e(stem)}</td><td><code>{e(Path(artifact['png']).name)}</code></td><td>{artifact['png_width']} × {artifact['png_height']}</td><td>{artifact['png_bytes']:,}</td></tr>"
         )
     parts.append(
         '</tbody></table><p>Related records: <a href="/imas-codex/generated-map-handoff.html">generated mapping hand-off contract</a>; <a href="/imas-ambix/jt60sa-tokamap-from-generated-maps.html">imas-ambix tokamap work</a>.</p></section></main></body></html>'
