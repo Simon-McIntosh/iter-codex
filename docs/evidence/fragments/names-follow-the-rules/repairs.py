@@ -139,10 +139,10 @@ def collect(args: argparse.Namespace) -> int:
 
 
 def grammar_errors(name: str) -> list[str]:
-    import imas_standard_names
+    from iter_codex.standard_names.grammar_adapter import parse_canonical_name
 
     try:
-        imas_standard_names.parse(name, strict=False)
+        parse_canonical_name(name)
     except Exception as exc:  # noqa: BLE001 - the message is the finding
         return [f"{type(exc).__name__}: {exc}".replace("\n", " ")[:300]]
     return []
@@ -317,6 +317,71 @@ def _spend(receipts: list[dict], preread_usd: float) -> dict:
     }
 
 
+def _link_summary(resolution: Path | None, audit: Path | None) -> dict:
+    """The link resolution's own counts, as the run recorded them."""
+    summary: dict = {}
+    if resolution is not None:
+        data = json.loads(resolution.read_text(encoding="utf-8"))
+        resolver = data.get("resolver") or {}
+        summary.update(
+            {
+                "dangling_before": data.get("before"),
+                "dangling_after": data.get("after"),
+                "resolved": resolver.get("resolved"),
+                "removed": resolver.get("removed"),
+                "unchanged": resolver.get("unchanged"),
+            }
+        )
+    if audit is not None:
+        data = json.loads(audit.read_text(encoding="utf-8"))
+        summary.update(
+            {
+                "audit_dangling": data.get("dangling"),
+                "audit_holding_docs": data.get("holding_docs"),
+            }
+        )
+    return summary
+
+
+def _digest_summary(path: Path | None) -> dict:
+    """What the documentation digest check compared, and how much matched."""
+    if path is None:
+        return {}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    summary = data.get("summary") or {}
+    return {
+        "unchanged_names": summary.get("unchanged_names"),
+        "documentation_identical": summary.get("unchanged_documentation_same"),
+        "prose_identical": summary.get("unchanged_prose_same"),
+    }
+
+
+def _sample_by_set(samples: dict, key_path: Path | None) -> dict:
+    """Each drawn stratum's own conformance, read against the sealed key.
+
+    The done_when sets a threshold per stratum, so the total alone cannot show
+    it is met. The key is read here only to group verdicts already fixed; it
+    carries no bearing on any verdict.
+    """
+    if key_path is None or not key_path.is_file():
+        return {}
+    key = json.loads(key_path.read_text(encoding="utf-8")).get("key") or {}
+    rows = samples.get("verdicts") or []
+    out: dict[str, dict] = {}
+    for label in SETS:
+        drawn = [
+            row for row in rows if (key.get(row.get("entry")) or {}).get("set") == label
+        ]
+        conforming = [row for row in drawn if row.get("verdict") == "conforms"]
+        out[label] = {
+            "drawn": len(drawn),
+            "conforming": len(conforming),
+            "ratio": round(len(conforming) / len(drawn), 4) if drawn else None,
+            "threshold": 0.9 if label == "species" else 0.75,
+        }
+    return out
+
+
 def _table(caption: str, head: list[str], body: list[list[str]], ident: str) -> str:
     rows = "\n".join(
         "<tr>" + "".join(f"<td>{escape(str(cell))}</td>" for cell in row) + "</tr>"
@@ -329,8 +394,8 @@ def _table(caption: str, head: list[str], body: list[list[str]], ident: str) -> 
     )
 
 
-def _sample_table(samples: dict) -> str:
-    """Render the blind sample's adjudication without opening its key."""
+def _sample_table(samples: dict, by_set: dict | None = None) -> str:
+    """Render the blind sample's adjudication, grouped by stratum."""
     rows = samples.get("verdicts") or []
     counts = Counter(row.get("verdict") for row in rows)
     parts = [
@@ -380,6 +445,24 @@ def _sample_table(samples: dict) -> str:
                     for row in corrections
                 ],
                 "nftr-repairs-sample-corrections",
+            )
+        )
+    if by_set:
+        parts.append(
+            _table(
+                "Each stratum against the threshold it is held to",
+                ["stratum", "drawn", "conforming", "ratio", "threshold"],
+                [
+                    [
+                        label,
+                        str(entry.get("drawn")),
+                        str(entry.get("conforming")),
+                        "" if entry.get("ratio") is None else f"{entry.get('ratio')}",
+                        f"{entry.get('threshold')}",
+                    ]
+                    for label, entry in by_set.items()
+                ],
+                "nftr-repairs-sample-by-set",
             )
         )
     return "\n".join(parts) + "\n"
@@ -507,7 +590,48 @@ def _html(payload: dict, samples: dict | None) -> str:
             )
 
     if samples:
-        parts.append(_sample_table(samples))
+        parts.append(_sample_table(samples, payload.get("sample_by_set")))
+
+    if payload["duplicates"]:
+        parts.append(
+            _table(
+                "Names that collide with a live name, and the spelling each keeps",
+                ["name", "keep", "why"],
+                [
+                    [r["name"], r["keep"] or "", r["reason"]]
+                    for r in payload["duplicates"]
+                ],
+                "nftr-repairs-duplicates",
+            )
+        )
+
+    checks = payload.get("checks") or {}
+    links = checks.get("links") or {}
+    digest = checks.get("documentation_digest") or {}
+    check_rows = [
+        [label, str(value)]
+        for label, value in (
+            ("dangling links before", links.get("dangling_before")),
+            ("dangling links after", links.get("dangling_after")),
+            ("links resolved", links.get("resolved")),
+            ("links removed", links.get("removed")),
+            ("audit: dangling links", links.get("audit_dangling")),
+            ("audit: documents holding one", links.get("audit_holding_docs")),
+            ("names compared by digest", digest.get("unchanged_names")),
+            ("documentation digests identical", digest.get("documentation_identical")),
+            ("prose digests identical", digest.get("prose_identical")),
+        )
+        if value is not None
+    ]
+    if check_rows:
+        parts.append(
+            _table(
+                "The documentation checks this report is built from",
+                ["check", "value"],
+                check_rows,
+                "nftr-repairs-checks",
+            )
+        )
 
     if payload["unchanged"]:
         parts.append(
@@ -538,6 +662,16 @@ def _html(payload: dict, samples: dict | None) -> str:
 def report(args: argparse.Namespace) -> int:
     rows = _read_verdicts(Path(args.verdicts))
     preread = {row["name"]: row for row in _read_records(Path(args.preread))}
+    samples = (
+        json.loads(Path(args.sample).read_text(encoding="utf-8")) if args.sample else {}
+    )
+    corrections = samples.get("corrections") or []
+    rulings = (
+        json.loads(Path(args.rulings).read_text(encoding="utf-8"))
+        if args.rulings
+        else []
+    )
+    rulings_applied = {r["name"]: r for r in rulings if r.get("new_name")}
     receipts: dict[str, dict] = {}
     for path in args.receipts:
         for rec in _read_jsonl(Path(path)):
@@ -545,6 +679,12 @@ def report(args: argparse.Namespace) -> int:
                 continue
             # last receipt wins: a retried name reports what its retry did
             receipts[rec["name"]] = rec
+    # A correction is receipted under the spelling it renames away from, so its
+    # receipt is attached to the original name the sample credits it to.
+    for correction in corrections:
+        rejected = correction.get("rejected")
+        if rejected and rejected in receipts:
+            receipts[correction["name"]] = receipts[rejected]
     deferred = {}
     if args.deferred:
         deferred = json.loads(Path(args.deferred).read_text(encoding="utf-8"))
@@ -560,9 +700,22 @@ def report(args: argparse.Namespace) -> int:
     for row in rows:
         if row["verdict"] != "repair":
             continue
-        pre = preread.get(row["new_name"], {})
+        pre = preread.get(row["new_name"])
         receipt = receipts.get(row["name"], {})
         cause, detail = deferred_rows.get(row["name"], (None, {}))
+        outcome = receipt.get("outcome")
+        overridden = None
+        if (
+            outcome in ("accepted", "already_present")
+            and pre is not None
+            and pre.get("result") != "conforms"
+        ):
+            ruling = rulings_applied.get(row["name"])
+            overridden = (
+                f"accepted under the 2026-12-02 ruling: {ruling.get('status')}"
+                if ruling
+                else "accepted although the pre-read did not clear the spelling"
+            )
         repairs.append(
             {
                 "name": row["name"],
@@ -570,11 +723,15 @@ def report(args: argparse.Namespace) -> int:
                 "set": row["set"],
                 "rule": row.get("rule"),
                 "reason": row["reason"],
-                "new_rule": pre.get("rule"),
-                "new_probability": pre.get("probability"),
-                "new_string_rules": pre.get("string_rules"),
-                "new_reads_conforming": pre.get("result") == "conforms",
-                "outcome": receipt.get("outcome"),
+                "new_rule": (pre or {}).get("rule"),
+                "new_probability": (pre or {}).get("probability"),
+                "new_string_rules": (pre or {}).get("string_rules"),
+                "preread_result": None if pre is None else pre.get("result"),
+                "new_reads_conforming": (
+                    None if pre is None else pre.get("result") == "conforms"
+                ),
+                "preread_overridden": overridden,
+                "outcome": outcome,
                 "successor": receipt.get("successor"),
                 "review_cost": receipt.get("review_cost"),
                 "scores": receipt.get("results"),
@@ -601,7 +758,11 @@ def report(args: argparse.Namespace) -> int:
             if r["verdict"] == "transfer"
         ],
         "duplicates": [
-            {"name": r["name"], "keep": r.get("keep"), "reason": r["reason"]}
+            {
+                "name": r["name"],
+                "keep": r.get("keep") or r.get("new_name"),
+                "reason": r["reason"],
+            }
             for r in rows
             if r["verdict"] == "duplicate"
         ],
@@ -615,18 +776,25 @@ def report(args: argparse.Namespace) -> int:
             for r in rows
             if r["verdict"] == "deferred_edge"
         ],
-        "rulings": (
-            json.loads(Path(args.rulings).read_text(encoding="utf-8"))
-            if args.rulings
-            else []
-        ),
+        "rulings": rulings,
         "graph": progress,
-        "spend": _spend(list(receipts.values()), args.preread_usd),
-        "sample": (
-            json.loads(Path(args.sample).read_text(encoding="utf-8"))
-            if args.sample
-            else {}
+        "spend": _spend(
+            list({id(rec): rec for rec in receipts.values()}.values()),
+            args.preread_usd,
         ),
+        "sample": samples,
+        "sample_by_set": _sample_by_set(
+            samples, Path(args.sample_key) if args.sample_key else None
+        ),
+        "checks": {
+            "links": _link_summary(
+                Path(args.link_resolution) if args.link_resolution else None,
+                Path(args.link_audit) if args.link_audit else None,
+            ),
+            "documentation_digest": _digest_summary(
+                Path(args.digest_check) if args.digest_check else None
+            ),
+        },
     }
     Path(args.json).write_text(
         json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -634,11 +802,7 @@ def report(args: argparse.Namespace) -> int:
     print(json.dumps({k: payload[k] for k in ("repair_set_size", "verdict_counts")}))
     print(f"wrote {args.json}")
     if args.html:
-        samples = (
-            json.loads(Path(args.sample).read_text(encoding="utf-8"))
-            if args.sample
-            else None
-        )
+        samples = payload["sample"] or None
         spend = payload["spend"]
         header = (
             '<article class="evidence-fragment" id="nftr-repairs">\n'
@@ -656,6 +820,98 @@ def report(args: argparse.Namespace) -> int:
         Path(args.html).write_text(header + body, encoding="utf-8")
         print(f"wrote {args.html}")
     return 0
+
+
+def verify(args: argparse.Namespace) -> int:
+    """Check the report against the contracts its evidence is read for.
+
+    Each check is one the reviewer or the coordinator reads the report to
+    settle: a duplicate names the spelling it keeps, a correction's successor
+    is the spelling that was applied, an accepted name the pre-read refused
+    says which ruling overrode it, each sample stratum meets its own threshold,
+    and the documentation checks the report quotes were actually recorded.
+    """
+    payload = json.loads(Path(args.json).read_text(encoding="utf-8"))
+    problems: list[str] = []
+
+    duplicates = payload.get("duplicates") or []
+    for row in duplicates:
+        if not row.get("keep"):
+            problems.append(f"duplicate {row['name']} names no spelling to keep")
+    repairs = {row["name"]: row for row in payload.get("repairs") or []}
+    corrections = (payload.get("sample") or {}).get("corrections") or []
+    for correction in corrections:
+        original = repairs.get(correction.get("name"))
+        if original is None:
+            problems.append(
+                f"correction {correction.get('name')} has no repair row to attach to"
+            )
+            continue
+        if original.get("successor") != correction.get("applied"):
+            problems.append(
+                f"correction {correction.get('name')} records successor "
+                f"{original.get('successor')!r}, not the applied "
+                f"{correction.get('applied')!r}"
+            )
+    overridden = 0
+    for row in payload.get("repairs") or []:
+        if (
+            row.get("outcome") in ("accepted", "already_present")
+            and row.get("new_reads_conforming") is False
+        ):
+            if not row.get("preread_overridden"):
+                problems.append(
+                    f"{row['name']} was accepted although its pre-read did not "
+                    "clear the spelling, and no reason is recorded"
+                )
+            else:
+                overridden += 1
+    by_set = payload.get("sample_by_set") or {}
+    for label, entry in by_set.items():
+        ratio = entry.get("ratio")
+        threshold = entry.get("threshold")
+        if ratio is None or threshold is None or ratio < threshold:
+            problems.append(
+                f"sample stratum {label} conforms at {ratio}, below its "
+                f"threshold {threshold}"
+            )
+    links = (payload.get("checks") or {}).get("links") or {}
+    if links.get("dangling_after") not in (0, None):
+        problems.append(
+            f"the link resolution leaves {links.get('dangling_after')} dangling links"
+        )
+    if links.get("audit_dangling") not in (0, None):
+        problems.append(
+            f"the link audit finds {links.get('audit_dangling')} dangling links"
+        )
+    digest = (payload.get("checks") or {}).get("documentation_digest") or {}
+    if digest.get("documentation_identical") != digest.get("unchanged_names"):
+        problems.append(
+            "the digest check did not find every unchanged name's documentation identical"
+        )
+    spend = payload.get("spend") or {}
+    total = round(
+        float(spend.get("preread_usd") or 0.0) + float(spend.get("review_usd") or 0.0),
+        4,
+    )
+    if round(float(spend.get("total_usd") or 0.0), 4) != total:
+        problems.append(
+            f"spend total {spend.get('total_usd')} is not the sum of its parts {total}"
+        )
+
+    print(
+        json.dumps(
+            {
+                "duplicates": len(duplicates),
+                "corrections": len(corrections),
+                "accepted_after_preread_refusal": overridden,
+                "strata": by_set,
+                "problems": problems,
+            },
+            indent=1,
+        )[:8000]
+    )
+    return 0 if not problems else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -689,7 +945,14 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--html", default=None)
     r.add_argument("--sample", default=None)
     r.add_argument("--rulings", default=None)
+    r.add_argument("--sample-key", default=None)
+    r.add_argument("--link-resolution", default=None)
+    r.add_argument("--link-audit", default=None)
+    r.add_argument("--digest-check", default=None)
     r.set_defaults(func=report)
+    w = sub.add_parser("verify")
+    w.add_argument("--json", required=True)
+    w.set_defaults(func=verify)
     args = parser.parse_args(argv)
     return args.func(args)
 
