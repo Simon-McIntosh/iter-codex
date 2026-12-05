@@ -1764,23 +1764,47 @@ def _forbidden_symbol_findings(
     return findings
 
 
+def _family_opening_patterns(name: str) -> tuple[re.Pattern[str], ...]:
+    """The opening patterns a family's stored sentence states for its members.
+
+    A species family's sentence is the family's ruled wording, so the sentence
+    it opens with is the opening its members carry whatever template the
+    grammar selects for them. Three families state a modifier before the
+    quantity, which no subject template matches, and a ratio states its two
+    operands where its template sources no substitution, so the stored
+    sentence is accepted as a conforming opening in its own right.
+    """
+
+    sentence = species_family_sentence(name)
+    if sentence is None:
+        return ()
+    first = _prose_sentences(sentence)
+    if not first:
+        return ()
+    return (re.compile(re.escape(first[0])),)
+
+
 def _template_findings(
     templates: tuple[Any, ...],
     documentation: str,
+    accepted_openings: tuple[re.Pattern[str], ...] = (),
 ) -> list[HouseStyleFinding]:
     """Flag a documentation body that departs from its selected templates.
 
     One pattern can select several templates, and an opening need only follow
     one of them. Only an opening matching none is a finding, so a name with two
-    selected templates is not reported for the one it did not follow. Each
-    distinct note a selected template carries is required as well: the notes
-    are what keep near-duplicate names apart, so documentation omitting one is
-    reported.
+    selected templates is not reported for the one it did not follow. An
+    opening a stored family sentence supplies is conforming too. Each distinct
+    note a selected template carries is required as well: the notes are what
+    keep near-duplicate names apart, so documentation omitting one is reported.
     """
 
     findings: list[HouseStyleFinding] = []
     selected = registry_template_texts(templates, documentation)
-    if selected.candidate_openings and not selected.opening_matches:
+    opening_matches = selected.opening_matches or (
+        any(pattern.match(selected.opening) for pattern in accepted_openings)
+    )
+    if selected.candidate_openings and not opening_matches:
         required = "; ".join(text for _, text in selected.candidate_openings)
         findings.append(
             HouseStyleFinding(
@@ -1809,6 +1833,7 @@ def _template_findings(
 def house_style_findings(
     conventions: AppliedConventions,
     *,
+    name: str = "",
     description: str = "",
     documentation: str = "",
 ) -> list[HouseStyleFinding]:
@@ -1827,7 +1852,11 @@ def house_style_findings(
         *_forbidden_variant_findings(conventions.concepts, prose),
         *_locus_definition_findings(conventions.concepts, prose),
         *_forbidden_symbol_findings(conventions.notation, prose),
-        *_template_findings(conventions.templates, documentation),
+        *_template_findings(
+            conventions.templates,
+            documentation,
+            _family_opening_patterns(name),
+        ),
         *_non_canonical_equation_findings(conventions.concepts, prose),
     ]
 
@@ -1844,6 +1873,7 @@ def conformance_findings(
     return [
         *house_style_findings(
             conventions,
+            name=name,
             description=description,
             documentation=documentation,
         ),

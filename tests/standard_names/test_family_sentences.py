@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 
 import pytest
+from imas_standard_names.grammar.terms import AppliedConventions
 
 from iter_codex.standard_names.context import conventions_context_for
 from iter_codex.standard_names.docs_gates import (
@@ -20,8 +21,8 @@ from iter_codex.standard_names.docs_gates import (
     SPECIES_POPULATION_SENTENCE,
     HouseStyleFindingClass,
     SharedPartAltered,
-    conformance_findings,
     description_with_population,
+    house_style_findings,
     refuse_altered_shared_parts,
     shared_part_sentences,
     species_family,
@@ -175,17 +176,50 @@ def test_a_family_sentence_is_carried_beside_the_operator_wording() -> None:
     assert SPECIES_POPULATION_SENTENCE in rendered
 
 
-def test_a_family_sentence_is_the_second_paragraph_of_the_rendering() -> None:
-    """The family sentence comes directly after the opening, not at the end."""
+def test_a_family_sentence_is_the_opening_paragraph_of_the_rendering() -> None:
+    """The family sentence opens the rendering, in place of a template fragment."""
 
     name = "<X>_ion_density".replace("<X>", "argon")
     sentence = species_family_sentence(name)
     assert sentence is not None
     rendered = _render(name)
     paragraphs = rendered.split("\n\n")
-    assert len(paragraphs) > 1, rendered
-    assert paragraphs[1] == sentence, rendered
+    assert paragraphs[0] == sentence, rendered
     assert rendered.count(sentence) == 1, rendered
+
+
+@pytest.mark.timeout(300)
+def test_every_family_member_renders_without_a_registry_finding() -> None:
+    """Every family's rendering carries its sentence and raises no veto.
+
+    The review seat refuses documentation for a template opening it cannot
+    render, so each family member is rendered and held to zero barring
+    findings. A family that keeps a template fragment ahead of its sentence,
+    or that states a modifier the subject template cannot match, fails here.
+    """
+
+    barring = {
+        HouseStyleFindingClass.TEMPLATE_OPENING,
+        HouseStyleFindingClass.FORBIDDEN_EQUATION_VARIANT,
+        HouseStyleFindingClass.FORBIDDEN_LOCUS_GLOSS,
+        HouseStyleFindingClass.LOCUS_DEFINITION,
+        HouseStyleFindingClass.NON_CANONICAL_EQUATION,
+    }
+    for key in SPECIES_FAMILY_SENTENCES:
+        name = key.replace("<X>", "argon")
+        sentence = species_family_sentence(name)
+        assert sentence is not None, key
+        rendered = _render(name)
+        assert rendered.split("\n\n")[0] == sentence, (key, rendered)
+        conventions = AppliedConventions.model_validate(conventions_context_for(name))
+        findings = [
+            finding
+            for finding in house_style_findings(
+                conventions, name=name, documentation=rendered
+            )
+            if finding.finding_class in barring
+        ]
+        assert findings == [], (key, [f.detail for f in findings])
 
 
 def test_a_family_sentence_written_at_the_end_is_lifted_to_the_head() -> None:
