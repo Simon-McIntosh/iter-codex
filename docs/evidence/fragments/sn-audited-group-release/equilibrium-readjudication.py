@@ -51,6 +51,7 @@ EXTRA_CLASSES = (
     ),
 )
 SEED = 2026111707
+GROUP = "equilibrium"
 
 
 def sibling(name):
@@ -753,12 +754,12 @@ def write_audit_record(data):
             }
         )
     record = {
-        "group": data["group"],
+        "group": GROUP,
         "read_at": data["verdict_completed_at"],
         "members": rows,
     }
     AUDIT_DIR.mkdir(exist_ok=True)
-    path = AUDIT_DIR / f"{data['group']}.json"
+    path = AUDIT_DIR / f"{GROUP}.json"
     path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
     return path, record
 
@@ -788,7 +789,7 @@ def render_page(data):
         "border-bottom:1px solid #ccc}"
         "</style></head><body>"
         "<h1>Equilibrium re-adjudication after repair</h1>"
-        f"<p>Group <code>{escape(data['group'])}</code>, read from every live member's "
+        f"<p>Group <code>{escape(GROUP)}</code>, read from every live member's "
         "full source packet, blind to the first verdicts and to which members changed, "
         "under the seven classes fixed in section 1 plus <code>locus_without_owner</code>, "
         "with <em>a name identifies, its definition specifies</em> applied to "
