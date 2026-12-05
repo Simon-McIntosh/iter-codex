@@ -1309,7 +1309,8 @@ async def test_name_judgment_reads_the_configured_reader_and_keeps_check_verdict
             },
         )
 
-    def read_rule_probabilities(row):
+    def read_rule_probabilities(row, *, omit_examples=()):
+        assert tuple(omit_examples) == ("temperature",)
         attributed.append(row)
         return attribution.RuleAttribution(
             rules_version="3.6",
@@ -1641,8 +1642,8 @@ async def test_the_named_form_reads_every_rule_for_a_refused_name(monkeypatch):
             },
         )
 
-    def read_rule_probabilities(row):
-        asked.append(row)
+    def read_rule_probabilities(row, *, omit_examples=()):
+        asked.append((row, tuple(omit_examples)))
         return attribution.RuleAttribution(
             rules_version="3.7",
             probabilities={rule_id: 0.8},
@@ -1660,6 +1661,7 @@ async def test_the_named_form_reads_every_rule_for_a_refused_name(monkeypatch):
     )
 
     assert len(asked) == 1
+    assert asked[0][1] == ("temperature",)
     assert f"{cascade.RULE_CHECK_PREFIX}{rule_id}" in route.failed_checks
     assert cascade.READER_REFUSAL_CHECK in route.failed_checks
     assert cost == pytest.approx(0.05 + 0.02 + 0.0004)
@@ -1687,7 +1689,7 @@ async def test_a_conforming_name_is_never_read_rule_by_rule(monkeypatch):
             },
         )
 
-    def read_rule_probabilities(row):
+    def read_rule_probabilities(row, *, omit_examples=()):
         raise AssertionError("a conforming name must not be read rule by rule")
 
     monkeypatch.setattr(jev_review, "review_names", review_names)
