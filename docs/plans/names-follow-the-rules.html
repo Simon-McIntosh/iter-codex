@@ -20,12 +20,12 @@
 <meta name="plan-sprint" content="S20">
 <meta name="plan-tags" content="standard-names">
 <meta name="plan-blocks" content="sn-audited-group-release">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;implementable&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;done&quot;,&quot;s6&quot;:&quot;done&quot;}">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;done&quot;,&quot;s6&quot;:&quot;done&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;names-follow-the-rules#s1&quot;],&quot;s3&quot;:[&quot;names-follow-the-rules#s5&quot;,&quot;names-follow-the-rules#s6&quot;,&quot;sn-case-file-generation#s10&quot;,&quot;domains-follow-the-physics#s1&quot;,&quot;imas-standard-names:physics-domain-vocabulary#s5&quot;,&quot;imas-standard-names:physics-domain-vocabulary#s2&quot;],&quot;s4&quot;:[&quot;names-follow-the-rules#s2&quot;],&quot;s5&quot;:[&quot;names-follow-the-rules#s4&quot;],&quot;s6&quot;:[&quot;imas-standard-names:species-charge-class-repairs#s4&quot;,&quot;names-follow-the-rules#s5&quot;]}">
 <title>Names Follow The Rules | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="63">
+<meta name="plan-version" content="65">
 <meta name="plan-modified" content="2026-12-05">
 <meta name="plan-informs" content="sn-case-file-generation">
 </head>
@@ -74,7 +74,7 @@
 </ul>
 
 <h2 id="s3">Names that break a rule are repaired, and the rest are left alone</h2>
-<section data-reckon="section" data-id="s3" data-effort-hours="36.0" data-capability-version="1.0" data-capability-class="orchestrator" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links=""></section>
+<section data-reckon="section" data-id="s3" data-effort-hours="36.0" data-capability-version="1.0" data-capability-class="orchestrator" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="done" data-links=""></section>
 <p>Repairs go through the pipeline's own edit path. A rename carries its documentation links with it.</p>
 <p><strong>Done when:</strong></p>
 <ul>
@@ -171,6 +171,15 @@
 <div class="r-comment" data-section="s2" data-id="c-close-s2" data-who="reckon-build" data-when="2026-11-29T22:00:00Z">
     <div class="r-comment-body"><p>§2 landed at merge <code>fc7bb3691</code>, from reviewed head <code>fc9d93a01</code> (review 102, no blocking finding). Every one of the 3,149 live names was read against the rules at version 2.0: 2,850 conform, 289 break a named rule, and 10 are edge cases left for the lead. No ruling was made during the read, so the version did not move. Both incumbent controls pass: the reader flags 16 of the 17 real defects and 0 of the 13 not-defects. Spend was USD 0 of the 10 ceiling, with no graph write.</p><p>The coordinating session read the seeded 100-name sample (seed 20261129) by hand, from each name's unit, definition and source paths, and committed that read (<code>be82db449</code>) before opening any reader verdict. Agreement is 79 of 100, with a Wilson 95% interval of 0.70 to 0.86. The first delivery had reported 94 of 100, but that figure scored the reader against the worker's own read, so the coordinator resumed the worker to score the coordinator's read instead. In the same round the worker fixed an owner rule that flagged names already stating their owner, such as <code>gas_flow_of_valve</code>, which took the edge cases from 12 to 10.</p><p>Of the 21 disagreements, 11 are names the coordinator found breaking a rule that the reader calls conforming. Most are a locus without its owner (<code>vertical_coordinate_of_launching_position</code>, <code>radial_coordinate_of_geometric_axis</code>, <code>vertical_outline</code>) or a word that changes the number (an energy flux carrying a particle-flux unit, emitted versus incident flux, a conductor cross-section named as the coil's own area). Seven are species ion densities and velocities the reader flags under NR-1 because the name omits <code>ion</code>. That is a rules question for the lead. Whether the reader is tightened before §3 repairs by its verdicts is also put to the lead, and the queued §3 request is held until then.</p><p><code>tests/standard_names</code> adds no failure: base <code>e742ac33</code> and head <code>1e851ee9e</code> fail the same 99 ids, from CLI log writes to a read-only home under the worker fence. Open, non-blocking: the report's <code>--check</code> skips arm validation when a log is absent, one sentence on the page is ungrammatical, and a test assertion was swapped rather than removed. <a href="/imas-codex/evidence/fragments/names-follow-the-rules/catalog-reading.html">evidence</a></p></div>
 </div>
+<div class="r-comment" data-section="s3" data-id="c-run-r-20261205T173143331696-review-of-names-follow-the-rules-s3-3fcf1c80a74a-figure" data-who="reckon-build" data-when="2026-12-05T17:43:14.020Z">
+    <div class="r-comment-body"><p>figure review of run r-20261201T031406884612-names-follow-the-rules-s3 at head 3fcf1c80a74a recorded as parsed; the attached repaired-figure PNG is legible and carries the data, with two non-blocking findings (a count ordering inversion in the right panel (20 drawn above 21) and three right-panel disposition labels the surrounding prose does not define); no blocking defect, so the figure does not hold the node.</p></div>
+</div>
+<div class="r-comment" data-section="s3" data-id="c-run-r-20261205T173016250278-review-of-names-follow-the-rules-s3-3fcf1c80a74a" data-who="reckon-build" data-when="2026-12-05T17:58:49.001Z">
+    <div class="r-comment-body"><p>none: this review records no plan edit and pushes nothing; the record files under the source run's review-records/ are the delivery.</p></div>
+</div>
+<div class="r-comment" data-section="s3" data-id="c-close-s3" data-who="reckon-build" data-when="2026-12-05T18:00:28.013452+00:00">
+    <div class="r-comment-body"><p>Landed r-20261205T173016250278-review-of-names-follow-the-rules-s3-3fcf1c80a74a on the measured suite pair; <a href="/imas-codex/evidence/archive/names-follow-the-rules-landed.html#review-of-names-follow-the-rules-s3-3fcf1c80a74a">evidence</a></p></div>
+</div>
 <div class="r-comment" data-section="s4" data-id="c-run-r-20261201T031025903167-review-of-names-follow-the-rules-s4-68a1c706f409-figure" data-who="reckon-build" data-when="2026-12-01T04:05:56.951Z">
     <div class="r-comment-body"><p>none - (read-only review; the two figure-review records are the deliverable and nothing lands on the plan)</p></div>
 </div>
@@ -207,9 +216,6 @@ for the coordinator to merge, per the dispatch contract.</p></div>
 </div>
 <div class="r-comment" data-section="s6" data-id="c-close-s6" data-who="reckon-build" data-when="2026-12-04T21:12:05.973358+00:00">
     <div class="r-comment-body"><p>Landed r-20261202T115411671569-names-follow-the-rules-s6 on the measured suite pair; <a href="/imas-codex/evidence/archive/names-follow-the-rules-landed.html#names-follow-the-rules-s6">evidence</a></p></div>
-</div>
-<div class="r-comment" data-section="s3" data-id="c-run-r-20261205T173143331696-review-of-names-follow-the-rules-s3-3fcf1c80a74a-figure" data-who="reckon-build" data-when="2026-12-05T17:43:14.020Z">
-    <div class="r-comment-body"><p>figure review of run r-20261201T031406884612-names-follow-the-rules-s3 at head 3fcf1c80a74a recorded as parsed; the attached repaired-figure PNG is legible and carries the data, with two non-blocking findings (a count ordering inversion in the right panel (20 drawn above 21) and three right-panel disposition labels the surrounding prose does not define); no blocking defect, so the figure does not hold the node.</p></div>
 </div>
 </section>
 </main>
