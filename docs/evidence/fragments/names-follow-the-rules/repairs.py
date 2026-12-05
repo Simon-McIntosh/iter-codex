@@ -329,6 +329,62 @@ def _table(caption: str, head: list[str], body: list[list[str]], ident: str) -> 
     )
 
 
+def _sample_table(samples: dict) -> str:
+    """Render the blind sample's adjudication without opening its key."""
+    rows = samples.get("verdicts") or []
+    counts = Counter(row.get("verdict") for row in rows)
+    parts = [
+        '<h2 id="names-follow-the-rules-s3-sample">The seed-blind sample</h2>',
+        (
+            f"<p>{len(rows)} names were drawn with seed "
+            f"<code>{samples.get('seed', 'unknown')}</code> and each was read on its "
+            "own, before any repair was applied, as a name a repair would produce. "
+            f"{counts.get('conforms', 0)} read as conforming, "
+            f"{counts.get('wrong', 0)} read as wrong. The key that says which "
+            "entries were repairs and which were controls stays sealed: "
+            f"<code>key_opened={samples.get('key_opened', None)}</code>.</p>"
+        ),
+    ]
+    wrong = [row for row in rows if row.get("verdict") != "conforms"]
+    if wrong:
+        parts.append(
+            _table(
+                "Sampled spellings the read found wrong",
+                ["entry", "before", "proposed", "why wrong"],
+                [
+                    [
+                        row.get("entry", ""),
+                        row.get("name", ""),
+                        row.get("proposed", ""),
+                        row.get("note", ""),
+                    ]
+                    for row in wrong
+                ],
+                "names-follow-the-rules-s3-sample-wrong",
+            )
+        )
+    corrections = samples.get("corrections") or []
+    if corrections:
+        parts.append(
+            _table(
+                "Plainly rejected, plainly applied",
+                ["entry", "before", "rejected", "applied", "why"],
+                [
+                    [
+                        row.get("entry", ""),
+                        row.get("name", ""),
+                        row.get("rejected", ""),
+                        row.get("applied", ""),
+                        row.get("note", ""),
+                    ]
+                    for row in corrections
+                ],
+                "names-follow-the-rules-s3-sample-corrections",
+            )
+        )
+    return "\n".join(parts) + "\n"
+
+
 def _html(payload: dict, samples: dict | None) -> str:
     counts = payload["verdict_counts"]
     repairs = payload["repairs"]
@@ -450,7 +506,10 @@ def _html(payload: dict, samples: dict | None) -> str:
                 )
             )
 
-    if payload["unchanged"] and samples is None:
+    if samples:
+        parts.append(_sample_table(samples))
+
+    if payload["unchanged"]:
         parts.append(
             _table(
                 "Names read and left alone",
@@ -563,6 +622,11 @@ def report(args: argparse.Namespace) -> int:
         ),
         "graph": progress,
         "spend": _spend(list(receipts.values()), args.preread_usd),
+        "sample": (
+            json.loads(Path(args.sample).read_text(encoding="utf-8"))
+            if args.sample
+            else {}
+        ),
     }
     Path(args.json).write_text(
         json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
