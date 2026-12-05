@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality">
+<meta name="plan-slug" content="decision-reading-lifts-sn-quality">
+<title>The flagged catalog is repaired and the sample is re-read under rules 3.7</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<article id="decision-reading-lifts-sn-quality-s20">
+<h1 id="decision-reading-lifts-sn-quality-s20-title">The flagged catalog is repaired and the sample is re-read under rules 3.7</h1>
+
+<p id="decision-reading-lifts-sn-quality-s20-sample">The sample is 300 live names drawn with seed
+<code>20261207</code> from a population of 3,149, carrying 30 planted defective
+descriptions for the description readers' calibration. Every reading is made
+against rules version <code>3.7</code>, the live version when the node started.
+The sample, both reading rounds and the repair record are committed as
+<code>catalog-repair-sample.json</code>, <code>catalog-repair-before.json</code>,
+<code>catalog-repair-after.json</code> and <code>catalog-repair.json</code>
+under this plan's evidence fragments.</p>
+
+<h2>Before</h2>
+
+<p id="decision-reading-lifts-sn-quality-s20-before">Two independent name readers
+(<code>perplexity/pplx-decider-v1.3:free</code> and <code>liquid/d1.3-ultra</code>)
+disagreed on 31 of 300 names (0.103), inside the 15% gate, so the before name
+reading is reliable: <strong>25.00%</strong> of the sample break a live rule
+(75/300, Wilson 95% [20.44, 30.20]). Two independent description readers
+(<code>openai/gpt-6-luna-decisions</code> and <code>typesafe/jev-1.14</code>)
+each detect 29 of the 30 planted defects (0.967, above the 0.80 floor) and flag
+10.00% and 9.33% of natural descriptions (inside the 0.20 ceiling), so the
+before description reading is reliable: <strong>6.33%</strong> of the sample
+carry a description defect that both readers flag (19/300, Wilson 95%
+[4.09, 9.68]).</p>
+
+<h2>Repair</h2>
+
+<p id="decision-reading-lifts-sn-quality-s20-repair">A verified graph checkpoint
+(<code>iter-codex-graph-dev-4ecf03b-20261202T231008Z.tar.gz</code>, sha256
+<code>63087fce…72cc2</code>, 2.7 GB, recomputed and matched on 2026-12-05)
+precedes the first write. The adopted reader flagged 75 of the 300 sampled
+names; the coordinator capped the repaired cohort at 20. Every repair ran
+through the pipeline's own steering path (<code>sn edit</code> with a stated
+reason and scope), never a graph write. Of the capped cohort,
+<strong>20 names changed</strong> (19 renames inserting the missing
+<code>ion</code> segment, 1 description regeneration), <strong>2 were
+refused</strong> and <strong>55 were left unchanged</strong> by the cohort cap.
+Every changed name's successor is now <code>name_stage=accepted</code>,
+<code>docs_stage=accepted</code>, <code>edit_status=applied</code>, with a
+chain length of 1 and no pending docs chain. The two refusals are
+<code>beryllium_density_at_plasma_boundary</code> (its parent
+<code>density_at_plasma_boundary</code> carries live descendants, so the
+cascade's semantic proof refuses the rename) and <code>carbon_density</code>
+(<code>carbon_ion_density</code> already exists as an accepted live name, so
+the target spelling is taken). Both are recorded as refused in the batch
+manifest, not silently skipped.</p>
+
+<h2>After</h2>
+
+<p id="decision-reading-lifts-sn-quality-s20-after-names">The after round was
+read blind by two name readers that took no part in the before round
+(<code>perplexity/pplx-decider-v1.2</code> and
+<code>microsoft/microsoft-decision-1.1</code>). They disagreed on 47 of 300
+names (0.157), <strong>above</strong> the 15% gate. The after name reading is
+therefore <strong>not reliably labelled</strong>, and no before-and-after name
+claim is made. Its point estimate is 19.33% (58/300, Wilson 95%
+[15.26, 24.18]) against 25.00% before, and the paired bootstrap difference is
+−5.67 points [−9.67, −1.67], but per the plan's own reliability rule that
+number is not a result. The repair evidence for the 19 renames stands on the
+pipeline's acceptance receipts above, which do not depend on this reading.</p>
+
+<p id="decision-reading-lifts-sn-quality-s20-after-descriptions">The after
+description round was also read by two fresh readers
+(<code>perplexity/pplx-decider-v1.3:free</code> and
+<code>google/gemini-decision-1</code>). Each passes its calibration gates
+(both detect 30/30 planted defects; natural flag rates 6.67% and 13.67%), so
+the after description reading is reliable. The consensus description defect
+rate falls from 6.33% [4.09, 9.68] to <strong>2.00%</strong> [0.92, 4.29],
+paired −4.33 points [−7.00, −1.67]. <strong>That fall is the reader swap, not
+the repair:</strong> over the 279 sampled names the repair did not touch, the
+same paired description difference is −4.66 points [−7.53, −2.15] — larger than
+the whole-sample figure and nowhere near zero. A drop of that size on text
+nobody edited leaves no room to attribute the change to the 20 repaired
+names, so no before-and-after description claim is adopted either.</p>
+
+<figure id="decision-reading-lifts-sn-quality-s20-figure">
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s20/sampled-quality-before-and-after.svg"
+ alt="Left: name break and description defect rates on the 300-name sample, with Wilson intervals, before and after the repair. Right: paired after-minus-before differences over the whole sample beside the same differences over the names the repair did not touch, the negative control.">
+<figcaption>Sampled quality before and after the repair, with Wilson 95%
+intervals. The after name reading is drawn open because its readers disagreed
+above the 15% gate. Right panel: the whole-sample paired difference for each
+measure beside the same difference over the sampled names the repair did not
+touch. The name control straddles zero; the description control does not,
+which is why the description fall is read as a change of readers. Thirty
+planted descriptions calibrate the description readers; name control n = 279.</figcaption>
+</figure>
+
+<h2>Control</h2>
+
+<p id="decision-reading-lifts-sn-quality-s20-control">The declared negative
+control — <em>sampled names the repair did not touch show a before-and-after
+difference whose interval contains zero</em> — <strong>passes</strong> for
+names: over 279 untouched names the paired difference is +1.43 points
+[−1.08, +4.30]. The same control on descriptions <strong>fails</strong>: −4.66 points
+[−7.53, −2.15] on untouched text. The two controls together say the name
+measurement's movement sits with the repaired names while the description
+measurement's movement for the after round is not attributable to the repair;
+the description readers were swapped between rounds, and the swap alone moves
+the rate by about as much as the whole-sample change.</p>
+
+<h2>Gate</h2>
+
+<p id="decision-reading-lifts-sn-quality-s20-gate-text">The repair changes
+graph data through the pipeline and touches no source file, so there is no
+head arm to compare against: the gate is <code>tests/standard_names</code> on
+<code>all_debug</code> at base revision <code>c0b65677d</code>, and the
+requirement is that it adds no failure.</p>
+
+<table id="decision-reading-lifts-sn-quality-s20-gate">
+<caption>tests/standard_names on all_debug at base revision c0b65677d.</caption>
+<thead><tr><th>arm</th><th>revision</th><th>passed</th><th>skipped</th><th>deselected</th><th>failed</th><th>exit</th></tr></thead>
+<tbody>
+<tr><td>base</td><td><code>c0b65677d</code></td><td>9289</td><td>11</td><td>578</td><td>0</td><td>0</td></tr>
+</tbody></table>
+
+<h2>Spend</h2>
+
+<p id="decision-reading-lifts-sn-quality-s20-spend">Reading and calibration
+spend was USD 0.6413; repair review spend was USD 1.7210, summing every inline
+review cost line in the batch log plus the separately recorded description
+regeneration. Total <strong>USD 2.3623 of a USD 40.00 ceiling</strong>. The
+krypton rename's inline review cost was not separately captured in its batch
+log and is missing from the repair figure; at the per-edit cost of the other
+renames it is well under a cent.</p>
+
+</article></main></body></html>
