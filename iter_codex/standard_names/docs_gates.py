@@ -1378,15 +1378,17 @@ def replace_altered_shared_parts(
     states for itself. Every other stored part is appended. Text that already
     states the part in its stored wording is left untouched: the presence test
     below skips that part, so the per-sentence filter only ever has paraphrases
-    to drop.
+    to drop. A family's placement is part of its wording, so an occurrence
+    written somewhere else is lifted and placed once.
     """
 
     lines = documentation.splitlines()
     added: list[str] = []
     for anchor, sentence in parts:
         stored = _collapsed(sentence)
+        family_part = anchor.startswith("species_family:")
         present = any(stored in _collapsed(text) for text in [*lines, *added])
-        if present:
+        if present and (not family_part or _family_sentence_placed(lines, stored)):
             continue
         kept_lines: list[str] = []
         for line in lines:
@@ -1400,7 +1402,7 @@ def replace_altered_shared_parts(
             ]
             kept_lines.append(" ".join(kept))
         lines = kept_lines
-        if anchor.startswith("species_family:"):
+        if family_part:
             lines = _after_opening_paragraph(lines, sentence)
         else:
             added.append(sentence)
@@ -1408,6 +1410,15 @@ def replace_altered_shared_parts(
     if added:
         text = "\n\n".join([text, *added])
     return text
+
+
+def _family_sentence_placed(lines: list[str], stored: str) -> bool:
+    """Whether the family sentence already sits at the head of the text."""
+
+    paragraphs = [
+        paragraph for paragraph in "\n".join(lines).split("\n\n") if paragraph.strip()
+    ]
+    return any(stored in _collapsed(paragraph) for paragraph in paragraphs[:2])
 
 
 def _after_opening_paragraph(lines: list[str], sentence: str) -> list[str]:

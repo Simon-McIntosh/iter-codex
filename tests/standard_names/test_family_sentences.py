@@ -186,3 +186,23 @@ def test_a_family_sentence_is_the_second_paragraph_of_the_rendering() -> None:
     assert len(paragraphs) > 1, rendered
     assert paragraphs[1] == sentence, rendered
     assert rendered.count(sentence) == 1, rendered
+
+
+def test_a_family_sentence_written_at_the_end_is_lifted_to_the_head() -> None:
+    """A family sentence in the wrong place is moved, not left where it landed."""
+
+    from iter_codex.standard_names.docs_gates import replace_altered_shared_parts
+
+    name = "<X>_ion_density".replace("<X>", "argon")
+    sentence = species_family_sentence(name)
+    assert sentence is not None
+    documentation = (
+        f"A note about argon ions.\n\nThe ion flow is collisional.\n\n{sentence}"
+    )
+    rendered = replace_altered_shared_parts(
+        documentation, (("species_family:<X>_ion_density", sentence),)
+    )
+    paragraphs = rendered.split("\n\n")
+    assert paragraphs[0] == "A note about argon ions.", rendered
+    assert paragraphs[1] == sentence, rendered
+    assert rendered.count(sentence) == 1, rendered
