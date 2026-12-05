@@ -58,13 +58,14 @@ class TestQualifySources:
         result = _qualify_sources(rows, write_skipped=False)
         assert len(result) == 1
 
-    def test_process_path_rejected(self) -> None:
+    def test_process_path_kept(self) -> None:
+        """A /process/ slot states its quantity in its path and documentation."""
         rows = [
             _row("edge_transport/model/ggd/process/density"),
             _row("equilibrium/time_slice/profiles_1d/psi", unit="Wb"),
         ]
         result = _qualify_sources(rows, write_skipped=False)
-        assert len(result) == 1
+        assert len(result) == 2
 
     def test_empty_input(self) -> None:
         result = _qualify_sources([], write_skipped=False)
