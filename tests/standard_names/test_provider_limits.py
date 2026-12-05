@@ -194,6 +194,16 @@ def test_chat_exposure_uses_enforced_maximum_and_full_output_allowance():
         ProviderLimits("run", 1).exposure(request, False)
 
 
+@pytest.mark.parametrize(
+    "model", ["local/test", "hosted_vllm/test", "ollama/test", "openai/localhost"]
+)
+def test_local_cost_uses_the_canonical_route_classifier(model):
+    from iter_codex.llm.provider_attempts import _billed_cost
+
+    assert ProviderLimits("run", 1).exposure({"model": model}, False) == (0.0, "local")
+    assert _billed_cost(SimpleNamespace(), False, model) == 0.0
+
+
 def test_decision_pricing_requires_matching_positive_control(monkeypatch):
     payload = {
         "data": {

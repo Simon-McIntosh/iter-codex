@@ -43,7 +43,9 @@ def provider_account(account: AttemptAccount) -> Iterator[None]:
 
 
 def _billed_cost(response: Any, decisions: bool, model: str) -> float | None:
-    if model.startswith(("local/", "hosted_vllm/", "ollama/")):
+    from iter_codex.discovery.base.llm import _is_local_model
+
+    if _is_local_model(model):
         return 0.0
     try:
         if decisions:
