@@ -868,8 +868,61 @@ def stage_reask(out_dir: Path) -> None:
         "batches": batches,
     }
     after = dispositions(frozen, composed)
+    unanswered = {
+        path
+        for path in targets
+        if path in reached
+        and after[path]["disposition"] == "refused"
+        and after[path].get("reason") == "composer_no_form"
+    }
+    single_items = [
+        (batch_, item)
+        for batch_ in batches
+        for item in batch_["items"]
+        if str(item.get("path")) in unanswered
+    ]
+    single_batches = [
+        {**batch_, "index": len(batches) + offset, "items": [item]}
+        for offset, (batch_, item) in enumerate(single_items)
+    ]
+    single_receipts = out_dir / f"{NODE}-reask-single-receipts.jsonl"
+    single_seen = {
+        row["batch"]
+        for row in events(single_receipts)
+        if isinstance(row, dict)
+        and row.get("ok")
+        and row.get("label") == "reask_single"
+    }
+    single_todo = [b for b in single_batches if b["index"] not in single_seen]
+    print(
+        f"reask single {len(single_todo)} of {len(single_batches)} outstanding",
+        flush=True,
+    )
+    if single_todo:
+        asyncio.run(
+            compose_batches(
+                single_todo, single_receipts, "reask_single", note=REASK_NOTE
+            )
+        )
+    composed_single = [
+        r for r in events(single_receipts) if r.get("label") == "reask_single"
+    ]
+    all_batches = batches + single_batches
+    reached_single = {
+        str(item.get("path")) for batch_ in single_batches for item in batch_["items"]
+    }
+    all_reached = reached | reached_single
+    frozen_all = {
+        "paths": {
+            path: {"disposition": "qualified"}
+            for path in targets
+            if path in all_reached
+        },
+        "batches": all_batches,
+    }
+    after = dispositions(frozen_all, composed + composed_single)
     for path in targets:
-        if path not in reached:
+        if path not in all_reached:
             attrib = drops.get(path) or {}
             after[path] = {
                 "disposition": "still_dropped",
@@ -880,7 +933,8 @@ def stage_reask(out_dir: Path) -> None:
     record = {
         "targets": targets,
         "after": after,
-        "batches": batches,
+        "batches": all_batches,
+        "single_targets": sorted(unanswered),
         "drops": drops,
         "rows": {
             path: {
