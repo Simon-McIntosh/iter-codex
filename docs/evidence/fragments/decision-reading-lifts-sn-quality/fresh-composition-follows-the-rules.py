@@ -196,29 +196,6 @@ async def rule_reading(item: dict):
         return {}, 0.0, "call failed"
 
 
-# ---------------------------------------------------------------- statistics
-
-
-def wilson(successes: int, total: int) -> tuple[float, float]:
-    from iter_codex.standard_names.benchmark import wilson_interval
-
-    return wilson_interval(successes, total)
-
-
-def bootstrap_difference(pairs: list[tuple[int, int]], draws: int = 20000):
-    """Paired bootstrap of control-minus-default over matched names."""
-    rng = random.Random(BLIND_SEED)
-    n = len(pairs)
-    effects = []
-    for _ in range(draws):
-        sample = [pairs[rng.randrange(n)] for _ in range(n)]
-        control = sum(a for a, _b in sample) / n
-        default = sum(b for _a, b in sample) / n
-        effects.append(control - default)
-    effects.sort()
-    return effects[int(0.025 * draws)], effects[int(0.975 * draws) - 1]
-
-
 # ---------------------------------------------------------------- draw
 
 
@@ -875,7 +852,9 @@ async def stage_measure() -> None:
     for arm, rows in per_arm.items():
         report[arm] = {}
         for reader, labels in rows.items():
-            low, high = wilson(sum(labels), len(labels))
+            from iter_codex.standard_names.benchmark import wilson_interval
+
+            low, high = wilson_interval(sum(labels), len(labels))
             report[arm][reader] = {
                 "breaks": sum(labels),
                 "n": len(labels),
@@ -886,21 +865,41 @@ async def stage_measure() -> None:
     arm_of = {}
     for item_id, item in items.items():
         arm_of[(item["arm"], item["path"])] = item_id
-    pairs = []
+    pairs = {}
     for path_key in {item["path"] for item in items.values()}:
         control_id = arm_of.get(("control", path_key))
         default_id = arm_of.get(("default", path_key))
         if control_id in label and default_id in label:
-            pairs.append((label[control_id], label[default_id]))
-    low, high = bootstrap_difference(pairs)
+            pairs[path_key] = (label[control_id], label[default_id])
+    from iter_codex.standard_names.benchmark import (
+        RecordBenchmarkRow,
+        compare_record_arms,
+    )
+
+    # A conforming name is right; the paired comparison runs over the names
+    # both arms composed, so a path either read in one arm only is excluded.
+    rows = [
+        RecordBenchmarkRow(
+            member=path_key,
+            arm=arm,
+            verdict="wrong" if arm_label else "right",
+        )
+        for path_key, (control_label, default_label) in pairs.items()
+        for arm, arm_label in (
+            ("control", control_label),
+            ("default", default_label),
+        )
+    ]
+    comparison = compare_record_arms(rows, "control", "default")
+    n_pairs = comparison["members"]
     difference = {
-        "n_pairs": len(pairs),
-        "control_rate": sum(a for a, _b in pairs) / len(pairs),
-        "default_rate": sum(b for _a, b in pairs) / len(pairs),
-        "difference": sum(a for a, _b in pairs) / len(pairs)
-        - sum(b for _a, b in pairs) / len(pairs),
-        "interval": [low, high],
-        "excludes_zero": low > 0 or high < 0,
+        "n_pairs": n_pairs,
+        "control_rate": (n_pairs - comparison["right_a"]) / n_pairs,
+        "default_rate": (n_pairs - comparison["right_b"]) / n_pairs,
+        "difference": ((n_pairs - comparison["right_a"]) / n_pairs)
+        - ((n_pairs - comparison["right_b"]) / n_pairs),
+        "interval": comparison["interval"],
+        "excludes_zero": comparison["called_win"],
     }
 
     both = [
