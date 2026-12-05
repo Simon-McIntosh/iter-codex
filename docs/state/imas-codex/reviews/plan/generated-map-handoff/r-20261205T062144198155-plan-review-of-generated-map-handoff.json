@@ -1,0 +1,75 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-05T06:39:57.225Z",
+  "dispatched_at": "2026-12-05T06:32:00Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/generated-map-handoff.html:222",
+      "id": "reuse_search-1",
+      "reason": "the section should be collapsed or its remaining delta stated, or a node repeats finished work.",
+      "text": "\u00a75 is declared implementable, but its endpoint is already in the tree: scripts/figures_discovery_to_mapping.py:1 regenerates all four SVGs and slide PNGs into docs/figures/discovery-to-mapping/ (pipeline.svg, mapping-lifecycle.svg, pickup-probe.svg, pf-coil-current.svg), and docs/research/discovery-to-mapping-pipeline.html:11 is the report with plan-evidence-for set to generated-map-handoff and all four required topics (pipeline, candidates, lifecycle, handoff); dispatching the section as written rebuilds a complete deliverable",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/generated-map-handoff.html:168",
+      "id": "reuse_search-2",
+      "reason": "the brief can extend the owner the research already named instead of the plan inventing a second spelling.",
+      "text": "\u00a73 proposes the rename without reusing the verdict already recorded in docs/research/discover-cli-surface.html:75, whose nine stage names end in candidates and mapping, so the target spelling is settled; what \u00a73 omits is the mechanism \u2014 the domain vocabulary lives in an owner it does not name",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/cli/discover/common.py:33",
+      "id": "duplicate_owner-1",
+      "reason": "one vocabulary must be retired from its owner in the same change, or the two spellings coexist and the section's own no-alias rule is broken.",
+      "text": "the discovery domain vocabulary is owned twice: DISCOVERY_DOMAINS = (..., \"map\") feeds click.Choice at common.py:468 and the UsageError alias at iter_codex/cli/discover/__init__.py:25, while sequence.DOMAINS at iter_codex/cli/discover/sequence.py:33 already spells the stage \"candidates\"; \u00a73's write paths name neither common.py nor the `domain == \"map\"` dispatch sites at iter_codex/cli/discover/__init__.py:157,166,275, so the rename leaves `--only map` and `-d map` live beside `candidates`",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/cli/map.py:4",
+      "id": "duplicate_owner-2",
+      "reason": "\u00a73's done-when \"a search of live docs finds no imas map or discover map command\" is unsatisfiable until every owner of the spelling is named in the sweep.",
+      "text": "the old `imas map` spelling has 45 live instances across 11 files, and \u00a73's write paths reach only imas_dd.py, discover/{__init__,map}.py and cli/__init__.py: map.py itself carries 26 (lines 4-10, 60-63, 122, 223-228, 734-735, 806, 837, 1028, 1059), iter_codex/ids/assembler.py:68,93 puts it in a user-facing error, iter_codex/cli/discover/map.py:14 carries one, and six test files reference it (tests/test_cli.py, tests/core/test_settings.py, tests/ids/test_map_run_clear.py, tests/ids/test_mapping_edge_ownership.py:3, tests/ids/test_assembler.py, tests/discovery/test_code_relevance.py, tests/discovery/test_code_ingested_rejudge.py)",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/generated-map-handoff.html:189",
+      "id": "interface_budget-1",
+      "reason": "the done-when must target the domain token it can actually rename, or justify a genuinely new command against the zero interface budget.",
+      "text": "the done-when asks that `imas-codex discover candidates --help` resolve, but that invocation currently raises UsageError from iter_codex/cli/discover/__init__.py:24-29 because \"candidates\" is an entry in sequence.DOMAINS, and the section's retirement of a `discover map` click command names a command that does not exist (there is no such command; \"map\" is a domain token consumed by `--only map` and `-d map`); the section therefore adds a command surface and retires nothing real",
+      "type": "interface_budget",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "3d268b123f0d983fb07a420cd9719755134c48e1",
+  "plan_fingerprint": "56f4064f5f86d29bdc0fc3760e9080a06aa22a2db4c0270ccc7c738aaa55ce6e",
+  "plan_slug": "generated-map-handoff",
+  "plan_version": 12,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261205T062144198155-plan-review-of-generated-map-handoff",
+  "reviewed_blob_sha": "d083bc653da9d73ee676de2a1a8245f147b68d1f",
+  "rubric": "design",
+  "rubric_items": {
+    "deep_module": "pass \u2014 \u00a73 relocates one existing click group and retires one domain token, and \u00a75 is one generator script behind one command line; neither spreads behaviour across new small wrappers.",
+    "duplicate_owner": "a finding \u2014 the discover domain vocabulary is owned twice, in iter_codex/cli/discover/common.py:33 (DISCOVERY_DOMAINS includes \"map\", consumed by domain_option's choice at :468) and iter_codex/cli/discover/sequence.py:33 (DOMAINS already says \"candidates\"), and \u00a73 renames only the second.",
+    "interface_budget": "a finding \u2014 public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0; \u00a73's done-when requires a new `discover candidates` command while its named retirement of a `discover map` command does not exist, so the added surface is not accounted for.",
+    "reuse_search": "a finding \u2014 \u00a75's endpoint is already delivered by scripts/figures_discovery_to_mapping.py, docs/research/discovery-to-mapping-pipeline.html and docs/figures/discovery-to-mapping/, and \u00a73's rename is already scoped by the existing census in docs/research/discover-cli-surface.html.",
+    "thin_wrapper": "pass \u2014 no section introduces a new layer over existing machinery: \u00a73 moves imas_codex/cli/map.py's `map_cmd` as it stands, and \u00a75 delivers the generator itself rather than a shim over it."
+  },
+  "section_digests": {
+    "_document": "08b4b050f9a061cd1d876f481031d349178978eb6b8de77c498bfa82372d8b28",
+    "s1": "f70aec81e2fc3bb599a749706a4df68a5cf2d27d8e8bd61b2d43bbdc66d6d5bd",
+    "s2": "5e779affaad2461f8fd5f51b44213eac00860505094d1e19d8d96e212d2b9466",
+    "s3": "4b0bb9982c60bf2ceb1f9bab24cc1a21e7431d83d85deaa00d69d137d8830def",
+    "s4": "d3ebdc25b5dd0028ec0acbdba9a2af13c382a4a8b6b93e5169b0ab00707a3861",
+    "s5": "01f8588ba404c7f1ff65f83d98913204a56fdc3efa91b68e03e98a8809ca587d"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T06:40:07.241497+00:00",
+  "total": null
+}
