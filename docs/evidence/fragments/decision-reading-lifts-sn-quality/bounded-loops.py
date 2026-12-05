@@ -255,6 +255,190 @@ def plan_cohort(output: Path, inventory: Path, observation: Path) -> None:
     )
 
 
+def _scope_bills(graph: GraphClient, run_id: str | None) -> list[dict]:
+    if not run_id:
+        return []
+    return graph.query(
+        """MATCH (sn:StandardName {run_id:$run_id})-[:HAS_INTERNAL_CHANGE]->(attempt:StandardNameChange)
+        WHERE attempt.operation='provider_attempt' AND attempt.run_id=$run_id
+        OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(receipt:StandardNameChange {id:attempt.id+':receipt'})
+        RETURN attempt.id AS id,attempt.origin AS runtime_run_id,
+               toFloat(attempt.from_name) AS reserved,toFloat(receipt.from_name) AS billed,
+               attempt.reason AS price_receipt ORDER BY id""",
+        run_id=run_id,
+    )
+
+
+def _scope_state(graph: GraphClient, run_id: str | None, target: str) -> list[dict]:
+    return graph.query(
+        """MATCH (sn:StandardName) WHERE sn.run_id=$run_id OR sn.id=$id
+        OPTIONAL MATCH (sn)-[:HAS_UNIT]->(unit:Unit)
+        RETURN sn.id AS id,sn.run_id AS run_id,sn.name_stage AS name_stage,
+               sn.docs_stage AS docs_stage,sn.reviewer_comments_name AS reviewer_comments_name,
+               sn.reviewer_comments_docs AS reviewer_comments_docs,sn.claim_token AS claim_token,
+               toString(sn.claimed_at) AS claimed_at,sn.description AS description,
+               sn.documentation AS documentation,unit.id AS unit,
+               sn.reviewer_score_name AS reviewer_score_name,sn.reviewer_score_docs AS reviewer_score_docs,
+               [(source:StandardNameSource)-[:PRODUCED_NAME]->(sn) WHERE coalesce(source.status,'') <> 'stale' | source.id] AS source_paths
+        ORDER BY id""",
+        run_id=run_id,
+        id=target,
+    )
+
+
+def settle_one(output: Path, plans: Path, name: str, cost_limit: float) -> None:
+    """Resume one sanctioned operation, retaining actual attempt receipts."""
+    import math
+    import subprocess
+    from dataclasses import asdict
+
+    from iter_codex.standard_names.edit import (
+        EditPlan,
+        apply_edit,
+        rescore_name,
+        run_inline_review,
+    )
+
+    if not math.isfinite(cost_limit) or not 0 < cost_limit <= 1:
+        raise ValueError("One settlement needs a finite grant of at most USD 1")
+    item = next(
+        row for row in json.loads(plans.read_text())["rows"] if row["id"] == name
+    )
+    run_id = item.get("run_id")
+    outcome = None
+    operation = None
+    error = None
+    before_attempts = []
+    with GraphClient() as graph:
+        before_state = _scope_state(graph, run_id, name)
+        before_attempts = _scope_bills(graph, run_id)
+        try:
+            if item["path"] == "resume_rename":
+                current = next(row for row in before_state if row["id"] == name)
+                if current["run_id"] != run_id:
+                    raise ValueError(
+                        "The historical rename scope changed before resumption"
+                    )
+                operation = EditPlan(
+                    target=item["predecessor"],
+                    mode="rename",
+                    axis="name",
+                    scope="only_self",
+                    entry="review_name",
+                    successor=name,
+                    applied=True,
+                    run_id=run_id,
+                )
+                outcome = run_inline_review(
+                    operation, cost_limit=cost_limit, rotation_cap=1, gc=graph
+                )
+            elif item["path"] == "docs_hint":
+                current = next(row for row in before_state if row["id"] == name)
+                if current.get("claim_token") or current.get("claimed_at"):
+                    raise ValueError("Documentation hint refuses recorded ownership")
+                operation = apply_edit(
+                    target=name,
+                    hint=item["hint"],
+                    axis="docs",
+                    scope="only_self",
+                    origin="agent",
+                    reason="Resolve an over-reviewed or unfinished description through bounded pipeline regeneration",
+                    gc=graph,
+                )
+                if operation.blocked or not operation.applied:
+                    raise ValueError(
+                        operation.blocked or "Documentation hint was not applied"
+                    )
+                run_id = operation.run_id
+                if _scope_bills(graph, run_id):
+                    raise ValueError(
+                        "A fresh edit unexpectedly already has provider attempts"
+                    )
+                sources = graph.query(
+                    "MATCH (source:StandardNameSource {run_id:$run_id}) RETURN count(source) AS n",
+                    run_id=run_id,
+                )[0]["n"]
+                if sources:
+                    raise ValueError(
+                        "Documentation-only scope unexpectedly includes source composition"
+                    )
+                outcome = run_inline_review(
+                    operation, cost_limit=cost_limit, rotation_cap=1, gc=graph
+                )
+            elif item["path"] == "rescore":
+                recovered = rescore_name(name, cost_limit=cost_limit, rotation_cap=1)
+                run_id = recovered.get("run_id")
+                if not recovered.get("ok"):
+                    raise ValueError(recovered.get("reason") or "Rescore refused")
+                outcome = recovered.get("outcome")
+                operation = {
+                    key: value for key, value in recovered.items() if key != "outcome"
+                }
+            else:
+                raise ValueError("This preview does not authorize a live recovery path")
+        except Exception as exc:
+            error = {"type": type(exc).__name__, "message": str(exc)}
+        after_state = _scope_state(graph, run_id, name)
+        old_ids = {row["id"] for row in before_attempts}
+        attempts = [
+            row for row in _scope_bills(graph, run_id) if row["id"] not in old_ids
+        ]
+    known = sum(row["billed"] for row in attempts if row["billed"] is not None)
+    unknown = sum(row["reserved"] for row in attempts if row["billed"] is None)
+    reported = float(getattr(outcome, "cost", 0) or 0)
+    accounting_proven = reported <= known + unknown + 1e-8
+    record = {
+        "record_kind": "sanctioned_settlement_receipt",
+        "completed": True,
+        "revision": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], text=True
+        ).strip(),
+        "id": name,
+        "path": item["path"],
+        "run_id": run_id,
+        "cost_limit": cost_limit,
+        "before": before_state,
+        "after": after_state,
+        "error": error,
+        "operation": asdict(operation)
+        if isinstance(operation, EditPlan)
+        else operation,
+        "outcome": asdict(outcome) if outcome is not None else None,
+        "attempts": attempts,
+        "provider_calls": len(attempts),
+        "known_billed_usd": known,
+        "unknown_exposure_usd": unknown,
+        "reported_pipeline_cost": reported,
+        "accounting_proven": accounting_proven,
+        "maximum_charge_usd": known + unknown if accounting_proven else cost_limit,
+    }
+    output.write_text(
+        json.dumps(record, indent=1, ensure_ascii=False, default=str) + "\n"
+    )
+    print(
+        json.dumps(
+            {
+                key: record[key]
+                for key in (
+                    "record_kind",
+                    "id",
+                    "path",
+                    "provider_calls",
+                    "known_billed_usd",
+                    "unknown_exposure_usd",
+                    "accounting_proven",
+                    "error",
+                )
+            }
+        ),
+        flush=True,
+    )
+    if not accounting_proven:
+        raise RuntimeError(
+            "Pipeline cost exceeds the durable provider receipts; stop paid work"
+        )
+
+
 def census(output: Path) -> None:
     with GraphClient() as graph:
         control = graph.query(
@@ -362,8 +546,13 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--inventory", type=Path)
     parser.add_argument("--observation", type=Path)
+    parser.add_argument("--plans", type=Path)
+    parser.add_argument("--settle-one")
+    parser.add_argument("--cost-limit", type=float, default=1.0)
     args = parser.parse_args()
-    if args.inventory and args.observation:
+    if args.plans and args.settle_one:
+        settle_one(args.output, args.plans, args.settle_one, args.cost_limit)
+    elif args.inventory and args.observation:
         plan_cohort(args.output, args.inventory, args.observation)
     elif args.inventory:
         observe(args.output, args.inventory)
