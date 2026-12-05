@@ -1,0 +1,75 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-05T06:13:59.007Z",
+  "dispatched_at": "2026-12-05T06:02:58Z",
+  "findings": [
+    {
+      "anchor": "iter_codex/ids/models.py:636",
+      "id": "duplicate_owner-1",
+      "reason": "\u00a72's done-when tests the CLI only and has no negative control that no write path reaches `active`; the plan should require the guard at the owner and reverse the worker default, otherwise the endpoint (\"never promoted by default\") is met by one caller and not by the system.",
+      "text": "`persist_mapping_result` is the single writer of `IMASMapping.status` and accepts any `status` string with no transition check, so \u00a72's rule (\"maps stay generated until validated\") is enforced only in the CLI: `iter_codex/cli/map.py:1085` refuses activation of an unvalidated mapping, but `iter_codex/ids/workers.py:133` still defaults `activate: bool = True` and `iter_codex/ids/workers.py:1210` persists `\"active\" if state.activate and stop_reason is None else \"generated\"`. The full census of status writes is `iter_codex/ids/models.py:636` (owner, unguarded), `iter_codex/cli/map.py:1001` (`SET m.status = 'validated'`, raw Cypher), `iter_codex/cli/map.py:1095` (`SET m.status = 'active'`, raw Cypher), `iter_codex/ids/workers.py:1210 \u2014 it matters because any caller that does not pass `activate=False` (as `iter_codex/cli/map.py:403` and `:512` do) promotes without ever passing `map validate`; the guard is a property of one entry point, not of the mapping record",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/ids/handoff.py:155",
+      "id": "reuse_search-1",
+      "reason": "the plan's hand-off definition says the row carries the label of the binding; the export must read the binding's own label with the node property only as fallback, which is a constraint on the field's provenance the plan currently leaves open.",
+      "text": "`_nearest_cocos_labels` re-derives the COCOS class per target from an unbounded `HAS_PARENT*0..` ancestor walk plus a `time`-segment special case, while the `MAPS_TO_IMAS` edge already carries `cocos_label` and is the value the transform was generated against: read at `iter_codex/ids/graph_ops.py:160` (`map.cocos_label`), written at `iter_codex/ids/graph_ops.py:745` (`SET r.cocos_label = $cocos_label`); the export ignores it, so the hand-off can publish an ancestor-derived label where the binding has a different one (or none), and the format definition calls the field the binding's",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/cli/__init__.py:32",
+      "id": "reuse_search-2",
+      "reason": "a node following the plan's wording would call `main.add_command`, import the 1105-line `map` group at `--help` time and defeat the deferred loader; the brief must name `_COMMANDS` as the registration point.",
+      "text": "\u00a73 says to \"mount `map_cmd` on the top-level command group in `imas_codex/cli/__init__.py`\", but top-level commands in this repo are registered only through the `_COMMANDS` table (`iter_codex/cli/__init__.py:32-91`) consumed by `DeferredCommandGroup` (`:94-138`), whose docstring states `--help` must not import a command module; the existing attachment is the eager `from iter_codex.cli.map import map_cmd` at `iter_codex/cli/imas_dd.py:56` plus `imas.add_command(map_cmd, \"map\")` at `:58`, which is precisely the line to delete",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/cli/discover/__init__.py:21",
+      "id": "thin_wrapper-1",
+      "reason": "the section's premise is stale after the per-domain commands were removed; either the endpoint is \"`--only candidates` works and `map` is rejected\" (no new command) or the plan must justify a second entry point beside the sequence stage, and it currently describes a rename that is not available.",
+      "text": "\u00a73 \"rename[s] the click command `discover map` to `discover candidates`\", but no such click command exists: `discover/__init__.py` registers only `sequence_run` (`:558`) plus status/clear/seed/inspect, and `discover map` is a *domain alias* in `_CleanupGroup.parse_args` (`:21-33`) that raises a UsageError telling the user to run `--only candidates`; `candidates` is already the stage name (`iter_codex/cli/discover/sequence.py:33`, `:425`), and the `--only` choice list is `DISCOVERY_DOMAINS` at `iter_codex/cli/discover/common.py:33` (which contains `\"map\"` and neither `\"candidates\"` nor `\"mapping\"`). The remaining `\"map\"` domain keys are `iter_codex/cli/discover/__init__.py:25`, `:157`, `:166`, `:275`; a node that edits only the file the plan names leaves `--only map` accepted and `--only candidates` rejected while the done-when \"`discover candidates --help` resolves\" quietly demands a *new* command that wraps `run_candidates_stage` (`iter_codex/cli/discover/map.py:81`)",
+      "type": "thin_wrapper",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/generated-map-handoff.html#s3",
+      "id": "interface_budget-1",
+      "reason": "at a zero budget every added public definition must be accounted for in the section's own text; the new command is the one addition \u00a73 does not account for.",
+      "text": "public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0; \u00a73 names the removal of `imas map` (a transfer of seven subcommands to a top-level `map` group) but adds a `discover candidates` command surface for which it retires or merges nothing, and states no reason none can be",
+      "type": "interface_budget",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "3d268b123f0d983fb07a420cd9719755134c48e1",
+  "plan_fingerprint": "56f4064f5f86d29bdc0fc3760e9080a06aa22a2db4c0270ccc7c738aaa55ce6e",
+  "plan_slug": "generated-map-handoff",
+  "plan_version": 12,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261205T060242995750-plan-review-of-generated-map-handoff",
+  "reviewed_blob_sha": "d083bc653da9d73ee676de2a1a8245f147b68d1f",
+  "rubric": "design",
+  "rubric_items": {
+    "deep_module": "pass \u2014 `build_mapping_handoff` plus `check_handoff_document` in `iter_codex/ids/handoff.py` hide graph reads, member expansion, DD-version staleness (`dd_path_stale_reason`) and document validation behind two public functions, and the CLI command is a thin call to them.",
+    "duplicate_owner": "a finding \u2014 `IMASMapping.status` has four writers, and \u00a72's generated\u2192validated\u2192active rule is enforced only in the CLI rather than at the single write owner `iter_codex/ids/models.py:636`.",
+    "interface_budget": "a finding \u2014 public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0; \u00a73 adds a public `discover candidates` command surface while naming only the `imas map` removal, and states nothing it retires or merges for the new command.",
+    "reuse_search": "a finding \u2014 the export re-derives COCOS labels from `HAS_PARENT` ancestors although the `MAPS_TO_IMAS` binding edge already carries `cocos_label` (`iter_codex/ids/graph_ops.py:160`, written at `:745`), and \u00a73 re-solves top-level command registration that `iter_codex/cli/__init__.py:32` already provides.",
+    "thin_wrapper": "a finding \u2014 \u00a73 adds a `discover candidates` click command that does not exist today, layered over the sequence's existing `candidates` stage, with no statement of why the existing `--only candidates` invocation cannot carry it."
+  },
+  "section_digests": {
+    "_document": "08b4b050f9a061cd1d876f481031d349178978eb6b8de77c498bfa82372d8b28",
+    "s1": "f70aec81e2fc3bb599a749706a4df68a5cf2d27d8e8bd61b2d43bbdc66d6d5bd",
+    "s2": "5e779affaad2461f8fd5f51b44213eac00860505094d1e19d8d96e212d2b9466",
+    "s3": "4b0bb9982c60bf2ceb1f9bab24cc1a21e7431d83d85deaa00d69d137d8830def",
+    "s4": "d3ebdc25b5dd0028ec0acbdba9a2af13c382a4a8b6b93e5169b0ab00707a3861",
+    "s5": "01f8588ba404c7f1ff65f83d98913204a56fdc3efa91b68e03e98a8809ca587d"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T06:14:04.319190+00:00",
+  "total": null
+}
