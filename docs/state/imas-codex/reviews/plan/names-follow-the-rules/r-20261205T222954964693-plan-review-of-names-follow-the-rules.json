@@ -1,0 +1,78 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-05T22:41:42.925Z",
+  "dispatched_at": "2026-12-05T22:30:36Z",
+  "findings": [
+    {
+      "anchor": "iter_codex/standard_names/reader_measurement.py:1",
+      "id": "reuse_search-1",
+      "reason": "the design should be one before/after study over the existing harness and the existing interval owner, and the census shows the repo already carries three copies of the statistic, so a fourth would fork the measurement that the before/after claim depends on.",
+      "text": "\u00a78's measurement is a population of items, two arms (the two calibrated readers), a Wilson interval and a negative control: exactly the study `reader_measurement.py` already runs, and its module docstring states that a caller needing a new figure should extend `benchmark.wilson_interval` (iter_codex/standard_names/benchmark.py:2372) and the bootstrap owner rather than derive a statistic in the calling script. As written \u00a78 would become a fourth private implementation beside the three that already exist: catalog-reading.py:194, catalog-rereading.py:152 and decision-model-bakeoff.py:150 each define their own `wilson`, none importing the owner.",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "iter_codex/llm/config/sn_composition_rules.yaml:1003",
+      "id": "duplicate_owner-1",
+      "reason": "the plan must say whether the 184 rulings land in the rules file's log, with its ownership prose updated for coordinator rulings, or state why a separate evidence record is the right home; otherwise two ruling records disagree about who ruled what.",
+      "text": "\u00a77 rules 184 deferred cases and records them in `docs/evidence/fragments/names-follow-the-rules/deferred-rulings.json`, but the durable ruling log already exists: `edge_case_rulings` in `sn_composition_rules.yaml` is documented at lines 1003-1008 as \"the log of the lead's rulings\", each ruling dated and carrying an incumbent example, with the file version rising when a ruling changes a rule; `open_edge_cases` beside it already holds the cases awaiting a ruling. \u00a77's 2026-12-05 lead ruling moves the decision to the coordinator while the owner's documented semantics still assign the log to the lead, so the plan silently creates a second record instead of extending or re-scoping the existing one (and \u00a77 says only rule *gaps* enter the rules file).",
+      "type": "duplicate_owner",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html#s8",
+      "id": "deep_module-1",
+      "reason": "the control is the measure's only defence against an instrument change, and the plan must either drop the disjointness requirement for a named untouched subsample carried through both reads, or compare repaired names against never-flagged names within each sample.",
+      "text": "the negative control is logically unsatisfiable as written: the same bullet requires the after sample to be \"disjoint from the first\", and then the control requires \"names the pass did not touch, read in both samples\". A name read in both samples while remaining untouched cannot exist if the samples are disjoint, so the untouched-name comparison has no population.",
+      "type": "deep_module",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html#s7",
+      "id": "reuse_search-2",
+      "reason": "the 184 rulings and the before/after gain both rest on the readers' independence; if the two readers are the existing pair the plan should say the calibration is re-run at the live rules version, and if they are new the plan must state what makes them independent of each other and of the rules file they read against.",
+      "text": "\u00a77 says \"two independent blind readers\" but never identifies them or the calibration that makes them independent, while the repo already runs two readers over every name: `iter_codex/standard_names/name_reading.py` (MODEL_SEAT `sn-name-reading` and ADOPTED_SEAT `sn-name-reading-whole-rule`, whose result carries \"the two readers\"), and calibration is `reader_measurement.py`'s fitted-threshold procedure. \u00a78's \"two calibrated readers at the live rules version\" inherits the same unstated referent.",
+      "type": "reuse_search",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html#s7",
+      "id": "duplicate_owner-2",
+      "reason": "the endpoint already says \"within its pool bounds\", which names the existing mechanism, and the plan needs no module; the brief carries where the settle read comes from.",
+      "text": "\u00a77's \"settles accepted or terminal within its pool bounds\" restates the settling already owned by `iter_codex/standard_names/pools.py:795` (`settled_name_stages = {\"accepted\", \"approved\"}`) and the durable admission ceilings in `pool_limits.py`; \u00a78 repeats it. Neither unit states that the settle read is the existing pool state (`pools.py:834`), and \u00a77's per-name review counts would be a second tally unless taken from the same read.",
+      "type": "duplicate_owner",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "e2b5c27624964a4f66e8c6e3c7276af7703a4d36",
+  "plan_fingerprint": "371869843b5621cca151b931709a4f30bd2206ca1c4337ff538cdbd79cff40de",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 69,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261205T222954964693-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "a7a2be243b1b02c7a93452a1e14bb79195cac489",
+  "rubric": "design",
+  "rubric_items": {
+    "deep_module": "a finding \u2014 \u00a78's negative control cannot be computed from the design it states: the control names require names read in BOTH samples, while the second sample is required to be disjoint from the first.",
+    "duplicate_owner": "a finding \u2014 \u00a78 re-derives the interval/measurement machinery owned by `reader_measurement.py` and `benchmark.wilson_interval`, and \u00a77 holds rulings in a second record beside the rules file's ruling log.",
+    "interface_budget": "pass \u2014 supplied counts are public_definitions 0, cli_options 0, mcp_views 0, refusal_families 0; both units add evidence artifacts and rulings, and neither adds a definition, CLI option, MCP view or refusal family.",
+    "reuse_search": "a finding \u2014 \u00a78's before/after measurement (seeded population, per-reader verdicts, disagree gate, Wilson interval, untouched-name control) is the harness `iter_codex/standard_names/reader_measurement.py` already provides, and \u00a77's per-case ruling record is the rules file's existing `edge_case_rulings` log.",
+    "thin_wrapper": "pass \u2014 the two units add a measure and a ruling procedure, not a layer forwarding to an existing reader without a reason; the reuse findings above route the work into the existing owners rather than beside them."
+  },
+  "section_digests": {
+    "_document": "4507ca0a4b4f44879ad43320b6959e00c996fd3c973ae3f56170be19321b8322",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "01a7195154783e4b70f0bf784ae01a9d880830b7a056c899fd0828381f79c497",
+    "s4": "63fdd1d51683e9bbafe7afeecbe76183309142262cb787e4998b85bafa0bd4c7",
+    "s5": "9d8f9ffa66cee6f4b087b85df524087a174567727de84f22d293b506b90d4a5a",
+    "s6": "ed45ca30b5cde89eb5c9152800bd94294f59b26ba420ee6baa96c7be53a018e1",
+    "s7": "6880242e19b7117b0b424494c23b45757fe31f885f0a25a0aa94b424a54977e3",
+    "s8": "7c27a9de0d79c2c1a92223dad8ec055efc5788a9077adb78e63b7245bab7e670"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-05T22:41:47.369027+00:00",
+  "total": null
+}
