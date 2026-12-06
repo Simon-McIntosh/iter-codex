@@ -1259,6 +1259,7 @@ _SN_DEFAULTS: dict[str, Any] = {
     "retry-attempts": 1,
     "retry-k-expansion": 12,
     "refine-rotations": 3,
+    "name-adoption-enabled": False,
 }
 
 
@@ -1313,6 +1314,26 @@ def get_sn_retry_attempts() -> int:
         return int(env)
     section = _get_section("sn")
     return int(section.get("retry-attempts", _SN_DEFAULTS["retry-attempts"]))
+
+
+def get_name_adoption_enabled() -> bool:
+    """Whether a run adopts one spelling for each quantity it composed.
+
+    Off by default. The quantity key keeps apart the cases a merge would
+    corrupt — a property's owner, a moment's index, a state population — but a
+    merge of two quantities cannot be undone by a later review of one name, so
+    a run opts in only where the names the step rewrites have been measured
+    cleaner than the names it leaves.
+
+    Priority: ITER_CODEX_SN_NAME_ADOPTION env → [sn].name-adoption-enabled →
+    False.
+    """
+    if env := os.getenv("ITER_CODEX_SN_NAME_ADOPTION"):
+        return _parse_bool(env)
+    section = _get_section("sn")
+    return _parse_bool(
+        section.get("name-adoption-enabled", _SN_DEFAULTS["name-adoption-enabled"])
+    )
 
 
 def get_sn_refine_rotations() -> int:

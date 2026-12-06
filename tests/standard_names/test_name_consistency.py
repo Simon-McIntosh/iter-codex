@@ -2,6 +2,7 @@
 
 from iter_codex.standard_names.name_consistency import (
     STRUCTURAL_LEAVES,
+    adopt_for_run,
     adopt_one_spelling,
     group_quantities,
     quantity_key,
@@ -14,7 +15,7 @@ def test_a_state_quantity_is_one_key_within_its_population():
     source = "edge_sources/source/species/ion/state/vibrational_level"
     assert quantity_key(edge, "1") == quantity_key(source, "1")
     assert quantity_key(edge, "1") != quantity_key(core, "1")
-    assert quantity_key(edge, "1") == ("vibrational_level", "1", None, "ion")
+    assert quantity_key(edge, "1") == ("vibrational_level", "1", "", "ion")
 
 
 def test_a_coordinate_keeps_its_owner_in_the_key():
@@ -32,7 +33,7 @@ def test_a_placeholder_keeps_its_owner_in_the_key():
 
 def test_hostile_paths_do_not_collide():
     assert quantity_key("") == ("", None, None, None)
-    assert quantity_key("time", "s") == ("time", "s", None, None)
+    assert quantity_key("time", "s") == ("time", "s", "", None)
     assert quantity_key("a/x/position/value", "1") != quantity_key(
         "b/y/position/value", "1"
     )
@@ -160,3 +161,87 @@ def test_a_quantity_carried_once_keeps_its_name():
     assert names["equilibrium/time_slice/profiles_2d/psi"] == "poloidal_flux"
     assert changes == []
     assert group_quantities(entries) == {}
+
+
+def test_property_leaves_keep_the_object_that_carries_them():
+    paths = [
+        "pellets/latency",
+        "spi/latency",
+        "gas_injection/latency",
+        "pf_active/latency",
+    ]
+    keys = {path: quantity_key(path, "s") for path in paths}
+    assert len(set(keys.values())) == 4
+    assert all(key[0] for key in keys.values())
+
+
+def test_a_stokes_component_is_not_shared_across_the_measured_states():
+    output = "focs/stokes_output/s0"
+    initial = "focs/stokes_initial/s0"
+    assert quantity_key(output, "1") != quantity_key(initial, "1")
+
+
+def test_moment_orders_are_different_quantities():
+    zero = (
+        "gyrokinetics_local/linear/wavevector/eigenmode/"
+        "moments_norm_gyrocenter_bessel_0/v_perpendicular_square_energy"
+    )
+    one = zero.replace("bessel_0", "bessel_1")
+    assert quantity_key(zero, "1") != quantity_key(one, "1")
+
+
+def test_a_metric_tensor_keeps_its_locus():
+    vacuum = (
+        "mhd_linear/time_slice/toroidal_mode/vacuum/"
+        "coordinate_system/tensor_contravariant"
+    )
+    plasma = (
+        "mhd_linear/time_slice/toroidal_mode/coordinate_system/tensor_contravariant"
+    )
+    assert quantity_key(vacuum) != quantity_key(plasma)
+
+
+def test_adoption_leaves_the_four_latencies_and_the_stokes_components_alone():
+    entries = {
+        "pellets/latency": {
+            "name": "upper_bound_delay_of_pellet_injector",
+            "unit": "s",
+        },
+        "spi/latency": {
+            "name": "upper_bound_delay_of_shatter_cone",
+            "unit": "s",
+        },
+        "gas_injection/latency": {
+            "name": "upper_bound_delay_of_valve",
+            "unit": "s",
+        },
+        "pf_active/latency": {
+            "name": "upper_bound_delay_of_plant_subsystem",
+            "unit": "s",
+        },
+        "focs/stokes_output/s0": {
+            "name": "s0_final_stokes_parameter_normalized_of_fiber_optic_current_sensor",
+            "unit": "1",
+        },
+        "focs/stokes_initial/s0": {
+            "name": "s0_initial_stokes_parameter_normalized_of_fiber_optic_current_sensor",
+            "unit": "1",
+        },
+    }
+    names, changes = adopt_one_spelling(entries)
+    assert changes == []
+    assert names == {path: entry["name"] for path, entry in entries.items()}
+
+
+def test_adoption_is_off_until_a_run_asks_for_it(monkeypatch):
+    monkeypatch.delenv("ITER_CODEX_SN_NAME_ADOPTION", raising=False)
+    entries = {
+        "a/ion/state/vibrational_level": {"name": "vibrational_level", "unit": "1"},
+        "b/ion/state/vibrational_level": {
+            "name": "ion_state_vibrational_level",
+            "unit": "1",
+        },
+    }
+    names, changes = adopt_for_run(entries)
+    assert changes == []
+    assert names["a/ion/state/vibrational_level"] == "vibrational_level"

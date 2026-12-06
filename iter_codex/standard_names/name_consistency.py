@@ -7,16 +7,27 @@ quantity differently on different paths unless the paths are composed together
 and the run adopts one spelling for the quantity.
 
 This module defines the quantity a name belongs to and picks one name for it.
-The identity is the data-dictionary leaf quantity, with the quantity's owner
-kept for a leaf that names a coordinate, a grid axis or a placeholder: the
-rules require such a name to state its owner (a coordinate of an iron core and
-a coordinate of an antenna strap are different quantities).
+The identity is the data-dictionary leaf quantity, and the path is part of the
+identity wherever the leaf alone does not name a quantity:
 
-A quantity carried under a ``state`` container is identified with its
-population as well, because the populations are different quantities: a
-vibrational level of an ion and of a neutral are not one quantity and one
-spelling cannot serve both, so each population adopts one spelling of its own.
-A quantity's location, by contrast, belongs to its definition.
+- A leaf that names a coordinate, a grid axis or a placeholder keeps the path
+  context, because the rules require such a name to state its owner: a
+  coordinate of an iron core and a coordinate of an antenna strap are different
+  names.
+- A leaf that names a property of whatever carries it — a latency, a duration,
+  a Stokes parameter, a tensor form — keeps the path that carries it, because
+  the property belongs to that object: a pellet injector's latency and a valve's
+  are different quantities that happen to share a word.
+- A path segment that states a moment, order or harmonic index is part of the
+  identity: a Bessel 0 moment and a Bessel 1 moment are different quantities
+  even where the leaves agree.
+- A quantity carried under a ``state`` container is identified with its
+  population as well, because the populations are different quantities: a
+  vibrational level of an ion and of a neutral are not one quantity and one
+  spelling cannot serve both, so each population adopts one spelling of its own.
+
+Two paths merge only when their keys are equal, which is the demand that the
+composed names agree on everything except spelling.
 
 The spelling adopted for a quantity is the shortest one it was composed to that
 states its population, because a quantity's population is what tells it apart
@@ -24,10 +35,14 @@ among quantities that share a lemma, and the remaining qualifiers a path states
 — its zone, IDS or structural level — belong to the definition. Ties go to the
 reader's lower break probability. Adoption rewrites only the spelling; a
 path's definition and unit are untouched.
+
+Adoption is off by default. A merge of two quantities cannot be repaired by a
+later review of one name, so the step runs only where a run asks for it.
 """
 
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
@@ -75,20 +90,50 @@ STRUCTURAL_LEAVES = frozenset(
         "object",
         "grid",
         "implicit_part",
-        "explicit_part",
         "coefficient",
         "fraction",
     }
 )
+
+# A leaf that names a property of whatever carries it rather than a quantity in
+# its own right: a latency belongs to the injector that has the latency, a
+# Stokes parameter to the measurement it came from, a tensor form to the
+# coordinate system that states it. Two such leaves with the same word are
+# different quantities, so the identity keeps the path that carries them.
+PROPERTY_LEAVES = frozenset(
+    {
+        "latency",
+        "delay",
+        "duration",
+        "time_width",
+        "exposure_time",
+        "rise_time",
+        "fall_time",
+        "decay_time",
+        "s0",
+        "s1",
+        "s2",
+        "s3",
+        "tensor_contravariant",
+        "tensor_covariant",
+    }
+)
+
+# A path segment that states a moment, order or harmonic index. Paths whose
+# leaves agree but whose segments state different orders carry different
+# quantities: a Bessel 0 moment is not a Bessel 1 moment.
+ORDER_SEGMENT = re.compile(r"(?:^|_)(?:bessel|moment|order|harmonic|mode)_\d+$")
 
 
 def quantity_key(path: str, unit: str | None = None) -> tuple:
     """The quantity a data-dictionary path carries, as an identity tuple.
 
     The unit separates a quantity's dimensioned forms (a density and a density
-    gradient are not one quantity). A leaf carried directly under a ``state``
-    container is identified with its population, because a state quantity of an
-    ion and of a neutral are different quantities.
+    gradient are not one quantity). A leaf under a ``state`` container is
+    identified with its population, because a state quantity of an ion and of a
+    neutral are different quantities. A structural or property leaf keeps the
+    path that carries it, and a segment stating a moment or order index joins
+    the identity.
     """
     parts = [segment for segment in path.rstrip("/").split("/") if segment]
     if not parts:
@@ -97,9 +142,15 @@ def quantity_key(path: str, unit: str | None = None) -> tuple:
     if leaf in STRUCTURAL_LEAVES:
         owner = "/".join(parts[1:]) if len(parts) > 1 else leaf
         return (owner, leaf, unit, None)
+    above = parts[:-1]
+    population = None
     if len(parts) >= 3 and parts[-2] == "state":
-        return (leaf, unit, None, parts[-3])
-    return (leaf, unit, None, None)
+        population = parts[-3]
+        above = parts[:-2]
+    if leaf in PROPERTY_LEAVES:
+        return ("/".join(above), leaf, unit, population)
+    order = next((seg for seg in reversed(above) if ORDER_SEGMENT.search(seg)), "")
+    return (leaf, unit, order, population)
 
 
 @dataclass
@@ -151,6 +202,20 @@ def _rank(entry: dict, spellings: Counter, population: str | None) -> tuple:
         -spellings[name],
         name,
     )
+
+
+def adopt_for_run(entries: dict[str, dict]) -> tuple[dict[str, str], list[dict]]:
+    """Adopt one spelling per quantity when the run asks for it.
+
+    The setting is off by default: a run that merges two quantities cannot
+    recover them from the names afterwards, so adoption is a choice a run
+    makes rather than a step every run takes.
+    """
+    from iter_codex.settings import get_name_adoption_enabled
+
+    if not get_name_adoption_enabled():
+        return {path: entry["name"] for path, entry in entries.items()}, []
+    return adopt_one_spelling(entries)
 
 
 def adopt_one_spelling(entries: dict[str, dict]) -> tuple[dict[str, str], list[dict]]:
