@@ -548,7 +548,7 @@ def _blind_question() -> dict:
 
 
 async def _read_decider(rows: list[dict], checkpoint: Path) -> list[dict]:
-    """The §21 reader: the whole-rule decision seat, bare record, 0.5 bar."""
+    """The whole-rule decision seat reads each bare record against a 0.5 bar."""
     from iter_codex.discovery.base.llm import acall_decisions
     from iter_codex.settings import get_model
 
