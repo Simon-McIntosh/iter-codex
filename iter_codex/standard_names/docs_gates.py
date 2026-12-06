@@ -916,10 +916,6 @@ SPECIES_FAMILY_SENTENCES: dict[str, str] = {
         "Flux-surface-averaged number density of <X> ions at the plasma "
         "boundary. " + SPECIES_POPULATION_SENTENCE
     ),
-    "flux_surface_averaged_<X>_ion_density_at_plasma_boundary": (
-        "Flux-surface-averaged number density of <X> ions at the plasma "
-        "boundary. " + SPECIES_POPULATION_SENTENCE
-    ),
     "flux_surface_averaged_toroidal_<X>_ion_velocity_at_plasma_boundary": (
         "Flux-surface-averaged density-weighted toroidal velocity of <X> ions "
         "at the plasma boundary."
@@ -1374,12 +1370,12 @@ def replace_altered_shared_parts(
     The writer's own sentences are kept; a sentence that restates a shared part
     in other words is removed and the stored sentence is placed, so the
     definition carries one wording per shared part rather than two. A species
-    family's sentence opens the definition's own text: it becomes its own
-    paragraph directly after the opening paragraph and before anything the name
-    states for itself. Every other stored part is appended. Text that already
-    states the part in its stored wording is left untouched: the presence test
-    below skips that part, so the per-sentence filter only ever has paraphrases
-    to drop. A family's placement is part of its wording, so an occurrence
+    family's sentence follows the opening paragraph: it takes its own paragraph
+    directly after it and before anything the name states for itself, because
+    the registry template owns the opening. Every other stored part is appended.
+    Text that already states the part in its stored wording is left untouched:
+    the presence test below skips that part, so the per-sentence filter only
+    ever has paraphrases to drop. A family's placement is part of its wording, so an occurrence
     written somewhere else is lifted and placed once.
     """
 
@@ -1391,6 +1387,7 @@ def replace_altered_shared_parts(
         present = any(stored in _collapsed(text) for text in [*lines, *added])
         if present and (not family_part or _family_sentence_placed(lines, stored)):
             continue
+        opening_before = _opening_paragraph(lines)
         kept_lines: list[str] = []
         for line in lines:
             if not line.strip():
@@ -1404,7 +1401,12 @@ def replace_altered_shared_parts(
             kept_lines.append(" ".join(kept))
         lines = kept_lines
         if family_part:
-            lines = _after_opening_paragraph(lines, sentence)
+            lines = _after_opening_paragraph(
+                lines,
+                sentence,
+                opening_emptied=bool(opening_before.strip())
+                and not _opening_paragraph(lines).strip(),
+            )
         else:
             added.append(sentence)
     text = "\n".join(lines).strip()
@@ -1414,20 +1416,41 @@ def replace_altered_shared_parts(
 
 
 def _family_sentence_placed(lines: list[str], stored: str) -> bool:
-    """Whether the family sentence already sits at the head of the text."""
+    """Whether the family sentence sits where the registry form puts it.
+
+    It follows the opening paragraph. A name whose grammar renders no opening
+    sentence of its own has nothing to follow, so there the family sentence is
+    the opening and a definition that starts with it is already placed.
+    """
 
     paragraphs = [
         paragraph for paragraph in "\n".join(lines).split("\n\n") if paragraph.strip()
     ]
-    return any(stored in _collapsed(paragraph) for paragraph in paragraphs[:2])
+    if not paragraphs:
+        return False
+    if _collapsed(paragraphs[0]).startswith(stored):
+        return True
+    return len(paragraphs) > 1 and stored in _collapsed(paragraphs[1])
 
 
-def _after_opening_paragraph(lines: list[str], sentence: str) -> list[str]:
-    """Give *sentence* its own paragraph directly after the opening one."""
+def _opening_paragraph(lines: list[str]) -> str:
+    """The first paragraph of a definition, blank lines excluded."""
+
+    return "\n".join(lines).split("\n\n")[0] if lines else ""
+
+
+def _after_opening_paragraph(
+    lines: list[str], sentence: str, *, opening_emptied: bool = False
+) -> list[str]:
+    """Give *sentence* its own paragraph directly after the opening one.
+
+    A definition whose opening paragraph was a paraphrase of the stored
+    wording leaves nothing to follow: the stored sentence opens the text.
+    """
 
     body = "\n".join(lines).strip()
-    if not body:
-        return [sentence]
+    if not body or opening_emptied:
+        return [sentence, "", *body.splitlines()] if body else [sentence]
     boundary = body.find("\n\n")
     if boundary == -1:
         body = f"{body}\n\n{sentence}"
@@ -1765,47 +1788,23 @@ def _forbidden_symbol_findings(
     return findings
 
 
-def _family_opening_patterns(name: str) -> tuple[re.Pattern[str], ...]:
-    """The opening patterns a family's stored sentence states for its members.
-
-    A species family's sentence is the family's ruled wording, so the sentence
-    it opens with is the opening its members carry whatever template the
-    grammar selects for them. Three families state a modifier before the
-    quantity, which no subject template matches, and a ratio states its two
-    operands where its template sources no substitution, so the stored
-    sentence is accepted as a conforming opening in its own right.
-    """
-
-    sentence = species_family_sentence(name)
-    if sentence is None:
-        return ()
-    first = _prose_sentences(sentence)
-    if not first:
-        return ()
-    return (re.compile(re.escape(first[0])),)
-
-
 def _template_findings(
     templates: tuple[Any, ...],
     documentation: str,
-    accepted_openings: tuple[re.Pattern[str], ...] = (),
 ) -> list[HouseStyleFinding]:
     """Flag a documentation body that departs from its selected templates.
 
     One pattern can select several templates, and an opening need only follow
     one of them. Only an opening matching none is a finding, so a name with two
-    selected templates is not reported for the one it did not follow. An
-    opening a stored family sentence supplies is conforming too. Each distinct
-    note a selected template carries is required as well: the notes are what
-    keep near-duplicate names apart, so documentation omitting one is reported.
+    selected templates is not reported for the one it did not follow. Each
+    distinct note a selected template carries is required as well: the notes
+    are what keep near-duplicate names apart, so documentation omitting one is
+    reported.
     """
 
     findings: list[HouseStyleFinding] = []
     selected = registry_template_texts(templates, documentation)
-    opening_matches = selected.opening_matches or (
-        any(pattern.match(selected.opening) for pattern in accepted_openings)
-    )
-    if selected.candidate_openings and not opening_matches:
+    if selected.candidate_openings and not selected.opening_matches:
         required = "; ".join(text for _, text in selected.candidate_openings)
         findings.append(
             HouseStyleFinding(
@@ -1834,7 +1833,6 @@ def _template_findings(
 def house_style_findings(
     conventions: AppliedConventions,
     *,
-    name: str = "",
     description: str = "",
     documentation: str = "",
 ) -> list[HouseStyleFinding]:
@@ -1853,11 +1851,7 @@ def house_style_findings(
         *_forbidden_variant_findings(conventions.concepts, prose),
         *_locus_definition_findings(conventions.concepts, prose),
         *_forbidden_symbol_findings(conventions.notation, prose),
-        *_template_findings(
-            conventions.templates,
-            documentation,
-            _family_opening_patterns(name),
-        ),
+        *_template_findings(conventions.templates, documentation),
         *_non_canonical_equation_findings(conventions.concepts, prose),
     ]
 
@@ -1874,7 +1868,6 @@ def conformance_findings(
     return [
         *house_style_findings(
             conventions,
-            name=name,
             description=description,
             documentation=documentation,
         ),

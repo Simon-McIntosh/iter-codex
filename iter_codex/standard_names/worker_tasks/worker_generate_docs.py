@@ -616,7 +616,6 @@ def _documentation_with_registry_form(
         open_without_fragment,
         replace_altered_shared_parts,
         shared_part_sentences,
-        species_family_sentence,
     )
 
     written = normalize_prose_spelling(documentation)
@@ -626,15 +625,7 @@ def _documentation_with_registry_form(
         )
         return open_without_fragment(written)
     applied = AppliedConventions.model_validate(conventions)
-    family_sentence = species_family_sentence(name)
-    if family_sentence is not None:
-        # A species family states its members' definition once, so the family's
-        # stored sentence is the opening whatever the grammar's template for the
-        # name fills: a filled template would restate the family's own first
-        # sentence as a fragment ahead of it.
-        opening, notes = family_sentence, ()
-    else:
-        opening, notes = _instantiated_template_sentences(name, applied.templates)
+    opening, notes = _instantiated_template_sentences(name, applied.templates)
     missing_notes = [note for note in notes if note not in written]
     if opening is not None or missing_notes:
         lines = written.splitlines()
