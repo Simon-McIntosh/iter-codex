@@ -374,9 +374,19 @@ def test_placement_and_refusal_agree_on_every_family() -> None:
 
 @pytest.mark.timeout(300)
 def test_a_family_sentence_taking_a_template_opening_is_moved_after_it() -> None:
-    """The shape the reservation refuses is the shape the repair path moves."""
+    """The repair path puts the sentence directly after the opening.
+
+    Two shapes are repaired. A definition that states its own text before the
+    family sentence is reordered so the sentence follows the opening and
+    precedes the name's own text, which is where the ruling puts it. A
+    definition that opens with the family sentence has no opening left to
+    follow once the sentence is lifted, so the name's own paragraph becomes the
+    opening and the sentence follows it; that shape cannot be held to the same
+    ordering, because the input carries nothing else to precede it.
+    """
 
     from iter_codex.standard_names.docs_gates import (
+        rendered_template_opening,
         replace_altered_shared_parts,
         shared_part_sentences,
     )
@@ -395,17 +405,23 @@ def test_a_family_sentence_taking_a_template_opening_is_moved_after_it() -> None
     sentence = species_family_sentence(name)
     assert sentence is not None
     conventions = AppliedConventions.model_validate(conventions_context_for(name))
+    opening = rendered_template_opening(name, conventions.templates)
+    assert opening is not None
     note = "A note specific to this name alone."
-    family_first = f"{sentence}\n\n{note}"
 
+    misplaced = f"{opening}\n\n{note}\n\n{sentence}"
     assert not _family_sentence_placed(
-        family_first.splitlines(), _collapsed(sentence), opening_expected=True
+        misplaced.splitlines(), _collapsed(sentence), opening_expected=True
     )
     rendered = replace_altered_shared_parts(
-        family_first,
+        misplaced,
         shared_part_sentences(name, conventions),
         opening_expected=True,
     )
+    paragraphs = [p for p in rendered.split("\n\n") if p.strip()]
+    assert paragraphs[0].startswith(opening), rendered
+    assert sentence in paragraphs[1], rendered
+    assert rendered.index(sentence) < rendered.index(note), rendered
     assert _family_sentence_placed(
         rendered.splitlines(), _collapsed(sentence), opening_expected=True
     ), rendered
@@ -414,6 +430,44 @@ def test_a_family_sentence_taking_a_template_opening_is_moved_after_it() -> None
         and finding.registry_entry.startswith("family:")
         for finding in conformance_findings(name, documentation=rendered)
     ), rendered
+
+    family_first = f"{sentence}\n\n{note}"
+    repaired = replace_altered_shared_parts(
+        family_first,
+        shared_part_sentences(name, conventions),
+        opening_expected=True,
+    )
+    assert _family_sentence_placed(
+        repaired.splitlines(), _collapsed(sentence), opening_expected=True
+    ), repaired
+    assert not any(
+        finding.finding_class is HouseStyleFindingClass.TEMPLATE_OPENING
+        and finding.registry_entry.startswith("family:")
+        for finding in conformance_findings(name, documentation=repaired)
+    ), repaired
+
+
+@pytest.mark.timeout(300)
+def test_the_writer_takes_its_opening_from_the_gate_reading() -> None:
+    """The writer and the gate answer 'is there an opening' through one reading.
+
+    The writer's placement flag and its opening paragraph are one value, and
+    that value comes from the documentation gates. A second traversal could
+    agree on today's grammar and separate on a later one, reinstating the
+    contradiction between a definition the repair path leaves and one the
+    review seat refuses.
+    """
+
+    from iter_codex.standard_names.docs_gates import rendered_template_opening
+    from iter_codex.standard_names.worker_tasks import worker_generate_docs
+
+    for key in SPECIES_FAMILY_SENTENCES:
+        name = key.replace("<X>", "argon")
+        conventions = AppliedConventions.model_validate(conventions_context_for(name))
+        opening, _ = worker_generate_docs._instantiated_template_sentences(
+            lambda dependency: None, name, conventions.templates
+        )
+        assert opening == rendered_template_opening(name, conventions.templates), key
 
 
 @pytest.mark.timeout(300)

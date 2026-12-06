@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import re as _re
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
@@ -521,16 +520,12 @@ def _fill_template_sentence(
 ) -> str:
     """Substitute a name's own segments into one template sentence.
 
-    Every ``{placeholder}`` the sentence carries is filled from the name. A
-    sentence whose name supplies no value for one of its placeholders renders
-    nothing, so a half-filled opening is never written.
+    The substitution is owned by the documentation gates, which the opening
+    reading also uses; this wrapper keeps it available to worker dependencies.
     """
-    filled = sentence.strip()
-    for placeholder in set(_re.findall(r"\{([^{}]+)\}", filled)):
-        if placeholder not in fields:
-            return ""
-        filled = filled.replace(f"{{{placeholder}}}", fields[placeholder])
-    return filled
+    from iter_codex.standard_names.docs_gates import fill_template_sentence
+
+    return fill_template_sentence(sentence, fields)
 
 
 def _instantiated_template_sentences(
@@ -539,40 +534,31 @@ def _instantiated_template_sentences(
     """Fill the template sentences the grammar selects for one name.
 
     The grammar owns which sentences a name selects and in what order: each
-    selected template's opening, then its note once per distinct note. Each
-    sentence renders only where the name itself supplies its placeholders, so
-    a name that does not fill its template's fields keeps the written opening.
+    selected template's opening, then its note once per distinct note. The
+    opening is the gates' own reading, so the value written into the opening
+    paragraph and the question whether an opening exists are one answer.
 
     Returns the first renderable opening and the notes that render.
     """
-    _fill_template_sentence = _worker_dependency("_fill_template_sentence")
-    from imas_standard_names.grammar.parser import ParseError, parse
     from imas_standard_names.grammar.terms import template_sentences
-    from imas_standard_names.grammar.vocab_loaders import load_subjects
 
-    try:
-        ir = parse(name, strict=True).ir
-    except ParseError:
+    from iter_codex.standard_names.docs_gates import (
+        fill_template_sentence,
+        rendered_template_opening,
+        template_fields,
+    )
+
+    fields = template_fields(name)
+    if fields is None:
         return None, ()
-    subject_tokens = [q.token for q in ir.qualifiers if q.token in load_subjects()]
-    fields: dict[str, str] = {}
-    if len(subject_tokens) == 1:
-        fields["subject"] = subject_tokens[0].replace("_", " ")
-    if ir.locus is not None:
-        fields["locus"] = (
-            f"{ir.locus.relation.value} {ir.locus.token.replace('_', ' ')}"
-        )
+    opening = rendered_template_opening(name, templates)
     openings = {template.documentation.strip() for template in templates}
-    opening: str | None = None
     notes: list[str] = []
     for sentence in template_sentences(name):
-        filled = _fill_template_sentence(sentence, fields)
-        if not filled:
-            continue
         if sentence.strip() in openings:
-            if opening is None:
-                opening = filled
-        elif filled not in notes:
+            continue
+        filled = fill_template_sentence(sentence, fields)
+        if filled and filled not in notes:
             notes.append(filled)
     return opening, tuple(notes)
 
@@ -614,7 +600,6 @@ def _documentation_with_registry_form(
         house_style_findings,
         locus_definition_sentence,
         open_without_fragment,
-        rendered_template_opening,
         replace_altered_shared_parts,
         shared_part_sentences,
     )
@@ -685,8 +670,7 @@ def _documentation_with_registry_form(
     written = replace_altered_shared_parts(
         written,
         shared_part_sentences(name, applied),
-        opening_expected=rendered_template_opening(name, applied.templates)
-        is not None,
+        opening_expected=opening is not None,
     )
     return open_without_fragment(written)
 

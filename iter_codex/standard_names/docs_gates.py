@@ -1886,7 +1886,33 @@ def house_style_findings(
     ]
 
 
-def _filled_template_sentence(sentence: str, fields: dict[str, str]) -> str:
+def template_fields(name: str) -> dict[str, str] | None:
+    """The name's own segments, keyed by the placeholders a template fills.
+
+    A template placeholder renders only where the name supplies it, so this is
+    the one place a name is read into template fields. ``None`` means the name
+    does not parse under the strict grammar, and therefore fills nothing.
+    """
+
+    from imas_standard_names.grammar.parser import ParseError, parse
+    from imas_standard_names.grammar.vocab_loaders import load_subjects
+
+    try:
+        ir = parse(name, strict=True).ir
+    except ParseError:
+        return None
+    subject_tokens = [q.token for q in ir.qualifiers if q.token in load_subjects()]
+    fields: dict[str, str] = {}
+    if len(subject_tokens) == 1:
+        fields["subject"] = subject_tokens[0].replace("_", " ")
+    if ir.locus is not None:
+        fields["locus"] = (
+            f"{ir.locus.relation.value} {ir.locus.token.replace('_', ' ')}"
+        )
+    return fields
+
+
+def fill_template_sentence(sentence: str, fields: dict[str, str]) -> str:
     """Substitute a name's own segments into one template sentence.
 
     A sentence whose name supplies no value for one of its placeholders
@@ -1916,23 +1942,11 @@ def rendered_template_opening(name: str, templates: tuple[Any, ...]) -> str | No
 
     if not templates:
         return None
-    from imas_standard_names.grammar.parser import ParseError, parse
-    from imas_standard_names.grammar.vocab_loaders import load_subjects
-
-    try:
-        ir = parse(name, strict=True).ir
-    except ParseError:
+    fields = template_fields(name)
+    if fields is None:
         return None
-    subject_tokens = [q.token for q in ir.qualifiers if q.token in load_subjects()]
-    fields: dict[str, str] = {}
-    if len(subject_tokens) == 1:
-        fields["subject"] = subject_tokens[0].replace("_", " ")
-    if ir.locus is not None:
-        fields["locus"] = (
-            f"{ir.locus.relation.value} {ir.locus.token.replace('_', ' ')}"
-        )
     for template in templates:
-        filled = _filled_template_sentence(template.documentation, fields)
+        filled = fill_template_sentence(template.documentation, fields)
         if filled:
             return filled
     return None
