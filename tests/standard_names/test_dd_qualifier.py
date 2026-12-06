@@ -491,6 +491,69 @@ class TestS7TemporalCoordinates:
         assert q.eligible
 
     @pytest.mark.parametrize(
+        "documentation",
+        [
+            "Time base over the discharge duration",
+            "Time of the acquisition window",
+            "Time axis spanning the pulse duration",
+            "Time interval sampled during the discharge duration",
+            "Time coordinates stored for the whole discharge duration",
+        ],
+    )
+    def test_time_word_in_an_axis_description_stays_dropped(
+        self, documentation: str
+    ) -> None:
+        """A duration word does not turn a described time base into a quantity."""
+        c = _candidate(
+            "thomson_scattering/channel/line_of_sight/time",
+            data_type="FLT_1D",
+            unit="s",
+            documentation=documentation,
+            description="Time base for the measurement.",
+        )
+        c.metadata["node_category"] = "coordinate"
+        q = qualify_dd(c)
+        assert not q.eligible
+        assert q.reason_code == "temporal_coordinate"
+
+    @pytest.mark.parametrize(
+        "documentation",
+        [
+            "Time of the current quench",
+            "Confinement time of the plasma",
+            "Energy confinement time",
+            "Pulse duration",
+            "Thermal quench time",
+        ],
+    )
+    def test_physical_time_still_passes(self, documentation: str) -> None:
+        """An event time or a duration named by the record is a quantity."""
+        c = _candidate(
+            "equilibrium/time_slice/global_quantities/time",
+            data_type="FLT_0D",
+            unit="s",
+            documentation=documentation,
+            description="Physical time.",
+        )
+        c.metadata["node_category"] = "coordinate"
+        q = qualify_dd(c)
+        assert q.eligible
+
+    def test_phrase_letters_inside_a_word_do_not_count(self) -> None:
+        """The phrase "time of" is not found inside "time offset"."""
+        c = _candidate(
+            "magnetics/bpol_probe/field/time",
+            data_type="FLT_0D",
+            unit="s",
+            documentation="Time offset of the sample window",
+            description="Time base.",
+        )
+        c.metadata["node_category"] = "coordinate"
+        q = qualify_dd(c)
+        assert not q.eligible
+        assert q.reason_code == "temporal_coordinate"
+
+    @pytest.mark.parametrize(
         "path",
         [
             "magnetics/time",

@@ -51,10 +51,51 @@ _TIME_QUANTITY_PHRASES: tuple[str, ...] = (
     "time elapsed",
     "time interval",
     "time difference",
-    "time constant",
+    "confinement time",
+    "quench time",
+    "decay time",
+    "transit time",
+    "sweep time",
+    "response time",
+    "lifetime",
+    "life time",
+    "burn time",
+    "ramp time",
     "rise time",
     "fall time",
 )
+
+# Words that say the record describes a sampling coordinate rather than a
+# measurement. A duration word inside such a sentence still describes an axis:
+# "time base over the discharge duration" is the base, not the duration.
+_TIME_AXIS_MARKERS: frozenset[str] = frozenset(
+    {
+        "base",
+        "timebase",
+        "axis",
+        "coordinate",
+        "coordinates",
+        "grid",
+        "index",
+        "indices",
+        "array",
+        "vector",
+        "sample",
+        "samples",
+        "sampled",
+        "sampling",
+        "timestamp",
+        "timestamps",
+        "window",
+    }
+)
+
+_TIME_QUANTITY_RE = re.compile(
+    r"\b(?:"
+    + "|".join(phrase.replace(" ", r"\s+") for phrase in _TIME_QUANTITY_PHRASES)
+    + r")\b"
+)
+_WORD_RE = re.compile(r"[a-z][a-z0-9]*")
 
 
 # GGD grid-topology leaves that state a geometric quantity rather than
@@ -213,9 +254,25 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
 
 
 def _is_time_quantity(candidate: SourceCandidate) -> bool:
-    """Return True if the documentation names a physical time or duration."""
-    document = f"{candidate.documentation or ''} {candidate.description or ''}".lower()
-    return any(phrase in document for phrase in _TIME_QUANTITY_PHRASES)
+    """Return True if the record names a physical time or a duration.
+
+    A phrase counts only as whole words, so the letters inside "time offset"
+    never read as the phrase "time of". A record that calls itself a base,
+    axis, grid, sample set or window describes a sampling coordinate whichever
+    time word its sentence also carries, so a duration inside that sentence
+    does not make it a measurement.
+    """
+    for text in (
+        candidate.documentation or "",
+        candidate.description or "",
+    ):
+        lowered = text.lower()
+        if not _TIME_QUANTITY_RE.search(lowered):
+            continue
+        if _TIME_AXIS_MARKERS & set(_WORD_RE.findall(lowered)):
+            continue
+        return True
+    return False
 
 
 def _is_configuration_flag(candidate: SourceCandidate) -> bool:
