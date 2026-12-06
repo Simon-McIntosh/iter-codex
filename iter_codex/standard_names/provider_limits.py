@@ -70,8 +70,8 @@ class ProviderLimits:
         return NameAccount(self, item, pool)
 
     def exposure(self, request: dict[str, Any], decisions: bool) -> tuple[float, str]:
+        from iter_codex.core.provider_attempts import text_request_tokens
         from iter_codex.discovery.base.llm import _is_local_model
-        from iter_codex.llm.provider_attempts import text_request_tokens
 
         model = request["model"]
         if _is_local_model(model):
