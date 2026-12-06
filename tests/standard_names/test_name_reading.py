@@ -41,6 +41,7 @@ from iter_codex.standard_names.name_reading import (
     read_name_with_model,
     reading_rules_text,
     repair_set,
+    rules_config,
     rules_version,
     validate_answer,
     whole_rule_question,
@@ -143,12 +144,18 @@ class TestTheRulesText:
         assert "## Lead rulings on edge cases" in text
         assert "Species charge class" in text
 
-    def test_the_ruled_cases_are_no_longer_open(self):
+    def test_the_ruled_cases_and_the_open_cases_do_not_overlap(self):
         text = reading_rules_text()
-        assert "Cases the rules leave open" not in text
-        assert open_edge_case_names() == ()
         assert "Fuel-mix species class" in text
         assert "half-opening of the pellet injector" in text
+        ruled = {
+            str(entry.get("example") or "").strip()
+            for entry in rules_config().get("edge_case_rulings") or []
+        }
+        assert ruled
+        open_cases = open_edge_case_names()
+        assert not ruled.intersection(open_cases)
+        assert ("Cases the rules leave open" in text) == bool(open_cases)
 
     def test_the_seat_is_registered_and_resolves_locally(self):
         assert MODEL_SEAT in MODEL_SECTIONS
