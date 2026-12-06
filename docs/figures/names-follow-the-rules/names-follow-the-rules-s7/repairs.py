@@ -50,7 +50,7 @@ def disposition_counts(record: dict) -> dict[str, int]:
         "unclear for the lead": sum(
             1 for row in rows if row["disposition"] == "unclear"
         ),
-        "repair ruled": sum(
+        "repair, ruled or landed": sum(
             1 for row in rows if row["disposition"] in REPAIR_RULED
         ),
     }
@@ -77,7 +77,7 @@ def outcome_counts(record: dict, settlement: dict) -> dict[str, int]:
         raise SystemExit("settlement entry carries an unrecognised outcome")
     counts = {
         "accepted this round": outcomes.count("accepted"),
-        "landed earlier": len(landed_names - set(settlement)),
+        "retired earlier": len(landed_names - set(settlement)),
         "terminal": outcomes.count("terminal"),
         "refused": outcomes.count("refused"),
     }
@@ -92,9 +92,13 @@ def outcome_counts(record: dict, settlement: dict) -> dict[str, int]:
 def draw(record: dict, settlement: dict):
     use_style()
     figure, (left, right) = plt.subplots(1, 2, figsize=CANVAS)
-    figure.subplots_adjust(left=0.16, right=0.98, top=0.82, bottom=0.22, wspace=0.42)
+    figure.subplots_adjust(left=0.19, right=0.98, top=0.82, bottom=0.22, wspace=0.42)
     names = disposition_counts(record)
     outcomes = outcome_counts(record, settlement)
+    ruled_count = sum(1 for row in record["rows"] if row["disposition"] == "repair")
+    landed_count = sum(
+        1 for row in record["rows"] if row["disposition"] == "repair_landed"
+    )
     panels = (
         (
             left,
@@ -107,9 +111,10 @@ def draw(record: dict, settlement: dict):
         (
             right,
             outcomes,
-            f"The {sum(outcomes.values())} repair rulings, by outcome",
-            "rulings",
-            {"accepted this round", "landed earlier"},
+            f"The {sum(outcomes.values())} repair-related dispositions:\n"
+            f"{ruled_count} repair rulings and {landed_count} already landed",
+            "names",
+            {"accepted this round", "retired earlier"},
             LANDED,
         ),
     )
@@ -144,7 +149,7 @@ def draw(record: dict, settlement: dict):
             Patch(color=REFERENCE, label="other dispositions"),
         ],
         loc="upper left",
-        bbox_to_anchor=(0.16, 0.985),
+        bbox_to_anchor=(0.19, 0.985),
         ncol=3,
         frameon=False,
         fontsize=14,
@@ -152,8 +157,10 @@ def draw(record: dict, settlement: dict):
     figure.text(
         0.5,
         0.035,
-        "The right panel counts the left panel's repair bar: 19 names, of which "
-        "15 settled this round and 4 had already landed before it.",
+        "The right panel counts the left panel's 'repair, ruled or landed' bar: "
+        "19 dispositions, made of 9 repair rulings (2 terminal, 7 refused)\n"
+        "and 10 names whose repair had already landed (6 accepted this round, "
+        "4 retired before it).",
         ha="center",
         va="bottom",
         color="#52514e",
