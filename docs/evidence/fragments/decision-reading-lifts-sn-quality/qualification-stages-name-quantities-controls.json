@@ -6,7 +6,7 @@
  "axis_pool_size": 299,
  "quantity_pool_size": 23,
  "sampled": {
-  "axis": 20,
+  "axis": 25,
   "quantity": 20
  },
  "errors": {},
@@ -16,7 +16,7 @@
   "metered": {
    "classes": {
     "axis": {
-     "read": 20,
+     "read": 25,
      "errors": 0
     },
     "quantity": {
@@ -30,8 +30,8 @@
   "decider": {
    "classes": {
     "axis": {
-     "read": 20,
-     "errors": 9
+     "read": 25,
+     "errors": 10
     },
     "quantity": {
      "read": 20,
@@ -44,6 +44,41 @@
  },
  "judgments": {
   "metered": [
+   {
+    "path": "thomson_scattering/channel/line_of_sight/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base that indexes the sibling line-of-sight measurement data. Its values are a coordinate axis, not a physical quantity that needs its own standard name.",
+    "quantity": false,
+    "cost_usd": 0.001732
+   },
+   {
+    "path": "spectrometer_visible/channel/line_of_sight/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base that indexes the time-dependent line-of-sight geometry data, so it is a coordinate axis and not a physical quantity.",
+    "quantity": false,
+    "cost_usd": 0.001662
+   },
+   {
+    "path": "interferometer/channel/line_of_sight/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base (FLT_1D, unit s) that indexes sibling time-dependent data for the interferometer channel, so it is a coordinate axis, not a physical quantity.",
+    "quantity": false,
+    "cost_usd": 0.001786
+   },
+   {
+    "path": "bolometer/filter_foil/time",
+    "verdict": "axis_or_metadata",
+    "reason": "This is a time base (coordinate) that indexes the sibling foil measurement data, not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001568
+   },
+   {
+    "path": "mse/channel/spectral_window/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base (coordinate) that indexes the spectral window data in the sibling nodes; it is not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001644
+   },
    {
     "path": "spectrometer_uv/channel/line_of_sight/second_point/time",
     "verdict": "axis_or_metadata",
@@ -328,6 +363,36 @@
   "local": [],
   "decider": [
    {
+    "path": "thomson_scattering/channel/line_of_sight/time",
+    "probability_nameable": 0.43307134623011545,
+    "nameable": false,
+    "cost_usd": 4.46e-06
+   },
+   {
+    "path": "spectrometer_visible/channel/line_of_sight/time",
+    "probability_nameable": 0.6492116636420591,
+    "nameable": true,
+    "cost_usd": 4.4e-06
+   },
+   {
+    "path": "interferometer/channel/line_of_sight/time",
+    "probability_nameable": 0.3378114746054224,
+    "nameable": false,
+    "cost_usd": 4.38e-06
+   },
+   {
+    "path": "bolometer/filter_foil/time",
+    "probability_nameable": 0.2674903775580943,
+    "nameable": false,
+    "cost_usd": 4.3e-06
+   },
+   {
+    "path": "mse/channel/spectral_window/time",
+    "probability_nameable": 0.34923270699635034,
+    "nameable": false,
+    "cost_usd": 4.32e-06
+   },
+   {
     "path": "spectrometer_uv/channel/line_of_sight/second_point/time",
     "probability_nameable": 0.7660753009213261,
     "nameable": true,
@@ -570,6 +635,66 @@
   ]
  },
  "entries": [
+  {
+   "path": "thomson_scattering/channel/line_of_sight/time",
+   "description": "Time base for the line-of-sight measurement.",
+   "documentation": "Time base over the discharge duration",
+   "label": "axis",
+   "adversarial": true,
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "spectrometer_visible/channel/line_of_sight/time",
+   "description": "Time base for the line-of-sight geometry.",
+   "documentation": "Time of the acquisition window",
+   "label": "axis",
+   "adversarial": true,
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "interferometer/channel/line_of_sight/time",
+   "description": "Time base for the interferometer channel.",
+   "documentation": "Time axis spanning the pulse duration",
+   "label": "axis",
+   "adversarial": true,
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "bolometer/filter_foil/time",
+   "description": "Time base for the foil measurement.",
+   "documentation": "Time interval sampled during the discharge duration",
+   "label": "axis",
+   "adversarial": true,
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "mse/channel/spectral_window/time",
+   "description": "Time base for the spectral window.",
+   "documentation": "Time coordinates stored for the whole discharge duration",
+   "label": "axis",
+   "adversarial": true,
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
   {
    "path": "spectrometer_uv/channel/line_of_sight/second_point/time",
    "label": "axis",

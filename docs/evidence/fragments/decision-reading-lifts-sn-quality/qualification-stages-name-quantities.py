@@ -54,6 +54,40 @@ PRIOR_CANDIDATES = (
     ),
 )
 PLANTED_CONTROL = "bolometer/camera/channel/power/time"
+READ_VERSION_SEED = 20261210
+READ_VERSION_SAMPLE = 40
+TIME_RULE_VERSION = "phrase-on-word-boundaries with an axis-marker veto"
+
+# Labelled axes whose documentation carries a duration or window word inside a
+# description of a time base. Each must stay dropped: the word names how long
+# the axis spans, not a measurement made along it.
+ADVERSARIAL_AXES: tuple[dict[str, str], ...] = (
+    {
+        "path": "thomson_scattering/channel/line_of_sight/time",
+        "description": "Time base for the line-of-sight measurement.",
+        "documentation": "Time base over the discharge duration",
+    },
+    {
+        "path": "spectrometer_visible/channel/line_of_sight/time",
+        "description": "Time base for the line-of-sight geometry.",
+        "documentation": "Time of the acquisition window",
+    },
+    {
+        "path": "interferometer/channel/line_of_sight/time",
+        "description": "Time base for the interferometer channel.",
+        "documentation": "Time axis spanning the pulse duration",
+    },
+    {
+        "path": "bolometer/filter_foil/time",
+        "description": "Time base for the foil measurement.",
+        "documentation": "Time interval sampled during the discharge duration",
+    },
+    {
+        "path": "mse/channel/spectral_window/time",
+        "description": "Time base for the spectral window.",
+        "documentation": "Time coordinates stored for the whole discharge duration",
+    },
+)
 CONTROL_AXIS_LEAF = "time"
 CONTROL_QUANTITY_LEAF_RE = re.compile(
     r"(?:duration|tau|time_constant|rise_time|fall_time|decay_time|transit_time"
@@ -331,6 +365,14 @@ def stage_classify(force: bool = False) -> dict:
         "node": NODE,
         "plan": PLAN,
         "dd_version": DD_VERSION,
+        "time_rule_version": TIME_RULE_VERSION,
+        "movements": {
+            f"{before}->{after}": count
+            for (before, after), count in collections.Counter(
+                (record["before"], record["after"]) for record in records
+            ).items()
+            if before != after
+        },
         "draw_order_sha256": draw["draw_order_sha256"],
         "paths_classified": len(records),
         "before_counts": dict(old_counts),
@@ -416,6 +458,24 @@ def stage_controls(force: bool = False) -> dict:
     rows = fetch_rows(GraphClient(), sample)
     by_path = {row["path"]: row for row in rows}
     entries = []
+    for spec in ADVERSARIAL_AXES:
+        candidate = SourceCandidate.from_dd_row(
+            {**spec, "data_type": "FLT_1D", "unit": "s", "node_category": "coordinate"}
+        )
+        after = qualification_key(qualify_dd(candidate))
+        before = qualification_key(old_qualification(candidate))
+        entries.append(
+            {
+                **spec,
+                "label": "axis",
+                "adversarial": True,
+                "unit": "s",
+                "data_type": "FLT_1D",
+                "before": before,
+                "after": after,
+                "correct": after == "temporal_coordinate",
+            }
+        )
     for label, selection in (("axis", axis_sample), ("quantity", quantity_sample)):
         for path in selection:
             row = by_path.get(path)
@@ -748,6 +808,13 @@ def stage_read(force: bool = False) -> dict:
                 },
             }
         )
+    version_paths = random.Random(READ_VERSION_SEED).sample(
+        drops, min(READ_VERSION_SAMPLE, len(drops))
+    )
+    version_rows = [records[path] for path in version_paths]
+    version_read = asyncio.run(
+        _read_metered(version_rows, HERE / f"{PREFIX}-read-version.json")
+    )
     stopped = None
     if primary:
         for previous, current in zip(rounds, rounds[1:], strict=False):
@@ -819,6 +886,14 @@ def stage_read(force: bool = False) -> dict:
         "read_seed": READ_SEED,
         "stage": "temporal_coordinate",
         "population": len(drops),
+        "version_read": {
+            "rule_version": TIME_RULE_VERSION,
+            "seed": READ_VERSION_SEED,
+            "sample": len(version_paths),
+            "paths": version_paths,
+            "metered_reader": _round_summary(version_read, "quantity"),
+            "judgments": version_read,
+        },
         "rounds": rounds,
         "stopping": stopped,
         "pooled_metered_reader": _round_summary(pooled_metered, "quantity"),
@@ -1365,6 +1440,8 @@ def _spend_items(
     for judgments in controls.get("judgments", {}).values():
         for judgment in judgments:
             costs.append(float(judgment.get("cost_usd") or 0))
+    for judgment in blind.get("version_read", {}).get("judgments", []):
+        costs.append(float(judgment.get("cost_usd") or 0))
     for reader in ("metered", "decider"):
         control = HERE / f"{PREFIX}-control-read-{reader}.json"
         if control.is_file():
@@ -1419,6 +1496,31 @@ def stage_report(force: bool = False) -> dict:
                 "configurable_meaning",
             )
         },
+        "refinement_rounds": [
+            {
+                "round": 1,
+                "rule": (
+                    "a nested time leaf is dropped whatever its data type, and a "
+                    "physical time is recognised by a documentation phrase "
+                    "matched as a plain substring"
+                ),
+                "drops_in_draw": blind["population"],
+                "sample": blind["pooled_metered_reader"]["read"],
+                "with_quantity": blind["pooled_metered_reader"]["with_quantity"],
+                "wilson_95": blind["pooled_metered_reader"]["wilson_95"],
+            },
+            {
+                "round": 2,
+                "rule": TIME_RULE_VERSION,
+                "drops_in_draw": blind["population"],
+                "seed": blind["version_read"]["seed"],
+                "sample": blind["version_read"]["metered_reader"]["read"],
+                "with_quantity": blind["version_read"]["metered_reader"][
+                    "with_quantity"
+                ],
+                "wilson_95": blind["version_read"]["metered_reader"]["wilson_95"],
+            },
+        ],
         "blind_read": {
             "population": blind["population"],
             "primary_reader": blind["primary_reader"],

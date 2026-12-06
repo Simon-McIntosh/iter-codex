@@ -36,6 +36,8 @@ STAGES = (
 )
 BOUND = 0.10
 LIMIT = "#b8327e"
+# Value labels are text, which needs a darker grey than the reference marks.
+TEXT = "#4d4d4d"
 
 
 def main() -> None:
@@ -71,9 +73,7 @@ def main() -> None:
     )
     span = max(before)
     for index, (was, now) in enumerate(zip(before, after, strict=True)):
-        left.text(
-            was + span * 0.012, index - offset, f"{was}", va="center", color=REFERENCE
-        )
+        left.text(was + span * 0.012, index - offset, f"{was}", va="center", color=TEXT)
         left.text(
             now + span * 0.012, index + offset, f"{now}", va="center", color=SUBJECT
         )
@@ -103,12 +103,14 @@ def main() -> None:
             f"{reading['share'] * 100:.1f} %",
             va="center",
             ha="right",
-            color=colour,
+            color=TEXT if colour == REFERENCE else colour,
         )
     right.axvline(BOUND * 100, color=LIMIT, ls=":", lw=1.2)
     right.set_yticks(list(range(len(rows))), [row[0] for row in rows])
     right.set_ylim(-0.6, len(rows) - 0.4)
-    right.set_xlim(0, 100)
+    # A little negative margin keeps the 0 % point and its interval visible
+    # clear of the spine.
+    right.set_xlim(-8, 100)
     right.set_xlabel(
         "share of the still-dropped paths carrying\n a nameable quantity [%]"
     )
