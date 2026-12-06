@@ -945,6 +945,48 @@ async def stage_measure() -> None:
             control_entries, adopted_names(control_entries)
         ),
     }
+    from iter_codex.standard_names.name_consistency import adopt_one_spelling
+
+    adoption = {}
+    for arm, entries in (("default", default_entries), ("control", control_entries)):
+        _, changes = adopt_one_spelling(entries)
+        rewritten = {change["path"] for change in changes}
+        ids_by_path = {
+            item["path"]: item_id
+            for item_id, item in items.items()
+            if item["arm"] == arm
+        }
+        adoption[arm] = {}
+        for group, paths in (
+            ("rewritten", rewritten),
+            ("kept", set(entries) - rewritten),
+        ):
+            read = [label[ids_by_path[p]] for p in paths if ids_by_path.get(p) in label]
+            adoption[arm][group] = {
+                "n": len(read),
+                "breaks": sum(read),
+                "rate": (sum(read) / len(read)) if read else None,
+            }
+
+    catalog = read_json(FRAGMENT.parent / "catalog-repair-catalog-reading.json", {})
+    catalog_counts = catalog.get("counts_by_result") or {}
+    catalog_live = catalog.get("live_names")
+    catalog_base = {}
+    if catalog_live:
+        from iter_codex.standard_names.benchmark import wilson_interval
+
+        catalog_breaks = int(catalog_counts.get("breaks_a_rule") or 0)
+        catalog_base = {
+            "path": str(FRAGMENT.parent / "catalog-repair-catalog-reading.json"),
+            "reader": (catalog.get("design") or {}).get("reader"),
+            "rules_version": (catalog.get("design") or {}).get("rules_version"),
+            "threshold": (catalog.get("design") or {}).get("threshold"),
+            "live_names": int(catalog_live),
+            "breaks": catalog_breaks,
+            "share": catalog_breaks / int(catalog_live),
+            "wilson": list(wilson_interval(catalog_breaks, int(catalog_live))),
+        }
+
     default_reading = report.get("default", {}).get("adjudicated", {})
     default_rate = default_reading.get("rate")
     default_upper = (default_reading.get("wilson") or [None, None])[1]
@@ -975,6 +1017,7 @@ async def stage_measure() -> None:
             "wilson_upper": default_upper,
             "bound": 0.20,
             "reference_rate": 0.469,
+            "catalog_share": catalog_base.get("share"),
             "passes": bool(default_upper is not None and default_upper <= 0.20),
         },
         "readers_agree": {
@@ -1008,6 +1051,8 @@ async def stage_measure() -> None:
         "disagreement": disagreement,
         "paired_difference": difference,
         "spelling": spelling,
+        "adoption": adoption,
+        "catalog_base_rate": catalog_base,
         "unify_changes": len(unify_changes),
         "spend_usd": round(costs, 6),
         "gates": gates,

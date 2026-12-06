@@ -1,11 +1,11 @@
-"""Draw the break rate of the freshly composed names, per arm and reader.
+"""Draw how often freshly composed names break a rule, against the earlier draw.
 
-Each bar is the share of names a reader faults, with its Wilson 95% interval
-per arm. Three readers appear: the decision model, the chat reader, and the
-label the two produce together after adjudication — the reading the plan's
-gate is stated on. The dotted line is the gate: the interval's upper end must
-sit at or below 0.20. The dashed line is what the candidate-selection form of
-the same draw scored, so the figure reads against the number it improves on.
+Left: the share of read names that break a rule on each arm, with its 95%
+Wilson interval — the arm that withholds the settled rulings, and the default
+pipeline that renders them — beside the 20% bound, the 46.9% of the earlier
+candidate-selection draw and the 28.3% the same reader flags on the accepted
+catalog. Right: the paired difference between the two arms
+over the paths both composed, with its 95% interval and the zero line.
 """
 
 from __future__ import annotations
@@ -28,11 +28,12 @@ OUT_DIR = (
 )
 OUT = OUT_DIR / "break-rate.svg"
 
-DEFAULT = "#2878a5"
-CONTROL = "#929292"
+DEFAULT = "#2e8b57"
+CONTROL = REFERENCE
+EARLIER = 0.469
 BOUND = 0.20
-REFERENCE_RATE = 0.469
-READERS = ("chat", "decisions", "adjudicated")
+INK = "#1d1d1d"
+GREY_TEXT = "#6a6a6a"
 
 
 def _pct(value: float) -> float:
@@ -41,87 +42,117 @@ def _pct(value: float) -> float:
 
 def draw(record: dict) -> None:
     use_style()
-    figure, axis = plt.subplots(figsize=CANVAS)
+    figure, (left, right) = plt.subplots(1, 2, figsize=CANVAS, width_ratios=(1.25, 1))
     figure.set_size_inches(*CANVAS)
 
-    width = 0.34
-    xs = list(range(len(READERS)))
-    for offset, (arm, colour, label) in zip(
-        (-width / 2, width / 2),
-        (("default", DEFAULT, "default"), ("control", CONTROL, "rules withheld")),
-        strict=True,
-    ):
-        rows = [record["per_arm"].get(arm, {}).get(reader, {}) for reader in READERS]
-        rates = [_pct(row.get("rate") or 0.0) for row in rows]
-        low = [_pct((row.get("wilson") or [0.0, 0.0])[0]) for row in rows]
-        high = [_pct((row.get("wilson") or [0.0, 0.0])[1]) for row in rows]
-        positions = [x + offset for x in xs]
-        axis.bar(positions, rates, width=width, color=colour, zorder=3, label=label)
-        axis.errorbar(
-            positions,
-            rates,
-            yerr=[
-                [rate - low_value for rate, low_value in zip(rates, low, strict=True)],
-                [
-                    high_value - rate
-                    for rate, high_value in zip(rates, high, strict=True)
-                ],
-            ],
-            fmt="none",
-            ecolor="#1d1d1d",
-            elinewidth=1.2,
-            capsize=4,
-            zorder=4,
+    arms = [
+        ("rules withheld", record["per_arm"]["control"]["adjudicated"], CONTROL),
+        ("default pipeline", record["per_arm"]["default"]["adjudicated"], DEFAULT),
+    ]
+    ys = list(range(len(arms)))[::-1]
+    for y, (_, reading, colour) in zip(ys, arms, strict=True):
+        share = reading["rate"]
+        low, high = reading["wilson"]
+        left.barh(y, _pct(share), height=0.42, color=colour, zorder=3)
+        left.plot([_pct(low), _pct(high)], [y, y], color=INK, lw=1.2, zorder=4)
+        left.plot([_pct(low)] * 2, [y - 0.12, y + 0.12], color=INK, lw=1.2, zorder=4)
+        left.plot([_pct(high)] * 2, [y - 0.12, y + 0.12], color=INK, lw=1.2, zorder=4)
+        left.text(
+            50.5,
+            y,
+            f"{reading['breaks']}/{reading['n']}",
+            va="center",
+            ha="left",
+            fontsize=14,
+            color=INK,
         )
-        for position, row in zip(positions, rows, strict=True):
-            count = row.get("breaks")
-            total = row.get("n")
-            if count is None or total is None:
-                continue
-            axis.text(
-                position,
-                _pct(row["wilson"][1]) + 1.5,
-                f"{count}/{total}",
-                ha="center",
-                va="bottom",
-                fontsize=13,
-                color="#1d1d1d",
-            )
-
-    axis.axhline(
-        _pct(REFERENCE_RATE),
-        color="#6a6a6a",
-        lw=1.2,
-        ls="--",
-        zorder=2,
-        label="candidate selection",
-    )
-    axis.axhline(
-        _pct(BOUND),
-        color=REFERENCE,
-        lw=1.2,
-        ls=":",
-        zorder=2,
-        label="gate upper bound",
-    )
-    axis.set_xticks(xs, ["chat reader", "decision model", "adjudicated"], fontsize=14)
-    axis.set_ylabel("names that break a rule [%]", fontsize=16)
-    axis.set_ylim(0, 70)
-    axis.set_yticks([0, 20, 40, 60])
-    axis.spines[["top", "right"]].set_visible(False)
-    axis.legend(
-        frameon=False,
+    left.set_ylim(-0.6, 1.9)
+    bound_line = left.axvline(_pct(BOUND), color=REFERENCE, lw=1.2, ls=":", zorder=2)
+    left.text(_pct(BOUND) + 1.2, 1.62, "20% bound", color=GREY_TEXT, fontsize=13)
+    earlier_line = left.axvline(_pct(EARLIER), color=INK, lw=1.2, ls="--", zorder=2)
+    left.text(
+        _pct(EARLIER) - 1.5,
+        1.22,
+        "earlier draw 46.9%",
+        color=GREY_TEXT,
         fontsize=13,
-        ncol=4,
-        loc="lower left",
-        bbox_to_anchor=(0.0, 1.01, 1.0, 0.1),
-        mode="expand",
-        borderaxespad=0.0,
+        ha="right",
     )
+    catalog = record.get("catalog_base_rate") or {}
+    catalog_line = None
+    if catalog.get("share") is not None:
+        catalog_line = left.axvline(
+            _pct(catalog["share"]), color=REFERENCE, lw=1.2, ls="-.", zorder=2
+        )
+        left.text(
+            _pct(catalog["share"]) + 1.2,
+            1.42,
+            f"catalog {_pct(catalog['share']):.1f}%",
+            color=GREY_TEXT,
+            fontsize=13,
+        )
+    left.set_yticks(ys, [arm[0] for arm in arms], fontsize=14)
+    left.set_xlim(0, 62)
+    left.set_xticks([0, 10, 20, 30, 40, 50, 60])
+    left.set_xlabel("names that break a rule [%]", fontsize=16)
+    left.set_title("Break rate on the fresh draw", fontsize=16, loc="left")
+    left.spines[["top", "right"]].set_visible(False)
+
+    difference = record["paired_difference"]
+    low, high = difference["interval"]
+    right.plot(
+        [_pct(low), _pct(high)],
+        [0.0, 0.0],
+        color=INK,
+        lw=2.4,
+        solid_capstyle="butt",
+        zorder=3,
+    )
+    right.plot([_pct(low)] * 2, [-0.14, 0.14], color=INK, lw=1.2, zorder=4)
+    right.plot([_pct(high)] * 2, [-0.14, 0.14], color=INK, lw=1.2, zorder=4)
+    right.plot(
+        [_pct(difference["difference"])],
+        [0.0],
+        marker="o",
+        color=DEFAULT,
+        markersize=9,
+        zorder=5,
+    )
+    zero_line = right.axvline(0.0, color=REFERENCE, lw=1.2, ls=":", zorder=2)
+    lo = min(_pct(low), -1.0)
+    hi = max(_pct(high), 1.0)
+    right.set_xlim(lo * 1.25, hi * 1.25)
+    step = 5 if hi - lo <= 60 else 10
+    right.set_xticks(
+        [
+            tick
+            for tick in range(int(lo), int(hi) + step, step)
+            if lo * 1.25 < tick < hi * 1.25
+        ]
+    )
+    right.text(
+        lo * 1.2,
+        0.62,
+        f"{_pct(difference['difference']):.1f} points\n"
+        f"95% interval {_pct(low):.1f} to {_pct(high):.1f}\n"
+        f"n={difference['n_pairs']} paths",
+        va="top",
+        ha="left",
+        fontsize=13,
+        color=INK,
+    )
+    right.set_ylim(-0.6, 0.7)
+    right.set_yticks([])
+    right.set_xlabel("break-rate difference [points]", fontsize=16)
+    right.set_title("Rules withheld minus default, paired", fontsize=16, loc="left")
+    right.spines[["top", "right", "left"]].set_visible(False)
 
     figure.tight_layout()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    receipt = save_figure(figure, OUT)
+    decoration = [bound_line, earlier_line, zero_line]
+    if catalog_line is not None:
+        decoration.append(catalog_line)
+    receipt = save_figure(figure, OUT, decoration=decoration)
     print(json.dumps(receipt, indent=1, default=str))
 
 
