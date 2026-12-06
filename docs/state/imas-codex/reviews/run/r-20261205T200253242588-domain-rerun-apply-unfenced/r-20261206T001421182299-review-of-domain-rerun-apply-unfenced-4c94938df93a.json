@@ -1,0 +1,74 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed run records an empty baseline_suite (manifest.md:22) and an after_suite of tests/test_dd_domain_evidence.py at exit 0 with zero failure ids (domain-evidence-head.log: 5 passed, EXIT=0); with no base arm, added_failure_count is read from the single after arm, which is 0, and I re-ran the test at head 4c94938d to confirm 5 passed.",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-06T00:40:11.019Z",
+  "dispatched_at": "2026-12-06T00:18:24Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-06T00:43:10.195355+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261205T200253242588-domain-rerun-apply-unfenced"
+    },
+    "1": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-06T00:43:10.195355+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261205T200253242588-domain-rerun-apply-unfenced"
+    }
+  },
+  "findings": [
+    {
+      "file": "tests/test_dd_domain_evidence.py",
+      "line": "24",
+      "severity": "non-blocking",
+      "text": "non-blocking: the assertion compares the coordinator reading's before/after to the census sample rows, but the reading's values were transcribed into the same JSON from that sample (coordinator_hand_reading.provenance at dd-path-domain-rerun.json says the reading was supplied in the resumed instruction), so the demonstrated negative control proves it catches later drift, not a mis-transcription made when the reading was first recorded; the verdicts and rationales are the independent content."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/manifest.md",
+      "line": "23",
+      "severity": "non-blocking",
+      "text": "non-blocking: after_suite.revision names 8198481ee, which does not contain tests/test_dd_domain_evidence.py (the file landed in 4c94938d), so the recorded gate receipt cannot be reproduced at the revision it names; the manifest discloses the working-tree gate on line 10 and I re-ran the test at 4c94938d (5 passed), but a promotion that treats after_suite.revision as the gate revision would fail."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production runtime code reaches the change; it is two evidence files and one offline test, so none.",
+    "diff": "read commit by commit from f902c25b9 to 4c94938d; 419485bdc adds verification_20261205 and the supplemental sample, 8198481ee adds coordinator_hand_reading and apply_protection (both already reviewed at 8198481ee), and 4c94938d adds known_domainless_outcomes, the Unavailable apply-log provenance and tests/test_dd_domain_evidence.py, +678/-5 in total, and 4c94938d is exactly the three findings the prior review raised.",
+    "done_when": "section 3's read-back asks for per-domain counts, no removed value, no path without a mechanism and a hand-read sample; tests/test_dd_domain_evidence.py:52-90 asserts the recorded counts and the five domainless outcomes, and domain-evidence-head.log records 5 passed at EXIT=0 while domain-evidence-mismatch.log records 2 failed at EXIT=1.",
+    "goal": "the node goal is the ruled domain rerun applied to the live graph; the delta records the already-applied state at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html:80-88 and attributes the 12,665-path apply to r-20261202T231932067752, so this run's own apply was a zero-path no-op verified rather than produced here.",
+    "manifest": "read in full at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/manifest.md; status complete, three commits cited, after_suite records 0 failures at EXIT=0 while baseline_suite on line 22 is empty.",
+    "write_paths": "the two declared exclusive paths are the evidence .html and .json; the diff also changes tests/test_dd_domain_evidence.py, a test file, which the review contract places in scope rather than among declared exclusive paths."
+  },
+  "justifications": {
+    "durability": "tests/test_dd_domain_evidence.py:24-25 reddens when the coordinator reading's domains drift from the census sample, demonstrated by the two failing ids in domain-evidence-mismatch.log, though the reading's own before/after were transcribed from that same sample so only drift is caught.",
+    "evidence": "tests/test_dd_domain_evidence.py:52-76 pins the five domainless ids and 53705/53700 counts against the census fields, and domain-evidence-head.log ends '5 passed ... EXIT=0', but the after_suite revision 8198481ee does not contain the test file it ran (manifest.md:23).",
+    "fit": "the added JSON keys at dd-path-domain-rerun.json 'known_domainless_outcomes' and 'apply_protection' sit beside the existing sample and snapshot keys, and the HTML at dd-path-domain-rerun.html:25-36 follows the page's existing table idiom with no plan or ticket label in any added name.",
+    "goal_fidelity": "dd-path-domain-rerun.html:82 states the apply was already committed by run r-20261202T231932067752 and this run's apply selected zero paths, so the delta records and guards the goal's outcome rather than producing it.",
+    "reuse": "the change adds no production definition and extends the existing evidence record owned at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.json; the offline consistency guard is the first of its kind in tests/, beside the live-graph owner tests/graph/test_dd_path_domain_rerun.py which it does not duplicate.",
+    "scope_discipline": "the diff touches only docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html, .json and tests/test_dd_domain_evidence.py, with no production code and nothing the goal does not imply."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node goal is the ruled domain rerun applied to the live graph; the delta records the already-applied state at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html:80-88 and attributes the 12,665-path apply to r-20261202T231932067752, so this run's own apply was a zero-path no-op verified rather than produced here.\nVERDICT done_when: section 3's read-back asks for per-domain counts, no removed value, no path without a mechanism and a hand-read sample; tests/test_dd_domain_evidence.py:52-90 asserts the recorded counts and the five domainless outcomes, and domain-evidence-head.log records 5 passed at EXIT=0 while domain-evidence-mismatch.log records 2 failed at EXIT=1.\nVERDICT write_paths: the two declared exclusive paths are the evidence .html and .json; the diff also changes tests/test_dd_domain_evidence.py, a test file, which the review contract places in scope rather than among declared exclusive paths.\nVERDICT manifest: read in full at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/manifest.md; status complete, three commits cited, after_suite records 0 failures at EXIT=0 while baseline_suite on line 22 is empty.\nVERDICT diff: read commit by commit from f902c25b9 to 4c94938d; 419485bdc adds verification_20261205 and the supplemental sample, 8198481ee adds coordinator_hand_reading and apply_protection (both already reviewed at 8198481ee), and 4c94938d adds known_domainless_outcomes, the Unavailable apply-log provenance and tests/test_dd_domain_evidence.py, +678/-5 in total, and 4c94938d is exactly the three findings the prior review raised.\nCALL_SITES: none\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: dd-path-domain-rerun.html:82 states the apply was already committed by run r-20261202T231932067752 and this run's apply selected zero paths, so the delta records and guards the goal's outcome rather than producing it.\nSCORE evidence: 15\nJUSTIFICATION evidence: tests/test_dd_domain_evidence.py:52-76 pins the five domainless ids and 53705/53700 counts against the census fields, and domain-evidence-head.log ends '5 passed ... EXIT=0', but the after_suite revision 8198481ee does not contain the test file it ran (manifest.md:23).\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: the diff touches only docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html, .json and tests/test_dd_domain_evidence.py, with no production code and nothing the goal does not imply.\nSCORE durability: 17\nJUSTIFICATION durability: tests/test_dd_domain_evidence.py:24-25 reddens when the coordinator reading's domains drift from the census sample, demonstrated by the two failing ids in domain-evidence-mismatch.log, though the reading's own before/after were transcribed from that same sample so only drift is caught.\nSCORE fit: 18\nJUSTIFICATION fit: the added JSON keys at dd-path-domain-rerun.json 'known_domainless_outcomes' and 'apply_protection' sit beside the existing sample and snapshot keys, and the HTML at dd-path-domain-rerun.html:25-36 follows the page's existing table idiom with no plan or ticket label in any added name.\nSCORE reuse: 20\nJUSTIFICATION reuse: the change adds no production definition and extends the existing evidence record owned at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.json; the offline consistency guard is the first of its kind in tests/, beside the live-graph owner tests/graph/test_dd_path_domain_rerun.py which it does not duplicate.\nFINDING tests/test_dd_domain_evidence.py:24 non-blocking: the assertion compares the coordinator reading's before/after to the census sample rows, but the reading's values were transcribed into the same JSON from that sample (coordinator_hand_reading.provenance at dd-path-domain-rerun.json says the reading was supplied in the resumed instruction), so the demonstrated negative control proves it catches later drift, not a mis-transcription made when the reading was first recorded; the verdicts and rationales are the independent content.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/manifest.md:23 non-blocking: after_suite.revision names 8198481ee, which does not contain tests/test_dd_domain_evidence.py (the file landed in 4c94938d), so the recorded gate receipt cannot be reproduced at the revision it names; the manifest discloses the working-tree gate on line 10 and I re-ran the test at 4c94938d (5 passed), but a promotion that treats after_suite.revision as the gate revision would fail.",
+  "review_run_id": "r-20261206T001421182299-review-of-domain-rerun-apply-unfenced-4c94938df93a",
+  "reviewed_base_sha": "f902c25b9f30e949d9685042f5f7bc4d46914f12",
+  "reviewed_head_sha": "4c94938df93a4a611ecf3cc1f837e56c94535364",
+  "reviewed_run_id": "r-20261205T200253242588-domain-rerun-apply-unfenced",
+  "scores": {
+    "durability": 17,
+    "evidence": 15,
+    "fit": 18,
+    "goal_fidelity": 16,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T00:33:57Z",
+  "total": 106
+}
