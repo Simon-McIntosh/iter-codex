@@ -92,10 +92,9 @@ and the upstream decision record marks {total} of them as paths whose concept
 its new release either adds a token for or serves with an existing name.
 Composed again
 on {record["grammar_release"]}, {new["counts"].get("named", 0)} of those {total}
-end in a name, {new["counts"].get("refused", 0)} in a refusal with its reason,
-and the last in a gap the composer returns with a reason of its own; that
-reason names <code>radius</code>, which the release already registers, so no
-path names a missing word. The {len(unchanged)} paths whose concept the record
+end in a name and {new["counts"].get("refused", 0)} in a refusal with its
+reason; none ends in a vocabulary gap, so no path names a missing word. The
+{len(unchanged)} paths whose concept the record
 rejects or leaves to a grammar slot are cited row by row rather than composed.
 A reader that does not know which grammar composed a name reads
 {reading["read"]} of the composed names blind at rules version
@@ -114,11 +113,12 @@ reports the rate as measured.</p>
 <img src="{FIGURE}"
  alt="Left: the {
         total
-    } recomposed paths split into named, remaining gap and refusal on the previous grammar pin and on {
+    } recomposed paths split by outcome on the previous grammar pin and on {
         record["grammar_release"]
     }. Right: the blind break rate of the names the new release composed, with its 95% Wilson interval against the 0.20 bound.">
 <figcaption>Left, the same {total} paths composed on
-{control["old_grammar"]} and on {record["grammar_release"]}. Right, the blind
+{control["old_grammar"]} and on {record["grammar_release"]}, split by outcome.
+Right, the blind
 break rate of the names the new release composed, with its 95% Wilson interval
 beside the 0.20 bound.</figcaption>
 </figure>
@@ -167,16 +167,16 @@ above is a single reader's.</p>
         )
     }
 
-<h2>A path still without a name carries the composer's reason.</h2>
+<h2>The two refusals carry their composer's reason.</h2>
 
-<p>One path is returned by the composer as a gap, and its reason says the word
-it would need is already registered rather than missing. The composer names
-<code>radius</code> for
-<code>spectrometer_visible/channel/fibre_image/circular/radius</code>, and the
-release registers it, so the record names no missing word for any path. The
+<p>One path is returned by the composer as a gap whose reason says the word it
+would need is already registered rather than missing: for
+<code>spectrometer_visible/channel/fibre_image/circular/radius</code> it names
+<code>radius</code> and adds that this is "not a vocabulary gap". A composer
+mis-step is therefore recorded as a refusal, not counted as a missing word. The
 same path composed to <code>radius_of_optical_fibre</code> on the previous pin
-and the release's composer now declines it, so the record keeps that name
-beside the new reason. One further path,
+and the release's composer declines it, so the record keeps that name beside
+the composer's sentence. The other path,
 <code>gyrokinetics_local/non_linear/fields_zonal_2d/phi_potential_perturbed_norm</code>,
 is refused because the composer emitted no entry for it even after a second
 ask.</p>

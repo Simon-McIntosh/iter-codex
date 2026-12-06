@@ -40,7 +40,9 @@ def counts(arm: dict, total: int) -> list[tuple[str, int, str]]:
     gap = arm["counts"].get("vocabulary", 0)
     refused = arm["counts"].get("refused", 0)
     other = total - named - gap - refused
-    rows = [("named", named, NAMED), ("remaining gap", gap, GAP)]
+    rows = [("named", named, NAMED)]
+    if gap:
+        rows.append(("remaining gap", gap, GAP))
     if refused:
         rows.append(("refusal", refused, REFUSED))
     if other:
@@ -97,11 +99,12 @@ def draw(record: dict) -> None:
     for side in ("top", "right"):
         left.spines[side].set_visible(False)
 
-    handles = [
-        plt.Rectangle((0, 0), 1, 1, color=colour)
-        for _, _, colour in counts(arms[1][1], total)
-    ]
-    labels = [name for name, _, _ in counts(arms[1][1], total)]
+    series: dict[str, str] = {}
+    for _label, arm in arms:
+        for name, _value, colour in counts(arm, total):
+            series.setdefault(name, colour)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=colour) for colour in series.values()]
+    labels = list(series)
     figure.legend(
         handles,
         labels,

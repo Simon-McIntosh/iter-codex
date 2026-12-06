@@ -31,7 +31,6 @@ import argparse
 import asyncio
 import hashlib
 import json
-import math
 import os
 import sys
 import time
@@ -100,14 +99,11 @@ def append_receipt(path: Path, row: dict) -> None:
         handle.write(json.dumps(row, ensure_ascii=False, default=str) + "\n")
 
 
-def wilson(k: int, n: int, z: float = 1.959963984540054) -> list[float]:
-    if n == 0:
-        return [0.0, 1.0]
-    p = k / n
-    denominator = 1 + z * z / n
-    centre = (p + z * z / (2 * n)) / denominator
-    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator
-    return [max(0.0, centre - half), min(1.0, centre + half)]
+def wilson(k: int, n: int) -> list[float]:
+    """The repository's own interval, so this record cannot drift from it."""
+    from iter_codex.standard_names.benchmark import wilson_interval
+
+    return list(wilson_interval(k, n))
 
 
 # ---------------------------------------------------------------- inputs
@@ -489,9 +485,19 @@ def classify(label: str, paths: list[str]) -> dict[str, dict]:
                 (g for g in row.get("gaps") or [] if g["source_id"] == path), None
             )
             if gap:
+                # The composer can return a gap whose own reason says the word
+                # is already registered. That is a refusal to reuse a word, not
+                # a missing word, and counting it as a vocabulary gap would
+                # report a composer mis-step as a gap in the grammar.
+                registered = "not a vocabulary gap" in (gap.get("reason") or "")
                 hit = {
-                    "disposition": "vocabulary",
-                    "reason": gap["reason"],
+                    "disposition": "refused" if registered else "vocabulary",
+                    "reason": (
+                        "composer_named_a_registered_word"
+                        if registered
+                        else gap["reason"]
+                    ),
+                    "detail": gap["reason"] if registered else None,
                     "grammar_version": row.get("grammar_version"),
                 }
                 break
@@ -673,7 +679,10 @@ def stage_measure() -> None:
                 "upstream_slot_missing": entries.get(path, {}).get("slot_missing"),
             }
         refused = {
-            path: entry.get("reason")
+            path: {
+                "reason": entry.get("reason"),
+                "detail": entry.get("detail"),
+            }
             for path, entry in classification.items()
             if entry["disposition"] == "refused"
         }
