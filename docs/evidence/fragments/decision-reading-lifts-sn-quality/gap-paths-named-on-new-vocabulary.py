@@ -605,7 +605,12 @@ def stage_measure() -> None:
     def summarize(classification):
         counts = Counter(entry["disposition"] for entry in classification.values())
         gaps = {
-            path: entry.get("reason")
+            path: {
+                "reason": entry.get("reason"),
+                "upstream_token": entries.get(path, {}).get("token"),
+                "upstream_outcome": entries.get(path, {}).get("outcome"),
+                "upstream_slot_missing": entries.get(path, {}).get("slot_missing"),
+            }
             for path, entry in classification.items()
             if entry["disposition"] == "vocabulary"
         }
