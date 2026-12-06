@@ -14,17 +14,18 @@ identity wherever the leaf alone does not name a quantity:
   context, because the rules require such a name to state its owner: a
   coordinate of an iron core and a coordinate of an antenna strap are different
   names.
-- A leaf that names a property of whatever carries it — a latency, a duration,
-  a Stokes parameter, a tensor form — keeps the path that carries it, because
-  the property belongs to that object: a pellet injector's latency and a valve's
-  are different quantities that happen to share a word.
+- A leaf that names a property or a part of whatever carries it — a latency, a
+  duration, a Stokes parameter, a tensor form, a decomposed part — keeps the
+  path that carries it, because the property belongs to that object: a pellet
+  injector's latency and a valve's are different quantities that happen to
+  share a word, and an ion's explicit energy term is not an electron's.
 - A path segment that states a moment, order or harmonic index is part of the
   identity: a Bessel 0 moment and a Bessel 1 moment are different quantities
   even where the leaves agree.
-- A quantity carried under a ``state`` container is identified with its
-  population as well, because the populations are different quantities: a
-  vibrational level of an ion and of a neutral are not one quantity and one
-  spelling cannot serve both, so each population adopts one spelling of its own.
+- A quantity carried for a species is identified with that species, because a
+  vibrational level of an ion and of a neutral are different quantities and
+  one spelling cannot serve both, so each species adopts one spelling of its
+  own. Which IDS carries the quantity is not part of the identity.
 
 Two paths merge only when their keys are equal, which is the demand that the
 composed names agree on everything except spelling.
@@ -119,21 +120,62 @@ PROPERTY_LEAVES = frozenset(
     }
 )
 
+# A leaf that names a part of whatever carries it: an explicit or implicit
+# term of a decomposition, a component of a sum. A part belongs to the whole it
+# is a part of, so the identity keeps the path that carries it. The set is
+# keyed on the leaf and extended by suffix, because a decomposition names its
+# parts per quantity.
+PART_LEAVES = frozenset(
+    {"explicit_part", "implicit_part", "part", "component", "contribution"}
+)
+
+# The species a quantity is carried for, as path segments that state one. A
+# species distinguishes quantities that share a leaf, such as an ion's energy
+# term and an electron's. Segments are matched whole, so a system named for a
+# species in a compound segment (an ion cyclotron) is not a species.
+SPECIES_TOKENS = {
+    "ion": "ion",
+    "ions": "ion",
+    "neutral": "neutral",
+    "neutrals": "neutral",
+    "electron": "electron",
+    "electrons": "electron",
+    "impurity": "impurity",
+    "impurities": "impurity",
+}
+
 # A path segment that states a moment, order or harmonic index. Paths whose
 # leaves agree but whose segments state different orders carry different
 # quantities: a Bessel 0 moment is not a Bessel 1 moment.
 ORDER_SEGMENT = re.compile(r"(?:^|_)(?:bessel|moment|order|harmonic|mode)_\d+$")
 
 
+def _carries_owner(leaf: str) -> bool:
+    """Whether a leaf names a property or a part of the path that carries it."""
+    return (
+        leaf in PROPERTY_LEAVES
+        or leaf in PART_LEAVES
+        or leaf.endswith("_part")
+    )
+
+
+def _species(parts: list[str]) -> str | None:
+    """The species a path states, or None when it states none."""
+    found = sorted(
+        {SPECIES_TOKENS[part] for part in parts if part in SPECIES_TOKENS}
+    )
+    return "+".join(found) if found else None
+
+
 def quantity_key(path: str, unit: str | None = None) -> tuple:
     """The quantity a data-dictionary path carries, as an identity tuple.
 
     The unit separates a quantity's dimensioned forms (a density and a density
-    gradient are not one quantity). A leaf under a ``state`` container is
-    identified with its population, because a state quantity of an ion and of a
-    neutral are different quantities. A structural or property leaf keeps the
-    path that carries it, and a segment stating a moment or order index joins
-    the identity.
+    gradient are not one quantity). A leaf that names a coordinate, a property
+    or a part keeps the path that carries it, because it belongs to that
+    object. Otherwise the quantity is the leaf, its unit, a segment that states
+    a moment or order index, and the species it is carried for. Which IDS
+    carries a quantity is not part of its identity.
     """
     parts = [segment for segment in path.rstrip("/").split("/") if segment]
     if not parts:
@@ -142,15 +184,11 @@ def quantity_key(path: str, unit: str | None = None) -> tuple:
     if leaf in STRUCTURAL_LEAVES:
         owner = "/".join(parts[1:]) if len(parts) > 1 else leaf
         return (owner, leaf, unit, None)
+    if _carries_owner(leaf):
+        return ("/".join(parts[:-1]), leaf, unit, None)
     above = parts[:-1]
-    population = None
-    if len(parts) >= 3 and parts[-2] == "state":
-        population = parts[-3]
-        above = parts[:-2]
-    if leaf in PROPERTY_LEAVES:
-        return ("/".join(above), leaf, unit, population)
     order = next((seg for seg in reversed(above) if ORDER_SEGMENT.search(seg)), "")
-    return (leaf, unit, order, population)
+    return (leaf, unit, order, _species(parts))
 
 
 @dataclass
@@ -183,9 +221,9 @@ def _tokens(name: str) -> int:
 def _rank(entry: dict, spellings: Counter, population: str | None) -> tuple:
     """Rank a candidate for its quantity.
 
-    A spelling that states the quantity's population wins, because the
-    populations are separate quantities: if each adopted its shortest spelling
-    they would adopt the same words and one name would carry two quantities.
+    A spelling that states the quantity's species wins, because the species are
+    separate quantities: if each adopted its shortest spelling they would
+    adopt the same words and one name would carry two quantities.
     Among spellings alike on that preference the shortest wins, because the
     other qualifiers a path already states — its zone, IDS or structural level
     — belong to the definition, not to the name. Ties go to the reader's lower

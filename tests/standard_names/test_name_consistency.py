@@ -42,10 +42,13 @@ def test_hostile_paths_do_not_collide():
 def test_the_same_leaf_in_one_dimension_is_one_quantity():
     density = "pellet/species/density"
     assert quantity_key(density, "m^-3") == quantity_key(
-        "core_profiles/profiles_1d/ion/density", "m^-3"
+        "distributions/distribution/species/density", "m^-3"
     )
     assert quantity_key(density, "m^-3") != quantity_key(
-        "core_profiles/profiles_1d/ion/density", "m^-2"
+        "distributions/distribution/species/density", "m^-2"
+    )
+    assert quantity_key(density, "m^-3") != quantity_key(
+        "core_profiles/profiles_1d/ion/density", "m^-3"
     )
 
 
@@ -188,6 +191,20 @@ def test_moment_orders_are_different_quantities():
     )
     one = zero.replace("bessel_0", "bessel_1")
     assert quantity_key(zero, "1") != quantity_key(one, "1")
+
+
+def test_a_decomposed_part_keeps_the_species_it_belongs_to():
+    ion = "core_sources/source/profiles_1d/ion/state/energy_decomposed/explicit_part"
+    electron = (
+        "core_sources/source/profiles_1d/electrons/energy_decomposed/explicit_part"
+    )
+    assert quantity_key(ion, "W.m^-3") != quantity_key(electron, "W.m^-3")
+
+
+def test_a_species_in_a_compound_segment_is_not_a_species():
+    cyclotron = "ec_launchers/beam/ion_cyclotron/power"
+    plain = "ec_launchers/beam/power"
+    assert quantity_key(cyclotron, "W") == quantity_key(plain, "W")
 
 
 def test_a_metric_tensor_keeps_its_locus():
