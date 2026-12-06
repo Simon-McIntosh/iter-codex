@@ -1,0 +1,73 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed run records an empty baseline_suite and an after_suite of check_hand_reading.py at exit 0 with zero failure ids; its change is documentation only, touching no test file, so it cannot add a suite failure",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-06T00:02:03.153Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "domain-rerun-apply-unfenced",
+      "recorded_at": "2026-12-06T00:03:34.057556+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-05T23:37:00Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html",
+      "line": "85",
+      "severity": "non-blocking",
+      "text": "non-blocking: the read-back states zero paths carry a removed value and zero lack a mechanism, but the per-domain totals fall from 53,705 before to 53,700 after, so five removed-value paths now carry no domain at all; both clauses pass vacuously for them, and the mechanism census confirms it with none_metadata falling from 264 to 259. The five paths should be recorded as a known domainless outcome rather than left invisible."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/check_hand_reading.py",
+      "line": "14",
+      "severity": "non-blocking",
+      "text": "non-blocking: the assertion compares the hand reading's own before and after values to its own domain_moved field and never to the census sample rows it copies, so a reading whose domains drifted from docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.json would stay green; the script is also uncommitted, so no repository test guards the added sections."
+    },
+    {
+      "file": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html",
+      "line": "19",
+      "severity": "non-blocking",
+      "text": "non-blocking: the apply-log provenance names /home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T231932067752-dftp-rerun-apply/dd-path-domain-rerun-apply.log, whose run directory does not exist; the new text at line 79 says the original log is unavailable but leaves the dead path in the provenance table a reader would follow."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read commit by commit from f902c25b9 to 8198481ee: 419485bdc adds verification_20261205 and the supplemental seed-20261205 sample (+260/-2), and 8198481ee adds coordinator_hand_reading, apply_protection and the reviewed-sample and hand-reading HTML sections (+269/-6), with no code or test file changed.",
+    "done_when": "read section 3 at docs/plans/domains-follow-the-physics.html:78-95; the named gate check_hand_reading.py asserts the recorded 24/12/12 hand-reading counts, HTML/JSON agreement and the apply/checkpoint chronology at EXIT=0, and the graph gate verify.log ends \"2 passed, 6 deselected, 1 warning in 26.83s\" EXIT=0 at revision f902c25, but the before/after domain totals fall from 53,705 to 53,700 and no read-back row checks a path that lost its domain.",
+    "goal": "the node's goal is the ruled domain rerun applied to the live graph; the reviewed diff records the coordinator hand reading and the December 2 apply protection at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.json, and its new live-verification section at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html:79-96 records zero current candidates over the already-applied state, so the graph state the goal names is verified rather than produced by this run.",
+    "manifest": "read in full at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/manifest.md; status complete, commits 419485bdc and 8198481ee are cited, after_suite records check_hand_reading.py completed at exit 0 with zero failures, while baseline_suite is empty so no base arm exists and added failures can only be read from the single after arm.",
+    "write_paths": "the two changed paths are exactly the two declared write paths docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html and .json, a cumulative evidence record of a kind a merge cannot reconcile."
+  },
+  "justifications": {
+    "durability": "no committed test covers coordinator_hand_reading or apply_protection, and the only guard is the uncommitted run-dir script check_hand_reading.py:14, which compares the hand reading's own before/after to its own domain_moved field rather than to the census sample rows.",
+    "evidence": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html:85 claims a complete 61,366-path read-back with zero paths carrying a removed value and zero lacking a mechanism, yet the recorded totals at dd-path-domain-rerun.json:5 and dd-path-domain-rerun.json:37 sum to 53,700 after against 53,705 before, so five paths lost their domain and neither clause can see it.",
+    "fit": "the added JSON keys sit beside the existing sample and snapshot keys at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.json:105, and the added HTML sections follow the page's existing table idiom at dd-path-domain-rerun.html:79, with no plan or ticket label in any added name.",
+    "goal_fidelity": "the live read at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html:79-81 records zero current candidates and zero removed values, so the applied state is verified, but the 12,665-path apply itself belongs to run r-20261202T231932067752 and this run's own apply was a zero-path no-op.",
+    "reuse": "no definition is added, and the change extends the existing evidence record owned at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.json rather than writing a second one.",
+    "scope_discipline": "the diff touches only the two declared evidence paths, docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html and .json, and nothing else."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is the ruled domain rerun applied to the live graph; the reviewed diff records the coordinator hand reading and the December 2 apply protection at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.json, and its new live-verification section at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html:79-96 records zero current candidates over the already-applied state, so the graph state the goal names is verified rather than produced by this run.\nVERDICT done_when: read section 3 at docs/plans/domains-follow-the-physics.html:78-95; the named gate check_hand_reading.py asserts the recorded 24/12/12 hand-reading counts, HTML/JSON agreement and the apply/checkpoint chronology at EXIT=0, and the graph gate verify.log ends \"2 passed, 6 deselected, 1 warning in 26.83s\" EXIT=0 at revision f902c25, but the before/after domain totals fall from 53,705 to 53,700 and no read-back row checks a path that lost its domain.\nVERDICT write_paths: the two changed paths are exactly the two declared write paths docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html and .json, a cumulative evidence record of a kind a merge cannot reconcile.\nVERDICT manifest: read in full at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/manifest.md; status complete, commits 419485bdc and 8198481ee are cited, after_suite records check_hand_reading.py completed at exit 0 with zero failures, while baseline_suite is empty so no base arm exists and added failures can only be read from the single after arm.\nVERDICT diff: read commit by commit from f902c25b9 to 8198481ee: 419485bdc adds verification_20261205 and the supplemental seed-20261205 sample (+260/-2), and 8198481ee adds coordinator_hand_reading, apply_protection and the reviewed-sample and hand-reading HTML sections (+269/-6), with no code or test file changed.\nCALL_SITES: none\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: the live read at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html:79-81 records zero current candidates and zero removed values, so the applied state is verified, but the 12,665-path apply itself belongs to run r-20261202T231932067752 and this run's own apply was a zero-path no-op.\nSCORE evidence: 13\nJUSTIFICATION evidence: docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html:85 claims a complete 61,366-path read-back with zero paths carrying a removed value and zero lacking a mechanism, yet the recorded totals at dd-path-domain-rerun.json:5 and dd-path-domain-rerun.json:37 sum to 53,700 after against 53,705 before, so five paths lost their domain and neither clause can see it.\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: the diff touches only the two declared evidence paths, docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html and .json, and nothing else.\nSCORE durability: 8\nJUSTIFICATION durability: no committed test covers coordinator_hand_reading or apply_protection, and the only guard is the uncommitted run-dir script check_hand_reading.py:14, which compares the hand reading's own before/after to its own domain_moved field rather than to the census sample rows.\nSCORE fit: 18\nJUSTIFICATION fit: the added JSON keys sit beside the existing sample and snapshot keys at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.json:105, and the added HTML sections follow the page's existing table idiom at dd-path-domain-rerun.html:79, with no plan or ticket label in any added name.\nSCORE reuse: 20\nJUSTIFICATION reuse: no definition is added, and the change extends the existing evidence record owned at docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.json rather than writing a second one.\nFINDING docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html:85 non-blocking: the read-back states zero paths carry a removed value and zero lack a mechanism, but the per-domain totals fall from 53,705 before to 53,700 after, so five removed-value paths now carry no domain at all; both clauses pass vacuously for them, and the mechanism census confirms it with none_metadata falling from 264 to 259. The five paths should be recorded as a known domainless outcome rather than left invisible.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/check_hand_reading.py:14 non-blocking: the assertion compares the hand reading's own before and after values to its own domain_moved field and never to the census sample rows it copies, so a reading whose domains drifted from docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.json would stay green; the script is also uncommitted, so no repository test guards the added sections.\nFINDING docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun.html:19 non-blocking: the apply-log provenance names /home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T231932067752-dftp-rerun-apply/dd-path-domain-rerun-apply.log, whose run directory does not exist; the new text at line 79 says the original log is unavailable but leaves the dead path in the provenance table a reader would follow.",
+  "review_run_id": "r-20261205T233625685186-review-of-domain-rerun-apply-unfenced-8198481ee30a",
+  "reviewed_base_sha": "f902c25b9f30e949d9685042f5f7bc4d46914f12",
+  "reviewed_head_sha": "8198481ee30a009d7f4612da55fbdbbb528eb204",
+  "reviewed_run_id": "r-20261205T200253242588-domain-rerun-apply-unfenced",
+  "scores": {
+    "durability": 8,
+    "evidence": 13,
+    "fit": 18,
+    "goal_fidelity": 16,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T00:04:59.461923+00:00",
+  "total": 95
+}
