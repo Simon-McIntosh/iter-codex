@@ -12,3 +12,13 @@ Rules version: {{ composition_rules_version }}
 {% endif %}
 
 {% endfor %}
+{% if composition_edge_case_rulings %}
+### Settled edge-case rulings
+
+These rulings are part of the naming rules and are binding. Apply the one whose
+case matches a quantity's definition.
+
+{% for ruling in composition_edge_case_rulings %}
+- **{{ ruling.rule }}** (settled {{ ruling.date }}, incumbent `{{ ruling.example }}`): {{ ruling.ruling | trim }}
+{% endfor %}
+{% endif %}

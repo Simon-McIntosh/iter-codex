@@ -3212,7 +3212,11 @@ def sn_run(
             logger.debug("Could not create progress display", exc_info=True)
 
     # Resolve name-only batch size from pyproject default when unspecified.
-    name_only: bool = False
+    # Dense (physics_domain × unit) bins are the default: a (cluster × unit)
+    # batch leaves about a third of paths alone in their own call, and a
+    # quantity whose paths meet no sibling can leave a run with several
+    # spellings of itself.
+    name_only: bool = True
     name_only_batch_size: int = 50
     try:
         from iter_codex.settings import _get_section

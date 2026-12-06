@@ -57,7 +57,13 @@ class StandardNameBuildState(DiscoveryStateBase):
     # bins and skip exemplar / reviewer-theme / IDS-prefetch enrichment.
     # Produces named candidates faster during bootstrap; downstream review
     # / enrichment passes restore the deeper context.
-    name_only: bool = False
+    #
+    # On by default. Grouping by (primary_cluster × unit) leaves a singleton
+    # tail of about a third of all batches, and every path in that tail is
+    # composed with no sibling of the same quantity in view — so one quantity
+    # can leave a run spelled several ways and no candidate selection can see
+    # the disagreement. The dense bin is what puts siblings in one call.
+    name_only: bool = True
     name_only_batch_size: int = 50
 
     # Budget manager (lease-style)
