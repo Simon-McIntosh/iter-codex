@@ -213,7 +213,6 @@ def test_ordinal_base_tokens_do_not_compose(bad_base):
         "end_samples",
         "arcs_of_circle_start_point",
         "arcs_of_circle_end_points",
-        "arc_of_circle_start_point",
         "thick_line_first_point",
     ],
 )

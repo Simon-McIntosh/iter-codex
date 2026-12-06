@@ -232,7 +232,6 @@ class TestStructuralSuffix:
                 "ion_cyclotron_heating_antenna",
             ),
             ("geometric_base", "unit_vector_component", "unit_vector"),
-            ("physical_base", "volume_element", "volume"),
             ("object", "vessel_element", "vessel"),
             ("device", "mse_channel", "mse"),
             ("device", "hard_xray_channel", "hard_xray"),
@@ -252,6 +251,17 @@ class TestStructuralSuffix:
         from iter_codex.standard_names.vocab_reuse import registered_reuse
 
         assert registered_reuse("device", "wibble_frobnicator_module") is None
+
+    def test_a_registered_compound_is_not_a_reuse_claim(self):
+        """A token the grammar registers denotes itself, not its stem.
+
+        ``volume_element`` is a registered physical base in the current
+        grammar, so a suffix reading would silently redirect it to ``volume``.
+        """
+        from iter_codex.standard_names.vocab_reuse import registered_reuse
+
+        assert "volume_element" in grammar_token_index()
+        assert registered_reuse("physical_base", "volume_element") is None
 
 
 @requires_isn
