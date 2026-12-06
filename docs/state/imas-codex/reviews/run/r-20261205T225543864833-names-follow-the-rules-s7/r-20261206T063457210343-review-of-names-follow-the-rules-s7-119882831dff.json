@@ -1,0 +1,85 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/compose_selection.py:60",
+    "iter_codex/standard_names/name_reading.py:1189",
+    "iter_codex/standard_names/name_reading.py:1353",
+    "iter_codex/standard_names/review/cascade.py:780"
+  ],
+  "completed_at": "2026-12-06T06:55:27.645Z",
+  "dispatched_at": "2026-12-06T06:35:22Z",
+  "findings": [
+    {
+      "detail": "height_of_toroidal_field_coil is ruled 'keep' while its two readers' recorded verdicts disagree (chat breaks_a_rule NR-1, whole conforms), which the done_when says makes a case unclear; the chat reader's own evidence text concludes the name conforms under the 2026-12-06 grammar-limit ruling, so its structured verdict contradicts its prose and the case never reaches the lead's digest.",
+      "file": "docs/evidence/fragments/names-follow-the-rules/deferred-rulings.json",
+      "line": 4207,
+      "severity": "non-blocking"
+    },
+    {
+      "detail": "cases_requested reads 3 while the record holds 171 rows and the plan asks for 172, so a reader cannot reconcile the plan's case count with this field.",
+      "file": "docs/evidence/fragments/names-follow-the-rules/deferred-rulings.json",
+      "line": 3,
+      "severity": "non-blocking"
+    },
+    {
+      "detail": "The delivered record states 171 deferred cases without naming the one case dropped from the plan's 172; the coordinator's reuse map excludes the pellet-injector name, yet minor_angle_of_pellet_injector appears in the record as a keep, so the exclusion is not traceable from the evidence.",
+      "file": "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s7.html",
+      "line": 1,
+      "severity": "non-blocking"
+    },
+    {
+      "detail": "Nine of the fifteen repair rulings did not settle accepted or terminal (seven refused by the catalog, two ceiling-blocked at the provider limit), against the done_when's 'each repaired name settles accepted or terminal'; the blockers are recorded with their reasons rather than hidden, and the coordinator had authorised the ceiling-blocked outcome.",
+      "file": "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s7.html",
+      "line": 130,
+      "severity": "non-blocking"
+    },
+    {
+      "detail": "One unclear case, field_aligned_surface_tilt_angle_of_langmuir_probe, shows no semantic distinction between spellings, only a scored-population note; there is no candidate spelling on record so nothing can be distinguished, but the done_when asks each unclear case to show the distinction.",
+      "file": "docs/evidence/fragments/names-follow-the-rules/deferred-rulings-digest.html",
+      "line": 1,
+      "severity": "non-blocking"
+    }
+  ],
+  "justifications": {
+    "durability": "tests/standard_names/test_name_reading.py:670-690 makes scored_reading(rules_version()) raise unless adopted-reader-score.json records the live version, so a version bump without a matching adoption record reddens the test; the digest's 79 unclear cases have no such assertion.",
+    "evidence": "logs/base-suite.log ends '9342 passed, 12 skipped, 0 failed' and logs/head-suite-rerun.log ends '9343 passed, 11 skipped, 0 failed' with EXIT=0, but the log headers carry no revision line so the arm's commit is known only from the manifest.",
+    "fit": "docs/evidence/fragments/names-follow-the-rules/deferred-rulings.json:3 reports cases_requested as 3 beside 171 rows, and iter_codex/standard_names/name_reading.py:62 raises ADOPTED_RULES_VERSION to 3.12 beside a comment that still fixes the threshold at 3.7.",
+    "goal_fidelity": "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s7.html reports 171 ruled cases against the done_when's 172, one case ruled keep despite its readers disagreeing, and 9 of 15 repairs unsettled (refused or ceiling-blocked).",
+    "reuse": "docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py:20-30 imports CANVAS, REFERENCE, SUBJECT, save_figure and use_style from iter_codex.plotting.style, and the node reuses name_reading.py's readers and benchmark.wilson_interval rather than forking either.",
+    "scope_discipline": "The diff edits docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5-rules-history.json, a cumulative record for another plan that is outside both the declared paths and this plan's evidence tree."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T063457210343-review-of-names-follow-the-rules-s7-119882831dff",
+  "reviewed_base_sha": "f200160aa8a0163eeafe70d2bf7a594bccf4f870",
+  "reviewed_head_sha": "119882831dff8fa3fc2651550f2ccff347383e60",
+  "reviewed_run_id": "r-20261205T225543864833-names-follow-the-rules-s7",
+  "rubric": "landed",
+  "scores": {
+    "durability": 17,
+    "evidence": 16,
+    "fit": 16,
+    "goal_fidelity": 15,
+    "reuse": 19,
+    "scope_discipline": 15
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T06:55:41.880702+00:00",
+  "total": 98,
+  "verdicts": {
+    "diff": "Read commit by commit from f200160 to 119882831: seven commits, the rules file raised 3.7 to 3.12 with a grammar-limit ruling and 62 open cases, ADOPTED_RULES_VERSION bumped, tests updated for the version chain and open/ruled disjointness, and the ruling record, digest, settlement, agreement, detection floor and figure landed.",
+    "done_when": "The done_when names pytest tests/standard_names base against head on a compute partition; logs/base-suite.log and logs/head-suite-rerun.log both reach pytest's summary line with 0 failed and EXIT=0, and the record's agreement, detection floor, settlements and digest substantiate the other clauses.",
+    "goal": "The node goal is to rule every deferred standard-name case and give the lead a digest of the unclear ones; the landing fragment docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s7.html records 171 of the plan's 172 cases ruled (73 keep, 79 unclear, 11 repair, 8 already landed), with the remaining case excluded by the coordinator's reuse map.",
+    "manifest": "The reviewed manifest states status complete, cites 9342/12/0 base and 9343/11/0 head after the ledger repair, names its three logs and the negative control log, and honestly records the first head run's two failures and their attribution.",
+    "write_paths": "The declared write paths are names-follow-the-rules-s7.html and its figure directory; the delivered diff carries those plus the rules file, name_reading.py, two tests and four evidence JSONs, all implied by the done_when, and one cross-plan rules-history ledger edit that the manifest flags for ratification."
+  }
+}
