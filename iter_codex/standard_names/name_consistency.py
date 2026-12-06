@@ -45,7 +45,6 @@ from __future__ import annotations
 
 import re
 from collections import Counter, defaultdict
-from dataclasses import dataclass, field
 
 # A leaf that names a coordinate, a grid axis or a placeholder. A name for one
 # of these must state the object it belongs to, so the identity keeps the path
@@ -189,16 +188,6 @@ def quantity_key(path: str, unit: str | None = None) -> tuple:
     above = parts[:-1]
     order = next((seg for seg in reversed(above) if ORDER_SEGMENT.search(seg)), "")
     return (leaf, unit, order, _species(parts))
-
-
-@dataclass
-class SpellingChoice:
-    """One quantity and the spelling its paths adopt."""
-
-    key: tuple
-    spelling: str
-    paths: list[str] = field(default_factory=list)
-    before: dict[str, str] = field(default_factory=dict)
 
 
 def group_quantities(entries: dict[str, dict]) -> dict[tuple, list[str]]:
