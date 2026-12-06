@@ -7,6 +7,7 @@ repository without the run's scratch directory.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -26,39 +27,69 @@ OUT = (
 )
 
 MISSED = "#b03a2e"
+TEXT = "#1a1a1a"
 CHAT_BAR = 0.1
 OLD_BAR = 0.17218027452442722
 FLOOR_DEFECTS = 15
 FLOOR_ALARMS = 2
+NO_SCORE_X = -0.07
+JITTER_STEP = 0.022
 
 
 def scores(record: dict) -> list[dict]:
     return record["floor_scores"]
 
 
+def spread(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Nudge coincident marks apart, so every control is visible.
+
+    Several controls share a chat score, and the conforming ones cluster against
+    the left edge. A small fixed offset keeps each mark readable without moving
+    a mark far enough to suggest a score it does not have.
+    """
+    seen: dict[tuple[float, float], int] = {}
+    out = []
+    for point in points:
+        key = (round(point[0], 3), round(point[1], 3))
+        index = seen.get(key, 0)
+        seen[key] = index + 1
+        if index == 0:
+            out.append(point)
+            continue
+        ring = (index + 1) // 2
+        angle = (index % 4) * (math.pi / 2) + (ring % 2) * (math.pi / 4)
+        out.append(
+            (
+                point[0] + ring * JITTER_STEP * math.cos(angle),
+                point[1] + ring * JITTER_STEP * math.sin(angle),
+            )
+        )
+    return out
+
+
 def panel_controls(axis, rows: list[dict]) -> None:
+    unscored = [row for row in rows if row["chat"] is None]
+    scored = [row for row in rows if row["chat"] is not None]
     detected = [
         row
-        for row in rows
-        if row["label"] == "real_defects"
-        and row["chat"] is not None
-        and row["chat"] >= CHAT_BAR
+        for row in scored
+        if row["label"] == "real_defects" and row["chat"] >= CHAT_BAR
     ]
     missed = [
         row
-        for row in rows
-        if row["label"] == "real_defects"
-        and (row["chat"] is None or row["chat"] < CHAT_BAR)
+        for row in scored
+        if row["label"] == "real_defects" and row["chat"] < CHAT_BAR
     ]
-    clean = [row for row in rows if row["label"] != "real_defects"]
+    clean = [row for row in scored if row["label"] != "real_defects"]
     for group, colour, label in (
         (clean, REFERENCE, "conforms"),
         (detected, SUBJECT, "defect, flagged"),
         (missed, MISSED, "defect, missed"),
     ):
+        points = spread([(row["chat"], row["decisions"]) for row in group])
         axis.scatter(
-            [row["chat"] for row in group],
-            [row["decisions"] for row in group],
+            [x for x, _ in points],
+            [y for _, y in points],
             s=42,
             color=colour,
             edgecolor="white",
@@ -66,10 +97,21 @@ def panel_controls(axis, rows: list[dict]) -> None:
             label=label,
             zorder=3,
         )
+    axis.scatter(
+        [NO_SCORE_X for _ in unscored],
+        [row["decisions"] for row in unscored],
+        s=42,
+        marker="D",
+        facecolor="white",
+        edgecolor=MISSED,
+        linewidth=1.0,
+        label="missed, no chat score",
+        zorder=4,
+    )
     for bar, style in ((CHAT_BAR, ":"), (OLD_BAR, "--")):
         axis.axvline(bar, color=REFERENCE, linewidth=1.2, linestyle=style, zorder=1)
     axis.axhline(OLD_BAR, color=REFERENCE, linewidth=1.2, linestyle=":", zorder=1)
-    axis.set_xlim(-0.02, 1.02)
+    axis.set_xlim(-0.16, 1.02)
     axis.set_ylim(-0.02, 1.02)
     axis.set_xticks([0, 0.25, 0.5, 0.75, 1])
     axis.set_yticks([0, 0.25, 0.5, 0.75, 1])
@@ -85,21 +127,34 @@ def panel_counts(axis, counts: list[dict], total: int) -> list:
         color=REFERENCE,
         zorder=2,
     )
+    tallest = max(row["count"] for row in counts)
+    low = next(row for row in counts if row["count"] == 1)
+    axis.text(
+        low["probability"],
+        low["count"] + tallest * 0.06,
+        "1 name",
+        ha="center",
+        va="bottom",
+        fontsize=12,
+        color=TEXT,
+        zorder=4,
+    )
     bars = [
         axis.axvline(CHAT_BAR, color=REFERENCE, linewidth=1.2, linestyle=":", zorder=1),
         axis.axvline(OLD_BAR, color=REFERENCE, linewidth=1.2, linestyle="--", zorder=1),
     ]
     axis.set_xlim(-0.02, 1.02)
-    axis.set_ylim(0, max(row["count"] for row in counts) * 1.1)
+    axis.set_ylim(0, tallest * 1.1)
     axis.set_xticks([0, 0.25, 0.5, 0.75, 1])
     axis.set_yticks([0, 50, 100, 150, 200])
     axis.set_xlabel("chat score")
     axis.set_ylabel(f"names [{total}]")
     axis.annotate(
         "the reader never scores here",
-        xy=(0.55, 0.35 * max(row["count"] for row in counts)),
+        xy=(0.58, tallest * 0.75),
         ha="center",
-        color=REFERENCE,
+        fontsize=12,
+        color=TEXT,
     )
     return bars
 

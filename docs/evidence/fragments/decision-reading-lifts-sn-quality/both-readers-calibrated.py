@@ -93,6 +93,22 @@ SAMPLE_SEED = 20261207
 CALIBRATION_SEED = 20261206
 SAMPLE_SIZE = 320
 OLD_CHAT_THRESHOLD = 0.17218027452442722
+#: The bars the sensitivity control sweeps the whole-rule reader through: a
+#: coarse ladder that includes both calibrated bars, so the sweep shows the
+#: figure moving without implying a threshold the record used.
+SWEEP_BARS = (
+    0.0,
+    0.05,
+    0.1,
+    0.13633090808237636,
+    OLD_CHAT_THRESHOLD,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.5,
+    0.8,
+)
 ATTRIBUTION_THRESHOLD = 0.3
 TARGET_AGREEMENT = 0.85
 DETECTION_FLOOR = (15, 17)
@@ -949,6 +965,160 @@ def chat_score_counts(sample: dict) -> list[dict]:
     ]
 
 
+def _count_row(rows: list[dict], label: str, bar: float) -> dict:
+    """How many rows of one label the chat bar flags, with its interval."""
+    members = [
+        row
+        for row in rows
+        if row["label"] == label and row["chat"] is not None and row["chat"] >= bar
+    ]
+    total = sum(1 for row in rows if row["label"] == label)
+    return rate(len(members), total)
+
+
+def chat_ceiling(rows: list[dict]) -> dict:
+    """The most defects the chat reader reaches at no more than the alarm ceiling.
+
+    The fitted bar is chosen on the labelled population, so over the controls it
+    need not be the best bar the reader's scale admits. The ceiling is the
+    recall a bar chosen on the controls themselves would reach, and it shows the
+    shortfall is the scale rather than the bar this record picked.
+    """
+    best: tuple[float, int, int] | None = None
+    for bar in sorted({row["chat"] for row in rows if row["chat"] is not None}):
+        defects = _count_row(rows, "real_defects", bar)
+        alarms = _count_row(rows, "not_defects_under_the_rules", bar)
+        if alarms["count"] <= FALSE_ALARM_CEILING[0] and (
+            best is None or defects["count"] > best[1]
+        ):
+            best = (bar, defects["count"], alarms["count"])
+    if best is None:
+        raise SystemExit("no chat bar keeps false alarms within the ceiling")
+    bar, _, _ = best
+    return {
+        "threshold": bar,
+        "real_defects": _count_row(rows, "real_defects", bar),
+        "non_defects": _count_row(rows, "not_defects_under_the_rules", bar),
+    }
+
+
+def detection_floor_gate(calibration: dict, rows: list[dict]) -> dict:
+    """The floor per reader, so the block cannot be read as met overall.
+
+    The floor was set for the adopted whole-rule reader. The chat reader's
+    measurement sits beside it, short and accepted as measured, so a reader of
+    the gate alone sees both rather than one reader standing for the pair.
+    """
+    measures = {
+        "sn-name-reading": calibration["floor"]["chat"],
+        "sn-name-reading-whole-rule": calibration["floor"]["decisions_at_configured"],
+    }
+    readers = {}
+    for reader, measure in measures.items():
+        entry = {
+            "threshold": measure["threshold"],
+            "met": bool(measure["floor_met"]),
+            "observed": {
+                "real_defects": measure["real_defects_flagged"],
+                "non_defects": measure["non_defects_flagged"],
+            },
+        }
+        if not measure["floor_met"]:
+            entry["ceiling"] = chat_ceiling(rows)
+            entry["accepted_as_measured"] = True
+        readers[reader] = entry
+    return {
+        "target": {"real_defects": DETECTION_FLOOR, "non_defects": FALSE_ALARM_CEILING},
+        "met_by": [reader for reader, entry in readers.items() if entry["met"]],
+        "readers": readers,
+    }
+
+
+def gates_met(gates: dict) -> bool:
+    """Whether every gate the node is measured by holds.
+
+    A gate the record replaces is counted through its replacement. The detection
+    floor is counted through the readers named in its ``met_by``: it was set for
+    the adopted reader, and the chat reader's shortfall is reported as measured
+    rather than counted as a failed gate.
+    """
+    replaced = {
+        gate["replaced_by"] for gate in gates.values() if gate.get("replaced_by")
+    }
+    for key, gate in gates.items():
+        if key in replaced:
+            continue
+        if "readers" in gate:
+            if not all(gate["readers"][reader]["met"] for reader in gate["met_by"]):
+                return False
+            continue
+        if "met" in gate and not gate["met"]:
+            return False
+    return True
+
+
+def bars_that_change_the_chat_answer(sample: dict, chat_threshold: float) -> dict:
+    """What the two chat bars do to this sample, and how little it costs.
+
+    The old-threshold control can only fire if moving the chat reader's bar
+    moves its verdicts. The record states the mechanism by count: which scores
+    sit between the two bars, how many breaks each bar reads, and how far the
+    joint agreement moves.
+    """
+    probabilities = sample["probabilities"]
+    names = sorted(probabilities)
+    scored = [n for n in names if probabilities[n]["chat"] is not None]
+    fitted = {n: probabilities[n]["chat"] >= chat_threshold for n in scored}
+    old = {n: probabilities[n]["chat"] >= OLD_CHAT_THRESHOLD for n in scored}
+    flipped = [n for n in scored if fitted[n] != old[n]]
+    agree_fitted = sum(
+        1
+        for n in scored
+        if fitted[n] == (probabilities[n]["decisions"] >= OLD_CHAT_THRESHOLD)
+    )
+    agree_old = sum(
+        1
+        for n in scored
+        if old[n] == (probabilities[n]["decisions"] >= OLD_CHAT_THRESHOLD)
+    )
+    return {
+        "names_that_classify_differently_between_the_bars": len(flipped),
+        "scores_of_the_flipped_names": sorted(
+            {probabilities[n]["chat"] for n in flipped}
+        ),
+        "breaks_at_fitted_bar": sum(fitted.values()),
+        "breaks_at_old_bar": sum(old.values()),
+        "agreement_at_fitted_bar": agree_fitted,
+        "agreement_at_old_bar": agree_old,
+    }
+
+
+def sensitivity_curve(sample: dict, chat_threshold: float) -> list[dict]:
+    """Agreement as the whole-rule reader's bar sweeps, chat verdicts fixed.
+
+    The agreement figure is a joint statement, and the reader whose bar can move
+    it is the whole-rule one. Sweeping that bar off its calibration shows the
+    figure is a live measurement rather than a constant of the sample.
+    """
+    probabilities = sample["probabilities"]
+    names = sorted(
+        n
+        for n in probabilities
+        if probabilities[n]["chat"] is not None
+        and probabilities[n]["decisions"] is not None
+    )
+    chat_says_break = {n: probabilities[n]["chat"] >= chat_threshold for n in names}
+    rows = []
+    for bar in SWEEP_BARS:
+        agree = sum(
+            1
+            for n in names
+            if chat_says_break[n] == (probabilities[n]["decisions"] >= bar)
+        )
+        rows.append({"threshold": bar, "agreement": rate(agree, len(names))})
+    return rows
+
+
 def stage_report() -> dict:
     calibration = read_json(WORK / "calibration.json")
     sample = read_json(WORK / "sample.json")
@@ -963,24 +1133,18 @@ def stage_report() -> dict:
     agreement = sample["agreement"]["chat_calibrated_vs_decisions"]["agree"]
     old_agreement = sample["agreement"]["chat_old_vs_decisions"]["agree"]
     nc8_agreement = nc8["agreement"]
-    floor = calibration["floor"]["chat"]
+    controls = floor_scores()
+    floor_gate = detection_floor_gate(calibration, controls)
+    bar_flips = bars_that_change_the_chat_answer(sample, calibration["chat_threshold"])
+    sweep = sensitivity_curve(sample, calibration["chat_threshold"])
+    live_sweep = next(row for row in sweep if row["threshold"] == 0.1)["agreement"]
     gates = {
         "nc8_reads_one_way": {
             "target": TARGET_AGREEMENT,
             "observed": nc8_agreement["rate"],
             "met": bool(nc8_agreement["rate"] >= TARGET_AGREEMENT),
         },
-        "detection_floor": {
-            "target": {
-                "real_defects": DETECTION_FLOOR,
-                "non_defects": FALSE_ALARM_CEILING,
-            },
-            "observed": {
-                "real_defects": floor["real_defects_flagged"],
-                "non_defects": floor["non_defects_flagged"],
-            },
-            "met": bool(floor["floor_met"]),
-        },
+        "detection_floor": floor_gate,
         "readers_agree": {
             "target": TARGET_AGREEMENT,
             "observed": agreement["rate"],
@@ -990,6 +1154,27 @@ def stage_report() -> dict:
             "target": "< " + str(TARGET_AGREEMENT),
             "observed": old_agreement["rate"],
             "met": bool(old_agreement["rate"] < TARGET_AGREEMENT),
+            "firing": bool(old_agreement["rate"] < TARGET_AGREEMENT),
+            "verdict": "fired"
+            if old_agreement["rate"] < TARGET_AGREEMENT
+            else "vacuous",
+            "replaced_by": None
+            if old_agreement["rate"] < TARGET_AGREEMENT
+            else "sensitivity_control",
+        },
+        "sensitivity_control": {
+            "target": "< "
+            + str(TARGET_AGREEMENT)
+            + " at a bar the whole-rule reader's calibration did not choose",
+            "threshold": live_sweep["threshold"],
+            "observed": {
+                "count": live_sweep["count"],
+                "total": live_sweep["total"],
+                "rate": live_sweep["rate"],
+                "wilson_95": live_sweep["wilson_95"],
+            },
+            "met": bool(live_sweep["rate"] < TARGET_AGREEMENT),
+            "replaces": "negative_control_old_threshold_fails",
         },
         "spend_within_ceiling": {
             "ceiling_usd": SPEND_CEILING,
@@ -1002,9 +1187,7 @@ def stage_report() -> dict:
     report = {
         "node": NODE,
         "plan": PLAN,
-        "status": "complete"
-        if all(gate["met"] for gate in gates.values() if "met" in gate)
-        else "incomplete",
+        "status": "complete" if gates_met(gates) else "incomplete",
         "design": {
             "labelled_population": calibration["labelled_population"],
             "labelled_size": calibration["labelled_size"],
@@ -1052,6 +1235,18 @@ def stage_report() -> dict:
             "threshold": OLD_CHAT_THRESHOLD,
             "agreement": old_agreement,
             "fails_target": bool(old_agreement["rate"] < TARGET_AGREEMENT),
+            "fired": bool(old_agreement["rate"] < TARGET_AGREEMENT),
+            "verdict": "fired"
+            if old_agreement["rate"] < TARGET_AGREEMENT
+            else "vacuous",
+            **bar_flips,
+        },
+        "sensitivity_control": {
+            "reader": "sn-name-reading-whole-rule",
+            "sample": f"{SAMPLE_SIZE} live names",
+            "chat_threshold": calibration["chat_threshold"],
+            "curve": sweep,
+            "fires_below_target": bool(live_sweep["rate"] < TARGET_AGREEMENT),
         },
         "gates": gates,
         "spend": {

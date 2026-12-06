@@ -59,25 +59,28 @@ gate any reading.</p>
 
 <p id="decision-reading-lifts-sn-quality-s26-floor">The floor is the one the
 catalog reading set for this check: at least 15 of the 17 controls that are
-real defects, and at most 2 of the 13 that conform. The reader the floor was
+real defects, and at most 2 of the 13 that conform. The record reports it for
+both readers, under <code>gates.detection_floor.readers</code>, so the gate
+alone cannot be read as the floor being met overall: its
+<code>met_by</code> names one reader and its
+<code>readers["sn-name-reading"].met</code> is false. The reader the floor was
 written for is the adopted whole-rule reader
 (<code>sn-name-reading-whole-rule</code>), and it meets the floor at its
 configured bar: <strong>16 of 17</strong> defects and <strong>0 of 13</strong>
-conforming controls. That computation is the gate the record itself carries
-(<code>gates.detection_floor</code>), evaluated on the adopted reader; the chat
-reader's figure is recorded beside it as <code>detection_floor_chat</code> and
-does not gate the node.</p>
+conforming controls. That reading is the gate the node is measured against.</p>
 
 <p id="decision-reading-lifts-sn-quality-s26-floor-short">The chat reader
-(<code>sn-name-reading</code>) is recorded short of the same floor. At its
-fitted bar it flags <strong>11 of 17</strong> defects (41.3% to 82.7%) and
-<strong>0 of 13</strong> conforming controls. This is not a threshold that could
-have been set differently: over the controls its score takes only the values 0,
-0.05, 0.15, 0.85 and 1.0, three of the defects sit at 0.0 alongside every
-conforming control (a fourth control returned no score), and no bar that keeps
-false alarms within the ceiling reaches 15. The curve rises to 13 of 17 defects
-at no alarm, and its next step is to 16 of 17 at 13 alarms: it never lands on
-15. The cause is the reader's probability scale, which resolves the controls to
+(<code>sn-name-reading</code>) is recorded short of the same floor, under
+<code>readers["sn-name-reading"]</code>. At its fitted bar it flags
+<strong>11 of 17</strong> defects (41.3% to 82.7%) and <strong>0 of 13</strong>
+conforming controls. This is not a threshold that could have been set
+differently: over the controls its score takes only the values 0, 0.05, 0.15,
+0.85 and 1.0, three of the defects sit at 0.0 alongside every conforming
+control (a fourth control returned no score), and no bar that keeps false alarms
+within the ceiling reaches 15. The record carries the ceiling as its own block,
+<code>readers["sn-name-reading"].ceiling</code>: 13 of 17 defects at 0.05 with
+no false alarm, and the curve's next step is to 16 of 17 at 13 alarms, so it
+never lands on 15. The cause is the reader's probability scale, which resolves the controls to
 five values and the 320 sampled names to nine, so the fitted-threshold
 procedure has almost nothing to choose between. The shortfall is accepted as
 measured and reported with its interval rather than repaired by moving the bar;
@@ -85,12 +88,15 @@ a reader model with a usable probability scale would be a seat change, which the
 lead decides separately and is not made here.</p>
 
 <figure id="decision-reading-lifts-sn-quality-s26-figure">
-<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg" alt="Left: each of the 30 labelled controls plotted by the chat score against the whole-rule score, with defects the chat reader misses in red. Middle: the chat score over the 320 sampled live names, in nine bars with nothing between 0.35 and 0.80. Right: the chat reader's detection curve over the controls, flat at 13 of 17 defects across every false-alarm count below 13, against the 15-defect requirement.">
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg" alt="Left: each of the 30 labelled controls plotted by the chat score against the whole-rule score, with defects the chat reader misses in red and the one control that returned no chat score drawn as a hollow diamond at the left edge. Middle: the chat score over the 320 sampled live names, in nine bars, with the single name at 0.35 labelled and nothing between 0.35 and 0.80. Right: the chat reader's detection curve over the controls, flat at 13 of 17 defects across every false-alarm count below 13, against the 15-defect requirement.">
 <figcaption>Each control by both readers, the chat score's resolution over 320
-live names, and the chat reader's detection curve over the controls. The curve
-lies flat at 13 of 17 defects for every bar that keeps false alarms at or below
-the ceiling, so the 15-defect requirement is out of reach; the dotted lines mark
-the fitted bar (0.10), the old bar (0.172) and the floor.</figcaption>
+live names, and the chat reader's detection curve over the controls. Controls
+that share a score are nudged apart by a few thousandths so every mark is
+visible; the one control that returned no chat score sits at the left edge as a
+hollow diamond, and the single sampled name at 0.35 is labelled. The curve lies
+flat at 13 of 17 defects for every bar that keeps false alarms at or below the
+ceiling, so the 15-defect requirement is out of reach; the dotted lines mark the
+fitted bar (0.10), the old bar (0.172) and the floor.</figcaption>
 </figure>
 
 <h2 id="decision-reading-lifts-sn-quality-s26-agreement-title">The two readers agree on 87% of 320 freshly drawn live names</h2>
@@ -131,12 +137,19 @@ reply and one connection error, and neither is counted as an attribution.</p>
 control asks the chat reader, at the bar it carried before calibration (0.172),
 to fail the 85% agreement on the same sample. It does not fire, and for this
 reader it cannot: it agrees on <strong>281 of 320</strong> (87.8%), slightly
-better than the calibrated bar. Over 320 live names the chat reader emits nine
-distinct scores, 220 of them exactly 0.0 and none between 0.35 and 0.80, so
-0.10 and 0.172 fall in the same empty gap and classify almost the same names.
-The record states that outcome rather than implying the control passed: its
-<code>negative_control</code> block carries <code>fired: false</code> and
-<code>verdict: vacuous</code>, and the gate it feeds stays unmet.</p>
+better than the calibrated bar. Over the 320 names the chat reader emits nine
+distinct scores — 0, 0.05, 0.1, 0.15, 0.2, 0.35, 0.8, 0.85 and 1.0 — and 0.172
+falls in the 0.15–0.20 gap, not in the gap the fitted bar 0.10 sits in. Six
+names score at a step between the two bars, three at exactly 0.10 and three at
+0.15, so each counts as a break at the fitted bar and not at the old one: the
+bars read 43 and 37 breaks. The two readers still agree on two of those six, so
+the old bar agrees on 281 where the fitted bar agrees on 279, and the old
+reading sits 2.8 points above the 85% target rather than below it. The gap is
+real and the record counts it; it is too small to move the answer, which is why
+this control cannot fire for this reader. The record states that outcome rather
+than implying the control passed: its <code>negative_control</code> block
+carries <code>fired: false</code>, <code>verdict: vacuous</code>, the six-name
+breakdown and the two agree counts, and the gate it feeds stays unmet.</p>
 
 <p id="decision-reading-lifts-sn-quality-s26-sensitivity">The record
 therefore carries a second control, one that can fire on the same 320 names.
@@ -156,9 +169,9 @@ already holds.</p>
 <table id="decision-reading-lifts-sn-quality-s26-gates"><caption>What this node set out to show</caption><thead><tr><th>Gate</th><th>Target</th><th>Observed</th><th>Met</th></tr></thead><tbody>
 <tr><td>NC-8 reads one way at 3.8</td><td>≥ 85% agreement on 24 cases</td><td>24 of 24 (100%)</td><td>yes</td></tr>
 <tr><td>Readers agree on fresh names</td><td>≥ 85% of 320</td><td>279 of 320 (87.2%)</td><td>yes</td></tr>
-<tr><td>Adopted reader meets the detection floor</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>16 of 17, 0 of 13</td><td>yes</td></tr>
-<tr><td>Chat reader meets the detection floor</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>11 of 17, 0 of 13; ceiling 13 of 17</td><td>no</td></tr>
-<tr><td>Old-threshold negative control fails</td><td>&lt; 85%</td><td>281 of 320 (87.8%) — vacuous, the chat scale cannot move the answer</td><td>no</td></tr>
+<tr><td>Adopted reader meets the detection floor (<code>gates.detection_floor.readers["sn-name-reading-whole-rule"]</code>)</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>16 of 17, 0 of 13</td><td>yes</td></tr>
+<tr><td>Chat reader meets the detection floor (<code>…readers["sn-name-reading"]</code>)</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>11 of 17, 0 of 13; ceiling 13 of 17 at 0.05</td><td>no, accepted as measured</td></tr>
+<tr><td>Old-threshold negative control fails</td><td>&lt; 85%</td><td>281 of 320 (87.8%) — vacuous; six names sit between the two bars, two of them changing the agreement</td><td>no</td></tr>
 <tr><td>Sensitivity control fires (whole-rule bar moved off its calibration)</td><td>&lt; 85%</td><td>251 of 320 (78.4%, 73.6%–82.6%)</td><td>yes</td></tr>
 <tr><td>Suite adds no failure against base</td><td>none added</td><td>9,385 passed at head, 9,384 at base, 0 failures either arm</td><td>yes</td></tr>
 <tr><td>Spend within ceiling</td><td>≤ USD 15</td><td>USD 0.084</td><td>yes</td></tr>
