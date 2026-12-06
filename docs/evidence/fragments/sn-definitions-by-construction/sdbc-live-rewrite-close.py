@@ -19,6 +19,7 @@ import argparse
 import collections
 import importlib.util
 import json
+import os
 import re
 import sys
 import traceback
@@ -28,7 +29,14 @@ from typing import Any
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 OUT = HERE / "sdbc-live-rewrite-close.json"
-SEAT_PARTIAL = HERE / "sdbc-live-rewrite-close-seat-verdicts.jsonl"
+#: The seat's per-name verdicts, appended as each batch lands so a cut run
+#: keeps what it paid for. The record is above the size a repository file may
+#: carry, so it is written outside the tree; point the variable at it to replay
+#: the verdicts instead of paying for the run again.
+SEAT_PARTIAL = Path(
+    os.environ.get("SDBC_SEAT_VERDICTS")
+    or (HERE / ".sdbc-live-rewrite-close-seat.jsonl")
+)
 FIGURE = (
     REPO
     / "docs"
