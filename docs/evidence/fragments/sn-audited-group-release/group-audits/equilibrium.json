@@ -1,6 +1,6 @@
 {
  "group": "equilibrium",
- "read_at": "2026-12-06T03:23:41.264910+00:00",
+ "read_at": "2026-12-06T06:16:40.563118+00:00",
  "members": [
   {
    "name": "alpha_angle_of_plasma_filament",
@@ -226,12 +226,10 @@
   },
   {
    "name": "flux_surface_averaged_toroidal_current_density",
-   "text_sha256": "35574dc84c751a62349d0e0b0a42039525354b5ebfe0c7d768c6f46c492f4efd",
-   "verdict": "defective",
-   "defects": [
-    "definition_contradicts_source"
-   ],
-   "reason": "Source defines average(j_phi/R)/average(1/R); the stored defining relation still writes a plain flux-surface average, despite the description now naming the weighting."
+   "text_sha256": "d48e582c257ef415385c0a6e9ee54b033c5cfe8556c55cfcb39336fd304f12a0",
+   "verdict": "sound",
+   "defects": [],
+   "reason": "Stored documentation now states the defining relation average(j_phi/R)/average(1/R) in full and names the reciprocal-major-radius weighting explicitly; this matches all four DD sources, which define the quantity as average(J_phi/R)/average(1/R)."
   },
   {
    "name": "flux_surface_averaged_toroidal_flux_coordinate_gradient_magnitude",
@@ -249,8 +247,7 @@
    "name": "gap_at_closest_wall_point",
    "text_sha256": "42459b0f83eb63ad5b1d768e3f2e3f1bc5f2aa747412909a1fef8df561623730",
    "verdict": "sound",
-   "defects": [],
-   "reason": "The stored documentation now defines the minimum clearance over boundary and wall and states it is distinct from the direction-constrained gap at the plasma boundary; it no longer claims to duplicate it and the definition matches both DD sources."
+   "defects": []
   },
   {
    "name": "gap_at_outboard_midplane",
@@ -262,8 +259,7 @@
    "name": "gap_at_plasma_boundary",
    "text_sha256": "a33ceb249e619099cce482200c1cbfa8508c58a13a44b932afbb6cc0e93fa084",
    "verdict": "sound",
-   "defects": [],
-   "reason": "The stored definition now places the gap at a stated reference point along a stated direction to the boundary, matching the source; it no longer states the minimum clearance."
+   "defects": []
   },
   {
    "name": "height_of_plasma_filament",
@@ -416,14 +412,6 @@
    "defects": []
   },
   {
-   "name": "mhd_energy",
-   "text_sha256": "77f07a52acedcef5f58f56c076ad8b8660a7863ef0080064474eec298149a9f9",
-   "verdict": "defective",
-   "defects": [
-    "duplicate_of_live_name"
-   ]
-  },
-  {
    "name": "minimum_over_flux_surface_magnetic_field_magnitude",
    "text_sha256": "ca9c011f925a191795d7290a5e40dd92190e53d0fa1d2f4ded2c71f3b237e75a",
    "verdict": "sound",
@@ -557,11 +545,12 @@
   },
   {
    "name": "poloidal_angle_of_flux_surface",
-   "text_sha256": "351e51437d1dfffdfb1a31d5001a096ed4be8b58d8fa5a3db6dcfb92718331b9",
+   "text_sha256": "81628ef03f694b0a0ddacfe64de5acfb1c6cfe4d2db59430b7d66b8945b4964e",
    "verdict": "defective",
    "defects": [
     "definition_contradicts_source"
-   ]
+   ],
+   "reason": "The documentation now states both conventions correctly, but the stored definition still says the angle is measured about the magnetic axis for every locus. Two of the six bound sources (gyrokinetics_local linear and non-linear angle_pol) define it with respect to (Rmax-Rmin)/2, (Zmax-Zmin)/2, the geometric centre of the cross-section, which is not the magnetic axis for a non-circular surface. A hint edit cannot rewrite the definition of an accepted name, so the slot is unchanged."
   },
   {
    "name": "poloidal_angle_of_gyrokinetic_eigenmode",
@@ -571,12 +560,10 @@
   },
   {
    "name": "poloidal_angle_of_plasma_boundary_gap",
-   "text_sha256": "3ba89f4a39f9e57358349a6160b3d08f256cadfcf92ee8479b2b02c511f9a2d9",
-   "verdict": "defective",
-   "defects": [
-    "definition_contradicts_source"
-   ],
-   "reason": "The stated formula computes atan2 from magnetic-axis coordinates that the surrounding text does not define, while the source defines the gap vector from its tail to its head; the defining relation still contradicts the source."
+   "text_sha256": "9dc7b8df4ba0f64b5c25612fbd156ae44881d1cb4976ace280f7f31690a0f4d6",
+   "verdict": "sound",
+   "defects": [],
+   "reason": "Stored definition and documentation now describe the clockwise orientation of the directed gap vector from the outward major-radius direction toward decreasing vertical height, matching both DD sources; the earlier magnetic-axis coordinates are gone."
   },
   {
    "name": "poloidal_beta",
@@ -917,10 +904,9 @@
   {
    "name": "safety_factor_at_pedestal_top",
    "text_sha256": "60d7763533834d10f01a2683fc29e4325df4adea2b682d37a540be8a08eed2b5",
-   "verdict": "defective",
-   "defects": [
-    "duplicate_of_live_name"
-   ]
+   "verdict": "sound",
+   "defects": [],
+   "reason": "Re-read because the duplicate relation changed, not the text: safety_factor_at_pedestal is now superseded into this name, so no live duplicate remains. The stored definition matches its one source, summary/local/pedestal/q/value."
   },
   {
    "name": "safety_factor_at_plasma_boundary",
@@ -995,12 +981,13 @@
   },
   {
    "name": "toroidal_angle",
-   "text_sha256": "31d83ac6ec6c55756a35930aad948748f71a458efae80f74962359a78bec6003",
+   "text_sha256": "7ee54de905b4be446a0dc91573a16613e33540cb04119eeaab764d76c1acfbd1",
    "verdict": "defective",
    "defects": [
     "definition_contradicts_source",
     "name_definition_disagree"
-   ]
+   ],
+   "reason": "The documentation is now the generic azimuthal coordinate, but the stored definition still restricts the quantity to a position along the pellet path. Three of the four bound sources are other loci (3D field-map grid point, gas-injection pipe point, NBI beamlet position), so the definition contradicts them and the generic name disagrees with its pellet-specific definition. A hint edit cannot rewrite the definition of an accepted name."
   },
   {
    "name": "toroidal_angle_of_control_surface",
@@ -1289,8 +1276,10 @@
    "text_sha256": "262dd13393b9a0b91f537fef5342666afd2fbad9cb84b39e8b16b299741302ca",
    "verdict": "defective",
    "defects": [
-    "name_omits_source"
-   ]
+    "name_omits_source",
+    "wrong_physics_domain"
+   ],
+   "reason": "No producing source is bound, and the stored definition names no owner or locus. Its own HAS_PHYSICS_DOMAIN edges are structural_components and magnetic_field_systems and do not include equilibrium, while the scalar physics_domain that places it in this group does. The member is therefore also in the wrong group; moving it is a catalog-structure decision the run does not make unruled."
   },
   {
    "name": "vertical_outline_of_plasma_boundary",
@@ -1334,17 +1323,18 @@
    "members": [
     "vertical_outline"
    ],
-   "mapping": "name_omits_source",
-   "why": "The release gate's fixed class list does not include the ruled locus class; the member is counted defective under name_omits_source so the defect is not dropped from the rate."
-  },
-  "source": "equilibrium-read-before-repair.json"
+   "mapping": "name_omits_source, wrong_physics_domain",
+   "why": "The release gate's fixed class list does not include the ruled locus class; the member is counted defective under name_omits_source so the defect is not dropped from the rate. Its own domain edges also exclude equilibrium, so wrong_physics_domain is recorded beside it.",
+   "source": "equilibrium-read-before-repair.json"
+  }
  },
- "carried_from_prior_read": 213,
+ "carried_from_prior_read": 211,
  "reread_inline_after_change": [
   "flux_surface_averaged_toroidal_current_density",
-  "gap_at_closest_wall_point",
-  "gap_at_plasma_boundary",
-  "poloidal_angle_of_plasma_boundary_gap"
+  "poloidal_angle_of_flux_surface",
+  "poloidal_angle_of_plasma_boundary_gap",
+  "safety_factor_at_pedestal_top",
+  "toroidal_angle"
  ],
- "blindness": "Changed members were re-read from packets that carry only current stored text and source text. The re-read was performed inline in the run that made the repairs, so it is not blind to the repair history; it is blind only in the sense that no prior verdict was consulted for the four changed members."
+ "blindness": "The four members whose stored text changed in the repair round, and one member whose duplicate relation changed while its text did not, were re-read against packets built from current stored text and the bound DD source text. The read was performed inline in the run that made the repairs, so it is not blind to the repair history; it is blind only in that no prior verdict was consulted for the re-read members."
 }
