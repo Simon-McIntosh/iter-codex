@@ -21,6 +21,9 @@ from iter_codex.standard_names.docs_gates import (
     SPECIES_POPULATION_SENTENCE,
     HouseStyleFindingClass,
     SharedPartAltered,
+    _collapsed,
+    _family_sentence_placed,
+    _template_openings_exist,
     conformance_findings,
     description_with_population,
     house_style_findings,
@@ -81,26 +84,29 @@ def _render(name: str) -> str:
     )
 
 
-def _assert_family_follows_opening(rendered: str, sentence: str) -> None:
-    """The family sentence comes before anything the name states for itself.
+def _assert_family_follows_opening(rendered: str, sentence: str, name: str) -> None:
+    """The family sentence follows the opening and precedes the name's physics.
 
     A template opening that is a bare noun phrase is completed by joining it to
     the sentence after it, so the stored wording heads the opening paragraph.
     Every other template gives the family sentence its own paragraph directly
-    after the opening. In both shapes nothing of the name's own precedes it.
+    after the opening. Where the name's grammar renders no opening, the model's
+    own opening paragraph is the only text that may precede the sentence, and
+    the writer places it directly after that paragraph.
     """
 
-    paragraphs = rendered.split("\n\n")
     own_text = "A note specific to this name alone."
+    opening_expected = _template_openings_exist(
+        name, AppliedConventions.model_validate(conventions_context_for(name))
+    )
     assert rendered.count(sentence) == 1, rendered
-    if paragraphs[0].startswith(own_text):
-        # No template offers an opening for this family, so there is no
-        # template sentence for the family wording to follow; it takes the
-        # paragraph after the opening one.
-        assert paragraphs[1].startswith(sentence), rendered
-        return
-    assert sentence in paragraphs[0] or paragraphs[1].startswith(sentence), rendered
-    assert rendered.index(sentence) < rendered.index(own_text), rendered
+    assert _family_sentence_placed(
+        rendered.splitlines(), _collapsed(sentence), opening_expected=opening_expected
+    ), rendered
+    paragraphs = [p for p in rendered.split("\n\n") if p.strip()]
+    assert any(sentence in paragraph for paragraph in paragraphs[:2]), rendered
+    if opening_expected:
+        assert rendered.index(sentence) < rendered.index(own_text), rendered
 
 
 def test_every_stored_family_sentence_varies_only_in_the_species() -> None:
@@ -230,7 +236,7 @@ def test_a_family_sentence_is_the_paragraph_after_the_opening() -> None:
     sentence = species_family_sentence(name)
     assert sentence is not None
     rendered = _render(name)
-    _assert_family_follows_opening(rendered, sentence)
+    _assert_family_follows_opening(rendered, sentence, name)
 
 
 @pytest.mark.timeout(300)
@@ -256,7 +262,7 @@ def test_every_family_member_renders_without_a_registry_finding() -> None:
         sentence = species_family_sentence(name)
         assert sentence is not None, key
         rendered = _render(name)
-        _assert_family_follows_opening(rendered, sentence)
+        _assert_family_follows_opening(rendered, sentence, name)
         conventions = AppliedConventions.model_validate(conventions_context_for(name))
         findings = [
             finding
@@ -264,6 +270,18 @@ def test_every_family_member_renders_without_a_registry_finding() -> None:
             if finding.finding_class in barring
         ]
         assert findings == [], (key, [f.detail for f in findings])
+        # The review seat bars on conformance_findings, which adds the
+        # name-aware opening refusal that house_style_findings does not run.
+        # Only the family entry is read here: where no template opening
+        # renders for this name, the fixture's own note stands in for the
+        # opening paragraph and the template pattern reports that note.
+        barred = [
+            finding
+            for finding in conformance_findings(name, documentation=rendered)
+            if finding.finding_class in barring
+            and finding.registry_entry.startswith("family:")
+        ]
+        assert barred == [], (key, [f.detail for f in barred])
 
 
 def test_a_family_sentence_written_elsewhere_is_placed_after_the_opening() -> None:
@@ -297,7 +315,7 @@ def test_the_template_gate_refuses_a_family_sentence_as_the_opening() -> None:
     template pattern and only the name-aware check refuses it.
     """
 
-    refused = []
+    refused, accepted = [], []
     for key in SPECIES_FAMILY_SENTENCES:
         name = key.replace("<X>", "argon")
         sentence = species_family_sentence(name)
@@ -306,12 +324,96 @@ def test_the_template_gate_refuses_a_family_sentence_as_the_opening() -> None:
         classes = {
             finding.finding_class
             for finding in conformance_findings(name, documentation=documentation)
+            if finding.registry_entry.startswith("family:")
         }
         if HouseStyleFindingClass.TEMPLATE_OPENING in classes:
             refused.append(key)
-    assert refused == list(SPECIES_FAMILY_SENTENCES), [
-        key for key in SPECIES_FAMILY_SENTENCES if key not in refused
-    ]
+        else:
+            accepted.append(key)
+        conventions = AppliedConventions.model_validate(conventions_context_for(name))
+        # Opening the definition is the sentence's place exactly where nothing
+        # precedes it, so the refusal follows whether an opening renders.
+        assert (key in refused) == _template_openings_exist(name, conventions), key
+    assert refused, "no family is refused, so the gate proves nothing"
+    assert accepted, "every family is refused, so the narrowing is not exercised"
+
+
+@pytest.mark.timeout(300)
+def test_placement_and_refusal_agree_on_every_family() -> None:
+    """The writer's placement predicate and the gate read the order the same way.
+
+    A definition the writer is told to leave untouched must not be one the
+    review seat refuses, and a definition the gate refuses must be one the
+    writer moves. Both are checked on the two shapes that matter: the family
+    sentence taking the opening paragraph, and the writer's ruled rendering.
+    """
+
+    note = "A note specific to this name alone."
+    for key in SPECIES_FAMILY_SENTENCES:
+        name = key.replace("<X>", "argon")
+        sentence = species_family_sentence(name)
+        assert sentence is not None, key
+        conventions = AppliedConventions.model_validate(conventions_context_for(name))
+        opening_expected = _template_openings_exist(name, conventions)
+        shapes = {
+            "family-first": f"{sentence}\n\n{note}",
+            "ruled": _render(name),
+        }
+        for shape, text in shapes.items():
+            stored = _collapsed(sentence)
+            placed = _family_sentence_placed(
+                text.splitlines(), stored, opening_expected=opening_expected
+            )
+            refused = any(
+                finding.finding_class is HouseStyleFindingClass.TEMPLATE_OPENING
+                and finding.registry_entry.startswith("family:")
+                for finding in conformance_findings(name, documentation=text)
+            )
+            assert placed != refused, (key, shape, placed, refused, text[:160])
+
+
+@pytest.mark.timeout(300)
+def test_a_family_sentence_taking_a_template_opening_is_moved_after_it() -> None:
+    """The shape the reservation refuses is the shape the repair path moves."""
+
+    from iter_codex.standard_names.docs_gates import (
+        replace_altered_shared_parts,
+        shared_part_sentences,
+    )
+
+    key = next(
+        key
+        for key in SPECIES_FAMILY_SENTENCES
+        if _template_openings_exist(
+            key.replace("<X>", "argon"),
+            AppliedConventions.model_validate(
+                conventions_context_for(key.replace("<X>", "argon"))
+            ),
+        )
+    )
+    name = key.replace("<X>", "argon")
+    sentence = species_family_sentence(name)
+    assert sentence is not None
+    conventions = AppliedConventions.model_validate(conventions_context_for(name))
+    note = "A note specific to this name alone."
+    family_first = f"{sentence}\n\n{note}"
+
+    assert not _family_sentence_placed(
+        family_first.splitlines(), _collapsed(sentence), opening_expected=True
+    )
+    rendered = replace_altered_shared_parts(
+        family_first,
+        shared_part_sentences(name, conventions),
+        opening_expected=True,
+    )
+    assert _family_sentence_placed(
+        rendered.splitlines(), _collapsed(sentence), opening_expected=True
+    ), rendered
+    assert not any(
+        finding.finding_class is HouseStyleFindingClass.TEMPLATE_OPENING
+        and finding.registry_entry.startswith("family:")
+        for finding in conformance_findings(name, documentation=rendered)
+    ), rendered
 
 
 @pytest.mark.timeout(300)
