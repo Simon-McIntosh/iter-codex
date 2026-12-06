@@ -55,21 +55,31 @@ gate any reading.</p>
 <tr><td>whole-rule (<code>sn-name-reading-whole-rule</code>)</td><td>0.136 fitted, 0.172 configured</td><td>75 of 87 (86.2%)</td><td>21 of 212 (9.9%)</td><td>0.944</td></tr>
 </tbody></table>
 
-<h2 id="decision-reading-lifts-sn-quality-s26-floor-title">The chat reader does not meet the name-reader detection floor</h2>
+<h2 id="decision-reading-lifts-sn-quality-s26-floor-title">The adopted reader meets the detection floor; the chat reader's scale cannot</h2>
 
 <p id="decision-reading-lifts-sn-quality-s26-floor">The floor is the one the
-catalog reading set for this reader: at least 15 of the 17 controls that are
-real defects, and at most 2 of the 13 that conform. At its fitted bar the chat
-reader flags <strong>11 of 17</strong> defects (41.3% to 82.7%) and
-<strong>0 of 13</strong> conforming controls — short of the floor. This is not a
-threshold that could have been set differently: over the controls its score
-takes only the values 0, 0.05, 0.15, 0.85 and 1.0, three of the defects sit at
-0.0 alongside every conforming control (a fourth control returned no score),
-and no bar that keeps false alarms within the ceiling reaches 15. The curve rises to 13 of 17
-defects at no alarm, and its next step is to 16 of 17 at 13 alarms: it never
-lands on 15. The whole-rule reader, the reader
-the floor was set for, reproduces <strong>16 of 17</strong> defects and
-<strong>0 of 13</strong> controls at its configured bar.</p>
+catalog reading set for this check: at least 15 of the 17 controls that are
+real defects, and at most 2 of the 13 that conform. The reader the floor was
+written for is the adopted whole-rule reader
+(<code>sn-name-reading-whole-rule</code>), and it meets the floor at its
+configured bar: <strong>16 of 17</strong> defects and <strong>0 of 13</strong>
+conforming controls.</p>
+
+<p id="decision-reading-lifts-sn-quality-s26-floor-short">The chat reader
+(<code>sn-name-reading</code>) is recorded short of the same floor. At its
+fitted bar it flags <strong>11 of 17</strong> defects (41.3% to 82.7%) and
+<strong>0 of 13</strong> conforming controls. This is not a threshold that could
+have been set differently: over the controls its score takes only the values 0,
+0.05, 0.15, 0.85 and 1.0, three of the defects sit at 0.0 alongside every
+conforming control (a fourth control returned no score), and no bar that keeps
+false alarms within the ceiling reaches 15. The curve rises to 13 of 17 defects
+at no alarm, and its next step is to 16 of 17 at 13 alarms: it never lands on
+15. The cause is the reader's probability scale, which resolves the controls to
+five values and the 320 sampled names to nine, so the fitted-threshold
+procedure has almost nothing to choose between. The shortfall is accepted as
+measured and reported with its interval rather than repaired by moving the bar;
+a reader model with a usable probability scale would be a seat change, which the
+lead decides separately and is not made here.</p>
 
 <figure id="decision-reading-lifts-sn-quality-s26-figure">
 <img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg" alt="Left: each of the 30 labelled controls plotted by the chat score against the whole-rule score, with defects the chat reader misses in red. Middle: the chat score over the 320 sampled live names, in nine bars with nothing between 0.35 and 0.80. Right: the chat reader's detection curve over the controls, flat at 13 of 17 defects across every false-alarm count below 13, against the 15-defect requirement.">
@@ -129,6 +139,7 @@ exposes, measured a second way.</p>
 <table id="decision-reading-lifts-sn-quality-s26-gates"><caption>What this node set out to show</caption><thead><tr><th>Gate</th><th>Target</th><th>Observed</th><th>Met</th></tr></thead><tbody>
 <tr><td>NC-8 reads one way at 3.8</td><td>≥ 85% agreement on 24 cases</td><td>24 of 24 (100%)</td><td>yes</td></tr>
 <tr><td>Readers agree on fresh names</td><td>≥ 85% of 320</td><td>279 of 320 (87.2%)</td><td>yes</td></tr>
+<tr><td>Adopted reader meets the detection floor</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>16 of 17, 0 of 13</td><td>yes</td></tr>
 <tr><td>Chat reader meets the detection floor</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>11 of 17, 0 of 13; ceiling 13 of 17</td><td>no</td></tr>
 <tr><td>Old-threshold negative control fails</td><td>&lt; 85%</td><td>281 of 320 (87.8%)</td><td>no</td></tr>
 <tr><td>Suite adds no failure against base</td><td>none added</td><td>9,385 passed at head, 9,384 at base, 0 failures either arm</td><td>yes</td></tr>
@@ -172,13 +183,15 @@ record is <code>both-readers-calibrated.json</code>, written by
 <p id="decision-reading-lifts-sn-quality-s26-opening">The rules change is
 landed and its reading result holds: the NC-8 cases read one way for both
 readers, the version is raised, and the configuration's threshold and question
-are checked against a reading of the live version. The second reader's
-calibration is where the node stops short. The local chat seat cannot reach the
-detection floor the catalog reading set for this reader, and cannot be given a
-bar that changes its answer, so the negative control that was meant to prove
-the calibration has teeth cannot fire. Both are properties of that model on
-this question, not of the rules text, and both are measured and recorded here
-rather than absorbed by a quieter choice of bar.</p>
+are checked against a reading of the live version. The adopted whole-rule reader
+meets the detection floor the catalog reading set, at 16 of 17 defects and 0 of
+13 controls. The chat reader is recorded short of it, at 11 of 17 and 0 of 13,
+because its probability scale is coarse: it cannot be given a bar that changes
+its answer, so the negative control that was meant to prove the calibration has
+teeth cannot fire either. Both are properties of that model on this question,
+not of the rules text. The shortfall is accepted as measured and reported with
+its interval; a reader model with a usable probability scale is a seat change
+for the lead to decide, and the bar is not moved to hide the result.</p>
 
 </article>
 </main></body></html>
