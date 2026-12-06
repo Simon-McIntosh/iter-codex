@@ -1,8 +1,8 @@
-"""Durable per-name ceilings on provider attempts and maximum billed exposure.
+"""Durable per-name ceilings on provider attempts and billed exposure.
 
-Reservations are never refunded, including after a known cheap response. This
-deliberately conservative policy also bounds retries whose responses are lost.
-The append-only name ledger survives worker restarts and pool transitions.
+Settled bills replace their reservations; attempts without a known bill retain
+their reservation. The append-only name ledger survives worker restarts and
+pool transitions.
 """
 
 from __future__ import annotations
@@ -207,9 +207,16 @@ class NameAccount:
                 WHERE sn.claim_token=$token AND sn.claim_seq=$sequence
                   AND NOT (coalesce(sn.name_stage,'') IN ['approved','contested'])
                 SET sn.updated_at=datetime()
-                WITH sn OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(event:StandardNameChange)
-                WHERE event.operation='provider_attempt' AND coalesce(event.run_id,'')=coalesce(sn.run_id,'')
-                RETURN count(event) AS calls, coalesce(sum(toFloat(event.from_name)),0.0) AS spent""",
+                WITH sn OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(attempt:StandardNameChange)
+                WHERE attempt.operation='provider_attempt' AND coalesce(attempt.run_id,'')=coalesce(sn.run_id,'')
+                OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(receipt:StandardNameChange)
+                WHERE receipt.operation='provider_receipt' AND receipt.reason=attempt.id
+                RETURN count(attempt) AS calls,
+                       coalesce(sum(CASE
+                           WHEN receipt.from_name IS NULL OR receipt.from_name='unknown'
+                           THEN toFloat(attempt.from_name)
+                           ELSE toFloat(receipt.from_name)
+                       END), 0.0) AS spent""",
                     id=self.item["id"],
                     token=self.item.get("claim_token"),
                     sequence=self.item.get("claim_seq"),
@@ -224,7 +231,7 @@ class NameAccount:
                 or spent + amount > bound
                 or float(runs[0]["spent"]) + amount > self.limits.cost_limit
             ):
-                denial = f"Provider ceiling: calls {calls}/{NAME_CALL_LIMIT}; reserved USD {spent:.8f}/{bound:.8f}; next USD {amount:.8f}; run USD {float(runs[0]['spent']):.8f}/{self.limits.cost_limit:.8f}"
+                denial = f"Provider ceiling: calls {calls}/{NAME_CALL_LIMIT}; settled+in-flight USD {spent:.8f}/{bound:.8f}; next USD {amount:.8f}; run USD {float(runs[0]['spent']):.8f}/{self.limits.cost_limit:.8f}"
                 self._stop(tx, denial)
             else:
                 written = list(
