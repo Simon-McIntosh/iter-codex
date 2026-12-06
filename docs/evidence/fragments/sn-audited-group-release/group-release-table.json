@@ -1,0 +1,157 @@
+{
+  "generated_at": "2026-12-06T04:40:00+00:00",
+  "ruled_order": [
+    "equilibrium",
+    "gyrokinetics",
+    "fueling",
+    "waves",
+    "neutronics",
+    "spectroscopy",
+    "core_plasma_physics",
+    "magnetic_field_systems",
+    "magnetohydrodynamics",
+    "magnetic_field_diagnostics",
+    "divertor_physics",
+    "mechanical_measurement_diagnostics",
+    "edge_plasma_physics",
+    "auxiliary_heating",
+    "radiation_measurement_diagnostics",
+    "plasma_wall_interactions",
+    "electromagnetic_wave_diagnostics",
+    "structural_components",
+    "particle_measurement_diagnostics",
+    "plant_systems",
+    "general",
+    "turbulence",
+    "fast_particles",
+    "runaway_electrons",
+    "current_drive",
+    "plasma_initiation",
+    "machine_operations",
+    "plasma_control",
+    "transport's parts"
+  ],
+  "groups": [
+    {
+      "group": "equilibrium",
+      "order": 1,
+      "live_members_before": 221,
+      "live_members_after": 217,
+      "defective_before": 13,
+      "defect_rate_before": 0.058823529411764705,
+      "defective_after": 9,
+      "defect_rate_after": 0.041474654377880185,
+      "bar": 0.0,
+      "met_bar": false,
+      "class_counts_before": {
+        "definition_contradicts_source": 6,
+        "duplicate_of_live_name": 3,
+        "locus_without_owner": 1,
+        "name_definition_disagree": 2,
+        "name_omits_source": 1,
+        "unit_wrong": 2
+      },
+      "class_counts_after": {
+        "definition_contradicts_source": 4,
+        "duplicate_of_live_name": 2,
+        "name_definition_disagree": 2,
+        "name_omits_source": 1,
+        "unit_wrong": 2
+      },
+      "repair_attempts": [
+        {
+          "name": "gap_at_plasma_boundary",
+          "pipeline_outcome": "exhausted",
+          "review_score": 0.95,
+          "text_changed": true,
+          "verdict_after": "sound"
+        },
+        {
+          "name": "gap_at_closest_wall_point",
+          "pipeline_outcome": "exhausted",
+          "review_score": 0.99,
+          "text_changed": true,
+          "verdict_after": "sound"
+        },
+        {
+          "name": "flux_surface_averaged_toroidal_current_density",
+          "pipeline_outcome": "exhausted",
+          "review_score": 1.0,
+          "text_changed": true,
+          "verdict_after": "defective",
+          "residual_defect": "definition_contradicts_source"
+        },
+        {
+          "name": "poloidal_angle_of_plasma_boundary_gap",
+          "pipeline_outcome": "exhausted",
+          "review_score": 0.94,
+          "text_changed": true,
+          "verdict_after": "defective",
+          "residual_defect": "definition_contradicts_source"
+        }
+      ],
+      "release_candidate_tag": null,
+      "spend_usd": 0.3741,
+      "spend_ceiling_usd_per_name": 1.0,
+      "release_refusals": {
+        "group_member_not_accepted": {
+          "count": 76,
+          "by_cause": {
+            "documentation_not_accepted": 44,
+            "resolution_unrecorded": 13,
+            "never_reviewed": 10,
+            "name_not_accepted": 7,
+            "invalid_validation_status": 2
+          }
+        },
+        "member_shared_wording_altered": {
+          "count": 51
+        },
+        "group_audit_stale": {
+          "count": 79,
+          "mechanism": "these live members have no shipping candidate, so the gate compares a stored digest against no candidate text and reads them as unread"
+        },
+        "group_defect_rate_above_bar": {
+          "defective": 9,
+          "members": 217,
+          "rate": 0.041474654377880185
+        },
+        "group_defect_class_rate_above_bar": {
+          "definition_contradicts_source": 4,
+          "duplicate_of_live_name": 2,
+          "name_definition_disagree": 2,
+          "name_omits_source": 1,
+          "unit_wrong": 2
+        },
+        "family_spans_groups": {
+          "count": 1,
+          "family": "iron_core/segment/geometry/outline|geometric_coordinate"
+        }
+      },
+      "status": "reported_not_cut",
+      "reason": "The group does not meet the zero-defect bar and cannot reach it through the review pipeline in this run, because review exhaustion and a large not-accepted population block the cut independently of the remaining defects. Cutting is additionally withheld pending the lead's decision on the sealed sample verdicts."
+    }
+  ],
+  "not_attempted": {
+    "groups": 28,
+    "reason": "The first group in the ruled order is blocked, so no further group was started. Every further group awaits the lead's decision on the sealed sample verdicts and a repair path that can clear the acceptance and review-exhaustion blockers. Starting them would spend against the same systemic pipeline bottleneck without producing a cut."
+  },
+  "blockers": [
+    {
+      "id": "lead-decision-sealed-samples",
+      "detail": "The lead has not ruled on agreeing with the 20 sealed sample verdicts; every tag and catalog pull request needs that approval. Each prepared candidate is named here as awaiting it."
+    },
+    {
+      "id": "pipeline-review-exhaustion",
+      "detail": "Four text rewrites exhausted rather than accepted at scores 0.94-1.00. The catalog's own identity census at the same moment recorded docs_exhausted 495, name_review_quorum_shortfall 98, docs_attempt_cap 72. A repair that scores 1.00 and is not accepted is a pipeline defect, not a member defect, and it blocks every group."
+    },
+    {
+      "id": "gate-class-list-missing-locus-class",
+      "detail": "The ruled locus_without_owner class is absent from the release gate's fixed class list, so an audit record carrying it is refused as having an unknown class. The member is counted here under name_omits_source so the defect is not dropped; either the gate must add the class or the ruling must map it."
+    },
+    {
+      "id": "not-accepted-population",
+      "detail": "76 of 217 live members are excluded from the cut for a name or documentation not accepted; 51 more have a definition that omits a stored shared-wording sentence. Neither is repaired by the four text edits this run made."
+    }
+  ]
+}

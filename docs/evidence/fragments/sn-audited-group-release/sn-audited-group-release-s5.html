@@ -1,0 +1,52 @@
+<!doctype html><html lang='en'><meta charset='utf-8'>
+<meta name='reckon-type' content='evidence'><title>Further groups: equilibrium measured and reported</title>
+<link rel='stylesheet' href='/_shared/foundation.css'><main>
+<style>table{table-layout:fixed;width:100%}td,th{vertical-align:top;overflow-wrap:anywhere}code{overflow-wrap:anywhere}</style>
+
+<h1 id='sn-audited-group-release-s5-title'>Further groups: equilibrium measured and reported</h1>
+
+<p id='sn-audited-group-release-s5-outcome'><strong>reported, not cut</strong>. The first group in the ruled order, <code>equilibrium</code>, was repaired through the pipeline's own edit path, re-read after repair, and brought to the gate. It does not meet the zero-defect bar and cannot reach it in this run. No release candidate was tagged and no catalog pull request was opened.</p>
+
+<h2 id='sn-audited-group-release-s5-heading-measurement'>Measurement</h2>
+<table id='sn-audited-group-release-s5-table-measurement'>
+<thead><tr><th>Quantity</th><th>Before</th><th>After</th></tr></thead>
+<tbody>
+<tr><td>Live members</td><td>221</td><td>217</td></tr>
+<tr><td>Defective</td><td>13</td><td>9</td></tr>
+<tr><td>Defect rate</td><td>5.88%</td><td>4.15%</td></tr>
+<tr><td>Bar</td><td colspan='2'>zero, with zero per class</td></tr>
+</tbody></table>
+
+<p id='sn-audited-group-release-s5-drift'>Four members of the earlier read are no longer live in the group, so the denominators differ: <code>plasma_pressure</code>, <code>vertical_outline_of_control_surface</code>, <code>flux_surface_normal_contravariant_flux_surface_averaged_metric</code> and <code>parallel_current_density_flux_surface_averaged_due_to_wave_driven_current_drive</code>. Their defects are not counted in the after rate.</p>
+
+<h2 id='sn-audited-group-release-s5-heading-repairs'>What the repairs did</h2>
+<p id='sn-audited-group-release-s5-repairs'>Four stored texts were rewritten through <code>sn edit</code>. Two members became sound: <code>gap_at_plasma_boundary</code> and <code>gap_at_closest_wall_point</code>. Two remain defective on the same class, because the text that decides the defect was not changed: <code>flux_surface_averaged_toroidal_current_density</code> still presents a plain flux-surface average as its defining relation where the source defines a reciprocal-major-radius-weighted one, and <code>poloidal_angle_of_plasma_boundary_gap</code> still writes its formula from magnetic-axis coordinates that its own text does not define.</p>
+
+<p id='sn-audited-group-release-s5-exhaustion'>Every edit exhausted rather than accepted, at scores 0.94, 0.95, 0.99 and 1.00. That is the decisive finding. A rewrite that scores 1.00 and is not accepted is not a member defect; it is the review machinery declining to accept any candidate. The catalog's own identity census at the same moment recorded <code>docs_exhausted</code> 495, <code>name_review_quorum_shortfall</code> 98 and <code>docs_attempt_cap</code> 72.</p>
+
+<h2 id='sn-audited-group-release-s5-heading-blockers'>Why it cannot be cut</h2>
+<table id='sn-audited-group-release-s5-table-blockers'>
+<thead><tr><th>Blocker</th><th>Measure</th></tr></thead>
+<tbody>
+<tr><td>Defect rate above the bar</td><td>9 of 217; five classes non-zero</td></tr>
+<tr><td>Members not accepted</td><td>76: documentation 44, resolution unrecorded 13, never reviewed 10, name 7, invalid validation status 2</td></tr>
+<tr><td>Shared wording altered</td><td>51 definition refusals</td></tr>
+<tr><td>No shipping candidate</td><td>79 members, which the gate reports as stale audit text</td></tr>
+<tr><td>Family spans groups</td><td>1 family, <code>iron_core/segment/geometry/outline</code></td></tr>
+<tr><td>Lead decision</td><td>Any tag or catalog pull request needs the lead's approval of the sealed sample verdicts</td></tr>
+</tbody></table>
+
+<p id='sn-audited-group-release-s5-gate-note'>The gate's <code>group_audit_stale</code> is not text drift here. It fires on the 79 live members that have no shipping candidate, because the gate compares each member's stored digest against candidate text that does not exist. Only four stored texts changed, and the fresh audit record carries their current digests over every one of the 217 live members.</p>
+
+<h2 id='sn-audited-group-release-s5-heading-pipeline'>Pipeline defects returned to the coordinator</h2>
+<ol id='sn-audited-group-release-s5-pipeline-list'>
+<li id='sn-audited-group-release-s5-pipeline-exhaustion'>Inline review exhausts candidates at scores from 0.94 to 1.00 without accepting. It leaves no route to raise a group above a zero-defect bar and blocks every group, not only this one.</li>
+<li id='sn-audited-group-release-s5-pipeline-classlist'>The release gate's fixed defect-class list omits the ruled <code>locus_without_owner</code> class. An audit record that uses the ruling is refused as carrying an unknown class. One member is affected here and is counted under <code>name_omits_source</code>, but the class list and the ruling disagree and a later cut will hit the same refusal.</li>
+<li id='sn-audited-group-release-s5-pipeline-candidate'>The gate's staleness test cannot distinguish a changed text from a member with no candidate. Both read as <code>group_audit_stale</code>, which makes the refusal detail mislead a reader about what is wrong.</li>
+</ol>
+
+<h2 id='sn-audited-group-release-s5-heading-records'>Records and scope</h2>
+<p id='sn-audited-group-release-s5-records'>The fresh audit record is <code>group-audits/equilibrium.json</code>. The read it replaces is preserved beside it as <code>group-audits/equilibrium-read-before-repair.json</code>. The group table and its page are <code>group-release-table.json</code> and <code>group-release-table.html</code>. Spend was USD 0.3741 over four edit runs. The other 28 entries in the ruled order were not attempted, because the first group is blocked and the lead decision gates every cut.</p>
+
+<p id='sn-audited-group-release-s5-caveat'>The four members whose text changed were re-read from packets carrying only current stored text and source text, but the re-read ran inline in the run that made the repairs. It is not blind to the repair history. A fully blind re-read by a separate reader remains open.</p>
+</main>
