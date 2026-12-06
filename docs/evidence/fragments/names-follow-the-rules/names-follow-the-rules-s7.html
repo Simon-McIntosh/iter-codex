@@ -314,23 +314,38 @@
     <table id="nftr-deferred-rulings-suite-table">
       <thead><tr><th>Arm</th><th>Result</th><th>Time</th></tr></thead>
       <tbody>
-        <tr><td>base</td><td>9342 passed, 12 skipped, 601 deselected, 0 failed</td><td>25 min 30 s</td></tr>
+        <tr><td>base, first round</td><td>9342 passed, 12 skipped, 601 deselected, 0 failed</td><td>25 min 30 s</td></tr>
         <tr><td>head, first run</td><td>9341 passed, 11 skipped, 601 deselected, 2 failed</td><td>23 min 22 s</td></tr>
         <tr><td>head, after the ledger repair</td><td>9343 passed, 11 skipped, 601 deselected, 0 failed</td><td>23 min 16 s</td></tr>
+        <tr><td>base, repair round</td><td>9343 passed, 11 skipped, 601 deselected, 0 failed</td><td>23 min 25 s</td></tr>
+        <tr><td>head, repair round, first run</td><td>9342 passed, 11 skipped, 601 deselected, 1 failed</td><td>23 min 19 s</td></tr>
+        <tr><td>head, repair round, final</td><td>9343 passed, 11 skipped, 601 deselected, 0 failed</td><td>23 min 34 s</td></tr>
       </tbody>
     </table>
     <p>
-      The first head run failed <code>test_committed_ledger_passes</code>,
-      because the catalog-quality history stopped at rules version 3.7 while
-      the rules file had reached 3.12; the history now records 3.8, 3.9 and
-      3.12. Its other failure,
+      The first round's head failure on <code>test_committed_ledger_passes</code>
+      was a real gap: the catalog-quality history stopped at rules version 3.7
+      while the rules file had reached 3.12, and the history now records 3.8,
+      3.9 and 3.12. Its other failure,
       <code>test_generated_roles_mark_quantity_parent_and_leaf</code>, calls
       <code>git describe --tags --always --dirty</code> with a ten-second
-      timeout, which exceeded the bound under suite load; the same test passes
-      in an isolated run. Neither failure touches an added test. The re-run at
-      the fixed head records 9343 passed and 11 skipped against the base arm's
-      9342 and 12: one more test runs and passes where the base arm skipped it,
-      and no test fails in either arm, so the change adds no failure.
+      timeout, which exceeded the bound under suite load and passes in an
+      isolated run.
+    </p>
+    <p>
+      The repair round's head failure was on
+      <code>test_the_question_is_the_one_the_holdout_scored</code>: the round
+      had edited the rules file, which is the body of the whole-rule reader's
+      question, so its hash no longer matched the score recorded in
+      <code>adopted-reader-score.json</code>. The rules file is restored to the
+      revision that score was measured at, and the case the round had added to
+      the open register is recorded outside the file. The final head run passes
+      9343 with 11 skipped and none failed, against the base arm's 9343 and 11,
+      and both arms reach pytest's summary line. The same base revision
+      reported 12 skipped in the first round, which is
+      <code>test_export_determinism</code>'s source-commit check skipping
+      because the commit could not be resolved in that checkout: the condition
+      depends on the checkout, not on the revision.
     </p>
   </section>
 
