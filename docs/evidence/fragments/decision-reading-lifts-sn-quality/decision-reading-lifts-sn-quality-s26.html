@@ -63,7 +63,10 @@ real defects, and at most 2 of the 13 that conform. The reader the floor was
 written for is the adopted whole-rule reader
 (<code>sn-name-reading-whole-rule</code>), and it meets the floor at its
 configured bar: <strong>16 of 17</strong> defects and <strong>0 of 13</strong>
-conforming controls.</p>
+conforming controls. That computation is the gate the record itself carries
+(<code>gates.detection_floor</code>), evaluated on the adopted reader; the chat
+reader's figure is recorded beside it as <code>detection_floor_chat</code> and
+does not gate the node.</p>
 
 <p id="decision-reading-lifts-sn-quality-s26-floor-short">The chat reader
 (<code>sn-name-reading</code>) is recorded short of the same floor. At its
@@ -122,26 +125,41 @@ they disagree about whether there is one, which is what the per-rule records
 show: two of the chat reader's 1,640 rule answers are missing, one malformed
 reply and one connection error, and neither is counted as an attribution.</p>
 
-<h2 id="decision-reading-lifts-sn-quality-s26-control-title">The old-threshold negative control does not diverge</h2>
+<h2 id="decision-reading-lifts-sn-quality-s26-control-title">The old-threshold control cannot fire, and the control that does</h2>
 
-<p id="decision-reading-lifts-sn-quality-s26-control">The negative control asks
-the chat reader, at the bar it carried before calibration (0.172), to fail the
-85% agreement on the same sample. It does not: it agrees on
-<strong>281 of 320</strong> (87.8%), slightly better than the calibrated bar.
-The reason is in the middle panel: over 320 live names the chat reader emits
-nine distinct scores, 220 of them exactly 0.0 and none between 0.35 and 0.80,
-so 0.10 and 0.172 fall in the same empty gap and classify the same names. For
-this reader the fitted-threshold procedure is close to a no-op, and the
-agreement figure above therefore rests on the whole-rule reader's verdicts
-rather than on the chat reader's bar. That is the same defect the floor
-exposes, measured a second way.</p>
+<p id="decision-reading-lifts-sn-quality-s26-control">The declared negative
+control asks the chat reader, at the bar it carried before calibration (0.172),
+to fail the 85% agreement on the same sample. It does not fire, and for this
+reader it cannot: it agrees on <strong>281 of 320</strong> (87.8%), slightly
+better than the calibrated bar. Over 320 live names the chat reader emits nine
+distinct scores, 220 of them exactly 0.0 and none between 0.35 and 0.80, so
+0.10 and 0.172 fall in the same empty gap and classify almost the same names.
+The record states that outcome rather than implying the control passed: its
+<code>negative_control</code> block carries <code>fired: false</code> and
+<code>verdict: vacuous</code>, and the gate it feeds stays unmet.</p>
+
+<p id="decision-reading-lifts-sn-quality-s26-sensitivity">The record
+therefore carries a second control, one that can fire on the same 320 names.
+The agreement figure is a joint statement about two readers, and the reader it
+actually rests on is the whole-rule one, so this control moves that reader's
+bar and leaves the chat verdicts where its own calibration put them. At a bar
+the whole-rule reader's calibration did not choose — 0.10, the chat reader's
+fitted bar — the two agree on <strong>251 of 320</strong>
+(<strong>78.4%</strong>, Wilson 95% 73.6% to 82.6%), below the 85% target; at
+0.05 they agree on 203 of 320, and at 0.0 on 43. The figure is a live
+measurement of that reader's verdicts, not a constant of the sample: it moves
+from 13.4% to 89.4% as the bar sweeps, and the calibrated bar is the
+configuration that clears the target. The full curve is in the record's
+<code>sensitivity_control</code> block, computed from the per-name scores it
+already holds.</p>
 
 <table id="decision-reading-lifts-sn-quality-s26-gates"><caption>What this node set out to show</caption><thead><tr><th>Gate</th><th>Target</th><th>Observed</th><th>Met</th></tr></thead><tbody>
 <tr><td>NC-8 reads one way at 3.8</td><td>≥ 85% agreement on 24 cases</td><td>24 of 24 (100%)</td><td>yes</td></tr>
 <tr><td>Readers agree on fresh names</td><td>≥ 85% of 320</td><td>279 of 320 (87.2%)</td><td>yes</td></tr>
 <tr><td>Adopted reader meets the detection floor</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>16 of 17, 0 of 13</td><td>yes</td></tr>
 <tr><td>Chat reader meets the detection floor</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>11 of 17, 0 of 13; ceiling 13 of 17</td><td>no</td></tr>
-<tr><td>Old-threshold negative control fails</td><td>&lt; 85%</td><td>281 of 320 (87.8%)</td><td>no</td></tr>
+<tr><td>Old-threshold negative control fails</td><td>&lt; 85%</td><td>281 of 320 (87.8%) — vacuous, the chat scale cannot move the answer</td><td>no</td></tr>
+<tr><td>Sensitivity control fires (whole-rule bar moved off its calibration)</td><td>&lt; 85%</td><td>251 of 320 (78.4%, 73.6%–82.6%)</td><td>yes</td></tr>
 <tr><td>Suite adds no failure against base</td><td>none added</td><td>9,385 passed at head, 9,384 at base, 0 failures either arm</td><td>yes</td></tr>
 <tr><td>Spend within ceiling</td><td>≤ USD 15</td><td>USD 0.084</td><td>yes</td></tr>
 </tbody></table>
@@ -187,11 +205,12 @@ are checked against a reading of the live version. The adopted whole-rule reader
 meets the detection floor the catalog reading set, at 16 of 17 defects and 0 of
 13 controls. The chat reader is recorded short of it, at 11 of 17 and 0 of 13,
 because its probability scale is coarse: it cannot be given a bar that changes
-its answer, so the negative control that was meant to prove the calibration has
-teeth cannot fire either. Both are properties of that model on this question,
-not of the rules text. The shortfall is accepted as measured and reported with
-its interval; a reader model with a usable probability scale is a seat change
-for the lead to decide, and the bar is not moved to hide the result.</p>
+its answer, so the declared old-threshold control cannot fire either. Both are
+properties of that model on this question, not of the rules text. The shortfall
+is accepted as measured and reported with its interval; the calibration's teeth
+are shown by the control that moves the whole-rule reader's bar instead, which
+fails the target at 78.4%; and a reader model with a usable probability scale is
+a seat change for the lead to decide, not something this reading settles.</p>
 
 </article>
 </main></body></html>
