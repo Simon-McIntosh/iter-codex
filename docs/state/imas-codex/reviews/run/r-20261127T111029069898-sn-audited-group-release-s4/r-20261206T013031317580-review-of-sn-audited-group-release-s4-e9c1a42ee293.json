@@ -1,0 +1,91 @@
+{
+  "added_failure_count": 7,
+  "added_failure_ids": [
+    "family_spans_groups",
+    "group_audit_incomplete",
+    "group_audit_stale",
+    "group_defect_class_rate_above_bar",
+    "group_defect_rate_above_bar",
+    "group_member_not_accepted",
+    "member_shared_wording_altered"
+  ],
+  "added_failures_note": "The reviewed run records baseline_suite: null and after_suite with failure_count 133 over seven distinct gate-cause ids (family_spans_groups and six group_release_bar causes). Because no baseline arm is recorded, the added count is taken as the seven distinct ids of the after arm, not a test-regression delta; the 133 issues are the deliverable's intended bar refusal, not regressions. This is a reading of the reviewed run's own gate log, not a suite comparison.",
+  "completed_at": "2026-12-06T01:55:42.270Z",
+  "dispatched_at": "2026-12-06T01:35:25Z",
+  "findings": [
+    {
+      "disposition": "folded",
+      "disposition_node": "a standard-names node owning source-audit population coverage",
+      "file": "iter_codex/standard_names/graph_store/graph_supersession.py",
+      "line": 3109,
+      "severity": "non-blocking",
+      "summary": "Five Cypher reads in classify_sourceless_standard_names lost their LIMIT caps (3109-3131), a production behaviour change outside the node's declared write paths; it is justified by a cap that refused the export, but no test in tests/standard_names/test_source_audit_gate.py exercises a population above the former caps, so re-introducing a cap would not redden any test."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_reason": "The script is an evidence-fragment reproduction tool tied to this section's sealed record; the coupling is to its own plan and run and does not affect shipped code.",
+      "file": "docs/evidence/fragments/sn-audited-group-release/equilibrium-readjudication.py",
+      "line": 38,
+      "severity": "non-blocking",
+      "summary": "The script hard-codes the absolute run directory of one run and its docstring at line 3 cites 'section 1', coupling a committed reproduction script to one plan section and one run path so a reader on another run cannot re-run it unchanged."
+    },
+    {
+      "disposition": "folded",
+      "disposition_node": "a figure-repair node for the sn-audited-group-release evidence page",
+      "file": "docs/figures/sn-audited-group-release/sn-audited-group-release-s4/defect-classes-before-and-after.py",
+      "line": 19,
+      "severity": "non-blocking",
+      "summary": "CLASSES encodes a before count of 1 for locus_without_owner, while the fragment caption at sn-audited-group-release-s4.html:38 states the class 'had no member carrying it before'; the figure and the caption cannot both be right and a reader sees the contradiction."
+    },
+    {
+      "disposition": "folded",
+      "disposition_node": "a node owning the source-audit gate-defect measurement record",
+      "file": "docs/evidence/fragments/sn-audited-group-release/sn-audited-group-release-s4.html",
+      "line": 103,
+      "severity": "non-blocking",
+      "summary": "The gate-defect diagnosis asserts 'all 221 recorded digests equalled the graph's stored digest (0 differences)' and 'all 211 in-population members differed 0', but no committed artifact or command output carries that recomputation, so a reader cannot reproduce the digest-equality measurement from the committed deliverables."
+    },
+    {
+      "disposition": "folded",
+      "disposition_node": "the sn-audited-group-release split-repair section",
+      "file": "docs/evidence/fragments/sn-audited-group-release/sn-audited-group-release-s4.html",
+      "line": 145,
+      "severity": "non-blocking",
+      "summary": "The done_when requires a member whose sources cannot share one definition to be split or rebound through the pipeline's own write path, but the five such members are listed and handed to section 7 rather than executed; the node reports this as blocker (4), so the clause is unmet and its completion rests outside this node."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "The diff e772a60c..e9c1a42ee contains 14 files: the evidence fragment, five evidence JSONs, four helper scripts, the figure py/svg, and one source fix (graph_supersession.py, 5 LIMIT removals); no file contradicts the goal.",
+    "done_when": "The quantitative measure is the audited defect rate over every member and the gate's refusal; the gate command in the manifest ran with EXIT=1 and 133 issues, and the audit record at group-audits/equilibrium.json counts 221 members, twelve lines of evidence reconciling with sn-audited-group-release-s4.html:20-60.",
+    "goal": "The node goal is 'The first group is brought to the bar and cut as a release candidate'; the group is audited and brought to the bar at sn-audited-group-release-s4.html:99-101, where the gate refuses the cut, exercising the done_when's reported-not-cut branch.",
+    "manifest": "The manifest at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261127T111029069898-sn-audited-group-release-s4/manifest.md records status complete, the committed heads through e9c1a42ee, after_suite exit 1 with 133 issues, and its numbers reconcile with the gate JSON.",
+    "write_paths": "The declared write paths are the fragment HTML and the figure directory; the fragment HTML and the two figure files are inside them, while eleven evidence JSON/script paths and graph_supersession.py sit outside them even though the done_when requires the evidence files under docs/evidence/fragments/sn-audited-group-release/."
+  },
+  "justifications": {
+    "durability": "No test covers the five LIMIT removals at graph_supersession.py:3109-3131, and the plant at planted-group-projection.py:20 is the only added assertion of the gate's refusal, so a re-introduced row cap would not redden any test.",
+    "evidence": "The gate receipt at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261127T111029069898-sn-audited-group-release-s4/gate-post-proposal.log (EXIT=1, 133 issues) reconciles with equilibrium-release-gate.json (11/217, 5.0691%) and the planted control reproduces at planted-group-projection.py.",
+    "fit": "The fragment uses the evidence-fragment meta tags and a balanced tag tree (checked 0 unclosed), and the figure follows the data-ink style, minor noise: equilibrium-readjudication.py:3 and :38 carry a plan-section and absolute run identifier.",
+    "goal_fidelity": "The fragment at docs/evidence/fragments/sn-audited-group-release/sn-audited-group-release-s4.html:14-20 takes the done_when's reported-not-cut branch with the rate after repair, the holding causes and the spend, but the split clause is deferred at sn-audited-group-release-s4.html:145 rather than executed.",
+    "reuse": "equilibrium-readjudication.py:279 imports the shipped audited_text_digest from iter_codex.standard_names.export, and planted-group-projection.py:20 imports the gate's own test fixture, so no capability is forked.",
+    "scope_discipline": "The audit, gate and sample records under docs/evidence/fragments/sn-audited-group-release/ are required by the section done_when, but iter_codex/standard_names/graph_store/graph_supersession.py:3109 was changed outside the declared write paths."
+  },
+  "notes": "Reviewed the landed evidence at head. The audit record (group-audits/equilibrium.json) counts 221 members: 208 sound, 13 defective, class counts matching the fragment table exactly. The after-proposal gate JSON reports 133 issues and 11 defective of 217 live (5.0691%), matching equilibrium-release-gate.json and the gate log EXIT=1; the before-proposal gate reports 132 issues and 12 of 218 (5.5046%). The group_audit_stale cause reports 76 names before and 78 after, matching the committed JSON, and the gate source at iter_codex/standard_names/export.py:1923-1941 confirms the described None-vs-digest conflation. I reproduced sample_draw.py from the committed record and seed 2026111707: the drawn 20 names are byte-equal to committed sample-verdicts.json. I ran planted-group-projection.py against the committed ruling: 4 members, 1 defective, passed false with the two named causes, matching planted-group-projection.json. The figure review record r-20261127T111029069898-sn-audited-group-release-s4.figure.at-e9c1a42ee...json already covers figure legibility and records the same caption contradiction reported here.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T013031317580-review-of-sn-audited-group-release-s4-e9c1a42ee293",
+  "reviewed_base_sha": "e772a60cd2e7b81e8f6daa94415ae15698c4639c",
+  "reviewed_head_sha": "e9c1a42ee2937e0aca104778ad48d675edf2fa45",
+  "reviewed_run_id": "r-20261127T111029069898-sn-audited-group-release-s4",
+  "rubric": "dimensions",
+  "scores": {
+    "durability": 12,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 16,
+    "reuse": 19,
+    "scope_discipline": 14
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T01:56:01.952334+00:00",
+  "total": 95
+}
