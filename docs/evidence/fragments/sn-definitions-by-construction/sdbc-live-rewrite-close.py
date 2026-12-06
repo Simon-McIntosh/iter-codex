@@ -162,7 +162,9 @@ def operator_clause(rows: list[dict[str, Any]]) -> dict[str, Any]:
         }
         if sentence and names:
             canon = canonical_form(sentence)
-            forms = shared_part_form_counts(names, lambda entry_row: sentence)
+            forms = shared_part_form_counts(
+                names, lambda _entry_row, text=sentence: text
+            )
             carrying = sorted(forms.get(canon, []))
             omitted = sorted(forms.get("<omitted>", []))
             variants = {
@@ -260,7 +262,7 @@ def operator_before_derivation(operator: str) -> dict[str, Any]:
         "form_count": entry.get("form_count"),
         "derivation": (
             "forms keyed by normalized wording in rewrite-closing-census.json; "
-            "the stored sentence's own form is %r" % canon[:120]
+            f"the stored sentence's own form is {canon[:120]!r}"
         ),
         "source": "rewrite-closing-census.json phases.live.operators",
     }
@@ -712,7 +714,10 @@ def unit_delta(units: dict[str, Any]) -> dict[str, Any]:
         item.get("quantity") for item in earlier["duplicate_quantities"]
     }
     current = units["duplicate_quantities"]
-    quantity_of = lambda item: item.get("quantity") if isinstance(item, dict) else item
+
+    def quantity_of(item):
+        return item.get("quantity") if isinstance(item, dict) else item
+
     new = [item for item in current if quantity_of(item) not in earlier_quantities]
     return {
         "earlier": {
@@ -834,7 +839,7 @@ def phase_live() -> None:
     with GraphClient() as client:
         watermark_before = dict(client.query(CENSUS.WATERMARK_QUERY)[0])
         rows = CENSUS.live_rows(client)
-        print("live names read: %d" % len(rows), flush=True)
+        print(f"live names read: {len(rows)}", flush=True)
         operators = operator_clause(rows)
         for operator, entry in operators.items():
             entry["after_first_rewrite"] = operator_before_derivation(operator)
@@ -877,34 +882,26 @@ def phase_live() -> None:
         flush=True,
     )
     print(
-        "families at one wording: %d of %d; not carrying: %d"
-        % (
-            result["families"]["families_at_one_wording"],
-            result["families"]["family_count"],
-            len(result["families"]["not_carrying_names"]),
-        ),
+        "families at one wording: "
+        f"{result['families']['families_at_one_wording']} of "
+        f"{result['families']['family_count']}; not carrying: "
+        f"{len(result['families']['not_carrying_names'])}",
         flush=True,
     )
     print(
-        "population: %d of %d carry the ruled statement; not carrying %s; outside families not carrying %s"
-        % (
-            result["population"]["carrying"],
-            result["population"]["member_count"],
-            result["population"]["not_carrying_names"],
-            [
-                item["name"]
-                for item in result["population"]["outside_the_families_not_carrying"]
-            ],
-        ),
+        "population: "
+        f"{result['population']['carrying']} of "
+        f"{result['population']['member_count']} carry the ruled statement; "
+        f"not carrying {result['population']['not_carrying_names']}; "
+        "outside families not carrying "
+        f"{[item['name'] for item in result['population']['outside_the_families_not_carrying']]}",
         flush=True,
     )
     print(
-        "equivalent electron: population %d carrying %d not carrying %d"
-        % (
-            result["equivalent_electron"]["population"],
-            result["equivalent_electron"]["carrying"],
-            result["equivalent_electron"]["not_carrying"],
-        ),
+        "equivalent electron: population "
+        f"{result['equivalent_electron']['population']} carrying "
+        f"{result['equivalent_electron']['carrying']} not carrying "
+        f"{result['equivalent_electron']['not_carrying']}",
         flush=True,
     )
     print(
@@ -920,12 +917,10 @@ def phase_live() -> None:
     )
     print("unit mismatches:", len(result["units"]["dimension_mismatches"]), flush=True)
     print(
-        "scores: strictly below %d, at threshold %d, no score %d"
-        % (
-            result["score_breakdown"]["strictly_below_count"],
-            result["score_breakdown"]["at_threshold_count"],
-            result["score_breakdown"]["no_documentation_score_count"],
-        ),
+        "scores: strictly below "
+        f"{result['score_breakdown']['strictly_below_count']}, at threshold "
+        f"{result['score_breakdown']['at_threshold_count']}, no score "
+        f"{result['score_breakdown']['no_documentation_score_count']}",
         flush=True,
     )
     print("sourceless:", result["sourceless"]["count"], flush=True)
@@ -1191,12 +1186,10 @@ def phase_planted() -> None:
         save_census(census)
         planted = census["phases"]["planted"]
         print(
-            "planted: family divergent %d, operator not carrying %s, ee not carrying %s"
-            % (
-                family["divergent_count"],
-                sorted(not_carrying),
-                electron["not_carrying_names"],
-            ),
+            "planted: family divergent "
+            f"{family['divergent_count']}, operator not carrying "
+            f"{sorted(not_carrying)}, ee not carrying "
+            f"{electron['not_carrying_names']}",
             flush=True,
         )
         assert planted["family"]["counts_the_planted_divergence"]
@@ -1227,9 +1220,7 @@ def phase_seat() -> None:
     live_ids = {row["id"] for row in rows}
     recorded = {name: verdict for name, verdict in recorded.items() if name in live_ids}
     remaining = [row for row in rows if row["id"] not in recorded]
-    print(
-        "seat: recorded %d, remaining %d" % (len(recorded), len(remaining)), flush=True
-    )
+    print(f"seat: recorded {len(recorded)}, remaining {len(remaining)}", flush=True)
     cost = 0.0
     if remaining:
         items = [
@@ -1280,7 +1271,9 @@ def phase_seat() -> None:
     }
     renamed_successors.discard(None)
     live_ids = {row["id"] for row in rows}
-    rewritten_live = (rewritten & live_ids) | (renamed_successors & live_ids)
+    live_recorded = rewritten & live_ids
+    live_successors = renamed_successors & live_ids
+    rewritten_live = live_recorded | live_successors
     family_worked = {
         entry["name"]
         for entry in json.loads((HERE / "family-wording-pass.json").read_text()).get(
@@ -1302,7 +1295,9 @@ def phase_seat() -> None:
     newly_flagged = flagged_set - earlier_flagged
     touched = rewritten | family_worked | renamed_successors | refine_ids
     untouched = live_ids - touched
-    not_live = sorted((rewritten | family_worked) - live_ids)
+    not_live_rewritten = rewritten - live_ids
+    not_live_family = family_worked - live_ids
+    not_live = sorted(not_live_rewritten | not_live_family)
     with GraphClient() as client:
         stage_of = {
             record["id"]: record["stage"]
@@ -1355,10 +1350,11 @@ def phase_seat() -> None:
             "newly_flagged": len(newly_flagged),
             "no_longer_flagged": len(earlier_flagged - flagged_set),
             "first_rewrite_recorded": len(rewritten),
-            "first_rewrite_live_under_recorded_identity": len(rewritten & live_ids),
-            "first_rewrite_renamed_successor_live": len(renamed_successors & live_ids),
+            "first_rewrite_live_under_recorded_identity": len(live_recorded),
+            "first_rewrite_renamed_successor_live": len(live_successors),
+            "first_rewrite_identity_overlap": sorted(live_recorded & live_successors),
             "first_rewrite_population_live": len(rewritten_live),
-            "first_rewrite_not_live": len(rewritten - live_ids),
+            "first_rewrite_not_live": len(not_live_rewritten),
             "first_rewrite_flagged": len(flagged_set & rewritten_live),
             "first_rewrite_unchanged_flagged": len(flagged_set & rewritten & live_ids),
             "first_rewrite_unchanged_flagged_earlier": len(
@@ -1396,6 +1392,9 @@ def phase_seat() -> None:
             ),
             "family_worked_flag_delta": len(flagged_set & family_worked & live_ids)
             - len(earlier_flagged & family_worked & live_ids),
+            "not_live_rewritten": len(not_live_rewritten),
+            "not_live_family_worked": len(not_live_family),
+            "not_live_overlap": sorted(not_live_rewritten & not_live_family),
             "not_live_names": len(not_live),
             "not_live_stage_counts": dict(
                 sorted(collections.Counter(stage_of.values()).items())
@@ -1419,8 +1418,9 @@ def phase_seat() -> None:
     census["phases"]["spend"] = spend_clause(census)
     save_census(census)
     print(
-        "seat judged %d flagged %d unanswered %d cost %.4f"
-        % (len(recorded) - len(unanswered), len(flagged), len(unanswered), cost),
+        "seat judged "
+        f"{len(recorded) - len(unanswered)} flagged {len(flagged)} unanswered "
+        f"{len(unanswered)} cost {cost:.4f}",
         flush=True,
     )
 
@@ -1504,8 +1504,8 @@ def _save_checked(fig, path: Path, plt) -> None:
                 )
             )
         raise RuntimeError(
-            "refusing to write %s: text outside the canvas %r; overlapping text %r; "
-            "text index/box %r" % (path, outside, overlaps, listed)
+            f"refusing to write {path}: text outside the canvas {outside!r}; "
+            f"overlapping text {overlaps!r}; text index/box {listed!r}"
         )
     path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path, format="svg")
@@ -1553,14 +1553,12 @@ def phase_figure() -> None:
     ax_ops.invert_yaxis()
     ax_ops.set_xlabel("names carrying the sentence [count]")
     ax_ops.set_xlim(0, max(population + [1]) * 1.45)
-    ax_ops.set_xticks(
-        [value for value in range(0, int(max(population) * 1.45) + 1, 25)]
-    )
-    for row, value, total in zip(y, after, population):
+    ax_ops.set_xticks(list(range(0, int(max(population) * 1.45) + 1, 25)))
+    for row, value, total in zip(y, after, population, strict=True):
         ax_ops.text(
             max(population) * 1.04,
             row + 0.19,
-            "%d of %d" % (value, total),
+            f"{value} of {total}",
             va="center",
             fontsize=11,
             color=colours["after"],
@@ -1571,7 +1569,9 @@ def phase_figure() -> None:
     keys = sorted(families)
     fam_carry = [families[key]["carrying_sentence"] for key in keys]
     fam_total = [families[key]["member_count"] for key in keys]
-    fam_left = [total - carry for total, carry in zip(fam_total, fam_carry)]
+    fam_left = [
+        total - carry for total, carry in zip(fam_total, fam_carry, strict=True)
+    ]
     x = list(range(len(keys)))
     ax_fam.bar(x, fam_carry, width=0.62, color=colours["after"], zorder=2)
     ax_fam.bar(
@@ -1584,17 +1584,14 @@ def phase_figure() -> None:
     )
     ax_fam.set_xticks([])
     ax_fam.set_ylim(0, max(fam_total) * 1.45)
-    ax_fam.set_yticks([value for value in range(0, int(max(fam_total) * 1.45) + 1, 5)])
+    ax_fam.set_yticks(list(range(0, int(max(fam_total) * 1.45) + 1, 5)))
     ax_fam.set_ylabel("family members [count]")
     ax_fam.set_xlabel("23 species families")
     ax_fam.text(
         0.02,
         0.92,
-        "%d of %d members carry their sentence"
-        % (
-            live["families"]["members_carrying_the_sentence"],
-            live["families"]["member_count"],
-        ),
+        f"{live['families']['members_carrying_the_sentence']} of "
+        f"{live['families']['member_count']} members carry their sentence",
         transform=ax_fam.transAxes,
         fontsize=11,
         color=colours["neutral"],
@@ -1602,11 +1599,8 @@ def phase_figure() -> None:
     ax_fam.text(
         0.02,
         0.84,
-        "%d of %d families at one wording"
-        % (
-            live["families"]["families_at_one_wording"],
-            live["families"]["family_count"],
-        ),
+        f"{live['families']['families_at_one_wording']} of "
+        f"{live['families']['family_count']} families at one wording",
         transform=ax_fam.transAxes,
         fontsize=11,
         color=colours["after"],
@@ -1633,7 +1627,7 @@ def phase_figure() -> None:
     ax_ee.text(
         0.0,
         ee_values[0] / 2.0,
-        "%d carry" % ee_values[0],
+        f"{ee_values[0]} carry",
         ha="center",
         va="center",
         fontsize=12,
@@ -1642,20 +1636,18 @@ def phase_figure() -> None:
     ax_ee.text(
         0.0,
         ee_values[0] + ee_values[1] / 2.0,
-        "%d do not" % ee_values[1],
+        f"{ee_values[1]} do not",
         ha="center",
         va="center",
         fontsize=12,
         color="white",
     )
     ax_ee.set_ylim(0, electron["population"] * 1.18)
-    ax_ee.set_yticks(
-        [value for value in range(0, int(electron["population"] * 1.18) + 1, 20)]
-    )
+    ax_ee.set_yticks(list(range(0, int(electron["population"] * 1.18) + 1, 20)))
     ax_ee.text(
         0.02,
         0.92,
-        "population %d" % electron["population"],
+        f"population {electron['population']}",
         transform=ax_ee.transAxes,
         fontsize=11,
         color=colours["neutral"],
@@ -1673,14 +1665,14 @@ def phase_figure() -> None:
     )
     ax_pop.set_xticks([])
     ax_pop.set_ylim(0, max(pop_carry) * 1.45)
-    ax_pop.set_yticks([value for value in range(0, int(max(pop_carry) * 1.45) + 1, 5)])
-    ax_pop.set_xlabel("%d density families" % len(pop_keys))
+    ax_pop.set_yticks(list(range(0, int(max(pop_carry) * 1.45) + 1, 5)))
+    ax_pop.set_xlabel(f"{len(pop_keys)} density families")
     ax_pop.set_ylabel("names [count]")
     ax_pop.text(
         0.02,
         0.92,
-        "%d of %d write the ruled statement"
-        % (live["population"]["carrying"], live["population"]["member_count"]),
+        f"{live['population']['carrying']} of "
+        f"{live['population']['member_count']} write the ruled statement",
         transform=ax_pop.transAxes,
         fontsize=11,
         color=colours["neutral"],
@@ -1697,16 +1689,14 @@ def phase_figure() -> None:
     )
     ax_units.set_xlim(-0.6, 0.6)
     ax_units.set_xticks([0.0])
-    ax_units.set_xticklabels(["rewritten names\nagainst %.2f" % scores["threshold"]])
+    ax_units.set_xticklabels([f"rewritten names\nagainst {scores['threshold']:.2f}"])
     ax_units.set_ylabel("names [count]")
     ax_units.set_ylim(0, scores["rewritten_names"] * 1.18)
-    ax_units.set_yticks(
-        [value for value in range(0, int(scores["rewritten_names"] * 1.18) + 1, 100)]
-    )
+    ax_units.set_yticks(list(range(0, int(scores["rewritten_names"] * 1.18) + 1, 100)))
     ax_units.text(
         0.0,
         passing / 2.0,
-        "%d pass" % passing,
+        f"{passing} pass",
         ha="center",
         va="center",
         fontsize=12,
@@ -1715,7 +1705,7 @@ def phase_figure() -> None:
     ax_units.text(
         0.0,
         (passing + held) * 1.08,
-        "%d held" % held,
+        f"{held} held",
         ha="center",
         va="bottom",
         fontsize=12,
@@ -1739,20 +1729,19 @@ def phase_figure() -> None:
     ax_spend.set_xlabel("spend [USD]")
     ax_spend.set_xlim(0, max(spend["total_usd"], spend["section_ceiling_usd"]) * 1.2)
     ax_spend.set_xticks(
-        [
-            value
-            for value in range(
+        list(
+            range(
                 0,
                 int(max(spend["total_usd"], spend["section_ceiling_usd"]) * 1.2) + 1,
                 50,
             )
-        ]
+        )
     )
     ax_spend.set_ylim(-0.6, 0.8)
     ax_spend.text(
         spend["total_usd"] * 0.5,
         0.0,
-        "USD %.2f of %.0f" % (spend["total_usd"], spend["section_ceiling_usd"]),
+        f"USD {spend['total_usd']:.2f} of {spend['section_ceiling_usd']:.0f}",
         ha="center",
         va="center",
         fontsize=12,
@@ -1761,7 +1750,7 @@ def phase_figure() -> None:
     ax_spend.text(
         spend["section_ceiling_usd"],
         0.38,
-        "ceiling %.0f" % spend["section_ceiling_usd"],
+        f"ceiling {spend['section_ceiling_usd']:.0f}",
         ha="center",
         va="bottom",
         fontsize=11,
@@ -1830,15 +1819,15 @@ def main(argv=None):
     names = ORDER if args.phase == "all" else (args.phase,)
     failed = []
     for name in names:
-        print("=== phase %s" % name, flush=True)
+        print(f"=== phase {name}", flush=True)
         try:
             PHASES[name]()
         except Exception:
             traceback.print_exc()
             failed.append(name)
-            print("=== phase %s FAILED" % name, flush=True)
+            print(f"=== phase {name} FAILED", flush=True)
             continue
-        print("=== phase %s done" % name, flush=True)
+        print(f"=== phase {name} done", flush=True)
     if failed:
         print("failed phases:", ", ".join(failed), flush=True)
         return 1
