@@ -337,7 +337,7 @@ def save(fig: Any, stem: str, presentation: Path) -> dict[str, Any]:
     plt.close(fig)
     result = {
         "svg": str(svg.relative_to(ROOT)),
-        "png": str(png),
+        "png": png.name,
         "svg_bytes": drawn["bytes"],
         "png_bytes": pictured["bytes"],
         "png_width": pictured["pixel_size"][0],
