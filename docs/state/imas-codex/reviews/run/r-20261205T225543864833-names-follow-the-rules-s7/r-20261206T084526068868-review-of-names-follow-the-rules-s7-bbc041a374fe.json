@@ -1,0 +1,65 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:62",
+    "iter_codex/standard_names/name_reading.py:271"
+  ],
+  "completed_at": "2026-12-06T08:58:28.009Z",
+  "dispatched_at": "2026-12-06T08:45:56Z",
+  "findings": [
+    {
+      "detail": "cases_remaining reads 171 while the record holds 170 rows and cases_ruled 170, and the landing fragment (names-follow-the-rules-s7.html:17,33) and digest both say '171 cases carry a ruling across 170 distinct names'; no row name repeats, so the reconciled reading is 170 distinct names all ruled and the 171 counts request entries (the excluded minor_angle_of_pellet_injector listed twice), not remaining cases. As written a reader cannot tell whether one of the plan's 172 cases is unruled or the count is off by one.",
+      "file": "docs/evidence/fragments/names-follow-the-rules/deferred-rulings.json",
+      "line": 10,
+      "severity": "non-blocking"
+    },
+    {
+      "detail": "The right panel is headed 'this node's 15 repair rulings settled' (sum of settlement outcomes 6 accepted + 2 terminal + 7 refused), while deferred-rulings.json counts 19 repair-related dispositions (9 repair + 10 repair_landed); the same word 'repair' names two different populations between figure and record, and four repair_landed rows (for example accumulated_ethylene_count) are retired predecessors that never entered this node's settlement at all.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py",
+      "line": 73,
+      "severity": "non-blocking"
+    }
+  ],
+  "justifications": {
+    "durability": "No assertion is added by the gained commits; tests/standard_names/test_naming_rules_file.py does not check the deferred-rulings.json count fields, so the cases_remaining-versus-rows inconsistency at deferred-rulings.json:10 would not redden any test.",
+    "evidence": "logs/base-suite2.gate.log and logs/head-suite3.gate.log both end 'EXIT=0' with 9343 passed and 0 failed, but the record's own count fields (deferred-rulings.json:10 cases_remaining 171 against 170 rows) do not reconcile with the rows it carries.",
+    "fit": "docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py:73 derives its heading from settlement_counts, matching the surrounding style, but deferred-rulings.json:10 names cases_remaining 171 while the record holds 170 rows, a field whose name promises a set its body does not carry.",
+    "goal_fidelity": "docs/evidence/fragments/names-follow-the-rules/deferred-rulings.json now rules the 170 distinct names correctly (every reader-disagreement row is unclear, every repair row has both readers agreeing), but the done_when's 'cases still unclear stay in the file's list of open edge cases' is unmet for height_of_toroidal_field_coil and seven catalog refusals remain unsettled.",
+    "reuse": "No new capability is added: repairs.py:1-60 reuses iter_codex.plotting.style and the same settlement_counts helper, and the records are data, so no repository-owned mechanism is forked.",
+    "scope_discipline": "The gained diff keeps every changed path inside the declared evidence fragment and figure topic directory; the rules-file edits in 157f29740 are fully reverted in b8a43468f, leaving an empty net diff for iter_codex/ and tests/ between the two reviewed heads."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T084526068868-review-of-names-follow-the-rules-s7-bbc041a374fe",
+  "reviewed_base_sha": "119882831dff8fa3fc2651550f2ccff347383e60",
+  "reviewed_head_sha": "bbc041a374feda473a91a33c78ff6e7c10d5b11c",
+  "reviewed_run_id": "r-20261205T225543864833-names-follow-the-rules-s7",
+  "rubric": "landed",
+  "scores": {
+    "durability": 10,
+    "evidence": 15,
+    "fit": 15,
+    "goal_fidelity": 15,
+    "reuse": 20,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T08:59:41.870139+00:00",
+  "total": 93,
+  "verdicts": {
+    "diff": "Read commit by commit from 119882831 to bbc041a37: four commits, all evidence/HTML/JSON plus the figure script, the rules file restored to the revision the holdout was scored on, and no source or test change surviving the round.",
+    "done_when": "The done_when names pytest tests/standard_names base against head on all_debug; the reviewed manifest records base-suite2.gate.log and head-suite3.gate.log, both ending '9343 passed, 11 skipped, 601 deselected, 0 failed' with EXIT=0, and the head log mtime postdates bbc041a37.",
+    "goal": "The gained commits repair the deferred-ruling evidence: 157f29740 re-rules height_of_toroidal_field_coil unclear, excludes minor_angle_of_pellet_injector, settles the two volume-averaged ratio repairs accepted, and 28490c6bd gives field_aligned_surface_tilt_angle_of_langmuir_probe a plain no-candidate statement; docs/evidence/fragments/names-follow-the-rules/deferred-rulings.json now holds 170 rows (71 keep, 9 repair, 10 repair_landed, 80 unclear), every keep having both readers breaking (56) or both conforming (15) and every repair having both readers agreeing.",
+    "manifest": "Read; it states status complete, records both gate logs and their summaries, discloses the one deviation (height_of_toroidal_field_coil is kept out of the rules file's open_edge_cases because editing that section changes the whole-rule reader's question), and reconciles spend to USD 0.79 of USD 25.",
+    "write_paths": "The declared write paths are docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s7.html and docs/figures/names-follow-the-rules/names-follow-the-rules-s7; the gained diff (119882831..bbc041a37) touches only those two trees plus the three sibling evidence records, and the sn_composition_rules.yaml edits in 157f29740 are reverted in b8a43468f so the net YAML and code diff between the two reviewed heads is empty."
+  }
+}
