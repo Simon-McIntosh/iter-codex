@@ -909,6 +909,46 @@ def rules_block() -> dict:
     }
 
 
+def floor_scores() -> list[dict]:
+    """Each control's reading by both readers, so the figure reads the record."""
+    rows, labels = floor_population()
+    members = read_json(FLOOR_MEMBERS)
+    rule = {row["member"]: row["rule"] for row in members["real_defects"]}
+    rule |= {
+        row["member"]: row["rule"] for row in members["not_defects_under_the_rules"]
+    }
+    done = receipts(WORK / "reads-floor.jsonl")
+    scored = []
+    for row, label in zip(rows, labels, strict=True):
+        name = row["sn_id"]
+        chat = done.get(name) or {}
+        decisions = done.get("decisions|" + name) or {}
+        scored.append(
+            {
+                "name": name,
+                "label": "real_defects" if label else "not_defects_under_the_rules",
+                "rule": rule.get(name),
+                "chat": chat.get("probability"),
+                "chat_error": chat.get("error") or "",
+                "decisions": decisions.get("probability"),
+            }
+        )
+    return scored
+
+
+def chat_score_counts(sample: dict) -> list[dict]:
+    """How often each score the chat reader can emit occurs in the sample."""
+    scores = [
+        value["chat"]
+        for value in sample["probabilities"].values()
+        if value["chat"] is not None
+    ]
+    return [
+        {"probability": score, "count": scores.count(score)}
+        for score in sorted(set(scores))
+    ]
+
+
 def stage_report() -> dict:
     calibration = read_json(WORK / "calibration.json")
     sample = read_json(WORK / "sample.json")
@@ -1005,6 +1045,8 @@ def stage_report() -> dict:
         },
         "nc8": nc8,
         "sample": sample,
+        "floor_scores": floor_scores(),
+        "chat_score_counts": chat_score_counts(sample),
         "negative_control": {
             "reader": "sn-name-reading",
             "threshold": OLD_CHAT_THRESHOLD,
