@@ -220,8 +220,7 @@ class TestComputeNextVersion:
 class TestGitHubReadsUseTheSharedTransport:
     """CI status and contributor attribution are REST reads, never CLI calls.
 
-    The release CLI used to shell out to ``gh`` for both. REST is the
-    transport now because it is the same one every other GitHub call in the
+    REST is the same transport every other GitHub call in the
     repository goes through, so a token resolves once and a rejection is
     reported in one vocabulary.
     """
@@ -234,6 +233,8 @@ class TestGitHubReadsUseTheSharedTransport:
         def guard(args, *rest, **kwargs):
             if args and args[0] == "gh":
                 raise AssertionError("release CLI shelled out to the gh CLI")
+            if args == ["git", "rev-parse", "HEAD"]:
+                return _subprocess.CompletedProcess(args, 0, "a" * 40 + "\n", "")
             return real(args, *rest, **kwargs)
 
         monkeypatch.setattr("iter_codex.cli.release.subprocess.run", guard)
@@ -298,7 +299,7 @@ class TestGitHubReadsUseTheSharedTransport:
         _check_ci_passed("origin", dry_run=False)
 
         assert seen and seen[0][0] == "GET"
-        assert "/check-runs" in seen[0][1]
+        assert seen[0][1] == f"/repos/o/r/commits/{'a' * 40}/check-runs"
         assert "CI checks passed" in capsys.readouterr().out
 
     def test_missing_token_skips_the_ci_check_instead_of_failing(
@@ -306,6 +307,8 @@ class TestGitHubReadsUseTheSharedTransport:
     ):
         from iter_codex.cli.release import _check_ci_passed
         from iter_codex.graph.ghcr import GitHubRestError
+
+        self._forbid_subprocess_gh(monkeypatch)
 
         def refuse(*args, **kwargs):
             raise GitHubRestError("no GitHub token is available for the REST API")
