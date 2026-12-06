@@ -1,0 +1,80 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 5,
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_common.py:773",
+    "iter_codex/standard_names/ledger.py:58",
+    "iter_codex/standard_names/export.py:3843",
+    "iter_codex/standard_names/source_refresh.py:486",
+    "iter_codex/standard_names/domain_decision.py:825"
+  ],
+  "completed_at": "2026-12-06T20:30:39.349Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-repo-lint-sweep-155b39f2a9a7",
+      "recorded_at": "2026-12-06T20:50:07.642586+00:00"
+    }
+  },
+  "dimension_owners": {
+    "durability": "coordinator",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-06T20:18:46Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/segment_selection.py",
+      "line": "866",
+      "severity": "non-blocking",
+      "text": "non-blocking: the two strict=True zip contracts are the only runtime semantic change and no committed test covers them, so the run-directory behaviour_probe.py is the sole proof that a length mismatch now raises."
+    },
+    {
+      "file": "comparison.json",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: two baseline failures (tests/standard_names/test_export_exclusion_ledger.py::test_export_ledger_closes_over_fixture_population and tests/standard_names/test_family_sentences.py::test_placement_and_refusal_agree_on_every_family) do not repeat at head, so the delta is zero added failures but the two arms are not a constant baseline."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 5 production call site(s)",
+    "diff": "read the 105-file diff at f16917e2..155b39f2 commit by commit; it is Ruff formatting, import ordering and percent-format modernisation, plus two strict=True zip contracts in iter_codex/standard_names/segment_selection.py, a closure default binding in rewrite-closing-census.py, a duplicate set literal removed in test_dd_domain_classifier.py, and unused-binding renames.",
+    "done_when": "read the source node done_when and the run's gate logs; base-ruff-check.log reproduces \"Found 215 errors\" at ef0e76ec with EXIT=1, base-ruff-format.log reports \"99 files would be reformatted\", head archives report zero findings and zero reformats, and the two suite arms record 16 failed/13431 passed (base) and 14 failed/13433 passed (head) with every head failure present in base.",
+    "goal": "read the source node goal in docs/evidence/fragments/repo-health/briefs/lint-sweep.md and the landed commit 155b39f2; the head archive's head-ruff-check.log reads \"All checks passed!\" and head-ruff-format.log reads \"2247 files already formatted\", both EXIT=0, so the deliverable that the two CI lint steps pass is present in the node's commit.",
+    "manifest": "read the run manifest; it records status complete, the measure.py driver and its argument, all six gate logs, measurement_module and measurement_cwd, the behaviour-relevant fix inventory (11 B905, B023, B033, B007, F841) and the outside_scope pre-existing failures.",
+    "write_paths": "read the source brief's scope (exactly the files in docs/evidence/fragments/repo-health/briefs/lint-sweep-files.txt) and compared it to the diff; the two sets are equal at 105 paths with nothing added or dropped, and no pyproject.toml, uv.lock or ruff configuration is touched."
+  },
+  "justifications": {
+    "durability": "the changed test files are reformatted only, so no committed test in tests/standard_names/test_segment_selection.py fails if the strict zip contracts at iter_codex/standard_names/segment_selection.py:866 regress or if lint drift returns; the behaviour probe is a run-directory script.",
+    "evidence": "base-ruff-check.log and head-ruff-check.log carry the revision and a bare EXIT line, and comparison.json records introduced_failure_count 0 from two completed arms, though two baseline failures do not repeat at head.",
+    "fit": "the change is Ruff-formatted to the surrounding style and the commit style(lint) subject carries a body naming the behaviour-relevant fixes, with no plan or ticket identifiers.",
+    "goal_fidelity": "iter_codex/standard_names/segment_selection.py:866 and the head-ruff log show the landed commit makes both lint commands pass while every semantic delta is documented in the manifest.",
+    "reuse": "the diff adds no definition; every \"def\" line it touches is a rewrapped existing signature, so it forks no capability and needs no owner to extend.",
+    "scope_discipline": "the diff's 105 paths equal docs/evidence/fragments/repo-health/briefs/lint-sweep-files.txt exactly, with no configuration, lock or gate change."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read the source node goal in docs/evidence/fragments/repo-health/briefs/lint-sweep.md and the landed commit 155b39f2; the head archive's head-ruff-check.log reads \"All checks passed!\" and head-ruff-format.log reads \"2247 files already formatted\", both EXIT=0, so the deliverable that the two CI lint steps pass is present in the node's commit.\nVERDICT done_when: read the source node done_when and the run's gate logs; base-ruff-check.log reproduces \"Found 215 errors\" at ef0e76ec with EXIT=1, base-ruff-format.log reports \"99 files would be reformatted\", head archives report zero findings and zero reformats, and the two suite arms record 16 failed/13431 passed (base) and 14 failed/13433 passed (head) with every head failure present in base.\nVERDICT write_paths: read the source brief's scope (exactly the files in docs/evidence/fragments/repo-health/briefs/lint-sweep-files.txt) and compared it to the diff; the two sets are equal at 105 paths with nothing added or dropped, and no pyproject.toml, uv.lock or ruff configuration is touched.\nVERDICT manifest: read the run manifest; it records status complete, the measure.py driver and its argument, all six gate logs, measurement_module and measurement_cwd, the behaviour-relevant fix inventory (11 B905, B023, B033, B007, F841) and the outside_scope pre-existing failures.\nVERDICT diff: read the 105-file diff at f16917e2..155b39f2 commit by commit; it is Ruff formatting, import ordering and percent-format modernisation, plus two strict=True zip contracts in iter_codex/standard_names/segment_selection.py, a closure default binding in rewrite-closing-census.py, a duplicate set literal removed in test_dd_domain_classifier.py, and unused-binding renames.\nCALL_SITES: iter_codex/standard_names/worker_tasks/worker_common.py:773, iter_codex/standard_names/ledger.py:58, iter_codex/standard_names/export.py:3843, iter_codex/standard_names/source_refresh.py:486, iter_codex/standard_names/domain_decision.py:825\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: iter_codex/standard_names/segment_selection.py:866 and the head-ruff log show the landed commit makes both lint commands pass while every semantic delta is documented in the manifest.\nOWNER goal_fidelity: worker\nSCORE evidence: 18\nJUSTIFICATION evidence: base-ruff-check.log and head-ruff-check.log carry the revision and a bare EXIT line, and comparison.json records introduced_failure_count 0 from two completed arms, though two baseline failures do not repeat at head.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: the diff's 105 paths equal docs/evidence/fragments/repo-health/briefs/lint-sweep-files.txt exactly, with no configuration, lock or gate change.\nOWNER scope_discipline: worker\nSCORE durability: 6\nJUSTIFICATION durability: the changed test files are reformatted only, so no committed test in tests/standard_names/test_segment_selection.py fails if the strict zip contracts at iter_codex/standard_names/segment_selection.py:866 regress or if lint drift returns; the behaviour probe is a run-directory script.\nOWNER durability: coordinator\nSCORE fit: 19\nJUSTIFICATION fit: the change is Ruff-formatted to the surrounding style and the commit style(lint) subject carries a body naming the behaviour-relevant fixes, with no plan or ticket identifiers.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: the diff adds no definition; every \"def\" line it touches is a rewrapped existing signature, so it forks no capability and needs no owner to extend.\nOWNER reuse: worker\nFINDING iter_codex/standard_names/segment_selection.py:866 non-blocking: the two strict=True zip contracts are the only runtime semantic change and no committed test covers them, so the run-directory behaviour_probe.py is the sole proof that a length mismatch now raises.\nFINDING comparison.json:1 non-blocking: two baseline failures (tests/standard_names/test_export_exclusion_ledger.py::test_export_ledger_closes_over_fixture_population and tests/standard_names/test_family_sentences.py::test_placement_and_refusal_agree_on_every_family) do not repeat at head, so the delta is zero added failures but the two arms are not a constant baseline.",
+  "review_run_id": "r-20261206T201447490579-review-of-repo-lint-sweep-155b39f2a9a7",
+  "reviewed_base_sha": "f16917e2f2654e449e9785129ad85c2230717fec",
+  "reviewed_head_sha": "155b39f2a9a723d6b52dd1b55eae7c2c5c4908bb",
+  "reviewed_run_id": "r-20261206T195201169116-repo-lint-sweep",
+  "scores": {
+    "durability": 6,
+    "evidence": 18,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T21:05:02.554337+00:00",
+  "total": 102
+}
