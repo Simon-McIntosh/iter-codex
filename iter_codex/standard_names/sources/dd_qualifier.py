@@ -33,16 +33,70 @@ _PLACEHOLDER_RE = re.compile(
     r"|^generic_(float|integer)$"
 )
 
-# Path segments indicating configurable-meaning slots.
-_CONFIGURABLE_SEGMENTS: tuple[str, ...] = ("process",)
-
-# Local coordinate frame unit vector segments — abstract reference frame
-# definitions (dimensionless basis vectors), not measurable quantities.
-_UNIT_VECTOR_SEGMENTS: tuple[str, ...] = (
-    "x1_unit_vector",
-    "x2_unit_vector",
-    "x3_unit_vector",
+# Documentation phrases that name a physical time rather than a time axis:
+# an event time ("time of the thermal quench"), a duration, an elapsed time.
+_TIME_QUANTITY_PHRASES: tuple[str, ...] = (
+    "time of",
+    "time at which",
+    "time when",
+    "time from",
+    "time between",
+    "time since",
+    "time after",
+    "time before",
+    "time until",
+    "duration",
+    "elapsed time",
+    "time taken",
+    "time elapsed",
+    "time interval",
+    "time difference",
+    "confinement time",
+    "quench time",
+    "decay time",
+    "transit time",
+    "sweep time",
+    "response time",
+    "lifetime",
+    "life time",
+    "burn time",
+    "ramp time",
+    "rise time",
+    "fall time",
 )
+
+# Words that say the record describes a sampling coordinate rather than a
+# measurement. A duration word inside such a sentence still describes an axis:
+# "time base over the discharge duration" is the base, not the duration.
+_TIME_AXIS_MARKERS: frozenset[str] = frozenset(
+    {
+        "base",
+        "timebase",
+        "axis",
+        "coordinate",
+        "coordinates",
+        "grid",
+        "index",
+        "indices",
+        "array",
+        "vector",
+        "sample",
+        "samples",
+        "sampled",
+        "sampling",
+        "timestamp",
+        "timestamps",
+        "window",
+    }
+)
+
+_TIME_QUANTITY_RE = re.compile(
+    r"\b(?:"
+    + "|".join(phrase.replace(" ", r"\s+") for phrase in _TIME_QUANTITY_PHRASES)
+    + r")\b"
+)
+_WORD_RE = re.compile(r"[a-z][a-z0-9]*")
+
 
 # GGD grid-topology leaves that state a geometric quantity rather than
 # structural metadata: the object coordinates and the object measure.
@@ -121,14 +175,12 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
             f"Generic container leaf ({leaf}) — describes data type, not physics.",
         )
 
-    # S4: Configurable-meaning process slots.
     hierarchy = candidate.hierarchy
-    if any(seg in _CONFIGURABLE_SEGMENTS for seg in hierarchy):
-        return skip(
-            "configurable_meaning",
-            "Path inside a /process/ structure — concrete quantity is "
-            "determined by sibling identifier at runtime.",
-        )
+
+    # S4: A /process/ subtree is no longer rejected wholesale. The concrete
+    # quantity is stated by the path and its documentation; the composer reads
+    # the process context and either names the path, records a vocabulary gap,
+    # or refuses with its reason.
 
     # S5: Unit eligibility — mixed units are ineligible by definition.
     if candidate.unit == "mixed":
@@ -145,25 +197,28 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
             f"Unit '{candidate.unit}' is not a valid SI expression.",
         )
 
-    # S7: Temporal coordinate arrays — dimension axes for time-varying
-    # data, not physics quantities. Top-level <ids>/time (depth 1) is
-    # exempt; nested time paths (depth >= 3 segments) with coordinate
-    # category are filtered.
-    if leaf == "time" and len(hierarchy) >= 3 and node_category == "coordinate":
+    # S7: Time axes versus time quantities. A nested "time" leaf whose
+    # documentation names no physical time is the time base of its sibling
+    # data — a dimension axis, not a quantity, whatever its data type: the
+    # DD writes a per-slice coordinate as a plain scalar and an array is only
+    # one of the shapes an axis takes. A path whose documentation or
+    # description names an event time or a duration is a physical time and
+    # passes to composition. Top-level <ids>/time is exempt by depth.
+    if (
+        leaf == "time"
+        and len(hierarchy) >= 3
+        and node_category == "coordinate"
+        and not _is_time_quantity(candidate)
+    ):
         return skip(
             "temporal_coordinate",
-            "Nested time coordinate array — dimension axis for "
-            "time-varying data, not a physical quantity.",
+            "Nested time coordinate array — time base of its sibling data, "
+            "not a physical quantity.",
         )
 
-    # S8: Local coordinate frame unit vectors — abstract reference frame
-    # basis vector definitions (x1/x2/x3_unit_vector), not measurable.
-    if any(seg in hierarchy for seg in _UNIT_VECTOR_SEGMENTS):
-        return skip(
-            "local_coordinate_frame",
-            "Local coordinate frame unit vector component — abstract "
-            "reference frame definition, not a measurable quantity.",
-        )
+    # S8: Local coordinate frame unit-vector components are geometric
+    # quantities (direction cosines of an axis in the instrument frame) and
+    # pass to composition like any other geometry leaf.
 
     # S9: GGD grid topology subtree — structural mesh metadata defining
     # spaces, subsets, coordinate types. Physics values live under ggd/*
@@ -196,6 +251,28 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
         )
 
     return ELIGIBLE
+
+
+def _is_time_quantity(candidate: SourceCandidate) -> bool:
+    """Return True if the record names a physical time or a duration.
+
+    A phrase counts only as whole words, so the letters inside "time offset"
+    never read as the phrase "time of". A record that calls itself a base,
+    axis, grid, sample set or window describes a sampling coordinate whichever
+    time word its sentence also carries, so a duration inside that sentence
+    does not make it a measurement.
+    """
+    for text in (
+        candidate.documentation or "",
+        candidate.description or "",
+    ):
+        lowered = text.lower()
+        if not _TIME_QUANTITY_RE.search(lowered):
+            continue
+        if _TIME_AXIS_MARKERS & set(_WORD_RE.findall(lowered)):
+            continue
+        return True
+    return False
 
 
 def _is_configuration_flag(candidate: SourceCandidate) -> bool:

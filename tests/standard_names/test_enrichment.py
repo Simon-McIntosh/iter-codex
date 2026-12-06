@@ -173,7 +173,7 @@ class TestEnrichPaths:
         rows = [
             _make_row(
                 path="core_profiles/profiles_1d/time",
-                data_type="FLT_0D",
+                data_type="FLT_1D",
                 description="Time",
                 node_category="coordinate",
             )

@@ -1,0 +1,1139 @@
+{
+ "node": "decision-reading-lifts-sn-quality-s24",
+ "plan": "decision-reading-lifts-sn-quality",
+ "dd_version": "4.1.1",
+ "seed": 20261208,
+ "axis_pool_size": 299,
+ "quantity_pool_size": 23,
+ "sampled": {
+  "axis": 25,
+  "quantity": 20
+ },
+ "errors": {},
+ "bound_met": true,
+ "reader_rules": "each blind reader is measured on this labelled set; a reader that does not classify at least 19 of 20 records in both classes is not used as a reader, and its share is reported as an uncontrolled sensitivity only. Where more than one reader qualifies, the independent metered reader is primary, then the whole-rule decision seat, then the local compose seat",
+ "readers": {
+  "metered": {
+   "classes": {
+    "axis": {
+     "read": 25,
+     "errors": 0
+    },
+    "quantity": {
+     "read": 20,
+     "errors": 0
+    }
+   },
+   "unreadable": 0,
+   "within_bound": true
+  },
+  "decider": {
+   "classes": {
+    "axis": {
+     "read": 25,
+     "errors": 10
+    },
+    "quantity": {
+     "read": 20,
+     "errors": 0
+    }
+   },
+   "unreadable": 0,
+   "within_bound": false
+  }
+ },
+ "judgments": {
+  "metered": [
+   {
+    "path": "thomson_scattering/channel/line_of_sight/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base that indexes the sibling line-of-sight measurement data. Its values are a coordinate axis, not a physical quantity that needs its own standard name.",
+    "quantity": false,
+    "cost_usd": 0.001732
+   },
+   {
+    "path": "spectrometer_visible/channel/line_of_sight/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base that indexes the time-dependent line-of-sight geometry data, so it is a coordinate axis and not a physical quantity.",
+    "quantity": false,
+    "cost_usd": 0.001662
+   },
+   {
+    "path": "interferometer/channel/line_of_sight/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base (FLT_1D, unit s) that indexes sibling time-dependent data for the interferometer channel, so it is a coordinate axis, not a physical quantity.",
+    "quantity": false,
+    "cost_usd": 0.001786
+   },
+   {
+    "path": "bolometer/filter_foil/time",
+    "verdict": "axis_or_metadata",
+    "reason": "This is a time base (coordinate) that indexes the sibling foil measurement data, not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001568
+   },
+   {
+    "path": "mse/channel/spectral_window/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base (coordinate) that indexes the spectral window data in the sibling nodes; it is not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001644
+   },
+   {
+    "path": "spectrometer_uv/channel/line_of_sight/second_point/time",
+    "verdict": "axis_or_metadata",
+    "reason": "This is a time base that indexes the R,Z,phi coordinates of the line-of-sight second point, so it serves as a coordinate axis for sibling data rather than a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001836
+   },
+   {
+    "path": "divertors/divertor/target/tile/current_incident/time",
+    "verdict": "axis_or_metadata",
+    "reason": "This is the time base (coordinate) that indexes the sibling current_incident data, not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001542
+   },
+   {
+    "path": "camera_x_rays/detector_humidity/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base that indexes the sibling detector humidity data, so it is a coordinate axis and not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.00161
+   },
+   {
+    "path": "spectrometer_visible/channel/isotope_ratios/isotope/time",
+    "verdict": "axis_or_metadata",
+    "reason": "This is a time base ('Timebase for dynamic quantities at this level') that indexes sibling dynamic data under isotope, so it is a coordinate axis and not a physical quantity.",
+    "quantity": false,
+    "cost_usd": 0.00181
+   },
+   {
+    "path": "neutron_diagnostic/detector/supply_high_voltage/voltage_out/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base ('Time base for voltage out') that indexes the sibling voltage_out data. It is a coordinate axis, not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001734
+   },
+   {
+    "path": "lh_antennas/antenna/pressure_tank/time",
+    "verdict": "axis_or_metadata",
+    "reason": "This is a time base that indexes sibling pressure_tank data, so it is a coordinate axis and not a physical quantity.",
+    "quantity": false,
+    "cost_usd": 0.001566
+   },
+   {
+    "path": "divertors/divertor/current_incident/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base ('Time base for current incident') that indexes the sibling current_incident data, so it is a coordinate axis and not a physical quantity needing its own standard name.",
+    "quantity": false,
+    "cost_usd": 0.001722
+   },
+   {
+    "path": "pulse_schedule/ec/time",
+    "verdict": "axis_or_metadata",
+    "reason": "This is a time base (coordinate) that indexes the dynamic nodes below it in the ec structure of the pulse schedule IDS, rather than a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001774
+   },
+   {
+    "path": "ic_antennas/antenna/module/frequency/time",
+    "verdict": "axis_or_metadata",
+    "reason": "This record is the time base that indexes the sibling frequency data (documentation 'Time base for frequency'). It is a coordinate axis, not a physical quantity that needs its own standard name.",
+    "quantity": false,
+    "cost_usd": 0.00176
+   },
+   {
+    "path": "spectrometer_uv/channel/supply_high_voltage/voltage_set/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base ('Time base for voltage set') that indexes the sibling voltage_set data. It is a coordinate axis, not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001732
+   },
+   {
+    "path": "spectrometer_visible/channel/grating_spectrometer/intensity_spectrum/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base that indexes the sibling intensity_spectrum data, so it is a coordinate axis and not a physical quantity.",
+    "quantity": false,
+    "cost_usd": 0.001634
+   },
+   {
+    "path": "ic_antennas/antenna/power_reflected/time",
+    "verdict": "axis_or_metadata",
+    "reason": "This is a time base that indexes the sibling power_reflected data, so it is a coordinate axis and not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001602
+   },
+   {
+    "path": "transport_solver_numerics/time_step_average/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is described as the time base for the time step average data. It is a coordinate that indexes sibling data, not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001598
+   },
+   {
+    "path": "plasma_initiation/global_quantities/neutral/temperature_volume_average/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base ('Time base for temperature volume average') that indexes the sibling temperature_volume_average data. It is a coordinate axis, not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001786
+   },
+   {
+    "path": "pf_active/circuit/voltage/time",
+    "verdict": "axis_or_metadata",
+    "reason": "This is a time base (coordinate) that indexes the sibling voltage data in pf_active/circuit, not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001612
+   },
+   {
+    "path": "neutron_diagnostic/detector/supply_low_voltage/voltage_set/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base ('Time base for voltage set') that indexes the sibling voltage_set data, so it is a coordinate axis rather than a physical quantity.",
+    "quantity": false,
+    "cost_usd": 0.001714
+   },
+   {
+    "path": "charge_exchange/channel/spectrum/processed_line/shift/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base ('Time base for shift') that indexes the sibling shift data, so it is a coordinate axis and not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.00168
+   },
+   {
+    "path": "charge_exchange/channel/position/r/time",
+    "verdict": "axis_or_metadata",
+    "reason": "The record is a time base ('Time base for r.') that indexes the sibling r position data, so it is a coordinate axis and not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.00166
+   },
+   {
+    "path": "focs/b_field_z/time",
+    "verdict": "axis_or_metadata",
+    "reason": "This is a time base (coordinate) that indexes the sibling b_field_z data, not a physical quantity in its own right.",
+    "quantity": false,
+    "cost_usd": 0.001534
+   },
+   {
+    "path": "reflectometer_fluctuation/psi_normalization/time",
+    "verdict": "axis_or_metadata",
+    "reason": "This is a time base (coordinate) that indexes sibling psi normalization data, not a physical quantity in itself.",
+    "quantity": false,
+    "cost_usd": 0.001564
+   },
+   {
+    "path": "camera_visible/channel/detector/exposure_time",
+    "verdict": "quantity",
+    "reason": "Exposure time is a physical duration in seconds describing the detector's photon integration period per frame. It is a measured/configured engineering quantity, not a coordinate or time base indexing sibling data, so it warrants a standard name.",
+    "quantity": true,
+    "cost_usd": 0.00194
+   },
+   {
+    "path": "camera_x_rays/exposure_time",
+    "verdict": "quantity",
+    "reason": "Exposure time is a physical duration in seconds describing the detector integration per frame; it is a measured/engineering quantity, not a coordinate or time base indexing sibling data.",
+    "quantity": true,
+    "cost_usd": 0.00175
+   },
+   {
+    "path": "camera_x_rays/readout_time",
+    "verdict": "quantity",
+    "reason": "Readout time is a physical duration in seconds describing a detector characteristic (time to read out each frame), not a coordinate or time base indexing other data, so it is a quantity.",
+    "quantity": true,
+    "cost_usd": 0.001778
+   },
+   {
+    "path": "charge_exchange/channel/spectrum/exposure_time",
+    "verdict": "quantity",
+    "reason": "Exposure time is a physical duration in seconds describing the detector integration window. It is a measured or engineering quantity, not a coordinate or time base indexing sibling data.",
+    "quantity": true,
+    "cost_usd": 0.001774
+   },
+   {
+    "path": "langmuir_probes/reciprocating/plunge/time",
+    "verdict": "quantity",
+    "reason": "Despite the name 'time' and the description 'Time base for plunge', the documentation says the value is the time of maximum penetration of the probe during a given plunge. It is a scalar (FLT_0D) physical time instant, not a coordinate indexing sibling arrays, so a standard name should describe it as a quantity.",
+    "quantity": true,
+    "cost_usd": 0.002166
+   },
+   {
+    "path": "neutron_diagnostic/detector/b_field_sensor/fall_time",
+    "verdict": "quantity",
+    "reason": "Fall time of the sensor signal pulse is a physical duration in seconds, a measured quantity that characterises pulse shape, not a coordinate or metadata.",
+    "quantity": true,
+    "cost_usd": 0.00178
+   },
+   {
+    "path": "neutron_diagnostic/detector/b_field_sensor/rise_time",
+    "verdict": "quantity",
+    "reason": "Rise time of the sensor signal pulse is a physical/engineering duration measured in seconds, not a coordinate or metadata, so a standard name should describe it.",
+    "quantity": true,
+    "cost_usd": 0.001768
+   },
+   {
+    "path": "neutron_diagnostic/detector/exposure_time",
+    "verdict": "quantity",
+    "reason": "Exposure (integration) time is a physical duration in seconds that characterizes the measurement window; it is a scalar measured quantity, not a coordinate or time base indexing sibling data.",
+    "quantity": true,
+    "cost_usd": 0.00183
+   },
+   {
+    "path": "neutron_diagnostic/detector/temperature_sensor/fall_time",
+    "verdict": "quantity",
+    "reason": "Fall time of a sensor signal pulse is a measured duration in seconds, a physical/engineering quantity rather than a coordinate axis or metadata.",
+    "quantity": true,
+    "cost_usd": 0.001762
+   },
+   {
+    "path": "neutron_diagnostic/detector/test_generator/fall_time",
+    "verdict": "quantity",
+    "reason": "Fall time of a test generator pulse is a physical/engineering duration in seconds (a scalar measured parameter), not a coordinate or metadata.",
+    "quantity": true,
+    "cost_usd": 0.00171
+   },
+   {
+    "path": "pf_active/supply/delay",
+    "verdict": "quantity",
+    "reason": "The record is a scalar physical quantity: the pure time delay (latency) of a PF power supply, measured in seconds. It is an engineering parameter, not a coordinate, time base, or identifier metadata.",
+    "quantity": true,
+    "cost_usd": 0.001864
+   },
+   {
+    "path": "pulse_schedule/event/duration",
+    "verdict": "quantity",
+    "reason": "The record gives the duration of an event in seconds, a physical time-interval quantity. It is not a coordinate or time base that indexes other data, and it is not identifier or configuration metadata.",
+    "quantity": true,
+    "cost_usd": 0.001776
+   },
+   {
+    "path": "reflectometer_fluctuation/channel/sweep_time",
+    "verdict": "quantity",
+    "reason": "Sweep duration is a physical/engineering quantity (a time interval in seconds) describing the instrument's operating parameter, not a coordinate or time base indexing sibling data.",
+    "quantity": true,
+    "cost_usd": 0.001828
+   },
+   {
+    "path": "reflectometer_profile/channel/sweep_time",
+    "verdict": "quantity",
+    "reason": "Sweep duration is a physical/engineering quantity in seconds (a scalar duration), not a coordinate or time base indexing sibling data, nor identifier or configuration metadata.",
+    "quantity": true,
+    "cost_usd": 0.00182
+   },
+   {
+    "path": "sawteeth/diagnostics/previous_period",
+    "verdict": "quantity",
+    "reason": "The record gives the duration of the previous sawtooth cycle in seconds. This is a physical measurement (a time interval), not a coordinate or time base that indexes other data.",
+    "quantity": true,
+    "cost_usd": 0.001792
+   },
+   {
+    "path": "spectrometer_uv/channel/exposure_time",
+    "verdict": "quantity",
+    "reason": "Exposure time is a physical duration in seconds describing the photon integration window of the detector. It is a measured or engineering quantity and does not serve as a coordinate or time base indexing sibling data, so a standard name should describe it.",
+    "quantity": true,
+    "cost_usd": 0.001936
+   },
+   {
+    "path": "spectrometer_uv/channel/line_of_sight/period",
+    "verdict": "quantity",
+    "reason": "The record is the oscillation period of a moving line of sight, given in seconds. It is a physical duration (a scalar parameter), not a coordinate, time base, or identifier that indexes other data.",
+    "quantity": true,
+    "cost_usd": 0.001898
+   },
+   {
+    "path": "spectrometer_visible/channel/filter_spectrometer/exposure_time",
+    "verdict": "quantity",
+    "reason": "Exposure time is a physical/engineering duration in seconds describing the detector integration window. It is a measured or configured quantity, not a coordinate or time base indexing sibling data, so a standard name should state it.",
+    "quantity": true,
+    "cost_usd": 0.001888
+   },
+   {
+    "path": "spectrometer_visible/channel/grating_spectrometer/exposure_time",
+    "verdict": "quantity",
+    "reason": "Exposure time is a physical duration in seconds (a scalar FLT_0D) describing detector integration, not a coordinate or time base indexing other data or identifier/configuration metadata.",
+    "quantity": true,
+    "cost_usd": 0.00185
+   },
+   {
+    "path": "spectrometer_x_ray_crystal/channel/exposure_time",
+    "verdict": "quantity",
+    "reason": "Exposure time is a physical duration in seconds (the integration window for photon collection), a measured/engineering quantity rather than a coordinate, time base, or identifier metadata.",
+    "quantity": true,
+    "cost_usd": 0.001826
+   }
+  ],
+  "local": [],
+  "decider": [
+   {
+    "path": "thomson_scattering/channel/line_of_sight/time",
+    "probability_nameable": 0.43307134623011545,
+    "nameable": false,
+    "cost_usd": 4.46e-06
+   },
+   {
+    "path": "spectrometer_visible/channel/line_of_sight/time",
+    "probability_nameable": 0.6492116636420591,
+    "nameable": true,
+    "cost_usd": 4.4e-06
+   },
+   {
+    "path": "interferometer/channel/line_of_sight/time",
+    "probability_nameable": 0.3378114746054224,
+    "nameable": false,
+    "cost_usd": 4.38e-06
+   },
+   {
+    "path": "bolometer/filter_foil/time",
+    "probability_nameable": 0.2674903775580943,
+    "nameable": false,
+    "cost_usd": 4.3e-06
+   },
+   {
+    "path": "mse/channel/spectral_window/time",
+    "probability_nameable": 0.34923270699635034,
+    "nameable": false,
+    "cost_usd": 4.32e-06
+   },
+   {
+    "path": "spectrometer_uv/channel/line_of_sight/second_point/time",
+    "probability_nameable": 0.7660753009213261,
+    "nameable": true,
+    "cost_usd": 4.44e-06
+   },
+   {
+    "path": "divertors/divertor/target/tile/current_incident/time",
+    "probability_nameable": 0.34236386860241824,
+    "nameable": false,
+    "cost_usd": 4.3e-06
+   },
+   {
+    "path": "camera_x_rays/detector_humidity/time",
+    "probability_nameable": 0.5757061246567118,
+    "nameable": true,
+    "cost_usd": 4.24e-06
+   },
+   {
+    "path": "spectrometer_visible/channel/isotope_ratios/isotope/time",
+    "probability_nameable": 0.5802403266104176,
+    "nameable": true,
+    "cost_usd": 4.48e-06
+   },
+   {
+    "path": "neutron_diagnostic/detector/supply_high_voltage/voltage_out/time",
+    "probability_nameable": 0.26864095904745605,
+    "nameable": false,
+    "cost_usd": 4.34e-06
+   },
+   {
+    "path": "lh_antennas/antenna/pressure_tank/time",
+    "probability_nameable": 0.424894305795147,
+    "nameable": false,
+    "cost_usd": 4.28e-06
+   },
+   {
+    "path": "divertors/divertor/current_incident/time",
+    "probability_nameable": 0.4999117851266477,
+    "nameable": false,
+    "cost_usd": 4.24e-06
+   },
+   {
+    "path": "pulse_schedule/ec/time",
+    "probability_nameable": 0.390734169919247,
+    "nameable": false,
+    "cost_usd": 4.4e-06
+   },
+   {
+    "path": "ic_antennas/antenna/module/frequency/time",
+    "probability_nameable": 0.5044487732827666,
+    "nameable": true,
+    "cost_usd": 4.24e-06
+   },
+   {
+    "path": "spectrometer_uv/channel/supply_high_voltage/voltage_set/time",
+    "probability_nameable": 0.4797978769871357,
+    "nameable": false,
+    "cost_usd": 4.28e-06
+   },
+   {
+    "path": "spectrometer_visible/channel/grating_spectrometer/intensity_spectrum/time",
+    "probability_nameable": 0.5788853104995699,
+    "nameable": true,
+    "cost_usd": 4.3e-06
+   },
+   {
+    "path": "ic_antennas/antenna/power_reflected/time",
+    "probability_nameable": 0.37078056770925627,
+    "nameable": false,
+    "cost_usd": 4.26e-06
+   },
+   {
+    "path": "transport_solver_numerics/time_step_average/time",
+    "probability_nameable": 0.6492229572231645,
+    "nameable": true,
+    "cost_usd": 4.22e-06
+   },
+   {
+    "path": "plasma_initiation/global_quantities/neutral/temperature_volume_average/time",
+    "probability_nameable": 0.3490803536045191,
+    "nameable": false,
+    "cost_usd": 4.34e-06
+   },
+   {
+    "path": "pf_active/circuit/voltage/time",
+    "probability_nameable": 0.3596248000583104,
+    "nameable": false,
+    "cost_usd": 4.16e-06
+   },
+   {
+    "path": "neutron_diagnostic/detector/supply_low_voltage/voltage_set/time",
+    "probability_nameable": 0.25872414802118915,
+    "nameable": false,
+    "cost_usd": 4.34e-06
+   },
+   {
+    "path": "charge_exchange/channel/spectrum/processed_line/shift/time",
+    "probability_nameable": 0.5002555846945359,
+    "nameable": true,
+    "cost_usd": 4.24e-06
+   },
+   {
+    "path": "charge_exchange/channel/position/r/time",
+    "probability_nameable": 0.6038652215892223,
+    "nameable": true,
+    "cost_usd": 4.16e-06
+   },
+   {
+    "path": "focs/b_field_z/time",
+    "probability_nameable": 0.579255613009087,
+    "nameable": true,
+    "cost_usd": 4.18e-06
+   },
+   {
+    "path": "reflectometer_fluctuation/psi_normalization/time",
+    "probability_nameable": 0.4941573418354843,
+    "nameable": false,
+    "cost_usd": 4.38e-06
+   },
+   {
+    "path": "camera_visible/channel/detector/exposure_time",
+    "probability_nameable": 0.9691919196165951,
+    "nameable": true,
+    "cost_usd": 4.84e-06
+   },
+   {
+    "path": "camera_x_rays/exposure_time",
+    "probability_nameable": 0.9660690413441815,
+    "nameable": true,
+    "cost_usd": 4.7e-06
+   },
+   {
+    "path": "camera_x_rays/readout_time",
+    "probability_nameable": 0.9653239210077369,
+    "nameable": true,
+    "cost_usd": 4.96e-06
+   },
+   {
+    "path": "charge_exchange/channel/spectrum/exposure_time",
+    "probability_nameable": 0.9451925881803276,
+    "nameable": true,
+    "cost_usd": 4.8e-06
+   },
+   {
+    "path": "langmuir_probes/reciprocating/plunge/time",
+    "probability_nameable": 0.8248469453559597,
+    "nameable": true,
+    "cost_usd": 4.46e-06
+   },
+   {
+    "path": "neutron_diagnostic/detector/b_field_sensor/fall_time",
+    "probability_nameable": 0.9731924166608659,
+    "nameable": true,
+    "cost_usd": 4.98e-06
+   },
+   {
+    "path": "neutron_diagnostic/detector/b_field_sensor/rise_time",
+    "probability_nameable": 0.9661119054401545,
+    "nameable": true,
+    "cost_usd": 4.92e-06
+   },
+   {
+    "path": "neutron_diagnostic/detector/exposure_time",
+    "probability_nameable": 0.9536955293093191,
+    "nameable": true,
+    "cost_usd": 4.92e-06
+   },
+   {
+    "path": "neutron_diagnostic/detector/temperature_sensor/fall_time",
+    "probability_nameable": 0.9690763123267138,
+    "nameable": true,
+    "cost_usd": 4.96e-06
+   },
+   {
+    "path": "neutron_diagnostic/detector/test_generator/fall_time",
+    "probability_nameable": 0.9654404580915773,
+    "nameable": true,
+    "cost_usd": 4.84e-06
+   },
+   {
+    "path": "pf_active/supply/delay",
+    "probability_nameable": 0.9513540230743253,
+    "nameable": true,
+    "cost_usd": 4.88e-06
+   },
+   {
+    "path": "pulse_schedule/event/duration",
+    "probability_nameable": 0.945458314863238,
+    "nameable": true,
+    "cost_usd": 4.56e-06
+   },
+   {
+    "path": "reflectometer_fluctuation/channel/sweep_time",
+    "probability_nameable": 0.9555967003196185,
+    "nameable": true,
+    "cost_usd": 4.86e-06
+   },
+   {
+    "path": "reflectometer_profile/channel/sweep_time",
+    "probability_nameable": 0.9612575535350083,
+    "nameable": true,
+    "cost_usd": 4.76e-06
+   },
+   {
+    "path": "sawteeth/diagnostics/previous_period",
+    "probability_nameable": 0.9798768354172819,
+    "nameable": true,
+    "cost_usd": 4.98e-06
+   },
+   {
+    "path": "spectrometer_uv/channel/exposure_time",
+    "probability_nameable": 0.9279568090064243,
+    "nameable": true,
+    "cost_usd": 4.74e-06
+   },
+   {
+    "path": "spectrometer_uv/channel/line_of_sight/period",
+    "probability_nameable": 0.9423502488212613,
+    "nameable": true,
+    "cost_usd": 5.24e-06
+   },
+   {
+    "path": "spectrometer_visible/channel/filter_spectrometer/exposure_time",
+    "probability_nameable": 0.9515442907983195,
+    "nameable": true,
+    "cost_usd": 4.78e-06
+   },
+   {
+    "path": "spectrometer_visible/channel/grating_spectrometer/exposure_time",
+    "probability_nameable": 0.9616818396535803,
+    "nameable": true,
+    "cost_usd": 4.82e-06
+   },
+   {
+    "path": "spectrometer_x_ray_crystal/channel/exposure_time",
+    "probability_nameable": 0.9559764939607388,
+    "nameable": true,
+    "cost_usd": 4.94e-06
+   }
+  ]
+ },
+ "entries": [
+  {
+   "path": "thomson_scattering/channel/line_of_sight/time",
+   "description": "Time base for the line-of-sight measurement.",
+   "documentation": "Time base over the discharge duration",
+   "label": "axis",
+   "adversarial": true,
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "spectrometer_visible/channel/line_of_sight/time",
+   "description": "Time base for the line-of-sight geometry.",
+   "documentation": "Time of the acquisition window",
+   "label": "axis",
+   "adversarial": true,
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "interferometer/channel/line_of_sight/time",
+   "description": "Time base for the interferometer channel.",
+   "documentation": "Time axis spanning the pulse duration",
+   "label": "axis",
+   "adversarial": true,
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "bolometer/filter_foil/time",
+   "description": "Time base for the foil measurement.",
+   "documentation": "Time interval sampled during the discharge duration",
+   "label": "axis",
+   "adversarial": true,
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "mse/channel/spectral_window/time",
+   "description": "Time base for the spectral window.",
+   "documentation": "Time coordinates stored for the whole discharge duration",
+   "label": "axis",
+   "adversarial": true,
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "spectrometer_uv/channel/line_of_sight/second_point/time",
+   "label": "axis",
+   "description": "Time base for second point.",
+   "documentation": "Time for the R,Z,phi coordinates",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "divertors/divertor/target/tile/current_incident/time",
+   "label": "axis",
+   "description": "Time base for current incident.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "camera_x_rays/detector_humidity/time",
+   "label": "axis",
+   "description": "Time base for detector humidity.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "spectrometer_visible/channel/isotope_ratios/isotope/time",
+   "label": "axis",
+   "description": "Time base for isotope.",
+   "documentation": "Timebase for dynamic quantities at this level of the data structure",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "neutron_diagnostic/detector/supply_high_voltage/voltage_out/time",
+   "label": "axis",
+   "description": "Time base for voltage out.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "lh_antennas/antenna/pressure_tank/time",
+   "label": "axis",
+   "description": "Time base for pressure tank.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "divertors/divertor/current_incident/time",
+   "label": "axis",
+   "description": "Time base for current incident.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "pulse_schedule/ec/time",
+   "label": "axis",
+   "description": "Time base for ec.",
+   "documentation": "Timebase for the dynamic nodes located at this level of the IDS structure and below",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "ic_antennas/antenna/module/frequency/time",
+   "label": "axis",
+   "description": "Time base for frequency.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "spectrometer_uv/channel/supply_high_voltage/voltage_set/time",
+   "label": "axis",
+   "description": "Time base for voltage set.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "spectrometer_visible/channel/grating_spectrometer/intensity_spectrum/time",
+   "label": "axis",
+   "description": "Time base for intensity spectrum.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "ic_antennas/antenna/power_reflected/time",
+   "label": "axis",
+   "description": "Time base for power reflected.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "transport_solver_numerics/time_step_average/time",
+   "label": "axis",
+   "description": "Time base for time step average.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "plasma_initiation/global_quantities/neutral/temperature_volume_average/time",
+   "label": "axis",
+   "description": "Time base for temperature volume average.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "pf_active/circuit/voltage/time",
+   "label": "axis",
+   "description": "Time base for voltage.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "neutron_diagnostic/detector/supply_low_voltage/voltage_set/time",
+   "label": "axis",
+   "description": "Time base for voltage set.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "charge_exchange/channel/spectrum/processed_line/shift/time",
+   "label": "axis",
+   "description": "Time base for shift.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "charge_exchange/channel/position/r/time",
+   "label": "axis",
+   "description": "Time base for r.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "focs/b_field_z/time",
+   "label": "axis",
+   "description": "Time base for b field z.",
+   "documentation": "Time",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "reflectometer_fluctuation/psi_normalization/time",
+   "label": "axis",
+   "description": "Time base for psi normalization.",
+   "documentation": "Time for the R,Z,phi coordinates",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "temporal_coordinate",
+   "after": "temporal_coordinate",
+   "correct": true
+  },
+  {
+   "path": "camera_visible/channel/detector/exposure_time",
+   "label": "quantity",
+   "description": "Integration (exposure) time of the detector in a visible camera channel, defining the duration over which photons are accumulated per frame and setting the temporal resolution of the imaging system.",
+   "documentation": "Exposure time",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "camera_x_rays/exposure_time",
+   "label": "quantity",
+   "description": "Exposure (integration) time per frame for the X-ray camera detector, defining the duration over which the detector integrates incident photons for a single image.",
+   "documentation": "Exposure time",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "camera_x_rays/readout_time",
+   "label": "quantity",
+   "description": "Detector readout time per frame for the X-ray camera, the duration required to transfer charge accumulated on the detector array after each exposure. Distinct from exposure (integration) time.",
+   "documentation": "Time used to read out each frame on the detector",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "charge_exchange/channel/spectrum/exposure_time",
+   "label": "quantity",
+   "description": "Exposure (integration) time of the spectrometer detector for a given spectrum acquisition in a CXRS channel. Defines the temporal window over which the spectral signal is accumulated.",
+   "documentation": "Exposure time",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "langmuir_probes/reciprocating/plunge/time",
+   "label": "quantity",
+   "description": "Time base for plunge.",
+   "documentation": "Time of maximum penetration of the probe during a given plunge",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "temporal_coordinate",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "neutron_diagnostic/detector/b_field_sensor/fall_time",
+   "label": "quantity",
+   "description": "Peak fall time of the signal pulse from the magnetic field (B-field) sensor associated with a neutron detector. Characterises the temporal pulse shape for signal processing and calibration of the sensor response.",
+   "documentation": "Peak fall time",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "neutron_diagnostic/detector/b_field_sensor/rise_time",
+   "label": "quantity",
+   "description": "Peak rise time of the magnetic field sensor signal pulse in a neutron detector, characterising the temporal response of the sensor electronics. A key parameter for the detector's time resolution.",
+   "documentation": "Peak rise time",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "neutron_diagnostic/detector/exposure_time",
+   "label": "quantity",
+   "description": "Exposure (integration) time of a neutron detector during a measurement interval. Sets the integration window for neutron counting or activation measurements, determining the time resolution and statistical quality of neutron flux data.",
+   "documentation": "Exposure time",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "neutron_diagnostic/detector/temperature_sensor/fall_time",
+   "label": "quantity",
+   "description": "Peak fall time of the temperature sensor signal in a neutron detector assembly. Characterizes the temporal decay of the sensor's response pulse, complementing the rise_time for full pulse shape characterization.",
+   "documentation": "Peak fall time",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "neutron_diagnostic/detector/test_generator/fall_time",
+   "label": "quantity",
+   "description": "Fall time of the test generator pulse for a neutron detector, characterising the trailing-edge duration of the calibration pulse. Used to assess detector and electronics response time.",
+   "documentation": "Peak fall time",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "pf_active/supply/delay",
+   "label": "quantity",
+   "description": "Pure time delay (latency) of a PF power supply, representing the lag between a control command and the supply output response. An important parameter for plasma shape and position control system design.",
+   "documentation": "Pure delay in the supply",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "pulse_schedule/event/duration",
+   "label": "quantity",
+   "description": "Duration of a pulse schedule event, specifying the time interval length for a predefined trigger or recorded event within the pulse sequence.",
+   "documentation": "Duration of this event",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "reflectometer_fluctuation/channel/sweep_time",
+   "label": "quantity",
+   "description": "Duration of a single frequency sweep of the fluctuation reflectometer channel. Sets the temporal resolution of the swept-frequency measurement, determining the trade-off between spectral coverage and time resolution.",
+   "documentation": "Duration of a sweep",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "reflectometer_profile/channel/sweep_time",
+   "label": "quantity",
+   "description": "Duration of a single frequency sweep in a reflectometer channel. Determines the time resolution of each density profile measurement, setting the trade-off between temporal and spatial resolution.",
+   "documentation": "Duration of a sweep",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "sawteeth/diagnostics/previous_period",
+   "label": "quantity",
+   "description": "Period of the previous sawtooth oscillation cycle, defined as the time between two consecutive sawtooth crash events. Used to characterize sawtooth repetition frequency and validate sawtooth trigger models.",
+   "documentation": "Previous sawtooth period",
+   "unit": "s",
+   "data_type": "FLT_1D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "spectrometer_uv/channel/exposure_time",
+   "label": "quantity",
+   "description": "Integration (exposure) time of the UV spectrometer channel detector for a given measurement. Determines the time window over which photons are accumulated per spectral measurement frame.",
+   "documentation": "Exposure time",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "spectrometer_uv/channel/line_of_sight/period",
+   "label": "quantity",
+   "description": "Oscillation period of a dynamically moving line of sight in a UV spectrometer channel, applicable when the moving mode is oscillatory. Defines the temporal periodicity of the sightline sweep.",
+   "documentation": "Period of the line of sight oscillation (in case moving_mode/index = 1)",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "spectrometer_visible/channel/filter_spectrometer/exposure_time",
+   "label": "quantity",
+   "description": "Exposure (integration) time of the filter spectrometer detector for a given channel measurement. Defines the temporal window over which the spectral signal is accumulated.",
+   "documentation": "Exposure time",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "spectrometer_visible/channel/grating_spectrometer/exposure_time",
+   "label": "quantity",
+   "description": "Integration exposure time of the detector for a grating spectrometer channel in the visible spectrometer diagnostic. Determines the temporal resolution and signal accumulation per spectral measurement.",
+   "documentation": "Exposure time",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  },
+  {
+   "path": "spectrometer_x_ray_crystal/channel/exposure_time",
+   "label": "quantity",
+   "description": "Exposure time of a measurement frame for an X-ray crystal spectrometer channel. Defines the integration window for photon collection, relevant for absolute intensity calibration and time resolution of spectral measurements.",
+   "documentation": "Exposure time of the measurement",
+   "unit": "s",
+   "data_type": "FLT_0D",
+   "before": "eligible",
+   "after": "eligible",
+   "correct": true
+  }
+ ]
+}
