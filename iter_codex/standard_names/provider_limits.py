@@ -23,6 +23,25 @@ NAME_CALL_LIMIT = 64
 NAME_SPEND_LIMIT = 1.0
 DEFAULT_RUN_SPEND_LIMIT = 10.0
 
+_RUN_SPEND_QUERY = """MATCH (rr:SNRun {id:$run})
+SET rr.provider_reserved_cost=coalesce(rr.provider_reserved_cost,0.0)
+WITH rr
+OPTIONAL MATCH (sn:StandardName)-[:HAS_INTERNAL_CHANGE]->(attempt:StandardNameChange)
+WHERE attempt.operation='provider_attempt' AND attempt.origin=$run
+OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(receipt:StandardNameChange)
+WHERE receipt.operation='provider_receipt' AND receipt.reason=attempt.id
+WITH rr, attempt, receipt
+WITH rr, coalesce(sum(CASE
+    WHEN attempt IS NULL THEN 0.0
+    WHEN receipt IS NULL OR receipt.from_name IS NULL
+         OR receipt.from_name='unknown'
+         OR toFloat(receipt.from_name)>toFloat(attempt.from_name)
+    THEN toFloat(attempt.from_name)
+    ELSE toFloat(receipt.from_name)
+END),0.0) AS spent
+SET rr.provider_reserved_cost=spent
+RETURN rr.provider_reserved_cost AS spent"""
+
 
 def _has_media(value: Any) -> bool:
     if isinstance(value, dict):
@@ -193,12 +212,7 @@ class NameAccount:
             graph.session() as session,
             session.begin_transaction() as tx,
         ):
-            runs = list(
-                tx.run(
-                    "MATCH (rr:SNRun {id:$run}) SET rr.provider_reserved_cost=coalesce(rr.provider_reserved_cost,0.0)+0.0 RETURN rr.provider_reserved_cost AS spent",
-                    run=self.limits.run_id,
-                )
-            )
+            runs = list(tx.run(_RUN_SPEND_QUERY, run=self.limits.run_id))
             if len(runs) != 1:
                 raise NameProviderLimit("Provider reservation has no unique owning run")
             rows = list(
@@ -231,7 +245,7 @@ class NameAccount:
                 or spent + amount > bound
                 or float(runs[0]["spent"]) + amount > self.limits.cost_limit
             ):
-                denial = f"Provider ceiling: calls {calls}/{NAME_CALL_LIMIT}; settled+in-flight USD {spent:.8f}/{bound:.8f}; next USD {amount:.8f}; run USD {float(runs[0]['spent']):.8f}/{self.limits.cost_limit:.8f}"
+                denial = f"Provider ceiling: calls {calls}/{NAME_CALL_LIMIT}; settled+in-flight USD {spent:.8f}/{bound:.8f}; next USD {amount:.8f}; run settled+in-flight USD {float(runs[0]['spent']):.8f}/{self.limits.cost_limit:.8f}"
                 self._stop(tx, denial)
             else:
                 written = list(
@@ -284,7 +298,9 @@ class NameAccount:
         ):
             rows = list(
                 tx.run(
-                    """MATCH (sn:StandardName {id:$id})-[:HAS_INTERNAL_CHANGE]->(attempt:StandardNameChange {id:$ticket, operation:'provider_attempt', origin:$run})
+                    """MATCH (rr:SNRun {id:$run})
+                MATCH (sn:StandardName {id:$id})-[:HAS_INTERNAL_CHANGE]->(attempt:StandardNameChange {id:$ticket, operation:'provider_attempt', origin:$run})
+                SET rr.provider_reserved_cost=coalesce(rr.provider_reserved_cost,0.0)
                 MERGE (sn)-[:HAS_INTERNAL_CHANGE]->(receipt:StandardNameChange {id:$receipt})
                 ON CREATE SET receipt.operation='provider_receipt', receipt.from_name=$cost,
                     receipt.to_name=sn.id, receipt.origin=$run, receipt.run_id=attempt.run_id,
@@ -299,6 +315,9 @@ class NameAccount:
             )
             if len(rows) != 1:
                 raise NameProviderLimit("Provider response has no durable attempt")
+            run_totals = list(tx.run(_RUN_SPEND_QUERY, run=self.limits.run_id))
+            if len(run_totals) != 1:
+                raise NameProviderLimit("Provider response has no unique owning run")
             if cost is None or cost > float(rows[0]["reserved"]):
                 violation = "Provider bill missing or above reserved exposure; reservation retained"
                 self._stop(tx, violation)

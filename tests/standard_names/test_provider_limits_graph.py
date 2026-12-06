@@ -44,7 +44,7 @@ def test_call_limit_survives_restart_text_and_pool_changes(
         assert "calls 2/2" in row["reason"]
 
 
-def test_spend_refuses_before_second_request_even_when_first_bill_is_zero(
+def test_spend_refuses_before_second_request_after_settlement(
     disposable_neo4j_empty, monkeypatch
 ):
     monkeypatch.setattr(
@@ -53,8 +53,11 @@ def test_spend_refuses_before_second_request_even_when_first_bill_is_zero(
     with GraphClient() as graph:
         account = _account(graph)
         ticket = account.reserve({"model": "test"}, False)
-        account.receipt(ticket, 0.0)
-        with pytest.raises(limits.NameProviderLimit, match="reserved USD 0.60000000"):
+        account.receipt(ticket, 0.6)
+        with pytest.raises(
+            limits.NameProviderLimit,
+            match=r"settled\+in-flight USD 0.60000000/1.00000000",
+        ):
             account.reserve({"model": "test"}, False)
         assert (
             graph.query(
@@ -73,7 +76,8 @@ def test_run_ceiling_is_shared_by_names(disposable_neo4j_empty, monkeypatch):
         second = _account(graph, name="electron_temperature")
         first.reserve({"model": "test"}, False)
         with pytest.raises(
-            limits.NameProviderLimit, match="run USD 0.60000000/1.00000000"
+            limits.NameProviderLimit,
+            match=r"run settled\+in-flight USD 0.60000000/1.00000000",
         ):
             second.reserve({"model": "test"}, False)
 
