@@ -1414,6 +1414,7 @@ def replace_altered_shared_parts(
                 sentence,
                 opening_emptied=bool(opening_before.strip())
                 and not _opening_paragraph(lines).strip(),
+                opening_expected=opening_expected,
             )
         else:
             added.append(sentence)
@@ -1459,17 +1460,27 @@ def _opening_paragraph(lines: list[str]) -> str:
 
 
 def _after_opening_paragraph(
-    lines: list[str], sentence: str, *, opening_emptied: bool = False
+    lines: list[str],
+    sentence: str,
+    *,
+    opening_emptied: bool = False,
+    opening_expected: bool = False,
 ) -> list[str]:
     """Give *sentence* its own paragraph directly after the opening one.
 
     A definition whose opening paragraph was a paraphrase of the stored
-    wording leaves nothing to follow: the stored sentence opens the text.
+    wording has nothing left to follow where the name's grammar renders no
+    opening of its own: the stored sentence opens the text. Where the grammar
+    does render one, the paragraph after the removed opening is the best
+    opening the text still has, and the sentence follows it rather than
+    taking its place.
     """
 
     body = "\n".join(lines).strip()
-    if not body or opening_emptied:
-        return [sentence, "", *body.splitlines()] if body else [sentence]
+    if not body:
+        return [sentence]
+    if opening_emptied and not opening_expected:
+        return [sentence, "", *body.splitlines()]
     boundary = body.find("\n\n")
     if boundary == -1:
         body = f"{body}\n\n{sentence}"
