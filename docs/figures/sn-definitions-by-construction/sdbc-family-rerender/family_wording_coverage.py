@@ -2,8 +2,9 @@
 
 Reads the per-family table produced from the live graph and writes one slide
 figure: the members of every family split by whether their stored description
-carries the family wording, beside the count of families whose every member's
-stored documentation opens with the family sentence.
+is the family's one-line wording, beside the count of families whose every
+member's documentation carries the sentence in the ruled position (after the
+registry template's opening, before anything the name states for itself).
 """
 
 from __future__ import annotations
