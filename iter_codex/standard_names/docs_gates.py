@@ -1363,7 +1363,10 @@ def refuse_altered_shared_parts(
 
 
 def replace_altered_shared_parts(
-    documentation: str, parts: tuple[tuple[str, str], ...]
+    documentation: str,
+    parts: tuple[tuple[str, str], ...],
+    *,
+    opening_expected: bool = False,
 ) -> str:
     """State each shared part in its stored wording, dropping a paraphrase.
 
@@ -1376,7 +1379,9 @@ def replace_altered_shared_parts(
     Text that already states the part in its stored wording is left untouched:
     the presence test below skips that part, so the per-sentence filter only
     ever has paraphrases to drop. A family's placement is part of its wording, so an occurrence
-    written somewhere else is lifted and placed once.
+    written somewhere else is lifted and placed once. *opening_expected* says
+    whether the name's grammar selects a template opening: where it does, the
+    family sentence may not take the opening for itself.
     """
 
     lines = documentation.splitlines()
@@ -1385,7 +1390,10 @@ def replace_altered_shared_parts(
         stored = _collapsed(sentence)
         family_part = anchor.startswith("species_family:")
         present = any(stored in _collapsed(text) for text in [*lines, *added])
-        if present and (not family_part or _family_sentence_placed(lines, stored)):
+        if present and (
+            not family_part
+            or _family_sentence_placed(lines, stored, opening_expected=opening_expected)
+        ):
             continue
         opening_before = _opening_paragraph(lines)
         kept_lines: list[str] = []
@@ -1415,12 +1423,20 @@ def replace_altered_shared_parts(
     return text
 
 
-def _family_sentence_placed(lines: list[str], stored: str) -> bool:
+def _family_sentence_placed(
+    lines: list[str], stored: str, *, opening_expected: bool = False
+) -> bool:
     """Whether the family sentence sits where the registry form puts it.
 
-    It follows the opening paragraph. A name whose grammar renders no opening
-    sentence of its own has nothing to follow, so there the family sentence is
-    the opening and a definition that starts with it is already placed.
+    It follows the opening text: the paragraph after the opening one, or the
+    opening paragraph itself once a template fragment precedes it, which is how
+    a bare noun-phrase template is completed. The sentence taking the opening
+    paragraph is the one placement the registry form excludes, unless the
+    name's grammar selects no opening at all: nothing then precedes it, so it
+    opens the definition and is already placed.
+
+    This is the reading ``_family_opening_findings`` applies, refusing exactly
+    the shape excluded here.
     """
 
     paragraphs = [
@@ -1428,7 +1444,10 @@ def _family_sentence_placed(lines: list[str], stored: str) -> bool:
     ]
     if not paragraphs:
         return False
-    if _collapsed(paragraphs[0]).startswith(stored):
+    head = _collapsed(paragraphs[0])
+    if head.startswith(stored):
+        return not opening_expected
+    if stored in head:
         return True
     return len(paragraphs) > 1 and stored in _collapsed(paragraphs[1])
 
@@ -1856,7 +1875,76 @@ def house_style_findings(
     ]
 
 
-def _family_opening_findings(name: str, documentation: str) -> list[HouseStyleFinding]:
+def _filled_template_sentence(sentence: str, fields: dict[str, str]) -> str:
+    """Substitute a name's own segments into one template sentence.
+
+    A sentence whose name supplies no value for one of its placeholders
+    renders nothing, so a half-filled opening is never written.
+    """
+
+    filled = sentence.strip()
+    for placeholder in set(re.findall(r"\{([^{}]+)\}", filled)):
+        if placeholder not in fields:
+            return ""
+        filled = filled.replace(f"{{{placeholder}}}", fields[placeholder])
+    return filled
+
+
+def rendered_template_opening(name: str, templates: tuple[Any, ...]) -> str | None:
+    """The template opening the grammar renders for *name*, or ``None``.
+
+    The conventions applied to a name carry the templates its own segments
+    select, and a template renders only where the name supplies every
+    placeholder it holds. Both the writer and the opening gate read this, so
+    they agree on whether a template opening precedes the family sentence. A
+    template that names an opening is not enough: ``<species>_ion_density``
+    selects a density opening whose ``{subject}`` takes one token, and a name
+    spelling the species and the particle (``argon_ion``) supplies two, so
+    nothing is rendered and nothing precedes the family sentence.
+    """
+
+    if not templates:
+        return None
+    from imas_standard_names.grammar.parser import ParseError, parse
+    from imas_standard_names.grammar.vocab_loaders import load_subjects
+
+    try:
+        ir = parse(name, strict=True).ir
+    except ParseError:
+        return None
+    subject_tokens = [q.token for q in ir.qualifiers if q.token in load_subjects()]
+    fields: dict[str, str] = {}
+    if len(subject_tokens) == 1:
+        fields["subject"] = subject_tokens[0].replace("_", " ")
+    if ir.locus is not None:
+        fields["locus"] = (
+            f"{ir.locus.relation.value} {ir.locus.token.replace('_', ' ')}"
+        )
+    for template in templates:
+        filled = _filled_template_sentence(template.documentation, fields)
+        if filled:
+            return filled
+    return None
+
+
+def _template_openings_exist(name: str, conventions: AppliedConventions | None) -> bool:
+    """Whether the name's grammar renders an opening of its own.
+
+    Where it does, the registry template owns the opening paragraph. Where it
+    does not, nothing precedes the family sentence and the sentence opens the
+    definition.
+    """
+
+    if conventions is None:
+        return False
+    return rendered_template_opening(name, conventions.templates) is not None
+
+
+def _family_opening_findings(
+    name: str,
+    documentation: str,
+    conventions: AppliedConventions | None = None,
+) -> list[HouseStyleFinding]:
     """Flag a definition that opens with its species family's stored sentence.
 
     The registry template owns the opening paragraph and the family sentence
@@ -1864,9 +1952,13 @@ def _family_opening_findings(name: str, documentation: str) -> list[HouseStyleFi
     decided by the name rather than by the template pattern: a placeholder in a
     template is a wildcard, so a family sentence that begins with the template's
     fixed wording still matches the template and would otherwise read as a
-    conforming opening.
+    conforming opening. Where the name selects no template opening there is
+    nothing for the sentence to follow, so opening the definition is its place
+    and it is not reported.
     """
 
+    if not _template_openings_exist(name, conventions):
+        return []
     sentence = species_family_sentence(name)
     family = species_family(name)
     if sentence is None or family is None:
@@ -1909,7 +2001,7 @@ def conformance_findings(
         *shared_part_findings(
             name, conventions, documentation, description=description
         ),
-        *_family_opening_findings(name, documentation),
+        *_family_opening_findings(name, documentation, conventions),
     ]
 
 

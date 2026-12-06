@@ -614,6 +614,7 @@ def _documentation_with_registry_form(
         house_style_findings,
         locus_definition_sentence,
         open_without_fragment,
+        rendered_template_opening,
         replace_altered_shared_parts,
         shared_part_sentences,
     )
@@ -682,7 +683,10 @@ def _documentation_with_registry_form(
             written = f"{written.rstrip()}\n\n{sentence}"
         break
     written = replace_altered_shared_parts(
-        written, shared_part_sentences(name, applied)
+        written,
+        shared_part_sentences(name, applied),
+        opening_expected=rendered_template_opening(name, applied.templates)
+        is not None,
     )
     return open_without_fragment(written)
 
