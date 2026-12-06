@@ -180,7 +180,11 @@ async def reproduce(member: str) -> dict:
     try:
         item = _load_docs_review_source_item(member)
     except Exception as exc:  # member absent from the live graph
-        return {"member": member, "loaded": False, "error": f"{type(exc).__name__}: {exc}"}
+        return {
+            "member": member,
+            "loaded": False,
+            "error": f"{type(exc).__name__}: {exc}",
+        }
 
     item["source_paths"] = _bound_docs_review_dd_paths(item)
     if item["source_paths"]:
@@ -200,9 +204,7 @@ async def reproduce(member: str) -> dict:
     # Control: the same call with the non-DD binding removed. If the note is
     # caused by that binding's presence, this copy must not reproduce it.
     control = {k: v for k, v in item.items() if k != "source_bindings"}
-    control["source_bindings"] = [
-        b for b in bindings if b.get("source_type") == "dd"
-    ]
+    control["source_bindings"] = [b for b in bindings if b.get("source_type") == "dd"]
     control_note = await _documentation_contradiction_note(control, _RefusingBudget())
 
     return {
@@ -260,7 +262,9 @@ def main() -> int:
             )
             print(f"  re-run conformance: {r['check_conformance']}")
             print(f"  re-run contradiction: {r['check_contradiction']}")
-            print(f"  control (non-DD binding dropped): {r['control_contradiction_without_nondd_binding']}")
+            print(
+                f"  control (non-DD binding dropped): {r['control_contradiction_without_nondd_binding']}"
+            )
         else:
             print(f"  live load failed: {r.get('error')}")
 

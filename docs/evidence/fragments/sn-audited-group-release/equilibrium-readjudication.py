@@ -12,11 +12,9 @@ from __future__ import annotations
 
 import argparse
 import base64
-import hashlib
 import importlib.util
 import json
 import os
-import random
 import subprocess
 import zlib
 from collections import Counter, defaultdict
@@ -279,8 +277,7 @@ def collect():
     from iter_codex.standard_names.export import audited_text_digest
 
     text_digests = {
-        r["id"]: audited_text_digest(r["description"], r["documentation"])
-        for r in rows
+        r["id"]: audited_text_digest(r["description"], r["documentation"]) for r in rows
     }
     data = {
         "phase": "packets-frozen",
@@ -506,9 +503,9 @@ def validate(data):
     assert set(data["text_digests"]) == set(data["members"])
     assert not data["blindness"]["prior_readings_opened"]
     assert data["blindness"]["model_calls"] == data["blindness"]["graph_writes"] == 0
-    assert data["class_list"] == [
-        list(r) for r in audit.DEFECT_CLASSES
-    ] + [list(r) for r in EXTRA_CLASSES]
+    assert data["class_list"] == [list(r) for r in audit.DEFECT_CLASSES] + [
+        list(r) for r in EXTRA_CLASSES
+    ]
     for packet in visible:
         audit.assert_blind(packet["reader_visible_text"], packet)
     judgments = data["judgments"]
@@ -639,9 +636,7 @@ def seal_verdicts():
     assert data["phase"] == "packets-frozen" and not data["judgments"]
     check(include_report=False)
     judgments = [
-        json.loads(line)
-        for line in VERDICTS.read_text().splitlines()
-        if line.strip()
+        json.loads(line) for line in VERDICTS.read_text().splitlines() if line.strip()
     ]
     data.update(
         phase="verdicts-frozen",
@@ -782,7 +777,7 @@ def render_page(data):
         for k, v in comp["per_class"].items()
     )
     return (
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         "<title>Equilibrium re-adjudication after repair</title>"
         "<style>body{font:16px/1.5 system-ui,sans-serif;max-width:70rem;margin:2rem auto}"
         "table{border-collapse:collapse;margin:1rem 0}td,th{padding:.4rem .6rem;"
@@ -821,9 +816,7 @@ def render_page(data):
 def check(include_report=True):
     data = load()
     packet_sha, frozen = committed_snapshot("packets-frozen")
-    assert frozen["packet_digest"] == data["packet_digest"], (
-        "Committed packets changed"
-    )
+    assert frozen["packet_digest"] == data["packet_digest"], "Committed packets changed"
     assert frozen["member_digest"] == data["member_digest"]
     assert frozen["collection_receipt"] == data["collection_receipt"]
     assert frozen["class_list"] == data["class_list"]

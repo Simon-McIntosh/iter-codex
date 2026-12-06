@@ -174,9 +174,7 @@ class TestEmittedFilesCarryEntriesOnly:
         _write_domain_yaml(
             approved_root, "plasma_state", [_entry("electron_temperature")]
         )
-        _write_domain_yaml(
-            staging_root, "plasma_state", [_entry("ion_temperature")]
-        )
+        _write_domain_yaml(staging_root, "plasma_state", [_entry("ion_temperature")])
 
         assemble_review_catalog(
             approved_root,
@@ -199,9 +197,7 @@ class TestEmittedFilesCarryEntriesOnly:
         _write_domain_yaml(
             approved_root, "plasma_state", [_entry("electron_temperature")]
         )
-        _write_domain_yaml(
-            staging_root, "plasma_state", [_entry("ion_temperature")]
-        )
+        _write_domain_yaml(staging_root, "plasma_state", [_entry("ion_temperature")])
 
         assemble_review_catalog(
             approved_root,

@@ -132,7 +132,9 @@ def top_mix(mix_entry: dict | None, n: int = 2) -> list[list]:
     return [[d, c] for d, c in real[:n]]
 
 
-def build_state(ids: str, description: str, leaves: list[dict], mix_entry: dict | None) -> dict:
+def build_state(
+    ids: str, description: str, leaves: list[dict], mix_entry: dict | None
+) -> dict:
     return {
         "ids_name": ids,
         "documentation": description,
@@ -145,9 +147,7 @@ def build_state(ids: str, description: str, leaves: list[dict], mix_entry: dict 
             }
             for leaf in leaves
         ],
-        "stored_path_domain_mix": {
-            d: c for d, c in (mix_entry or {}).get("domains", {}).items()
-        },
+        "stored_path_domain_mix": dict((mix_entry or {}).get("domains", {}).items()),
     }
 
 
@@ -202,7 +202,9 @@ async def score_one(state: dict, model: str) -> dict:
                 break
         entry = _answer_record(answer, category, category_probability)
         entry["offered"] = sorted(options)
-        entry["domain_probability"] = float(entry["probabilities"].get(entry["choice"], 0.0))
+        entry["domain_probability"] = float(
+            entry["probabilities"].get(entry["choice"], 0.0)
+        )
         entry["combined"] = category_probability * entry["domain_probability"]
         domain_answers.append(entry)
     return {"answers": record, "cost_usd": cost}
@@ -228,7 +230,9 @@ def classify_row(current: str, rule: str | None, chosen: str | None, confidence)
     return "third_domain"
 
 
-def build_rows(ids_map: dict[str, str], proposed: dict[str, str], mix: dict, answers: dict) -> list[dict]:
+def build_rows(
+    ids_map: dict[str, str], proposed: dict[str, str], mix: dict, answers: dict
+) -> list[dict]:
     rows = []
     for ids in sorted(ids_map):
         record = answers.get(ids) or {}
@@ -317,8 +321,10 @@ async def run(ids_filter: list[str] | None, probe: bool) -> int:
                 return 2
 
     per_ids_cost = spent / max(len(answers), 1)
-    print(f"spent_usd={spent:.6f} per_ids_usd={per_ids_cost:.6f} "
-          f"estimate_all_usd={per_ids_cost * len(ids_map):.6f}")
+    print(
+        f"spent_usd={spent:.6f} per_ids_usd={per_ids_cost:.6f} "
+        f"estimate_all_usd={per_ids_cost * len(ids_map):.6f}"
+    )
     if probe:
         return 0
 
@@ -345,7 +351,9 @@ async def run(ids_filter: list[str] | None, probe: bool) -> int:
     }
     RESULTS.write_text(json.dumps(results, indent=1, sort_keys=True))
     write_fragment(results)
-    print(f"wrote {RESULTS} and {FRAGMENT} rows={len(rows)} summary={summary['counts']}")
+    print(
+        f"wrote {RESULTS} and {FRAGMENT} rows={len(rows)} summary={summary['counts']}"
+    )
     return 0
 
 
@@ -418,7 +426,7 @@ def write_fragment(payload: dict) -> None:
     review.sort(key=lambda r: (order.get(r["classification"], 9), r["ids"]))
     counts_text = ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
     body = [
-        f'<section id="scg-ids-map-jev">',
+        '<section id="scg-ids-map-jev">',
         "<h2>Jev re-decides the IDS-to-domain map</h2>",
         "<p>One two-level Choice per IDS, over the DD path classifier's own "
         f"category-then-domain question, on the <code>{html.escape(payload['seat'])}</code> "

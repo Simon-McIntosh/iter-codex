@@ -84,10 +84,26 @@ def build():
     left.set_xlim(0, 17)
     left.set_xlabel("lint findings", fontsize=FS_LABEL, color=INK)
     left.set_title("findings by class", fontsize=FS_LABEL, color=INK, pad=14)
-    left.text(0.985, 0.98, "after the apply", transform=left.transAxes,
-              fontsize=FS_TICK, color=COOL, va="top", ha="right")
-    left.text(0.985, 0.89, "before the apply", transform=left.transAxes,
-              fontsize=FS_TICK, color=MUTED, va="top", ha="right")
+    left.text(
+        0.985,
+        0.98,
+        "after the apply",
+        transform=left.transAxes,
+        fontsize=FS_TICK,
+        color=COOL,
+        va="top",
+        ha="right",
+    )
+    left.text(
+        0.985,
+        0.89,
+        "before the apply",
+        transform=left.transAxes,
+        fontsize=FS_TICK,
+        color=MUTED,
+        va="top",
+        ha="right",
+    )
 
     right.barh(0.0, SPENT, height=0.5, color=COOL, zorder=3)
     right.axvline(CEILING, color=LIMIT, lw=1.2, ls=":", zorder=2)

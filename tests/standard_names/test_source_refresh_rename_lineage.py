@@ -112,7 +112,9 @@ def test_lineage_only_move_steers_no_docs_reset_and_counts_one_rename(monkeypatc
     # The anchor already resolves to the terminal path; only the stored
     # snapshot lags behind the rename. That is exactly the shape that reset
     # accepted documentation on the startup refresh.
-    graph = _FakeGC([_row(old_path=SNAPSHOT_PATH, new_path=TERMINAL_PATH, lineage=True)])
+    graph = _FakeGC(
+        [_row(old_path=SNAPSHOT_PATH, new_path=TERMINAL_PATH, lineage=True)]
+    )
     steered = _steer_recorder(monkeypatch)
 
     summary = sr.refresh_drifted_sources(gc=graph)

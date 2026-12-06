@@ -714,7 +714,7 @@ def render(d: dict) -> str:
         f'<h3 id="{NODE}-census">Separatrix locus census (post-apply read-back)</h3>',
         "<p>Census of every live standard name tied to the separatrix loci, read "
         "from the census population in the live graph by "
-        f'<code>{NODE}-run.py</code>. This run writes only this evidence record; '
+        f"<code>{NODE}-run.py</code>. This run writes only this evidence record; "
         "the renames it reports are applied separately through the signed rename "
         "writer, and the numbers below are the read-back taken afterwards.</p>",
         "<h3>Population</h3>",
@@ -956,13 +956,10 @@ def out_of_line(gc):
         )
     return rows
 
+
 def run_cases(args):
-    run_id = args.run_id or (
-        "sn-edit-" + datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
-    )
-    revision = subprocess.check_output(
-        ["git", "rev-parse", "HEAD"], text=True
-    ).strip()
+    run_id = args.run_id or ("sn-edit-" + datetime.now(UTC).strftime("%Y%m%dT%H%M%S"))
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     with GraphClient() as gc:
         results = probe_and_apply(gc, run_id, not args.probe)
     payload = {
@@ -976,9 +973,19 @@ def run_cases(args):
     out = os.environ.get("SCC_CASES_OUT")
     if out:
         Path(out).write_text(json.dumps(payload, indent=1, default=str) + "\n")
-    print("CASES " + json.dumps(
-        [{k: r.get(k) for k in ("id", "target", "fate", "reclaim_case", "blocked")}
-         for r in results], default=str))
+    print(
+        "CASES "
+        + json.dumps(
+            [
+                {
+                    k: r.get(k)
+                    for k in ("id", "target", "fate", "reclaim_case", "blocked")
+                }
+                for r in results
+            ],
+            default=str,
+        )
+    )
     return 0
 
 
@@ -993,9 +1000,8 @@ def probe_and_apply(gc, run_id, do_apply):
         rec["contested"] = len(holders[case["target"]]) > 1
         if rec["contested"]:
             rec["fate"] = "needs_ruling"
-            rec["blocked"] = (
-                "two live names require this one spelling: "
-                + ", ".join(sorted(holders[case["target"]]))
+            rec["blocked"] = "two live names require this one spelling: " + ", ".join(
+                sorted(holders[case["target"]])
             )
             results.append(rec)
             continue

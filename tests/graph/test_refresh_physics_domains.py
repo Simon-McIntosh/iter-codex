@@ -140,12 +140,10 @@ def test_refresh_writes_only_the_domain_and_spares_classified_paths() -> None:
     # path takes the IDS default; a path already at the default is untouched.
     assert client.paths["core_profiles/classified"] == classified_before
     assert (
-        client.paths["core_profiles/unclassified"]["physics_domain"]
-        == "plasma_state"
+        client.paths["core_profiles/unclassified"]["physics_domain"] == "plasma_state"
     )
     assert (
-        client.paths["core_profiles/already_mapped"]["physics_domain"]
-        == "plasma_state"
+        client.paths["core_profiles/already_mapped"]["physics_domain"] == "plasma_state"
     )
 
     assert result["path_changed"] == [

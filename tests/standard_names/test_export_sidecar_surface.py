@@ -368,9 +368,7 @@ class TestFoldBackReadsTheSidecar:
     def test_a_physics_domain_disagreement_is_still_reported(
         self, tmp_path: Path
     ) -> None:
-        result = self._check(
-            tmp_path, self._graph_rows(physics_domain="plasma_state")
-        )
+        result = self._check(tmp_path, self._graph_rows(physics_domain="plasma_state"))
 
         assert result.diverged[0]["fields"]["physics_domain"] == {
             "catalog": "equilibrium",

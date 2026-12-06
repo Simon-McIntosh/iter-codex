@@ -26,6 +26,7 @@ The script locates itself, so it reads the arm logs beside it and runs from a
 checkout as well as from the run directory. ``emit_evidence.py`` imports this
 module for both the reading and the classification, so one engine owns them.
 """
+
 from __future__ import annotations
 
 import json
@@ -128,8 +129,16 @@ def _header(lines: list[str]) -> dict[str, str]:
 
 def read_arm(path: pathlib.Path) -> dict:
     if not path.exists():
-        return {"path": str(path), "readable": False, "reason": "log absent",
-                "ids": set(), "reported": [], "summary": None, "header": {}, "lines": []}
+        return {
+            "path": str(path),
+            "readable": False,
+            "reason": "log absent",
+            "ids": set(),
+            "reported": [],
+            "summary": None,
+            "header": {},
+            "lines": [],
+        }
     lines = path.read_text(errors="replace").splitlines()
     exit_line = next((ln.strip() for ln in reversed(lines) if ln.strip()), None)
     summary = _summary(lines)
@@ -149,8 +158,10 @@ def read_arm(path: pathlib.Path) -> dict:
 def load_arms(prefix: str = "f-") -> tuple[dict, dict]:
     """Read the base arm and every factor arm of a family from the log directory."""
     base = read_arm(LOG_DIR / f"{prefix}base.log")
-    arms = {factor["arm"]: read_arm(LOG_DIR / f"{prefix}{factor['arm']}.log")
-            for factor in FACTORS}
+    arms = {
+        factor["arm"]: read_arm(LOG_DIR / f"{prefix}{factor['arm']}.log")
+        for factor in FACTORS
+    }
     return base, arms
 
 
@@ -164,16 +175,20 @@ def classify_ids(base: dict, arms: dict) -> dict[str, dict]:
     attribution = {}
     for fid in sorted(base["ids"]):
         clearing = [
-            factor["arm"] for factor in FACTORS
+            factor["arm"]
+            for factor in FACTORS
             if arms[factor["arm"]]["readable"] and fid not in arms[factor["arm"]]["ids"]
         ]
-        assigned = next((factor for factor in FACTORS if factor["arm"] in clearing), None)
+        assigned = next(
+            (factor for factor in FACTORS if factor["arm"] in clearing), None
+        )
         attribution[fid] = {
             "clears_in": clearing,
             "arm": assigned["arm"] if assigned else None,
-            "class": assigned["class"]
-            if assigned else "unexplained",
-            "cause": assigned["cause"] if assigned else "no single-factor arm clears this id",
+            "class": assigned["class"] if assigned else "unexplained",
+            "cause": assigned["cause"]
+            if assigned
+            else "no single-factor arm clears this id",
             "mechanism": assigned["mechanism"] if assigned else "",
         }
     return attribution
@@ -193,21 +208,37 @@ def main(argv: list[str]) -> int:
     if docs_root is None:
         print("no docs/evidence/fragments above this file", file=sys.stderr)
         return 2
-    record = docs_root / "evidence/fragments/names-follow-the-rules/catalog-reading.json"
-    recorded = [f for f in json.loads(record.read_text())["suite"]["head"]["failure_ids"] if f]
+    record = (
+        docs_root / "evidence/fragments/names-follow-the-rules/catalog-reading.json"
+    )
+    recorded = [
+        f for f in json.loads(record.read_text())["suite"]["head"]["failure_ids"] if f
+    ]
     rec_set = set(recorded)
 
     base, arms = load_arms(prefix)
     attribution = classify_ids(base, arms)
-    out = (pathlib.Path(argv[2]) if len(argv) > 2
-           else ARMS.parent / f"classification{'-' + prefix.rstrip('-') if prefix else ''}.json")
+    out = (
+        pathlib.Path(argv[2])
+        if len(argv) > 2
+        else ARMS.parent
+        / f"classification{'-' + prefix.rstrip('-') if prefix else ''}.json"
+    )
     result = {
         "family": prefix or "mixed-vocabulary",
         "recorded_count": len(recorded),
         "arms": {
-            "base": {k: v for k, v in base.items() if k not in {"ids", "reported", "lines"}},
-            **{name: {k: v for k, v in arm.items() if k not in {"ids", "reported", "lines"}}
-               for name, arm in arms.items()},
+            "base": {
+                k: v for k, v in base.items() if k not in {"ids", "reported", "lines"}
+            },
+            **{
+                name: {
+                    k: v
+                    for k, v in arm.items()
+                    if k not in {"ids", "reported", "lines"}
+                }
+                for name, arm in arms.items()
+            },
         },
         "base_failure_count": len(base["ids"]),
         "overlap": sorted(base["ids"] & rec_set),
@@ -223,6 +254,7 @@ def main(argv: list[str]) -> int:
     print(json.dumps(brief, indent=2))
     print(f"attribution -> {out}")
     from collections import Counter
+
     print(Counter(entry["arm"] or "unexplained" for entry in attribution.values()))
     return 0
 

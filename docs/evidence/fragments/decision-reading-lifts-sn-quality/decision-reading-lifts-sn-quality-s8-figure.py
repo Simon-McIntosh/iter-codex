@@ -60,7 +60,12 @@ def main() -> None:
     dangling_counts = [row["dangling"] for row in rows]
     dangling_top = max(dangling_counts) if any(dangling_counts) else 1
     bars = left.barh(
-        y, dangling_counts, height=0.72, color=DANGLING_COLOUR, edgecolor="none", zorder=2
+        y,
+        dangling_counts,
+        height=0.72,
+        color=DANGLING_COLOUR,
+        edgecolor="none",
+        zorder=2,
     )
     for bar, count in zip(bars, dangling_counts, strict=True):
         if count:
@@ -79,7 +84,9 @@ def main() -> None:
 
     documentation_counts = [row["documentation_mentions"] for row in rows]
     description_counts = [row["description_mentions"] for row in rows]
-    totals = [a + b for a, b in zip(documentation_counts, description_counts, strict=True)]
+    totals = [
+        a + b for a, b in zip(documentation_counts, description_counts, strict=True)
+    ]
     mentions_top = max(totals) if any(totals) else 1
     right.barh(
         y,

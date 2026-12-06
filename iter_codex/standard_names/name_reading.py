@@ -349,11 +349,7 @@ def rule_block(
     omitted = set(omit_examples)
 
     def forms(key: str) -> list[str]:
-        return [
-            str(item)
-            for item in rule.get(key) or ()
-            if str(item) not in omitted
-        ]
+        return [str(item) for item in rule.get(key) or () if str(item) not in omitted]
 
     def line(label: str, items: Sequence[str]) -> str:
         shown = [f"`{item}`" for item in items] if quote_forms else list(items)

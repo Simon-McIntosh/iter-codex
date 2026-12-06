@@ -49,9 +49,7 @@ def test_write_standard_names_leaves_the_domain_to_the_one_writer(
     # write and the test would then measure nothing.
     sn_id = "electron_temperature"
     with GraphClient() as gc:
-        plant_name_with_dd_source(
-            gc, sn_id, "dd:catalog/path", dd_domain="equilibrium"
-        )
+        plant_name_with_dd_source(gc, sn_id, "dd:catalog/path", dd_domain="equilibrium")
         write_standard_names(
             [
                 {

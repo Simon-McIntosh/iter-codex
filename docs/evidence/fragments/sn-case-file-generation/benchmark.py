@@ -2285,7 +2285,9 @@ def score_rows(
                     "member": row["member"],
                     "arm": arm,
                     "verdict": (
-                        "right" if both_ok else ("wrong" if both_decided else "unscored")
+                        "right"
+                        if both_ok
+                        else ("wrong" if both_decided else "unscored")
                     ),
                 }
             )
@@ -2515,9 +2517,7 @@ def score_self_test() -> list[str]:
             encoding="utf-8",
         )
         loaded, unrecognised = load_verdicts(path)
-    expected = [
-        {"packet_id": lookup[("m1", "A")], "field": "name", "value": "rigth"}
-    ]
+    expected = [{"packet_id": lookup[("m1", "A")], "field": "name", "value": "rigth"}]
     if unrecognised != expected:
         problems.append(
             f"score self-test: an unrecognised verdict is not reported: {unrecognised!r}"

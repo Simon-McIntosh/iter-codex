@@ -1110,7 +1110,9 @@ def read_gate_log(path: Path | None) -> dict[str, str] | None:
     )
     if not codes:
         return {"revision": revision, "summary": "no exit code recorded"}
-    summary = f"{summary_line}; exit {codes[-1]}" if summary_line else f"exit {codes[-1]}"
+    summary = (
+        f"{summary_line}; exit {codes[-1]}" if summary_line else f"exit {codes[-1]}"
+    )
     return {"revision": revision, "summary": summary}
 
 

@@ -253,10 +253,13 @@ def _docs_revision_diagnostics(gc) -> dict:
 
 def _log_writers(log_path: Path) -> dict:
     text = log_path.read_text(errors="replace")
-    resets = re.findall(r"reset_standard_name_docs: (\d+)/(\d+) reset to docs pending \(run_id=([^)]*)\)", text)
+    resets = re.findall(
+        r"reset_standard_name_docs: (\d+)/(\d+) reset to docs pending \(run_id=([^)]*)\)",
+        text,
+    )
     per_run = Counter()
     reset_total = 0
-    for reset, attempted, run_id in resets:
+    for reset, _attempted, run_id in resets:
         per_run[run_id] += 1
         reset_total += int(reset)
     return {
@@ -266,18 +269,28 @@ def _log_writers(log_path: Path) -> dict:
         "reset_names": reset_total,
         "reset_run_ids": len(per_run),
         "drifted_line": next(
-            (ln for ln in text.splitlines() if "refresh_drifted_sources:" in ln and "drifted" in ln),
+            (
+                ln
+                for ln in text.splitlines()
+                if "refresh_drifted_sources:" in ln and "drifted" in ln
+            ),
             None,
         ),
         "unchecked_line": next(
-            (ln for ln in text.splitlines() if "refresh_drifted_sources:" in ln and "unchecked" in ln),
+            (
+                ln
+                for ln in text.splitlines()
+                if "refresh_drifted_sources:" in ln and "unchecked" in ln
+            ),
             None,
         ),
         "reset_context_line": next(
             (ln for ln in text.splitlines() if "stamp_source_snapshots: stamped" in ln),
             None,
         ),
-        "review_name_failures": len(re.findall(r"pool\[review_name[^\]]*\] process failed", text)),
+        "review_name_failures": len(
+            re.findall(r"pool\[review_name[^\]]*\] process failed", text)
+        ),
         "review_name_refusals": text.count(
             "DD resolution version must be one exact published version"
         ),
@@ -292,7 +305,8 @@ def _log_writers(log_path: Path) -> dict:
         "startup_reconcile_lines": [
             ln
             for ln in text.splitlines()
-            if "reconcile_vocab_gaps" in ln or "retry_vocab_gap_sources_on_grammar_change" in ln
+            if "reconcile_vocab_gaps" in ln
+            or "retry_vocab_gap_sources_on_grammar_change" in ln
         ][:6],
     }
 
@@ -310,7 +324,9 @@ def attribute(gc, run_dir: Path) -> dict:
     for name in sorted(left):
         tags = []
         if name in reset_ids:
-            tags.append("refresh_drifted_sources/apply_edit(docs)->reset_standard_name_docs")
+            tags.append(
+                "refresh_drifted_sources/apply_edit(docs)->reset_standard_name_docs"
+            )
         if not tags:
             unaccounted.append(name)
         else:
@@ -379,7 +395,9 @@ def main() -> int:
     print(
         json.dumps(
             {
-                "left_accepted": len(report["attribution"]["transitions"]["left_accepted"]),
+                "left_accepted": len(
+                    report["attribution"]["transitions"]["left_accepted"]
+                ),
                 "by_writer": report["attribution"]["by_writer"],
                 "unaccounted": len(report["attribution"]["unaccounted"]),
                 "resets": report["attribution"]["resets"]["count"],

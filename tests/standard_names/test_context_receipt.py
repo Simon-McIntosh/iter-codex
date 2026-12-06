@@ -539,9 +539,7 @@ def test_a_live_context_child_text_reaches_a_derived_parents_receipt():
     """
     context = _derived_context_with_child_text()
 
-    content = cr.content_from_prompt_context(
-        context, name="elongation_of_flux_surface"
-    )
+    content = cr.content_from_prompt_context(context, name="elongation_of_flux_surface")
     receipt = cr.receipt_from_content(
         "documentation", "elongation_of_flux_surface", content
     )
@@ -561,9 +559,7 @@ def test_a_live_context_keeps_the_sources_that_ground_each_child():
     """
     context = _derived_context_with_child_text()
 
-    content = cr.content_from_prompt_context(
-        context, name="elongation_of_flux_surface"
-    )
+    content = cr.content_from_prompt_context(context, name="elongation_of_flux_surface")
 
     members = content["children"]["members"]
     assert [member["name"] for member in members] == ["inner_elongation"]

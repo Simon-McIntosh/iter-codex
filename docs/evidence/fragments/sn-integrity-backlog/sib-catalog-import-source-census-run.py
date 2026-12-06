@@ -77,7 +77,12 @@ def git(*args: str) -> str:
 def published_paths() -> tuple[dict[str, dict[str, set[str]]], list[str]]:
     """name -> {commit: {dd paths}} for every content commit before the import."""
     commits = git(
-        "log", "--no-merges", f"--before={CUTOFF}", "--format=%H", "--", "standard_names/"
+        "log",
+        "--no-merges",
+        f"--before={CUTOFF}",
+        "--format=%H",
+        "--",
+        "standard_names/",
     ).split()
     out: dict[str, dict[str, set[str]]] = defaultdict(dict)
     for commit in commits:
@@ -156,7 +161,9 @@ def class_path(
         "class": klass,
         "holder": held,
         "holder_status": {h: holder_status.get(h) for h in held},
-        "source_states": sorted({s for m in mapped for s in source_states.get(m, set())}),
+        "source_states": sorted(
+            {s for m in mapped for s in source_states.get(m, set())}
+        ),
     }
 
 
@@ -182,7 +189,9 @@ def main() -> None:
             ORDER BY id LIMIT 6000
         """,
         )
-        total_names = query(gc, "name_count", "MATCH (n:StandardName) RETURN count(n) AS c")[0]["c"]
+        total_names = query(
+            gc, "name_count", "MATCH (n:StandardName) RETURN count(n) AS c"
+        )[0]["c"]
         assert len(names) == total_names, (len(names), total_names)
         sources = query(
             gc,
@@ -218,7 +227,7 @@ def main() -> None:
             "MATCH (a:IMASNode)-[:RENAMED_TO]->(b:IMASNode) RETURN a.id AS old, b.id AS new LIMIT 12000",
         )
     by_name = {row["id"]: row for row in names}
-    live = {row["id"] for row in names if row["status"] not in TERMINAL}
+    _live = {row["id"] for row in names if row["status"] not in TERMINAL}
     catalog = {row["id"] for row in names if "catalog" in (row["source_types"] or [])}
 
     holders: dict[str, set[str]] = defaultdict(set)
@@ -266,7 +275,9 @@ def main() -> None:
                 for p in {x for v in own.values() for x in v}
             }
             return out, "own entry", "own"
-        for ancestor in sorted(reach(name, ancestors), key=lambda a: (a not in published, a)):
+        for ancestor in sorted(
+            reach(name, ancestors), key=lambda a: (a not in published, a)
+        ):
             inherited = published.get(ancestor, {})
             if inherited:
                 out = {
@@ -313,7 +324,11 @@ def main() -> None:
         )
 
     def count_column(column: str, subset: list[dict] | None = None) -> dict[str, int]:
-        c = Counter(r["class"] for r in (subset if subset is not None else rows) if r["column"] == column)
+        c = Counter(
+            r["class"]
+            for r in (subset if subset is not None else rows)
+            if r["column"] == column
+        )
         return {k: c[k] for k in (*PATH_CLASSES, "never_sourced")}
 
     counts = count_column("live")
@@ -334,13 +349,21 @@ def main() -> None:
         }
         items = [
             class_path(
-                row["name"], p, reach(row["name"], descendants) | {row["name"]},
-                holders, holder_status, source_states, renamed,
+                row["name"],
+                p,
+                reach(row["name"], descendants) | {row["name"]},
+                holders,
+                holder_status,
+                source_states,
+                renamed,
             )
             for p in sorted(latest_paths)
         ]
         latest_rows.append({"class": name_class([i["class"] for i in items])})
-    latest_counts = {k: Counter(r["class"] for r in latest_rows)[k] for k in (*PATH_CLASSES, "never_sourced")}
+    latest_counts = {
+        k: Counter(r["class"] for r in latest_rows)[k]
+        for k in (*PATH_CLASSES, "never_sourced")
+    }
 
     def holder_of(path: str) -> list[str]:
         mapped = {norm(path)} | reach(norm(path), renamed)
@@ -354,17 +377,23 @@ def main() -> None:
             "control": "electrostatic_potential_at_wall",
             "published_paths": wall_row["published_paths"],
             "class": wall_row["class"],
-            "wall_ggd_path_holder": holder_of("wall/description_ggd/ggd/phi_potential/values"),
+            "wall_ggd_path_holder": holder_of(
+                "wall/description_ggd/ggd/phi_potential/values"
+            ),
             "expected": "moved; wall/description_ggd/ggd/phi_potential/values held by electrostatic_potential before the locus rebind, by electrostatic_potential_at_wall after it",
         }
     )
-    midplane = next(r for r in rows if r["name"] == "electrostatic_potential_at_midplane")
+    midplane = next(
+        r for r in rows if r["name"] == "electrostatic_potential_at_midplane"
+    )
     controls.append(
         {
             "control": "electrostatic_potential_at_midplane (ancestor of electrostatic_potential_at_outboard_midplane)",
             "published_paths": midplane["published_paths"],
             "class": midplane["class"],
-            "plunge_path_holder": holder_of("langmuir_probes/reciprocating/plunge/potential_plasma"),
+            "plunge_path_holder": holder_of(
+                "langmuir_probes/reciprocating/plunge/potential_plasma"
+            ),
             "expected": "moved before the locus retire landed; carried after it, because the plunge holder reached the name's descendant chain",
         }
     )
@@ -391,7 +420,10 @@ def main() -> None:
     # descendant chain, which is carried by the classification rule. Both readings
     # are recorded; the holder is asserted, the class admits both observations.
     assert controls[1]["class"] in {"moved", "carried"}, controls[1]
-    assert "electrostatic_potential_at_langmuir_probe_position" in controls[1]["plunge_path_holder"], controls[1]
+    assert (
+        "electrostatic_potential_at_langmuir_probe_position"
+        in controls[1]["plunge_path_holder"]
+    ), controls[1]
     controls[1]["class_pre_retire"] = "moved"
     controls[1]["pre_retire_observed_at"] = "2026-10-28T20:26Z"
     controls[1]["successor_edge_landed_at"] = "2026-10-28T08:54:48Z"
@@ -471,7 +503,9 @@ def main() -> None:
                 }
             )
     assert all(r["agree"] for r in recheck), [r for r in recheck if not r["agree"]]
-    assert all(r["independent_holder"] == r["holder"] for r in recheck if r["class"] == "moved"), recheck
+    assert all(
+        r["independent_holder"] == r["holder"] for r in recheck if r["class"] == "moved"
+    ), recheck
 
     # The audit's population selector, read from the source rather than quoted from memory.
     export_lines = EXPORT_PY.read_text().splitlines()
@@ -519,11 +553,11 @@ def main() -> None:
             "A name's published DD paths are the union of the paths its catalog entries "
             "listed at every content commit at or before the 2026-07-04 import, with the "
             "commit each path was published at. The import-time entry (the latest content "
-            "commit, %s) does not list every path an earlier entry did: "
+            f"commit, {latest}) does not list every path an earlier entry did: "
             "electrostatic_potential_at_wall's 2026-05-17 entry lists the wall GGD path "
             "the lead ruling names, while its 2026-07-03 entry lists embedded probe paths "
             "instead. Both publications are in scope for a source the graph no longer carries."
-        ) % latest,
+        ),
         "count_rule": (
             "Counts are per name and split into three columns that are never mixed: live "
             "names with their own published entry (the headline), superseded names, and "
@@ -551,7 +585,9 @@ def main() -> None:
     }
     OUTPUT.write_text(json.dumps(result, indent=1))
     write_report(result)
-    print(f"population {len(population)} counts {counts} superseded {counts_superseded} inherited {counts_inherited}")
+    print(
+        f"population {len(population)} counts {counts} superseded {counts_superseded} inherited {counts_inherited}"
+    )
     print("EXIT=0")
 
 
@@ -610,53 +646,53 @@ def write_report(result: dict) -> None:
 <title>Catalog-imported names and the DD sources their published entries listed</title></head>
 <body><main>
 <h1>Catalog-imported names and the DD sources their published entries listed</h1>
-<p>Read-only census. The population is {result['population']} standard names: the
-{result['catalog_names']} whose <code>source_types</code> contains <code>catalog</code>, plus every name
+<p>Read-only census. The population is {result["population"]} standard names: the
+{result["catalog_names"]} whose <code>source_types</code> contains <code>catalog</code>, plus every name
 their lineage reaches. Their published DD paths come from the standard-names catalog
-repository at every content commit at or before {escape(result['catalog_cutoff'])}
-({result['catalog_commits_read']} commits), matched to DD 4 through the graph's
+repository at every content commit at or before {escape(result["catalog_cutoff"])}
+({result["catalog_commits_read"]} commits), matched to DD 4 through the graph's
 <code>RENAMED_TO</code> records. Current holders are every name a
 <code>StandardNameSource</code> produces, whatever that holder's own status: skipping
 retired holders is what made a name's own producers read as lost. There are
-{result['total_standard_names']} <code>StandardName</code> nodes in the graph.</p>
+{result["total_standard_names"]} <code>StandardName</code> nodes in the graph.</p>
 <h2>Counts</h2>
-<p><strong>Live names with their own published entry</strong> ({sum(result['counts'].values())} rows):
-{escape(count_line(result['counts']))}. Paths inside those rows:
-{escape(count_line(result['path_counts_live']))}.</p>
-<p><strong>Superseded names</strong> ({sum(result['counts_superseded'].values())} rows, counted apart so the live
-figures stand alone): {escape(count_line(result['counts_superseded']))}.</p>
-<p><strong>Inherited entries</strong> ({result['inherited_names']} names, counted apart and not in the headline):
-{escape(count_line(result['counts_inherited']))}. A name published no entry of its own, so its
+<p><strong>Live names with their own published entry</strong> ({sum(result["counts"].values())} rows):
+{escape(count_line(result["counts"]))}. Paths inside those rows:
+{escape(count_line(result["path_counts_live"]))}.</p>
+<p><strong>Superseded names</strong> ({sum(result["counts_superseded"].values())} rows, counted apart so the live
+figures stand alone): {escape(count_line(result["counts_superseded"]))}.</p>
+<p><strong>Inherited entries</strong> ({result["inherited_names"]} names, counted apart and not in the headline):
+{escape(count_line(result["counts_inherited"]))}. A name published no entry of its own, so its
 paths are its nearest publishing ancestor's whole list; counting those under the child would
 attribute a parent's sources to every descendant.</p>
-<p>{escape(result['count_rule'])}</p>
-<p>Restricting live names to their import-time entry gives {escape(count_line(result['counts_latest_entry_only']))}.
+<p>{escape(result["count_rule"])}</p>
+<p>Restricting live names to their import-time entry gives {escape(count_line(result["counts_latest_entry_only"]))}.
 The two differ because a later entry can drop a path an earlier entry listed; a lost source is in
 scope under either publication, so the census unions them.</p>
 <h2>Positive controls</h2><ul>{controls}</ul>
 <h2>Re-checked sample of non-carried rows</h2>
-<p>{len(result['recheck_sample'])} rows drawn at random (seed 20261028) within each non-carried
+<p>{len(result["recheck_sample"])} rows drawn at random (seed 20261028) within each non-carried
 class, from every non-carried name-path pair, each re-read by a second query written independently of the classification code.
 That query does not consult the lineage map: for a row the census called non-carried, any
 producing holder means moved, and no holder means the source record's own state decides. All
-{sum(1 for r in result['recheck_sample'] if r['agree'])} of {len(result['recheck_sample'])} agree.</p>
-{table(result['recheck_sample'], [('name', 'Name'), ('path', 'Published path'), ('class', 'Census class'), ('independent_class', 'Re-check class'), ('independent_holder', 'Re-check holder'), ('independent_source_status', 'Re-check source status'), ('agree', 'Agree')])}
+{sum(1 for r in result["recheck_sample"] if r["agree"])} of {len(result["recheck_sample"])} agree.</p>
+{table(result["recheck_sample"], [("name", "Name"), ("path", "Published path"), ("class", "Census class"), ("independent_class", "Re-check class"), ("independent_holder", "Re-check holder"), ("independent_source_status", "Re-check source status"), ("agree", "Agree")])}
 <h2>The audit's exclusion</h2>
 <p>The export population selector at
-<code>{escape(audit['population_selector']['file'])}:{audit['population_selector']['line']}</code>
-reads <code>{escape(audit['population_selector']['text'])}</code>; the classifier's live-name
+<code>{escape(audit["population_selector"]["file"])}:{audit["population_selector"]["line"]}</code>
+reads <code>{escape(audit["population_selector"]["text"])}</code>; the classifier's live-name
 population excludes terminal status at
-<code>{escape(audit['terminal_exclusion']['file'])}:{audit['terminal_exclusion']['line']}</code>
-(<code>{escape(audit['terminal_exclusion']['text'])}</code>).
-<code>electrostatic_potential_at_wall</code> (stage <code>{escape(audit['electrostatic_potential_at_wall']['stage'])}</code>,
-status <code>{escape(audit['electrostatic_potential_at_wall']['status'])}</code>) is excluded by the
-name-stage predicate: {escape(audit['electrostatic_potential_at_wall']['why'])}.
-<code>electrostatic_potential_at_midplane</code> (stage <code>{escape(audit['electrostatic_potential_at_midplane']['stage'])}</code>,
-status <code>{escape(audit['electrostatic_potential_at_midplane']['status'])}</code>) is excluded as terminal:
-{escape(audit['electrostatic_potential_at_midplane']['why'])}.</p>
+<code>{escape(audit["terminal_exclusion"]["file"])}:{audit["terminal_exclusion"]["line"]}</code>
+(<code>{escape(audit["terminal_exclusion"]["text"])}</code>).
+<code>electrostatic_potential_at_wall</code> (stage <code>{escape(audit["electrostatic_potential_at_wall"]["stage"])}</code>,
+status <code>{escape(audit["electrostatic_potential_at_wall"]["status"])}</code>) is excluded by the
+name-stage predicate: {escape(audit["electrostatic_potential_at_wall"]["why"])}.
+<code>electrostatic_potential_at_midplane</code> (stage <code>{escape(audit["electrostatic_potential_at_midplane"]["stage"])}</code>,
+status <code>{escape(audit["electrostatic_potential_at_midplane"]["status"])}</code>) is excluded as terminal:
+{escape(audit["electrostatic_potential_at_midplane"]["why"])}.</p>
 <h2>Non-carried rows</h2>
-<p>{len(detail)} name-path pairs across {len(result['non_carried'])} names.</p>
-{table(detail, [('name', 'Name'), ('column', 'Column'), ('class', 'Path class'), ('status', 'Status'), ('path', 'Published path'), ('published', 'Published at'), ('mapped', 'DD 4 mapping'), ('holder', 'Current holder'), ('states', 'Source record')])}
+<p>{len(detail)} name-path pairs across {len(result["non_carried"])} names.</p>
+{table(detail, [("name", "Name"), ("column", "Column"), ("class", "Path class"), ("status", "Status"), ("path", "Published path"), ("published", "Published at"), ("mapped", "DD 4 mapping"), ("holder", "Current holder"), ("states", "Source record")])}
 </main></body></html>
 """
     REPORT.write_text(report)

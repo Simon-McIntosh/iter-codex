@@ -53,11 +53,11 @@ class RefusalGraph(TransactionDouble):
         self.released: list[dict] = []
         self.unwound: list[dict] = []
         self.commit = self.transaction.commit
-        self.claims = {
-            f"dd:{path}": TOKEN for _name, path in ACCEPTED
-        } | {f"dd:{REFUSED_PATH}": TOKEN}
-        self.statuses = {source: "extracted" for source in self.claims}
-        self.attempts = {source: 0 for source in self.claims}
+        self.claims = {f"dd:{path}": TOKEN for _name, path in ACCEPTED} | {
+            f"dd:{REFUSED_PATH}": TOKEN
+        }
+        self.statuses = dict.fromkeys(self.claims, "extracted")
+        self.attempts = dict.fromkeys(self.claims, 0)
         # The refused source has already spent its retries: the writer parks it.
         self.attempts[f"dd:{REFUSED_PATH}"] = 2
         self.errors: dict[str, str] = {}
@@ -102,9 +102,7 @@ class RefusalGraph(TransactionDouble):
                 )
                 self.claims[source_id] = None
                 self.errors[source_id] = params["error"]
-                self.released.append(
-                    {"source_id": source_id, "error": params["error"]}
-                )
+                self.released.append({"source_id": source_id, "error": params["error"]})
                 affected += 1
             return [{"affected": affected}]
         return []
@@ -126,10 +124,8 @@ def _services(graph: RefusalGraph, written: list[str]) -> SimpleNamespace:
     services._complete_source_fences = lambda items: bindings._complete_source_fences(
         items, services=services
     )
-    services._require_failure_reason = (
-        lambda source_id, reason: bindings._require_failure_reason(
-            source_id, reason, services=services
-        )
+    services._require_failure_reason = lambda source_id, reason: (
+        bindings._require_failure_reason(source_id, reason, services=services)
     )
     services._lock_claimed_name_bindings = lambda *args, **kwargs: (
         bindings._lock_claimed_name_bindings(*args, services=services, **kwargs)
@@ -156,9 +152,7 @@ def _persist(graph: RefusalGraph, written: list[str]):
 
 def test_one_refused_winner_leaves_the_others_persisted():
     graph = RefusalGraph()
-    result, services = _persist(
-        graph, [name for name, _path in ACCEPTED]
-    )
+    result, services = _persist(graph, [name for name, _path in ACCEPTED])
 
     assert result == [f"dd:{path}" for _name, path in ACCEPTED]
     assert [item["sns_id"] for item in graph.persisted] == result
@@ -213,9 +207,7 @@ def test_a_winner_the_writer_accepted_but_did_not_finalize_still_raises():
             "outcome": "winner",
             "binding_kind": "owned_reservation",
             "candidate_id": name,
-            "resolved_id": "plasma_energy_existing"
-            if name == ACCEPTED[0][0]
-            else None,
+            "resolved_id": "plasma_energy_existing" if name == ACCEPTED[0][0] else None,
             "target_stage": foundation.NameStage.pending.value,
             "attempt_count": 0,
             "successors": [],

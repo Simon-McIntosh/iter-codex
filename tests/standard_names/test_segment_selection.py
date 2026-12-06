@@ -211,7 +211,9 @@ def test_base_choice_offers_no_none(monkeypatch: pytest.MonkeyPatch):
         _stub_decisions(_choose_by_slot({"physical_base": "density"}), record),
     )
     run = _run([_source()], shortlist_size=5)
-    base_offers = [criteria for slot, criteria in record if slot == ss.SLOT_PHYSICAL_BASE]
+    base_offers = [
+        criteria for slot, criteria in record if slot == ss.SLOT_PHYSICAL_BASE
+    ]
     assert base_offers
     assert all(NONE not in criteria for criteria in base_offers)
     assert run.items[0].chosen()[ss.SLOT_PHYSICAL_BASE] == "density"

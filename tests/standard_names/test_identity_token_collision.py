@@ -39,7 +39,9 @@ def test_locus_token_collision_still_reported() -> None:
     """A locus token names no quantity, so publishing it still collides."""
     from imas_standard_names import get_grammar_context
 
-    locus_token = sorted(get_grammar_context()["grammar"]["vocabularies"]["locus_registry"])[0]
+    locus_token = sorted(
+        get_grammar_context()["grammar"]["vocabularies"]["locus_registry"]
+    )[0]
 
     result = _gate([locus_token])
 

@@ -765,9 +765,7 @@ def save_static(stage: str, draft: Path | None) -> Path:
         plt.close(fig)
         return draft
     svg = FIGURES / f"{STEMS[stage]}.svg"
-    save_figure(
-        fig, svg, clear_of=figure_marks(fig), decoration=figure_decoration(fig)
-    )
+    save_figure(fig, svg, clear_of=figure_marks(fig), decoration=figure_decoration(fig))
     plt.close(fig)
     print(svg.relative_to(ROOT))
     return svg

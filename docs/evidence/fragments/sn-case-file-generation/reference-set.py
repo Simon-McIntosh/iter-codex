@@ -266,7 +266,10 @@ def wilson(successes: int, total: int) -> list[float]:
     denominator = 1 + z * z / total
     centre = (share + z * z / (2 * total)) / denominator
     spread = z * math.sqrt(share * (1 - share) / total + z * z / (4 * total * total))
-    return [max(0.0, centre - spread / denominator), min(1.0, centre + spread / denominator)]
+    return [
+        max(0.0, centre - spread / denominator),
+        min(1.0, centre + spread / denominator),
+    ]
 
 
 def percent(value: float) -> str:
@@ -277,7 +280,9 @@ def percent(value: float) -> str:
 # Sources, read only
 # --------------------------------------------------------------------------- #
 
-ADJUDICATION = "docs/evidence/fragments/sn-audited-group-release/equilibrium-adjudication.json"
+ADJUDICATION = (
+    "docs/evidence/fragments/sn-audited-group-release/equilibrium-adjudication.json"
+)
 REPAIR = "docs/evidence/fragments/sn-audited-group-release/equilibrium-repair.json"
 CALIBRATION = "docs/evidence/fragments/sn-audited-group-release/reader-calibration.json"
 
@@ -571,7 +576,6 @@ def normalise(member: dict, raw: dict) -> dict:
     }
 
 
-
 async def judge_once(member: dict) -> dict:
     """One structured call; the caller retries while an answer cannot stand."""
     from iter_codex.discovery.base.llm import acall_llm_structured
@@ -591,7 +595,6 @@ async def judge_once(member: dict) -> dict:
         local_schema_constraint=True,
     )
     return result.parsed.model_dump()
-
 
 
 async def fill_once(member: dict, decided: dict) -> dict:
@@ -638,20 +641,25 @@ async def judge_one(member: dict, semaphore, lock) -> dict:
                 break
             except ValueError as exc:
                 problem = str(exc)
-                if raw is not None and raw.get("verdict") in (
-                    "sound",
-                    "naming_defect",
-                    "definition_defect",
-                ) and ("right name" in problem or "definition points" in problem):
+                if (
+                    raw is not None
+                    and raw.get("verdict")
+                    in (
+                        "sound",
+                        "naming_defect",
+                        "definition_defect",
+                    )
+                    and ("right name" in problem or "definition points" in problem)
+                ):
                     try:
                         extra = await fill_once(member, raw)
                         merged = dict(raw)
-                        merged["right_names"] = (
-                            raw.get("right_names") or extra.get("right_names")
+                        merged["right_names"] = raw.get("right_names") or extra.get(
+                            "right_names"
                         )
-                        merged["definition_points"] = (
-                            raw.get("definition_points") or extra.get("definition_points")
-                        )
+                        merged["definition_points"] = raw.get(
+                            "definition_points"
+                        ) or extra.get("definition_points")
                         record = normalise(member, merged)
                         break
                     except Exception as fill_error:
@@ -740,6 +748,8 @@ def open_seal(path: Path) -> dict:
     if digest(sealed["verdicts"]) != sealed["digest"]:
         raise SystemExit("sealed blind verdicts do not match their digest")
     return sealed
+
+
 NAME_SIDE = {"name_contradicts_source", "name_omits_source"}
 DEFINITION_SIDE = {"definition_contradicts_source", "unit_wrong"}
 
@@ -816,7 +826,8 @@ def reclassify(comparison: dict) -> dict:
         "population": len(rows),
         "counts": dict(sorted(counts.items())),
         "by_earlier_outcome": {
-            key: dict(sorted(value.items())) for key, value in sorted(by_outcome.items())
+            key: dict(sorted(value.items()))
+            for key, value in sorted(by_outcome.items())
         },
         "rows": [
             {
@@ -934,9 +945,7 @@ def build(sealed: dict, members: list[dict]) -> dict:
     data["population"] = {
         "read": len(members),
         "by_cohort": dict(
-            sorted(
-                Counter(c for member in members for c in member["cohorts"]).items()
-            )
+            sorted(Counter(c for member in members for c in member["cohorts"]).items())
         ),
         "in_set": total,
         "undecidable": len(undecidable),
@@ -1070,8 +1079,12 @@ def table(headers: list[str], rows: list[list[str]], ident: str) -> str:
 def member_rows(members: list[dict]) -> list[list[str]]:
     rows = []
     for member in members:
-        names = ", ".join(f"<code>{escape(name)}</code>" for name in member["right_names"])
-        points = "<br>".join(f"&middot; {escape(p)}" for p in member["definition_points"])
+        names = ", ".join(
+            f"<code>{escape(name)}</code>" for name in member["right_names"]
+        )
+        points = "<br>".join(
+            f"&middot; {escape(p)}" for p in member["definition_points"]
+        )
         rows.append(
             [
                 f"<code>{escape(member['id'])}</code>",
@@ -1164,9 +1177,13 @@ def page(data: dict, title: str, prefix: str) -> str:
     parts.append("<h1 id='" + prefix + "-title'>" + escape(title) + "</h1>")
     parts.append("<p id='" + prefix + "-summary'>" + summary_text(data) + "</p>")
     parts.append("<h2 id='" + prefix + "-population'>Population</h2>")
-    parts.append(table(["Cohort", "Members"], cohort_rows, prefix + "-population-table"))
+    parts.append(
+        table(["Cohort", "Members"], cohort_rows, prefix + "-population-table")
+    )
     parts.append("<h2 id='" + prefix + "-verdicts'>Verdicts in the set</h2>")
-    parts.append(table(["Verdict", "Members"], verdict_rows, prefix + "-verdicts-table"))
+    parts.append(
+        table(["Verdict", "Members"], verdict_rows, prefix + "-verdicts-table")
+    )
     return "\n".join(parts)
 
 
@@ -1174,12 +1191,20 @@ def more(data: dict, prefix: str) -> str:
     parts = []
     changes = data["changes"]
     reclass = data["reclassification"]
-    parts.append("<h2 id='" + prefix + "-reclass-classes'>What the earlier omits-source class became</h2>")
     parts.append(
-        "<p id='" + prefix + "-reclass-note'>The "
+        "<h2 id='"
+        + prefix
+        + "-reclass-classes'>What the earlier omits-source class became</h2>"
+    )
+    parts.append(
+        "<p id='"
+        + prefix
+        + "-reclass-note'>The "
         + str(reclass["population"])
         + " members the earlier read classed as omitting what their source states, "
-        + "re-read under the rule: " + escape(str(reclass["counts"])) + ".</p>"
+        + "re-read under the rule: "
+        + escape(str(reclass["counts"]))
+        + ".</p>"
     )
     parts.append(
         table(
@@ -1188,9 +1213,16 @@ def more(data: dict, prefix: str) -> str:
             prefix + "-reclass-table",
         )
     )
-    parts.append("<h2 id='" + prefix + "-changes'>Verdicts that changed, beside the rule that changed them</h2>")
     parts.append(
-        "<p id='" + prefix + "-changes-note'>" + str(changes["changed"])
+        "<h2 id='"
+        + prefix
+        + "-changes'>Verdicts that changed, beside the rule that changed them</h2>"
+    )
+    parts.append(
+        "<p id='"
+        + prefix
+        + "-changes-note'>"
+        + str(changes["changed"])
         + " members changed locus between the earlier read and this one. "
         + "The rule clause is the half of the identity rule the blind verdict cites.</p>"
     )
@@ -1210,7 +1242,9 @@ def excluded(data: dict, prefix: str) -> str:
     parts = []
     parts.append("<h2 id='" + prefix + "-excluded'>Kept out and counted</h2>")
     parts.append(
-        "<p id='" + prefix + "-excluded-note'>"
+        "<p id='"
+        + prefix
+        + "-excluded-note'>"
         + str(len(excluded_rows))
         + " members could not be decided from their packet and "
         + str(len(unjudged))
@@ -1220,11 +1254,19 @@ def excluded(data: dict, prefix: str) -> str:
     rows = []
     for row in excluded_rows:
         rows.append(
-            ["<code>" + escape(row["id"]) + "</code>", "undecidable", escape(row["reason"])]
+            [
+                "<code>" + escape(row["id"]) + "</code>",
+                "undecidable",
+                escape(row["reason"]),
+            ]
         )
     for row in unjudged:
         rows.append(
-            ["<code>" + escape(row["id"]) + "</code>", "unjudged", escape(row["reason"])]
+            [
+                "<code>" + escape(row["id"]) + "</code>",
+                "unjudged",
+                escape(row["reason"]),
+            ]
         )
     parts.append(table(["Member", "State", "Why"], rows, prefix + "-excluded-table"))
     return "\n".join(parts)
@@ -1256,25 +1298,32 @@ def check_receipt(data: dict, prefix: str) -> str:
     count = data["population"]["in_set"]
     return (
         "<h2 id='" + prefix + "-check'>The check that guards the packets</h2>"
-        "<p id='" + prefix + "-check-note'>Each of the "
+        "<p id='"
+        + prefix
+        + "-check-note'>Each of the "
         + str(count)
         + " members carries a digest over its packet. The committed check "
         + "recomputes every digest and refuses the file when one no longer "
         + "matches: moving one stored packet makes it exit non-zero and name "
         + "the member. The blind answers are sealed before the earlier verdicts "
-        + "are read; sealed digest <code>" + escape(digest) + "</code>.</p>"
+        + "are read; sealed digest <code>"
+        + escape(digest)
+        + "</code>.</p>"
     )
 
 
 def document(title: str, body: str) -> str:
     return (
-        "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
-        "<meta name=\"docs-project\" content=\"iter-codex\">\n"
-        "<meta name=\"reckon-type\" content=\"evidence-fragment\">\n"
-        "<meta name=\"plan-slug\" content=\"sn-case-file-generation\">\n"
-        "<meta name=\"node-id\" content=\"scfg-reference-set\">\n"
-        "<title>" + escape(title) + "</title>\n</head>\n<body>\n<main>\n"
-        + body + "\n</main>\n</body>\n</html>\n"
+        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+        '<meta name="docs-project" content="iter-codex">\n'
+        '<meta name="reckon-type" content="evidence-fragment">\n'
+        '<meta name="plan-slug" content="sn-case-file-generation">\n'
+        '<meta name="node-id" content="scfg-reference-set">\n'
+        "<title>"
+        + escape(title)
+        + "</title>\n</head>\n<body>\n<main>\n"
+        + body
+        + "\n</main>\n</body>\n</html>\n"
     )
 
 
@@ -1305,14 +1354,19 @@ def page_problems() -> list[str]:
     node = page_ids(FRAGMENT.read_text())
     problems = [
         path_name + " id " + ident + " does not begin with the node id"
-        for path_name, ids in (("reference-set.html", page), ("scfg-reference-set.html", node))
+        for path_name, ids in (
+            ("reference-set.html", page),
+            ("scfg-reference-set.html", node),
+        )
         for ident in ids
         if not ident.startswith(NODE_ID)
     ]
     shared = sorted(set(page) & set(node))
     if shared:
         problems.append(
-            str(len(shared)) + " element ids appear on both pages: " + ", ".join(shared[:3])
+            str(len(shared))
+            + " element ids appear on both pages: "
+            + ", ".join(shared[:3])
         )
     repeated = sorted(ident for ident in set(page) if page.count(ident) > 1)
     if repeated:
@@ -1327,24 +1381,33 @@ def self_test() -> int:
     sample = dict(data["members"][0])
     moved = dict(data["packets"])
     moved[sample["id"]] = moved[sample["id"]] + "amended"
-    probe = {"members": [sample], "packets": moved,
-             "population": data["population"]}
+    probe = {"members": [sample], "packets": moved, "population": data["population"]}
     problems = check_problems(probe)
     assert any("does not match stored" in p for p in problems), problems
     refusals += 1
     print("self-test: a moved packet is refused:", problems[0])
     member = dict(sample)
     member["definition_points"] = []
-    problems = check_problems({"members": [member], "packets": data["packets"],
-                               "population": data["population"]})
+    problems = check_problems(
+        {
+            "members": [member],
+            "packets": data["packets"],
+            "population": data["population"],
+        }
+    )
     assert any("no definition points" in p for p in problems), problems
     refusals += 1
     print("self-test: a member without definition points is refused")
     problems = page_problems()
     assert not problems, problems
     print("self-test: the two pages carry no shared element id")
-    print("self-test: " + str(len(page_ids(PAGE.read_text()))) + " ids on the page, "
-          + str(len(page_ids(FRAGMENT.read_text()))) + " on the node page")
+    print(
+        "self-test: "
+        + str(len(page_ids(PAGE.read_text())))
+        + " ids on the page, "
+        + str(len(page_ids(FRAGMENT.read_text())))
+        + " on the node page"
+    )
     print("self-test ok, " + str(refusals) + " refusals")
     return 0
 

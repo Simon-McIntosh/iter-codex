@@ -92,9 +92,7 @@ def test_several_source_domains_stay_unset_and_undecided(
     sn_id = "electron_temperature"
     with GraphClient() as gc:
         plant_name_with_dd_source(gc, sn_id, "dd:multi/one", dd_domain="equilibrium")
-        plant_name_with_dd_source(
-            gc, sn_id, "dd:multi/two", dd_domain="plasma_state"
-        )
+        plant_name_with_dd_source(gc, sn_id, "dd:multi/two", dd_domain="plasma_state")
         write_standard_names(
             [
                 {

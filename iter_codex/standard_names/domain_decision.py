@@ -146,7 +146,8 @@ def domain_bands() -> tuple[str, ...]:
     """
     return tuple(
         band["umbrella"]
-        for band in _guidance().get("precedence") or () if band.get("umbrella")
+        for band in _guidance().get("precedence") or ()
+        if band.get("umbrella")
     )
 
 

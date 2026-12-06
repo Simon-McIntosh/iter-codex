@@ -329,10 +329,13 @@ def select_runs(log_path: str) -> None:
     from iter_codex.graph.client import GraphClient
 
     lines = Path(log_path).read_text().splitlines()
-    started = next((ln.split(":", 1)[1].strip() for ln in lines
-                    if ln.startswith("# started:")), None)
-    ended = next((ln.split(":", 1)[1].strip() for ln in lines
-                  if ln.startswith("# ended:")), None)
+    started = next(
+        (ln.split(":", 1)[1].strip() for ln in lines if ln.startswith("# started:")),
+        None,
+    )
+    ended = next(
+        (ln.split(":", 1)[1].strip() for ln in lines if ln.startswith("# ended:")), None
+    )
     if not started or not ended:
         raise RuntimeError("the apply log carries no '# started'/'# ended' lines")
     payload = read_results()
@@ -356,8 +359,14 @@ def select_runs(log_path: str) -> None:
     claimed: dict[str, list[str]] = {}
     spend: dict[str, float] = {}
     for row in rows:
-        names = sorted({name for group in row["name_lists"] or []
-                        for name in (group or []) if name})
+        names = sorted(
+            {
+                name
+                for group in row["name_lists"] or []
+                for name in (group or [])
+                if name
+            }
+        )
         claimed[row["run_id"]] = names
         spend[row["run_id"]] = round(float(row["usd"] or 0.0), 6)
     pool_rows: dict[str, dict] = {}
@@ -461,8 +470,11 @@ def record_cost() -> None:
         "outside_count": len(touched - roster),
     }
     write_results(payload)
-    print(json.dumps({"cost": entry["cost"], "scope_check": entry["scope_check"]},
-                     sort_keys=True))
+    print(
+        json.dumps(
+            {"cost": entry["cost"], "scope_check": entry["scope_check"]}, sort_keys=True
+        )
+    )
 
 
 def _score_rows(members: list[str], before: dict, after: dict) -> str:
@@ -689,7 +701,9 @@ def render() -> None:
         f"{len(members)}-member family roster. Names the roster carries that the run "
         f"paid nothing for: "
         + (
-            ", ".join(f"<code>{n}</code>" for n in scope.get("roster_names_not_touched"))
+            ", ".join(
+                f"<code>{n}</code>" for n in scope.get("roster_names_not_touched")
+            )
             or "none"
         )
         + "."
@@ -788,8 +802,11 @@ def verify() -> int:
             and scores_a[m] < scores_b[m]
         ]
         below_ref = (
-            [m for m in members if scores_a.get(m) is not None
-             and scores_a[m] < DEFAULT_MIN_SCORE],
+            [
+                m
+                for m in members
+                if scores_a.get(m) is not None and scores_a[m] < DEFAULT_MIN_SCORE
+            ],
             fell,
             [m for m in members if scores_a.get(m) is None],
         )
@@ -823,11 +840,16 @@ def verify() -> int:
         return 1
     stamped = apply_entry.get("stamped")
     print(
-        "converged: " + ("yes" if stamped else "no")
-        + " | stamped: " + str(stamped)
-        + " | below threshold: " + str(len(below_ref[0]))
-        + " | fell: " + str(len(below_ref[1]))
-        + " | unscored: " + str(len(below_ref[2]))
+        "converged: "
+        + ("yes" if stamped else "no")
+        + " | stamped: "
+        + str(stamped)
+        + " | below threshold: "
+        + str(len(below_ref[0]))
+        + " | fell: "
+        + str(len(below_ref[1]))
+        + " | unscored: "
+        + str(len(below_ref[2]))
     )
     print("OK")
     return 0
@@ -848,7 +870,9 @@ def main() -> None:
     )
     rec.add_argument("--dry-run-log", dest="dry_run_log", default=None)
     sel = subcommands.add_parser("select-runs")
-    sel.add_argument("log", help="the apply log carrying its '# started'/'# ended' lines")
+    sel.add_argument(
+        "log", help="the apply log carrying its '# started'/'# ended' lines"
+    )
     subcommands.add_parser("record-cost")
     subcommands.add_parser("render")
     subcommands.add_parser("verify")

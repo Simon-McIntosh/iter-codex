@@ -28,8 +28,9 @@ import asyncio
 import json
 import random
 import sys
+from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any
 
 SEED = 20261013
 N_ITEMS = 30
@@ -118,7 +119,7 @@ def draw_items(
     for domain in domains:
         rng.shuffle(by_domain[domain])
 
-    pointers = {domain: 0 for domain in domains}
+    pointers = dict.fromkeys(domains, 0)
     while len(chosen) < count:
         progressed = False
         for domain in domains:

@@ -151,18 +151,12 @@ ORDER_SEGMENT = re.compile(r"(?:^|_)(?:bessel|moment|order|harmonic|mode)_\d+$")
 
 def _carries_owner(leaf: str) -> bool:
     """Whether a leaf names a property or a part of the path that carries it."""
-    return (
-        leaf in PROPERTY_LEAVES
-        or leaf in PART_LEAVES
-        or leaf.endswith("_part")
-    )
+    return leaf in PROPERTY_LEAVES or leaf in PART_LEAVES or leaf.endswith("_part")
 
 
 def _species(parts: list[str]) -> str | None:
     """The species a path states, or None when it states none."""
-    found = sorted(
-        {SPECIES_TOKENS[part] for part in parts if part in SPECIES_TOKENS}
-    )
+    found = sorted({SPECIES_TOKENS[part] for part in parts if part in SPECIES_TOKENS})
     return "+".join(found) if found else None
 
 

@@ -252,8 +252,9 @@ def _load_json(path: str):
 
 
 def locus_sentence(name: str) -> str:
-    from iter_codex.standard_names.docs_gates import locus_definition_sentence
     from imas_standard_names.grammar.terms import select_conventions
+
+    from iter_codex.standard_names.docs_gates import locus_definition_sentence
 
     applied = select_conventions(name)
     for concept in applied.concepts:
@@ -381,8 +382,7 @@ def read_checks(state: dict) -> dict:
     for name in NAMES:
         entry = state["names"].get(name, {})
         text = " ".join(
-            str(part)
-            for part in (entry.get("description"), entry.get("documentation"))
+            str(part) for part in (entry.get("description"), entry.get("documentation"))
         )
         ident_hits = sorted(set(MIDPLANE_IDENTIFIER_RE.findall(text)))
         field_hits = sorted(set(DD_FIELD_RE.findall(text)))

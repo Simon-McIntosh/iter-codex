@@ -35,6 +35,7 @@ The per-id class, cause and showing arm come from ``classify.py`` beside this
 file, which reads the same logs; an id no factor arm clears is reported as
 unexplained rather than assigned a default.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -58,21 +59,51 @@ FIG_DIR: pathlib.Path
 RECORD: pathlib.Path
 
 ARMS_META = [
-    ("f-base", "base", "none — the fenced conditions reconstructed",
-     "tmp ro, home ro", "the recorded conditions: read-only <code>/tmp</code>, read-only <code>$HOME</code>, real checkout"),
-    ("f-tmp-rw", "tmp-rw", "<code>/tmp</code> writable",
-     "tmp rw, home ro", "only the <code>/tmp</code> mount changed"),
-    ("f-archive", "archive", "measurement tree is a <code>git archive</code>",
-     "tmp ro, home ro, archive", "only the tree changed"),
-    ("f-home-rw", "home-rw", "<code>$HOME</code> writable (empty home)",
-     "tmp ro, home rw", "only the <code>/home</code> mount changed; the arm also substitutes an empty home, so its residual failures are its own artefact"),
-    ("f-logdir", "logdir", "the CLI log directory writable, home otherwise read-only",
-     "tmp ro, home ro except <code>~/.local/share/iter-codex/logs</code>", "only the log directory under an unchanged home changed"),
-    ("f-open", "open", "no fence at all",
-     "tmp rw, home rw", "the residual arm"),
-    ("isn-current", "isn-current", "the installed ISN vocabulary instead of the pre-refactor one",
-     "tmp ro, home ro", "the environment-skew probe; it does not collect"),
+    (
+        "f-base",
+        "base",
+        "none — the fenced conditions reconstructed",
+        "tmp ro, home ro",
+        "the recorded conditions: read-only <code>/tmp</code>, read-only <code>$HOME</code>, real checkout",
+    ),
+    (
+        "f-tmp-rw",
+        "tmp-rw",
+        "<code>/tmp</code> writable",
+        "tmp rw, home ro",
+        "only the <code>/tmp</code> mount changed",
+    ),
+    (
+        "f-archive",
+        "archive",
+        "measurement tree is a <code>git archive</code>",
+        "tmp ro, home ro, archive",
+        "only the tree changed",
+    ),
+    (
+        "f-home-rw",
+        "home-rw",
+        "<code>$HOME</code> writable (empty home)",
+        "tmp ro, home rw",
+        "only the <code>/home</code> mount changed; the arm also substitutes an empty home, so its residual failures are its own artefact",
+    ),
+    (
+        "f-logdir",
+        "logdir",
+        "the CLI log directory writable, home otherwise read-only",
+        "tmp ro, home ro except <code>~/.local/share/iter-codex/logs</code>",
+        "only the log directory under an unchanged home changed",
+    ),
+    ("f-open", "open", "no fence at all", "tmp rw, home rw", "the residual arm"),
+    (
+        "isn-current",
+        "isn-current",
+        "the installed ISN vocabulary instead of the pre-refactor one",
+        "tmp ro, home ro",
+        "the environment-skew probe; it does not collect",
+    ),
 ]
+
 
 def arm_log(name: str) -> pathlib.Path:
     return LOG_DIR / f"{name}.log"
@@ -133,9 +164,14 @@ def _pick(body: list[str]) -> str:
 def main(docs_root: pathlib.Path, draw: bool = False, check: bool = False) -> int:
     global FRAG, FIG_DIR, RECORD
     FRAG = docs_root / "evidence/fragments/the-shared-suite-failures-are-explained"
-    FIG_DIR = (docs_root / "figures/the-shared-suite-failures-are-explained"
-               / "the-shared-suite-failures-are-explained-s1")
-    RECORD = docs_root / "evidence/fragments/names-follow-the-rules/catalog-reading.json"
+    FIG_DIR = (
+        docs_root
+        / "figures/the-shared-suite-failures-are-explained"
+        / "the-shared-suite-failures-are-explained-s1"
+    )
+    RECORD = (
+        docs_root / "evidence/fragments/names-follow-the-rules/catalog-reading.json"
+    )
 
     recorded = json.loads(RECORD.read_text())["suite"]["head"]
     rec_ids = [i for i in recorded["failure_ids"] if i]
@@ -161,15 +197,17 @@ def main(docs_root: pathlib.Path, draw: bool = False, check: bool = False) -> in
     attribution = []
     for fid in sorted(base_ids):
         entry = classified_ids[fid]
-        attribution.append({
-            "id": fid,
-            "class": entry["class"],
-            "cause": entry["cause"],
-            "mechanism": entry["mechanism"],
-            "showing_arm": entry["arm"],
-            "also_cleared_by": sorted(entry["clears_in"]),
-            "evidence": evidence_for(fid, evidence),
-        })
+        attribution.append(
+            {
+                "id": fid,
+                "class": entry["class"],
+                "cause": entry["cause"],
+                "mechanism": entry["mechanism"],
+                "showing_arm": entry["arm"],
+                "also_cleared_by": sorted(entry["clears_in"]),
+                "evidence": evidence_for(fid, evidence),
+            }
+        )
 
     attribution.sort(key=lambda a: a["id"])
     unexplained = classify.unexplained_ids(classified_ids)
@@ -184,12 +222,15 @@ def main(docs_root: pathlib.Path, draw: bool = False, check: bool = False) -> in
     prose = {
         "failure_sections": len(bodies),
         "signature_sections": sum(
-            1 for body in bodies.values()
+            1
+            for body in bodies.values()
             if any("Read-only file system" in ln for ln in body)
         ),
         "parameterised_without_section": len(base_ids) - len(bodies),
     }
-    prose["downstream_sections"] = prose["failure_sections"] - prose["signature_sections"]
+    prose["downstream_sections"] = (
+        prose["failure_sections"] - prose["signature_sections"]
+    )
 
     collect_main = (LOG_DIR / "collect-main.tail").read_text(errors="replace")
     collect_errors = sorted(set(re.findall(r"^ERROR (\S+)", collect_main, flags=re.M)))
@@ -213,10 +254,16 @@ def main(docs_root: pathlib.Path, draw: bool = False, check: bool = False) -> in
         },
         "prose_counts": prose,
         "arms": {
-            k: {kk: vv for kk, vv in v.items()
-                if kk not in {"lines", "header", "ids", "reported"}}
-            | {"revision": v["header"].get("revision"), "host": v["header"].get("host"),
-               "failure_count": len(v["reported"])}
+            k: {
+                kk: vv
+                for kk, vv in v.items()
+                if kk not in {"lines", "header", "ids", "reported"}
+            }
+            | {
+                "revision": v["header"].get("revision"),
+                "host": v["header"].get("host"),
+                "failure_count": len(v["reported"]),
+            }
             for k, v in arms.items()
         },
         "reconciliation": {
@@ -260,8 +307,16 @@ def main(docs_root: pathlib.Path, draw: bool = False, check: bool = False) -> in
                 "does the shared environment collect the default tier cleanly from the "
                 "main checkout and from a worktree?"
             ),
-            "main_checkout": {"result": "EXIT=2", "collected": "17899/19055", "log": "arms/collect-main.tail"},
-            "worktree": {"result": "EXIT=2", "collected": "17899/19055", "log": "arms/collect-worktree.tail"},
+            "main_checkout": {
+                "result": "EXIT=2",
+                "collected": "17899/19055",
+                "log": "arms/collect-main.tail",
+            },
+            "worktree": {
+                "result": "EXIT=2",
+                "collected": "17899/19055",
+                "log": "arms/collect-worktree.tail",
+            },
             "identical_failure": True,
             "cause": (
                 "The shared environment's editable imas-standard-names install is at main "
@@ -294,22 +349,40 @@ def main(docs_root: pathlib.Path, draw: bool = False, check: bool = False) -> in
                     ok = False
                     continue
                 same = committed.read_bytes() == text.encode()
-                print(f"{name}: {'matches' if same else 'DIFFERS from'} the committed file")
+                print(
+                    f"{name}: {'matches' if same else 'DIFFERS from'} the committed file"
+                )
                 ok = ok and same
-        print(f"check: {'passed' if ok else 'FAILED'} ({len(payload)} files); wrote nothing")
+        print(
+            f"check: {'passed' if ok else 'FAILED'} ({len(payload)} files); wrote nothing"
+        )
         return 0 if ok else 1
 
     FRAG.mkdir(parents=True, exist_ok=True)
     (FRAG / "arms").mkdir(exist_ok=True)
     if LOG_DIR != ARMS:
-        for name in ("f-base", "f-home-rw", "f-tmp-rw", "f-archive", "f-open", "f-logdir"):
+        for name in (
+            "f-base",
+            "f-home-rw",
+            "f-tmp-rw",
+            "f-archive",
+            "f-open",
+            "f-logdir",
+        ):
             shutil.copy2(arm_log(name), FRAG / "arms" / f"{name}.log")
         shutil.copy2(arm_log("isn-current"), FRAG / "arms" / "isn-current.log")
         for name in ("base", "home-rw", "tmp-rw", "archive", "open"):
-            shutil.copy2(LOG_DIR / f"{name}.log", FRAG / "arms" / f"calibration-{name}.log")
-        shutil.copy2(ARMS / "classification.json", FRAG / "arms" / "calibration-classification.json")
+            shutil.copy2(
+                LOG_DIR / f"{name}.log", FRAG / "arms" / f"calibration-{name}.log"
+            )
+        shutil.copy2(
+            ARMS / "classification.json",
+            FRAG / "arms" / "calibration-classification.json",
+        )
         shutil.copy2(LOG_DIR / "collect-main.tail", FRAG / "arms" / "collect-main.tail")
-        shutil.copy2(LOG_DIR / "collect-worktree.tail", FRAG / "arms" / "collect-worktree.tail")
+        shutil.copy2(
+            LOG_DIR / "collect-worktree.tail", FRAG / "arms" / "collect-worktree.tail"
+        )
         shutil.copy2(ARMS / "run_arm.sh", FRAG / "arms" / "run_arm.sh")
         shutil.copy2(ARMS / "classify.py", FRAG / "arms" / "classify.py")
 
@@ -320,7 +393,9 @@ def main(docs_root: pathlib.Path, draw: bool = False, check: bool = False) -> in
     print(f"arms := {ARMS}")
     print(f"logs := {LOG_DIR}")
     print(f"record := {RECORD}")
-    print(f"wrote {FRAG/'attribution.html'} and .json; classes={classes}; unexplained={len(unexplained)}")
+    print(
+        f"wrote {FRAG / 'attribution.html'} and .json; classes={classes}; unexplained={len(unexplained)}"
+    )
     return 0
 
 
@@ -341,15 +416,19 @@ def render_html(res: dict) -> str:
         ("isn-current", "installed ISN vocabulary"),
     ]:
         a = res["arms"][key]
-        count = a.get("failure_count", "not collected") if key != "isn-current" else "not collected"
+        count = (
+            a.get("failure_count", "not collected")
+            if key != "isn-current"
+            else "not collected"
+        )
         rows.append(
-            f"<tr id=\"attr-arm-{key}\"><td><code>{key}</code></td><td>{meta}</td>"
+            f'<tr id="attr-arm-{key}"><td><code>{key}</code></td><td>{meta}</td>'
             f"<td>{esc(str(count))}</td><td>{esc(a['summary'] or 'collection aborted')}</td>"
             f"<td><code>{esc(a['exit'] or '')}</code></td>"
-            f"<td><a href=\"{esc(a['log'])}\"><code>{esc(a['log'].split('/')[-1])}</code></a></td></tr>"
+            f'<td><a href="{esc(a["log"])}"><code>{esc(a["log"].split("/")[-1])}</code></a></td></tr>'
         )
     attribution_rows = "\n".join(
-        "<tr id=\"attr-id-{slug}\"><td><code>{fid}</code></td><td>{cls}</td>"
+        '<tr id="attr-id-{slug}"><td><code>{fid}</code></td><td>{cls}</td>'
         "<td>{cause}</td><td><code>{arm}</code></td><td>{ev}</td></tr>".format(
             slug=re.sub(r"[^A-Za-z0-9]+", "-", a["id"]).strip("-"),
             fid=esc(a["id"]),
@@ -364,12 +443,15 @@ def render_html(res: dict) -> str:
     env = res["environment"]
     residual = res["residual_observations"]
     class_line = ", ".join(f"{k}: {v}" for k, v in sorted(res["class_counts"].items()))
-    errs = "\n".join(f"<li><code>{esc(m)}</code></li>" for m in env["collection_error_modules"])
+    errs = "\n".join(
+        f"<li><code>{esc(m)}</code></li>" for m in env["collection_error_modules"]
+    )
     prose = res["prose_counts"]
     unsectioned = (
         f"The {prose['parameterised_without_section']} ids without a traceback section clear in "
-        "the same arm." if prose["parameterised_without_section"] else
-        "Every id has a traceback section in that log."
+        "the same arm."
+        if prose["parameterised_without_section"]
+        else "Every id has a traceback section in that log."
     )
 
     return f"""<!doctype html>
@@ -382,28 +464,28 @@ def render_html(res: dict) -> str:
 <section id="the-shared-suite-failures-are-explained-attribution">
 <h1>attribution: every one of the recorded failing ids has a measured cause</h1>
 
-<p>A base arm at current <code>main</code> (<code>{esc(b['revision'])}</code>) reproduces the
-recorded {res['recorded']['failure_count']} failing ids exactly: <strong>{rec['overlap_count']} of
-{res['recorded']['failure_count']} in common, {len(rec['only_in_base'])} ids only in the base arm,
-{len(rec['only_in_recorded'])} ids only in the recorded set.</strong> Each id is assigned the
+<p>A base arm at current <code>main</code> (<code>{esc(b["revision"])}</code>) reproduces the
+recorded {res["recorded"]["failure_count"]} failing ids exactly: <strong>{rec["overlap_count"]} of
+{res["recorded"]["failure_count"]} in common, {len(rec["only_in_base"])} ids only in the base arm,
+{len(rec["only_in_recorded"])} ids only in the recorded set.</strong> Each id is assigned the
 single-factor arm in which it passes while the base arm fails it, in the order
 <code>classify.py</code> tests the factors; no arm is assumed. Classes assigned:
-{class_line}. <strong>{len(res['unexplained'])} ids remain unexplained.</strong></p>
+{class_line}. <strong>{len(res["unexplained"])} ids remain unexplained.</strong></p>
 
 <p>The sharpest arm changes the writability of one path: the real home stays read-only, with its
 contents unchanged, and only <code>~/.local/share/iter-codex/logs</code> is mounted writable. That
 arm <strong>passes the whole suite</strong> —
-<code>{esc(res['arms']['logdir']['summary'] or '')}</code>, <code>{esc(res['arms']['logdir']['exit'])}</code>
-— so every one of the {res['recorded']['failure_count']} ids clears there.</p>
+<code>{esc(res["arms"]["logdir"]["summary"] or "")}</code>, <code>{esc(res["arms"]["logdir"]["exit"])}</code>
+— so every one of the {res["recorded"]["failure_count"]} ids clears there.</p>
 
 <p>The mechanism is the CLI's own log directory. <code>iter_codex.cli.logging.get_log_dir()</code>
 resolves <code>$HOME/.local/share/iter-codex/logs</code> and calls
 <code>mkdir(parents=True, exist_ok=True)</code> whenever a command runs. With <code>/home</code>
 mounted read-only the call raises <code>OSError(30, 'Read-only file system')</code>, which
 <code>CliRunner</code> reports as exit code 1 before the command body runs; the tests then see an
-empty output and an uncalled mock. Of the {prose['failure_sections']} failure sections pytest
-emitted in the base arm, {prose['signature_sections']} carry the read-only-file-system signature
-directly and the other {prose['downstream_sections']} are its downstream assertions (an unpack of
+empty output and an uncalled mock. Of the {prose["failure_sections"]} failure sections pytest
+emitted in the base arm, {prose["signature_sections"]} carry the read-only-file-system signature
+directly and the other {prose["downstream_sections"]} are its downstream assertions (an unpack of
 a <code>call_args</code> that is <code>None</code>, an audit that was called zero times, and a
 report file the command never reached). {unsectioned} That the whole suite passes with the log
 directory writable is what makes the assignment a measurement rather than a reading of the
@@ -411,7 +493,7 @@ traceback: one path changed, every id clears.</p>
 
 <figure>
 <img style="width:100%" src="/imas-codex/figures/the-shared-suite-failures-are-explained/the-shared-suite-failures-are-explained-s1/{FIG_NAME}"
- alt="failing ids by arm: base (fenced) has {res['arms']['base']['failure_count']}, /tmp writable {res['arms']['tmp-rw']['failure_count']} and git-archive tree {res['arms']['archive']['failure_count']}; log dir writable drops to {res['arms']['logdir']['failure_count']} and home writable to {res['arms']['home-rw']['failure_count']} of its own artefacts">
+ alt="failing ids by arm: base (fenced) has {res["arms"]["base"]["failure_count"]}, /tmp writable {res["arms"]["tmp-rw"]["failure_count"]} and git-archive tree {res["arms"]["archive"]["failure_count"]}; log dir writable drops to {res["arms"]["logdir"]["failure_count"]} and home writable to {res["arms"]["home-rw"]["failure_count"]} of its own artefacts">
 <figcaption>Failing ids per arm of <code>tests/standard_names/</code>, served from the
 evidence fragment's logs. <code>log dir writable</code> and <code>home writable</code>
 are drawn in the highlight colour; every other arm is the population. An arm's
@@ -435,7 +517,7 @@ because the shared environment's current install cannot import this tree at all 
 <caption>Each log's last line is its own bare <code>EXIT=</code> line.</caption>
 <thead><tr><th>arm</th><th>factor changed from base</th><th>failing ids</th><th>summary</th><th>exit</th><th>log</th></tr></thead>
 <tbody>
-{''.join(rows)}
+{"".join(rows)}
 </tbody>
 </table>
 
@@ -443,18 +525,18 @@ because the shared environment's current install cannot import this tree at all 
 
 <p>The recorded set is the <code>suite.head</code> block of
 <code>docs/evidence/fragments/names-follow-the-rules/catalog-reading.json</code> at
-<code>{esc(res['recorded']['revision'])}</code>: {res['recorded']['failure_count']} ids, exit 1,
-completed. The base arm at <code>{esc(b['revision'])}</code> reports
-<code>{esc(b['summary'] or '')}</code> with <code>{esc(b['exit'])}</code> on
-<code>{esc(b['host'] or '')}</code>.</p>
+<code>{esc(res["recorded"]["revision"])}</code>: {res["recorded"]["failure_count"]} ids, exit 1,
+completed. The base arm at <code>{esc(b["revision"])}</code> reports
+<code>{esc(b["summary"] or "")}</code> with <code>{esc(b["exit"])}</code> on
+<code>{esc(b["host"] or "")}</code>.</p>
 
-<p><strong>Only in the base arm: {len(rec['only_in_base'])}.</strong> The base arm is run with the
+<p><strong>Only in the base arm: {len(rec["only_in_base"])}.</strong> The base arm is run with the
 faithful pre-refactor ISN package, and its failing set is identical to the recorded one; the earlier
 mixed shadow (current package code, pre-refactor vocabulary file only) added nine ids, all of them
 vocabulary-reconciliation assertions, and they are recorded in the run directory's
 <code>arms/classification.json</code> rather than here.</p>
 
-<p><strong>Only in the recorded set: {len(rec['only_in_recorded'])}.</strong> No recorded id fails
+<p><strong>Only in the recorded set: {len(rec["only_in_recorded"])}.</strong> No recorded id fails
 to reproduce.</p>
 
 <p>A calibration family of arms (<code>arms/calibration-*.log</code>,
@@ -477,12 +559,12 @@ identified the skew; the attribution above uses only the faithful family.</p>
 </table>
 
 <h2 id="attr-unexplained">Unexplained ids</h2>
-<p>{'None. Every reproduced id clears in an arm that changes one factor.' if not res['unexplained'] else ', '.join(f'<code>{esc(i)}</code>' for i in res['unexplained'])}</p>
+<p>{"None. Every reproduced id clears in an arm that changes one factor." if not res["unexplained"] else ", ".join(f"<code>{esc(i)}</code>" for i in res["unexplained"])}</p>
 
 <h2 id="attr-residuals">Failures the arms show that are not in the recorded set</h2>
 
-<p><strong>The <code>home-rw</code> arm reports {residual['home_rw_arm']['failure_count']}
-failures, of which {len(residual['home_rw_arm']['not_in_reproduced_set'])} are not in the reproduced
+<p><strong>The <code>home-rw</code> arm reports {residual["home_rw_arm"]["failure_count"]}
+failures, of which {len(residual["home_rw_arm"]["not_in_reproduced_set"])} are not in the reproduced
 set.</strong> Making <code>$HOME</code> writable also replaces its contents with an empty directory,
 and those failures name the configuration that substitution removes: <em>“no catalog checkout
 resolved, so the reviewing guide has no reviewable address”</em>. They are the arm's own artefact,
@@ -493,7 +575,7 @@ the same set plus the one transient id below.</p>
 <code>tests/standard_names/test_export_sidecar_surface.py::TestPublishGateMovesWithTheShape::test_the_current_shape_stamp_passes_the_gate</code>.
 Its assertion is <code>report.errors == []</code>, and the error it reports is “ISNC working tree
 has uncommitted changes first” — the sibling grammar checkout was dirty during that arm. It is a
-state artefact of a peer checkout, transient, and not one of the {res['recorded']['failure_count']}.</p>
+state artefact of a peer checkout, transient, and not one of the {res["recorded"]["failure_count"]}.</p>
 
 <h2 id="attr-environment">Does the shared environment collect the default tier cleanly?</h2>
 
@@ -561,8 +643,14 @@ def draw_figure(res: dict) -> None:
 
     use_style(**STYLE)
     order = ["base", "tmp-rw", "archive", "home-rw", "logdir", "open"]
-    labels = {"base": "base (fenced)", "tmp-rw": "/tmp writable", "archive": "git-archive tree",
-              "home-rw": "home writable", "logdir": "log dir writable", "open": "no fence"}
+    labels = {
+        "base": "base (fenced)",
+        "tmp-rw": "/tmp writable",
+        "archive": "git-archive tree",
+        "home-rw": "home writable",
+        "logdir": "log dir writable",
+        "open": "no fence",
+    }
     counts = [res["arms"][k]["failure_count"] for k in order]
     highlight = {"logdir", "home-rw"}
 
@@ -571,12 +659,21 @@ def draw_figure(res: dict) -> None:
     colours = [SUBJECT if k in highlight else REFERENCE for k in order]
     ax.barh(pos, counts, height=0.6, color=colours, zorder=2)
     for y, k, c in zip(pos, order, counts, strict=True):
-        ax.text(c + 1.5, y, str(c), va="center", ha="left", fontsize=14, color="#333333")
+        ax.text(
+            c + 1.5, y, str(c), va="center", ha="left", fontsize=14, color="#333333"
+        )
         if k in highlight and c == 0:
             # a zero-length bar cannot carry the highlight colour, so the arm
             # that carries the result is marked at the axis instead
-            ax.plot([0], [y], marker="o", markersize=9, color=SUBJECT,
-                    clip_on=False, zorder=3)
+            ax.plot(
+                [0],
+                [y],
+                marker="o",
+                markersize=9,
+                color=SUBJECT,
+                clip_on=False,
+                zorder=3,
+            )
     ax.set_yticks(pos)
     ax.set_yticklabels([labels[k] for k in order])
     ax.set_xlabel("failing ids")
@@ -588,18 +685,30 @@ def draw_figure(res: dict) -> None:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     receipt = save_figure(fig, FIG_DIR / FIG_NAME)
     plt.close(fig)
-    print(f"figure -> {receipt['path']} ({receipt['bytes']} bytes, "
-          f"{receipt['declared_cm'][0]:g}x{receipt['declared_cm'][1]:g} cm)")
+    print(
+        f"figure -> {receipt['path']} ({receipt['bytes']} bytes, "
+        f"{receipt['declared_cm'][0]:g}x{receipt['declared_cm'][1]:g} cm)"
+    )
 
 
 def _cli() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--docs-root", type=pathlib.Path, default=None,
-                        help="the repository's docs directory (default: located from this file)")
-    parser.add_argument("--figure", action="store_true",
-                        help="also redraw the failing-ids SVG (depends on the matplotlib version)")
-    parser.add_argument("--check", action="store_true",
-                        help="compare regenerated files with the committed ones; write nothing")
+    parser.add_argument(
+        "--docs-root",
+        type=pathlib.Path,
+        default=None,
+        help="the repository's docs directory (default: located from this file)",
+    )
+    parser.add_argument(
+        "--figure",
+        action="store_true",
+        help="also redraw the failing-ids SVG (depends on the matplotlib version)",
+    )
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="compare regenerated files with the committed ones; write nothing",
+    )
     args = parser.parse_args()
     docs_root = args.docs_root or find_docs_root(ARMS)
     if docs_root is None:

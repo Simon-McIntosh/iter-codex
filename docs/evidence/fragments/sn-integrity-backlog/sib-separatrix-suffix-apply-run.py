@@ -216,8 +216,12 @@ def apply_renames() -> list[dict[str, Any]]:
                 if row["id"] not in current:
                     pending.remove(row)
                     receipts.append(
-                        {"id": row["id"], "target": row["target"], "ok": False,
-                         "detail": "source name no longer live"}
+                        {
+                            "id": row["id"],
+                            "target": row["target"],
+                            "ok": False,
+                            "detail": "source name no longer live",
+                        }
                     )
                     progressed = True
                     continue

@@ -666,7 +666,10 @@ async def test_a_decision_is_read_from_under_its_question_name() -> None:
     async def flat(states, questions, **kwargs):
         choice = category if CATEGORY_QUESTION in questions else domain
         return (
-            [({"choice": choice, "probabilities": {choice: 0.9}}, 0.005) for _ in states],
+            [
+                ({"choice": choice, "probabilities": {choice: 0.9}}, 0.005)
+                for _ in states
+            ],
             0.005 * len(states),
         )
 

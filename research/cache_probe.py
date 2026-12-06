@@ -29,10 +29,9 @@ from __future__ import annotations
 
 import asyncio
 
-from pydantic import BaseModel
-
 from imas_codex.discovery.base.llm import acall_llm_structured
 from imas_codex.llm.prompt_loader import render_prompt
+from pydantic import BaseModel
 
 
 class _Tiny(BaseModel):

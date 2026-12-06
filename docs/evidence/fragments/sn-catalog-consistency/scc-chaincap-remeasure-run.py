@@ -356,7 +356,9 @@ def run_control() -> int:
 
     scratch = os.environ.get("TMPDIR") or tempfile.gettempdir()
     failures: list[str] = []
-    with tempfile.TemporaryDirectory(prefix="chaincap-control-", dir=scratch) as directory:
+    with tempfile.TemporaryDirectory(
+        prefix="chaincap-control-", dir=scratch
+    ) as directory:
         root = Path(directory)
         bolt, http = port(), port()
         process, _log = temp_neo4j.start_temp_neo4j(root, bolt, http, load_dump=False)
@@ -439,13 +441,17 @@ def run_control() -> int:
             f"published set read as {sorted(published)}, "
             f"expected {sorted(expected_published)}"
         )
-    reason = reading["published"]["eligibility_exclusions"].get("ctrl_chaincap_childless")
+    reason = reading["published"]["eligibility_exclusions"].get(
+        "ctrl_chaincap_childless"
+    )
     if reason != "no_producing_source":
         failures.append(
             f"the childless identity was not refused on no_producing_source (read {reason!r})"
         )
     if not reading["chain_cap_at_publish_boundary"]:
-        failures.append("the planted control produced no publishable no-ancestor identity")
+        failures.append(
+            "the planted control produced no publishable no-ancestor identity"
+        )
     if not reading["controls"]["produced_names"]:
         failures.append("the producer positive control fired zero on the planted graph")
     for problem in reading["problems"]:
@@ -527,7 +533,9 @@ def run_capture(out: Path | None) -> int:
     reading["revision"] = _revision()
     reading["captured_at"] = started.isoformat()
     reading["module"] = str(Path(__file__).resolve())
-    reading["module_sha256"] = hashlib.sha256(Path(__file__).resolve().read_bytes()).hexdigest()
+    reading["module_sha256"] = hashlib.sha256(
+        Path(__file__).resolve().read_bytes()
+    ).hexdigest()
     reading["spend_usd"] = 0
 
     for key in (
@@ -541,13 +549,18 @@ def run_capture(out: Path | None) -> int:
         "published_total",
     ):
         print(f"CAPTURE {key}={reading['counts'][key]}", flush=True)
-    print(f"CAPTURE controls={json.dumps(reading['controls'], sort_keys=True)}", flush=True)
+    print(
+        f"CAPTURE controls={json.dumps(reading['controls'], sort_keys=True)}",
+        flush=True,
+    )
     print(
         "CAPTURE max_statement_seconds="
         f"{max(reading['timings'].values(), default=0.0)}",
         flush=True,
     )
-    print(f"CAPTURE timings={json.dumps(reading['timings'], sort_keys=True)}", flush=True)
+    print(
+        f"CAPTURE timings={json.dumps(reading['timings'], sort_keys=True)}", flush=True
+    )
     print(
         "CAPTURE identities_without_sourced_ancestor="
         + json.dumps(sorted(reading["ids"]["without_sourced_ancestor"])),
@@ -559,7 +572,9 @@ def run_capture(out: Path | None) -> int:
         flush=True,
     )
     print(f"CAPTURE problems={json.dumps(reading['problems'])}", flush=True)
-    print("CAPTURE-RESULT " + ("PASS" if not reading["problems"] else "FAIL"), flush=True)
+    print(
+        "CAPTURE-RESULT " + ("PASS" if not reading["problems"] else "FAIL"), flush=True
+    )
 
     summary = summarise(reading)
     CAPTURE_JSON.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
@@ -578,20 +593,26 @@ def run_verify(path: Path) -> int:
     if not no_ancestor.issuperset(boundary):
         problems.append(
             "the recorded publish boundary names identities outside the "
-            "no-sourced-ancestor cohort")
+            "no-sourced-ancestor cohort"
+        )
     if len(boundary) != reading["counts"]["no_ancestor_would_publish"]:
         problems.append(
             f"recorded publish intersection {reading['counts']['no_ancestor_would_publish']} "
             f"differs from its own identity list of {len(boundary)}"
         )
     published_size = reading.get("publish", {}).get("published_size")
-    if published_size is not None and published_size != reading["counts"]["published_total"]:
+    if (
+        published_size is not None
+        and published_size != reading["counts"]["published_total"]
+    ):
         problems.append("the recorded published size disagrees with the counts block")
     full_published = reading.get("published", {}).get("published")
     if isinstance(full_published, list):
         recomputed = sorted(no_ancestor & set(full_published))
         if recomputed != boundary:
-            problems.append("the publish boundary does not recompute from the full capture")
+            problems.append(
+                "the publish boundary does not recompute from the full capture"
+            )
     for problem in problems:
         print(f"VERIFY-FAIL {problem}", flush=True)
     print("VERIFY-RESULT " + ("PASS" if not problems else "FAIL"), flush=True)

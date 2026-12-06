@@ -65,17 +65,18 @@ class _Transaction:
                     {
                         "name_id": name_id,
                         "source_id": source_id,
-                        "source_element_id": None if source is None
+                        "source_element_id": None
+                        if source is None
                         else source["element_id"],
                         "source_properties": deepcopy(source["properties"])
                         if source
                         else None,
-                        "name_element_id": None if name is None
-                        else name["element_id"],
+                        "name_element_id": None if name is None else name["element_id"],
                         "name_properties": deepcopy(name["properties"])
                         if name
                         else None,
-                        "binding_element_id": None if binding is None
+                        "binding_element_id": None
+                        if binding is None
                         else binding["element_id"],
                         "binding_present": binding is not None,
                     }
@@ -90,10 +91,7 @@ class _Transaction:
             ]
         if "RECOVERY_UNBIND_MUTATION" in query:
             binding = self._binding(params["source_id"], params["name_id"])
-            if (
-                binding is None
-                or binding["element_id"] != params["binding_element_id"]
-            ):
+            if binding is None or binding["element_id"] != params["binding_element_id"]:
                 return [{"changed": 0}]
             self.state["bindings"].remove(binding)
             return [{"changed": 1}]
@@ -240,9 +238,10 @@ class FakeGraph:
 
 
 def _write_authority(path: Path, rows: list[dict[str, str]]) -> None:
-    canonical = json.dumps(
-        rows, sort_keys=True, separators=(",", ":"), ensure_ascii=False
-    ) + "\n"
+    canonical = (
+        json.dumps(rows, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        + "\n"
+    )
     authority = {
         "schema": operator._RECOVERY_UNBIND_SCHEMA,
         "rows": rows,
@@ -284,7 +283,9 @@ def test_exhausted_row_loses_its_binding_and_records_a_change(tmp_path: Path) ->
     graph.add_source("dd:path/to/value")
     graph.bind("dd:path/to/value", "recovered_name")
     path = tmp_path / "authority.json"
-    _write_authority(path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}])
+    _write_authority(
+        path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}]
+    )
 
     preview = _apply(graph, path, ["recovered_name"])
 
@@ -324,7 +325,9 @@ def test_unbind_leaves_the_name_stage_edges_and_source_intact(tmp_path: Path) ->
         binding for binding in graph.bindings if binding["name_id"] == "sibling_name"
     ]
     path = tmp_path / "authority.json"
-    _write_authority(path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}])
+    _write_authority(
+        path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}]
+    )
 
     preview = _apply(graph, path, ["recovered_name"])
     _apply(
@@ -378,7 +381,9 @@ def test_missing_binding_is_refused(tmp_path: Path) -> None:
     graph.add_source("dd:path/to/value")
     before = graph.snapshot()
     path = tmp_path / "authority.json"
-    _write_authority(path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}])
+    _write_authority(
+        path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}]
+    )
 
     preview = _apply(graph, path, ["recovered_name"])
 
@@ -396,7 +401,9 @@ def test_stale_source_is_refused(tmp_path: Path) -> None:
     graph.bind("dd:path/to/value", "recovered_name")
     before = graph.snapshot()
     path = tmp_path / "authority.json"
-    _write_authority(path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}])
+    _write_authority(
+        path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}]
+    )
 
     preview = _apply(graph, path, ["recovered_name"])
 
@@ -414,7 +421,9 @@ def test_apply_refuses_a_manifest_that_is_not_authorized(tmp_path: Path) -> None
     graph.bind("dd:path/to/value", "recovered_name")
     before = graph.snapshot()
     path = tmp_path / "authority.json"
-    _write_authority(path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}])
+    _write_authority(
+        path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}]
+    )
     _apply(graph, path, ["recovered_name"])
 
     with pytest.raises(operator.RecoveryUnbindConflict):
@@ -434,7 +443,9 @@ def test_replay_after_apply_is_write_free(tmp_path: Path) -> None:
     graph.add_source("dd:path/to/value")
     graph.bind("dd:path/to/value", "recovered_name")
     path = tmp_path / "authority.json"
-    _write_authority(path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}])
+    _write_authority(
+        path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}]
+    )
     preview = _apply(graph, path, ["recovered_name"])
     _apply(
         graph,
@@ -461,10 +472,14 @@ def test_replay_after_apply_is_write_free(tmp_path: Path) -> None:
 def test_unbind_requires_its_exact_signed_guard_set(tmp_path: Path) -> None:
     graph = FakeGraph()
     path = tmp_path / "authority.json"
-    _write_authority(path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}])
+    _write_authority(
+        path, [{"name_id": "recovered_name", "source_id": "dd:path/to/value"}]
+    )
 
     with pytest.raises(SignedManifestAuthorityError):
-        _apply(graph, path, ["recovered_name"], guard_set=("exhausted-target-live-source",))
+        _apply(
+            graph, path, ["recovered_name"], guard_set=("exhausted-target-live-source",)
+        )
 
 
 def test_source_invariant_still_refuses_a_sourceless_live_name() -> None:
