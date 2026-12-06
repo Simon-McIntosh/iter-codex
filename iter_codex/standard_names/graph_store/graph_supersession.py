@@ -3106,7 +3106,7 @@ def classify_sourceless_standard_names(gc: Any) -> list[dict[str, Any]]:
                source.produced_sn_id AS mirror,
                [(source)-[:PRODUCED_NAME]->(holder:StandardName)
                 WHERE NOT holder.status IN $terminal | holder.id] AS holders
-        ORDER BY id LIMIT 12000""",
+        ORDER BY id""",
         terminal=terminal,
     )
     source_total = read(
@@ -3118,21 +3118,21 @@ def classify_sourceless_standard_names(gc: Any) -> list[dict[str, Any]]:
         )
     relations = read(
         """MATCH (a:StandardName)-[rel:REFINED_FROM|HAS_SUCCESSOR]->(b:StandardName)
-        RETURN a.id AS a, type(rel) AS kind, b.id AS b LIMIT 12000"""
+        RETURN a.id AS a, type(rel) AS kind, b.id AS b"""
     )
     changes = read(
         """MATCH (change:StandardNameChange)
         RETURN change.id AS id,
                change.from_name AS predecessor, change.to_name AS successor,
-               change.operation AS operation LIMIT 20000"""
+               change.operation AS operation"""
     )
     projections = read(
         """MATCH (dd:IMASNode)-[:HAS_STANDARD_NAME]->(sn:StandardName)
-        RETURN dd.id AS path, sn.id AS name LIMIT 12000"""
+        RETURN dd.id AS path, sn.id AS name"""
     )
     all_name_ids = {
         row["id"]
-        for row in read("MATCH (sn:StandardName) RETURN sn.id AS id LIMIT 6000")
+        for row in read("MATCH (sn:StandardName) RETURN sn.id AS id")
     }
     inventory = read(
         """CALL { MATCH (sn:StandardName) RETURN count(sn) AS names }
