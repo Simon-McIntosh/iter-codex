@@ -1,0 +1,83 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/cli/sn.py:3259",
+    "iter_codex/standard_names/state.py:57",
+    "iter_codex/standard_names/pool_adapter.py:261",
+    "iter_codex/standard_names/context.py:162",
+    "iter_codex/llm/prompts/shared/sn/_nc_rules.md"
+  ],
+  "completed_at": "",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-06T04:55:11Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22.html",
+      "id": "fff8b94f6e2",
+      "line": 125,
+      "severity": "blocking",
+      "text": "The page states 'Composition output now passes through one adoption step, one pass per run over every name the run composed', and the manifest checkpoint repeats it as a production change, but adopt_one_spelling (iter_codex/standard_names/name_consistency.py:156) has no production call site: the only callers are the measurement harness (docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-composition-follows-the-rules.py:541,732,948) and tests/standard_names/test_name_consistency.py. The one-spelling gate records passes:true on the harness's after-unify names, while the composition output itself (fresh-composition-follows-the-rules.json spelling.composed) has 12 of 19 multi-path quantities composed to more than one spelling (63%), so the delivered pipeline does not compose a quantity to one spelling and the gate measures a step the pipeline never runs."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22.html",
+      "id": "f788a6a6563",
+      "line": 72,
+      "severity": "non-blocking",
+      "text": "The page reads '73 of 95 batches held a single path, so 77% of the sample was composed with no sibling beside it', and the figure caption at line 32 says 'most paths sat in a batch that carried no sibling'; 77% is the share of batches (73/95), while the share of paths is 49.7% (73/147) and is what the left panel of compose-inputs.svg plots, so the prose contradicts its own figure and overstates the share of paths composed alone."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261204T180943099176-decision-reading-lifts-sn-quality-s22/manifest.md",
+      "id": "ffa32b8be2d",
+      "line": 21,
+      "severity": "non-blocking",
+      "text": "The manifest's outside_scope states 'No test path was modified', but tests/standard_names/test_name_consistency.py (+162) is added in the reviewed diff and the same manifest's changed_paths line lists it, so the scope report contradicts the delivered diff on which paths were touched."
+    },
+    {
+      "file": "iter_codex/standard_names/name_consistency.py",
+      "id": "ffe0c24148a",
+      "line": 106,
+      "severity": "non-blocking",
+      "text": "The SpellingChoice dataclass is defined and never used, by this module, the evidence scripts or the tests, so it is dead code in a new module whose surface should be the three functions its callers actually use."
+    },
+    {
+      "file": "iter_codex/standard_names/name_consistency.py",
+      "id": "ff009212c6f",
+      "line": 85,
+      "severity": "non-blocking",
+      "text": "quantity_key keeps only the leaf and the unit for a non-structural leaf, so it identifies quantities that merely share a leaf and unit as one; on the default arm the adoption step that rests on this key merges four subsystems' latency into upper_bound_delay, a final Stokes parameter into the initial one and a Bessel 0 moment into a Bessel 1 moment, and those rewritten names break at 63.6% against 31.2% for untouched names (fresh-composition-follows-the-rules.json adoption.default), so the gate that counts 0 of 19 multi-spelling quantities counts some pairs that are not one quantity; the page discloses this at line 231 and states the remedy is to narrow the key."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T045436378786-review-of-decision-reading-lifts-sn-quality-s22-518c984136e4",
+  "reviewed_base_sha": "8c4f90d6ac652a0ccc5ee04ca23ec403a2e39935",
+  "reviewed_head_sha": "518c984136e4a68b4bebc4fc042e2ae375316a29",
+  "reviewed_run_id": "r-20261204T180943099176-decision-reading-lifts-sn-quality-s22",
+  "rubric": "landed",
+  "scores": {
+    "durability": 13,
+    "evidence": 12,
+    "fit": 16,
+    "goal_fidelity": 12,
+    "reuse": 18,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T05:08:33.643957+00:00",
+  "total": 87,
+  "verdicts": {
+    "diff": "Read commit by commit against 8c4f90d6: ca0e73f55 renders settled rulings and dense sibling bins into the compose path, f87bc4043 adds iter_codex/standard_names/name_consistency.py, bed664738 and bca2d4443 adjust adoption and population identity, and the remaining commits add the draw, composition, reading and measurement scripts, the record, the page and the two figures.",
+    "done_when": "The node's done_when names the record, a Wilson upper bound of 0.20, reader agreement at most 15%, spend at most USD 25, no added failure and a negative control; the run's gate is the measurement script plus tests/standard_names on all_debug, whose log records 9354 passed and 0 failed at bca2d4443 against a base carrying 4 failures, and the record stores every gate verdict (break rate 0.4117 fails, agreement 0.331 fails, negative control fails, spend 0.826 passes).",
+    "goal": "The node goal is to attribute the breaks among the earlier draw's composed names, count one-quantity-one-name on the draw, and record a Wilson interval for the break rate; the diff lands the record at docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-composition-follows-the-rules.json, the evidence page and two figures, plus the rulings render, dense grouping and a name-consistency module.",
+    "manifest": "Read; it records status complete, the 20 commits, the suite result at bca2d4443 and the gate outcomes, and its checkpoint (3) claims composition output passes one adoption step per run as a production change that the code does not deliver.",
+    "write_paths": "The declared exclusive paths are the evidence page and the figure topic directory; the diff changes both, and its other eleven files are source, test and fragment files git can merge, so no undeclared exclusive path was written."
+  }
+}
