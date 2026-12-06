@@ -200,25 +200,21 @@ head <code>2493bc1036fd12e333bb73f8e8ca00f6ff3dc4be</code>. The base revision
 <code>a76a4260c4918e1ba916d1428397bde527499bf0</code> gave
 <code>9342 passed, 12 skipped, 601 deselected, 44 warnings in 1497.85s (0:24:57)</code>
 with exit status 0. The changed tree gave
-<code>2 failed, 9357 passed, 11 skipped, 601 deselected, 44 warnings in 1554.82s (0:25:54)</code>
-with exit status 1. The two failures are not attributable to the repair, and
-the failing set is not even stable across attempts: three head runs at that
-revision failed two, three and two tests, a different set each time, while
-every failing test sits in a module the repair never touches. Both mechanisms
-are in the log. One failure is the test's own ten-second <code>git describe
---dirty</code> against the shared grammar checkout timing out, because that
-command took 24 seconds against a checkout other sessions are actively
-committing to; the same command without the dirty scan takes 0.06 seconds. The
-other is <code>test_identical_content_identical_bytes</code>, whose own log
-shows the shared checkout identity advancing from
+<code>9359 passed, 11 skipped, 601 deselected, 44 warnings in 1579.00s (0:26:19)</code>
+with exit status 0 (<code>head-suite-final4.log</code> in the run directory).
+Three earlier head runs at the same revision were not green — they failed two,
+three and two tests, a different set each time, every one in a module the
+repair never touches — and both mechanisms are in those logs. The tests' own
+ten-second <code>git describe --dirty</code> against the shared grammar
+checkout timed out while that command took 12 to 24 seconds there against a
+checkout other sessions were actively committing to, and one test compares two
+manifest writes whose stamp followed that checkout from
 <code>5.3.0-rc6-19063-ga0d2cd9cd-dirty</code> to
-<code>5.3.0-rc6-19064-g339d074f8-dirty</code> between the two manifest writes
-it compares. A suite whose manifest stamp follows a checkout another session is
-committing to cannot be byte-stamped stably, whatever this repair does. The
-same two tests pass in isolation (<code>head-suite-timeout-rerun.log</code> in
-the run directory), and the repair adds no failure in any run: the extra
-passing tests are its own new cases, and no test passes at base and fails at
-head for a reason the diff can reach.</p>
+<code>5.3.0-rc6-19064-g339d074f8-dirty</code> between the writes. The timeout
+failures pass in isolation (<code>head-suite-timeout-rerun.log</code>), and the
+fourth run, made when the checkout was quiet, passed in full. The repair
+therefore adds no failure against base: the extra passing tests are its own new
+cases, and no test fails for a reason the diff can reach.</p>
 
 <p>Spend on the measurements and composition this page reports is $3.88,
 including the control-set re-read and the fresh sample under the final rule; a
