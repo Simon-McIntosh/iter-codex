@@ -39,11 +39,20 @@ WORK = Path(
 DRAW_SEED = 20261221
 BLIND_SEED = 20261222
 DRAW_SIZE = 1400
+# The pipeline adopts one spelling per quantity only where a run asks for it,
+# so the arms are read as composed. Set FRESH_COMPOSE_ADOPTION=1 to read the
+# same draw with the step enabled and record it separately.
+ADOPTION = os.environ.get("FRESH_COMPOSE_ADOPTION") == "1"
+ADOPTION_RECORD = FRAGMENT.parent / "fresh-composition-follows-the-rules-adoption.json"
 # Eight concurrent batches, because four composed 66 of the 396 drawn paths in
 # the first two hours against a router that other sessions were saturating. The
 # router refuses a request that waits too long in its queue, so more client
 # concurrency cannot carry a peer past that bound; it only lets this run retry
 # sooner.
+# The second reader is a chat model, kept for a cross-reader check. It is not
+# the reader the adopted threshold was fixed on, so its verdicts are reported
+# beside the calibrated reading and never gate it.
+CHAT_MODEL = "openrouter/openai/gpt-6.1-sol"
 CONCURRENCY = 8
 BATCH_TIMEOUT = 5400
 ATTEMPTS = 4
@@ -304,7 +313,7 @@ def tolerant_compose_model():
     return Tolerant
 
 
-def compose_context(rules: bool):
+def compose_context(rules: bool, rulings: bool = True):
     from iter_codex.llm.prompt_loader import render_prompt
     from iter_codex.standard_names.context import build_compose_context
 
@@ -312,6 +321,8 @@ def compose_context(rules: bool):
     context["compose_scored_examples"] = []
     if not rules:
         context["composition_rules"] = []
+        context["composition_edge_case_rulings"] = []
+    elif not rulings:
         context["composition_edge_case_rulings"] = []
     prompt = render_prompt("sn/generate_name_system", context)
     return prompt, context
@@ -459,6 +470,71 @@ async def stage_compose(label: str, rules: bool, limit: int | None = None) -> No
     if limit:
         batches = batches[:limit]
     await run_batches(batches, label, prompt, context)
+
+
+def stage_ablate_draw() -> None:
+    """Regroup the drawn paths with the domain grouping the change replaced.
+
+    Same paths, so the ablation arm composes the same draw and the comparison
+    is paired; only the batch partition differs.
+    """
+    from iter_codex.standard_names.sources.dd import extract_dd_candidates
+
+    draw = read_json(WORK / "draw.json")
+    if not draw:
+        raise SystemExit("run the draw stage first")
+    batches = []
+    for batch in extract_dd_candidates(
+        explicit_paths=draw["drawn"],
+        force=True,
+        write_skipped=False,
+        name_only=False,
+        max_batch_size=25,
+    ):
+        batches.append(
+            {
+                "index": len(batches),
+                "group_key": batch.group_key,
+                "context": batch.context,
+                "existing_names": sorted(batch.existing_names)[:200],
+                "items": list(batch.items),
+            }
+        )
+    write_json(
+        WORK / "draw-ablate.json",
+        {
+            "source": "draw.json",
+            "paths": len(draw["drawn"]),
+            "batches": batches,
+            "items": sum(len(batch["items"]) for batch in batches),
+        },
+    )
+    log(f"ablate draw: {len(batches)} batches over {len(draw['drawn'])} paths")
+
+
+async def stage_ablate(limit: int | None = None) -> None:
+    draw = read_json(WORK / "draw-ablate.json")
+    if not draw:
+        raise SystemExit("run the ablate-draw stage first")
+    prompt, context = compose_context(True, rulings=False)
+    batches = draw["batches"]
+    if limit:
+        batches = batches[:limit]
+    await run_batches(batches, "ablate", prompt, context)
+    # The arm is read only once every batch has been attempted, so a partial
+    # compose never enters the comparison.
+    if (
+        batches
+        and not limit
+        and all(
+            did_work(row)
+            for row in latest_receipts(WORK / "compose-ablate.jsonl", "ablate")
+        )
+    ):
+        write_json(
+            WORK / "ablate-complete.json",
+            {"batches": len(batches), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ")},
+        )
 
 
 # ---------------------------------------------------------------- arms
@@ -726,12 +802,18 @@ def adopted_names(entries: dict[str, dict]) -> dict[str, str]:
 
     Composition runs a batch at a time, so a quantity carried on paths in
     different batches can be named differently. The pipeline adopts one
-    spelling per quantity before a name leaves composition, which is what the
-    reader is shown.
+    spelling per quantity only where a run enables the setting, so the arms
+    are read as composed unless this measurement asks for the adoption step.
     """
-    from iter_codex.standard_names.name_consistency import adopt_one_spelling
+    from iter_codex.standard_names.name_consistency import (
+        adopt_for_run,
+        adopt_one_spelling,
+    )
 
-    names, _changes = adopt_one_spelling(entries)
+    if ADOPTION:
+        names, _changes = adopt_one_spelling(entries)
+        return names
+    names, _changes = adopt_for_run(entries)
     return names
 
 
@@ -759,6 +841,28 @@ def blind_items() -> list[dict]:
     random.Random(BLIND_SEED).shuffle(items)
     for index, item in enumerate(items):
         item["id"] = f"i{index:04d}"
+    # The ablation arm gets its own id space so the two original arms keep the
+    # ids their readings were collected under.
+    ablation_entries = (
+        arm_entries("ablate") if (WORK / "ablate-complete.json").exists() else {}
+    )
+    if ablation_entries:
+        names = adopted_names(ablation_entries)
+        ablation = [
+            {
+                "arm": "ablate",
+                "path": path,
+                "name": names[path],
+                "unit": entry.get("unit"),
+                "definition": entry.get("definition") or "",
+                "cluster_description": entry.get("cluster_description") or "",
+            }
+            for path, entry in sorted(ablation_entries.items())
+        ]
+        random.Random(BLIND_SEED).shuffle(ablation)
+        for index, item in enumerate(ablation):
+            item["id"] = f"k{index:04d}"
+        items.extend(ablation)
     return items
 
 
@@ -766,20 +870,18 @@ async def stage_read(reader: str) -> None:
     items = blind_items()
     receipts = WORK / "reads.jsonl"
     seen = {
-        (row["id"], row["reader"])
+        (row["id"], row["reader"], row["name"])
         for row in read_receipts(receipts)
         if row.get("value") is not None
     }
-    pending = [item for item in items if (item["id"], reader) not in seen]
+    pending = [item for item in items if (item["id"], reader, item["name"]) not in seen]
     log(f"read {reader}: {len(seen)} done, {len(pending)} pending")
     gate = asyncio.Semaphore(16)
 
     async def one(item):
         async with gate:
             if reader == "chat":
-                value, cost, err = await chat_reading(
-                    "openrouter/openai/gpt-6.1-sol", item
-                )
+                value, cost, err = await chat_reading(CHAT_MODEL, item)
             else:
                 value, cost, err = await decisions_reading(item)
         append_receipt(
@@ -809,10 +911,14 @@ async def stage_measure() -> None:
     items = {item["id"]: item for item in blind_items()}
     values = defaultdict(dict)
     costs = 0.0
+    wanted = {item_id: item["name"] for item_id, item in items.items()}
+    read_names = {}
     for row in read_receipts(WORK / "reads.jsonl"):
+        costs += float(row.get("cost") or 0.0)
         if row.get("value") is not None:
-            values[row["id"]][row["reader"]] = float(row["value"])
-            costs += float(row.get("cost") or 0.0)
+            read_names.setdefault(row["id"], row.get("name"))
+            if wanted.get(row["id"]) == row.get("name"):
+                values[row["id"]][row["reader"]] = float(row["value"])
     # A failed compose attempt reports no cost, so this counts the calls that
     # answered; the provider does not bill a refused request.
     for receipt in ("compose-default.jsonl", "compose-control.jsonl"):
@@ -821,27 +927,45 @@ async def stage_measure() -> None:
         )
     log(f"measure: {len(values)} ids read")
 
-    adjudicated = read_json(WORK / "adjudicated.json", {})
+    # An adjudication belongs to the name it was made on: a name rewritten by
+    # a change to adoption must be read again rather than inherit the verdict.
+    stored = read_json(WORK / "adjudicated.json", {})
+    adjudicated = {}
+    for item_id, value in stored.items():
+        if isinstance(value, dict):
+            adjudicated[item_id] = value
+        else:
+            adjudicated[item_id] = {
+                "name": read_names.get(item_id),
+                "verdict": int(value),
+            }
     disagreements = [
         item_id
         for item_id, row in values.items()
         if "chat" in row
         and "decisions" in row
         and int(row["decisions"] >= threshold) != int(row["chat"] >= threshold)
-        and item_id not in adjudicated
+        and (
+            item_id not in adjudicated
+            or adjudicated[item_id]["name"] != wanted.get(item_id)
+        )
     ]
     log(f"measure: {len(disagreements)} disagreements of {len(values)} read")
     gate = asyncio.Semaphore(12)
+    adjudication_spend = {"usd": 0.0}
 
     async def adjudicate(item_id):
         async with gate:
-            probs, _cost, _err = await rule_reading(items[item_id])
+            probs, call_cost, _err = await rule_reading(items[item_id])
+            adjudication_spend["usd"] += float(call_cost or 0.0)
             top = max(probs.values()) if probs else 0.0
-            adjudicated[item_id] = int(
-                top >= name_rule_attribution.RULE_BREAK_THRESHOLD
-            )
+            adjudicated[item_id] = {
+                "name": items[item_id]["name"],
+                "verdict": int(top >= name_rule_attribution.RULE_BREAK_THRESHOLD),
+            }
 
     await asyncio.gather(*(adjudicate(item_id) for item_id in disagreements))
+    costs += adjudication_spend["usd"]
     write_json(WORK / "adjudicated.json", adjudicated)
 
     label = {}
@@ -849,7 +973,13 @@ async def stage_measure() -> None:
         if "chat" in row and "decisions" in row:
             a = int(row["chat"] >= threshold)
             b = int(row["decisions"] >= threshold)
-            label[item_id] = a if a == b else adjudicated.get(item_id, a)
+            stored = adjudicated.get(item_id) or {}
+            if a == b:
+                label[item_id] = a
+            elif stored.get("name") == wanted.get(item_id):
+                label[item_id] = int(stored["verdict"])
+            else:
+                label[item_id] = a
         elif "chat" in row:
             label[item_id] = int(row["chat"] >= threshold)
         elif "decisions" in row:
@@ -920,6 +1050,43 @@ async def stage_measure() -> None:
         "excludes_zero": comparison["called_win"],
     }
 
+    ablation = None
+    if any(item["arm"] == "ablate" for item in items.values()):
+        pairs_ablate = {}
+        for path_key in {item["path"] for item in items.values()}:
+            ablate_id = arm_of.get(("ablate", path_key))
+            default_id = arm_of.get(("default", path_key))
+            if ablate_id in label and default_id in label:
+                pairs_ablate[path_key] = (label[ablate_id], label[default_id])
+        rows_ablate = [
+            RecordBenchmarkRow(
+                member=path_key,
+                arm=arm,
+                verdict="wrong" if arm_label else "right",
+            )
+            for path_key, (ablate_label, default_label) in pairs_ablate.items()
+            for arm, arm_label in (
+                ("ablate", ablate_label),
+                ("default", default_label),
+            )
+        ]
+        if rows_ablate:
+            compared = compare_record_arms(rows_ablate, "ablate", "default")
+            n = compared["members"]
+            ablation = {
+                "n_pairs": n,
+                "ablate_rate": (n - compared["right_a"]) / n,
+                "default_rate": (n - compared["right_b"]) / n,
+                "difference": ((n - compared["right_a"]) / n)
+                - ((n - compared["right_b"]) / n),
+                "interval": compared["interval"],
+                "changes_raise_the_rate": bool(
+                    compared["called_win"]
+                    and ((n - compared["right_a"]) / n)
+                    > ((n - compared["right_b"]) / n)
+                ),
+            }
+
     both = [
         (int(row["chat"] >= threshold), int(row["decisions"] >= threshold))
         for row in values.values()
@@ -939,8 +1106,12 @@ async def stage_measure() -> None:
     unified, unify_changes = unify_names(default_entries, default_names)
     spelling = {
         "composed": spelling_record(default_entries, default_names),
+        "pipeline": spelling_record(default_entries, adopted_names(default_entries)),
         "after_unify": spelling_record(default_entries, unified),
         "control_composed": spelling_record(control_entries, control_names),
+        "control_pipeline": spelling_record(
+            control_entries, adopted_names(control_entries)
+        ),
         "control_after_unify": spelling_record(
             control_entries, adopted_names(control_entries)
         ),
@@ -987,30 +1158,73 @@ async def stage_measure() -> None:
             "wilson": list(wilson_interval(catalog_breaks, int(catalog_live))),
         }
 
-    default_reading = report.get("default", {}).get("adjudicated", {})
+    readers = {
+        "chat": {
+            "model": CHAT_MODEL,
+            "rules_version": name_reading.rules_version(),
+            "threshold": threshold,
+            "calibration": None,
+            "note": (
+                "the adopted threshold was fixed on the decisions reader; no "
+                "calibration in this repository fixes one for the chat model, "
+                "so its verdicts are reported but not gated on"
+            ),
+        },
+        "decisions": {
+            "model": name_reading.ADOPTED_MODEL,
+            "rules_version": name_reading.rules_version(),
+            "threshold": threshold,
+            "calibration": "catalog-repair-catalog-reading.json",
+        },
+    }
+
+    default_reading = report.get("default", {}).get("decisions", {})
     default_rate = default_reading.get("rate")
     default_upper = (default_reading.get("wilson") or [None, None])[1]
     vibrational_spellings = {
         row["population"]: row["spellings"]
-        for row in spelling["after_unify"]["vibrational"]
+        for row in spelling["pipeline"]["vibrational"]
     }
     vibrational_one_each = bool(vibrational_spellings) and all(
         len(spellings) == 1 for spellings in vibrational_spellings.values()
     )
+    step_spellings = {
+        row["population"]: row["spellings"]
+        for row in spelling["after_unify"]["vibrational"]
+    }
+    step_one_each = bool(step_spellings) and all(
+        len(spellings) == 1 for spellings in step_spellings.values()
+    )
     gates = {
         "one_spelling": {
-            "share": spelling["after_unify"]["share"],
-            "multi_spelling_quantities": spelling["after_unify"][
+            "share": spelling["pipeline"]["share"],
+            "multi_spelling_quantities": spelling["pipeline"][
                 "multi_spelling_quantities"
             ],
-            "multi_path_quantities": spelling["after_unify"]["multi_path_quantities"],
+            "multi_path_quantities": spelling["pipeline"]["multi_path_quantities"],
             "vibrational_spellings": vibrational_spellings,
             "bound": 0.05,
             "passes": bool(
-                spelling["after_unify"]["multi_path_quantities"]
-                and spelling["after_unify"]["share"] <= 0.05
+                spelling["pipeline"]["multi_path_quantities"]
+                and spelling["pipeline"]["share"] <= 0.05
                 and vibrational_one_each
             ),
+            "with_step": {
+                "share": spelling["after_unify"]["share"],
+                "multi_spelling_quantities": spelling["after_unify"][
+                    "multi_spelling_quantities"
+                ],
+                "multi_path_quantities": spelling["after_unify"][
+                    "multi_path_quantities"
+                ],
+                "vibrational_spellings": step_spellings,
+                "bound": 0.05,
+                "passes": bool(
+                    spelling["after_unify"]["multi_path_quantities"]
+                    and spelling["after_unify"]["share"] <= 0.05
+                    and step_one_each
+                ),
+            },
         },
         "break_rate": {
             "rate": default_rate,
@@ -1039,6 +1253,13 @@ async def stage_measure() -> None:
             "passes": costs <= 25.0,
         },
     }
+    if ablation is not None:
+        gates["ablation"] = {
+            "difference": ablation["difference"],
+            "interval": ablation["interval"],
+            "bound": 0.0,
+            "passes": not ablation["changes_raise_the_rate"],
+        }
     record = {
         "draw": {
             key: value
@@ -1047,9 +1268,12 @@ async def stage_measure() -> None:
         },
         "rules_version": name_reading.rules_version(),
         "adopted_threshold": threshold,
+        "readers": readers,
+        "adoption_enabled": ADOPTION,
         "per_arm": report,
         "disagreement": disagreement,
         "paired_difference": difference,
+        "ablation": ablation,
         "spelling": spelling,
         "adoption": adoption,
         "catalog_base_rate": catalog_base,
@@ -1058,7 +1282,12 @@ async def stage_measure() -> None:
         "gates": gates,
         "completed": True,
     }
-    write_json(FRAGMENT.parent / "fresh-composition-follows-the-rules.json", record)
+    destination = (
+        ADOPTION_RECORD
+        if ADOPTION
+        else FRAGMENT.parent / "fresh-composition-follows-the-rules.json"
+    )
+    write_json(destination, record)
     log(
         json.dumps(
             {key: value for key, value in record.items() if key != "spelling"}, indent=1
@@ -1078,6 +1307,10 @@ def main() -> None:
         asyncio.run(stage_compose("default", True, args.limit))
     elif args.stage == "control":
         asyncio.run(stage_compose("control", False, args.limit))
+    elif args.stage == "ablate-draw":
+        stage_ablate_draw()
+    elif args.stage == "ablate":
+        asyncio.run(stage_ablate(args.limit))
     elif args.stage == "unify":
         stage_unify()
     elif args.stage == "repair":
