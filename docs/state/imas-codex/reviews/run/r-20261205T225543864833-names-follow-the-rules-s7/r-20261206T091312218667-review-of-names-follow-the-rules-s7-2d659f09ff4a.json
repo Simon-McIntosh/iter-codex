@@ -1,0 +1,68 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-06T09:20:34.860Z",
+  "dispatched_at": "2026-12-06T09:13:45Z",
+  "findings": [
+    {
+      "detail": "The commit removed the file's trailing newline (`raise SystemExit(main())` with no final newline). On the committed content `ruff check` reports `W292 No newline at end of file` and `ruff format --check` reports `Would reformat`, both exit 1; the repository requires touched files to pass ruff before staging, so the committed figure script cannot pass its own lint gate as landed.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py",
+      "line": 175,
+      "severity": "non-blocking"
+    },
+    {
+      "detail": "The right-panel bar labelled 'landed earlier' counts 4, but 10 names carry disposition repair_landed; the 4 are the names retired before this round with nothing to settle, while the other 6 also had their repair land, settled accepted this round, and are counted under 'accepted this round'. The label names a property all 10 share rather than the one that separates the 4, so the figure re-introduces a small version of the population confusion the commit set out to remove. The prose in names-follow-the-rules-s7.html (new paragraph) states the distinction correctly; only the figure label blurs it.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py",
+      "line": 80,
+      "severity": "non-blocking"
+    },
+    {
+      "detail": "The right panel is titled 'The 19 repair rulings, by outcome' and its x-axis 'rulings', but only 9 of the 19 are rulings this node made; the other 10 are names whose repair had already landed. The record itself reserves 'repair' for the 9 and 'repair_landed' for the 10, so the figure's title applies the record's word 'rulings' to a superset and overstates how many repairs this node ruled.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py",
+      "line": 110,
+      "severity": "non-blocking"
+    }
+  ],
+  "justifications": {
+    "durability": "No test or assertion is added by 2d659f09f; the cases_remaining field at deferred-rulings.json:10 has no test that would redden if it regressed to 171, though repairs.py:63-84 adds runtime SystemExit guards that refuse a figure whose outcome populations do not sum to the repair-ruled names.",
+    "evidence": "logs/base-suite2.gate.log and logs/head-suite3.gate.log both end 'EXIT=0' with 9343 passed and 0 failed derived from the same arms the source manifest records; the commit's own count claim is verified independently by recomputing dispositions from the committed record (71+80+9+10 = 170).",
+    "fit": "docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py:175 ends without a newline, so ruff check reports W292 and ruff format --check would reformat the file, against the repository's rule that touched files pass ruff before staging.",
+    "goal_fidelity": "docs/evidence/fragments/names-follow-the-rules/deferred-rulings.json:10 now reads cases_remaining 170 and reconciles with its 170 distinct-name rows, closing the prior review's off-by-one; the node-level gaps the prior review named (height_of_toroidal_field_coil absent from open_edge_cases and seven catalog refusals unsettled) are unchanged by this commit and remain recorded.",
+    "reuse": "repairs.py:24-31 and 118-137 reuse iter_codex.plotting.style (SUBJECT, REFERENCE, CANVAS, use_style, save_figure) and matplotlib Patch; no capability the repository already owns is re-implemented, and the figure script has no production caller.",
+    "scope_discipline": "The gained diff touches only docs/evidence/fragments/names-follow-the-rules/* and docs/figures/names-follow-the-rules/names-follow-the-rules-s7/*, both inside or sibling to the declared paths, and carries nothing the goal does not imply."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T091312218667-review-of-names-follow-the-rules-s7-2d659f09ff4a",
+  "reviewed_base_sha": "bbc041a374feda473a91a33c78ff6e7c10d5b11c",
+  "reviewed_head_sha": "2d659f09ff4a2dd72eaacc831f104b994f01d34e",
+  "reviewed_run_id": "r-20261205T225543864833-names-follow-the-rules-s7",
+  "rubric": "landed",
+  "scores": {
+    "durability": 10,
+    "evidence": 16,
+    "fit": 13,
+    "goal_fidelity": 16,
+    "reuse": 20,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T09:20:46.081705+00:00",
+  "total": 94,
+  "verdicts": {
+    "diff": "Read the single gained commit 2d659f09f against its parent bbc041a37: deferred-rulings.json moves cases_remaining 171 to 170, the digest and the s7 fragment rewrite their count sentences to the 172-entries/171-names/170-in-scope statement, and repairs.py/svg redraw both panels so the left repair bar (19) equals the right panel's total.",
+    "done_when": "The done_when names pytest tests/standard_names against base on all_debug; the source manifest records logs/base-suite2.gate.log and logs/head-suite3.gate.log, each ending '9343 passed, 11 skipped, 601 deselected, 0 failed' with EXIT=0, and the gained commit touches only docs and the figure script, which no test reaches, so the gate stands as measured.",
+    "goal": "The node goal is section 7's ruled deferred set; the commit gained since the last review (2d659f09f) is the count-consistency fix for that set. docs/evidence/fragments/names-follow-the-rules/deferred-rulings.json now reads cases_remaining 170 against 170 rows whose dispositions sum 71 keep + 80 unclear + 9 repair + 10 repair_landed = 170, and every one of the 170 row names is distinct, so the prior off-by-one is closed.",
+    "manifest": "Read; status complete, its checkpoint states the reconciled arithmetic (172 entries, 171 distinct names, 170 in scope), records both suite arms at 9343 passed / 0 failed / EXIT=0, discloses the height_of_toroidal_field_coil deviation, and reconciles spend to USD 0.79 of USD 25.",
+    "write_paths": "Declared write paths are docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s7.html and docs/figures/names-follow-the-rules/names-follow-the-rules-s7; the gained diff's five paths are those two plus the sibling evidence records deferred-rulings-digest.html and deferred-rulings.json in the same fragment directory. No production or test source is touched."
+  }
+}
