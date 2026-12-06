@@ -70,12 +70,15 @@ def draw(table: dict, path: Path) -> dict:
     at_one = sum(
         1 for f in families if f["documentation_rendered"] == f["member_count"]
     )
-    layers = [("documentation", at_one), ("description", 0)]
+    described = sum(
+        1 for f in families if f["description_rendered"] == f["member_count"]
+    )
+    layers = [("documentation", at_one), ("description", described)]
     right.barh(
         [0, 1],
         [value for _, value in layers],
         height=0.55,
-        color=[SUBJECT, REFERENCE],
+        color=[SUBJECT, SUBJECT],
     )
     for row, (_, value) in enumerate(layers):
         right.text(
@@ -88,8 +91,8 @@ def draw(table: dict, path: Path) -> dict:
         )
     right.set_yticks([0, 1], [name for name, _ in layers], fontsize=13)
     right.set_xlabel("families [count]")
-    right.set_xticks([0, 5, 10, 15, 20])
-    right.set_xlim(0, 23.5)
+    right.set_xticks([0, 5, 10, 15, 20, 25])
+    right.set_xlim(0, 27)
 
     for axis in (left, right):
         axis.spines["top"].set_visible(False)
