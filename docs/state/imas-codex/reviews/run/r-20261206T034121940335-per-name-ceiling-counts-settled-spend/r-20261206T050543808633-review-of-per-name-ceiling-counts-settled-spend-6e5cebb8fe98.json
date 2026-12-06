@@ -1,0 +1,54 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "commits_read": [
+    "6e5cebb8fe989bb1d5892969f994557cd1843a89"
+  ],
+  "completed_at": "2026-12-06T05:14:37.087Z",
+  "dispatched_at": "2026-12-06T05:06:48Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_provider_limits_graph.py",
+      "line": 57,
+      "severity": "blocking",
+      "text": "blocking: the existing graph test matches the old denial text \"reserved USD 0.60000000\" but the change renames it to \"settled+in-flight USD\", so a -m graph run fails with a regex mismatch the default gate deselected."
+    },
+    {
+      "file": "iter_codex/standard_names/provider_limits.py",
+      "line": 232,
+      "severity": "non-blocking",
+      "text": "non-blocking: the run-level rr.provider_reserved_cost still accumulates every reservation and is never replaced by settled cost, so admission can still be refused for stacked reservations at run scope, contrary to the done_when clause that refusal happens only when settled spend plus this call would pass the ceiling."
+    },
+    {
+      "file": "tests/standard_names/test_per_name_provider_ceiling.py",
+      "line": 156,
+      "severity": "non-blocking",
+      "text": "non-blocking: the recorded-spend assertion sums the fake store's settled fields that the test itself supplied via _response(0.05) and _response(0.03), so it moves with its own input and holds whatever the ceiling did; the independent guard is send.call_count at line 154."
+    },
+    {
+      "file": "iter_codex/standard_names/provider_limits.py",
+      "line": 210,
+      "severity": "non-blocking",
+      "text": "non-blocking: the substantive source change lands in a file outside the node's declared write paths, which named provider_attempts.py and pool_limits.py instead."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the goal is to make the per-name provider ceiling count settled spend plus the call in flight; iter_codex/standard_names/provider_limits.py:210-219 now sums each attempt's receipt bill, falling back to its reservation when no known bill exists.\nVERDICT done_when: the four quantitative cases map to tests/standard_names/test_per_name_provider_ceiling.py and the manifest records both suite arms complete at EXIT=0 (base 9,342 passed, head 9,346 passed), but the default marker selection deselected the 601 graph tests, one of which this change breaks.\nVERDICT write_paths: the manifest declares iter_codex/llm/provider_attempts.py, iter_codex/standard_names/pool_limits.py and tests/standard_names/test_per_name_provider_ceiling.py, yet the diff changes iter_codex/standard_names/provider_limits.py and the declared test only, leaving provider_attempts.py and pool_limits.py untouched.\nVERDICT manifest: read; it records base-1365032.log and head-1365032.log at EXIT=0, reproduction.log and negative_control.log, final-focused.log with 4 passed, and a rubric line per dimension.\nVERDICT diff: read commit 6e5cebb8f against base 9710866 commit by commit; two files changed (+227/-8): the settled-spend query and denial text in provider_limits.py, and the 212-line new test file.\nCALL_SITES: iter_codex/llm/provider_attempts.py:39, iter_codex/llm/provider_attempts.py:75, iter_codex/standard_names/loop.py:725, iter_codex/standard_names/loop.py:2438, iter_codex/discovery/base/llm.py:2320\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: iter_codex/standard_names/provider_limits.py:210-219 replaces summed reservations with receipt bills for the name ceiling, though the run ledger at line 232 still stacks reservations.\nSCORE evidence: 13\nJUSTIFICATION evidence: head-1365032.log reaches EXIT=0 with 9,346 passed, but it deselects the 601 graph tests so the recorded no-added-failure measure is blind to a regression this change introduces.\nSCORE scope_discipline: 13\nJUSTIFICATION scope_discipline: the substantive edit is iter_codex/standard_names/provider_limits.py, which the node did not declare, while the declared iter_codex/llm/provider_attempts.py and iter_codex/standard_names/pool_limits.py are untouched.\nSCORE durability: 14\nJUSTIFICATION durability: tests/standard_names/test_per_name_provider_ceiling.py:154 fails if the summed-reservation query returns, but line 156 asserts the fake's own settled inputs and the change leaves an existing guard red.\nSCORE fit: 17\nJUSTIFICATION fit: the query and docstring at iter_codex/standard_names/provider_limits.py:1-5 follow the surrounding Cypher idiom and introduce no forbidden name.\nSCORE reuse: 18\nJUSTIFICATION reuse: the change extends the existing StandardNameChange attempt/receipt ledger rather than adding a second account or spend store.\nFINDING tests/standard_names/test_provider_limits_graph.py:57 blocking: the existing graph test matches the old denial text \"reserved USD 0.60000000\" but the change renames it to \"settled+in-flight USD\", so a -m graph run fails with a regex mismatch the default gate deselected.\nFINDING iter_codex/standard_names/provider_limits.py:232 non-blocking: the run-level rr.provider_reserved_cost still accumulates every reservation and is never replaced by settled cost, so admission can still be refused for stacked reservations at run scope, contrary to the done_when clause that refusal happens only when settled spend plus this call would pass the ceiling.\nFINDING tests/standard_names/test_per_name_provider_ceiling.py:156 non-blocking: the recorded-spend assertion sums the fake store's settled fields that the test itself supplied via _response(0.05) and _response(0.03), so it moves with its own input and holds whatever the ceiling did; the independent guard is send.call_count at line 154.\nFINDING iter_codex/standard_names/provider_limits.py:210 non-blocking: the substantive source change lands in a file outside the node's declared write paths, which named provider_attempts.py and pool_limits.py instead.\n",
+  "review_run_id": "r-20261206T050543808633-review-of-per-name-ceiling-counts-settled-spend-6e5cebb8fe98",
+  "reviewed_base_sha": "9710866016ec468d2228d0c38b7d4eafe71ffce4",
+  "reviewed_commit": "6e5cebb8fe989bb1d5892969f994557cd1843a89",
+  "reviewed_head_sha": "6e5cebb8fe989bb1d5892969f994557cd1843a89",
+  "reviewed_run_id": "r-20261206T034121940335-per-name-ceiling-counts-settled-spend",
+  "scores": {
+    "durability": 14,
+    "evidence": 13,
+    "fit": 17,
+    "goal_fidelity": 16,
+    "reuse": 18,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T05:14:46.251333+00:00",
+  "total": 91
+}
