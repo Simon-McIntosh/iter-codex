@@ -9,33 +9,29 @@
     "iter_codex/standard_names/review/audits.py:719 conformance_findings(name_id, ...)",
     "iter_codex/standard_names/docs_gates.py:1388 replace_altered_shared_parts -> _family_sentence_placed(lines, stored)"
   ],
-  "completed_at": "",
+  "completed_at": "2026-12-06T13:55:05.701Z",
   "dispatched_at": "2026-12-06T13:31:29Z",
   "findings": [
     {
       "file": "iter_codex/standard_names/docs_gates.py",
-      "id": "f556608134c",
       "line": "1418",
       "severity": "blocking",
       "text": "blocking: _family_sentence_placed returns True when the opening paragraph starts with the stored sentence, and replace_altered_shared_parts (:1388) uses that True to leave the sentence where it is; _family_opening_findings (:1859) refuses the same text as 'documentation opens with the species family's stored sentence'. Measured on the run's own re-render record: 264 of 294 member documents are placed and 260 are refused, 182 of them among the 208 the run records as accepted. worker_review_docs treats TEMPLATE_OPENING as barring (worker_review_docs.py:639), so landing this head makes the review seat refuse the corpus while the repair path refuses to move it."
     },
     {
       "file": "tests/standard_names/test_family_sentences.py",
-      "id": "f97eda94e51",
       "line": "237",
       "severity": "blocking",
       "text": "blocking: no test exercises the new refusal on the shape the placement predicate accepts. test_every_family_member_renders_without_a_registry_finding asserts through house_style_findings (:263), which never calls _family_opening_findings, and test_the_template_gate_accepts_the_family_sentence_after_the_opening (:318) builds 'note, sentence, note', whose opening paragraph is not the family sentence, so it cannot fail on the contradiction; _assert_family_follows_opening (:102) likewise accepts `sentence in paragraphs[0]`, the family-first shape the refusal rejects. The twelve passing tests are therefore consistent with the defect."
     },
     {
       "file": "docs/evidence/fragments/sn-definitions-by-construction/sdbc-family-rerender.html",
-      "id": "fd74179b55d",
       "line": "33",
       "severity": "non-blocking",
       "text": "non-blocking: '295 of 297 members carry their family's sentence in the ruled position' is the census field members_documentation_carries, a substring test anywhere in the text; the same census reports placements opening-paragraph 291 and families_documentation_second_position 0, because work/repair-census.py's normalised_placement scores any position below len(first_paragraph) as opening-paragraph, position 0 included. The number does not distinguish the ruling's placement from the family-sentence-first shape, which is the distinction the record exists to report."
     },
     {
       "file": "iter_codex/standard_names/worker_tasks/worker_generate_docs.py",
-      "id": "fbd14141e16",
       "line": "628",
       "severity": "non-blocking",
       "text": "non-blocking: the manifest's done_when clause 'the whole tests/standard_names directory adds no failure at the merged head' is not measured at d5aedcd2d; the last full-suite log is work/suite-head2.log at rev 4bcd18b2d, and the repair-head logs cover 12 focused and 71 adjacent tests at 8fc04cb80, so added_failure_count 0 rests on a base that predates the writer and gate change."
@@ -81,6 +77,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-06T15:16:38.241418+00:00",
+  "timestamp": "2026-12-06T15:17:39.009490+00:00",
   "total": 86
 }
