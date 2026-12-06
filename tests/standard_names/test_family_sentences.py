@@ -45,6 +45,7 @@ DENSITY_FAMILIES = (
     "<X>_density_at_plasma_boundary",
     "<X>_ion_density_at_plasma_boundary",
     "flux_surface_averaged_<X>_density_at_plasma_boundary",
+    "flux_surface_averaged_<X>_ion_density_at_plasma_boundary",
     "line_averaged_<X>_ion_density",
     "volume_averaged_<X>_ion_density",
     "ratio_of_<X>_ion_density_to_electron_density",
@@ -64,7 +65,7 @@ def _render(name: str) -> str:
 def test_every_stored_family_sentence_varies_only_in_the_species() -> None:
     """Every family has a sentence whose only variable is the species."""
 
-    assert len(SPECIES_FAMILY_SENTENCES) == 23
+    assert len(SPECIES_FAMILY_SENTENCES) == 24
     for key, sentence in SPECIES_FAMILY_SENTENCES.items():
         assert sentence.count("<X>") == 1, key
         assert "COCOS" not in sentence, key
@@ -73,7 +74,7 @@ def test_every_stored_family_sentence_varies_only_in_the_species() -> None:
 def test_the_density_families_state_the_ruled_population_statement() -> None:
     """The ruled statement appears as ruled in every density family's sentence."""
 
-    assert len(DENSITY_FAMILIES) == 13
+    assert len(DENSITY_FAMILIES) == 14
     for key in DENSITY_FAMILIES:
         assert SPECIES_POPULATION_SENTENCE in SPECIES_FAMILY_SENTENCES[key], key
 

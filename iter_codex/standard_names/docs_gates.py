@@ -916,6 +916,10 @@ SPECIES_FAMILY_SENTENCES: dict[str, str] = {
         "Flux-surface-averaged number density of <X> ions at the plasma "
         "boundary. " + SPECIES_POPULATION_SENTENCE
     ),
+    "flux_surface_averaged_<X>_ion_density_at_plasma_boundary": (
+        "Flux-surface-averaged number density of <X> ions at the plasma "
+        "boundary. " + SPECIES_POPULATION_SENTENCE
+    ),
     "flux_surface_averaged_toroidal_<X>_ion_velocity_at_plasma_boundary": (
         "Flux-surface-averaged density-weighted toroidal velocity of <X> ions "
         "at the plasma boundary."
