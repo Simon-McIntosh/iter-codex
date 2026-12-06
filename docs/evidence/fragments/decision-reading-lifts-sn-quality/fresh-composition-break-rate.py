@@ -46,8 +46,8 @@ def draw(record: dict) -> None:
     figure.set_size_inches(*CANVAS)
 
     arms = [
-        ("rules withheld", record["per_arm"]["control"]["adjudicated"], CONTROL),
-        ("default pipeline", record["per_arm"]["default"]["adjudicated"], DEFAULT),
+        ("rules withheld", record["per_arm"]["control"]["decisions"], CONTROL),
+        ("default pipeline", record["per_arm"]["default"]["decisions"], DEFAULT),
     ]
     ys = list(range(len(arms)))[::-1]
     for y, (_, reading, colour) in zip(ys, arms, strict=True):
@@ -58,7 +58,7 @@ def draw(record: dict) -> None:
         left.plot([_pct(low)] * 2, [y - 0.12, y + 0.12], color=INK, lw=1.2, zorder=4)
         left.plot([_pct(high)] * 2, [y - 0.12, y + 0.12], color=INK, lw=1.2, zorder=4)
         left.text(
-            50.5,
+            54.5,
             y,
             f"{reading['breaks']}/{reading['n']}",
             va="center",
@@ -92,7 +92,7 @@ def draw(record: dict) -> None:
             fontsize=13,
         )
     left.set_yticks(ys, [arm[0] for arm in arms], fontsize=14)
-    left.set_xlim(0, 62)
+    left.set_xlim(0, 68)
     left.set_xticks([0, 10, 20, 30, 40, 50, 60])
     left.set_xlabel("names that break a rule [%]", fontsize=16)
     left.set_title("Break rate on the fresh draw", fontsize=16, loc="left")
