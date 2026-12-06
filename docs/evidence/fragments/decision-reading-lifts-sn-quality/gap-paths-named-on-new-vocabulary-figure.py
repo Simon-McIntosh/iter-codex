@@ -4,7 +4,7 @@ Left: the 74 paths whose upstream decision adds or reuses a token, composed on
 the previous grammar pin and on the release that carries the new vocabulary,
 each arm split into named / remaining gap / refusal. Right: the blind break
 rate of the names the new pin composed, with its 95% Wilson interval against
-the 0.20 bound §22 sets for freshly composed names.
+the 0.20 bound set for freshly composed names.
 """
 
 from __future__ import annotations

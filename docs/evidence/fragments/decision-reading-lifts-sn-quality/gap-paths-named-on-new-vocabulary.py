@@ -1,6 +1,7 @@
 """Recompose the vocabulary-gap paths on the grammar release that adds the words.
 
-§21 recorded 118 of its seeded draw's paths ending in a vocabulary gap. The
+The earlier gap census recorded 118 of its seeded draw's paths ending in a
+vocabulary gap. The
 upstream grammar plan rules on each gap's concept as ``add``, ``reuse``,
 ``reject`` or ``needs a grammar slot``. This harness recomposes the paths whose
 concept is marked add or reuse on the pipeline's default composer, classifies
@@ -8,13 +9,13 @@ each outcome, reads the composed names blind at the current rules version and
 measures the break rate's Wilson bound. The paths whose concept is refused or
 left to a grammar slot are recorded with the row that rules them.
 
-Two arms share one draw: ``old`` composes on the grammar pin the §21 draw used
+Two arms share one draw: ``old`` composes on the grammar pin the earlier draw used
 (a vocabulary gap is the expected answer), ``new`` composes on the release that
 adds the tokens. The two arms are compared path by path.
 
 Stages, in order, each resumable from its receipts:
 
-    paths      reconstruct the 118 gap paths from the archived §21 records and
+    paths      reconstruct the 118 gap paths from the archived gap-census records and
                map each to its upstream decision row
     compose    ``--arm old`` or ``--arm new``; default composer, one receipt per
                batch
@@ -131,7 +132,7 @@ def rules_version() -> str:
 
 
 def gap_paths() -> list[str]:
-    """§21's 118 vocabulary-gap paths, rebuilt from the archived §21 records.
+    """The 118 vocabulary-gap paths, rebuilt from the archived gap-census records.
 
     The archived batch carries draw-time dispositions; the replay, repair and
     the re-ask overlays are merged exactly as the measurement merged them, and
@@ -153,7 +154,7 @@ def gap_paths() -> list[str]:
     counts = Counter(merged[path]["disposition"] for path in draw)
     expected = {"named": 261, "vocabulary": 118, "refused": 17, "dropped": 490}
     if dict(counts) != expected:
-        raise RuntimeError(f"§21 coverage did not reproduce: {dict(counts)}")
+        raise RuntimeError(f"gap coverage did not reproduce: {dict(counts)}")
     return sorted(
         path for path, entry in draw.items() if entry["disposition"] == "vocabulary"
     )
