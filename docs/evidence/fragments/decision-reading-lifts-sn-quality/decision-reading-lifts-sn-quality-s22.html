@@ -21,7 +21,10 @@ pipeline now renders the rulings and groups a physics domain's quantities of
 one unit into one batch. On the fresh draw that pipeline breaks 35.0% of the
 names it composes, 11.9 points below the earlier draw's 46.9% and 6.7 points
 above the same reader's rate on the accepted catalog, but well outside the
-20% the node asked for. Its two readers disagree on 36.0% of the names, so the
+20% the node asked for. An ablation arm that withholds both changes breaks
+30.8% against the pipeline's 29.2% over the 185 paths both composed, a paired
+difference of 1.6 points whose interval spans zero, so neither change raises
+the break rate and both stay. Its two readers disagree on 36.0% of the names, so the
 readings do not count as two independent ones; the disagreements are one
 uncalibrated reader and one rule whose boundary is not written down. The
 adoption step that would meet the one-quantity-one-name gate is narrowed so
@@ -175,12 +178,14 @@ The record carries the calibrated reader's rate as the gate's rate and the
 adjudicated rate beside it as the conservative reading.</p>
 
 <figure>
-<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22/break-rate.svg" alt="Left: the share of names the calibrated reader breaks on each arm, with a 95% Wilson interval, beside the 20% bound, the 46.9% of the earlier draw and the 28.3% the same reader flags on the accepted catalog. Right: the paired difference between the arms over the 92 paths both composed, with its 95% interval crossing zero.">
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22/break-rate.svg" alt="Left: the share of names the calibrated reader breaks on each arm — the default pipeline, the arm with the naming rules withheld, and the arm with the settled rulings and the domain grouping withheld — with a 95% Wilson interval, beside the 20% bound, the 46.9% of the earlier draw and the 28.3% the same reader flags on the accepted catalog. Right: each withheld arm's paired difference against the default over the paths both composed, with its 95% interval crossing zero.">
 <figcaption>Left, the share of read names that break a rule, by arm, against the
 20% bound the node set, the 46.9% of the earlier draw and the 28.3% the same
-reader flags on names the catalog already accepted. Right, the paired difference
-over the paths both arms composed: rules withheld minus default, with its 95%
-interval and the zero line.</figcaption>
+reader flags on names the catalog already accepted. Right, the paired differences
+over the paths both arms composed: the arm with the naming rules withheld minus
+default is −3.3 points (95% −10.9 to +4.3, 92 paths), and the arm with the
+settled rulings and the domain grouping withheld minus default is +1.6 points
+(95% −4.9 to +8.1, 185 paths). Both intervals cross the zero line.</figcaption>
 </figure>
 
 <p>The default pipeline breaks 75 of 214 names, 35.0% (Wilson 29.0 to 41.7%);
@@ -206,6 +211,12 @@ asked the same question under the same rules text at version 3.7, and both were
 thresholded at the adopted 0.17218027452442722 that the catalog reading fixed on
 the decisions model. So <strong>the disagreement is not a rules-version or
 threshold mismatch</strong>; it is a difference in the readings themselves.</p>
+
+<p>The same holds on the ablation arm, which adds 230 names and is read by the
+same two readers under the same question. Its two readers disagree on 86 of them,
+37.4%, within a point of the figure above; over all three arms 200 of 547 names
+disagree, 36.6%. The gate is reported on the two arms the measurement is defined
+over, because the ablation arm is its own comparison.</p>
 
 <p>Every disputed name was read again once per rule by a per-rule reader. That
 reader is the same model as the decisions reader, so it can say which rule a
@@ -295,6 +306,33 @@ and composition keeps the spellings its batches produced: the batch grouping
 already moves the singleton share from 77% to 39%, and reconciliation belongs to
 the composer rather than to a pass over its output.</p>
 
+<h2>The rulings and the sibling grouping do not raise the break rate.</h2>
+
+<p>Both production changes had to earn their place: the node keeps them only if
+the measurement shows they do not raise the break rate. So a third arm composes
+the same draw with both changes withheld — the settled rulings removed from the
+prompt, and the batches regrouped the way the graph's primary cluster and unit
+grouped them — while everything else, including the naming rules, stays as the
+default arm has it. The ablation arm composes 243 batches over the same 886
+paths, and its names are blind like the others.</p>
+
+<p>On the calibrated reader the ablated arm breaks 98 of 230 names, 42.6%
+(Wilson 36.4 to 49.1%), against the default arm's 75 of 214, 35.0%. A raw
+comparison of two arms with different coverage is not the test, so the paired
+comparison runs over the 185 paths both composed: the ablated arm breaks 30.8%
+against the default's 29.2%, a difference of 1.6 points with a 95% interval of
+−4.9 to +8.1. The interval does not exclude zero and its point estimate puts the
+ablated arm marginally worse, so neither change can be said to raise the break
+rate and <strong>both stay in the default pipeline</strong>. With the adoption
+step switched on the same comparison reads 1.1 points (−5.5 to +7.7) over 182
+paths, so the conclusion does not depend on the step's setting.</p>
+
+<p>The ablation arm is a weaker test than a per-change ablation: withholding the
+rulings and the grouping together cannot say which of the two carries the effect,
+and a null result bounds their combined effect rather than either one's. It is
+enough for the decision the node asks for — keep or drop both — and it is what
+the draw can support without a fourth arm.</p>
+
 <h2>The negative control does not hold.</h2>
 
 <p>The draw's control withholds the naming rules from the prompt and is expected
@@ -310,13 +348,14 @@ separable from the draw's noise.</p>
 
 <h2>Spend and coverage.</h2>
 
-<p>The measurement spent $1.092 of the $25 the node allows: 317 names read by
-each of two readers, the disagreements adjudicated, the disputed names attributed
-per rule at a further $0.030, and the composition and refill calls for both
-arms. Coverage is the limit on what the rates mean: 214 of
-the 396 composed paths on the default arm and 103 on the control produced a name
-at all, and a batch whose answer carried no name was not refilled without bound.
-A rate over names that were composed is not a rate over paths that needed a name.</p>
+<p>The measurement spent $1.741 of the $25 the node allows: three arms composed,
+547 names read by each of two readers, the disagreements adjudicated, the
+disputed names attributed per rule, and the refill of the batches whose first
+answer carried no name. Coverage is the limit on what the rates mean: 214 of the
+396 composed paths on the default arm, 103 on the control and 230 on the
+ablation arm produced a name at all, and a batch whose answer carried no name
+was not refilled without bound. A rate over names that were composed is not a
+rate over paths that needed a name.</p>
 
 <p>The standard-names suite that covers the production changes ran on a compute
 partition, one log per revision. The base revision <code>8c4f90d6ac65</code>

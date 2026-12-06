@@ -921,7 +921,11 @@ async def stage_measure() -> None:
                 values[row["id"]][row["reader"]] = float(row["value"])
     # A failed compose attempt reports no cost, so this counts the calls that
     # answered; the provider does not bill a refused request.
-    for receipt in ("compose-default.jsonl", "compose-control.jsonl"):
+    for receipt in (
+        "compose-default.jsonl",
+        "compose-control.jsonl",
+        "compose-ablate.jsonl",
+    ):
         costs += sum(
             float(row.get("cost") or 0.0) for row in read_receipts(WORK / receipt)
         )
@@ -965,7 +969,15 @@ async def stage_measure() -> None:
             }
 
     await asyncio.gather(*(adjudicate(item_id) for item_id in disagreements))
-    costs += adjudication_spend["usd"]
+    # Adjudication is the one call the receipts do not retain, so a second
+    # measurement pass would re-report the spend without it. The ledger keeps
+    # the accumulated figure across passes.
+    ledger = read_json(WORK / "adjudication-spend.json", {"usd": 0.0})
+    ledger["usd"] = round(
+        float(ledger.get("usd") or 0.0) + adjudication_spend["usd"], 6
+    )
+    write_json(WORK / "adjudication-spend.json", ledger)
+    costs += ledger["usd"]
     write_json(WORK / "adjudicated.json", adjudicated)
 
     label = {}
@@ -1091,16 +1103,31 @@ async def stage_measure() -> None:
             }
 
     both = [
-        (int(row["chat"] >= threshold), int(row["decisions"] >= threshold))
-        for row in values.values()
+        (
+            items[item_id]["arm"],
+            int(row["chat"] >= threshold),
+            int(row["decisions"] >= threshold),
+        )
+        for item_id, row in values.items()
         if "chat" in row and "decisions" in row
     ]
-    disagreement = {
-        "n": len(both),
-        "disagree": sum(1 for a, b in both if a != b),
-        "rate": (sum(1 for a, b in both if a != b) / len(both) if both else 0.0),
-        "gate": 0.15,
-    }
+
+    def disagreement_of(rows) -> dict:
+        return {
+            "n": len(rows),
+            "disagree": sum(1 for _arm, a, b in rows if a != b),
+            "rate": (
+                sum(1 for _arm, a, b in rows if a != b) / len(rows) if rows else 0.0
+            ),
+            "gate": 0.15,
+        }
+
+    # The two arms the gate's measurement is defined over, reported apart from
+    # the ablation arm, which is its own comparison.
+    disagreement_primary = disagreement_of(
+        [row for row in both if row[0] in ("default", "control")]
+    )
+    disagreement = disagreement_of(both)
 
     default_entries = arm_entries("default")
     control_entries = arm_entries("control")
@@ -1238,9 +1265,10 @@ async def stage_measure() -> None:
             "passes": bool(default_upper is not None and default_upper <= 0.20),
         },
         "readers_agree": {
-            "rate": disagreement["rate"],
+            "rate": disagreement_primary["rate"],
+            "rate_all_arms": disagreement["rate"],
             "bound": 0.15,
-            "passes": disagreement["rate"] <= 0.15,
+            "passes": disagreement_primary["rate"] <= 0.15,
         },
         "negative_control": {
             "difference": difference["difference"],
@@ -1275,6 +1303,7 @@ async def stage_measure() -> None:
         "adoption_enabled": ADOPTION,
         "per_arm": report,
         "disagreement": disagreement,
+        "disagreement_primary": disagreement_primary,
         "paired_difference": difference,
         "ablation": ablation,
         "spelling": spelling,
