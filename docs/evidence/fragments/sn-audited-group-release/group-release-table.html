@@ -4,13 +4,13 @@
 <style>table{table-layout:fixed;width:100%}td,th{vertical-align:top;overflow-wrap:anywhere}code{overflow-wrap:anywhere}</style>
 <h1 id='sn-audited-group-release-s5-table-title'>Group release table</h1>
 
-<p id='sn-audited-group-release-s5-table-summary'>One group was attempted, <code>equilibrium</code>. It was repaired through the pipeline's own edit path, re-measured, and reported rather than cut. No release candidate tag was created and no catalog pull request was opened.</p>
+<p id='sn-audited-group-release-s5-table-summary'>One group was attempted, <code>equilibrium</code>. It was repaired through the pipeline's own edit path over two rounds, re-measured after the second, and reported rather than cut. No release candidate tag was created and no catalog pull request was opened.</p>
 
 <h2 id='sn-audited-group-release-s5-table-heading-groups'>Groups in the ruled order</h2>
 <table id='sn-audited-group-release-s5-table-groups'>
 <thead><tr><th>Group</th><th>Live</th><th>Defect rate before</th><th>Defect rate after</th><th>Release candidate</th><th>Spend</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td><code>equilibrium</code></td><td>221 → 217</td><td>13/221 = 5.88%</td><td>9/217 = 4.15%</td><td>none</td><td>USD 0.3741</td><td>reported, not cut</td></tr>
+<tr><td><code>equilibrium</code></td><td>221 → 216</td><td>13/221 = 5.88%</td><td>5/216 = 2.31%</td><td>none</td><td>USD 0.4543</td><td>reported, not cut</td></tr>
 <tr><td colspan='7'>Every other group in the ruled order was not attempted; see <code>not_attempted</code> in the data file.</td></tr>
 </tbody></table>
 
@@ -18,38 +18,47 @@
 <table id='sn-audited-group-release-s5-table-classes'>
 <thead><tr><th>Class</th><th>Before</th><th>After</th></tr></thead>
 <tbody>
-<tr><td><code>definition_contradicts_source</code></td><td>6</td><td>4</td></tr>
-<tr><td><code>duplicate_of_live_name</code></td><td>3</td><td>2</td></tr>
+<tr><td><code>definition_contradicts_source</code></td><td>6</td><td>2</td></tr>
+<tr><td><code>duplicate_of_live_name</code></td><td>3</td><td>0</td></tr>
 <tr><td><code>name_definition_disagree</code></td><td>2</td><td>2</td></tr>
 <tr><td><code>unit_wrong</code></td><td>2</td><td>2</td></tr>
 <tr><td><code>name_omits_source</code></td><td>1</td><td>1</td></tr>
-<tr><td><code>locus_without_owner</code> (ruled, not rated)</td><td>1</td><td>1</td></tr>
+<tr><td><code>wrong_physics_domain</code></td><td>0</td><td>1</td></tr>
+<tr><td><code>locus_without_owner</code> (ruled, not rated)</td><td>1</td><td>counted under <code>name_omits_source</code></td></tr>
 </tbody></table>
-<p id='sn-audited-group-release-s5-table-class-note'>A member may carry more than one class, so the class column does not sum to the defective count. The gate's fixed list does not include <code>locus_without_owner</code>; its single member is counted as <code>name_omits_source</code> so the defect is not dropped from the rate.</p>
+<p id='sn-audited-group-release-s5-table-class-note'>A member may carry more than one class, so the class column does not sum to the defective count. The two duplicate defects were resolved by folding <code>mhd_energy</code> into <code>total_plasma_energy</code> and <code>safety_factor_at_pedestal</code> into <code>safety_factor_at_pedestal_top</code>. The gate's fixed list does not include <code>locus_without_owner</code>; its single member is counted as <code>name_omits_source</code> so the defect is not dropped from the rate. The same member also records <code>wrong_physics_domain</code>, because its own domain edges do not include equilibrium.</p>
 
 <h2 id='sn-audited-group-release-s5-table-heading-repairs'>Repair attempts</h2>
 <table id='sn-audited-group-release-s5-table-repairs'>
-<thead><tr><th>Name</th><th>Pipeline outcome</th><th>Review score</th><th>Text changed</th><th>Verdict after</th></tr></thead>
+<thead><tr><th>Name</th><th>Round</th><th>Pipeline outcome</th><th>Review score</th><th>Verdict after</th></tr></thead>
 <tbody>
-<tr><td><code>gap_at_plasma_boundary</code></td><td>exhausted</td><td>0.95</td><td>yes</td><td>sound</td></tr>
-<tr><td><code>gap_at_closest_wall_point</code></td><td>exhausted</td><td>0.99</td><td>yes</td><td>sound</td></tr>
-<tr><td><code>flux_surface_averaged_toroidal_current_density</code></td><td>exhausted</td><td>1.00</td><td>yes</td><td>defective</td></tr>
-<tr><td><code>poloidal_angle_of_plasma_boundary_gap</code></td><td>exhausted</td><td>0.94</td><td>yes</td><td>defective</td></tr>
+<tr><td><code>gap_at_plasma_boundary</code></td><td>2</td><td>accepted</td><td>0.95</td><td>sound</td></tr>
+<tr><td><code>gap_at_closest_wall_point</code></td><td>2</td><td>accepted</td><td>0.99</td><td>sound</td></tr>
+<tr><td><code>poloidal_angle_of_plasma_boundary_gap</code></td><td>2</td><td>accepted</td><td>0.94</td><td>sound</td></tr>
+<tr><td><code>flux_surface_averaged_toroidal_current_density</code></td><td>2</td><td>exhausted</td><td>1.00</td><td>sound</td></tr>
+<tr><td><code>total_plasma_energy</code></td><td>2</td><td>accepted</td><td>0.94</td><td>sound</td></tr>
+<tr><td><code>mhd_energy</code></td><td>2</td><td>superseded into <code>total_plasma_energy</code></td><td>—</td><td>resolved</td></tr>
+<tr><td><code>safety_factor_at_pedestal</code></td><td>2</td><td>superseded into <code>safety_factor_at_pedestal_top</code></td><td>—</td><td>resolved</td></tr>
+<tr><td><code>poloidal_angle_of_flux_surface</code></td><td>2</td><td>accepted (docs)</td><td>0.91</td><td>defective</td></tr>
+<tr><td><code>toroidal_angle</code></td><td>2</td><td>accepted (rescore, then docs)</td><td>0.96</td><td>defective</td></tr>
+<tr><td><code>square_of_major_radius</code></td><td>2</td><td>refused by grammar</td><td>—</td><td>defective</td></tr>
+<tr><td><code>square_of_magnetic_field_magnitude</code></td><td>2</td><td>no unit-write verb</td><td>—</td><td>defective</td></tr>
+<tr><td><code>vertical_outline</code></td><td>2</td><td>not attempted, needs an owner decision</td><td>—</td><td>defective</td></tr>
 </tbody></table>
 
 <h2 id='sn-audited-group-release-s5-table-heading-refusals'>Why the cut is refused</h2>
 <table id='sn-audited-group-release-s5-table-refusals'>
 <thead><tr><th>Refusal</th><th>Measure</th></tr></thead>
 <tbody>
-<tr><td><code>group_defect_rate_above_bar</code></td><td>9 of 217 defective against a bar of zero</td></tr>
-<tr><td><code>group_defect_class_rate_above_bar</code></td><td>all five gate classes non-zero</td></tr>
-<tr><td><code>group_member_not_accepted</code></td><td>76 members: documentation 44, resolution unrecorded 13, never reviewed 10, name 7, invalid validation status 2</td></tr>
-<tr><td><code>member_shared_wording_altered</code></td><td>51 definition refusals across the group</td></tr>
-<tr><td><code>group_audit_stale</code></td><td>79 members with no shipping candidate</td></tr>
+<tr><td><code>group_defect_rate_above_bar</code></td><td>5 of 216 defective against a bar of zero</td></tr>
+<tr><td><code>group_defect_class_rate_above_bar</code></td><td>five classes non-zero: definition 2, name/definition 2, unit 2, name omits source 1, wrong domain 1</td></tr>
+<tr><td><code>group_member_not_accepted</code></td><td>70 members: documentation 39, resolution unrecorded 13, never reviewed 10, name 6, invalid validation status 2</td></tr>
+<tr><td><code>member_shared_wording_altered</code></td><td>52 members</td></tr>
+<tr><td><code>group_audit_stale</code></td><td>73 members: 70 with no shipping candidate, 3 accepted but carrying no validation observation</td></tr>
 <tr><td><code>family_spans_groups</code></td><td>1 family (<code>iron_core/segment/geometry/outline</code>)</td></tr>
 </tbody></table>
 
-<p id='sn-audited-group-release-s5-table-conclusion'>The defect count fell from 13 to 9, and two members became sound, but the group cannot meet the zero-defect bar: four rewrites exhausted at scores of 0.94 to 1.00 without acceptance at any stage, and 76 members are excluded from the cut for a name or documentation that is not accepted. Those two blockers are independent of the remaining defects and of each other. Both belong to the pipeline, not to the group.</p>
+<p id='sn-audited-group-release-s5-table-conclusion'>The defect count fell from 13 to 5 and the rate from 5.88% to 2.31%. Three rewrites that had exhausted in the first round were accepted once the collected per-name ceiling counted settled spend, and the two duplicate defects were resolved by folding the duplicate names into their live holders. Five members remain defective for reasons no sanctioned verb can repair: two carry a stored definition slot that cannot be rewritten on an accepted name, two carry a wrong unit that no verb writes, and one is sourceless with its own domain edges outside this group. The group also cannot reach the cut on three independent counts: 70 members are excluded as not accepted, 52 carry a shared-wording sentence that differs from the registry, and one family spans groups.</p>
 
 <p id='sn-audited-group-release-s5-table-awaiting'>Every candidate is named awaiting the lead's decision on the 20 sealed sample verdicts. No tag, branch, or pull request was created.</p>
 </main>

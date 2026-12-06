@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T04:40:00+00:00",
+  "generated_at": "2026-12-06T07:35:00+00:00",
   "ruled_order": [
     "equilibrium",
     "gyrokinetics",
@@ -36,11 +36,11 @@
       "group": "equilibrium",
       "order": 1,
       "live_members_before": 221,
-      "live_members_after": 217,
+      "live_members_after": 216,
       "defective_before": 13,
-      "defect_rate_before": 0.058823529411764705,
-      "defective_after": 9,
-      "defect_rate_after": 0.041474654377880185,
+      "defect_rate_before": 0.058824,
+      "defective_after": 5,
+      "defect_rate_after": 0.023148,
       "bar": 0.0,
       "met_bar": false,
       "class_counts_before": {
@@ -52,84 +52,187 @@
         "unit_wrong": 2
       },
       "class_counts_after": {
-        "definition_contradicts_source": 4,
-        "duplicate_of_live_name": 2,
+        "definition_contradicts_source": 2,
         "name_definition_disagree": 2,
+        "unit_wrong": 2,
         "name_omits_source": 1,
-        "unit_wrong": 2
+        "wrong_physics_domain": 1
       },
+      "membership_change": "The denominator is the live membership the fresh audit record covers (216). mhd_energy and safety_factor_at_pedestal were folded into existing live names by sn supersede during this round, and four names from the first read had already left the group before it began, so the before and after denominators differ.",
       "repair_attempts": [
         {
           "name": "gap_at_plasma_boundary",
+          "round": 1,
           "pipeline_outcome": "exhausted",
+          "review_score": 0.95,
+          "text_changed": true
+        },
+        {
+          "name": "gap_at_plasma_boundary",
+          "round": 2,
+          "pipeline_outcome": "accepted",
           "review_score": 0.95,
           "text_changed": true,
           "verdict_after": "sound"
         },
         {
           "name": "gap_at_closest_wall_point",
+          "round": 1,
           "pipeline_outcome": "exhausted",
+          "review_score": 0.99,
+          "text_changed": true
+        },
+        {
+          "name": "gap_at_closest_wall_point",
+          "round": 2,
+          "pipeline_outcome": "accepted",
           "review_score": 0.99,
           "text_changed": true,
           "verdict_after": "sound"
         },
         {
           "name": "flux_surface_averaged_toroidal_current_density",
+          "round": 1,
+          "pipeline_outcome": "exhausted",
+          "review_score": 1.0,
+          "text_changed": true
+        },
+        {
+          "name": "flux_surface_averaged_toroidal_current_density",
+          "round": 2,
           "pipeline_outcome": "exhausted",
           "review_score": 1.0,
           "text_changed": true,
-          "verdict_after": "defective",
-          "residual_defect": "definition_contradicts_source"
+          "verdict_after": "sound",
+          "note": "The stored documentation now carries the sourced weighted relation; the review still refuses on a name-level qualifier it cannot add from a docs edit."
         },
         {
           "name": "poloidal_angle_of_plasma_boundary_gap",
+          "round": 1,
           "pipeline_outcome": "exhausted",
           "review_score": 0.94,
+          "text_changed": true
+        },
+        {
+          "name": "poloidal_angle_of_plasma_boundary_gap",
+          "round": 2,
+          "pipeline_outcome": "accepted",
+          "review_score": 0.94,
+          "text_changed": true,
+          "verdict_after": "sound"
+        },
+        {
+          "name": "poloidal_angle_of_flux_surface",
+          "round": 2,
+          "pipeline_outcome": "accepted",
+          "review_score": 0.91,
           "text_changed": true,
           "verdict_after": "defective",
-          "residual_defect": "definition_contradicts_source"
+          "residual_defect": "definition_contradicts_source",
+          "note": "The documentation now states the magnet-axis and extent-defined-centre conventions; the stored definition slot still claims the magnetic axis for every locus and cannot be rewritten on an accepted name."
+        },
+        {
+          "name": "toroidal_angle",
+          "round": 2,
+          "pipeline_outcome": "accepted",
+          "review_score": 0.96,
+          "text_changed": true,
+          "verdict_after": "defective",
+          "residual_defect": "definition_contradicts_source, name_definition_disagree",
+          "note": "A rescore accepted the name axis at 0.96 and the docs edit was accepted at 0.96, but the stored definition still restricts the quantity to the pellet path while three of four sources are other loci."
+        },
+        {
+          "name": "safety_factor_at_pedestal",
+          "round": 2,
+          "pipeline_outcome": "superseded",
+          "superseded_into": "safety_factor_at_pedestal_top",
+          "sources_carried": 1
+        },
+        {
+          "name": "mhd_energy",
+          "round": 2,
+          "pipeline_outcome": "superseded",
+          "superseded_into": "total_plasma_energy",
+          "sources_carried": 4,
+          "note": "Three of the four carried sources would otherwise have no live name."
+        },
+        {
+          "name": "total_plasma_energy",
+          "round": 2,
+          "pipeline_outcome": "accepted",
+          "review_score": 0.94,
+          "note": "Accepted on a fresh name review before the fold."
+        },
+        {
+          "name": "square_of_major_radius",
+          "round": 2,
+          "pipeline_outcome": "refused",
+          "note": "Three candidate reciprocal spellings all fail the ISN grammar round-trip; the only valid spelling, inverse_of_square_of_major_radius, is held by a live child."
+        },
+        {
+          "name": "square_of_magnetic_field_magnitude",
+          "round": 2,
+          "pipeline_outcome": "not_attempted",
+          "note": "No verb writes a unit; its definition already states the stored unit is the reciprocal of the squared quantity."
+        },
+        {
+          "name": "vertical_outline",
+          "round": 2,
+          "pipeline_outcome": "not_attempted",
+          "note": "No producing source is bound and its own domain edges exclude equilibrium; restoring it needs an owner decision, and its earlier rename attempts failed the ISN grammar round-trip."
         }
       ],
       "release_candidate_tag": null,
-      "spend_usd": 0.3741,
+      "spend_usd": 0.4543,
+      "spend_this_round_usd": 0.0802,
+      "spend_ceiling_usd_total": 25.0,
       "spend_ceiling_usd_per_name": 1.0,
       "release_refusals": {
+        "issue_total": 129,
         "group_member_not_accepted": {
-          "count": 76,
+          "count": 70,
           "by_cause": {
-            "documentation_not_accepted": 44,
+            "documentation_not_accepted": 39,
             "resolution_unrecorded": 13,
             "never_reviewed": 10,
-            "name_not_accepted": 7,
+            "name_not_accepted": 6,
             "invalid_validation_status": 2
           }
         },
         "member_shared_wording_altered": {
-          "count": 51
+          "count": 52
         },
         "group_audit_stale": {
-          "count": 79,
-          "mechanism": "these live members have no shipping candidate, so the gate compares a stored digest against no candidate text and reads them as unread"
+          "count": 73,
+          "mechanism": "70 are live members with no shipping candidate, so the gate has no candidate text to compare the recorded digest against; the other 3 are accepted but excluded as validation_observation_missing.",
+          "validation_observation_missing": {
+            "count": 3,
+            "names": [
+              "coefficient_of_flux_surface",
+              "poloidal_magnetic_field_at_pedestal_top",
+              "sine_coefficient_of_flux_surface"
+            ]
+          }
         },
         "group_defect_rate_above_bar": {
-          "defective": 9,
-          "members": 217,
-          "rate": 0.041474654377880185
+          "defective": 5,
+          "members": 216,
+          "rate": 0.023148
         },
         "group_defect_class_rate_above_bar": {
-          "definition_contradicts_source": 4,
-          "duplicate_of_live_name": 2,
+          "definition_contradicts_source": 2,
           "name_definition_disagree": 2,
+          "unit_wrong": 2,
           "name_omits_source": 1,
-          "unit_wrong": 2
+          "wrong_physics_domain": 1
         },
         "family_spans_groups": {
           "count": 1,
-          "family": "iron_core/segment/geometry/outline|geometric_coordinate"
+          "family": "iron_core/segment/geometry/outline|geometric_coordinate|a9ea682f"
         }
       },
       "status": "reported_not_cut",
-      "reason": "The group does not meet the zero-defect bar and cannot reach it through the review pipeline in this run, because review exhaustion and a large not-accepted population block the cut independently of the remaining defects. Cutting is additionally withheld pending the lead's decision on the sealed sample verdicts."
+      "reason": "The group does not meet the zero-defect bar. Five members remain defective, and the cut is independently blocked by a not-accepted population of 70, by 52 members whose definition omits a stored shared-wording sentence, and by one family that spans groups. Cutting is additionally withheld pending the lead's decision on the sealed sample verdicts."
     }
   ],
   "not_attempted": {
@@ -142,16 +245,48 @@
       "detail": "The lead has not ruled on agreeing with the 20 sealed sample verdicts; every tag and catalog pull request needs that approval. Each prepared candidate is named here as awaiting it."
     },
     {
-      "id": "pipeline-review-exhaustion",
-      "detail": "Four text rewrites exhausted rather than accepted at scores 0.94-1.00. The catalog's own identity census at the same moment recorded docs_exhausted 495, name_review_quorum_shortfall 98, docs_attempt_cap 72. A repair that scores 1.00 and is not accepted is a pipeline defect, not a member defect, and it blocks every group."
+      "id": "group-defect-bar",
+      "detail": "Five of 216 live members remain defective (2 definition_contradicts_source, 2 name_definition_disagree, 2 unit_wrong, 1 name_omits_source, 1 wrong_physics_domain; toroidal_angle and square_of_major_radius carry two classes each). The ruled bar is zero."
     },
     {
-      "id": "gate-class-list-missing-locus-class",
-      "detail": "The ruled locus_without_owner class is absent from the release gate's fixed class list, so an audit record carrying it is refused as having an unknown class. The member is counted here under name_omits_source so the defect is not dropped; either the gate must add the class or the ruling must map it."
+      "id": "description-slot-immutable-on-accepted-names",
+      "detail": "poloidal_angle_of_flux_surface and toroidal_angle still carry their original generated description even though their documentation is now correct. sn edit --hint refuses: 'is name_stage=accepted and cannot re-enter name generation from a hint', and --docs rewrites documentation only. A correction of the definition slot on an accepted name needs either a pipeline path that regenerates the description, or a decision to drop and re-mint the name."
+    },
+    {
+      "id": "no-unit-write-verb",
+      "detail": "square_of_magnetic_field_magnitude stores T^-2 for a name that means B^2. No sn verb writes a unit; its definition already records that the supplied unit is the reciprocal. It is a family hub and its reciprocal spelling is held by a live child, so a rename cannot rescue it either."
+    },
+    {
+      "id": "no-available-grammar-spelling",
+      "detail": "square_of_major_radius means a reciprocal-square coefficient (m^-2) and its definition says so, but the name says square. inverse_of_square_of_major_radius, inverse_square_of_major_radius, inverse_of_square_of_major_radius_coefficient and reciprocal_square_of_major_radius all fail the ISN grammar round-trip; the one valid spelling is held by its live child."
+    },
+    {
+      "id": "sourceless-member-without-owner",
+      "detail": "vertical_outline binds no producing source, has empty documentation, and its own HAS_PHYSICS_DOMAIN edges are structural_components and magnetic_field_systems (not equilibrium, which its scalar physics_domain claims). Restoring it needs a decision on its owner and domain; no rename spelling parsed earlier."
     },
     {
       "id": "not-accepted-population",
-      "detail": "76 of 217 live members are excluded from the cut for a name or documentation not accepted; 51 more have a definition that omits a stored shared-wording sentence. Neither is repaired by the four text edits this run made."
+      "detail": "70 of 216 live members are excluded from the cut for a name or documentation not accepted (39 documentation_not_accepted, 13 resolution_unrecorded, 10 never_reviewed, 6 name_not_accepted, 2 invalid_validation_status). These also produce the group_audit_stale refusals, because there is no candidate text to compare."
+    },
+    {
+      "id": "shared-wording-altered",
+      "detail": "52 members carry a definition or documentation whose stored shared-wording sentence differs from the convention registry's canonical wording (flux_surface 15, plasma_boundary 13, derivative_with_respect_to 5, magnitude 4, inverse 3, square 3, others 9). Repairing them is a re-render of those sentences, not a physics fix."
+    },
+    {
+      "id": "validation-observation-missing",
+      "detail": "Three accepted, valid members (coefficient_of_flux_surface, poloidal_magnetic_field_at_pedestal_top, sine_coefficient_of_flux_surface) carry no validated_at observation time, so the export excludes them and the audit digest cannot be compared for them."
+    },
+    {
+      "id": "family-spans-groups",
+      "detail": "iron_core/segment/geometry/outline|geometric_coordinate|a9ea682f has a member in equilibrium (vertical_outline) and one in magnetic_field_systems (radial_outline_of_iron_core_segment); the ruling lists no exception for it."
+    },
+    {
+      "id": "gate-class-list-missing-locus-class",
+      "detail": "The ruled locus_without_owner class is absent from the release gate's fixed class list; the member is counted under name_omits_source so the defect is not dropped."
+    },
+    {
+      "id": "pipeline-review-exhaustion",
+      "detail": "One text rewrite still exhausts at a review score of 1.00 rather than being accepted. A repair that scores 1.00 and is not accepted is a pipeline defect, not a member defect."
     }
   ]
 }
