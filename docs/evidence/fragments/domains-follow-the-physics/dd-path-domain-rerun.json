@@ -1,5 +1,7 @@
 {
-  "apply_log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261202T231932067752-dftp-rerun-apply/dd-path-domain-rerun-apply.log",
+  "apply_log": null,
+  "apply_log_status": "unavailable",
+  "apply_log_note": "Original apply log for run r-20261202T231932067752-dftp-rerun-apply is not retained. The committed historical receipt and independent retained-snapshot read-back remain available.",
   "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/dftp-rerun-apply uv run --no-sync iter-codex imas dd refresh-domains --rerun-path-domains",
   "control_log": "docs/evidence/fragments/domains-follow-the-physics/dd-path-domain-rerun-control.log",
   "domain_counts_after": {
@@ -98,6 +100,24 @@
     "removed_value": 7943,
     "size": 12665
   },
+  "apply_protection": {
+    "historical_apply_paths": 12665,
+    "apply_date": "2026-12-02",
+    "pre_write_snapshot": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T201018721773-domains-follow-the-physics-s3/domain-rerun-before.json",
+    "snapshot_captured_at": "2026-12-02T14:25:44.013392+00:00",
+    "snapshot_sha256": "b1d659b2ea874415cb274d1c06ccbd272704c895a738d57d05ff29a12d545ca8",
+    "pre_write_export": {
+      "date": "2026-12-02",
+      "lead_accepted": true,
+      "provenance": "Coordinator confirmation supplied on 2026-12-05."
+    },
+    "verification_restore_point": {
+      "archive": "/home/ITER/mcintos/.local/share/iter-codex/exports/iter-codex-graph-dev-265e2f3-20261205T195422Z.tar.gz",
+      "created_at": "2026-12-05T19:54:22Z",
+      "postdates_apply": true,
+      "purpose": "Restore point for this verification only; not protection for the December 2 apply."
+    }
+  },
   "ruled_vocabulary": [
     "auxiliary_heating",
     "current_drive",
@@ -130,6 +150,217 @@
     "turbulence",
     "waves"
   ],
+  "coordinator_hand_reading": {
+    "reader": "coordinator",
+    "read_on": "2026-12-05",
+    "provenance": "Coordinator hand reading supplied in the resumed worker instruction; this records the coordinator verdict.",
+    "sample_seed": 20261202,
+    "snapshot_sha256": "b1d659b2ea874415cb274d1c06ccbd272704c895a738d57d05ff29a12d545ca8",
+    "sample_size": 24,
+    "rows_read": 24,
+    "domain_moved": 12,
+    "domain_unchanged": 12,
+    "acceptable_moves": 12,
+    "arguable_but_acceptable_moves": 1,
+    "wrong_moves": 0,
+    "unchanged_verdict": "Every unchanged row keeps a domain that fits its IDS and quantity.",
+    "overall_verdict": "All 12 domain moves are defensible under the ruled vocabulary. No move is wrong.",
+    "count_basis": "Moved and unchanged compare domain values; a recorded mechanism can change while its domain stays unchanged.",
+    "paths": [
+      {
+        "id": "disruption/profiles_1d/grid/rho_pol_norm_error_index",
+        "before": "magnetohydrodynamics",
+        "after": "magnetohydrodynamics",
+        "domain_changed": false,
+        "verdict": "accepted",
+        "rationale": "The unchanged domain fits the IDS and quantity."
+      },
+      {
+        "id": "summary/global_quantities/beta_tor_mhd/source",
+        "before": "general",
+        "after": "general",
+        "domain_changed": false,
+        "verdict": "accepted",
+        "rationale": "The unchanged domain fits the IDS and quantity."
+      },
+      {
+        "id": "pf_active/coil/element/geometry/outline/r_error_lower",
+        "before": "magnetic_field_systems",
+        "after": "magnetic_field_systems",
+        "domain_changed": false,
+        "verdict": "accepted",
+        "rationale": "The unchanged domain fits the IDS and quantity."
+      },
+      {
+        "id": "balance_of_plant/power_electric_plant_operation/system/subsystem/description",
+        "before": "plant_systems",
+        "after": "plant_systems",
+        "domain_changed": false,
+        "verdict": "accepted",
+        "rationale": "The unchanged domain fits the IDS and quantity."
+      },
+      {
+        "id": "transport_solver_numerics/derivatives_1d/electrons/d_drho_tor_norm/density_error_index",
+        "before": "core_plasma_physics",
+        "after": "plasma_state",
+        "domain_changed": true,
+        "verdict": "acceptable_with_caveat",
+        "rationale": "plasma_state is arguable but acceptable; data_management would also be defensible for a solver numerics derivative. This move is not wrong."
+      },
+      {
+        "id": "core_profiles/profiles_1d/t_i_average_fit/weight_error_upper",
+        "before": "computational_workflow",
+        "after": "data_management",
+        "domain_changed": true,
+        "verdict": "accepted",
+        "rationale": "Fit weights, table dimensions and grid identifiers belong in data_management under the ruled vocabulary."
+      },
+      {
+        "id": "plasma_sources/source/profiles_1d/ion/state/neutral_type/description",
+        "before": "transport",
+        "after": "transport",
+        "domain_changed": false,
+        "verdict": "accepted",
+        "rationale": "The unchanged domain fits the IDS and quantity."
+      },
+      {
+        "id": "equilibrium/time_slice/constraints/strike_point",
+        "before": "equilibrium",
+        "after": "equilibrium",
+        "domain_changed": false,
+        "verdict": "accepted",
+        "rationale": "The unchanged domain fits the IDS and quantity."
+      },
+      {
+        "id": "reflectometer_fluctuation/channel",
+        "before": "electromagnetic_wave_diagnostics",
+        "after": "electromagnetic_wave_diagnostics",
+        "domain_changed": false,
+        "verdict": "accepted",
+        "rationale": "The unchanged domain fits the IDS and quantity."
+      },
+      {
+        "id": "equilibrium/time_slice/constraints/q/exact",
+        "before": "equilibrium",
+        "after": "equilibrium",
+        "domain_changed": false,
+        "verdict": "accepted",
+        "rationale": "The unchanged domain fits the IDS and quantity."
+      },
+      {
+        "id": "amns_data/process/table_dimension",
+        "before": "computational_workflow",
+        "after": "data_management",
+        "domain_changed": true,
+        "verdict": "accepted",
+        "rationale": "Fit weights, table dimensions and grid identifiers belong in data_management under the ruled vocabulary."
+      },
+      {
+        "id": "neutron_diagnostic/detectors/temperature_sensor/shape",
+        "before": "neutronics",
+        "after": "neutronics",
+        "domain_changed": false,
+        "verdict": "accepted",
+        "rationale": "The unchanged domain fits the IDS and quantity."
+      },
+      {
+        "id": "plasma_profiles/profiles_1d/neutral/state/pressure_error_upper",
+        "before": "core_plasma_physics",
+        "after": "plasma_state",
+        "domain_changed": true,
+        "verdict": "accepted",
+        "rationale": "The profile, velocity, current or pressure quantity belongs in plasma_state under the ruled vocabulary."
+      },
+      {
+        "id": "runaway_electrons/grid_ggd/identifier/description",
+        "before": "computational_workflow",
+        "after": "data_management",
+        "domain_changed": true,
+        "verdict": "accepted",
+        "rationale": "Fit weights, table dimensions and grid identifiers belong in data_management under the ruled vocabulary."
+      },
+      {
+        "id": "charge_exchange/channel/aperture/x3_unit_vector",
+        "before": "spectroscopy",
+        "after": "spectroscopy",
+        "domain_changed": false,
+        "verdict": "accepted",
+        "rationale": "The unchanged domain fits the IDS and quantity."
+      },
+      {
+        "id": "plasma_profiles/ggd/electrons/velocity/poloidal_error_index",
+        "before": "core_plasma_physics",
+        "after": "plasma_state",
+        "domain_changed": true,
+        "verdict": "accepted",
+        "rationale": "The profile, velocity, current or pressure quantity belongs in plasma_state under the ruled vocabulary."
+      },
+      {
+        "id": "summary/local/itb/velocity_tor/krypton/value_error_upper",
+        "before": "core_plasma_physics",
+        "after": "plasma_state",
+        "domain_changed": true,
+        "verdict": "accepted",
+        "rationale": "The profile, velocity, current or pressure quantity belongs in plasma_state under the ruled vocabulary."
+      },
+      {
+        "id": "core_sources/source/species/ion/state/electron_configuration",
+        "before": "transport",
+        "after": "transport",
+        "domain_changed": false,
+        "verdict": "accepted",
+        "rationale": "The unchanged domain fits the IDS and quantity."
+      },
+      {
+        "id": "core_transport/model/profiles_1d/ion/element/z_n_error_index",
+        "before": "core_plasma_physics",
+        "after": "plasma_state",
+        "domain_changed": true,
+        "verdict": "accepted",
+        "rationale": "The profile, velocity, current or pressure quantity belongs in plasma_state under the ruled vocabulary."
+      },
+      {
+        "id": "core_instant_changes/change/profiles_1d/j_ohmic_error_lower",
+        "before": "core_plasma_physics",
+        "after": "plasma_state",
+        "domain_changed": true,
+        "verdict": "accepted",
+        "rationale": "The profile, velocity, current or pressure quantity belongs in plasma_state under the ruled vocabulary."
+      },
+      {
+        "id": "sawteeth/profiles_1d/j_non_inductive_error_lower",
+        "before": "core_plasma_physics",
+        "after": "magnetohydrodynamics",
+        "domain_changed": true,
+        "verdict": "accepted",
+        "rationale": "magnetohydrodynamics is better than plasma_state for the sawteeth IDS."
+      },
+      {
+        "id": "core_instant_changes/change/profiles_1d/ion/state/velocity/parallel_error_upper",
+        "before": "core_plasma_physics",
+        "after": "plasma_state",
+        "domain_changed": true,
+        "verdict": "accepted",
+        "rationale": "The profile, velocity, current or pressure quantity belongs in plasma_state under the ruled vocabulary."
+      },
+      {
+        "id": "summary/local/separatrix_average/position",
+        "before": "general",
+        "after": "general",
+        "domain_changed": false,
+        "verdict": "accepted",
+        "rationale": "The unchanged domain fits the IDS and quantity."
+      },
+      {
+        "id": "plasma_profiles/ggd/electrons/velocity/r_error_index",
+        "before": "core_plasma_physics",
+        "after": "plasma_state",
+        "domain_changed": true,
+        "verdict": "accepted",
+        "rationale": "The profile, velocity, current or pressure quantity belongs in plasma_state under the ruled vocabulary."
+      }
+    ]
+  },
   "sample": [
     {
       "after": "magnetohydrodynamics",
@@ -329,6 +560,231 @@
   "snapshot": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T201018721773-domains-follow-the-physics-s3/domain-rerun-before.json",
   "snapshot_captured_at": "2026-12-02T14:25:44.013392+00:00",
   "snapshot_sha256": "b1d659b2ea874415cb274d1c06ccbd272704c895a738d57d05ff29a12d545ca8",
+  "known_domainless_outcomes": {
+    "count": 5,
+    "domain_count_before": 53705,
+    "domain_count_after": 53700,
+    "source": "Retained pre-rerun snapshot and December 5 verification read-back; no live graph access.",
+    "before_snapshot": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T201018721773-domains-follow-the-physics-s3/domain-rerun-before.json",
+    "before_sha256": "b1d659b2ea874415cb274d1c06ccbd272704c895a738d57d05ff29a12d545ca8",
+    "after_snapshot": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/live-after.json",
+    "after_sha256": "d8be6b8a18b98659b3804809469d5752587a1a6ebac1e0795b4cabae81d34f76",
+    "clause_caveat": "The zero-removed and zero-without-mechanism clauses over paths carrying a domain exclude these five domainless outcomes, so both clauses pass vacuously for them. Each path still records none_metadata. This records a known domainless outcome, not assignment of a ruled domain to every rerun path.",
+    "paths": [
+      {
+        "id": "numerics/ids_properties",
+        "before": "computational_workflow",
+        "before_mechanism": "none_metadata",
+        "after": null,
+        "after_mechanism": "none_metadata",
+        "rerun_at": "2026-12-02T23:25:48.125Z"
+      },
+      {
+        "id": "transport_solver_numerics/code",
+        "before": "computational_workflow",
+        "before_mechanism": "none_metadata",
+        "after": null,
+        "after_mechanism": "none_metadata",
+        "rerun_at": "2026-12-02T23:25:48.125Z"
+      },
+      {
+        "id": "transport_solver_numerics/ids_properties",
+        "before": "computational_workflow",
+        "before_mechanism": "none_metadata",
+        "after": null,
+        "after_mechanism": "none_metadata",
+        "rerun_at": "2026-12-02T23:25:48.125Z"
+      },
+      {
+        "id": "workflow/code",
+        "before": "computational_workflow",
+        "before_mechanism": "none_metadata",
+        "after": null,
+        "after_mechanism": "none_metadata",
+        "rerun_at": "2026-12-02T23:25:48.125Z"
+      },
+      {
+        "id": "workflow/ids_properties",
+        "before": "computational_workflow",
+        "before_mechanism": "none_metadata",
+        "after": null,
+        "after_mechanism": "none_metadata",
+        "rerun_at": "2026-12-02T23:25:48.125Z"
+      }
+    ]
+  },
   "still_removed_value": [],
-  "still_without_mechanism": []
+  "still_without_mechanism": [],
+  "verification_20261205": {
+    "observed_at": "2026-12-05T20:08:34.802779+00:00",
+    "revision": "f902c25b9f30e949d9685042f5f7bc4d46914f12",
+    "worktree": "/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/domain-rerun-apply-unfenced",
+    "partition": "all_debug",
+    "jobs": [
+      1363717,
+      1363730
+    ],
+    "endpoint": "bolt://98dci4-gpu-0002:7687",
+    "result": "already applied; CLI dry run and apply both selected zero paths",
+    "dry_run_command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/domain-rerun-apply-unfenced uv run --no-sync iter-codex imas dd refresh-domains --rerun-path-domains --dry-run",
+    "apply_command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/domain-rerun-apply-unfenced uv run --no-sync iter-codex imas dd refresh-domains --rerun-path-domains",
+    "checkpoint_archive": "/home/ITER/mcintos/.local/share/iter-codex/exports/iter-codex-graph-dev-265e2f3-20261205T195422Z.tar.gz",
+    "checkpoint_provenance": "The 2026-12-05 19:54Z checkpoint postdates the December 2 apply and is only this verification restore point. The apply used the December 2 pre-write snapshot and the December 2 export accepted by the lead. Coordinator supplied the archive verification and matching 1978406-node before/after count; this worker did not independently verify archive contents.",
+    "historical_apply_log_available": false,
+    "historical_snapshot": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261129T201018721773-domains-follow-the-physics-s3/domain-rerun-before.json",
+    "historical_snapshot_file_sha256": "b1d659b2ea874415cb274d1c06ccbd272704c895a738d57d05ff29a12d545ca8",
+    "historical_sets": {
+      "both": 455,
+      "no_mechanism": 5177,
+      "removed_value": 7943,
+      "size": 12665
+    },
+    "current_sets": {
+      "removed_value": 0,
+      "no_mechanism": 0,
+      "size_dry_run": 0,
+      "size_apply": 0
+    },
+    "instrument": {
+      "candidates": 61366,
+      "ids": 61366,
+      "domains": 53700,
+      "mechanisms": 61366,
+      "markers": 12665
+    },
+    "positive_control_plasma_state": 5308,
+    "independent_set_count": 0,
+    "independent_removed_count": 0,
+    "historical_moved": 12665,
+    "historical_marked": 12665,
+    "historical_outside_set": 48701,
+    "historical_outside_changes": 0,
+    "current_apply_changes": 0,
+    "removed_after": 0,
+    "missing_mechanisms_after": 0,
+    "domain_counts_before_and_after": {
+      "auxiliary_heating": 1804,
+      "current_drive": 153,
+      "data_management": 1936,
+      "divertor_physics": 520,
+      "edge_plasma_physics": 5828,
+      "electromagnetic_wave_diagnostics": 1039,
+      "equilibrium": 3903,
+      "fast_particles": 2844,
+      "fueling": 1170,
+      "general": 639,
+      "gyrokinetics": 2120,
+      "machine_operations": 28,
+      "magnetic_field_diagnostics": 545,
+      "magnetic_field_systems": 1860,
+      "magnetohydrodynamics": 1335,
+      "mechanical_measurement_diagnostics": 223,
+      "neutronics": 1159,
+      "particle_measurement_diagnostics": 645,
+      "plant_systems": 139,
+      "plasma_control": 1015,
+      "plasma_initiation": 184,
+      "plasma_state": 5308,
+      "plasma_wall_interactions": 1078,
+      "radiation_measurement_diagnostics": 3128,
+      "runaway_electrons": 416,
+      "spectroscopy": 3003,
+      "structural_components": 409,
+      "transport": 10114,
+      "turbulence": 100,
+      "waves": 1055
+    },
+    "mechanism_counts_before_and_after": {
+      "deterministic_override": 6,
+      "ids_default": 5253,
+      "inherited_from_parent": 36150,
+      "jev_tree": 4217,
+      "llm_classified": 7815,
+      "none_metadata": 259
+    },
+    "planted_control": {
+      "uri": "bolt://127.0.0.1:50727",
+      "before": [
+        {
+          "id": "core_profiles/planted_kept",
+          "domain": "transport",
+          "source": "llm_classified",
+          "rerun_at": null
+        },
+        {
+          "id": "core_profiles/planted_removed",
+          "domain": "core_plasma_physics",
+          "source": "llm_classified",
+          "rerun_at": null
+        }
+      ],
+      "after": [
+        {
+          "id": "core_profiles/planted_kept",
+          "domain": "transport",
+          "source": "llm_classified",
+          "rerun_at": null
+        },
+        {
+          "id": "core_profiles/planted_removed",
+          "domain": "plasma_state",
+          "source": "ids_default",
+          "rerun_at": "2026-12-05T20:09:02.087Z"
+        }
+      ],
+      "set_size": 1,
+      "removed_count": 1,
+      "unrecorded_count": 0,
+      "moved": [
+        {
+          "id": "core_profiles/planted_removed",
+          "before": "core_plasma_physics",
+          "before_source": "llm_classified",
+          "after": "plasma_state",
+          "mechanism": "ids_default",
+          "rerun_at": "2026-12-05T20:09:02.087000000+00:00"
+        }
+      ],
+      "cost": 0.0
+    },
+    "control_log_excerpt": "PLANTED CONTROL: {\"uri\": \"bolt://127.0.0.1:50727\", \"before\": [{\"id\": \"core_profiles/planted_kept\", \"domain\": \"transport\", \"source\": \"llm_classified\", \"rerun_at\": null}, {\"id\": \"core_profiles/planted_removed\", \"domain\": \"core_plasma_physics\", \"source\": \"llm_classified\", \"rerun_at\": null}], \"after\": [{\"id\": \"core_profiles/planted_kept\", \"domain\": \"transport\", \"source\": \"llm_classified\", \"rerun_at\": null}, {\"id\": \"core_profiles/planted_removed\", \"domain\": \"plasma_state\", \"source\": \"ids_default\", \"rerun_at\": \"2026-12-05T20:09:02.087Z\"}], \"set_size\": 1, \"removed_count\": 1, \"unrecorded_count\": 0, \"moved\": [{\"id\": \"core_profiles/planted_removed\", \"before\": \"core_plasma_physics\", \"before_source\": \"llm_classified\", \"after\": \"plasma_state\", \"mechanism\": \"ids_default\", \"rerun_at\": \"2026-12-05T20:09:02.087000000+00:00\"}], \"cost\": 0.0}",
+    "test_command": "uv run --no-sync pytest -p no:cacheprovider -p domain_control_receipt -m graph -s tests/graph/test_dd_path_domain_rerun.py tests/graph/test_refresh_physics_domains.py",
+    "test_summary": "2 passed, 6 deselected, 1 warning in 26.83s",
+    "exit_status": 0,
+    "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/verify.log",
+    "log_sha256": "04a476109d49a3cc270da59873a7aa6c9edc54a4d58d978c89557fa389189684",
+    "probe_log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/probe.log",
+    "readback_artifact": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/readback.json",
+    "full_before": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/live-before.json",
+    "full_after": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261205T200253242588-domain-rerun-apply-unfenced/live-after.json",
+    "sample_seed": 20261205,
+    "sample_size": 24,
+    "sample_review": "Supplemental verification sample only. The completed coordinator hand reading is recorded in coordinator_hand_reading and covers the primary sample at seed 20261202.",
+    "sample": [
+      {"id": "bolometer/camera/channel/line_of_sight", "before": "radiation_measurement_diagnostics", "before_mechanism": null, "after": "radiation_measurement_diagnostics", "after_mechanism": "ids_default", "rerun_at": "2026-12-02T23:35:49.61Z", "documentation": "Description of the reference line of sight of the channel, defined by two points when the beam is not reflected, a third point is added to define the reflected beam path"},
+      {"id": "transport_solver_numerics/convergence/equations/ion/state/z_min_error_upper", "before": "computational_workflow", "before_mechanism": "inherited_from_parent", "after": "plasma_state", "after_mechanism": "inherited_from_parent", "rerun_at": "2026-12-02T23:35:46.542Z", "documentation": "Upper error for \"z_min\""},
+      {"id": "plasma_profiles/ggd/neutral/state/velocity_exb/parallel", "before": "core_plasma_physics", "before_mechanism": "llm_classified", "after": "plasma_state", "after_mechanism": "llm_classified", "rerun_at": "2026-12-02T23:35:45.648Z", "documentation": "Parallel component, one scalar value is provided per element in the grid subset."},
+      {"id": "summary/limiter/material/index", "before": "general", "before_mechanism": null, "after": "general", "after_mechanism": "ids_default", "rerun_at": "2026-12-02T23:35:49.61Z", "documentation": "Integer identifier (enumeration index within a list). Private identifier values must be indicated by a negative index."},
+      {"id": "camera_ir/fibre_bundle/fibre_positions", "before": "radiation_measurement_diagnostics", "before_mechanism": null, "after": "radiation_measurement_diagnostics", "after_mechanism": "ids_default", "rerun_at": "2026-12-02T23:35:49.61Z", "documentation": "Individual fibres centres positions in the (X1, X2) coordinate system"},
+      {"id": "breeding_blanket/module/layer/name", "before": "structural_components", "before_mechanism": null, "after": "structural_components", "after_mechanism": "ids_default", "rerun_at": "2026-12-02T23:35:49.61Z", "documentation": "Short string identifier (unique for a given device)"},
+      {"id": "summary/local/itb/n_i/carbon/value", "before": "core_plasma_physics", "before_mechanism": "jev_tree", "after": "plasma_state", "after_mechanism": "llm_classified", "rerun_at": "2026-12-02T23:35:46.463Z", "documentation": "Value"},
+      {"id": "plasma_profiles/ggd/neutral/element/atoms_n", "before": "core_plasma_physics", "before_mechanism": "llm_classified", "after": "plasma_state", "after_mechanism": "llm_classified", "rerun_at": "2026-12-02T23:35:45.648Z", "documentation": "Number of atoms of this element in the molecule"},
+      {"id": "plasma_profiles/grid_ggd/space/identifier", "before": "computational_workflow", "before_mechanism": "inherited_from_parent", "after": "data_management", "after_mechanism": "inherited_from_parent", "rerun_at": "2026-12-02T23:35:48.078Z", "documentation": "Space identifier"},
+      {"id": "soft_x_rays/channel/aperture/outline", "before": "radiation_measurement_diagnostics", "before_mechanism": null, "after": "radiation_measurement_diagnostics", "after_mechanism": "ids_default", "rerun_at": "2026-12-02T23:35:49.61Z", "documentation": "Irregular outline of the detector/aperture in the (X1, X2) coordinate system"},
+      {"id": "distributions/distribution/profiles_1d/collisions/ion/state/label", "before": "fast_particles", "before_mechanism": null, "after": "fast_particles", "after_mechanism": "ids_default", "rerun_at": "2026-12-02T23:35:49.61Z", "documentation": "String identifying charge state (e.g. C+, C+2 , C+3, C+4, C+5, C+6, ...)"},
+      {"id": "core_profiles/profiles_1d/ion/element/a", "before": "core_plasma_physics", "before_mechanism": "llm_classified", "after": "plasma_state", "after_mechanism": "jev_tree", "rerun_at": "2026-12-02T23:35:45.1Z", "documentation": "Mass of atom"},
+      {"id": "pulse_schedule/flux_control/beta_normal", "before": "plasma_control", "before_mechanism": null, "after": "plasma_control", "after_mechanism": "ids_default", "rerun_at": "2026-12-02T23:35:49.61Z", "documentation": "Normalised toroidal beta, defined as 100 * beta_tor * a[m] * B0 [T] / ip [MA]"},
+      {"id": "runaway_electrons/grid_ggd/grid_subset/base/tensor_contravariant_error_upper", "before": "computational_workflow", "before_mechanism": "inherited_from_parent", "after": "data_management", "after_mechanism": "inherited_from_parent", "rerun_at": "2026-12-02T23:35:46.542Z", "documentation": "Upper error for \"tensor_contravariant\""},
+      {"id": "summary/local/limiter/name", "before": "general", "before_mechanism": null, "after": "general", "after_mechanism": "ids_default", "rerun_at": "2026-12-02T23:35:49.61Z", "documentation": "Name of the limiter or divertor plate"},
+      {"id": "summary/local/pedestal/velocity_tor/lithium/source", "before": "core_plasma_physics", "before_mechanism": "inherited_from_parent", "after": "edge_plasma_physics", "after_mechanism": "inherited_from_parent", "rerun_at": "2026-12-02T23:35:48.229Z", "documentation": "Source of the data (any comment describing the origin of the data : code, path to diagnostic signals, processing method, ...)"},
+      {"id": "core_instant_changes/change/profiles_1d/momentum_phi_error_index", "before": "core_plasma_physics", "before_mechanism": "inherited_from_parent", "after": "plasma_state", "after_mechanism": "inherited_from_parent", "rerun_at": "2026-12-02T23:35:46.542Z", "documentation": "Index in the error_description list for \"momentum_phi\""},
+      {"id": "summary/line_average/n_i/boron/source", "before": "core_plasma_physics", "before_mechanism": "inherited_from_parent", "after": "plasma_state", "after_mechanism": "inherited_from_parent", "rerun_at": "2026-12-02T23:35:48.229Z", "documentation": "Source of the data (any comment describing the origin of the data : code, path to diagnostic signals, processing method, ...)"},
+      {"id": "summary/pedestal_fits/linear/beta_pol_pedestal_top_electron_lfs", "before": "general", "before_mechanism": null, "after": "general", "after_mechanism": "ids_default", "rerun_at": "2026-12-02T23:35:49.61Z", "documentation": "Poloidal beta at pressure pedestal top for electrons using the low field side magnetic poloidal field"},
+      {"id": "ic_antennas/antenna/module", "before": "auxiliary_heating", "before_mechanism": null, "after": "auxiliary_heating", "after_mechanism": "ids_default", "rerun_at": "2026-12-02T23:35:49.61Z", "documentation": "Set of antenna modules (each module is fed by a single transmission line)"},
+      {"id": "core_profiles/profiles_2d/ion/state/z_min_error_lower", "before": "core_plasma_physics", "before_mechanism": "inherited_from_parent", "after": "plasma_state", "after_mechanism": "inherited_from_parent", "rerun_at": "2026-12-02T23:35:46.542Z", "documentation": "Lower error for \"z_min\""},
+      {"id": "reflectometer_profile/position/rho_tor_norm_error_index", "before": "electromagnetic_wave_diagnostics", "before_mechanism": null, "after": "electromagnetic_wave_diagnostics", "after_mechanism": "ids_default", "rerun_at": "2026-12-02T23:35:49.61Z", "documentation": "Index in the error_description list for \"rho_tor_norm\""},
+      {"id": "camera_visible/channel/detector/columns_n", "before": "radiation_measurement_diagnostics", "before_mechanism": null, "after": "radiation_measurement_diagnostics", "after_mechanism": "ids_default", "rerun_at": "2026-12-02T23:35:49.61Z", "documentation": "Number of pixel columns in the horizontal direction"},
+      {"id": "plasma_profiles/ggd/neutral/state/velocity/radial_coefficients_error_index", "before": "core_plasma_physics", "before_mechanism": "inherited_from_parent", "after": "plasma_state", "after_mechanism": "inherited_from_parent", "rerun_at": "2026-12-02T23:35:46.542Z", "documentation": "Index in the error_description list for \"radial_coefficients\""}
+    ]
+  }
 }
