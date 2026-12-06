@@ -1195,10 +1195,7 @@ def description_with_population(name: str, description: str) -> str:
         return description
     if "charge state" in lowered:
         return f"{text}, with neutral atoms excluded."
-    return (
-        f"{text}. The ions of the species are counted over all charge states, "
-        "with neutral atoms excluded."
-    )
+    return f"{text}. {SPECIES_POPULATION_SENTENCE}"
 
 
 def open_without_fragment(documentation: str) -> str:
