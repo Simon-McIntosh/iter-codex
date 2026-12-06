@@ -715,6 +715,18 @@ def stage_measure() -> None:
             ),
             None,
         )
+    pellet_graph = WORK / "pellet-graph.json"
+    pellet_live = read_json(pellet_graph) if pellet_graph.is_file() else None
+    pellet_required = None
+    if pellet:
+        pellet_required = next(
+            (
+                source.get("required_spelling")
+                for source in pellet["sources"]
+                if source.get("name") == "minor_angle_of_pellet_injector"
+            ),
+            None,
+        )
 
     record = {
         "node": NODE,
@@ -758,9 +770,11 @@ def stage_measure() -> None:
         "pellet_injector": {
             "outcome": pellet["outcome"] if pellet else None,
             "name": pellet_name,
+            "required_spelling": pellet_required,
             "cited_row": pellet,
             "applied": False,
             "reason": "the upstream decision record marks the concept needs a grammar slot",
+            "graph_state": pellet_live,
         },
         "reading": {
             "seat": name_reading.ADOPTED_SEAT,
