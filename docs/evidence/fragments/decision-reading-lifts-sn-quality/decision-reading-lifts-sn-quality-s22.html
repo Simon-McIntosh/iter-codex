@@ -18,12 +18,15 @@ composed to more than one spelling, 73 of the 95 earlier batches carried a
 single path, and the composition prompt never rendered the 24 settled
 successor rulings that every reader already adjudicates against. The default
 pipeline now renders the rulings and groups a physics domain's quantities of
-one unit into one batch. On the fresh draw that pipeline keeps each quantity
-to one spelling within each population and lowers the break rate from 46.9%
-to 34.6%, but it does not reach the 20% the node asked for, its two readers
-disagree on a third of the names so the readings do not count as two
-independent ones, and the adoption step that buys the spelling agreement
-also merges unequal quantities, which is where most of its own breaks fall.</p>
+one unit into one batch. On the fresh draw that pipeline breaks 35.0% of the
+names it composes, 11.9 points below the earlier draw's 46.9% and 6.7 points
+above the same reader's rate on the accepted catalog, but well outside the
+20% the node asked for. Its two readers disagree on 36.0% of the names, so the
+readings do not count as two independent ones; the disagreements are one
+uncalibrated reader and one rule whose boundary is not written down. The
+adoption step that would meet the one-quantity-one-name gate is narrowed so
+it no longer merges unequal quantities, but it still turns passing names into
+failing ones, so it ships off and that gate fails.</p>
 
 <figure>
 <img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22/compose-inputs.svg" alt="Left: the share of quantities on more than one path that were composed to more than one spelling and the share of paths whose quantity was composed on its own, each with a 95% Wilson interval against the 5% bound. Right: the paths the per-rule reader faults for rule NR-5 and rule NR-1, for the old candidate-selection form and the default form.">
@@ -122,30 +125,40 @@ draw the change moves the singleton share from 77% of batches to 39% (46 of
 117), and raises the mean batch to 3.4 paths.</p>
 
 <p>Composition still runs a batch at a time, so a quantity whose paths fall in
-more than one batch is named more than once. Composition output now passes
+more than one batch is named more than once. Composition output can pass
 through one adoption step, one pass per run over every name the run composed.
-It groups the composed names by the quantity each path carries — the data
-dictionary's leaf, keeping the owner for a leaf that names a coordinate, a grid
-axis or a placeholder, because the rules require such a name to state its
-owner, and keeping the population for a leaf the dictionary carries under a
-<code>state</code> container, because an ion's quantity is not a neutral's. For
-each group it adopts the shortest spelling that states the group's population,
-then the shortest: adopting the shortest outright would give the ion and the
-neutral the same words, one name carrying two quantities, while a spelling's
-other qualifiers — zone, IDS, structural level — belong to the definition. On
-the earlier draw this rewrites 32 of the 147 names, leaves the vibrational
-level at one spelling within each population (<code>ion_vibrational_level</code>
-and <code>neutral_vibrational_level</code> rather than five and three), and
-leaves every other quantity at one.</p>
+It is behind a setting that defaults off, because the step was measured to
+raise the break rate even after its key was narrowed, and a merge of two
+quantities cannot be repaired by a later review of one name.</p>
 
-<h2>Measurement: the default pipeline breaks 34.6% of the names it composes.</h2>
+<p>The key says which paths carry one quantity. A leaf that names a coordinate,
+a grid axis or a placeholder keeps the path around it except the leading IDS,
+because the rules require such a name to state its owner. A leaf that names a
+property of whatever carries it — a latency, a duration, a Stokes parameter, a
+tensor form — keeps the full path that carries it, because the same word under
+different carriers is a different quantity. The same holds for a part of a
+decomposition. A leaf that names a quantity in its own right is identified with
+its unit, with the species it is carried for, and with a path segment that
+states a moment or order index; which IDS carries the quantity is not part of
+the identity. Two paths share a group only when the whole key is equal, which
+is the demand that the composed names agree on everything except spelling.</p>
+
+<p>Within a group the step adopts the shortest spelling that states the group's
+species, then the shortest. That preference is what keeps an ion's and a
+neutral's quantity from adopting the same words. The tests that pin the key
+cover the cases the earlier draw showed merging: the four subsystems' latency,
+the final and initial Stokes parameters, Bessel moments 0 and 1, the vacuum and
+plasma metric tensors, an authoritative leaf versus a placeholder, and an ion's
+explicit energy term against an electron's.</p>
+
+<h2>Measurement: the default pipeline breaks 35.0% of the names it composes.</h2>
 
 <p>The draw's 396 composed paths are composed twice. The default arm is the
 pipeline as it now stands — the settled rulings rendered, the domain grouping,
-the adoption pass. The control arm withholds the naming rules from the prompt and
-keeps everything else, which is the draw's negative control. A batch whose answer
-carried no name contributes nothing to either arm, so the default arm yields 214
-readable paths and the control arm 103.</p>
+the adoption step off. The control arm withholds the naming rules from the prompt
+and keeps everything else, which is the draw's negative control. A batch whose
+answer carried no name contributes nothing to either arm, so the default arm
+yields 214 readable paths and the control arm 103.</p>
 
 <p>Both arms are read blind. Every name is stripped of its arm, shuffled under
 seed 20261222 and presented as <code>iNNNN</code>, so neither reader can tell
@@ -153,10 +166,16 @@ which pipeline produced it. Each name is read by a chat model asked openly
 whether the name conforms to rules 3.7, and by the decisions reader, which
 answers against the adopted threshold of 0.172. A per-rule reader then attributes
 each break to the rule it violates, and every name the two readers disagree on is
-adjudicated per rule. The adjudicated reading is the one reported.</p>
+adjudicated per rule.</p>
+
+<p>Only the decisions reader is calibrated: the catalog base rate and the
+adopted threshold were both measured on it. The chat model has no calibration in
+this repository, so its agreement is reported and its breaks are not gated on.
+The record carries the calibrated reader's rate as the gate's rate and the
+adjudicated rate beside it as the conservative reading.</p>
 
 <figure>
-<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22/break-rate.svg" alt="Left: the share of adjudicated names that break a rule on each arm, with a 95% Wilson interval, beside the 20% bound, the 46.9% of the earlier draw and the 28.3% the same reader flags on the accepted catalog. Right: the paired difference between the arms over the 92 paths both composed, with its 95% interval crossing zero.">
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22/break-rate.svg" alt="Left: the share of names the calibrated reader breaks on each arm, with a 95% Wilson interval, beside the 20% bound, the 46.9% of the earlier draw and the 28.3% the same reader flags on the accepted catalog. Right: the paired difference between the arms over the 92 paths both composed, with its 95% interval crossing zero.">
 <figcaption>Left, the share of read names that break a rule, by arm, against the
 20% bound the node set, the 46.9% of the earlier draw and the 28.3% the same
 reader flags on names the catalog already accepted. Right, the paired difference
@@ -164,80 +183,126 @@ over the paths both arms composed: rules withheld minus default, with its 95%
 interval and the zero line.</figcaption>
 </figure>
 
-<p>The default pipeline breaks 74 of 214 names, 34.6% (Wilson 28.5 to 41.2%);
-the control breaks 38 of 103, 36.9% (28.2 to 46.5%). That is 12.3 points below
-the earlier draw's 46.9%, but the gate asks for a Wilson upper bound of 0.20 and
-the default arm's upper bound is 0.41, so <strong>the break-rate gate does not
-pass</strong>.</p>
+<p>The default pipeline breaks 75 of 214 names, 35.0% (Wilson 29.0 to 41.7%);
+the control breaks 44 of 103, 42.7% (33.6 to 52.4%). The adjudicated rates are
+30.4% (65 of 214) and 32.0% (33 of 103). That is 11.9 points below the earlier
+draw's 46.9%, but the gate asks for a Wilson upper bound of 0.20 and the default
+arm's upper bound is 0.42, so <strong>the break-rate gate does not pass</strong>.</p>
 
 <p>The bound also sits below the instrument's own base rate. The decisions
 reader, at the same threshold and the same rules, flags 893 of the 3,150 names
 the catalog has already accepted — 28.3%, Wilson 26.8 to 29.9% — and every one of
 those names passed review. So a 20% Wilson upper bound is not a threshold this
-reader can certify any population against; the default pipeline is 6.2 points
+reader can certify any population against; the default pipeline is 6.7 points
 above the reader's catalog rate, which is the honest size of the remaining gap.
 The figure draws both references.</p>
 
-<h2>The two readers disagree on a third of the names, so the readings are adjudicated.</h2>
+<h2>The readers disagree on 36% of the names; the fault is in one reader and in one rule.</h2>
 
 <p>Of the 317 names both arms read, the chat reader and the decisions reader
-disagree on 105, 33.1% against a 15% bound. The disagreement is substantive and
-not a scoring convention: among the 105, the median gap between the two readers'
-confidence is 0.49 and not one lies within 0.05 of a decision boundary. The chat
-reader is strongly bimodal — 112 names at or below 0.02 and 60 at or above 0.98 —
-while the decisions reader spreads across the middle with a median of 0.11.
-<strong>So the readings do not count as two independent readings</strong>, which
-is the gate's own condition, and each disagreement is adjudicated per rule as the
-plan's adjudication procedure requires. The adjudicated label, not either
-reader's, is what the 34.6% above reports.</p>
+disagree on 114, 36.0% against a 15% bound. Before the disagreement can be
+attributed the two readers are checked against their calibration: both were
+asked the same question under the same rules text at version 3.7, and both were
+thresholded at the adopted 0.17218027452442722 that the catalog reading fixed on
+the decisions model. So <strong>the disagreement is not a rules-version or
+threshold mismatch</strong>; it is a difference in the readings themselves.</p>
 
-<h2>One quantity, one name passes, and the populations stay apart.</h2>
+<p>Every disputed name was read again once per rule by a per-rule reader. That
+reader is the same model as the decisions reader, so it can say which rule a
+verdict rests on, but it is not independent evidence about the decisions reader;
+the record says so. It attributes 57 disputes to the chat reader breaking alone
+and 57 to the decisions reader breaking alone.</p>
 
-<p>On this draw 19 quantities occur on more than one path. None is composed to
-more than one spelling within a population: 0 of 19 against a 5% bound, so
-<strong>the spelling gate passes</strong>. The molecular vibrational level is
-composed to one spelling within each population and to different spellings across
-them: all five ion paths read <code>ion_state_vibrational_level</code> and every
-neutral path reads <code>neutral_state_vibrational_level</code>. The populations
-are separate quantities, so the two spellings are correct rather than a
-duplicate.</p>
+<p><strong>The chat reader's half is a reader fault.</strong> Of its 57 exclusive
+breaks, 46 are supported by no rule above the attribution threshold of 0.3, and
+no single rule accounts for more than 8 of them (NC-1 and NR-1 at 8 each, NC-17
+at 6). Its confidences are strongly bimodal — of the 114 disputed names, 60 sit
+at or below 0.22 and 54 at or above 0.72, with nothing in between — and the
+adopted threshold was never calibrated for it. A model with no calibration of its
+own, thresholded at a number measured on a different model, produces both halves
+of that distribution, so its exclusive breaks are not evidence about the names.</p>
 
-<h2>The adoption pass buys that agreement partly by merging unequal quantities.</h2>
+<p><strong>The decisions reader's half is one ambiguous rule.</strong> Of its 57
+exclusive breaks, 37 name NC-8 as the top rule and 24 pass the attribution
+threshold on it; no other rule passes on more than one name. The rule asks that a
+per-rule reader decide that a name is self-describing, and asking it of a bare
+name is the signature of a rule whose application needs a judgement the rules
+text does not fix. The remaining 32 exclusive breaks are supported by no rule
+above 0.3.</p>
 
-<p>The adoption pass is what removes the multi-spelling quantities, and its own
-breaks are the evidence of how it does it. On the default arm it rewrites 22 of
-214 names. The rewritten names break at 63.6% (14 of 22) while the names it left
-alone break at 31.2% (60 of 192); on the control arm the split is 72.7% (8 of 11)
-against 32.6% (30 of 92). A name that was not touched is half as likely to break
-a rule as one the pass rewrote.</p>
+<p>So the disagreement is not one thing. One reader is uncalibrated and answered
+without rule support; the other is calibrated but applies a self-description rule
+whose boundary is not written down. Neither is a version mismatch, and neither is
+repaired by re-reading the same names with the same prompts. The gate still
+fails, and the calibrated reader's rate is what the measurement above reports.</p>
 
-<p>The causes are merges of quantities that are not the same. Four different
-subsystems' latency — a pellet injector's, a shatter cone's, a valve's and a
-plant subsystem's — collapse to one name, <code>upper_bound_delay</code>; a
-temperature sensor's fall time becomes <code>calibration_pulse_fall_time</code>;
-the final Stokes parameter becomes the initial one; a Bessel 0 moment becomes a
-Bessel 1 moment; a vacuum metric tensor loses its vacuum locus. The rule groups
-by the dictionary's leaf and its unit, keeping the owner only for a leaf that
-names a coordinate, a grid axis or a placeholder and the population only under a
-<code>state</code> container. Two concepts that share a leaf and a unit are
-therefore one group, and the pass adopts one spelling for both. The rules require
-a name to state its locus, so a merge that drops it is a break the pass created:
-the spelling gate is met in part by giving unequal quantities the same words.</p>
+<h2>One quantity, one name fails without the adoption step.</h2>
 
-<p>The remedy this draw supports is to narrow the key rather than to widen the
-pass: keep the owner presence in the key for every leaf whose siblings differ in
-concept, so a merge can only join paths that describe one quantity, and judge the
-pass on the break rate of the names it rewrites. Until that is in place the
-adoption step should count as unproven rather than as a gain; the batch grouping
-alone already moves the singleton share from 77% to 39%.</p>
+<p>On this draw 10 quantities occur on more than one path. Three are composed to
+more than one spelling within their quantity — 30% against a 5% bound — so
+<strong>the spelling gate fails as the pipeline now stands</strong>. All three
+are the molecular vibrational level: the ion paths compose it three ways
+(<code>vibrational_level</code>, <code>ion_state_vibrational_level</code>,
+<code>ion_charge_state_vibrational_level</code>) and the neutral paths two
+(<code>vibrational_level</code>, <code>neutral_state_vibrational_level</code>).
+The populations are separate quantities and stay separate.</p>
+
+<p>The adoption step is what would remove them: with the step on, the same draw
+composes 0 of 10 to more than one spelling, the ion paths to
+<code>ion_state_vibrational_level</code> and the neutral paths to
+<code>neutral_state_vibrational_level</code>. So the spelling gate is met only by
+the step, and the step is measured below.</p>
+
+<h2>The narrowed key keeps unequal quantities apart; the step still raises the break rate.</h2>
+
+<p>The earlier pass merged quantities that are not the same — four subsystems'
+latency, a final Stokes parameter with an initial one, a Bessel 0 moment with a
+Bessel 1 moment, a vacuum metric tensor with a plasma one, an ion's explicit
+energy term with an electron's. The narrowed key separates all of them, and no
+rewritten name on this draw comes from any of those families. What remains is the
+vibrational level, and the step's own break rate is still the reason it is off by
+default.</p>
+
+<p>One merge remains that the key cannot see. Two paths under
+<code>plasma_transport</code> carry the leaf <code>diamagnetic</code> in one unit;
+their composed names differ by the token <code>momentum</code>, one being
+<code>momentum_velocity_due_to_diamagnetic_drift</code> and the other
+<code>velocity_due_to_diamagnetic_drift</code>. Whether those are one quantity is
+decided by the definitions, not by the path, and a key over paths cannot tell a
+content word from a spelling variant without a vocabulary of which words are
+content. So the key cannot promise that a group's names agree on everything
+except spelling, and the step ships off rather than rely on it.</p>
+
+<p>On the default arm the step rewrites 8 of 214 names. The calibrated reader
+breaks 2 of those 8 as composed and all 8 after adoption; on the control arm it
+breaks 0 of the 4 rewritten names as composed and all 4 after adoption. The
+adjudicated reading is milder — 1 of the 4 control rewrites and 3 of the 8
+default rewrites break against 62 of the 206 names left alone — but the
+calibrated reader is the instrument the gate uses, and it does not support a step
+that turns a passing name into a failing one.</p>
+
+<p>The mechanism is the ranking, not the key. Within the ion group the composed
+spellings are <code>vibrational_level</code> at reader probabilities of 0.12 to
+0.21 and two population-stating spellings at 0.13 and 0.14. The step prefers a
+spelling that states the species, so it adopts
+<code>ion_state_vibrational_level</code>; the calibrated reader then faults that
+name at 0.85 to 0.91, while the bare <code>vibrational_level</code> passed. The
+preference exists for a reason — with the shortest spelling alone the ion and the
+neutral would adopt the same words, one name carrying two quantities — so on the
+spellings this draw composed the step cannot meet the gate and the plan's
+separation rule at once. It therefore counts as unproven rather than as a gain,
+and composition keeps the spellings its batches produced: the batch grouping
+already moves the singleton share from 77% to 39%, and reconciliation belongs to
+the composer rather than to a pass over its output.</p>
 
 <h2>The negative control does not hold.</h2>
 
 <p>The draw's control withholds the naming rules from the prompt and is expected
 to break more often than the default pipeline, with a paired interval excluding
-zero. Over the 92 paths both arms composed, the control breaks at 31.5% and the
-default at 37.0%; the paired difference of control minus default is −5.4 points,
-95% interval −14.1 to +3.3. The interval does not exclude zero, and the sign is
+zero. The paired comparison runs over the paths both arms composed and uses the
+adjudicated label; over 92 paths the control breaks at 26.1% and the default at
+29.3%; the paired difference of control minus default is −3.3 points,
+95% interval −10.9 to +4.3. The interval does not exclude zero, and the sign is
 opposite the expected one. <strong>The negative control does not hold</strong>, so
 this draw gives no evidence that the rules text is what drives the default arm's
 rate — with the readings this instrument produces, the rule text's effect is not
@@ -245,9 +310,10 @@ separable from the draw's noise.</p>
 
 <h2>Spend and coverage.</h2>
 
-<p>The measurement spent $0.826 of the $25 the node allows: 317 names read by
-each of two readers, the disagreements adjudicated, and the composition and
-refill calls for both arms. Coverage is the limit on what the rates mean: 214 of
+<p>The measurement spent $1.092 of the $25 the node allows: 317 names read by
+each of two readers, the disagreements adjudicated, the disputed names attributed
+per rule at a further $0.030, and the composition and refill calls for both
+arms. Coverage is the limit on what the rates mean: 214 of
 the 396 composed paths on the default arm and 103 on the control produced a name
 at all, and a batch whose answer carried no name was not refilled without bound.
 A rate over names that were composed is not a rate over paths that needed a name.</p>
@@ -262,8 +328,10 @@ warnings in 1464.25s (0:24:24)</code>, <code>9348 passed, 14 skipped, 601
 deselected, 44 warnings in 1535.84s (0:25:35)</code>, <code>9352 passed, 11
 skipped, 601 deselected, 44 warnings in 1397.43s (0:23:17)</code> and
 <code>9354 passed, 11 skipped, 601 deselected, 44 warnings in 1416.29s
-(0:23:36)</code>. The base carries four failures and the final revision none, so
-the change adds no failure. Every later commit on the branch touches evidence
-and figure paths only.</p>
+(0:23:36)</code>. The narrowed quantity key was measured at
+<code>1d9e8bccf</code>, whose log totals <code>9362 passed, 11 skipped, 601
+deselected, 44 warnings in 1450.17s (0:24:10)</code>. The base carries four
+failures and every measured revision one or none, so the change adds no failure.
+Every later commit on the branch touches evidence and figure paths only.</p>
 
 </article></main></body></html>
