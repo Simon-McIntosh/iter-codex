@@ -1,0 +1,129 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-06T02:49:20.570Z",
+  "dispatched_at": "2026-12-06T02:35:31Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:196",
+      "id": "wiring-1",
+      "reason": "the queue could release the catalog-repair node before \u00a712 lands, so it would repair the catalog with the incumbent cascade rather than the adopted reader, and its before/after measure would describe the wrong pipeline.",
+      "text": "\u00a720 declares depends-on without \u00a712, but its done-when runs the repair \"with the forms \u00a712 and \u00a716 to \u00a719 adopted\".",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:216",
+      "id": "wiring-2",
+      "reason": "\u00a725 could be admitted with no gap list to compose, and its first done-when clause (every \u00a721 gap re-composed) would have nothing to act on.",
+      "text": "\u00a725 consumes \u00a721's 118 vocabulary gaps but declares only imas-standard-names:vocabulary-for-current-gaps#s4 as a dependency.",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:208",
+      "id": "wiring-3",
+      "reason": "the node could run before \u00a716 and \u00a720 exist, leaving its largest clause without the readers it names.",
+      "text": "\u00a723 declares no depends-on, yet its done-when reads all 263 successor descriptions with \u00a716's readers and reports a share against \u00a720's natural rate.",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:184",
+      "id": "done_when-1",
+      "reason": "a section whose gate is unmet but marked done makes the plan's state disagree with its own rule, and a later reader cannot tell whether composition selects among candidates.",
+      "text": "\u00a717 is declared done on a measure its own gate fails: the adoption rule needs both paired intervals wholly in selection's favour, and the recorded selection-minus-seeded interval is \u22124.1 [\u22128.8, +0.7], which includes zero; the section is done only on a lead ruling recorded in a comment, not in the plan.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:184",
+      "id": "anchors_resolve-1",
+      "reason": "a reader or later node following the citation opens nothing, and cannot tell whether the record is missing or merely differently named.",
+      "text": "\u00a717 says its records are committed at docs/evidence/fragments/decision-reading-lifts-sn-quality/candidate-selection.json, which does not exist on the primary branch; the landed records are named decision-reading-lifts-sn-quality-s17-selection.json and siblings.",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:188",
+      "id": "anchors_resolve-2",
+      "reason": "the citation names a path no reader can open, the same defect as \u00a717's.",
+      "text": "\u00a718 cites docs/evidence/fragments/decision-reading-lifts-sn-quality/per-rule-reading.json, which does not exist; the landed record is decision-reading-lifts-sn-quality-s18-per-rule-reading.json.",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:212",
+      "id": "anchors_resolve-3",
+      "reason": "the plan records a section done whose evidence no reader on the primary branch can open, so the completion claim cannot be checked.",
+      "text": "\u00a724 is declared done but its evidence path qualification-stages-name-quantities.json exists in neither HEAD nor origin/main; it appears only in commit 24901461c, and the section's landing head d3cf2a642be7 is not an ancestor of the primary branch.",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:204",
+      "id": "reasoning-1",
+      "reason": "the node's target would be measured against a form the default pipeline may not run, so its central comparison is against the wrong baseline.",
+      "text": "\u00a722 compares its fresh-composition break rate with \"\u00a717's 46.9% ... even with candidate selection\", which assumes candidate selection is the default; \u00a717's own adoption rule was not met and its run record states composition is unchanged.",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:208",
+      "id": "reasoning-2",
+      "reason": "the endpoint names a reader form the plan's own record says does not exist, so the clause is unreachable as written and the delivered reading must have used some other instrument.",
+      "text": "\u00a723's done-when reads all 263 successor descriptions with \"\u00a716's two reliable description readers\", but \u00a716's recorded outcome reports both docs readings missed the planted-defect floor and are not reliably labelled.",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "48fd496ca58c27c66625c4810d9a010656ecf689",
+  "plan_fingerprint": "f9a7454df25b41599203ac502aec0514fd3e10389745ffe4f913fc8864a622f7",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 202,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261206T023441745442-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "af4258123c6d5dbb09e60808fb227ea53dd9816f",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 three sections declared done cite evidence files that do not exist at the cited path (\u00a717, \u00a718, \u00a724).",
+    "done_when": "a finding \u2014 \u00a717's adoption rule requires both paired intervals to exclude zero in selection's favour, and its own record reports selection-minus-seeded \u22124.1 [\u22128.8, +0.7], which includes zero.",
+    "evidence_paths": "pass \u2014 every deliverable is committed under docs/evidence/fragments/ and suite gates name all_debug, not a scratchpad or a node-local path.",
+    "naming": "pass \u2014 the plan's output filenames avoid plan labels and section ids, and no symbol, comment or ticket number is prescribed.",
+    "reasoning": "a finding \u2014 \u00a722's comparison baseline and \u00a723's reader clause both rely on outcomes the plan's own record contradicts (\u00a717's adoption not met, \u00a716's docs readers not reliable).",
+    "single_goal": "pass \u2014 each section states one goal, and \u00a716's two review surfaces share one adoption rule and one evidence record.",
+    "wiring": "a finding \u2014 three nodes declare dependencies that omit a section they consume: \u00a720 omits \u00a712, \u00a723 omits \u00a716, \u00a725 omits \u00a721."
+  },
+  "section_digests": {
+    "_document": "aacafa762f8b8314a17fadab2aeecf6f99efb203463cf79d4e0233d692e2d16e",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "392f113e8ae1ba6f21ad8f681fdcaf5aeb1a33df34784cb5b723aaad5139ab51",
+    "s17": "6048d8549eb14c3974f8256ad217b83fdf2e8ad3a23f75367c93a8013d059ba5",
+    "s18": "2339892abc351c1750af5c2b63eda273274e0784e400e76e7a8342b7de1645ad",
+    "s19": "d2fbfbf58825d1119a2571d3babbcef7c4e5a4f91aaf71e5f434a08889a4cad0",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s20": "68a99e3773299cb8c5e3c6a40379719e73350d3495b97066602be8b791e2f3d2",
+    "s21": "59d9e7c0b0b5aff49435f5d27bf63d7c481408ca9ced36d84629886d388e3ca1",
+    "s22": "0350b2dda00eb044d2baf7a8964f760732e23cf7375afda8555b3cb518638be7",
+    "s23": "fd8dccee6ffdca90ecc6b709fd0a262304901fb2e172638f5a74f5114f8f1b60",
+    "s24": "ee701690d2e8990c278629c091f3215ff4474f875e2ee6474ffb87103a90c6a2",
+    "s25": "1fc9ea46d4aece868f36ef74f3e21d865a1fcc64dded2a13063d2437715a8f09",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T02:49:28.027925+00:00",
+  "total": null
+}
