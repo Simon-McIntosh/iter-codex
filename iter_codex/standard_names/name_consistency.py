@@ -10,16 +10,20 @@ This module defines the quantity a name belongs to and picks one name for it.
 The identity is the data-dictionary leaf quantity, with the quantity's owner
 kept for a leaf that names a coordinate, a grid axis or a placeholder: the
 rules require such a name to state its owner (a coordinate of an iron core and
-a coordinate of an antenna strap are different quantities), while a physical
-quantity's location and population belong to its definition (a vibrational
-level of an ion in an edge profile and of a neutral in a core profile are one
-quantity).
+a coordinate of an antenna strap are different quantities).
 
-The spelling adopted for a quantity is the shortest one it was composed to,
-because a spelling that restates a path's own population or location is wrong
-for the quantity's other paths; ties go to the reader's lower break
-probability. Adoption rewrites only the spelling; a path's definition and unit
-are untouched.
+A quantity carried under a ``state`` container is identified with its
+population as well, because the populations are different quantities: a
+vibrational level of an ion and of a neutral are not one quantity and one
+spelling cannot serve both, so each population adopts one spelling of its own.
+A quantity's location, by contrast, belongs to its definition.
+
+The spelling adopted for a quantity is the shortest one it was composed to that
+states its population, because a quantity's population is what tells it apart
+among quantities that share a lemma, and the remaining qualifiers a path states
+— its zone, IDS or structural level — belong to the definition. Ties go to the
+reader's lower break probability. Adoption rewrites only the spelling; a
+path's definition and unit are untouched.
 """
 
 from __future__ import annotations
@@ -82,16 +86,20 @@ def quantity_key(path: str, unit: str | None = None) -> tuple:
     """The quantity a data-dictionary path carries, as an identity tuple.
 
     The unit separates a quantity's dimensioned forms (a density and a density
-    gradient are not one quantity).
+    gradient are not one quantity). A leaf carried directly under a ``state``
+    container is identified with its population, because a state quantity of an
+    ion and of a neutral are different quantities.
     """
     parts = [segment for segment in path.rstrip("/").split("/") if segment]
     if not parts:
-        return ("", None)
+        return ("", None, None, None)
     leaf = parts[-1]
     if leaf in STRUCTURAL_LEAVES:
         owner = "/".join(parts[1:]) if len(parts) > 1 else leaf
-        return (owner, leaf, unit)
-    return (leaf, unit)
+        return (owner, leaf, unit, None)
+    if len(parts) >= 3 and parts[-2] == "state":
+        return (leaf, unit, None, parts[-3])
+    return (leaf, unit, None, None)
 
 
 @dataclass
@@ -121,22 +129,27 @@ def _tokens(name: str) -> int:
     return name.count("_") + 1
 
 
-def _rank(entry: dict, spellings: Counter) -> tuple:
+def _rank(entry: dict, spellings: Counter, population: str | None) -> tuple:
     """Rank a candidate for its quantity.
 
-    The shortest spelling wins, because the qualifiers a path already states —
-    its population, zone, IDS or structural level — belong to the definition,
-    not to the name; a longer spelling restates them and is then wrong for the
-    quantity's other paths. Ties go to the reader's lower break probability,
-    then to the spelling more paths produced, then to the alphabetically first
-    so the choice is deterministic.
+    A spelling that states the quantity's population wins, because the
+    populations are separate quantities: if each adopted its shortest spelling
+    they would adopt the same words and one name would carry two quantities.
+    Among spellings alike on that preference the shortest wins, because the
+    other qualifiers a path already states — its zone, IDS or structural level
+    — belong to the definition, not to the name. Ties go to the reader's lower
+    break probability, then to the spelling more paths produced, then to the
+    alphabetically first, so the choice is deterministic.
     """
     probability = entry.get("probability")
+    name = entry["name"]
+    states_population = population is not None and population in name.split("_")
     return (
-        _tokens(entry["name"]),
+        0 if states_population else 1,
+        _tokens(name),
         probability if probability is not None else 1.0,
-        -spellings[entry["name"]],
-        entry["name"],
+        -spellings[name],
+        name,
     )
 
 
@@ -150,7 +163,9 @@ def adopt_one_spelling(entries: dict[str, dict]) -> tuple[dict[str, str], list[d
     changes: list[dict] = []
     for key, paths in sorted(group_quantities(entries).items()):
         spellings = Counter(names[path] for path in paths)
-        chosen_path = min(paths, key=lambda path: _rank(entries[path], spellings))
+        chosen_path = min(
+            paths, key=lambda path: _rank(entries[path], spellings, key[3])
+        )
         chosen = names[chosen_path]
         for path in paths:
             if names[path] != chosen:

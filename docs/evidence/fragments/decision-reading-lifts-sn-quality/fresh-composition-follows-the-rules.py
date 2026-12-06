@@ -508,7 +508,7 @@ def quantity_groups(entries: dict[str, dict]) -> dict[tuple, list[str]]:
     return group_quantities(entries)
 
 
-def spelling_record(entries, names, vibrational_label="vibrational"):
+def spelling_record(entries, names, vibrational_leaf="vibrational_level"):
     groups = quantity_groups(entries)
     broken = []
     vibrational = []
@@ -518,14 +518,15 @@ def spelling_record(entries, names, vibrational_label="vibrational"):
         row = {
             "quantity": key,
             "cluster_label": label,
+            "population": key[3] if len(key) > 3 else None,
             "paths": len(paths),
             "spellings": spellings,
         }
-        if len(spellings) > 1:
-            broken.append(row)
-        if vibrational_label in label.lower():
+        if str(key[0]) == vibrational_leaf:
             row["names"] = {path: names[path] for path in paths}
             vibrational.append(row)
+        if len(spellings) > 1:
+            broken.append(row)
     return {
         "multi_path_quantities": len(groups),
         "multi_spelling_quantities": len(broken),
@@ -947,12 +948,12 @@ async def stage_measure() -> None:
     default_reading = report.get("default", {}).get("adjudicated", {})
     default_rate = default_reading.get("rate")
     default_upper = (default_reading.get("wilson") or [None, None])[1]
-    vibrational_spellings = sorted(
-        {
-            spelling_name
-            for row in spelling["after_unify"]["vibrational"]
-            for spelling_name in row["spellings"]
-        }
+    vibrational_spellings = {
+        row["population"]: row["spellings"]
+        for row in spelling["after_unify"]["vibrational"]
+    }
+    vibrational_one_each = bool(vibrational_spellings) and all(
+        len(spellings) == 1 for spellings in vibrational_spellings.values()
     )
     gates = {
         "one_spelling": {
@@ -966,7 +967,7 @@ async def stage_measure() -> None:
             "passes": bool(
                 spelling["after_unify"]["multi_path_quantities"]
                 and spelling["after_unify"]["share"] <= 0.05
-                and len(vibrational_spellings) == 1
+                and vibrational_one_each
             ),
         },
         "break_rate": {

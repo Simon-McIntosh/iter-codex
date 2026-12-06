@@ -8,12 +8,13 @@ from iter_codex.standard_names.name_consistency import (
 )
 
 
-def test_a_quantity_shared_across_idds_has_one_key():
+def test_a_state_quantity_is_one_key_within_its_population():
     edge = "edge_profiles/profiles_1d/ion/state/vibrational_level"
     core = "core_profiles/profiles_2d/neutral/state/vibrational_level"
     source = "edge_sources/source/species/ion/state/vibrational_level"
-    keys = {quantity_key(path, "1") for path in (edge, core, source)}
-    assert keys == {("vibrational_level", "1")}
+    assert quantity_key(edge, "1") == quantity_key(source, "1")
+    assert quantity_key(edge, "1") != quantity_key(core, "1")
+    assert quantity_key(edge, "1") == ("vibrational_level", "1", None, "ion")
 
 
 def test_a_coordinate_keeps_its_owner_in_the_key():
@@ -30,8 +31,8 @@ def test_a_placeholder_keeps_its_owner_in_the_key():
 
 
 def test_hostile_paths_do_not_collide():
-    assert quantity_key("") == ("", None)
-    assert quantity_key("time", "s") == ("time", "s")
+    assert quantity_key("") == ("", None, None, None)
+    assert quantity_key("time", "s") == ("time", "s", None, None)
     assert quantity_key("a/x/position/value", "1") != quantity_key(
         "b/y/position/value", "1"
     )
@@ -47,68 +48,104 @@ def test_the_same_leaf_in_one_dimension_is_one_quantity():
     )
 
 
-def test_one_spelling_is_adopted_for_a_quantity():
+def test_each_population_adopts_its_own_spelling():
+    ion_short = "plasma_profiles/profiles_1d/ion/state/vibrational_level"
+    ion_long = "edge_profiles/profiles_1d/ion/state/vibrational_level"
+    neutral_short = "core_profiles/profiles_1d/neutral/state/vibrational_level"
+    neutral_long = "edge_profiles/profiles_1d/neutral/state/vibrational_level"
     entries = {
-        "edge_profiles/profiles_1d/ion/state/vibrational_level": {
+        ion_short: {"name": "vibrational_level", "unit": "1", "probability": 0.1},
+        ion_long: {
             "name": "ion_state_vibrational_level",
             "unit": "1",
             "probability": 0.2,
         },
-        "core_profiles/profiles_2d/neutral/state/vibrational_level": {
-            "name": "vibrational_level",
+        neutral_short: {"name": "vibrational_level", "unit": "1", "probability": 0.1},
+        neutral_long: {
+            "name": "neutral_state_vibrational_level",
+            "unit": "1",
+            "probability": 0.2,
+        },
+    }
+    names, changes = adopt_one_spelling(entries)
+    assert names[ion_short] == names[ion_long] == "ion_state_vibrational_level"
+    assert (
+        names[neutral_short] == names[neutral_long] == "neutral_state_vibrational_level"
+    )
+    assert len(changes) == 2
+
+
+def test_a_population_prefers_the_shortest_spelling_that_states_it():
+    entries = {
+        "a/ion/state/vibrational_level": {
+            "name": "ion_charge_state_vibrational_level",
             "unit": "1",
             "probability": 0.1,
         },
-        "edge_sources/source/species/neutral/state/vibrational_level": {
+        "b/ion/state/vibrational_level": {
+            "name": "ion_state_vibrational_level",
+            "unit": "1",
+            "probability": 0.4,
+        },
+    }
+    names, _changes = adopt_one_spelling(entries)
+    assert set(names.values()) == {"ion_state_vibrational_level"}
+
+
+def test_a_population_keeps_a_short_spelling_when_none_states_it():
+    entries = {
+        "a/ion/state/vibrational_level": {
             "name": "vibrational_level",
             "unit": "1",
             "probability": 0.3,
         },
+        "b/ion/state/vibrational_level": {
+            "name": "state_vibrational_level",
+            "unit": "1",
+            "probability": 0.1,
+        },
     }
-    names, changes = adopt_one_spelling(entries)
+    names, _changes = adopt_one_spelling(entries)
     assert set(names.values()) == {"vibrational_level"}
-    assert len(changes) == 1
-    assert changes[0]["path"].endswith("ion/state/vibrational_level")
-    assert changes[0]["before"] == "ion_state_vibrational_level"
 
 
 def test_the_shortest_spelling_wins_even_when_a_longer_one_was_produced_more():
     entries = {
-        "a/state/vibrational_level": {
-            "name": "vibrational_level",
+        "a/ion/state/vibrational_level": {
+            "name": "ion_state_vibrational_level",
             "unit": "1",
             "probability": 0.3,
         },
-        "b/state/vibrational_level": {
-            "name": "ion_state_vibrational_level",
+        "b/ion/state/vibrational_level": {
+            "name": "ion_charge_state_vibrational_level",
             "unit": "1",
             "probability": 0.1,
         },
-        "c/state/vibrational_level": {
-            "name": "ion_state_vibrational_level",
+        "c/ion/state/vibrational_level": {
+            "name": "ion_charge_state_vibrational_level",
             "unit": "1",
             "probability": 0.1,
         },
     }
     names, _changes = adopt_one_spelling(entries)
-    assert set(names.values()) == {"vibrational_level"}
+    assert set(names.values()) == {"ion_state_vibrational_level"}
 
 
 def test_equal_length_spellings_keep_the_one_the_reader_ranked_lower():
     entries = {
-        "a/state/vibrational_level": {
+        "a/ion/state/vibrational_level": {
             "name": "ion_vibrational_level",
             "unit": "1",
             "probability": 0.4,
         },
-        "b/state/vibrational_level": {
-            "name": "neutral_vibrational_level",
+        "b/ion/state/vibrational_level": {
+            "name": "ion_vibrational_number",
             "unit": "1",
             "probability": 0.2,
         },
     }
     names, _changes = adopt_one_spelling(entries)
-    assert set(names.values()) == {"neutral_vibrational_level"}
+    assert set(names.values()) == {"ion_vibrational_number"}
 
 
 def test_a_quantity_carried_once_keeps_its_name():
