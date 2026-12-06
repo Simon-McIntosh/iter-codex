@@ -1,0 +1,49 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "none",
+  "completed_at": "2026-12-06T10:55:44.525Z",
+  "dispatched_at": "2026-12-06T10:48:15Z",
+  "findings": [],
+  "justifications": {
+    "durability": "Each added assertion names a condition that reddens it: test_the_left_panel_counts_every_name_in_scope (line 45) fails if disposition_counts drops or re-filters a bucket against the record's 170 rows, test_the_right_panel_splits_the_repair_bar_by_outcome (line 59) pins 6/4/2/7 independently of the module, and tests 3 and 4 (lines 71, 80) fail if repairs.py:70-84's unknown-key or outcome-sum guard is removed, the latter shown by the negative control's exit 1.",
+    "evidence": "logs/figure-test.gate.log records the exact pytest command and '5 passed ... EXIT=0', and logs/figure-test.negative-control.log records pytest exit 4 with the test hidden and exit 1 with the outcome-sum guard disabled, so the refusals are shown, not merely claimed; the gate header names the command and worktree but not the revision.",
+    "fit": "tests/plotting/test_deferred_rulings_figure.py follows the neighbouring tests/plotting/test_figure_text.py:20-33 idiom (matplotlib.use('Agg') then pyplot, a SPEC loader, a literal expectation) and carries no plan, stage or ticket identifier in its filename, test names or docstring.",
+    "goal_fidelity": "tests/plotting/test_deferred_rulings_figure.py:28-111 exercises docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py:47-165 and fails if either panel's counts or its two guards regress, which is the durability the section-7 figure needed.",
+    "reuse": "load_repairs() at tests/plotting/test_deferred_rulings_figure.py:28 reuses the module-import idiom of the scripts/-scoped loaders at tests/plotting/test_figure_text.py:28 and tests/plotting/test_figure_scripts.py:21, which cannot load the docs/figures/ path, and reads no shared plotting or counting mechanism because it exercises repairs.py's own disposition_counts/outcome_counts.",
+    "scope_discipline": "The increment's only path is tests/plotting/test_deferred_rulings_figure.py, a mergeable test file the rubric treats as in scope; it sits outside the two declared paths and the worker discloses it at the commit message and manifest."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T104755634794-review-of-names-follow-the-rules-s7-310059750e2c",
+  "reviewed_base_sha": "7487bccc3ed7224914d57f500f50db37b7af4c55",
+  "reviewed_head_sha": "310059750e2cfec2e4202b91e4ef268b8235cdb4",
+  "reviewed_run_id": "r-20261205T225543864833-names-follow-the-rules-s7",
+  "rubric": "landed",
+  "scores": {
+    "durability": 19,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 17,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T10:57:58.379257+00:00",
+  "total": 108,
+  "verdicts": {
+    "diff": "Read 7487bccc3..310059750 commit by commit: one commit, 310059750, adding tests/plotting/test_deferred_rulings_figure.py (+111 lines) and nothing else. The full run diff f200160aa..310059750 (15 paths) is context; its earlier increments were read at the earlier review records (119882831, bbc041a37, 2d659f09f, 93732e288, 7487bccc3). The new tests load the committed record and settlement JSON, assert the left panel's three counts sum to the 170 rows and match each disposition recomputed from the record, pin the right panel's outcome split to the literals 6/4/2/7 and its sum to the left panel's repair bar, and assert both guards raise SystemExit when an unknown settlement key is injected or a 'repair' row's settlement is removed (spectral_etendue_of_soft_xray_detector, verified in deferred-rulings.json as disposition 'repair'), plus the two panel titles, both tick-label sets and the footnote substrings.",
+    "done_when": "Section 7's done_when names pytest tests/standard_names against base on all_debug with both arms at pytest's summary line. The run records logs/base-suite2.gate.log (base f200160aa, '9343 passed, 11 skipped, 601 deselected, 44 warnings' at line 1245) and logs/head-suite3.gate.log ('9343 passed, 11 skipped, 601 deselected, 44 warnings' at line 1202), each ending in a bare EXIT=0; added_failure_count is 0 with no FAILED or ERROR line in either arm. The increment's own measure is the figure test, recorded in logs/figure-test.gate.log as 5 passed, EXIT=0, and the two refusals it claims are shown in logs/figure-test.negative-control.log (hiding the test gives pytest exit 4; disabling the outcome-sum guard gives exit 1).",
+    "goal": "The node goal is section 7's deferred-ruling set; the increment reviewed is 7487bccc3..310059750, which adds one test file, tests/plotting/test_deferred_rulings_figure.py, closing the durability finding the 7487bccc3 review folded to the repair node. It tests docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py's disposition_counts, outcome_counts, its two outcome guards and its panel titles, tick labels and footnote.",
+    "manifest": "Read the reviewed run's manifest.md; status complete. Its checkpoint at 310059750 records the durability repair: the figure test now runs repairs.py against the committed records, the gate ran on all_debug job 1365741 (ruff clean, pytest 5 passed, EXIT=0, logs/figure-test.gate.log) and the negative control on job 1365742 (logs/figure-test.negative-control.log), and it states the tests/ placement is the one deviation from the declared write scope.",
+    "write_paths": "Declared write paths are docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s7.html and the directory docs/figures/names-follow-the-rules/names-follow-the-rules-s7. The increment touches neither: it adds tests/plotting/test_deferred_rulings_figure.py, a test file, which the review rubric treats as in scope because git reconciles it and it is not one of the exclusive kinds, and the worker discloses the placement at repairs.py's own commit message and manifest checkpoint (testpaths is ['tests'], so a test beside the figure would never run in CI)."
+  }
+}
