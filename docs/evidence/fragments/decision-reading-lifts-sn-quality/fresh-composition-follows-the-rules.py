@@ -1080,10 +1080,13 @@ async def stage_measure() -> None:
                 "difference": ((n - compared["right_a"]) / n)
                 - ((n - compared["right_b"]) / n),
                 "interval": compared["interval"],
+                # The ablated arm lacks the rulings and the domain grouping, so
+                # the changes raise the rate only when the arm WITH them breaks
+                # more often than the arm without them.
                 "changes_raise_the_rate": bool(
                     compared["called_win"]
-                    and ((n - compared["right_a"]) / n)
-                    > ((n - compared["right_b"]) / n)
+                    and ((n - compared["right_b"]) / n)
+                    > ((n - compared["right_a"]) / n)
                 ),
             }
 
