@@ -1,0 +1,70 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-06T08:13:15.585Z",
+  "dispatched_at": "2026-12-06T08:02:59Z",
+  "figures": {
+    "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22/break-rate.svg": {
+      "contrast": "Pass. All glyphs are near-black or #6a6a6a on white.",
+      "data_ink": "Pass. Bars, capped intervals, point marks and direct counts carry the weight.",
+      "decoration": "Pass. No gridlines or fills; every rule drawn is a labelled measured reference.",
+      "label_collision": "Pass, no blocking collision. The top row's '44/103' sits about one glyph right of that arm's Wilson cap without overlap; recorded non-blocking.",
+      "legibility": "Pass. Three labelled arms, both axis titles, per-arm counts and both paired intervals are readable at a glance.",
+      "table_form": "Pass. A rate comparison with intervals and a paired difference; not table-shaped."
+    },
+    "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22/compose-inputs.svg": {
+      "contrast": "Pass. All glyphs are near-black or #6a6a6a on white.",
+      "data_ink": "Pass. Bars, capped intervals and printed values carry the weight.",
+      "decoration": "Pass. No gridlines or fills; the 5% bound is the only rule and it is labelled.",
+      "label_collision": "Pass, no collision. Labels clear the axis, the caps and the legend, and every mark is inside its axis.",
+      "legibility": "Pass. Both two-line y labels, both panels' axes and all counts are readable at a glance.",
+      "table_form": "Pass. A share-with-interval comparison and a four-count grouped comparison; exact values are annotated."
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-composition-break-rate.py",
+      "line": "34",
+      "severity": "non-blocking",
+      "summary": "The control arm's bar is filled with CONTROL = REFERENCE (#929292), the same grey the 20% bound, the catalog 28.3% line and the zero line are drawn in. A reader therefore meets one grey standing for two different roles: a measured data series on the left panel and a reference threshold. The bar is still legible because it is a labelled horizontal bar and the thresholds are thin vertical rules, so this does not stop reading; it only weakens the colour-to-component mapping the shared style asks for. Drawing the control arm in its own neutral (or in ink) and keeping #929292 for reference rules would give each colour one meaning."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-composition-break-rate.py",
+      "line": "73",
+      "severity": "non-blocking",
+      "summary": "Each arm's 'breaks/n' count is placed at a fixed x=54.5% rather than relative to that arm's Wilson upper cap. In the current render the 'rules withheld' cap reaches 52.4%, so the '44/103' label sits roughly 2 percentage points (about one glyph) to its right. The cap and the label do not overlap in the PNG as rendered, so nothing is unreadable today; but the placement does not scale with the interval, and a slightly wider interval would push the cap into the label. Positioning the label at high+padding would make the clearance independent of the data."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-composition-figure.py",
+      "line": "86",
+      "severity": "non-blocking",
+      "summary": "The right panel's legend takes its entries from the record keys, so it reads 'select' and 'current' with no word saying these are two candidate forms (the candidate-selection form and the default form). A reader who has only the picture cannot tell what the two colours name; the caption below resolves it, so the panel is usable in the evidence page, but the legend on its own is opaque. Plain-language form names would let the figure stand alone."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T080224734237-review-of-decision-reading-lifts-sn-quality-s22-007127f5d99b-figure",
+  "reviewed_base_sha": "8c4f90d6ac652a0ccc5ee04ca23ec403a2e39935",
+  "reviewed_head_sha": "007127f5d99b1cc2da9d22fcd548810cd69b1426",
+  "reviewed_run_id": "r-20261204T180943099176-decision-reading-lifts-sn-quality-s22",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass on both. All glyphs are near-black #1d1d1d or grey #6a6a6a on white (about 5:1 or better), so every label clears the AA threshold; the muted greys behind the bars are fills, not text.",
+    "data_ink": "Pass on both. Solid bars, thin capped intervals, a point mark per comparison and direct value labels carry the visual weight; no gradient, texture or heavy ornament competes with the data.",
+    "decoration": "Pass on both. White background, despined top and right axes, no gridlines, bands or background fills. The only rules drawn are measured references the text uses and each is labelled: the 20% bound, the catalog 28.3% mark and the 46.9% earlier-draw line on image-0, the 5% bound on image-1. The one colour-role weakness (control bar in the reference grey) is recorded as a non-blocking finding, not a decorative fill.",
+    "label_collision": "Pass on both, no blocking collision. Break-rate: the reference labels sit in white space above the top bar; the counts sit beyond the 52.4% cap and inside the 0-68 axis; both panels' intervals and caps are inside their axes. Compose-inputs: the two-line y labels clear the axis, the intervals and caps sit inside the 0-108 axis, the counts clear their upper caps, and the frameless legend sits in white space clear of the tallest bar. The only near-contact is the top row of break-rate, where the '44/103' label is about one glyph from the Wilson cap; it does not overlap in this render and is recorded non-blocking.",
+    "legibility": "Pass on both figures. Break-rate (image-0): the panel titles, the three arm labels, the 'names that break a rule [%]' axis, the 44/103, 98/230 and 75/214 counts, the 'break-rate difference [points]' axis and both paired intervals read at a glance. Compose-inputs (image-1): both two-line y labels, the 'share of paths or quantities [%]' axis, the 12/15 and 73/147 counts, and the 25/12/5/3 annotations read at a glance.",
+    "table_form": "Pass on both. Image-0 is a per-arm rate comparison with Wilson intervals plus a paired difference with an interval; image-1 is a share-with-interval comparison plus a four-count grouped comparison. Neither depicts information that reads better as a table, and the four counts in image-1's right panel are printed on their bars so exact values are not lost."
+  },
+  "rubric_lines": [
+    "RUBRIC legibility: pass on both figures",
+    "RUBRIC data_ink: pass on both figures",
+    "RUBRIC decoration: pass on both figures",
+    "RUBRIC contrast: pass on both figures",
+    "RUBRIC table_form: pass on both figures",
+    "RUBRIC label_collision: pass on both figures, no blocking collision"
+  ],
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T08:22:18.727717+00:00",
+  "total": null
+}
