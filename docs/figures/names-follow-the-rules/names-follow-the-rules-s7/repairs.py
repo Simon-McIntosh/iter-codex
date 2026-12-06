@@ -59,17 +59,18 @@ def settlement_counts(settlement: dict) -> dict[str, int]:
 def draw(record: dict, settlement: dict):
     use_style()
     figure, (left, right) = plt.subplots(1, 2, figsize=CANVAS)
+    settled = settlement_counts(settlement)
     panels = (
         (
             left,
             disposition_counts(record),
-            "Disposition of the 171 deferred cases",
+            f"Disposition of the {record['cases_ruled']} deferred names",
             "unclear for the lead",
         ),
         (
             right,
-            settlement_counts(settlement),
-            "How this node's 15 repair rulings settled",
+            settled,
+            f"How this node's {sum(settled.values())} repair rulings settled",
             "landed",
         ),
     )

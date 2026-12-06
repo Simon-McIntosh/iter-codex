@@ -4,8 +4,9 @@
     <p id="nftr-deferred-rulings-meta">
       Node <code>names-follow-the-rules-s7</code> · plan
       <code>names-follow-the-rules</code> §7 · rules file at version
-      <code>3.12</code> · 171 deferred cases, each read blind by two
-      independent readers · spend USD 0.73 of a USD 25 ceiling · graph writes
+      <code>3.12</code> · 171 deferred cases (one of the 172 requested entries
+      is out of scope), each read blind by two independent readers · spend
+      USD 0.79 of a USD 25 ceiling · graph writes
       only through <code>iter-codex sn edit</code>, never by hand.
     </p>
   </header>
@@ -13,24 +14,36 @@
   <section id="nftr-deferred-rulings-result">
     <h2>Result</h2>
     <p id="nftr-deferred-rulings-counts">
-      All <strong>171</strong> cases carry a ruling:
-      <strong>73</strong> keep their current name under a cited rule,
-      <strong>11</strong> are repaired to a stated spelling,
-      <strong>8</strong> were already superseded by a landed repair, and
-      <strong>79</strong> stay unclear because the two readers do not decide
+      All <strong>171</strong> cases carry a ruling across
+      <strong>170</strong> distinct names:
+      <strong>71</strong> keep their current name under a cited rule,
+      <strong>9</strong> are repaired to a stated spelling,
+      <strong>10</strong> were already superseded by a landed repair, and
+      <strong>80</strong> stay unclear because the two readers do not decide
       them alike. A case is ruled only where the readers agree, re-calibrated
       at the live rules version; a case they read differently keeps its name
       and waits for the lead.
     </p>
+    <p id="nftr-deferred-rulings-exclusion">
+      The request named <strong>172</strong> case entries.
+      <code>minor_angle_of_pellet_injector</code> is excluded as out of scope:
+      <code>imas-standard-names</code> owns the name as a grammar-slot case
+      under its vocabulary-for-current-gaps work. It is the one name the
+      request lists twice — once among the pre-read-uncleared rows and once
+      among the refused-and-blocked parents — so the 171 remaining entries
+      cover 170 distinct names.
+    </p>
     <figure id="nftr-deferred-rulings-figure">
       <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.svg"
-           alt="Disposition of the 171 deferred cases, and how this node's 15 repair rulings settled.">
+           alt="Disposition of the 170 deferred names, and how this node's 15 repair rulings settled.">
       <figcaption>
-        Left: the disposition of the 171 deferred cases, with the cases the
+        Left: the disposition of the 170 deferred names, with the cases the
         lead must read in blue. Right: what the catalog did with this node's
-        15 repair rulings. 4 landed as an accepted name, 2 became terminal
+        15 repair rulings. 6 landed as an accepted name, 2 became terminal
         lineage when the target's review exhausted, 7 were refused by the
-        catalog, and 2 stopped at the provider's per-name ceiling. Drawn by
+        catalog, and none remains blocked at the provider's per-name ceiling:
+        the two that were ceiling-blocked were retried once the ceiling fix
+        landed and both settled accepted. Drawn by
         <code>docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py</code>
         from the committed records beside this fragment.
       </figcaption>
@@ -176,27 +189,31 @@
         </tr>
         <tr>
           <td><code>volume_averaged_ratio_of_hydrogen_density_to_electron_density</code></td>
-          <td><code>volume_averaged_ratio_of_hydrogen_ion_density_to_electron_density</code></td>
+          <td><code>ratio_of_volume_averaged_hydrogen_ion_density_to_volume_averaged_electron_density</code></td>
           <td>NR-1</td>
-          <td>ceiling-blocked — the edit exhausted at zero recorded cost while the provider's per-name ceiling counted its call reservations. The target is terminal and the source superseded; the repair stays pending a ceiling reset.</td>
+          <td>accepted — the name review accepted the target at 0.90 and the source is superseded. The first attempt was ceiling-blocked; on retry the previously recorded spelling re-quarantined in the deterministic composition audit because its prefix order does not parse, and the catalogue's canonical ratio order was used instead. The docs chain exhausted, so the documentation keeps its pre-edit text.</td>
         </tr>
         <tr>
           <td><code>volume_averaged_ratio_of_lithium_density_to_electron_density</code></td>
-          <td><code>volume_averaged_ratio_of_lithium_ion_density_to_electron_density</code></td>
+          <td><code>ratio_of_volume_averaged_lithium_ion_density_to_volume_averaged_electron_density</code></td>
           <td>NR-1</td>
-          <td>ceiling-blocked — same as the hydrogen ratio; pending a ceiling reset.</td>
+          <td>accepted — the name review accepted the target at 0.89 and the source is superseded. Same retry as the hydrogen ratio: the recorded prefix order does not parse, and the canonical ratio order was used instead.</td>
         </tr>
       </tbody>
     </table>
     <p>
-      Four repairs did land on their name axis:
+      Six repairs did land on their name axis:
       <code>flux_surface_averaged_tritium_density_at_plasma_boundary</code>
       became <code>flux_surface_averaged_tritium_ion_density_at_plasma_boundary</code>,
       <code>methane_carbon_13_prefill_count</code> became
       <code>methane_carbon_13_prefill_equivalent_electron_count</code>,
       <code>neutron_flux_due_to_beam_thermal_fusion</code> became
       <code>neutron_source_rate_due_to_beam_thermal_fusion</code>, and
-      <code>tritium_velocity</code> became <code>tritium_ion_velocity</code>.
+      <code>tritium_velocity</code> became <code>tritium_ion_velocity</code>,
+      and the two volume-averaged ratios became
+      <code>ratio_of_volume_averaged_hydrogen_ion_density_to_volume_averaged_electron_density</code>
+      and
+      <code>ratio_of_volume_averaged_lithium_ion_density_to_volume_averaged_electron_density</code>.
       In each case the name axis is accepted; where the docs chain exhausted the
       documentation keeps its pre-edit text.
     </p>
@@ -205,19 +222,22 @@
       correction re-derives a child, and a live child already states the ion
       class, so the catalog refuses rather than create a duplicate. They need a
       rename that moves the parent without re-deriving that child — a catalog
-      capability, not a different spelling. The two ceiling-blocked cases
-      recorded no cost while the provider refused further calls for the same
-      name; the ceiling was neither raised nor worked around.
+      capability, not a different spelling. The seventh refusal,
+      <code>spectral_etendue_of_soft_xray_detector</code>, is different: its
+      target spelling is already held by a composed name. The two ratios that
+      first stopped at the provider's per-name ceiling were retried once the
+      ceiling fix landed on main; both settled accepted, and the ceiling was
+      neither raised nor worked around at any point.
     </p>
   </section>
 
   <section id="nftr-deferred-rulings-unclear">
     <h2>Cases that stay unclear</h2>
     <p>
-      <strong>79</strong> cases keep their current name and wait for the lead.
-      68 are ones neither rule set settles, 10 raise NR-1 and 1 raises NR-5
+      <strong>80</strong> cases keep their current name and wait for the lead.
+      68 are ones neither rule set settles, 11 raise NR-1 and 1 raises NR-5
       without the two readers agreeing on the reading; 40 have a candidate
-      spelling on record and 39 do not. 62 are listed in the rules file's open
+      spelling on record and 40 do not. 63 are listed in the rules file's open
       edge-case register, and 17 belong to a scored reading population, so they
       may not be quoted there and are listed only in
       <a href="/imas-codex/evidence/fragments/names-follow-the-rules/deferred-rulings-digest.html">the lead's digest</a>.
@@ -230,13 +250,30 @@
       digest gives the current name, the candidates, both readers' verdicts and
       what separates the spellings in plain language for every one of them.
     </p>
+    <p>
+      <code>height_of_toroidal_field_coil</code> is unclear rather than kept:
+      one reader reads it as omitting the conductor-element locus under NR-1
+      while the whole-rule reader reads it conforming, and disagreement makes a
+      case unclear even where the grammar-limit ruling could cover a name both
+      readers refuse. It is in the rules file's open edge-case register.
+    </p>
+    <p>
+      <code>field_aligned_surface_tilt_angle_of_langmuir_probe</code> has no
+      candidate spelling, and none exists under the current grammar: the
+      incidence spelling
+      <code>field_aligned_incident_angle_of_langmuir_probe</code> does not
+      parse (the catalog holds it quarantined for a grammar round-trip
+      failure), <code>tilt</code> is not a registered segment, and the grammar
+      has no form for an angle between the field and a surface. The definition
+      itself is what would have to change, which is the lead's call.
+    </p>
   </section>
 
   <section id="nftr-deferred-rulings-keeps">
     <h3>Kept</h3>
     <p>
-      <strong>73</strong> names keep their current spelling. 58 do so under a
-      named rule — 28 NR-1, 26 NR-5, 3 NR-3 and 1 NR-2 — and 15 conform under
+      <strong>71</strong> names keep their current spelling. 56 do so under a
+      named rule — 27 NR-1, 26 NR-5, 2 NR-3 and 1 NR-2 — and 15 conform under
       every rule as both readers read them. Most of the named-rule keeps are
       the grammar-limit ruling: the correction needs a form the composition
       grammar cannot build, so the name keeps its spelling until the grammar
@@ -247,7 +284,7 @@
     </p>
     <h3>Already superseded</h3>
     <p>
-      <strong>8</strong> cases need no ruling of their own because a landed repair
+      <strong>10</strong> cases need no ruling of their own because a landed repair
       already moved the quantity:
       <code>accumulated_ethylene_count</code> to
       <code>accumulated_ethylene_equivalent_electron_count</code>,
@@ -293,9 +330,10 @@
   <section id="nftr-deferred-rulings-limits">
     <h2>What remains, and why</h2>
     <p>
-      Seven repairs were refused by the catalog and two stopped at the per-name
-      provider ceiling; each is recorded above with the reason, and none was
-      retried into a different outcome. The 79 unclear cases are the lead's to
+      Seven repairs were refused by the catalog; each is recorded above with its
+      blocker and none was retried into a different outcome. The two that had
+      stopped at the per-name provider ceiling were retried once the ceiling
+      fix landed and both settled accepted. The 80 unclear cases are the lead's to
       read; the digest is the short list. No rule was added at version
       <code>3.12</code> beyond the grammar-limit ruling at 3.8, so no case had
       to be re-read at a new version. The rules file's open edge-case register
