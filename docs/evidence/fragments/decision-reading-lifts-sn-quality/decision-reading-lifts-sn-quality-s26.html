@@ -173,7 +173,7 @@ already holds.</p>
 <tr><td>Chat reader meets the detection floor (<code>…readers["sn-name-reading"]</code>)</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>11 of 17, 0 of 13; ceiling 13 of 17 at 0.05</td><td>no, accepted as measured</td></tr>
 <tr><td>Old-threshold negative control fails</td><td>&lt; 85%</td><td>281 of 320 (87.8%) — vacuous; six names sit between the two bars, two of them changing the agreement</td><td>no</td></tr>
 <tr><td>Sensitivity control fires (whole-rule bar moved off its calibration)</td><td>&lt; 85%</td><td>251 of 320 (78.4%, 73.6%–82.6%)</td><td>yes</td></tr>
-<tr><td>Suite adds no failure against base</td><td>none added</td><td>9,385 passed at head, 9,384 at base, 0 failures either arm</td><td>yes</td></tr>
+<tr><td>Suite adds no failure against base</td><td>none added</td><td>9,386 passed at head, 9,384 at base, 0 failures either arm</td><td>yes</td></tr>
 <tr><td>Spend within ceiling</td><td>≤ USD 15</td><td>USD 0.084</td><td>yes</td></tr>
 </tbody></table>
 
@@ -183,11 +183,12 @@ already holds.</p>
 <code>all_debug</code> partition nodes from each revision's own tree root, so
 every test that opens a repository-relative path resolved it.
 <code>tests/standard_names</code> at head
-<code>0a0d8570a9d1ebdb5ba5a95bc885a2b66ad4a5ca</code> reports 9,385 passed and
+<code>2a8185ce04fcd0f7ef2ba73cde5ad216605cd1d6</code> reports 9,386 passed and
 12 skipped; at base <code>2fda4ffa88e42cf83a20b252213197e512ed3a8c</code> it
 reports 9,384 passed and 12 skipped. Neither arm has a failure, both reach
-pytest's summary line, and the head arm adds one test — the scored reading of
-this record — so it adds no failure. The focused reading gate,
+pytest's summary line, and the head arm adds two tests — the scored reading of
+this record and the assertion that pins the clarified NC-8 wording — so it adds
+no failure. The focused reading gate,
 <code>test_name_reading.py</code> and <code>test_naming_rules_file.py</code>,
 passes its 105 tests at <code>d6ca1b18af7db8700a9eb37e7b3bdbf459232560</code>.
 The version raise did expose one real failure, and it was a consequence of the
@@ -197,8 +198,8 @@ there with the commit that introduced it in
 <code>0a0d8570a9d1ebdb5ba5a95bc885a2b66ad4a5ca</code>, without claiming a
 reading at that version that was never performed. The summary lines each arm
 and the focused gate printed are, verbatim:
-<code>9385 passed, 12 skipped, 601 deselected, 44 warnings in 1443.18s
-(0:24:03)</code> at head, <code>9384 passed, 12 skipped, 601 deselected, 44
+<code>9386 passed, 12 skipped, 601 deselected, 44 warnings in 1432.24s
+(0:23:52)</code> at head, <code>9384 passed, 12 skipped, 601 deselected, 44
 warnings in 1443.21s (0:24:03)</code> at base, and <code>105 passed, 2 warnings
 in 11.48s</code> for the focused gate.</p>
 
