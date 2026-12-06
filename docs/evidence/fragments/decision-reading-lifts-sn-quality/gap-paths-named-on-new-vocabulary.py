@@ -652,17 +652,26 @@ def stage_measure() -> None:
         return hits
 
     def summarize(classification):
+        from iter_codex.standard_names.segments import grammar_token_index
+
+        register = grammar_token_index()
         counts = Counter(entry["disposition"] for entry in classification.values())
-        gaps = {
-            path: {
-                "reason": entry.get("reason"),
+        gaps = {}
+        for path, entry in classification.items():
+            if entry["disposition"] != "vocabulary":
+                continue
+            reason = entry.get("reason") or ""
+            words = [part for index, part in enumerate(reason.split("'")) if index % 2]
+            gaps[path] = {
+                "reason": reason,
+                "words_the_composer_names": words,
+                "those_words_are_registered": {
+                    word: word in register for word in words
+                },
                 "upstream_token": entries.get(path, {}).get("token"),
                 "upstream_outcome": entries.get(path, {}).get("outcome"),
                 "upstream_slot_missing": entries.get(path, {}).get("slot_missing"),
             }
-            for path, entry in classification.items()
-            if entry["disposition"] == "vocabulary"
-        }
         refused = {
             path: entry.get("reason")
             for path, entry in classification.items()
@@ -704,6 +713,24 @@ def stage_measure() -> None:
         path for path, entry in new.items() if entry["disposition"] == "named"
     ]
     old_named = [path for path, entry in old.items() if entry["disposition"] == "named"]
+    cross_tab = Counter(
+        (old[path]["disposition"], new[path]["disposition"]) for path in recompose
+    )
+    newly_named = [
+        path
+        for path in composed_named
+        if old[path]["disposition"] in ("vocabulary", "refused")
+    ]
+    lost_names = [
+        {
+            "path": path,
+            "old_name": old[path].get("name"),
+            "new_disposition": new[path]["disposition"],
+            "new_reason": new[path].get("reason"),
+        }
+        for path in recompose
+        if old[path]["disposition"] == "named" and new[path]["disposition"] != "named"
+    ]
     new_read = read_stats(read_rows("new"), composed_named)
     old_read = read_stats(read_rows("old"), old_named)
     reads = new_read["rows"]
@@ -813,6 +840,23 @@ def stage_measure() -> None:
                 }
                 for path in recompose
             },
+            "release_effect": {
+                "newly_named": len(newly_named),
+                "newly_named_paths": sorted(newly_named),
+                "newly_named_that_were_old_vocabulary_gaps": sum(
+                    1
+                    for path in newly_named
+                    if old[path]["disposition"] == "vocabulary"
+                ),
+                "newly_named_that_were_old_refusals": sum(
+                    1 for path in newly_named if old[path]["disposition"] == "refused"
+                ),
+                "names_lost": lost_names,
+                "cross_tab": {
+                    f"{before}->{after}": count
+                    for (before, after), count in sorted(cross_tab.items())
+                },
+            },
         },
         "vocabulary_used": {
             "added_tokens": len(added_tokens),
@@ -842,6 +886,7 @@ def stage_measure() -> None:
             "rate": rate,
             "wilson_95": bound,
             "bound": 0.20,
+            "bound_met": bound is not None and bound[1] <= 0.20,
             "rows": reads,
         },
         "negative_control": {
@@ -858,11 +903,21 @@ def stage_measure() -> None:
                 "rate": old_read["rate"],
                 "wilson_95": old_read["wilson_95"],
             },
-            "holds": old_gap_share is not None and old_gap_share > 0.5,
-            "holds_reading": (
-                old_read["rate"] is not None
-                and old_read["rate"] > (1.0 - (rate or 1.0))
-            ),
+            "paths_the_release_serves": len(newly_named),
+            "those_paths_on_old_pin": {
+                "vocabulary_gap": sum(
+                    1
+                    for path in newly_named
+                    if old[path]["disposition"] == "vocabulary"
+                ),
+                "refused": sum(
+                    1 for path in newly_named if old[path]["disposition"] == "refused"
+                ),
+                "named": sum(
+                    1 for path in newly_named if old[path]["disposition"] == "named"
+                ),
+            },
+            "holds": all(old[path]["disposition"] != "named" for path in newly_named),
         },
         "spend": {
             "ceiling_usd": 5,

@@ -32,6 +32,7 @@ REFUSED = REFERENCE
 INK = "#1d1d1d"
 GREY_TEXT = "#6a6a6a"
 BOUND = 0.20
+OVER = "#c0392b"
 
 
 def counts(arm: dict, total: int) -> list[tuple[str, int, str]]:
@@ -55,10 +56,10 @@ def draw(record: dict) -> None:
     total = record["recomposed"]["paths"]
     arms = [
         (
-            f"previous pin ({record['negative_control'].get('old_grammar', 'rc3')})",
+            "previous pin",
             record["recomposed"]["old_arm"],
         ),
-        (f"{record['grammar_release']}", record["recomposed"]["new_arm"]),
+        (f"release\n{record['grammar_release']}", record["recomposed"]["new_arm"]),
     ]
     ys = [1.0, 0.0]
     for y, (_label, arm) in zip(ys, arms, strict=True):
@@ -75,16 +76,19 @@ def draw(record: dict) -> None:
                     linewidth=0.8,
                     zorder=3,
                 )
-                left.text(
-                    start + value / 2,
-                    y,
-                    str(value),
-                    ha="center",
-                    va="center",
-                    fontsize=14,
-                    color="white" if colour != REFERENCE else INK,
-                    zorder=4,
-                )
+                # A one-path segment is too narrow to carry a legible label;
+                # its count is in the table beside the figure.
+                if value >= 5:
+                    left.text(
+                        start + value / 2,
+                        y,
+                        str(value),
+                        ha="center",
+                        va="center",
+                        fontsize=14,
+                        color="white" if colour != REFERENCE else INK,
+                        zorder=4,
+                    )
             start += value
     left.set_yticks(ys)
     left.set_yticklabels([label for label, _ in arms])
@@ -111,19 +115,22 @@ def draw(record: dict) -> None:
     reading = record["reading"]
     rate = reading["rate"] or 0.0
     low, high = reading["wilson_95"] or (0.0, 0.0)
-    right.barh(0, rate, height=0.4, color=NAMED, zorder=3)
+    colour = OVER if high > BOUND else NAMED
+    right.barh(0, rate, height=0.4, color=colour, zorder=3)
     right.plot([low, high], [0, 0], color=INK, lw=1.2, zorder=4)
     for x in (low, high):
         right.plot([x, x], [-0.11, 0.11], color=INK, lw=1.2, zorder=4)
     right.axvline(BOUND, color=REFERENCE, lw=1.2, ls=":", zorder=2)
-    right.text(BOUND, 0.42, "bound 0.20", fontsize=12, color=GREY_TEXT, ha="center")
     right.set_yticks([0])
     right.set_yticklabels([f"{reading['read']} names read"])
     right.set_xlim(0, 0.6)
-    right.set_xlabel("break rate")
+    right.set_ylim(-0.45, 0.55)
+    right.set_xlabel("break rate (dotted: 0.20 bound)")
     for side in ("top", "right"):
         right.spines[side].set_visible(False)
-    right.text(rate + 0.02, 0, f"{rate:.1%}", va="center", fontsize=14, color=NAMED)
+    right.text(
+        rate, 0.25, f"{rate:.1%}", ha="center", va="bottom", fontsize=14, color=colour
+    )
 
     save_figure(figure, OUT)
     print(json.dumps({"path": str(OUT), "rate": rate, "wilson": [low, high]}))

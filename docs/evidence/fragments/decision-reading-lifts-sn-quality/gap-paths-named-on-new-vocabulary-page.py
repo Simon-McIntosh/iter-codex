@@ -51,6 +51,7 @@ def render(record: dict) -> str:
     spend = record["spend"]
     gap_count = record["drawn_gap_paths"]
     unchanged = record["unrepaired"]
+    effect = record["recomposed"]["release_effect"]
 
     def arm_row(label: str, arm: dict) -> list[str]:
         counts = arm["counts"]
@@ -69,15 +70,23 @@ and the upstream decision record marks {total} of them as paths whose concept
 its new release either adds a token for or serves with an existing name.
 Composed again
 on {record["grammar_release"]}, {new["counts"].get("named", 0)} of those {total}
-end in a name, {new["counts"].get("vocabulary", 0)} in a remaining gap that
-names its missing word, and {new["counts"].get("refused", 0)} in a refusal with
-its reason. The {len(unchanged)} paths whose concept the record rejects or
-leaves to a grammar slot are cited row by row rather than composed. A reader
-that does not know which grammar composed a name reads
+end in a name, {new["counts"].get("refused", 0)} in a refusal with its reason,
+and the last in a gap the composer returns with a reason of its own; that
+reason names <code>radius</code>, which the release already registers, so no
+path names a missing word. The {len(unchanged)} paths whose concept the record
+rejects or leaves to a grammar slot are cited row by row rather than composed.
+A reader that does not know which grammar composed a name reads
 {reading["read"]} of the composed names blind at rules version
 {reading["rules_version"]}: {reading["breaks"]} break, a rate of
-{pct(reading["rate"])} whose 95% Wilson interval is {interval(reading["wilson_95"])},
-inside the plan's 0.20 bound.</p>
+{pct(reading["rate"])} whose 95% Wilson interval is {interval(reading["wilson_95"])}.
+The interval's upper end is {
+        pct(reading["wilson_95"][1] if reading["wilson_95"] else None)
+    },
+{"inside" if reading.get("bound_met") else "above"} the plan's 0.20 bound for
+freshly composed names, so the bound is
+{"met" if reading.get("bound_met") else "not met"}. The plan records the same
+benchmark's own fresh-composition rate failing this bound, and this record
+reports the rate as measured.</p>
 
 <figure>
 <img src="{FIGURE}"
@@ -115,7 +124,11 @@ row: {total} paths whose concept the record adds or reuses, and
 <p>The reader sees each composed name with the path's unit, data-dictionary
 description and definition, and nothing about which grammar composed it, so a
 name the previous pin formed from an approximate token is read on its meaning
-and scores the same way as one the new release formed.</p>
+and scores the same way as one the new release formed. This reading is the
+adopted whole-rule reader's alone. The plan's fresh-composition benchmark pairs
+two independent readers and adjudicates their disagreements before counting a
+name, and that paired reading is not part of this measurement, so the interval
+above is a single reader's.</p>
 
 {
         table(
@@ -132,11 +145,29 @@ and scores the same way as one the new release formed.</p>
         )
     }
 
-<h2>A path still without a name names the word it lacks.</h2>
+<h2>A path still without a name carries the composer's reason.</h2>
 
-<p>Every remaining gap carries the composer's reason beside the token the
-upstream record adds for that concept, so a reader can tell whether the release
-under-answered the concept or the composer did not reach for it.</p>
+<p>One path is returned by the composer as a gap, and its reason says the word
+it would need is already registered rather than missing. The composer names
+<code>radius</code> for
+<code>spectrometer_visible/channel/fibre_image/circular/radius</code>, and the
+release registers it, so the record names no missing word for any path. The
+same path composed to <code>radius_of_optical_fibre</code> on the previous pin
+and the release's composer now declines it, so the record keeps that name
+beside the new reason. One further path,
+<code>gyrokinetics_local/non_linear/fields_zonal_2d/phi_potential_perturbed_norm</code>,
+is refused because the composer emitted no entry for it even after a second
+ask.</p>
+
+<h2>The previous pin leaves every path the release names without a name.</h2>
+
+<p>Of the {effect["newly_named"]} paths the release newly names, none carried a
+name on the previous pin: {control["those_paths_on_old_pin"]["vocabulary_gap"]}
+ended in a vocabulary gap and
+{control["those_paths_on_old_pin"]["refused"]} in a refusal. The other
+{total - effect["newly_named"]} of the {total} paths were named on the previous
+pin too, so the earlier census's gap for them was closed before this release;
+the control is the set the release itself decides.</p>
 
 <h2>The paths left alone cite their rows.</h2>
 
