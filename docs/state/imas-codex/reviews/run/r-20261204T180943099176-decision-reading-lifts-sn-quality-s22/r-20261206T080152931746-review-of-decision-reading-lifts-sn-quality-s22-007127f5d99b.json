@@ -1,0 +1,109 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-06T08:13:53.118Z",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-06T08:02:25Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-06T08:16:39.851004+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261204T180943099176-decision-reading-lifts-sn-quality-s22",
+      "section": "\u00a722"
+    },
+    "1": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-06T08:16:39.851004+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261204T180943099176-decision-reading-lifts-sn-quality-s22",
+      "section": "\u00a722"
+    },
+    "2": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-06T08:16:39.851004+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261204T180943099176-decision-reading-lifts-sn-quality-s22",
+      "section": "\u00a722"
+    },
+    "3": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-06T08:16:39.851004+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261204T180943099176-decision-reading-lifts-sn-quality-s22",
+      "section": "\u00a722"
+    },
+    "4": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-06T08:16:39.851004+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261204T180943099176-decision-reading-lifts-sn-quality-s22",
+      "section": "\u00a722"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22.html",
+      "line": 254,
+      "severity": "non-blocking",
+      "text": "'All three are the molecular vibrational level' contradicts the committed record: fresh-composition-follows-the-rules.json spelling.composed.broken lists three quantities, and one of them is the diamagnetic pair (quantity [diamagnetic, m.s^-1, '', null], spellings momentum_velocity_due_to_diamagnetic_drift and velocity_due_to_diamagnetic_drift); the other two are the ion and neutral vibrational level. Only two of the three are the vibrational level, and the page itself names the diamagnetic merge two paragraphs later at line 277 as 'one merge that the key cannot see', so the gate summary misattributes one of the three failures."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22.html",
+      "line": 133,
+      "severity": "non-blocking",
+      "text": "'It is behind a setting that defaults off' asserts the adoption step is wired into the pipeline and merely disabled; no module under iter_codex imports iter_codex/standard_names/name_consistency.py, and adopt_for_run (name_consistency.py:234) and get_name_adoption_enabled (settings.py:1319) have no production caller, so enabling name-adoption-enabled changes nothing a run composes. The accurate statement is that the step exists but is not wired, and the page's 'can pass through' wording elsewhere is safe while this clause is not."
+    },
+    {
+      "file": "tests/standard_names/test_name_consistency.py",
+      "line": 253,
+      "severity": "non-blocking",
+      "text": "test_adoption_is_off_until_a_run_asks_for_it asserts only the off state (change list empty, name unchanged); no assertion exercises adopt_for_run with ITER_CODEX_SN_NAME_ADOPTION or name-adoption-enabled set and checks that a multi-spelling quantity is unified. A regression making get_name_adoption_enabled always return False passes every test while the capability the page advertises disappears, so the setting's on-path has no guard."
+    },
+    {
+      "file": "iter_codex/standard_names/name_consistency.py",
+      "line": 128,
+      "severity": "non-blocking",
+      "text": "'implicit_part' remains in STRUCTURAL_LEAVES (line 92) and is also added to PART_LEAVES (line 128), but quantity_key checks STRUCTURAL_LEAVES first (line 186), so its PART_LEAVES membership is unreachable; 'explicit_part' was removed from STRUCTURAL_LEAVES and therefore keeps the full path minus the leaf while 'implicit_part' keeps the path minus the leading IDS, an asymmetry between the two decomposition parts that the tests exercise only for explicit_part."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22.html",
+      "line": 288,
+      "severity": "non-blocking",
+      "text": "The page reports that the calibrated reader breaks 2 of the 8 rewritten default names and all 8 after adoption, and 0 of the 4 control rewrites and all 4 after adoption, but fresh-composition-follows-the-rules.json adoption carries only the adjudicated splits (default rewritten 3 of 8, control 1 of 4); the calibrated split the adoption decision rests on is not in the committed record, so a reader cannot reconcile the page's adoption verdict to the record it cites."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T080152931746-review-of-decision-reading-lifts-sn-quality-s22-007127f5d99b",
+  "reviewed_base_sha": "518c984136e4a68b4bebc4fc042e2ae375316a29",
+  "reviewed_head_sha": "007127f5d99b1cc2da9d22fcd548810cd69b1426",
+  "reviewed_run_id": "r-20261204T180943099176-decision-reading-lifts-sn-quality-s22",
+  "rubric": "landed",
+  "scores": {
+    "durability": 15,
+    "evidence": 13,
+    "fit": 17,
+    "goal_fidelity": 15,
+    "reuse": 18,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T08:22:38.693737+00:00",
+  "total": 94,
+  "verdicts": {
+    "diff": "Read the 12 commits at 518c9841..007127f5 commit by commit: 0011c04e3 and 1d9e8bccf narrow the quantity key and add tests, cf144405c removes the unused SpellingChoice record, 49aab2fb3/230b99ef4/e20ff5b53 add the ablation arm and adoption gating, and the remaining commits correct the page prose, cite the suite revisions and redraw break-rate.svg; ten paths changed, all within the node's evidence, source and test surface.",
+    "done_when": "The done_when asks for a record carrying the break rate with a Wilson upper bound at most 0.20, one-quantity-one-name at most 5 percent, reader agreement at most 15 percent, spend at most USD 25, no added tests/standard_names failure on all_debug, and a negative control; the manifest and fresh-composition-follows-the-rules.json record 0.35 rate with Wilson upper 0.417, 3 of 10 spelling, 36.0 percent disagreement, $1.741, suite 9362 passed at 1d9e8bccf, and a negative control that fails, so the gates are measured and reported failing rather than claimed passing.",
+    "goal": "The node goal is to attribute the composed-name breaks, keep one quantity to one spelling, and record a Wilson-bounded break rate; the incremental commits add the narrowed quantity key (iter_codex/standard_names/name_consistency.py:169), the adoption entry point (name_consistency.py:234), an ablation arm and a calibration check, and correct the earlier prose, while the record fresh-composition-follows-the-rules.json reports every gate as it came out.",
+    "manifest": "Read the source manifest; its checkpoint records the narrowed key, the disabled adoption step, the re-measurement on job 1365268, the ablation on job 1365246 and the focused key tests at cf144405c, and its baseline_suite (4 failures at 8c4f90d6) and after_suite (0 failures, 9362 passed, 1450.17s at 1d9e8bccf) are on disk with EXIT= lines and are the source of this review's added_failure_count.",
+    "write_paths": "The declared exclusive paths are the evidence page docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22.html and the figure directory docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s22; the incremental diff changes both plus mergeable source, test and fragment files, and pyproject.toml which the manifest's outside_scope names for the coordinator's accept-path, so no undeclared exclusive path was written silently."
+  }
+}
