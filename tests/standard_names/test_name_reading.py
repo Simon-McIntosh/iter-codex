@@ -51,7 +51,9 @@ _REPO = Path(__file__).resolve().parents[2]
 _EVIDENCE = _REPO / "docs/evidence/fragments/decision-reading-lifts-sn-quality"
 _HOLDOUT = _EVIDENCE / "final-holdout/final-holdout-score.json"
 _FRESH = _EVIDENCE / "fresh-holdout/score.json"
-_ADOPTED_SCORE = _REPO / "docs/evidence/fragments/names-follow-the-rules/adopted-reader-score.json"
+_ADOPTED_SCORE = (
+    _REPO / "docs/evidence/fragments/names-follow-the-rules/adopted-reader-score.json"
+)
 
 #: Every reading that scored the adopted reader: the record, where inside it the
 #: question's digest and the rules version it was read at sit, and where the
