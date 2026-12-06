@@ -31,6 +31,7 @@ import asyncio
 import hashlib
 import json
 import math
+import os
 import sys
 import time
 from collections import Counter
@@ -115,6 +116,12 @@ def grammar_version() -> str:
     import imas_standard_names
 
     return str(imas_standard_names.__version__)
+
+
+def grammar_origin() -> str:
+    import imas_standard_names
+
+    return str(imas_standard_names.__file__)
 
 
 def rules_version() -> str:
@@ -338,6 +345,7 @@ async def compose_one(batch, prompt, context, label):
         "label": label,
         "batch_key": batch["group_key"],
         "grammar_version": grammar_version(),
+        "grammar_origin": grammar_origin(),
         "rules_version": rules_version(),
         "ok": True,
         "model": model,
@@ -431,19 +439,25 @@ def classify(label: str, paths: list[str]) -> dict[str, dict]:
                     "name": candidate["name"],
                     "description": candidate.get("description"),
                     "selections": row.get("selections", {}).get(path),
+                    "grammar_version": row.get("grammar_version"),
                 }
                 break
             gap = next(
                 (g for g in row.get("gaps") or [] if g["source_id"] == path), None
             )
             if gap:
-                hit = {"disposition": "vocabulary", "reason": gap["reason"]}
+                hit = {
+                    "disposition": "vocabulary",
+                    "reason": gap["reason"],
+                    "grammar_version": row.get("grammar_version"),
+                }
                 break
             if path in (row.get("skipped") or []):
                 hit = {
                     "disposition": "refused",
                     "reason": "composer_skipped",
                     "detail": "Composer recorded the path as skipped.",
+                    "grammar_version": row.get("grammar_version"),
                 }
                 break
         if hit is None:
@@ -484,11 +498,11 @@ async def one_read(item: dict):
         return None, 0.0, f"{type(exc).__name__}: {str(exc)[:200]}"
 
 
-async def stage_read() -> None:
+async def stage_read(label: str = "new") -> None:
     from iter_codex.standard_names import name_reading
 
     draw = read_json(WORK / "draw.json")
-    names = classify("new", draw["recompose_paths"])
+    names = classify(label, draw["recompose_paths"])
     source_items = {
         str(item.get("path")): item
         for batch in draw["batches"]
@@ -505,7 +519,7 @@ async def stage_read() -> None:
         for path, entry in names.items()
         if entry["disposition"] == "named"
     ]
-    receipts = WORK / "reads.jsonl"
+    receipts = WORK / f"reads-{label}.jsonl"
     done = {}
     if receipts.is_file():
         for line in receipts.read_text().splitlines():
@@ -538,8 +552,8 @@ async def stage_read() -> None:
     await asyncio.gather(*(one(item) for item in pending))
 
 
-def read_rows() -> list[dict]:
-    receipts = WORK / "reads.jsonl"
+def read_rows(label: str = "new") -> list[dict]:
+    receipts = WORK / f"reads-{label}.jsonl"
     if not receipts.is_file():
         return []
     return [
@@ -584,20 +598,56 @@ def stage_measure() -> None:
             "counts": dict(counts),
             "gaps": gaps,
             "refused": refused,
+            "grammar_versions": dict(
+                Counter(
+                    entry.get("grammar_version")
+                    for entry in classification.values()
+                    if entry.get("grammar_version")
+                )
+            ),
         }
 
-    reads = read_rows()
-    read_ids = {row["path"] for row in reads}
+    def read_stats(rows, named_paths):
+        read_ids = {row["path"] for row in rows}
+        readable = [row for row in rows if row.get("breaks") is not None]
+        counted = sum(1 for row in readable if row["breaks"])
+        return {
+            "named_paths": len(named_paths),
+            "read": len(readable),
+            "unread": [path for path in named_paths if path not in read_ids],
+            "errors": [
+                {"path": row["path"], "error": row.get("error")}
+                for row in rows
+                if row.get("error")
+            ],
+            "breaks": counted,
+            "rate": counted / len(readable) if readable else None,
+            "wilson_95": wilson(counted, len(readable)) if readable else None,
+            "rows": rows,
+        }
+
     composed_named = [
         path for path, entry in new.items() if entry["disposition"] == "named"
     ]
-    unread = [path for path in composed_named if path not in read_ids]
+    old_named = [path for path, entry in old.items() if entry["disposition"] == "named"]
+    new_read = read_stats(read_rows("new"), composed_named)
+    old_read = read_stats(read_rows("old"), old_named)
+    reads = new_read["rows"]
+    unread = new_read["unread"]
     readable = [row for row in reads if row.get("breaks") is not None]
-    breaks = sum(1 for row in readable if row["breaks"])
-    rate = breaks / len(readable) if readable else None
-    bound = wilson(breaks, len(readable)) if readable else None
+    breaks = new_read["breaks"]
+    rate = new_read["rate"]
+    bound = new_read["wilson_95"]
 
     old_gap_share = None
+    for arm_label, arm in (("old", old), ("new", new)):
+        versions = {
+            entry.get("grammar_version")
+            for entry in arm.values()
+            if entry.get("grammar_version")
+        }
+        if versions:
+            print(f"measure: {arm_label} arm grammar versions {sorted(versions)}")
     if recompose:
         old_gap_share = sum(
             1 for path in recompose if old[path]["disposition"] == "vocabulary"
@@ -650,6 +700,7 @@ def stage_measure() -> None:
         "node": NODE,
         "plan": PLAN,
         "grammar_release": grammar_version(),
+        "grammar_origin": grammar_origin(),
         "rules_version": rules_version(),
         "inputs": {
             "decisions_sha256": sha256(DECISIONS),
@@ -692,11 +743,11 @@ def stage_measure() -> None:
             "names": len(composed_named),
             "read": len(readable),
             "unread": unread,
+            "errors": new_read["errors"],
             "breaks": breaks,
             "rate": rate,
             "wilson_95": bound,
             "bound": 0.20,
-            "bound_met": bound is not None and bound[1] <= 0.20,
             "rows": reads,
         },
         "negative_control": {
@@ -706,9 +757,24 @@ def stage_measure() -> None:
             "old_arm_counts": dict(
                 Counter(entry["disposition"] for entry in old.values())
             ),
+            "old_arm_named_read": {
+                "read": old_read["read"],
+                "errors": len(old_read["errors"]),
+                "breaks": old_read["breaks"],
+                "rate": old_read["rate"],
+                "wilson_95": old_read["wilson_95"],
+            },
             "holds": old_gap_share is not None and old_gap_share > 0.5,
+            "holds_reading": (
+                old_read["rate"] is not None
+                and old_read["rate"] > (1.0 - (rate or 1.0))
+            ),
         },
-        "spend_usd": round(sum(row.get("cost") or 0.0 for row in reads), 6),
+        "spend_usd": round(
+            sum(row.get("cost") or 0.0 for row in reads)
+            + sum(row.get("cost") or 0.0 for row in old_read["rows"]),
+            6,
+        ),
         "completed": bool(
             len(recompose) == draw["recompose_count"]
             and all(entry["disposition"] != "unclassified" for entry in new.values())
@@ -728,6 +794,9 @@ def main() -> None:
     parser.add_argument("stage", choices=("paths", "compose", "read", "measure", "all"))
     parser.add_argument("--arm", choices=("old", "new"), default="new")
     args = parser.parse_args()
+    local = os.environ.get("ISN_LOCAL")
+    if local:
+        sys.path.insert(0, local)
     root = HERE.parents[3]
     sys.path.insert(0, str(root))
     from dotenv import load_dotenv
@@ -739,7 +808,8 @@ def main() -> None:
     if args.stage in ("compose", "all"):
         asyncio.run(stage_compose(args.arm))
     if args.stage in ("read", "all"):
-        asyncio.run(stage_read())
+        asyncio.run(stage_read("new"))
+        asyncio.run(stage_read("old"))
     if args.stage in ("measure", "all"):
         stage_measure()
 
