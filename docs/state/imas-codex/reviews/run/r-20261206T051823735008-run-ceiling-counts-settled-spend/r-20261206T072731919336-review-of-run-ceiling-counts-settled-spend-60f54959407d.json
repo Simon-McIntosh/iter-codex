@@ -1,0 +1,79 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "c99fba5cccad8cc3d80b8f0503282b2ec700c219",
+  "call_sites": [
+    "iter_codex/standard_names/loop.py:2438",
+    "iter_codex/standard_names/loop.py:725",
+    "iter_codex/llm/provider_attempts.py:82",
+    "iter_codex/llm/provider_attempts.py:86",
+    "iter_codex/llm/provider_attempts.py:96",
+    "iter_codex/llm/provider_attempts.py:101"
+  ],
+  "completed_at": "2026-12-06T07:47:10.195Z",
+  "dispatched_at": "2026-12-06T07:30:41Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_per_name_provider_ceiling.py",
+      "line": "202",
+      "severity": "non-blocking",
+      "text": "test_receipt_retry_does_not_replace_settled_spend_twice asserts only store.run_reserved and store.attempts[ticket]['settled'], both of which the mock computes itself, and the mock's receipt_created flag added at :82 is what enforces idempotency; replacing production's MERGE at provider_limits.py with a non-idempotent CREATE would leave this test green, so the retry property is asserted against the test's own model rather than the code under test."
+    },
+    {
+      "file": "tests/standard_names/test_per_name_provider_ceiling.py",
+      "line": "171",
+      "severity": "non-blocking",
+      "text": "assert store.run_reserved == pytest.approx(settled) compares two values the same in-memory mock derives from store.attempts, so it holds for any production query text that merely matches the mock's branch; that test's independent guard is send.call_count == 2 at :168, which the accumulate-only control does redden."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T051823735008-run-ceiling-counts-settled-spend/head-graph-1365319.log",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "the graph gate log's '# revision:' header reads c99fba5 (base) while its body runs test_spend_refuses_before_second_request_after_settlement and test_run_ceiling_is_shared_by_names with the settled+in-flight text, names that exist only at 60f5495, and reports 6 passed; a reader keying on the header revision would conclude the graph gate ran at base, where the renamed test does not exist."
+    }
+  ],
+  "head_log_revision": "60f54959407d99ebb5000ed281fd45e6c1a000da",
+  "item_verdicts": {
+    "diff": "read the single commit 60f5495 against base c99fba5: provider_limits.py adds the module-level reconciliation query and calls it in reserve() and receipt(), renames the run clause of the denial text, and the two test files gain the near-limit, retry and concurrent-run cases plus the renamed graph expectations.",
+    "done_when": "the done_when requires sequential reservations summing past the limit to proceed, a near-limit run to refuse, concurrent reservations to count, the graph test to pass on all_debug, and both suite arms to reach a pytest summary; stable-head-suite-1365378.log and base-suite-retry.log both reach a summary (9366 passed / 1 failed), head-graph-1365319.log is 6 passed EXIT=0, and the unit cases at tests/standard_names/test_per_name_provider_ceiling.py:156,174,260 assert each measure.",
+    "goal": "the node's goal is that the run-level ceiling counts settled spend instead of stacked reservations while still counting in-flight ones; iter_codex/standard_names/provider_limits.py:26-45 and :215/:318 reconcile the run total from attempts and receipts, and :248 refuses on settled+in-flight.",
+    "manifest": "read; status complete, commits [60f5495], baseline_suite (c99fba5, 1 failure) and after_suite (60f5495, 0 failures) both completed, test_logs naming the base and head suite logs, the graph log, the focused unit logs and negative-control.log.",
+    "write_paths": "the node declared iter_codex/standard_names/provider_limits.py, tests/standard_names/test_per_name_provider_ceiling.py and tests/standard_names/test_provider_limits_graph.py; the diff touches exactly those three and nothing else."
+  },
+  "justifications": {
+    "durability": "the declared negative control (accumulate-only run total) reddens test_settled_spend_replaces_sequential_reservations at negative-control.log EXIT=1, and the near-limit and concurrent tests assert independently derived refusal thresholds, but test_receipt_retry_does_not_replace_settled_spend_twice rests solely on the mock's own receipt_created flag at tests/standard_names/test_per_name_provider_ceiling.py:82, so it would stay green if production's MERGE were replaced by a non-idempotent create.",
+    "evidence": "base-suite-retry.log (rev c99fba5) reads '1 failed, 9362 passed' EXIT=1 and stable-head-suite-1365378.log (rev 60f5495) reads '9366 passed, 11 skipped ... 0 failed' EXIT=0, negative-control.log reproduces the accumulate-only refusal at EXIT=1, and head-graph-1365319.log records '6 passed' EXIT=0, though that log's own '# revision:' line still reads the base sha.",
+    "fit": "the added code follows the module's existing inline-Cypher idiom and the mechanism-named symbols (_RUN_SPEND_QUERY, 'run settled+in-flight USD ...'), carrying no plan or ticket identifier and no attribution.",
+    "goal_fidelity": "iter_codex/standard_names/provider_limits.py:26-45 (_RUN_SPEND_QUERY) recomputes the run scalar from each attempt's reservation or its settled receipt, retaining the reservation when the bill is missing, 'unknown', or above the reservation, and :248 refuses on that reconciled value, which is exactly the run-level measure the goal names.",
+    "reuse": "provider_limits.py is the owner of run provider spend (grep for provider_reserved_cost finds no other computing site), and the diff extends that one owner rather than forking a second ledger.",
+    "scope_discipline": "git diff c99fba5..60f5495 lists only iter_codex/standard_names/provider_limits.py and the two declared test files, every path inside the node's declared write set and no plan, lock, generated or binary path."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is that the run-level ceiling count settled spend rather than stacked reservations; iter_codex/standard_names/provider_limits.py:26-45 adds _RUN_SPEND_QUERY and :215/:318 run it in reserve() and receipt(), recomputing the run scalar from each attempt's reservation or its settled receipt.\nVERDICT done_when: the done_when requires sequential past-limit reservations to proceed, a near-limit run to refuse, concurrent reservations to count, the graph test to pass and both suite arms to reach a summary; stable-head-suite-1365378.log reads 9366 passed 0 failed EXIT=0, base-suite-retry.log reaches '1 failed, 9362 passed' EXIT=1, head-graph-1365319.log reads 6 passed EXIT=0, and the cases at tests/standard_names/test_per_name_provider_ceiling.py:156,174,260 assert each measure.\nVERDICT write_paths: the node declared iter_codex/standard_names/provider_limits.py and the two tests/standard_names test files; git diff c99fba5..60f5495 touches exactly those three.\nVERDICT manifest: read; status complete, commits [60f5495], baseline_suite (c99fba5, 1 failure) and after_suite (60f5495, 0 failures) both completed, test_logs and negative_control_log named.\nVERDICT diff: read commit by commit against base c99fba5; provider_limits.py adds the reconciliation query and its two call sites, renames the run clause of the denial text, and the tests add near-limit, retry and concurrent-run cases.\nCALL_SITES: iter_codex/standard_names/loop.py:2438, iter_codex/standard_names/loop.py:725, iter_codex/llm/provider_attempts.py:82, iter_codex/llm/provider_attempts.py:86, iter_codex/llm/provider_attempts.py:96, iter_codex/llm/provider_attempts.py:101\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: iter_codex/standard_names/provider_limits.py:26-45 recomputes the run total from attempts and receipts and :248 refuses on settled+in-flight, matching the goal.\nOWNER goal_fidelity: worker\nSCORE evidence: 17\nJUSTIFICATION evidence: stable-head-suite-1365378.log and base-suite-retry.log both reach a pytest summary, negative-control.log reproduces the accumulate-only refusal, and head-graph-1365319.log records 6 passed.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: every path in git diff c99fba5..60f5495 is inside the three declared write paths.\nOWNER scope_discipline: worker\nSCORE durability: 16\nJUSTIFICATION durability: negative-control.log reddens the sequential case at EXIT=1, but tests/standard_names/test_per_name_provider_ceiling.py:202 rests on the mock's own receipt_created flag at :82.\nOWNER durability: worker\nSCORE fit: 19\nJUSTIFICATION fit: the added code follows the inline-Cypher idiom of iter_codex/standard_names/provider_limits.py:213 and names the mechanism, no plan labels.\nOWNER fit: worker\nSCORE reuse: 19\nJUSTIFICATION reuse: iter_codex/standard_names/provider_limits.py is the only site computing provider_reserved_cost, and the change extends it rather than forking.\nOWNER reuse: worker\nFINDING tests/standard_names/test_per_name_provider_ceiling.py:202 non-blocking: the retry test asserts only values the mock computes itself, so a non-idempotent production receipt would leave it green.\nFINDING tests/standard_names/test_per_name_provider_ceiling.py:171 non-blocking: run_reserved == sum(settled) compares two mock-derived values, so it holds whatever the production query returns.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T051823735008-run-ceiling-counts-settled-spend/head-graph-1365319.log:1 non-blocking: the log's revision header reads the base sha while its body runs head-only test names.",
+  "review_run_id": "r-20261206T072731919336-review-of-run-ceiling-counts-settled-spend-60f54959407d",
+  "reviewed_base_sha": "c99fba5cccad8cc3d80b8f0503282b2ec700c219",
+  "reviewed_head_sha": "60f54959407d99ebb5000ed281fd45e6c1a000da",
+  "reviewed_run_id": "r-20261206T051823735008-run-ceiling-counts-settled-spend",
+  "scores": {
+    "durability": 16,
+    "evidence": 17,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 19,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T07:47:26.942277+00:00",
+  "total": 110
+}
