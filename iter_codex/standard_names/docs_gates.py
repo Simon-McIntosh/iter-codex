@@ -1856,6 +1856,41 @@ def house_style_findings(
     ]
 
 
+def _family_opening_findings(name: str, documentation: str) -> list[HouseStyleFinding]:
+    """Flag a definition that opens with its species family's stored sentence.
+
+    The registry template owns the opening paragraph and the family sentence
+    follows it, so a definition led by the family sentence is reported. This is
+    decided by the name rather than by the template pattern: a placeholder in a
+    template is a wildcard, so a family sentence that begins with the template's
+    fixed wording still matches the template and would otherwise read as a
+    conforming opening.
+    """
+
+    sentence = species_family_sentence(name)
+    family = species_family(name)
+    if sentence is None or family is None:
+        return []
+    opening = _opening_line(documentation)
+    first = _prose_sentences(sentence)
+    if not opening.strip() or not first:
+        return []
+    if not _collapsed(opening).startswith(_collapsed(first[0])):
+        return []
+    return [
+        HouseStyleFinding(
+            finding_class=HouseStyleFindingClass.TEMPLATE_OPENING,
+            registry_entry=f"family:{family[0]}",
+            detail=(
+                "documentation opens with the species family's stored sentence, "
+                "which follows the opening paragraph rather than taking its "
+                f"place: {first[0]}"
+            ),
+            sentence=first[0],
+        )
+    ]
+
+
 def conformance_findings(
     name: str,
     *,
@@ -1874,6 +1909,7 @@ def conformance_findings(
         *shared_part_findings(
             name, conventions, documentation, description=description
         ),
+        *_family_opening_findings(name, documentation),
     ]
 
 

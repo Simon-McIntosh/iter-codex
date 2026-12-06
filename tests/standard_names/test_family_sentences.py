@@ -21,6 +21,7 @@ from iter_codex.standard_names.docs_gates import (
     SPECIES_POPULATION_SENTENCE,
     HouseStyleFindingClass,
     SharedPartAltered,
+    conformance_findings,
     description_with_population,
     house_style_findings,
     refuse_altered_shared_parts,
@@ -289,39 +290,46 @@ def test_a_family_sentence_written_elsewhere_is_placed_after_the_opening() -> No
 def test_the_template_gate_refuses_a_family_sentence_as_the_opening() -> None:
     """A definition opened by its family sentence is reported, not accepted.
 
-    The registry template owns the opening. A family sentence placed there is
-    a TEMPLATE_OPENING finding for every family whose sentence is not itself
-    an instantiation of the template.
+    The registry template owns the opening and the family sentence follows it.
+    Every family's sentence placed at the opening is a TEMPLATE_OPENING
+    finding, decided by the name: a template placeholder is a wildcard, so a
+    family sentence that begins with the template's fixed wording matches the
+    template pattern and only the name-aware check refuses it.
     """
 
-    # The line-averaged density family states a modifier the subject template
-    # does not carry, so its sentence cannot pass as the template opening.
-    pinned = "line_averaged_argon_ion_density"
-    sentence = species_family_sentence(pinned)
-    assert sentence is not None
-    applied = AppliedConventions.model_validate(conventions_context_for(pinned))
-    findings = house_style_findings(
-        applied, documentation=f"{sentence}\n\nA note specific to this name alone."
-    )
-    assert HouseStyleFindingClass.TEMPLATE_OPENING in {
-        finding.finding_class for finding in findings
-    }, [finding.detail for finding in findings]
-
-    refused = 0
+    refused = []
     for key in SPECIES_FAMILY_SENTENCES:
         name = key.replace("<X>", "argon")
         sentence = species_family_sentence(name)
         assert sentence is not None, key
-        conventions = conventions_context_for(name)
-        if not conventions or not conventions["templates"]:
-            continue
-        applied = AppliedConventions.model_validate(conventions)
         documentation = f"{sentence}\n\nA note specific to this name alone."
-        findings = house_style_findings(applied, documentation=documentation)
-        classes = {finding.finding_class for finding in findings}
-        if HouseStyleFindingClass.TEMPLATE_OPENING not in classes:
-            # The family sentence instantiates the template itself; the gate
-            # cannot tell the two apart, and the writer's order is the guard.
-            continue
-        refused += 1
-    assert refused >= 3, refused
+        classes = {
+            finding.finding_class
+            for finding in conformance_findings(name, documentation=documentation)
+        }
+        if HouseStyleFindingClass.TEMPLATE_OPENING in classes:
+            refused.append(key)
+    assert refused == list(SPECIES_FAMILY_SENTENCES), [
+        key for key in SPECIES_FAMILY_SENTENCES if key not in refused
+    ]
+
+
+@pytest.mark.timeout(300)
+def test_the_template_gate_accepts_the_family_sentence_after_the_opening() -> None:
+    """The writer's ruled order is not reported as a family-first opening."""
+
+    for key in SPECIES_FAMILY_SENTENCES:
+        name = key.replace("<X>", "argon")
+        sentence = species_family_sentence(name)
+        assert sentence is not None, key
+        documentation = (
+            "A note specific to this name alone.\n\n"
+            f"{sentence}\n\nA further note specific to this name alone."
+        )
+        findings = conformance_findings(name, documentation=documentation)
+        reported = [
+            finding.detail
+            for finding in findings
+            if finding.registry_entry.startswith("family:")
+        ]
+        assert not reported, (key, reported)
