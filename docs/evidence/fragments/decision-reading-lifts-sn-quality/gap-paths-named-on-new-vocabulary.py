@@ -573,6 +573,12 @@ def stage_measure() -> None:
     old = classify("old", recompose)
     new = classify("new", recompose)
     old_rows = latest_batch_rows(WORK / "compose-old.jsonl", "old")
+    new_rows = latest_batch_rows(WORK / "compose-new.jsonl", "new")
+    compose_imputed = sum(
+        row.get("cost") or 0.0
+        for row in list(old_rows.values()) + list(new_rows.values())
+        if row.get("ok")
+    )
     old_grammar = next(
         (
             row.get("grammar_version")
@@ -815,11 +821,20 @@ def stage_measure() -> None:
                 and old_read["rate"] > (1.0 - (rate or 1.0))
             ),
         },
-        "spend_usd": round(
-            sum(row.get("cost") or 0.0 for row in reads)
-            + sum(row.get("cost") or 0.0 for row in old_read["rows"]),
-            6,
-        ),
+        "spend": {
+            "ceiling_usd": 5,
+            "paid_usd": round(
+                sum(row.get("cost") or 0.0 for row in reads)
+                + sum(row.get("cost") or 0.0 for row in old_read["rows"]),
+                6,
+            ),
+            "composition_imputed_usd": round(compose_imputed, 6),
+            "composition_backend": "local",
+            "note": (
+                "the ceiling is charged for the blind readings; composition ran on "
+                "the local backend, so its recorded figure is imputed and unpaid"
+            ),
+        },
         "completed": bool(
             len(recompose) == draw["recompose_count"]
             and all(entry["disposition"] != "unclassified" for entry in new.values())
