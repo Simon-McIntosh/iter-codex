@@ -19,6 +19,27 @@ FIGURE = (
     "/imas-codex/figures/decision-reading-lifts-sn-quality/"
     "decision-reading-lifts-sn-quality-s25/gap-paths.svg"
 )
+RUN = Path(
+    "~/.config/reckon/crew/runs/"
+    "r-20261206T053005405361-decision-reading-lifts-sn-quality-s25"
+).expanduser()
+SUITE_LOGS = {
+    "base": RUN / "logs/suite-base-rerun.log",
+    "head": RUN / "logs/suite-head-rerun.log",
+}
+
+
+def suite_gate(kind: str) -> tuple[str, str, str]:
+    """The revision, totals line and exit a gate log records.
+
+    The gate's own first and last lines are read rather than restated, so the
+    page cannot quote a revision or a count the log does not carry.
+    """
+    lines = [line.strip() for line in SUITE_LOGS[kind].read_text().splitlines()]
+    header = lines[0]
+    revision = header.split("revision:", 1)[1].split("tree:", 1)[0].strip()
+    totals = next(line for line in reversed(lines) if " passed" in line)
+    return revision, totals.strip("= "), lines[-1]
 
 
 def pct(value: float | None) -> str:
@@ -52,6 +73,7 @@ def render(record: dict) -> str:
     gap_count = record["drawn_gap_paths"]
     unchanged = record["unrepaired"]
     effect = record["recomposed"]["release_effect"]
+    gates = {kind: suite_gate(kind) for kind in SUITE_LOGS}
 
     def arm_row(label: str, arm: dict) -> list[str]:
         counts = arm["counts"]
@@ -186,9 +208,25 @@ here, and the record cites that row.</p>
 
 <h2>The suite adds no failure.</h2>
 
-<p>The standard-names suite is run at the base revision and at the head that pins
-{record["grammar_release"]}; the two logs are named in the node's manifest and
-their failure sets are compared rather than their totals.</p>
+<p>The standard-names suite is run on all_debug at the base revision and at the
+head that pins {record["grammar_release"]}. Each log names its revision, tree
+and command on the first line and its exit on the last, and neither run has a
+failure.</p>
+
+{
+        table(
+            ["gate", "revision", "totals", "exit"],
+            [
+                [
+                    kind,
+                    gates[kind][0],
+                    gates[kind][1],
+                    gates[kind][2],
+                ]
+                for kind in ("base", "head")
+            ],
+        )
+    }
 
 <p>Spend is USD {spend["paid_usd"]:.5f} of the USD {spend["ceiling_usd"]}
 ceiling, paid for the blind readings. Composition ran on the
