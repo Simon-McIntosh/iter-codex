@@ -582,6 +582,26 @@ def stage_measure() -> None:
         None,
     )
 
+    decisions = read_json(DECISIONS)["decisions"]
+    added_tokens = sorted(
+        {row["token"] for row in decisions if row["outcome"] == "add"}
+    )
+    reuse_names = sorted(
+        {row["name"] for row in decisions if row["outcome"] == "reuse"}
+    )
+
+    def token_hits(classification):
+        hits = {}
+        for path, entry in classification.items():
+            if entry.get("disposition") != "named":
+                continue
+            name = entry.get("name") or ""
+            segments = set(name.split("_"))
+            tokens = [token for token in added_tokens if token in segments]
+            if tokens:
+                hits[path] = tokens
+        return hits
+
     def summarize(classification):
         counts = Counter(entry["disposition"] for entry in classification.values())
         gaps = {
@@ -727,6 +747,12 @@ def stage_measure() -> None:
                 }
                 for path in recompose
             },
+        },
+        "vocabulary_used": {
+            "added_tokens": len(added_tokens),
+            "reuse_names": len(reuse_names),
+            "new_arm_named_with_added_token": token_hits(new),
+            "old_arm_named_with_added_token": token_hits(old),
         },
         "unrepaired": unrepaired,
         "pellet_injector": {
