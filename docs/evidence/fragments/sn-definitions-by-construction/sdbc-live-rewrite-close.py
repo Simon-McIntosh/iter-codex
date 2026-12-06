@@ -1050,6 +1050,18 @@ def phase_planted() -> None:
 
         family_members = _planted_family_members(family_sentence)
         operator_members = _planted_operator_members(operator_sentence)
+        # The carrying control's basis is what puts it in the population. With
+        # it the member is read as carrying; without it the member falls out of
+        # the population and the carrying assertion must redden, which is how
+        # that assertion is shown to be able to fail rather than only pass.
+        carrying_basis = (
+            "The enclosing structure of the control name."
+            if os.environ.get("SDBC_UNPLANT_CARRYING_BASIS")
+            else (
+                "The enclosing structure states that the count is "
+                "expressed as an equivalent-electron count."
+            )
+        )
         ee_members = [
             {
                 "id": "planted_equivalent_count",
@@ -1074,7 +1086,7 @@ def phase_planted() -> None:
                 "path": "summary/planted/equivalent_electron_count",
                 "leaf": "The count of planted units.",
                 "ancestor": "summary/planted/other",
-                "enclosing": "The enclosing structure of the control name.",
+                "enclosing": carrying_basis,
             },
             {
                 "id": "planted_plain_count",
@@ -1176,25 +1188,37 @@ def phase_planted() -> None:
                 "planted_missing_qualifier": "planted_equivalent_count",
                 "planted_carrying_control": "planted_equivalent_electron_count",
                 "planted_plain_control": "planted_plain_count",
+                "carrying_control_basis": carrying_basis,
+                "counts_the_planted_carrying_control": electron["carrying_names"]
+                == ["planted_equivalent_electron_count"],
                 "counts_the_planted_missing_qualifier": electron["not_carrying_names"]
                 == ["planted_equivalent_count"],
+                "keeps_the_plain_control_out": "planted_plain_count"
+                not in electron["population_names"],
                 "source_evidence": electron["source_evidence"].get(
                     "planted_equivalent_count"
                 ),
             },
         }
-        save_census(census)
         planted = census["phases"]["planted"]
         print(
             "planted: family divergent "
             f"{family['divergent_count']}, operator not carrying "
-            f"{sorted(not_carrying)}, ee not carrying "
-            f"{electron['not_carrying_names']}",
+            f"{sorted(not_carrying)}, ee carrying "
+            f"{electron['carrying_names']}, not carrying "
+            f"{electron['not_carrying_names']}, population "
+            f"{electron['population_names']}",
             flush=True,
         )
         assert planted["family"]["counts_the_planted_divergence"]
         assert planted["operator"]["counts_both"]
+        assert planted["equivalent_electron"]["counts_the_planted_carrying_control"]
         assert planted["equivalent_electron"]["counts_the_planted_missing_qualifier"]
+        assert planted["equivalent_electron"]["keeps_the_plain_control_out"]
+        # Saved only once every control reads as planted, so a run whose
+        # control fails leaves the recorded phase untouched rather than
+        # replacing it with the reading it just rejected.
+        save_census(census)
     finally:
         _stop_neo4j(directory, process)
 
