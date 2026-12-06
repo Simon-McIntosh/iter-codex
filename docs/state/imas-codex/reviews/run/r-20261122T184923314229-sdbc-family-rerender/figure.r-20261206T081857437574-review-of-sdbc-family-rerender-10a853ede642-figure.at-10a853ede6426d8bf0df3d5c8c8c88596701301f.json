@@ -1,0 +1,47 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-06T08:22:32Z",
+  "findings": [
+    {
+      "file": "docs/figures/sn-definitions-by-construction/sdbc-family-rerender/family_wording_coverage.py",
+      "id": "fee252576cc",
+      "line": 81,
+      "severity": "non-blocking",
+      "summary": "The right panel paints both census bars with SUBJECT, the same blue the figure-level legend assigns to 'the family wording' on the left panel. The legend sits above both panels and is the figure's only key, so a reader who carries it rightward reads these bars as counting members that carry the wording, when they count families at one wording. The panel's own y labels (description, documentation) and its families [count] axis disambiguate, which is why this does not hold the node, but the shared hue gives the same colour two meanings with no second key."
+    },
+    {
+      "file": "docs/figures/sn-definitions-by-construction/sdbc-family-rerender/family_wording_coverage.py",
+      "id": "fbcda382f01",
+      "line": 77,
+      "severity": "non-blocking",
+      "summary": "The right panel bars read 23 and 23 without the denominator of 24 families, and both values are equal and printed at the bar ends. A reader sees two identical full-length bars and cannot derive that one family falls short of whole-family coverage; that is exactly the single exception the left panel shows as a grey sliver. The information is a two-row table (layer, count) rather than a comparison of lengths, and as drawn the panel's ink carries no difference."
+    },
+    {
+      "file": "docs/figures/sn-definitions-by-construction/sdbc-family-rerender/family_wording_coverage.py",
+      "id": "f7063d04107",
+      "line": 57,
+      "severity": "non-blocking",
+      "summary": "The one non-conforming family member renders as a grey segment about 21 px wide against a 412 px member scale, roughly 0.9 per cent of the axis, at the left end of the flux_surface_averaged_toroidal_<X>_ion_velocity at_plasma_boundary bar. Measured on the rendered PNG, the segment is exactly one member wide, which agrees with the record's 300 of 301, so the figure is honest; but the only failure in the plot is a sliver with no annotation, and a reader scanning for exceptions is likely to pass over it."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T081857437574-review-of-sdbc-family-rerender-10a853ede642-figure",
+  "reviewed_base_sha": "e772a60cd2e7b81e8f6daa94415ae15698c4639c",
+  "reviewed_head_sha": "10a853ede6426d8bf0df3d5c8c8c88596701301f",
+  "reviewed_run_id": "r-20261122T184923314229-sdbc-family-rerender",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. Axis titles, tick labels and the two-line family labels are near-black on white. The grey series swatch is a mark rather than text and clears about 3:1 against white, which is the floor the house style sets.",
+    "data_ink": "Pass. Bars are solid fills with no gradient or outline; the only marks are the 24 member bars, two census bars, the axis rules that carry a scale, and the value labels. The right panel spends roughly a third of the figure on two identical counts, recorded under table_form.",
+    "decoration": "Pass. No gradient, background fill, shading or styled theme; the top and right spines are removed on both panels and the single figure-level legend is frameless.",
+    "label_collision": "Pass. No label is clipped by the canvas, no two labels overlap each other, and no label sits over plotted data. The wrapped two-line templates were checked at 2x magnification on both halves of the column and stay clear of their neighbours.",
+    "legibility": "Pass. The 24 family templates read as two-line labels at 11 pt, each aligned to its own bar, and both axis titles (members [count], families [count]) sit fully inside the canvas. A reader gets the two-part claim at a glance: nearly every bar is solid blue, one carries a grey head, and the right panel shows the census counts.",
+    "table_form": "Defect, non-blocking. The right panel depicts two counts that are equal (23 and 23), each printed at its bar end, so the bars encode no difference a reader can use; that information is naturally a two-row table or a single sentence."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T08:33:31.206213+00:00",
+  "total": null
+}

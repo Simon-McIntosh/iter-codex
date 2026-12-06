@@ -1,0 +1,85 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "a616f216b",
+  "call_site_count": 6,
+  "call_sites": [
+    "iter_codex/standard_names/review/audits.py:719 conformance_findings(name_id, ...)",
+    "iter_codex/standard_names/worker_tasks/worker_review_docs.py:648 conformance_findings(item[\"id\"], ...)",
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:657 house_style_findings(applied, ...) for an equation span",
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:693 replace_altered_shared_parts(written, shared_part_sentences(name, applied))",
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:951 description_with_population",
+    "iter_codex/standard_names/worker_tasks/worker_refine_docs.py:321 description_with_population"
+  ],
+  "completed_at": "2026-12-06T08:33:04.232Z",
+  "dispatched_at": "2026-12-06T08:18:34Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/docs_gates.py",
+      "line": "1805",
+      "severity": "blocking",
+      "text": "blocking: _template_findings at docs_gates.py:1805-1807 accepts a family sentence as a conforming opening, and worker_generate_docs.py:629-637 makes the family sentence the definition's opening in place of the registry template, contradicting plan section 10's 2026-11-17 lead ruling that the registry template owns the opening and the family sentence comes second directly after it. The node self-declares the deviation in outside_scope and the fragment but landed it and rewrote 300 live members, so the coordinator must rule before this can land."
+    },
+    {
+      "file": "iter_codex/standard_names/docs_gates.py",
+      "line": "919",
+      "severity": "non-blocking",
+      "text": "non-blocking: the 24th family sentence flux_surface_averaged_<X>_ion_density_at_plasma_boundary was composed during the pass and its three members rendered, after the lead approved only the 23 sentences as a table; the done_when asks the lead to see the sentences before any live name is rewritten."
+    },
+    {
+      "file": "tests/standard_names/test_family_wording_census.py",
+      "line": "42",
+      "severity": "non-blocking",
+      "text": "non-blocking: the planted-divergence control feeds synthetic rows to family_census rather than planting the family in a disposable graph as the done-when asks, so the census's graph read path is exercised by no test in this diff."
+    },
+    {
+      "file": "tests/standard_names/test_family_sentences.py",
+      "line": "242",
+      "severity": "non-blocking",
+      "text": "non-blocking: `assert paragraphs[1] == sentence` compares against the sentence the test itself passed into replace_altered_shared_parts rather than an independent source; it still binds placement because a sentence left at the wrong index fails, but the expected value is not independent."
+    }
+  ],
+  "head_log_revision": "4bcd18b2d",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified the production call sites: conformance_findings in the review seat and audits pass the name so a family member's family-sentence opening is accepted.",
+    "diff": "read commit by commit e772a60..10a853e; docs_gates.py re-keys the family sentences to ion spellings and adds a 24th family, the writer opens a member with its family sentence and a lift helper places it after the opening paragraph, _template_findings accepts the family sentence as a conforming opening, description_with_population now uses SPECIES_POPULATION_SENTENCE, and the tests and evidence fragment follow.",
+    "done_when": "the done_when asks for stored sentences, the ruled population statement as ruled, rename candidates listed by name, an unchanged census at one wording or each exception named, no score below 0.85, a planted-divergence test, a regression test, sourceless at most 10, spend at most USD 30 and a green suite; work/suite-head.log and work/gate-head2.log give the suite arms, work/divergence.json gives 23 of 24 at one wording with the divergent family named, and tests/standard_names/test_family_wording_census.py is the planted-divergence test, though it plants synthetic rows rather than a disposable graph.",
+    "goal": "the node's goal is one stored sentence per species family; docs_gates.py:875-957 now stores 24 sentences with <X> as the only variable and docs_gates.py:1073 species_family_sentence renders them with the species substituted.",
+    "manifest": "read; status complete, thirteen commits from 383476517 to 10a853ede, changed_paths listing the twelve diff paths, tests the full-suite pytest command, test_logs work/gate-head2.log, negative_control_log work/suite-head.log and outside_scope naming the placement deviation.",
+    "write_paths": "the declared exclusive paths are docs/evidence/fragments/sn-definitions-by-construction/sdbc-family-rerender.html and docs/figures/sn-definitions-by-construction/sdbc-family-rerender, both landed; the other nine diff paths are source and test files a merge reconciles and that the goal implies."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_family_sentences.py:193 renders every family through the production writer and fails on a barring template finding, :180 fails if the sentence is not the opening paragraph, and tests/standard_names/test_family_wording_census.py:49 fails if a member's diverging description is not counted.",
+    "evidence": "the gate is the full tests/standard_names suite: work/suite-head.log (rev a616f216b) reads 19 failed EXIT=1 and work/gate-head2.log (rev 4bcd18b2d) reads 9348 passed EXIT=0, so added failures are 0; work/divergence.json (24 families/301 members/23 at one wording/1 divergent), work/census-before-rows.json (23/297/0/23), work/live-strict.json (300 of 301 equal) and work/sourceless-now.json (count 10) record the live measures.",
+    "fit": "the added helpers (_family_opening_patterns, _family_sentence_placed, _after_opening_paragraph) at docs_gates.py:1416-1436 and :1768-1785 follow the module's descriptive style with no plan, ticket or author identifier.",
+    "goal_fidelity": "docs_gates.py:875-957 stores 24 SPECIES_FAMILY_SENTENCES entries with <X> the only variable and docs_gates.py:1073-1085 renders them, but worker_generate_docs.py:629-637 makes the family sentence the opening in place of the registry template, against plan section 10's 2026-11-17 ruling that it comes second.",
+    "reuse": "the change extends docs_gates.py:1369 replace_altered_shared_parts and docs_gates.py:1788 _template_findings rather than forking them, reuses species_family_sentence at docs_gates.py:1073, and the census test reuses docs/evidence/fragments/sn-definitions-by-construction/rewrite-closing-census.py:255 family_census.",
+    "scope_discipline": "every path in the diff e772a60..10a853e is the declared evidence fragment and figures directory plus the writer and tests the goal implies; no undeclared exclusive path is touched, but the diff carries a behavioural deviation from a settled placement ruling."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is one stored sentence per species family; docs_gates.py:875-957 now stores 24 sentences with <X> as the only variable and docs_gates.py:1073 species_family_sentence renders them with the species substituted.\nVERDICT done_when: the done_when asks for stored sentences, the ruled population statement as ruled, rename candidates listed by name, an unchanged census at one wording or each exception named, no score below 0.85, a planted-divergence test, a regression test, sourceless at most 10, spend at most USD 30 and a green suite; work/suite-head.log (rev a616f216b, 19 failed EXIT=1) and work/gate-head2.log (rev 4bcd18b2d, 9348 passed EXIT=0) give the suite arms, work/divergence.json gives 24 families/301 members/23 at one wording/1 divergent, and tests/standard_names/test_family_wording_census.py is the planted-divergence test, though it plants synthetic rows rather than a disposable graph.\nVERDICT write_paths: the declared exclusive paths are docs/evidence/fragments/sn-definitions-by-construction/sdbc-family-rerender.html and docs/figures/sn-definitions-by-construction/sdbc-family-rerender, both landed; the other nine diff paths are source and test files a merge reconciles and that the goal implies, and no undeclared exclusive path is touched.\nVERDICT manifest: read; status complete, thirteen commits from 383476517 to 10a853ede, changed_paths listing the twelve diff paths, tests the full-suite pytest command, test_logs work/gate-head2.log, negative_control_log work/suite-head.log and outside_scope naming the placement deviation.\nVERDICT diff: read commit by commit e772a60..10a853e; docs_gates.py re-keys the family sentences to ion spellings and adds a 24th family, worker_generate_docs.py:629-637 opens a member with its family sentence, replace_altered_shared_parts lifts it after the opening paragraph, _template_findings accepts it as a conforming opening, description_with_population -> description_with_population now uses SPECIES_POPULATION_SENTENCE, and the tests and evidence fragment follow.\nCALL_SITES: iter_codex/standard_names/review/audits.py:719 conformance_findings, iter_codex/standard_names/worker_tasks/worker_review_docs.py:648 conformance_findings, iter_codex/standard_names/worker_tasks/worker_generate_docs.py:657 house_style_findings, iter_codex/standard_names/worker_tasks/worker_generate_docs.py:693 replace_altered_shared_parts, iter_codex/standard_names/worker_tasks/worker_generate_docs.py:951 description_with_population, iter_codex/standard_names/worker_tasks/worker_refine_docs.py:321 description_with_population\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: docs_gates.py:875-957 stores 24 sentences with <X> the only variable and docs_gates.py:1073 renders them, but worker_generate_docs.py:629-637 makes the family sentence the opening in place of the registry template, against plan section 10's 2026-11-17 ruling that it comes second.\nOWNER goal_fidelity: worker\nSCORE evidence: 15\nJUSTIFICATION evidence: work/suite-head.log (rev a616f216b) reads 19 failed EXIT=1 and work/gate-head2.log (rev 4bcd18b2d) reads 9348 passed EXIT=0, so added failures are 0, while work/divergence.json, work/census-before-rows.json, work/live-strict.json and work/sourceless-now.json record the live measures.\nOWNER evidence: worker\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: every path in git diff e772a60..10a853e is the declared evidence fragment and figures directory plus the writer and tests the goal implies, with no undeclared exclusive path.\nOWNER scope_discipline: worker\nSCORE durability: 16\nJUSTIFICATION durability: tests/standard_names/test_family_sentences.py:193 renders every family through the production writer and fails on a barring template finding, :180 fails if the sentence is not the opening paragraph, and tests/standard_names/test_family_wording_census.py:49 fails if a diverging member is not counted.\nOWNER durability: worker\nSCORE fit: 17\nJUSTIFICATION fit: the added helpers at docs_gates.py:1416-1436 and :1768-1785 follow the module's descriptive style with no plan, ticket or author identifier.\nOWNER fit: worker\nSCORE reuse: 18\nJUSTIFICATION reuse: the change extends docs_gates.py:1369 replace_altered_shared_parts and docs_gates.py:1788 _template_findings rather than forking them, reuses species_family_sentence at docs_gates.py:1073, and the census test reuses rewrite-closing-census.py:255 family_census.\nOWNER reuse: worker\nFINDING iter_codex/standard_names/docs_gates.py:1805 blocking: _template_findings accepts a family sentence as a conforming opening and worker_generate_docs.py:629-637 makes it the definition's opening in place of the registry template, contradicting plan section 10's 2026-11-17 lead ruling that the registry template owns the opening and the family sentence comes second; the node self-declares the deviation but landed it and rewrote 300 live members, so the coordinator must rule before it can land.\nFINDING iter_codex/standard_names/docs_gates.py:919 non-blocking: the 24th family sentence flux_surface_averaged_<X>_ion_density_at_plasma_boundary was composed during the pass and its three members rendered after the lead approved only the 23 sentences as a table.\nFINDING tests/standard_names/test_family_wording_census.py:42 non-blocking: the planted-divergence control feeds synthetic rows to family_census rather than planting the family in a disposable graph as the done-when asks, so the census's graph read path is exercised by no test in this diff.\nFINDING tests/standard_names/test_family_sentences.py:242 non-blocking: `assert paragraphs[1] == sentence` compares against the sentence the test itself passed in rather than an independent source; it still binds placement but the expected value is not independent.",
+  "review_run_id": "r-20261206T081803229200-review-of-sdbc-family-rerender-10a853ede642",
+  "reviewed_base_sha": "e772a60cd2e7b81e8f6daa94415ae15698c4639c",
+  "reviewed_head_sha": "10a853ede6426d8bf0df3d5c8c8c88596701301f",
+  "reviewed_run_id": "r-20261122T184923314229-sdbc-family-rerender",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261206T081803229200-review-of-sdbc-family-rerender-10a853ede642"
+  },
+  "reviewer_run_id": "r-20261206T081803229200-review-of-sdbc-family-rerender-10a853ede642",
+  "scores": {
+    "durability": 16,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 15,
+    "reuse": 18,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T08:35:58.960526+00:00",
+  "total": 97
+}
