@@ -1023,14 +1023,36 @@ def detection_floor_gate(calibration: dict, rows: list[dict]) -> dict:
                 "non_defects": measure["non_defects_flagged"],
             },
         }
-        if not measure["floor_met"]:
+        if measure["floor_met"]:
+            entry["note"] = (
+                "The floor was set for this reader, the adopted one, and this "
+                "reading gates the node."
+            )
+        else:
             entry["ceiling"] = chat_ceiling(rows)
+            entry["ceiling"]["note"] = (
+                "The most defects any bar reaches at no more than 2 false alarms. "
+                "No bar that keeps false alarms at or below the ceiling reaches "
+                "15, so the shortfall is a property of the reader's probability "
+                "scale, not of the bar this record chose."
+            )
             entry["accepted_as_measured"] = True
+            entry["note"] = (
+                "Recorded short of the floor its scale cannot reach. The "
+                "measurement is reported with its interval rather than repaired by "
+                "moving the bar; a reader model with a usable probability scale is "
+                "a separate seat decision."
+            )
         readers[reader] = entry
     return {
         "target": {"real_defects": DETECTION_FLOOR, "non_defects": FALSE_ALARM_CEILING},
         "met_by": [reader for reader, entry in readers.items() if entry["met"]],
         "readers": readers,
+        "note": (
+            "The floor is reported per reader. A reader of this block alone sees "
+            "that the adopted reader meets it and that the chat reader does not, "
+            "so the block cannot be read as the floor being met overall."
+        ),
     }
 
 
@@ -1042,9 +1064,7 @@ def gates_met(gates: dict) -> bool:
     the adopted reader, and the chat reader's shortfall is reported as measured
     rather than counted as a failed gate.
     """
-    replaced = {
-        gate["replaced_by"] for gate in gates.values() if gate.get("replaced_by")
-    }
+    replaced = {key for key, gate in gates.items() if gate.get("replaced_by")}
     for key, gate in gates.items():
         if key in replaced:
             continue
@@ -1119,6 +1139,39 @@ def sensitivity_curve(sample: dict, chat_threshold: float) -> list[dict]:
     return rows
 
 
+SENSITIVITY_CONTROL_NOTE = (
+    "The declared control cannot fire. The chat reader's old bar 0.172 lies in "
+    "the 0.15-0.20 gap of its nine-value scale, a different gap from the one its "
+    "fitted bar 0.10 falls into, and six names score at a step between the two "
+    "bars, so the two bars give 37 and 43 breaks and agree with the whole-rule "
+    "reader on 281 and 279 of 320. The disagreement the gap moves is too small to "
+    "cross the target. Applying a bar the whole-rule reader's calibration did not "
+    "choose moves a live measurement instead: at 0.10 the two readers agree on "
+    "251 of 320, below the target, which shows the agreement tracks that reader's "
+    "verdicts rather than staying constant."
+)
+
+OLD_THRESHOLD_CONTROL_REASON = (
+    "The chat reader emits nine distinct scores over the 320 names — 0.0, 0.05, "
+    "0.1, 0.15, 0.2, 0.35, 0.8, 0.85 and 1.0. The old bar 0.172 lies in the "
+    "0.15-0.20 gap while the fitted bar 0.10 sits at a step of that scale, so six "
+    "names classify differently between the two bars: three score exactly 0.10 "
+    "and three exactly 0.15, and each is a break at the fitted bar and not at the "
+    "old one. That reads 43 breaks at the fitted bar against 37 at the old bar. "
+    "The two readers still agree on two of the six, so the two bars agree with "
+    "the whole-rule reader on 279 and 281 of 320 respectively. The gap is real "
+    "but too small to move a joint agreement figure across the 85% target, which "
+    "is why this control cannot fire for this reader."
+)
+
+STATUS_NOTE = (
+    "Both readings are complete. The detection floor is computed on the reader it "
+    "was set for, which meets it; the chat reader's shortfall and the vacuity of "
+    "its old-threshold control are recorded as measured, with the sensitivity "
+    "control that does fire recorded beside them."
+)
+
+
 def stage_report() -> dict:
     calibration = read_json(WORK / "calibration.json")
     sample = read_json(WORK / "sample.json")
@@ -1136,8 +1189,16 @@ def stage_report() -> dict:
     controls = floor_scores()
     floor_gate = detection_floor_gate(calibration, controls)
     bar_flips = bars_that_change_the_chat_answer(sample, calibration["chat_threshold"])
+    chat_scores = sorted(
+        {
+            row["chat"]
+            for row in sample["probabilities"].values()
+            if row["chat"] is not None
+        }
+    )
     sweep = sensitivity_curve(sample, calibration["chat_threshold"])
-    live_sweep = next(row for row in sweep if row["threshold"] == 0.1)["agreement"]
+    live_row = next(row for row in sweep if row["threshold"] == 0.1)
+    live_sweep = live_row["agreement"]
     gates = {
         "nc8_reads_one_way": {
             "target": TARGET_AGREEMENT,
@@ -1166,7 +1227,7 @@ def stage_report() -> dict:
             "target": "< "
             + str(TARGET_AGREEMENT)
             + " at a bar the whole-rule reader's calibration did not choose",
-            "threshold": live_sweep["threshold"],
+            "threshold": live_row["threshold"],
             "observed": {
                 "count": live_sweep["count"],
                 "total": live_sweep["total"],
@@ -1175,6 +1236,7 @@ def stage_report() -> dict:
             },
             "met": bool(live_sweep["rate"] < TARGET_AGREEMENT),
             "replaces": "negative_control_old_threshold_fails",
+            "note": SENSITIVITY_CONTROL_NOTE,
         },
         "spend_within_ceiling": {
             "ceiling_usd": SPEND_CEILING,
@@ -1239,6 +1301,11 @@ def stage_report() -> dict:
             "verdict": "fired"
             if old_agreement["rate"] < TARGET_AGREEMENT
             else "vacuous",
+            "reason": OLD_THRESHOLD_CONTROL_REASON,
+            "distinct_scores": len(chat_scores),
+            "scores_between_0_35_and_0_80": sum(
+                1 for value in chat_scores if 0.35 < value < 0.80
+            ),
             **bar_flips,
         },
         "sensitivity_control": {
@@ -1246,8 +1313,11 @@ def stage_report() -> dict:
             "sample": f"{SAMPLE_SIZE} live names",
             "chat_threshold": calibration["chat_threshold"],
             "curve": sweep,
-            "fires_below_target": bool(live_sweep["rate"] < TARGET_AGREEMENT),
+            "fires_below_target": [
+                row for row in sweep if row["agreement"]["rate"] < TARGET_AGREEMENT
+            ],
         },
+        "status_note": STATUS_NOTE,
         "gates": gates,
         "spend": {
             "usd": round(

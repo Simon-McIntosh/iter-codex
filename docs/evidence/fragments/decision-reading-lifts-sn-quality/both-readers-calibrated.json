@@ -648,134 +648,134 @@
   "threshold": 0.17218027452442722
  },
  "gates": {
+  "detection_floor": {
+   "met_by": [
+    "sn-name-reading-whole-rule"
+   ],
+   "note": "The floor is reported per reader. A reader of this block alone sees that the adopted reader meets it and that the chat reader does not, so the block cannot be read as the floor being met overall.",
+   "readers": {
+    "sn-name-reading": {
+     "accepted_as_measured": true,
+     "ceiling": {
+      "non_defects": {
+       "count": 0,
+       "rate": 0.0,
+       "total": 13,
+       "wilson_95": [
+        0.0,
+        0.22809537235419847
+       ]
+      },
+      "note": "The most defects any bar reaches at no more than 2 false alarms. No bar that keeps false alarms at or below the ceiling reaches 15, so the shortfall is a property of the reader's probability scale, not of the bar this record chose.",
+      "real_defects": {
+       "count": 13,
+       "rate": 0.7647058823529411,
+       "total": 17,
+       "wilson_95": [
+        0.5273820188043501,
+        0.9044495567791988
+       ]
+      },
+      "threshold": 0.05
+     },
+     "met": false,
+     "note": "Recorded short of the floor its scale cannot reach. The measurement is reported with its interval rather than repaired by moving the bar; a reader model with a usable probability scale is a separate seat decision.",
+     "observed": {
+      "non_defects": {
+       "count": 0,
+       "rate": 0.0,
+       "total": 13,
+       "wilson_95": [
+        0.0,
+        0.22809537235419847
+       ]
+      },
+      "real_defects": {
+       "count": 11,
+       "rate": 0.6470588235294118,
+       "total": 17,
+       "wilson_95": [
+        0.4130036348521868,
+        0.8269027960275626
+       ]
+      }
+     },
+     "threshold": 0.1
+    },
+    "sn-name-reading-whole-rule": {
+     "met": true,
+     "note": "The floor was set for this reader, the adopted one, and this reading gates the node.",
+     "observed": {
+      "non_defects": {
+       "count": 0,
+       "rate": 0.0,
+       "total": 13,
+       "wilson_95": [
+        0.0,
+        0.22809537235419847
+       ]
+      },
+      "real_defects": {
+       "count": 16,
+       "rate": 0.9411764705882353,
+       "total": 17,
+       "wilson_95": [
+        0.7301796936242458,
+        0.9895395990150023
+       ]
+      }
+     },
+     "threshold": 0.17218027452442722
+    }
+   },
+   "target": {
+    "non_defects": [
+     2,
+     13
+    ],
+    "real_defects": [
+     15,
+     17
+    ]
+   }
+  },
   "nc8_reads_one_way": {
    "met": true,
    "observed": 1.0,
    "target": 0.85
   },
   "negative_control_old_threshold_fails": {
+   "firing": false,
    "met": false,
    "observed": 0.878125,
+   "replaced_by": "sensitivity_control",
    "target": "< 0.85",
-   "firing": false,
-   "verdict": "vacuous",
-   "replaced_by": "sensitivity_control"
+   "verdict": "vacuous"
   },
   "readers_agree": {
    "met": true,
    "observed": 0.871875,
    "target": 0.85
   },
-  "spend_within_ceiling": {
-   "ceiling_usd": 15.0,
-   "met": true
-  },
-  "detection_floor": {
-   "target": {
-    "real_defects": [
-     15,
-     17
-    ],
-    "non_defects": [
-     2,
-     13
-    ]
-   },
-   "met_by": [
-    "sn-name-reading-whole-rule"
-   ],
-   "readers": {
-    "sn-name-reading-whole-rule": {
-     "threshold": 0.17218027452442722,
-     "met": true,
-     "observed": {
-      "real_defects": {
-       "count": 16,
-       "total": 17,
-       "rate": 0.9411764705882353,
-       "wilson_95": [
-        0.7301796936242458,
-        0.9895395990150023
-       ]
-      },
-      "non_defects": {
-       "count": 0,
-       "total": 13,
-       "rate": 0.0,
-       "wilson_95": [
-        0.0,
-        0.22809537235419847
-       ]
-      }
-     },
-     "note": "The floor was set for this reader, the adopted one, and this reading gates the node."
-    },
-    "sn-name-reading": {
-     "threshold": 0.1,
-     "met": false,
-     "observed": {
-      "real_defects": {
-       "count": 11,
-       "total": 17,
-       "rate": 0.6470588235294118,
-       "wilson_95": [
-        0.4130036348521868,
-        0.8269027960275626
-       ]
-      },
-      "non_defects": {
-       "count": 0,
-       "total": 13,
-       "rate": 0.0,
-       "wilson_95": [
-        0.0,
-        0.22809537235419847
-       ]
-      }
-     },
-     "ceiling": {
-      "threshold": 0.05,
-      "real_defects": {
-       "count": 13,
-       "total": 17,
-       "rate": 0.7647058823529411,
-       "wilson_95": [
-        0.5273820188043501,
-        0.9044495567791988
-       ]
-      },
-      "non_defects": {
-       "count": 0,
-       "total": 13,
-       "rate": 0.0,
-       "wilson_95": [
-        0.0,
-        0.22809537235419847
-       ]
-      },
-      "note": "The most defects any bar reaches at no more than 2 false alarms. No bar that keeps false alarms at or below the ceiling reaches 15, so the shortfall is a property of the reader's probability scale, not of the bar this record chose."
-     },
-     "accepted_as_measured": true,
-     "note": "Recorded short of the floor its scale cannot reach. The measurement is reported with its interval rather than repaired by moving the bar; a reader model with a usable probability scale is a separate seat decision."
-    }
-   },
-   "note": "The floor is reported per reader. A reader of this block alone sees that the adopted reader meets it and that the chat reader does not, so the block cannot be read as the floor being met overall."
-  },
   "sensitivity_control": {
    "met": true,
-   "target": "< 0.85 at a bar the whole-rule reader's calibration did not choose",
-   "threshold": 0.1,
+   "note": "The declared control cannot fire. The chat reader's old bar 0.172 lies in the 0.15-0.20 gap of its nine-value scale, a different gap from the one its fitted bar 0.10 falls into, and six names score at a step between the two bars, so the two bars give 37 and 43 breaks and agree with the whole-rule reader on 281 and 279 of 320. The disagreement the gap moves is too small to cross the target. Applying a bar the whole-rule reader's calibration did not choose moves a live measurement instead: at 0.10 the two readers agree on 251 of 320, below the target, which shows the agreement tracks that reader's verdicts rather than staying constant.",
    "observed": {
     "count": 251,
-    "total": 320,
     "rate": 0.784375,
+    "total": 320,
     "wilson_95": [
      0.736083592214908,
      0.8259198049497847
     ]
    },
    "replaces": "negative_control_old_threshold_fails",
-   "note": "The declared control cannot fire. The chat reader's old bar 0.172 lies in the 0.15-0.20 gap of its nine-value scale, a different gap from the one its fitted bar 0.10 falls into, and six names score at a step between the two bars, so the two bars give 37 and 43 breaks and agree with the whole-rule reader on 281 and 279 of 320. The disagreement the gap moves is too small to cross the target. Applying a bar the whole-rule reader's calibration did not choose moves a live measurement instead: at 0.10 the two readers agree on 251 of 320, below the target, which shows the agreement tracks that reader's verdicts rather than staying constant."
+   "target": "< 0.85 at a bar the whole-rule reader's calibration did not choose",
+   "threshold": 0.1
+  },
+  "spend_within_ceiling": {
+   "ceiling_usd": 15.0,
+   "met": true
   }
  },
  "nc8": {
@@ -1304,17 +1304,23 @@
     0.9095509629806947
    ]
   },
-  "fails_target": false,
-  "reader": "sn-name-reading",
-  "threshold": 0.17218027452442722,
-  "fired": false,
-  "verdict": "vacuous",
-  "reason": "The chat reader emits nine distinct scores over the 320 names — 0.0, 0.05, 0.1, 0.15, 0.2, 0.35, 0.8, 0.85 and 1.0. The old bar 0.172 lies in the 0.15-0.20 gap while the fitted bar 0.10 sits at a step of that scale, so six names classify differently between the two bars: three score exactly 0.10 and three exactly 0.15, and each is a break at the fitted bar and not at the old one. That reads 43 breaks at the fitted bar against 37 at the old bar. The two readers still agree on two of the six, so the two bars agree with the whole-rule reader on 279 and 281 of 320 respectively. The gap is real but too small to move a joint agreement figure across the 85% target, which is why this control cannot fire for this reader.",
-  "distinct_scores": 9,
-  "scores_between_0_35_and_0_80": 0,
-  "names_that_classify_differently_between_the_bars": 6,
+  "agreement_at_fitted_bar": 279,
+  "agreement_at_old_bar": 281,
   "breaks_at_fitted_bar": 43,
-  "breaks_at_old_bar": 37
+  "breaks_at_old_bar": 37,
+  "distinct_scores": 9,
+  "fails_target": false,
+  "fired": false,
+  "names_that_classify_differently_between_the_bars": 6,
+  "reader": "sn-name-reading",
+  "reason": "The chat reader emits nine distinct scores over the 320 names \u2014 0.0, 0.05, 0.1, 0.15, 0.2, 0.35, 0.8, 0.85 and 1.0. The old bar 0.172 lies in the 0.15-0.20 gap while the fitted bar 0.10 sits at a step of that scale, so six names classify differently between the two bars: three score exactly 0.10 and three exactly 0.15, and each is a break at the fitted bar and not at the old one. That reads 43 breaks at the fitted bar against 37 at the old bar. The two readers still agree on two of the six, so the two bars agree with the whole-rule reader on 279 and 281 of 320 respectively. The gap is real but too small to move a joint agreement figure across the 85% target, which is why this control cannot fire for this reader.",
+  "scores_between_0_35_and_0_80": 0,
+  "scores_of_the_flipped_names": [
+   0.1,
+   0.15
+  ],
+  "threshold": 0.17218027452442722,
+  "verdict": "vacuous"
  },
  "node": "both-readers-calibrated",
  "plan": "decision-reading-lifts-sn-quality",
@@ -6555,6 +6561,195 @@
    "decisions": 0.17218027452442722
   }
  },
+ "sensitivity_control": {
+  "chat_threshold": 0.1,
+  "curve": [
+   {
+    "agreement": {
+     "count": 43,
+     "rate": 0.134375,
+     "total": 320,
+     "wilson_95": [
+      0.10131427693776532,
+      0.17610992670762995
+     ]
+    },
+    "threshold": 0.0
+   },
+   {
+    "agreement": {
+     "count": 203,
+     "rate": 0.634375,
+     "total": 320,
+     "wilson_95": [
+      0.5803035059515106,
+      0.685258538862575
+     ]
+    },
+    "threshold": 0.05
+   },
+   {
+    "agreement": {
+     "count": 251,
+     "rate": 0.784375,
+     "total": 320,
+     "wilson_95": [
+      0.736083592214908,
+      0.8259198049497847
+     ]
+    },
+    "threshold": 0.1
+   },
+   {
+    "agreement": {
+     "count": 268,
+     "rate": 0.8375,
+     "total": 320,
+     "wilson_95": [
+      0.7931183896967703,
+      0.8738746530920957
+     ]
+    },
+    "threshold": 0.13633090808237636
+   },
+   {
+    "agreement": {
+     "count": 279,
+     "rate": 0.871875,
+     "total": 320,
+     "wilson_95": [
+      0.8307953978905381,
+      0.9041321214786752
+     ]
+    },
+    "threshold": 0.17218027452442722
+   },
+   {
+    "agreement": {
+     "count": 279,
+     "rate": 0.871875,
+     "total": 320,
+     "wilson_95": [
+      0.8307953978905381,
+      0.9041321214786752
+     ]
+    },
+    "threshold": 0.2
+   },
+   {
+    "agreement": {
+     "count": 283,
+     "rate": 0.884375,
+     "total": 320,
+     "wilson_95": [
+      0.8446904995197962,
+      0.9149404658786345
+     ]
+    },
+    "threshold": 0.25
+   },
+   {
+    "agreement": {
+     "count": 285,
+     "rate": 0.890625,
+     "total": 320,
+     "wilson_95": [
+      0.8516840755960396,
+      0.9202986128169995
+     ]
+    },
+    "threshold": 0.3
+   },
+   {
+    "agreement": {
+     "count": 286,
+     "rate": 0.89375,
+     "total": 320,
+     "wilson_95": [
+      0.8551933280825537,
+      0.92296522183779
+     ]
+    },
+    "threshold": 0.35
+   },
+   {
+    "agreement": {
+     "count": 283,
+     "rate": 0.884375,
+     "total": 320,
+     "wilson_95": [
+      0.8446904995197962,
+      0.9149404658786345
+     ]
+    },
+    "threshold": 0.5
+   },
+   {
+    "agreement": {
+     "count": 281,
+     "rate": 0.878125,
+     "total": 320,
+     "wilson_95": [
+      0.8377282794031274,
+      0.9095509629806947
+     ]
+    },
+    "threshold": 0.8
+   }
+  ],
+  "fires_below_target": [
+   {
+    "agreement": {
+     "count": 43,
+     "rate": 0.134375,
+     "total": 320,
+     "wilson_95": [
+      0.10131427693776532,
+      0.17610992670762995
+     ]
+    },
+    "threshold": 0.0
+   },
+   {
+    "agreement": {
+     "count": 203,
+     "rate": 0.634375,
+     "total": 320,
+     "wilson_95": [
+      0.5803035059515106,
+      0.685258538862575
+     ]
+    },
+    "threshold": 0.05
+   },
+   {
+    "agreement": {
+     "count": 251,
+     "rate": 0.784375,
+     "total": 320,
+     "wilson_95": [
+      0.736083592214908,
+      0.8259198049497847
+     ]
+    },
+    "threshold": 0.1
+   },
+   {
+    "agreement": {
+     "count": 268,
+     "rate": 0.8375,
+     "total": 320,
+     "wilson_95": [
+      0.7931183896967703,
+      0.8738746530920957
+     ]
+    },
+    "threshold": 0.13633090808237636
+   }
+  ],
+  "reader": "sn-name-reading-whole-rule",
+  "sample": "320 live names"
+ },
  "spend": {
   "calibration_usd": 0.03696462,
   "ceiling_usd": 15.0,
@@ -6563,193 +6758,5 @@
   "usd": 0.08431568
  },
  "status": "complete",
- "sensitivity_control": {
-  "reader": "sn-name-reading-whole-rule",
-  "sample": "320 live names",
-  "curve": [
-   {
-    "threshold": 0.0,
-    "agreement": {
-     "count": 43,
-     "total": 320,
-     "rate": 0.134375,
-     "wilson_95": [
-      0.10131427693776532,
-      0.17610992670762995
-     ]
-    }
-   },
-   {
-    "threshold": 0.05,
-    "agreement": {
-     "count": 203,
-     "total": 320,
-     "rate": 0.634375,
-     "wilson_95": [
-      0.5803035059515106,
-      0.685258538862575
-     ]
-    }
-   },
-   {
-    "threshold": 0.1,
-    "agreement": {
-     "count": 251,
-     "total": 320,
-     "rate": 0.784375,
-     "wilson_95": [
-      0.736083592214908,
-      0.8259198049497847
-     ]
-    }
-   },
-   {
-    "threshold": 0.13633090808237636,
-    "agreement": {
-     "count": 268,
-     "total": 320,
-     "rate": 0.8375,
-     "wilson_95": [
-      0.7931183896967703,
-      0.8738746530920957
-     ]
-    }
-   },
-   {
-    "threshold": 0.17218027452442722,
-    "agreement": {
-     "count": 279,
-     "total": 320,
-     "rate": 0.871875,
-     "wilson_95": [
-      0.8307953978905381,
-      0.9041321214786752
-     ]
-    }
-   },
-   {
-    "threshold": 0.2,
-    "agreement": {
-     "count": 279,
-     "total": 320,
-     "rate": 0.871875,
-     "wilson_95": [
-      0.8307953978905381,
-      0.9041321214786752
-     ]
-    }
-   },
-   {
-    "threshold": 0.25,
-    "agreement": {
-     "count": 283,
-     "total": 320,
-     "rate": 0.884375,
-     "wilson_95": [
-      0.8446904995197962,
-      0.9149404658786345
-     ]
-    }
-   },
-   {
-    "threshold": 0.3,
-    "agreement": {
-     "count": 285,
-     "total": 320,
-     "rate": 0.890625,
-     "wilson_95": [
-      0.8516840755960396,
-      0.9202986128169995
-     ]
-    }
-   },
-   {
-    "threshold": 0.35,
-    "agreement": {
-     "count": 286,
-     "total": 320,
-     "rate": 0.89375,
-     "wilson_95": [
-      0.8551933280825537,
-      0.92296522183779
-     ]
-    }
-   },
-   {
-    "threshold": 0.5,
-    "agreement": {
-     "count": 283,
-     "total": 320,
-     "rate": 0.884375,
-     "wilson_95": [
-      0.8446904995197962,
-      0.9149404658786345
-     ]
-    }
-   },
-   {
-    "threshold": 0.8,
-    "agreement": {
-     "count": 281,
-     "total": 320,
-     "rate": 0.878125,
-     "wilson_95": [
-      0.8377282794031274,
-      0.9095509629806947
-     ]
-    }
-   }
-  ],
-  "fires_below_target": [
-   {
-    "threshold": 0.0,
-    "agreement": {
-     "count": 43,
-     "total": 320,
-     "rate": 0.134375,
-     "wilson_95": [
-      0.10131427693776532,
-      0.17610992670762995
-     ]
-    }
-   },
-   {
-    "threshold": 0.05,
-    "agreement": {
-     "count": 203,
-     "total": 320,
-     "rate": 0.634375,
-     "wilson_95": [
-      0.5803035059515106,
-      0.685258538862575
-     ]
-    }
-   },
-   {
-    "threshold": 0.1,
-    "agreement": {
-     "count": 251,
-     "total": 320,
-     "rate": 0.784375,
-     "wilson_95": [
-      0.736083592214908,
-      0.8259198049497847
-     ]
-    }
-   },
-   {
-    "threshold": 0.13633090808237636,
-    "agreement": {
-     "count": 268,
-     "total": 320,
-     "rate": 0.8375,
-     "wilson_95": [
-      0.7931183896967703,
-      0.8738746530920957
-     ]
-    }
-   }
-  ]
- },
  "status_note": "Both readings are complete. The detection floor is computed on the reader it was set for, which meets it; the chat reader's shortfall and the vacuity of its old-threshold control are recorded as measured, with the sensitivity control that does fire recorded beside them."
 }
