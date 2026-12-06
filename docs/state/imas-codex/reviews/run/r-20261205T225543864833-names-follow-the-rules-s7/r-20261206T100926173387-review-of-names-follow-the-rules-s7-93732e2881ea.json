@@ -1,0 +1,57 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "none",
+  "completed_at": "2026-12-06T10:17:40.170Z",
+  "dispatched_at": "2026-12-06T10:09:47Z",
+  "findings": [
+    {
+      "detail": "The panel title's two counts are recomputed inline from literal disposition strings ('repair', 'repair_landed') rather than through the module's REPAIR_RULED tuple or disposition_counts, so a future change to that shared population definition can make the title disagree with the bar it describes while the bars stay correct.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py",
+      "line": 98,
+      "severity": "non-blocking",
+      "summary": "The panel title's two counts are recomputed inline from literal disposition strings ('repair', 'repair_landed') rather than through the module's REPAIR_RULED tuple or disposition_counts, so a future change to that shared population definition can make the title disagree with the bar it describes while the bars stay correct."
+    }
+  ],
+  "justifications": {
+    "durability": "No test or CI step runs docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py (tests/plotting/test_figure_text.py:17 hard-codes five other FIGURE_DIRS), so no assertion reddens if the labels regress.",
+    "evidence": "logs/head-suite3.gate.log ends '9343 passed, 11 skipped, 601 deselected, 0 failed' with EXIT=0, but that suite cannot reach a docs figure script, so the changed path rests on logs/ruff-gate.log:1-3 alone.",
+    "fit": "The new labels at repairs.py:53 and :80 are descriptive and carry no plan or ticket identifier, and the script continues to use the repository plotting style.",
+    "goal_fidelity": "repairs.py:114-115 states the split the right panel counts and deferred-rulings.json confirms 9 repair rulings and 10 repair_landed names among 170 rows.",
+    "reuse": "The script draws through iter_codex/plotting/style.py save_figure/use_style with CANVAS, SUBJECT and REFERENCE, extending the owner rather than re-implementing it; no second plotting mechanism is introduced.",
+    "scope_discipline": "The diff 2d659f09f..93732e288 changes only repairs.py and repairs.svg, both inside the declared figure directory."
+  },
+  "owners": {
+    "durability": "tooling",
+    "evidence": "coordinator",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T100926173387-review-of-names-follow-the-rules-s7-93732e2881ea",
+  "reviewed_base_sha": "2d659f09ff4a2dd72eaacc831f104b994f01d34e",
+  "reviewed_head_sha": "93732e2881ea5a6e4dca8f1d78e391b4db16398a",
+  "reviewed_run_id": "r-20261205T225543864833-names-follow-the-rules-s7",
+  "rubric": "landed",
+  "scores": {
+    "durability": 6,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T10:21:23.859361+00:00",
+  "total": 97,
+  "verdicts": {
+    "diff": "Read the single gained commit 93732e288 against its parent 2d659f09f. repairs.py renames the left repair bar to 'repair, ruled or landed', renames the right bar 'landed earlier' to 'retired earlier', retitles the right panel to 'The 19 repair-related dispositions: 9 repair rulings and 10 already landed', widens the left margin to 0.19 so the longer y-label clears the legend, and adds the missing trailing newline; repairs.svg is the re-render. Counts verified against the evidence: landed names 10, settlement 15, settlement-and-landed 6, so retired-earlier 4; outcomes accepted 6, terminal 2, refused 7; panes sum to 170 and 19 respectively.",
+    "done_when": "The done_when names pytest tests/standard_names against base on all_debug; the reviewed run's logs/base-suite2.gate.log and logs/head-suite3.gate.log each end '9343 passed, 11 skipped, 601 deselected, 0 failed' with a bare EXIT=0 line, so 0 failures are added. The increment touches only a docs figure script, which the suite cannot reach; the run also added logs/ruff-gate.log (ruff check --no-cache and ruff format --check on repairs.py, EXIT=0), which is the only gate that exercises the changed path.",
+    "goal": "The node goal is section 7's ruled deferred set; the increment since the last landed review (2d659f09f -> 93732e288) relabels the repair figure. docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py:114-115 now titles the right panel '9 repair rulings and 10 already landed', which matches the record at that head (deferred-rulings.json: 9 repair + 10 repair_landed = 170 rows over 170 distinct names, alongside 71 keep and 80 unclear).",
+    "manifest": "Read; status complete. Its checkpoint records the figure round at 2d659f09f and this fix at 93732e288, states the missing trailing newline was appended and ruff confirmed on an all_debug job (1365697) logged to logs/ruff-gate.log with EXIT=0, and points the suite gate at bbc041a37 with both arms at 9343 passed / 0 failed.",
+    "write_paths": "Declared write paths are docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s7.html and docs/figures/names-follow-the-rules/names-follow-the-rules-s7 (figure directory); the increment's two paths, repairs.py and repairs.svg, are both inside the declared figure directory and nothing else is touched."
+  }
+}
