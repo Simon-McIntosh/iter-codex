@@ -1,0 +1,133 @@
+"""Draw where the vocabulary-gap paths end, before and after the words exist.
+
+Left: the 74 paths whose upstream decision adds or reuses a token, composed on
+the previous grammar pin and on the release that carries the new vocabulary,
+each arm split into named / remaining gap / refusal. Right: the blind break
+rate of the names the new pin composed, with its 95% Wilson interval against
+the 0.20 bound §22 sets for freshly composed names.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+
+from iter_codex.plotting.style import CANVAS, REFERENCE, save_figure, use_style
+
+HERE = Path(__file__).resolve().parent
+REPO_ROOT = Path(__file__).resolve().parents[4]
+RECORD = HERE / "gap-paths-named-on-new-vocabulary.json"
+OUT_DIR = (
+    REPO_ROOT
+    / "docs/figures/decision-reading-lifts-sn-quality"
+    / "decision-reading-lifts-sn-quality-s25"
+)
+OUT = OUT_DIR / "gap-paths.svg"
+
+NAMED = "#2e8b57"
+GAP = "#c65a12"
+REFUSED = REFERENCE
+INK = "#1d1d1d"
+GREY_TEXT = "#6a6a6a"
+BOUND = 0.20
+
+
+def counts(arm: dict, total: int) -> list[tuple[str, int, str]]:
+    named = arm["counts"].get("named", 0)
+    gap = arm["counts"].get("vocabulary", 0)
+    refused = arm["counts"].get("refused", 0)
+    other = total - named - gap - refused
+    rows = [("named", named, NAMED), ("remaining gap", gap, GAP)]
+    if refused:
+        rows.append(("refusal", refused, REFUSED))
+    if other:
+        rows.append(("unclassified", other, INK))
+    return rows
+
+
+def draw(record: dict) -> None:
+    use_style()
+    figure, (left, right) = plt.subplots(1, 2, figsize=CANVAS, width_ratios=(1.5, 1))
+    figure.set_size_inches(*CANVAS)
+
+    total = record["recomposed"]["paths"]
+    arms = [
+        (
+            f"previous pin ({record['negative_control'].get('old_grammar', 'rc3')})",
+            record["recomposed"]["old_arm"],
+        ),
+        (f"{record['grammar_release']}", record["recomposed"]["new_arm"]),
+    ]
+    ys = [1.0, 0.0]
+    for y, (_label, arm) in zip(ys, arms, strict=True):
+        start = 0
+        for _name, value, colour in counts(arm, total):
+            if value:
+                left.barh(
+                    y,
+                    value,
+                    left=start,
+                    height=0.42,
+                    color=colour,
+                    edgecolor="white",
+                    linewidth=0.8,
+                    zorder=3,
+                )
+                left.text(
+                    start + value / 2,
+                    y,
+                    str(value),
+                    ha="center",
+                    va="center",
+                    fontsize=14,
+                    color="white" if colour != REFERENCE else INK,
+                    zorder=4,
+                )
+            start += value
+    left.set_yticks(ys)
+    left.set_yticklabels([label for label, _ in arms])
+    left.set_xlim(0, total)
+    left.set_xlabel(f"paths recomposed (of {total})")
+    for side in ("top", "right"):
+        left.spines[side].set_visible(False)
+
+    handles = [
+        plt.Rectangle((0, 0), 1, 1, color=colour)
+        for _, _, colour in counts(arms[1][1], total)
+    ]
+    labels = [name for name, _, _ in counts(arms[1][1], total)]
+    figure.legend(
+        handles,
+        labels,
+        loc="upper center",
+        ncol=len(labels),
+        frameon=False,
+        fontsize=14,
+        bbox_to_anchor=(0.5, 1.02),
+    )
+
+    reading = record["reading"]
+    rate = reading["rate"] or 0.0
+    low, high = reading["wilson_95"] or (0.0, 0.0)
+    right.barh(0, rate, height=0.4, color=NAMED, zorder=3)
+    right.plot([low, high], [0, 0], color=INK, lw=1.2, zorder=4)
+    for x in (low, high):
+        right.plot([x, x], [-0.11, 0.11], color=INK, lw=1.2, zorder=4)
+    right.axvline(BOUND, color=REFERENCE, lw=1.2, ls=":", zorder=2)
+    right.text(BOUND, 0.42, "bound 0.20", fontsize=12, color=GREY_TEXT, ha="center")
+    right.set_yticks([0])
+    right.set_yticklabels([f"{reading['read']} names read"])
+    right.set_xlim(0, 0.6)
+    right.set_xlabel("break rate")
+    for side in ("top", "right"):
+        right.spines[side].set_visible(False)
+    right.text(rate + 0.02, 0, f"{rate:.1%}", va="center", fontsize=14, color=NAMED)
+
+    save_figure(figure, OUT)
+    print(json.dumps({"path": str(OUT), "rate": rate, "wilson": [low, high]}))
+
+
+if __name__ == "__main__":
+    draw(json.loads(RECORD.read_text()))
