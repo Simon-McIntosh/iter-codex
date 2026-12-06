@@ -50,6 +50,10 @@ _REPO = Path(__file__).resolve().parents[2]
 _EVIDENCE = _REPO / "docs/evidence/fragments/decision-reading-lifts-sn-quality"
 _HOLDOUT = _EVIDENCE / "final-holdout/final-holdout-score.json"
 _FRESH = _EVIDENCE / "fresh-holdout/score.json"
+_BOTH_READERS = _EVIDENCE / "both-readers-calibrated.json"
+
+_BOTH_READERS_QUESTION = ("design", "rules")
+_BOTH_READERS_THRESHOLD = ("design", "threshold", "arms", ADOPTED_MODEL, "threshold")
 
 #: Every reading that scored the adopted reader: the record, where inside it the
 #: question's digest and the rules version it was read at sit, and where the
@@ -63,6 +67,7 @@ _SCORED_READINGS = (
         ("design", "threshold", "arms", ADOPTED_MODEL, "threshold"),
     ),
     (_FRESH, ("forward",), ("forward", "threshold")),
+    (_BOTH_READERS, _BOTH_READERS_QUESTION, _BOTH_READERS_THRESHOLD),
 )
 
 
