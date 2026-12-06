@@ -1,0 +1,98 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-06T08:32:40.109Z",
+  "dispatched_at": "2026-12-06T08:20:06Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:203",
+      "id": "done_when-1",
+      "reason": "a done declaration over three failed gates reads as achieved to every later reviewer and closes the only section aimed at the fresh-composition break rate; the plan must either keep s22 open or record the ruling that accepts the negative result.",
+      "text": "s22 is declared done, but its own committed receipt docs/evidence/fragments/decision-reading-lifts-sn-quality/fresh-composition-follows-the-rules.json records gates.one_spelling.passes=false (3 of 10 multi-path quantities composed to more than one spelling, 30% against a 5% bound; the vibrational level spelled three ways for ion paths and two for neutral paths), gates.break_rate.passes=false (0.350, Wilson upper 0.4165 against 0.20), and gates.negative_control.passes=false (paired difference \u22120.0326, interval \u22120.1087 to +0.0435), with adoption_enabled=false, so the plan's completion state asserts a done-when the evidence it cites shows unmet, and no open section carries the 0.20 composition bound",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:220",
+      "id": "done_when-2",
+      "reason": "a gate whose population can be picked (the 24 confident cases or all 37) can be passed or failed by that pick, so it measures nothing until the plan fixes the set.",
+      "text": "s26 gates \"On the NC-8 cases from \u00a722's reading, the two readers agree on at least 85%\" without saying which cases those are: \u00a722's evidence page reports 37 exclusive breaks naming NC-8 as the top rule and 24 of those above the attribution threshold of 0.3, so the gate's denominator, and therefore its verdict, depends on a choice the node makes",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:220",
+      "id": "done_when-3",
+      "reason": "without a declared floor the calibration can be fitted toward the section's own 85% agreement gate, and the negative control (the old threshold fails agreement) cannot tell a correct calibration from one tuned to agree.",
+      "text": "s26 requires the second name reader to \"meet the existing planted-defect detection floor\", but the plan declares no planted-defect floor for name readers: the only such floor is \u00a716's docs-reader reliability rule (each reader flags at least 80% of the planted documents and at most 20% of the natural ones), which measures document readers, so the node must either invent a name-reader floor or apply the docs floor to names",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:220",
+      "id": "evidence_paths-1",
+      "reason": "the node would have to reconstruct the set with a fresh per-rule pass, which is a new reading rather than \"\u00a722's reading\", and the gate would then be measured on a population the plan did not fix.",
+      "text": "the \"NC-8 cases from \u00a722's reading\" reach no durable path: fresh-composition-follows-the-rules.json carries only counts (its top-level keys are ablation, adoption, per_arm, gates, draw, readers, spelling, spend_usd; there is no per-rule attribution block and no per-name verdict), and the 37/24 counts exist only as prose in decision-reading-lifts-sn-quality-s22.html, so a node cannot open the case set its first gate is defined over",
+      "type": "evidence_paths",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/decision-reading-lifts-sn-quality.html:220",
+      "id": "reasoning-1",
+      "reason": "clarifying NC-8 changes what the reader flags, so the comparison needs either a catalog re-read at the new version or both rates' versions stated with the gap named, otherwise the reported difference conflates the rule change with reader quality.",
+      "text": "s26 bumps the rules version for the clarified NC-8 text yet reports its break shares \"beside \u00a720's catalog reading\", which catalog-repair.json records at rules_version 3.7, so the reference rate the section compares against was taken under the rules the section changes and the two shares are not like-for-like",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "283b53836f06c7ec53f4a914f48205a896320642",
+  "plan_fingerprint": "e31f46e38bd043af5fdabe07718e2913cecddc7d47f3baf85fd66fbea16008df",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 211,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261206T081936574000-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "4fdcbf42678eec059fb307f82c7c1c3d7663c2ce",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a722, \u00a720 and \u00a716 resolve within the plan, names-follow-the-rules \u00a78 resolves at docs/plans/names-follow-the-rules.html#s8, and s26's evidence path sits under the existing docs/evidence/fragments/decision-reading-lifts-sn-quality/ directory as its own future deliverable.",
+    "done_when": "a finding \u2014 _document now declares s22 done while its own committed receipt fails the one-spelling gate (0.30 against 0.05), the break-rate gate (Wilson upper 0.4165 against 0.20) and the section's declared negative control (difference \u22120.033 with an interval containing zero); s26's NC-8 agreement gate names no case population, and its calibration criterion cites a planted-defect floor the plan never defines for name readers.",
+    "evidence_paths": "a finding \u2014 s26 gates agreement on \"the NC-8 cases from \u00a722's reading\", and no committed record holds that case list; the \u00a722 receipt carries counts only.",
+    "naming": "pass \u2014 NC-8 is a rule identifier in iter_codex/llm/config/sn_composition_rules.yaml, not a plan label; s26 introduces no ticket number, version tag or changelog prose, and names no symbol, file or function for a worker to write.",
+    "reasoning": "a finding \u2014 s26 bumps the rules version yet compares its break shares beside \u00a720's catalog reading, which was taken at rules 3.7, so the section's reference rate is not measured under the NC-8 text the section itself introduces.",
+    "single_goal": "pass \u2014 s26's bullets close on one verdict (both name readers calibrated and agreeing at the new rules version); the NC-8 text clarification is the means to the agreement it gates, not a second deliverable.",
+    "wiring": "pass \u2014 s26 declares no depends-on entry of its own, but every input it consumes is landed (\u00a722's reading, \u00a720's calibration and rules-3.7 catalog reading), and the wait that matters is declared from the consuming side: names-follow-the-rules \u00a78 lists decision-reading-lifts-sn-quality#s26 in its own plan-section-depends-on, so the whole-catalog pass cannot run before this section."
+  },
+  "section_digests": {
+    "_document": "349c21a584c2197c332e65c5216e3f0949940ac5d663b2968a878c217c1280f3",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "392f113e8ae1ba6f21ad8f681fdcaf5aeb1a33df34784cb5b723aaad5139ab51",
+    "s17": "6048d8549eb14c3974f8256ad217b83fdf2e8ad3a23f75367c93a8013d059ba5",
+    "s18": "2339892abc351c1750af5c2b63eda273274e0784e400e76e7a8342b7de1645ad",
+    "s19": "d2fbfbf58825d1119a2571d3babbcef7c4e5a4f91aaf71e5f434a08889a4cad0",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s20": "68a99e3773299cb8c5e3c6a40379719e73350d3495b97066602be8b791e2f3d2",
+    "s21": "59d9e7c0b0b5aff49435f5d27bf63d7c481408ca9ced36d84629886d388e3ca1",
+    "s22": "0350b2dda00eb044d2baf7a8964f760732e23cf7375afda8555b3cb518638be7",
+    "s23": "fd8dccee6ffdca90ecc6b709fd0a262304901fb2e172638f5a74f5114f8f1b60",
+    "s24": "ee701690d2e8990c278629c091f3215ff4474f875e2ee6474ffb87103a90c6a2",
+    "s25": "1fc9ea46d4aece868f36ef74f3e21d865a1fcc64dded2a13063d2437715a8f09",
+    "s26": "347194989292a47813ede55f138cab539a9dbb0266b3febfc3a6a177d110c080",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T08:35:58.531684+00:00",
+  "total": null
+}
