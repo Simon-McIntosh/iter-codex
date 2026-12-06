@@ -1,6 +1,9 @@
-"""Draw the deferred-case dispositions and how the repair rulings settled.
+"""Draw the deferred-case dispositions and what became of the repair rulings.
 
-Reads the committed records so the figure cannot drift from the evidence.
+Reads the committed records so the figure cannot drift from the evidence. The
+left panel counts every name in scope; the right panel counts the repair-ruled
+names among them, so its total is the left panel's repair bar rather than a
+second, unrelated population.
 
     uv run python docs/figures/names-follow-the-rules/names-follow-the-rules-s7/
         repairs.py --out docs/figures/names-follow-the-rules/names-follow-the-rules-s7/
@@ -19,6 +22,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.ticker import MaxNLocator  # noqa: E402
 
 from iter_codex.plotting.style import (  # noqa: E402
@@ -31,59 +35,96 @@ from iter_codex.plotting.style import (  # noqa: E402
 
 EVIDENCE = REPO_ROOT / "docs/evidence/fragments/names-follow-the-rules"
 
+# One hue names one population across both panels: blue is the lead's reading
+# burden, green is a repair that landed or was accepted.
+UNCLARED = SUBJECT
+LANDED = "#2e8b57"
+
+REPAIR_RULED = ("repair", "repair_landed")
+
 
 def disposition_counts(record: dict) -> dict[str, int]:
     rows = record["rows"]
     return {
-        "kept": sum(1 for row in rows if row["disposition"] == "keep"),
+        "keep": sum(1 for row in rows if row["disposition"] == "keep"),
         "unclear for the lead": sum(
             1 for row in rows if row["disposition"] == "unclear"
         ),
-        "repair ruled": sum(1 for row in rows if row["disposition"] == "repair"),
-        "already landed": sum(
-            1 for row in rows if row["disposition"] == "repair_landed"
+        "repair ruled": sum(
+            1 for row in rows if row["disposition"] in REPAIR_RULED
         ),
     }
 
 
-def settlement_counts(settlement: dict) -> dict[str, int]:
-    counts = {"landed": 0, "terminal": 0, "refused": 0, "ceiling-blocked": 0}
-    for entry in settlement.values():
-        outcome = entry.get("outcome") if isinstance(entry, dict) else entry
-        outcome = {"accepted": "landed"}.get(outcome, outcome)
-        if outcome in counts:
-            counts[outcome] += 1
+def outcome_counts(record: dict, settlement: dict) -> dict[str, int]:
+    rows = record["rows"]
+    repair_names = {row["name"] for row in rows if row["disposition"] in REPAIR_RULED}
+    landed_names = {
+        row["name"] for row in rows if row["disposition"] == "repair_landed"
+    }
+    unknown = set(settlement) - repair_names
+    if unknown:
+        raise SystemExit(
+            "settlement names no repair ruling: " + ", ".join(sorted(unknown))
+        )
+    outcomes = [
+        {"accepted": "accepted", "terminal": "terminal", "refused": "refused"}.get(
+            entry.get("outcome")
+        )
+        for entry in settlement.values()
+    ]
+    if None in outcomes:
+        raise SystemExit("settlement entry carries an unrecognised outcome")
+    counts = {
+        "accepted this round": outcomes.count("accepted"),
+        "landed earlier": len(landed_names - set(settlement)),
+        "terminal": outcomes.count("terminal"),
+        "refused": outcomes.count("refused"),
+    }
+    if sum(counts.values()) != len(repair_names):
+        raise SystemExit(
+            f"the outcomes sum to {sum(counts.values())}, not the "
+            f"{len(repair_names)} repair-ruled names"
+        )
     return counts
 
 
 def draw(record: dict, settlement: dict):
     use_style()
     figure, (left, right) = plt.subplots(1, 2, figsize=CANVAS)
-    settled = settlement_counts(settlement)
+    figure.subplots_adjust(left=0.16, right=0.98, top=0.82, bottom=0.22, wspace=0.42)
+    names = disposition_counts(record)
+    outcomes = outcome_counts(record, settlement)
     panels = (
         (
             left,
-            disposition_counts(record),
-            f"Disposition of the {record['cases_ruled']} deferred names",
-            "unclear for the lead",
+            names,
+            f"The {sum(names.values())} names in scope, by disposition",
+            "names",
+            {"unclear for the lead"},
+            UNCLARED,
         ),
         (
             right,
-            settled,
-            f"How this node's {sum(settled.values())} repair rulings settled",
-            "landed",
+            outcomes,
+            f"The {sum(outcomes.values())} repair rulings, by outcome",
+            "rulings",
+            {"accepted this round", "landed earlier"},
+            LANDED,
         ),
     )
-    for axis, counts, heading, subject in panels:
+    for axis, counts, heading, unit, subject, subject_colour in panels:
         labels = list(counts)
         values = list(counts.values())
         positions = list(range(len(labels)))
-        colours = [SUBJECT if label == subject else REFERENCE for label in labels]
+        colours = [
+            subject_colour if label in subject else REFERENCE for label in labels
+        ]
         axis.barh(positions, values, color=colours, height=0.62, zorder=3)
         axis.set_yticks(positions, labels)
         axis.invert_yaxis()
-        axis.set_xlabel("cases")
-        axis.set_title(heading, loc="left")
+        axis.set_xlabel(unit)
+        axis.set_title(heading, loc="left", pad=10)
         axis.set_xlim(0, max(values) * 1.16 + 1)
         axis.xaxis.set_major_locator(MaxNLocator(nbins=5, prune="both"))
         for position, value in zip(positions, values, strict=True):
@@ -96,7 +137,27 @@ def draw(record: dict, settlement: dict):
             )
         axis.spines[["top", "right"]].set_visible(False)
         axis.grid(False)
-    figure.tight_layout()
+    figure.legend(
+        handles=[
+            Patch(color=UNCLARED, label="unclear for the lead"),
+            Patch(color=LANDED, label="landed or accepted"),
+            Patch(color=REFERENCE, label="other dispositions"),
+        ],
+        loc="upper left",
+        bbox_to_anchor=(0.16, 0.985),
+        ncol=3,
+        frameon=False,
+        fontsize=14,
+    )
+    figure.text(
+        0.5,
+        0.035,
+        "The right panel counts the left panel's repair bar: 19 names, of which "
+        "15 settled this round and 4 had already landed before it.",
+        ha="center",
+        va="bottom",
+        color="#52514e",
+    )
     return figure
 
 
