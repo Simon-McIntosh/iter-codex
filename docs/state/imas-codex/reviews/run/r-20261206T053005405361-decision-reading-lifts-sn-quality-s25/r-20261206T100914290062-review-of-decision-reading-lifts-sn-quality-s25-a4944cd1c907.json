@@ -1,0 +1,80 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:1258",
+    "iter_codex/standard_names/audits.py:3760",
+    "iter_codex/standard_names/publish.py:211"
+  ],
+  "completed_at": "2026-12-06T10:22:50.596Z",
+  "dispatched_at": "2026-12-06T10:09:45Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/gap-paths-named-on-new-vocabulary.json",
+      "line": "3253",
+      "severity": "non-blocking",
+      "text": "The row for spectrometer_visible/channel/fibre_image/circular/radius carries disposition 'vocabulary' and feeds the figure's 'remaining gap' count of 1, while its own reason says 'radius' is registered and 'it is not a vocabulary gap'; the record and page therefore report a composer mis-step as a missing word."
+    },
+    {
+      "file": "tests/standard_names/test_geometry_enumeration_collapse.py",
+      "line": "214",
+      "severity": "non-blocking",
+      "text": "arc_of_circle_start_point was deleted from the unregistered-ordinal base list (and from tests/standard_names/test_gap_rule_verdicts.py's ordinal parametrisation) because the release registers arc_of_circle_start, but nothing now asserts the token's rc4 behaviour, so a regression in how the pair is classified is unguarded."
+    },
+    {
+      "file": "pyproject.toml",
+      "line": "18",
+      "severity": "non-blocking",
+      "text": "The dependency pin changed pyproject.toml and uv.lock, which are exclusive paths a merge cannot reconcile, without being declared expected in the source node's dispatch; the done-when requires the pin, and the node declared the change in outside_scope for the coordinator to ratify."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/gap-paths-named-on-new-vocabulary.py",
+      "line": "103",
+      "severity": "non-blocking",
+      "text": "wilson() re-implements the repository's own iter_codex/standard_names/benchmark.py:2372 wilson_interval without extending it, and the two disagree at n=0 ([0.0,1.0] here against (0.0,0.0) there), so the harness is a second owner of the interval the record's headline measure relies on."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read commit by commit across the 13 commits from 3fdae77 to a4944cd: the pin (b4992b29a), the locus-alias token fix (038e44a2d), the evidence harness and record (1c38525b9), the page and figure, and the suite-figure transcription (a4944cd1c); nothing in the diff falls outside the twelve declared paths.",
+    "done_when": "The done_when's five clauses are each answered by the record and the two suite logs, except the 0.20 Wilson bound, which the record measures at [0.3226, 0.5456] and records bound_met false rather than adjusting.",
+    "goal": "The node goal is to pin imas-standard-names v0.12.0rc4, recompose the add-or-reuse gap paths, read their names blind and report the outcome; pyproject.toml:1269 carries the tag and the record at gap-paths-named-on-new-vocabulary.json reports 72 named / 1 refusal / 1 gap of 74 recomposed, with the blind bound measured and not met.",
+    "manifest": "The manifest states the pin at b4992b29a, the all_debug grammar sync (job 1365524, EXIT=0), the 9374/0 head and 9362/0 base suite results with log paths, the negative control and USD 0.011438 spend. It also states the 0.20 bound is not met.",
+    "write_paths": "The reviewed dispatch declared only the evidence html and the figure directory; the diff's twelve paths include pyproject.toml, uv.lock, iter_codex/standard_names/audits.py and three test files, each named in the node's changed_paths and outside_scope."
+  },
+  "justifications": {
+    "durability": "Reverting _names_locus_alias reddens tests/standard_names/test_audits.py::TestCanonicalLocusCheck::test_every_registered_locus_is_never_flagged[annulus_centreline] (verified passing at the head), but tests/standard_names/test_geometry_enumeration_collapse.py:214 removed the arc_of_circle_start_point assertion without replacement.",
+    "evidence": "Both suite arms ran to their summary on all_debug with EXIT=0 (logs/suite-base-rerun.log, logs/suite-head-rerun.log) and the record pins every input by sha256, but gap-paths-named-on-new-vocabulary.json:3253 labels a composer mis-step disposition 'vocabulary' while its own reason says it is not a vocabulary gap.",
+    "fit": "The helper at iter_codex/standard_names/audits.py:3318 follows the file's transitive-list idiom and the new scripts use iter_codex/plotting/style, with no plan or ticket label in any symbol.",
+    "goal_fidelity": "The record at docs/evidence/fragments/decision-reading-lifts-sn-quality/gap-paths-named-on-new-vocabulary.json delivers every done_when clause but the 0.20 bound, which it measures at Wilson upper 0.5456 and reports as not met.",
+    "reuse": "gap-paths-named-on-new-vocabulary.py:103 defines wilson() duplicating iter_codex/standard_names/benchmark.py:2372 wilson_interval, and the two disagree at n=0.",
+    "scope_discipline": "Every path in the diff is one of the twelve the review declares, yet pyproject.toml:18 and uv.lock were outside what the source node's dispatch declared expected, which the node recorded in outside_scope."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "coordinator",
+    "reuse": "worker",
+    "scope_discipline": "coordinator"
+  },
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T100914290062-review-of-decision-reading-lifts-sn-quality-s25-a4944cd1c907",
+  "reviewed_base_sha": "3fdae7768cfe0af8532c981d5a61551ce7d44779",
+  "reviewed_head_sha": "a4944cd1c90788a731c9e8d8ed4dd5a9bef9a517",
+  "reviewed_run_id": "r-20261206T053005405361-decision-reading-lifts-sn-quality-s25",
+  "rubric": "landed",
+  "scores": {
+    "durability": 16,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 14,
+    "reuse": 5,
+    "scope_discipline": 15
+  },
+  "section": "s25",
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T10:23:00.768733+00:00",
+  "total": 84
+}
