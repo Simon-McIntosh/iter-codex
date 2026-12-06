@@ -220,7 +220,7 @@ class NameAccount:
                     """MATCH (sn:StandardName {id:$id})
                 WHERE sn.claim_token=$token AND sn.claim_seq=$sequence
                   AND NOT (coalesce(sn.name_stage,'') IN ['approved','contested'])
-                SET sn.updated_at=datetime()
+                SET sn.claim_seq=sn.claim_seq
                 WITH sn OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(attempt:StandardNameChange)
                 WHERE attempt.operation='provider_attempt' AND coalesce(attempt.run_id,'')=coalesce(sn.run_id,'')
                 OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(receipt:StandardNameChange)

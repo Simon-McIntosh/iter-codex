@@ -8,6 +8,7 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+import pytest
 import yaml
 
 from iter_codex.graph.schema import GraphSchema
@@ -153,9 +154,11 @@ def test_repository_cypher_literals_have_declared_properties() -> None:
     )
 
 
+@pytest.mark.parametrize("category", ["runtime", "retired", "archive_transition"])
 def test_inventory_allows_repairs_and_line_shifts_but_rejects_growth(
     tmp_path: Path,
     monkeypatch,
+    category: str,
 ) -> None:
     checker = _checker_module()
     schema = GraphSchema(STANDARD_NAME_SCHEMA)
@@ -183,7 +186,7 @@ def test_inventory_allows_repairs_and_line_shifts_but_rejects_growth(
     assert not repaired.violations
     assert not [entry for entry in repaired.allowlisted if entry.category == "defect"]
 
-    set_inventory("runtime")
+    set_inventory(category)
     fixture.write_text(
         "QUERY = '''\n\n\n"
         f"MATCH (review:{label})\n"
@@ -194,7 +197,7 @@ def test_inventory_allows_repairs_and_line_shifts_but_rejects_growth(
     )
     shifted = _audit(checker, source_root, schemas=(schema,))
     shifted_entries = [
-        entry for entry in shifted.allowlisted if entry.category == "runtime"
+        entry for entry in shifted.allowlisted if entry.category == category
     ]
     assert not shifted.violations
     assert len(shifted_entries) == 1
@@ -210,7 +213,25 @@ def test_inventory_allows_repairs_and_line_shifts_but_rejects_growth(
     )
     grown = _audit(checker, source_root, schemas=(schema,))
     assert (
-        len([entry for entry in grown.allowlisted if entry.category == "runtime"]) == 1
+        len([entry for entry in grown.allowlisted if entry.category == category]) == 1
     )
     assert len(grown.violations) == 1
     assert grown.violations[0].property_name == undeclared_property
+
+
+def test_interpolated_property_keeps_adjacent_static_properties_checked(tmp_path: Path):
+    fixture = tmp_path / "dynamic_property.py"
+    fixture.write_text(
+        "QUERY = f'''MATCH (sn:StandardName) "
+        "SET sn.reviewer_comments_{axis} = $reason, "
+        "sn.undeclared_marker = true RETURN sn.id'''\n"
+    )
+    report = _audit(
+        _checker_module(), fixture, schemas=(GraphSchema(STANDARD_NAME_SCHEMA),)
+    )
+    assert [finding.property_name for finding in report.violations] == [
+        "undeclared_marker"
+    ]
+    assert [finding.property_name for finding in report.allowlisted] == [
+        "reviewer_comments_{dynamic}"
+    ]

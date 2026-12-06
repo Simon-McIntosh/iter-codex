@@ -7033,7 +7033,7 @@ def _docs_restore_geometry(query: _Query, sn_id: str) -> dict[str, Any] | None:
         OPTIONAL MATCH (target)-[r]-(other)
         RETURN elementId(target) AS element_id,
                target.id AS id,
-               target.name AS name,
+               target.id AS name,
                target.unit AS unit,
                target.kind AS kind,
                target.physical_base AS physical_base,
@@ -8678,7 +8678,8 @@ def _apply_lifecycleless_stub_reconcile(
                             "MATCH (stub:StandardName {id: id}) "
                             "WHERE stub.name_stage IS NULL AND stub.origin IS NULL "
                             "AND (stub.status IS NULL OR stub.status = 'draft') "
-                            "SET stub.needs_composition = true "
+                            "SET stub.needs_composition = true, "
+                            "stub.updated_at = datetime() "
                             "RETURN count(stub) AS stamped",
                             ids=deleted_ids,
                         )
