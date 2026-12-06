@@ -1,0 +1,43 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-06T04:32:07.492Z",
+  "dispatched_at": "2026-12-06T04:14:41Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/sources/dd_qualifier.py",
+      "line": 265,
+      "severity": "non-blocking",
+      "summary": "_is_time_quantity applies the axis-marker veto per text field and returns True as soon as documentation carries a quantity phrase with no marker word, before the description is examined. A record whose description says 'Time base for the measurement.' but whose documentation says 'Time of the line-of-sight measurement' (no marker word in that sentence) is therefore admitted as a physical time, although the record calls itself a base. The docstring claims record-level semantics ('a record that calls itself a base ... describes a sampling coordinate'); the code implements sentence-level semantics. All five adversarial axis controls in controls.json carry a marker word inside the documentation sentence itself, so this path is not exercised; no test covers it. The 227-path draw contains no such record, so the measured share is unaffected."
+    },
+    {
+      "file": "tests/standard_names/test_dd_qualifier.py",
+      "line": 542,
+      "severity": "non-blocking",
+      "summary": "test_phrase_letters_inside_a_word_do_not_count claims to guard whole-word matching, but both fields it passes to _is_time_quantity carry an axis-marker word ('sample'/'window' in the documentation, 'base' in the description). Reinstating the regression it names - deleting the \\b anchors from _TIME_QUANTITY_RE so 'time of' matches inside 'time offset' - leaves the record dropped, because the axis-marker veto fires on the documentation and then on the description, so the assertion still passes. The assertion cannot distinguish the boundary behaviour it documents."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s24.html",
+      "line": 36,
+      "severity": "non-blocking",
+      "summary": "The evidence page states 'Spend $5.50 of the $15 authorised' in its opening summary (line 36) while its own closing record (line 223) computes the total as $5.59 from $3.88 of measurements plus $1.71 on the abandoned composition pass, which is the figure that agrees with the assembled record's spend_usd 3.875069 plus 1.71 ($5.585). Before this delta the page said $5.50 in both places; the gained commits corrected one instance and left the other, so the page now contradicts itself about the same quantity."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T041416787450-review-of-decision-reading-lifts-sn-quality-s24-24016b271efc",
+  "reviewed_base_sha": "d3cf2a642be7c2129b51b7095635c6bf7922a2e0",
+  "reviewed_head_sha": "24016b271efc929f6c2804359faa56c9c060217e",
+  "reviewed_run_id": "r-20261205T205303404405-decision-reading-lifts-sn-quality-s24",
+  "scores": {
+    "durability": 15,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T04:44:27.783024+00:00",
+  "total": 104
+}
