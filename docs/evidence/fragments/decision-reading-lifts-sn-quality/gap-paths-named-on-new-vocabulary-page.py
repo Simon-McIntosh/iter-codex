@@ -26,6 +26,7 @@ RUN = Path(
 SUITE_LOGS = {
     "base": RUN / "logs/suite-base-rerun.log",
     "head": RUN / "logs/suite-head-rerun.log",
+    "repair": RUN / "logs/repair-tests.log",
 }
 
 
@@ -209,8 +210,9 @@ here, and the record cites that row.</p>
 <h2>The suite adds no failure.</h2>
 
 <p>The standard-names suite is run on all_debug at the base revision and at the
-head that pins {record["grammar_release"]}. Each log names its revision, tree
-and command on the first line and its exit on the last, and neither run has a
+head that pins {record["grammar_release"]}, and the repair round runs the two
+test files it touches at its own head. Each log names its revision, tree
+and command on the first line and its exit on the last, and none has a
 failure.</p>
 
 {
@@ -223,7 +225,7 @@ failure.</p>
                     gates[kind][1],
                     gates[kind][2],
                 ]
-                for kind in ("base", "head")
+                for kind in ("base", "head", "repair")
             ],
         )
     }
