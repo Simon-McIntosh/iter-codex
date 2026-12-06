@@ -1,0 +1,60 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "none"
+  ],
+  "completed_at": "2026-12-06T10:56:50.834Z",
+  "dispatched_at": "2026-12-06T10:45:44Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/gap-paths-named-on-new-vocabulary.py",
+      "line": "492",
+      "severity": "non-blocking",
+      "text": "The reclassification keys on the prose substring 'not a vocabulary gap' in the composer's reason, while the producer at iter_codex/standard_names/models.py:1078 already computes the structured verdict through segments.describe_gap/classify_gap and records only the rendered guidance; if that wording changes the check silently counts every registered-word refusal as a vocabulary gap again, so the record's 'none ends in a vocabulary gap' claim has no structured guard."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read commit by commit from a4944cd1c to fa22aee24: 7959b1165 adds test_a_registered_arc_start_token_owns_the_start, 786a92a47 makes wilson() call the benchmark's interval and reclassifies a registered-word gap as a refusal and regenerates the record/page/figure, fa22aee24 adds the repair gate row to the page; seven files, all inside the declared scope.",
+    "done_when": "The done_when's quantitative measures are the two all_debug suite arms and the record's named/gap/refusal counts; logs/suite-base-rerun.log (0 failed, EXIT=0), logs/suite-head-rerun.log (0 failed, EXIT=0) and the repair gate logs/repair-tests.log (150 passed, EXIT=0) record them, and gap-paths-named-on-new-vocabulary.json now reports 72 named / 2 refused / 0 vocabulary gaps of 74.",
+    "goal": "The reviewed node's goal is to pin imas-standard-names v0.12.0rc4, recompose the add-or-reuse gap paths, read their names blind and report the outcome; the gained commits at fa22aee24 deliver the repair of the three findings the prior review raised and re-generate the record, page and figure from the corrected classification.",
+    "manifest": "Read: the manifest records the pin at b4992b29a, the all_debug grammar sync (job 1365524, EXIT=0), 9374/0 head and 9362/0 base suite results with log paths, the repair round (wilson delegation, refusal reclassification, arc-start guard), repair-checks.log and repair-checks-reverted.log, the re-run negative control, and the 0.20 Wilson bound measured and not met.",
+    "write_paths": "The source node's declared exclusive paths now include pyproject.toml, uv.lock, iter_codex/standard_names/audits.py and the three test files; the diff of the gained commits touches none of the exclusive ones and stays inside the twelve declared paths."
+  },
+  "justifications": {
+    "durability": "The test added at tests/standard_names/test_geometry_enumeration_collapse.py:230 fails if the guest behaviour is reinstated, and scripts/repair-checks.py run against a reverted tree reports 'test: FAIL / no test names the registered token' (logs/repair-checks-reverted.log), but the harness's own reclassification at gap-paths-named-on-new-vocabulary.py:492 has no test.",
+    "evidence": "The repair gate at logs/repair-tests.log ran at revision 786a92a47 and ends '150 passed, 2 warnings' EXIT=0; the full-suite arms remain logs/suite-base-rerun.log (9362 passed, 12 skipped, EXIT=0) and logs/suite-head-rerun.log (9374 passed, 11 skipped, EXIT=0), and the record carries the corrected counts the page reads from it.",
+    "fit": "The added predicate and its comment follow the classify() idiom at gap-paths-named-on-new-vocabulary.py:463 and no symbol or comment carries a plan or ticket label, though the predicate itself reads a prose substring rather than a structured verdict.",
+    "goal_fidelity": "The three commits after the prior reviewed head (a4944cd1c) answer each finding raised there: docs/evidence/fragments/decision-reading-lifts-sn-quality/gap-paths-named-on-new-vocabulary.py:492 reclassifies the registered-word outcome as a refusal, that is reported as such in the record, and the page at decision-reading-lifts-sn-quality-s25.html now reads 72 named and 2 refused of 74 with no path in a vocabulary gap.",
+    "reuse": "The prior review's duplicate Wilson interval is gone: gap-paths-named-on-new-vocabulary.py:102 now delegates to iter_codex.standard_names.benchmark.wilson_interval, and the remaining author-side definitions are evidence scripts with no owner in the package.",
+    "scope_discipline": "The seven files in the repair diff (a4944cd1c..fa22aee24) are all inside the twelve declared write paths, and the second reclassified path (plasma_initiation/b_field_lines/grid/dim2) is the same defect class as the one the prior review named."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T104519506423-review-of-decision-reading-lifts-sn-quality-s25-fa22aee24284",
+  "reviewed_base_sha": "a4944cd1c90788a731c9e8d8ed4dd5a9bef9a517",
+  "reviewed_head_sha": "fa22aee242841a476eff3659090f024c7fdba7b5",
+  "reviewed_run_id": "r-20261206T053005405361-decision-reading-lifts-sn-quality-s25",
+  "rubric": "landed",
+  "scores": {
+    "durability": 17,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 19
+  },
+  "section": "s25",
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T10:58:01.248958+00:00",
+  "total": 107
+}
