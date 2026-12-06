@@ -145,10 +145,14 @@ class TestTheRulesText:
 
     def test_the_ruled_cases_are_no_longer_open(self):
         text = reading_rules_text()
-        assert "Cases the rules leave open" not in text
-        assert open_edge_case_names() == ()
         assert "Fuel-mix species class" in text
         assert "half-opening of the pellet injector" in text
+
+    def test_an_unruled_case_is_listed_and_never_decided(self):
+        text = reading_rules_text()
+        assert "Cases the rules leave open" in text
+        assert open_edge_case_names() == ("height_of_toroidal_field_coil",)
+        assert "height_of_toroidal_field_coil" in text
 
     def test_the_seat_is_registered_and_resolves_locally(self):
         assert MODEL_SEAT in MODEL_SECTIONS

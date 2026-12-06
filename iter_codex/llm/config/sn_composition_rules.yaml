@@ -1,4 +1,4 @@
-version: "3.7"
+version: "3.8"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -144,10 +144,19 @@ composition_rules:
     category: "naming"
     severity: "soft"
     rule: |
-      A standard name must convey its meaning without source-path context.
-      Never emit a bare generic noun as the entire name. If the DD path's leaf
-      is a generic container, use the parent structure or coordinate system as
-      the physical qualifier.
+      A standard name must convey its meaning without source-path context. Test
+      the name by asking what quantity the word alone names. A bare generic noun
+      that could denote more than one quantity in the vocabulary, or whose
+      definition merely restates the noun or names a container the quantity is
+      stored in, fails that test and breaks this rule: `geometry`, `data` and
+      `value` break it. A bare noun that is the vocabulary's own word for one
+      quantity, and whose definition states what that word measures, passes it:
+      the word alone names the quantity and the definition supplies the measure,
+      so the name is self-describing and conforms. A name built from a specific
+      qualifier and a quantity is self-describing for the same reason, as
+      `hard_xray_emissivity` and `safety_factor` are. If the DD path's leaf is a
+      generic container, use the parent structure or coordinate system as the
+      physical qualifier.
     examples_good:
       - "hard_xray_emissivity"
       - "safety_factor"
@@ -1247,4 +1256,18 @@ edge_case_rulings:
       `constructed_particle_count_of_test_vessel` conforms for a particle
       count definition even if a source description calls it energy.
 
-open_edge_cases: []
+open_edge_cases:
+  - date: "2026-12-06"
+    rule: "NR-1"
+    example: "height_of_toroidal_field_coil"
+    proposed_disposition: >-
+      Read as the height of one conductor element's rectangular cross-section
+      along the binormal direction, as its definition states, rather than as
+      the coil's overall vertical extent. If the lead rules that the element
+      scope is a differentiator, the name becomes the grammar's spelling for a
+      cross-section height of one conductor element; if the lead rules the
+      population implied, the name stays.
+    awaiting: >-
+      a lead ruling on whether the element scope changes the quantity, so the
+      two readers disagree on it
+    status: "awaiting lead ruling"
