@@ -371,19 +371,8 @@ def latest_batch_rows(path: Path, label: str) -> dict[str, dict]:
     return rows
 
 
-async def stage_compose(label: str) -> None:
-    draw = read_json(WORK / "draw.json")
-    prompt, context = compose_context()
+async def run_batches(batches: list[dict], label: str, prompt, context) -> None:
     receipts = WORK / f"compose-{label}.jsonl"
-    rows = latest_batch_rows(receipts, label)
-    done = {key for key, row in rows.items() if row.get("ok")}
-    pending = [batch for batch in draw["batches"] if batch["group_key"] not in done]
-    log(
-        f"{label}: grammar {grammar_version()} rules {rules_version()}; "
-        f"{len(done)} done, {len(pending)} pending"
-    )
-    if not pending:
-        return
     gate = asyncio.Semaphore(COMPOSE_CONCURRENCY)
     state = {"finished": 0}
 
@@ -413,12 +402,65 @@ async def stage_compose(label: str) -> None:
             append_receipt(receipts, row)
             state["finished"] += 1
             log(
-                f"{label}: {state['finished']}/{len(pending)} {batch['group_key']} "
+                f"{label}: {state['finished']}/{len(batches)} {batch['group_key']} "
                 f"ok={row.get('ok')} cands={len(row.get('candidates') or [])} "
                 f"gaps={len(row.get('gaps') or [])} in {row['seconds']}s"
             )
 
-    await asyncio.gather(*(one(batch) for batch in pending))
+    await asyncio.gather(*(one(batch) for batch in batches))
+
+
+def answered_paths(label: str) -> set[str]:
+    rows = latest_batch_rows(WORK / f"compose-{label}.jsonl", label)
+    got: set[str] = set()
+    for row in rows.values():
+        if not row.get("ok"):
+            continue
+        for candidate in row.get("candidates") or []:
+            got.add(candidate["source_id"])
+        for gap in row.get("gaps") or []:
+            got.add(gap["source_id"])
+        for entry in row.get("skipped") or []:
+            got.add(entry if isinstance(entry, str) else entry.get("source_id"))
+    return got
+
+
+async def stage_compose(label: str) -> None:
+    draw = read_json(WORK / "draw.json")
+    prompt, context = compose_context()
+    rows = latest_batch_rows(WORK / f"compose-{label}.jsonl", label)
+    done = {key for key, row in rows.items() if row.get("ok")}
+    pending = [batch for batch in draw["batches"] if batch["group_key"] not in done]
+    log(
+        f"{label}: grammar {grammar_version()} rules {rules_version()}; "
+        f"{len(done)} done, {len(pending)} pending"
+    )
+    if pending:
+        await run_batches(pending, label, prompt, context)
+
+
+async def stage_reask(label: str) -> None:
+    """Ask once per path for every claimed path a batch answered nothing for."""
+    draw = read_json(WORK / "draw.json")
+    prompt, context = compose_context()
+    got = answered_paths(label)
+    missing = [path for path in draw["recompose_paths"] if path not in got]
+    if not missing:
+        return
+    origin = {
+        item["path"]: batch for batch in draw["batches"] for item in batch["items"]
+    }
+    batches = [
+        {
+            "group_key": f"reask/{origin[path]['group_key']}/{path}",
+            "items": [item for item in origin[path]["items"] if item["path"] == path],
+            "existing_names": origin[path].get("existing_names", []),
+            "context": origin[path].get("context"),
+        }
+        for path in missing
+    ]
+    log(f"{label}: {len(missing)} paths answered nothing, re-asking one per request")
+    await run_batches(batches, label, prompt, context)
 
 
 def classify(label: str, paths: list[str]) -> dict[str, dict]:
@@ -851,7 +893,9 @@ def stage_measure() -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=NODE)
-    parser.add_argument("stage", choices=("paths", "compose", "read", "measure", "all"))
+    parser.add_argument(
+        "stage", choices=("paths", "compose", "reask", "read", "measure", "all")
+    )
     parser.add_argument("--arm", choices=("old", "new"), default="new")
     args = parser.parse_args()
     local = os.environ.get("ISN_LOCAL")
@@ -867,6 +911,8 @@ def main() -> None:
         stage_paths()
     if args.stage in ("compose", "all"):
         asyncio.run(stage_compose(args.arm))
+    if args.stage in ("reask", "all"):
+        asyncio.run(stage_reask(args.arm))
     if args.stage in ("read", "all"):
         asyncio.run(stage_read("new"))
         asyncio.run(stage_read("old"))
