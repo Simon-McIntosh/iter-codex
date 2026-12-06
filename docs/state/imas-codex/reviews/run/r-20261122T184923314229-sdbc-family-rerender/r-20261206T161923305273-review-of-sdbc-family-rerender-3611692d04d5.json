@@ -10,7 +10,7 @@
     "iter_codex/standard_names/worker_tasks/worker_review_docs.py:648 conformance_findings",
     "iter_codex/standard_names/review/audits.py:719 conformance_findings"
   ],
-  "completed_at": "",
+  "completed_at": "2026-12-06T16:26:48.858Z",
   "dimension_owners": {
     "durability": "worker",
     "evidence": "worker",
@@ -23,14 +23,12 @@
   "findings": [
     {
       "file": "tests/standard_names/test_family_sentences.py",
-      "id": "f0d2fc558aa",
       "line": "470",
       "severity": "non-blocking",
       "text": "non-blocking: test_the_writer_takes_its_opening_from_the_gate_reading asserts opening == rendered_template_opening(name, conventions.templates), but iter_codex/standard_names/worker_tasks/worker_generate_docs.py:554 returns rendered_template_opening(name, templates) verbatim, so the assertion's two sides are the same call and it cannot fail for any input; it does not detect a re-introduced second traversal that agrees, and the only instrument that falsifies duplication is work/reuse-check.sh, a shell script outside the test suite."
     },
     {
       "file": "iter_codex/standard_names/worker_tasks/worker_generate_docs.py",
-      "id": "f3b4ecb5861",
       "line": "518",
       "severity": "non-blocking",
       "text": "non-blocking: _fill_template_sentence is now a dead delegating wrapper \u2014 e7270bd77 removes the only resolver, _worker_dependency(\"_fill_template_sentence\"), and nothing else calls it \u2014 yet it remains defined and registered at iter_codex/standard_names/worker_tasks/__init__.py:209, and its docstring claims it \"keeps it available to worker dependencies\", which no longer holds."
@@ -76,6 +74,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-06T16:28:06.948600+00:00",
+  "timestamp": "2026-12-06T16:28:31.385771+00:00",
   "total": 102
 }
