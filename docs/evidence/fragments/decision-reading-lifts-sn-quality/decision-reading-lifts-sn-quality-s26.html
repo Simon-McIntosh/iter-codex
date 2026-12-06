@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality">
+<meta name="plan-slug" content="decision-reading-lifts-sn-quality">
+<title>Both readers are calibrated at rules 3.8 and the NC-8 cases read one way</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<article id="decision-reading-lifts-sn-quality-s26">
+<h1 id="decision-reading-lifts-sn-quality-s26-title">Both readers are calibrated at rules 3.8 and the NC-8 cases read one way</h1>
+
+<p id="decision-reading-lifts-sn-quality-s26-rules">NC-8 said what a name must do
+without saying what separates a bare noun that names a quantity from a bare noun
+that names a container, so two readers split on the same short names. The rule
+now states the test — ask what quantity the word alone names — gives conforming
+examples (<code>hard_xray_emissivity</code>, <code>safety_factor</code>) and
+breaking ones (<code>geometry</code>, <code>data</code>, <code>value</code>),
+and keeps the instruction about a generic DD leaf. The version is
+<code>3.8</code>, the rules file hashes to <code>d421a98f…</code>, and the
+whole-name question carries the live digest
+<code>0759638a0304668c420d9ec320b29bf2d83b4e88bacd18cc16a76c8bc7d36965</code>.
+<code>height_of_toroidal_field_coil</code> is registered as an open edge case
+with its proposed reading, awaiting a lead ruling on whether NR-1 speaks about
+an element or about the coil.</p>
+
+<p id="decision-reading-lifts-sn-quality-s26-nc8">Twenty-four names are the
+NC-8 cases: every live name the earlier composed run
+(<code>r-20261204T180943099176</code>) had attributed to NC-8 at or above 0.3,
+recovered from that run's archived per-name reading records. Asked the NC-8
+question at rules 3.8, both readers now attribute it to none of the twenty-four
+— zero attributions from either — so they agree on <strong>24 of 24</strong>
+(Wilson 95% 86.2% to 100%). The clarification did what it was written to do:
+the names that used to split on NC-8 no longer reach the attribution bar for
+either reader.</p>
+
+<p id="decision-reading-lifts-sn-quality-s26-calibration">The chat reader was
+calibrated on the final holdout's adjudicated labels — 299 names, 87 breaks —
+by the same fitted-threshold procedure used for the whole-rule reader:
+maximise recall while keeping false alarms at or below 10%. Its fitted bar is
+<strong>0.10</strong>, where it recalls <strong>50 of 87</strong> breaks and
+alarms on <strong>8 of 212</strong> conforming names; its area under the curve
+is <strong>0.807</strong> (bootstrap 95% 0.750 to 0.863). The whole-rule reader
+on the same population fits 0.136, recalls 75 of 87 and alarms on 21 of 212,
+with an area of <strong>0.944</strong> (0.915 to 0.968). One name was dropped
+from the population because the rules text quotes it, which the measurement
+refuses to score. The chat reader carries no configured bar of its own — the
+only threshold in configuration belongs to the whole-rule seat — so its fitted
+bar lives in this record and is used to score the cross-reader check, not to
+gate any reading.</p>
+
+<table id="decision-reading-lifts-sn-quality-s26-holdout"><caption>Both readers on the 299-name labelled holdout at rules 3.8</caption><thead><tr><th>Reader</th><th>Threshold</th><th>Breaks recalled</th><th>Conforming flagged</th><th>Area</th></tr></thead><tbody>
+<tr><td>chat (<code>sn-name-reading</code>)</td><td>0.10</td><td>50 of 87 (57.5%)</td><td>8 of 212 (3.8%)</td><td>0.807</td></tr>
+<tr><td>whole-rule (<code>sn-name-reading-whole-rule</code>)</td><td>0.136 fitted, 0.172 configured</td><td>75 of 87 (86.2%)</td><td>21 of 212 (9.9%)</td><td>0.944</td></tr>
+</tbody></table>
+
+<h2 id="decision-reading-lifts-sn-quality-s26-floor-title">The chat reader does not meet the name-reader detection floor</h2>
+
+<p id="decision-reading-lifts-sn-quality-s26-floor">The floor is the one the
+catalog reading set for this reader: at least 15 of the 17 controls that are
+real defects, and at most 2 of the 13 that conform. At its fitted bar the chat
+reader flags <strong>11 of 17</strong> defects (41.3% to 82.7%) and
+<strong>0 of 13</strong> conforming controls — short of the floor. This is not a
+threshold that could have been set differently: over the controls its score
+takes only the values 0, 0.05, 0.15, 0.85 and 1.0, three of the defects sit at
+0.0 alongside every conforming control (a fourth control returned no score),
+and no bar that keeps false alarms within the ceiling reaches 15. The curve rises to 13 of 17
+defects at no alarm, and its next step is to 16 of 17 at 13 alarms: it never
+lands on 15. The whole-rule reader, the reader
+the floor was set for, reproduces <strong>16 of 17</strong> defects and
+<strong>0 of 13</strong> controls at its configured bar.</p>
+
+<figure id="decision-reading-lifts-sn-quality-s26-figure">
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg" alt="Left: each of the 30 labelled controls plotted by the chat score against the whole-rule score, with defects the chat reader misses in red. Middle: the chat score over the 320 sampled live names, in nine bars with nothing between 0.35 and 0.80. Right: the chat reader's detection curve over the controls, flat at 13 of 17 defects across every false-alarm count below 13, against the 15-defect requirement.">
+<figcaption>Each control by both readers, the chat score's resolution over 320
+live names, and the chat reader's detection curve over the controls. The curve
+lies flat at 13 of 17 defects for every bar that keeps false alarms at or below
+the ceiling, so the 15-defect requirement is out of reach; the dotted lines mark
+the fitted bar (0.10), the old bar (0.172) and the floor.</figcaption>
+</figure>
+
+<h2 id="decision-reading-lifts-sn-quality-s26-agreement-title">The two readers agree on 87% of 320 freshly drawn live names</h2>
+
+<p id="decision-reading-lifts-sn-quality-s26-agreement">A fresh sample of 320
+live names was drawn with seed <code>20261207</code> from the 3,140 live names,
+after excluding every name in a set that carries labels or fitted a threshold —
+the round-two and round-three packets, the round-four scored population and
+first holdout, and the final holdout — as well as the rules-quoted names, the
+open cases, the 30 controls and the NC-8 case names. The catalog has been read
+wholesale before, so freshness here means a new draw that fitted no threshold
+and carried no label, not a name no reader has ever seen. Both readers were
+asked the whole-name question at rules 3.8 and neither refused. They agree on
+<strong>279 of 320</strong> names, <strong>87.2%</strong> (Wilson 95% 83.1% —
+the gate is 85%).</p>
+
+<table id="decision-reading-lifts-sn-quality-s26-shares"><caption>Break shares on the 320-name sample, with Wilson 95% intervals</caption><thead><tr><th>Reading</th><th>Breaks</th><th>Share</th><th>Wilson 95%</th></tr></thead><tbody>
+<tr><td>chat at the fitted bar (0.10)</td><td>43</td><td>13.4%</td><td>10.1% – 17.6%</td></tr>
+<tr><td>chat at the old bar (0.172)</td><td>37</td><td>11.6%</td><td>8.5% – 15.5%</td></tr>
+<tr><td>whole-rule at the configured bar</td><td>62</td><td>19.4%</td><td>15.4% – 24.1%</td></tr>
+</tbody></table>
+
+<p id="decision-reading-lifts-sn-quality-s26-attribution">The 41 disagreements
+were put to both readers one rule at a time, all 40 rules each. The chat reader
+attributes one or more rules on the same disputed names, led by
+<code>NC-25</code> (10 names), <code>NC-23</code> (4), and
+<code>NC-26</code>, <code>NC-6</code>, <code>NR-5</code>, <code>NC-3</code> and
+<code>NC-32</code> (3 each); the whole-rule reader leads with
+<code>NR-5</code> and <code>NR-1</code> (8 each) and <code>NC-17</code> (3).
+The two readers localise a disagreement to different rules far more often than
+they disagree about whether there is one, which is what the per-rule records
+show: two of the chat reader's 1,640 rule answers are missing, one malformed
+reply and one connection error, and neither is counted as an attribution.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s26-control-title">The old-threshold negative control does not diverge</h2>
+
+<p id="decision-reading-lifts-sn-quality-s26-control">The negative control asks
+the chat reader, at the bar it carried before calibration (0.172), to fail the
+85% agreement on the same sample. It does not: it agrees on
+<strong>281 of 320</strong> (87.8%), slightly better than the calibrated bar.
+The reason is in the middle panel: over 320 live names the chat reader emits
+nine distinct scores, 220 of them exactly 0.0 and none between 0.35 and 0.80,
+so 0.10 and 0.172 fall in the same empty gap and classify the same names. For
+this reader the fitted-threshold procedure is close to a no-op, and the
+agreement figure above therefore rests on the whole-rule reader's verdicts
+rather than on the chat reader's bar. That is the same defect the floor
+exposes, measured a second way.</p>
+
+<table id="decision-reading-lifts-sn-quality-s26-gates"><caption>What this node set out to show</caption><thead><tr><th>Gate</th><th>Target</th><th>Observed</th><th>Met</th></tr></thead><tbody>
+<tr><td>NC-8 reads one way at 3.8</td><td>≥ 85% agreement on 24 cases</td><td>24 of 24 (100%)</td><td>yes</td></tr>
+<tr><td>Readers agree on fresh names</td><td>≥ 85% of 320</td><td>279 of 320 (87.2%)</td><td>yes</td></tr>
+<tr><td>Chat reader meets the detection floor</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>11 of 17, 0 of 13; ceiling 13 of 17</td><td>no</td></tr>
+<tr><td>Old-threshold negative control fails</td><td>&lt; 85%</td><td>281 of 320 (87.8%)</td><td>no</td></tr>
+<tr><td>Spend within ceiling</td><td>≤ USD 15</td><td>USD 0.084</td><td>yes</td></tr>
+</tbody></table>
+
+<p id="decision-reading-lifts-sn-quality-s26-spend">The whole run cost
+<strong>USD 0.084</strong> against the USD 15 ceiling: USD 0.037 for the
+calibration and floor, USD 0.047 for the 320-name sample and its attribution,
+and USD 0.0002 for the NC-8 cases. The chat reader is served locally and costs
+nothing; every call that cost money was to the whole-rule seat. The committed
+record is <code>both-readers-calibrated.json</code>, written by
+<code>both-readers-calibrated.py</code> and redrawn by
+<code>floor-separation-figure.py</code>.</p>
+
+<p id="decision-reading-lifts-sn-quality-s26-opening">The rules change is
+landed and its reading result holds: the NC-8 cases read one way for both
+readers, the version is raised, and the configuration's threshold and question
+are checked against a reading of the live version. The second reader's
+calibration is where the node stops short. The local chat seat cannot reach the
+detection floor the catalog reading set for this reader, and cannot be given a
+bar that changes its answer, so the negative control that was meant to prove
+the calibration has teeth cannot fire. Both are properties of that model on
+this question, not of the rules text, and both are measured and recorded here
+rather than absorbed by a quieter choice of bar.</p>
+
+</article>
+</main></body></html>

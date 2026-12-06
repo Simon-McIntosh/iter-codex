@@ -105,16 +105,14 @@ def panel_counts(axis, counts: list[dict], total: int) -> list:
 
 
 def panel_curve(axis, rows: list[dict]) -> None:
-    positives = [row for row in rows if row["label"] == "real_defects"]
-    negatives = [row for row in rows if row["label"] != "real_defects"]
-    grid = sorted(
-        {row["chat"] for row in positives + negatives if row["chat"] is not None},
-        reverse=True,
-    )
+    scored = [row for row in rows if row["chat"] is not None]
+    positives = [row for row in scored if row["label"] == "real_defects"]
+    negatives = [row for row in scored if row["label"] != "real_defects"]
+    grid = sorted({row["chat"] for row in scored}, reverse=True)
     alarms, defects = [], []
     for bar in grid:
-        alarms.append(sum(1 for row in negatives if (row["chat"] or 0) >= bar))
-        defects.append(sum(1 for row in positives if (row["chat"] or 0) >= bar))
+        alarms.append(sum(1 for row in negatives if row["chat"] >= bar))
+        defects.append(sum(1 for row in positives if row["chat"] >= bar))
     axis.plot(
         alarms, defects, color=SUBJECT, linewidth=3.0, zorder=3, drawstyle="steps-post"
     )
@@ -123,20 +121,11 @@ def panel_curve(axis, rows: list[dict]) -> None:
         FLOOR_ALARMS + 0.5, color=REFERENCE, linewidth=1.2, linestyle=":", zorder=1
     )
     axis.set_xlim(-0.5, len(negatives) + 0.5)
-    axis.set_ylim(0, len(positives) + 1.5)
+    axis.set_ylim(0, 18)
     axis.set_xticks([0, 5, 10])
     axis.set_yticks([0, 5, 10, 15])
     axis.set_xlabel(f"non-defect alarms [{len(negatives)}]")
-    axis.set_ylabel(f"real defects flagged [{len(positives)}]")
-    axis.annotate(
-        f"ceiling {max(defects)} of {len(positives)}",
-        xy=(max(alarms), max(defects)),
-        xytext=(-6, 6),
-        textcoords="offset points",
-        ha="right",
-        va="bottom",
-        color=SUBJECT,
-    )
+    axis.set_ylabel("real defects flagged [17]")
 
 
 def main() -> int:
