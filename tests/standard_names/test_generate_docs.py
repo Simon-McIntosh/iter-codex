@@ -825,7 +825,7 @@ def test_description_states_the_settled_population():
     from iter_codex.standard_names.docs_gates import description_with_population
 
     written = description_with_population(
-        "argon_density", "Number density of argon in the plasma."
+        "argon_ion_density", "Number density of argon in the plasma."
     )
     assert "neutral atoms are excluded" in written
     # A bare species density outside the stored families keeps the written description.

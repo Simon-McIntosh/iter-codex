@@ -244,17 +244,17 @@ def test_shared_parts_built_for_species_density():
 
     # A family member's sentence is stored per family and needs no grammar
     # conventions to render: the species is already in the rendered sentence.
-    parts = fixed_shared_parts("volume_averaged_oxygen_density", None)
+    parts = fixed_shared_parts("volume_averaged_oxygen_ion_density", None)
     assert [p["anchor"] for p in parts] == [
-        "species_family:volume_averaged_<X>_density"
+        "species_family:volume_averaged_<X>_ion_density"
     ]
 
     class _Conventions:
         concepts: list = []
 
-    parts = fixed_shared_parts("volume_averaged_oxygen_density", _Conventions())
+    parts = fixed_shared_parts("volume_averaged_oxygen_ion_density", _Conventions())
     assert [p["anchor"] for p in parts] == [
-        "species_family:volume_averaged_<X>_density",
+        "species_family:volume_averaged_<X>_ion_density",
         "population:species",
     ]
     rendered = render_prompt(

@@ -869,50 +869,46 @@ SPECIES_FAMILY_WORDS: dict[str, str] = {
 #: neutral atoms because that is the quantity it counts, not a density
 #: population, and states no charge-state sum.
 SPECIES_FAMILY_SENTENCES: dict[str, str] = {
-    "<X>_density": ("Number density of <X> ions. " + SPECIES_POPULATION_SENTENCE),
-    "<X>_density_at_divertor_target": (
+    "<X>_ion_density": ("Number density of <X> ions. " + SPECIES_POPULATION_SENTENCE),
+    "<X>_ion_density_at_divertor_target": (
         "Number density of <X> ions at the divertor target. "
         + SPECIES_POPULATION_SENTENCE
     ),
-    "<X>_density_at_internal_transport_barrier": (
+    "<X>_ion_density_at_internal_transport_barrier": (
         "Number density of <X> ions at the internal transport barrier. "
         + SPECIES_POPULATION_SENTENCE
     ),
-    "<X>_density_at_limiter": (
+    "<X>_ion_density_at_limiter": (
         "Number density of <X> ions at the limiter. " + SPECIES_POPULATION_SENTENCE
     ),
-    "<X>_density_at_magnetic_axis": (
+    "<X>_ion_density_at_magnetic_axis": (
         "Number density of <X> ions at the magnetic axis. "
         + SPECIES_POPULATION_SENTENCE
     ),
-    "<X>_density_at_pedestal_top": (
+    "<X>_ion_density_at_pedestal_top": (
         "Number density of <X> ions at the pedestal top. " + SPECIES_POPULATION_SENTENCE
     ),
     "<X>_density_at_plasma_boundary": (
         "Number density of <X> ions at the plasma boundary. "
         + SPECIES_POPULATION_SENTENCE
     ),
-    "<X>_prefill_count": (
+    "<X>_ion_density_at_plasma_boundary": (
+        "Number density of <X> ions at the plasma boundary. "
+        + SPECIES_POPULATION_SENTENCE
+    ),
+    "<X>_prefill_equivalent_electron_count": (
         "Equivalent-electron count of the neutral <X> atoms introduced as "
         "prefill before plasma breakdown."
     ),
-    "<X>_source_rate_due_to_gas_injection": (
+    "<X>_equivalent_electron_source_rate_due_to_gas_injection": (
         "Equivalent-electron source rate of the neutral <X> atoms injected "
         "to the vessel by gas injection."
     ),
-    "accumulated_<X>_count": (
-        "Cumulative equivalent-electron count of the neutral <X> atoms "
-        "delivered to the vessel after plasma breakdown."
-    ),
-    "accumulated_<X>_count_due_to_gas_injection": (
+    "accumulated_<X>_equivalent_electron_count_due_to_gas_injection": (
         "Cumulative equivalent-electron count of the neutral <X> atoms "
         "delivered by gas injection after plasma breakdown."
     ),
-    "accumulated_<X>_prefill_count": (
-        "Cumulative equivalent-electron count of the neutral <X> atoms "
-        "delivered as prefill before plasma breakdown."
-    ),
-    "accumulated_<X>_prefill_count_due_to_gas_injection": (
+    "accumulated_<X>_prefill_equivalent_electron_count_due_to_gas_injection": (
         "Cumulative equivalent-electron count of the neutral <X> atoms "
         "delivered by gas injection as prefill before plasma breakdown."
     ),
@@ -920,33 +916,36 @@ SPECIES_FAMILY_SENTENCES: dict[str, str] = {
         "Flux-surface-averaged number density of <X> ions at the plasma "
         "boundary. " + SPECIES_POPULATION_SENTENCE
     ),
-    "flux_surface_averaged_toroidal_<X>_velocity_at_plasma_boundary": (
+    "flux_surface_averaged_toroidal_<X>_ion_velocity_at_plasma_boundary": (
         "Flux-surface-averaged density-weighted toroidal velocity of <X> ions "
         "at the plasma boundary."
     ),
-    "line_averaged_<X>_density": (
+    "line_averaged_<X>_ion_density": (
         "Line-averaged number density of <X> ions. " + SPECIES_POPULATION_SENTENCE
     ),
-    "volume_averaged_<X>_density": (
+    "volume_averaged_<X>_ion_density": (
         "Volume-averaged number density of <X> ions. " + SPECIES_POPULATION_SENTENCE
     ),
-    "ratio_of_<X>_density_to_electron_density": (
+    "ratio_of_<X>_ion_density_to_electron_density": (
         "Ratio of the <X> ion number density to the electron number density. "
         + SPECIES_POPULATION_SENTENCE
     ),
-    "ratio_of_volume_averaged_<X>_density_to_volume_averaged_electron_density": (
+    "ratio_of_volume_averaged_<X>_ion_density_to_volume_averaged_electron_density": (
         "Ratio of the volume-averaged <X> ion number density to the "
         "volume-averaged electron number density. " + SPECIES_POPULATION_SENTENCE
     ),
-    "toroidal_<X>_velocity_at_internal_transport_barrier": (
+    "toroidal_<X>_ion_velocity_at_internal_transport_barrier": (
         "Density-weighted toroidal velocity of <X> ions at the internal "
         "transport barrier."
     ),
-    "toroidal_<X>_velocity_at_magnetic_axis": (
+    "toroidal_<X>_ion_velocity_at_magnetic_axis": (
         "Density-weighted toroidal velocity of <X> ions at the magnetic axis."
     ),
-    "toroidal_<X>_velocity_at_pedestal_top": (
+    "toroidal_<X>_ion_velocity_at_pedestal_top": (
         "Density-weighted toroidal velocity of <X> ions at the pedestal top."
+    ),
+    "toroidal_<X>_ion_velocity_at_plasma_boundary": (
+        "Density-weighted toroidal velocity of <X> ions at the plasma boundary."
     ),
     "toroidal_<X>_velocity_at_plasma_boundary": (
         "Density-weighted toroidal velocity of <X> ions at the plasma boundary."
@@ -1007,7 +1006,11 @@ def is_species_density_name(name: str) -> bool:
     except ParseError:
         return False
     subjects = [q.token for q in ir.qualifiers if q.token in load_subjects()]
-    if len(subjects) != 1 or name.split("_")[-1] != "density":
+    # An ion density names the species and qualifies it as the ion population,
+    # so the bare aggregate ``ion`` beside a species is that qualification
+    # rather than the subject being counted.
+    atomic = [token for token in subjects if token not in {"ion", "ion_species"}]
+    if len(atomic) != 1 or name.split("_")[-1] != "density":
         return False
     # The population rule counts ions over charge states, which describes an
     # atomic species rather than a lepton or an aggregate such as a beam.
@@ -1028,7 +1031,7 @@ def is_species_density_name(name: str) -> bool:
         "shattered_pellet_fragment",
         "shattered_pellet_species",
     }
-    return subjects[0] not in single | aggregate
+    return atomic[0] not in single | aggregate
 
 
 # Longest species first, so ``helium_3`` is read before ``helium`` and
@@ -1192,10 +1195,7 @@ def description_with_population(name: str, description: str) -> str:
         return description
     if "charge state" in lowered:
         return f"{text}, with neutral atoms excluded."
-    return (
-        f"{text}. The ions of the species are counted over all charge states, "
-        "with neutral atoms excluded."
-    )
+    return f"{text}. {SPECIES_POPULATION_SENTENCE}"
 
 
 def open_without_fragment(documentation: str) -> str:
@@ -1363,25 +1363,39 @@ def refuse_altered_shared_parts(
 
 
 def replace_altered_shared_parts(
-    documentation: str, parts: tuple[tuple[str, str], ...]
+    documentation: str,
+    parts: tuple[tuple[str, str], ...],
+    *,
+    opening_expected: bool = False,
 ) -> str:
     """State each shared part in its stored wording, dropping a paraphrase.
 
     The writer's own sentences are kept; a sentence that restates a shared part
-    in other words is removed and the stored sentence is appended, so the
-    definition carries one wording per shared part rather than two. Text that
-    already states the part in its stored wording is left untouched: the
-    presence test below skips that part, so the per-sentence filter only ever
-    has paraphrases to drop.
+    in other words is removed and the stored sentence is placed, so the
+    definition carries one wording per shared part rather than two. A species
+    family's sentence follows the opening paragraph: it takes its own paragraph
+    directly after it and before anything the name states for itself, because
+    the registry template owns the opening. Every other stored part is appended.
+    Text that already states the part in its stored wording is left untouched:
+    the presence test below skips that part, so the per-sentence filter only
+    ever has paraphrases to drop. A family's placement is part of its wording, so an occurrence
+    written somewhere else is lifted and placed once. *opening_expected* says
+    whether the name's grammar selects a template opening: where it does, the
+    family sentence may not take the opening for itself.
     """
 
     lines = documentation.splitlines()
     added: list[str] = []
-    for _, sentence in parts:
+    for anchor, sentence in parts:
         stored = _collapsed(sentence)
+        family_part = anchor.startswith("species_family:")
         present = any(stored in _collapsed(text) for text in [*lines, *added])
-        if present:
+        if present and (
+            not family_part
+            or _family_sentence_placed(lines, stored, opening_expected=opening_expected)
+        ):
             continue
+        opening_before = _opening_paragraph(lines)
         kept_lines: list[str] = []
         for line in lines:
             if not line.strip():
@@ -1394,11 +1408,85 @@ def replace_altered_shared_parts(
             ]
             kept_lines.append(" ".join(kept))
         lines = kept_lines
-        added.append(sentence)
+        if family_part:
+            lines = _after_opening_paragraph(
+                lines,
+                sentence,
+                opening_emptied=bool(opening_before.strip())
+                and not _opening_paragraph(lines).strip(),
+                opening_expected=opening_expected,
+            )
+        else:
+            added.append(sentence)
     text = "\n".join(lines).strip()
     if added:
         text = "\n\n".join([text, *added])
     return text
+
+
+def _family_sentence_placed(
+    lines: list[str], stored: str, *, opening_expected: bool = False
+) -> bool:
+    """Whether the family sentence sits where the registry form puts it.
+
+    It follows the opening text: the paragraph after the opening one, or the
+    opening paragraph itself once a template fragment precedes it, which is how
+    a bare noun-phrase template is completed. The sentence taking the opening
+    paragraph is the one placement the registry form excludes, unless the
+    name's grammar selects no opening at all: nothing then precedes it, so it
+    opens the definition and is already placed.
+
+    This is the reading ``_family_opening_findings`` applies, refusing exactly
+    the shape excluded here.
+    """
+
+    paragraphs = [
+        paragraph for paragraph in "\n".join(lines).split("\n\n") if paragraph.strip()
+    ]
+    if not paragraphs:
+        return False
+    head = _collapsed(paragraphs[0])
+    if head.startswith(stored):
+        return not opening_expected
+    if stored in head:
+        return True
+    return len(paragraphs) > 1 and stored in _collapsed(paragraphs[1])
+
+
+def _opening_paragraph(lines: list[str]) -> str:
+    """The first paragraph of a definition, blank lines excluded."""
+
+    return "\n".join(lines).split("\n\n")[0] if lines else ""
+
+
+def _after_opening_paragraph(
+    lines: list[str],
+    sentence: str,
+    *,
+    opening_emptied: bool = False,
+    opening_expected: bool = False,
+) -> list[str]:
+    """Give *sentence* its own paragraph directly after the opening one.
+
+    A definition whose opening paragraph was a paraphrase of the stored
+    wording has nothing left to follow where the name's grammar renders no
+    opening of its own: the stored sentence opens the text. Where the grammar
+    does render one, the paragraph after the removed opening is the best
+    opening the text still has, and the sentence follows it rather than
+    taking its place.
+    """
+
+    body = "\n".join(lines).strip()
+    if not body:
+        return [sentence]
+    if opening_emptied and not opening_expected:
+        return [sentence, "", *body.splitlines()]
+    boundary = body.find("\n\n")
+    if boundary == -1:
+        body = f"{body}\n\n{sentence}"
+    else:
+        body = f"{body[:boundary]}\n\n{sentence}{body[boundary:]}"
+    return body.splitlines()
 
 
 def _collapsed(text: str) -> str:
@@ -1798,6 +1886,128 @@ def house_style_findings(
     ]
 
 
+def template_fields(name: str) -> dict[str, str] | None:
+    """The name's own segments, keyed by the placeholders a template fills.
+
+    A template placeholder renders only where the name supplies it, so this is
+    the one place a name is read into template fields. ``None`` means the name
+    does not parse under the strict grammar, and therefore fills nothing.
+    """
+
+    from imas_standard_names.grammar.parser import ParseError, parse
+    from imas_standard_names.grammar.vocab_loaders import load_subjects
+
+    try:
+        ir = parse(name, strict=True).ir
+    except ParseError:
+        return None
+    subject_tokens = [q.token for q in ir.qualifiers if q.token in load_subjects()]
+    fields: dict[str, str] = {}
+    if len(subject_tokens) == 1:
+        fields["subject"] = subject_tokens[0].replace("_", " ")
+    if ir.locus is not None:
+        fields["locus"] = (
+            f"{ir.locus.relation.value} {ir.locus.token.replace('_', ' ')}"
+        )
+    return fields
+
+
+def fill_template_sentence(sentence: str, fields: dict[str, str]) -> str:
+    """Substitute a name's own segments into one template sentence.
+
+    A sentence whose name supplies no value for one of its placeholders
+    renders nothing, so a half-filled opening is never written.
+    """
+
+    filled = sentence.strip()
+    for placeholder in set(re.findall(r"\{([^{}]+)\}", filled)):
+        if placeholder not in fields:
+            return ""
+        filled = filled.replace(f"{{{placeholder}}}", fields[placeholder])
+    return filled
+
+
+def rendered_template_opening(name: str, templates: tuple[Any, ...]) -> str | None:
+    """The template opening the grammar renders for *name*, or ``None``.
+
+    The conventions applied to a name carry the templates its own segments
+    select, and a template renders only where the name supplies every
+    placeholder it holds. Both the writer and the opening gate read this, so
+    they agree on whether a template opening precedes the family sentence. A
+    template that names an opening is not enough: ``<species>_ion_density``
+    selects a density opening whose ``{subject}`` takes one token, and a name
+    spelling the species and the particle (``argon_ion``) supplies two, so
+    nothing is rendered and nothing precedes the family sentence.
+    """
+
+    if not templates:
+        return None
+    fields = template_fields(name)
+    if fields is None:
+        return None
+    for template in templates:
+        filled = fill_template_sentence(template.documentation, fields)
+        if filled:
+            return filled
+    return None
+
+
+def _template_openings_exist(name: str, conventions: AppliedConventions | None) -> bool:
+    """Whether the name's grammar renders an opening of its own.
+
+    Where it does, the registry template owns the opening paragraph. Where it
+    does not, nothing precedes the family sentence and the sentence opens the
+    definition.
+    """
+
+    if conventions is None:
+        return False
+    return rendered_template_opening(name, conventions.templates) is not None
+
+
+def _family_opening_findings(
+    name: str,
+    documentation: str,
+    conventions: AppliedConventions | None = None,
+) -> list[HouseStyleFinding]:
+    """Flag a definition that opens with its species family's stored sentence.
+
+    The registry template owns the opening paragraph and the family sentence
+    follows it, so a definition led by the family sentence is reported. This is
+    decided by the name rather than by the template pattern: a placeholder in a
+    template is a wildcard, so a family sentence that begins with the template's
+    fixed wording still matches the template and would otherwise read as a
+    conforming opening. Where the name selects no template opening there is
+    nothing for the sentence to follow, so opening the definition is its place
+    and it is not reported.
+    """
+
+    if not _template_openings_exist(name, conventions):
+        return []
+    sentence = species_family_sentence(name)
+    family = species_family(name)
+    if sentence is None or family is None:
+        return []
+    opening = _opening_line(documentation)
+    first = _prose_sentences(sentence)
+    if not opening.strip() or not first:
+        return []
+    if not _collapsed(opening).startswith(_collapsed(first[0])):
+        return []
+    return [
+        HouseStyleFinding(
+            finding_class=HouseStyleFindingClass.TEMPLATE_OPENING,
+            registry_entry=f"family:{family[0]}",
+            detail=(
+                "documentation opens with the species family's stored sentence, "
+                "which follows the opening paragraph rather than taking its "
+                f"place: {first[0]}"
+            ),
+            sentence=first[0],
+        )
+    ]
+
+
 def conformance_findings(
     name: str,
     *,
@@ -1816,6 +2026,7 @@ def conformance_findings(
         *shared_part_findings(
             name, conventions, documentation, description=description
         ),
+        *_family_opening_findings(name, documentation, conventions),
     ]
 
 

@@ -100,7 +100,7 @@ def test_refine_worker_puts_settled_shared_wording_in_the_prompt(monkeypatch):
             _dependencies,
             batch=[
                 {
-                    "id": "volume_averaged_oxygen_density",
+                    "id": "volume_averaged_oxygen_ion_density",
                     "claim_token": "t",
                     "description": "Number density of oxygen ions.",
                     "documentation": "The oxygen ion density.",
@@ -120,7 +120,7 @@ def test_refine_worker_puts_settled_shared_wording_in_the_prompt(monkeypatch):
     parts = user_context.get("shared_parts")
     assert parts, "the refine context carried no settled shared wording"
     assert [p["anchor"] for p in parts] == [
-        "species_family:volume_averaged_<X>_density",
+        "species_family:volume_averaged_<X>_ion_density",
         "population:species",
     ]
     assert parts[0]["sentence"].startswith(
