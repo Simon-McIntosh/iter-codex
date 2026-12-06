@@ -4,7 +4,7 @@
   "attachments_judged": [
     "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T202303752603-review-of-decision-reading-lifts-sn-quality-s26-a44cede79a37-figure/image-0.png"
   ],
-  "completed_at": "",
+  "completed_at": "2026-12-06T20:39:19.898Z",
   "dispatched_at": "2026-12-06T20:26:46Z",
   "figures": {
     "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg": {
@@ -19,28 +19,24 @@
   "findings": [
     {
       "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
-      "id": "fdc69be67c5",
       "line": 62,
       "severity": "non-blocking",
       "summary": "Panel 1 draws every control at one fixed marker size (s=42) with no jitter, size or opacity encoding, so controls sharing a score sit exactly on top of each other. The 13 conforming controls all have chat score 0.00 with whole-rule scores from 0.007 to 0.082 and render as overlapping grey discs in a single 56-pixel column; the 11 flagged defects include seven at chat score 1.00 with whole-rule scores 0.970-0.988, which merge into about three visible blobs; and the six missed defects resolve to four visible marks because two at chat 0.05 (whole-rule 0.977 and 0.979) nearly coincide. The 30 controls the panel claims to plot therefore appear as roughly ten marks, so a reader cannot count the controls or see how many share a score. Non-blocking because the panel's argument survives \u2014 the two readers do separate the classes, and the missed defects at chat 0 are visible in red \u2014 and the counts are carried by the body text and by panels 2 and 3. A small horizontal jitter for coincident points, or a count annotation at each pile, would make it countable without changing any measured value."
     },
     {
       "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
-      "id": "fdfc1da8899",
       "line": 60,
       "severity": "non-blocking",
       "summary": "The missed-defect group admits rows whose chat score is None (line 51) and passes those values straight into the scatter, so the one control that returned no chat score (a real defect with whole-rule score 0.988) is silently dropped: matplotlib cannot place a None, and the render shows no mark for it. The figure's alt text says each of the 30 labelled controls is plotted, and a sighted reader is given no notice that one is missing; only the body prose mentions that a fourth control returned no score. Non-blocking because a control with no chat score has no position on the horizontal axis and the text discloses it, but plotting it as a marginal note (or excluding it explicitly in the caption) would stop the caption overstating what the picture shows."
     },
     {
       "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
-      "id": "f7b9ff36036",
       "line": 81,
       "severity": "non-blocking",
       "summary": "Panel 2 plots nine chat-score values, but the one-name bar at probability 0.35 (count 1) renders as a single pixel row against the axis \u2014 measured in the PNG as one 17-pixel-wide row at rgb(173,173,173) sitting on the baseline, indistinguishable from the axis line \u2014 so the picture reads as eight bars while the committed record and the alt text say nine. The missing bar sits at the left edge of the band the annotation calls empty, so a reader neither sees the lone 0.35 score nor sees that the claimed nine bars are all drawn. Non-blocking: one name of 320 does not disturb the panel's claim that the score's resolution is coarse and that nothing lies between 0.35 and 0.80, and the value is in the record. A minimum bar height or a baseline marker for the short bar would show it."
     },
     {
       "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
-      "id": "f71bec28f5f",
       "line": 102,
       "severity": "non-blocking",
       "summary": "The panel-2 annotation 'the reader never scores here' is drawn with color=REFERENCE (#929292), measured in the render as rgb(146,146,146), about 3.1:1 against white \u2014 below the 4.5:1 AA floor for text at this size \u2014 and it is the same grey the histogram bars are filled with, so the sentence is the faintest text in the figure and sits above the data in the data's own colour. It is legible and the sentence is not lost, so it does not hold the node; a darker text colour, or the subject blue used for the curve, would clear the contrast and separate the note from the bars."
@@ -68,6 +64,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-06T21:04:06.375779+00:00",
+  "timestamp": "2026-12-06T21:06:59.941468+00:00",
   "total": null
 }
