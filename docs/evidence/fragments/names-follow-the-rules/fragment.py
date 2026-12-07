@@ -354,6 +354,23 @@ def gate_block(gate: dict) -> str:
     arms = gate["arms"]
     base = arms["base"]
     head = arms["head"]
+    cited = gate.get("cited_arms") or []
+    cited_html = ""
+    if cited:
+        items = "".join(
+            "<li><code>{rev}</code> — {name}: {totals}</li>".format(
+                rev=esc(arm["rev"]),
+                name=esc(arm["name"]),
+                # Read verbatim: these totals are matched against the log's own
+                # line, and a word-break inside a number would not match.
+                totals=arm["totals"],
+            )
+            for arm in cited
+        )
+        cited_html = (
+            "      <li>Further arms the cited logs record, each with the totals\n"
+            f"      its log ends on:<ul>{items}</ul></li>\n"
+        )
     return (
         "      <li>The rules gate: <code>tests/standard_names</code> at base revision\n"
         f"      <code>{base['rev']}</code> and at head <code>{head['rev']}</code>,\n"
@@ -362,6 +379,7 @@ def gate_block(gate: dict) -> str:
         "      <code>{job}</code> and ends <code>{totals}</code>. The head arm ran on\n"
         "      <code>{head_node}</code> as job <code>{head_job}</code> and ends\n"
         "      <code>{head_totals}</code>. The logs are named beside this run's manifest.</li>\n"
+        "{cited}"
         f"      <li>{esc(gate['comparison'])}</li>\n"
     ).format(
         base=base,
@@ -372,6 +390,7 @@ def gate_block(gate: dict) -> str:
         head_node=head["node"],
         head_job=head["job_id"],
         head_totals=head["totals"],
+        cited=cited_html,
     )
 
 
