@@ -1,0 +1,37 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T17:24:49.855Z",
+  "dispatched_at": "2026-12-07T17:19:10Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_unit_tier_hermetic.py",
+      "line": 34,
+      "severity": "non-blocking",
+      "text": "Only asserts the marker string is registered in pytest ini; never exercises the autouse fixture's marker check, so it stays green if the fixture ignores real_grammar_version. The opt-in behaviour is guarded by the now-marked catalog-release test, so the gap is in the name/docstring rather than behaviour."
+    },
+    {
+      "file": "tests/conftest.py",
+      "line": 172,
+      "severity": "non-blocking",
+      "text": "Target iter_codex.standard_names.catalog_release.loaded_grammar_checkout is not a module attribute (catalog_release.py imports it inside check_public_grammar_release at line 1047). The hasattr guard silently skips it; harmless now because the export-module patch covers the call-time import."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261207T171837403325-review-of-unit-tier-stays-hermetic-e7c1d4601b98",
+  "reviewed_base_sha": "0f47e642ed7045d3899d24fec6e09883094e8f05",
+  "reviewed_head_sha": "e7c1d4601b98fc7e1c24ec6255b54812722044c1",
+  "reviewed_run_id": "r-20261207T164713777290-unit-tier-stays-hermetic",
+  "scores": {
+    "durability": 16,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 18,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T17:27:34.102627+00:00",
+  "total": 104
+}
