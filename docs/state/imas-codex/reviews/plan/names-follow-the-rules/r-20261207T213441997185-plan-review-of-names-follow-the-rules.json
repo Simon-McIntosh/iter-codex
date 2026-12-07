@@ -1,0 +1,70 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-07T21:55:03.681Z",
+  "dispatched_at": "2026-12-07T21:38:22Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:165",
+      "id": "done_when-1",
+      "reason": "the control must falsify the whole condition, so the plan needs a second planted case \u2014 both readers read the kept spelling as breaking a rule \u2014 required to be refused with no graph write.",
+      "text": "the added control falsifies reader *disagreement* (\"A pair whose kept spelling the two readers do not read alike is refused\"), but the Applied condition is \"both readers read the same spelling as conforming\"; the case where both readers read the kept spelling as *breaking* a rule is not exercised, so a fold guard that checks only that the two readers agree (A == B) passes this control while violating the done-when and folding a spelling neither reader reads as conforming.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:162",
+      "id": "done_when-2",
+      "reason": "without a refusal route a node either stalls on a done-when it cannot meet or silently skips a detected duplicate, so the outcome set needs \"a pair the sanctioned path refuses is listed for the lead with the refusal reason\".",
+      "text": "the Applied clause gives an outcome for reader disagreement but none for a *sanctioned-path refusal*: the supersede path refuses a target that is not accepted/valid, a source with a third live scalar target, or an actively claimed name, and the plan's own \u00a710 record (line 131) documents a supersede whose successor \"stopped at the exhausted stage\"; a pair both readers read alike that the path refuses is therefore neither folded (the done-when says it \"is folded through the sanctioned path\") nor listed for the lead, since the only non-fold route stated is reader disagreement.",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:158",
+      "id": "done_when-3",
+      "reason": "the plan should either require a stratified/balanced split or raise the total floor so the held-out minima survive a seeded split at the size it calls sufficient.",
+      "text": "the stated minima are jointly satisfiable only by an exact split: 320 pairs holding exactly 120 true duplicates and 200 hard negatives give 160 pairs per half, so the held-out floors (at least 60 true duplicates and at least 100 hard negatives) require the kept-out half to hold exactly 60/100; a seeded random split does that with probability \u22480.09 (hypergeometric), so a node that builds to the stated minimum fails its own held-out floor almost every time.",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "c1ff53d0778ea2c2b92a9da4f8854b3aa8328de5",
+  "plan_fingerprint": "ea851e32001848b2f1b09972f68c5c6968355686e2b01270c05473938c8306e2",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 119,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261207T213441997185-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "2e040cb23e28319a5ca24235cc5d80c4d57dadf9",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a711's record lists exactly 26 duplicate pairs and all five cited pairs appear in flagged-remainder-settled.json's duplicates_for_the_lead; \u00a73's collision route and decision-reading-lifts-sn-quality#s29 both resolve.",
+    "done_when": "a finding \u2014 the added fold control falsifies only reader disagreement, and the Applied clause has no outcome for a sanctioned-path refusal, so the section's measure and its negative control each leave a real case uncovered.",
+    "evidence_paths": "pass \u2014 the evidence path is docs/evidence/fragments/names-follow-the-rules/duplicate-detection-measured.json, a durable committed location.",
+    "naming": "pass \u2014 the section prescribes no symbol, file or plan label; the dated rulings are context, not code names.",
+    "reasoning": "pass \u2014 the stated root cause matches the cited record (26 listed pairs, at least five of them distinct quantities), the endpoint is checkable on the held-out half, and the Why names no code path or function to implement.",
+    "single_goal": "pass \u2014 the section delivers one thing: a duplicate verdict that is measured, and applied only past the stated bars.",
+    "wiring": "pass \u2014 s12's declared depends-on (names-follow-the-rules#s11 and decision-reading-lifts-sn-quality#s29) both resolve, s13 waits on s12, and the section's \u00a73 collision route resolves to an existing rule."
+  },
+  "section_digests": {
+    "_document": "d1c88f30d004e7980085431bb74b2b585c4342ef3dcc916f5ecb03fea49e79a3",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s10": "08f4498f35ef71d14a7a628755921fbdd3e36970991f7bf435efc346317daa4c",
+    "s11": "1d1ba8e016c2d4c423f86bde4d6ece851837ab6ffa1c382c626a8bf065e12d00",
+    "s12": "dfee0f7e7b69adb1369351861ab2b95132addc5628e60d06d9d1a2ed28ebcdf9",
+    "s13": "b1f3bf5d4fdbabdf1e88e6ede3be3b0072a59a76b87ff10a0ebea829b22fa69e",
+    "s14": "8020a59b118851855e68b9dafcc33b5d1fa233904f939789e4cb864dc12b4149",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "01a7195154783e4b70f0bf784ae01a9d880830b7a056c899fd0828381f79c497",
+    "s4": "63fdd1d51683e9bbafe7afeecbe76183309142262cb787e4998b85bafa0bd4c7",
+    "s5": "9d8f9ffa66cee6f4b087b85df524087a174567727de84f22d293b506b90d4a5a",
+    "s6": "ed45ca30b5cde89eb5c9152800bd94294f59b26ba420ee6baa96c7be53a018e1",
+    "s7": "a28466837d4f119a5a48e1f423d5168082a9e6c707be61d02b29d4b60f83e96b",
+    "s8": "85911a84412fcf353bd713b829cfddf465acc8ae772faca4177b18a9584abeea",
+    "s9": "c0f4eab4559436e88f8d1d6ec628468b334d968a304ff7cf28c417629797dedf"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T21:55:05.817162+00:00",
+  "total": null
+}
