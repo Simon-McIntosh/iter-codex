@@ -11,6 +11,7 @@ from __future__ import annotations
 import logging
 import re
 from collections.abc import Callable
+from typing import Any
 
 from iter_codex.core.node_categories import SN_SOURCE_CATEGORIES
 from iter_codex.standard_names.sources.base import ExtractionBatch
@@ -154,6 +155,148 @@ def _persist_unit_declaration_conflicts(
         return 0
 
 
+def _bind_shared_name_bases(rows_by_name: dict[str, list[dict]]) -> list[dict]:
+    """Bind settled identities onto the shared name they realize.
+
+    A settled candidate is one the qualifier has been able to identify without
+    composing: a time base is the coordinate its sibling data are sampled on,
+    and the catalog states that coordinate once. Binding the source to that
+    identity is what keeps a single name for it — a source left to composition
+    could be given a second name for the same coordinate.
+
+    Returns audit records for the paths the graph refused to bind. A refusal is
+    returned rather than raised so one refused base cannot drop the rest, and
+    so a base that stays unbound is visible in the source population instead of
+    silently missing.
+    """
+    from iter_codex.standard_names.graph_store.graph_foundation import (
+        get_services,
+    )
+
+    services = get_services()
+
+    refusals: list[dict] = []
+    for name, rows in sorted(rows_by_name.items()):
+        paths = [row.get("path") for row in rows if row.get("path")]
+        if not paths:
+            continue
+        refusals.extend(_bind_one_shared_name(name, paths, services))
+    return refusals
+
+
+def _bind_one_shared_name(name: str, paths: list[str], services: Any) -> list[dict]:
+    from iter_codex.settings import get_dd_version
+    from iter_codex.standard_names.attachment_audit import attach_one_source
+    from iter_codex.standard_names.graph_store.graph_foundation import (
+        _STABLE_BINDING_NAME_STAGES,
+    )
+    from iter_codex.standard_names.graph_store.graph_source_bindings import (
+        merge_standard_name_sources,
+    )
+
+    def _refusals(detail: str) -> list[dict]:
+        return [
+            {
+                "source_type": "dd",
+                "source_id": path,
+                "skip_reason": "shared_name_binding_refused",
+                "skip_reason_detail": detail,
+                "description": "",
+                "status": "skipped",
+            }
+            for path in paths
+        ]
+
+    with services.GraphClient() as gc:
+        target = list(
+            gc.query(
+                "MATCH (sn:StandardName {id: $name}) RETURN sn.name_stage AS stage",
+                name=name,
+            )
+        )
+        if not target:
+            return _refusals(f"shared name {name!r} does not exist")
+        stage = target[0].get("stage") or ""
+        if stage not in _STABLE_BINDING_NAME_STAGES:
+            return _refusals(
+                f"shared name {name!r} is at name_stage {stage!r} and may not "
+                "hold a binding"
+            )
+
+        # Only paths with no source node are created here. An existing node is
+        # left as it is: attaching replaces its identity, and re-merging it
+        # would ask for a DD snapshot the node was never given.
+        known = {
+            row["id"]
+            for row in gc.query(
+                "UNWIND $paths AS p MATCH (s:StandardNameSource {id: 'dd:' + p}) "
+                "RETURN s.id AS id",
+                paths=paths,
+            )
+        }
+        missing = [path for path in paths if f"dd:{path}" not in known]
+        if missing:
+            merge_standard_name_sources(
+                [
+                    {
+                        "id": f"dd:{path}",
+                        "source_type": "dd",
+                        "source_id": path,
+                        "dd_path": path,
+                        "batch_key": path.split("/")[0] if "/" in path else path,
+                        "status": "extracted",
+                        "description": None,
+                    }
+                    for path in missing
+                ],
+                services=services,
+                default_dd_version=get_dd_version(),
+            )
+
+        bound = {
+            row["path"]
+            for row in gc.query(
+                """
+                UNWIND $paths AS p
+                MATCH (dd:IMASNode {id: p})-[:HAS_STANDARD_NAME]->(:StandardName {id: $name})
+                RETURN dd.id AS path
+                """,
+                paths=paths,
+                name=name,
+            )
+        }
+
+        refusals: list[dict] = []
+        for path in paths:
+            if path in bound:
+                continue
+            result = attach_one_source(
+                path,
+                name,
+                reason=(
+                    f"time base: the coordinate its sibling data are sampled on, "
+                    f"stated once as {name!r}"
+                ),
+                gc=gc,
+            )
+            if result.get("ok"):
+                continue
+            reason = str(result.get("reason") or "")
+            if "already realizes" in reason or result.get("already_projected"):
+                continue
+            refusals.append(
+                {
+                    "source_type": "dd",
+                    "source_id": path,
+                    "skip_reason": "shared_name_binding_refused",
+                    "skip_reason_detail": reason,
+                    "description": "",
+                    "status": "skipped",
+                }
+            )
+        return refusals
+
+
 def _qualify_sources(
     results: list[dict],
     *,
@@ -177,10 +320,15 @@ def _qualify_sources(
 
     kept: list[dict] = []
     skip_records: list[dict] = []
+    shared_bases: dict[str, list[dict]] = {}
 
     for row in results:
         candidate = SourceCandidate.from_dd_row(row)
         qualification = qualify_dd(candidate)
+
+        if qualification.assigned_name:
+            shared_bases.setdefault(qualification.assigned_name, []).append(row)
+            continue
 
         if not qualification.eligible:
             skip_records.append(
@@ -196,6 +344,9 @@ def _qualify_sources(
             continue
         kept.append(row)
 
+    if shared_bases and write_skipped:
+        skip_records.extend(_bind_shared_name_bases(shared_bases))
+
     if skip_records:
         logger.info(
             "Source qualifier filtered %d paths (%d kept)",
@@ -205,11 +356,14 @@ def _qualify_sources(
 
     if write_skipped and skip_records:
         try:
+            from iter_codex.standard_names.graph_store.graph_foundation import (
+                get_services,
+            )
             from iter_codex.standard_names.graph_store.graph_source_bindings import (
                 write_skipped_sources,
             )
 
-            written = write_skipped_sources(skip_records)
+            written = write_skipped_sources(skip_records, services=get_services())
             logger.info("Recorded %d disqualified DD sources", written)
         except Exception as exc:  # pragma: no cover
             logger.warning(
@@ -294,11 +448,14 @@ def _apply_unit_overrides(
 
     if write_skipped and skip_records:
         try:
+            from iter_codex.standard_names.graph_store.graph_foundation import (
+                get_services,
+            )
             from iter_codex.standard_names.graph_store.graph_source_bindings import (
                 write_skipped_sources,
             )
 
-            written = write_skipped_sources(skip_records)
+            written = write_skipped_sources(skip_records, services=get_services())
             logger.info(
                 "Recorded %d skipped DD sources (unit override config)", written
             )

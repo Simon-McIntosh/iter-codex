@@ -23,9 +23,15 @@ from typing import Any, Protocol
 
 
 class QualificationStatus(StrEnum):
-    """Outcome of a source qualification check."""
+    """Outcome of a source qualification check.
+
+    ``assigned`` is eligibility without composition: the candidate is a source
+    of an identity the catalog already carries, so it is bound to that identity
+    instead of being sent to the composer.
+    """
 
     eligible = "eligible"
+    assigned = "assigned"
     skipped = "skipped"
     not_physical_quantity = "not_physical_quantity"
 
@@ -39,11 +45,15 @@ class Qualification:
         reason_code: Machine-readable label for audit (e.g.,
             ``"generic_cross_section_geometry"``). Empty when eligible.
         reason_detail: Human-readable explanation. Empty when eligible.
+        assigned_name: The existing standard name this source realizes. Set
+            only for an ``assigned`` qualification, which settles the source's
+            identity without composing a new name.
     """
 
     status: QualificationStatus = QualificationStatus.eligible
     reason_code: str = ""
     reason_detail: str = ""
+    assigned_name: str = ""
 
     @property
     def eligible(self) -> bool:
@@ -52,6 +62,18 @@ class Qualification:
 
 # Convenience constructors
 ELIGIBLE = Qualification()
+
+
+def assign(
+    assigned_name: str, reason_code: str, reason_detail: str = ""
+) -> Qualification:
+    """Create a qualification binding the candidate to an existing name."""
+    return Qualification(
+        status=QualificationStatus.assigned,
+        reason_code=reason_code,
+        reason_detail=reason_detail,
+        assigned_name=assigned_name,
+    )
 
 
 def skip(reason_code: str, reason_detail: str = "") -> Qualification:

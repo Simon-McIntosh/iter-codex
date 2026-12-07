@@ -17,7 +17,10 @@ from iter_codex.standard_names.sources.base import (
     QualificationStatus,
     SourceCandidate,
 )
-from iter_codex.standard_names.sources.dd_qualifier import qualify_dd
+from iter_codex.standard_names.sources.dd_qualifier import (
+    SHARED_TIME_BASE_NAME,
+    qualify_dd,
+)
 
 # ============================================================================
 # Helpers
@@ -201,11 +204,11 @@ GOLD_SET: list[tuple[str, bool, str]] = [
     # Boundary geometry — valuable physics
     ("equilibrium/time_slice/boundary/outline/r", True, ""),
     # -------------------------------------------------------------------
-    # Eligible — top-level IDS time (S7 exclusion: depth < 3)
+    # Settled — top-level IDS time is the coordinate its data are sampled on
     # -------------------------------------------------------------------
-    ("magnetics/time", True, ""),
-    ("equilibrium/time", True, ""),
-    ("barometry/time", True, ""),
+    ("magnetics/time", False, "shared_time_base"),
+    ("equilibrium/time", False, "shared_time_base"),
+    ("barometry/time", False, "shared_time_base"),
     # -------------------------------------------------------------------
     # Ineligible — S1: core_instant_changes
     # -------------------------------------------------------------------
@@ -416,13 +419,14 @@ class TestS6UnparseableUnits:
 
 
 class TestS7TemporalCoordinates:
-    """S7: a nested "time" that names no physical time is a time base.
+    """S7: a "time" that names no physical time is a source of the shared name.
 
-    Top-level <ids>/time paths (depth 2) are eligible. A nested "time" is the
-    axis its sibling data is sampled on, whatever its data type: the DD writes
-    a per-slice coordinate as a scalar and a whole-pulse axis as an array, and
-    both index sibling values. A time whose documentation or description names
-    an event time or a duration is a physical quantity and passes.
+    A time base is the coordinate its sibling data are sampled on, whatever
+    its depth or data type: the DD writes a per-slice coordinate as a scalar
+    and a whole-pulse axis as an array, and both index sibling values. Every
+    such path is settled onto one shared identity rather than composed, so a
+    single name states all of them. A time whose documentation or description
+    names an event time or a duration is a physical quantity and passes.
     """
 
     @pytest.mark.parametrize(
@@ -435,14 +439,15 @@ class TestS7TemporalCoordinates:
             "bolometer/camera/channel/power/time",
         ],
     )
-    def test_nested_time_coordinate_skipped(self, path: str) -> None:
-        """Nested time base arrays are skipped."""
+    def test_nested_time_base_assigned(self, path: str) -> None:
+        """A nested time base is settled onto the shared time name."""
         c = _candidate(path, data_type="FLT_1D", unit="s")
         # Simulate node_category=coordinate via the raw row
         c.metadata["node_category"] = "coordinate"
         q = qualify_dd(c)
+        assert q.status == QualificationStatus.assigned
+        assert q.assigned_name == SHARED_TIME_BASE_NAME
         assert not q.eligible
-        assert q.reason_code == "temporal_coordinate"
 
     def test_nested_time_quantity_documentation_eligible(self) -> None:
         """An array whose documentation names an event time is a quantity."""
@@ -464,7 +469,7 @@ class TestS7TemporalCoordinates:
             "camera_ir/channel/camera/frame/time",
         ],
     )
-    def test_nested_scalar_time_base_skipped(self, path: str) -> None:
+    def test_nested_scalar_time_base_assigned(self, path: str) -> None:
         """A nested scalar is still the axis its sibling data is sampled on."""
         c = _candidate(
             path,
@@ -475,8 +480,8 @@ class TestS7TemporalCoordinates:
         )
         c.metadata["node_category"] = "coordinate"
         q = qualify_dd(c)
-        assert not q.eligible
-        assert q.reason_code == "temporal_coordinate"
+        assert q.status == QualificationStatus.assigned
+        assert q.assigned_name == SHARED_TIME_BASE_NAME
 
     def test_nested_scalar_time_quantity_eligible(self) -> None:
         """A scalar whose documentation names an event time is a quantity."""
@@ -513,8 +518,8 @@ class TestS7TemporalCoordinates:
         )
         c.metadata["node_category"] = "coordinate"
         q = qualify_dd(c)
-        assert not q.eligible
-        assert q.reason_code == "temporal_coordinate"
+        assert q.status == QualificationStatus.assigned
+        assert q.assigned_name == SHARED_TIME_BASE_NAME
 
     @pytest.mark.parametrize(
         "documentation",
@@ -539,6 +544,94 @@ class TestS7TemporalCoordinates:
         q = qualify_dd(c)
         assert q.eligible
 
+
+class TestTemporalLeafUnderAnotherSpelling:
+    """A temporal leaf names the coordinate when its own record names a set."""
+
+    @pytest.mark.parametrize(
+        ("path", "data_type", "documentation"),
+        [
+            (
+                "distribution_sources/source/markers/orbit_integrals_instant/time_orbit",
+                "FLT_1D",
+                "Time array along the markers last orbit",
+            ),
+            (
+                "ntms/time_slice/mode/detailed_evolution/time_detailed",
+                "FLT_1D",
+                "Time array used to describe the detailed evolution of the NTM",
+            ),
+            (
+                "langmuir_probes/reciprocating/plunge/time_within_plunge",
+                "FLT_1D",
+                "Time vector for describing the dynamics within the plunge",
+            ),
+            (
+                "refractometer/channel/bandwidth/time_detector",
+                "FLT_2D",
+                "High sampling timebase of the IQ-detector signal measurements",
+            ),
+            (
+                "real_time_data/topic/time_stamp",
+                "FLT_1D",
+                "Time of creation for all signals belonging to this topic. "
+                "A set of time stamps can be recorded if needed",
+            ),
+        ],
+    )
+    def test_coordinate_named_by_its_record_is_assigned(
+        self, path: str, data_type: str, documentation: str
+    ) -> None:
+        c = _candidate(path, data_type=data_type, unit="s", documentation=documentation)
+        q = qualify_dd(c)
+        assert q.status == QualificationStatus.assigned
+        assert q.assigned_name == SHARED_TIME_BASE_NAME
+
+    @pytest.mark.parametrize(
+        ("path", "data_type", "documentation"),
+        [
+            ("pulse_schedule/event/time_stamp", "FLT_0D", "Time stamp of this event"),
+            (
+                "spi/injector/optical_pellet_diagnostic/time_arrival",
+                "FLT_1D",
+                "Arrival time at the optical pellet diagnostic, for each object",
+            ),
+            (
+                "summary/simulation/time_end",
+                "FLT_0D",
+                "Stop time (relative to the beginning of the pulse)",
+            ),
+            (
+                "core_profiles/profiles_1d/zeff_fit/time_measurement_width",
+                "FLT_1D",
+                "In case the measurements are averaged over a time interval, "
+                "this node is the full width of this time interval",
+            ),
+        ],
+    )
+    def test_instant_or_length_stays_a_quantity(
+        self, path: str, data_type: str, documentation: str
+    ) -> None:
+        c = _candidate(path, data_type=data_type, unit="s", documentation=documentation)
+        q = qualify_dd(c)
+        assert not q.assigned_name
+        assert q.eligible
+
+    def test_slice_selected_from_another_records_array_is_a_quantity(self) -> None:
+        """The array belongs to the other record; this one reports instants."""
+        c = _candidate(
+            "equilibrium/time_slice/constraints/ip/time_measurement",
+            data_type="FLT_0D",
+            unit="s",
+            documentation=(
+                "Exact time slice used from the time array of the measurement "
+                "source data."
+            ),
+        )
+        q = qualify_dd(c)
+        assert not q.assigned_name
+        assert q.eligible
+
     def test_phrase_letters_inside_a_word_do_not_count(self) -> None:
         """The phrase "time of" is not found inside "time offset"."""
         c = _candidate(
@@ -550,8 +643,7 @@ class TestS7TemporalCoordinates:
         )
         c.metadata["node_category"] = "coordinate"
         q = qualify_dd(c)
-        assert not q.eligible
-        assert q.reason_code == "temporal_coordinate"
+        assert q.status == QualificationStatus.assigned
 
     @pytest.mark.parametrize(
         "path",
@@ -562,22 +654,27 @@ class TestS7TemporalCoordinates:
             "pf_active/time",
         ],
     )
-    def test_top_level_time_eligible(self, path: str) -> None:
-        """Top-level <ids>/time (depth 2) is eligible."""
+    def test_top_level_time_base_assigned(self, path: str) -> None:
+        """Top-level <ids>/time is the IDS time coordinate, not a new quantity."""
         c = _candidate(path, data_type="FLT_1D", unit="s")
         c.metadata["node_category"] = "coordinate"
         q = qualify_dd(c)
-        assert q.eligible, f"{path} should be eligible (depth < 3)"
+        assert q.status == QualificationStatus.assigned, (
+            f"{path} is the time coordinate its IDS data are sampled on"
+        )
+        assert q.assigned_name == SHARED_TIME_BASE_NAME
 
-    def test_nested_time_without_coordinate_category_eligible(self) -> None:
-        """Nested time that is NOT categorized as a coordinate passes.
+    def test_time_quantity_ignores_node_category(self) -> None:
+        """A record naming a physical time is a quantity whatever its category.
 
-        E.g., summary/disruption/time is a physics quantity (disruption time).
+        summary/disruption/time states the time of the disruption, so it is a
+        measured time rather than an axis, although its path leaf is "time".
         """
         c = _candidate(
             "summary/disruption/time",
             data_type="FLT_0D",
             unit="s",
+            documentation="Time of the disruption",
         )
         c.metadata["node_category"] = "quantity"
         q = qualify_dd(c)
