@@ -33,10 +33,12 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 import random
+import re
 import sys
 from pathlib import Path
+
+from iter_codex.standard_names.benchmark import wilson_interval
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 if str(REPO_ROOT) not in sys.path:
@@ -80,21 +82,6 @@ def pull_rows() -> list[dict]:
 def population_digest(rows: list[dict]) -> str:
     names = sorted(str(row.get("sn_id") or row.get("name")) for row in rows)
     return hashlib.sha256("\n".join(names).encode()).hexdigest()
-
-
-def wilson(successes: int, total: int, z: float = 1.96) -> list[float]:
-    if total == 0:
-        return [0.0, 1.0]
-    p = successes / total
-    denom = 1 + z * z / total
-    centre = (p + z * z / (2 * total)) / denom
-    margin = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denom
-    return [round(max(0.0, centre - margin), 4), round(min(1.0, centre + margin), 4)]
-
-
-def wilson_interval(count: int, total: int, z: float = 1.96) -> tuple[float, float]:
-    a, b = wilson(count, total, z)
-    return a, b
 
 
 # ---------------------------------------------------------------- calibration
@@ -338,7 +325,7 @@ def summary(payload: dict) -> None:
     for reader in ("chat", "whole", "string"):
         breaks = sum(1 for r in rows if r[reader] == "breaks_a_rule")
         n = len(rows)
-        print(reader, breaks, n, round(breaks / n, 4), wilson(breaks, n))
+        print(reader, breaks, n, round(breaks / n, 4), wilson_interval(breaks, n))
     both = sum(
         1
         for r in rows
@@ -371,7 +358,7 @@ def break_share(rows: list[dict], reader: str) -> dict:
         "breaks": breaks,
         "names": len(rows),
         "share": round(breaks / len(rows), 4) if rows else None,
-        "wilson_95": [lo, hi],
+        "wilson_95": [round(lo, 4), round(hi, 4)],
     }
 
 
@@ -492,6 +479,11 @@ def report(
     untouched = [
         pair for pair in pairs if pair[0]["name"] not in repairs_flagged(repairs)
     ]
+    families = (
+        json.loads(families_path.read_text(encoding="utf-8")).get("families", [])
+        if families_path is not None
+        else []
+    )
 
     payload = {
         "node": "names-follow-the-rules-s8",
@@ -519,15 +511,13 @@ def report(
             "agreement": reader_agreement(after_rows),
         },
         "paired_difference": {
+            "all_names": _paired_all(pairs),
             "repaired_names": _paired_all(treated),
             "untouched_names": _paired_all(untouched),
         },
+        "family_audit": family_audit(before_rows, after_rows, families),
         "repairs": repairs,
-        "families": (
-            json.loads(families_path.read_text(encoding="utf-8")).get("families", [])
-            if families_path is not None
-            else []
-        ),
+        "families": families,
         "spend_usd": round(
             float(before.get("chat_usd") or 0)
             + float(before.get("whole_usd") or 0)
@@ -544,6 +534,9 @@ def report(
             {
                 "before": payload["before"]["chat"]["share"],
                 "after": payload["after"]["chat"]["share"],
+                "paired_all": payload["paired_difference"]["all_names"][
+                    "either_reader"
+                ],
                 "paired_untouched": payload["paired_difference"]["untouched_names"][
                     "either_reader"
                 ],
@@ -556,6 +549,88 @@ def report(
         )
     )
     return 0
+
+
+FAMILY_SPECIES_FALLBACK = (
+    "argon",
+    "carbon",
+    "iron",
+    "krypton",
+    "nitrogen",
+    "oxygen",
+    "tungsten",
+)
+
+
+def _species_tokens(families: list[dict]) -> list[str]:
+    species = {str(family["species"]) for family in families}
+    species.update(FAMILY_SPECIES_FALLBACK)
+    return sorted(species, key=len, reverse=True)
+
+
+def _species_of(name: str, tokens: list[str]) -> str | None:
+    for token in tokens:
+        if re.search(rf"(^|_){re.escape(token)}(_|$)", name):
+            return token
+    return None
+
+
+def family_audit(
+    before_rows: list[dict],
+    after_rows: list[dict],
+    families: list[dict],
+) -> dict:
+    """Count each species family's density and velocity names by spelling class.
+
+    The ruling makes the ion class mandatory only for a name that counts ions
+    alone, so the audit is restricted to names carrying a density or velocity
+    term. A name carries the class when it names the species and ``ion`` as
+    adjacent tokens. The longest species token wins, so a deuterium-tritium name
+    is not counted under deuterium.
+    """
+    tokens = _species_tokens(families)
+
+    def classify(rows: list[dict]) -> dict[str, dict[str, list[str]]]:
+        out: dict[str, dict[str, list[str]]] = {}
+        for row in rows:
+            name = str(row["name"])
+            if "_density" not in name and "_velocity" not in name:
+                continue
+            species = _species_of(name, tokens)
+            if species is None:
+                continue
+            carries = re.search(rf"(^|_){re.escape(species)}_ion(_|$)", name)
+            entry = out.setdefault(species, {"bare": [], "ion_class": []})
+            entry["ion_class" if carries else "bare"].append(name)
+        return out
+
+    before = classify(before_rows)
+    after = classify(after_rows)
+    rows = []
+    for species in sorted(set(before) | set(after)):
+        old = before.get(species, {"bare": [], "ion_class": []})
+        new = after.get(species, {"bare": [], "ion_class": []})
+        rows.append(
+            {
+                "species": species,
+                "bare_before": len(old["bare"]),
+                "bare_after": len(new["bare"]),
+                "ion_class_before": len(old["ion_class"]),
+                "ion_class_after": len(new["ion_class"]),
+                "bare_names_after": sorted(new["bare"]),
+                "bare_removed": sorted(set(old["bare"]) - set(new["bare"])),
+                "bare_added": sorted(set(new["bare"]) - set(old["bare"])),
+            }
+        )
+    return {
+        "totals": {
+            "bare_before": sum(row["bare_before"] for row in rows),
+            "bare_after": sum(row["bare_after"] for row in rows),
+            "ion_class_before": sum(row["ion_class_before"] for row in rows),
+            "ion_class_after": sum(row["ion_class_after"] for row in rows),
+        },
+        "families": rows,
+    }
 
 
 def _paired_all(pairs: list[tuple[dict, dict]]) -> dict:
