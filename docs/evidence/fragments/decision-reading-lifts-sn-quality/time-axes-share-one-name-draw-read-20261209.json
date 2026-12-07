@@ -1,0 +1,716 @@
+[
+ {
+  "path": "barometry/latency",
+  "verdict": "time_quantity",
+  "reason": "The record is a latency, a delay between signal reception and data availability on the RT network. It is a measured/characteristic duration (an upper bound, FLT_0D, in seconds), not a coordinate on which other data are sampled.",
+  "cost_usd": 0.002086
+ },
+ {
+  "path": "calorimetry/latency",
+  "verdict": "time_quantity",
+  "reason": "The record is a latency: an upper bound on the delay between the physical signal at the detector and data availability on the real-time network. It is a measured or specified duration, not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.002034
+ },
+ {
+  "path": "calorimetry/cooling_loop/temperature_in/time",
+  "verdict": "time_base",
+  "reason": "The record is the time coordinate for the sibling temperature_in data in the cooling loop; its description is \"Time base for temperature in\", so it orders the samples rather than being a measured or derived time.",
+  "cost_usd": 0.001838
+ },
+ {
+  "path": "bolometer/time",
+  "verdict": "time_base",
+  "reason": "bolometer/time is documented as 'Generic time', a 1D float array in seconds. That is the standard IDS time axis on which sibling signal data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.001844
+ },
+ {
+  "path": "bremsstrahlung_visible/latency",
+  "verdict": "time_quantity",
+  "reason": "The record is a latency, an upper bound on the delay between detector reception and data availability on the real-time network. It is a duration (FLT_0D, in seconds), not a coordinate that orders sibling data samples.",
+  "cost_usd": 0.00206
+ },
+ {
+  "path": "bolometer/latency",
+  "verdict": "time_quantity",
+  "reason": "The record is a latency, a scalar duration (upper bound on delay between detection and data availability on the RT network). Its value is itself a measured or specified time, not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.002012
+ },
+ {
+  "path": "calorimetry/group/component/transit_time/time",
+  "verdict": "time_base",
+  "reason": "The record is the 'time' child of the transit_time signal and its description is 'Time base for transit time'. Its values are the sampling instants for the sibling transit_time data, so it is the coordinate axis and not a time quantity. The transit time itself is the data, held in the sibling field.",
+  "cost_usd": 0.002098
+ },
+ {
+  "path": "camera_visible/time",
+  "verdict": "time_base",
+  "reason": "The path 'camera_visible/time' is a generic time array (FLT_1D, in seconds) at the IDS top level. This is the standard IDS time axis on which the camera data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.001938
+ },
+ {
+  "path": "controllers/linear_controller/inputs/time",
+  "verdict": "time_base",
+  "reason": "The record is the time axis for the controller's input signals, described as a 'Time base for inputs'. Its values are the sampling instants of sibling data, not a measured or derived duration or event time.",
+  "cost_usd": 0.001796
+ },
+ {
+  "path": "camera_ir/frame_analysis/time",
+  "verdict": "time_base",
+  "reason": "The description states 'Time base for frame analysis', so the value is the instant at which the frame analysis data are sampled. It is a coordinate that orders sibling data rather than a measured or derived duration or event time.",
+  "cost_usd": 0.001858
+ },
+ {
+  "path": "controllers/linear_controller/statespace/a/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the 'Time base for a', so its values are the time axis on which the state-space matrix 'a' is sampled. They order the sibling data and are not a measured or derived duration.",
+  "cost_usd": 0.001796
+ },
+ {
+  "path": "cryostat/description_2d/thermal_shield/unit/element/j_phi/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the 'Time base for j phi', so its values are the sampling instants (the coordinate axis) for the sibling j_phi data, not a measured or derived time quantity.",
+  "cost_usd": 0.001812
+ },
+ {
+  "path": "charge_exchange/channel/zeff_line_average/time",
+  "verdict": "time_base",
+  "reason": "The record is the time axis for the sibling zeff_line_average data, described as a 'Time base', so it is the coordinate on which the signal is sampled, not a measured or derived time quantity.",
+  "cost_usd": 0.001818
+ },
+ {
+  "path": "core_profiles/global_quantities/ion_time_slice",
+  "verdict": "time_quantity",
+  "reason": "ion_time_slice is a scalar (FLT_0D) timestamp that identifies which profiles_1d slice defined the ion composition. It is not a coordinate on which sibling data are sampled, and it is not an axis of an array. Its value is itself a specific instant, similar to an event time, so it is data.",
+  "cost_usd": 0.002404
+ },
+ {
+  "path": "core_profiles/statistics/time_width",
+  "verdict": "time_quantity",
+  "reason": "time_width is a duration: the width of the interval over which statistics were computed. It is a scalar value in seconds that is itself the data, not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.001964
+ },
+ {
+  "path": "distribution_sources/source/markers/orbit_integrals_instant/time_orbit",
+  "verdict": "time_base",
+  "reason": "time_orbit is a time array along the marker's last orbit, described as the independent variable/time coordinate for orbit integrals. It is the axis on which sibling orbit-integral data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.002132
+ },
+ {
+  "path": "divertors/divertor/target/power_flux_peak/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for the power flux peak signal. Its values are the sampling instants for that sibling data, so it is a coordinate axis and not a measured or derived time.",
+  "cost_usd": 0.001768
+ },
+ {
+  "path": "divertors/divertor/power_currents/time",
+  "verdict": "time_base",
+  "reason": "The record is the time coordinate for the sibling power_currents signals in the divertor, described as a 'Time base', so its values are sampling instants rather than a measured or derived duration.",
+  "cost_usd": 0.001764
+ },
+ {
+  "path": "divertors/divertor/power_black_body/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for the power_black_body signal. Its values are the sampling instants for the sibling data, not a measured or derived duration or event time.",
+  "cost_usd": 0.001686
+ },
+ {
+  "path": "divertors/divertor/target/flux_expansion/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the 'Time base for flux expansion' and is a FLT_1D array, so its values are the instants at which the sibling flux_expansion data are sampled. It is a coordinate axis, not a measured or derived duration or event time.",
+  "cost_usd": 0.001986
+ },
+ {
+  "path": "distributions/time",
+  "verdict": "time_base",
+  "reason": "In IMAS, the top-level 'time' node of an IDS (here distributions/time) is the generic time axis on which time-dependent data in that IDS are sampled. It is a 1D coordinate array, not a measured or derived duration or event time.",
+  "cost_usd": 0.00197
+ },
+ {
+  "path": "divertors/divertor/target/power_recombination_neutrals/time",
+  "verdict": "time_base",
+  "reason": "The record is the time coordinate for the sibling power_recombination_neutrals data; its description says it is a time base, so it orders the data and is not a measured or derived duration.",
+  "cost_usd": 0.00176
+ },
+ {
+  "path": "divertors/divertor/target/tilt_angle_pol/time",
+  "verdict": "time_base",
+  "reason": "The record is the time axis for the sibling tilt_angle_pol data. Its description reads 'Time base for tilt angle pol.', so it gives the instants at which that signal is sampled and is not itself a measured or derived time quantity.",
+  "cost_usd": 0.001976
+ },
+ {
+  "path": "divertors/divertor/target/two_point_model/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for the two point model, so its values are the coordinate (sampling instants) for sibling data rather than a measured or derived duration or event time.",
+  "cost_usd": 0.00171
+ },
+ {
+  "path": "ec_launchers/beam/power_launched/time",
+  "verdict": "time_base",
+  "reason": "The record is the time axis on which the sibling power_launched data are sampled (described as 'Time base for power launched'), so it is a coordinate rather than a measured or derived time quantity.",
+  "cost_usd": 0.001788
+ },
+ {
+  "path": "ec_launchers/mirror/movement/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for the dynamic quantities at this level (mirror movement); its values are the instants at which sibling data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.001802
+ },
+ {
+  "path": "ece/t_radiation_central/time",
+  "verdict": "time_base",
+  "reason": "The path ends in '/time' and its description says 'Time base for t radiation central'. It is the coordinate axis on which the sibling t_radiation_central data are sampled, not a measured or derived time quantity itself.",
+  "cost_usd": 0.001884
+ },
+ {
+  "path": "ec_launchers/time",
+  "verdict": "time_base",
+  "reason": "ec_launchers/time is a FLT_1D generic time array at the IDS top level. It is the time axis on which the sibling time-dependent data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.001842
+ },
+ {
+  "path": "equilibrium/grids_ggd/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for grids_ggd, so its values are the time coordinate on which the sibling grid data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.001738
+ },
+ {
+  "path": "ec_launchers/latency",
+  "verdict": "time_quantity",
+  "reason": "The ec_launchers/latency record is a scalar (FLT_0D) giving the upper bound of the delay between an RT network command and the actuator starting to react. That is a measured or derived latency, i.e. the data itself, and not a coordinate on which other data are sampled.",
+  "cost_usd": 0.002388
+ },
+ {
+  "path": "equilibrium/time_slice/constraints/flux_loop/time_measurement",
+  "verdict": "time_quantity",
+  "reason": "This is a scalar (FLT_0D) recording which time stamp of the source measurement was used for the equilibrium constraint. It is not a coordinate axis for sibling data. Its value is itself the datum, an event time identifying the sample used, so it is a time quantity.",
+  "cost_usd": 0.002312
+ },
+ {
+  "path": "edge_sources/source/ggd/time",
+  "verdict": "time_base",
+  "reason": "The record is the 'time' node under ggd in edge_sources/source, described as the 'Time base for ggd'. Its value is the time coordinate at which the sibling GGD data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.001942
+ },
+ {
+  "path": "equilibrium/time_slice/constraints/j_parallel/time_measurement",
+  "verdict": "time_quantity",
+  "reason": "The record is a scalar (FLT_0D) giving the exact time of the measurement used as a constraint. It is a specific time value that documents which source time slice was used or whether interpolation occurred. It is not a coordinate axis on which sibling data are sampled, so it is a time quantity.",
+  "cost_usd": 0.002416
+ },
+ {
+  "path": "equilibrium/time_slice/constraints/ip/time_measurement",
+  "verdict": "time_quantity",
+  "reason": "The record is a single scalar (FLT_0D) giving the exact time point in the source measurement data that was used for the Ip constraint. It is a derived time value that reports which instant was selected, not a coordinate on which sibling data are sampled, so it is the data itself.",
+  "cost_usd": 0.002296
+ },
+ {
+  "path": "equilibrium/time_slice/constraints/q/time_measurement",
+  "verdict": "time_quantity",
+  "reason": "This is a scalar (FLT_0D) giving the exact time stamp of the q measurement used as a constraint. It records which instant of the source data was used, so the value is itself a measured or reference time and not the axis on which sibling data are sampled.",
+  "cost_usd": 0.002218
+ },
+ {
+  "path": "equilibrium/time_slice/constraints/n_e_line/time_measurement",
+  "verdict": "time_base",
+  "reason": "The field records the exact time slice used from the source measurement's time array, i.e. the instant on the time axis at which the line-integrated density was sampled or interpolated. It acts as a coordinate for the sibling constraint data rather than a duration or event time.",
+  "cost_usd": 0.002246
+ },
+ {
+  "path": "equilibrium/time_slice/constraints/j_phi/time_measurement",
+  "verdict": "time_quantity",
+  "reason": "This is a scalar (FLT_0D) giving the specific time slice taken from the measurement source's time array. It is a single timestamp recorded as data, not a coordinate on which sibling data are sampled. Its value is the measurement time used for the j_phi constraint.",
+  "cost_usd": 0.002322
+ },
+ {
+  "path": "equilibrium/time_slice/constraints/pressure_rotational/time_measurement",
+  "verdict": "time_quantity",
+  "reason": "The field is a scalar (FLT_0D) giving the exact time of the source measurement used for the constraint. It is a measured/derived time value, not a coordinate axis on which sibling data are sampled, so it is a time quantity.",
+  "cost_usd": 0.002188
+ },
+ {
+  "path": "focs/latency",
+  "verdict": "time_quantity",
+  "reason": "The value is a latency, an upper bound on the delay between signal reception and data availability on the RT network. It is a measured or characteristic duration, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.001978
+ },
+ {
+  "path": "gas_pumping/duct/species/flow_rate/time",
+  "verdict": "time_base",
+  "reason": "The record is the time axis ('Time base for flow rate') on which the sibling flow_rate data are sampled, so it is a coordinate rather than a measured or derived time quantity.",
+  "cost_usd": 0.001786
+ },
+ {
+  "path": "equilibrium/time_slice/constraints/n_e/time_measurement",
+  "verdict": "time_quantity",
+  "reason": "This is a scalar (FLT_0D) giving the exact time of a particular electron density measurement used as an equilibrium constraint. It is a measured event/instant value, not a coordinate axis on which sibling arrays are sampled, so the value itself is the data.",
+  "cost_usd": 0.002278
+ },
+ {
+  "path": "gas_injection/valve/electron_rate/time",
+  "verdict": "time_base",
+  "reason": "The record is the time axis for the sibling electron_rate data in gas_injection/valve. Its description, 'Time base for electron rate', says the values are the instants at which the rate is sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.00194
+ },
+ {
+  "path": "hard_x_rays/latency",
+  "verdict": "time_quantity",
+  "reason": "The value is a latency, a measured delay (upper bound on the real-time network delay), so it is itself a time quantity rather than a coordinate on which other data are sampled.",
+  "cost_usd": 0.001914
+ },
+ {
+  "path": "ic_antennas/antenna/module/power_launched/time",
+  "verdict": "time_base",
+  "reason": "The record is the time axis for the sibling power_launched signal, i.e. the instants at which that power is sampled. It is a coordinate, not a measured or derived duration or event time.",
+  "cost_usd": 0.001774
+ },
+ {
+  "path": "ic_antennas/power_launched/time",
+  "verdict": "time_base",
+  "reason": "The record is the time axis for the sibling power_launched data in ic_antennas, giving the instants at which the launched power is sampled. It is a coordinate, not a measured or derived duration or event time.",
+  "cost_usd": 0.001822
+ },
+ {
+  "path": "interferometer/channel/wavelength/fringe_jump_correction_times",
+  "verdict": "time_quantity",
+  "reason": "The values are event times: the instants at which fringe jump corrections were applied. They are not a coordinate on which sibling data are sampled, so they are the data themselves.",
+  "cost_usd": 0.001906
+ },
+ {
+  "path": "ic_antennas/antenna/surface_current/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for surface current, so its values are the instants at which the sibling surface current data are sampled. It is a coordinate axis, not a measured or derived time quantity.",
+  "cost_usd": 0.00178
+ },
+ {
+  "path": "ic_antennas/time",
+  "verdict": "time_base",
+  "reason": "ic_antennas/time is a FLT_1D generic time array in an IDS, i.e. the time axis on which the sibling antenna data are sampled. It is a coordinate, not a measured or derived duration or event time.",
+  "cost_usd": 0.001902
+ },
+ {
+  "path": "ic_antennas/antenna/module/voltage/phase/time",
+  "verdict": "time_base",
+  "reason": "The description says 'Time base for phase', and the record is a FLT_1D time axis for the sibling phase data of the IC antenna module voltage. It is the coordinate on which phase is sampled, not a measured or derived time.",
+  "cost_usd": 0.001926
+ },
+ {
+  "path": "langmuir_probes/latency",
+  "verdict": "time_quantity",
+  "reason": "The record is a latency, meaning the maximum delay between detection and data availability on the real-time network. That is a measured or derived duration, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.001942
+ },
+ {
+  "path": "magnetics/latency",
+  "verdict": "time_quantity",
+  "reason": "The record is a latency, a measured or specified delay duration in seconds. It is data in itself and not a coordinate that orders other samples.",
+  "cost_usd": 0.001784
+ },
+ {
+  "path": "interferometer/channel/wavelength/phase_corrected/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the 'Time base for phase corrected', so its values are the sampling instants for the sibling phase_corrected data, not a measured or derived duration or event time.",
+  "cost_usd": 0.001762
+ },
+ {
+  "path": "mhd/ggd/time",
+  "verdict": "time_base",
+  "reason": "The record mhd/ggd/time is described as the time base for ggd. Its values are the instants at which the sibling ggd data are sampled, so it is a coordinate rather than a measured or derived time.",
+  "cost_usd": 0.001824
+ },
+ {
+  "path": "mhd_linear/time_slice/toroidal_mode/plasma/tau_alfven",
+  "verdict": "time_quantity",
+  "reason": "tau_alfven is a derived characteristic timescale (R0·sqrt(m_i·n_i)/B0) evaluated as a function of radius. Its values are themselves a physical time, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.00229
+ },
+ {
+  "path": "neutron_diagnostic/latency",
+  "verdict": "time_quantity",
+  "reason": "The record gives a latency upper bound, a measured or specified delay in seconds. The value is itself a duration, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.001858
+ },
+ {
+  "path": "mhd_linear/time_slice/toroidal_mode/plasma/tau_resistive",
+  "verdict": "time_quantity",
+  "reason": "tau_resistive is a derived characteristic timescale (resistive diffusion time = mu_0 rho^2 / (1.22 eta_neo)), so its values are the data itself and not a coordinate axis on which other data are sampled.",
+  "cost_usd": 0.002286
+ },
+ {
+  "path": "neutron_diagnostic/time",
+  "verdict": "time_base",
+  "reason": "The path neutron_diagnostic/time is a generic 1D time array in an IDS, documented as 'Generic time'. It is the time axis on which sibling data are sampled, not a measured duration or event time.",
+  "cost_usd": 0.001874
+ },
+ {
+  "path": "lh_antennas/antenna/module/phase/time",
+  "verdict": "time_base",
+  "reason": "The record is the time coordinate for the sibling phase data in the lh_antennas module, described as 'Time base for phase' and typed as a 1D float array. It gives the sampling instants rather than a measured or derived duration or event time.",
+  "cost_usd": 0.001938
+ },
+ {
+  "path": "ntms/time_slice/mode/onset/time_offset",
+  "verdict": "time_quantity",
+  "reason": "The field gives the instant at which an NTM mode disappears. That is an event time, so it is the data itself and not a coordinate on which other data are sampled.",
+  "cost_usd": 0.001786
+ },
+ {
+  "path": "operational_instrumentation/latency",
+  "verdict": "time_quantity",
+  "reason": "The record is a latency, a delay between signal reception and data availability on the RT network. Its value is itself a measured or characteristic duration (a scalar FLT_0D in seconds), not a coordinate on which other data are sampled.",
+  "cost_usd": 0.002098
+ },
+ {
+  "path": "pf_active/coil/force_vertical/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for the vertical force signal, so its values are the instants at which the sibling force data are sampled. It is a coordinate axis, not a measured or derived duration or event time.",
+  "cost_usd": 0.001808
+ },
+ {
+  "path": "plasma_initiation/profiles_2d/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for profiles_2d. Its values are the instants at which the sibling profile data are sampled, so it is a coordinate and not a measured or derived time quantity.",
+  "cost_usd": 0.001794
+ },
+ {
+  "path": "pf_active/coil/b_field_max_timed/time",
+  "verdict": "time_base",
+  "reason": "The record is the 'time' node under b_field_max_timed, described as the time base for that quantity. It is the coordinate axis on which the sibling b_field_max data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.001906
+ },
+ {
+  "path": "pf_active/supply/current/time",
+  "verdict": "time_base",
+  "reason": "The path pf_active/supply/current/time is described as the 'Time base for current', so its values are the instants at which the sibling current data are sampled. It is a coordinate axis, not a measured or derived duration or event time.",
+  "cost_usd": 0.001874
+ },
+ {
+  "path": "plasma_profiles/statistics/time_width",
+  "verdict": "time_quantity",
+  "reason": "time_width is a duration (width of the averaging window) whose value is itself the data, not a coordinate on which sibling data are sampled. It is a scalar FLT_0D in seconds describing the interval length.",
+  "cost_usd": 0.002054
+ },
+ {
+  "path": "plasma_sources/source/ggd_fast/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for the ggd_fast structure; its value is the time coordinate at which the sibling fast GGD data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.001794
+ },
+ {
+  "path": "plasma_sources/source/code/output_flag/time",
+  "verdict": "time_base",
+  "reason": "The path ends in output_flag/time, a FLT_1D array in seconds under code/output_flag. In IMAS, output_flag is an array of integers over time, and its 'time' sibling is the coordinate those flag values are sampled on. The array is a time axis, not a measured or derived duration or event time.",
+  "cost_usd": 0.002164
+ },
+ {
+  "path": "polarimeter/latency",
+  "verdict": "time_quantity",
+  "reason": "The record is a latency, an upper bound on the delay between signal reception and data availability on the RT network. It is a measured or derived duration, not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.001958
+ },
+ {
+  "path": "pulse_schedule/ic/time",
+  "verdict": "time_base",
+  "reason": "The record is the timebase for the dynamic nodes at this level of the IDS and below (pulse_schedule/ic), so its values are the coordinate on which sibling data are sampled, not a measured or derived time.",
+  "cost_usd": 0.001916
+ },
+ {
+  "path": "plasma_sources/source/profiles_1d/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for profiles_1d: its values are the instants at which the sibling profile data are sampled, so it is a coordinate and not a measured or derived time quantity.",
+  "cost_usd": 0.001786
+ },
+ {
+  "path": "reflectometer_fluctuation/channel/doppler/time_width",
+  "verdict": "time_quantity",
+  "reason": "time_width is a duration (the width of the processing window, in seconds) and is itself a derived data value, not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.001902
+ },
+ {
+  "path": "reflectometer_fluctuation/channel/fluctuations_spectrum/time_width",
+  "verdict": "time_quantity",
+  "reason": "time_width is a duration: the width of the integration window used to compute each spectral estimate. Its values are themselves a measured/derived time interval rather than a coordinate that orders sibling data, so it is data, not a time base.",
+  "cost_usd": 0.00212
+ },
+ {
+  "path": "reflectometer_fluctuation/time",
+  "verdict": "time_base",
+  "reason": "The record is a generic 1D time array (FLT_1D, unit s) in reflectometer_fluctuation. It serves as the time axis on which the sibling fluctuation signals are sampled, not as a measured or derived duration or event time.",
+  "cost_usd": 0.001982
+ },
+ {
+  "path": "pulse_schedule/tf/time",
+  "verdict": "time_base",
+  "reason": "The record is the timebase for the dynamic nodes at and below this level of the pulse_schedule tf structure. Its values are the coordinate on which sibling data are sampled, not a measured or derived time.",
+  "cost_usd": 0.001886
+ },
+ {
+  "path": "refractometer/latency",
+  "verdict": "time_quantity",
+  "reason": "The value is a latency, meaning a measured or specified delay duration in seconds. It is data in its own right and does not serve as a coordinate for sampling other data.",
+  "cost_usd": 0.001864
+ },
+ {
+  "path": "refractometer/channel/bandwidth/phase_quadrature/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for the phase quadrature signal. It is a FLT_1D array of sampling instants in seconds, so it is the coordinate for sibling data rather than a measured or derived time.",
+  "cost_usd": 0.001868
+ },
+ {
+  "path": "reflectometer_profile/latency",
+  "verdict": "time_quantity",
+  "reason": "The record is a latency, an upper bound on the delay between the physical signal at the detector and data availability on the real-time network. That is a measured or characteristic duration and not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.002042
+ },
+ {
+  "path": "refractometer/time",
+  "verdict": "time_base",
+  "reason": "The record is the generic time array of the refractometer IDS, a 1D FLT_1D axis. It serves as the coordinate on which the sibling measurement data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.001874
+ },
+ {
+  "path": "spectrometer_uv/channel/intensity_spectrum/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for the intensity spectrum. Its values are the sampling instants (a 1D time axis) for the sibling spectrum data, not a measured or derived time quantity.",
+  "cost_usd": 0.001828
+ },
+ {
+  "path": "soft_x_rays/channel/power/time",
+  "verdict": "time_base",
+  "reason": "The record is the time axis for the sibling power data in the soft_x_rays channel. Its description ('Time base for power') says it gives the instants at which power is sampled, so it is a coordinate rather than a measured or derived time.",
+  "cost_usd": 0.00191
+ },
+ {
+  "path": "spectrometer_mass/time",
+  "verdict": "time_base",
+  "reason": "The path is a generic 'time' field of type FLT_1D in a spectrometer IDS. In IMAS, such a 1D time array is the time axis on which the sibling data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.00194
+ },
+ {
+  "path": "spectrometer_visible/channel/active_spatial_resolution/time",
+  "verdict": "time_base",
+  "reason": "The description calls this the 'Time base for active spatial resolution', so its values are the time coordinate on which the sibling spatial-resolution data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.00185
+ },
+ {
+  "path": "spectrometer_uv/time",
+  "verdict": "time_base",
+  "reason": "The path 'spectrometer_uv/time' is a 1D generic time array, which in IMAS is the time axis on which the sibling spectrometer data are sampled. It is a coordinate, not a measured or derived duration or event time.",
+  "cost_usd": 0.00195
+ },
+ {
+  "path": "spectrometer_x_ray_crystal/channel/profiles_line_integrated/time",
+  "verdict": "time_base",
+  "reason": "The record is described as a timebase for the dynamic nodes at this level of the IDS structure (profiles_line_integrated). Its values are the sampling instants for sibling data, so it is a coordinate axis and not a measured or derived time.",
+  "cost_usd": 0.002044
+ },
+ {
+  "path": "spectrometer_visible/latency",
+  "verdict": "time_quantity",
+  "reason": "The record is a latency, an upper bound on the delay between detector input and data being available on the real-time network. Its value is itself a measured or specified duration, not a coordinate on which other data are sampled, so it is a time quantity.",
+  "cost_usd": 0.002076
+ },
+ {
+  "path": "spi/injector/optical_pellet_diagnostic/time_arrival",
+  "verdict": "time_quantity",
+  "reason": "The values are measured event times, namely when each pellet fragment arrives at the optical diagnostic. They are data used to reconstruct velocities, not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.002014
+ },
+ {
+  "path": "summary/disruption/decay_times/current_runaways/exponential/value",
+  "verdict": "time_quantity",
+  "reason": "The value is an exponential decay time constant (tau) of the runaway electron current during a disruption. It is a derived physical duration, not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.001958
+ },
+ {
+  "path": "summary/disruption/decay_times/current_runaways/linear_custom/decay_time/value",
+  "verdict": "time_quantity",
+  "reason": "The record holds a derived decay time of the runaway electron current during a disruption, computed as (t(X2)-t(X1))/(X1-X2). It is a measured or derived characteristic time, not a coordinate axis for sampling other data.",
+  "cost_usd": 0.002184
+ },
+ {
+  "path": "summary/disruption/decay_times/current_runaways/linear_20_80/value",
+  "verdict": "time_quantity",
+  "reason": "The value is a derived decay time of the runaway current, computed as (t(0.2)−t(0.8))/0.6. It is a measured duration, not a coordinate axis on which other data are sampled.",
+  "cost_usd": 0.00211
+ },
+ {
+  "path": "summary/disruption/decay_times/energy_thermal/exponential/value",
+  "verdict": "time_quantity",
+  "reason": "The record is an exponential decay time (tau) of thermal energy during a disruption. It is a derived characteristic timescale, a physical quantity in seconds, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.002044
+ },
+ {
+  "path": "summary/disruption/decay_times/energy_thermal/linear_20_80/value",
+  "verdict": "time_quantity",
+  "reason": "The value is a derived linear decay time of thermal energy during a disruption, computed as (t(0.2)-t(0.8))/0.6. It is a characteristic timescale, a measured result, and not a coordinate that other data are sampled on.",
+  "cost_usd": 0.002198
+ },
+ {
+  "path": "summary/disruption/decay_times/ip/linear_20_80/value",
+  "verdict": "time_quantity",
+  "reason": "The value is a derived decay time of the plasma current during a disruption, computed as (t(0.2)-t(0.8))/0.6. It is a scalar (FLT_0D) measured quantity, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.002176
+ },
+ {
+  "path": "summary/disruption/decay_times/ip/exponential/value",
+  "verdict": "time_quantity",
+  "reason": "The value is an exponential decay time constant (tau) of plasma current during a disruption. It is a derived time quantity, a characteristic decay time, and not a coordinate on which other data are sampled.",
+  "cost_usd": 0.002018
+ },
+ {
+  "path": "summary/disruption/decay_times/ip/linear_custom/decay_time/value",
+  "verdict": "time_quantity",
+  "reason": "The record is a derived decay time characterizing the plasma current quench timescale during a disruption. It is a measured or derived duration, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.001996
+ },
+ {
+  "path": "summary/disruption/decay_times/t_e_magnetic_axis/exponential/value",
+  "verdict": "time_quantity",
+  "reason": "The value is an exponential decay time constant (tau) derived from fitting the electron temperature decay during a disruption. It is a derived characteristic time, not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.002046
+ },
+ {
+  "path": "summary/disruption/decay_times/t_e_magnetic_axis/linear_20_80/value",
+  "verdict": "time_quantity",
+  "reason": "The record is a derived decay time of the electron temperature at the magnetic axis during a disruption (a duration in seconds). It is the data itself, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.002036
+ },
+ {
+  "path": "summary/disruption/decay_times/energy_thermal/linear_custom/decay_time/value",
+  "verdict": "time_quantity",
+  "reason": "The record holds a derived decay time of the thermal plasma energy during a disruption, a characteristic timescale that is itself the data rather than a coordinate on which other data are sampled.",
+  "cost_usd": 0.002016
+ },
+ {
+  "path": "summary/disruption/decay_times/t_e_magnetic_axis/linear_custom/decay_time/value",
+  "verdict": "time_quantity",
+  "reason": "The value is a derived decay time of electron temperature at the magnetic axis during a disruption, computed as (t(X2)-t(X1))/(X1-X2). It is a measured duration, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.002192
+ },
+ {
+  "path": "summary/disruption/decay_times/t_e_volume_average/exponential/value",
+  "verdict": "time_quantity",
+  "reason": "The record is an exponential decay time constant (tau) of the volume-averaged electron temperature during a disruption thermal quench. It is a derived time value, a characteristic time, and not a coordinate on which other data are sampled.",
+  "cost_usd": 0.002088
+ },
+ {
+  "path": "summary/disruption/time_half_ip/value",
+  "verdict": "time_quantity",
+  "reason": "The value is a derived time (time for Ip to fall to half its value, relative to disruption start) characterizing the current quench timescale. It is itself the data, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.001954
+ },
+ {
+  "path": "summary/disruption/decay_times/t_e_volume_average/linear_custom/decay_time/value",
+  "verdict": "time_quantity",
+  "reason": "The record is a decay time of the volume-averaged electron temperature during a disruption. It is a derived duration in seconds and a physical result in its own right, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.001996
+ },
+ {
+  "path": "summary/global_quantities/tau_energy/value",
+  "verdict": "time_quantity",
+  "reason": "This is the energy confinement time (tau_E), a characteristic time scale that is itself a derived physical quantity, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.001844
+ },
+ {
+  "path": "summary/disruption/time_predisruption/value",
+  "verdict": "time_quantity",
+  "reason": "The value is a derived event time (disruption time minus a precursor interval), a scalar FLT_0D datum describing when disruption onset occurs. It is not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.002036
+ },
+ {
+  "path": "summary/global_quantities/tau_energy_98/value",
+  "verdict": "time_quantity",
+  "reason": "The record holds the energy confinement time estimated from the IPB98(y,2) scaling law. That is a derived characteristic time, so it is data in its own right. It is not a coordinate on which other data are sampled.",
+  "cost_usd": 0.002028
+ },
+ {
+  "path": "summary/disruption/decay_times/t_e_volume_average/linear_20_80/value",
+  "verdict": "time_quantity",
+  "reason": "The record is a decay time of the volume-averaged electron temperature during a disruption, computed as (t(0.2)-t(0.8))/0.6. It is a derived duration and a data value in its own right, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.002182
+ },
+ {
+  "path": "summary/disruption/time/value",
+  "verdict": "time_quantity",
+  "reason": "In IMAS summary/disruption/time is the time of the disruption, a scalar FLT_0D value. Despite the 'Time base' wording in the description, a 0D value is a single event time and not a coordinate sampling sibling data, so it is the data itself.",
+  "cost_usd": 0.002046
+ },
+ {
+  "path": "summary/global_quantities/tau_helium/value",
+  "verdict": "time_quantity",
+  "reason": "The record holds the helium confinement time (tau_He), a characteristic time that is itself a derived physical quantity, not a coordinate on which other data are sampled.",
+  "cost_usd": 0.001864
+ },
+ {
+  "path": "summary/global_quantities/tau_resistive/value",
+  "verdict": "time_quantity",
+  "reason": "The record holds the resistive current diffusion time, a characteristic timescale of the plasma. It is a derived physical quantity, not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.001924
+ },
+ {
+  "path": "summary/plasma_duration/value",
+  "verdict": "time_quantity",
+  "reason": "The value is a duration of plasma existence during a pulse, a derived global pulse metric. It is itself the data, not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.001812
+ },
+ {
+  "path": "tf/coil/neutron_fast_flux_inboard/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for the neutron fast flux inboard signal. It is a 1D array of sampling instants that serves as the coordinate for sibling data, not a measured or derived duration or event time.",
+  "cost_usd": 0.001872
+ },
+ {
+  "path": "tf/delta_b_field_phi_vacuum_r/time",
+  "verdict": "time_base",
+  "reason": "The record is the time coordinate (FLT_1D array in seconds) on which the sibling delta_b_field_phi_vacuum_r data are sampled, and its description explicitly calls it a time base. It is not a measured or derived duration or event time.",
+  "cost_usd": 0.002024
+ },
+ {
+  "path": "thomson_scattering/time",
+  "verdict": "time_base",
+  "reason": "thomson_scattering/time is the generic time axis (FLT_1D, in seconds) of the IDS. It gives the instants at which the sibling Thomson scattering data are sampled, so it is a coordinate, not a measured or derived time.",
+  "cost_usd": 0.001986
+ },
+ {
+  "path": "tf/field_map/time",
+  "verdict": "time_base",
+  "reason": "The record is described as the time base for the field map, so its values are the instants at which the sibling field map data are sampled. It is a coordinate that orders other data, not a measured or derived duration or event time.",
+  "cost_usd": 0.00179
+ },
+ {
+  "path": "summary/time_breakdown/value",
+  "verdict": "time_quantity",
+  "reason": "The value is a scalar event time (the moment of plasma breakdown), a measured pulse timing quantity and not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.001826
+ },
+ {
+  "path": "turbulence/time",
+  "verdict": "time_base",
+  "reason": "The record is the top-level 'Generic time' array of the turbulence IDS (FLT_1D in seconds). It acts as the time axis on which sibling time-dependent data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.001924
+ },
+ {
+  "path": "workflow/time_loop/workflow_cycle/component/time_interval_elapsed",
+  "verdict": "time_quantity",
+  "reason": "The record holds a scalar elapsed simulation time interval achieved by a component in its latest workflow cycle. It is a derived duration, which is the data itself, and not a coordinate on which sibling data are sampled.",
+  "cost_usd": 0.002054
+ },
+ {
+  "path": "waves/time",
+  "verdict": "time_base",
+  "reason": "waves/time is the generic time array of the waves IDS (FLT_1D, documented as 'Generic time'), the coordinate along which the IDS's time-dependent data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.001906
+ },
+ {
+  "path": "workflow/time_loop/workflow_cycle/component/time_interval_request",
+  "verdict": "time_quantity",
+  "reason": "The record is a scalar (FLT_0D) giving the duration of the simulation interval requested from a workflow component. Its value is itself a duration, not a coordinate on which sibling data are sampled, so it is data rather than a time base.",
+  "cost_usd": 0.002116
+ },
+ {
+  "path": "wall/time",
+  "verdict": "time_base",
+  "reason": "wall/time is the generic time array of the IDS (FLT_1D, 'Generic time'), the coordinate along which sibling time-dependent wall data are sampled, not a measured or derived duration or event time.",
+  "cost_usd": 0.001856
+ }
+]
