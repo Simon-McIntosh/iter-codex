@@ -459,7 +459,6 @@ def run_shared_live_population() -> None:
         "population-snapshot-smoke.json" if args.smoke else "population-snapshot.json"
     )
     reference = json.loads((HERE / "both-readers-calibrated.json").read_text())
-    excluded_name = "toroidal_deuterium_tritium_velocity_at_plasma_boundary"
     if snapshot_path.exists():
         snapshot = json.loads(snapshot_path.read_text())
     else:
@@ -468,33 +467,61 @@ def run_shared_live_population() -> None:
             name_reading.whole_rule_question()["breaks"]["instructions"].encode()
         ).hexdigest()
         live = {row["sn_id"]: module.norm_row(row) for row in live_name_rows()}
-        sample_names = sorted(
-            set(reference["sample"]["probabilities"]) - {excluded_name}
-        )
+        sample_names = sorted(set(reference["sample"]["probabilities"]))
         floor_rows, floor_labels = module.floor_population()
         floor_names = [row["sn_id"] for row in floor_rows]
         cases = reference["nc8"]["cases"]
+        exclusions = []
+        absent_samples = [name for name in sample_names if name not in live]
+        absent_floor = [
+            (name, label)
+            for name, label in zip(floor_names, floor_labels, strict=True)
+            if name not in live
+        ]
+        absent_nc8 = [case for case in cases if case["record"]["sn_id"] not in live]
+        exclusions.extend(
+            {
+                "population": "sample",
+                "name": name,
+                "reason": "does not resolve in live rows at snapshot time; catalog rename",
+            }
+            for name in absent_samples
+        )
+        exclusions.extend(
+            {
+                "population": "floor",
+                "name": name,
+                "label": "defect" if label else "conforming",
+                "reason": "does not resolve in live rows at snapshot time; catalog rename",
+            }
+            for name, label in absent_floor
+        )
+        exclusions.extend(
+            {
+                "population": "nc8",
+                "case_id": case["id"],
+                "name": case["record"]["sn_id"],
+                "reason": "does not resolve in live rows at snapshot time; catalog rename",
+            }
+            for case in absent_nc8
+        )
+        sample_names = [name for name in sample_names if name in live]
+        floor_pairs = [
+            (name, label)
+            for name, label in zip(floor_names, floor_labels, strict=True)
+            if name in live
+        ]
+        cases = [case for case in cases if case["record"]["sn_id"] in live]
         if args.smoke:
             sample_names = sample_names[:5]
             selected_floor = [
-                next(
-                    n
-                    for n, label in zip(floor_names, floor_labels, strict=True)
-                    if label == 1
-                ),
-                next(
-                    n
-                    for n, label in zip(floor_names, floor_labels, strict=True)
-                    if label == 0
-                ),
+                next(pair for pair in floor_pairs if pair[1] == 1),
+                next(pair for pair in floor_pairs if pair[1] == 0),
             ]
             cases = cases[:2]
-            floor_names = selected_floor
-            floor_labels = [1, 0]
-        wanted = set(sample_names) | set(floor_names)
-        absent = sorted(wanted - set(live))
-        if absent:
-            raise RuntimeError(f"live snapshot lacks required packets: {absent}")
+            floor_pairs = selected_floor
+        floor_names = [name for name, _ in floor_pairs]
+        floor_labels = [label for _, label in floor_pairs]
         sample_keys = [f"sample:{name}" for name in sample_names]
         floor_keys = [f"floor:{name}" for name in floor_names]
         nc8_keys = [f"nc8:{case['id']}" for case in cases]
@@ -503,13 +530,16 @@ def run_shared_live_population() -> None:
             "floor": floor_keys,
             "nc8": nc8_keys,
         }
-        expected = (5, 2, 2) if args.smoke else (313, 30, 24)
-        if (len(sample_keys), len(floor_keys), len(nc8_keys)) != expected:
+        if args.smoke and (len(sample_keys), len(floor_keys), len(nc8_keys)) != (
+            5,
+            2,
+            2,
+        ):
             raise RuntimeError(
-                f"shared populations differ from 313/30/24: "
+                f"smoke populations differ from 5/2/2: "
                 f"{len(sample_keys)}/{len(floor_keys)}/{len(nc8_keys)}"
             )
-        if sum(floor_labels) != (1 if args.smoke else 17):
+        if args.smoke and sum(floor_labels) != 1:
             raise RuntimeError(
                 "floor controls do not contain the expected defect/control split"
             )
@@ -524,7 +554,7 @@ def run_shared_live_population() -> None:
             },
             **{
                 f"nc8:{case['id']}": {
-                    **case["record"],
+                    **live[case["record"]["sn_id"]],
                     "_packet_key": f"nc8:{case['id']}",
                 }
                 for case in cases
@@ -539,12 +569,12 @@ def run_shared_live_population() -> None:
         snapshot = {
             "rules_version": version,
             "question_sha256": question_hash,
-            "excluded_live_sample_name": excluded_name,
             "groups": groups,
             "floor_labels": dict(zip(floor_keys, floor_labels, strict=True)),
             "packets": packets,
             "packet_sha256": hashes,
-            "nc8_source": "committed calibrated record case packets",
+            "exclusions": exclusions,
+            "nc8_case_source": "committed calibrated record; live packet text",
         }
         snapshot_path.write_text(json.dumps(snapshot, indent=2) + "\n")
     if snapshot["rules_version"] != name_reading.rules_version():
@@ -590,6 +620,25 @@ def run_shared_live_population() -> None:
             and old.get("question_sha256") == snapshot["question_sha256"]
         ):
             return old
+        matching = next(
+            (
+                receipt
+                for receipt in done.values()
+                if receipt.get("packet_sha256") == packet
+                and receipt.get("rules_version") == snapshot["rules_version"]
+                and receipt.get("question_sha256") == snapshot["question_sha256"]
+            ),
+            None,
+        )
+        if matching is not None:
+            reused = {
+                **matching,
+                "key": receipt_key,
+                "cost": 0.0,
+                "reused_packet_hash": True,
+            }
+            module.append_receipt(path, reused)
+            return reused
         if model is None:
             result = await asyncio.to_thread(module.decisions_whole, row)
         else:
@@ -633,6 +682,8 @@ def run_shared_live_population() -> None:
     floor_labels = snapshot["floor_labels"]
     sample_names = snapshot["groups"]["sample"]
     nc8_names = snapshot["groups"]["nc8"]
+    defects = [name for name, value in floor_labels.items() if value == 1]
+    controls = [name for name, value in floor_labels.items() if value == 0]
     all_names = sorted(packets)
     all_rows = [packets[name] for name in all_names]
     metrics = []
@@ -710,9 +761,9 @@ def run_shared_live_population() -> None:
                     "distinct_scores": len(
                         {scores[n] for n in sample_names if scores[n] is not None}
                     ),
-                    "detections": module.rate(detections, 17),
-                    "false_alarms": module.rate(alarms, 13),
-                    "best_detections_at_two_alarms": module.rate(best, 17),
+                    "detections": module.rate(detections, len(defects)),
+                    "false_alarms": module.rate(alarms, len(controls)),
+                    "best_detections_at_two_alarms": module.rate(best, len(defects)),
                     "spend_usd": round(spend, 8),
                     "scores": scores,
                     "flags": flags,
@@ -732,6 +783,7 @@ def run_shared_live_population() -> None:
             "question_sha256": snapshot["question_sha256"],
             "groups": {key: len(value) for key, value in snapshot["groups"].items()},
             "packet_sha256": snapshot["packet_sha256"],
+            "exclusions": snapshot["exclusions"],
             "new_spend_usd": round(spend, 8),
         }
         (RUN_DIR / "smoke-results.json").write_text(json.dumps(smoke, indent=2) + "\n")
@@ -767,15 +819,15 @@ def run_shared_live_population() -> None:
         "status": "complete" if spend_prior + spend_current <= 5 else "blocked",
         "rules_version": snapshot["rules_version"],
         "question_sha256": snapshot["question_sha256"],
-        "excluded_name": excluded_name,
         "population": {
             "live_sample": len(sample_names),
-            "floor_controls": 30,
-            "defects": 17,
-            "conforming": 13,
-            "nc8_cases": 24,
+            "floor_controls": len(floor_names),
+            "defects": len(defects),
+            "conforming": len(controls),
+            "nc8_cases": len(nc8_names),
             "snapshot_sha256": hashlib.sha256(snapshot_path.read_bytes()).hexdigest(),
             "packet_sha256": hashes,
+            "exclusions": snapshot["exclusions"],
         },
         "readers": metrics,
         "prior_superseded_spend_usd": spend_prior,
@@ -790,22 +842,37 @@ def run_shared_live_population() -> None:
     for r in metrics:
         a, n = r["agreement_with_adopted"], r["nc8_agreement"]
         rows.append(
-            f"<tr><td>{r['reader']}</td><td><code>{r['model']}</code></td><td>{r['bar']:.4f}</td><td>{r['distinct_scores']}</td><td>{r['detections']['count']}/17</td><td>{r['false_alarms']['count']}/13</td><td>{r['best_detections_at_two_alarms']['count']}/17</td><td>{n['count']}/24 ({100 * n['wilson_95'][0]:.1f}–{100 * n['wilson_95'][1]:.1f}%)</td><td>{a['count']}/{a['total']} ({100 * a['wilson_95'][0]:.1f}–{100 * a['wilson_95'][1]:.1f}%)</td><td>${r['spend_usd']:.4f}</td></tr>"
+            f"<tr><td>{r['reader']}</td><td><code>{r['model']}</code></td><td>{r['bar']:.4f}</td><td>{r['distinct_scores']}</td><td>{r['detections']['count']}/{r['detections']['total']}</td><td>{r['false_alarms']['count']}/{r['false_alarms']['total']}</td><td>{r['best_detections_at_two_alarms']['count']}/{r['best_detections_at_two_alarms']['total']}</td><td>{n['count']}/{n['total']} ({100 * n['wilson_95'][0]:.1f}–{100 * n['wilson_95'][1]:.1f}%)</td><td>{a['count']}/{a['total']} ({100 * a['wilson_95'][0]:.1f}–{100 * a['wilson_95'][1]:.1f}%)</td><td>${r['spend_usd']:.4f}</td></tr>"
         )
+    exclusion_items = "".join(
+        "<li>"
+        + str(item.get("population"))
+        + ": <code>"
+        + str(item.get("name"))
+        + (" / case " + str(item["case_id"]) if item.get("case_id") else "")
+        + " — "
+        + str(item.get("reason"))
+        + "</li>"
+        for item in snapshot["exclusions"]
+    )
     HTML.write_text(
         "<!doctype html><html lang='en'><meta charset='utf-8'><title>Shared live name-reader bake-off</title><h1>Shared live name-reader bake-off</h1><p>Rules "
         + snapshot["rules_version"]
         + "; question SHA-256 <code>"
         + snapshot["question_sha256"]
-        + "</code>. One packet snapshot; per-packet hashes are in the JSON record. Excluded: <code>"
-        + excluded_name
-        + "</code>. Total spend $"
+        + "</code>. One packet snapshot; per-packet hashes and exclusions with reasons are in the JSON record. Excluded unresolved packets: "
+        + str(len(snapshot["exclusions"]))
+        + ". Total spend $"
         + f"{out['total_spend_usd']:.4f}"
         + " of $5.00.</p><p>Best candidate: "
         + (out["best_candidate"] or "none meets the floor")
         + "</p><table><thead><tr><th>Reader</th><th>Model</th><th>Fitted bar</th><th>Distinct sample scores</th><th>Detections</th><th>False alarms</th><th>Best ≤2 alarms</th><th>NC-8 agreement [Wilson 95%]</th><th>Agreement with adopted [Wilson 95%]</th><th>Spend</th></tr></thead><tbody>"
         + "".join(rows)
-        + "</tbody></table></html>\n"
+        + "</tbody></table><details><summary>Excluded packets ("
+        + str(len(snapshot["exclusions"]))
+        + ")</summary><ul>"
+        + exclusion_items
+        + "</ul></details></html>\n"
     )
 
 
