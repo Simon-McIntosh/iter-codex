@@ -135,14 +135,19 @@ SPEND_CEILING = 15.0
 #: they no longer resolve as live names, so a later reading drops them by name
 #: and reports them rather than reading a name the catalog no longer carries.
 CATALOG_PASS = FRAGMENTS.parent / "names-follow-the-rules/catalog-pass.json"
+SETTLED_PASS = (
+    FRAGMENTS.parent / "names-follow-the-rules/flagged-remainder-settled.json"
+)
 
 
 def replaced_spellings() -> dict[str, str]:
-    """Every spelling the repair pass replaced, mapped to the name that replaced it.
+    """Every spelling a repair pass replaced, mapped to the name that replaced it.
 
     A name dropped because it no longer resolves is only readable evidence when
     the rename that displaced it is recorded beside it, so an applied repair
-    with no replacement is refused rather than silently omitted.
+    with no replacement is refused rather than silently omitted. A repair the
+    catalog refused on an earlier pass can be applied by a later one, so the
+    settlement record's accepted repairs are added and take precedence.
     """
     record = read_json(CATALOG_PASS, {}) or {}
     repairs = (record.get("repairs") or {}).get("repairs") or []
@@ -158,6 +163,10 @@ def replaced_spellings() -> dict[str, str]:
                 + ", so an excluded name would carry no rename"
             )
         mapping[row["from"]] = replacement
+    settled = (read_json(SETTLED_PASS, {}) or {}).get("applied_repairs") or {}
+    for name, row in settled.items():
+        if row.get("applied") and row.get("accepted") and row.get("successor"):
+            mapping[name] = row["successor"]
     return mapping
 
 
@@ -1141,17 +1150,37 @@ def summarise_reading(calibration: dict, sample: dict, nc8: dict) -> dict:
 
 
 def history_block() -> dict:
-    """The earlier readings' numbers, from each reading's own stage files."""
+    """The earlier readings' numbers, from each reading's own stage files.
+
+    Every stage receipt left in the work directory other than this reading's
+    own is an earlier reading, so each later run renews the record without
+    dropping the reading it supersedes.
+    """
     readings = []
-    for suffix in ("-3.13", ""):
-        calibration = read_json(WORK / ("calibration" + suffix + ".json"))
+    seen: set[str] = set()
+    for path in sorted(WORK.glob("calibration*.json")):
+        suffix = path.stem[len("calibration") :]
+        if suffix == TAG:
+            continue
+        calibration = read_json(path)
         sample = read_json(WORK / ("sample" + suffix + ".json"))
         nc8 = read_json(WORK / ("nc8" + suffix + ".json"))
-        if calibration and sample and nc8:
-            readings.append(summarise_reading(calibration, sample, nc8))
+        if not (calibration and sample and nc8):
+            continue
+        summary = summarise_reading(calibration, sample, nc8)
+        version = str(summary["rules_version"])
+        if version in seen:
+            continue
+        seen.add(version)
+        readings.append(summary)
+    readings.sort(key=lambda reading: _version_key(str(reading["rules_version"])))
     if not readings:
         return {}
     return {"readings": readings, "note": HISTORY_NOTE}
+
+
+def _version_key(version: str) -> tuple[int, ...]:
+    return tuple(int(part) for part in version.split(".") if part.isdigit())
 
 
 def merged_rules_block(open_sample_names: list[str], sample_size: int) -> dict:
