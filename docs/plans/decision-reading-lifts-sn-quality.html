@@ -25,7 +25,7 @@
 <title>Decision Reading Lifts SN Quality | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="250">
+<meta name="plan-version" content="251">
 <meta name="plan-modified" content="2026-12-07">
 </head>
 <body>
@@ -242,14 +242,14 @@
 <section data-reckon="section" data-id="s29" data-effort-hours="3.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
 <p><strong>Why.</strong> The chat-reader bake-off (decision 5b649b77, evidence <code>docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-reader-bakeoff.json</code>) measured the seat's candidates on the 30 floor controls and the 314-name sample:</p>
 <ul>
-<li>the current local seat catches 9 to 10 of 17 real defects with 0 of 13 false alarms;</li>
+<li>the current local seat catches 11 of 17 real defects with 0 of 13 false alarms;</li>
 <li>Haiku 5.5 catches 13 of 17 with 0 of 13, at about USD 0.34 per 1,000 names;</li>
 <li>gpt-6-luna catches 14 of 17 with 1 of 13.</li>
 </ul>
-<p>No candidate reached the 15-of-17 floor. On 2026-12-07 the lead accepted the recommendation to move the chat seat to Haiku 5.5 anyway (decision 08932bef). The seat's model and its threshold were calibrated together, so changing the model without re-measuring the threshold answers a question the threshold was not fixed for.</p>
+<p>No candidate reached the 15-of-17 floor. On 2026-12-07 the lead accepted the recommendation to move the chat seat to Haiku 5.5 anyway (decision 08932bef). The seat's model and its threshold were calibrated together, so changing the model without its own threshold answers a question the threshold was not fixed for. The bake-off already fitted Haiku 5.5's bar, 0.3, on the labelled holdout and scored it on the floor controls and the sample. That measurement is the calibration, and this section does not repeat it.</p>
 <p><strong>Done when:</strong></p>
 <ul>
-<li>The chat seat runs Haiku 5.5 with a threshold fixed for it on the bake-off's tuning names and then scored once on held-out names. The record gives, with Wilson 95% intervals:
+<li>The chat seat runs Haiku 5.5 at the bar the bake-off fitted for it. The record cites the bake-off's row for that model and bar, and re-reads the 30 floor controls once through the seat as wired, so the wiring is shown to reproduce the bake-off's counts. The record gives, with Wilson 95% intervals:
 <ul>
 <li>its detection and false alarms on the 30 floor controls;</li>
 <li>its agreement with the adopted whole-rule reader on the 314-name sample;</li>
