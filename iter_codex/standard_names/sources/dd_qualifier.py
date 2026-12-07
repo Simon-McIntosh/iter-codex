@@ -9,6 +9,11 @@ the LLM at compose time via the skip mechanism in the compose prompt.
 Design principle: checks must be justifiable from the *nature* of the data,
 not from historical LLM scoring. If the LLM generates bad names for a path,
 the fix is better prompting or review — not denying the source.
+
+One class is settled rather than skipped: a time base is the coordinate its
+sibling data are sampled on, so it is bound to the one shared time name and
+never composed. A time quantity — an event time, a duration, a characteristic
+time — is a quantity and is delegated to the composer like any other.
 """
 
 from __future__ import annotations
@@ -20,9 +25,15 @@ from iter_codex.standard_names.sources.base import (
     ELIGIBLE,
     Qualification,
     SourceCandidate,
+    assign,
     not_physical,
     skip,
 )
+
+#: The one standard name every time base realizes. A time base is a coordinate,
+#: not a distinct physical quantity, so the catalog states it once and binds
+#: every time axis to that identity.
+SHARED_TIME_BASE_NAME = "time"
 
 # Suffixes indicating error companion fields.
 _ERROR_SUFFIXES: tuple[str, ...] = ("_error_upper", "_error_lower", "_error_index")
@@ -86,8 +97,35 @@ _TIME_AXIS_MARKERS: frozenset[str] = frozenset(
         "sampling",
         "timestamp",
         "timestamps",
+        "stamp",
+        "stamps",
         "window",
     }
+)
+
+# Documentation phrases that name a set of instants — an array of times, a
+# time vector, a sampling base, a set of stamps. A record that names the set
+# it is describes a coordinate; a record that names only an instant or a
+# length does not, whatever order the two leaves' names suggest.
+_TIME_SET_PHRASES: tuple[str, ...] = (
+    "time array",
+    "array of time",
+    "time vector",
+    "vector of time",
+    "time base",
+    "timebase",
+    "time axis",
+    "time coordinate",
+    "time grid",
+    "sampling time",
+    "set of time",
+)
+
+# Phrases naming instants selected from another record's time array: the
+# record reports where its data were taken, it does not order them.
+_TIME_BORROWED_SET_PHRASES: tuple[str, ...] = (
+    "time slice used from",
+    "time slices used from",
 )
 
 _TIME_QUANTITY_RE = re.compile(
@@ -128,9 +166,29 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
 
     Returns:
         ``Qualification`` with eligible=True if the path should proceed
-        to LLM composition, or a skip/not_physical result with reason codes.
+        to LLM composition, an ``assigned`` result naming the existing
+        identity the path realizes, or a skip/not_physical result with
+        reason codes.
     """
     # --- Structural checks (Python predicates) ---
+
+    # A "time" leaf whose record names no physical time is the coordinate its
+    # sibling data are sampled on. Every such path realizes the one shared time
+    # name, whatever its depth or node category, so it is settled here rather
+    # than composed: a time base that reached the composer could be minted a
+    # second name for the same coordinate.
+    path = candidate.source_id
+    leaf = path.rsplit("/", 1)[-1] if "/" in path else path
+    if leaf == "time" and not _is_time_quantity(candidate):
+        return assign(SHARED_TIME_BASE_NAME, "shared_time_base")
+
+    # A temporal leaf under another spelling — a time array along an orbit, a
+    # vector within a plunge, a set of stamps for a topic — is the same
+    # coordinate, and is settled here for the same reason. A leaf that names a
+    # single instant ("onset time", "stop time") or a length ("time width")
+    # names a time quantity instead and is left for composition.
+    if leaf != "time" and leaf.startswith("time") and _names_time_set(candidate):
+        return assign(SHARED_TIME_BASE_NAME, "shared_time_base")
 
     node_category = candidate.metadata.get("node_category", "")
     if node_category not in SN_SOURCE_CATEGORIES:
@@ -160,7 +218,6 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
 
     # S2: Error companion fields — defensive catch for any that pass
     # the node_category gate.
-    path = candidate.source_id
     if any(suffix in path for suffix in _ERROR_SUFFIXES):
         return skip(
             "error_companion_field",
@@ -168,7 +225,6 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
         )
 
     # S3: Placeholder / generic-container leaves.
-    leaf = path.rsplit("/", 1)[-1] if "/" in path else path
     if _PLACEHOLDER_RE.match(leaf):
         return skip(
             "placeholder_container",
@@ -197,26 +253,7 @@ def qualify_dd(candidate: SourceCandidate) -> Qualification:
             f"Unit '{candidate.unit}' is not a valid SI expression.",
         )
 
-    # S7: Time axes versus time quantities. A nested "time" leaf whose
-    # documentation names no physical time is the time base of its sibling
-    # data — a dimension axis, not a quantity, whatever its data type: the
-    # DD writes a per-slice coordinate as a plain scalar and an array is only
-    # one of the shapes an axis takes. A path whose documentation or
-    # description names an event time or a duration is a physical time and
-    # passes to composition. Top-level <ids>/time is exempt by depth.
-    if (
-        leaf == "time"
-        and len(hierarchy) >= 3
-        and node_category == "coordinate"
-        and not _is_time_quantity(candidate)
-    ):
-        return skip(
-            "temporal_coordinate",
-            "Nested time coordinate array — time base of its sibling data, "
-            "not a physical quantity.",
-        )
-
-    # S8: Local coordinate frame unit-vector components are geometric
+    # S7: Local coordinate frame unit-vector components are geometric
     # quantities (direction cosines of an axis in the instrument frame) and
     # pass to composition like any other geometry leaf.
 
@@ -273,6 +310,38 @@ def _is_time_quantity(candidate: SourceCandidate) -> bool:
             continue
         return True
     return False
+
+
+def _names_time_set(candidate: SourceCandidate) -> bool:
+    """Return True if the record names the set of instants it is.
+
+    A record that calls itself a time array, a time vector, a sampling base or
+    a set of stamps describes the coordinate along which its sibling data are
+    sampled. A record that names a single instant or a length is a time
+    quantity, however its leaf is spelled, so the quantity test settles it
+    first.
+    """
+    if _is_time_quantity(candidate):
+        return False
+    return names_time_set(candidate.documentation) or names_time_set(
+        candidate.description
+    )
+
+
+def names_time_set(text: str | None) -> bool:
+    """Return True if *text* names the set of instants the record is.
+
+    A record whose times are selected from another record's time array — "the
+    time slices used from the time array of the measurement source data" —
+    names instants it reports, not an axis it orders; the array belongs to the
+    other record, so this one is a time quantity.
+    """
+    if not text:
+        return False
+    lowered = text.lower()
+    if any(phrase in lowered for phrase in _TIME_BORROWED_SET_PHRASES):
+        return False
+    return any(phrase in lowered for phrase in _TIME_SET_PHRASES)
 
 
 def _is_configuration_flag(candidate: SourceCandidate) -> bool:

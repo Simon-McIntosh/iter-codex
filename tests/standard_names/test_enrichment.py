@@ -167,9 +167,9 @@ class TestEnrichPaths:
         result = enrich_paths(rows)
         assert result == []
 
-    def test_filters_out_temporal_coordinate_paths(self):
-        """Depth-3+ 'time' leaves with coordinate category are rejected by
-        the DD qualifier as temporal coordinates."""
+    def test_filters_out_time_base_paths(self):
+        """A 'time' leaf is settled onto the shared time name by the DD
+        qualifier, so it never reaches the composer."""
         rows = [
             _make_row(
                 path="core_profiles/profiles_1d/time",

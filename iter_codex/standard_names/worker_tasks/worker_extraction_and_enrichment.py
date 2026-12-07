@@ -1345,9 +1345,25 @@ def _is_attachment_consistent(
     sn_is_rate = sn_claims_derivative or _worker_dependency("_name_denotes_rate")(
         sn_name
     )
-    path_is_change = any(t in source_id for t in change_path_tokens) or any(
-        _worker_dependency("_TIME_DERIVATIVE_SEGMENT_RE").fullmatch(seg)
-        for seg in source_id.split("/")
+    # A temporal leaf that the DD documents as a set of instants is the
+    # coordinate its sibling data are sampled on. A container named for a
+    # change or a rate holds changed data on an ordinary time axis, and a
+    # state-resolved container holds species data on the same ordinary axis;
+    # neither property belongs to the axis.
+    from iter_codex.standard_names.sources.dd_qualifier import names_time_set
+
+    _leaf = source_id.rsplit("/", 1)[-1]
+    path_is_time_axis = _leaf == "time" or (
+        _leaf.startswith("time") and names_time_set(dd_text)
+    )
+    path_is_change = (
+        False
+        if path_is_time_axis
+        else any(t in source_id for t in change_path_tokens)
+        or any(
+            _worker_dependency("_TIME_DERIVATIVE_SEGMENT_RE").fullmatch(seg)
+            for seg in source_id.split("/")
+        )
     )
     if sn_claims_derivative and (not path_is_change):
         excused = (
@@ -1371,7 +1387,7 @@ def _is_attachment_consistent(
     if _worker_dependency("_state_resolution_tokens")():
         sn_is_state = _worker_dependency("_name_denotes_state")(sn_name)
         path_is_state = "/state/" in source_id or source_id.endswith("/state")
-        if path_is_state and (not sn_is_state):
+        if path_is_state and (not sn_is_state) and (not path_is_time_axis):
             return (
                 False,
                 f"state-resolution mismatch: path '{source_id}' is state-resolved but SN '{sn_name}' is species-level",
