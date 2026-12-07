@@ -666,16 +666,35 @@ def _run(command: list[str], log: Path) -> int:
     return result.returncode
 
 
+def _finished_edit_blocks(text: str) -> set[str]:
+    """Names whose sn edit block reached EXIT=0 in a resumed log."""
+    done: set[str] = set()
+    for block in text.split("# command: ")[1:]:
+        head = block.split("\n", 1)[0]
+        if " sn edit " not in head:
+            continue
+        name = head.split(" sn edit ", 1)[1].split()[0]
+        if re.search(r"^EXIT=0$", block, flags=re.MULTILINE):
+            done.add(name)
+    return done
+
+
 def cmd_repair(args) -> int:
     plan = read_json(PLAN)
     log = RUN / "repair-log.txt"
-    log.write_text("", encoding="utf-8")
+    prior = log.read_text(encoding="utf-8") if getattr(args, "resume", False) and log.exists() else ""
+    if not prior:
+        log.write_text("", encoding="utf-8")
     python = ["uv", "run", "--no-sync", "iter-codex"]
 
     outcomes: dict[str, Any] = {"pipeline": [], "edits": [], "spend_usd": 0.0}
     names = plan["pipeline_names"]
     chunk = 40
+    batches_done = len(re.findall(r"^# command: .* sn run --docs-only", prior, flags=re.MULTILINE))
     for start in range(0, len(names), chunk):
+        if start // chunk < batches_done:
+            outcomes["pipeline"].append({"exit": 0, "skipped_resumed": True})
+            continue
         batch = names[start : start + chunk]
         budget = max(2.0, args.cost * len(batch) / max(1, len(names)))
         command = python + [
@@ -691,7 +710,11 @@ def cmd_repair(args) -> int:
         print(json.dumps({"pipeline_batch": len(batch), "exit": code}), flush=True)
 
     edits = plan["accepted_flag_repair"]
+    done = _finished_edit_blocks(prior)
     for name in edits:
+        if name in done:
+            outcomes["edits"].append({"name": name, "skipped_resumed": True})
+            continue
         command = python + [
             "sn", "edit", name,
             "--hint", "Independent reading judged this documentation unacceptable: restate the quantity so it matches the name, its unit and every binding source description, with no scope narrower than its sources and no physics they do not support.",
@@ -701,6 +724,7 @@ def cmd_repair(args) -> int:
         ]
         code = _run(command, log)
         outcomes["edits"].append({"name": name, "exit": code})
+        write_json(RUN / "repair-outcomes.json", outcomes)
         if code != 0:
             print(json.dumps({"edit_failed": name, "exit": code}), flush=True)
     write_json(RUN / "repair-outcomes.json", outcomes)
@@ -1081,6 +1105,7 @@ def main() -> int:
     repair = sub.add_parser("repair")
     repair.add_argument("--cost", type=float, default=30.0)
     repair.add_argument("--minutes", type=float, default=90.0)
+    repair.add_argument("--resume", action="store_true")
     args = parser.parse_args()
     return globals()["cmd_" + args.command](args)
 
