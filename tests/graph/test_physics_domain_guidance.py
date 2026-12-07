@@ -224,7 +224,9 @@ def test_plasma_state_scope_states_the_ruled_boundary() -> None:
     assert "more specific domain" in scope, scope
     assert "scrape-off-layer" in scope, "the edge boundary is not read: " + scope
     rules = " ".join(str(x.get("rule", "")) for x in entry["excludes"]).lower()
-    assert "scrape-off-layer" in rules and "divertor" in rules and "wall locus" in rules, rules
+    assert (
+        "scrape-off-layer" in rules and "divertor" in rules and "wall locus" in rules
+    ), rules
 
 
 def test_transport_scope_states_what_it_owns_and_the_source_origin_rule() -> None:
@@ -266,7 +268,9 @@ def test_the_diagnostics_band_carries_no_umbrella() -> None:
     domain's own scope, and no first-stage option can name a value the band
     does not hold.
     """
-    diagnostics = [band for band in _precedence_bands() if band["band"] == "diagnostics"]
+    diagnostics = [
+        band for band in _precedence_bands() if band["band"] == "diagnostics"
+    ]
     assert len(diagnostics) == 1, diagnostics
     band = diagnostics[0]
     assert not band.get("umbrella"), (
@@ -275,4 +279,7 @@ def test_the_diagnostics_band_carries_no_umbrella() -> None:
     )
     values = {member.value for member in PhysicsDomain}
     assert set(band["domains"]) <= values
-    assert all(not d.endswith("_measurement_diagnostics") or d in values for d in band["domains"])
+    assert all(
+        not d.endswith("_measurement_diagnostics") or d in values
+        for d in band["domains"]
+    )

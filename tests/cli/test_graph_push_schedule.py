@@ -136,9 +136,7 @@ def test_schedule_install_refuses_without_oras(monkeypatch, tmp_path) -> None:
     result = CliRunner().invoke(graph_push, ["--schedule"])
 
     assert result.exit_code != 0
-    assert (
-        "oras not found; cannot install the graph push service" in result.output
-    )
+    assert "oras not found; cannot install the graph push service" in result.output
     assert not service_file.exists()
     assert not timer_file.exists()
     assert calls == []

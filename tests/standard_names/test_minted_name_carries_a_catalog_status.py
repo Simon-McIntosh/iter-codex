@@ -42,7 +42,6 @@ def _mock_graph():
     return _answer_domain_state(mock_gc), mock_session, mock_tx
 
 
-
 def _cypher_matching(gc_or_tx, fragment: str) -> str:
     """Return the first executed Cypher containing *fragment*."""
     for call_item in gc_or_tx.query.call_args_list:

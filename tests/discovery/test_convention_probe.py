@@ -42,7 +42,9 @@ class RemoteStub:
         self.calls: list[dict] = []
 
     def __call__(self, script_name, payload, **kwargs):  # noqa: ANN001, ANN003
-        self.calls.append({"script": script_name, "payload": graphless(payload), **kwargs})
+        self.calls.append(
+            {"script": script_name, "payload": graphless(payload), **kwargs}
+        )
         return json.dumps({"reads": self.rows})
 
 
@@ -74,8 +76,12 @@ def mast_rows():
 
 def mast_reads():
     return [
-        read("101:flux", 101, "flux_loop_response", 1, quantity="flux", selector="peak"),
-        read("102:flux", 102, "flux_loop_response", -1, quantity="flux", selector="peak"),
+        read(
+            "101:flux", 101, "flux_loop_response", 1, quantity="flux", selector="peak"
+        ),
+        read(
+            "102:flux", 102, "flux_loop_response", -1, quantity="flux", selector="peak"
+        ),
         read("101:q", 101, "q", 1, quantity="q", b0_sign=1),
         read("102:q", 102, "q", -1, quantity="q", b0_sign=1),
     ]
@@ -166,12 +172,19 @@ def test_a_failed_read_is_an_observation_error_not_a_sign():
     ]
     rows = [
         {"key": "101:flux", "ok": True, "sign": -1, "value": -998.6},
-        {"key": "101:q", "ok": False, "sign": None, "error": "ok=False, irc=1013, ntime=0"},
+        {
+            "key": "101:q",
+            "ok": False,
+            "sign": None,
+            "error": "ok=False, irc=1013, ntime=0",
+        },
     ]
 
     outcome = probe_source(graph, request(reads), run=RemoteStub(rows))
 
-    observations = {item["quantity"]: item for item in graph.written("ConventionObservation")}
+    observations = {
+        item["quantity"]: item for item in graph.written("ConventionObservation")
+    }
     assert observations["q"]["error"] == "ok=False, irc=1013, ntime=0"
     assert "observed_sign" not in observations["q"]
     assert observations["q"]["plasma_current_sign"] == 1
@@ -189,7 +202,9 @@ def test_a_transport_failure_records_every_read_as_an_error():
     outcome = probe_source(graph, request(mast_reads()), run=refuse)
 
     assert all(record.observed_sign is None for record in outcome.observations)
-    assert all("transport failed" in (record.error or "") for record in outcome.observations)
+    assert all(
+        "transport failed" in (record.error or "") for record in outcome.observations
+    )
     observations = graph.written("ConventionObservation")
     assert len(observations) == 4
     assert all("error" in item and "observed_sign" not in item for item in observations)

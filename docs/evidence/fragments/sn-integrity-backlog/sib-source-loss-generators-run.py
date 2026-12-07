@@ -246,11 +246,11 @@ def main() -> int:
             event = "DD horizon removed the path, leaving no producer"
         elif fact.get("renamed_to"):
             gen = "path-renamed"
-            event = "DD renamed the path to %s" % fact["renamed_to"]
+            event = "DD renamed the path to {}".format(fact["renamed_to"])
         elif worst["class"] in ("stale_source", "pending_composition"):
             gen = "compose-never-ran"
-            event = "source sits in status %s with no producer" % ", ".join(
-                worst.get("source_states") or ["unknown"]
+            event = "source sits in status {} with no producer".format(
+                ", ".join(worst.get("source_states") or ["unknown"])
             )
         else:
             gen = "import-binds-one-path"

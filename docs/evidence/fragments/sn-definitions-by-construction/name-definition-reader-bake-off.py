@@ -125,7 +125,9 @@ def _read_labels() -> dict[str, dict]:
                 if entry.get("class"):
                     slot["classes"].append(entry["class"])
                 slot["text"].append(
-                    " ".join(str(entry.get(key) or "") for key in ("evidence", "reason"))
+                    " ".join(
+                        str(entry.get(key) or "") for key in ("evidence", "reason")
+                    )
                 )
     return rows
 
@@ -159,7 +161,9 @@ def load_items() -> tuple[list[dict], dict]:
             chosen_round = next(iter(by_round))
             chosen = by_round[chosen_round]
         if chosen is None:
-            left_out.append({"name": name, "reason": "no reading sheet carries its text"})
+            left_out.append(
+                {"name": name, "reason": "no reading sheet carries its text"}
+            )
             continue
         items.append(
             {
@@ -180,7 +184,9 @@ def load_items() -> tuple[list[dict], dict]:
         "labelled": len(verdicts["rows"]),
         "scored": len(items),
         "left_out": left_out,
-        "text_sources": dict(collections.Counter(entry["text_source"] for entry in items)),
+        "text_sources": dict(
+            collections.Counter(entry["text_source"] for entry in items)
+        ),
         "text_mismatch": [entry["id"] for entry in items if not entry["text_matches"]],
     }
     return items, meta
@@ -339,7 +345,9 @@ async def _append(path: Path, lock: asyncio.Lock, records: list[dict]) -> None:
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
-async def run_pass(arm: dict, items: list[dict], spend: Spend, *, reading: int = 0) -> dict:
+async def run_pass(
+    arm: dict, items: list[dict], spend: Spend, *, reading: int = 0
+) -> dict:
     key = arm["key"]
     done = _load_progress(key, reading)
     if REREAD:
@@ -485,7 +493,9 @@ def wilson(successes: int, total: int) -> list[float | None]:
     phat = successes / total
     denom = 1 + z * z / total
     centre = (phat + z * z / (2 * total)) / denom
-    half = z * math.sqrt(phat * (1 - phat) / total + z * z / (4 * total * total)) / denom
+    half = (
+        z * math.sqrt(phat * (1 - phat) / total + z * z / (4 * total * total)) / denom
+    )
     return [round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)]
 
 
@@ -520,7 +530,9 @@ def _mixed() -> dict[str, str]:
     for name in set().union(*readings):
         present = [reading[name] for reading in readings if name in reading]
         if len(present) >= 2:
-            decided[name] = "flag" if sum(1 for v in present if v == "flag") >= 2 else "pass"
+            decided[name] = (
+                "flag" if sum(1 for v in present if v == "flag") >= 2 else "pass"
+            )
     return decided
 
 
@@ -602,7 +614,10 @@ def repeat(arm: str) -> dict:
     names = {
         name
         for name in common
-        if all(readings[index][name]["verdict"] != "unanswered" for index in range(READINGS))
+        if all(
+            readings[index][name]["verdict"] != "unanswered"
+            for index in range(READINGS)
+        )
     }
     unanimous = sum(
         1
@@ -655,7 +670,8 @@ def build_report(items: list[dict], meta: dict) -> dict:
         "cost_usd": round(mixed_cost, 4),
         "per_name_usd": round(mixed_cost / mixed_names, 6) if mixed_names else None,
         "wall_seconds": round(
-            sum(spend_of(arm, 1)["wall_seconds"] for arm in ("haiku", "luna", "local")), 1
+            sum(spend_of(arm, 1)["wall_seconds"] for arm in ("haiku", "luna", "local")),
+            1,
         ),
         "per_name_seconds": round(
             sum(spend_of(arm, 1)["wall_seconds"] for arm in ("haiku", "luna", "local"))
@@ -676,10 +692,13 @@ def build_report(items: list[dict], meta: dict) -> dict:
             result["repeat_agreement"] = repeat(key.split("-")[0])
         arms[key] = result
 
-    spent = sum(
-        spend_of(arm, 1 if arm == "seat" else READINGS)["cost_usd"]
-        for arm in ("seat", "haiku", "luna", "local")
-    ) + spend_of("fresh", 1)["cost_usd"]
+    spent = (
+        sum(
+            spend_of(arm, 1 if arm == "seat" else READINGS)["cost_usd"]
+            for arm in ("seat", "haiku", "luna", "local")
+        )
+        + spend_of("fresh", 1)["cost_usd"]
+    )
     report = {
         "schema": "name-definition-reader-placeholder",
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
@@ -757,9 +776,7 @@ def fresh_summary(items: list[dict]) -> dict:
         )
     counts = collections.Counter(row["sides_with"] for row in rows)
     disagreements = collections.Counter(
-        row["sides_with"]
-        for row in rows
-        if (row["sides_with"] in {"label", "haiku"})
+        row["sides_with"] for row in rows if (row["sides_with"] in {"label", "haiku"})
     )
     return {
         "reader_model": FRESH_READER,
@@ -813,11 +830,15 @@ def recommendation(report: dict) -> dict:
             "names_scored": row["scored"],
         }
 
-    cheap = [key for key in ("haiku-two-of-three", "luna-two-of-three",
-                             "local-two-of-three", "mixed-two-of-three")]
+    cheap = [
+        "haiku-two-of-three",
+        "luna-two-of-three",
+        "local-two-of-three",
+        "mixed-two-of-three",
+    ]
     balanced = max(
         (key for key in arms if arms[key]["recall"] is not None),
-        key=lambda key: (youden(arms[key]) or -1),
+        key=lambda key: youden(arms[key]) or -1,
     )
     catching = max(cheap, key=lambda key: arms[key]["true_positive"])
     fresh = report.get("fresh_reader") or {}
@@ -861,8 +882,13 @@ def _usd(value, digits: int = 2) -> str:
 def write_html(report: dict) -> None:
     arms = report["arms"]
     order = [
-        "seat", "haiku-single", "haiku-two-of-three", "luna-single",
-        "luna-two-of-three", "local-single", "local-two-of-three",
+        "seat",
+        "haiku-single",
+        "haiku-two-of-three",
+        "luna-single",
+        "luna-two-of-three",
+        "local-single",
+        "local-two-of-three",
         "mixed-two-of-three",
     ]
     table = []
@@ -874,11 +900,14 @@ def write_html(report: dict) -> None:
             "<td>{scored}</td><td>{cost}</td><td>{per_name}</td>"
             "<td>{seconds}</td></tr>".format(
                 label=arm["label"],
-                recall=_pct(arm["recall"]), rl=_pct(arm["recall_ci"][0]),
+                recall=_pct(arm["recall"]),
+                rl=_pct(arm["recall_ci"][0]),
                 rh=_pct(arm["recall_ci"][1]),
-                precision=_pct(arm["precision"]), pl=_pct(arm["precision_ci"][0]),
+                precision=_pct(arm["precision"]),
+                pl=_pct(arm["precision_ci"][0]),
                 ph=_pct(arm["precision_ci"][1]),
-                agreement=_pct(arm["agreement"]), al=_pct(arm["agreement_ci"][0]),
+                agreement=_pct(arm["agreement"]),
+                al=_pct(arm["agreement_ci"][0]),
                 ah=_pct(arm["agreement_ci"][1]),
                 scored=(
                     str(arm["scored"])
@@ -918,15 +947,22 @@ def write_html(report: dict) -> None:
     fresh_rows = "".join(
         "<tr><td><code>{name}</code></td><td>{label}</td><td>{haiku}</td>"
         "<td>{fresh}</td><td>{side}</td></tr>".format(
-            name=row["name"], label=row["label"], haiku=row["haiku_two_of_three"],
-            fresh=row["fresh_reader_verdict"], side=row["sides_with"],
+            name=row["name"],
+            label=row["label"],
+            haiku=row["haiku_two_of_three"],
+            fresh=row["fresh_reader_verdict"],
+            side=row["sides_with"],
         )
         for row in (fresh.get("rows") or [])[:40]
     )
     rec = report["recommendation"]
     population = report["population"]
-    cheap_keys = ["haiku-two-of-three", "luna-two-of-three",
-                  "local-two-of-three", "mixed-two-of-three"]
+    cheap_keys = [
+        "haiku-two-of-three",
+        "luna-two-of-three",
+        "local-two-of-three",
+        "mixed-two-of-three",
+    ]
     cheap_rows = "".join(
         "<tr><td>{label}</td><td>{caught}</td><td>{miss}</td><td>{fp}</td>"
         "<td>{agree}</td><td>{cost}</td></tr>".format(
@@ -935,9 +971,7 @@ def write_html(report: dict) -> None:
             miss=_pct(arms[key]["false_negative"] / arms[key]["flagged_total"]),
             fp=arms[key]["false_positive"],
             agree=_pct(arms[key]["agreement"]),
-            cost=_usd(
-                (arms[key]["cost"]["per_name_usd"] or 0) * population["scored"]
-            ),
+            cost=_usd((arms[key]["cost"]["per_name_usd"] or 0) * population["scored"]),
         )
         for key in cheap_keys
     )
@@ -953,9 +987,9 @@ code{{font-size:12px}}
 .note{{color:#555;font-size:13px}}
 </style></head><body>
 <h1>Which reader should check a name against its definition</h1>
-<p class="note">Scored on {population['scored']} of {population['labelled']} labelled
+<p class="note">Scored on {population["scored"]} of {population["labelled"]} labelled
 export candidates, on the name, definition and unit as the blind readers read
-them. {len(population['left_out'])} names whose read text could not be recovered
+them. {len(population["left_out"])} names whose read text could not be recovered
 are listed in the JSON and left out.</p>
 <figure>
 <img src="/imas-codex/figures/sn-name-definition-readers/{FIG_NAME}"
@@ -969,7 +1003,7 @@ against its own reading family and therefore an upper bound, not a measurement.<
 <tr><th>arm</th><th>flagged recall [95%]</th><th>flagged precision [95%]</th>
 <th>overall agreement [95%]</th><th>names scored</th><th>spend USD</th>
 <th>USD per name</th><th>s per name</th></tr>
-{''.join(table)}
+{"".join(table)}
 </table>
 <h2>Recall by the readers' class</h2>
 <p class="note">Six classes, one per flagged name, grouped from the readers'
@@ -978,7 +1012,7 @@ fall in each.</p>
 <table>
 <tr><th>arm</th>{class_head}</tr>
 <tr><td class="note">flagged names</td>{class_totals}</tr>
-{''.join(class_rows)}
+{"".join(class_rows)}
 </table>
 <h2>Do repeat readings agree</h2>
 <table>
@@ -986,38 +1020,38 @@ fall in each.</p>
 {repeat_rows}
 </table>
 <h2>Fresh reader of another family</h2>
-<p class="note">{fresh.get('reader_model','')} at {fresh.get('effort','')} effort,
+<p class="note">{fresh.get("reader_model", "")} at {fresh.get("effort", "")} effort,
 blind: it saw the name, definition and unit only, in shuffled order, and no label
-or arm verdict. {fresh.get('answered',0)} answered. Sides with the label
-{sides.get('label',0)}, with Haiku two-of-three {sides.get('haiku',0)}, with both
-{sides.get('both',0)}, with neither {sides.get('neither',0)}.</p>
+or arm verdict. {fresh.get("answered", 0)} answered. Sides with the label
+{sides.get("label", 0)}, with Haiku two-of-three {sides.get("haiku", 0)}, with both
+{sides.get("both", 0)}, with neither {sides.get("neither", 0)}.</p>
 <table>
 <tr><th>name</th><th>label</th><th>Haiku 2/3</th><th>fresh</th><th>sides"</th></tr>
 {fresh_rows}
 </table>
 <h2>Recommendation</h2>
-<p class="note">Rule: {rec['rule']}.</p>
+<p class="note">Rule: {rec["rule"]}.</p>
 <p><strong>Keep the current seat.</strong> It classifies a single name better
-than any cheap reader (Youden's J {rec['best_balanced']['youden_j']}), catching
-{rec['best_balanced']['caught_of_flagged']} of {rec['best_balanced']['flagged_total']}
-flagged names and missing {_pct(rec['best_balanced']['miss_rate'])} of them, at
-USD {_usd(rec['best_balanced']['cost_per_name_usd'], 5)} per name
-(USD {_usd(rec['best_balanced']['cost_for_set_usd'])} for this set).</p>
-<p>If a cheap reader is added beside it, run <strong>{rec['best_catching']['label']}</strong>.
-It costs USD {_usd(rec['best_catching']['cost_for_set_usd'])} on this set
-({_usd(rec['best_catching']['cost_per_name_usd'], 5)} per name,
-{rec['best_catching']['seconds_per_name']} s per name), catches
-{rec['best_catching']['caught_of_flagged']} of {rec['best_catching']['flagged_total']}
-flagged names for a {_pct(rec['best_catching']['miss_rate'])} miss rate against
-the seat's {_pct(rec['best_balanced']['miss_rate'])}, and pays for it with
-{rec['best_catching']['false_positives']} false holds against the seat's
-{rec['best_balanced']['false_positives']}.</p>
+than any cheap reader (Youden's J {rec["best_balanced"]["youden_j"]}), catching
+{rec["best_balanced"]["caught_of_flagged"]} of {rec["best_balanced"]["flagged_total"]}
+flagged names and missing {_pct(rec["best_balanced"]["miss_rate"])} of them, at
+USD {_usd(rec["best_balanced"]["cost_per_name_usd"], 5)} per name
+(USD {_usd(rec["best_balanced"]["cost_for_set_usd"])} for this set).</p>
+<p>If a cheap reader is added beside it, run <strong>{rec["best_catching"]["label"]}</strong>.
+It costs USD {_usd(rec["best_catching"]["cost_for_set_usd"])} on this set
+({_usd(rec["best_catching"]["cost_per_name_usd"], 5)} per name,
+{rec["best_catching"]["seconds_per_name"]} s per name), catches
+{rec["best_catching"]["caught_of_flagged"]} of {rec["best_catching"]["flagged_total"]}
+flagged names for a {_pct(rec["best_catching"]["miss_rate"])} miss rate against
+the seat's {_pct(rec["best_balanced"]["miss_rate"])}, and pays for it with
+{rec["best_catching"]["false_positives"]} false holds against the seat's
+{rec["best_balanced"]["false_positives"]}.</p>
 <table>
-<tr><th>cheap arm</th><th>caught of {rec['best_balanced']['flagged_total']}</th>
+<tr><th>cheap arm</th><th>caught of {rec["best_balanced"]["flagged_total"]}</th>
 <th>miss rate</th><th>false holds</th><th>agreement</th><th>USD for this set</th></tr>
-{''.join(cheap_rows)}
+{"".join(cheap_rows)}
 </table>
-<p>{' '.join(rec['notes'])}</p>
+<p>{" ".join(rec["notes"])}</p>
 <h2>Readings</h2>
 <p class="note">Every reading, its class and its own cost is in
 <code>name-definition-reader-bake-off.json</code>.</p>
@@ -1036,8 +1070,13 @@ def write_figure(report: dict) -> Path:
         plt.style.use("data-ink")
     except Exception:
         pass
-    colours = {"seat": "#1a1a1a", "haiku": "#2367b8", "luna": "#7a3fa8",
-               "local": "#929292", "mixed": "#2e8b57"}
+    colours = {
+        "seat": "#1a1a1a",
+        "haiku": "#2367b8",
+        "luna": "#7a3fa8",
+        "local": "#929292",
+        "mixed": "#2e8b57",
+    }
     points = [
         ("seat", "current seat", "seat", False),
         ("haiku-single", "Haiku, one reading", "haiku", False),
@@ -1050,7 +1089,7 @@ def write_figure(report: dict) -> Path:
     ]
     fig, ax = plt.subplots(figsize=(14, 7.2), dpi=100)
     handles = []
-    for key, label, colour, upper in points:
+    for key, label, colour, _upper in points:
         arm = report["arms"][key]
         if arm["precision"] is None or arm["recall"] is None:
             continue
@@ -1061,9 +1100,15 @@ def write_figure(report: dict) -> Path:
         low = arm["recall_ci"][0] if arm["recall_ci"][0] is not None else y
         high = arm["recall_ci"][1] if arm["recall_ci"][1] is not None else y
         ax.errorbar(
-            x, y, xerr=[[x - left], [right - x]],
-            yerr=[[y - low], [high - y]], fmt="o", markersize=9,
-            color=colours[colour], ecolor=colours[colour], elinewidth=1.2,
+            x,
+            y,
+            xerr=[[x - left], [right - x]],
+            yerr=[[y - low], [high - y]],
+            fmt="o",
+            markersize=9,
+            color=colours[colour],
+            ecolor=colours[colour],
+            elinewidth=1.2,
             capsize=3,
             markerfacecolor="white" if hollow else colours[colour],
             markeredgewidth=1.6,
@@ -1071,9 +1116,15 @@ def write_figure(report: dict) -> Path:
         )
         handles.append(
             plt.Line2D(
-                [], [], marker="o", linestyle="none", markersize=9,
-                color=colours[colour], markerfacecolor="white" if hollow else colours[colour],
-                markeredgewidth=1.6, label=label,
+                [],
+                [],
+                marker="o",
+                linestyle="none",
+                markersize=9,
+                color=colours[colour],
+                markerfacecolor="white" if hollow else colours[colour],
+                markeredgewidth=1.6,
+                label=label,
             )
         )
     ax.set_xlabel("flagged precision")
@@ -1128,10 +1179,17 @@ async def run_all(
         for arm in plan:
             if concurrency:
                 arm["concurrency"] = concurrency
-        wanted = readings if readings is not None else range(max(arm["readings"] for arm in plan))
+        wanted = (
+            readings
+            if readings is not None
+            else range(max(arm["readings"] for arm in plan))
+        )
         for arm in plan:
             for reading in wanted:
-                print(f"pass {await run_pass(arm, items, spend, reading=reading)}", flush=True)
+                print(
+                    f"pass {await run_pass(arm, items, spend, reading=reading)}",
+                    flush=True,
+                )
         print(f"ONLY_SPEND_USD {spend.total:.4f}", flush=True)
         return
     spend = Spend(STOP_AT_USD)
@@ -1147,7 +1205,9 @@ async def run_all(
         return
     for arm in plan:
         for reading in range(arm["readings"]):
-            print(f"pass {await run_pass(arm, items, spend, reading=reading)}", flush=True)
+            print(
+                f"pass {await run_pass(arm, items, spend, reading=reading)}", flush=True
+            )
     drawn = _fresh_draw(items)
     print(f"fresh {await run_fresh_reader(items, drawn, spend)}", flush=True)
     print(f"TOTAL_SPEND_USD {spend.total:.4f}", flush=True)
@@ -1167,15 +1227,18 @@ def _fresh_draw(items: list[dict]) -> list[str]:
     labels = {item["id"]: item["label"] for item in items}
     haiku = _panel("haiku")
     disagree_flag = [
-        name for name, label in labels.items()
+        name
+        for name, label in labels.items()
         if label == "flagged" and haiku.get(name) == "pass"
     ]
     disagree_pass = [
-        name for name, label in labels.items()
+        name
+        for name, label in labels.items()
         if label == "stands" and haiku.get(name) == "flag"
     ]
     agree = [
-        name for name, label in labels.items()
+        name
+        for name, label in labels.items()
         if (haiku.get(name) == "flag") == (label == "flagged")
     ]
     rng = random.Random(SEED)
@@ -1201,7 +1264,11 @@ def main() -> None:
     parser.add_argument("--only", default="", help="comma-separated arm keys to run")
     parser.add_argument("--concurrency", type=int, default=None)
     parser.add_argument("--numbers", default="", help="comma-separated reading indexes")
-    parser.add_argument("--reread", action="store_true", help="re-ask only the names a reading left unanswered")
+    parser.add_argument(
+        "--reread",
+        action="store_true",
+        help="re-ask only the names a reading left unanswered",
+    )
     options = parser.parse_args()
     global REREAD
     REREAD = options.reread
@@ -1216,7 +1283,7 @@ def main() -> None:
         verdict = {item["id"]: "pass" for item in items}
         scored = score(items, verdict, reader_class_groups(items))
         print(
-            f"NEGATIVE_CONTROL {"pass for every name"} over {scored['scored']} names: "
+            f"NEGATIVE_CONTROL {'pass for every name'} over {scored['scored']} names: "
             f"flagged-recall {scored['recall']} "
             f"({scored['true_positive']} of {scored['flagged_total']}), "
             f"flagged-precision {scored['precision']}, "

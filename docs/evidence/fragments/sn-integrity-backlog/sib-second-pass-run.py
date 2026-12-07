@@ -25,8 +25,6 @@ from __future__ import annotations
 import argparse
 import collections
 import json
-import subprocess
-import sys
 from pathlib import Path
 
 DIAGNOSIS = Path(
@@ -150,7 +148,9 @@ def phase_cohort(_: argparse.Namespace) -> dict:
         "cohort_size": len(rows),
         "recovery_counts": dict(sorted(counts.items())),
         "source_ids": [r["id"] for r in rows],
-        "classes": dict(sorted(collections.Counter(r.get("class") for r in rows).items())),
+        "classes": dict(
+            sorted(collections.Counter(r.get("class") for r in rows).items())
+        ),
         "attempts": dict(
             sorted(collections.Counter(r.get("attempts") or 0 for r in rows).items())
         ),
@@ -255,7 +255,7 @@ def phase_verify(args: argparse.Namespace) -> dict:
     control_lost = sorted(control_before - control_after)
     control_gained = sorted(control_after - control_before)
 
-    reset_outside = [i for i in control_lost]
+    reset_outside = list(control_lost)
     return {
         "cohort_size": len(ids),
         "cohort_status_counts": dict(

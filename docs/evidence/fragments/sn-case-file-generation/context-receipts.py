@@ -172,8 +172,7 @@ def row_of(receipt_set: dict[str, Any]) -> dict[str, Any]:
             "expected": list(receipt.expected),
             "missing": list(receipt.missing),
             "reasons": {
-                channel: receipt.channels[channel].reason
-                for channel in receipt.missing
+                channel: receipt.channels[channel].reason for channel in receipt.missing
             },
             "digest": receipt.prompt_digest[:12],
         }
@@ -380,7 +379,10 @@ def _planted_content(*, derived_parent: bool) -> dict[str, Any]:
         ),
         "family": {"status": "none", "statement": "no sibling family"},
         "neighbours": {
-            "by_subject": {"status": "none", "statement": "no neighbour in the catalog"},
+            "by_subject": {
+                "status": "none",
+                "statement": "no neighbour in the catalog",
+            },
             "by_locus": {"status": "none", "statement": "no neighbour in the catalog"},
         },
         "grammar": {
@@ -615,7 +617,9 @@ def document(report: dict[str, Any]) -> str:
     gate_result = os.environ.get("CONTEXT_RECEIPT_GATE_RESULT", "").strip()
     gate_log = os.environ.get("CONTEXT_RECEIPT_GATE_LOG", "").strip()
     gate_source = (
-        f", read from <code>{escape(gate_log)}</code> beside this page" if gate_log else ""
+        f", read from <code>{escape(gate_log)}</code> beside this page"
+        if gate_log
+        else ""
     )
     gate_sentence = (
         f" Its whole-directory gate reported <code>{escape(gate_result)}</code>"
@@ -755,10 +759,7 @@ def document(report: dict[str, Any]) -> str:
                 _table(
                     f"{NODE}-untexted-table",
                     ["Name", "Channel", "Reason"],
-                    [
-                        (row["name"], row["channel"], row["reason"])
-                        for row in untexted
-                    ],
+                    [(row["name"], row["channel"], row["reason"]) for row in untexted],
                 )
             )
         else:
@@ -1047,7 +1048,9 @@ def build_report(*, limit: int = 0) -> dict[str, Any]:
         "schema": SCHEMA,
         "node": NODE,
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "command": " ".join([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]]),
+        "command": " ".join(
+            [sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]]
+        ),
         "revision": revision,
         "tree": git("rev-parse", "HEAD^{tree}"),
         "inputs": {

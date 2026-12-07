@@ -39,8 +39,9 @@ import json
 import os
 import random
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 SEED = 20261014
 N_ITEMS = 40
@@ -103,7 +104,7 @@ def draw_held_out(
     domains = sorted(by_domain)
     for domain in domains:
         rng.shuffle(by_domain[domain])
-    pointers = {d: 0 for d in domains}
+    pointers = dict.fromkeys(domains, 0)
     chosen: list[dict[str, Any]] = []
     while len(chosen) < count:
         progressed = False
@@ -297,7 +298,10 @@ def acceptance_interval(
 
     labels = [1.0 if a or b else 0.0 for a, b in zip(accept_a, accept_b, strict=True)]
     interval = bootstrap_interval(
-        labels, [float(b) for b in accept_b], scores_b=[float(a) for a in accept_a], seed=123
+        labels,
+        [float(b) for b in accept_b],
+        scores_b=[float(a) for a in accept_a],
+        seed=123,
     )
     return interval
 
@@ -383,8 +387,12 @@ async def _amain(args: argparse.Namespace) -> int:
         return 3
 
     # 4. Both arms.
-    report_a = await run_arm(batches, context, source_paths, None, out.with_suffix(".armA.json"))
-    report_b = await run_arm(batches, context, source_paths, "1", out.with_suffix(".armB.json"))
+    report_a = await run_arm(
+        batches, context, source_paths, None, out.with_suffix(".armA.json")
+    )
+    report_b = await run_arm(
+        batches, context, source_paths, "1", out.with_suffix(".armB.json")
+    )
     rows_a = _acceptance_rows(report_a)
     rows_b = _acceptance_rows(report_b)
     summary = summarise(rows_a, rows_b)
@@ -413,7 +421,13 @@ async def _amain(args: argparse.Namespace) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "ssog-rerank-held-out-acceptance-results.json"))
+    ap.add_argument(
+        "--out",
+        default=str(
+            Path(__file__).resolve().parent
+            / "ssog-rerank-held-out-acceptance-results.json"
+        ),
+    )
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--items", type=int, default=N_ITEMS)
     ap.add_argument("--boundary-suffix", default="_density_at_plasma_boundary")

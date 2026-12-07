@@ -57,7 +57,7 @@ class TransactionDouble(RecordingGraphClient):
         self._session.__enter__ = MagicMock(return_value=self._session)
         self._session.__exit__ = MagicMock(return_value=False)
 
-    def __enter__(self) -> "TransactionDouble":
+    def __enter__(self) -> TransactionDouble:
         return self
 
     def __exit__(self, *_exc: object) -> bool:
@@ -71,7 +71,11 @@ class TransactionDouble(RecordingGraphClient):
         self.calls.append((cypher, params))
         for marker, answer in self._by_statement.items():
             if marker in cypher:
-                return list(answer) if not callable(answer) else list(answer(cypher, params))
+                return (
+                    list(answer)
+                    if not callable(answer)
+                    else list(answer(cypher, params))
+                )
         if not self._rows:
             return []
         return self._rows.pop(0)

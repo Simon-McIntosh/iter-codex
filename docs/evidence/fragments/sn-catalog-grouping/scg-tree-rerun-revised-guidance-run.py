@@ -98,14 +98,16 @@ async def classify_paths(path_ids: list[str]) -> tuple[dict, float, str, float]:
     context_by_id = {c["id"]: c for c in context}
     if set(context_by_id) != set(path_ids):
         missing = sorted(set(path_ids) - set(context_by_id))
-        raise RuntimeError(f"classification context missed {len(missing)} paths: {missing[:5]}")
+        raise RuntimeError(
+            f"classification context missed {len(missing)} paths: {missing[:5]}"
+        )
 
     captured: dict[str, dict] = {}
     real_decide = ddc.decide_domain_tree
 
     async def recording_decide(paths, **kwargs):
         decisions, cost = await real_decide(paths, **kwargs)
-        for path, decision in zip(paths, decisions):
+        for path, decision in zip(paths, decisions, strict=True):
             if decision is not None:
                 captured[path["id"]] = decision
         return decisions, cost
@@ -132,10 +134,15 @@ async def classify_paths(path_ids: list[str]) -> tuple[dict, float, str, float]:
         )
         spend += cost
         if spend > SPEND_CEILING_USD:
-            raise RuntimeError(f"spend ceiling USD {SPEND_CEILING_USD:.2f} exceeded: {spend:.6f}")
+            raise RuntimeError(
+                f"spend ceiling USD {SPEND_CEILING_USD:.2f} exceeded: {spend:.6f}"
+            )
         if any(r["id"] not in ids for r in results):
             raise RuntimeError("tree returned a result for a path outside the batch")
-        print(f"batch {start // BATCH + 1} paths={len(captured)}/{len(order)} spend_usd={spend:.6f}", flush=True)
+        print(
+            f"batch {start // BATCH + 1} paths={len(captured)}/{len(order)} spend_usd={spend:.6f}",
+            flush=True,
+        )
 
     return captured, spend, model, threshold
 
@@ -160,7 +167,12 @@ def confusion(paths: list[str], labels: dict, answers: dict) -> list[dict]:
         if a != labels[p]:
             groups[(labels[p], a)].append(p)
     rows = [
-        {"label": label, "predicted": predicted, "count": len(members), "paths": sorted(members)}
+        {
+            "label": label,
+            "predicted": predicted,
+            "count": len(members),
+            "paths": sorted(members),
+        }
         for (label, predicted), members in groups.items()
     ]
     rows.sort(key=lambda r: (-r["count"], r["label"], str(r["predicted"])))
@@ -170,7 +182,9 @@ def confusion(paths: list[str], labels: dict, answers: dict) -> list[dict]:
 def bands(paths: list[str], labels: dict, answers: dict, probs: dict) -> list[dict]:
     out = []
     for name, low, high in BANDS:
-        members = [p for p in paths if probs.get(p) is not None and low <= probs[p] < high]
+        members = [
+            p for p in paths if probs.get(p) is not None and low <= probs[p] < high
+        ]
         correct = sum(answers.get(p) == labels[p] for p in members)
         out.append(
             {
@@ -205,7 +219,9 @@ def compute(payload: dict) -> dict:
             "paths": len(members),
             "old_tree": score(members, labels, old),
             "new_tree": score(members, labels, new_all),
-            "new_settled_only": score([p for p in members if p in set(settled_paths)], labels, settled_answer),
+            "new_settled_only": score(
+                [p for p in members if p in set(settled_paths)], labels, settled_answer
+            ),
             "unsettled": sum(1 for p in members if p not in set(settled_paths)),
         }
     overall = {
@@ -306,7 +322,7 @@ def render_fragment(payload: dict, path: Path) -> None:
         "<table><thead><tr><th>Band</th><th>Paths (after)</th><th>Before accuracy</th>"
         "<th>After accuracy</th></tr></thead><tbody>"
     )
-    for old_row, new_row in zip(fig["bands_old"], fig["bands_new"]):
+    for old_row, new_row in zip(fig["bands_old"], fig["bands_new"], strict=True):
         parts.append(
             f"<tr><td>{new_row['band']}</td><td>{new_row['paths']}</td>"
             f"<td>{old_row['accuracy']} ({old_row['correct']}/{old_row['paths']})</td>"
@@ -318,7 +334,10 @@ def render_fragment(payload: dict, path: Path) -> None:
         "<p>Label to the tree's predicted domain, over the re-run's answers, with each confused "
         "path. The pairs the earlier measurement recorded are listed beneath for comparison.</p>"
     )
-    for arm, key in (("after (re-run)", "confusion_new"), ("before (saved answers)", "confusion_old")):
+    for arm, key in (
+        ("after (re-run)", "confusion_new"),
+        ("before (saved answers)", "confusion_old"),
+    ):
         parts.append(f"<h4>{arm}</h4>")
         rows = fig[key]
         if not rows:
@@ -333,7 +352,11 @@ def render_fragment(payload: dict, path: Path) -> None:
                 a = payload["path_answers"][p]
                 parts.append(
                     "<li><code>{}</code> &mdash; label {}; tree {} (p={}); {}</li>".format(
-                        p, a["label"], a["new_domain"] or "none", a["new_probability"], a["new_category"] or ""
+                        p,
+                        a["label"],
+                        a["new_domain"] or "none",
+                        a["new_probability"],
+                        a["new_category"] or "",
                     )
                 )
             parts.append("</ul>")
@@ -348,7 +371,11 @@ def render_fragment(payload: dict, path: Path) -> None:
         a = payload["path_answers"][p]
         parts.append(
             "<li><code>{}</code> &mdash; label {}; best {} in {} (p={})</li>".format(
-                p, a["label"], a["new_domain"] or "none", a["new_category"] or "none", a["new_probability"]
+                p,
+                a["label"],
+                a["new_domain"] or "none",
+                a["new_category"] or "none",
+                a["new_probability"],
             )
         )
     parts.append("</ul>")
@@ -377,20 +404,51 @@ def render_figure(payload: dict, path: Path) -> None:
     plt.style.use("data-ink")
     fig_, ax = plt.subplots(figsize=(14, 4.6))
     ys = list(range(len(rows)))[::-1]
-    for y, (_, r) in zip(ys, rows):
-        ax.plot([r["old_tree"]["accuracy"], r["new_tree"]["accuracy"]], [y, y],
-                color="#c9c6c0", lw=2.4, zorder=1)
-        ax.scatter([r["old_tree"]["accuracy"]], [y], s=160, color=before_colour,
-                   zorder=3, linewidths=0)
-        ax.scatter([r["new_tree"]["accuracy"]], [y], s=160, color=after_colour,
-                   zorder=3, linewidths=0)
+    for y, (_, r) in zip(ys, rows, strict=True):
+        ax.plot(
+            [r["old_tree"]["accuracy"], r["new_tree"]["accuracy"]],
+            [y, y],
+            color="#c9c6c0",
+            lw=2.4,
+            zorder=1,
+        )
+        ax.scatter(
+            [r["old_tree"]["accuracy"]],
+            [y],
+            s=160,
+            color=before_colour,
+            zorder=3,
+            linewidths=0,
+        )
+        ax.scatter(
+            [r["new_tree"]["accuracy"]],
+            [y],
+            s=160,
+            color=after_colour,
+            zorder=3,
+            linewidths=0,
+        )
     ax.set_yticks(ys)
     ax.set_yticklabels([f"{n} ({r['new_tree']['total']})" for n, r in rows])
     ax.set_xlim(0.0, 1.0)
     ax.set_ylim(-0.9, ys[0] + 0.9)
     ax.set_xlabel("tree path accuracy against the revised labels")
-    ax.text(0.02, ys[0] + 0.72, "before the revision", color=before_colour, ha="left", fontsize=20)
-    ax.text(0.02, ys[0] + 0.12, "after the revision", color=after_colour, ha="left", fontsize=20)
+    ax.text(
+        0.02,
+        ys[0] + 0.72,
+        "before the revision",
+        color=before_colour,
+        ha="left",
+        fontsize=20,
+    )
+    ax.text(
+        0.02,
+        ys[0] + 0.12,
+        "after the revision",
+        color=after_colour,
+        ha="left",
+        fontsize=20,
+    )
     fig_.tight_layout()
     path.parent.mkdir(parents=True, exist_ok=True)
     fig_.savefig(path, format="svg", metadata={"Date": None})
@@ -414,7 +472,9 @@ def build_answers(labels, splits, old_domain, old_prob, decisions, threshold) ->
             "new_category": d["physics_category"] if d else None,
             "new_domain": d["physics_domain"] if d else None,
             "new_probability": round(d["probability"], 6) if d else None,
-            "new_category_probability": round(d["category_probability"], 6) if d else None,
+            "new_category_probability": round(d["category_probability"], 6)
+            if d
+            else None,
             "new_domain_probability": round(d["domain_probability"], 6) if d else None,
             "settled": settled,
             "settled_domain": d["physics_domain"] if settled else None,
@@ -432,7 +492,9 @@ async def run() -> None:
 
     decisions, spend, model, threshold = await classify_paths(path_ids)
     if not decisions:
-        raise RuntimeError("the tree scored no path — a zero needs a positive control first")
+        raise RuntimeError(
+            "the tree scored no path — a zero needs a positive control first"
+        )
 
     rows = build_answers(labels, splits, old_domain, old_prob, decisions, threshold)
     changed = sum(1 for row in json.loads(SCOPES.read_text())["changed_labels"])
@@ -456,7 +518,11 @@ async def run() -> None:
         f" spend_usd={payload['spend_usd']:.6f}",
         flush=True,
     )
-    for name, path_ in (("RESULTS", RESULTS), ("FRAGMENT", FRAGMENT), ("FIGURE", FIGURE)):
+    for name, path_ in (
+        ("RESULTS", RESULTS),
+        ("FRAGMENT", FRAGMENT),
+        ("FIGURE", FIGURE),
+    ):
         print(f"WROTE {name} {path_}", flush=True)
 
 
@@ -465,7 +531,9 @@ def rescore() -> None:
     recomputed = compute(payload)
     for key, value in recomputed.items():
         if value != payload["figures"][key]:
-            raise SystemExit(f"rescore differs at {key}:\n stored={payload['figures'][key]}\n recomputed={value}")
+            raise SystemExit(
+                f"rescore differs at {key}:\n stored={payload['figures'][key]}\n recomputed={value}"
+            )
     render_fragment(payload, FRAGMENT)
     render_figure(payload, FIGURE)
     ov = payload["figures"]["overall"]

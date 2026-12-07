@@ -58,7 +58,9 @@ def _drive(mark_approved: bool, transport: _Transport) -> object:
         ),
         patch.object(approval_mod, "_score_proposal", lambda *a, **k: 0.95),
         patch.object(approval_mod, "_apply_passing_review", lambda *a, **k: "accepted"),
-        patch.object(approval_mod, "mark_catalog_name_approved", lambda *a, **k: mark_approved),
+        patch.object(
+            approval_mod, "mark_catalog_name_approved", lambda *a, **k: mark_approved
+        ),
         patch("iter_codex.graph.ghcr.github_api_call", transport),
     ):
         return run_approval(

@@ -20,18 +20,18 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-
-from iter_codex.standard_names import signed_manifest
-from iter_codex.standard_names.signed_manifest import (
-    SignedManifestAuthorityError,
-    SignedManifestConflict,
-)
 from standard_names.test_archive_reconstruction import (
     _apply,
     _ArchiveGraph,
     _authority,
     _preview,
     _write_authority,
+)
+
+from iter_codex.standard_names import signed_manifest
+from iter_codex.standard_names.signed_manifest import (
+    SignedManifestAuthorityError,
+    SignedManifestConflict,
 )
 
 

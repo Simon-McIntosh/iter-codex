@@ -109,7 +109,9 @@ def _successful_persist_with_assertion() -> tuple[MagicMock, MagicMock]:
     def answer(cypher: str, **_params: Any) -> list[dict[str, Any]]:
         statement = " ".join(cypher.split())
         if "old.documentation AS source_documentation" in statement:
-            return [{**carried, "source_documentation": "accepted predecessor document"}]
+            return [
+                {**carried, "source_documentation": "accepted predecessor document"}
+            ]
         if "// SOURCE_INVARIANT" in statement:
             return []
         if "RETURN sn.physics_domain AS physics_domain" in statement:

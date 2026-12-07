@@ -220,8 +220,10 @@ def census_readings(snapshot_path: Path) -> dict:
         "tip_cross_check_agrees": {r["id"] for r in snapshot["tip_cross_check"]}
         == {n for c in snapshot["components"] for n in c["live_tips"]},
         "records_for_names": {
-            name: {k: records[name].get(k) for k in
-                   ("stage", "unit", "name_score", "docs_score", "description")}
+            name: {
+                k: records[name].get(k)
+                for k in ("stage", "unit", "name_score", "docs_score", "description")
+            }
             for name in NAMES
         },
         "edges_checked": len(edges),
@@ -343,16 +345,20 @@ def disposable_control(classify) -> dict:
                     ids=LOOP,
                 )
                 result["arms"]["one_tip"] = read(gc)
-                result["counts_after"] = gc.query(
-                    "MATCH (n) RETURN count(n) AS n"
-                )[0]["n"]
+                result["counts_after"] = gc.query("MATCH (n) RETURN count(n) AS n")[0][
+                    "n"
+                ]
             assert result["arms"]["two_tip"]["live_tips"] == sorted([TIP_A, TIP_B])
             assert [
                 {"members": c["members"], "live_tips": c["live_tips"]}
                 for c in result["arms"]["two_tip"]["components"]
                 if len(c["live_tips"]) > 1
-            ] == [{"members": sorted([ANCESTOR, TIP_A, TIP_B]),
-                   "live_tips": sorted([TIP_A, TIP_B])}]
+            ] == [
+                {
+                    "members": sorted([ANCESTOR, TIP_A, TIP_B]),
+                    "live_tips": sorted([TIP_A, TIP_B]),
+                }
+            ]
             assert result["arms"]["two_tip"]["cycles"] == []
             assert result["arms"]["two_tip_plus_cycle"]["cycles"] == [sorted(LOOP)]
             assert result["arms"]["one_tip"]["live_tips"] == [TIP_A]
@@ -360,13 +366,11 @@ def disposable_control(classify) -> dict:
             assert result["arms"]["one_tip"]["cycles"] == []
             result["assertions"] = "all passed"
             print(
-                "CONTROL two_tip live_tips=%d cycles=%d | cycle_arm cycles=%d | "
-                "one_tip live_tips=%d"
-                % (
-                    len(result["arms"]["two_tip"]["live_tips"]),
-                    len(result["arms"]["two_tip"]["cycles"]),
-                    len(result["arms"]["two_tip_plus_cycle"]["cycles"]),
-                    len(result["arms"]["one_tip"]["live_tips"]),
+                "CONTROL two_tip live_tips={:d} cycles={:d} | cycle_arm cycles={:d} | one_tip live_tips={:d}".format(
+                    int(len(result["arms"]["two_tip"]["live_tips"])),
+                    int(len(result["arms"]["two_tip"]["cycles"])),
+                    int(len(result["arms"]["two_tip_plus_cycle"]["cycles"])),
+                    int(len(result["arms"]["one_tip"]["live_tips"])),
                 ),
                 flush=True,
             )
@@ -401,13 +405,12 @@ def main() -> int:
             json.dumps(records, indent=2, default=str) + "\n"
         )
         print(
-            "CAPTURE names=%d sources=%d reviews=%d changes=%d lineage_members=%d"
-            % (
-                len(records["nodes"]),
-                len(records["sources"]),
-                len(records["reviews"]),
-                len(records["changes"]),
-                len(records["lineage"]["members"]),
+            "CAPTURE names={:d} sources={:d} reviews={:d} changes={:d} lineage_members={:d}".format(
+                int(len(records["nodes"])),
+                int(len(records["sources"])),
+                int(len(records["reviews"])),
+                int(len(records["changes"])),
+                int(len(records["lineage"]["members"])),
             ),
             flush=True,
         )
@@ -443,12 +446,11 @@ def main() -> int:
         target.write_text(json.dumps(evidence, indent=2, default=str) + "\n")
         print(f"ASSEMBLE {target} bytes={target.stat().st_size}", flush=True)
         print(
-            "READING live_tips=%d cycles=%d multi_tip_components=%d names=%d"
-            % (
-                evidence["census"]["lineage_live_tip_count"],
-                evidence["census"]["cycle_components"],
-                evidence["census"]["multi_tip_components"],
-                evidence["census"]["inventory"]["names"],
+            "READING live_tips={:d} cycles={:d} multi_tip_components={:d} names={:d}".format(
+                int(evidence["census"]["lineage_live_tip_count"]),
+                int(evidence["census"]["cycle_components"]),
+                int(evidence["census"]["multi_tip_components"]),
+                int(evidence["census"]["inventory"]["names"]),
             ),
             flush=True,
         )

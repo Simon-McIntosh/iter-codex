@@ -99,17 +99,20 @@ def excluded_source_state(gc: Any, path: str) -> dict[str, Any]:
         props = {}
         for key, value in dict(row["props"]).items():
             if isinstance(value, (str, int, float, bool)) or value is None:
-                props[key] = value if not isinstance(value, str) or len(value) <= 300 else value[:300] + "…"
+                props[key] = (
+                    value
+                    if not isinstance(value, str) or len(value) <= 300
+                    else value[:300] + "…"
+                )
             elif isinstance(value, (list, tuple)) and len(value) <= 20:
                 props[key] = [_jsonable(v) for v in value]
         edges = [
-            {
-                k: (_jsonable(v) if k != "rel" else v)
-                for k, v in dict(edge).items()
-            }
+            {k: (_jsonable(v) if k != "rel" else v) for k, v in dict(edge).items()}
             for edge in (row["edges"] or [])
         ]
-        records.append({"source_id": path, "sid": row["sid"], "props": props, "edges": edges})
+        records.append(
+            {"source_id": path, "sid": row["sid"], "props": props, "edges": edges}
+        )
     return {"source_id": path, "matched_sources": len(records), "records": records}
 
 

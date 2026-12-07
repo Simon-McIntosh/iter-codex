@@ -22,11 +22,11 @@ from pathlib import Path
 
 from iter_codex.graph.client import GraphClient
 from iter_codex.standard_names.repair_authority import build_repair_authority
-from iter_codex.standard_names.source_invariant import find_sourceless_live_names
 from iter_codex.standard_names.signed_manifest import (
     apply_signed_manifest,
     signed_payload_sha256,
 )
+from iter_codex.standard_names.source_invariant import find_sourceless_live_names
 
 HERE = Path(__file__).resolve().parent
 AUTHORITY = HERE / "sib-retire-sourceless-drafts-authority.json"
@@ -188,9 +188,11 @@ def _row(name: str, successor: str | None) -> dict:
 
 
 def build_authority() -> dict:
-    population = json.dumps(
-        json.loads(POPULATION.read_text()), sort_keys=True
-    ) if POPULATION.exists() else None
+    population = (
+        json.dumps(json.loads(POPULATION.read_text()), sort_keys=True)
+        if POPULATION.exists()
+        else None
+    )
     if population is None:
         raise SystemExit("run the read mode first")
     rows = json.loads(POPULATION.read_text())["rows"]
@@ -242,7 +244,9 @@ def _call(apply: bool, digest: str | None) -> dict:
         apply=apply,
         manifest_sha256=digest,
     )
-    return {k: v for k, v in receipt.items() if k not in {"manifest", "admitted_actions"}}
+    return {
+        k: v for k, v in receipt.items() if k not in {"manifest", "admitted_actions"}
+    }
 
 
 def readback() -> dict:

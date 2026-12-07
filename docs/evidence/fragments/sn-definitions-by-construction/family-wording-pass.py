@@ -27,7 +27,7 @@ import html as html_lib
 import json
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -52,8 +52,8 @@ PARTICLE_DENSITY_UNIT = "m^-3"
 
 POPULATION_HINT = (
     "State the species population with the stored sentence verbatim: "
-    "\"The density counts ions summed over all charge states; neutral atoms are "
-    "excluded.\" Do not restate the sum in other words and do not describe the "
+    '"The density counts ions summed over all charge states; neutral atoms are '
+    'excluded." Do not restate the sum in other words and do not describe the '
     "quantity as elemental, neutral-inclusive, or as counting all particles."
 )
 POPULATION_REASON = (
@@ -83,7 +83,7 @@ COUNTING_FACTOR_REASON = (
 
 
 def now():
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def load_census():
@@ -136,10 +136,9 @@ def off_population(name, unit):
         if token in name:
             return (
                 "source includes neutrals or a single charge state",
-                "the name selects a %s population, which the bare-species "
+                f"the name selects a {description} population, which the bare-species "
                 "sentence would misstate; per the lead ruling the name needs a "
-                "rename with its source evidence and its text is left alone here"
-                % description,
+                "rename with its source evidence and its text is left alone here",
             )
     return None
 
@@ -183,8 +182,11 @@ def plan():
         row = rows[name]
         if name in settled_by_first_pass and name not in family_of:
             left.append(
-                {"name": name, "reason": "settled by the first pass",
-                 "detail": "the first rewrite already landed this name's wording"}
+                {
+                    "name": name,
+                    "reason": "settled by the first pass",
+                    "detail": "the first rewrite already landed this name's wording",
+                }
             )
             continue
         reason_off = off_population(name, row["unit"])
@@ -226,8 +228,7 @@ def plan():
             hint_parts.append(POPULATION_HINT)
         for operator in operators_here:
             hint_parts.append(
-                'Carry the stored operator sentence verbatim: "%s"'
-                % stored[operator]
+                f'Carry the stored operator sentence verbatim: "{stored[operator]}"'
             )
         reason_parts = []
         if is_species:
@@ -252,25 +253,31 @@ def plan():
     # about forty names so each job is one submit and one settle per name
     batches = []
     species_names = sorted(n for n in work if work[n]["species"])
-    operator_names = sorted(n for n in work if work[n]["operators"] and not work[n]["species"])
+    operator_names = sorted(
+        n for n in work if work[n]["operators"] and not work[n]["species"]
+    )
     for start in range(0, len(species_names), 40):
         chunk = species_names[start : start + 40]
-        batches.append({
-            "id": "species:%d" % (start // 40 + 1),
-            "kind": "species",
-            "names": chunk,
-            "hint": work[chunk[0]]["hint"],
-            "reason": work[chunk[0]]["reason"],
-        })
+        batches.append(
+            {
+                "id": f"species:{int(start // 40 + 1):d}",
+                "kind": "species",
+                "names": chunk,
+                "hint": work[chunk[0]]["hint"],
+                "reason": work[chunk[0]]["reason"],
+            }
+        )
     for start in range(0, len(operator_names), 40):
         chunk = operator_names[start : start + 40]
-        batches.append({
-            "id": "operator:%d" % (start // 40 + 1),
-            "kind": "operator",
-            "names": chunk,
-            "hint": work[chunk[0]]["hint"],
-            "reason": work[chunk[0]]["reason"],
-        })
+        batches.append(
+            {
+                "id": f"operator:{int(start // 40 + 1):d}",
+                "kind": "operator",
+                "names": chunk,
+                "hint": work[chunk[0]]["hint"],
+                "reason": work[chunk[0]]["reason"],
+            }
+        )
 
     payload = {
         "schema": "family-wording-worklist/1",
@@ -294,7 +301,7 @@ def plan():
     print("wrote", WORKLIST)
     print(json.dumps(payload["counts"], indent=1))
     for batch in batches:
-        print("  %-46s %3d names" % (batch["id"], len(batch["names"])))
+        print("  {!s:<46} {:3d} names".format(batch["id"], int(len(batch["names"]))))
 
 
 def entry_key(kv):
@@ -313,10 +320,14 @@ def status():
                 settled[record["name"]] = record["outcome"]
     worklist = json.loads(WORKLIST.read_text())
     work = worklist["work"]
-    print("worked %d, settled %d" % (len(work), len(set(work) & set(settled))))
+    print(f"worked {int(len(work)):d}, settled {int(len(set(work) & set(settled))):d}")
     for batch in worklist["batches"]:
         done = sum(1 for n in batch["names"] if n in settled)
-        print("  %-46s %3d/%3d settled" % (batch["id"], done, len(batch["names"])))
+        print(
+            "  {!s:<46} {:3d}/{:3d} settled".format(
+                batch["id"], int(done), int(len(batch["names"]))
+            )
+        )
 
 
 def census_module():
@@ -396,7 +407,8 @@ def source_evidence(names):
     """
     with GraphClient() as client:
         return {
-            dict(record)["id"]: dict(record) for record in client.query(query, names=sorted(names))
+            dict(record)["id"]: dict(record)
+            for record in client.query(query, names=sorted(names))
         }
 
 
@@ -408,7 +420,9 @@ def templates_of(module, row_by_name, names):
         row = row_by_name.get(name)
         if row is None:
             continue
-        text = re.sub(r"\s+", " ", module.SPECIES_WORD_RE.sub("<X>", row.get("description") or ""))
+        text = re.sub(
+            r"\s+", " ", module.SPECIES_WORD_RE.sub("<X>", row.get("description") or "")
+        )
         counter[text.strip()] += 1
     return counter
 
@@ -421,7 +435,8 @@ def report():
     row_by_name = {row["id"]: row for row in rows}
     after_families = module.family_census(rows)
     before_operator_forms = {
-        operator: before["operators"][operator]["form_count"] for operator in module.OPERATORS
+        operator: before["operators"][operator]["form_count"]
+        for operator in module.OPERATORS
     }
     after_operators = module.operator_census(rows, before_operator_forms)
 
@@ -452,7 +467,9 @@ def report():
                 "worked_count": len(settled),
                 "outcomes": dict(collections.Counter(r["outcome"] for r in settled)),
                 "names": sorted(members),
-                "left": [item for item in worklist["left"] if item["name"] in member_set],
+                "left": [
+                    item for item in worklist["left"] if item["name"] in member_set
+                ],
                 "spend_usd": round(sum(r["spend_usd"] for r in settled), 6),
                 "records": [r["name"] for r in settled],
             }
@@ -489,7 +506,8 @@ def report():
                         ],
                     }
                     for text, names in back["forms"].items()
-                    if text != "<omitted>" and not form_is_stored(text, front["stored_sentence"])
+                    if text != "<omitted>"
+                    and not form_is_stored(text, front["stored_sentence"])
                 ],
                 "omitted_names_after": sorted(back["forms"].get("<omitted>", [])),
                 "omitted_left": [
@@ -522,7 +540,12 @@ def report():
         "read_from": "live graph rows through the committed census measures",
         "families": {
             key: live["families"][key]
-            for key in ("family_count", "member_count", "one_wording_count", "divergent_count")
+            for key in (
+                "family_count",
+                "member_count",
+                "one_wording_count",
+                "divergent_count",
+            )
         },
         "operators": {
             operator: {
@@ -550,7 +573,9 @@ def report():
                 "verdict, so the earlier text stands"
             )
         elif record["outcome"] == "exhausted":
-            why = "review used its refine budget without a candidate above the threshold"
+            why = (
+                "review used its refine budget without a candidate above the threshold"
+            )
         else:
             why = "review scored the candidate below the threshold, so the earlier text stands"
         held.append(
@@ -591,7 +616,9 @@ def report():
         for item in worklist["left"]
         if item["reason"].startswith("source includes neutrals")
     ]
-    evidence = source_evidence([item["name"] for item in rename_left]) if rename_left else {}
+    evidence = (
+        source_evidence([item["name"] for item in rename_left]) if rename_left else {}
+    )
     rename_candidates = [
         {
             "name": item["name"],
@@ -612,7 +639,8 @@ def report():
         "families_at_one_wording_before": before["families"]["one_wording_count"],
         "species_names_departing_before": len(before["population"]["departing"]),
         "operator_omitted_names_before": sum(
-            before["operators"][operator]["omitted_count"] for operator in module.OPERATORS
+            before["operators"][operator]["omitted_count"]
+            for operator in module.OPERATORS
         ),
         "selected": sum(len(batch["names"]) for batch in worklist["batches"]),
         "selected_reason": (
@@ -641,8 +669,12 @@ def report():
             ),
             "dropped": len(score_drops),
             "worked_total": len(worked),
-            "with_score_before": sum(1 for r in worked if r.get("score_before") is not None),
-            "with_score_after": sum(1 for r in worked if r.get("score_after") is not None),
+            "with_score_before": sum(
+                1 for r in worked if r.get("score_before") is not None
+            ),
+            "with_score_after": sum(
+                1 for r in worked if r.get("score_after") is not None
+            ),
         },
     }
 
@@ -664,15 +696,13 @@ def report():
             {
                 "clause": "every species family at one stored wording",
                 "measure": "families whose members carry one description template and one unit",
-                "before": "%d of %d"
-                % (
-                    before["families"]["one_wording_count"],
-                    before["families"]["family_count"],
+                "before": "{:d} of {:d}".format(
+                    int(before["families"]["one_wording_count"]),
+                    int(before["families"]["family_count"]),
                 ),
-                "after": "%d of %d"
-                % (
-                    after_families["one_wording_count"],
-                    after_families["family_count"],
+                "after": "{:d} of {:d}".format(
+                    int(after_families["one_wording_count"]),
+                    int(after_families["family_count"]),
                 ),
                 "state": "not met",
                 "note": (
@@ -691,20 +721,18 @@ def report():
                 "clause": "one stored form per operator",
                 "measure": "distinct forms each operator is written in, and names omitting it",
                 "before": ", ".join(
-                    "%s %d forms / %d omitted"
-                    % (
+                    "{!s} {:d} forms / {:d} omitted".format(
                         operator,
-                        before["operators"][operator]["form_count"],
-                        before["operators"][operator]["omitted_count"],
+                        int(before["operators"][operator]["form_count"]),
+                        int(before["operators"][operator]["omitted_count"]),
                     )
                     for operator in module.OPERATORS
                 ),
                 "after": ", ".join(
-                    "%s %d forms / %d omitted"
-                    % (
+                    "{!s} {:d} forms / {:d} omitted".format(
                         operator,
-                        after_operators[operator]["form_count"],
-                        after_operators[operator]["omitted_count"],
+                        int(after_operators[operator]["form_count"]),
+                        int(after_operators[operator]["omitted_count"]),
                     )
                     for operator in module.OPERATORS
                 ),
@@ -758,7 +786,8 @@ def report():
                 if {
                     r["name"]
                     for r in worked
-                    if r.get("score_after") is not None and r["score_after"] < SCORE_FLOOR
+                    if r.get("score_after") is not None
+                    and r["score_after"] < SCORE_FLOOR
                 }
                 <= {item["name"] for item in held}
                 else "not met",
@@ -844,12 +873,12 @@ def render_html(payload):
     add = parts.append
 
     def table(head, rows, cls=""):
-        out = ['<table class="%s">' % cls, "<thead><tr>"]
-        out.extend("<th>%s</th>" % esc(str(cell)) for cell in head)
+        out = [f'<table class="{cls}">', "<thead><tr>"]
+        out.extend(f"<th>{esc(str(cell))}</th>" for cell in head)
         out.append("</tr></thead><tbody>")
         for row in rows:
             out.append("<tr>")
-            out.extend("<td>%s</td>" % cell for cell in row)
+            out.extend(f"<td>{cell}</td>" for cell in row)
             out.append("</tr>")
         out.append("</tbody></table>")
         return "".join(out)
@@ -873,12 +902,10 @@ def render_html(payload):
     add("<h1>Family and operator wording pass</h1>")
     spend = payload["spend"]
     add(
-        '<p class="muted">generated %s &middot; %d names worked &middot; %d left with a '
-        "reason &middot; %.4f USD against a %.2f USD ceiling</p>"
-        % (
+        '<p class="muted">generated {!s} &middot; {:d} names worked &middot; {:d} left with a reason &middot; {:.4f} USD against a {:.2f} USD ceiling</p>'.format(
             esc(payload["generated_at"]),
-            payload["worked_count"],
-            payload["left_count"],
+            int(payload["worked_count"]),
+            int(payload["left_count"]),
             spend["pass_total_usd"],
             spend["ceiling_usd"],
         )
@@ -887,8 +914,10 @@ def render_html(payload):
     done = payload["done_when"]
     add("<h2>Done-when, read from the live graph</h2>")
     add(
-        '<p class="muted">counts re-read at %s through the closing census measures; '
-        "the before column is the census the pass started from</p>" % esc(done["read_at"])
+        '<p class="muted">counts re-read at {} through the closing census measures; '
+        "the before column is the census the pass started from</p>".format(
+            esc(done["read_at"])
+        )
     )
     add(
         table(
@@ -900,12 +929,12 @@ def render_html(payload):
                     esc(clause["before"]),
                     esc(clause["after"]),
                     (
-                        '<span class="bad">%s</span>' % esc(clause["state"])
+                        '<span class="bad">{}</span>'.format(esc(clause["state"]))
                         if "not" in clause["state"] or "above" in clause["state"]
                         else esc(clause["state"])
                     )
                     + (
-                        '<br><span class="muted">%s</span>' % esc(clause["note"])
+                        '<br><span class="muted">{}</span>'.format(esc(clause["note"]))
                         if clause.get("note")
                         else ""
                     ),
@@ -916,8 +945,11 @@ def render_html(payload):
     )
     if done.get("sourceless_names"):
         add(
-            "<p>Names with no producer edge: %s</p>"
-            % ", ".join("<code>%s</code>" % esc(name) for name in done["sourceless_names"])
+            "<p>Names with no producer edge: {}</p>".format(
+                ", ".join(
+                    f"<code>{esc(name)}</code>" for name in done["sourceless_names"]
+                )
+            )
         )
 
     selection = payload["selection"]
@@ -938,23 +970,26 @@ def render_html(payload):
                 ],
                 [
                     "operator names omitting the stored sentence",
-                    "all five together, %d" % selection["operator_omitted_names_before"],
+                    "all five together, {:d}".format(
+                        int(selection["operator_omitted_names_before"])
+                    ),
                 ],
                 [
                     "names the pass worked",
-                    "%d <span class=\"muted\">(%s)</span>"
-                    % (selection["worked_total"], esc(selection["worked_note"])),
+                    '{:d} <span class="muted">({!s})</span>'.format(
+                        int(selection["worked_total"]), esc(selection["worked_note"])
+                    ),
                 ],
                 ["names left with a reason", str(selection["left_total"])],
             ],
         )
     )
-    add("<p>%s</p>" % esc(selection["selected_reason"]))
+    add("<p>{}</p>".format(esc(selection["selected_reason"])))
     add(
         table(
             ["reason a name was left", "count"],
             [
-                [esc(reason), '<span class="num">%d</span>' % count]
+                [esc(reason), f'<span class="num">{int(count):d}</span>']
                 for reason, count in selection["left_by_reason"].items()
             ],
         )
@@ -964,17 +999,13 @@ def render_html(payload):
     add("<h2>Outcomes</h2>")
     scores = payload["selection"]["scores"]
     add(
-        '<p class="muted">%d names carry a lower review score after the pass than '
-        "before, and %d worked names sit below the %.2f floor; every one of them "
-        "is held rather than accepted, as the verify phase asserts, and the lowest "
-        "score after the pass is %s. A revised definition scores lower whenever the "
-        "reviewer weighs the stored sentences differently, so a drop is recorded "
-        "rather than treated as a defect; the floor is what holds a name back.</p>"
-        % (
-            scores["dropped"],
-            scores["below_floor"],
+        '<p class="muted">{:d} names carry a lower review score after the pass than before, and {:d} worked names sit below the {:.2f} floor; every one of them is held rather than accepted, as the verify phase asserts, and the lowest score after the pass is {!s}. A revised definition scores lower whenever the reviewer weighs the stored sentences differently, so a drop is recorded rather than treated as a defect; the floor is what holds a name back.</p>'.format(
+            int(scores["dropped"]),
+            int(scores["below_floor"]),
             SCORE_FLOOR,
-            "%.4f" % scores["lowest_after"] if scores["lowest_after"] else "unrecorded",
+            "{:.4f}".format(scores["lowest_after"])
+            if scores["lowest_after"]
+            else "unrecorded",
         )
     )
     add(
@@ -989,7 +1020,7 @@ def render_html(payload):
         table(
             ["outcome", "count"],
             [
-                [esc(name), '<span class="num">%d</span>' % count]
+                [esc(name), f'<span class="num">{int(count):d}</span>']
                 for name, count in sorted(outcomes.items())
             ],
         )
@@ -1001,9 +1032,11 @@ def render_html(payload):
                 ["name", "outcome", "score", "why"],
                 [
                     [
-                        "<code>%s</code>" % esc(item["name"]),
+                        "<code>{}</code>".format(esc(item["name"])),
                         esc(item["outcome"]),
-                        esc("%.2f" % item["log_score"]) if item["log_score"] else "",
+                        esc("{:.2f}".format(item["log_score"]))
+                        if item["log_score"]
+                        else "",
                         esc(item["why"]),
                     ]
                     for item in payload["held"]
@@ -1022,9 +1055,11 @@ def render_html(payload):
                 ["name", "why", "source paths", "source description"],
                 [
                     [
-                        "<code>%s</code>" % esc(item["name"]),
+                        "<code>{}</code>".format(esc(item["name"])),
                         esc(item["detail"]),
-                        "<br>".join("<code>%s</code>" % esc(p) for p in item["source_paths"])
+                        "<br>".join(
+                            f"<code>{esc(p)}</code>" for p in item["source_paths"]
+                        )
                         or '<span class="muted">no path recorded</span>',
                         "<br>".join(esc(t) for t in item["source_texts"])
                         or '<span class="muted">no description recorded</span>',
@@ -1037,12 +1072,9 @@ def render_html(payload):
     probe = payload["probe"]
     add("<h2>Cost probe</h2>")
     add(
-        "<p>One whole small family, <code>%s</code>, was run before any other spend. "
-        "It settled %d names for %.4f USD, a rate of %.4f USD a name against the "
-        "%.2f USD a name line.</p>"
-        % (
+        "<p>One whole small family, <code>{!s}</code>, was run before any other spend. It settled {:d} names for {:.4f} USD, a rate of {:.4f} USD a name against the {:.2f} USD a name line.</p>".format(
             esc(probe["family"]),
-            probe["names"],
+            int(probe["names"]),
             probe["spend_usd"],
             probe["rate_per_name_usd"],
             probe["line_usd"],
@@ -1059,14 +1091,17 @@ def render_html(payload):
     for family in payload["families"]:
         rows.append(
             [
-                "<code>%s</code>" % esc(family["family"]),
-                '<span class="num">%d</span>' % family["member_count"],
-                '<span class="num">%d &rarr; %d</span>'
-                % (family["template_count_before"], family["template_count_after"]),
-                '<span class="num">%d &rarr; %d</span>'
-                % (family["unit_count_before"], family["unit_count_after"]),
-                '<span class="num">%d</span>' % family["worked_count"],
-                '<span class="num">%.4f</span>' % family["spend_usd"],
+                "<code>{}</code>".format(esc(family["family"])),
+                '<span class="num">{:d}</span>'.format(int(family["member_count"])),
+                '<span class="num">{:d} &rarr; {:d}</span>'.format(
+                    int(family["template_count_before"]),
+                    int(family["template_count_after"]),
+                ),
+                '<span class="num">{:d} &rarr; {:d}</span>'.format(
+                    int(family["unit_count_before"]), int(family["unit_count_after"])
+                ),
+                '<span class="num">{:d}</span>'.format(int(family["worked_count"])),
+                '<span class="num">{:.4f}</span>'.format(family["spend_usd"]),
             ]
         )
     add(
@@ -1076,13 +1111,17 @@ def render_html(payload):
         )
     )
     for family in payload["families"]:
-        add("<details><summary>%s &mdash; wordings</summary>" % esc(family["family"]))
-        add("<p class=\"muted\">before</p><ol>")
+        add(
+            "<details><summary>{} &mdash; wordings</summary>".format(
+                esc(family["family"])
+            )
+        )
+        add('<p class="muted">before</p><ol>')
         for item in family["templates_before"]:
-            add("<li>(%d) %s</li>" % (item["count"], esc(item["text"])))
-        add("</ol><p class=\"muted\">after</p><ol>")
+            add("<li>({:d}) {!s}</li>".format(int(item["count"]), esc(item["text"])))
+        add('</ol><p class="muted">after</p><ol>')
         for item in family["templates_after"]:
-            add("<li>(%d) %s</li>" % (item["count"], esc(item["text"])))
+            add("<li>({:d}) {!s}</li>".format(int(item["count"]), esc(item["text"])))
         add("</ol></details>")
 
     add("<h2>Operators</h2>")
@@ -1094,14 +1133,19 @@ def render_html(payload):
     for operator in payload["operators"]:
         rows.append(
             [
-                "<code>%s</code>" % esc(operator["operator"]),
-                '<span class="num">%d</span>' % operator["name_count_after"],
-                '<span class="num">%d &rarr; %d</span>'
-                % (operator["form_count_before"] or 0, operator["form_count_after"] or 0),
-                '<span class="num">%d &rarr; %d</span>'
-                % (operator["omitted_before"], operator["omitted_after"]),
-                '<span class="num">%d</span>' % operator["worked_count"],
-                '<span class="num">%.4f</span>' % operator["spend_usd"],
+                "<code>{}</code>".format(esc(operator["operator"])),
+                '<span class="num">{:d}</span>'.format(
+                    int(operator["name_count_after"])
+                ),
+                '<span class="num">{:d} &rarr; {:d}</span>'.format(
+                    int(operator["form_count_before"] or 0),
+                    int(operator["form_count_after"] or 0),
+                ),
+                '<span class="num">{:d} &rarr; {:d}</span>'.format(
+                    int(operator["omitted_before"]), int(operator["omitted_after"])
+                ),
+                '<span class="num">{:d}</span>'.format(int(operator["worked_count"])),
+                '<span class="num">{:.4f}</span>'.format(operator["spend_usd"]),
             ]
         )
     add(
@@ -1112,26 +1156,25 @@ def render_html(payload):
     )
     for operator in payload["operators"]:
         add(
-            "<details><summary>%s &mdash; stored sentence</summary><p>%s</p>"
-            "<p class=\"muted\">forms after</p><ul>"
-            % (esc(operator["operator"]), esc(operator["stored_sentence"] or ""))
+            "<details><summary>{} &mdash; stored sentence</summary><p>{}</p>"
+            '<p class="muted">forms after</p><ul>'.format(
+                esc(operator["operator"]), esc(operator["stored_sentence"] or "")
+            )
         )
         for form, members in (operator["forms_after"] or {}).items():
-            add("<li><code>%s</code> (%d)</li>" % (esc(form), len(members)))
+            add(f"<li><code>{esc(form)!s}</code> ({int(len(members)):d})</li>")
         add("</ul>")
         if operator["non_stored_after"]:
-            add("<p class=\"muted\">forms still not the stored sentence</p><ul>")
+            add('<p class="muted">forms still not the stored sentence</p><ul>')
             for form in operator["non_stored_after"]:
                 add(
                     f"<li><code>{esc(form['text'])}</code><br>"
-                    + ", ".join(
-                        f"<code>{esc(name)}</code>" for name in form["names"]
-                    )
+                    + ", ".join(f"<code>{esc(name)}</code>" for name in form["names"])
                     + "</li>"
                 )
             add("</ul>")
         if operator["omitted_left"]:
-            add("<p class=\"muted\">names omitting the sentence, with why</p><ul>")
+            add('<p class="muted">names omitting the sentence, with why</p><ul>')
             for item in operator["omitted_left"]:
                 add(
                     f"<li><code>{esc(item['name'])}</code> &mdash; "
@@ -1149,25 +1192,27 @@ def render_html(payload):
     for record in payload["worked"]:
         rows.append(
             [
-                "<code>%s</code>" % esc(record["name"]),
+                "<code>{}</code>".format(esc(record["name"])),
                 esc(record["outcome"]),
-                '<span class="num">%s &rarr; %s</span>'
-                % (
-                    "%.3f" % record["score_before"] if record.get("score_before") is not None else "&mdash;",
-                    "%.3f" % record["score_after"] if record.get("score_after") is not None else "&mdash;",
+                '<span class="num">{} &rarr; {}</span>'.format(
+                    "{:.3f}".format(record["score_before"])
+                    if record.get("score_before") is not None
+                    else "&mdash;",
+                    "{:.3f}".format(record["score_after"])
+                    if record.get("score_after") is not None
+                    else "&mdash;",
                 ),
-                '<span class="num">%.4f</span>' % record.get("spend_usd", 0.0),
+                '<span class="num">{:.4f}</span>'.format(record.get("spend_usd", 0.0)),
             ]
         )
     add(table(["name", "outcome", "docs score", "spend [USD]"], rows))
     for record in payload["worked"]:
         add(
-            "<details><summary><code>%s</code></summary>"
-            "<p class=\"muted\">description before</p><p>%s</p>"
-            "<p class=\"muted\">description after</p><p>%s</p>"
-            "<p class=\"muted\">documentation before</p><p>%s</p>"
-            "<p class=\"muted\">documentation after</p><p>%s</p></details>"
-            % (
+            "<details><summary><code>{}</code></summary>"
+            '<p class="muted">description before</p><p>{}</p>'
+            '<p class="muted">description after</p><p>{}</p>'
+            '<p class="muted">documentation before</p><p>{}</p>'
+            '<p class="muted">documentation after</p><p>{}</p></details>'.format(
                 esc(record["name"]),
                 esc(record.get("description_before") or ""),
                 esc(record.get("description_after") or ""),
@@ -1182,7 +1227,7 @@ def render_html(payload):
     for item in payload["left"]:
         rows.append(
             [
-                "<code>%s</code>" % esc(item["name"]),
+                "<code>{}</code>".format(esc(item["name"])),
                 esc(item["reason"]),
                 esc(item.get("detail", "")),
             ]
@@ -1207,21 +1252,31 @@ def render_html(payload):
 
     add("<h2>Spend</h2>")
     rows = [
-        ["pass total", '<span class="num">%.4f</span>' % spend["pass_total_usd"]],
-        ["ceiling", '<span class="num">%.2f</span>' % spend["ceiling_usd"]],
+        [
+            "pass total",
+            '<span class="num">{:.4f}</span>'.format(spend["pass_total_usd"]),
+        ],
+        ["ceiling", '<span class="num">{:.2f}</span>'.format(spend["ceiling_usd"])],
         [
             "measured rate",
-            '<span class="num">%.4f USD a name over %d names</span>'
-            % (spend["rate_per_name_usd"], spend["rated_names"]),
+            '<span class="num">{:.4f} USD a name over {:d} names</span>'.format(
+                spend["rate_per_name_usd"], int(spend["rated_names"])
+            ),
         ],
     ]
     for family in payload["families"]:
         rows.append(
-            ["family %s" % esc(family["family"]), '<span class="num">%.4f</span>' % family["spend_usd"]]
+            [
+                "family {}".format(esc(family["family"])),
+                '<span class="num">{:.4f}</span>'.format(family["spend_usd"]),
+            ]
         )
     for operator in payload["operators"]:
         rows.append(
-            ["operator %s" % esc(operator["operator"]), '<span class="num">%.4f</span>' % operator["spend_usd"]]
+            [
+                "operator {}".format(esc(operator["operator"])),
+                '<span class="num">{:.4f}</span>'.format(operator["spend_usd"]),
+            ]
         )
     add(table(["item", "value"], rows))
 
@@ -1229,15 +1284,21 @@ def render_html(payload):
         add("<h2>Closing census, re-read from the live graph</h2>")
         rows = []
         for key, value in payload["census_after"]["families"].items():
-            rows.append([esc(key), '<span class="num">%s</span>' % esc(str(value))])
+            rows.append([esc(key), f'<span class="num">{esc(str(value))}</span>'])
         for operator, counts in payload["census_after"]["operators"].items():
             for key, value in counts.items():
                 rows.append(
-                    ["%s %s" % (esc(operator), esc(key)), '<span class="num">%s</span>' % esc(str(value))]
+                    [
+                        f"{esc(operator)} {esc(key)}",
+                        f'<span class="num">{esc(str(value))}</span>',
+                    ]
                 )
         for key, value in payload["census_after"].get("population", {}).items():
             rows.append(
-                ["population %s" % esc(key), '<span class="num">%s</span>' % esc(str(value))]
+                [
+                    f"population {esc(key)}",
+                    f'<span class="num">{esc(str(value))}</span>',
+                ]
             )
         add(table(["measure", "value"], rows))
 
@@ -1256,7 +1317,8 @@ def census():
     before = json.loads(CENSUS_BEFORE.read_text())["phases"]["live"]
     after_families = module.family_census(rows)
     forms_before = {
-        operator: before["operators"][operator]["form_count"] for operator in module.OPERATORS
+        operator: before["operators"][operator]["form_count"]
+        for operator in module.OPERATORS
     }
     after_operators = module.operator_census(rows, forms_before)
     population = module.population_census(rows)
@@ -1398,8 +1460,7 @@ def census_measure_copies(
             & {
                 element.value
                 for element in node.elts
-                if isinstance(element, ast.Constant)
-                and isinstance(element.value, str)
+                if isinstance(element, ast.Constant) and isinstance(element.value, str)
             }
         )
         >= 3
@@ -1436,7 +1497,10 @@ def verify(delivered_path=None):
     stated = delivered["census_after"]
     module, rows = live_rows_all()
     before = json.loads(CENSUS_BEFORE.read_text())["phases"]["live"]
-    forms_before = {operator: before["operators"][operator]["form_count"] for operator in module.OPERATORS}
+    forms_before = {
+        operator: before["operators"][operator]["form_count"]
+        for operator in module.OPERATORS
+    }
     families = module.family_census(rows)
     operators = module.operator_census(rows, forms_before)
     population = module.population_census(rows)
@@ -1465,7 +1529,12 @@ def verify(delivered_path=None):
 
     for key in ("family_count", "member_count", "one_wording_count", "divergent_count"):
         check(f"species families {key}", stated["families"][key], families[key])
-    for key in ("species_names", "departing_count", "mentioning_neutral", "silent_on_the_sum"):
+    for key in (
+        "species_names",
+        "departing_count",
+        "mentioning_neutral",
+        "silent_on_the_sum",
+    ):
         check(f"species population {key}", stated["population"][key], population[key])
     for operator in module.OPERATORS:
         for key in ("name_count", "form_count", "omitted_count"):
@@ -1512,10 +1581,20 @@ def verify(delivered_path=None):
     )
 
     with_after = [record for record in worked if record.get("score_after") is not None]
-    below_floor = [record for record in with_after if record["score_after"] < SCORE_FLOOR]
+    below_floor = [
+        record for record in with_after if record["score_after"] < SCORE_FLOOR
+    ]
     held_names = {item["name"] for item in delivered["held"]}
-    check("names carrying a score after", delivered["selection"]["scores"]["with_score_after"], len(with_after))
-    check("names below the score floor", delivered["selection"]["scores"]["below_floor"], len(below_floor))
+    check(
+        "names carrying a score after",
+        delivered["selection"]["scores"]["with_score_after"],
+        len(with_after),
+    )
+    check(
+        "names below the score floor",
+        delivered["selection"]["scores"]["below_floor"],
+        len(below_floor),
+    )
     check(
         "every name below the floor is held",
         set(),
@@ -1527,7 +1606,8 @@ def verify(delivered_path=None):
         {
             record["name"]
             for record in worked
-            if (row_by_name.get(record["name"], {}).get("score_docs") or 0) < SCORE_FLOOR
+            if (row_by_name.get(record["name"], {}).get("score_docs") or 0)
+            < SCORE_FLOOR
             and row_by_name.get(record["name"], {}).get("score_docs") is not None
             and record["name"] not in held_names
         },
@@ -1545,7 +1625,11 @@ def verify(delivered_path=None):
     worklist = json.loads(WORKLIST.read_text())
     left = worklist["left"]
     check("left names", delivered["left_count"], len(left))
-    check("every left name carries a non-empty reason", 0, sum(1 for item in left if not item["reason"]))
+    check(
+        "every left name carries a non-empty reason",
+        0,
+        sum(1 for item in left if not item["reason"]),
+    )
     accounted = set(records) | {item["name"] for item in left}
     unrouted = {item["name"] for item in delivered["unrouted"]}
     check(
@@ -1563,7 +1647,14 @@ def verify(delivered_path=None):
     )
 
     for label, reported, live in checks:
-        print(("PASS" if reported == live else "FAIL"), label, "reported", reported, "live", live)
+        print(
+            ("PASS" if reported == live else "FAIL"),
+            label,
+            "reported",
+            reported,
+            "live",
+            live,
+        )
     mismatched = [item for item in checks if item[1] != item[2]]
     print("checked", len(checks), "mismatched", len(mismatched))
     return 1 if mismatched else 0
@@ -1582,9 +1673,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.phase == "verify":
         return verify(args.delivered)
-    {"plan": plan, "status": status, "report": report, "census": census, "figure": figure}[
-        args.phase
-    ]()
+    {
+        "plan": plan,
+        "status": status,
+        "report": report,
+        "census": census,
+        "figure": figure,
+    }[args.phase]()
     return 0
 
 

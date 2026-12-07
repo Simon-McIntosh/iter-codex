@@ -32,7 +32,9 @@ def main() -> int:
     check("candidates", bulk["candidates"], exp["candidates"])
     check("outcomes", bulk["outcomes"], exp["stages"])
     check("manifest outcomes", man["final"]["counts"], exp["stages"])
-    check("names by stage total", sum(man["final"]["counts"].values()), exp["candidates"])
+    check(
+        "names by stage total", sum(man["final"]["counts"].values()), exp["candidates"]
+    )
     check("settled names", sum(bulk["outcomes"].values()), exp["settled"])
     check("manifest entries", len(man["entries"]), exp["candidates"])
     check(

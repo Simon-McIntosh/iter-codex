@@ -27,7 +27,6 @@ import hashlib
 import importlib.util
 import json
 import logging
-import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -139,6 +138,7 @@ def public_fields(rows: list[dict]) -> list[str]:
     for row in rows:
         fields.update(k for k in row if not k.startswith("_"))
     return sorted(fields)
+
 
 def undecided_causes(rows: list[dict]) -> tuple[list[dict], list[dict]]:
     """Split undecided items by the mechanism that left them undecided.
@@ -284,7 +284,9 @@ def q2(jev_rows: list[dict], inc_rows: list[dict], dry: dict, cutoff: float) -> 
     near_set = set(near)
     rest = [i for i in disagree if i not in near_set]
     fields = public_fields(inc_rows)
-    comment_fields = [f for f in fields if "comment" in f.lower() or "note" in f.lower()]
+    comment_fields = [
+        f for f in fields if "comment" in f.lower() or "note" in f.lower()
+    ]
 
     return {
         "population": len(disagree),
@@ -314,7 +316,9 @@ def q2(jev_rows: list[dict], inc_rows: list[dict], dry: dict, cutoff: float) -> 
                         "incumbent_calls": inc[i].get("calls"),
                         "jev_score": jev[i].get("score"),
                         "jev_rubric_total": jev[i].get("rubric_total"),
-                        "jev_failed_checks": [check_name(c) for c in failed_checks(jev[i])],
+                        "jev_failed_checks": [
+                            check_name(c) for c in failed_checks(jev[i])
+                        ],
                         "quote": (
                             f"{i}: incumbent score={inc[i].get('score')} "
                             f"decision={inc[i].get('decision')!r} "
@@ -356,7 +360,9 @@ def q2(jev_rows: list[dict], inc_rows: list[dict], dry: dict, cutoff: float) -> 
                         "incumbent_decision": inc[i].get("decision"),
                         "incumbent_calls": inc[i].get("calls"),
                         "jev_score": jev[i].get("score"),
-                        "jev_failed_checks": [check_name(c) for c in failed_checks(jev[i])],
+                        "jev_failed_checks": [
+                            check_name(c) for c in failed_checks(jev[i])
+                        ],
                         "quote": (
                             f"{i}: incumbent score={inc[i].get('score')} "
                             f"decision={inc[i].get('decision')!r} route="
@@ -381,6 +387,7 @@ def q2(jev_rows: list[dict], inc_rows: list[dict], dry: dict, cutoff: float) -> 
             ),
         },
     }
+
 
 def q3(helper, arms: dict[str, tuple[list[dict], list[dict]]], dry: dict) -> dict:
     """The like-for-like baseline, paired through the helper's resampler.
@@ -475,7 +482,7 @@ def draw_figures(payload: dict) -> list[list[str]]:
     ypos = np.arange(len(counts))
     colours = [grey, feature]
     left.barh(ypos, counts, color=colours, height=0.5, zorder=3)
-    for y, value in zip(ypos, counts):
+    for y, value in zip(ypos, counts, strict=True):
         left.text(
             value + max(counts) * 0.02,
             y,
@@ -495,9 +502,7 @@ def draw_figures(payload: dict) -> list[list[str]]:
     pts = np.array([q3v[a]["difference"]["point"] for a in q3v])
     los = np.array([q3v[a]["difference"]["interval_95"][0] for a in q3v])
     his = np.array([q3v[a]["difference"]["interval_95"][1] for a in q3v])
-    right.axhline(
-        0.0, color=grey, linewidth=1.2, linestyle=(0, (1, 2)), zorder=2
-    )
+    right.axhline(0.0, color=grey, linewidth=1.2, linestyle=(0, (1, 2)), zorder=2)
     right.errorbar(
         xs,
         pts,
@@ -507,7 +512,7 @@ def draw_figures(payload: dict) -> list[list[str]]:
         markersize=9,
         zorder=4,
     )
-    for x, lo, hi, pt in zip(xs, los, his, pts):
+    for x, lo, hi, pt in zip(xs, los, his, pts, strict=True):
         right.plot([x, x], [lo, hi], color=feature, linewidth=2.6, zorder=3)
         right.text(
             x + 0.08,
@@ -596,15 +601,17 @@ def render_html(payload: dict) -> str:
         f'alt="{alt}"><figcaption>{cap}</figcaption></figure>'
         for name, alt, cap in payload["figures_rendered"]
     )
-    fields = ", ".join(f for f in q2v["incumbent_piece_fields"] if not f.startswith("_"))
+    fields = ", ".join(
+        f for f in q2v["incumbent_piece_fields"] if not f.startswith("_")
+    )
 
     return f"""<h2>The documentation axis: what failed, and what the accept-rate
 check should have been compared against</h2>
 
-<p>The documentation arm of the inverse switch dry run left {q1v['undecided']} of
-its {q1v['eligible']} eligible items undecided, and that is what fails the
-check. {run['count']} of those items carry no route row at all, and
-{dec['count']} carry a shadow row whose failure reason is the deciding call's
+<p>The documentation arm of the inverse switch dry run left {q1v["undecided"]} of
+its {q1v["eligible"]} eligible items undecided, and that is what fails the
+check. {run["count"]} of those items carry no route row at all, and
+{dec["count"]} carry a shadow row whose failure reason is the deciding call's
 own text. Neither cause is a defect in the item and neither is the cascade
 choosing to abstain: the first is the run's budget cutting the batch short
 before those items were reached, and the second is a deciding call failing once
@@ -612,51 +619,51 @@ with no retry. The accept-rate shortfall against the calibration-matched target
 is a separate question, and the accept-rate check is comparing against the
 wrong baseline for it.</p>
 
-<h3>1. The {q1v['undecided']} undecided items, by cause</h3>
+<h3>1. The {q1v["undecided"]} undecided items, by cause</h3>
 {t1}
-<p><b>{dec['cause']} &mdash; {dec['count']} of {q1v['undecided']}, owner
-{dec['owner']}.</b> {dec['mechanism']}</p>
-<p>{dec['root_cause']}</p>
-<p><b>Where.</b> {dec['where']}</p>
-{quotes(dec['examples'])}
-<p><b>{run['cause']} &mdash; {run['count']} of {q1v['undecided']}, owner
-{run['owner']}.</b> {run['mechanism']}</p>
-<p>{run['root_cause']}</p>
-<p><b>Where.</b> {run['where']}</p>
-{quotes(run['examples'])}
-<p>{q1v['runner_detail']['note']}
-{q1v['runner_detail']['items_with_no_jev_call']} of the {run['count']} carry zero
-calls and {q1v['runner_detail']['items_still_drafted']} are still at
+<p><b>{dec["cause"]} &mdash; {dec["count"]} of {q1v["undecided"]}, owner
+{dec["owner"]}.</b> {dec["mechanism"]}</p>
+<p>{dec["root_cause"]}</p>
+<p><b>Where.</b> {dec["where"]}</p>
+{quotes(dec["examples"])}
+<p><b>{run["cause"]} &mdash; {run["count"]} of {q1v["undecided"]}, owner
+{run["owner"]}.</b> {run["mechanism"]}</p>
+<p>{run["root_cause"]}</p>
+<p><b>Where.</b> {run["where"]}</p>
+{quotes(run["examples"])}
+<p>{q1v["runner_detail"]["note"]}
+{q1v["runner_detail"]["items_with_no_jev_call"]} of the {run["count"]} carry zero
+calls and {q1v["runner_detail"]["items_still_drafted"]} are still at
 <code>drafted</code>, which is what a run cut short looks like rather than
 a routing policy.</p>
 
-<h3>2. The {q2v['population']} items Jev accepted and the incumbent refined</h3>
+<h3>2. The {q2v["population"]} items Jev accepted and the incumbent refined</h3>
 
 <p>These are read at one cutoff: Jev's route against the incumbent's own stored
-score at <code>panel_min_score</code> {q2v['cutoff']}, over the
-{q2v['shared_items']} documentation items both arms judged.</p>
+score at <code>panel_min_score</code> {q2v["cutoff"]}, over the
+{q2v["shared_items"]} documentation items both arms judged.</p>
 {t2}
-<p><b>{hold['class']} &mdash; {hold['count']} of {q2v['population']}.</b>
-{hold['mechanism']}</p>
-{quotes(hold['examples'])}
-<p><b>{unread['class']} &mdash; {unread['count']} of {q2v['population']}.</b>
-{unread['mechanism']}</p>
-<p>{unread['missing_evidence']}</p>
-{quotes(unread['examples'])}
+<p><b>{hold["class"]} &mdash; {hold["count"]} of {q2v["population"]}.</b>
+{hold["mechanism"]}</p>
+{quotes(hold["examples"])}
+<p><b>{unread["class"]} &mdash; {unread["count"]} of {q2v["population"]}.</b>
+{unread["mechanism"]}</p>
+<p>{unread["missing_evidence"]}</p>
+{quotes(unread["examples"])}
 <p>The incumbent arm persisted only these fields:
 <code>{fields}</code>. No comment or hold note is among them, and the run logs
 of that arm carry neither item ids nor comment text, so a substantive-defect
-count for the remaining {unread['count']} is not recoverable from the branch.
-{unread['owner']} is where that gap sits, not the incumbent reviewer.</p>
+count for the remaining {unread["count"]} is not recoverable from the branch.
+{unread["owner"]} is where that gap sits, not the incumbent reviewer.</p>
 
 <h3>3. The name check's baseline</h3>
 
 <p>The check compares each axis's accept rate against the panel's accept rate at
 the cutoff matched to the panel's own operating point. For documentation that
-target is {docs3['matched_target']:.4f}, measured on the panel's own pool
-({docs3['matched_target_source']['panel_accepts']} accepts of
-{docs3['matched_target_source']['n']} at cutoff
-{docs3['matched_target_source']['cutoff']}) &mdash; not on this cohort. The
+target is {docs3["matched_target"]:.4f}, measured on the panel's own pool
+({docs3["matched_target_source"]["panel_accepts"]} accepts of
+{docs3["matched_target_source"]["n"]} at cutoff
+{docs3["matched_target_source"]["cutoff"]}) &mdash; not on this cohort. The
 like-for-like reading is the two routes over the items both judged, item to
 item, which is what the table below gives. The interval comes from
 <code>paired_bootstrap</code> in
@@ -664,33 +671,33 @@ item, which is what the table below gives. The interval comes from
 its own copy group so the draws stay paired.</p>
 {t3}
 <p>On documentation the two routes' accept rates over the
-{docs3['shared_items']} shared items differ by {diff['point']:+.4f}, with a 95
-percent interval of [{diff['interval_95'][0]:+.4f},
-{diff['interval_95'][1]:+.4f}] from {diff['valid_resamples']} valid resamples.
+{docs3["shared_items"]} shared items differ by {diff["point"]:+.4f}, with a 95
+percent interval of [{diff["interval_95"][0]:+.4f},
+{diff["interval_95"][1]:+.4f}] from {diff["valid_resamples"]} valid resamples.
 For the comparison with the incumbent on identical items, the gap is
-{diff['point']:+.4f}, not the shortfall the {q1v['eligible']}-item headline rate
+{diff["point"]:+.4f}, not the shortfall the {q1v["eligible"]}-item headline rate
 shows against the matched target. Two comparisons are the wrong ones here:
-{'; '.join(f'against {r["against"]} &mdash; {r["why"]}' for r in docs3['rejections'])}</p>
+{"; ".join(f"against {r['against']} &mdash; {r['why']}" for r in docs3["rejections"])}</p>
 {figures}
 <h3>What each finding implies for the switch</h3>
 <ol>
 <li><b>The undecided count is a run fault before it is a routing fact.</b> On
-this cohort {run['count']} of {q1v['undecided']} undecided items were never
-offered to Jev at all and {dec['count']} failed once and were not retried,
+this cohort {run["count"]} of {q1v["undecided"]} undecided items were never
+offered to Jev at all and {dec["count"]} failed once and were not retried,
 because an empty fault message is classified non-retryable. Turning the switch
 on with the deciding path as it stands makes an item whose call fails take no
 route silently; give the fault an honest message and a retry, and give the run a
 budget that reaches every item, before the switch is flipped.</li>
 <li><b>Do not read the accept-rate check as a statement about Jev's operating
 point.</b> Over the items both routes judged the two accept rates differ by
-{diff['point']:+.4f}, with an interval spanning
-[{diff['interval_95'][0]:+.4f}, {diff['interval_95'][1]:+.4f}]
+{diff["point"]:+.4f}, with an interval spanning
+[{diff["interval_95"][0]:+.4f}, {diff["interval_95"][1]:+.4f}]
 &mdash; a different question from the one the check asks against a target
 measured on the panel's own pool. Recompute the target on the cohort, or gate on
 the paired difference instead.</li>
 <li><b>The refine-versus-accept set is not yet evidence either way.</b>
-{hold['count']} of the {q2v['population']}
-sit on the cutoff, and the remaining {unread['count']} cannot be classified
+{hold["count"]} of the {q2v["population"]}
+sit on the cutoff, and the remaining {unread["count"]} cannot be classified
 without the incumbent's reason line, which that arm did not persist. Until it
 does, the set cannot distinguish a real defect caught from a mechanical hold,
 and the switch should not be classified on it.</li>
@@ -702,7 +709,9 @@ no model call. Source digests and every count above are in
 
 
 def main() -> int:
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+    logging.basicConfig(
+        level=logging.INFO, format="%(levelname)s %(name)s: %(message)s"
+    )
     helper = load_helper()
     dry = load(HERE / "srtj-jev-only-dry-run.json")
     thresholds = load(THRESHOLDS)
@@ -763,8 +772,7 @@ def main() -> int:
             "thresholds": digest(THRESHOLDS),
             "interval_helper": digest(HELPER),
             "cascade_pieces": {
-                a: digest(COHORT / f"cascade-{a}-jev-only.json")
-                for a in DRY_SET
+                a: digest(COHORT / f"cascade-{a}-jev-only.json") for a in DRY_SET
             },
             "incumbent_pieces": {
                 a: [

@@ -8,6 +8,7 @@ carrying the tree and the command, and the remaining header fields follow.
 
 usage: fix_headers.py <log> [<log> ...]
 """
+
 from __future__ import annotations
 
 import pathlib

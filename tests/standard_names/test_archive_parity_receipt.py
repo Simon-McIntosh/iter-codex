@@ -12,9 +12,6 @@ from pathlib import Path
 from typing import Any
 
 from click.testing import CliRunner
-
-from iter_codex.cli.sn import sn
-from iter_codex.standard_names import signed_manifest
 from standard_names.test_archive_reconstruction import (
     _apply,
     _ArchiveGraph,
@@ -22,6 +19,9 @@ from standard_names.test_archive_reconstruction import (
     _preview,
     _write_authority,
 )
+
+from iter_codex.cli.sn import sn
+from iter_codex.standard_names import signed_manifest
 
 
 def _apply_authority(

@@ -98,12 +98,7 @@ def main() -> None:
             count = counts.get(name, 0)
             if not count:
                 continue
-            ax0.barh(
-                index,
-                count,
-                left=left,
-                height=height,
-                color=colour)
+            ax0.barh(index, count, left=left, height=height, color=colour)
             if count >= 3:
                 ax0.text(
                     left + count / 2,
@@ -146,9 +141,7 @@ def main() -> None:
     for axis in (ax0, ax1):
         axis.tick_params(axis="y", length=0)
 
-    handles = [
-        plt.Rectangle((0, 0), 1, 1, color=colour) for _, colour in GROUPS
-    ]
+    handles = [plt.Rectangle((0, 0), 1, 1, color=colour) for _, colour in GROUPS]
     fig.legend(
         handles,
         ["accepted", "grammar wait", "grouping parent", "rebind or fold", "unsettled"],

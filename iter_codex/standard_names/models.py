@@ -1028,8 +1028,11 @@ def reconcile_compose_sources(
 
     matched = {reported for _, _, reported, _ in entries if reported in allowed}
     unaccounted = sorted(allowed - matched)
-    unmatched = [(kind, obj, reported, index) for kind, obj, reported, index in entries
-                 if reported and reported not in allowed]
+    unmatched = [
+        (kind, obj, reported, index)
+        for kind, obj, reported, index in entries
+        if reported and reported not in allowed
+    ]
     if not unaccounted or not unmatched:
         return {}
 
@@ -1050,7 +1053,9 @@ def reconcile_compose_sources(
     applied: dict[str, str] = {}
     taken: dict[str, set[str]] = {}
     for kind, obj, reported, index in unmatched:
-        available = [claim for claim in unaccounted if claim not in taken.get(kind, set())]
+        available = [
+            claim for claim in unaccounted if claim not in taken.get(kind, set())
+        ]
         if not available:
             continue
         if len(unaccounted) == 1:

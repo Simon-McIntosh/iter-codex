@@ -112,8 +112,7 @@ def arm(rows: list[dict]) -> dict:
             if not flag(row)
         ],
         "agreeing_flagged_names": [
-            {"name": row["name"], "families": families(row)}
-            for row in flagged_agreeing
+            {"name": row["name"], "families": families(row)} for row in flagged_agreeing
         ],
     }
 
@@ -260,7 +259,9 @@ async def judge(rows: list[dict], *, concurrency: int = 8) -> dict[str, dict]:
     )
     answers: dict[str, dict] = {}
     for row, result in zip(rows, results, strict=True):
-        answers[row["name"]] = (result[0] and result[0].get(f"check:{JUDGMENT_CHECK}")) or None
+        answers[row["name"]] = (
+            result[0] and result[0].get(f"check:{JUDGMENT_CHECK}")
+        ) or None
     return {"answers": answers, "cost_usd": cost}
 
 
@@ -390,7 +391,7 @@ def main() -> None:
         recorded = json.loads(JUDGMENT_ANSWERS.read_text())["by_name"]
     else:
         recorded = json.loads(OUT.read_text())["judgment_verdicts"]
-    judgment = {name: value for name, value in recorded.items()}
+    judgment = dict(recorded.items())
     dev_judgment = judgment_arm(dev, judgment)
     held_judgment = judgment_arm(held, judgment)
 
@@ -503,9 +504,23 @@ def main() -> None:
         "abstract_parent_state": derived_parent_census(catalog),
     }
     OUT.write_text(json.dumps(result, indent=1) + "\n")
-    print(json.dumps({k: result[k] for k in ("development_arm", "held_out_arm", "gate")}, indent=1))
-    print("catalog flagged:", len(flagged), "of", len(catalog), result["catalog_arm"]["by_family"])
-    print("abstract parent:", {k: v for k, v in result["abstract_parent_census"].items() if k != "names"})
+    print(
+        json.dumps(
+            {k: result[k] for k in ("development_arm", "held_out_arm", "gate")},
+            indent=1,
+        )
+    )
+    print(
+        "catalog flagged:",
+        len(flagged),
+        "of",
+        len(catalog),
+        result["catalog_arm"]["by_family"],
+    )
+    print(
+        "abstract parent:",
+        {k: v for k, v in result["abstract_parent_census"].items() if k != "names"},
+    )
 
 
 if __name__ == "__main__":

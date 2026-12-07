@@ -3131,8 +3131,7 @@ def classify_sourceless_standard_names(gc: Any) -> list[dict[str, Any]]:
         RETURN dd.id AS path, sn.id AS name"""
     )
     all_name_ids = {
-        row["id"]
-        for row in read("MATCH (sn:StandardName) RETURN sn.id AS id")
+        row["id"] for row in read("MATCH (sn:StandardName) RETURN sn.id AS id")
     }
     inventory = read(
         """CALL { MATCH (sn:StandardName) RETURN count(sn) AS names }

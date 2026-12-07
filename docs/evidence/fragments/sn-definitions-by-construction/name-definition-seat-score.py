@@ -31,10 +31,17 @@ FALSE_FLAG_CEILING = 0.10
 
 
 def two_reader_labels() -> dict:
-    here = REPO / "docs/evidence/fragments/sn-name-definition-second-reading/two-reader-labels.json"
-    path = here if here.exists() else (
-        STANDALONE_REPO
+    here = (
+        REPO
         / "docs/evidence/fragments/sn-name-definition-second-reading/two-reader-labels.json"
+    )
+    path = (
+        here
+        if here.exists()
+        else (
+            STANDALONE_REPO
+            / "docs/evidence/fragments/sn-name-definition-second-reading/two-reader-labels.json"
+        )
     )
     return json.loads(path.read_text()) | {"path": str(path)}
 
@@ -51,8 +58,16 @@ def published_names() -> dict[str, dict]:
 
 
 def scored_rows(labels: dict) -> tuple[list[dict], list[dict]]:
-    both_flag = [row for row in labels["rows"] if row["first"] != "agrees" and row["second"] != "agrees"]
-    both_pass = [row for row in labels["rows"] if row["first"] == "agrees" and row["second"] == "agrees"]
+    both_flag = [
+        row
+        for row in labels["rows"]
+        if row["first"] != "agrees" and row["second"] != "agrees"
+    ]
+    both_pass = [
+        row
+        for row in labels["rows"]
+        if row["first"] == "agrees" and row["second"] == "agrees"
+    ]
     return both_flag, both_pass
 
 
@@ -99,8 +114,12 @@ def main() -> None:
     by_name = dict(recorded) | {verdict["name"]: verdict for verdict in verdicts}
     label_of = {entry["row"]["name"]: entry["label"] for entry in rows}
 
-    flagged = [name for name, verdict in by_name.items() if verdict["verdict"] == "flag"]
-    missed = [name for name in label_of if label_of[name] == "flag" and name not in flagged]
+    flagged = [
+        name for name, verdict in by_name.items() if verdict["verdict"] == "flag"
+    ]
+    missed = [
+        name for name in label_of if label_of[name] == "flag" and name not in flagged
+    ]
     false_flags = [
         name for name in label_of if label_of[name] == "pass" and name in flagged
     ]
@@ -150,7 +169,12 @@ def main() -> None:
         "cost_usd": round(cost, 4),
     }
     OUT.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
-    print(json.dumps({k: result[k] for k in ("scored", "arm", "by_qualifier", "cost_usd")}, indent=1))
+    print(
+        json.dumps(
+            {k: result[k] for k in ("scored", "arm", "by_qualifier", "cost_usd")},
+            indent=1,
+        )
+    )
     print("missed:", len(missed), missed[:12])
     print("false flags:", len(false_flags), false_flags[:12])
 

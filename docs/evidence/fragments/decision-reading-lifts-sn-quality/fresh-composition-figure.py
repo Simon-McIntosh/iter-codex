@@ -23,7 +23,8 @@ HERE = Path(__file__).resolve().parent
 REPO_ROOT = Path(__file__).resolve().parents[4]
 RECORD = HERE / "compose-inputs-of-broken-names.json"
 OUT_DIR = (
-    REPO_ROOT / "docs/figures/decision-reading-lifts-sn-quality"
+    REPO_ROOT
+    / "docs/figures/decision-reading-lifts-sn-quality"
     / "decision-reading-lifts-sn-quality-s22"
 )
 OUT = OUT_DIR / "compose-inputs.svg"
@@ -44,10 +45,16 @@ def draw(record: dict) -> None:
 
     form = record["diagnosis"]["select"]
     rows = [
-        ("quantities with more than\none path, split across spellings",
-         form["multi_spelling_quantities"], form["multi_path_quantities"]),
-        ("paths whose quantity was\ncomposed on its own",
-         form["singleton_paths"], form["paths"]),
+        (
+            "quantities with more than\none path, split across spellings",
+            form["multi_spelling_quantities"],
+            form["multi_path_quantities"],
+        ),
+        (
+            "paths whose quantity was\ncomposed on its own",
+            form["singleton_paths"],
+            form["paths"],
+        ),
     ]
     ys = list(range(len(rows)))[::-1]
     for y, (_label, hits, total) in zip(ys, rows, strict=True):
@@ -55,10 +62,21 @@ def draw(record: dict) -> None:
         low, high = wilson_interval(hits, total)
         left.barh(y, _pct(share), height=0.42, color=SELECT, zorder=3)
         left.plot([_pct(low), _pct(high)], [y, y], color="#1d1d1d", lw=1.2, zorder=4)
-        left.plot([_pct(low)] * 2, [y - 0.12, y + 0.12], color="#1d1d1d", lw=1.2, zorder=4)
-        left.plot([_pct(high)] * 2, [y - 0.12, y + 0.12], color="#1d1d1d", lw=1.2, zorder=4)
-        left.text(_pct(high) + 2.5, y, f"{hits}/{total}", va="center", ha="left",
-                  fontsize=14, color="#1d1d1d")
+        left.plot(
+            [_pct(low)] * 2, [y - 0.12, y + 0.12], color="#1d1d1d", lw=1.2, zorder=4
+        )
+        left.plot(
+            [_pct(high)] * 2, [y - 0.12, y + 0.12], color="#1d1d1d", lw=1.2, zorder=4
+        )
+        left.text(
+            _pct(high) + 2.5,
+            y,
+            f"{hits}/{total}",
+            va="center",
+            ha="left",
+            fontsize=14,
+            color="#1d1d1d",
+        )
     left.set_ylim(-0.55, 1.62)
     left.axvline(_pct(BOUND), color=REFERENCE, lw=1.2, ls=":", zorder=2)
     left.text(_pct(BOUND) + 1.2, 1.44, "5% bound", color="#6a6a6a", fontsize=13)
@@ -82,11 +100,23 @@ def draw(record: dict) -> None:
         (("select", SELECT), ("current", CURRENT)),
         strict=True,
     ):
-        right.bar([x + offset for x in xs], counts[name], width=width,
-                  color=colour, zorder=3, label=name)
+        right.bar(
+            [x + offset for x in xs],
+            counts[name],
+            width=width,
+            color=colour,
+            zorder=3,
+            label=name,
+        )
         for x, value in zip(xs, counts[name], strict=True):
-            right.text(x + offset, value + 2.5, str(value), ha="center",
-                       fontsize=13, color="#1d1d1d")
+            right.text(
+                x + offset,
+                value + 2.5,
+                str(value),
+                ha="center",
+                fontsize=13,
+                color="#1d1d1d",
+            )
     right.set_xticks(xs, [f"rule {rule}" for rule in rules], fontsize=14)
     right.set_ylabel("paths a rule flags", fontsize=16)
     right.set_title("What the per-rule reader faults", fontsize=16, loc="left")

@@ -104,9 +104,7 @@ def main() -> int:
                 ),
                 "refusals": dict(sorted(refusals.items())),
                 "lint": _lint_by_kind(report_rows, seed),
-                "doc_scores": {
-                    mid: score for mid, score in sorted(plan["member_scores"].items())
-                },
+                "doc_scores": dict(sorted(plan["member_scores"].items())),
                 "docs_below_threshold": sorted(
                     mid
                     for mid, score in plan["member_scores"].items()
@@ -117,7 +115,9 @@ def main() -> int:
             families.append(entry)
 
     payload = {
-        "scope": [{"kind": i["kind"], "seed": i["seed"], "why": i["why"]} for i in SCOPE],
+        "scope": [
+            {"kind": i["kind"], "seed": i["seed"], "why": i["why"]} for i in SCOPE
+        ],
         "acceptance_threshold": DEFAULT_MIN_SCORE,
         "estimate_basis": (
             None

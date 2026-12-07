@@ -205,9 +205,7 @@ def check(catalog):
             )
             mine = f"labels-{reader}-part-{number:02d}.json"
             found = [
-                name
-                for name in ("labels-a-part-", "labels-b-part-")
-                if name in text
+                name for name in ("labels-a-part-", "labels-b-part-") if name in text
             ]
             assert found == [f"labels-{reader}-part-"], "wrong output binding"
             assert mine in text, "own output file not named"
@@ -280,7 +278,9 @@ def main():
     if seed is None:
         seed = read_json(HERE / "sheet-draw.json")["seed"]
     sheets, receipt, read, eligible = draw(args.catalog, seed)
-    validate(sheets, read, sheets[0]["classes"], {row["name"] for _domain, row in eligible})
+    validate(
+        sheets, read, sheets[0]["classes"], {row["name"] for _domain, row in eligible}
+    )
     for number, sheet in enumerate(sheets, 1):
         content = encoded(sheet)
         assert len(content.encode()) <= 300_000, (
