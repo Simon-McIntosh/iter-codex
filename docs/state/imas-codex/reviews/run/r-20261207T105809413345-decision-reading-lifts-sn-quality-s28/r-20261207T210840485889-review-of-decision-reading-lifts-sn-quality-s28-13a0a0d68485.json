@@ -1,0 +1,88 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-07T21:38:58.432Z",
+  "control_check": "the declared negative control was re-read from the receipt and negative-control.log: under gemini the held-out names and the untouched documents do not redden (0.000 and 0.000), under jev the held-out names redden by -0.067 (95% -0.124 to -0.022) with untouched documents at +0.016, and the fragment reports the jev movement as an instrument change rather than a lift, matching the declared control.",
+  "dimension_owners": {
+    "durability": "tooling",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-07T21:09:52Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s28.html",
+      "line": "173",
+      "severity": "blocking",
+      "text": "blocking: the after-only paragraph states 110 of 232 (0.474, 0.411-0.538) and 136 of 232 (0.586, 0.522-0.648); the receipt's repaired_without_before gives 61 of 231 = 0.264 and 84 of 231 = 0.364, recomputed from plan.json against second-reading.json at the plan thresholds, and neither 110 nor 136 appears anywhere in the receipt, so the fragment nearly doubles the reported residual defect share."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s28.html",
+      "line": "93",
+      "severity": "blocking",
+      "text": "blocking: \"Every other flagged name was repaired \u2014 83 of them\" contradicts the receipt's repair block, where terminal_flagged is 59 of the 83 and the other 24 are accepted_flag_repair, so 59 flagged names were carried terminal at the attempt cap rather than repaired."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-repair-pass.py",
+      "line": "79",
+      "severity": "non-blocking",
+      "text": "non-blocking: wilson() duplicates iter_codex/standard_names/benchmark.py:2372 wilson_interval, and the private helpers at lines 772 and 793 duplicate iter_codex/discovery/base/evaluation.py:144 bootstrap_interval, a reuse already raised against the sibling section's evidence script."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-repair-pass.py",
+      "line": "283",
+      "severity": "non-blocking",
+      "text": "non-blocking: the threshold maximises planted detection subject to a natural flag budget of 0.10, so every reader reports exactly 30 of 300 natural flags and the reliability gate's natural-flag ceiling of 0.20 can never bind; only the detection floor discriminates between readers."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T105809413345-decision-reading-lifts-sn-quality-s28/manifest.md",
+      "line": "46",
+      "severity": "non-blocking",
+      "text": "non-blocking: baseline_suite and after_suite record the identical summary and the same logs/suite.log at base 5ae8b08ae6f7, so the pair is one run reported twice rather than a separate after measurement at the reviewed head."
+    }
+  ],
+  "gate_rerun": "/home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/ at 13a0a0d68485dcd94599aa74400838edd8dfa731: failed in place with 1 failed, 9434 passed, 11 skipped, 601 deselected, 44 warnings in 731.39s (0:12:11); the one failure is environmental \u2014 test_pipeline_version.py::test_pipeline_hash_changes_when_prompt_changes raised OSError [Errno 30] Read-only file system writing iter_codex/llm/prompts/sn/generate_name_system.md inside the source run's fenced worktree \u2014 and the whole module passed (17 passed) on re-run at the same revision in a writable git-archive tree at /tmp, so the reviewed diff adds no failure and the run's own pair (9435 passed both arms) supports added_failure_count 0.",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read all 12,471 added lines across the four files at 13a0a0d68; the end-state histogram sums to 967 and 2291 + 967 = 3258 exactly, and the two post-repair defect-share figures in the fragment are absent from the receipt.",
+    "done_when": "the record carries every done-when element I can check \u2014 census 3260 live with 2250 accepted reconciled, four of six readers above the gate, a blind first reading, a seeded holdout of 106, a second reading, both difference-in-differences intervals excluding zero, an agreement gap of 20.5 points reported as disagreement, 967 names listed with stage, and spend of 7.80 against the 45 ceiling \u2014 while the fragment's prose misstates two of those results.",
+    "goal": "read plan section s28 beside the fragment and the committed receipt; the node delivers the reconciled census, two reliability-gated readers, the seeded holdout, both readings, the difference in differences and a complete end-state listing, but 59 of the 83 flagged names outside the holdout had already reached the attempt cap and were carried terminal rather than repaired.",
+    "manifest": "the source manifest reads status complete with six commits, four changed paths, a negative-control log and spend of 7.80 against 45, but its baseline_suite and after_suite arms record the same run and the same log at base 5ae8b08ae6f7 rather than a separate after measurement at the reviewed head.",
+    "write_paths": "the four-file diff adds the fragment HTML, the receipt JSON, the measurement script and one SVG, all under docs/evidence/fragments/decision-reading-lifts-sn-quality/ or docs/figures/decision-reading-lifts-sn-quality/, and no product or test file is touched."
+  },
+  "justifications": {
+    "durability": "docs-repair-pass.py holds no assertion tying the fragment's numbers to docs-repair-pass.json, so the two contradictions in the prose survived because nothing recomputes the sentence from the receipt.",
+    "evidence": "the receipt reconciles exactly, 2291 accepted plus 967 not accepted is 3258 live and the end-state bins sum to 967, yet decision-reading-lifts-sn-quality-s28.html:173 states 110 of 232 and 136 of 232 against the receipt's 61 of 231 and 84 of 231.",
+    "fit": "the fragment, the receipt beside it and one SVG drawn on the mandated 31.1 by 10.22 cm canvas follow the section's conventions, and the figure rendered clean with no clipped or colliding labels.",
+    "goal_fidelity": "plan section s28's census, reader gate, holdout and end-state listing are delivered as written, but decision-reading-lifts-sn-quality-s28.html:93 reports all 83 non-held-out flagged names as repaired where plan.json carries 24 accepted_flag_repair and 59 terminal_flagged.",
+    "reuse": "docs-repair-pass.py:79 wilson re-implements iter_codex/standard_names/benchmark.py:2372 wilson_interval and lines 772 and 793 re-implement iter_codex/discovery/base/evaluation.py:144 bootstrap_interval, while the sibling decision-reading-lifts-sn-quality-s8.py:243 imports the hub.",
+    "scope_discipline": "the diff is four evidence files under docs/evidence/ and docs/figures/ with no product or test path touched, and spend is 7.80 of the 45 ceiling."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read plan section s28 beside the fragment and the committed receipt; the node delivers the reconciled census, two reliability-gated readers, the seeded holdout, both readings, the difference in differences and a complete end-state listing, but 59 of the 83 flagged names outside the holdout had already reached the attempt cap and were carried terminal rather than repaired.\nVERDICT done_when: the record carries every done-when element I can check \u2014 census 3260 live with 2250 accepted reconciled, four of six readers above the gate, a blind first reading, a seeded holdout of 106, a second reading, both difference-in-differences intervals excluding zero, an agreement gap of 20.5 points reported as disagreement, 967 names listed with stage, and spend of 7.80 against the 45 ceiling \u2014 while the fragment's prose misstates two of those results.\nVERDICT write_paths: the four-file diff adds the fragment HTML, the receipt JSON, the measurement script and one SVG, all under docs/evidence/fragments/decision-reading-lifts-sn-quality/ or docs/figures/decision-reading-lifts-sn-quality/, and no product or test file is touched.\nVERDICT manifest: the source manifest reads status complete with six commits, four changed paths, a negative-control log and spend of 7.80 against 45, but its baseline_suite and after_suite arms record the same run and the same log at base 5ae8b08ae6f7 rather than a separate after measurement at the reviewed head.\nVERDICT diff: read all 12,471 added lines across the four files at 13a0a0d68; the end-state histogram sums to 967 and 2291 + 967 = 3258 exactly, and the two post-repair defect-share figures in the fragment are absent from the receipt.\nCALL_SITES: none\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: plan section s28's census, reader gate, holdout and end-state listing are delivered as written, but decision-reading-lifts-sn-quality-s28.html:93 reports all 83 non-held-out flagged names as repaired where plan.json carries 24 accepted_flag_repair and 59 terminal_flagged.\nOWNER goal_fidelity: worker\nSCORE evidence: 9\nJUSTIFICATION evidence: the receipt reconciles exactly, 2291 accepted plus 967 not accepted is 3258 live and the end-state bins sum to 967, yet decision-reading-lifts-sn-quality-s28.html:173 states 110 of 232 and 136 of 232 against the receipt's 61 of 231 and 84 of 231.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: the diff is four evidence files under docs/evidence/ and docs/figures/ with no product or test path touched, and spend is 7.80 of the 45 ceiling.\nOWNER scope_discipline: worker\nSCORE durability: 5\nJUSTIFICATION durability: docs-repair-pass.py holds no assertion tying the fragment's numbers to docs-repair-pass.json, so the two contradictions in the prose survived because nothing recomputes the sentence from the receipt.\nOWNER durability: tooling\nSCORE fit: 15\nJUSTIFICATION fit: the fragment, the receipt beside it and one SVG drawn on the mandated 31.1 by 10.22 cm canvas follow the section's conventions, and the figure rendered clean with no clipped or colliding labels.\nOWNER fit: worker\nSCORE reuse: 5\nJUSTIFICATION reuse: docs-repair-pass.py:79 wilson re-implements iter_codex/standard_names/benchmark.py:2372 wilson_interval and lines 772 and 793 re-implement iter_codex/discovery/base/evaluation.py:144 bootstrap_interval, while the sibling decision-reading-lifts-sn-quality-s8.py:243 imports the hub.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s28.html:173 blocking: the after-only paragraph states 110 of 232 (0.474, 0.411-0.538) and 136 of 232 (0.586, 0.522-0.648); the receipt's repaired_without_before gives 61 of 231 = 0.264 and 84 of 231 = 0.364, recomputed from plan.json against second-reading.json at the plan thresholds, and neither 110 nor 136 appears anywhere in the receipt, so the fragment nearly doubles the reported residual defect share.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s28.html:93 blocking: \"Every other flagged name was repaired \u2014 83 of them\" contradicts the receipt's repair block, where terminal_flagged is 59 of the 83 and the other 24 are accepted_flag_repair, so 59 flagged names were carried terminal at the attempt cap rather than repaired.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-repair-pass.py:79 non-blocking: wilson() duplicates iter_codex/standard_names/benchmark.py:2372 wilson_interval, and the private helpers at lines 772 and 793 duplicate iter_codex/discovery/base/evaluation.py:144 bootstrap_interval, a reuse already raised against the sibling section's evidence script.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-repair-pass.py:283 non-blocking: the threshold maximises planted detection subject to a natural flag budget of 0.10, so every reader reports exactly 30 of 300 natural flags and the reliability gate's natural-flag ceiling of 0.20 can never bind; only the detection floor discriminates between readers.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T105809413345-decision-reading-lifts-sn-quality-s28/manifest.md:46 non-blocking: baseline_suite and after_suite record the identical summary and the same logs/suite.log at base 5ae8b08ae6f7, so the pair is one run reported twice rather than a separate after measurement at the reviewed head.\nREDERIVED: the fragment's after-only share, recomputed from plan.json (232 repaired_unflagged names) against second-reading.json probabilities at the plan thresholds: gemini 61 of 231 = 0.2641 (Wilson 0.2114-0.3244) and jev 84 of 231 = 0.3636 (0.3043-0.4274); the fragment states 110 of 232 = 0.474 and 136 of 232 = 0.586.\nGATE_RERUN: /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/ at 13a0a0d68485dcd94599aa74400838edd8dfa731: failed in place with 1 failed, 9434 passed, 11 skipped, 601 deselected, 44 warnings in 731.39s (0:12:11); the one failure is environmental \u2014 test_pipeline_version.py::test_pipeline_hash_changes_when_prompt_changes raised OSError [Errno 30] Read-only file system writing iter_codex/llm/prompts/sn/generate_name_system.md inside the source run's fenced worktree \u2014 and the whole module passed (17 passed) on re-run at the same revision in a writable git-archive tree at /tmp, so the reviewed diff adds no failure and the run's own pair (9435 passed both arms) supports added_failure_count 0.\nCONTROL_CHECK: the declared negative control was re-read from the receipt and negative-control.log: under gemini the held-out names and the untouched documents do not redden (0.000 and 0.000), under jev the held-out names redden by -0.067 (95% -0.124 to -0.022) with untouched documents at +0.016, and the fragment reports the jev movement as an instrument change rather than a lift, matching the declared control.\n",
+  "rederived_number": "the fragment's after-only share, recomputed from plan.json (232 repaired_unflagged names) against second-reading.json probabilities at the plan thresholds: gemini 61 of 231 = 0.2641 (Wilson 0.2114-0.3244) and jev 84 of 231 = 0.3636 (0.3043-0.4274); the fragment states 110 of 232 = 0.474 and 136 of 232 = 0.586.",
+  "review_run_id": "r-20261207T210840485889-review-of-decision-reading-lifts-sn-quality-s28-13a0a0d68485",
+  "reviewed_base_sha": "5ae8b08ae6f7dddcb3d1b49272cb7c804b5ed320",
+  "reviewed_head_sha": "13a0a0d68485dcd94599aa74400838edd8dfa731",
+  "reviewed_run_id": "r-20261207T105809413345-decision-reading-lifts-sn-quality-s28",
+  "scores": {
+    "durability": 5,
+    "evidence": 9,
+    "fit": 15,
+    "goal_fidelity": 15,
+    "reuse": 5,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T21:52:52.627326+00:00",
+  "total": 67
+}
