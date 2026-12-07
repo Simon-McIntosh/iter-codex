@@ -486,8 +486,12 @@ def sample_names() -> list[str]:
     return sorted(random.Random(SAMPLE_SEED).sample(accepted, SAMPLE_SIZE))
 
 
+_SPEND: list[float] = []
+
+
 def read_group(model: str, rows: list[dict[str, Any]]) -> dict[str, float | None]:
     probs, cost = asyncio.run(read_states(model, rows))
+    _SPEND.append(float(cost))
     print(json.dumps({"model": model, "read": len(rows), "spend_usd": cost}), flush=True)
     return {str(row["sn_id"]): p for row, p in zip(rows, probs)}
 
@@ -512,7 +516,7 @@ def cmd_first(_args) -> int:
         out["readings"][model] = {}
         for name, members in groups.items():
             out["readings"][model][name] = read_group(model, members)
-    out["spend_usd"] = total
+    out["spend_usd"] = round(sum(_SPEND), 6)
     write_json(FIRST, out)
     for model in readers:
         for name in groups:
@@ -650,7 +654,10 @@ def cmd_second(_args) -> int:
         out["readings"][model] = {}
         for name, names in groups.items():
             present = [n for n in names if n in rows]
+            out["spend_usd_group"] = out.get("spend_usd_group", {})
             out["readings"][model][name] = _read_names(model, present, rows)
+            out["spend_usd_group"][f"{model}:{name}"] = round(_SPEND[-1], 6) if _SPEND else 0.0
+    out["spend_usd"] = round(sum(_SPEND), 6)
     write_json(SECOND, out)
     return 0
 
