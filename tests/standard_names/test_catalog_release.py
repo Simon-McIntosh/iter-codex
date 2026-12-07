@@ -64,6 +64,7 @@ def tagged_repo(tmp_path):
     return work
 
 
+@pytest.mark.real_grammar_version
 def test_manifest_stamps_the_loaded_grammar_checkout_identity(
     tagged_repo, tmp_path, monkeypatch, caplog
 ):
