@@ -474,10 +474,9 @@ def run_shared_live_population() -> None:
         floor_rows, floor_labels = module.floor_population()
         floor_names = [row["sn_id"] for row in floor_rows]
         cases = reference["nc8"]["cases"]
-        nc8_names = [case["record"]["sn_id"] for case in cases]
         if args.smoke:
             sample_names = sample_names[:5]
-            floor_names = [
+            selected_floor = [
                 next(
                     n
                     for n, label in zip(floor_names, floor_labels, strict=True)
@@ -489,39 +488,48 @@ def run_shared_live_population() -> None:
                     if label == 0
                 ),
             ]
-            nc8_names = list(dict.fromkeys(nc8_names))[:2]
-            floor_labels = [
-                1
-                if n
-                == next(
-                    x
-                    for x, label in zip(floor_names, [1, 0], strict=True)
-                    if label == 1
-                )
-                else 0
-                for n in floor_names
-            ]
             cases = cases[:2]
-        wanted = set(sample_names) | set(floor_names) | set(nc8_names)
+            floor_names = selected_floor
+            floor_labels = [1, 0]
+        wanted = set(sample_names) | set(floor_names)
         absent = sorted(wanted - set(live))
         if absent:
             raise RuntimeError(f"live snapshot lacks required packets: {absent}")
+        sample_keys = [f"sample:{name}" for name in sample_names]
+        floor_keys = [f"floor:{name}" for name in floor_names]
+        nc8_keys = [f"nc8:{case['id']}" for case in cases]
         groups = {
-            "sample": sample_names,
-            "floor": floor_names,
-            "nc8": nc8_names,
+            "sample": sample_keys,
+            "floor": floor_keys,
+            "nc8": nc8_keys,
         }
         expected = (5, 2, 2) if args.smoke else (313, 30, 24)
-        if (len(sample_names), len(floor_names), len(nc8_names)) != expected:
+        if (len(sample_keys), len(floor_keys), len(nc8_keys)) != expected:
             raise RuntimeError(
                 f"shared populations differ from 313/30/24: "
-                f"{len(sample_names)}/{len(floor_names)}/{len(nc8_names)}"
+                f"{len(sample_keys)}/{len(floor_keys)}/{len(nc8_keys)}"
             )
         if sum(floor_labels) != (1 if args.smoke else 17):
             raise RuntimeError(
                 "floor controls do not contain the expected defect/control split"
             )
-        packets = {name: live[name] for name in sorted(wanted)}
+        packets = {
+            **{
+                f"sample:{name}": {**live[name], "_packet_key": f"sample:{name}"}
+                for name in sample_names
+            },
+            **{
+                f"floor:{name}": {**live[name], "_packet_key": f"floor:{name}"}
+                for name in floor_names
+            },
+            **{
+                f"nc8:{case['id']}": {
+                    **case["record"],
+                    "_packet_key": f"nc8:{case['id']}",
+                }
+                for case in cases
+            },
+        }
         hashes = {
             name: hashlib.sha256(
                 name_reading.record_text(packet).encode("utf-8")
@@ -533,9 +541,10 @@ def run_shared_live_population() -> None:
             "question_sha256": question_hash,
             "excluded_live_sample_name": excluded_name,
             "groups": groups,
-            "floor_labels": dict(zip(floor_names, floor_labels, strict=True)),
+            "floor_labels": dict(zip(floor_keys, floor_labels, strict=True)),
             "packets": packets,
             "packet_sha256": hashes,
+            "nc8_source": "committed calibrated record case packets",
         }
         snapshot_path.write_text(json.dumps(snapshot, indent=2) + "\n")
     if snapshot["rules_version"] != name_reading.rules_version():
@@ -563,12 +572,12 @@ def run_shared_live_population() -> None:
             RUN_DIR
             / f"{reader_key}-{'calibration' if calibration else 'population'}.jsonl"
         )
-        key = str(row["sn_id"])
+        key = str(row.get("_packet_key") or row["sn_id"])
         if model is not None:
             key = model + "|" + key
         done = module.receipts(path)
         receipt_key = key
-        packet = hashes.get(row["sn_id"])
+        packet = hashes.get(row.get("_packet_key") or row["sn_id"])
         if calibration:
             packet = hashlib.sha256(
                 json.dumps(row, sort_keys=True, separators=(",", ":")).encode()
@@ -612,7 +621,10 @@ def run_shared_live_population() -> None:
                 return await read_one(reader_key, model, row, calibration)
 
         values = await asyncio.gather(*(bounded(row) for row in rows))
-        return {row["sn_id"]: value for row, value in zip(rows, values, strict=True)}
+        return {
+            str(row.get("_packet_key") or row["sn_id"]): value
+            for row, value in zip(rows, values, strict=True)
+        }
 
     holdout_rows, holdout_labels, _ = (
         module.holdout_population() if not args.smoke else ([], [], [])
