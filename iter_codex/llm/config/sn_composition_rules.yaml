@@ -1,4 +1,4 @@
-version: "3.13"
+version: "3.14"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -1273,6 +1273,26 @@ edge_case_rulings:
       the grammar work owns the correction, and no rename can be applied until
       the grammar carries the form.
 
+  - date: "2026-12-07"
+    rule: "NR-1"
+    example: "beryllium_density_at_plasma_boundary"
+    ruling: >-
+      Species densities that count ions only are renamed as one family. A
+      species density whose definition counts ions only, summed over charge
+      states with neutral atoms excluded, names the ion class:
+      `beryllium_density_at_plasma_boundary` becomes
+      `beryllium_ion_density_at_plasma_boundary`. Its children and ratios move
+      with it in the same pass:
+      `flux_surface_averaged_beryllium_density_at_plasma_boundary` becomes
+      `flux_surface_averaged_beryllium_ion_density_at_plasma_boundary`, and a
+      ratio whose numerator counts one species' ions names that class in the
+      numerator. Parent and child never describe different populations, so a
+      parent is renamed together with its live children and ratios rather than
+      on its own. A member whose definition counts ions and neutrals together
+      keeps the bare species and is listed with that reason. A species pair,
+      such as `deuterium_tritium_density_at_plasma_boundary`, is not one
+      species and keeps the form the pair ruling gives it.
+
 open_edge_cases:
   - date: "2026-12-06"
     example: "alfven_frequency"
@@ -1285,34 +1305,6 @@ open_edge_cases:
       the frequency and its decay rate; a spelling that names both parts needs a
       grammar form the catalog does not carry, and the name's frequency head is
       the quantity's head.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "beryllium_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The definition counts beryllium ions only, summed over
-      charge states with neutral atoms excluded; the name carries the bare
-      species, which reads as every particle of beryllium, ions and neutrals
-      together, a different and larger number.
-    proposed_disposition: >-
-      Repair the family from the child down: rename
-      flux_surface_averaged_beryllium_density_at_plasma_boundary to its ion-class
-      spelling, then rename this name to beryllium_ion_density_at_plasma_boundary.
-      Until the child carries the word both readers do not accept the parent's
-      candidate, so the case stays open.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "boron_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The definition counts boron ions only, summed over charge
-      states with neutral atoms excluded; the name carries the bare species, which
-      reads as every particle of boron, ions and neutrals together, a different
-      and larger number.
-    proposed_disposition: >-
-      Repair the family from the child down: rename
-      flux_surface_averaged_boron_density_at_plasma_boundary to its ion-class
-      spelling, then rename this name to boron_ion_density_at_plasma_boundary.
-      Until the child carries the word both readers do not accept the parent's
-      candidate, so the case stays open.
     status: "awaiting lead ruling"
   - date: "2026-12-06"
     example: "calibration_factor_of_thomson_scattering_detector"
@@ -1338,155 +1330,6 @@ open_edge_cases:
       chain the composition grammar does not build for a calibration factor.
     status: "awaiting lead ruling"
   - date: "2026-12-06"
-    example: "flux_surface_averaged_argon_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The quantity is a flux-surface average of argon density
-      at the plasma boundary, and the two spellings differ on two things at once.
-    proposed_disposition: >-
-      Repair the species class and the definition together: insert the ion class
-      and state in the definition that the average is taken over the flux surface
-      at the plasma boundary, so the name and the definition agree about both what
-      is counted and how it is averaged. The candidate on record fixes only the
-      species class, which is why both readers read it as still breaking a rule.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "flux_surface_averaged_beryllium_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The quantity is a flux-surface average of beryllium
-      density at the plasma boundary, and the two spellings differ on two things
-      at once.
-    proposed_disposition: >-
-      Repair the species class and the definition together: insert the ion class
-      and state in the definition that the average is taken over the flux surface
-      at the plasma boundary, so the name and the definition agree about both what
-      is counted and how it is averaged. The candidate on record fixes only the
-      species class, which is why both readers read it as still breaking a rule.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "flux_surface_averaged_boron_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The quantity is a flux-surface average of boron density
-      at the plasma boundary, and the two spellings differ on two things at once.
-    proposed_disposition: >-
-      Repair the species class and the definition together: insert the ion class
-      and state in the definition that the average is taken over the flux surface
-      at the plasma boundary, so the name and the definition agree about both what
-      is counted and how it is averaged. The candidate on record fixes only the
-      species class, which is why both readers read it as still breaking a rule.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "flux_surface_averaged_deuterium_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The quantity is a flux-surface average of deuterium
-      density at the plasma boundary, and the two spellings differ on two things
-      at once.
-    proposed_disposition: >-
-      Repair the species class and the definition together: insert the ion class
-      and state in the definition that the average is taken over the flux surface
-      at the plasma boundary, so the name and the definition agree about both what
-      is counted and how it is averaged. The candidate on record fixes only the
-      species class, which is why both readers read it as still breaking a rule.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "flux_surface_averaged_helium_3_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The quantity is a flux-surface average of helium-3
-      density at the plasma boundary, and the two spellings differ on two things
-      at once.
-    proposed_disposition: >-
-      Repair the species class and the definition together: insert the ion class
-      and state in the definition that the average is taken over the flux surface
-      at the plasma boundary, so the name and the definition agree about both what
-      is counted and how it is averaged. The candidate on record fixes only the
-      species class, which is why both readers read it as still breaking a rule.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "flux_surface_averaged_helium_4_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The quantity is a flux-surface average of helium-4
-      density at the plasma boundary, and the two spellings differ on two things
-      at once.
-    proposed_disposition: >-
-      Repair the species class and the definition together: insert the ion class
-      and state in the definition that the average is taken over the flux surface
-      at the plasma boundary, so the name and the definition agree about both what
-      is counted and how it is averaged. The candidate on record fixes only the
-      species class, which is why both readers read it as still breaking a rule.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "flux_surface_averaged_hydrogen_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The quantity is a flux-surface average of hydrogen
-      density at the plasma boundary, and the two spellings differ on two things
-      at once.
-    proposed_disposition: >-
-      Repair the species class and the definition together: insert the ion class
-      and state in the definition that the average is taken over the flux surface
-      at the plasma boundary, so the name and the definition agree about both what
-      is counted and how it is averaged. The candidate on record fixes only the
-      species class, which is why both readers read it as still breaking a rule.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "flux_surface_averaged_iron_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The quantity is a flux-surface average of iron density at
-      the plasma boundary, and the two spellings differ on two things at once.
-    proposed_disposition: >-
-      Repair the species class and the definition together: insert the ion class
-      and state in the definition that the average is taken over the flux surface
-      at the plasma boundary, so the name and the definition agree about both what
-      is counted and how it is averaged. The candidate on record fixes only the
-      species class, which is why both readers read it as still breaking a rule.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "flux_surface_averaged_krypton_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The quantity is a flux-surface average of krypton density
-      at the plasma boundary, and the two spellings differ on two things at once.
-    proposed_disposition: >-
-      Repair the species class and the definition together: insert the ion class
-      and state in the definition that the average is taken over the flux surface
-      at the plasma boundary, so the name and the definition agree about both what
-      is counted and how it is averaged. The candidate on record fixes only the
-      species class, which is why both readers read it as still breaking a rule.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "flux_surface_averaged_lithium_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The quantity is a flux-surface average of lithium density
-      at the plasma boundary, and the two spellings differ on two things at once.
-    proposed_disposition: >-
-      Repair the species class and the definition together: insert the ion class
-      and state in the definition that the average is taken over the flux surface
-      at the plasma boundary, so the name and the definition agree about both what
-      is counted and how it is averaged. The candidate on record fixes only the
-      species class, which is why both readers read it as still breaking a rule.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "flux_surface_averaged_oxygen_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The quantity is a flux-surface average of oxygen density
-      at the plasma boundary, and the two spellings differ on two things at once.
-    proposed_disposition: >-
-      Repair the species class and the definition together: insert the ion class
-      and state in the definition that the average is taken over the flux surface
-      at the plasma boundary, so the name and the definition agree about both what
-      is counted and how it is averaged. The candidate on record fixes only the
-      species class, which is why both readers read it as still breaking a rule.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "flux_surface_averaged_xenon_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The quantity is a flux-surface average of xenon density
-      at the plasma boundary, and the two spellings differ on two things at once.
-    proposed_disposition: >-
-      Repair the species class and the definition together: insert the ion class
-      and state in the definition that the average is taken over the flux surface
-      at the plasma boundary, so the name and the definition agree about both what
-      is counted and how it is averaged. The candidate on record fixes only the
-      species class, which is why both readers read it as still breaking a rule.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
     example: "heat_coefficient_due_to_convection"
     awaiting: >-
       Awaiting a ruling: The definition is a dimensionless coefficient that
@@ -1507,48 +1350,6 @@ open_edge_cases:
       Keep the current name. A detector aperture has no composition-grammar locus,
       so a name placing the extent on the aperture cannot be built; the definition
       holds the quantity and the grammar work owns the locus.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "helium_3_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The definition counts helium-3 ions only, summed over
-      charge states with neutral atoms excluded; the name carries the bare
-      species, which reads as every particle of helium-3, ions and neutrals
-      together, a different and larger number.
-    proposed_disposition: >-
-      Repair the family from the child down: rename
-      flux_surface_averaged_helium_3_density_at_plasma_boundary to its ion-class
-      spelling, then rename this name to helium_3_ion_density_at_plasma_boundary.
-      Until the child carries the word both readers do not accept the parent's
-      candidate, so the case stays open.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "helium_4_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The definition counts helium-4 ions only, summed over
-      charge states with neutral atoms excluded; the name carries the bare
-      species, which reads as every particle of helium-4, ions and neutrals
-      together, a different and larger number.
-    proposed_disposition: >-
-      Repair the family from the child down: rename
-      flux_surface_averaged_helium_4_density_at_plasma_boundary to its ion-class
-      spelling, then rename this name to helium_4_ion_density_at_plasma_boundary.
-      Until the child carries the word both readers do not accept the parent's
-      candidate, so the case stays open.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "hydrogen_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The definition counts hydrogen ions only, summed over
-      charge states with neutral atoms excluded; the name carries the bare
-      species, which reads as every particle of hydrogen, ions and neutrals
-      together, a different and larger number.
-    proposed_disposition: >-
-      Repair the family from the child down: rename
-      flux_surface_averaged_hydrogen_density_at_plasma_boundary to its ion-class
-      spelling, then rename this name to hydrogen_ion_density_at_plasma_boundary.
-      Until the child carries the word both readers do not accept the parent's
-      candidate, so the case stays open.
     status: "awaiting lead ruling"
   - date: "2026-12-06"
     example: "implicit_electron_particle_source_rate"
@@ -1615,20 +1416,6 @@ open_edge_cases:
       Keep the current name while no spelling for the inclined side exists; the
       deferred repair records that the inclined-side length does not parse, and
       the definition already distinguishes the side from the overall length.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "neon_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The definition counts neon ions only, summed over charge
-      states with neutral atoms excluded; the name carries the bare species, which
-      reads as every particle of neon, ions and neutrals together, a different and
-      larger number.
-    proposed_disposition: >-
-      Repair the family from the child down: rename
-      flux_surface_averaged_neon_density_at_plasma_boundary to its ion-class
-      spelling, then rename this name to neon_ion_density_at_plasma_boundary.
-      Until the child carries the word both readers do not accept the parent's
-      candidate, so the case stays open.
     status: "awaiting lead ruling"
   - date: "2026-12-06"
     example: "neutron_flux_at_first_wall"
@@ -1759,46 +1546,6 @@ open_edge_cases:
       needs a form for a part-of-aperture extent the grammar does not carry.
     status: "awaiting lead ruling"
   - date: "2026-12-06"
-    example: "ratio_of_line_averaged_hydrogen_density_to_line_averaged_total_hydrogenic_density"
-    awaiting: >-
-      Awaiting a ruling: The quantity is the fraction of the line-averaged
-      hydrogenic-ion density that is protium, where the denominator counts
-      hydrogen, deuterium and tritium ions together.
-    proposed_disposition: >-
-      Repair to a spelling that states the ion class in each member. The
-      whole-rule reader reads the candidate as still breaking, so the case stays
-      open until both readers read it alike.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "ratio_of_volume_averaged_helium_3_density_to_volume_averaged_electron_density"
-    awaiting: >-
-      Awaiting a ruling: The quantity is the ratio of the volume-averaged helium-3
-      ion density to the volume-averaged free-electron density.
-    proposed_disposition: >-
-      Repair to the candidate that states helium-3 ion density. The whole-rule
-      reader still reads the candidate as breaking, so the case stays open until
-      both readers read it alike.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "ratio_of_volume_averaged_helium_4_density_to_volume_averaged_electron_density"
-    awaiting: >-
-      Awaiting a ruling: The quantity is the ratio of the volume-averaged helium-4
-      ion number density to the volume-averaged free-electron number density.
-    proposed_disposition: >-
-      Repair to the candidate that states helium-4 ion density. The whole-rule
-      reader still reads the candidate as breaking, so the case stays open until
-      both readers read it alike.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "ratio_of_volume_averaged_hydrogen_density_to_volume_averaged_total_hydrogenic_density"
-    awaiting: >-
-      Awaiting a ruling: The definition is the protium-ion density divided by the
-      total hydrogenic-ion density, so both populations count ions.
-    proposed_disposition: >-
-      Repair to the ion-class spelling once both readers accept it; the charge
-      class changes the population each term counts and belongs in the name.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
     example: "refractive_index"
     awaiting: >-
       Awaiting a ruling: The quantity is a vector: the wave phase-gradient vector
@@ -1913,17 +1660,6 @@ open_edge_cases:
       definition carries the quantity and the grammar work owns the form.
     status: "awaiting lead ruling"
   - date: "2026-12-06"
-    example: "total_xenon_fraction"
-    awaiting: >-
-      Awaiting a ruling: The definition is a species abundance fraction: xenon
-      number density summed over charge states, divided by the electron density in
-      the same scope.
-    proposed_disposition: >-
-      Keep the current name, with the definition stating the ratio to the electron
-      density and the charge-state sum; a candidate that names the reference
-      population would need a form the readers accept.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
     example: "velocity_due_to_diamagnetic_drift"
     awaiting: >-
       Awaiting a ruling: The quantity is the signed scalar projection of the
@@ -1965,18 +1701,4 @@ open_edge_cases:
       Keep the current name, with the definition stating that the width is the
       conductor cross-section's and how circular sections are measured; a spelling
       for the cross-section needs a part form the grammar does not carry.
-    status: "awaiting lead ruling"
-  - date: "2026-12-06"
-    example: "xenon_density_at_plasma_boundary"
-    awaiting: >-
-      Awaiting a ruling: The definition counts xenon ions only, summed over charge
-      states with neutral atoms excluded; the name carries the bare species, which
-      reads as every particle of xenon, ions and neutrals together, a different
-      and larger number.
-    proposed_disposition: >-
-      Repair the family from the child down: rename
-      flux_surface_averaged_xenon_density_at_plasma_boundary to its ion-class
-      spelling, then rename this name to xenon_ion_density_at_plasma_boundary.
-      Until the child carries the word both readers do not accept the parent's
-      candidate, so the case stays open.
     status: "awaiting lead ruling"
