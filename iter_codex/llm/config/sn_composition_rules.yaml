@@ -1,4 +1,4 @@
-version: "3.14"
+version: "3.15"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -1292,6 +1292,99 @@ edge_case_rulings:
       keeps the bare species and is listed with that reason. A species pair,
       such as `deuterium_tritium_density_at_plasma_boundary`, is not one
       species and keeps the form the pair ruling gives it.
+
+  - date: "2026-12-07"
+    rule: "NR-1"
+    example: "ratio_of_volume_averaged_helium_3_ion_density_to_volume_averaged_electron_density"
+    ruling: >-
+      Every species in a ratio states its class, in the denominator as well as
+      the numerator. A ratio whose denominator counts a total population of one
+      class names that class too: a numerator that counts protium ions over a
+      denominator that counts all hydrogenic ions reads
+      `ratio_of_line_averaged_hydrogen_ion_density_to_line_averaged_total_hydrogenic_ion_density`.
+      An electron denominator needs no class word, because electron already
+      names the class. A ratio never divides an ion count by a count that does
+      not state which class it holds.
+
+  - date: "2026-12-07"
+    rule: "NR-1"
+    example: "cumulative_inside_flux_surface_thermal_electron_power"
+    ruling: >-
+      Power accumulated over the volume a flux surface encloses states both
+      that it is cumulative and that it is the power. A name for the absorbed
+      power inside a flux surface reads
+      `cumulative_inside_flux_surface_thermal_electron_power`: `cumulative`
+      names that the contributions over the enclosed volume are summed,
+      `inside_flux_surface` names the volume, and `power` is the quantity. A
+      name that states only a locus reads as a value at that locus, which this
+      quantity is not.
+
+  - date: "2026-12-07"
+    rule: "NR-1"
+    example: "total_thermal_ion_energy_flux"
+    ruling: >-
+      A flux of energy across a surface is an energy flux. A name for the
+      signed energy transfer across a surface per unit area and time reads
+      `total_thermal_ion_energy_flux`. `heat_flux` is reserved for a quantity
+      whose definition is heat transport; a summed energy balance is not one,
+      and the ion energy balance of a plasma is stated as the energy flux it
+      is. The head quantity names what crosses the surface, not the channel
+      it may serve.
+
+  - date: "2026-12-07"
+    rule: "NR-1"
+    example: "incident_electron_particle_flux_at_wall_due_to_surface_emission"
+    ruling: >-
+      A wall flux that counts particles arriving from the plasma states that
+      it is the incident component. A name for the electrons reaching the wall
+      from the plasma reads
+      `incident_electron_particle_flux_at_wall_due_to_surface_emission`.
+      `incident` names the direction the flux counts and separates it from the
+      net exchange and from the emitted component; the `due_to` clause keeps
+      naming what the flux is attributed to.
+
+  - date: "2026-12-07"
+    rule: "NR-5"
+    example: "toroidal_neutral_particle_velocity"
+    ruling: >-
+      A neutral population's bulk velocity names the population as particles.
+      A name for the toroidal component of the neutral convection velocity
+      reads `toroidal_neutral_particle_velocity`. A bare `state` is not a
+      settled term, and for a neutral population the settled word is
+      `particle`; `internal_state` belongs only to a resolved internal level
+      of an atom or molecule, as in `bulk_neutral_internal_state_velocity`.
+
+  - date: "2026-12-07"
+    rule: "NR-5"
+    example: "beam_tracing_ray_length"
+    ruling: >-
+      A distance accumulated along a traced path is the ray length. A name for
+      the curvilinear distance along a beam-tracing ray reads
+      `beam_tracing_ray_length`: `beam_tracing_ray` names the carrier and
+      `length` names the quantity. A length of a beam is a property of the
+      beam, not of the ray it is traced along, so the ray owns the length.
+
+  - date: "2026-12-07"
+    rule: "NR-1"
+    example: "bulk_ion_state_kinetic_energy_density"
+    ruling: >-
+      Kinetic energy density of a flowing population states the bulk-flow
+      part. A name for the directed bulk-flow kinetic energy per unit volume,
+      with the random thermal motion excluded, reads
+      `bulk_ion_state_kinetic_energy_density`. `bulk` separates the flow
+      energy from the thermal energy density of the same population; without
+      it the name would also claim the thermal energy the definition excludes.
+
+  - date: "2026-12-07"
+    rule: "NR-3"
+    example: "spectral_etendue_of_spectrometer_channel"
+    ruling: >-
+      A response-weighted acceptance is the channel's, not its detector's. A
+      name for the optical phase-space acceptance a spectrometer channel
+      presents, after its response weights the collecting area and the
+      accepted directions, reads `spectral_etendue_of_spectrometer_channel`.
+      The detector is a component inside the channel and does not own the
+      acceptance the channel as a whole defines.
 
 open_edge_cases:
   - date: "2026-12-06"
