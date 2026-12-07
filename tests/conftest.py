@@ -5,6 +5,7 @@ Test configuration and fixtures for the MCP-based architecture.
 import hashlib
 import os
 import re
+import sys
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -150,7 +151,76 @@ def _stub_embedding_encoder(request, monkeypatch):
     monkeypatch.setattr("iter_codex.embeddings.description._encoder", None)
 
 
-# ── Auto-skip graph/integration tests when Neo4j is unreachable ──────────
+_STUB_GRAMMAR_VERSION = "0.0.0+unit-tier-stub"
+
+
+@pytest.fixture(autouse=True)
+def _stub_grammar_version(request, monkeypatch):
+    """Keep the unit tier from spawning git to resolve the grammar identity.
+
+    The real lookup runs ``git describe`` in whatever checkout supplied the
+    grammar package. On a loaded node reading a shared filesystem that call
+    exceeds its timeout, so a test that merely reads the catalog stamp fails
+    for reasons unrelated to its subject. Substitute a fixed identity and let
+    a test that needs the real call opt in with ``real_grammar_version``.
+    """
+    if request.node.get_closest_marker("real_grammar_version"):
+        return
+    monkeypatch_targets = (
+        "iter_codex.standard_names.export.loaded_grammar_version",
+        "iter_codex.standard_names.export.loaded_grammar_checkout",
+        "iter_codex.standard_names.catalog_release.loaded_grammar_checkout",
+    )
+    for target in monkeypatch_targets:
+        module_path, _, name = target.rpartition(".")
+        module = import_module(module_path)
+        if not hasattr(module, name):
+            continue
+        replacement = (
+            (lambda: _STUB_GRAMMAR_VERSION)
+            if name == "loaded_grammar_version"
+            else None
+        )
+        monkeypatch.setattr(target, replacement)
+
+
+_real_embedding_ran = False
+
+
+def pytest_runtest_setup(item):
+    """Record whether a test that needs the real encoder is running."""
+    global _real_embedding_ran
+    if item.get_closest_marker("real_embedding"):
+        _real_embedding_ran = True
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """Fail a session that left torch imported without a real-embedding test.
+
+    The stub keeps torch out of the unit tier. A torch import that survives a
+    session with no ``real_embedding`` test means some unit test is reaching
+    the real model again, which is what makes the tier slow and load-
+    sensitive. Each xdist worker runs its own session, so the check applies
+    per worker as well as to a serial run.
+    """
+    if _real_embedding_ran or "torch" not in sys.modules:
+        return
+    from _pytest.reports import TestReport
+
+    report = TestReport(
+        nodeid="tests/conftest.py::session_keeps_torch_out_of_the_unit_tier",
+        location=("tests/conftest.py", 0, "session-hermetic-torch"),
+        keywords={},
+        outcome="failed",
+        longrepr=(
+            "torch was imported during a session in which no test carried the "
+            "real_embedding marker; a unit test is reaching the real encoder"
+        ),
+        when="session",
+    )
+    session.config.hook.pytest_runtest_logreport(report=report)
+    if session.exitstatus == pytest.ExitCode.OK:
+        session.exitstatus = pytest.ExitCode.TESTS_FAILED
 _neo4j_available: bool | None = None
 
 
