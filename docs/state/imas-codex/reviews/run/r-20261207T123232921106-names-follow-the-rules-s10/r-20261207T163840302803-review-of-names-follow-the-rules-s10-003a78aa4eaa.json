@@ -1,0 +1,39 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T16:54:42.015Z",
+  "dispatched_at": "2026-12-07T16:39:14Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/ion-families-whole-fragment.py",
+      "line": 217,
+      "severity": "non-blocking",
+      "summary": "The rewritten negative-control paragraph reports record['negative_control']['pre_pass_members'] = 254 family members, while the family table on the same page sums its 'members' column to 250. The control population is derived by _family_membership over the pre-pass names, which counts embedded-bare names (e.g. flux_surface_averaged_*_density_at_plasma_boundary) that the families' members_before list excludes; the page never explains the two counts differ, so a reader cannot tell which population the control covers."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/ion-families-whole.py",
+      "line": 395,
+      "severity": "non-blocking",
+      "summary": "The new negative control records unaccounted_members and every_pre_pass_member_accounted_for but never refuses on them: measure() returns the record and main() writes it and exits 0 regardless, so a family member that vanished without a live successor would publish a false flag and the driver would still report success. The flag is now falsifiable (unlike the previous intersection tautology), but nothing gates on its being empty."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the gained commit 003a78aa4 exists to make the ion-family figure show both states where a family did not move and to measure the negative control against the pre-pass record rather than the surviving intersection; docs/figures/names-follow-the-rules/names-follow-the-rules-s10/ion_families_whole.py:46-56 draws a hollow 'before' ring beneath a filled 'after' marker, and the rendered SVG shows both where they coincide (argon, iron, oxygen, tungsten, and the five blocked families). VERDICT done_when: plan s10's measures (families whole or blocked with named blocker, settlement population, three restored identities, source coverage, no added test failure) are recorded in the record and gate totals; the record reproduces byte-identically from the committed snapshots and driver, and the fragment and SVG reproduce byte-identically from the committed record. VERDICT write_paths: declared paths are names-follow-the-rules-s10.html and the figure directory; the gained commit additionally touches the three ion-families-whole evidence files under docs/evidence/fragments/, which are mergeable and required by the done_when, and no exclusive path (docs/evidence/archive, docs/state, pyproject.toml, uv.lock) is changed. VERDICT manifest: read; it records the two all_debug arms with 60 identical failure ids, the negative control measured against the pre-pass record, and the restored identities; the head arm ran at 41367575d plus uncommitted evidence, before the reviewed docs-only commit. VERDICT diff: read commit by commit against 40d0bb4d; the gained commit 003a78aa4 touches six docs paths, renames pre_s8/s8 identifiers to mechanism names, adds _family_membership and a live_only parameter on _snapshot_from, rewrites the negative control, and changes the figure markers; no source or test file changes. CALL_SITES: none SCORE goal_fidelity: 19 JUSTIFICATION goal_fidelity: ion_families_whole.py:46-56 and the regenerated ion_families_whole.svg render the before ring and after marker coincident and both visible where before equals after. SCORE evidence: 17 JUSTIFICATION evidence: the committed record and SVG both regenerate byte-identically from committed inputs, but the control paragraph's 254 family members at ion-families-whole-fragment.py:217 does not reconcile with the 250-member table on the same page. SCORE scope_discipline: 18 JUSTIFICATION scope_discipline: every changed path is a docs evidence fragment or the declared figure directory, and no exclusive path outside the declaration is touched. SCORE durability: 10 JUSTIFICATION durability: no test runs the figure or the evidence generator, so a regression that re-hides the before markers, or one that loses a family member, would leave ion-families-whole.py:395's flag false with nothing refusing. SCORE fit: 18 JUSTIFICATION fit: the gained commit renames ion-families-whole.py:151/175 s8/pre_s8 symbols to repair_record/pre_pass_names, removing the plan-section labels the prior review flagged, and the figure follows the data-ink style. SCORE reuse: 19 JUSTIFICATION reuse: _family_membership at ion-families-whole.py:124 composes the existing _species_of, _physical_base and _embeds_bare helpers, and _snapshot_from consolidates the former _live_snapshot_from rather than forking it; the search of iter_codex/standard_names found no family-membership owner to duplicate. OWNER goal_fidelity: worker OWNER evidence: worker OWNER scope_discipline: coordinator OWNER durability: worker OWNER fit: worker OWNER reuse: worker FINDING docs/evidence/fragments/names-follow-the-rules/ion-families-whole-fragment.py:217 non-blocking: the control reports 254 family members while the family table's members column sums to 250; the control counts embedded-bare names the table excludes and the page does not explain the difference. FINDING docs/evidence/fragments/names-follow-the-rules/ion-families-whole.py:395 non-blocking: unaccounted_members and every_pre_pass_member_accounted_for are recorded but never refused on, so a lost family member would publish a false flag and the driver would still exit 0.",
+  "review_run_id": "r-20261207T163840302803-review-of-names-follow-the-rules-s10-003a78aa4eaa",
+  "reviewed_base_sha": "40d0bb4d0f994813145d8fc12cc2de2f8d2eefc9",
+  "reviewed_head_sha": "003a78aa4eaa1b553823c3bf93d2d5ba92410440",
+  "reviewed_run_id": "r-20261207T123232921106-names-follow-the-rules-s10",
+  "rubric": "landed",
+  "scores": {
+    "durability": 10,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 19,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T16:55:09.502850+00:00",
+  "total": 101
+}
