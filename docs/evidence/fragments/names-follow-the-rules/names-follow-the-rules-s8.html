@@ -112,7 +112,7 @@
       the reused sample. A name the repair pass replaced no longer resolves
       as the live name its population was drawn as, so each population
       drops such a name and lists it with the reading. The labelled
-      holdout lost <strong>4</strong> names (<code>flux_surface_averaged_tungsten_density_at_plasma_boundary</code>, <code>poloidal_ion_diffusion_coefficient</code>, <code>radial_effective_neutral_diffusivity</code>, <code>toroidal_deuterium_tritium_velocity_at_internal_transport_barrier</code>) and the
+      holdout lost <strong>4</strong> names (<code>flux_surface_averaged_tungsten_density_at_plasma_boundary</code> (renamed to <code>flux_surface_averaged_tungsten_ion_density_at_plasma_boundary</code>), <code>poloidal_ion_diffusion_coefficient</code> (renamed to <code>poloidal_ion_particle_diffusion_coefficient</code>), <code>radial_effective_neutral_diffusivity</code> (renamed to <code>radial_effective_neutral_particle_diffusivity</code>), <code>toroidal_deuterium_tritium_velocity_at_internal_transport_barrier</code> (renamed to <code>toroidal_deuterium_tritium_ion_velocity_at_internal_transport_barrier</code>)) and the
       sample lost the <strong>2</strong> it drew
       (<code>flux_surface_averaged_deuterium_density_at_plasma_boundary</code>, <code>toroidal_deuterium_tritium_velocity_at_plasma_boundary</code>); the floor controls lost none, so their
       17 defects and 13 controls are the same names on both sides.
@@ -147,13 +147,17 @@
       The ruling makes the ion class mandatory for a density or a velocity that
       counts ions alone, and leaves the bare species spelling to a definition
       that counts ions and neutrals together. Every family the pass treated was
-      already mixed before it: <strong>42</strong>
-      bare-spelled names against <strong>231</strong>
+      already mixed before it: <strong>36</strong>
+      bare-spelled names against <strong>214</strong>
       that name the ion class,
       because an ion-only definition had been written under both spellings. The
-      pass moved <strong>19</strong>
+      pass moved <strong>18</strong>
       of those names to the ion class, and no family gained a bare name. After
-      the pass <strong>23</strong> bare names remain.
+      the pass <strong>18</strong> bare names remain.
+      A name is counted here by what its grammar parses to, not by a word in its
+      spelling: the family is the species names whose physical base is a number
+      density or a particle velocity, so a power density or a bulk convection
+      velocity that merely carries the word is not read as a species density.
     </p>
     <p>
       The review of this node read the pass as having split these families. The
@@ -205,22 +209,22 @@
     <table>
       <thead><tr><th>species</th><th>bare, before</th><th>bare, after</th><th>ion class, before</th><th>ion class, after</th><th>bare density or velocity names left</th></tr></thead>
       <tbody>
-      <tr><td>argon</td><td>1</td><td>0</td><td>15</td><td>16</td><td><ul class="names"></ul></td></tr>
-      <tr><td>beryllium</td><td>2</td><td>1</td><td>15</td><td>16</td><td><ul class="names"><li><code>beryllium_density_at_plasma_boundary</code></li></ul></td></tr>
-      <tr><td>boron</td><td>2</td><td>1</td><td>9</td><td>10</td><td><ul class="names"><li><code>boron_density_at_plasma_boundary</code></li></ul></td></tr>
-      <tr><td>carbon</td><td>1</td><td>1</td><td>15</td><td>15</td><td><ul class="names"><li><code>carbon_density_at_plasma_boundary</code></li></ul></td></tr>
-      <tr><td>deuterium</td><td>3</td><td>2</td><td>15</td><td>16</td><td><ul class="names"><li><code>deuterium_density_at_plasma_boundary</code></li><li><code>deuterium_deuterium_power_density_due_to_fusion</code></li></ul></td></tr>
-      <tr><td>deuterium-tritium</td><td>6</td><td>2</td><td>12</td><td>16</td><td><ul class="names"><li><code>deuterium_tritium_density_at_plasma_boundary</code></li><li><code>deuterium_tritium_power_density_due_to_fusion</code></li></ul></td></tr>
-      <tr><td>helium-3</td><td>4</td><td>3</td><td>12</td><td>13</td><td><ul class="names"><li><code>helium_3_density_at_plasma_boundary</code></li><li><code>ratio_of_volume_averaged_helium_3_density_to_volume_averaged_electron_density</code></li><li>and 1 more</li></ul></td></tr>
-      <tr><td>helium-4</td><td>5</td><td>4</td><td>10</td><td>11</td><td><ul class="names"><li><code>helium_4_density_at_plasma_boundary</code></li><li><code>ratio_of_volume_averaged_helium_4_density_to_volume_averaged_electron_density</code></li><li>and 2 more</li></ul></td></tr>
-      <tr><td>hydrogen</td><td>5</td><td>3</td><td>14</td><td>15</td><td><ul class="names"><li><code>hydrogen_density_at_plasma_boundary</code></li><li><code>ratio_of_line_averaged_hydrogen_density_to_line_averaged_total_hydrogenic_density</code></li><li>and 1 more</li></ul></td></tr>
-      <tr><td>iron</td><td>1</td><td>0</td><td>15</td><td>16</td><td><ul class="names"></ul></td></tr>
-      <tr><td>krypton</td><td>2</td><td>1</td><td>14</td><td>15</td><td><ul class="names"><li><code>toroidal_krypton_velocity_at_plasma_boundary</code></li></ul></td></tr>
-      <tr><td>lithium</td><td>2</td><td>1</td><td>14</td><td>15</td><td><ul class="names"><li><code>lithium_density_at_plasma_boundary</code></li></ul></td></tr>
-      <tr><td>neon</td><td>3</td><td>2</td><td>13</td><td>14</td><td><ul class="names"><li><code>line_averaged_neon_density</code></li><li><code>neon_density_at_plasma_boundary</code></li></ul></td></tr>
-      <tr><td>nitrogen</td><td>1</td><td>1</td><td>15</td><td>15</td><td><ul class="names"><li><code>toroidal_nitrogen_velocity_at_plasma_boundary</code></li></ul></td></tr>
-      <tr><td>oxygen</td><td>1</td><td>0</td><td>15</td><td>16</td><td><ul class="names"></ul></td></tr>
-      <tr><td>tungsten</td><td>1</td><td>0</td><td>15</td><td>16</td><td><ul class="names"></ul></td></tr>
+      <tr><td>argon</td><td>1</td><td>0</td><td>14</td><td>15</td><td><ul class="names"></ul></td></tr>
+      <tr><td>beryllium</td><td>2</td><td>1</td><td>14</td><td>15</td><td><ul class="names"><li><code>beryllium_density_at_plasma_boundary</code></li></ul></td></tr>
+      <tr><td>boron</td><td>2</td><td>1</td><td>8</td><td>9</td><td><ul class="names"><li><code>boron_density_at_plasma_boundary</code></li></ul></td></tr>
+      <tr><td>carbon</td><td>1</td><td>1</td><td>14</td><td>14</td><td><ul class="names"><li><code>carbon_density_at_plasma_boundary</code></li></ul></td></tr>
+      <tr><td>deuterium</td><td>2</td><td>1</td><td>13</td><td>14</td><td><ul class="names"><li><code>deuterium_density_at_plasma_boundary</code></li></ul></td></tr>
+      <tr><td>deuterium-tritium</td><td>5</td><td>1</td><td>11</td><td>15</td><td><ul class="names"><li><code>deuterium_tritium_density_at_plasma_boundary</code></li></ul></td></tr>
+      <tr><td>helium-3</td><td>3</td><td>2</td><td>12</td><td>13</td><td><ul class="names"><li><code>helium_3_density_at_plasma_boundary</code></li><li><code>toroidal_helium_3_velocity_at_plasma_boundary</code></li></ul></td></tr>
+      <tr><td>helium-4</td><td>4</td><td>3</td><td>10</td><td>11</td><td><ul class="names"><li><code>helium_4_density_at_plasma_boundary</code></li><li><code>toroidal_helium_4_velocity_at_magnetic_axis</code></li><li>and 1 more</li></ul></td></tr>
+      <tr><td>hydrogen</td><td>3</td><td>2</td><td>12</td><td>13</td><td><ul class="names"><li><code>hydrogen_density_at_plasma_boundary</code></li><li><code>toroidal_hydrogen_velocity_at_plasma_boundary</code></li></ul></td></tr>
+      <tr><td>iron</td><td>1</td><td>0</td><td>14</td><td>15</td><td><ul class="names"></ul></td></tr>
+      <tr><td>krypton</td><td>2</td><td>1</td><td>13</td><td>14</td><td><ul class="names"><li><code>toroidal_krypton_velocity_at_plasma_boundary</code></li></ul></td></tr>
+      <tr><td>lithium</td><td>2</td><td>1</td><td>12</td><td>13</td><td><ul class="names"><li><code>lithium_density_at_plasma_boundary</code></li></ul></td></tr>
+      <tr><td>neon</td><td>3</td><td>2</td><td>12</td><td>13</td><td><ul class="names"><li><code>line_averaged_neon_density</code></li><li><code>neon_density_at_plasma_boundary</code></li></ul></td></tr>
+      <tr><td>nitrogen</td><td>1</td><td>1</td><td>14</td><td>14</td><td><ul class="names"><li><code>toroidal_nitrogen_velocity_at_plasma_boundary</code></li></ul></td></tr>
+      <tr><td>oxygen</td><td>1</td><td>0</td><td>14</td><td>15</td><td><ul class="names"></ul></td></tr>
+      <tr><td>tungsten</td><td>1</td><td>0</td><td>14</td><td>15</td><td><ul class="names"></ul></td></tr>
       <tr><td>xenon</td><td>2</td><td>1</td><td>13</td><td>14</td><td><ul class="names"><li><code>xenon_density_at_plasma_boundary</code></li></ul></td></tr>
       </tbody>
     </table>

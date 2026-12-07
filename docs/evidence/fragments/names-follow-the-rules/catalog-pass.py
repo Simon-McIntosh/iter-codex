@@ -575,6 +575,26 @@ def _species_of(name: str, tokens: list[str]) -> str | None:
     return None
 
 
+def physical_base(name: str) -> str | None:
+    """The grammar's physical base for *name*, or ``None`` when it will not parse.
+
+    A substring test cannot tell a species number density from a power or torque
+    density, and a convection velocity is a different quantity from a particle
+    velocity. The parser names the base the rule is written against.
+    """
+    try:
+        from imas_standard_names.grammar import parse_standard_name
+
+        parsed = parse_standard_name(name)
+    except Exception:
+        return None
+    base = getattr(parsed, "physical_base", None)
+    return str(base) if base else None
+
+
+NUMBER_BASES = frozenset({"density", "velocity"})
+
+
 def family_audit(
     before_rows: list[dict],
     after_rows: list[dict],
@@ -582,30 +602,39 @@ def family_audit(
 ) -> dict:
     """Count each species family's density and velocity names by spelling class.
 
-    The ruling makes the ion class mandatory only for a name that counts ions
-    alone, so the audit is restricted to names carrying a density or velocity
-    term. A name carries the class when it names the species and ``ion`` as
-    adjacent tokens. The longest species token wins, so a deuterium-tritium name
-    is not counted under deuterium.
+    The ruling makes the ion class mandatory only for a name that counts
+    particles of one species, so the audit is restricted to names whose
+    grammar base is a number density or a particle velocity. A name carries the
+    class when it names the species and ``ion`` as adjacent tokens. The longest
+    species token wins, so a deuterium-tritium name is not counted under
+    deuterium. A species name the grammar will not parse is listed rather than
+    silently counted or dropped.
     """
     tokens = _species_tokens(families)
 
-    def classify(rows: list[dict]) -> dict[str, dict[str, list[str]]]:
+    def classify(
+        rows: list[dict],
+    ) -> tuple[dict[str, dict[str, list[str]]], list[str]]:
         out: dict[str, dict[str, list[str]]] = {}
+        unparsed: list[str] = []
         for row in rows:
             name = str(row["name"])
-            if "_density" not in name and "_velocity" not in name:
-                continue
             species = _species_of(name, tokens)
             if species is None:
+                continue
+            base = physical_base(name)
+            if base is None:
+                unparsed.append(name)
+                continue
+            if base not in NUMBER_BASES:
                 continue
             carries = re.search(rf"(^|_){re.escape(species)}_ion(_|$)", name)
             entry = out.setdefault(species, {"bare": [], "ion_class": []})
             entry["ion_class" if carries else "bare"].append(name)
-        return out
+        return out, unparsed
 
-    before = classify(before_rows)
-    after = classify(after_rows)
+    before, unparsed_before = classify(before_rows)
+    after, unparsed_after = classify(after_rows)
     rows = []
     for species in sorted(set(before) | set(after)):
         old = before.get(species, {"bare": [], "ion_class": []})
@@ -623,12 +652,16 @@ def family_audit(
             }
         )
     return {
+        "selection": (
+            "the grammar's physical base is density or velocity, parsed from the name"
+        ),
         "totals": {
             "bare_before": sum(row["bare_before"] for row in rows),
             "bare_after": sum(row["bare_after"] for row in rows),
             "ion_class_before": sum(row["ion_class_before"] for row in rows),
             "ion_class_after": sum(row["ion_class_after"] for row in rows),
         },
+        "unparsed_names": sorted(set(unparsed_before) | set(unparsed_after)),
         "families": rows,
     }
 

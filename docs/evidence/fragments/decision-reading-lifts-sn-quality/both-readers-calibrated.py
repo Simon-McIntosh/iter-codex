@@ -137,10 +137,51 @@ SPEND_CEILING = 15.0
 CATALOG_PASS = FRAGMENTS.parent / "names-follow-the-rules/catalog-pass.json"
 
 
-def replaced_spellings() -> set[str]:
+def replaced_spellings() -> dict[str, str]:
+    """Every spelling the repair pass replaced, mapped to the name that replaced it.
+
+    A name dropped because it no longer resolves is only readable evidence when
+    the rename that displaced it is recorded beside it, so an applied repair
+    with no replacement is refused rather than silently omitted.
+    """
     record = read_json(CATALOG_PASS, {}) or {}
     repairs = (record.get("repairs") or {}).get("repairs") or []
-    return {row["from"] for row in repairs if row.get("applied") and row.get("from")}
+    mapping: dict[str, str] = {}
+    for row in repairs:
+        if not row.get("applied") or not row.get("from"):
+            continue
+        replacement = row.get("to")
+        if not replacement:
+            raise SystemExit(
+                "the repair pass records no replacement for "
+                + repr(row["from"])
+                + ", so an excluded name would carry no rename"
+            )
+        mapping[row["from"]] = replacement
+    return mapping
+
+
+def dropped_names(
+    names: list[str | dict], mapping: dict[str, str], population: str
+) -> list[dict]:
+    """Each excluded name with the rename that displaced it; refuse an unnamed drop."""
+    out = []
+    for entry in sorted(
+        names, key=lambda row: row["name"] if isinstance(row, dict) else row
+    ):
+        name = entry["name"] if isinstance(entry, dict) else entry
+        replacement = (
+            entry.get("replaced_by") if isinstance(entry, dict) else None
+        ) or (mapping.get(name))
+        if not replacement:
+            raise SystemExit(
+                population
+                + ": "
+                + repr(name)
+                + " no longer resolves and the repair record names no replacement"
+            )
+        out.append({"name": name, "replaced_by": replacement})
+    return out
 
 
 def log(message: str) -> None:
@@ -416,7 +457,9 @@ def without_unresolvable_cases(out: dict) -> dict:
     kept = [case for case in cases if case["name"] not in gone]
     out["cases"] = kept
     out["case_names"] = sorted({case["name"] for case in kept})
-    out["dropped_for_no_longer_resolving"] = unresolved
+    out["dropped_for_no_longer_resolving"] = dropped_names(
+        unresolved, gone, "the open exchange cases"
+    )
     return out
 
 
@@ -486,7 +529,7 @@ def holdout_population() -> tuple[list[dict], list[int], list[str], list[str]]:
         keep,
         [1 if labels[row["sn_id"]] == "breaks_a_rule" else 0 for row in keep],
         dropped,
-        unresolved,
+        dropped_names(unresolved, gone, "the labelled holdout"),
     )
 
 
@@ -501,11 +544,11 @@ def floor_population() -> tuple[list[dict], list[int], list[str]]:
         row = json.loads(line)
         packet[row["name"]] = norm_row(row)
     gone = replaced_spellings()
-    named = sorted((positives | negatives) - gone)
-    unresolved = sorted((positives | negatives) & gone)
+    named = sorted((positives | negatives) - set(gone))
+    unresolved = sorted((positives | negatives) & set(gone))
     rows = [packet[name] for name in named]
     labels = [1 if row["sn_id"] in positives else 0 for row in rows]
-    return rows, labels, unresolved
+    return rows, labels, dropped_names(unresolved, gone, "the detection floor")
 
 
 def floor_report(
@@ -760,6 +803,7 @@ def sample_rows() -> tuple[list[dict], dict[str, Any]]:
     drawn = sorted(prior["probabilities"])
     live = {row["sn_id"]: norm_row(row) for row in live_name_rows()}
     missing = sorted(name for name in drawn if name not in live)
+    replaced = dropped_names(missing, replaced_spellings(), "the reused sample")
     open_cases = set(name_reading.open_edge_case_names())
     registered = sorted(name for name in drawn if name in open_cases)
     kept = [
@@ -772,8 +816,8 @@ def sample_rows() -> tuple[list[dict], dict[str, Any]]:
         "reused_from": "the earlier reading's sample",
         "excluded": {
             "in_the_open_register": registered,
-            "no_longer_live": missing,
-            "excluded_total": len(registered) + len(missing),
+            "no_longer_live": replaced,
+            "excluded_total": len(registered) + len(replaced),
         },
     }
     return [live[name] for name in kept], design
@@ -1421,6 +1465,13 @@ def stage_report() -> dict:
     nc8 = read_json(stage_path("nc8"))
     if not calibration or not sample or not nc8:
         raise SystemExit("run calibrate, sample and nc8 first")
+    mapping = replaced_spellings()
+    for key, population in (
+        ("dropped_for_no_longer_resolving", "the calibration population"),
+        ("floor_dropped_for_no_longer_resolving", "the detection floor"),
+    ):
+        if key in calibration:
+            calibration[key] = dropped_names(calibration[key], mapping, population)
     from iter_codex.settings import get_model
     from iter_codex.standard_names import name_reading
 

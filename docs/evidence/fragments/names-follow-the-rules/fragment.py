@@ -273,6 +273,21 @@ def _share(block: dict) -> str:
     )
 
 
+def _renamed(entries: list) -> str:
+    """Each dropped name with the rename that replaced it, when one is recorded."""
+    parts = []
+    for entry in entries:
+        if isinstance(entry, dict):
+            parts.append(
+                "<code>{name}</code> (renamed to <code>{to}</code>)".format(
+                    name=esc(entry["name"]), to=esc(entry["replaced_by"])
+                )
+            )
+        else:
+            parts.append(f"<code>{esc(entry)}</code>")
+    return ", ".join(parts)
+
+
 def readers_section(reading: dict | None) -> str:
     """The calibration reading at the version this pass lands, beside the last.
 
@@ -301,11 +316,11 @@ def readers_section(reading: dict | None) -> str:
     nc8_now = current["nc8_agreement"]
     nc8_then = earlier["nc8_agreement"]
     gone = current.get("dropped_for_no_longer_resolving") or []
-    named = ", ".join(f"<code>{esc(name)}</code>" for name in gone)
+    named = _renamed(gone)
     drawn_gone = ((reading.get("sample") or {}).get("design") or {}).get(
         "excluded", {}
     ).get("no_longer_live") or []
-    named_drawn = ", ".join(f"<code>{esc(name)}</code>" for name in drawn_gone)
+    named_drawn = _renamed(drawn_gone)
     return (
         '  <section id="nftr-catalog-pass-readers">\n'
         "    <h2>The two readers at the rules version the pass lands</h2>\n"
@@ -545,6 +560,10 @@ def main() -> int:
       pass moved <strong>{audit["totals"]["bare_before"] - audit["totals"]["bare_after"]}</strong>
       of those names to the ion class, and no family gained a bare name. After
       the pass <strong>{audit["totals"]["bare_after"]}</strong> bare names remain.
+      A name is counted here by what its grammar parses to, not by a word in its
+      spelling: the family is the species names whose physical base is a number
+      density or a particle velocity, so a power density or a bulk convection
+      velocity that merely carries the word is not read as a species density.
     </p>
     <p>
       The review of this node read the pass as having split these families. The
