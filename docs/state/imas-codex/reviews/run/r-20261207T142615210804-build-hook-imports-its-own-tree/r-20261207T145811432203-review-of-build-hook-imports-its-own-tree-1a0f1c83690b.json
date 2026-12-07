@@ -1,0 +1,78 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": null,
+  "call_site_count": 2,
+  "call_sites": [
+    "pyproject.toml:221-222 [tool.hatch.build.hooks.custom] path = \"hatch_build_hooks.py\"",
+    "hatch_build_hooks.py:244 initialize -> _package_root",
+    "hatch_build_hooks.py:45 _check_graph_models_exist -> _package_root"
+  ],
+  "completed_at": "2026-12-07T15:06:25.354Z",
+  "dispatched_at": "2026-12-07T14:58:42Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/repo-health/build-hook/arm-base-wheel-build.txt",
+      "line": "10",
+      "severity": "non-blocking",
+      "text": "non-blocking: the committed base wheel arm records EXIT=0 and \"Resources exist, skipping build\", so it does not exhibit the ModuleNotFoundError the done_when names as its control; the two committed wheel stands are not independent arms and the discriminating evidence lives only in a probe.py under the run directory that is not committed to the repository."
+    },
+    {
+      "file": "docs/evidence/fragments/repo-health/build-hook/base-hook-import.txt",
+      "line": "6",
+      "severity": "non-blocking",
+      "text": "non-blocking: the negative-control log ends EXIT=0 and carries the failure only as a \"RESULT: ModuleNotFoundError\" text line, so its exit status does not show failure and the harness that printed it cannot be re-run from the repository."
+    },
+    {
+      "file": "hatch_build_hooks.py",
+      "line": "30",
+      "severity": "non-blocking",
+      "text": "non-blocking: no test asserts the new root resolution; tests/build/test_sync_grammar_hook.py:37 supplies a stub root equal to the real tree, so reverting hatch_build_hooks.py:45 and :244 to Path(__file__).parent would leave the suite green and the regression would resurface only in a landing build."
+    }
+  ],
+  "head_log_revision": "de2668a1eb7b860a0e36a0df5d75d67c9bfd5d64",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified the single production call site: pyproject.toml:221-222 registers hatch_build_hooks.py as the hatch custom build hook, whose initialize/_check_graph_models_exist use the helper.",
+    "diff": "read the three commits bfef0981f, 52854b0cb, 1a0f1c836 against base b158a57e: the hook replaces two Path(__file__).parent anchors with a _package_root helper, and four evidence logs are added under the fragment directory.",
+    "done_when": "the done_when asks for a head build from outside the tree plus a base arm that fails with ModuleNotFoundError; the head arm is met (arm-head-wheel-build.txt:85 EXIT=0) but the committed base arm exits 0 (arm-base-wheel-build.txt:10), so the failure control rests on an uncommitted probe harness whose base arm also exits 0.",
+    "goal": "the goal is that an editable build succeeds from a working directory outside the tree; hatch_build_hooks.py:30-41 takes the project root from hatchling's self.root with Path(__file__).resolve().parent as fallback, and the recorded probe shows the base hook failing to import iter_codex from outside the tree while the head hook imports it.",
+    "manifest": "read; status complete, commits bfef0981f 52854b0cb 1a0f1c836, changed_paths the five landed files, after_suite at de2668a1 13484 passed 0 failed EXIT=0, but no baseline_suite key, and it states itself that the base wheel arm does not discriminate.",
+    "write_paths": "declared paths were hatch_build_hooks.py and docs/evidence/fragments/repo-health/build-hook; all five diff paths sit inside them."
+  },
+  "justifications": {
+    "durability": "no test guards hatch_build_hooks.py:30; tests/build/test_sync_grammar_hook.py:37 supplies a stub root, so restoring Path(__file__).parent would leave that suite green.",
+    "evidence": "docs/evidence/fragments/repo-health/build-hook/arm-base-wheel-build.txt:10 records EXIT=0 with \"Resources exist, skipping build\", so the committed wheel stands do not show the base failing as the done_when requires, and the reviewed manifest records no baseline_suite arm.",
+    "fit": "hatch_build_hooks.py:30-41 follows the file's existing helper-per-concern style and its docstring states the mechanism with no plan, sprint or ticket identifier.",
+    "goal_fidelity": "hatch_build_hooks.py:30-41 resolves the tree from hatchling's BuildHookInterface.root (interface.py:71) and is used at :45 and :244, so the sys.path insert no longer depends on the caller's cwd.",
+    "reuse": "no owner for resolving the project root inside a hatchling hook exists; a search of iter_codex/ for package_root/project_root helpers found only __file__-anchored ones (iter_codex/settings.py:1622), and this delegates to hatchling's own root rather than forking that capability.",
+    "scope_discipline": "git diff b158a57e..1a0f1c83 touches hatch_build_hooks.py and four files under docs/evidence/fragments/repo-health/build-hook/, exactly the declared write paths."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the goal is that an editable build succeeds from a working directory outside the tree; hatch_build_hooks.py:30-41 takes the project root from hatchling's self.root with Path(__file__).resolve().parent as fallback, and the recorded probe shows the base hook failing to import iter_codex from outside the tree while the head hook imports it.\nVERDICT done_when: the done_when asks for a head build from outside the tree plus a base arm that fails with ModuleNotFoundError; the head arm is met (arm-head-wheel-build.txt:85 EXIT=0) but the committed base arm exits 0 (arm-base-wheel-build.txt:10), so the failure control rests on an uncommitted probe harness whose base arm also exits 0.\nVERDICT write_paths: declared paths were hatch_build_hooks.py and docs/evidence/fragments/repo-health/build-hook; all five diff paths sit inside them.\nVERDICT manifest: read; status complete, commits bfef0981f 52854b0cb 1a0f1c836, changed_paths the five landed files, after_suite at de2668a1 13484 passed 0 failed EXIT=0, but no baseline_suite key, and it states itself that the base wheel arm does not discriminate.\nVERDICT diff: read the three commits bfef0981f, 52854b0cb, 1a0f1c836 against base b158a57e: the hook replaces two Path(__file__).parent anchors with a _package_root helper, and four evidence logs are added under the fragment directory.\nCALL_SITES: pyproject.toml:221-222 [tool.hatch.build.hooks.custom] path = \"hatch_build_hooks.py\", hatch_build_hooks.py:244 initialize -> _package_root, hatch_build_hooks.py:45 _check_graph_models_exist -> _package_root\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: hatch_build_hooks.py:30-41 resolves the tree from hatchling's BuildHookInterface.root (interface.py:71) and is used at :45 and :244, so the sys.path insert no longer depends on the caller's cwd.\nOWNER goal_fidelity: worker\nSCORE evidence: 11\nJUSTIFICATION evidence: docs/evidence/fragments/repo-health/build-hook/arm-base-wheel-build.txt:10 records EXIT=0 with \"Resources exist, skipping build\", so the committed wheel stands do not show the base failing as the done_when requires, and the reviewed manifest records no baseline_suite arm.\nOWNER evidence: coordinator\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff b158a57e..1a0f1c83 touches hatch_build_hooks.py and four files under docs/evidence/fragments/repo-health/build-hook/, exactly the declared write paths.\nOWNER scope_discipline: worker\nSCORE durability: 5\nJUSTIFICATION durability: no test guards hatch_build_hooks.py:30; tests/build/test_sync_grammar_hook.py:37 supplies a stub root, so restoring Path(__file__).parent would leave that suite green.\nOWNER durability: coordinator\nSCORE fit: 18\nJUSTIFICATION fit: hatch_build_hooks.py:30-41 follows the file's existing helper-per-concern style and its docstring states the mechanism with no plan, sprint or ticket identifier.\nOWNER fit: worker\nSCORE reuse: 17\nJUSTIFICATION reuse: no owner for resolving the project root inside a hatchling hook exists; a search of iter_codex/ for package_root/project_root helpers found only __file__-anchored ones (iter_codex/settings.py:1622), and this delegates to hatchling's own root rather than forking that capability.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/repo-health/build-hook/arm-base-wheel-build.txt:10 non-blocking: the committed base wheel arm records EXIT=0 and \"Resources exist, skipping build\", so it does not exhibit the ModuleNotFoundError the done_when names as its control; the two committed wheel stands are not independent arms and the discriminating evidence lives only in a probe.py under the run directory that is not committed to the repository.\nFINDING docs/evidence/fragments/repo-health/build-hook/base-hook-import.txt:6 non-blocking: the negative-control log ends EXIT=0 and carries the failure only as a \"RESULT: ModuleNotFoundError\" text line, so its exit status does not show failure and the harness that printed it cannot be re-run from the repository.\nFINDING hatch_build_hooks.py:30 non-blocking: no test asserts the new root resolution; tests/build/test_sync_grammar_hook.py:37 supplies a stub root equal to the real tree, so reverting hatch_build_hooks.py:45 and :244 to Path(__file__).parent would leave the suite green and the regression would resurface only in a landing build.",
+  "review_run_id": "r-20261207T145811432203-review-of-build-hook-imports-its-own-tree-1a0f1c83690b",
+  "reviewed_base_sha": "b158a57ebc538c3ccc22108cd1d0a03645c26563",
+  "reviewed_head_sha": "1a0f1c83690b01272e43a443e953b22f9cf6d9d4",
+  "reviewed_run_id": "r-20261207T142615210804-build-hook-imports-its-own-tree",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261207T145811432203-review-of-build-hook-imports-its-own-tree-1a0f1c83690b"
+  },
+  "reviewer_run_id": "r-20261207T145811432203-review-of-build-hook-imports-its-own-tree-1a0f1c83690b",
+  "scores": {
+    "durability": 5,
+    "evidence": 11,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 17,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T15:07:07.316017+00:00",
+  "total": 89
+}
