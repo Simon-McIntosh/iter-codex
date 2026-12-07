@@ -63,9 +63,9 @@ def test_delivery_accepts_named_textless_nc8_exclusion() -> None:
 
 
 def test_summary_scores_packet_keyed_floor_flags() -> None:
-    labels = {f"defect-{index}": 1 for index in range(17)}
-    labels.update({f"control-{index}": 0 for index in range(13)})
-    scores = {f"floor:{name}": 0.9 if label else 0.1 for name, label in labels.items()}
+    labels = {f"floor:defect-{index}": 1 for index in range(17)}
+    labels.update({f"floor:control-{index}": 0 for index in range(13)})
+    scores = {name: 0.9 if label else 0.1 for name, label in labels.items()}
     flags = {key: value >= 0.5 for key, value in scores.items()}
 
     detections, alarms, best = runner.score_floor(scores, flags, labels)

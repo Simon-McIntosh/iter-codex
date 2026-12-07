@@ -269,14 +269,18 @@ def matching_receipt(
     return None
 
 
-def normalize_packet_keys(values: dict[str, Any], population: str) -> dict[str, Any]:
-    """Return this population's values keyed by bare name or case id."""
+def normalize_packet_keys(
+    values: dict[str, Any] | list[str], population: str
+) -> dict[str, Any] | list[str]:
+    """Normalize population packet keys and labels to bare names or case ids."""
     prefix = f"{population}:"
-    return {
-        (key[len(prefix) :] if key.startswith(prefix) else key): value
-        for key, value in values.items()
-        if key.startswith(prefix) or ":" not in key
-    }
+    if isinstance(values, dict):
+        return {
+            (key[len(prefix) :] if key.startswith(prefix) else key): value
+            for key, value in values.items()
+            if key.startswith(prefix) or ":" not in key
+        }
+    return [key[len(prefix) :] if key.startswith(prefix) else key for key in values]
 
 
 def score_floor(
@@ -287,11 +291,12 @@ def score_floor(
     """Score defect detection, false alarms, and the best two-alarm point."""
     floor_scores = normalize_packet_keys(scores, "floor")
     floor_flags = normalize_packet_keys(flags, "floor")
-    missing = set(labels) - set(floor_flags)
+    floor_labels = normalize_packet_keys(labels, "floor")
+    missing = set(floor_labels) - set(floor_flags)
     if missing:
         raise ValueError(f"floor flags miss names: {', '.join(sorted(missing))}")
-    defects = [name for name, value in labels.items() if value == 1]
-    controls = [name for name, value in labels.items() if value == 0]
+    defects = [name for name, value in floor_labels.items() if value == 1]
+    controls = [name for name, value in floor_labels.items() if value == 0]
     detections = sum(floor_flags[name] for name in defects)
     alarms = sum(floor_flags[name] for name in controls)
     thresholds = {value for value in floor_scores.values() if value is not None}
@@ -874,10 +879,10 @@ def run_shared_live_population() -> None:
     holdout_rows, holdout_labels, _ = (
         module.holdout_population() if not args.smoke else ([], [], [])
     )
-    floor_names = snapshot["groups"]["floor"]
-    floor_labels = snapshot["floor_labels"]
-    sample_names = snapshot["groups"]["sample"]
-    nc8_names = snapshot["groups"]["nc8"]
+    floor_names = normalize_packet_keys(snapshot["groups"]["floor"], "floor")
+    floor_labels = normalize_packet_keys(snapshot["floor_labels"], "floor")
+    sample_names = normalize_packet_keys(snapshot["groups"]["sample"], "sample")
+    nc8_names = normalize_packet_keys(snapshot["groups"]["nc8"], "nc8")
     defects = [name for name, value in floor_labels.items() if value == 1]
     controls = [name for name, value in floor_labels.items() if value == 0]
     all_names = sorted(packets)
