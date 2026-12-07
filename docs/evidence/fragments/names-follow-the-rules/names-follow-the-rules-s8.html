@@ -370,8 +370,16 @@
       <li>The rules gate: <code>tests/standard_names</code> at base revision
       <code>fa5363a8898a6bf5381e2cbd716db0d3859efd73</code> and at head
       <code>3c5b9397d86b1cc335b53a2b0ed780f19eae7ce1</code>, both run on
-      <code>all_debug</code>. The head arm fails the same three tests the base
-      arm fails and no others.</li>
+      <code>all_debug</code>. The base arm ends
+      <code>3 failed, 9409 passed, 11 skipped, 284 warnings in 317.12s (0:05:17)</code>.
+      The first head arm ends
+      <code>4 failed, 9408 passed, 11 skipped, 284 warnings in 314.07s (0:05:14)</code>;
+      its fourth failure is
+      <code>test_manifest_domain_mismatch_aborts</code>, which passes alone at
+      <code>1 passed, 2 warnings in 16.34s</code>, and the second head arm ends
+      <code>3 failed, 9409 passed, 11 skipped, 284 warnings in 264.81s (0:04:24)</code>,
+      the base set and no other. The head therefore adds no failure; the single
+      extra failure is a parallel-run flake.</li>
     </ul>
   </section>
 </article>
