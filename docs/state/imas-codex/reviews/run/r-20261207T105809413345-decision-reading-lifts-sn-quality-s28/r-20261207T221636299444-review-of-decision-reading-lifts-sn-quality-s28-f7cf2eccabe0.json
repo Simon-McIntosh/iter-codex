@@ -1,0 +1,70 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-07T22:40:28.676Z",
+  "control_check": "the declared negative control was re-derived from the receipt and the source run's negative-control.log: under google/gemini-decision-1 the held-out flagged names move by 0.000 (n=46, interval 0.000-0.000) and the untouched accepted documents by 0.000 (n=253), so the instrument does not move; under typesafe/jev-1.14 the held-out names move by -0.067 (n=89, 95% -0.124..-0.022) and the untouched documents by +0.016 (n=253, 0.004..0.032), and the fragment reports that movement as an instrument change rather than as a lift, so the declared control holds and the one reader that fails it is disclosed.",
+  "dimension_owners": {
+    "durability": "tooling",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-07T22:17:17Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s28.html.tmpl",
+      "line": "115",
+      "severity": "non-blocking",
+      "text": "non-blocking: the figure alt text hard-codes the derived shares (1.00, 0.00, 1.00, 0.36, 0.93) instead of substituting them from the receipt, so a regenerated fragment carries stale alt text if any second-reading count changes while every other number updates."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s28.html",
+      "line": "192",
+      "severity": "non-blocking",
+      "text": "non-blocking: the end-state paragraph states 708 names reached the documentation attempt cap while the census table shows 718 exhausted after the pass; the 10-name difference (9 carried as name stage exhausted, 1 as name stage drafted) is reachable from the receipt but left unexplained, so a reader cannot reconcile the two figures from the document."
+    }
+  ],
+  "gate_rerun": "uv run --no-sync pytest -p no:cacheprovider tests/standard_names/ at f7cf2eccabe00ec7111606a8691f0dc22fc0a098, run on the all_debug partition as SLURM job 1382958 in a git-archive tree under /tmp against the shared .venv: 9434 passed, 12 skipped, 601 deselected, 43 warnings in 554.80s (0:09:14), exit 0, zero failures. The selection is identical to the source run's cited 9446 (10047 collected, 601 deselected), and the one test that passed at 13a0a0d now skips, which is a conditional skip in an extracted tree without .git rather than a deselection or a failure, so the three gained commits add no failure.",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "docs-repair-pass.py is a standalone evidence script imported by no module under iter_codex/ or tests/, and the new cmd_fragment subcommand is reached only through its own argparse entry point, so the reuse question is whether it forks an owned renderer rather than whether it changes a caller.",
+    "diff": "read the three gained commits f210234dc, cc11c70f3 and f7cf2ecca (1,020 added lines across the template, the generator, the fragment and the SVG); the fragment now states 61 of 231 and 84 of 231 for the after-only group and the 24 accepted-re-steer plus 59 terminal split, repairing both blocking findings, and the generated HTML is byte-identical to a regeneration from template plus receipt plus suite log.",
+    "done_when": "every done-when element is now present and consistent: census 3260 live reconciled before the pass and 3258 after it with 2291 accepted, four of six readers above the reliability gate with two governing, a seeded holdout of 106, both difference-in-differences intervals excluding zero, the agreement gap of 20.5 points reported as disagreement, 967 names listed by stage and reason, spend 7.80 against the 45 ceiling, and a suite run cited at its revision.",
+    "goal": "plan section s28 asks for a reconciled census, two reliability-gated readers, a seeded holdout, two readings, a paired comparison and a complete end-state listing; the fragment delivers each, and the two paragraphs that misstated the results at 13a0a0d now match the receipt.",
+    "manifest": "the source manifest reads status complete, lists the six commits including the three under review.",
+    "write_paths": "the gained commits touch only the fragment HTML, its .html.tmpl, docs-repair-pass.py and one SVG under docs/evidence/fragments/decision-reading-lifts-sn-quality/ and docs/figures/decision-reading-lifts-sn-quality/, with no product or test path touched."
+  },
+  "justifications": {
+    "durability": "the fragment is now generated from the receipt by docs-repair-pass.py fragment, which closes the class of defect the prior review found, but the template's alt text remains a hand-typed copy of derived values and no test asserts the regeneration, so a future drift in that one paragraph would again be silent.",
+    "evidence": "the receipt and the fragment agree on every number checked: 291 live after repair, 2250 live before, 41 gained and 2 superseded, 612-718 exhausted interval, 24 and 59 repair split, 61/231 and 84/231 after-only, 20.5-point agreement gap, and 7.800073 spend; the fragment regenerated byte-identically, and the 708-versus-718 end-state gap is the one discrepancy left.",
+    "fit": "the template, the generator and the SVG follow the section's evidence-fragment conventions, the figure is drawn on the mandated 31.1 by 10.22 cm canvas, and the SVG carries one hollow circle per before value with the negative y floor so the zero line is visible.",
+    "goal_fidelity": "the fragment now reports what the receipt measures: the after-only group is 61 of 231 under gemini and 84 of 231 under jev, and the 59 terminal flagged names are stated as carried rather than repaired, so the prior review's two blocking findings are repaired at the reviewed head.",
+    "reuse": "the gained commits add no new duplicated helper: cmd_fragment consumes the existing render path and the existing wilson() and bootstrap helpers, although those helpers themselves duplicate iter_codex/standard_names/benchmark.py:2372 and iter_codex/discovery/base/evaluation.py:144, a pre-existing reuse finding already folded by the prior review and not reintroduced here.",
+    "scope_discipline": "the three gained commits stay inside the four declared evidence paths and add no product code, no test and no dependency; spend remains 7.80 of the 45 ceiling."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: plan section s28 asks for a reconciled census, two reliability-gated readers, a seeded holdout, two readings, a paired comparison and a complete end-state listing; the fragment delivers each, and the two paragraphs that misstated the results at 13a0a0d now match the receipt.\nVERDICT done_when: every done-when element is now present and consistent: census 3260 live reconciled to 2250 with 2291 accepted after the pass, four of six readers above the reliability gate with two governing, a seeded holdout of 106, both difference-in-differences intervals excluding zero, the agreement gap of 20.5 points reported as disagreement, 967 names listed by stage and reason, spend 7.80 against the 45 ceiling, and a suite run cited at its revision.\nVERDICT write_paths: the gained commits touch only the fragment HTML, its .html.tmpl, docs-repair-pass.py and one SVG under docs/evidence/fragments/decision-reading-lifts-sn-quality/ and docs/figures/decision-reading-lifts-sn-quality/, with no product or test path touched.\nVERDICT manifest: the source manifest reads status complete, lists the six commits including the three under review, and records the four changed paths and spend of 7.80 against 45; the remaining non-blocking issue from the prior review (baseline_suite and after_suite recording one run) still stands but is outside the three gained commits.\nVERDICT diff: read the three gained commits f210234dc, cc11c70f3 and f7cf2ecca (1,020 added lines across the template, the generator, the fragment and the SVG); the fragment now states 61 of 231 and 84 of 231 for the after-only group and the 24 accepted-re-steer plus 59 terminal split, repairing both blocking findings, and the generated HTML is byte-identical to a regeneration from template plus receipt plus suite log.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: the fragment now reports what the receipt measures: the after-only group is 61 of 231 under gemini and 84 of 231 under jev, and the 59 terminal flagged names are stated as carried rather than repaired, so the prior review's two blocking findings are repaired at the reviewed head.\nOWNER goal_fidelity: worker\nSCORE evidence: 18\nJUSTIFICATION evidence: the receipt and the fragment agree on every number checked: 3258 live after repair, 2250 accepted before and 2291 after, 612 to 718 exhausted, the 24 and 59 repair split, 61/231 and 84/231 after-only, a 20.5-point agreement gap and 7.800073 spend; the fragment regenerated byte-identically, and the 708-versus-718 end-state gap is the one discrepancy left.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: the three gained commits stay inside the four declared evidence paths and add no product code, no test and no dependency; spend remains 7.80 of the 45 ceiling.\nOWNER scope_discipline: worker\nSCORE durability: 10\nJUSTIFICATION durability: the fragment is now generated from the receipt by docs-repair-pass.py fragment, which retires the class of defect the prior review found, but the template's alt text remains a hand-typed copy of derived values and no test asserts the regeneration, so the same class of drift could survive once more unnoticed.\nOWNER durability: tooling\nSCORE fit: 18\nJUSTIFICATION fit: the template, the generator and the SVG follow the section's evidence-fragment conventions, the figure is drawn on the mandated 31.1 by 10.22 cm canvas, and the SVG carries one hollow circle per before value with the negative y floor so the zero line is visible.\nOWNER fit: worker\nSCORE reuse: 16\nJUSTIFICATION reuse: the gained commits add no new duplicated helper: cmd_fragment consumes the existing render path and the existing wilson() and bootstrap helpers, although those helpers themselves duplicate iter_codex/standard_names/benchmark.py:2372 and iter_codex/discovery/base/evaluation.py:144, a pre-existing reuse finding already folded by the prior review and not reintroduced here.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s28.html.tmpl:115 non-blocking: the figure alt text hard-codes the derived shares (1.00, 0.00, 1.00, 0.36, 0.93) instead of substituting them from the receipt, so a regenerated fragment carries stale alt text if any second-reading count changes while every other number updates.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s28.html:192 non-blocking: the end-state paragraph states 708 names reached the documentation attempt cap while the census table shows 718 exhausted after the pass; the 10-name difference (9 carried as name stage exhausted, 1 as name stage drafted) is reachable from the receipt but left unexplained, so a reader cannot reconcile the two figures from the document.\nREDERIVED: the fragment's after-only share, recomputed from the receipt's repaired_without_before block against second-reading.json at the plan thresholds: gemini 61 of 231 = 0.2641 (Wilson 0.2114-0.3244) and jev 84 of 231 = 0.3636 (0.3043-0.4274), matching the fragment's 0.264 (0.211-0.324) and 0.364 (0.304-0.427); independently, regenerating the fragment from the template, the receipt and logs/suite-head.log reproduced the committed HTML byte for byte.\nGATE_RERUN: uv run --no-sync pytest -p no:cacheprovider tests/standard_names/ at f7cf2eccabe00ec7111606a8691f0dc22fc0a098 on all_debug as SLURM job 1382958 in a git-archive tree: 9434 passed, 12 skipped, 601 deselected, 43 warnings in 554.80s (0:09:14), exit 0, zero failures; the selection matches the source run's 9446 selected and the one additional skip is conditional in a tree without .git, so added_failure_count is 0.\nCONTROL_CHECK: re-derived from the receipt and negative-control.log: gemini held-out 0.000 (n=46) and untouched 0.000 (n=253) do not move; jev held-out -0.067 (n=89, 95% -0.124..-0.022) and untouched +0.016 (n=253, 0.004..0.032), and the fragment reports the jev movement as an instrument change rather than a lift, so the declared control holds and the reader that fails it is disclosed.\n",
+  "rederived_number": "the fragment's after-only share, recomputed from the receipt's repaired_without_before block against second-reading.json at the plan thresholds: gemini 61 of 231 = 0.2641 (Wilson 0.2114-0.3244) and jev 84 of 231 = 0.3636 (0.3043-0.4274), matching the fragment's stated 0.264 (0.211-0.324) and 0.364 (0.304-0.427); independently, regenerating the fragment from the template, the receipt and logs/suite-head.log reproduced the committed HTML byte for byte.",
+  "review_run_id": "r-20261207T221636299444-review-of-decision-reading-lifts-sn-quality-s28-f7cf2eccabe0",
+  "reviewed_base_sha": "13a0a0d68485dcd94599aa74400838edd8dfa731",
+  "reviewed_head_sha": "f7cf2eccabe00ec7111606a8691f0dc22fc0a098",
+  "reviewed_run_id": "r-20261207T105809413345-decision-reading-lifts-sn-quality-s28",
+  "scores": {
+    "durability": 10,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 16,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T22:43:10.039172+00:00",
+  "total": 98
+}
