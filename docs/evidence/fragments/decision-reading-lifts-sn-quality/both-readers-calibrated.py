@@ -908,7 +908,47 @@ def held_out_at_configured() -> dict:
     )
 
 
-def rules_block() -> dict:
+#: The rules text the recorded probabilities were produced under. It is stated
+#: as constants because the record describes one measurement, taken once; the
+#: live file is reported beside it under ``merge``. Naming the live file here
+#: would relabel the measurement whenever the rules file later moved.
+MEASURED_RULES = {
+    "rules_version": "3.8",
+    "file": {
+        "path": "iter_codex/llm/config/sn_composition_rules.yaml",
+        "sha256": "d421a98fa86569fe55b3b2b6f95fa722dfbf5742bc40018ee973990280455b76",
+    },
+    "rendered_text_sha256": (
+        "7f877ef2cdd3bdf29da49e2a4a09ef3b27b2f20cd68477dab1c7ab6e58c98b36"
+    ),
+    "question_sha256": (
+        "0759638a0304668c420d9ec320b29bf2d83b4e88bacd18cc16a76c8bc7d36965"
+    ),
+}
+
+MERGE_NOTE = (
+    "The rules file this record sits beside now carries the version and digests "
+    "reported here, which are not the ones the probabilities were produced "
+    "under. A later landing merged into the same file added a lead ruling and "
+    "the open edge-case register, and raised the version; the measured file is "
+    "named here by its own sha256 because the version label it carried at the "
+    "time, 3.8, was reused by that landing for a different change. The rule text the "
+    "reader is asked about is unchanged field by field, so no rule this "
+    "measurement rests on moved. What did move is the rendered question, and "
+    "the adopted reader's bar is fixed on that question, so nothing here was "
+    "re-measured at the merged version: the reading stays that of the question "
+    "it was taken on. Names in the register are listed to the reader as open "
+    "and are given no verdict, so any sample name that is now registered is "
+    "reported below and no longer yields the verdict this measurement used."
+)
+
+
+def measured_rules_block() -> dict:
+    return json.loads(json.dumps(MEASURED_RULES))
+
+
+def merged_rules_block(open_sample_names: list[str], sample_size: int) -> dict:
+    """The rules file as it stands now, against the one that was measured."""
     from iter_codex.standard_names import name_reading
 
     path = ROOT / "iter_codex/llm/config/sn_composition_rules.yaml"
@@ -922,6 +962,11 @@ def rules_block() -> dict:
             name_reading.reading_rules_text().encode("utf-8")
         ).hexdigest(),
         "question_sha256": question_digest(),
+        "metered_reading_at_this_question": False,
+        "open_cases": len(name_reading.open_edge_case_names()),
+        "sample_names_now_open": open_sample_names,
+        "sample_size": sample_size,
+        "note": MERGE_NOTE,
     }
 
 
@@ -1182,7 +1227,10 @@ def stage_report() -> dict:
     from iter_codex.standard_names import name_reading
 
     configured = held_out_at_configured()
-    rules = rules_block()
+    rules = measured_rules_block()
+    open_sample_names = sorted(
+        set(sample["probabilities"]) & set(name_reading.open_edge_case_names())
+    )
     agreement = sample["agreement"]["chat_calibrated_vs_decisions"]["agree"]
     old_agreement = sample["agreement"]["chat_old_vs_decisions"]["agree"]
     nc8_agreement = nc8["agreement"]
@@ -1250,6 +1298,7 @@ def stage_report() -> dict:
         "node": NODE,
         "plan": PLAN,
         "status": "complete" if gates_met(gates) else "incomplete",
+        "merge": merged_rules_block(open_sample_names, len(sample["probabilities"])),
         "design": {
             "labelled_population": calibration["labelled_population"],
             "labelled_size": calibration["labelled_size"],

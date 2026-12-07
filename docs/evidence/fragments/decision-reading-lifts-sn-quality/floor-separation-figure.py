@@ -180,7 +180,7 @@ def panel_curve(axis, rows: list[dict]) -> None:
     axis.set_xticks([0, 5, 10])
     axis.set_yticks([0, 5, 10, 15])
     axis.set_xlabel(f"non-defect alarms [{len(negatives)}]")
-    axis.set_ylabel("real defects flagged [17]")
+    axis.set_ylabel(f"real defects flagged [{len(positives)}]")
 
 
 def main() -> int:
@@ -193,7 +193,7 @@ def main() -> int:
     bars = panel_counts(axes[1], counts, record["sample"]["scored"])
     panel_curve(axes[2], rows)
     axes[0].legend(
-        loc="upper center",
+        loc="lower right",
         frameon=False,
         fontsize=14,
         markerscale=1.4,

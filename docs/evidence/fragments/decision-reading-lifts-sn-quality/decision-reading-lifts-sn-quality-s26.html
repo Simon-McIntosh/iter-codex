@@ -5,11 +5,11 @@
 <meta name="reckon-type" content="evidence">
 <meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality">
 <meta name="plan-slug" content="decision-reading-lifts-sn-quality">
-<title>Both readers are calibrated at rules 3.8 and the NC-8 cases read one way</title>
+<title>Both readers are calibrated on the clarified NC-8 text and the NC-8 cases read one way</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
 <article id="decision-reading-lifts-sn-quality-s26">
-<h1 id="decision-reading-lifts-sn-quality-s26-title">Both readers are calibrated at rules 3.8 and the NC-8 cases read one way</h1>
+<h1 id="decision-reading-lifts-sn-quality-s26-title">Both readers are calibrated on the clarified NC-8 text and the NC-8 cases read one way</h1>
 
 <p id="decision-reading-lifts-sn-quality-s26-rules">NC-8 said what a name must do
 without saying what separates a bare noun that names a quantity from a bare noun
@@ -17,19 +17,40 @@ that names a container, so two readers split on the same short names. The rule
 now states the test — ask what quantity the word alone names — gives conforming
 examples (<code>hard_xray_emissivity</code>, <code>safety_factor</code>) and
 breaking ones (<code>geometry</code>, <code>data</code>, <code>value</code>),
-and keeps the instruction about a generic DD leaf. The version is
-<code>3.8</code>, the rules file hashes to <code>d421a98f…</code>, and the
-whole-name question carries the live digest
+and keeps the instruction about a generic DD leaf. The reading below was taken
+on that text while the file carried version <code>3.8</code>; it hashes to
+<code>d421a98f…</code>, and the whole-name question it was taken on carries
+the digest
 <code>0759638a0304668c420d9ec320b29bf2d83b4e88bacd18cc16a76c8bc7d36965</code>.
-<code>height_of_toroidal_field_coil</code> is registered as an open edge case
-with its proposed reading, awaiting a lead ruling on whether NR-1 speaks about
-an element or about the coil.</p>
+<code>height_of_toroidal_field_coil</code> was registered as an open edge case with
+its proposed reading, awaiting a lead ruling on whether NR-1 speaks about an
+element or about the coil; the merged landing below rules it, so it now sits
+in the ruled list rather than the open one.</p>
+
+<p id="decision-reading-lifts-sn-quality-s26-merge">A later landing merged into
+the same file after that reading, so the version had to move above it. The
+merged file carries version <code>3.13</code>: it
+keeps the clarified NC-8 text, adds a lead ruling on
+<code>height_of_toroidal_field_coil</code> and adds the 62-case open edge-case
+register, and the <code>3.8</code> label belongs to a different change by
+that landing, not to this one. The two files' rule blocks are identical field
+by field — no rule the floor rests on moved — but the rendered question did:
+it gains the ruling and the register, and it now hashes to
+<code>f29fe944…</code>. Nothing here was re-measured at it. The adopted
+reader's bar is fixed on one question, so a reading of the merged question is
+a separate metered measurement, and the record states that it was not taken
+rather than presenting these probabilities under the new digest. Two
+consequences are recorded with it. The 30 floor controls are disjoint from the
+register, so the floor's arithmetic is untouched. Six of the 320 sampled names
+are now registered and would receive no verdict at all, so the 87.2% agreement
+figure is the reading of the measured question and not of the merged one; the
+six are named in the record's <code>merge.sample_names_now_open</code>.</p>
 
 <p id="decision-reading-lifts-sn-quality-s26-nc8">Twenty-four names are the
 NC-8 cases: every live name the earlier composed run
 (<code>r-20261204T180943099176</code>) had attributed to NC-8 at or above 0.3,
 recovered from that run's archived per-name reading records. Asked the NC-8
-question at rules 3.8, both readers now attribute it to none of the twenty-four
+question on the clarified text, both readers now attribute it to none of the twenty-four
 — zero attributions from either — so they agree on <strong>24 of 24</strong>
 (Wilson 95% 86.2% to 100%). The clarification did what it was written to do:
 the names that used to split on NC-8 no longer reach the attribution bar for
@@ -50,7 +71,7 @@ only threshold in configuration belongs to the whole-rule seat — so its fitted
 bar lives in this record and is used to score the cross-reader check, not to
 gate any reading.</p>
 
-<table id="decision-reading-lifts-sn-quality-s26-holdout"><caption>Both readers on the 299-name labelled holdout at rules 3.8</caption><thead><tr><th>Reader</th><th>Threshold</th><th>Breaks recalled</th><th>Conforming flagged</th><th>Area</th></tr></thead><tbody>
+<table id="decision-reading-lifts-sn-quality-s26-holdout"><caption>Both readers on the 299-name labelled holdout, on the clarified NC-8 text</caption><thead><tr><th>Reader</th><th>Threshold</th><th>Breaks recalled</th><th>Conforming flagged</th><th>Area</th></tr></thead><tbody>
 <tr><td>chat (<code>sn-name-reading</code>)</td><td>0.10</td><td>50 of 87 (57.5%)</td><td>8 of 212 (3.8%)</td><td>0.807</td></tr>
 <tr><td>whole-rule (<code>sn-name-reading-whole-rule</code>)</td><td>0.136 fitted, 0.172 configured</td><td>75 of 87 (86.2%)</td><td>21 of 212 (9.9%)</td><td>0.944</td></tr>
 </tbody></table>
@@ -80,7 +101,10 @@ control (a fourth control returned no score), and no bar that keeps false alarms
 within the ceiling reaches 15. The record carries the ceiling as its own block,
 <code>readers["sn-name-reading"].ceiling</code>: 13 of 17 defects at 0.05 with
 no false alarm, and the curve's next step is to 16 of 17 at 13 alarms, so it
-never lands on 15. The cause is the reader's probability scale, which resolves the controls to
+never lands on 15. The ceiling block counts all 17 defect controls, with the one
+that returned no score counted as not flagged; the figure's curve is drawn over
+the 16 that did return one, which is why its axis is labelled 16 and its top step
+is 13 of 16. The cause is the reader's probability scale, which resolves the controls to
 five values and the 320 sampled names to nine, so the fitted-threshold
 procedure has almost nothing to choose between. The shortfall is accepted as
 measured and reported with its interval rather than repaired by moving the bar;
@@ -88,15 +112,17 @@ a reader model with a usable probability scale would be a seat change, which the
 lead decides separately and is not made here.</p>
 
 <figure id="decision-reading-lifts-sn-quality-s26-figure">
-<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg" alt="Left: each of the 30 labelled controls plotted by the chat score against the whole-rule score, with defects the chat reader misses in red and the one control that returned no chat score drawn as a hollow diamond at the left edge. Middle: the chat score over the 320 sampled live names, in nine bars, with the single name at 0.35 labelled and nothing between 0.35 and 0.80. Right: the chat reader's detection curve over the controls, flat at 13 of 17 defects across every false-alarm count below 13, against the 15-defect requirement.">
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg" alt="Left: each of the 30 labelled controls plotted by the chat score against the whole-rule score, with defects the chat reader misses in red and the one control that returned no chat score drawn as a hollow diamond at the left edge. Middle: the chat score over the 320 sampled live names, in nine bars, with the single name at 0.35 labelled and nothing between 0.35 and 0.80. Right: the chat reader's detection curve over the 16 real defects that carry a chat score, flat at 13 of 16 across every false-alarm count below 13, against the 15-defect requirement.">
 <figcaption>Each control by both readers, the chat score's resolution over 320
 live names, and the chat reader's detection curve over the controls. Controls
 that share a score are nudged apart by a few thousandths so every mark is
 visible; the one control that returned no chat score sits at the left edge as a
-hollow diamond, and the single sampled name at 0.35 is labelled. The curve lies
-flat at 13 of 17 defects for every bar that keeps false alarms at or below the
-ceiling, so the 15-defect requirement is out of reach; the dotted lines mark the
-fitted bar (0.10), the old bar (0.172) and the floor.</figcaption>
+hollow diamond, and the single sampled name at 0.35 is labelled. The curve is
+drawn over the 16 real defects that returned a chat score, so it tops out at 16
+rather than 17; the seventeenth is the hollow diamond in the left panel. It lies
+flat at 13 of 16 for every bar that keeps false alarms at or below the ceiling,
+so the 15-defect requirement is out of reach. The dotted lines mark the fitted
+bar (0.10) and the floor, and the dashed line marks the old bar (0.172).</figcaption>
 </figure>
 
 <h2 id="decision-reading-lifts-sn-quality-s26-agreement-title">The two readers agree on 87% of 320 freshly drawn live names</h2>
@@ -109,7 +135,7 @@ first holdout, and the final holdout — as well as the rules-quoted names, the
 open cases, the 30 controls and the NC-8 case names. The catalog has been read
 wholesale before, so freshness here means a new draw that fitted no threshold
 and carried no label, not a name no reader has ever seen. Both readers were
-asked the whole-name question at rules 3.8 and neither refused. They agree on
+asked the whole-name question on the clarified text and neither refused. They agree on
 <strong>279 of 320</strong> names, <strong>87.2%</strong> (Wilson 95% 83.1% —
 the gate is 85%).</p>
 
@@ -167,7 +193,7 @@ configuration that clears the target. The full curve is in the record's
 already holds.</p>
 
 <table id="decision-reading-lifts-sn-quality-s26-gates"><caption>What this node set out to show</caption><thead><tr><th>Gate</th><th>Target</th><th>Observed</th><th>Met</th></tr></thead><tbody>
-<tr><td>NC-8 reads one way at 3.8</td><td>≥ 85% agreement on 24 cases</td><td>24 of 24 (100%)</td><td>yes</td></tr>
+<tr><td>NC-8 reads one way on the clarified text</td><td>≥ 85% agreement on 24 cases</td><td>24 of 24 (100%)</td><td>yes</td></tr>
 <tr><td>Readers agree on fresh names</td><td>≥ 85% of 320</td><td>279 of 320 (87.2%)</td><td>yes</td></tr>
 <tr><td>Adopted reader meets the detection floor (<code>gates.detection_floor.readers["sn-name-reading-whole-rule"]</code>)</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>16 of 17, 0 of 13</td><td>yes</td></tr>
 <tr><td>Chat reader meets the detection floor (<code>…readers["sn-name-reading"]</code>)</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>11 of 17, 0 of 13; ceiling 13 of 17 at 0.05</td><td>no, accepted as measured</td></tr>
@@ -191,13 +217,15 @@ this record and the assertion that pins the clarified NC-8 wording — so it add
 no failure. The focused reading gate,
 <code>test_name_reading.py</code> and <code>test_naming_rules_file.py</code>,
 passes its 105 tests at <code>d6ca1b18af7db8700a9eb37e7b3bdbf459232560</code>.
-The version raise did expose one real failure, and it was a consequence of the
-change rather than a coincidence: the committed reading ledger refuses a rules
-file whose live version is absent from its recorded history, so 3.8 is recorded
-there with the commit that introduced it in
-<code>0a0d8570a9d1ebdb5ba5a95bc885a2b66ad4a5ca</code>, without claiming a
-reading at that version that was never performed. The summary lines each arm
-and the focused gate printed are, verbatim:
+The version raise did expose one real failure in the first round, and it was a
+consequence of the change rather than a coincidence: the committed reading
+ledger refuses a rules file whose live version is absent from its recorded
+history. The merged history carries <code>3.13</code> against the merged file's
+own hash, and it does not claim a reading at that version, because none was
+taken. The measured file is named by its own sha256 in the record instead of by
+a version label, since the label it carried at the time now stands for the other
+landing's change. The summary lines each arm and the focused gate printed are,
+verbatim:
 <code>9386 passed, 12 skipped, 601 deselected, 44 warnings in 1432.24s
 (0:23:52)</code> at head, <code>9384 passed, 12 skipped, 601 deselected, 44
 warnings in 1443.21s (0:24:03)</code> at base, and <code>105 passed, 2 warnings
