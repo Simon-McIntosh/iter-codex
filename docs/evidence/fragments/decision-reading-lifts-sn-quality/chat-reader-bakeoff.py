@@ -942,10 +942,11 @@ def run_shared_live_population() -> None:
     exclusion_items = "".join(
         "<li>"
         + str(item.get("population"))
+        + (" (" + str(item["label"]) + ")" if item.get("label") else "")
         + ": <code>"
         + str(item.get("name"))
         + (" / case " + str(item["case_id"]) if item.get("case_id") else "")
-        + " — "
+        + "</code> — "
         + str(item.get("reason"))
         + "</li>"
         for item in snapshot["exclusions"]
