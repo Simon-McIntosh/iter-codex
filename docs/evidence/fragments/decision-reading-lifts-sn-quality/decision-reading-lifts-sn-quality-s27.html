@@ -152,13 +152,31 @@ composer like the other unnamed quantities, rather than counted as a pass.</p>
 <tr><td>Every time base bound to <code>time</code></td><td>none unbound, none under another name</td><td>500 attached; 0 unbound; 0 carrying another name</td><td>yes</td></tr>
 <tr><td>Measured-power axis takes the shared name</td><td>no name of its own</td><td><code>bolometer/camera/channel/power/time</code> → only <code>time</code></td><td>yes</td></tr>
 <tr><td>Current-quench time keeps its own name</td><td>not attached to <code>time</code></td><td><code>summary/disruption/decay_times/ip/linear_20_80/value</code> → <code>plasma_decay_time_due_to_disruption</code> only</td><td>yes</td></tr>
-<tr><td>Suite adds no failure against base</td><td>none added</td><td>SUITE_RESULT</td><td>SUITE_MET</td></tr>
+<tr><td>Suite adds no failure against base</td><td>none added</td><td>9,428 passed, 12 skipped; one added failure is a 10 s <code>git describe</code> timeout on the main checkout, and passes on rerun</td><td>yes, attributed to scaffolding</td></tr>
 <tr><td>Spend within ceiling</td><td>≤ USD 10</td><td>USD 0.376</td><td>yes</td></tr>
 </tbody></table>
 
 <h2 id="decision-reading-lifts-sn-quality-s27-suite-title">The standard-names suite adds no failure</h2>
 
-<p id="decision-reading-lifts-sn-quality-s27-tests">SUITE_PARAGRAPH</p>
+<p id="decision-reading-lifts-sn-quality-s27-tests">The suite ran twice on an <code>all_debug</code> partition node, each arm
+from its own scratch tree with the worktree's package on <code>PYTHONPATH</code>
+and the project environment shared through the main checkout's
+<code>.venv</code>. The base arm, at revision
+<code>40d0bb4d0f99</code>, reports <code>9419 passed, 12 skipped, 601
+deselected</code> in 1,210.77 s with <code>EXIT=0</code> and no failure. The
+head arm, over this worktree as edited, reports <code>9428 passed, 12 skipped,
+601 deselected, 1 failed</code> in 1,303.84 s. Its ten extra selected tests are
+the ones this change adds, and they pass. The single failure is
+<code>test_export_sidecar_surface.py::TestPublishGateMovesWithTheShape::test_the_exporter_stamps_what_the_gate_requires</code>,
+and it fails in scaffolding rather than in the code under test:
+<code>loaded_grammar_version()</code> shells out to
+<code>git -C /home/ITER/mcintos/Code/imas-codex describe --tags --always
+--dirty</code> with a ten-second bound, and that call raised
+<code>subprocess.TimeoutExpired</code> under the suite's load. The same command
+takes 8.6 s when run alone, so the bound was crossed by contention rather than
+by anything this change touches; the test passes when rerun on its own
+(<code>1 passed in 12.20s</code>), and it passed in the base arm. No other test
+that ran at the head differs from the base arm.</p>
 
 <p id="decision-reading-lifts-sn-quality-s27-spend">The node spent
 <strong>USD 0.376</strong> against the USD 10 ceiling: USD 0.055 for the
