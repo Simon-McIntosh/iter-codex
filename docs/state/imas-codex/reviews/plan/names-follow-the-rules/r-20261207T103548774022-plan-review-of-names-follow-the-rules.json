@@ -1,0 +1,98 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-07T10:44:40.179Z",
+  "dispatched_at": "2026-12-07T10:36:25Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:124",
+      "id": "anchors_resolve-1",
+      "reason": "a worker dispatched to s10 has no member list to act on and cannot open the record its Why and done-when both depend on.",
+      "text": "s9 and s10 cite `docs/evidence/fragments/names-follow-the-rules/catalog-pass.json` as an existing record (\"\u00a78's catalog pass, recorded in \u2026\"), and s10's entire scope \u2014 38 members, 20 split, 159 flagged, 19 refusals \u2014 is read from it, but the file resolves in no tree at the reviewed revision (9f6ce8dd) nor on `origin/main`; it exists only on an unreferenced commit, while s8 is still declared `implementable`",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:135",
+      "id": "done_when-1",
+      "reason": "the two allowed outcomes are mutually exclusive for these families, so no worker outcome satisfies the clause, and the choice (revert, which reverses \u00a78's measured gain, versus accept the split) changes both the repair set and the measurement population.",
+      "text": "s10 requires both \"Every ion family \u2026 is renamed \u2026 so that no parent and child describe different populations\" and, for a member the pre-read refuses or that collides, that \"its family stays unchanged rather than split\", yet the cited record shows those families (helium-3, helium-4, hydrogen, deuterium-tritium) already carry a renamed child beside a refused parent, so \"stays unchanged\" leaves the family split and the stated end state unmet; the section never says whether \u00a78's already-applied child renames are reverted in such a family",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:135",
+      "id": "reasoning-1",
+      "reason": "the one-version requirement is unachievable exactly for the names the section exists to settle, so the paired interval is measured across a version change or the clause cannot be met.",
+      "text": "s10's measurement requires \"the same two readers at the same rules version\" before and after, while its remainder clause requires rulings \"entered in the rules file\", and \u00a74 and \u00a77's done-whens both state that entering a ruling raises the rules version; a name whose verdict rests on the newly entered ruling can therefore never be read at one version before and after",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:135",
+      "id": "done_when-2",
+      "reason": "a worker measuring the clause literally must either abandon the renames or record a failure for a correct outcome; the intended measure is that every source path retains a live identity, not the same spelling.",
+      "text": "s10's identity clause reads \"no source path is left without the live name it had before \u00a78\", which any rename destroys (the predecessor is retired and its sources attach to the successor), so the same section that renames families fails its own identity measure",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:135",
+      "id": "reasoning-2",
+      "reason": "a correct run that legitimately keeps some names can fail the interval, so the node would be pushed to repair names a ruling said to keep, or the measure needs its population narrowed to names actually repaired.",
+      "text": "s10 requires the treated names' break share to fall by a paired difference whose interval excludes zero, while its settlement clause explicitly allows a name to end as \"a listed reason the name stays\", i.e. to remain breaking; the treated population therefore mixes names expected to improve with names permitted not to",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:132",
+      "id": "single_goal-1",
+      "reason": "no single verdict closes the section, and a failure in the settlement or the measurement would hold the family rename that is already ready to land.",
+      "text": "s10 bundles the catalog family rename, restoration of three retired identities, settlement of 178 flagged cases, and a fresh two-reader paired measurement, each with its own verdict and record",
+      "type": "single_goal",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:125",
+      "id": "reasoning-3",
+      "reason": "the mechanism the count illustrates (families are mixed, parents did not move) is supported and the count is not used by any done-when, so correcting it changes the prose only.",
+      "text": "s9 and s10 both state \"20 of the 38 ion-family members are split from their family's spelling\", but the cited record's member list holds 38 members of which 18 carry the ion spelling after the pass, its prose says 19 names moved and 23 bare names remain, and no figure 20 appears",
+      "type": "reasoning",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "9f6ce8dd00d748ac3d658a57e63a6095c8833f62",
+  "plan_fingerprint": "653cb4e95dce168255d747d28f777b1ac37c0d34d367fadeb535f22eccdafa2a",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 90,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261207T103548774022-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "cedbcb626e9a0b563952a746243fb0800ad15b3d",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 `docs/evidence/fragments/names-follow-the-rules/catalog-pass.json`, which s9 and s10 cite and whose member list defines s10's scope, does not exist at the reviewed revision or on `origin/main`.",
+    "done_when": "a finding \u2014 s10's \"Families are whole\" clause contradicts itself for the families whose parent the pre-read refuses, and its \"no source path \u2026 the live name it had before \u00a78\" clause is failed by every legitimate rename.",
+    "evidence_paths": "pass \u2014 s10 writes `docs/evidence/fragments/names-follow-the-rules/catalog-pass-second-round.json` in the repository, not a scratch or node-local path.",
+    "naming": "pass \u2014 no plan label, stage name, ticket number or version tag reaches a code symbol or comment in these units; the `\u00a7` references are plan-internal.",
+    "reasoning": "a finding \u2014 s10's two reading requirements (\"same rules version\" before and after, and rulings entered in the rules file that bump that version) cannot both hold, and its \"20 \u2026 are split\" count is not what the cited record reports.",
+    "single_goal": "a finding \u2014 s10 carries four separately closable deliverables: the family rename applied to the catalog, three lost identities restored, the 159+19 remainder settled, and a fresh paired re-measurement.",
+    "wiring": "pass \u2014 s10 declares `depends-on` on `names-follow-the-rules#s9` and `#s8`, which are the capability and record it consumes, and s9 declares no dependency it needs."
+  },
+  "section_digests": {
+    "_document": "19fbb0be1473f4d44dbb09d748a1299bf33d0658fd4cb27af03e71392bf03dfb",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s10": "7e258adbd77ecb5aff8302f4c5784425fbb980a41b69e80451630f8497e76a0e",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "01a7195154783e4b70f0bf784ae01a9d880830b7a056c899fd0828381f79c497",
+    "s4": "63fdd1d51683e9bbafe7afeecbe76183309142262cb787e4998b85bafa0bd4c7",
+    "s5": "9d8f9ffa66cee6f4b087b85df524087a174567727de84f22d293b506b90d4a5a",
+    "s6": "ed45ca30b5cde89eb5c9152800bd94294f59b26ba420ee6baa96c7be53a018e1",
+    "s7": "a28466837d4f119a5a48e1f423d5168082a9e6c707be61d02b29d4b60f83e96b",
+    "s8": "85911a84412fcf353bd713b829cfddf465acc8ae772faca4177b18a9584abeea",
+    "s9": "dcd214c13664ea6558d05b288a844cfe35ed16576fb79fe93220ac17f4125d76"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T10:45:40.366076+00:00",
+  "total": null
+}
