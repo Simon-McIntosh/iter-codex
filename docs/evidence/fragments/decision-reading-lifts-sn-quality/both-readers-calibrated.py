@@ -89,6 +89,20 @@ WORK = Path(
     )
 )
 
+#: A reading taken at a later rules version keeps its own receipts and stage
+#: files, so the earlier reading stays on disk as history rather than being
+#: overwritten. Unset names the files the original reading used.
+TAG = os.environ.get("BOTH_READERS_TAG", "")
+
+
+def stage_path(stem: str) -> Path:
+    return WORK / (stem + TAG + ".json")
+
+
+def reads_path(name: str) -> Path:
+    return WORK / ("reads-" + name + TAG + ".jsonl")
+
+
 SAMPLE_SEED = 20261207
 CALIBRATION_SEED = 20261206
 SAMPLE_SIZE = 320
@@ -324,7 +338,7 @@ def decisions_rules(
 
 async def read_population(name: str, rows: list[dict]) -> dict[str, dict]:
     """Both readers over one population, appending a receipt per call."""
-    path = WORK / ("reads-" + name + ".jsonl")
+    path = reads_path(name)
     done = receipts(path)
     chat_sem = asyncio.Semaphore(CONCURRENCY)
     decisions_sem = asyncio.Semaphore(CONCURRENCY)
@@ -482,7 +496,7 @@ def floor_report(
 
 
 def stage_calibrate() -> dict:
-    path = WORK / "calibration.json"
+    path = stage_path("calibration")
     if path.exists():
         return read_json(path)
     from iter_codex.standard_names import name_reading, reader_measurement
@@ -686,17 +700,56 @@ def attribute_disagreements(names: list[str], rows: dict[str, dict]) -> dict:
     }
 
 
+def sample_rows() -> tuple[list[dict], dict[str, Any]]:
+    """The names to re-read: the earlier draw, less those now ruled open.
+
+    A later rules version draws a different sample because the open register
+    removes names from the candidate pool. To compare two readings of one
+    population, the later reading re-reads the names the earlier one drew; a
+    name the register now holds gets no verdict by design and is excluded, and
+    the count is recorded. Only an untagged run draws afresh.
+    """
+    from iter_codex.standard_names import name_reading
+    from iter_codex.standard_names.audits import live_name_rows
+
+    prior_path = WORK / "sample.json"
+    if not TAG or not prior_path.exists():
+        return live_sample()
+    prior = read_json(prior_path)
+    drawn = sorted(prior["probabilities"])
+    live = {row["sn_id"]: norm_row(row) for row in live_name_rows()}
+    missing = sorted(name for name in drawn if name not in live)
+    if missing:
+        raise SystemExit(
+            "the earlier sample names that are no longer live: " + str(missing)
+        )
+    open_cases = set(name_reading.open_edge_case_names())
+    registered = sorted(name for name in drawn if name in open_cases)
+    kept = [name for name in drawn if name not in open_cases]
+    design = {
+        "seed": prior["design"].get("seed"),
+        "size": len(kept),
+        "drawn": len(drawn),
+        "reused_from": "the earlier reading's sample",
+        "excluded": {
+            "in_the_open_register": registered,
+            "excluded_total": len(registered),
+        },
+    }
+    return [live[name] for name in kept], design
+
+
 def stage_sample() -> dict:
-    path = WORK / "sample.json"
+    path = stage_path("sample")
     if path.exists():
         return read_json(path)
     from iter_codex.standard_names import name_reading
 
-    calibration = read_json(WORK / "calibration.json")
+    calibration = read_json(stage_path("calibration"))
     if not calibration:
         raise SystemExit("run the calibrate stage first")
     chat_threshold = calibration["chat_threshold"]
-    rows, design = live_sample()
+    rows, design = sample_rows()
     done = asyncio.run(read_population("sample", rows))
     chat = arm_values(rows, done)
     decisions = arm_values(rows, done, "decisions|")
@@ -792,13 +845,13 @@ def stage_sample() -> dict:
 
 
 def stage_nc8() -> dict:
-    path = WORK / "nc8.json"
+    path = stage_path("nc8")
     if path.exists():
         return read_json(path)
     from iter_codex.standard_names import name_reading
 
     cases = stage_cases()["cases"]
-    read_path = WORK / "reads-nc8.jsonl"
+    read_path = reads_path("nc8")
     done = receipts(read_path)
     sem = asyncio.Semaphore(CONCURRENCY)
 
@@ -900,7 +953,7 @@ def held_out_at_configured() -> dict:
     from iter_codex.standard_names import name_reading
 
     rows, labels, _ = holdout_population()
-    done = receipts(WORK / "reads-holdout.jsonl")
+    done = receipts(reads_path("holdout"))
     return floor_report(
         name_reading.ADOPTED_THRESHOLD,
         arm_values(rows, done, "decisions|"),
@@ -947,6 +1000,66 @@ def measured_rules_block() -> dict:
     return json.loads(json.dumps(MEASURED_RULES))
 
 
+def live_rules_block() -> dict:
+    """The rules file as it stands, named by version and by its own digests."""
+    from iter_codex.standard_names import name_reading
+
+    path = ROOT / "iter_codex/llm/config/sn_composition_rules.yaml"
+    return {
+        "rules_version": name_reading.rules_version(),
+        "file": {
+            "path": "iter_codex/llm/config/sn_composition_rules.yaml",
+            "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+        },
+        "rendered_text_sha256": hashlib.sha256(
+            name_reading.reading_rules_text().encode("utf-8")
+        ).hexdigest(),
+        "question_sha256": question_digest(),
+    }
+
+
+HISTORY_NOTE = (
+    "The earlier reading, taken while the rules file carried 3.8. Its rule text "
+    "is unchanged in the file this record measures, but the rendered question "
+    "moved when a lead ruling and the open edge-case register were added, so "
+    "the reading was retaken at the later version and its numbers live in the "
+    "blocks above. These are kept as the history they are, quoted from the "
+    "stage files of that reading."
+)
+
+
+def history_block() -> dict:
+    """The earlier reading's numbers, from that reading's own stage files."""
+    calibration = read_json(WORK / "calibration.json")
+    sample = read_json(WORK / "sample.json")
+    nc8 = read_json(WORK / "nc8.json")
+    if not calibration or not sample or not nc8:
+        return {}
+    agreement = sample["agreement"]
+    return {
+        "rules_version": MEASURED_RULES["rules_version"],
+        "file_sha256": MEASURED_RULES["file"]["sha256"],
+        "question_sha256": MEASURED_RULES["question_sha256"],
+        "thresholds": {
+            "sn-name-reading": calibration["chat_threshold"],
+            "sn-name-reading-whole-rule": calibration["decisions_configured_threshold"],
+        },
+        "floor": {
+            "sn-name-reading": calibration["floor"]["chat"],
+            "sn-name-reading-whole-rule": calibration["floor"][
+                "decisions_at_configured"
+            ],
+        },
+        "nc8_agreement": nc8["agreement"],
+        "sample_agreement": agreement["chat_calibrated_vs_decisions"]["agree"],
+        "negative_control_agreement": agreement["chat_old_vs_decisions"]["agree"],
+        "spend_usd": round(
+            calibration["spend_usd"] + sample["spend_usd"] + nc8["spend_usd"], 8
+        ),
+        "note": HISTORY_NOTE,
+    }
+
+
 def merged_rules_block(open_sample_names: list[str], sample_size: int) -> dict:
     """The rules file as it stands now, against the one that was measured."""
     from iter_codex.standard_names import name_reading
@@ -978,7 +1091,7 @@ def floor_scores() -> list[dict]:
     rule |= {
         row["member"]: row["rule"] for row in members["not_defects_under_the_rules"]
     }
-    done = receipts(WORK / "reads-floor.jsonl")
+    done = receipts(reads_path("floor"))
     scored = []
     for row, label in zip(rows, labels, strict=True):
         name = row["sn_id"]
@@ -1184,30 +1297,65 @@ def sensitivity_curve(sample: dict, chat_threshold: float) -> list[dict]:
     return rows
 
 
-SENSITIVITY_CONTROL_NOTE = (
-    "The declared control cannot fire. The chat reader's old bar 0.172 lies in "
-    "the 0.15-0.20 gap of its nine-value scale, a different gap from the one its "
-    "fitted bar 0.10 falls into, and six names score at a step between the two "
-    "bars, so the two bars give 37 and 43 breaks and agree with the whole-rule "
-    "reader on 281 and 279 of 320. The disagreement the gap moves is too small to "
-    "cross the target. Applying a bar the whole-rule reader's calibration did not "
-    "choose moves a live measurement instead: at 0.10 the two readers agree on "
-    "251 of 320, below the target, which shows the agreement tracks that reader's "
-    "verdicts rather than staying constant."
-)
+def sensitivity_control_note(
+    chat_threshold: float,
+    flips: dict,
+    total: int,
+    sweep_bar: float,
+    live_agreement: dict,
+) -> str:
+    """Why a second control is needed, with this sample's own counts."""
+    return (
+        f"The declared control cannot fire for this reader: moving the chat bar "
+        f"from its fitted {chat_threshold:g} to the old {OLD_CHAT_THRESHOLD:.3f} "
+        f"reclassifies "
+        f"{flips['names_that_classify_differently_between_the_bars']} names and "
+        f"moves the joint agreement from "
+        f"{flips['agreement_at_fitted_bar']} to {flips['agreement_at_old_bar']} "
+        f"of {total}, which does not cross the target. Applying a bar the "
+        f"whole-rule reader's calibration did not choose moves a live measurement "
+        f"instead: at {sweep_bar:g} the two readers agree on "
+        f"{live_agreement['count']} of {total}, below the target, which shows the "
+        f"agreement tracks that reader's verdicts rather than staying constant."
+    )
 
-OLD_THRESHOLD_CONTROL_REASON = (
-    "The chat reader emits nine distinct scores over the 320 names — 0.0, 0.05, "
-    "0.1, 0.15, 0.2, 0.35, 0.8, 0.85 and 1.0. The old bar 0.172 lies in the "
-    "0.15-0.20 gap while the fitted bar 0.10 sits at a step of that scale, so six "
-    "names classify differently between the two bars: three score exactly 0.10 "
-    "and three exactly 0.15, and each is a break at the fitted bar and not at the "
-    "old one. That reads 43 breaks at the fitted bar against 37 at the old bar. "
-    "The two readers still agree on two of the six, so the two bars agree with "
-    "the whole-rule reader on 279 and 281 of 320 respectively. The gap is real "
-    "but too small to move a joint agreement figure across the 85% target, which "
-    "is why this control cannot fire for this reader."
-)
+
+def old_threshold_control_reason(
+    chat_threshold: float,
+    flips: dict,
+    total: int,
+    chat_scores: list[float],
+) -> str:
+    """Why moving the chat bar to its old value does or does not move verdicts.
+
+    Stated from this sample's own counts, so a reading taken at another rules
+    version describes its own scale rather than repeating an earlier one.
+    """
+    if flips["names_that_classify_differently_between_the_bars"] == 0:
+        return (
+            f"The chat reader emits {len(chat_scores)} distinct scores over the "
+            f"{total} names — {', '.join(f'{score:g}' for score in chat_scores)}. "
+            f"No name's score lies between the fitted bar {chat_threshold:g} and the "
+            f"old bar {OLD_CHAT_THRESHOLD:.3f}, so the two bars read the same breaks "
+            f"and agree with the whole-rule reader on the same "
+            f"{flips['agreement_at_fitted_bar']} of {total}."
+        )
+    return (
+        f"The chat reader emits {len(chat_scores)} distinct scores over the "
+        f"{total} names — {', '.join(f'{score:g}' for score in chat_scores)}. "
+        f"The fitted bar {chat_threshold:g} and the old bar {OLD_CHAT_THRESHOLD:.3f} sit "
+        f"at different points of that scale, so "
+        f"{flips['names_that_classify_differently_between_the_bars']} names "
+        f"classify differently between them, at scores "
+        f"{', '.join(f'{score:g}' for score in flips['scores_of_the_flipped_names'])}. "
+        f"That reads {flips['breaks_at_fitted_bar']} breaks at the fitted bar "
+        f"against {flips['breaks_at_old_bar']} at the old bar, and the two readers "
+        f"agree on {flips['agreement_at_fitted_bar']} of {total} and "
+        f"{flips['agreement_at_old_bar']} of {total} respectively. The gap is real "
+        f"but too small to move a joint agreement figure across the 85% target, "
+        f"which is why this control cannot fire for this reader."
+    )
+
 
 STATUS_NOTE = (
     "Both readings are complete. The detection floor is computed on the reader it "
@@ -1218,16 +1366,16 @@ STATUS_NOTE = (
 
 
 def stage_report() -> dict:
-    calibration = read_json(WORK / "calibration.json")
-    sample = read_json(WORK / "sample.json")
-    nc8 = read_json(WORK / "nc8.json")
+    calibration = read_json(stage_path("calibration"))
+    sample = read_json(stage_path("sample"))
+    nc8 = read_json(stage_path("nc8"))
     if not calibration or not sample or not nc8:
         raise SystemExit("run calibrate, sample and nc8 first")
     from iter_codex.settings import get_model
     from iter_codex.standard_names import name_reading
 
     configured = held_out_at_configured()
-    rules = measured_rules_block()
+    rules = live_rules_block() if TAG else measured_rules_block()
     open_sample_names = sorted(
         set(sample["probabilities"]) & set(name_reading.open_edge_case_names())
     )
@@ -1284,7 +1432,13 @@ def stage_report() -> dict:
             },
             "met": bool(live_sweep["rate"] < TARGET_AGREEMENT),
             "replaces": "negative_control_old_threshold_fails",
-            "note": SENSITIVITY_CONTROL_NOTE,
+            "note": sensitivity_control_note(
+                calibration["chat_threshold"],
+                bar_flips,
+                len(sample["probabilities"]),
+                live_row["threshold"],
+                live_sweep,
+            ),
         },
         "spend_within_ceiling": {
             "ceiling_usd": SPEND_CEILING,
@@ -1298,86 +1452,103 @@ def stage_report() -> dict:
         "node": NODE,
         "plan": PLAN,
         "status": "complete" if gates_met(gates) else "incomplete",
-        "merge": merged_rules_block(open_sample_names, len(sample["probabilities"])),
-        "design": {
-            "labelled_population": calibration["labelled_population"],
-            "labelled_size": calibration["labelled_size"],
-            "positives": calibration["positives"],
-            "dropped_for_quoting_in_rules_text": calibration[
-                "dropped_for_quoting_in_rules_text"
-            ],
-            "rules": rules,
-            "threshold": {
-                "rule": "maximise recall at no more than 10% false alarms, ties to fewer "
-                "false alarms then the larger threshold",
-                "arms": {
-                    "sn-name-reading": {
-                        "seat": name_reading.MODEL_SEAT,
-                        "model": get_model(name_reading.MODEL_SEAT),
-                        "threshold": calibration["chat_threshold"],
-                        "fitted_on": "the labelled population",
-                    },
-                    name_reading.ADOPTED_MODEL: {
-                        "seat": name_reading.ADOPTED_SEAT,
-                        "threshold": name_reading.ADOPTED_THRESHOLD,
-                        "fitted_here": calibration["decisions_fitted_threshold"],
-                        "fitted_on": "the labelled development names at rules 3.7; carried forward",
-                    },
+    }
+    if TAG:
+        report["history"] = history_block()
+    else:
+        report["merge"] = merged_rules_block(
+            open_sample_names, len(sample["probabilities"])
+        )
+    report["design"] = {
+        "labelled_population": calibration["labelled_population"],
+        "labelled_size": calibration["labelled_size"],
+        "positives": calibration["positives"],
+        "dropped_for_quoting_in_rules_text": calibration[
+            "dropped_for_quoting_in_rules_text"
+        ],
+        "rules": rules,
+        "threshold": {
+            "rule": "maximise recall at no more than 10% false alarms, ties to fewer "
+            "false alarms then the larger threshold",
+            "arms": {
+                "sn-name-reading": {
+                    "seat": name_reading.MODEL_SEAT,
+                    "model": get_model(name_reading.MODEL_SEAT),
+                    "threshold": calibration["chat_threshold"],
+                    "fitted_on": "the labelled population",
+                },
+                name_reading.ADOPTED_MODEL: {
+                    "seat": name_reading.ADOPTED_SEAT,
+                    "threshold": name_reading.ADOPTED_THRESHOLD,
+                    "fitted_here": calibration["decisions_fitted_threshold"],
+                    "fitted_on": "the labelled development names at rules 3.7; carried forward",
                 },
             },
         },
-        "forward": {
-            "rules_version": rules["rules_version"],
-            "question_sha256": rules["question_sha256"],
-            "threshold": name_reading.ADOPTED_THRESHOLD,
-            "decisions_on_labelled_population_at_configured": configured,
-        },
-        "calibration": {
-            "measure": calibration["measure"],
-            "floor": calibration["floor"],
-            "spend_usd": calibration["spend_usd"],
-        },
-        "nc8": nc8,
-        "sample": sample,
-        "floor_scores": floor_scores(),
-        "chat_score_counts": chat_score_counts(sample),
-        "negative_control": {
-            "reader": "sn-name-reading",
-            "threshold": OLD_CHAT_THRESHOLD,
-            "agreement": old_agreement,
-            "fails_target": bool(old_agreement["rate"] < TARGET_AGREEMENT),
-            "fired": bool(old_agreement["rate"] < TARGET_AGREEMENT),
-            "verdict": "fired"
-            if old_agreement["rate"] < TARGET_AGREEMENT
-            else "vacuous",
-            "reason": OLD_THRESHOLD_CONTROL_REASON,
-            "distinct_scores": len(chat_scores),
-            "scores_between_0_35_and_0_80": sum(
-                1 for value in chat_scores if 0.35 < value < 0.80
-            ),
-            **bar_flips,
-        },
-        "sensitivity_control": {
-            "reader": "sn-name-reading-whole-rule",
-            "sample": f"{SAMPLE_SIZE} live names",
-            "chat_threshold": calibration["chat_threshold"],
-            "curve": sweep,
-            "fires_below_target": [
-                row for row in sweep if row["agreement"]["rate"] < TARGET_AGREEMENT
-            ],
-        },
-        "status_note": STATUS_NOTE,
-        "gates": gates,
-        "spend": {
-            "usd": round(
-                calibration["spend_usd"] + sample["spend_usd"] * 1 + nc8["spend_usd"], 8
-            ),
-            "calibration_usd": calibration["spend_usd"],
-            "sample_usd": sample["spend_usd"],
-            "nc8_usd": nc8["spend_usd"],
-            "ceiling_usd": SPEND_CEILING,
-        },
     }
+    report.update(
+        {
+            "forward": {
+                "rules_version": rules["rules_version"],
+                "question_sha256": rules["question_sha256"],
+                "threshold": name_reading.ADOPTED_THRESHOLD,
+                "decisions_on_labelled_population_at_configured": configured,
+            },
+            "calibration": {
+                "measure": calibration["measure"],
+                "floor": calibration["floor"],
+                "spend_usd": calibration["spend_usd"],
+            },
+            "nc8": nc8,
+            "sample": sample,
+            "floor_scores": floor_scores(),
+            "chat_score_counts": chat_score_counts(sample),
+            "negative_control": {
+                "reader": "sn-name-reading",
+                "threshold": OLD_CHAT_THRESHOLD,
+                "agreement": old_agreement,
+                "fails_target": bool(old_agreement["rate"] < TARGET_AGREEMENT),
+                "fired": bool(old_agreement["rate"] < TARGET_AGREEMENT),
+                "verdict": "fired"
+                if old_agreement["rate"] < TARGET_AGREEMENT
+                else "vacuous",
+                "reason": old_threshold_control_reason(
+                    calibration["chat_threshold"],
+                    bar_flips,
+                    len(sample["probabilities"]),
+                    chat_scores,
+                ),
+                "distinct_scores": len(chat_scores),
+                "scores_between_0_35_and_0_80": sum(
+                    1 for value in chat_scores if 0.35 < value < 0.80
+                ),
+                **bar_flips,
+            },
+            "sensitivity_control": {
+                "reader": "sn-name-reading-whole-rule",
+                "sample": f"{len(sample['probabilities'])} live names",
+                "chat_threshold": calibration["chat_threshold"],
+                "curve": sweep,
+                "fires_below_target": [
+                    row for row in sweep if row["agreement"]["rate"] < TARGET_AGREEMENT
+                ],
+            },
+            "status_note": STATUS_NOTE,
+            "gates": gates,
+            "spend": {
+                "usd": round(
+                    calibration["spend_usd"]
+                    + sample["spend_usd"] * 1
+                    + nc8["spend_usd"],
+                    8,
+                ),
+                "calibration_usd": calibration["spend_usd"],
+                "sample_usd": sample["spend_usd"],
+                "nc8_usd": nc8["spend_usd"],
+                "ceiling_usd": SPEND_CEILING,
+            },
+        }
+    )
     write_json(REPORT, report)
     log("report: " + str({k: v.get("met") for k, v in gates.items()}))
     return report
