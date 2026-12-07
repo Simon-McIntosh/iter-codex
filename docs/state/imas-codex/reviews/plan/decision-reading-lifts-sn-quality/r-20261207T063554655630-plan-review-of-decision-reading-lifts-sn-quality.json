@@ -1,0 +1,92 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-07T06:43:59.552Z",
+  "dispatched_at": "2026-12-07T06:36:31Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:224",
+      "id": "reasoning-1",
+      "reason": "the node must first be told what happens to the existing `time` name and its accepted duration definition, or the section's first bullet and its \"no other name is minted for a time base\" rule produce a duplicate identity.",
+      "text": "the Why states \"No live `time` name exists\", but the live graph holds `MATCH (n:StandardName {id:'time'})` returning unit 's', name_stage 'accepted', docs_stage 'accepted', status 'draft' and the definition \"Temporal measure expressing an elapsed interval or characteristic duration, including the time denominator used to define a physical rate\" \u2014 a name already in the reading stages the live-set definition names, and one whose accepted definition describes a duration, which is exactly the time-quantity class s27 says must keep its own distinct name; the section's first done-when then requires `time` to be defined as \"the time coordinate on which sibling data are sampled\", so a node following the plan either overwrites an accepted duration definition or mints a second name for the same word",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:224",
+      "id": "reasoning-2",
+      "reason": "if the metered full-population reading governs, the time stage already drops only pure time bases and s27's scope is attaching them to the shared name, not repairing a 54% misclassification, which changes both the work and the reader targets in its done-when.",
+      "text": "the Why justifies repairing the time stage with \"a blind reader found a nameable quantity in 52 of 97 of those drops (54%, Wilson 44\u201363%)\", but the cited qualification-stages-name-quantities.json's primary record is blind_read.primary_reader 'metered' with primary_share {read 227, with_quantity 0, wilson_95 [0.0, 0.0166]} and no_nameable_quantity_bound_met true, and its stages block records temporal_coordinate drops_after 227 with newly_passed null; the 52-of-97 figure is the decider_reader arm inside blind_read.rounds, which the file's stopping rule (after_round 2, reader 'metered', difference 0.0, stable true) did not take as the governing reading \u2014 so the plan's stated root cause (the stage wrongly drops nameable quantities at ~54%) is the reading \u00a724's own gate did not accept, and \u00a724's gate passed by finding no nameable quantity",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:234",
+      "id": "done_when-1",
+      "reason": "without a flagged-but-unrepaired control arm, or a repeated pre-repair reading to size the reader's noise, the section's headline improvement can be produced by reader noise alone and its gate cannot show the repair worked.",
+      "text": "the after-pass measure reads \"the same names again\" and reports \"the defect share among repaired documentation\", but the repaired set is defined by the first reading's flags (bullet 2 repairs \"every name whose documentation the reading flags\"), so every repaired document was selected for being flagged and the paired difference is biased by the reader's own false-positive rate regressing on re-read; the negative control compares untouched accepted documentation, which is not the selected set, so it measures instrument drift and cannot catch the selection effect",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/Code/imas-codex/docs/plans/decision-reading-lifts-sn-quality.html:232",
+      "id": "reasoning-3",
+      "reason": "the section's defect shares and its paired difference rest on a reader whose disagreement the plan's own evidence puts at kappa 0.022, so the measure must be widened to two readers with the planted control \u00a716 and \u00a720 established, changing the node's design and spend.",
+      "text": "s28 reads documentation defects with \"the repository's description reader\" as a single reader and claims a paired improvement from that same reader, but \u00a716 records that two independent description readers disagreed on 67 of the 100 documents both read (kappa 0.022) and accordingly required two readers with at least 30 planted defects and a reliability gate of 80% planted / at most 20% natural, and \u00a720 requires the same two-reader planted control for description readings; s28 carries neither a second reader nor a planted-defect control, so its defect shares are single-reader labels the plan has already measured as unreliable",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "1091535e1d4e94ea5555ba842ec28a6a88158ab0",
+  "plan_fingerprint": "8a43687370893f6d1fae1f7c50184d1c8ae395d169fd8301b86c20c85b8c9d62",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 234,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261207T063554655630-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "f1dedee59ed8cc651bc45ae84637cd085470a005",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the cited qualification-stages-name-quantities.json resolves and carries both figures s27 uses (draw 885 with temporal_coordinate drops_after 227, and the 52-of-97 reading at blind_read.rounds[2].decider_reader, 0.536, Wilson [0.437, 0.632]), and names-follow-the-rules \u00a78 exists at names-follow-the-rules.html:118.",
+    "done_when": "a finding \u2014 s28's before-and-after measure is taken on the set the first reading selected, while its negative control reads only untouched accepted documentation, so a positive paired difference cannot separate repair from regression to the mean (plan.html:234).",
+    "evidence_paths": "pass \u2014 both sections name their records under docs/evidence/fragments/decision-reading-lifts-sn-quality/ (time-axes-share-one-name.json at plan.html:228, docs-repair-pass.json at plan.html:236), a durable in-repository path that survives the run.",
+    "naming": "pass \u2014 s27 and s28 carry no plan labels, stage names, ticket numbers or version tags into any symbol, file name or comment, and no changelog prose.",
+    "reasoning": "a finding \u2014 s27's premise that no live `time` name exists is contradicted by the live graph, and its 54% justification for repairing the time stage is contradicted by the primary reading in the very file it cites; s28 measures a documentation gain with a single reader whose labels the plan's own \u00a716 and \u00a720 evidence show are unreliable.",
+    "single_goal": "pass \u2014 s27 carries one deliverable (one shared name for every pure time base, a distinct name for every time quantity) and s28 carries one (every live name's documentation accepted or terminal with its reason).",
+    "wiring": "pass \u2014 s27 declares depends-on names-follow-the-rules#s8 and s28 declares names-follow-the-rules#s8 plus decision-reading-lifts-sn-quality#s27, and every target resolves (names-follow-the-rules.html:118 for \u00a78, this plan's \u00a727 at plan.html:222); no dependency an unbuilt node needs is missing."
+  },
+  "section_digests": {
+    "_document": "da01d06b1bb2c341c8085751099ffd90fec0cf1ad07b9f2acac75e07fd8be200",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "392f113e8ae1ba6f21ad8f681fdcaf5aeb1a33df34784cb5b723aaad5139ab51",
+    "s17": "6048d8549eb14c3974f8256ad217b83fdf2e8ad3a23f75367c93a8013d059ba5",
+    "s18": "2339892abc351c1750af5c2b63eda273274e0784e400e76e7a8342b7de1645ad",
+    "s19": "d2fbfbf58825d1119a2571d3babbcef7c4e5a4f91aaf71e5f434a08889a4cad0",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s20": "68a99e3773299cb8c5e3c6a40379719e73350d3495b97066602be8b791e2f3d2",
+    "s21": "59d9e7c0b0b5aff49435f5d27bf63d7c481408ca9ced36d84629886d388e3ca1",
+    "s22": "0350b2dda00eb044d2baf7a8964f760732e23cf7375afda8555b3cb518638be7",
+    "s23": "fd8dccee6ffdca90ecc6b709fd0a262304901fb2e172638f5a74f5114f8f1b60",
+    "s24": "ee701690d2e8990c278629c091f3215ff4474f875e2ee6474ffb87103a90c6a2",
+    "s25": "1fc9ea46d4aece868f36ef74f3e21d865a1fcc64dded2a13063d2437715a8f09",
+    "s26": "90b2e1217cbeda33e0d034f9186e237cd47552086de62d4459e051fe1058acf9",
+    "s27": "f385a27240444503be7b1e8a61becc17c96b326041659e760f621ad0ad1c3b70",
+    "s28": "51d1660592802876e2d4c9cda4e5f0b3c397de3195b3cdd4f4266715993adfe0",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T06:46:29.868173+00:00",
+  "total": null
+}
