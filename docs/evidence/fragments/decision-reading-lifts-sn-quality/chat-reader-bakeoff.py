@@ -136,14 +136,18 @@ def summarize_candidate(module: Any, model: str, alias: str, report: dict) -> di
     }
 
 
-def seed_reference_receipts(
-    source: Path, target: Path, matched_names: set[str], module: Any
-) -> None:
+def seed_reference_receipts(source: Path, target: Path, module: Any) -> None:
     """Reuse adopted-reader receipts without repeating paid comparison calls."""
+    source_report = module.read_json(source / "measurement.json", {})
+    sample = source_report.get("sample", {})
+    if (
+        sample.get("rules_version") != "3.13"
+        or sample.get("question_sha256") != EXPECTED_QUESTION
+    ):
+        raise RuntimeError("reference receipts do not match rules 3.13 question")
     for filename in (
         "reads-holdout.jsonl",
         "reads-floor.jsonl",
-        "reads-sample.jsonl",
         "reads-nc8.jsonl",
         "disagreement-rules.jsonl",
     ):
@@ -158,10 +162,6 @@ def seed_reference_receipts(
             row = json.loads(line)
             if row.get("reader") != "decisions":
                 continue
-            if filename == "reads-sample.jsonl":
-                name = str(row.get("key", "")).removeprefix("decisions|")
-                if name not in matched_names:
-                    continue
             key = str(row.get("key"))
             if key in existing:
                 continue
@@ -169,6 +169,76 @@ def seed_reference_receipts(
             row["reused_reference"] = True
             module.append_receipt(target_path, row)
             existing[key] = row
+
+
+def seed_matched_sample_receipts(
+    work: Path, matched_names: set[str], reference: dict, model: str, module: Any
+) -> None:
+    source_report = module.read_json(work / "measurement.json", {})
+    if source_report:
+        sample = source_report.get("sample", {})
+        if (
+            sample.get("rules_version") != "3.13"
+            or sample.get("question_sha256") != EXPECTED_QUESTION
+        ):
+            raise RuntimeError("candidate receipts do not match rules 3.13 question")
+        recorded_model = (
+            source_report.get("design", {})
+            .get("threshold", {})
+            .get("arms", {})
+            .get("sn-name-reading", {})
+            .get("model")
+        )
+        if recorded_model != model:
+            raise RuntimeError("candidate receipts belong to a different model")
+        source_path = work / "reads-sample.jsonl"
+        target_path = work / "reads-sample-matched.jsonl"
+        existing = module.receipts(target_path)
+        if source_path.exists():
+            for line in source_path.read_text().splitlines():
+                if not line.strip():
+                    continue
+                row = json.loads(line)
+                if row.get("reader") != "chat" or row.get("key") not in matched_names:
+                    continue
+                key = str(row["key"])
+                if key in existing:
+                    continue
+                row["cost"] = 0.0
+                row["reused_candidate"] = True
+                module.append_receipt(target_path, row)
+                existing[key] = row
+
+    reference_probabilities = reference["sample"]["probabilities"]
+    target_path = work / "reads-sample-matched.jsonl"
+    existing = module.receipts(target_path)
+    for name in sorted(matched_names):
+        probability = reference_probabilities[name]["decisions"]
+        key = "decisions|" + name
+        current = existing.get(key, {})
+        if current.get("probability") == probability and current.get(
+            "reused_reference"
+        ):
+            continue
+        row = {
+            "key": key,
+            "reader": "decisions",
+            "probability": probability,
+            "cost": 0.0,
+            "error": "",
+            "reused_reference": True,
+        }
+        module.append_receipt(target_path, row)
+        existing[key] = row
+
+
+def receipt_spend(work: Path) -> float:
+    total = 0.0
+    for path in work.glob("*.jsonl"):
+        for line in path.read_text().splitlines():
+            if line.strip():
+                total += float(json.loads(line).get("cost") or 0.0)
+    return round(total, 8)
 
 
 def main() -> None:
@@ -205,30 +275,59 @@ def main() -> None:
         work.mkdir(parents=True, exist_ok=True)
         set_candidate(module, model, work)
         if alias == "anthropic":
-            seed_reference_receipts(RUN_DIR / "openai", work, matched_names, module)
+            seed_reference_receipts(RUN_DIR / "openai", work, module)
+        seed_matched_sample_receipts(work, matched_names, reference, model, module)
         original_sample_rows = module.sample_rows
+        original_stage_path = module.stage_path
+        original_reads_path = module.reads_path
 
-        def matched_sample_rows(sample_rows=original_sample_rows):
-            rows, design = sample_rows()
-            available = {row["sn_id"] for row in rows}
-            absent = sorted(matched_names - available)
+        def matched_sample_rows():
+            from iter_codex.standard_names import name_reading
+            from iter_codex.standard_names.audits import live_name_rows
+
+            live = {row["sn_id"]: module.norm_row(row) for row in live_name_rows()}
+            absent = sorted(matched_names - set(live))
             if absent:
                 raise RuntimeError(
                     f"live matched sample is missing {len(absent)} names"
                 )
+            if matched_names & set(name_reading.open_edge_case_names()):
+                raise RuntimeError("reference sample includes a registered open name")
+            design = {
+                "seed": reference["sample"]["design"].get("seed"),
+                "size": len(matched_names),
+                "drawn": reference["sample"]["design"].get("drawn"),
+                "reused_from": "the calibrated reference sample",
+                "excluded": reference["sample"]["design"]["excluded"],
+            }
+            return [live[name] for name in sorted(matched_names)], design
+
+        def matched_stage_path(stem: str, original=original_stage_path, work_dir=work):
             return (
-                [row for row in rows if row["sn_id"] in matched_names],
-                {**design, "drawn": len(rows), "size": len(matched_names)},
+                work_dir / "sample-matched.json" if stem == "sample" else original(stem)
+            )
+
+        def matched_reads_path(name: str, original=original_reads_path, work_dir=work):
+            return (
+                work_dir / "reads-sample-matched.jsonl"
+                if name == "sample"
+                else original(name)
             )
 
         module.sample_rows = matched_sample_rows
+        module.stage_path = matched_stage_path
+        module.reads_path = matched_reads_path
         calibration = module.stage_calibrate()
         sample = module.stage_sample()
         nc8 = module.stage_nc8()
         report = module.stage_report()
-        results.append(summarize_candidate(module, model, alias, report))
+        summary = summarize_candidate(module, model, alias, report)
+        summary["spend_usd"] = receipt_spend(work)
+        results.append(summary)
         write_result(results, calibration, sample, nc8)
         module.sample_rows = original_sample_rows
+        module.stage_path = original_stage_path
+        module.reads_path = original_reads_path
 
 
 def write_result(
@@ -269,7 +368,10 @@ def write_result(
         else None
     )
     payload = {
-        "status": "complete" if len(results) == len(CANDIDATES) else "in-progress",
+        "status": "complete"
+        if len(results) == len(CANDIDATES)
+        and sum(r["spend_usd"] for r in results) <= 5.0
+        else "in-progress",
         "rules_version": "3.13",
         "question_sha256": EXPECTED_QUESTION,
         "populations": {
