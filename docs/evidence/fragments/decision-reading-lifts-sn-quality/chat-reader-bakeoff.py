@@ -242,6 +242,86 @@ def receipt_spend(work: Path) -> float:
     return round(total, 8)
 
 
+def add_agreement_results(
+    metrics: list[dict], sample_names: list[str], nc8_names: list[str], module: Any
+) -> list[dict]:
+    """Add reference agreements before dropping intermediate score maps."""
+    adopted = next(row for row in metrics if row["reader_key"] == "adopted")
+    adopted_flags = dict(adopted["flags"])
+    for row in metrics:
+        agrees = sum(row["flags"][name] == adopted_flags[name] for name in sample_names)
+        nc_agrees = sum(row["flags"][name] == adopted_flags[name] for name in nc8_names)
+        row["agreement_with_adopted"] = module.rate(agrees, len(sample_names))
+        row["nc8_agreement"] = module.rate(nc_agrees, len(nc8_names))
+    for row in metrics:
+        row.pop("scores", None)
+        row.pop("flags", None)
+    return metrics
+
+
+def summarize_smoke_receipts() -> dict:
+    """Exercise the shared agreement summary using only hashed smoke receipts."""
+    import iter_codex.settings as settings
+    from iter_codex.standard_names import name_reading
+
+    module = load_measurement()
+    snapshot = json.loads((RUN_DIR / "population-snapshot-smoke.json").read_text())
+    model_by_reader = {
+        "adopted": name_reading.ADOPTED_MODEL,
+        "deepseek": settings.get_model("sn-name-reading"),
+        **{alias: model for model, alias in CANDIDATES.items()},
+    }
+    metrics = []
+    for reader_key, model in model_by_reader.items():
+        receipts = module.receipts(RUN_DIR / f"{reader_key}-population.jsonl")
+        scores: dict[str, float] = {}
+        for packet_key, packet_hash in snapshot["packet_sha256"].items():
+            receipt = next(
+                (
+                    row
+                    for row in receipts.values()
+                    if row.get("packet_sha256") == packet_hash
+                    and row.get("model") == model
+                    and row.get("error") == ""
+                ),
+                None,
+            )
+            if receipt is None or receipt.get("probability") is None:
+                raise RuntimeError(
+                    f"smoke receipt missing for {reader_key}/{packet_key}"
+                )
+            scores[packet_key] = float(receipt["probability"])
+        metrics.append(
+            {
+                "reader_key": reader_key,
+                "scores": scores,
+                "flags": {key: value >= 0.5 for key, value in scores.items()},
+            }
+        )
+    add_agreement_results(
+        metrics,
+        snapshot["groups"]["sample"],
+        snapshot["groups"]["nc8"],
+        module,
+    )
+    payload = {
+        "status": "complete",
+        "source": "stored smoke receipts; no model calls",
+        "rules_version": snapshot["rules_version"],
+        "question_sha256": snapshot["question_sha256"],
+        "rows_summarized": len(metrics),
+        "agreements": {
+            row["reader_key"]: {
+                "sample": row["agreement_with_adopted"],
+                "nc8": row["nc8_agreement"],
+            }
+            for row in metrics
+        },
+    }
+    (RUN_DIR / "summary-smoke.json").write_text(json.dumps(payload, indent=2) + "\n")
+    return payload
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--only", choices=list(CANDIDATES))
@@ -451,10 +531,15 @@ def run_shared_live_population() -> None:
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--summary-smoke", action="store_true")
     args = parser.parse_args()
     RUN_DIR.mkdir(parents=True, exist_ok=True)
     module = load_measurement()
     module.WORK = RUN_DIR / "derived"
+    if args.summary_smoke:
+        summary = summarize_smoke_receipts()
+        print(f"SUMMARY_SMOKE_COMPLETE rows={summary['rows_summarized']}", flush=True)
+        return
     snapshot_path = RUN_DIR / (
         "population-snapshot-smoke.json" if args.smoke else "population-snapshot.json"
     )
@@ -801,18 +886,7 @@ def run_shared_live_population() -> None:
         (RUN_DIR / "smoke-results.json").write_text(json.dumps(smoke, indent=2) + "\n")
         print("SMOKE_COMPLETE", flush=True)
         return
-    adopted = next(row for row in metrics if row["reader_key"] == "adopted")
-    for row in metrics:
-        agrees = sum(
-            row["flags"][name] == adopted["flags"][name] for name in sample_names
-        )
-        nc_agrees = sum(
-            row["flags"][name] == adopted["flags"][name] for name in nc8_names
-        )
-        row["agreement_with_adopted"] = module.rate(agrees, len(sample_names))
-        row["nc8_agreement"] = module.rate(nc_agrees, len(nc8_names))
-        row.pop("scores")
-        row.pop("flags")
+    add_agreement_results(metrics, sample_names, nc8_names, module)
     spend_prior = 0.5402469
     spend_current = receipt_spend(RUN_DIR)
     eligible = [
