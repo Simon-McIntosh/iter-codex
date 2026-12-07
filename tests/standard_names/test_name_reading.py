@@ -54,6 +54,10 @@ _FRESH = _EVIDENCE / "fresh-holdout/score.json"
 _ADOPTED_SCORE = (
     _REPO / "docs/evidence/fragments/names-follow-the-rules/adopted-reader-score.json"
 )
+_BOTH_READERS = _EVIDENCE / "both-readers-calibrated.json"
+
+_BOTH_READERS_QUESTION = ("design", "rules")
+_BOTH_READERS_THRESHOLD = ("design", "threshold", "arms", ADOPTED_MODEL, "threshold")
 
 #: Every reading that scored the adopted reader: the record, where inside it the
 #: question's digest and the rules version it was read at sit, and where the
@@ -68,6 +72,7 @@ _SCORED_READINGS = (
     ),
     (_FRESH, ("forward",), ("forward", "threshold")),
     (_ADOPTED_SCORE, ("forward",), ("forward", "threshold")),
+    (_BOTH_READERS, _BOTH_READERS_QUESTION, _BOTH_READERS_THRESHOLD),
 )
 
 
@@ -160,6 +165,19 @@ class TestTheRulesText:
         open_cases = open_edge_case_names()
         assert not ruled.intersection(open_cases)
         assert ("Cases the rules leave open" in text) == bool(open_cases)
+
+    def test_an_unruled_case_is_listed_and_never_decided(self):
+        text = reading_rules_text()
+        open_cases = open_edge_case_names()
+        assert open_cases
+        assert "Cases the rules leave open" in text
+        for name in open_cases:
+            assert name in text
+        ruled = {
+            str(entry.get("example") or "").strip()
+            for entry in rules_config().get("edge_case_rulings") or []
+        }
+        assert not ruled.intersection(open_cases)
 
     def test_the_seat_is_registered_and_resolves_locally(self):
         assert MODEL_SEAT in MODEL_SECTIONS

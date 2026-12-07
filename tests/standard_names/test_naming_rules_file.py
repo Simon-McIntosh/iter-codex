@@ -103,8 +103,31 @@ def test_version_is_declared() -> None:
 
     cfg = _rules_config()
     assert cfg.get("version"), "sn_composition_rules.yaml declares no version"
-    assert str(cfg["version"]) == "3.12"
+    assert str(cfg["version"]) == "3.13"
     assert composition_rules_version() == str(cfg["version"])
+
+
+def test_nc8_states_the_test_that_separates_a_quantity_word_from_a_container() -> None:
+    """NC-8 names the test, so two readers resolve a bare noun the same way.
+
+    The rule used to forbid a bare generic noun without saying what
+    distinguished it from a bare noun that is the vocabulary's own word for one
+    quantity, which is why the same short names split between readers. The
+    clarified wording carries that test and both sides of it.
+    """
+    rule = _rules_by_id()["NC-8"]
+    text = " ".join(str(rule["rule"]).split())
+    assert "Test the name by asking what quantity the word alone names" in text
+    assert "container the quantity is stored in" in text
+    assert (
+        "the word alone names the quantity and the definition supplies the measure"
+        in text
+    )
+    assert "Never emit a bare generic noun" not in text, (
+        "NC-8 still carries the wording that names no test"
+    )
+    assert rule["examples_bad"] == ["geometry", "data", "value"]
+    assert rule["examples_good"] == ["hard_xray_emissivity", "safety_factor"]
 
 
 @pytest.mark.parametrize(

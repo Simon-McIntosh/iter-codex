@@ -1,4 +1,4 @@
-version: "3.12"
+version: "3.13"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -144,10 +144,19 @@ composition_rules:
     category: "naming"
     severity: "soft"
     rule: |
-      A standard name must convey its meaning without source-path context.
-      Never emit a bare generic noun as the entire name. If the DD path's leaf
-      is a generic container, use the parent structure or coordinate system as
-      the physical qualifier.
+      A standard name must convey its meaning without source-path context. Test
+      the name by asking what quantity the word alone names. A bare generic noun
+      that could denote more than one quantity in the vocabulary, or whose
+      definition merely restates the noun or names a container the quantity is
+      stored in, fails that test and breaks this rule: `geometry`, `data` and
+      `value` break it. A bare noun that is the vocabulary's own word for one
+      quantity, and whose definition states what that word measures, passes it:
+      the word alone names the quantity and the definition supplies the measure,
+      so the name is self-describing and conforms. A name built from a specific
+      qualifier and a quantity is self-describing for the same reason, as
+      `hard_xray_emissivity` and `safety_factor` are. If the DD path's leaf is a
+      generic container, use the parent structure or coordinate system as the
+      physical qualifier.
     examples_good:
       - "hard_xray_emissivity"
       - "safety_factor"
