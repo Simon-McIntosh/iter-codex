@@ -1,0 +1,70 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-07T22:53:37.317Z",
+  "dispatched_at": "2026-12-07T22:44:17Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:160",
+      "id": "done_when-1",
+      "reason": "the author would either drop precision from the superseded-subset bar or add hard negatives to that subset, since as written the subset measures recall only.",
+      "text": "the stated \"precision of at least 0.95 and recall of at least 0.85 ... again on its superseded pairs alone\" rests precision on a subset that holds no hard negatives: line 158 defines every superseded pair as a superseded name beside its successor \"where the supersession respelled the same quantity\", so all its members are true duplicates and its precision is 1 whenever the detector calls any pair duplicate \u2014 the advertised precision half of that bar cannot fail",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:158",
+      "id": "reasoning-1",
+      "reason": "the separate bar inverts the guard an earlier round asked for, so the author would move or add a recall floor on the live duplicate pairs to stop a detector passing on the easy population while missing the operational one.",
+      "text": "the floor-bearing population is the superseded pairs, whose members differ only by a respelling of the same quantity (near-identical tokens, the easy case), while the live duplicate pairs \u2014 the hard case and the only population the Applied fold runs over (\"it runs over every live name\", plan.html:162) \u2014 carry no floor, only \"Every held-out live duplicate pair is reported with the detection's verdict\" (plan.html:160); with 120 true duplicates holding, say, 20 live and 100 superseded, a detector that catches all 100 superseded and 2 of 20 live reaches overall recall 102/120 = 0.85 and superseded recall 1.0, passing both bars while missing 90% of live duplicates",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:162",
+      "id": "done_when-2",
+      "reason": "the author would add a listing clause for a pair refused on the equivalence branch, so every detector-called duplicate has a stated disposition rather than vanishing.",
+      "text": "the Applied fold guard requires \"both readers ... judge the pair one quantity, and both read the same spelling as conforming\", but the disposition clauses cover only a sanctioned-path refusal, a kept-spelling disagreement, and bars-unmet; a detector-called duplicate pair on which the readers do not both judge one quantity (both read two different quantities, or the two readers disagree) is neither folded nor listed for the lead, so it is silently dropped from the record even though the negative control at line 165 requires exactly this pair to be refused",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "9729cc0cca90fd18964643f8fb683fde9bf4dd4e",
+  "plan_fingerprint": "c26cd133776059dbee4a807e4354b26d9b1cf71d528adea05b41ce4a6661e906",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 122,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261207T224030004768-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "64644dad7985e7c7f2de3988e9e46f25cefee5c5",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a73 (plan.html:76) and \u00a711 (plan.html:137) resolve, and the \"26 \u00a711 pairs\" figure matches the 26 entries in duplicates_for_the_lead of docs/evidence/fragments/names-follow-the-rules/flagged-remainder-settled.json.",
+    "done_when": "a finding \u2014 the superseded-subset precision bar on plan.html:160 cannot fail, and no floor is set on the live duplicate pairs the detection actually runs over.",
+    "evidence_paths": "pass \u2014 the evidence fragment sits on the durable path docs/evidence/fragments/names-follow-the-rules/duplicate-detection-measured.json and the gate is a named all_debug suite run, not a scratchpad.",
+    "naming": "pass \u2014 no plan labels, stage names, version tags or ticket numbers reach the section's names, and the five example spellings carry no changelog prose.",
+    "reasoning": "a finding \u2014 the bar is applied to the superseded-pair population, which is the easy case and the one the detector never acts on, while the live duplicate pairs have only a reporting requirement, so a detector can meet both bars while missing most live duplicates.",
+    "single_goal": "pass \u2014 the section's one goal is a measured duplicate verdict, with the fold gated on that measurement and the section able to end blocked without folding.",
+    "wiring": "pass \u2014 s12's depends-on entries (names-follow-the-rules#s11, decision-reading-lifts-sn-quality#s29) resolve to existing units, and s13 declares its wait on s12."
+  },
+  "section_digests": {
+    "_document": "d1c88f30d004e7980085431bb74b2b585c4342ef3dcc916f5ecb03fea49e79a3",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s10": "08f4498f35ef71d14a7a628755921fbdd3e36970991f7bf435efc346317daa4c",
+    "s11": "1d1ba8e016c2d4c423f86bde4d6ece851837ab6ffa1c382c626a8bf065e12d00",
+    "s12": "934a3a9d6c0916a64899be2259dc0441d5640b819684e9e35dff7f60f929a6a1",
+    "s13": "b1f3bf5d4fdbabdf1e88e6ede3be3b0072a59a76b87ff10a0ebea829b22fa69e",
+    "s14": "8020a59b118851855e68b9dafcc33b5d1fa233904f939789e4cb864dc12b4149",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "01a7195154783e4b70f0bf784ae01a9d880830b7a056c899fd0828381f79c497",
+    "s4": "63fdd1d51683e9bbafe7afeecbe76183309142262cb787e4998b85bafa0bd4c7",
+    "s5": "9d8f9ffa66cee6f4b087b85df524087a174567727de84f22d293b506b90d4a5a",
+    "s6": "ed45ca30b5cde89eb5c9152800bd94294f59b26ba420ee6baa96c7be53a018e1",
+    "s7": "a28466837d4f119a5a48e1f423d5168082a9e6c707be61d02b29d4b60f83e96b",
+    "s8": "85911a84412fcf353bd713b829cfddf465acc8ae772faca4177b18a9584abeea",
+    "s9": "c0f4eab4559436e88f8d1d6ec628468b334d968a304ff7cf28c417629797dedf"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T22:58:49.431260+00:00",
+  "total": null
+}
