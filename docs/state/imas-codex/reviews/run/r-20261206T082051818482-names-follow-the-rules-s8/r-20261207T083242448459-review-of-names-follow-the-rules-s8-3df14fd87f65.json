@@ -1,0 +1,100 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "fa5363a8898a6bf5381e2cbd716db0d3859efd73",
+  "call_site_count": 5,
+  "call_sites": [
+    "iter_codex/llm/prompt_loader.py:1490 composition_rules_version",
+    "iter_codex/standard_names/name_reading.py:268 load_prompt_config",
+    "iter_codex/standard_names/context.py:163 load_prompt_config",
+    "iter_codex/standard_names/graph_store/graph_catalog.py:853 composition_rules_version",
+    "iter_codex/standard_names/graph_store/graph_catalog.py:2258 composition_rules_version"
+  ],
+  "completed_at": "2026-12-07T08:57:31.658Z",
+  "dispatched_at": "2026-12-07T08:33:15Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s8.html",
+      "line": 166,
+      "severity": "blocking",
+      "text": "The landed catalog splits every ion family the pass treated. Children were renamed to name the ion class while ten of eleven parents were refused by the live-descendant guard, so a bare parent spelling and its ion-class child spelling now denote the same ion-only population under two different species claims (fragment:157-171). The source brief ruled 'Parent and child must never describe different populations', and the node's own manifest lists this as a blocker, yet the run is recorded complete with the split landed. A blocker left in the catalog and disclosed in a document is still a violation of the ruling the node was given; the catalog is in the state the ruling exists to prevent."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_reason": "Non-blocking: the interval was recomputed from the pass's own inputs and excludes zero, so the done_when's substance holds. The omission is a recording gap, not a false or unsupported claim, and it changes no landing decision.",
+      "file": "docs/evidence/fragments/names-follow-the-rules/catalog-pass.py",
+      "line": 521,
+      "severity": "non-blocking",
+      "text": "paired_difference is computed only for the repaired_names and untouched_names subsets. The done_when asks for a post-pass re-read over the catalog whose 95% interval excludes zero, and the committed record carries no whole-catalog paired interval. Recomputed from the pass's own readings: 3137 matched pairs, 649 to 620 breaks, -0.92 pp, bootstrap 95% [-1.40, -0.45] pp, which excludes zero. The claim is therefore true, but a reader of the committed record cannot check it without the run-directory readings."
+    },
+    {
+      "disposition": "folded",
+      "disposition_reason": "Non-blocking wording defect in a committed evidence document; a one-line reword separates the 251 both-flagged names from the 159 left unproposed. Fold into a documentation follow-on.",
+      "file": "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s8.html",
+      "line": 51,
+      "severity": "non-blocking",
+      "text": "The sentence '<strong>159</strong> names both readers flagged are listed below' presents 159 as the both-flagged population, but the record's reader_agreement reports 251 names both readers flagged. 159 is the subset left without a repair proposal; the remaining 92 are accounted for by proposals and family effects. The data in catalog-pass.json is consistent; only the prose label is wrong, and it understates the disagreement population by 92."
+    },
+    {
+      "disposition": "folded",
+      "disposition_reason": "Non-blocking: the local interval is a correct Wilson form and the difference from the owner is below the reported precision, so no published figure is wrong; the defect is duplicated capability. Fold onto the repository owner the next time the driver is touched.",
+      "file": "docs/evidence/fragments/names-follow-the-rules/catalog-pass.py",
+      "line": 85,
+      "severity": "non-blocking",
+      "text": "wilson and wilson_interval re-implement a measure the repository already owns at iter_codex/standard_names/benchmark.py:2372, which iter_codex/standard_names/reader_measurement.py:209 imports for exactly this purpose. The local copy also hardcodes z=1.96 where the owner uses the exact standard-normal 0.975 quantile, so the same counts yield slightly different intervals depending on which implementation is called. The driver's intervals are reported at four decimals, so the divergence is small but real and undocumented."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_reason": "Non-blocking: the arm revisions, commands and full pass/fail totals are recorded, the three failure ids are identical across base and head, and the excluded first commit only bumps a rules version together with the assertion that checks it, so the delta is almost certainly unchanged. The defect is the evidence's auditability, and recording it here preserves the caveat.",
+      "file": "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s8.html",
+      "line": 370,
+      "severity": "non-blocking",
+      "text": "The fragment states both gate arms ran on all_debug and names their revisions, but gate-base.log, gate-head.log, gate-head-2.log and gate-single-flake.log record only REV and COMMAND, with no partition, hostname or job id. The worker's own host was the fleet node 98dci4-clu-3026 under job 1319168, where a heavy gate is a scope defect, so the placement claim cannot be verified from the evidence committed with the run. Separately, the base arm runs at fa5363a88, the node's own first commit, not at the diff base ef3ecaad, so the rules-file change is outside the measured delta."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_reason": "Non-blocking: both figures were rendered and checked against catalog-pass.json by the figure review for this run, which found every plotted value and interval consistent with the record, so nothing in the picture is unsupported.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s8/break-share.svg",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "Neither SVG in the diff has a committed generating script, so the two figures cannot be regenerated from the record and their plotted values can only be compared against the JSON by hand. The figure review for this run noted the same gap independently."
+    }
+  ],
+  "head_log_revision": "3c5b9397d86b1cc335b53a2b0ed780f19eae7ce1",
+  "item_aggregate": "partly met",
+  "item_verdicts": {
+    "diff": "read: ef3ecaad..3df14fd8 over seven paths, the substantive change being the rules version bump with one new edge-case ruling and the one-line assertion that follows it",
+    "done_when": "partly met: break shares, Wilson intervals, the agreement gate, spend and the negative control are recorded, but the whole-catalog paired interval is absent and the gate placement is not verifiable from the logs",
+    "goal": "partly met: 34 renames landed and the gain is measured, but 159 flagged names were left unrepaired and the ion families are landed split against the lead's ruling",
+    "manifest": "read: status complete, five commits, changed_paths listed, gate arms named by revision, and the ion-parent blocker plus the three exhausted successors disclosed",
+    "write_paths": "met: the diff stays inside the pass's evidence, driver, rules file, its version assertion and the figure directory, and the record files are written under reviewer-granted paths"
+  },
+  "justifications": {
+    "durability": "The only added assertion in the diff is the rules-version equality check at tests/standard_names/test_naming_rules_file.py:106, which fails if the composed rules version regresses but cannot fail for a wrong ruling body, a broken driver statistic or a mis-set arm revision; the statistical machinery is guarded by nothing.",
+    "evidence": "Break shares with Wilson intervals, a paired bootstrap with a fixed seed, a 12.77%/12.85% reader-disagreement figure against the 15% gate, USD 1.54 of the USD 80 ceiling, and a genuine untouched-name negative control are all recorded, and the gate delta is zero; the record omits the whole-catalog paired interval its own done_when names, the gate arms carry no partition/node/job identity, and the base arm is not the diff's base.",
+    "fit": "The rules change is made through the sanctioned configuration the composer reads and the driver sits beside the fragment it produced, but the driver re-implements a measure the repository owns and hardcodes a quantile that the owner does not, so the evidence layer drifts from the code it claims to measure.",
+    "goal_fidelity": "The goal is that the whole catalog is repaired against the rules and the gain measured. Thirty-four names were renamed through the composer, the break share falls for every reader, and the treated set's interval excludes zero; but 159 both-flagged names were left without a proposal and the ion families are landed split, which is the one thing the lead's ruling forbids.",
+    "reuse": "catalog-pass.py re-implements the Wilson interval that iter_codex/standard_names/benchmark.py already owns and that reader_measurement.py imports for this exact measure, and its bootstrap loop duplicates the capability of discovery.base.evaluation.bootstrap_interval without reusing it.",
+    "scope_discipline": "The five commits touch seven paths and every one is the pass's own evidence, driver, rules version, version assertion or figure; no shared index, plan status or unrelated module is edited, and the two record files live under the run directory rather than the worktree."
+  },
+  "notes": "Read-only review. The reviewed commits are not ancestors of this worktree's HEAD, so every reviewed file was read via git show <sha>:<path> at 3df14fd87 rather than from the working tree. Production reachability of the change is confined to sn_composition_rules.yaml, loaded at the five call sites listed. Gate delta taken from the run's own logs and confirmed identical failure ids (test_manifest_domain_mismatch_aborts is present in the 4-failure first head arm and absent from base and from the re-run head arm, which the run records as test flakiness in gate-single-flake.log). The whole-catalog paired interval was recomputed with the same seed from the pass's readings and is reported in the finding above, not as a score-bearing defect.",
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: partly met \u2014 34 renames landed through the composer and the gain is measured, but 159 both-flagged names were left unproposed and the ion families are landed split against the lead's ruling\nVERDICT done_when: partly met \u2014 break shares, Wilson intervals, the 15% agreement gate, spend and the untouched-name negative control are recorded; the whole-catalog paired interval is absent and the gate's all_debug placement is not verifiable from the logs\nVERDICT write_paths: met \u2014 the diff stays inside the pass's evidence, driver, rules file, its version assertion and the figure directory\nVERDICT manifest: read \u2014 status complete, five commits, gate arms named by revision, ion-parent blocker and three exhausted successors disclosed\nVERDICT diff: read \u2014 ef3ecaad..3df14fd8 over seven paths; substantive change is the rules 3.13 to 3.14 bump with one new edge-case ruling and the one-line assertion that follows it\nCALL_SITES: iter_codex/llm/prompt_loader.py:1490 composition_rules_version; iter_codex/standard_names/name_reading.py:268 load_prompt_config; iter_codex/standard_names/context.py:163 load_prompt_config; iter_codex/standard_names/graph_store/graph_catalog.py:853 composition_rules_version; iter_codex/standard_names/graph_store/graph_catalog.py:2258 composition_rules_version\nSCORE goal_fidelity: 10\nJUSTIFICATION goal_fidelity: the pass repairs 34 names and measures the gain, but leaves 159 flagged names unrepaired and lands the ion families in the split the ruling forbids\nOWNER goal_fidelity: worker\nSCORE evidence: 12\nJUSTIFICATION evidence: intervals, a seeded paired bootstrap, the agreement gate, spend and a real negative control are recorded, but the done_when's whole-catalog interval is missing and the gate logs carry no partition or node identity\nOWNER evidence: worker\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: seven paths, all the pass's own evidence, driver, rules version, version assertion and figure; no shared index or unrelated module touched\nOWNER scope_discipline: worker\nSCORE durability: 12\nJUSTIFICATION durability: the only added assertion is a rules-version equality check, so nothing fails if the ruling body or a driver statistic regresses\nOWNER durability: worker\nSCORE fit: 13\nJUSTIFICATION fit: the rules edit is made through the sanctioned composer configuration, but the driver's statistics diverge from the repository's owner of the same measure\nOWNER fit: worker\nSCORE reuse: 4\nJUSTIFICATION reuse: catalog-pass.py re-implements the Wilson interval owned by iter_codex/standard_names/benchmark.py:2372 and does not reuse the existing bootstrap primitive\nOWNER reuse: worker",
+  "review_run_id": "r-20261207T083242448459-review-of-names-follow-the-rules-s8-3df14fd87f65",
+  "reviewed_base_sha": "ef3ecaadade9b1a2ddf2c3484f1d13e111db00a5",
+  "reviewed_head_sha": "3df14fd87f659481abf893fb3ef385ef031836b1",
+  "reviewed_run_id": "r-20261206T082051818482-names-follow-the-rules-s8",
+  "reviewer": "independent review worker",
+  "scores": {
+    "durability": 12,
+    "evidence": 12,
+    "fit": 13,
+    "goal_fidelity": 10,
+    "reuse": 4,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T09:00:28.590455+00:00",
+  "total": 67
+}
