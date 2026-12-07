@@ -28,6 +28,9 @@ def _stale_currency() -> OffsiteCurrency:
 
 def _common(monkeypatch) -> None:
     monkeypatch.setattr(
+        "iter_codex.graph.ghcr.get_git_info", lambda: {"commit_short": "abc1234"}
+    )
+    monkeypatch.setattr(
         "iter_codex.cli.graph.registry.get_git_info",
         lambda: {"is_fork": True, "remote_owner": "example"},
     )
@@ -143,6 +146,7 @@ def test_cycle_writes_a_failed_receipt_when_the_registry_answers_an_error(
     monkeypatch, tmp_path
 ):
     _common(monkeypatch)
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
         "iter_codex.graph.offsite.OFFSITE_RECEIPTS_DIR", tmp_path / "receipts"
     )

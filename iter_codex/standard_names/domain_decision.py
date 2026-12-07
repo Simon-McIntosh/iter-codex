@@ -146,7 +146,8 @@ def domain_bands() -> tuple[str, ...]:
     """
     return tuple(
         band["umbrella"]
-        for band in _guidance().get("precedence") or () if band.get("umbrella")
+        for band in _guidance().get("precedence") or ()
+        if band.get("umbrella")
     )
 
 
@@ -465,7 +466,8 @@ SET sn.source_domains = $source_domains,
     sn.domain_decision_model = $decision_model,
     sn.domain_decision_at = $decision_at,
     sn.domain_correction = $correction,
-    sn.domain_correction_reason = $correction_reason
+    sn.domain_correction_reason = $correction_reason,
+    sn.updated_at = datetime()
 WITH sn
 UNWIND $edge_domains AS domain_id
 MERGE (d:PhysicsDomain {id: domain_id})
@@ -1088,7 +1090,7 @@ WITH f
 UNWIND $members AS member_id
 MATCH (sn:StandardName {id: member_id})
 MERGE (sn)-[:IN_DOMAIN_FAMILY]->(f)
-SET sn.domain_family_id = $family_id
+SET sn.domain_family_id = $family_id, sn.updated_at = datetime()
 RETURN count(*) AS linked
 """
 

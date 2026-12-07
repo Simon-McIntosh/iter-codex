@@ -378,7 +378,6 @@ def _reclassify_standard_name_domain_in_client(
         gc.query(
             """
             MATCH (name:StandardName {id: $id})
-            SET name.updated_at = datetime()
             CREATE (change:StandardNameChange {
               id: $change_id, from_name: name.id, to_name: name.id,
               operation: 'reclassify_domain', reason: $reason,

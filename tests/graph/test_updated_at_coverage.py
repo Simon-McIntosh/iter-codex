@@ -16,12 +16,12 @@ _STANDARD_NAMES_ROOT = REPO_ROOT / "iter_codex" / "standard_names"
 # file reaches zero so an unrecorded improvement fails until its debt is
 # explicitly lowered. New findings also fail until their file is accounted for.
 #
-# The two survivors are named, justified entries rather than part of an
+# The survivors are named, justified entries rather than part of an
 # opaque total, so a future finding cannot hide inside the count: the package
 # test also asserts that the live (path, properties) identities equal
 # _SURVIVING_FINDINGS exactly, and _EXPECTED_FINDINGS is derived from it so the
-# counts cannot drift from the names. Each survivor is a write its lane argued
-# for leaving unstamped, not a debt awaiting repair.
+# counts cannot drift from the names. Each survivor records coordination or
+# delivery without modifying the name content.
 _SURVIVING_FINDINGS = {
     (
         "catalog_import.py",
@@ -43,7 +43,7 @@ _SURVIVING_FINDINGS = {
         "after the catalog commit succeeds, recording delivery rather than a "
         "change to the name content."
     ),
-    ("workers.py", ("refine_attempts",)): (
+    ("worker_tasks/worker_refine_names.py", ("refine_attempts",)): (
         "claim-accounting correction: returns a charged rotation when a pinned "
         "rename is resubmitted unchanged, without modifying the name content."
     ),
@@ -238,3 +238,24 @@ def test_stamp_removed_from_self_assignment_only_write_is_not_flagged(
     findings = audit_standard_name_touch(fixture)
 
     assert not findings
+
+
+@pytest.mark.parametrize(
+    "comment", ["// stage bound before SET and WHERE\n", "/* SET and RETURN */"]
+)
+def test_comments_do_not_split_a_stamped_property_write(tmp_path: Path, comment: str):
+    fixture = tmp_path / "commented_write.py"
+    query = (
+        "MATCH (sn:StandardName {id: $id})\n"
+        "SET sn.name_stage = 'superseded',\n"
+        + comment
+        + "sn.updated_at = datetime()\nRETURN sn.id"
+    )
+    fixture.write_text(f"QUERY = {query!r}\n")
+    assert not audit_standard_name_touch(fixture)
+
+    unstamped = query.replace(",\n" + comment + "sn.updated_at = datetime()", "")
+    fixture.write_text(f"QUERY = {unstamped!r}\n")
+    findings = audit_standard_name_touch(fixture)
+    assert len(findings) == 1
+    assert findings[0].properties == ("name_stage",)

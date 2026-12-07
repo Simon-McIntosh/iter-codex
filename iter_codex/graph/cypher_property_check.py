@@ -44,6 +44,14 @@ _ADJUDICATION_REASONS = {
         "permanent checker limitation: this untyped alias reference precedes a "
         "later binding to the reported label in the same composite literal"
     ),
+    "retired": (
+        "migration-only property: read or removed to retire the superseded "
+        "schema, or restored from its exact rollback image; not a current writer"
+    ),
+    "archive_transition": (
+        "archive-only property: this atomic statement removes StandardName "
+        "and assigns ArchivedStandardName before the transaction commits"
+    ),
 }
 
 # Each row is path|label|property|source-lines. Source lines locate the frozen
@@ -154,6 +162,21 @@ iter_codex/standard_names/parents.py|StandardName|_structural_authority_replay_l
 iter_codex/standard_names/parents.py|StandardName|_structural_authority_grounding_lock|487,488
 [limitation]
 iter_codex/graph/temp_neo4j.py|Facility|facility_id|552
+[retired]
+iter_codex/discovery/signals/archive_grouping_graph.py|PlantComponent|parent_component|71,75
+iter_codex/discovery/signals/field_code_graph_writes.py|ArchiveFieldCode|meaning|109,109,112,127,128
+iter_codex/discovery/signals/field_code_graph_writes.py|ArchiveFieldCode|meaning_source|127,128
+iter_codex/discovery/signals/variable_name_graph.py|FacilitySignal|plant_system_code|16
+iter_codex/discovery/signals/variable_name_graph.py|FacilitySignal|control_function|16
+iter_codex/discovery/signals/variable_name_graph.py|FacilitySignal|variable_token|16
+iter_codex/discovery/signals/variable_name_graph.py|FacilitySignal|candidate_plant_component|17
+iter_codex/discovery/signals/variable_name_graph.py|FacilitySignal|archive_control_node|17
+iter_codex/graph/plant_ontology_migration.py|FacilitySignal|candidate_plant_component|294
+iter_codex/graph/plant_ontology_migration.py|FacilitySignal|archive_control_node|294
+[archive_transition]
+iter_codex/standard_names/edit.py|StandardName|archived_from|3787
+iter_codex/standard_names/edit.py|StandardName|archived_at|3788
+iter_codex/standard_names/edit.py|StandardName|archived_for|3789
 """.strip()
 
 
@@ -395,6 +418,18 @@ def audit_cypher_properties(
                     "\n", 0, match.start()
                 )
                 labels = bindings.get(alias, set())
+                if text[match.end() :].startswith("{dynamic}"):
+                    allowlisted.append(
+                        CypherPropertyFinding(
+                            path=path,
+                            line=line,
+                            alias=alias,
+                            label=", ".join(sorted(labels)) or None,
+                            property_name=property_name + "{dynamic}",
+                            reason="property name contains a Python interpolation",
+                        )
+                    )
+                    continue
                 known_labels = labels & declared.keys()
                 unknown_labels = labels - declared.keys()
 
@@ -551,6 +586,21 @@ _BRACKET_OPEN = "([{"
 _BRACKET_CLOSE = ")]}"
 
 
+def _without_cypher_comments(text: str) -> str:
+    """Mask comments without changing offsets or quoted string values."""
+    tokens = re.compile(
+        r"'(?:\\.|''|[^'\\])*'|\"(?:\\.|\"\"|[^\"\\])*\"|//[^\n]*|/\*[\s\S]*?\*/"
+    )
+    return tokens.sub(
+        lambda match: (
+            re.sub(r"[^\n]", " ", match[0])
+            if match[0].startswith(("//", "/*"))
+            else match[0]
+        ),
+        text,
+    )
+
+
 def _next_top_level_keyword(text: str, start: int) -> int | None:
     """Return the position of the next clause keyword outside bracket nesting.
 
@@ -599,6 +649,7 @@ def audit_standard_name_touch(root: Path | str) -> tuple[StandardNameTouchFindin
     findings: list[StandardNameTouchFinding] = []
     for path in _source_paths(Path(root)):
         for node, text in python_cypher_strings(path):
+            text = _without_cypher_comments(text)
             if "StandardName" not in text or not re.search(r"\bSET\b", text):
                 continue
             bindings: dict[str, set[str]] = {}

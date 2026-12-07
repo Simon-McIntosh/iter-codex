@@ -178,9 +178,37 @@ def _resolve_prompt(
 def _collect_pairs() -> dict[str, str]:
     """prompt name -> response model name, discovered by AST walk."""
     render_map = _build_render_map()
+    modules = [(path, ast.parse(path.read_text())) for path in _iter_module_files()]
+    classes = {
+        node.name
+        for _, tree in modules
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ClassDef)
+    }
+    forwarded: dict[tuple[str, str], str] = {}
+    for path, tree in modules:
+        for function in ast.walk(tree):
+            if not isinstance(function, ast.FunctionDef | ast.AsyncFunctionDef):
+                continue
+            arguments = {
+                arg.arg for arg in function.args.args + function.args.kwonlyargs
+            }
+            for call in ast.walk(function):
+                if not (
+                    isinstance(call, ast.Call)
+                    and isinstance(call.func, ast.Name)
+                    and call.func.id in arguments
+                ):
+                    continue
+                for keyword in call.keywords:
+                    if (
+                        keyword.arg == "response_model"
+                        and isinstance(keyword.value, ast.Name)
+                        and keyword.value.id in classes
+                    ):
+                        forwarded[(_module_key(path), function.name)] = keyword.value.id
     pairs: dict[str, str] = {}
-    for path in _iter_module_files():
-        tree = ast.parse(path.read_text())
+    for path, tree in modules:
         module = _module_key(path)
         imports = _imports(tree, module)
         for node in ast.walk(tree):
@@ -194,6 +222,9 @@ def _collect_pairs() -> dict[str, str]:
                 ),
                 None,
             )
+            if model is None and isinstance(node.func, ast.Name):
+                callee = imports.get(node.func.id, (module, node.func.id))
+                model = forwarded.get(callee)
             if not model:
                 continue
             enclosing = _enclosing_function(tree, node)

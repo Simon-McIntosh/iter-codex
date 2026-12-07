@@ -9,7 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from iter_codex.llm.provider_attempts import provider_account, provider_call
+from iter_codex.core.provider_attempts import provider_account, provider_call
 from iter_codex.standard_names import provider_limits as provider_limit_module
 from iter_codex.standard_names.provider_limits import (
     NameAccount,

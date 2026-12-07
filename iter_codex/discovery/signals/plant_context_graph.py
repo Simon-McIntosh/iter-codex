@@ -153,11 +153,12 @@ def context_statements(bundle: PlantContextBundle):
                 )
             if not edges:
                 continue
+            target_key = "id" if rel.to_class == "Facility" else "facility_id"
             query = f"""
             UNWIND $items AS item
             MATCH (n:{label} {{id: item.source, facility_id: $facility}})
             MATCH (t:{rel.to_class} {{id: item.target}})
-            WHERE t.facility_id = $facility OR (t:Facility AND t.id = $facility)
+            WHERE t.{target_key} = $facility
             MERGE (n)-[r:{rel.cypher_type}]->(t)
             SET r.context_scope = $scope
             RETURN count(r) AS written

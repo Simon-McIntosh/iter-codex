@@ -210,7 +210,14 @@ def test_discover_hides_the_run_command():
     listed = CliRunner().invoke(discover, ["--help"])
     assert listed.exit_code == 0, listed.output
     assert "run " not in listed.output
-    assert set(discover.commands) == {"run", "status", "clear", "seed", "inspect"}
+    assert set(discover.commands) == {
+        "run",
+        "status",
+        "clear",
+        "seed",
+        "inspect",
+        "group-enrich",
+    }
     for domain in ("paths", "code", "documents", "wiki", "signals", "map"):
         assert f"  {domain} " not in listed.output
 

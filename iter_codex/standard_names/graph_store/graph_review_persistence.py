@@ -832,7 +832,7 @@ def persist_reviewed_docs(
                                AND sn.claim_seq = $claim_seq))
                       AND sn.docs_stage = 'drafted'
                       AND sn.name_stage = 'accepted'
-                    SET sn.updated_at = datetime()
+                    SET sn.claim_token = sn.claim_token
                     RETURN coalesce(sn.docs_chain_length, 0) AS docs_chain_length,
                            sn.documentation AS documentation,
                            sn.edit_status AS edit_status
