@@ -1,0 +1,78 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/llm/prompt_loader.py:1490 composition_rules_version",
+    "iter_codex/standard_names/name_reading.py:264 rules_config (edge_case_rulings at :384)",
+    "iter_codex/standard_names/context.py:168 composition_edge_case_rulings",
+    "iter_codex/standard_names/name_rule_attribution.py:93",
+    "iter_codex/standard_names/audits.py:6097"
+  ],
+  "completed_at": "2026-12-07T19:29:01.985Z",
+  "dispatched_at": "2026-12-07T19:13:57Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s11.html",
+      "line": 23,
+      "severity": "non-blocking",
+      "severity_recorded": "non-blocking",
+      "summary": "The stays table's header repeats the word 'names' for two of its four columns (reason it stays, names, of those the readers flagged, names), so a reader cannot tell the count column from the name-list column without inferring it from the cells. The data behind it is correct: I parsed the table and its 36 rows sum to 110 names and 60 either-reader flags, matching flagged-remainder-settled.json."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.py",
+      "line": 1182,
+      "severity": "non-blocking",
+      "severity_recorded": "non-blocking",
+      "summary": "The added _version_key re-implements dotted version ordering that the repository already owns through packaging.version.Version (imported in iter_codex/standard_names/name_reading.py:38 and used across iter_codex); it sorts a rules version by its numeric parts only, so a release-candidate or suffixed version would order wrongly. Current rules versions are plain major.minor, so the recorded history sorts correctly today."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/flagged-remainder-figure.py",
+      "line": 46,
+      "severity": "non-blocking",
+      "severity_recorded": "non-blocking",
+      "summary": "The second reader's colour is a raw hex literal (#1f4e63) rather than a named role in iter_codex/plotting/style.py, against the repository rule that a colour stands for a component and is recorded once as a named role; the first reader correctly uses style.SUBJECT. The figure renders correctly and is legible as delivered."
+    }
+  ],
+  "justifications": {
+    "durability": "tests/standard_names/test_naming_rules_file.py:106 pins the rules version and the committed-ledger gate demonstrably fired: the intermediate arm at 064a4bf52 added three failures (recorded in work/suite-head-intermediate.log) that disappear once the calibration is rescored, but no test asserts the settlement partition or the paired result, so a regression in the evidence would not redden anything.",
+    "evidence": "The gate logs work/suite-base.log and work/suite-delivered.log each end in a bare EXIT line and their FAILED-id sets are identical (57 = 57, 0 added), and the paired bootstrap in catalog-pass.py:388 is paired, 10 000 draws, seed 20261207, giving -0.7333 [-0.9333, -0.4667] for the repaired arm and [0,0] for the control.",
+    "fit": "The rulings follow the existing edge_case_rulings shape validated by tests/standard_names/test_naming_rules_file.py:184, the fragment follows the node-prefixed section/table idiom of names-follow-the-rules-s10.html, and the figure uses iter_codex/plotting/style.py; the duplicate table header is the only presentational defect.",
+    "goal_fidelity": "flagged-remainder-settled.json holds 268 names with every one in exactly one of the four arms, and the ending counts 23/109/110/26 match the fragment's table and the plan's four permitted endings.",
+    "reuse": "work/measure.py calls the \u00a78 driver's _paired_all and break_share from catalog-pass.py rather than re-implementing them, and the figure reuses iter_codex/plotting/style.py; only the small _version_key helper duplicates a capability the repository already owns.",
+    "scope_discipline": "The three files under docs/evidence/fragments/decision-reading-lifts-sn-quality/ are the shared reader-calibration record and its ledger history, whose update the ledger gate at tests/standard_names/test_catalog_quality_ledger.py:test_committed_ledger_passes requires; the rewrite preserved the earlier 3.8/3.13 readings in its history block."
+  },
+  "notes": "A separate figure review for the same head is already stored at review-records/...figure.json and reports one non-blocking contrast finding; this record is the landed review and does not restate it.",
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261207T191306114386-review-of-names-follow-the-rules-s11-cf57227178dc",
+  "reviewed_base_sha": "09b90abfdfd042152fac32032820be0169d1e21b",
+  "reviewed_head_sha": "cf57227178dcf2359bfb62dc9d34062f5b261f8d",
+  "reviewed_run_id": "r-20261207T123237162936-names-follow-the-rules-s11",
+  "rubric": "landed",
+  "scores": {
+    "durability": 13,
+    "evidence": 18,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 16,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T19:30:04.756386+00:00",
+  "total": 99,
+  "verdicts": {
+    "diff": "Read commit by commit across six commits from 09b90abf to cf5722717: two raise the rules file 3.14\u21923.16 with ten dated rulings and pin the version in the test, one rescores the calibration at 3.16, one adds the settlement record and figure producer, two write the fragment; the only post-measurement delta (e9463b23..cf5722717) is six lines of fragment prose and a repaired paragraph tag.",
+    "done_when": "The done_when names five measures; the gate run is tests/standard_names on all_debug, whose logs work/suite-base.log (rev 09b90abf) and work/suite-delivered.log (rev e9463b23) both reach pytest's summary line with EXIT=1, and I recomputed added_failure_count=0 by diffing the 57 FAILED ids in each log; the paired measure is the done_when's statistic and is recorded with its interval.",
+    "goal": "The node's goal is that every name the earlier pass flagged and left unrepaired, plus every member of a family it could not make whole, ends in exactly one recorded way, measured as the earlier pass measured; docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s11.html:16-18 and flagged-remainder-settled.json record 268 names split 23 repaired / 109 gap / 110 stays / 26 duplicate, and I verified that partition is exactly the union of the 159 names left without a proposal, the 56 refused-proposal names still live, and the 78 \u00a710 blocked-family members, disjoint and complete.",
+    "manifest": "Read; it states status complete, names the suite command and three logs, records the base and delivered arms' summaries and failure counts, and its landing line matches the endings counts and intervals I recomputed from flagged-remainder-settled.json.",
+    "write_paths": "The declared paths were the \u00a711 evidence fragment and its figure topic directory; the diff's own fragment and figure are inside them, and the remaining seven paths are mergeable source, which the brief states is in scope, not an exclusive-path breach."
+  }
+}
