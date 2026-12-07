@@ -1,0 +1,94 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-07T20:50:45.589Z",
+  "dispatched_at": "2026-12-07T20:39:45Z",
+  "findings": [
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:162",
+      "id": "reasoning-1",
+      "reason": "the section must say whether the lead rules on each fold, as \u00a73 and \u00a711 require, or whether reader agreement authorises it.",
+      "text": "\"A pair it calls a duplicate is folded through the sanctioned path into the spelling both readers read as conforming\" applies the fold without the lead, while \u00a73 (line 82) says a colliding repair \"is not applied. It is listed as a duplicate \u2026 for the lead to rule on which is retired\" and \u00a711 (line 141) makes the fourth ending a listing for the lead's ruling; the plan gives two different routes for the same retirement and a node reading \u00a712 would retire live names on reader agreement alone",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:160",
+      "id": "done_when-1",
+      "reason": "without a clause tying the fold to the measured bar, the section's measure gates nothing and a sub-threshold detector retires names.",
+      "text": "the escape clause (\"If no configuration reaches both \u2026 the best one is recorded as measured and the shortfall is stated\") sits under the same Done when as \"Applied. The delivered detection runs over every live name \u2026 A pair it calls a duplicate is folded\", so a detector that misses both stated bars still drives an irreversible sweep over the live catalog",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:165",
+      "id": "done_when-2",
+      "reason": "the control is only a control if the five pairs are pinned to the held-out half or drawn from pairs excluded from tuning.",
+      "text": "the negative control requires \"the delivered detection calls all five pairs above distinct\", but line 158 puts all 26 \u00a711 pairs in the labelled set that line 158 splits into tuning and held-out halves, so if the five fall in the tuning half the control asserts a property the iterations were free to fit and cannot fail",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:160",
+      "id": "done_when-3",
+      "reason": "raise the per-half population or state interval floors the stated n can reach, otherwise a correctly performing detector fails its gate \u2014 a worker would spend the tuning budget chasing a bar the plan hides.",
+      "text": "the floors cannot be met together at the stated set size: 300 pairs split in half holds about 40 true duplicates and 40 hard negatives per half, and at n=40 a point precision of 0.95 gives a Wilson 95% lower bound of 0.835 against the required 0.90, while a point recall of 0.85 gives 0.709 against the interval floor; only near-perfect scores pass, so the section's own stated point estimates read as sufficient when they are not",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:189",
+      "id": "done_when-4",
+      "reason": "report the control arm separately with an interval that must include zero, or the section's gain is indistinguishable from instrument drift.",
+      "text": "the held-out control of at least 100 accepted names is folded into the population the fall is measured on (\"The measured population is the 110 kept names plus a held-out control \u2026 On it, each reader's flag rate falls\"), so a reader or rules-text change that lowers flagging everywhere produces the same result as a fixed cause, and the control cannot show non-movement as \u00a78's untouched-name control does (line 120)",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "docs/plans/names-follow-the-rules.html:190",
+      "id": "wiring-1",
+      "reason": "either give s12 a depends-on s13, or let s13 fold or list the pair itself \u2014 otherwise a flagged duplicate is diagnosed and left unactioned.",
+      "text": "s13's only exit for a name traced to a duplicate is \"listed under \u00a712\", but s13 depends only on s11 and \u00a712's `Applied` sweep (line 162) has already run over every live name by then; s13 finds exactly the duplicates \u00a712's detector missed, so its listing has no node waiting to fold it",
+      "type": "wiring",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "8f2c26e1180b26b6729d440cc95626a3d1a64f5b",
+  "plan_fingerprint": "abf835d9332e3d144b79dfcff2885084f36cff83116bca29dfed0135205990f9",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 115,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261207T203911805727-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "89400d2a3cd5b0ae0a683d1ee3e9706e25ffffac",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 \u00a73's collision route (line 82), \u00a78's disagreement gate (line 120), NR-2 in the rules file, the v0.12.0rc5 pin in pyproject.toml and /imas-standard-names/plans/vocabulary-for-the-flagged-remainder (\u00a74 tags a release candidate after v0.12.0rc5) all resolve, as do \u00a711's figures 26, 110 and 109 against docs/evidence/fragments/names-follow-the-rules/flagged-remainder-settled.json.",
+    "done_when": "a finding \u2014 s12's escape clause at docs/plans/names-follow-the-rules.html:160 lets a configuration below its own precision/recall bars through to the destructive `Applied` fold at :162, and its negative control at :165 asserts a property the detector may have been tuned on.",
+    "evidence_paths": "pass \u2014 all three sections write their records under docs/evidence/fragments/names-follow-the-rules/ and run the suite gate on all_debug, not a scratchpad.",
+    "naming": "pass \u2014 s12, s13 and s14 name no symbol, path or plan label beyond the rule identifiers NR-2 and NR-4 that the rules file itself defines.",
+    "reasoning": "a finding \u2014 s12's `Applied` clause folds a duplicate on the two readers' agreement, but the one-name rule at line 45 and the collision route at line 82 put the retirement decision to the lead, and \u00a711's duplicate ending (line 141) sends every duplicate there.",
+    "single_goal": "pass \u2014 s12 measures then applies one detector, s13 diagnoses then fixes one class of flag, and s14 regenerates one population; each closes on one verdict.",
+    "wiring": "a finding \u2014 docs/plans/names-follow-the-rules.html:190 sends a duplicate s13 diagnoses to \u00a712 for folding, but `_document` gives s13 no edge to s12 (s12 and s13 are siblings on s11), so the section it names has already swept."
+  },
+  "section_digests": {
+    "_document": "d1c88f30d004e7980085431bb74b2b585c4342ef3dcc916f5ecb03fea49e79a3",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s10": "08f4498f35ef71d14a7a628755921fbdd3e36970991f7bf435efc346317daa4c",
+    "s11": "1d1ba8e016c2d4c423f86bde4d6ece851837ab6ffa1c382c626a8bf065e12d00",
+    "s12": "3467782cf30642ccd362331ea4689189b843c428775b94a505912da22ef5d97d",
+    "s13": "954f16ba349cbecfcb4c6e57b4942e699b18907c6762030d65b0a98b5e30f1d2",
+    "s14": "8020a59b118851855e68b9dafcc33b5d1fa233904f939789e4cb864dc12b4149",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "01a7195154783e4b70f0bf784ae01a9d880830b7a056c899fd0828381f79c497",
+    "s4": "63fdd1d51683e9bbafe7afeecbe76183309142262cb787e4998b85bafa0bd4c7",
+    "s5": "9d8f9ffa66cee6f4b087b85df524087a174567727de84f22d293b506b90d4a5a",
+    "s6": "ed45ca30b5cde89eb5c9152800bd94294f59b26ba420ee6baa96c7be53a018e1",
+    "s7": "a28466837d4f119a5a48e1f423d5168082a9e6c707be61d02b29d4b60f83e96b",
+    "s8": "85911a84412fcf353bd713b829cfddf465acc8ae772faca4177b18a9584abeea",
+    "s9": "c0f4eab4559436e88f8d1d6ec628468b334d968a304ff7cf28c417629797dedf"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T20:52:37.726576+00:00",
+  "total": null
+}
