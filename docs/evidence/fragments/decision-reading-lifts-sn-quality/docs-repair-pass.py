@@ -896,25 +896,28 @@ def draw_figure(record: dict[str, Any], path: Path) -> dict[str, Any]:
     tick = 0
     for reader, block in readers.items():
         for offset, group in enumerate(("repaired", "held_out")):
-            x = tick + offset * 0.34
+            centre = tick + offset * 0.34
             share = block[group]
             colour = SUBJECT if group == "repaired" else "#929292"
-            bx = share["before"]
-            ax_ = share["after"]
-            axis.plot([x, x], [bx["low"], bx["high"]], color="#929292", linewidth=1.2)
-            axis.plot([x - 0.06, x + 0.06], [bx["point"], bx["point"]],
-                      color="white", marker="o", markersize=7,
-                      markeredgecolor="#929292", markeredgewidth=1.4,
+            before = share["before"]
+            after = share["after"]
+            before_x = centre - 0.085
+            after_x = centre + 0.085
+            axis.plot([before_x, before_x], [before["low"], before["high"]],
+                      color="#929292", linewidth=1.2)
+            axis.plot([before_x], [before["point"]], color="white", marker="o",
+                      markersize=7, markeredgecolor="#929292", markeredgewidth=1.4,
                       linestyle="none", zorder=3)
-            axis.plot([x, x], [ax_["low"], ax_["high"]], color=colour, linewidth=1.2)
-            axis.plot([x], [ax_["point"]], color=colour, marker="o", markersize=8,
-                      linestyle="none", zorder=4)
+            axis.plot([after_x, after_x], [after["low"], after["high"]],
+                      color=colour, linewidth=1.2)
+            axis.plot([after_x], [after["point"]], color=colour, marker="o",
+                      markersize=8, linestyle="none", zorder=4)
         tick += 1.0
     axis.set_xticks([i for i in range(len(readers))])
     axis.set_xticklabels(list(readers))
     axis.set_ylabel("defect share")
     axis.set_xlim(-0.35, len(readers) - 0.35)
-    axis.set_ylim(0, 1.08)
+    axis.set_ylim(-0.04, 1.08)
     axis.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
     axis.spines[["top", "right"]].set_visible(False)
     figure.subplots_adjust(left=0.08, right=0.99, bottom=0.14, top=0.80)
@@ -930,6 +933,242 @@ def draw_figure(record: dict[str, Any], path: Path) -> dict[str, Any]:
     receipt = save_figure(figure, path)
     plt.close(figure)
     return receipt
+
+
+def _f3(value: float | None) -> str:
+    return "n/a" if value is None else f"{value:.3f}"
+
+
+def _interval(block: dict[str, Any]) -> str:
+    return f"{_f3(block['low'])}\u2013{_f3(block['high'])}"
+
+
+def _count_word(value: int) -> str:
+    words = {0: "No", 1: "One", 2: "Two", 3: "Three", 4: "Four",
+             5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine"}
+    return words.get(value, str(value))
+
+
+def _table_rows(rows: list[str]) -> str:
+    return "\n".join(rows)
+
+
+def cmd_fragment(args) -> int:
+    """Render the evidence document from the receipt, so no count is typed."""
+    import collections
+
+    record = read_json(RECORD)
+    template = (FRAGMENTS / "decision-reading-lifts-sn-quality-s28.html.tmpl").read_text(
+        encoding="utf-8"
+    )
+    suite_path = Path(args.suite_log)
+    suite_text = suite_path.read_text(encoding="utf-8", errors="replace")
+    first_line = next(line for line in suite_text.splitlines() if line.strip())
+    revision = re.search(r"\brev(?:ision)?\b[^0-9A-Za-z]{0,8}([0-9a-fA-F]{7,64})", first_line)
+    summary = next(
+        (line.strip() for line in reversed(suite_text.splitlines())
+         if "passed" in line and "=" in line),
+        "no summary line",
+    )
+    summary = re.sub(r"^=+\s*|\s*=+$", "", summary)
+
+    before = record["census_before"]
+    after = record["census_after"]
+    repair = record["repair"]
+    reliability = record["reliability"]
+    readers = list(record["comparison"]["readers"])
+    chosen = set(readers)
+
+    stages = ["accepted", "exhausted", "pending", "reviewed", "drafted", "<null>"]
+    labels = {"<null>": "no stage", "exhausted": "exhausted (terminal at the attempt cap)"}
+    census_rows = _table_rows([
+        f"<tr><td>{labels.get(s, s)}</td><td>{before['docs_stage_counts'].get(s, 0)}</td>"
+        f"<td>{after['docs_stage'].get(s, 0)}</td></tr>"
+        for s in stages
+    ] + [
+        f"<tr><td>live names</td><td>{before['live_total']}</td>"
+        f"<td>{after['live_names']}</td></tr>"
+    ])
+
+    ordered = sorted(
+        reliability["readers"].items(),
+        key=lambda item: item[1]["planted_detection"]["point"],
+        reverse=True,
+    )
+    reader_rows = _table_rows([
+        f"<tr><td>{model}</td><td>{_f3(block['threshold'])}</td>"
+        f"<td>{block['planted_detection']['successes']}/{block['planted_detection']['total']}"
+        f" = {_f3(block['planted_detection']['point'])}</td>"
+        f"<td>{_f3(block['natural_flag_rate']['point'])} "
+        f"({_interval(block['natural_flag_rate'])})</td>"
+        f"<td>{'yes' if model in chosen else 'no'}</td></tr>"
+        for model, block in ordered
+    ])
+
+    first_rows = _table_rows([
+        f"<tr><td>{model}</td>"
+        f"<td>{_f3(block['capped']['point'])} ({_interval(block['capped'])}), "
+        f"{block['capped']['successes']}/{block['capped']['total']}</td>"
+        f"<td>{_f3(block['accepted_sample']['point'])} "
+        f"({_interval(block['accepted_sample'])}), "
+        f"{block['accepted_sample']['successes']}/{block['accepted_sample']['total']}</td></tr>"
+        for model, block in record["first_reading"]["shares"].items()
+    ])
+
+    repair_rows = _table_rows([
+        f"<tr><td>{label}</td><td>{value}</td></tr>" for label, value in (
+            ("flagged by at least one reader", repair["flag_total"]),
+            ("held out from repair (union of both readers' halves)", repair["held_out"]),
+            ("flagged and not held out", repair["repair_flagged"]),
+            ("of those, accepted documents re-steered as docs edits",
+             repair["accepted_flag_repair"]),
+            ("of those, already terminal at the attempt cap", repair["terminal_flagged"]),
+            ("unaccepted names sent through the pools (no before reading)",
+             repair["pipeline_names"]),
+            ("already terminal at the attempt cap before the pass",
+             repair["capped_terminal"]),
+            ("could not be opened by the pipeline", repair["name_blocked"]),
+        )
+    ])
+
+    comparison_rows = []
+    span = '<td rowspan="3">'
+    for model in readers:
+        block = record["comparison"]["readers"][model]
+        for label, group in (("repaired", "repaired"), ("held out", "held_out")):
+            share = block[group]
+            comparison_rows.append(
+                f"<tr>{span}{model}</td><td>{label}</td><td>{share['n']}</td>"
+                f"<td>{_f3(share['before']['point'])}</td>"
+                f"<td>{_f3(share['after']['point'])}</td>"
+                f"<td>{_f3(share['change']['point'])} ({_interval(share['change'])})</td></tr>"
+            )
+        improvement = block["improvement"]
+        comparison_rows.append(
+            f"<tr><td>difference in differences</td>"
+            f"<td>{improvement['n_a']} / {improvement['n_b']}</td><td></td><td></td>"
+            f"<td>{_f3(improvement['point'])} ({_interval(improvement)})</td></tr>"
+        )
+    comparison_rows = _table_rows(comparison_rows)
+
+    control = record["negative_control"]
+    union = record["agreement"]["union_improvement_by_reader"]
+    union_n = record["comparison"]["readers"][readers[0]]["union_n"]
+    control_rows = _table_rows([
+        f"<tr><td>held-out change (n)</td><td>{_f3(control[readers[0]]['held_out_change']['point'])} "
+        f"(n={control[readers[0]]['held_out_change']['n']}), interval "
+        f"{_interval(control[readers[0]]['held_out_change'])}</td>"
+        f"<td>{_f3(control[readers[1]]['held_out_change']['point'])} "
+        f"(n={control[readers[1]]['held_out_change']['n']}), interval "
+        f"{_interval(control[readers[1]]['held_out_change'])}</td></tr>",
+        f"<tr><td>untouched accepted change (n)</td>"
+        f"<td>{_f3(control[readers[0]]['accepted_untouched_change']['point'])} "
+        f"(n={control[readers[0]]['accepted_untouched_change']['n']}), interval "
+        f"{_interval(control[readers[0]]['accepted_untouched_change'])}</td>"
+        f"<td>{_f3(control[readers[1]]['accepted_untouched_change']['point'])} "
+        f"(n={control[readers[1]]['accepted_untouched_change']['n']}), interval "
+        f"{_interval(control[readers[1]]['accepted_untouched_change'])}</td></tr>",
+        f"<tr><td>union improvement, both readers' flags against both holdouts</td>"
+        f"<td>{_f3(union[readers[0]])} "
+        f"({union_n['repaired']} repaired / {union_n['held_out']} held out)</td>"
+        f"<td>{_f3(union[readers[1]])} "
+        f"({union_n['repaired']} repaired / {union_n['held_out']} held out)</td></tr>",
+    ])
+
+    after_only = record["repaired_without_before"]
+    end_reasons = collections.Counter(
+        name["reason"] for name in record["end_state"]["names"]
+    )
+    end_rows = _table_rows(
+        [f"<tr><td>{reason}</td><td>{count}</td></tr>"
+         for reason, count in end_reasons.most_common()]
+        + [f"<tr><td>total</td><td>{record['end_state']['not_accepted']}</td></tr>"]
+    )
+
+    spend = record["spend"]
+    pools = repair["pools"]
+    jev = record["comparison"]["readers"][readers[1]]
+    gemini = record["comparison"]["readers"][readers[0]]
+    jev_held = abs(jev["held_out"]["change"]["point"])
+    gemini_rep = abs(gemini["repaired"]["change"]["point"])
+
+    values = {
+        "census_after_live": after["live_names"],
+        "repair_population": before["repair_population"],
+        "live_loss": before["live_total"] - after["live_names"],
+        "live_loss_word": _count_word(before["live_total"] - after["live_names"]),
+        "accepted_gain": after["accepted"] - before["accepted"],
+        "end_accepted": record["end_state"]["accepted"],
+        "end_not_accepted": record["end_state"]["not_accepted"],
+        "end_cap": end_reasons.get("terminal at the documentation attempt cap", 0),
+        "census_rows": census_rows,
+        "reader_rows": reader_rows,
+        "first_rows": first_rows,
+        "repair_rows": repair_rows,
+        "comparison_rows": comparison_rows,
+        "control_rows": control_rows,
+        "end_rows": end_rows,
+        "planted_total": reliability["design"]["planted"],
+        "natural_total": reliability["design"]["natural"],
+        "natural_budget": reliability["design"]["natural_budget"],
+        "planted_floor": reliability["design"]["plant_detection_floor"],
+        "natural_ceiling": reliability["design"]["natural_ceiling"],
+        "readers_calibrated": len(reliability["readers"]),
+        "readers_passed": sum(1 for b in reliability["readers"].values() if b["reliable"]),
+        "chosen_readers": " and ".join(f"<code>{m}</code>" for m in readers),
+        "capped_total": before["docs_stage_counts"].get("exhausted", 0),
+        "sample_total": len(record["first_reading"]["groups"]["accepted_sample"]),
+        "flag_total": repair["flag_total"],
+        "held_out": repair["held_out"],
+        "repair_flagged": repair["repair_flagged"],
+        "accepted_flag_repair": repair["accepted_flag_repair"],
+        "terminal_flagged": repair["terminal_flagged"],
+        "pipeline_names": repair["pipeline_names"],
+        "capped_terminal": repair["capped_terminal"],
+        "name_blocked": repair["name_blocked"],
+        "jev_held_pp": f"{jev_held * 100:.1f}",
+        "jev_untouched_pp": f"{abs(control[readers[1]]['accepted_untouched_change']['point']) * 100:.1f}",
+        "gemini_repaired_pp": f"{round(gemini_rep * 100, 1):g}",
+        "jev_ratio": (f"{abs(jev['repaired']['change']['point']) / jev_held:.1f}"
+                      if jev_held else "n/a"),
+        "agreement_gap_pp": f"{record['agreement']['gap'] * 100:.1f}",
+        "agreement_tolerance": "10",
+        "union_repaired": union_n["repaired"],
+        "union_held": union_n["held_out"],
+        "union_gemini": _f3(union[readers[0]]),
+        "union_jev": _f3(union[readers[1]]),
+        "after_only_total": after_only[readers[0]]["total"],
+        "after_gemini": f"{_f3(after_only[readers[0]]['point'])}, {_interval(after_only[readers[0]])}",
+        "after_gemini_successes": after_only[readers[0]]["successes"],
+        "after_gemini_total": after_only[readers[0]]["total"],
+        "after_jev": f"{_f3(after_only[readers[1]]['point'])}, {_interval(after_only[readers[1]])}",
+        "after_jev_successes": after_only[readers[1]]["successes"],
+        "after_jev_total": after_only[readers[1]]["total"],
+        "spend_total": f"{spend['total_usd']:.2f}",
+        "spend_ceiling": f"{spend['ceiling_usd']:.0f}",
+        "spend_cal": f"{spend['calibration_usd']:.2f}",
+        "spend_first": f"{spend['first_reading_usd']:.2f}",
+        "spend_second": f"{spend['second_reading_usd']:.2f}",
+        "spend_repair": f"{spend['repair_usd']:.2f}",
+        "spend_gen": f"{pools['generate_docs']['spend_usd']:.2f}",
+        "spend_rev": f"{pools['review_docs']['spend_usd']:.2f}",
+        "spend_ref": f"{pools['refine_docs']['spend_usd']:.2f}",
+        "suite_revision": revision.group(1) if revision else "unknown",
+        "suite_partition": args.partition,
+        "suite_summary": summary,
+    }
+    text = template
+    for key, value in values.items():
+        text = text.replace("{{" + key + "}}", str(value))
+    missing = sorted(set(re.findall(r"\{\{(\w+)\}\}", text)))
+    if missing:
+        raise SystemExit(f"unfilled template tokens: {missing}")
+    (FRAGMENTS / "decision-reading-lifts-sn-quality-s28.html").write_text(
+        text, encoding="utf-8"
+    )
+    print(json.dumps({"fragment": "decision-reading-lifts-sn-quality-s28.html",
+                      "suite_revision": values["suite_revision"]}))
+    return 0
 
 
 def cmd_result(_args) -> int:
@@ -1116,6 +1355,9 @@ def main() -> int:
     repair.add_argument("--cost", type=float, default=30.0)
     repair.add_argument("--minutes", type=float, default=90.0)
     repair.add_argument("--resume", action="store_true")
+    fragment = sub.add_parser("fragment")
+    fragment.add_argument("--suite-log", default=str(RUN / "logs" / "suite-head.log"))
+    fragment.add_argument("--partition", default="all_debug")
     args = parser.parse_args()
     return globals()["cmd_" + args.command.replace("-", "_")](args)
 

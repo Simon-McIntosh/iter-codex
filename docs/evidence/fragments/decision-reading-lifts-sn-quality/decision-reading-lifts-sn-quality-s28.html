@@ -15,12 +15,12 @@
 documents before repair and read the same names again after it. Under both, the
 repaired names' defect share falls and the paired difference against the held-out
 names excludes zero. Under one reader the held-out control does not move at all;
-under the other it falls by 6.7 points, which is an instrument change and is
-reported as one. The two readers differ by 20.5 points on the union estimate, so
-the section's agreement test fails and the disagreement is recorded rather than
-averaged away. The catalog gained 41 accepted documents and lost two live names
-to supersession; the 967 names still without accepted documentation are listed
-with their stage and reason.</p>
+under the other it falls by 6.7 points, which is an instrument change and
+is reported as one. The two readers differ by 20.5 points on the union
+estimate, so the section's agreement test fails and the disagreement is recorded
+rather than averaged away. The catalog gained 41 accepted documents and
+lost 2 live names to supersession; the 967 names still
+without accepted documentation are listed with their stage and reason.</p>
 
 <h2 id="decision-reading-lifts-sn-quality-s28-census-heading">The live-name census</h2>
 
@@ -28,9 +28,9 @@ with their stage and reason.</p>
 whose name stage is not <code>superseded</code>, which keeps the exhausted names in
 the population. The census was committed before any repair and reconciles to the
 live total the coordinator queried on 2026-12-07. The repair population is every
-live name whose documentation is not accepted, whatever its stage: 1010 names at
-the start. Two names left the live set during the pass by supersession, so the
-after census totals 3258.</p>
+live name whose documentation is not accepted, whatever its stage:
+1010 names at the start. Two names left the live set
+during the pass by supersession, so the after census totals 3258.</p>
 
 <table id="decision-reading-lifts-sn-quality-s28-census-table"><caption>Live names by documentation stage, before and after the pass</caption><thead><tr><th>documentation stage</th><th>before</th><th>after</th></tr></thead><tbody>
 <tr><td>accepted</td><td>2250</td><td>2291</td></tr>
@@ -47,37 +47,38 @@ reliability gate</h2>
 
 <p id="decision-reading-lifts-sn-quality-s28-readers">The section names two
 reliability-gated readers but does not name which models, and a reader that cannot
-catch a planted defect cannot certify a repair. Every decision model the judging
-transport offers in that tier was therefore calibrated on one planted set of six
-defects per kind — a contradiction, a swapped definition, and a definition narrower
-than its binding sources — plus 300 natural documents drawn from outside the repair
-population, so the ceiling was never set on the population under repair. Six models
-were calibrated; four passed the floors of 0.80 planted detection and 0.20 natural
-flag rate. <strong>The two with the highest planted detection at a natural flag rate
-of 0.10 are the readers that govern the verdict</strong>: <code>google/gemini-decision-1</code>
-(36 of 36) and <code>google/gemini-decision-1</code>'s runner-up,
-<code>typesafe/jev-1.14</code> (34 of 36). The other two that passed are recorded but
-not used, and the two that failed are recorded so the selection is auditable: a
-reader that flags nothing cannot certify anything, and one that catches
-three-quarters of the planted defects falls short of the floor the section sets.</p>
+reliably catch a planted defect cannot certify a repair. Every decision model the
+judging transport offers in that tier was therefore calibrated on one planted set of
+36 defects — a contradiction, a swapped definition, and a definition
+narrower than its binding sources — plus 300 natural documents drawn
+from outside the repair population, so the ceiling was never set on the population
+under repair. 6 models were calibrated; 4 passed
+the floors of 0.8 planted detection and 0.2 natural flag
+rate. <strong>The two with the highest planted detection at a natural flag rate of
+0.1 are the readers that govern the verdict</strong>:
+<code>google/gemini-decision-1</code> and <code>typesafe/jev-1.14</code>. The other two that passed are recorded but not used, and the two
+that failed are recorded so the selection is auditable: a reader that flags nothing
+cannot certify anything, and one that catches three-quarters of the planted defects
+falls short of the floor the section sets.</p>
 
-<table id="decision-reading-lifts-sn-quality-s28-reader-gate"><caption>Reliability on 36 planted and 300 natural documents per reader</caption><thead><tr><th>reader</th><th>threshold</th><th>planted caught</th><th>natural flagged</th><th>used</th></tr></thead><tbody>
+<table id="decision-reading-lifts-sn-quality-s28-reader-gate"><caption>Reliability on 36 planted and 300 natural documents per reader</caption><thead><tr><th>reader</th><th>threshold</th><th>planted detection</th><th>natural flag rate</th><th>used</th></tr></thead><tbody>
 <tr><td>google/gemini-decision-1</td><td>0.220</td><td>36/36 = 1.000</td><td>0.100 (0.071–0.139)</td><td>yes</td></tr>
 <tr><td>typesafe/jev-1.14</td><td>0.450</td><td>34/36 = 0.944</td><td>0.100 (0.071–0.139)</td><td>yes</td></tr>
 <tr><td>openai/gpt-6-luna-decisions</td><td>0.420</td><td>33/36 = 0.917</td><td>0.100 (0.071–0.139)</td><td>no</td></tr>
 <tr><td>perplexity/pplx-decider-v1.3:free</td><td>0.468</td><td>32/36 = 0.889</td><td>0.100 (0.071–0.139)</td><td>no</td></tr>
-<tr><td>liquid/d1.3-ultra</td><td>0.514</td><td>27/36 = 0.750</td><td>0.100 (0.071–0.139)</td><td>no — below the 0.80 floor</td></tr>
-<tr><td>microsoft/microsoft-decision-1.1</td><td>0.918</td><td>0/36 = 0.000</td><td>0.100 (0.071–0.139)</td><td>no — catches no planted defect</td></tr>
+<tr><td>liquid/d1.3-ultra</td><td>0.514</td><td>27/36 = 0.750</td><td>0.100 (0.071–0.139)</td><td>no</td></tr>
+<tr><td>microsoft/microsoft-decision-1.1</td><td>0.918</td><td>0/36 = 0.000</td><td>0.100 (0.071–0.139)</td><td>no</td></tr>
 </tbody></table>
 
 <h2 id="decision-reading-lifts-sn-quality-s28-first-heading">The first blind reading</h2>
 
 <p id="decision-reading-lifts-sn-quality-s28-first">Before any repair both readers read
-every live name whose documentation had reached the refine cap (612 names) and a seeded
-sample of 300 accepted documents. Each judged the documentation against every source
-description its name is bound to. The cap is where the pipeline stopped, not where the
-documents are worst: the sampled accepted documents carry a lower defect share under
-both readers, and the intervals do not overlap for the jev reader.</p>
+every live name whose documentation had reached the refine cap (612 names)
+and a seeded sample of 300 accepted documents. Each judged the
+documentation against every source description its name is bound to. The cap is where
+the pipeline stopped, not where the documents are worst: the sampled accepted
+documents carry a lower defect share under both readers, and the intervals do not
+overlap for the jev reader.</p>
 
 <table id="decision-reading-lifts-sn-quality-s28-first-table"><caption>Defect share at the first reading, Wilson 95% intervals</caption><thead><tr><th>reader</th><th>capped documents</th><th>accepted sample</th></tr></thead><tbody>
 <tr><td>google/gemini-decision-1</td><td>0.095 (0.074–0.121), 58/612</td><td>0.077 (0.052–0.112), 23/300</td></tr>
@@ -87,55 +88,60 @@ both readers, and the intervals do not overlap for the jev reader.</p>
 <h2 id="decision-reading-lifts-sn-quality-s28-repair-heading">What was repaired, and
 what was held out</h2>
 
-<p id="decision-reading-lifts-sn-quality-s28-repair">The two readers flagged 189 names
-between them. For each reader a seeded half of its flags is held out until the second
-reading completes; the union of the two holdouts is 106 names and those were never
-repaired. Every other flagged name was repaired — 83 of them — and so were the 232 live
-names whose documentation was unaccepted and that neither reader's flag list happened to
-cover, and the 232 come out of the pool pass with no before reading. The pipeline ran
-the documentation pools over the 232 names in six batches, and the 24 flagged names
-whose documents had already been accepted were re-steered through
-<code>sn edit --axis docs</code> so the pipeline regenerated them. 527 of the 1010
-unaccepted names were already terminal at the attempt cap and 167 could not be opened
-by the pipeline at all; both groups are carried to the end state with their stage and
-reason rather than silently dropped.</p>
+<p id="decision-reading-lifts-sn-quality-s28-repair">The two readers flagged
+189 names between them. For each reader a seeded half of its flags is held
+out until the second reading completes; the union of the two holdouts is
+106 names and those were never repaired. 83 more flagged names
+were not held out: 24 of them carried accepted documents and were
+re-steered through <code>sn edit --axis docs</code> so the pipeline regenerated them,
+and the other 59 were already terminal at the documentation attempt
+cap, so they are carried to the end state with their stage and reason rather than
+repaired. The pipeline also ran the documentation pools over 232 live
+names whose documentation was unaccepted and that neither reader's flag list covered;
+those names have no before reading and are reported by their after share alone.
+527 of the unaccepted names were already terminal at the attempt cap
+before the pass, and 167 could not be opened by the pipeline at all; both
+groups are carried to the end state with their stage and reason rather than silently
+dropped.</p>
 
 <table id="decision-reading-lifts-sn-quality-s28-repair-table"><caption>Repair populations</caption><thead><tr><th>group</th><th>names</th></tr></thead><tbody>
 <tr><td>flagged by at least one reader</td><td>189</td></tr>
 <tr><td>held out from repair (union of both readers' halves)</td><td>106</td></tr>
-<tr><td>flagged and repaired</td><td>83</td></tr>
+<tr><td>flagged and not held out</td><td>83</td></tr>
 <tr><td>of those, accepted documents re-steered as docs edits</td><td>24</td></tr>
+<tr><td>of those, already terminal at the attempt cap</td><td>59</td></tr>
 <tr><td>unaccepted names sent through the pools (no before reading)</td><td>232</td></tr>
-<tr><td>already terminal at the attempt cap</td><td>527</td></tr>
+<tr><td>already terminal at the attempt cap before the pass</td><td>527</td></tr>
 <tr><td>could not be opened by the pipeline</td><td>167</td></tr>
 </tbody></table>
 
 <h2 id="decision-reading-lifts-sn-quality-s28-second-heading">The second reading</h2>
 
 <p id="decision-reading-lifts-sn-quality-s28-second">Both readers re-read the repaired
-names, the held-out names and the unrepaired members of the 300-name sample, at the same
-rules version and with the same reader instruction — the same instruction hash is
-recorded in both rounds. The comparison is over names read in both rounds. The
-difference in differences is the change for repaired names minus the change for
-held-out names, bootstrapped with 4000 resamples; it excludes zero under both readers.
-The held-out control behaves differently under the two readers, and that difference is
-the finding.</p>
+names, the held-out names and the unrepaired members of the 300-name
+sample, at the same rules version and with the same reader instruction — the same
+instruction hash is recorded in both rounds. The comparison is over names read in both
+rounds. The difference in differences is the change for repaired names minus the change
+for held-out names, bootstrapped with 4000 resamples; it excludes zero under both
+readers. The held-out control behaves differently under the two readers, and that
+difference is the finding.</p>
 
 <table id="decision-reading-lifts-sn-quality-s28-second-table"><caption>Defect share before and after, and the paired difference against held-out names</caption><thead><tr><th>reader</th><th>group</th><th>n</th><th>before</th><th>after</th><th>change (95%)</th></tr></thead><tbody>
-<tr><td rowspan="3">google/gemini-decision-1</td><td>repaired</td><td>13</td><td>1.000</td><td>0.000</td><td>−1.000 (−1.000…−1.000)</td></tr>
-<tr><td>held out</td><td>46</td><td>1.000</td><td>1.000</td><td>0.000 (0.000…0.000)</td></tr>
-<tr><td>difference in differences</td><td>13 / 46</td><td></td><td></td><td>−1.000 (−1.000…−1.000)</td></tr>
-<tr><td rowspan="3">typesafe/jev-1.14</td><td>repaired</td><td>14</td><td>1.000</td><td>0.357</td><td>−0.643 (−0.857…−0.357)</td></tr>
-<tr><td>held out</td><td>89</td><td>1.000</td><td>0.933</td><td>−0.067 (−0.124…−0.022)</td></tr>
-<tr><td>difference in differences</td><td>14 / 89</td><td></td><td></td><td>−0.575 (−0.823…−0.312)</td></tr>
+<tr><td rowspan="3">google/gemini-decision-1</td><td>repaired</td><td>13</td><td>1.000</td><td>0.000</td><td>-1.000 (-1.000–-1.000)</td></tr>
+<tr><td rowspan="3">google/gemini-decision-1</td><td>held out</td><td>47</td><td>1.000</td><td>1.000</td><td>0.000 (0.000–0.000)</td></tr>
+<tr><td>difference in differences</td><td>13 / 46</td><td></td><td></td><td>-1.000 (-1.000–-1.000)</td></tr>
+<tr><td rowspan="3">typesafe/jev-1.14</td><td>repaired</td><td>14</td><td>1.000</td><td>0.357</td><td>-0.643 (-0.857–-0.357)</td></tr>
+<tr><td rowspan="3">typesafe/jev-1.14</td><td>held out</td><td>90</td><td>1.000</td><td>0.933</td><td>-0.067 (-0.124–-0.022)</td></tr>
+<tr><td>difference in differences</td><td>14 / 89</td><td></td><td></td><td>-0.575 (-0.823–-0.312)</td></tr>
 </tbody></table>
 
 <figure id="decision-reading-lifts-sn-quality-s28-figure">
-<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s28/defect-share-by-reader.svg" alt="Defect share before and after for repaired and held-out flagged names, per reader, with Wilson 95% intervals. Open circles are the before reading, filled points the after reading; blue is repaired, grey held out. Under gemini the repaired share falls from 1.00 to 0.00 while the held-out share stays at 1.00; under jev the repaired share falls to 0.36 while the held-out share falls only to 0.93.">
-<figcaption>Defect share of names read in both rounds. Open circles are the before
-reading; filled points with Wilson 95% intervals are the after reading. Blue is the
-repaired group, grey the held-out control. Under both readers the repaired share
-falls; the held-out share does not move under gemini and moves by six points under jev, which is the control failure reported below.</figcaption>
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s28/defect-share-by-reader.svg" alt="Defect share before and after for repaired and held-out flagged names, per reader, with Wilson 95% intervals. Hollow circles are the before reading, filled points the after reading; blue is repaired, grey held out. Under gemini the repaired share falls from 1.00 to 0.00 while the held-out share stays at 1.00; under jev the repaired share falls to 0.36 while the held-out share falls only to 0.93.">
+<figcaption>Defect share of names read in both rounds. Hollow circles are the before
+reading, filled points the after reading, each with its Wilson 95% interval. Blue is
+the repaired group, grey the held-out control. The repaired share falls under both
+readers; the held-out share does not move under gemini and moves by 6.7
+points under jev, which is the control failure reported below.</figcaption>
 </figure>
 
 <h2 id="decision-reading-lifts-sn-quality-s28-control-heading">The negative control, and
@@ -144,72 +150,75 @@ the reader disagreement</h2>
 <p id="decision-reading-lifts-sn-quality-s28-control">The negative control is the
 held-out flagged names, read in both rounds and never repaired, plus accepted
 documents the pass did not touch. Under <code>google/gemini-decision-1</code> both are
-flat at exactly zero: the instrument did not move, and the whole 100-point fall is the
-repair. Under <code>typesafe/jev-1.14</code> the held-out names fall by 6.7 points with
-an interval that excludes zero, and the untouched accepted documents rise by 1.6
-points. That reader's second reading is therefore an instrument change, not a clean
-measurement, and the rule the section sets says so: an instrument that moves on
-documents nothing touched cannot certify the documents it says improved. The
-difference in differences still excludes zero because the repaired fall is nine times
-the drift, but the reader is not usable as a clean control and its lift is reported
-with that qualification.</p>
+flat at exactly zero: the instrument did not move, and the whole 100.0-point
+fall is the repair. Under <code>typesafe/jev-1.14</code> the held-out names fall by
+6.7 points with an interval that excludes zero, and the untouched accepted
+documents rise by 1.6 points. That reader's second reading is
+therefore an instrument change, not a clean measurement, and the rule the section sets
+says so: an instrument that moves on documents nothing touched cannot certify the
+documents it says improved. The difference in differences still excludes zero because
+the repaired fall is 14.8 times the drift, but the reader is not usable as a
+clean control and its lift is reported with that qualification.</p>
 
 <table id="decision-reading-lifts-sn-quality-s28-control-table"><caption>Negative controls, and the agreement test on the union of flagged names</caption><thead><tr><th>quantity</th><th>google/gemini-decision-1</th><th>typesafe/jev-1.14</th></tr></thead><tbody>
-<tr><td>held-out change (n)</td><td>0.000 (n=46), interval 0.000…0.000</td><td>−0.067 (n=89), interval −0.124…−0.022</td></tr>
-<tr><td>untouched accepted change (n)</td><td>0.000 (n=253), interval 0.000…0.000</td><td>+0.016 (n=253), interval 0.004…0.032</td></tr>
-<tr><td>union improvement, both readers' flags against both holdouts</td><td>−0.542 (24 repaired / 105 held out)</td><td>−0.337 (24 repaired / 105 held out)</td></tr>
+<tr><td>held-out change (n)</td><td>0.000 (n=46), interval 0.000–0.000</td><td>-0.067 (n=89), interval -0.124–-0.022</td></tr>
+<tr><td>untouched accepted change (n)</td><td>0.000 (n=253), interval 0.000–0.000</td><td>0.016 (n=253), interval 0.004–0.032</td></tr>
+<tr><td>union improvement, both readers' flags against both holdouts</td><td>-0.542 (24 repaired / 105 held out)</td><td>-0.337 (24 repaired / 105 held out)</td></tr>
 </tbody></table>
 
 <p id="decision-reading-lifts-sn-quality-s28-agreement">The agreement test reads the
-union of both readers' repaired flagged names (24) and the union of both holdouts (105)
-with both readers in both rounds. The point estimates are −0.542 and −0.337: a gap of
-20.5 percentage points, against a 10-point tolerance. <strong>The readers disagree</strong>
-on the size of the lift, and the record reports the gap rather than a pooled figure. The
-direction agrees and the sign of the difference in differences agrees; the magnitude
-does not.</p>
+union of both readers' repaired flagged names (24) and the union of
+both holdouts (105) with both readers in both rounds. The point estimates
+are -0.542 and -0.337: a gap of 20.5 percentage
+points, against a 10-point tolerance.
+<strong>The readers disagree</strong> on the size of the lift, and the record reports
+the gap rather than a pooled figure. The direction agrees and the sign of the
+difference in differences agrees; the magnitude does not.</p>
 
-<p id="decision-reading-lifts-sn-quality-s28-afteronly">The 232 names repaired without a
-before reading are reported by their after-reading share alone, with Wilson intervals.
-Under <code>google/gemini-decision-1</code> 110 of 232 are still flagged (0.474,
-0.411–0.538); under <code>typesafe/jev-1.14</code> 136 of 232 are (0.586, 0.522–0.648).
-That group started unread by either reader, so these figures describe the state after
-the pool pass and support no claim about what the pass changed.</p>
+<p id="decision-reading-lifts-sn-quality-s28-afteronly">Of the 232 names
+sent through the pools with no before reading, 231 have an after
+reading and are reported by it alone, with Wilson intervals. Under <code>google/gemini-decision-1</code> 61
+of 231 are still flagged (0.264, 0.211–0.324); under
+<code>typesafe/jev-1.14</code> 84 of 231 are
+(0.364, 0.304–0.427). That group started unread by either reader, so these figures describe
+the state after the pool pass and support no claim about what the pass changed.</p>
 
 <h2 id="decision-reading-lifts-sn-quality-s28-end-heading">The end state</h2>
 
-<p id="decision-reading-lifts-sn-quality-s28-end">2291 of 3258 live names carry accepted
-documentation. The other 967 are listed in the record with their stage and the reason
-they are not accepted, so no name is silent. The largest group is the 708 names that
-reached the documentation attempt cap, which is a bounded terminal state rather than an
-untouched backlog: the pools ran, the reader disagreed or the budget ran out, and the
-name settles there. The rest are names whose name stage is not accepted (93 reviewed,
-59 exhausted, 20 drafted, 4 pending) or whose documentation sits at a stage the pass
-left behind (72 reviewed, 10 pending, 1 drafted).</p>
+<p id="decision-reading-lifts-sn-quality-s28-end">2291 of 3258
+live names carry accepted documentation. The other 967 are listed in
+the record with their stage and the reason they are not accepted, so no name is silent.
+The largest group is the 708 names that reached the documentation attempt cap,
+which is a bounded terminal state rather than an untouched backlog: the pools ran, the
+reader disagreed or the budget ran out, and the name settles there. The rest are names
+whose name stage is not accepted or whose documentation sits at a stage the pass left
+behind.</p>
 
 <table id="decision-reading-lifts-sn-quality-s28-end-table"><caption>Live names whose documentation is not accepted, by reason</caption><thead><tr><th>reason</th><th>names</th></tr></thead><tbody>
 <tr><td>terminal at the documentation attempt cap</td><td>708</td></tr>
 <tr><td>name stage reviewed</td><td>93</td></tr>
-<tr><td>documentation stage reviewed</td><td>72</td></tr>
+<tr><td>documentation stage reviewed after the pass</td><td>72</td></tr>
 <tr><td>name stage exhausted</td><td>59</td></tr>
 <tr><td>name stage drafted</td><td>20</td></tr>
-<tr><td>documentation stage pending</td><td>10</td></tr>
+<tr><td>documentation stage pending after the pass</td><td>10</td></tr>
 <tr><td>name stage pending</td><td>4</td></tr>
-<tr><td>documentation stage drafted</td><td>1</td></tr>
+<tr><td>documentation stage drafted after the pass</td><td>1</td></tr>
 <tr><td>total</td><td>967</td></tr>
 </tbody></table>
 
 <h2 id="decision-reading-lifts-sn-quality-s28-cost-heading">Cost and evidence</h2>
 
-<p id="decision-reading-lifts-sn-quality-s28-cost">The pass cost 7.80 USD against the
-45 USD ceiling: 0.40 for both calibration rounds, 0.24 for the first reading, 0.16 for
-the second, and 7.00 for the pipeline, in which the generate pool spent 3.62, review
+<p id="decision-reading-lifts-sn-quality-s28-cost">The pass cost 7.80 USD
+against the 45 USD ceiling: 0.40 for both calibration rounds,
+0.24 for the first reading, 0.16 for the second, and
+7.00 for the pipeline, in which the generate pool spent 3.62, review
 2.27 and refine 0.91. The machine-readable record is
-<code>docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-repair-pass.json</code>;
-the census, first and second readings, plan and per-batch logs sit beside it, against the
-snapshot hashes they name. The standard-names suite ran at revision
-<code>5ae8b08ae6f7</code> on the <code>all_debug</code> partition: 9435 passed, 11
-skipped, 601 deselected, 44 warnings in 572.74s (0:09:32), exit 0. No product source changed in this pass, so the suite's
-added-failure count is zero.</p>
+<code>docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-repair-pass.json</code>,
+and every number in this document is generated from it rather than typed. The census,
+first and second readings, plan and per-batch logs sit beside it, against the snapshot
+hashes they name. The standard-names suite ran at revision <code>5ae8b08ae6f7dddcb3d1b49272cb7c804b5ed320</code>
+on the <code>all_debug</code> partition: 9435 passed, 11 skipped, 601 deselected, 44 warnings in 572.74s (0:09:32), exit 0. No product
+source changed in this pass, so the suite's added-failure count is zero.</p>
 
 </article>
 </main></body></html>
