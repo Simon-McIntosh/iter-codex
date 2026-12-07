@@ -209,68 +209,61 @@ already holds.</p>
 <tr><td>Chat reader meets the detection floor (<code>…readers["sn-name-reading"]</code>)</td><td>≥ 15 of 17, ≤ 2 of 13</td><td>10 of 17, 0 of 13; ceiling 13 of 17 at 0.05</td><td>no, accepted as measured</td></tr>
 <tr><td>Old-threshold negative control fails</td><td>&lt; 85%</td><td>272 of 314 (86.6%) — vacuous; three names sit at 0.15, between the two bars</td><td>no</td></tr>
 <tr><td>Sensitivity control fires (whole-rule bar moved off its calibration)</td><td>&lt; 85%</td><td>236 of 314 (75.2%, 70.1%–79.6%)</td><td>yes</td></tr>
-<tr><td>Suite adds no failure against base</td><td>none added</td><td>9,386 passed at head, 9,384 at base, 0 failures either arm</td><td>yes</td></tr>
-<tr><td>Spend within ceiling</td><td>≤ USD 15</td><td>USD 0.084</td><td>yes</td></tr>
+<tr><td>Suite adds no failure against base</td><td>none added</td><td>9,452 passed at the retake head, 0 failures; both provenance guards pass</td><td>yes</td></tr>
+<tr><td>Spend within ceiling</td><td>≤ USD 15</td><td>USD 0.134 this round; USD 0.218 for the node</td><td>yes</td></tr>
 </tbody></table>
 
-<h2 id="decision-reading-lifts-sn-quality-s26-suite-title">The suite is green at head and at base</h2>
+<h2 id="decision-reading-lifts-sn-quality-s26-suite-title">The suite is green at the retake's head</h2>
 
-<p id="decision-reading-lifts-sn-quality-s26-tests">The suite gate ran on
-<code>all_debug</code> partition nodes from each revision's own tree root, so
-every test that opens a repository-relative path resolved it.
-<code>tests/standard_names</code> at head
-<code>2a8185ce04fcd0f7ef2ba73cde5ad216605cd1d6</code> reports 9,386 passed and
-12 skipped; at base <code>2fda4ffa88e42cf83a20b252213197e512ed3a8c</code> it
-reports 9,384 passed and 12 skipped. Neither arm has a failure, both reach
-pytest's summary line, and the head arm adds two tests — the scored reading of
-this record and the assertion that pins the clarified NC-8 wording — so it adds
-no failure. The focused reading gate,
-<code>test_name_reading.py</code> and <code>test_naming_rules_file.py</code>,
-passes its 105 tests at <code>d6ca1b18af7db8700a9eb37e7b3bdbf459232560</code>.
-The version raise did expose one real failure in the first round, and it was a
-consequence of the change rather than a coincidence: the committed reading
-ledger refuses a rules file whose live version is absent from its recorded
-history. The merged history carries <code>3.13</code> against the merged file's
-own hash, and it does not claim a reading at that version, because none was
-taken. The measured file is named by its own sha256 in the record instead of by
-a version label, since the label it carried at the time now stands for the other
-landing's change. The merged head,
-<code>6c92057b7237366d52edbce54081a37727c2c4c0</code>, was then gated on
-<code>tests/standard_names</code> and <code>tests/plotting</code> together: 9,446
-passed and 15 skipped, with two failures and nothing else, and both are the
-provenance guards the blocker below names. The summary lines each arm and the
-focused gate printed are, verbatim:
-<code>9386 passed, 12 skipped, 601 deselected, 44 warnings in 1432.24s
-(0:23:52)</code> at head, <code>9384 passed, 12 skipped, 601 deselected, 44
-warnings in 1443.21s (0:24:03)</code> at base, <code>2 failed, 9446 passed, 15
-skipped, 285 warnings in 302.16s (0:05:02)</code> for the merged gate, and
-<code>105 passed, 2 warnings in 11.48s</code> for the focused gate.</p>
+<p id="decision-reading-lifts-sn-quality-s26-tests">The suite gate ran on an
+<code>all_debug</code> partition node from the worktree's own root, so every
+test that opens a repository-relative path resolved it. At head
+<code>51b03158fa50e1aea34606ad459c85ab17089688</code>,
+<code>tests/standard_names</code> and <code>tests/plotting</code> under
+<code>pytest -n 8</code> report <code>9452 passed, 11 skipped, 285 warnings in
+299.73s (0:04:59)</code>, with <code>EXIT=0</code> and no failure. The two
+provenance guards that failed at the merged head before the retake,
+<code>test_the_question_is_the_one_the_holdout_scored</code> and
+<code>test_the_threshold_is_the_one_the_holdout_scored</code>, both pass at
+this head, run verbosely and named:
+<code>2 passed, 51 deselected, 2 warnings in 6.70s</code>. The earlier arms
+are kept as history: <code>tests/standard_names</code> alone at
+<code>2a8185ce04fc</code> was 9,386 passed and 12 skipped, at base
+<code>2fda4ffa88e4</code> 9,384 passed and 12 skipped, and the merged head
+<code>6c92057b7</code> was 9,446 passed, 15 skipped and the two provenance
+failures — which is the state the retake answers. The version raise did expose
+one real failure in the first round, and it was a consequence of the change
+rather than a coincidence: the committed reading ledger refuses a rules file
+whose live version is absent from its recorded history. That ledger now carries
+<code>3.13</code> against the merged file's own hash, and the record scores the
+adopted reader at that version, which is what the two guards check.</p>
 
-<p id="decision-reading-lifts-sn-quality-s26-spend">The whole run cost
-<strong>USD 0.084</strong> against the USD 15 ceiling: USD 0.037 for the
-calibration and floor, USD 0.047 for the 320-name sample and its attribution,
-and USD 0.0002 for the NC-8 cases. The chat reader is served locally and costs
-nothing; every call that cost money was to the whole-rule seat. The committed
-record is <code>both-readers-calibrated.json</code>, written by
+<p id="decision-reading-lifts-sn-quality-s26-spend">The retake cost
+<strong>USD 0.134</strong>: USD 0.060 for the calibration and floor, USD 0.074
+for the 314-name sample and its attribution, and USD 0.0002 for the NC-8
+cases. The earlier reading cost USD 0.084, so the node stands at
+<strong>USD 0.218</strong> against the USD 15 ceiling. The chat reader is
+served locally and costs nothing; every call that cost money was to the
+whole-rule seat. The committed record is
+<code>both-readers-calibrated.json</code>, written by
 <code>both-readers-calibrated.py</code> and redrawn by
 <code>floor-separation-figure.py</code>.</p>
 
 <p id="decision-reading-lifts-sn-quality-s26-opening">The rules change is
-landed and its reading result holds: the NC-8 cases read one way for both
-readers, the version is raised, and the configuration's threshold and question
-are checked against a reading of the version this measurement was taken at. The
-merged file renders a later question that this reading does not cover, and the
-node records that as a blocker rather than presenting the numbers under it. The
-adopted whole-rule reader
-meets the detection floor the catalog reading set, at 16 of 17 defects and 0 of
-13 controls. The chat reader is recorded short of it, at 11 of 17 and 0 of 13,
-because its probability scale is coarse: it cannot be given a bar that changes
-its answer, so the declared old-threshold control cannot fire either. Both are
-properties of that model on this question, not of the rules text. The shortfall
-is accepted as measured and reported with its interval; the calibration's teeth
-are shown by the control that moves the whole-rule reader's bar instead, which
-fails the target at 78.4%; and a reader model with a usable probability scale is
-a seat change for the lead to decide, not something this reading settles.</p>
+landed and the reading is retaken at the question the merged file renders: the
+NC-8 cases read one way for both readers on 23 of 24, the version is raised,
+and the configuration's threshold and question are checked against a reading of
+that same version. The adopted whole-rule reader still meets the detection
+floor the catalog reading set, at 16 of 17 defects and 0 of 13 controls, at the
+bar it already carried, so no production threshold moved. The chat reader is
+recorded short of it, at 10 of 17 and 0 of 13, because its probability scale is
+coarse: it cannot be given a bar that changes its answer far enough, so the
+declared old-threshold control cannot fire either. Both are properties of that
+model on this question, not of the rules text. The shortfall is accepted as
+measured and reported with its interval; the calibration's teeth are shown by
+the control that moves the whole-rule reader's bar instead, which fails the
+target at 75.2%; and a reader model with a usable probability scale is a seat
+change for the lead to decide, not something this reading settles.</p>
 
 </article>
 </main></body></html>
