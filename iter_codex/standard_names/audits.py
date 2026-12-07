@@ -337,7 +337,10 @@ _NAME_TOKEN_UNIT_EXPECTATIONS: dict[str, set[str]] = {
     # a torque, and the words inside the head are not judged on their own.
     "torque": {"N.m", "J"},
     "torque_density": {"N.m^-2", "Pa.m^-1"},
-    "source_rate": {"s^-1", "Hz"},
+    # A source rate is a count per unit time, and for a particle channel the
+    # count is per unit volume: the grammar's own volumetric-source reading is
+    # m^-3.s^-1, so a particle source rate is dimensionally a density rate.
+    "source_rate": {"s^-1", "Hz", "m^-3.s^-1"},
     "rate": {"s^-1", "Hz"},
     "energy_flux": {"W.m^-2"},
     "particle_flux": {"s^-1", "m^-2.s^-1"},
