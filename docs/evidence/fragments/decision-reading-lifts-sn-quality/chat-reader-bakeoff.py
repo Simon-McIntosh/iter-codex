@@ -751,9 +751,14 @@ def run_shared_live_population() -> None:
                 ),
                 default=0,
             )
-            spend = sum(float(r.get("cost") or 0) for r in results.values()) + sum(
+            population_spend = sum(float(r.get("cost") or 0) for r in results.values())
+            sample_spend = sum(
+                float(results[name].get("cost") or 0) for name in sample_names
+            )
+            calibration_spend = sum(
                 float(r.get("cost") or 0) for r in calibration.values()
             )
+            spend = population_spend + calibration_spend
             metrics.append(
                 {
                     "reader": label,
@@ -766,6 +771,11 @@ def run_shared_live_population() -> None:
                     "detections": module.rate(detections, len(defects)),
                     "false_alarms": module.rate(alarms, len(controls)),
                     "best_detections_at_two_alarms": module.rate(best, len(defects)),
+                    "sample_spend_usd": round(sample_spend, 8),
+                    "calibration_spend_usd": round(calibration_spend, 8),
+                    "cost_per_1000_names_usd": round(
+                        sample_spend / len(sample_names) * 1000, 8
+                    ),
                     "spend_usd": round(spend, 8),
                     "scores": scores,
                     "flags": flags,
@@ -817,6 +827,9 @@ def run_shared_live_population() -> None:
         if eligible
         else None
     )
+    sonnet_smoke_spend = 0.2844
+    sonnet_smoke_reads = 9
+    estimated_catalog_pass = sonnet_smoke_spend / sonnet_smoke_reads * 3140
     out = {
         "status": "complete" if spend_prior + spend_current <= 5 else "blocked",
         "rules_version": snapshot["rules_version"],
@@ -832,6 +845,16 @@ def run_shared_live_population() -> None:
             "exclusions": snapshot["exclusions"],
         },
         "readers": metrics,
+        "sonnet_smoke_cost_note": {
+            "model": "openrouter/anthropic/claude-sonnet-5.5",
+            "smoke_reads": sonnet_smoke_reads,
+            "smoke_spend_usd": sonnet_smoke_spend,
+            "cost_per_1000_names_usd": round(
+                sonnet_smoke_spend / sonnet_smoke_reads * 1000, 4
+            ),
+            "estimated_3140_name_pass_usd": round(estimated_catalog_pass, 2),
+            "reason": "Haiku is used for the Anthropic candidate because the Sonnet smoke rate projects to about USD 100 per catalog pass.",
+        },
         "prior_superseded_spend_usd": spend_prior,
         "current_spend_usd": spend_current,
         "total_spend_usd": round(spend_prior + spend_current, 8),
@@ -844,7 +867,7 @@ def run_shared_live_population() -> None:
     for r in metrics:
         a, n = r["agreement_with_adopted"], r["nc8_agreement"]
         rows.append(
-            f"<tr><td>{r['reader']}</td><td><code>{r['model']}</code></td><td>{r['bar']:.4f}</td><td>{r['distinct_scores']}</td><td>{r['detections']['count']}/{r['detections']['total']}</td><td>{r['false_alarms']['count']}/{r['false_alarms']['total']}</td><td>{r['best_detections_at_two_alarms']['count']}/{r['best_detections_at_two_alarms']['total']}</td><td>{n['count']}/{n['total']} ({100 * n['wilson_95'][0]:.1f}–{100 * n['wilson_95'][1]:.1f}%)</td><td>{a['count']}/{a['total']} ({100 * a['wilson_95'][0]:.1f}–{100 * a['wilson_95'][1]:.1f}%)</td><td>${r['spend_usd']:.4f}</td></tr>"
+            f"<tr><td>{r['reader']}</td><td><code>{r['model']}</code></td><td>{r['bar']:.4f}</td><td>{r['distinct_scores']}</td><td>{r['detections']['count']}/{r['detections']['total']}</td><td>{r['false_alarms']['count']}/{r['false_alarms']['total']}</td><td>{r['best_detections_at_two_alarms']['count']}/{r['best_detections_at_two_alarms']['total']}</td><td>{n['count']}/{n['total']} ({100 * n['wilson_95'][0]:.1f}–{100 * n['wilson_95'][1]:.1f}%)</td><td>{a['count']}/{a['total']} ({100 * a['wilson_95'][0]:.1f}–{100 * a['wilson_95'][1]:.1f}%)</td><td>${r['cost_per_1000_names_usd']:.2f}</td><td>${r['spend_usd']:.4f}</td></tr>"
         )
     exclusion_items = "".join(
         "<li>"
@@ -864,11 +887,11 @@ def run_shared_live_population() -> None:
         + snapshot["question_sha256"]
         + "</code>. One packet snapshot; per-packet hashes and exclusions with reasons are in the JSON record. Excluded unresolved packets: "
         + str(len(snapshot["exclusions"]))
-        + ". Total spend $"
+        + ". Sonnet smoke: $0.284 for 9 reads ($31.60 per 1,000 names), projecting to about $99.22 for a 3,140-name pass; Haiku keeps the Anthropic family within the cap. Total spend $"
         + f"{out['total_spend_usd']:.4f}"
         + " of $5.00.</p><p>Best candidate: "
         + (out["best_candidate"] or "none meets the floor")
-        + "</p><table><thead><tr><th>Reader</th><th>Model</th><th>Fitted bar</th><th>Distinct sample scores</th><th>Detections</th><th>False alarms</th><th>Best ≤2 alarms</th><th>NC-8 agreement [Wilson 95%]</th><th>Agreement with adopted [Wilson 95%]</th><th>Spend</th></tr></thead><tbody>"
+        + "</p><table><thead><tr><th>Reader</th><th>Model</th><th>Fitted bar</th><th>Distinct sample scores</th><th>Detections</th><th>False alarms</th><th>Best ≤2 alarms</th><th>NC-8 agreement [Wilson 95%]</th><th>Agreement with adopted [Wilson 95%]</th><th>Cost per 1,000 sample names</th><th>Spend</th></tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table><details><summary>Excluded packets ("
         + str(len(snapshot["exclusions"]))
