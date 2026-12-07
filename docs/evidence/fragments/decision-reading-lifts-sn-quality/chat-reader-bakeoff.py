@@ -517,9 +517,9 @@ def run_shared_live_population() -> None:
                 f"shared populations differ from 313/30/24: "
                 f"{len(sample_names)}/{len(floor_names)}/{len(nc8_names)}"
             )
-        if sum(floor_labels) != 17:
+        if sum(floor_labels) != (1 if args.smoke else 17):
             raise RuntimeError(
-                "floor controls do not contain 17 defects and 13 controls"
+                "floor controls do not contain the expected defect/control split"
             )
         packets = {name: live[name] for name in sorted(wanted)}
         hashes = {
