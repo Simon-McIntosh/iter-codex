@@ -264,6 +264,92 @@ def refused_parents(record: dict) -> str:
     return f'    <ul class="names">{items}</ul>'
 
 
+def _share(block: dict) -> str:
+    return "{count}/{total} · {rate:.1f}% ({interval})".format(
+        count=block["count"],
+        total=block["total"],
+        rate=block["rate"] * 100,
+        interval=f"{block['wilson_95'][0] * 100:.1f}–{block['wilson_95'][1] * 100:.1f}%",
+    )
+
+
+def readers_section(reading: dict | None) -> str:
+    """The calibration reading at the version this pass lands, beside the last.
+
+    The provenance guards ask for a scored reading at the rules version in use,
+    so the fragment carries the floor and the agreement at that version next to
+    the version the pass was reviewed under. Both come from the reading record's
+    own blocks, never retyped.
+    """
+    if not reading:
+        return ""
+    current = reading.get("reading") or {}
+    earlier = {
+        entry["rules_version"]: entry
+        for entry in (reading.get("history") or {}).get("readings") or []
+    }.get("3.13")
+    if not current or not earlier:
+        return ""
+    chat_now = current["floor"]["sn-name-reading"]["real_defects_flagged"]
+    chat_then = earlier["floor"]["sn-name-reading"]["real_defects_flagged"]
+    whole_now = current["floor"]["sn-name-reading-whole-rule"]["real_defects_flagged"]
+    whole_then = earlier["floor"]["sn-name-reading-whole-rule"]["real_defects_flagged"]
+    floor_now = current["floor"]["sn-name-reading"]["non_defects_flagged"]
+    floor_then = earlier["floor"]["sn-name-reading"]["non_defects_flagged"]
+    agree_now = current["sample_agreement"]
+    agree_then = earlier["sample_agreement"]
+    nc8_now = current["nc8_agreement"]
+    nc8_then = earlier["nc8_agreement"]
+    gone = current.get("dropped_for_no_longer_resolving") or []
+    named = ", ".join(f"<code>{esc(name)}</code>" for name in gone)
+    drawn_gone = ((reading.get("sample") or {}).get("design") or {}).get(
+        "excluded", {}
+    ).get("no_longer_live") or []
+    named_drawn = ", ".join(f"<code>{esc(name)}</code>" for name in drawn_gone)
+    return (
+        '  <section id="nftr-catalog-pass-readers">\n'
+        "    <h2>The two readers at the rules version the pass lands</h2>\n"
+        "    <p>\n"
+        "      The pass lands at rules version\n"
+        f"      <code>{esc(current['rules_version'])}</code>, and the provenance\n"
+        "      guards ask for a scored reading at the version production asks, so\n"
+        "      the same procedure was rerun at it over the same populations: the\n"
+        "      labelled holdout, the detection floor's controls, the NC-8 cases and\n"
+        "      the reused sample. A name the repair pass replaced no longer resolves\n"
+        "      as the live name its population was drawn as, so each population\n"
+        "      drops such a name and lists it with the reading. The labelled\n"
+        f"      holdout lost <strong>{len(gone)}</strong> names ({named}) and the\n"
+        f"      sample lost the <strong>{len(drawn_gone)}</strong> it drew\n"
+        f"      ({named_drawn}); the floor controls lost none, so their\n"
+        "      17 defects and 13 controls are the same names on both sides.\n"
+        "    </p>\n"
+        "    <table>\n"
+        "      <thead><tr><th>measure</th><th>3.13</th><th>"
+        f"{esc(current['rules_version'])}</th></tr></thead>\n"
+        "      <tbody>\n"
+        "      <tr><td>chat reader, floor: real defects flagged at its bar</td>\n"
+        f"        <td>{_share(chat_then)}</td><td>{_share(chat_now)}</td></tr>\n"
+        "      <tr><td>chat reader, floor: control names flagged</td>\n"
+        f"        <td>{_share(floor_then)}</td><td>{_share(floor_now)}</td></tr>\n"
+        "      <tr><td>whole-rule reader, floor: real defects flagged at its configured bar</td>\n"
+        f"        <td>{_share(whole_then)}</td><td>{_share(whole_now)}</td></tr>\n"
+        "      <tr><td>the two readers agree on the sample</td>\n"
+        f"        <td>{_share(agree_then)}</td><td>{_share(agree_now)}</td></tr>\n"
+        "      <tr><td>the NC-8 cases read one way</td>\n"
+        f"        <td>{_share(nc8_then)}</td><td>{_share(nc8_now)}</td></tr>\n"
+        "      </tbody>\n"
+        "    </table>\n"
+        "    <p>\n"
+        "      The floor is set for the whole-rule reader, and the observed counts\n"
+        "      are quoted against its target of 15 of 17 defects at no more than\n"
+        "      two of 13 controls. The chat reader's shortfall is a property of its\n"
+        "      probability scale rather than of a bar this node chose; it is\n"
+        "      recorded as measured and not repaired by moving the bar.\n"
+        "    </p>\n"
+        "  </section>"
+    )
+
+
 def gate_block(gate: dict) -> str:
     arms = gate["arms"]
     base = arms["base"]
@@ -296,6 +382,7 @@ def main() -> int:
     parser.add_argument("--rules-version", default="3.14")
     parser.add_argument("--ceiling", type=float, default=80.0)
     parser.add_argument("--gate-totals", type=Path)
+    parser.add_argument("--reading", type=Path)
     args = parser.parse_args()
 
     record = json.loads(args.record.read_text())
@@ -311,6 +398,7 @@ def main() -> int:
     agreement_before = before["agreement"]
     agreement_after = after["agreement"]
     gate = json.loads(args.gate_totals.read_text()) if args.gate_totals else None
+    reading = json.loads(args.reading.read_text()) if args.reading else None
 
     evidence = (
         gate_block(gate)
@@ -423,6 +511,8 @@ def main() -> int:
     </p>
   </section>
 
+{readers_section(reading)}
+
   <section id="nftr-catalog-pass-families">
     <h2>The ion families: the pass reduced every mixed family, it did not create the mix</h2>
     <p>
@@ -505,6 +595,12 @@ def main() -> int:
       <li>The two full reads, one row per name and reader
       (<code>readings-before.json</code>, <code>readings-after.json</code>), in
       the node's run record.</li>
+      <li>The calibration reading the readers are quoted from
+      (<code>both-readers-calibrated.json</code>, beside the matching
+      <code>decision-reading-lifts-sn-quality</code> fragment): the current
+      reading at the rules version this pass lands, each earlier reading quoted
+      from that reading's own stage files, and the names each population
+      dropped for no longer resolving.</li>
 {evidence}    </ul>
   </section>
 </article>

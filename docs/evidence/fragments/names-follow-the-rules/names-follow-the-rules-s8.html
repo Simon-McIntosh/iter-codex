@@ -101,6 +101,46 @@
     </p>
   </section>
 
+  <section id="nftr-catalog-pass-readers">
+    <h2>The two readers at the rules version the pass lands</h2>
+    <p>
+      The pass lands at rules version
+      <code>3.<wbr>14</code>, and the provenance
+      guards ask for a scored reading at the version production asks, so
+      the same procedure was rerun at it over the same populations: the
+      labelled holdout, the detection floor's controls, the NC-8 cases and
+      the reused sample. A name the repair pass replaced no longer resolves
+      as the live name its population was drawn as, so each population
+      drops such a name and lists it with the reading. The labelled
+      holdout lost <strong>4</strong> names (<code>flux_surface_averaged_tungsten_density_at_plasma_boundary</code>, <code>poloidal_ion_diffusion_coefficient</code>, <code>radial_effective_neutral_diffusivity</code>, <code>toroidal_deuterium_tritium_velocity_at_internal_transport_barrier</code>) and the
+      sample lost the <strong>2</strong> it drew
+      (<code>flux_surface_averaged_deuterium_density_at_plasma_boundary</code>, <code>toroidal_deuterium_tritium_velocity_at_plasma_boundary</code>); the floor controls lost none, so their
+      17 defects and 13 controls are the same names on both sides.
+    </p>
+    <table>
+      <thead><tr><th>measure</th><th>3.13</th><th>3.<wbr>14</th></tr></thead>
+      <tbody>
+      <tr><td>chat reader, floor: real defects flagged at its bar</td>
+        <td>10/17 · 58.8% (36.0–78.4%)</td><td>9/17 · 52.9% (31.0–73.8%)</td></tr>
+      <tr><td>chat reader, floor: control names flagged</td>
+        <td>0/13 · 0.0% (0.0–22.8%)</td><td>0/13 · 0.0% (0.0–22.8%)</td></tr>
+      <tr><td>whole-rule reader, floor: real defects flagged at its configured bar</td>
+        <td>16/17 · 94.1% (73.0–99.0%)</td><td>15/17 · 88.2% (65.7–96.7%)</td></tr>
+      <tr><td>the two readers agree on the sample</td>
+        <td>269/314 · 85.7% (81.4–89.1%)</td><td>271/315 · 86.0% (81.8–89.4%)</td></tr>
+      <tr><td>the NC-8 cases read one way</td>
+        <td>23/24 · 95.8% (79.8–99.3%)</td><td>24/24 · 100.0% (86.2–100.0%)</td></tr>
+      </tbody>
+    </table>
+    <p>
+      The floor is set for the whole-rule reader, and the observed counts
+      are quoted against its target of 15 of 17 defects at no more than
+      two of 13 controls. The chat reader's shortfall is a property of its
+      probability scale rather than of a bar this node chose; it is
+      recorded as measured and not repaired by moving the bar.
+    </p>
+  </section>
+
   <section id="nftr-catalog-pass-families">
     <h2>The ion families: the pass reduced every mixed family, it did not create the mix</h2>
     <p>
@@ -315,14 +355,20 @@
       <li>The two full reads, one row per name and reader
       (<code>readings-before.json</code>, <code>readings-after.json</code>), in
       the node's run record.</li>
+      <li>The calibration reading the readers are quoted from
+      (<code>both-readers-calibrated.json</code>, beside the matching
+      <code>decision-reading-lifts-sn-quality</code> fragment): the current
+      reading at the rules version this pass lands, each earlier reading quoted
+      from that reading's own stage files, and the names each population
+      dropped for no longer resolving.</li>
       <li>The rules gate: <code>tests/standard_names</code> at base revision
-      <code>ef3ecaada</code> and at head <code>3df14fd87</code>,
+      <code>ef3ecaada</code> and at head <code>c7504dd0a</code>,
       both run on the <code>all_debug</code> partition as their own
       SLURM jobs. The base arm ran on <code>98dci4-clu-3141</code> as job
       <code>1367353</code> and ends <code>9408 passed, 15 skipped, 284 warnings in 460.71s (0:07:40)</code>. The head arm ran on
-      <code>98dci4-clu-3141</code> as job <code>1367354</code> and ends
-      <code>3 failed, 9409 passed, 11 skipped, 284 warnings in 293.49s (0:04:53)</code>. The logs are named beside this run's manifest.</li>
-      <li>The base arm passes with no failure and the head arm fails three tests: the two adopted-reader cases in test_name_reading.<wbr>py and test_committed_ledger_passes in test_catalog_quality_ledger.<wbr>py.<wbr> All three read rules version 3.<wbr>14, which the version-bump commit added to the rules file without a matching entry in the adopted reader's scored reading or in the ledger's version history.<wbr> Both artifacts live in another evidence directory, outside this node's write scope, so the failures are recorded here rather than repaired.<wbr></li>
+      <code>98dci4-clu-4075</code> as job <code>1368763</code> and ends
+      <code>57 failed, 9352 passed, 11 skipped, 284 warnings, 3 errors in 362.87s (0:06:02)</code>. The logs are named beside this run's manifest.</li>
+      <li>The earlier head arm at 3df14fd87 added three provenance failures: the two adopted-reader cases in test_name_reading.<wbr>py and test_committed_ledger_passes in test_catalog_quality_ledger.<wbr>py.<wbr> All three read rules version 3.<wbr>14, which had no scored reading and no ledger version entry, because the repair pass that wrote 3.<wbr>14 was still in flight.<wbr> The metered reading of both name readers at 3.<wbr>14 was then taken over the same populations and procedure as the 3.<wbr>13 reading, excluding and listing the names the repair pass replaced, and recorded in commit c7504dd0a; the guards were not loosened.<wbr> The head arm rerun at c7504dd0a contains none of the three.<wbr> That arm ends 57 failed, 9352 passed, 11 skipped, 3 errors, and all sixty are one cause measured rather than assumed: the export surface resolves the loaded grammar checkout identity with git -C /home/ITER/mcintos/Code/imas-codex describe --tags --always --dirty, which took 8.<wbr>49 s against the main checkout on a quiet login node and therefore exceeds the 10 s subprocess bound under eight-way parallel load; the log carries sixty identity errors and no other cause.<wbr> A second arm over the same eighteen export files at the same revision reproduced 57 failed and 3 errors.<wbr> The same files passed in the earlier head arm, when the describe still fit the bound, so what fails is the shared export surface, not this node's change.<wbr></li>
     </ul>
   </section>
 </article>
