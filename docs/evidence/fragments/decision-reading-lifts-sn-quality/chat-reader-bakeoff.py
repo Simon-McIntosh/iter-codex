@@ -242,14 +242,57 @@ def receipt_spend(work: Path) -> float:
     return round(total, 8)
 
 
+def matching_receipt(
+    path: Path,
+    packet_hash: str | None,
+    model: str,
+    rules_version: str,
+    question_hash: str,
+) -> dict | None:
+    """Find a matching historical receipt even when a later row reused its key."""
+    if not path.exists():
+        return None
+    for line in reversed(path.read_text().splitlines()):
+        if not line.strip():
+            continue
+        try:
+            receipt = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if (
+            receipt.get("packet_sha256") == packet_hash
+            and receipt.get("model", model) == model
+            and receipt.get("rules_version") == rules_version
+            and receipt.get("question_sha256") == question_hash
+        ):
+            return receipt
+    return None
+
+
 def validate_delivery_population(snapshot: dict) -> None:
     """Refuse to publish a result unless every calibrated population is whole."""
     groups = snapshot["groups"]
-    expected = {"sample": 314, "floor": 30, "nc8": 24}
+    expected = {"sample": 314, "floor": 30, "nc8": 23}
     actual = {name: len(groups[name]) for name in expected}
     if actual != expected:
         raise ValueError(f"calibrated population counts differ: {actual}")
+    if snapshot.get("calibrated_counts") != {
+        "sample": 314,
+        "floor": 30,
+        "nc8": 24,
+    }:
+        raise ValueError("calibrated source counts do not match the record")
+    excluded = [row for row in snapshot["exclusions"] if row.get("population") == "nc8"]
+    if len(excluded) != 1 or (
+        excluded[0].get("case_id"),
+        excluded[0].get("name"),
+    ) != ("i0020", "delta_prime"):
+        raise ValueError("the sole NC-8 exclusion must be delta_prime (i0020)")
+    if "text-bearing source" not in excluded[0].get("reason", ""):
+        raise ValueError("the delta_prime exclusion must state its missing source")
     labels = snapshot["floor_labels"]
+    if set(labels) != set(groups["floor"]):
+        raise ValueError("floor labels do not cover the floor population exactly")
     defects = sum(labels[name] == 1 for name in groups["floor"])
     conforming = sum(labels[name] == 0 for name in groups["floor"])
     if (defects, conforming) != (17, 13):
@@ -724,16 +767,12 @@ def run_shared_live_population() -> None:
             and old.get("question_sha256") == snapshot["question_sha256"]
         ):
             return old
-        matching = next(
-            (
-                receipt
-                for receipt in done.values()
-                if receipt.get("packet_sha256") == packet
-                and receipt.get("model") == (model or name_reading.ADOPTED_MODEL)
-                and receipt.get("rules_version") == snapshot["rules_version"]
-                and receipt.get("question_sha256") == snapshot["question_sha256"]
-            ),
-            None,
+        matching = matching_receipt(
+            path,
+            packet,
+            model or name_reading.ADOPTED_MODEL,
+            snapshot["rules_version"],
+            snapshot["question_sha256"],
         )
         if matching is not None:
             reused = {
@@ -933,6 +972,11 @@ def run_shared_live_population() -> None:
             "defects": len(defects),
             "conforming": len(controls),
             "nc8_cases": len(nc8_names),
+            "nc8_calibrated_cases": len(reference["nc8"]["cases"]),
+            "nc8_exclusions": [
+                row for row in snapshot["exclusions"] if row.get("population") == "nc8"
+            ],
+            "rebuilt_packets": snapshot.get("rebuilt_packets", []),
             "snapshot_sha256": hashlib.sha256(snapshot_path.read_bytes()).hexdigest(),
             "packet_sha256": hashes,
             "exclusions": snapshot["exclusions"],
@@ -962,10 +1006,18 @@ def run_shared_live_population() -> None:
         "detections": reference_floor["real_defects_flagged"],
         "false_alarms": reference_floor["non_defects_flagged"],
         "population": reference["calibration"]["floor"]["population"],
+        "nc8_agreement": reference["nc8"]["agreement"],
     }
     validate_delivery_population(snapshot)
     OUTPUT.write_text(json.dumps(out, indent=2) + "\n")
     rows = []
+    section_reference = out["section_reference"]
+    ref_detections = section_reference["detections"]
+    ref_false_alarms = section_reference["false_alarms"]
+    ref_nc8 = section_reference["nc8_agreement"]
+    rows.append(
+        f"<tr><td>calibrated reference</td><td><code>adopted whole-rule</code></td><td>{section_reference['bar']:.4f}</td><td>—</td><td>{ref_detections['count']}/{ref_detections['total']}</td><td>{ref_false_alarms['count']}/{ref_false_alarms['total']}</td><td>{ref_detections['count']}/{ref_detections['total']}</td><td>{ref_nc8['count']}/{ref_nc8['total']} ({100 * ref_nc8['wilson_95'][0]:.1f}–{100 * ref_nc8['wilson_95'][1]:.1f}%)</td><td>—</td><td>—</td><td>${reference['spend']['usd']:.4f} total calibrated record</td></tr>"
+    )
     for r in metrics:
         a, n = r["agreement_with_adopted"], r["nc8_agreement"]
         rows.append(
@@ -988,7 +1040,13 @@ def run_shared_live_population() -> None:
         + snapshot["rules_version"]
         + "; question SHA-256 <code>"
         + snapshot["question_sha256"]
-        + "</code>. One packet snapshot; per-packet hashes and exclusions with reasons are in the JSON record. Excluded unresolved packets: "
+        + "</code>. One packet snapshot; per-packet hashes and exclusions with reasons are in the JSON record. NC-8: "
+        + str(len(nc8_names))
+        + "/"
+        + str(len(reference["nc8"]["cases"]))
+        + " cases read; delta_prime (case i0020) is excluded because no text-bearing packet source is available. Rebuilt packets: "
+        + str(len(snapshot.get("rebuilt_packets", [])))
+        + ". Excluded packets: "
         + str(len(snapshot["exclusions"]))
         + ". Sonnet smoke: $0.284 for 9 reads ($31.60 per 1,000 names), projecting to about $99.22 for a 3,140-name pass; Haiku keeps the Anthropic family within the cap. Total spend $"
         + f"{out['total_spend_usd']:.4f}"
