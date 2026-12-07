@@ -1,5 +1,5 @@
 {
-  "status": "independent verdicts sealed; sealed member fields not opened",
+  "status": "complete",
   "group": "equilibrium",
   "sample_size": 20,
   "population_size": 221,
@@ -36,7 +36,9 @@
     "prior_checkpoint_sha256": "ebc07d324baee74191aa259505e22642221e9dbb9e6bb1d999545a63f2a850ac",
     "sealed_fields_opened_before_independent_verdicts": false,
     "exposure": "Live plan and brief aggregate counts were known; no sealed individual verdict, defect field or earlier individual audit judgment was opened.",
-    "independent_verdicts_commit": null
+    "independent_verdicts_commit": "c86df58a11dde9b2891cf67496905106030656ca",
+    "independent_record_sha256": "9e61e867d527a5dba818497ae7f41e83a3f90d9002b966c4f90d60916ceb07f5",
+    "comparison_note": "Only sealed_verdict, sealed_defects, agree and comparison were added to each committed independent member record after opening the sealed fields; independent verdicts and evidence are unchanged."
   },
   "dd_readback": {
     "tool": "iter_codex.tools.graph_search.GraphPathTool.fetch_dd_paths",
@@ -59,9 +61,66 @@
     "defective": 8,
     "unclear": 1
   },
-  "agreement_count": null,
-  "disagreement_count": null,
-  "disagreements": [],
+  "agreement_count": 13,
+  "disagreement_count": 7,
+  "disagreements": [
+    {
+      "index": 2,
+      "name": "elongation_of_plasma_boundary",
+      "sealed_verdict": "sound",
+      "independent_verdict": "defective",
+      "preferred_reading": "second",
+      "reason": "The second reading is better supported: the documentation fixes the boundary to the LCFS, while the equilibrium source explicitly allows a selected surface at psi_norm = 99.x% of the separatrix."
+    },
+    {
+      "index": 4,
+      "name": "normal_non_axisymmetric_magnetic_field",
+      "sealed_verdict": "sound",
+      "independent_verdict": "defective",
+      "preferred_reading": "second",
+      "reason": "The second reading is better supported because the definition excludes plasma-current contributions, yet the name omits vacuum and the normal’s control-surface owner. The grammar accepts normal_non_axisymmetric_vacuum_magnetic_field_at_control_surface, so its exception for missing forms does not excuse the omission."
+    },
+    {
+      "index": 7,
+      "name": "poloidal_magnetic_flux_of_flux_loop",
+      "sealed_verdict": "sound",
+      "independent_verdict": "defective",
+      "preferred_reading": "second",
+      "reason": "The second reading is better supported: the definition assumes one full horizontal disk, but the DD source permits partial loops and enumerates saddle, diamagnetic and differential loops. It also labels every value measured despite binding to an explicitly reconstructed value."
+    },
+    {
+      "index": 10,
+      "name": "radial_coordinate_of_coordinate_system",
+      "sealed_verdict": "sound",
+      "independent_verdict": "defective",
+      "preferred_reading": "second",
+      "reason": "The second reading is better supported: a definition confined to the MHD-linear grid does not describe the bound equilibrium and neutron-emission grids. The generic name can stay; its definition must cover its bindings."
+    },
+    {
+      "index": 11,
+      "name": "radial_coordinate_of_dr_dz_zero_point",
+      "sealed_verdict": "sound",
+      "independent_verdict": "defective",
+      "preferred_reading": "second",
+      "reason": "The second reading is better supported because the source chooses the outboard local maximum nearest magnetic-axis height, while the documentation expressly disclaims any such selection. This changes which point supplies the coordinate."
+    },
+    {
+      "index": 12,
+      "name": "radial_coordinate_of_measurement_position",
+      "sealed_verdict": "sound",
+      "independent_verdict": "defective",
+      "preferred_reading": "second",
+      "reason": "The second reading is better supported: the bindings include antenna reference points, pellet centers and an average of collector positions, while the definition calls every locus a measurement position and explicitly denies averaging."
+    },
+    {
+      "index": 13,
+      "name": "squareness_of_plasma_boundary",
+      "sealed_verdict": "sound",
+      "independent_verdict": "unclear",
+      "preferred_reading": "second; ruling needed",
+      "reason": "The unclear reading is better supported than an unconditional sound verdict: NR-4 permits a generic parent, but the documentation additionally asserts a whole-boundary summary without defining its combination of quadrant coefficients. The rules and the derived-only packet do not settle whether that numerical aggregate is intended."
+    }
+  ],
   "unclear_questions": [
     {
       "name": "squareness_of_plasma_boundary",
@@ -119,10 +178,10 @@
       "text_sha256": "2d626ce2656aa8d07245a2834accef6c75aa5a3d685e9c4b3eea982e49bad915",
       "rendered_stored_strings_sha256": "69f3f9379a48a228dc4c04ee5da5e0a282d91a694345ea5382bb0be63894d6ca",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": true,
+      "comparison": "Both readings judge this packet sound."
     },
     {
       "index": 2,
@@ -212,10 +271,10 @@
       "text_sha256": "8f058d8cc1e1e43493fb3c8972723920e2e0a5ef5268c1d24d5b635927579eee",
       "rendered_stored_strings_sha256": "080d8a6ace43c3e8d9429e3e3f83b82b19f481dc54e4dae2f7fb1b9e1033a455",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": false,
+      "comparison": "The second reading is better supported: the documentation fixes the boundary to the LCFS, while the equilibrium source explicitly allows a selected surface at psi_norm = 99.x% of the separatrix."
     },
     {
       "index": 3,
@@ -280,10 +339,10 @@
       "text_sha256": "b2bd076857f1aa140dfdddf8b8884ab697d746ea32b5d37eede9372d052d45cf",
       "rendered_stored_strings_sha256": "07d612f5bd4b8a060a4efbf609568fb4cc93317a24abaaa841ced1b3b74a62c9",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": true,
+      "comparison": "Both readings judge this packet sound."
     },
     {
       "index": 4,
@@ -388,10 +447,10 @@
       "text_sha256": "a041f49c8f0cdcd8ec52c99a1f45096c55a4b67e95f2f5240aef786bd455693d",
       "rendered_stored_strings_sha256": "6c59fc326f445d77f120ea482ef19ebd62d1dd9e787627f8e14ae071b8098c34",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": false,
+      "comparison": "The second reading is better supported because the definition excludes plasma-current contributions, yet the name omits vacuum and the normal’s control-surface owner. The grammar accepts normal_non_axisymmetric_vacuum_magnetic_field_at_control_surface, so its exception for missing forms does not excuse the omission."
     },
     {
       "index": 5,
@@ -491,10 +550,12 @@
       "text_sha256": "948b9ffade0e92d68cc03a74458d985f5460e3ab0459af30e2f3189549e9b8c3",
       "rendered_stored_strings_sha256": "4fd8748d1825bd1dc494895972db16dd8f0b504ee3b77e6bbdcf930f309187af",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "defective",
+      "sealed_defects": [
+        "definition_contradicts_source"
+      ],
+      "agree": true,
+      "comparison": "Both readings judge this packet defective."
     },
     {
       "index": 6,
@@ -614,10 +675,10 @@
       "text_sha256": "c43b91bd14d7e979832000d8695c4502fbcf701436dbbd5d235e4e304ed5c240",
       "rendered_stored_strings_sha256": "6a9eadad7dfb794e7bc0205de06507d7a873af8b1c567ca99288260a9465b9a4",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": true,
+      "comparison": "Both readings judge this packet sound."
     },
     {
       "index": 7,
@@ -787,10 +848,10 @@
       "text_sha256": "b43f025aea9b56907e447c835fd3d0d23c8c91b99fc9efc0ecb41ac182b0c0f9",
       "rendered_stored_strings_sha256": "db00849e31c6629f37bf7f66caf451b5f1034476e53bf8ba760a06a92666511c",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": false,
+      "comparison": "The second reading is better supported: the definition assumes one full horizontal disk, but the DD source permits partial loops and enumerates saddle, diamagnetic and differential loops. It also labels every value measured despite binding to an explicitly reconstructed value."
     },
     {
       "index": 8,
@@ -846,10 +907,10 @@
       "text_sha256": "ec98260ab23a82e2eaa3a37e2e1358c1b800237c46d4e2ba764ec00903a21998",
       "rendered_stored_strings_sha256": "d69890e32e45f9042d3a7718c374174edc951bb2bcb96f6d1fedcaaea2429479",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": true,
+      "comparison": "Both readings judge this packet sound."
     },
     {
       "index": 9,
@@ -950,10 +1011,10 @@
       "text_sha256": "db1b5b7b748f63945fb9d0e30d5f5504eec5e9bff3b9be2d5ed3afd45b0a4bc6",
       "rendered_stored_strings_sha256": "ce736bab37fd91c373c63502a6bd6f76f794d420d3f87bda9d7f1e4e9dad4ad3",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": true,
+      "comparison": "Both readings judge this packet sound."
     },
     {
       "index": 10,
@@ -1063,10 +1124,10 @@
       "text_sha256": "f0670d071b3011a654ba6659416bdd1b86ed5cc249fb33e2f678b9944679ed8e",
       "rendered_stored_strings_sha256": "f0670d071b3011a654ba6659416bdd1b86ed5cc249fb33e2f678b9944679ed8e",
       "rendered_stored_strings_hash_matches": true,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": false,
+      "comparison": "The second reading is better supported: a definition confined to the MHD-linear grid does not describe the bound equilibrium and neutron-emission grids. The generic name can stay; its definition must cover its bindings."
     },
     {
       "index": 11,
@@ -1157,10 +1218,10 @@
       "text_sha256": "c3298ea6eb172f8e9efd31d9617e809d76839feb3dc41d2c3ff4f191fd1ed4eb",
       "rendered_stored_strings_sha256": "c55a83d5b0b1e194aabec672b05301c746cc32702611ffc493678787a00406d1",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": false,
+      "comparison": "The second reading is better supported because the source chooses the outboard local maximum nearest magnetic-axis height, while the documentation expressly disclaims any such selection. This changes which point supplies the coordinate."
     },
     {
       "index": 12,
@@ -1790,10 +1851,10 @@
       "text_sha256": "264d0c2b8a26d5783ef153045c1e0ea3d3700292789a4711c28799772bc22a0d",
       "rendered_stored_strings_sha256": "d48ef5d43ac48e2db24ecd10a9d6a9c79d7d05f4566acd92dd2a3f64a0c09acf",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": false,
+      "comparison": "The second reading is better supported: the bindings include antenna reference points, pellet centers and an average of collector positions, while the definition calls every locus a measurement position and explicitly denies averaging."
     },
     {
       "index": 13,
@@ -1834,10 +1895,10 @@
       "text_sha256": "90cb7f256b80d9446a9483c9d430243956a5efeb71cd791818a4c8fdbada2ddb",
       "rendered_stored_strings_sha256": "a36c8257a10ef72f1ea46db735154ccbb5b85750bcadea66461bec7ddc0fe845",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": false,
+      "comparison": "The unclear reading is better supported than an unconditional sound verdict: NR-4 permits a generic parent, but the documentation additionally asserts a whole-boundary summary without defining its combination of quadrant coefficients. The rules and the derived-only packet do not settle whether that numerical aggregate is intended."
     },
     {
       "index": 14,
@@ -1889,10 +1950,10 @@
       "text_sha256": "e214c92d9c936be2477c3b5e4b6826c0625cf12598aa9a6e9c524a75cd0c8e75",
       "rendered_stored_strings_sha256": "8acb661f4c2049ee8dc56e310f16ebaa98f3c0fd1dff39a09a26f3e05b9d5e5b",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": true,
+      "comparison": "Both readings judge this packet sound."
     },
     {
       "index": 15,
@@ -1945,10 +2006,10 @@
       "text_sha256": "e427a32960d48998f7d7f56d09579be9aac41ffc6d786a7b452ee70716051baf",
       "rendered_stored_strings_sha256": "9ba6e6b0f8bc92f515493509542a75e63fc8e04280b32cc73a53cfe1c57f72e2",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": true,
+      "comparison": "Both readings judge this packet sound."
     },
     {
       "index": 16,
@@ -2025,10 +2086,10 @@
       "text_sha256": "64af974895d038984b75a593f295a6ac3c7fe2245e36e269729897d27ad81f79",
       "rendered_stored_strings_sha256": "68a698f901d9904cdb54c856ee1c6caa917cf12a48ed31f485bcb36119ebfd1c",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": true,
+      "comparison": "Both readings judge this packet sound."
     },
     {
       "index": 17,
@@ -2113,10 +2174,10 @@
       "text_sha256": "78f2af9f7bf78826c6ca5ddbf381a018eac7d60cc1c25177ab97fd02917aba05",
       "rendered_stored_strings_sha256": "78f2af9f7bf78826c6ca5ddbf381a018eac7d60cc1c25177ab97fd02917aba05",
       "rendered_stored_strings_hash_matches": true,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": true,
+      "comparison": "Both readings judge this packet sound."
     },
     {
       "index": 18,
@@ -2168,10 +2229,10 @@
       "text_sha256": "dfba08c655e93734805ffd034201cc9021211f61d9106d720d50b58cba1f5385",
       "rendered_stored_strings_sha256": "db62642531d7a2e1d34001d0085ad708838afcc7b9eb85869173fedc5414fb77",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": true,
+      "comparison": "Both readings judge this packet sound."
     },
     {
       "index": 19,
@@ -2224,10 +2285,10 @@
       "text_sha256": "223e934509ed8132bbe8e3b738295ad35fd37b0869f7cb1aca2f6867a0740af1",
       "rendered_stored_strings_sha256": "740a5eb5e47438a9f8d6dd12d7218c9be9da81b02bb676b99f1363015921d269",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "sound",
+      "sealed_defects": [],
+      "agree": true,
+      "comparison": "Both readings judge this packet sound."
     },
     {
       "index": 20,
@@ -2308,10 +2369,20 @@
       "text_sha256": "c3d91248ffd49c59d4cae85dce4c6c4832b82c9c356aa40dec2f1e2d88d9da89",
       "rendered_stored_strings_sha256": "be1183aeea3c3a94bb905e35b4a58610687b9bab503b599a12a45150a0ea65bd",
       "rendered_stored_strings_hash_matches": false,
-      "sealed_verdict": null,
-      "sealed_defects": null,
-      "agree": null,
-      "comparison": null
+      "sealed_verdict": "defective",
+      "sealed_defects": [
+        "definition_contradicts_source"
+      ],
+      "agree": true,
+      "comparison": "Both readings judge this packet defective."
     }
-  ]
+  ],
+  "comparison_completed_at": "2026-12-07T06:37:22.481733+00:00",
+  "agreement_fraction": 0.65,
+  "sealed_counts": {
+    "sound": 18,
+    "defective": 2
+  },
+  "agreement_definition": "Exact equality of the sealed and independent verdict labels; unclear is a disagreement with sound or defective and is not silently counted as either.",
+  "outcome": "13 of 20 exact agreements (65%); both sealed defects confirmed; six additional defective readings and one unclear reading among the eighteen sealed sound."
 }
