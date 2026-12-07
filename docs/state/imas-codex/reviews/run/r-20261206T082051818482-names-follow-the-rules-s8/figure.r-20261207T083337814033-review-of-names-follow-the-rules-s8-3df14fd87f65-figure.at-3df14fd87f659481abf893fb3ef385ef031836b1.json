@@ -1,0 +1,81 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T08:47:00.524Z",
+  "dispatched_at": "2026-12-07T08:34:12Z",
+  "figures": {
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s8/break-share.svg": {
+      "contrast": "Dark axis text and mid-grey/blue marks on white; every value label is readable, including the lightest grey 'before' labels.",
+      "data_ink": "Two short interval bars per row and nothing else; no gridlines or fills.",
+      "decoration": "Plain white background, no fills, gradients or frames. Despined except the x axis.",
+      "label_collision": "No overlap: value labels sit to the right of each bar's end with a clear gap, and the widest row's labels ('20.19% before', '19.03% after') finish inside the canvas with margin to spare. No label sits over a bar.",
+      "legibility": "Three rows, each named on the left, with a grey 'before' and a blue 'after' interval bar at the correct x for their value and every bar labelled with its number ('8.57% before', '7.65% after', '20.19% before', '19.03% after', '4.59% before', '3.95% after'). The x end points fall where the record's values say they should; the reader can read the ordering without a legend.",
+      "table_form": "An interval chart of a continuous share, not a table."
+    },
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s8/paired-difference.svg": {
+      "contrast": "Dark tick and axis text; the blue treated bars and grey untouched points read clearly against white, including the two near-zero grey points.",
+      "data_ink": "Four thin interval bars with point markers and their labels; nothing else is drawn except the zero reference.",
+      "decoration": "No fills, gradients or frames; the dotted zero line is the only reference and is explained in the caption as 'no change'.",
+      "label_collision": "No clipping or overlap. The two untouched labels sit just right of the dotted zero line and clear of it; row spacing is ample.",
+      "legibility": "Four rows in two labelled groups ('names the pass repaired', 'names it did not touch'), each paired with its reader, each bar carrying its own value label (-72.50 pp, -87.50 pp, +0.10 pp, +0.03 pp) plus the dotted zero line. A reader sees at once that the repaired names moved far left of zero and the untouched names sit on it.",
+      "table_form": "A chart of paired differences with intervals, not a table of numbers."
+    }
+  },
+  "findings": [
+    {
+      "disposition": "exempted",
+      "disposition_reason": "Non-blocking and answered in the fragment's own prose, which states the pooled +0.19 pp and the per-reader values are both in the committed record. Repairing it means adding either-reader rows to a committed figure, which this read-only review may not draw; recording it here lets a follow-on node add the pooled series if the lead wants figure-text reconciliation.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s8/paired-difference.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The figure draws per-reader rows (chat, whole) but the fragment's prose quotes the pooled either-reader figures: -87.50 pp for the treated names and +0.19 pp for the untouched control, while the picture shows +0.10 pp and +0.03 pp for the two untouched readers. A reader comparing picture with text reads +0.10/+0.03 beside +0.19 as a contradiction, because no row and no label names the pooled either-reader series the prose uses. Nothing is misplotted; the correspondence is what is missing."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_reason": "Non-blocking; the interval values are stated in the prose and held in catalog-pass.json, and splitting the axis would break the treated/untouched comparison that is the figure's subject.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s8/paired-difference.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The two 'names it did not touch' intervals are sub-pixel at the shared axis scale (chat [-0.42, +0.61] pp, whole [0.0, +0.1] pp against a -100..+3 pp range), so the rendered figure shows them as bare points on the zero line. The caption promises 'bootstrap 95% intervals', and a reader cannot see from the picture that those intervals include zero; that fact rests on the prose alone. The scale is correctly driven by the treated rows, so this is a limit of the shared axis rather than a misdrawing."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_reason": "Non-blocking: the bar ends do encode the interval exactly as catalog-pass.json records it, the point sits at the share value, and the caption names the interval, so nothing is lost to a careful reader. Adding caps is a restyle of a committed artifact, outside this read-only review.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s8/break-share.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The Wilson intervals are drawn as uncapped horizontal bars with the point in the middle, and no end caps distinguish an interval from a plain marker line or from a connector. On the whole-rule reader row the intervals are widest (18.82-21.63 pp and 17.70-20.44 pp) and the visual reading is a thick bar holding two points rather than a point with a range; a reader must use the value labels and the caption to know the bar's ends are confidence limits."
+    }
+  ],
+  "notes": "Read-only figure review of the two PNGs attached to this node (image-0.png: break-share; image-1.png: paired-difference). Both rendered images were opened and judged directly. Every plotted value and interval was checked against the committed record the fragment says the figures are drawn from (docs/evidence/fragments/names-follow-the-rules/catalog-pass.json at the reviewed head): break shares 8.57/7.65 (chat), 20.19/19.03 (whole), 4.59/3.95 (string) match before/after share fields, and their bar ends match the wilson_95 pairs; paired differences -72.50 pp (chat) and -87.50 pp (whole) match difference=-0.725/-0.875 with bootstrap_95 -85..-57.5 and -97.5..-77.5, and the untouched +0.10/+0.03 pp match 0.001/0.0003. No drawing script for either figure is committed in the reviewed diff, so findings anchor to the figure path with line null. No SVG markup, and no image other than the two named PNGs, was read, listed, searched, rendered or shown.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261207T083337814033-review-of-names-follow-the-rules-s8-3df14fd87f65-figure",
+  "reviewed_base_sha": "ef3ecaadade9b1a2ddf2c3484f1d13e111db00a5",
+  "reviewed_figures": [
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s8/break-share.svg",
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s8/paired-difference.svg"
+  ],
+  "reviewed_head_sha": "3df14fd87f659481abf893fb3ef385ef031836b1",
+  "reviewed_run_id": "r-20261206T082051818482-names-follow-the-rules-s8",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Text clears its background: axis titles and tick labels are dark, and the mid-grey 'before' value labels and grey untouched points remain readable at the lightest value used. Nothing is set in a light tint that recedes past reading.",
+    "data_ink": "The data carry the visual weight. Every mark is a thin line with a point marker plus its value label; there is no gridline, fill or annotation competing with it, and the canvas is mostly white space rather than ink.",
+    "decoration": "No gradient, background fill or decorative styling on either figure. The only non-data line is the dotted vertical reference at zero on paired-difference, which is a stated threshold (no change) and appears in the caption.",
+    "label_collision": "No label is clipped, cut by the canvas edge, or overlapping another label or the data. Value labels sit a fixed offset beyond each bar's right end and the rows are vertically separated; on paired-difference the two untouched points sit on the dotted zero line with their labels ('+0.10 pp', '+0.03 pp') to the right of it and clear of the line, of each other and of the data.",
+    "legibility": "Both rendered figures read at a glance: each row is named (chat reader, whole-rule reader, rules reader; and the two treated/untouched groups) and every mark carries its own value label, so no legend lookup is needed. Axis labels state the quantity and unit \u2014 'share of live names that break a rule [%]' and 'paired change in break share [percentage points]'.",
+    "table_form": "Neither image depicts tabular information: both are interval charts whose subject is a continuous comparison (before against after; treated against untouched), and the per-reader rows are a grouping of that comparison rather than rows of a table."
+  },
+  "rubric_lines": [
+    "RUBRIC legibility: both figures are readable at a glance; every mark carries its own value label and every row is named",
+    "RUBRIC data_ink: the data carry the weight; thin interval bars, point markers and value labels only, no gridlines or fills",
+    "RUBRIC decoration: no gradient, background fill or decorative styling; the only reference line is the stated zero threshold on paired-difference",
+    "RUBRIC contrast: axis and value text clear their white background, including the lightest grey labels",
+    "RUBRIC table_form: neither image depicts information naturally a table; both are interval charts of a continuous comparison",
+    "RUBRIC label_collision: no label is clipped or overlapping another label or the data on either figure"
+  ],
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T08:47:16.307166+00:00",
+  "total": null
+}
