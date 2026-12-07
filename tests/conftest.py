@@ -4,6 +4,7 @@ Test configuration and fixtures for the MCP-based architecture.
 
 import hashlib
 import os
+import re
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -85,12 +86,24 @@ class _StubEmbeddingEncoder:
 
     Unit tests call embedding paths incidentally (preflight, description
     writes, rerank). Building the real model imports torch and downloads
-    weights, which outlasts the per-test timeout under load. Vectors are
-    derived from the text so distinct texts stay distinct.
+    weights, which outlasts the per-test timeout under load.
+
+    Vectors come from a hashed bag of word tokens, so two texts that share
+    wording get a high cosine similarity while unrelated texts get a low one.
+    That is what the semantic gates read, and a random-vector stub makes every
+    derived name look unrelated enough to be rerouted before its LLM call.
     """
 
     def __init__(self, config=None):
         self.config = config
+
+    @staticmethod
+    def _tokens(text: str) -> list[str]:
+        return [
+            token
+            for token in re.split(r"[^0-9a-z]+", str(text).lower())
+            if token
+        ]
 
     def embed_texts(self, texts, *, prompt_name=None, **kwargs):
         from iter_codex.settings import get_embedding_dimension
@@ -98,11 +111,19 @@ class _StubEmbeddingEncoder:
         dimension = get_embedding_dimension()
         vectors = np.zeros((len(texts), dimension), dtype=np.float32)
         for index, text in enumerate(texts):
-            seed = int.from_bytes(
-                hashlib.sha256(str(text).encode("utf-8")).digest()[:8], "big"
-            )
-            vector = np.random.default_rng(seed).standard_normal(dimension)
-            vectors[index] = vector / (np.linalg.norm(vector) or 1.0)
+            for token in self._tokens(text):
+                slot = int.from_bytes(
+                    hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest(),
+                    "big",
+                ) % dimension
+                vectors[index, slot] += 1.0
+            # A small shared component lifts shared-wording pairs above the
+            # semantic gates' thresholds while leaving unrelated pairs near
+            # 0.5, where a random-vector stub would score every pair ~0.
+            vectors[index] += np.float32(1.0 / np.sqrt(dimension))
+            norm = float(np.linalg.norm(vectors[index]))
+            if norm:
+                vectors[index] /= norm
         return vectors
 
     def get_model(self):
