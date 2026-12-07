@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -437,5 +438,172 @@ def write_result(
     )
 
 
+def run_shared_live_population() -> None:
+    """Measure every reader against one hashed snapshot of live packets."""
+    import asyncio
+    import numpy as np
+    from iter_codex.standard_names import name_reading
+    from iter_codex.standard_names.audits import live_name_rows
+    import iter_codex.settings as settings
+
+    RUN_DIR.mkdir(parents=True, exist_ok=True)
+    module = load_measurement()
+    snapshot_path = RUN_DIR / "population-snapshot.json"
+    reference = json.loads((HERE / "both-readers-calibrated.json").read_text())
+    excluded_name = "toroidal_deuterium_tritium_velocity_at_plasma_boundary"
+    if snapshot_path.exists():
+        snapshot = json.loads(snapshot_path.read_text())
+    else:
+        version = name_reading.rules_version()
+        question_hash = hashlib.sha256(
+            name_reading.whole_rule_question()["breaks"]["instructions"].encode()
+        ).hexdigest()
+        live = {row["sn_id"]: module.norm_row(row) for row in live_name_rows()}
+        sample_names = set(reference["sample"]["probabilities"]) - {excluded_name}
+        floor_rows, floor_labels = module.floor_population()
+        floor_names = [row["sn_id"] for row in floor_rows]
+        cases = module.stage_cases()["cases"]
+        nc8_names = [case["name"] for case in cases]
+        wanted = sample_names | set(floor_names) | set(nc8_names)
+        absent = sorted(wanted - set(live))
+        if absent:
+            raise RuntimeError(f"live snapshot lacks required packets: {absent}")
+        groups = {
+            "sample": sorted(sample_names),
+            "floor": floor_names,
+            "nc8": nc8_names,
+        }
+        if (len(sample_names), len(floor_names), len(nc8_names)) != (313, 30, 24):
+            raise RuntimeError(
+                f"shared populations differ from 313/30/24: "
+                f"{len(sample_names)}/{len(floor_names)}/{len(nc8_names)}"
+            )
+        if sum(floor_labels) != 17:
+            raise RuntimeError("floor controls do not contain 17 defects and 13 controls")
+        packets = {name: live[name] for name in sorted(wanted)}
+        hashes = {
+            name: hashlib.sha256(
+                name_reading.record_text(packet).encode("utf-8")
+            ).hexdigest()
+            for name, packet in packets.items()
+        }
+        snapshot = {
+            "rules_version": version,
+            "question_sha256": question_hash,
+            "excluded_live_sample_name": excluded_name,
+            "groups": groups,
+            "floor_labels": dict(zip(floor_names, floor_labels, strict=True)),
+            "packets": packets,
+            "packet_sha256": hashes,
+        }
+        snapshot_path.write_text(json.dumps(snapshot, indent=2) + "\n")
+    if snapshot["rules_version"] != name_reading.rules_version():
+        raise RuntimeError("live rules version changed since the packet snapshot")
+    current_hash = hashlib.sha256(
+        name_reading.whole_rule_question()["breaks"]["instructions"].encode()
+    ).hexdigest()
+    if snapshot["question_sha256"] != current_hash:
+        raise RuntimeError("live question changed since the packet snapshot")
+
+    packets = snapshot["packets"]
+    hashes = snapshot["packet_sha256"]
+    original_model_lookup = settings.get_model
+    deepseek_model = original_model_lookup("sn-name-reading")
+    readers = {
+        "adopted": ("adopted whole-rule", None),
+        "deepseek": ("deepseek (reference)", deepseek_model),
+        **{alias: (alias, model) for model, alias in CANDIDATES.items()},
+    }
+
+    async def read_one(reader_key: str, model: str | None, row: dict, calibration=False):
+        path = RUN_DIR / f"{reader_key}-{'calibration' if calibration else 'population'}.jsonl"
+        key = str(row["sn_id"])
+        if model is not None:
+            key = model + "|" + key
+        done = module.receipts(path)
+        receipt_key = key
+        packet = hashes.get(row["sn_id"])
+        if calibration:
+            packet = hashlib.sha256(
+                json.dumps(row, sort_keys=True, separators=(",", ":")).encode()
+            ).hexdigest()
+        old = done.get(receipt_key)
+        if old and old.get("packet_sha256") == packet and old.get("rules_version") == snapshot["rules_version"] and old.get("question_sha256") == snapshot["question_sha256"]:
+            return old
+        if model is None:
+            result = await asyncio.to_thread(module.decisions_whole, row)
+        else:
+            settings.get_model = lambda section, m=model: m if section == "sn-name-reading" else original_model_lookup(section)
+            result = await module.chat_whole(row)
+        probability, cost, error = result
+        receipt = {"key": receipt_key, "probability": probability, "cost": cost, "error": error, "packet_sha256": packet, "rules_version": snapshot["rules_version"], "question_sha256": snapshot["question_sha256"], "reader": reader_key}
+        module.append_receipt(path, receipt)
+        return receipt
+
+    async def read_many(reader_key: str, model: str | None, rows: list[dict], calibration=False):
+        sem = asyncio.Semaphore(8)
+        async def bounded(row):
+            async with sem:
+                return await read_one(reader_key, model, row, calibration)
+        values = await asyncio.gather(*(bounded(row) for row in rows))
+        return {row["sn_id"]: value for row, value in zip(rows, values, strict=True)}
+
+    holdout_rows, holdout_labels, _ = module.holdout_population()
+    floor_names = snapshot["groups"]["floor"]
+    floor_labels = snapshot["floor_labels"]
+    sample_names = snapshot["groups"]["sample"]
+    nc8_names = snapshot["groups"]["nc8"]
+    all_names = sorted(packets)
+    all_rows = [packets[name] for name in all_names]
+    metrics = []
+    adoption = awaitable = None
+
+    async def run_all():
+        nonlocal adoption
+        for reader_key, (label, model) in readers.items():
+            calibration = {}
+            bar = name_reading.ADOPTED_THRESHOLD
+            if model is not None:
+                cal = await read_many(reader_key, model, holdout_rows, calibration=True)
+                vals = np.array([cal[r["sn_id"]]["probability"] if cal[r["sn_id"]]["probability"] is not None else -1.0 for r in holdout_rows])
+                from iter_codex.standard_names import reader_measurement
+
+                bar = float(reader_measurement._select_threshold(np.array(holdout_labels), vals))
+                calibration = cal
+            results = await read_many(reader_key, model, all_rows)
+            if reader_key == "adopted":
+                adoption = results
+            scores = {name: results[name]["probability"] for name in all_names}
+            flags = {name: scores[name] is not None and scores[name] >= bar for name in all_names}
+            defects = [name for name, value in floor_labels.items() if value == 1]
+            controls = [name for name, value in floor_labels.items() if value == 0]
+            detections = sum(flags[name] for name in defects)
+            alarms = sum(flags[name] for name in controls)
+            best = max((sum(scores[n] is not None and scores[n] >= threshold for n in defects) for threshold in sorted({v for v in scores.values() if v is not None}, reverse=True) if sum(scores[n] is not None and scores[n] >= threshold for n in controls) <= 2), default=0)
+            spend = sum(float(r.get("cost") or 0) for r in results.values()) + sum(float(r.get("cost") or 0) for r in calibration.values())
+            metrics.append({"reader": label, "reader_key": reader_key, "model": model or name_reading.ADOPTED_MODEL, "bar": bar, "distinct_scores": len({scores[n] for n in sample_names if scores[n] is not None}), "detections": module.rate(detections, 17), "false_alarms": module.rate(alarms, 13), "best_detections_at_two_alarms": module.rate(best, 17), "spend_usd": round(spend, 8), "scores": scores, "flags": flags})
+
+    asyncio.run(run_all())
+    adopted = next(row for row in metrics if row["reader_key"] == "adopted")
+    for row in metrics:
+        agrees = sum(row["flags"][name] == adopted["flags"][name] for name in sample_names)
+        nc_agrees = sum(row["flags"][name] == adopted["flags"][name] for name in nc8_names)
+        row["agreement_with_adopted"] = module.rate(agrees, len(sample_names))
+        row["nc8_agreement"] = module.rate(nc_agrees, len(nc8_names))
+        row.pop("scores")
+        row.pop("flags")
+    spend_prior = 0.5402469
+    spend_current = round(sum(row["spend_usd"] for row in metrics), 8)
+    eligible = [r for r in metrics if r["reader_key"] not in ("adopted", "deepseek") and r["detections"]["count"] >= 15 and r["false_alarms"]["count"] <= 2]
+    best = max(eligible, key=lambda row: row["agreement_with_adopted"]["count"]) if eligible else None
+    out = {"status": "complete" if spend_prior + spend_current <= 5 else "blocked", "rules_version": snapshot["rules_version"], "question_sha256": snapshot["question_sha256"], "excluded_name": excluded_name, "population": {"live_sample": len(sample_names), "floor_controls": 30, "defects": 17, "conforming": 13, "nc8_cases": 24, "snapshot_sha256": hashlib.sha256(snapshot_path.read_bytes()).hexdigest(), "packet_sha256": hashes}, "readers": metrics, "prior_superseded_spend_usd": spend_prior, "current_spend_usd": spend_current, "total_spend_usd": round(spend_prior + spend_current, 8), "spend_cap_usd": 5.0, "best_candidate": best["model"] if best else None, "decision": best["model"] if best else "No candidate meets the floor."}
+    OUTPUT.write_text(json.dumps(out, indent=2) + "\n")
+    rows = []
+    for r in metrics:
+        a, n = r["agreement_with_adopted"], r["nc8_agreement"]
+        rows.append(f"<tr><td>{r['reader']}</td><td><code>{r['model']}</code></td><td>{r['bar']:.4f}</td><td>{r['distinct_scores']}</td><td>{r['detections']['count']}/17</td><td>{r['false_alarms']['count']}/13</td><td>{r['best_detections_at_two_alarms']['count']}/17</td><td>{n['count']}/24 ({100*n['wilson_95'][0]:.1f}–{100*n['wilson_95'][1]:.1f}%)</td><td>{a['count']}/{a['total']} ({100*a['wilson_95'][0]:.1f}–{100*a['wilson_95'][1]:.1f}%)</td><td>${r['spend_usd']:.4f}</td></tr>")
+    HTML.write_text("<!doctype html><html lang='en'><meta charset='utf-8'><title>Shared live name-reader bake-off</title><h1>Shared live name-reader bake-off</h1><p>Rules " + snapshot["rules_version"] + "; question SHA-256 <code>" + snapshot["question_sha256"] + "</code>. One packet snapshot; per-packet hashes are in the JSON record. Excluded: <code>" + excluded_name + "</code>. Total spend $" + f"{out['total_spend_usd']:.4f}" + " of $5.00.</p><p>Best candidate: " + (out["best_candidate"] or "none meets the floor") + "</p><table><thead><tr><th>Reader</th><th>Model</th><th>Fitted bar</th><th>Distinct sample scores</th><th>Detections</th><th>False alarms</th><th>Best ≤2 alarms</th><th>NC-8 agreement [Wilson 95%]</th><th>Agreement with adopted [Wilson 95%]</th><th>Spend</th></tr></thead><tbody>" + "".join(rows) + "</tbody></table></html>\n")
+
+
 if __name__ == "__main__":
-    main()
+    run_shared_live_population()
