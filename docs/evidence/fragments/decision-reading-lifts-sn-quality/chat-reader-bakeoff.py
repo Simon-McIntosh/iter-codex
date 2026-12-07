@@ -276,16 +276,12 @@ def summarize_smoke_receipts() -> dict:
         receipts = module.receipts(RUN_DIR / f"{reader_key}-population.jsonl")
         scores: dict[str, float] = {}
         for packet_key, packet_hash in snapshot["packet_sha256"].items():
-            receipt = next(
-                (
-                    row
-                    for row in receipts.values()
-                    if row.get("packet_sha256") == packet_hash
-                    and row.get("model") == model
-                    and row.get("error") == ""
-                ),
-                None,
+            receipt_key = (
+                packet_key if reader_key == "adopted" else f"{model}|{packet_key}"
             )
+            receipt = receipts.get(receipt_key)
+            if receipt and receipt.get("packet_sha256") != packet_hash:
+                receipt = None
             if receipt is None or receipt.get("probability") is None:
                 raise RuntimeError(
                     f"smoke receipt missing for {reader_key}/{packet_key}"
