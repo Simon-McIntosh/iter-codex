@@ -4,7 +4,7 @@
   "attachments_judged": [
     "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T222247745980-review-of-decision-reading-lifts-sn-quality-s26-6656fa83178e-figure/image-0.png"
   ],
-  "completed_at": "",
+  "completed_at": "2026-12-06T22:36:57.977Z",
   "dispatched_at": "2026-12-06T22:27:39Z",
   "figures": [
     "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg"
@@ -12,35 +12,30 @@
   "findings": [
     {
       "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
-      "id": "f64e7eb804a",
       "line": 43,
       "severity": "non-blocking",
       "summary": "The spread() helper only nudges marks whose chat and whole-rule scores are equal after rounding to three decimals, so controls that are close but not identical still overplot and the caption's claim that 'every mark is visible' overstates the render. Measured on the attached 1399x720 PNG through the data the script reads: seven real defects at chat score 1.00 with whole-rule scores 0.9702-0.9878 (a 0.0176 span, about 10 px in a ~590 px panel) render as roughly one or two visible dots, and the pair at chat 0.05 (0.97648, 0.97903) merges; at chat 0.00 thirteen conforming controls span 0.0072-0.0822 (about 42 px) and overlap into a pile that cannot be counted. The separation story is still readable, so this does not hold the node, but a reader cannot recover the multiplicity of the dense groups."
     },
     {
       "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
-      "id": "f607e3857f9",
       "line": 195,
       "severity": "non-blocking",
       "summary": "The panel-1 legend is placed at loc='upper center' with no frame and no offset clear of the vertical reference lines, so the reference lines run into the legend. On the rendered PNG the dashed old-bar vertical (chat score 0.172, drawn at line 112) rises to the legend band and crosses the legend's marker column and the leading edge of its four entries. All four words remain readable and the panel's argument is unaffected, so this does not hold the node; placing the legend clear of the reference lines, or giving it an opaque background, would clear it."
     },
     {
       "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
-      "id": "f49023179ea",
       "line": 130,
       "severity": "non-blocking",
       "summary": "The single sampled name at chat score 0.35 is drawn in panel 2 as a bar of height 1 against a y-axis scaled to the tallest bar (220 of a 0-242 range), so the bar is about 2-3 px and effectively invisible; only the '1 name' annotation reveals it. The reader sees the label but not the datum it labels, so the count is stated rather than shown."
     },
     {
       "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26.html",
-      "id": "f72f9f120d5",
       "line": 99,
       "severity": "non-blocking",
       "summary": "The caption says 'the dotted lines mark the fitted bar (0.10), the old bar (0.172) and the floor', but the old-bar verticals are drawn dashed (linestyle='--' at lines 112 and 144) rather than dotted, and the third dotted rule in the left panel is the old-bar pass-line at whole-rule 0.172, not the floor; the floor rules (15 defects, 2 alarms) appear only in the right panel (lines 174-175). A reader matching line styles to the caption is told all three are dotted. The figure is still readable, so this does not hold the node."
     },
     {
       "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
-      "id": "fde017d5d8f",
       "line": 164,
       "severity": "non-blocking",
       "summary": "Panel 3 excludes the one control that returned no chat score (chat is None), so its curve tops at 16 flagged defects while the y-axis label reads 'real defects flagged [17]' (line 180) and the sample holds 17 real defects. The missing control is the hollow diamond of panel 1, not an error in the curve, but the right panel states a total it cannot reach without saying that one defect is unplaceable. The caption's alt text does reconcile it ('13 of 17'), so this does not hold the node."
@@ -72,6 +67,6 @@
   },
   "status": "parsed",
   "times_source": "run-record",
-  "timestamp": "2026-12-07T03:05:27.839385+00:00",
+  "timestamp": "2026-12-07T03:08:42.357557+00:00",
   "total": null
 }
