@@ -1,0 +1,74 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 5,
+  "call_sites": [
+    "iter_codex/standard_names/edit.py:4163",
+    "iter_codex/standard_names/edit.py:4246",
+    "iter_codex/standard_names/graph_store/graph_review_persistence.py:366",
+    "iter_codex/standard_names/graph_store/graph_review_persistence.py:534",
+    "iter_codex/standard_names/worker_tasks/worker_refine_names.py:741"
+  ],
+  "completed_at": "2026-12-07T12:33:38.493Z",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-07T12:23:54Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/graph_store/graph_refinement.py",
+      "line": "844",
+      "severity": "non-blocking",
+      "text": "non-blocking: the new NOT other.id IN $covered_live_descendants WHERE clause is never executed by a test, because FakeGraph re-implements the predicate, so a regression in the Cypher text would keep the suite green and only surface on a live graph."
+    },
+    {
+      "file": "tests/standard_names/test_family_rename_atomicity.py",
+      "line": "85",
+      "severity": "non-blocking",
+      "text": "non-blocking: the test named for every operator child plants a single bare-prefix child, so a multi-child family and the of-form prefix operator path through _recompose_under_prefix are left unexercised."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 5 production call site(s)",
+    "diff": "read commit by commit from a965c4699 to ffb9d66c6; cascade.py, edit.py and graph_refinement.py carry the family mechanism, three test files carry the guards, and the evidence fragment carries the gate figures.",
+    "done_when": "done_when names a planted movable family, a refused family that leaves every member unchanged, the failure at base, and zero added suite failures; tests/standard_names/test_family_rename_atomicity.py covers each and focused_base.log shows 2 failed at base against 3 passed at head.",
+    "goal": "the node goal is to rename a family whole or refuse whole; cascade.py:_walk_and_resolve_cascade now resolves each family position to its live identity and covered_live carries the planned members into edit.py:4273's persist_refined_name preflight.",
+    "manifest": "read in full; it records 3 commits, the six changed source/test paths with a scope_note, both suite arms with 62 and 60 failure ids, the focused arms, and status complete.",
+    "write_paths": "the declared paths are the evidence fragment and the figures directory; the diff's six source/test additions are in scope because a source or test file is never an exclusive declaration and section 9 requires the sanctioned edit path change."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_family_rename_atomicity.py:105 asserts the deferred map against hardcoded ids and node stages, but graph_refinement.py:844's live-descendant Cypher clause is only mirrored in FakeGraph and never executed, so a regression there passes the gate.",
+    "evidence": "suite_base.log and suite_head.log are matched all_debug arms at 3fae80766 and a965c4699 reaching pytest's summary line with identical failure-id sets minus the two new tests, and focused_base.log shows the two planted cases red at base.",
+    "fit": "_recompose_under_prefix at cascade.py:117 follows the module's existing IR model_copy(update=...) idiom and the descriptive names carry no plan or ticket label.",
+    "goal_fidelity": "cascade.py:1033 extends covered_live with every planned member and graph_refinement.py:844 subtracts exactly those ids, so a family moves whole or its blocking member is named, while edit.py:4185 keeps the single-name path clear of the covered set.",
+    "reuse": "the prefix spelling change extends the owner _cascade_target_name in cascade.py rather than forking it, and the repository has no existing helper that recomposes a child under a renamed parent for unary_prefix.",
+    "scope_discipline": "every path in the diff is the evidence fragment plus the six source/test files section 9 requires, with no plan edit, no figure and no graph write as manifest line 24 states."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node goal is to rename a family whole or refuse whole; cascade.py:_walk_and_resolve_cascade now resolves each family position to its live identity and covered_live carries the planned members into edit.py:4273's persist_refined_name preflight.\nVERDICT done_when: done_when names a planted movable family, a refused family that leaves every member unchanged, the failure at base, and zero added suite failures; tests/standard_names/test_family_rename_atomicity.py covers each and focused_base.log shows 2 failed at base against 3 passed at head.\nVERDICT write_paths: the declared paths are the evidence fragment and the figures directory; the diff's six source/test additions are in scope because a source or test file is never an exclusive declaration and section 9 requires the sanctioned edit path change.\nVERDICT manifest: read in full; it records 3 commits, the six changed source/test paths with a scope_note, both suite arms with 62 and 60 failure ids, the focused arms, and status complete.\nVERDICT diff: read commit by commit from a965c4699 to ffb9d66c6; cascade.py, edit.py and graph_refinement.py carry the family mechanism, three test files carry the guards, and the evidence fragment carries the gate figures.\nCALL_SITES: iter_codex/standard_names/edit.py:4163, iter_codex/standard_names/edit.py:4246, iter_codex/standard_names/graph_store/graph_review_persistence.py:366, iter_codex/standard_names/graph_store/graph_review_persistence.py:534, iter_codex/standard_names/worker_tasks/worker_refine_names.py:741\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: cascade.py:1033 extends covered_live with every planned member and graph_refinement.py:844 subtracts exactly those ids, so a family moves whole or its blocking member is named, while edit.py:4185 keeps the single-name path clear of the covered set.\nOWNER goal_fidelity: worker\nSCORE evidence: 19\nJUSTIFICATION evidence: suite_base.log and suite_head.log are matched all_debug arms at 3fae80766 and a965c4699 reaching pytest's summary line with identical failure-id sets minus the two new tests, and focused_base.log shows the two planted cases red at base.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: every path in the diff is the evidence fragment plus the six source/test files section 9 requires, with no plan edit, no figure and no graph write as manifest line 24 states.\nOWNER scope_discipline: worker\nSCORE durability: 15\nJUSTIFICATION durability: tests/standard_names/test_family_rename_atomicity.py:105 asserts the deferred map against hardcoded ids and node stages, but graph_refinement.py:844's live-descendant Cypher clause is only mirrored in FakeGraph and never executed, so a regression there passes the gate.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: _recompose_under_prefix at cascade.py:117 follows the module's existing IR model_copy(update=...) idiom and the descriptive names carry no plan or ticket label.\nOWNER fit: worker\nSCORE reuse: 18\nJUSTIFICATION reuse: the prefix spelling change extends the owner _cascade_target_name in cascade.py rather than forking it, and the repository has no existing helper that recomposes a child under a renamed parent for unary_prefix.\nOWNER reuse: worker\nFINDING iter_codex/standard_names/graph_store/graph_refinement.py:844 non-blocking: the new NOT other.id IN $covered_live_descendants WHERE clause is never executed by a test, because FakeGraph re-implements the predicate, so a regression in the Cypher text would keep the suite green and only surface on a live graph.\nFINDING tests/standard_names/test_family_rename_atomicity.py:85 non-blocking: the test named for every operator child plants a single bare-prefix child, so a multi-child family and the of-form prefix operator path through _recompose_under_prefix are left unexercised.\n",
+  "review_run_id": "r-20261207T122324535577-review-of-names-follow-the-rules-s9-ffb9d66c6c2f",
+  "reviewed_base_sha": "3fae80766c1e367e11ff8e1fa71f9cf920ad0a7d",
+  "reviewed_head_sha": "ffb9d66c6c2f0af305a14c9b36da8714254e27c0",
+  "reviewed_run_id": "r-20261207T105204350891-names-follow-the-rules-s9",
+  "rubric": "landed",
+  "scores": {
+    "durability": 15,
+    "evidence": 19,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 18,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T12:35:42.840679+00:00",
+  "total": 106
+}
