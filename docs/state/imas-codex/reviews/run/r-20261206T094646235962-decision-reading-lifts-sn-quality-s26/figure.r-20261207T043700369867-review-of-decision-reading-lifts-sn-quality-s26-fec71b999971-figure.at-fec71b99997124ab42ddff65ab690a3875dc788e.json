@@ -1,0 +1,60 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "attachments_judged": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T043700369867-review-of-decision-reading-lifts-sn-quality-s26-fec71b999971-figure/image-0.png"
+  ],
+  "completed_at": "2026-12-07T04:50:55.631Z",
+  "dispatched_at": "2026-12-07T04:41:26Z",
+  "figures": [
+    "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg"
+  ],
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "line": 153,
+      "severity": "non-blocking",
+      "summary": "The middle panel's annotation 'the reader never scores here' spans the region x about 0.27 to 0.93 at y about 175, directly above bars the same panel draws at chat score 0.50 (3 names), 0.80 (2), 0.85 (7) and 1.00 (9); the figure states an absence that its own histogram contradicts. The section text and caption repeat the same claim ('nothing between 0.35 and 0.80'), while the rendered bars at 0.50 carry 3 names. Text and bars are both legible, so this does not hold the node, but a reader comparing the sentence with the data below it is misled about where the reader does and does not score."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "line": 175,
+      "severity": "non-blocking",
+      "summary": "The right panel's two dotted reference rules carry no label, legend entry or annotation anywhere in the image: the horizontal one at y=15 marks the 15-defect floor and the vertical one at x=2.5 marks the two-alarm floor drawn half a step to the right of the 2-alarm boundary. The caption explains only the left panel's rules, so a reader cannot tell what either right-panel rule measures or why the vertical one sits between the 0 and 5 ticks. The curve remains readable, so this does not hold the node."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "line": 111,
+      "severity": "non-blocking",
+      "summary": "The left panel draws the fitted chat bar (0.15, dotted) and the old bar (0.172, dashed) 0.022 apart on a 1.18-wide axis, about 7 px in the rendered 1399x720 PNG, so the two rules merge into a single doubled line and a reader cannot distinguish the two thresholds the caption says are marked. The caption explains which is which, and both lines are drawn, so this does not hold the node, but the figure itself does not show two separable thresholds."
+    }
+  ],
+  "notes": "Read-only figure review of the single attached PNG at the reviewed head; no file, figure, caption or script was edited. All six rubric items answered; no blocking defect, so no finding holds the node. The three findings are anchored either to the drawing script the reviewed diff adds (floor-separation-figure.py) or, implicitly, to the rendered picture itself; none relies on SVG markup or glyph coordinates. The near-coincidence finding at line 111 was checked by measuring the axis range (-0.16 to 1.02) against the rendered panel width, and the annotation finding by reading the nine-bin counts the script plots against the bars visible in the PNG.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261207T043700369867-review-of-decision-reading-lifts-sn-quality-s26-fec71b999971-figure",
+  "reviewed_base_sha": "2fda4ffa88e42cf83a20b252213197e512ed3a8c",
+  "reviewed_figures": [
+    {
+      "drawing_script": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T043700369867-review-of-decision-reading-lifts-sn-quality-s26-fec71b999971-figure/image-0.png",
+      "pixels": "1399x720",
+      "rendered_from": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg"
+    }
+  ],
+  "reviewed_head_sha": "fec71b99997124ab42ddff65ab690a3875dc788e",
+  "reviewed_run_id": "r-20261206T094646235962-decision-reading-lifts-sn-quality-s26",
+  "reviewer": "figure-review worker, deepseek-v4.1-flash",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. Annotations and axis text are near-black (#1a1a1a) on white, well above WCAG AA for text. The grey bars and reference rules (#929292, about 3.1:1 on white) clear the 3:1 threshold for non-text graphical objects.",
+    "data_ink": "Pass. The data carry the visual weight: solid grey histogram bars, coloured scatter marks and one 3.0 pt step curve, against thin 1.2 pt reference rules on white. No gradient, no band, no shading, no fill.",
+    "decoration": "Pass. No gradient fill, background shading, frame or styled theme; top and right spines are removed. The grey reference rules are data (the two reader thresholds and the detection-floor rules), not decoration.",
+    "label_collision": "Pass. No text is clipped at the canvas edge and no two text artists overlap: the bottom axis label 'non-defect alarms [13]' sits fully inside the canvas, the '1 name' and 'the reader never scores here' annotations sit in clear space, and the legend occupies empty plot area in the lower right of the left panel. The near-coincidence of the two vertical reference rules in the left panel is recorded as a legibility finding, not a label collision.",
+    "legibility": "Pass at a glance. The 1399x720 PNG reads as three panels in reading order. Left: the labelled controls as one scatter of chat score against whole-rule score, with a frameless four-entry legend in the lower right naming the classes in the image's colours (grey 'conforms', blue 'defect, flagged', red 'defect, missed', hollow red diamond 'missed, no chat score') and three thin reference rules. Middle: the chat score over 314 sampled names, 'names [314]', nine bars with the single 0.35 name labelled '1 name'. Right: the chat reader's step detection curve, 'real defects flagged [16]' against 'non-defect alarms [13]', with a dotted horizontal at 15 and a dotted vertical near 2.5. Three defects are recorded below, all non-blocking: the middle panel's annotation contradicts its own bars, the right panel's reference rules are unlabelled, and the left panel's two vertical thresholds merge at this scale. Axis labels, tick numbers and the legend are all readable at native size.",
+    "table_form": "Pass. None of the three panels depicts information that is naturally a table: a two-axis scatter, a histogram and a step trade-off curve each carry a relationship (separation, score resolution, detection) that a table would not show at a glance."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T04:52:38.281527+00:00",
+  "total": null
+}
