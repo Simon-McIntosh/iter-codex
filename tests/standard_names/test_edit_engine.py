@@ -164,6 +164,27 @@ class FakeGraph:
                     stack.append(c)
         return desc
 
+    def _live_lineage_descendants(self, ancestor: str) -> list[str]:
+        """Live nodes whose REFINED_FROM chain reaches *ancestor*.
+
+        Mirrors the refine preflight's live-descendant guard: a rename that
+        supersedes *ancestor* would orphan every live identity that descends
+        from it.
+        """
+        out: list[str] = []
+        for node_id, node in self.nodes.items():
+            if (node.get("name_stage") or "") == "superseded":
+                continue
+            cur = self.refined_from.get(node_id)
+            seen: set[str] = set()
+            while cur and cur not in seen:
+                if cur == ancestor:
+                    out.append(node_id)
+                    break
+                seen.add(cur)
+                cur = self.refined_from.get(cur)
+        return sorted(out)
+
     def _rename_node_id(self, old_id: str, new_id: str) -> None:
         if old_id in self.nodes:
             self.nodes[new_id] = self.nodes.pop(old_id)
@@ -392,6 +413,15 @@ class FakeGraph:
                 }
             ]
 
+        if "collect(DISTINCT live.id) AS live_ids" in cypher:
+            return [
+                {
+                    "id": nid,
+                    "live_ids": self._live_lineage_descendants(nid),
+                }
+                for nid in params.get("ids") or []
+            ]
+
         if "OPTIONAL MATCH path = (parent)<-[:HAS_PARENT" in cypher:
             old = params.get("old")
             desc = self._descendants(old) if old else set()
@@ -611,6 +641,37 @@ class FakeGraph:
     # -- transaction surface (persist_refined_name / persist_refined_docs) --
 
     def _tx_run(self, cypher: str, **params: Any) -> list[dict[str, Any]]:
+        if "AS live_descendant_ids" in cypher:
+            old_name = params["old_name"]
+            new_name = params["new_name"]
+            old = self.nodes.get(old_name)
+            existing = self.nodes.get(new_name)
+            lineage_cycle = False
+            cur = self.refined_from.get(old_name)
+            seen: set[str] = set()
+            while cur and cur not in seen:
+                if cur == new_name:
+                    lineage_cycle = True
+                    break
+                seen.add(cur)
+                cur = self.refined_from.get(cur)
+            return [
+                {
+                    "old_exists": old is not None,
+                    "old_stage": (old or {}).get("name_stage"),
+                    "old_claim_token": (old or {}).get("claim_token"),
+                    "old_drain_scope_id": None,
+                    "existing_id": new_name if existing is not None else None,
+                    "existing_stage": (existing or {}).get("name_stage"),
+                    "existing_origin": (existing or {}).get("origin"),
+                    "existing_drain_scope_id": None,
+                    "existing_drain_scope_claimed_at": None,
+                    "lineage_cycle": lineage_cycle,
+                    "live_descendant_ids": self._live_lineage_descendants(old_name),
+                    "successor_scope_compatible": True,
+                }
+            ]
+
         if "// REFINE_ATOMIC_PREFLIGHT" in cypher:
             old_name = params["old_name"]
             new_name = params["new_name"]
@@ -623,6 +684,12 @@ class FakeGraph:
                 params.get("edit_mode") is None
                 and (existing.get("name_stage") or "") in ("", "pending")
                 and (existing.get("origin") or "") != "derived"
+            ):
+                return []
+            covered = set(params.get("covered_live_descendants") or ())
+            if any(
+                live_id not in covered
+                for live_id in self._live_lineage_descendants(old_name)
             ):
                 return []
             old["superseded_from_stage"] = (

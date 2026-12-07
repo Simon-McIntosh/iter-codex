@@ -119,6 +119,22 @@ class _MockGraph:
                     stack.append(c)
         return desc
 
+    def _live_lineage_descendants(self, ancestor: str) -> list[str]:
+        """Live nodes whose REFINED_FROM chain reaches ``ancestor``."""
+        out: list[str] = []
+        for node_id, node in self.nodes.items():
+            if (node.get("name_stage") or "") == "superseded":
+                continue
+            cur = self.refined_from.get(node_id)
+            seen: set[str] = set()
+            while cur and cur not in seen:
+                if cur == ancestor:
+                    out.append(node_id)
+                    break
+                seen.add(cur)
+                cur = self.refined_from.get(cur)
+        return sorted(out)
+
     def session(self) -> _MockSession:
         return _MockSession(self)
 
@@ -148,6 +164,13 @@ class _MockGraph:
                     "name_stage": self.nodes.get(d, {}).get("name_stage"),
                 }
                 for d in sorted(desc)
+            ]
+
+        # ── Live identity behind each family position ──
+        if "collect(DISTINCT live.id) AS live_ids" in cypher:
+            return [
+                {"id": nid, "live_ids": self._live_lineage_descendants(nid)}
+                for nid in params.get("ids") or []
             ]
 
         # ── Edge enumeration for subtree ──

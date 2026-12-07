@@ -106,11 +106,63 @@ class CascadeResult:
     conflicts: list[str] = field(default_factory=list)
     total_descendants: int = 0
     dry_run: bool = True
+    covered_live: list[str] = field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
 # Edge-rule dispatch (pure logic — no graph)
 # ---------------------------------------------------------------------------
+
+
+def _recompose_under_prefix(
+    child_name: str, new_parent_name: str, operator: str
+) -> str | None:
+    """Re-spell *child_name* with its core replaced by *new_parent_name*.
+
+    The child of a prefix edge is the renamed parent's core under one more
+    operator.  Re-composing from the child's own parse keeps whichever
+    spelling that operator is registered with, so a bare prefix
+    (``flux_surface_averaged_temperature``) and an ``of`` prefix
+    (``gradient_of_temperature``) follow the same rule.  Anything that is not
+    exactly that shape — a different core, or an operator list which is not
+    the parent's own under one more operator — is left unresolved (``None``),
+    because substituting there would change what the child denotes.
+    """
+    try:
+        child_ir = _isn_parser.parse(child_name).ir
+        parent_ir = _isn_parser.parse(new_parent_name).ir
+    except Exception:
+        return None
+    if any(
+        getattr(child_ir, field) != getattr(parent_ir, field)
+        for field in ("base", "locus", "projection", "mechanism")
+    ):
+        return None
+    child_ops = list(child_ir.operators)
+    if not any(op.kind == "unary_prefix" and op.op == operator for op in child_ops):
+        return None
+    parent_ops = list(parent_ir.operators)
+    if len(child_ops) <= len(parent_ops):
+        return None
+    if parent_ops and child_ops[-len(parent_ops) :] != parent_ops:
+        return None
+    try:
+        composed = _isn_parser.compose(
+            parent_ir.model_copy(update={"operators": child_ops})
+        )
+    except Exception:
+        return None
+    return composed if _isn_round_trip_ok(composed)[0] else None
+
+
+def _collision_conflict(cid: str, rename_plan: dict[str, str]) -> str:
+    members = sorted(k for k, v in rename_plan.items() if v == cid)
+    if members:
+        return (
+            f"family member {members[0]!r} cannot take its new spelling "
+            f"{cid!r}: that id collides with an existing StandardName"
+        )
+    return f"planned new id {cid!r} collides with existing StandardName"
 
 
 def _cascade_target_name(
@@ -190,7 +242,15 @@ def _cascade_target_name(
     if op_kind == "unary_prefix":
         if not operator:
             return None
-        return f"{operator}_of_{new_parent_name}"
+        # A prefix operator has two registered spellings: the ``of`` form
+        # (``gradient_of_temperature``) and the bare form
+        # (``flux_surface_averaged_temperature``).  The spelling is a property
+        # of the operator, not of this module, so the child's own parse is
+        # asked which one it uses by re-composing the new parent's core under
+        # the same operator list.
+        if not child_name:
+            return f"{operator}_of_{new_parent_name}"
+        return _recompose_under_prefix(child_name, new_parent_name, operator)
 
     if op_kind == "unary_postfix":
         if not operator:
@@ -537,7 +597,7 @@ def _walk_and_resolve_cascade(
     override_edits: bool,
     include_accepted: bool,
     semantic_root_id: str | None = None,
-) -> tuple[dict[str, str], list[dict[str, str]], list[str], int]:
+) -> tuple[dict[str, str], list[dict[str, str]], list[str], int, list[str]]:
     """Walk the ``HAS_PARENT*`` subtree rooted at *root_id* and resolve
     the cascade rename for every descendant.
 
@@ -580,6 +640,32 @@ def _walk_and_resolve_cascade(
         if r.get("id")
     }
     total_descendants = len(descendants_meta)
+
+    # An operator-derived child may itself have been renamed before the family
+    # moved: its identity then sits on a successor node, while the tombstone is
+    # the only node carrying the operator edge.  A family rename renames live
+    # identities and never tombstones, so each position is resolved to the live
+    # node (if any) that carries it now.
+    live_identity_rows = list(
+        gc.query(
+            """
+            MATCH (d:StandardName)
+            WHERE d.id IN $ids
+            OPTIONAL MATCH (d)<-[:REFINED_FROM*1..]-(live:StandardName)
+            WHERE live.name_stage <> 'superseded'
+            RETURN d.id AS id, collect(DISTINCT live.id) AS live_ids
+            """,
+            ids=sorted(descendants_meta),
+        )
+    )
+    live_identities: dict[str, list[str]] = {
+        r["id"]: sorted(x for x in (r.get("live_ids") or []) if x)
+        for r in live_identity_rows
+        if r.get("id")
+    }
+    # Live identities that already carry a family member's target spelling.
+    # They need no rename, and their lineage must not refuse the root rename.
+    covered_live: list[str] = []
 
     # For each direct parent-child relationship in the subtree, pull the
     # edge properties so we can dispatch the cascade rule.
@@ -802,8 +888,87 @@ def _walk_and_resolve_cascade(
                 progress = True
                 continue
 
-            # Safety checks on the child node itself.
+            # Resolve the position to its live identity.  A superseded node is
+            # a tombstone: its id is history, and the family member standing at
+            # that position is the live successor carrying the spelling.  A
+            # live node that is itself somebody's predecessor is the same
+            # orphaning the single-name guard refuses, one level down.
             meta = descendants_meta.get(child_id, {})
+            live_ids = live_identities.get(child_id, [])
+            if meta.get("name_stage") == "superseded":
+                if not live_ids:
+                    reason = (
+                        "superseded tombstone; no live identity carries this "
+                        "family position"
+                    )
+                    skipped.append({"name": child_id, "reason": reason})
+                    unplanned[child_id] = reason
+                    pending.discard(child_id)
+                    progress = True
+                    continue
+                if len(live_ids) > 1:
+                    conflicts.append(
+                        f"family position of {child_id!r} is carried by "
+                        f"{len(live_ids)} live identities {live_ids!r}; a "
+                        "family rename moves one"
+                    )
+                    unplanned[child_id] = conflicts[-1]
+                    pending.discard(child_id)
+                    progress = True
+                    continue
+                live_id = live_ids[0]
+                tomb_children = sorted(
+                    c
+                    for c, child_edges in edges_by_child.items()
+                    if any(e.get("target_id") == child_id for e in child_edges)
+                )
+                if tomb_children:
+                    conflicts.append(
+                        f"superseded {child_id!r} still parents "
+                        f"{tomb_children!r}; its live identity {live_id!r} "
+                        "cannot take the family position while those operator "
+                        "children hang off the tombstone"
+                    )
+                    unplanned[child_id] = conflicts[-1]
+                    pending.discard(child_id)
+                    progress = True
+                    continue
+                if live_id != new_child:
+                    conflicts.append(
+                        f"{live_id!r} carries the family position of "
+                        f"superseded {child_id!r} but its spelling is not the "
+                        f"family target {new_child!r}; renaming the family "
+                        "would split it"
+                    )
+                    unplanned[child_id] = conflicts[-1]
+                    pending.discard(child_id)
+                    progress = True
+                    continue
+                covered_live.append(live_id)
+                skipped.append(
+                    {
+                        "name": child_id,
+                        "reason": (
+                            f"superseded; its live identity {live_id!r} "
+                            "already carries the family spelling"
+                        ),
+                    }
+                )
+                pending.discard(child_id)
+                progress = True
+                continue
+
+            if live_ids:
+                conflicts.append(
+                    f"renaming {child_id!r} would orphan its live descendant "
+                    f"{sorted(live_ids)[0]!r}; rename that successor instead"
+                )
+                unplanned[child_id] = conflicts[-1]
+                pending.discard(child_id)
+                progress = True
+                continue
+
+            # Safety checks on the child node itself.
             if meta.get("origin") == "catalog_edit" and not override_edits:
                 conflicts.append(
                     f"{child_id!r} has origin='catalog_edit'; "
@@ -868,7 +1033,17 @@ def _walk_and_resolve_cascade(
                 )
             break
 
-    return rename_plan, skipped, conflicts, total_descendants
+    # Every live member this plan will rename is covered too: the family
+    # operation moves it to the target spelling, so its lineage must not refuse
+    # the root's own rename.  A member left out of the plan (a semantic
+    # boundary, a conflicting child) is deliberately NOT covered, and its
+    # lineage refuses the whole rename as before.
+    covered_live.extend(
+        member for member, target in rename_plan.items() if member != target
+    )
+    covered_live = sorted(set(covered_live))
+
+    return rename_plan, skipped, conflicts, total_descendants, covered_live
 
 
 # ---------------------------------------------------------------------------
@@ -972,7 +1147,13 @@ def rename_cascade(
         )
 
     # ── 3-5. Walk the subtree and resolve every descendant's cascade rename.
-    rename_plan, skipped, conflicts, total_descendants = _walk_and_resolve_cascade(
+    (
+        rename_plan,
+        skipped,
+        conflicts,
+        total_descendants,
+        covered_live,
+    ) = _walk_and_resolve_cascade(
         gc,
         old_name,
         new_name,
@@ -1001,11 +1182,11 @@ def rename_cascade(
             if cid is None:
                 continue
             # Allow the root collision case (target_exists was already
-            # rejected); other in-tree collisions are conflicts.
+            # rejected); other in-tree collisions are conflicts.  The refusal
+            # names the family member whose new spelling is already taken, so
+            # the caller can see which member blocks the whole rename.
             if cid in rename_plan.values() and cid not in rename_plan.keys():
-                conflicts.append(
-                    f"planned new id {cid!r} collides with existing StandardName"
-                )
+                conflicts.append(_collision_conflict(cid, rename_plan))
 
     # ── 7. Materialise the (from → to) list for the result.
     renamed_list: list[dict[str, str]] = []
@@ -1025,6 +1206,7 @@ def rename_cascade(
             skipped=skipped,
             conflicts=conflicts,
             total_descendants=total_descendants,
+            covered_live=covered_live,
             dry_run=True,
         )
 
@@ -1046,6 +1228,7 @@ def rename_cascade(
             skipped=skipped,
             conflicts=[],
             total_descendants=total_descendants,
+            covered_live=covered_live,
             dry_run=True,
         )
 
@@ -1089,6 +1272,7 @@ def rename_cascade(
         skipped=skipped,
         conflicts=[],
         total_descendants=total_descendants,
+        covered_live=covered_live,
         dry_run=False,
     )
 
@@ -1157,7 +1341,13 @@ def cascade_descendants_of(
             dry_run=True,
         )
 
-    rename_plan, skipped, conflicts, total_descendants = _walk_and_resolve_cascade(
+    (
+        rename_plan,
+        skipped,
+        conflicts,
+        total_descendants,
+        covered_live,
+    ) = _walk_and_resolve_cascade(
         gc,
         successor_id,
         new_root,
@@ -1231,15 +1421,20 @@ def cascade_descendants_of(
         # before acceptance, including grammar and collision checks. Mutation
         # remains restricted to the durable accepted/applied state.
         if staged_preflight or durable_recovery:
-            fallback_plan, skipped, fallback_conflicts, total_descendants = (
-                _walk_and_resolve_cascade(
-                    gc,
-                    old_root,
-                    new_root,
-                    override_edits=override_edits,
-                    include_accepted=include_accepted,
-                )
+            (
+                fallback_plan,
+                skipped,
+                fallback_conflicts,
+                total_descendants,
+                fallback_covered,
+            ) = _walk_and_resolve_cascade(
+                gc,
+                old_root,
+                new_root,
+                override_edits=override_edits,
+                include_accepted=include_accepted,
             )
+            covered_live.extend(fallback_covered)
             # The successor already embodies the root rename (or will embody it
             # if the staged preflight succeeds). Only descendants belong in the
             # planned/applicable set.
@@ -1272,9 +1467,7 @@ def cascade_descendants_of(
             if cid is None:
                 continue
             if cid in rename_plan.values() and cid not in rename_plan.keys():
-                conflicts.append(
-                    f"planned new id {cid!r} collides with existing StandardName"
-                )
+                conflicts.append(_collision_conflict(cid, rename_plan))
 
     renamed_list: list[dict[str, str]] = [
         {"from": from_id, "to": to_id}
@@ -1290,6 +1483,7 @@ def cascade_descendants_of(
             skipped=skipped,
             conflicts=conflicts,
             total_descendants=total_descendants,
+            covered_live=covered_live,
             dry_run=True,
         )
 
@@ -1308,6 +1502,7 @@ def cascade_descendants_of(
             skipped=skipped,
             conflicts=[],
             total_descendants=total_descendants,
+            covered_live=covered_live,
             dry_run=True,
         )
 
@@ -1343,5 +1538,6 @@ def cascade_descendants_of(
         skipped=skipped,
         conflicts=[],
         total_descendants=total_descendants,
+        covered_live=covered_live,
         dry_run=False,
     )
