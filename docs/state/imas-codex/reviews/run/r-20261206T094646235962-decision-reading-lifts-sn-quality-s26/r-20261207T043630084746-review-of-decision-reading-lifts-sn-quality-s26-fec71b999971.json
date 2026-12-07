@@ -1,0 +1,86 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's own gate logs: work/base.log names revision 2fda4ffa88e4 and ends '9384 passed, 12 skipped, 601 deselected' then EXIT=0 over tests/standard_names; work/gate-final.log names revision 02d49ff56ff0 and ends '9452 passed, 11 skipped, 285 warnings' then EXIT=0 over tests/standard_names and tests/plotting. Neither arm reports a failure, so no failure id is added.",
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:369",
+    "iter_codex/standard_names/name_reading.py:301",
+    "iter_codex/standard_names/name_reading.py:314",
+    "iter_codex/llm/prompt_loader.py:1490",
+    "iter_codex/standard_names/context.py:169",
+    "iter_codex/standard_names/campaign_pricing.py:450",
+    "iter_codex/standard_names/worker_tasks/worker_refine_names.py:580",
+    "iter_codex/standard_names/name_rule_attribution.py:93",
+    "iter_codex/standard_names/audits.py:6092",
+    "iter_codex/standard_names/graph_store/graph_catalog.py:853",
+    "iter_codex/standard_names/graph_store/graph_catalog.py:2258"
+  ],
+  "completed_at": "2026-12-07T04:57:27.233Z",
+  "dispatched_at": "2026-12-07T04:37:02Z",
+  "figure_review": {
+    "path": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg",
+    "rendered": "rsvg-convert -w 1400 to PNG, inspected",
+    "result": "three panels; no clipped text, no overlapping labels, legend in clear space, the excluded control drawn as a labelled hollow diamond and the axis labelled for the 16 scored controls"
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26.html",
+      "line": 209,
+      "severity": "non-blocking",
+      "text": "the gate table's own row records the second reader at 10 of 17 defects against the plan's floor of at least 15 of 17, and the record's gates.detection_floor.met_by names only sn-name-reading-whole-rule; the floor is met only under the coordinator's reread ruling narrowing it to the adopted reader, while the section's live done_when text still names 'the second name reader', so the section cannot report its done_when met until that wording is amended to match the ruling or the chat reader is calibrated."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26.html",
+      "line": 210,
+      "severity": "non-blocking",
+      "text": "the done_when declares a negative control that the second reader at its old uncalibrated threshold fails the 85% agreement; at the old bar 0.17218027452442722 the chat reader reaches 272 of 314 (86.6%), so the declared control is vacuous and the control that does fire (sensitivity_control, 236 of 314 at the whole-rule bar 0.10) is a different control from the one the plan names."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json",
+      "line": 876,
+      "severity": "non-blocking",
+      "text": "the 24 NC-8 case records resolve to only 3 distinct names (time 21, duration 2, delta_prime 1), so the 23-of-24 agreement and its Wilson interval 79.8%-99.3% count 21 repetitions of one name as independent observations; the case set is the plan's defined set, but the interval understates its uncertainty and the page reports it without that caveat."
+    },
+    {
+      "file": "tests/standard_names/test_name_reading.py",
+      "line": 701,
+      "severity": "non-blocking",
+      "text": "the threshold guard compares adopted_threshold() and scored['threshold'] to ADOPTED_THRESHOLD, and scored['threshold'] is written by the same module from ADOPTED_THRESHOLD, so the middle term cannot disagree with the configured value and a threshold carried forward wrongly would still pass; only the question-digest test at :708 is independent."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T094646235962-decision-reading-lifts-sn-quality-s26/manifest.md",
+      "line": 35,
+      "severity": "non-blocking",
+      "text": "the tests field describes the suite in prose ('tests/standard_names and tests/plotting under pytest -n 8 on all_debug at head 02d49ff56, as its own sbatch job (1366469)') rather than carrying the literal command a shell was handed, which promotion refuses when it fills the gate receipt from this line."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "pass \u2014 read 6656fa83..fec71b999 commit by commit: main merged with --no-ff at 778a66102 resolving four conflicts so both sides survive, then the retake at the merged question (51b03158f), the page's gate table and control paragraph, the redrawn figure, and two prose-only page commits; the 266-path stat is dominated by main's own history arriving through that merge.",
+    "done_when": "fail \u2014 two clauses are unmet as written: the second name reader flags 10 of 17 real defects against the floor's at least 15 of 17, and the declared old-threshold negative control is vacuous at 272 of 314 (86.6%); both are tabled on the page's own gate rows and governed by recorded rulings.",
+    "goal": "pass \u2014 the section's substantive goal is delivered: NC-8's text is clarified and the rules raised to 3.13, and both readers are read at the live merged question (file 242642a8, question f29fe944) over the 30 floor controls, the 24 NC-8 cases and the 314-name sample, with the adopted reader meeting the detection floor and the chat reader's shortfall reported.",
+    "manifest": "pass \u2014 status complete; commits, changed_paths, test_logs, spend and the base and head suite lines match what I read from the logs, records and worktree; only the tests line is prose rather than a literal command, filed separately.",
+    "write_paths": "pass \u2014 the node's own commits change the four declared paths (the section page, the figures directory, the record JSON and its generator) plus source and test files a merge reconciles (the rules file, two test files, the figure script and the rules history); the remaining paths in the 266-path diff arrive with main through the merge at 778a66102, and the two commits after the gated head touch only the section page."
+  },
+  "node": "decision-reading-lifts-sn-quality-s26",
+  "plan": "decision-reading-lifts-sn-quality",
+  "prior_review_of_run": "r-20261206T215934787815-review-of-decision-reading-lifts-sn-quality-s26-232181afb5b8",
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: pass \u2014 the section's substantive goal is delivered: NC-8's text is clarified and the rules raised to 3.13, and both readers are read at the live merged question (file 242642a8, question f29fe944) over the 30 floor controls, the 24 NC-8 cases and the 314-name sample, with the adopted reader meeting the detection floor and the chat reader's shortfall reported.\nVERDICT done_when: fail \u2014 two clauses are unmet as written: the second name reader flags 10 of 17 real defects against the floor's at least 15 of 17, and the declared old-threshold negative control is vacuous at 272 of 314 (86.6%); both are tabled on the page's own gate rows and governed by recorded rulings.\nVERDICT write_paths: pass \u2014 the node's own commits change the four declared paths (the section page, the figures directory, the record JSON and its generator) plus source and test files a merge reconciles (the rules file, two test files, the figure script and the rules history); the remaining paths in the 266-path diff arrive with main through the merge at 778a66102, and the two commits after the gated head touch only the section page.\nVERDICT manifest: pass \u2014 status complete; commits, changed_paths, test_logs, spend and the base and head suite lines match what I read from the logs, records and worktree; only the tests line is prose rather than a literal command, filed separately.\nVERDICT diff: pass \u2014 read 6656fa83..fec71b999 commit by commit: main merged with --no-ff at 778a66102 resolving four conflicts so both sides survive, then the retake at the merged question (51b03158f), the page's gate table and control paragraph, the redrawn figure, and two prose-only page commits; the 266-path stat is dominated by main's own history arriving through that merge.\nCALL_SITES: iter_codex/standard_names/name_reading.py:369, iter_codex/standard_names/name_reading.py:301, iter_codex/standard_names/name_reading.py:314, iter_codex/llm/prompt_loader.py:1490, iter_codex/standard_names/context.py:169, iter_codex/standard_names/campaign_pricing.py:450, iter_codex/standard_names/worker_tasks/worker_refine_names.py:580, iter_codex/standard_names/name_rule_attribution.py:93, iter_codex/standard_names/audits.py:6092, iter_codex/standard_names/graph_store/graph_catalog.py:853, iter_codex/standard_names/graph_store/graph_catalog.py:2258\nSCORE goal_fidelity: 15\nJUSTIFICATION goal_fidelity: both readers are read at rules 3.13 question f29fe944 and the adopted reader meets the floor at 16 of 17 and 0 of 13 (both-readers-calibrated.json gates.detection_floor), but readers['sn-name-reading'].met is false at 10 of 17 and the declared negative control is vacuous at 272 of 314, so two of the section's own clauses are unmet.\nOWNER goal_fidelity: coordinator\nSCORE evidence: 17\nJUSTIFICATION evidence: every headline figure reproduces from the raw receipts \u2014 269/314, 272/314, 236/314, chat 10/17 and adopted 16/17 \u2014 the merged question and file sha are pinned by provenance-final.log's 2 passed run, and base.log (9384 passed, 12 skipped, EXIT=0) against gate-final.log (9452 passed, 11 skipped, EXIT=0) gives zero added failures.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: the node's own nine changed paths are the ones the section owns and the two commits after the gated head change only the section page, so nothing outside the declared scope moved.\nOWNER scope_discipline: worker\nSCORE durability: 15\nJUSTIFICATION durability: test_the_question_is_the_one_the_holdout_scored at tests/standard_names/test_name_reading.py:708 hashes the live question and fails if the recorded digest stops matching, while the threshold guard at :699 is self-referential because scored['threshold'] is written from ADOPTED_THRESHOLD.\nOWNER durability: worker\nSCORE fit: 17\nJUSTIFICATION fit: names describe their mechanism (gates_met's docstring at both-readers-calibrated.py:1220 now states the met_by narrowing it implements), the figure imports the shared plotting roles, and the page states each unmet gate rather than summarising it away.\nOWNER fit: worker\nSCORE reuse: 19\nJUSTIFICATION reuse: both-readers-calibrated.py:25 imports the statistics from reader_measurement and benchmark and floor-separation-figure.py:15 imports iter_codex.plotting.style, so no owned capability is forked.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26.html:209 non-blocking: the gate table's own row records the second reader at 10 of 17 defects against the plan's floor of at least 15 of 17, and the record's gates.detection_floor.met_by names only sn-name-reading-whole-rule; the floor is met only under the coordinator's reread ruling narrowing it to the adopted reader, while the section's live done_when text still names 'the second name reader', so the section cannot report its done_when met until that wording is amended to match the ruling or the chat reader is calibrated.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26.html:210 non-blocking: the done_when declares a negative control that the second reader at its old uncalibrated threshold fails the 85% agreement; at the old bar 0.17218027452442722 the chat reader reaches 272 of 314 (86.6%), so the declared control is vacuous and the control that does fire (sensitivity_control, 236 of 314 at the whole-rule bar 0.10) is a different control from the one the plan names.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json:876 non-blocking: the 24 NC-8 case records resolve to only 3 distinct names (time 21, duration 2, delta_prime 1), so the 23-of-24 agreement and its Wilson interval 79.8%-99.3% count 21 repetitions of one name as independent observations; the case set is the plan's defined set, but the interval understates its uncertainty and the page reports it without that caveat.\nFINDING tests/standard_names/test_name_reading.py:701 non-blocking: the threshold guard compares adopted_threshold() and scored['threshold'] to ADOPTED_THRESHOLD, and scored['threshold'] is written by the same module from ADOPTED_THRESHOLD, so the middle term cannot disagree with the configured value and a threshold carried forward wrongly would still pass; only the question-digest test at :708 is independent.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T094646235962-decision-reading-lifts-sn-quality-s26/manifest.md:35 non-blocking: the tests field describes the suite in prose ('tests/standard_names and tests/plotting under pytest -n 8 on all_debug at head 02d49ff56, as its own sbatch job (1366469)') rather than carrying the literal command a shell was handed, which promotion refuses when it fills the gate receipt from this line.\n",
+  "review_run_id": "r-20261207T043630084746-review-of-decision-reading-lifts-sn-quality-s26-fec71b999971",
+  "reviewed_base_sha": "2fda4ffa88e42cf83a20b252213197e512ed3a8c",
+  "reviewed_head_sha": "fec71b99997124ab42ddff65ab690a3875dc788e",
+  "reviewed_run_id": "r-20261206T094646235962-decision-reading-lifts-sn-quality-s26",
+  "rubric": "landed",
+  "scores": {
+    "durability": 15,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 15,
+    "reuse": 19,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T05:03:55.028994+00:00",
+  "total": 101
+}
