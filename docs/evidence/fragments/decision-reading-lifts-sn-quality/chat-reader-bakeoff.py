@@ -269,6 +269,50 @@ def matching_receipt(
     return None
 
 
+def normalize_packet_keys(values: dict[str, Any], population: str) -> dict[str, Any]:
+    """Return this population's values keyed by bare name or case id."""
+    prefix = f"{population}:"
+    return {
+        (key[len(prefix) :] if key.startswith(prefix) else key): value
+        for key, value in values.items()
+        if key.startswith(prefix) or ":" not in key
+    }
+
+
+def score_floor(
+    scores: dict[str, float | None],
+    flags: dict[str, bool],
+    labels: dict[str, int],
+) -> tuple[int, int, int]:
+    """Score defect detection, false alarms, and the best two-alarm point."""
+    floor_scores = normalize_packet_keys(scores, "floor")
+    floor_flags = normalize_packet_keys(flags, "floor")
+    missing = set(labels) - set(floor_flags)
+    if missing:
+        raise ValueError(f"floor flags miss names: {', '.join(sorted(missing))}")
+    defects = [name for name, value in labels.items() if value == 1]
+    controls = [name for name, value in labels.items() if value == 0]
+    detections = sum(floor_flags[name] for name in defects)
+    alarms = sum(floor_flags[name] for name in controls)
+    thresholds = {value for value in floor_scores.values() if value is not None}
+    best = max(
+        (
+            sum(
+                floor_scores[name] is not None and floor_scores[name] >= threshold
+                for name in defects
+            )
+            for threshold in thresholds
+            if sum(
+                floor_scores[name] is not None and floor_scores[name] >= threshold
+                for name in controls
+            )
+            <= 2
+        ),
+        default=0,
+    )
+    return detections, alarms, best
+
+
 def validate_delivery_population(snapshot: dict) -> None:
     """Refuse to publish a result unless every calibrated population is whole."""
     groups = snapshot["groups"]
@@ -313,10 +357,17 @@ def add_agreement_results(
     if missing:
         raise ValueError(f"reader rows lack flags: {', '.join(missing)}")
     adopted = next(row for row in metrics if row["reader_key"] == "adopted")
-    adopted_flags = dict(adopted["flags"])
+    adopted_sample_flags = normalize_packet_keys(adopted["flags"], "sample")
+    adopted_nc8_flags = normalize_packet_keys(adopted["flags"], "nc8")
     for row in metrics:
-        agrees = sum(row["flags"][name] == adopted_flags[name] for name in sample_names)
-        nc_agrees = sum(row["flags"][name] == adopted_flags[name] for name in nc8_names)
+        sample_flags = normalize_packet_keys(row["flags"], "sample")
+        nc8_flags = normalize_packet_keys(row["flags"], "nc8")
+        agrees = sum(
+            sample_flags[name] == adopted_sample_flags[name] for name in sample_names
+        )
+        nc_agrees = sum(
+            nc8_flags[name] == adopted_nc8_flags[name] for name in nc8_names
+        )
         row["agreement_with_adopted"] = module.rate(agrees, len(sample_names))
         row["nc8_agreement"] = module.rate(nc_agrees, len(nc8_names))
     for row in metrics:
@@ -875,28 +926,11 @@ def run_shared_live_population() -> None:
             }
             defects = [name for name, value in floor_labels.items() if value == 1]
             controls = [name for name, value in floor_labels.items() if value == 0]
-            detections = sum(flags[name] for name in defects)
-            alarms = sum(flags[name] for name in controls)
-            best = max(
-                (
-                    sum(
-                        scores[n] is not None and scores[n] >= threshold
-                        for n in defects
-                    )
-                    for threshold in sorted(
-                        {v for v in scores.values() if v is not None}, reverse=True
-                    )
-                    if sum(
-                        scores[n] is not None and scores[n] >= threshold
-                        for n in controls
-                    )
-                    <= 2
-                ),
-                default=0,
-            )
+            detections, alarms, best = score_floor(scores, flags, floor_labels)
             population_spend = sum(float(r.get("cost") or 0) for r in results.values())
+            sample_results = normalize_packet_keys(results, "sample")
             sample_spend = sum(
-                float(results[name].get("cost") or 0) for name in sample_names
+                float(sample_results[name].get("cost") or 0) for name in sample_names
             )
             calibration_spend = sum(
                 float(r.get("cost") or 0) for r in calibration.values()
@@ -909,7 +943,13 @@ def run_shared_live_population() -> None:
                     "model": model or name_reading.ADOPTED_MODEL,
                     "bar": bar,
                     "distinct_scores": len(
-                        {scores[n] for n in sample_names if scores[n] is not None}
+                        {
+                            value
+                            for value in normalize_packet_keys(
+                                scores, "sample"
+                            ).values()
+                            if value is not None
+                        }
                     ),
                     "detections": module.rate(detections, len(defects)),
                     "false_alarms": module.rate(alarms, len(controls)),
