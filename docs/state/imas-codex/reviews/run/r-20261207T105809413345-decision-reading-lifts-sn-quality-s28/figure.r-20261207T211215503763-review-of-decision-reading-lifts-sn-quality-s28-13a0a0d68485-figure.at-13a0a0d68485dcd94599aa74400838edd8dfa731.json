@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T21:21:07.944Z",
+  "dispatched_at": "2026-12-07T21:13:31Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-repair-pass.py",
+      "line": 905,
+      "severity": "non-blocking",
+      "summary": "The 'before' marker is drawn with axis.plot([x - 0.06, x + 0.06], [bx['point'], bx['point']], marker='o', linestyle='none'), which plots two open circles per before value rather than one. Each reader therefore shows four open circles for its two before readings (eight total for four values), while the legend handle draws a single circle and the caption calls them 'the before reading'. A reader cannot tell that each pair is one value, and may read them as separate observations or as a confidence-interval glyph."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-repair-pass.py",
+      "line": 917,
+      "severity": "non-blocking",
+      "summary": "axis.set_ylim(0, 1.08) pins the bottom of the axes at 0.00, and gemini's 'repaired, after' point is exactly 0.000, so its 8 pt marker is centred on the x-axis spine: the lower half of the marker and the downward whisker are drawn below the axis and clipped. The value remains readable as ~0.00, but the mark is cut by the spine. A lower bound slightly below zero would keep the point whole."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261207T211215503763-review-of-decision-reading-lifts-sn-quality-s28-13a0a0d68485-figure",
+  "reviewed_base_sha": "5ae8b08ae6f7dddcb3d1b49272cb7c804b5ed320",
+  "reviewed_head_sha": "13a0a0d68485dcd94599aa74400838edd8dfa731",
+  "reviewed_run_id": "r-20261207T105809413345-decision-reading-lifts-sn-quality-s28",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Passes for text: axis labels, tick labels and legend text are dark on white and clear the contrast of their background. (The white-filled before rings are faint against white, but their #929292 ring is visible; noted under legibility.)",
+    "data_ink": "Passes: thin 1.2 pt error bars and small point markers carry the data; no thick fills, bands or shading compete with it.",
+    "decoration": "Passes: no gradient, background fill or decorative styling; top and right spines are removed and the legend is frameless.",
+    "label_collision": "Passes: no label is clipped or overlapping; both x tick labels, the y tick labels and the figure-level legend sit in clear space and do not touch the data.",
+    "legibility": "Fails at a glance for the before series: each before value is rendered as two open circles (drawn at x-0.06 and x+0.06) flanking the group position, so the four before values read as eight circles, and the gemini 'repaired, after' point at 0.00 sits on the x-axis with its marker half-clipped by the spine. The after and held-out points and their Wilson intervals read clearly, and the two reader groups are distinguishable.",
+    "table_form": "Passes: a before-versus-after comparison across two readers and repaired/held-out groups is a legitimate chart; the visual fall is shown, not merely a number grid. (Note: the same figures are also tabled in the adjacent second-reading table.)"
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T21:21:48.855503+00:00",
+  "total": null
+}
