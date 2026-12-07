@@ -99,11 +99,7 @@ class _StubEmbeddingEncoder:
 
     @staticmethod
     def _tokens(text: str) -> list[str]:
-        return [
-            token
-            for token in re.split(r"[^0-9a-z]+", str(text).lower())
-            if token
-        ]
+        return [token for token in re.split(r"[^0-9a-z]+", str(text).lower()) if token]
 
     def embed_texts(self, texts, *, prompt_name=None, **kwargs):
         from iter_codex.settings import get_embedding_dimension
@@ -112,10 +108,13 @@ class _StubEmbeddingEncoder:
         vectors = np.zeros((len(texts), dimension), dtype=np.float32)
         for index, text in enumerate(texts):
             for token in self._tokens(text):
-                slot = int.from_bytes(
-                    hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest(),
-                    "big",
-                ) % dimension
+                slot = (
+                    int.from_bytes(
+                        hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest(),
+                        "big",
+                    )
+                    % dimension
+                )
                 vectors[index, slot] += 1.0
             # A small shared component lifts shared-wording pairs above the
             # semantic gates' thresholds while leaving unrelated pairs near
