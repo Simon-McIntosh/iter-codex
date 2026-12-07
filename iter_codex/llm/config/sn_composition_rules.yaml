@@ -1,4 +1,4 @@
-version: "3.15"
+version: "3.16"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -1385,6 +1385,34 @@ edge_case_rulings:
       accepted directions, reads `spectral_etendue_of_spectrometer_channel`.
       The detector is a component inside the channel and does not own the
       acceptance the channel as a whole defines.
+
+  - date: "2026-12-07"
+    rule: "NR-1"
+    example: "deuterium_tritium_ion_density_at_plasma_boundary"
+    ruling: >-
+      A species pair whose definition counts ions only takes the ion class. A
+      pair names the isotopes it comprises and the class is a property of what
+      the definition counts, so a pair summed over charge states with neutral
+      atoms excluded reads
+      `deuterium_tritium_ion_density_at_plasma_boundary`. The pair form stays
+      as the pair ruling gives it, and the class is stated in addition. Parent
+      and child describe one population, so a pair is renamed together with its
+      live children and ratios in the same pass. A pair whose definition counts
+      ions and neutrals together keeps the bare species.
+
+  - date: "2026-12-07"
+    rule: "NR-1"
+    example: "ratio_of_helium_4_ion_confinement_time_to_hydrogenic_ion_confinement_time"
+    ruling: >-
+      A name whose definition measures one isotope names that isotope. An
+      element whose isotopes carry different quantities is not named by the
+      bare element word: helium ash is He-4, so a confinement time the
+      definition states for He-4 ions reads
+      `ratio_of_helium_4_ion_confinement_time_to_hydrogenic_ion_confinement_time`.
+      The numerator names the isotope and the class its definition counts, and
+      the denominator names the hydrogenic class it sums over. A name that
+      keeps the bare element where the definition names one isotope describes a
+      population other than the one it defines.
 
 open_edge_cases:
   - date: "2026-12-06"
