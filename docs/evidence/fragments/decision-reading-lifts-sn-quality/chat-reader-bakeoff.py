@@ -242,10 +242,33 @@ def receipt_spend(work: Path) -> float:
     return round(total, 8)
 
 
+def validate_delivery_population(snapshot: dict) -> None:
+    """Refuse to publish a result unless every calibrated population is whole."""
+    groups = snapshot["groups"]
+    expected = {"sample": 314, "floor": 30, "nc8": 24}
+    actual = {name: len(groups[name]) for name in expected}
+    if actual != expected:
+        raise ValueError(f"calibrated population counts differ: {actual}")
+    labels = snapshot["floor_labels"]
+    defects = sum(labels[name] == 1 for name in groups["floor"])
+    conforming = sum(labels[name] == 0 for name in groups["floor"])
+    if (defects, conforming) != (17, 13):
+        raise ValueError(
+            f"calibrated floor labels differ: {defects} defects, {conforming} controls"
+        )
+    if set(snapshot["packets"]) != set(snapshot["packet_sha256"]):
+        raise ValueError("packet hashes do not cover the complete packet set")
+
+
 def add_agreement_results(
     metrics: list[dict], sample_names: list[str], nc8_names: list[str], module: Any
 ) -> list[dict]:
     """Add reference agreements before dropping intermediate score maps."""
+    missing = [
+        row.get("reader_key", "unknown") for row in metrics if "flags" not in row
+    ]
+    if missing:
+        raise ValueError(f"reader rows lack flags: {', '.join(missing)}")
     adopted = next(row for row in metrics if row["reader_key"] == "adopted")
     adopted_flags = dict(adopted["flags"])
     for row in metrics:
@@ -932,6 +955,15 @@ def run_shared_live_population() -> None:
         "best_candidate": best["model"] if best else None,
         "decision": best["model"] if best else "No candidate meets the floor.",
     }
+    reference_floor = reference["calibration"]["floor"]["decisions_at_configured"]
+    out["section_reference"] = {
+        "reader": "calibrated adopted whole-rule reader (reference)",
+        "bar": reference_floor["threshold"],
+        "detections": reference_floor["real_defects_flagged"],
+        "false_alarms": reference_floor["non_defects_flagged"],
+        "population": reference["calibration"]["floor"]["population"],
+    }
+    validate_delivery_population(snapshot)
     OUTPUT.write_text(json.dumps(out, indent=2) + "\n")
     rows = []
     for r in metrics:
