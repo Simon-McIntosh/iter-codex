@@ -9,6 +9,7 @@ on the canonical form.
 from __future__ import annotations
 
 from collections import Counter
+from unittest.mock import patch
 
 import pytest
 from imas_standard_names.grammar.terms import (
@@ -177,7 +178,11 @@ def test_audit_report_carries_the_conformance_findings() -> None:
             "documentation": _documentation(_LINE_FORM, name=_CARBON),
         }
     ]
-    report = run_all_audits(names)
+    with patch(
+        "iter_codex.embeddings.description.embed_descriptions_batch",
+        return_value=None,
+    ):
+        report = run_all_audits(names)
     violations = [
         finding
         for finding in report.lint_findings

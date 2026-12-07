@@ -167,9 +167,15 @@ class TestMarkSignalsUnderspecified:
             }
         ]
 
-        with patch(
-            "iter_codex.discovery.signals.parallel.GraphClient",
-            return_value=mock_gc,
+        with (
+            patch(
+                "iter_codex.discovery.signals.parallel.GraphClient",
+                return_value=mock_gc,
+            ),
+            patch(
+                "iter_codex.discovery.signals.parallel.write_signal_descriptions",
+                return_value=1,
+            ),
         ):
             count = mark_signals_underspecified(signals, 0.01)
 

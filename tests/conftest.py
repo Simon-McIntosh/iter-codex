@@ -2,7 +2,9 @@
 Test configuration and fixtures for the MCP-based architecture.
 """
 
+import hashlib
 import os
+import re
 from importlib import import_module
 from pathlib import Path
 from typing import Any
@@ -72,7 +74,80 @@ def pytest_addoption(parser):
 
 def pytest_configure(config):
     """Configure pytest."""
-    pass
+    config.addinivalue_line(
+        "markers",
+        "real_embedding: use the real embedding encoder instead of the "
+        "default stub; the test reaches a live embedding backend",
+    )
+
+
+class _StubEmbeddingEncoder:
+    """Deterministic stand-in for the real encoder.
+
+    Unit tests call embedding paths incidentally (preflight, description
+    writes, rerank). Building the real model imports torch and downloads
+    weights, which outlasts the per-test timeout under load.
+
+    Vectors come from a hashed bag of word tokens, so two texts that share
+    wording get a high cosine similarity while unrelated texts get a low one.
+    That is what the semantic gates read, and a random-vector stub makes every
+    derived name look unrelated enough to be rerouted before its LLM call.
+    """
+
+    def __init__(self, config=None):
+        self.config = config
+
+    @staticmethod
+    def _tokens(text: str) -> list[str]:
+        return [token for token in re.split(r"[^0-9a-z]+", str(text).lower()) if token]
+
+    def embed_texts(self, texts, *, prompt_name=None, **kwargs):
+        from iter_codex.settings import get_embedding_dimension
+
+        dimension = get_embedding_dimension()
+        vectors = np.zeros((len(texts), dimension), dtype=np.float32)
+        for index, text in enumerate(texts):
+            for token in self._tokens(text):
+                slot = (
+                    int.from_bytes(
+                        hashlib.blake2b(token.encode("utf-8"), digest_size=8).digest(),
+                        "big",
+                    )
+                    % dimension
+                )
+                vectors[index, slot] += 1.0
+            # A small shared component lifts shared-wording pairs above the
+            # semantic gates' thresholds while leaving unrelated pairs near
+            # 0.5, where a random-vector stub would score every pair ~0.
+            vectors[index] += np.float32(1.0 / np.sqrt(dimension))
+            norm = float(np.linalg.norm(vectors[index]))
+            if norm:
+                vectors[index] /= norm
+        return vectors
+
+    def get_model(self):
+        return MagicMock(name="StubSentenceTransformer")
+
+    def get_cache_info(self):
+        return {}
+
+    def build_document_embeddings(self, *args, **kwargs):
+        raise NotImplementedError(
+            "the unit-tier stub does not build corpora; mark the test "
+            "real_embedding to use the real encoder"
+        )
+
+
+@pytest.fixture(autouse=True)
+def _stub_embedding_encoder(request, monkeypatch):
+    """Keep torch out of the unit tier unless a test opts in."""
+    if request.node.get_closest_marker("real_embedding"):
+        return
+    monkeypatch.setattr("iter_codex.embeddings.encoder.Encoder", _StubEmbeddingEncoder)
+    monkeypatch.setattr(
+        "iter_codex.embeddings.description.Encoder", _StubEmbeddingEncoder
+    )
+    monkeypatch.setattr("iter_codex.embeddings.description._encoder", None)
 
 
 # ── Auto-skip graph/integration tests when Neo4j is unreachable ──────────
