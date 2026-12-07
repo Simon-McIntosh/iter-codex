@@ -4159,6 +4159,11 @@ def _apply_rename(
     #    whole edit, all-or-nothing. Even a childless root plans cleanly
     #    (no descendants to resolve).
     cascade_deferred: list[dict[str, str]] = []
+    # Live identities the planned cascade already carries the family's target
+    # spelling for.  They need no rename, and their lineage must not refuse the
+    # root's own rename: a family that is already partly spelled the new way
+    # would otherwise never move.
+    cascade_covered_live: list[str] = []
     if scope in (EditScope.family.value, EditScope.subtree.value):
         plan_result = rename_cascade(
             gc,
@@ -4180,6 +4185,7 @@ def _apply_rename(
         cascade_deferred = [
             r for r in plan_result.renamed if r["from"] != refine_root_old
         ]
+        cascade_covered_live = list(plan_result.covered_live)
 
     successor_unit = _derive_rename_unit(gc, refine_root_old, root_row.get("unit"))
 
@@ -4264,6 +4270,7 @@ def _apply_rename(
             edit_requested_at=_now_iso(),
             edit_override_edits=override_edits,
             edit_include_accepted=include_accepted,
+            covered_live_descendants=cascade_covered_live,
             expected_old_stage=root_stage,
         )
     except BaseException:

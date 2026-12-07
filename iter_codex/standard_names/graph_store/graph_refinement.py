@@ -598,6 +598,7 @@ def _classify_refined_name_persistence_refusal(
     expected_old_stage: str | None,
     expected_claim_token: str | None,
     edit_mode: str | None,
+    covered_live_descendants: list[str] | None = None,
 ) -> RefinedNamePersistenceRefusal:
     """Read the failed transaction predicate and return its exact refusal."""
     rows = list(
@@ -633,6 +634,11 @@ def _classify_refined_name_persistence_refusal(
         )
     )
     state = dict(rows[0]) if rows else {}
+    covered = set(covered_live_descendants or ())
+    if state.get("live_descendant_ids") is not None:
+        state["live_descendant_ids"] = [
+            nid for nid in state["live_descendant_ids"] if nid not in covered
+        ]
     existing_name = state.get("existing_id")
     if not state.get("old_exists"):
         reason = RefinedNamePersistenceRefusalReason.PREDECESSOR_MISSING
@@ -703,6 +709,7 @@ def persist_refined_name(
     edit_requested_at: str | None = None,
     edit_override_edits: bool | None = None,
     edit_include_accepted: bool | None = None,
+    covered_live_descendants: list[str] | None = None,
     expected_old_stage: str | None = None,
     expected_claim_token: str | None = None,
     meaning_preservation_reason: str | None = None,
@@ -834,6 +841,7 @@ def persist_refined_name(
                           AND NOT EXISTS {{
                             MATCH (other:StandardName)-[:REFINED_FROM*1..]->(old)
                             WHERE other.name_stage <> 'superseded'
+                              AND NOT other.id IN $covered_live_descendants
                           }}
                         WITH old, existing,
                              CASE WHEN $inherit_open_edit
@@ -1045,6 +1053,7 @@ def persist_refined_name(
                         new_name=new_name,
                         expected_old_stage=expected_old_stage,
                         expected_claim_token=expected_claim_token,
+                        covered_live_descendants=list(covered_live_descendants or ()),
                         inherit_open_edit=inherit_open_edit,
                         meaning_preserved=meaning_preserved,
                         new_chain_length=new_chain_length,
@@ -1075,6 +1084,7 @@ def persist_refined_name(
                         expected_old_stage=expected_old_stage,
                         expected_claim_token=expected_claim_token,
                         edit_mode=edit_mode,
+                        covered_live_descendants=covered_live_descendants,
                     )
 
                 preflight_row = dict(preflight[0])

@@ -1,0 +1,113 @@
+<article class="evidence-fragment" id="names-follow-the-rules-s9">
+  <header>
+    <h1 id="names-follow-the-rules-s9-title">A family renames whole through the sanctioned path, or not at all</h1>
+    <p id="names-follow-the-rules-s9-meta">
+      Node <code>names-follow-the-rules-s9</code> · plan
+      <code>names-follow-the-rules</code> §9 · commit
+      <code>a965c4699ccd</code> over base
+      <code>3fae80766c1e</code> · no graph
+      writes: the planted families live in an in-memory graph and the full
+      suite was read-only.
+    </p>
+  </header>
+
+  <section id="names-follow-the-rules-s9-result">
+    <h2 id="names-follow-the-rules-s9-result-heading">Result</h2>
+    <p id="names-follow-the-rules-s9-renamed">
+      The sanctioned edit path now renames a family as one operation. A
+      family whose members all accept the new spelling moves its parent and
+      every operator-derived child together; a family in which one child
+      cannot take the new spelling is refused whole, and the refusal names
+      that child and the id its spelling collides with. No member moves on
+      its own in either outcome: the root gains no successor in the refused
+      case, and the blocker is untouched.
+    </p>
+    <p id="names-follow-the-rules-s9-guard">
+      The single-name rename keeps its guard. It never passes a covered set
+      into the refine preflight, so a rename that would orphan a live
+      descendant still refuses, naming that descendant.
+    </p>
+  </section>
+
+  <section id="names-follow-the-rules-s9-mechanism">
+    <h2 id="names-follow-the-rules-s9-mechanism-heading">Why the cascade refused every family before</h2>
+    <p id="names-follow-the-rules-s9-spelling">
+      A prefix operator has two registered spellings: the bare form
+      (<code>flux_surface_averaged_temperature</code>) and the
+      <code>of</code> form (<code>gradient_of_temperature</code>). The
+      cascade hardcoded the <code>of</code> form for every prefix operator,
+      so a family whose child is a bare prefix never derived a valid new
+      child name and the whole family refused. The cascade now re-composes
+      the new parent's core under the child's own operator list, so each
+      operator keeps the spelling it is registered with; a child that is not
+      exactly that shape is left unresolved rather than substituted.
+    </p>
+    <p id="names-follow-the-rules-s9-lineage">
+      An operator child records its lineage against the family root when it
+      is composed, so the root carries a live <code>REFINED_FROM</code>
+      descendant, and the single-name guard rightly refused to orphan it. In
+      the catalog the child's live identity can sit on a successor node
+      while the tombstone is the node carrying the operator edge: 16 mixed
+      families were recorded in the catalog pass, the parent refused with
+      <code>live_descendant_refused</code> while the child had already been
+      renamed. The cascade now resolves each position to its live identity,
+      decides covered versus conflict by whether that identity already
+      carries the family target spelling, and passes the ids the plan itself
+      renames through the edit path into the refine preflight. The guard
+      subtracts only those ids, so a member the plan leaves out still
+      refuses the whole rename.
+    </p>
+  </section>
+
+  <section id="names-follow-the-rules-s9-gate">
+    <h2 id="names-follow-the-rules-s9-gate-heading">The gate</h2>
+    <p id="names-follow-the-rules-s9-gate-arms">
+      Two arms of the full <code>tests/standard_names</code> suite ran
+      unedited on the <code>all_debug</code> partition against the base
+      revision tree and against the planted tests in this worktree. Both
+      reached pytest's summary line:
+    </p>
+    <table id="names-follow-the-rules-s9-gate-table">
+      <thead>
+        <tr><th>arm</th><th>result</th><th>failure ids</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>base <code>3fae80766c1e</code></td>
+          <td>59 failed, 9353 passed, 11 skipped, 601 deselected, 44 warnings, 3 errors in 1277.18s (0:21:17) — EXIT=1</td>
+          <td>62</td>
+        </tr>
+        <tr>
+          <td>head <code>a965c4699ccd</code></td>
+          <td>57 failed, 9355 passed, 11 skipped, 601 deselected, 44 warnings, 3 errors in 1266.49s (0:21:06) — EXIT=1</td>
+          <td>60</td>
+        </tr>
+      </tbody>
+    </table>
+    <p id="names-follow-the-rules-s9-gate-delta">
+      The delta is zero added failures and two fixed: the only ids present
+      in the base arm and absent from the head arm are the two new family
+      cases, which fail at base and pass at head. The 60 ids present in both
+      arms are pre-existing in this checkout — the export, manifest and
+      catalog-layout populations — and the three setup errors in both arms
+      are the same <code>TimeoutExpired</code> in
+      <code>loaded_grammar_version</code>'s subprocess call. The third new
+      test, which pins the single-name guard, passes in both arms because
+      the guard is unchanged.
+    </p>
+    <p id="names-follow-the-rules-s9-gate-focused">
+      Focused, on the same environment: the new file alone is
+      <code>3 passed, 2 warnings in 7.65s</code> at head
+      <code>a965c4699ccd</code> (EXIT=0) and
+      <code>2 failed, 1 passed, 2 warnings in 8.55s</code> at base
+      <code>3fae80766c1e</code> (EXIT=1);
+      <code>ruff check</code> and <code>ruff format --check</code> are clean
+      on all six committed paths.
+    </p>
+    <p id="names-follow-the-rules-s9-gate-control">
+      Negative control: the second planted family stays unchanged — no
+      member moves, the root gains no successor, and the node already
+      holding the blocked spelling is untouched.
+    </p>
+  </section>
+</article>
