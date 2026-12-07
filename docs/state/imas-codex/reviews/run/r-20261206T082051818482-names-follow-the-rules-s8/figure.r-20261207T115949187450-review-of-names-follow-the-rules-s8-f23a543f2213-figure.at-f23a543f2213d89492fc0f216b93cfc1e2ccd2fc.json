@@ -1,0 +1,53 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "",
+  "dispatched_at": "2026-12-07T12:00:11Z",
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s8/paired-difference.svg",
+      "id": "ff7efa8b918",
+      "line": 206,
+      "severity": "non-blocking",
+      "summary": "The value labels in the whole-catalog and control panels are drawn in the series grey #929292 at 11 pt, which measures 3.11:1 against the white background (sampled from the rendered PNG). That clears the 3:1 threshold applied to data marks applied to data marks but not the 4.5:1 that 11 pt text needs, so '-0.92 pp', '-0.83 pp', '-1.08 pp', '+0.19 pp', '+0.10 pp' and '+0.03 pp' are the faintest text on the figure while carrying the only printed values a reader compares across the three panels. The blue labels in the repaired panel (5.15:1) and all axis and tick text (17.2:1) are unaffected, so the defect is confined to the two grey panels."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s8/break-share.svg",
+      "id": "f79ee584c99",
+      "line": 162,
+      "severity": "non-blocking",
+      "summary": "In break-share the grey 'before' value labels are drawn in #5c5c5c (6.69:1) while the grey 'before' interval bar and point they annotate are drawn in #929292 (3.11:1), so the annotation is the darkest element in a row whose data are meant to recede. The 'after' labels do not split this way: they use the same blue as their series. The two members of each before/after pair therefore no longer read as a matched pair, and the heavier ink sits on the context series rather than on the treated one. Nothing is misplotted or mislabelled; it is the colour hierarchy that inverts."
+    }
+  ],
+  "notes": "Read-only figure review of the two PNGs attached to this node (image-0.png = break-share: break share before and after, image-1.png = paired-difference: three panels of paired change). Both rendered images were opened and judged directly; no SVG and no other image was read, listed, searched, rendered or shown. Every plotted value and every interval end was checked against the committed record at the reviewed head, docs/evidence/fragments/.../catalog-pass.json: shares 8.57/7.65 (chat), 20.19/19.03 (whole), 4.59/3.95 (string) match the before/after share fields and their wilson_95 pairs; paired differences -0.92/-0.83/-1.08 pp, -87.50/-72.50/-87.50 pp and +0.19/+0.10/+0.03 pp match the difference and bootstrap_95 fields of all_names, repaired_names and untouched_names. The images are 1399x720 px, the 1.94:1 slide canvas the repository style requires. Contrast figures were measured from pixel samples in the rendered PNGs, not assumed from the source. The three non-blocking findings an earlier review recorded against the previous head are all answered at this head and were verified in the render: the paired-difference figure now draws an 'either reader (pooled)' row for every scale, so the figure and the prose quote the same series; the control panel now carries its own axis, so the untouched-name intervals that read as bare points before now render visibly; and both figures now draw capped interval ends (about 12 px vertical segments at each bar end). A drawing script is committed in the reviewed diff, so where a finding is in that script it anchors to the committed script's line. Both captions are substantive, naming the encoding, the interval method (Wilson for the shares, 10 000 bootstrap resamples for the paired differences) and, for paired-difference, the reason its panels carry independent axes; neither merely repeats the figure's title. No suite was run for this review, hence added_failure_count 0.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261207T115949187450-review-of-names-follow-the-rules-s8-f23a543f2213-figure",
+  "reviewed_base_sha": "ef3ecaadade9b1a2ddf2c3484f1d13e111db00a5",
+  "reviewed_figures": [
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s8/break-share.svg",
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s8/paired-difference.svg"
+  ],
+  "reviewed_head_sha": "f23a543f2213d89492fc0f216b93cfc1e2ccd2fc",
+  "reviewed_run_id": "r-20261206T082051818482-names-follow-the-rules-s8",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Near-black axis and tick text measures 17.2:1 and the blue value labels 5.15:1, both clearing a 4.5:1 bar comfortably. The grey value labels in paired-difference's whole-catalog and control panels are #929292 at 11 pt and measure 3.11:1 against white, which clears the 3:1 reserved for data marks but falls below the 4.5:1 that 11 pt text needs. That is recorded below as a non-blocking finding, so this item is not a clean pass.",
+    "data_ink": "The data carry the visual weight on both figures: capped interval bars, one point marker per estimate, and one value label per mark, with no gridline, fill or shadow competing. No non-white pixel lies within 3 px of any canvas border, so nothing is crowded against the edge. Two non-data costs are visible but displace no data: break-share reserves roughly the last third of its x-axis (about 21.6 to 32.0 %) for label space, and paired-difference repeats the same six-word axis title under each of its three panels.",
+    "decoration": "No gradient, background fill or decorative styling on either figure; the background is pure white with neither gridlines nor shading. The single non-data line is the dotted vertical reference at zero in paired-difference's control panel, which marks a stated threshold (no change) and is named in the caption.",
+    "label_collision": "No label is clipped, cut by the canvas edge, or overlapping another label or the data. In break-share the before and after labels sit on separate baselines within each row (for the chat reader, '8.57% before' at y 122-140 and '7.65% after' at y 172-190) and each begins beyond its own bar's right end. In paired-difference every value label is offset clear of its own point and of the row above, and the sub-pp control intervals are now visible on their own axis (the whole-rule reader's [0.0, 0.1] pp interval spans about 76 px) with their labels to the right of the dotted zero line.",
+    "legibility": "Both rendered figures read at a glance. Every row is named on the left (chat reader, whole-rule reader, rules reader; and the pooled/either reader plus the two blind readers) and every mark carries its own value label, so no legend lookup is needed. Axis titles state the quantity and unit ('share of live names that break a rule [%]' and 'paired change in break share [percentage points]'), and the three paired panels are titled (whole catalog, names repaired, control: untouched names). The one legibility cost is that paired-difference's value labels are also its faintest text; see the contrast finding.",
+    "table_form": "Neither image depicts information that is naturally a table. Both are interval charts whose subject is a continuous comparison, before against after and treated against untouched, and their per-reader rows group that comparison rather than tabulating values; the interval widths carry the evidence and a table would discard them."
+  },
+  "rubric_lines": [
+    "RUBRIC legibility: Both rendered figures read at a glance. Every row is named on the left (chat reader, whole-rule reader, rules reader; and the pooled/either reader plus the two blind readers) and every mark carries its own value label, so no legend lookup is needed. Axis titles state the quantity and unit ('share of live names that break a rule [%]' and 'paired change in break share [percentage points]'), and the three paired panels are titled (whole catalog, names repaired, control: untouched names). The one legibility cost is that paired-difference's value labels are also its faintest text; see the contrast finding.",
+    "RUBRIC data_ink: The data carry the visual weight on both figures: capped interval bars, one point marker per estimate, and one value label per mark, with no gridline, fill or shadow competing. No non-white pixel lies within 3 px of any canvas border, so nothing is crowded against the edge. Two non-data costs are visible but displace no data: break-share reserves roughly the last third of its x-axis (about 21.6 to 32.0 %) for label space, and paired-difference repeats the same six-word axis title under each of its three panels.",
+    "RUBRIC decoration: No gradient, background fill or decorative styling on either figure; the background is pure white with neither gridlines nor shading. The single non-data line is the dotted vertical reference at zero in paired-difference's control panel, which marks a stated threshold (no change) and is named in the caption.",
+    "RUBRIC contrast: Near-black axis and tick text measures 17.2:1 and the blue value labels 5.15:1, both clearing a 4.5:1 bar comfortably. The grey value labels in paired-difference's whole-catalog and control panels are #929292 at 11 pt and measure 3.11:1 against white, which clears the 3:1 reserved for data marks but falls below the 4.5:1 that 11 pt text needs. That is recorded below as a non-blocking finding, so this item is not a clean pass.",
+    "RUBRIC table_form: Neither image depicts information that is naturally a table. Both are interval charts whose subject is a continuous comparison, before against after and treated against untouched, and their per-reader rows group that comparison rather than tabulating values; the interval widths carry the evidence and a table would discard them.",
+    "RUBRIC label_collision: No label is clipped, cut by the canvas edge, or overlapping another label or the data. In break-share the before and after labels sit on separate baselines within each row (for the chat reader, '8.57% before' at y 122-140 and '7.65% after' at y 172-190) and each begins beyond its own bar's right end. In paired-difference every value label is offset clear of its own point and of the row above, and the sub-pp control intervals are now visible on their own axis (the whole-rule reader's [0.0, 0.1] pp interval spans about 76 px) with their labels to the right of the dotted zero line."
+  ],
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T12:24:48.876643+00:00",
+  "total": null
+}
