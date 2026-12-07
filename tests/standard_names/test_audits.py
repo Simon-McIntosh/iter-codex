@@ -1199,6 +1199,38 @@ class TestPeakingFactorExemption:
         assert issues
 
 
+class TestSourceRateUnitConsistency:
+    """A particle source rate is a volumetric count, not a bare frequency."""
+
+    def test_volumetric_particle_source_rate_accepts_density_rate(self):
+        from iter_codex.standard_names.audits import name_unit_consistency_check
+
+        assert (
+            name_unit_consistency_check(
+                {"id": "neutral_particle_source_rate", "unit": "m^-3.s^-1"}
+            )
+            == []
+        )
+
+    def test_count_source_rate_still_accepts_frequency(self):
+        from iter_codex.standard_names.audits import name_unit_consistency_check
+
+        assert (
+            name_unit_consistency_check(
+                {"id": "total_electron_source_rate", "unit": "s^-1"}
+            )
+            == []
+        )
+
+    def test_source_rate_with_mass_unit_is_rejected(self):
+        from iter_codex.standard_names.audits import name_unit_consistency_check
+
+        issues = name_unit_consistency_check(
+            {"id": "neutral_particle_source_rate", "unit": "kg"}
+        )
+        assert issues and "source_rate" in issues[0]
+
+
 class TestOperatorUnitConsistency:
     """Operator trees determine the unit of compound physical expressions."""
 
