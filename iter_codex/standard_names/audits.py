@@ -3315,6 +3315,23 @@ def preposition_physical_base_check(candidate: dict[str, Any]) -> list[str]:
 # =============================================================================
 
 
+def _names_locus_alias(name: str, relation: str, alias: str) -> bool:
+    """Whether ``name`` carries ``alias`` as a whole locus token.
+
+    The advisory-alias fallback exists for names the parser refuses, so it
+    reads the spelling alone. An alias names a token, so it matches only where
+    the name ends or an underscore follows. A registered locus that merely
+    begins with the alias — ``annulus_centreline`` beside ``annulus_centre`` —
+    is not a use of the alias and must not be rewritten.
+    """
+    marker = f"_{relation}_{alias}"
+    start = name.find(marker)
+    if start < 0:
+        return False
+    end = start + len(marker)
+    return end == len(name) or name[end] == "_"
+
+
 def canonical_locus_check(candidate: dict[str, Any]) -> list[str]:
     """Flag public locus aliases and structurally proven relation mistakes.
 
@@ -3370,7 +3387,7 @@ def canonical_locus_check(candidate: dict[str, Any]) -> list[str]:
             aliases.items(), key=lambda item: len(item[0]), reverse=True
         ):
             if any(
-                f"_{relation}_{candidate_alias}" in name
+                _names_locus_alias(name, relation, candidate_alias)
                 for relation in _isn_locus_relations()
             ):
                 alias = candidate_alias

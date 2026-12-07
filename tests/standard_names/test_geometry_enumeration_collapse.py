@@ -24,7 +24,12 @@ import pytest
 from pydantic import ValidationError
 
 from iter_codex.standard_names.models import GrammarSegments
-from iter_codex.standard_names.segments import classify_gap, describe_gap, ordinal_form
+from iter_codex.standard_names.segments import (
+    classify_gap,
+    describe_gap,
+    grammar_token_index,
+    ordinal_form,
+)
 from iter_codex.standard_names.worker_tasks.worker_common import normalize_spelling
 
 
@@ -213,7 +218,6 @@ def test_ordinal_base_tokens_do_not_compose(bad_base):
         "end_samples",
         "arcs_of_circle_start_point",
         "arcs_of_circle_end_points",
-        "arc_of_circle_start_point",
         "thick_line_first_point",
     ],
 )
@@ -221,6 +225,22 @@ def test_endpoint_samples_are_positional_rule_violations(token):
     """Endpoint labels remain source ordering, never Standard Name identity."""
     assert ordinal_form(token) is not None
     assert classify_gap("position", token)[0] == "rule_violation"
+
+
+def test_a_registered_arc_start_token_owns_the_start():
+    """``arc_of_circle_start`` is vocabulary, so its point suffix is not ordinality.
+
+    Registering the token changes the pair's verdicts together: the token itself
+    is a registered position and reads as a false positive, and the point
+    compound no longer points at ``arc_of_circle`` as an ordinal rule violation.
+    Guarding only one of the two would let the other drift back.
+    """
+    assert "arc_of_circle_start" in grammar_token_index()
+    assert ordinal_form("arc_of_circle_start") is None
+    assert classify_gap("position", "arc_of_circle_start")[0] == "false_positive"
+    category, _ = classify_gap("position", "arc_of_circle_start_point")
+    assert category != "rule_violation"
+    assert describe_gap("position", "arc_of_circle_start_point").reuse_target is None
 
 
 def test_unregistered_locus_rejects_the_ordinal_compound():

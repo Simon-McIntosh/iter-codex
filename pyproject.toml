@@ -15,7 +15,7 @@ requires = [
     "linkml>=1.9.3",
     "linkml-runtime>=1.9.5",
     "neo4j>=5.28.0,<6.0.0",
-    "imas-standard-names==0.12.0rc3",
+    "imas-standard-names==0.12.0rc5",
 ]
 build-backend = "hatchling.build"
 
@@ -182,7 +182,7 @@ dev = [
     # --- Catalog preview (mkdocs-driven via 'standard-names serve') ---
     "mkdocs>=1.6.1,<2.0.0",
     "mkdocs-material>=9.6.5,<10.0.0",
-    "imas-standard-names==0.12.0rc3",
+    "imas-standard-names==0.12.0rc5",
 ]
 
 [project.urls]
@@ -1270,8 +1270,9 @@ explicit = true
 [tool.uv.sources]
 # imas-standard-names installs from its tagged release so the grammar the
 # pipeline composes against is the published one, not whatever a sibling
-# checkout happens to hold. The tag carries the species charge-class repairs.
-imas-standard-names = { git = "https://github.com/Simon-McIntosh/IMAS-Standard-Names.git", tag = "v0.12.0rc3" }
+# checkout happens to hold. The tag also carries the vocabulary additions the
+# composer needs for quantities the previous release had no word for.
+imas-standard-names = { git = "https://github.com/Simon-McIntosh/IMAS-Standard-Names.git", tag = "v0.12.0rc5" }
 torch = [
   { index = "pytorch-cpu", extra = "cpu" },
   { index = "pytorch-cpu", extra = "test" },
