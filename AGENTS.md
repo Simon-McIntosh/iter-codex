@@ -32,6 +32,80 @@ keeps only what a worker editing any file needs, plus these pointers.
 - **Feature Plan Documentation** — [`docs/AGENTS.md`](docs/AGENTS.md)
 - **MCP Server Deployment** — [`iter_codex/cli/AGENTS.md`](iter_codex/cli/AGENTS.md)
 - **Fallback: MCP Server Not Running** — [`iter_codex/cli/AGENTS.md`](iter_codex/cli/AGENTS.md)
+- **Full `iter-codex` command reference** (every command, one line each) — [`iter_codex/cli/AGENTS.md`](iter_codex/cli/AGENTS.md) (Command Reference)
+
+## The `iter-codex` CLI — Read Its Help Before Calling A Path Missing
+
+**A blocker that says "no sanctioned command does X" must name the `--help`
+pages it read.** Run `uv run iter-codex <group> --help`, then `--help` on each
+candidate subcommand, before you report that a repair has no path. Measured
+2026-12-07: an equilibrium release run stopped on five names, reporting that no
+command could rewrite an accepted name's definition or correct a unit. Every one
+of those repairs already had a command (`sn edit --axis docs`, `sn supersede`,
+`sn detach`/`sn attach`, `sn reclassify`), all present before that run began on
+2026-11-29. The
+claim passed through the coordinator to the lead unchecked and held the release
+for a day.
+
+The CLI has 122 commands: 12 groups and two top-level commands (`serve`, `release`). The full list, one line per command, is
+the Command Reference in [`iter_codex/cli/AGENTS.md`](iter_codex/cli/AGENTS.md).
+The groups:
+
+| Group | Purpose |
+|---|---|
+| `sn` | Standard names: generate (`run`), review, edit and repair, release to the catalog |
+| `imas dd` | Build, update and search the Data Dictionary graph |
+| `imas map` / `imas export` | Map facility signals to IDS paths; assemble and export an IDS |
+| `discover` | Graph-led discovery of facility files, signals, wikis and code |
+| `graph` | Neo4j lifecycle: start/stop/status, export/load, push/pull to GHCR, shell |
+| `embed` | The GPU embedding server: start/stop/status/logs/service |
+| `serve` | Start the MCP server (`--read-only`, `--dd-only`) |
+| `release` | Release the `iter-codex` package itself (not the catalog; that is `sn release`) |
+| `hpc` | SLURM jobs: run, submit, shell, status, cancel |
+| `host` / `tunnel` | SSH targets, node load, persistent tunnels |
+| `facilities` / `config` / `credentials` | Facility configs, private YAML, `.env` sync, keyring |
+| `tools` | Install and update the remote development toolchain |
+
+Other console scripts from `pyproject.toml`: `build-models` (Pydantic models
+from LinkML), `build-schemas`, `build-path-map`, `build-clusters`,
+`build-embeddings`, `build-database`, `map-ids-domains`, `ingest-mdsplus`, and
+`dd-version` (list, switch and build DD versions).
+
+### Which `sn` command repairs which defect
+
+Every change to a standard name goes through one of these commands, never
+through hand-written Cypher. Each writes a recorded change and, where the
+content changes, re-enters review. Most take `--reason` (mandatory) and
+`--dry-run`; read the command's `--help` for its refusals before applying.
+
+| Defect | Command |
+|---|---|
+| Wrong spelling; the right one is free | `sn edit NAME --rename NEW --reason …`. Use `--scope family` or `--scope subtree` to carry descendants, plus `--include-accepted` / `--override-edits` when they block. |
+| The right spelling already exists as another live name (a duplicate, or a reciprocal held by another name) | `sn supersede OLD --into EXISTING` |
+| Wrong description or documentation, at any stage including accepted | `sn edit NAME --hint "…" --axis docs --reason …`. It resets the documentation stage and regenerates the description and documentation, then reviews them. Or use `--docs "<full text>"` to supply the replacement documentation. |
+| Name needs redesign, but no exact spelling is known | `sn edit NAME --hint "…" --axis name`. Only for a name that can re-enter generation: an accepted or exhausted name refuses a name hint, so propose a `--rename`. |
+| Wrong unit | There is no unit command: the unit comes from the DD source. If the name means a different quantity than its source, rename or supersede the name, or move the source (`sn detach` then `sn attach`). If the source's own unit is wrong, record it with `sn ddgap PATH --kind unit_defect`. |
+| A DD path is bound to the wrong name | `sn detach PATH NAME`, then `sn attach PATH RIGHT_NAME`. `detach` refuses to orphan a name; that case is a rename. |
+| An unbound DD path | `sn attach PATH NAME` |
+| Wrong physics domain | `sn reclassify NAME --domain D --reason …` (a domain is not an edit axis) |
+| Wrong structural kind | `sn edit NAME --kind K` previews; add `--apply` |
+| Grammar segment columns disagree with the id | `sn realign-segments NAME` |
+| Stuck at exhausted, or reviewed but below threshold | `sn rescore NAME` |
+| Accepted but never name-scored | `sn restage-accepted NAMES… --include-accepted --apply` |
+| A reviewer's catalog-PR edit failed re-review (contested) | `sn resolve NAME --override --reason …` keeps the human wording; `sn revert NAME` discards it |
+| A merged catalog PR to fold back into the graph | `sn approve --pr <url>` |
+| A blocked or skipped source | `sn retry --failed/--skipped PATH… --reason …` |
+| Steer how one DD source is composed | `sn source-hint PATH --hint …` |
+| A wrong lineage edge, or a wrong source-to-path backing | `sn remove-lineage SUCC PRED`, `sn remove-source-backing SOURCE PATH` |
+| A lost archived identity | `sn restore compose`, then `sn restore apply` |
+| A pattern family that drifts | `sn harmonize --family F` (report), then add `--apply` |
+| Reviewed vocabulary-gap actions | `sn vocab-adjudicate FILE` (dry run), then add `--apply` |
+| A stranded refine claim | `sn release-refine-claim NAME …` |
+| Live names that no source produces | `sn sourceless` counts them |
+
+How `sn edit` modes behave in detail is in the `sn-edit` skill
+(`.claude/skills/sn-edit/SKILL.md`). Catalog releases are in
+[`iter_codex/standard_names/AGENTS.md`](iter_codex/standard_names/AGENTS.md).
 
 ## Graph Work Is The Repository's Critical Path
 
