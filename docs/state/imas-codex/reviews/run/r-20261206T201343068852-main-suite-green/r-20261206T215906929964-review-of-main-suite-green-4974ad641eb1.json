@@ -1,0 +1,92 @@
+{
+  "added_failure_count": 2,
+  "added_failure_ids": [
+    "tests/standard_names/test_export_additive.py::test_manifest_stamps_review_batch",
+    "tests/standard_names/test_family_sentences.py::test_every_family_member_renders_without_a_registry_finding"
+  ],
+  "added_failures_note": "Derived from the reviewed run's own gate logs: base 11 failures, head 2, intersection empty, so 2 added. Both are environmental (a 10 s git describe timeout under GPFS load; a worker-crash in the family render) and both pass 3/3 serially on all_debug job 1366207. The run records no suite_delta_waiver, so the measured integer is filed rather than the waived form; coordinator disposition adjudicates 0.",
+  "call_sites": [
+    "iter_codex/llm/server.py:2530",
+    "iter_codex/discovery/base/llm.py:66",
+    "iter_codex/discovery/base/llm.py:2215",
+    "iter_codex/standard_names/loop.py:721",
+    "iter_codex/standard_names/provider_limits.py:74",
+    "iter_codex/discovery/signals/plant_context_graph.py:173"
+  ],
+  "completed_at": "2026-12-06T22:16:30.529Z",
+  "dispatched_at": "2026-12-06T21:59:36Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/provider_limits.py",
+      "line": 224,
+      "severity": "non-blocking",
+      "text": "A lock-only write now reads SET sn.claim_seq=sn.claim_seq with no comment; the sibling repair at graph_review_persistence.py:832 carries a comment explaining that the self-assignment takes the name's write lock, so a later reader cannot tell this one from a stray no-op."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T201343068852-main-suite-green/manifest.md",
+      "line": 24,
+      "severity": "non-blocking",
+      "text": "The manifest attributes the plant-listing/vocabulary-role routing regression to ef7a42599 in four failure_causes entries; git show dfb280edb^:iter_codex/llm/search_tools.py shows the listing trigger already ignored the plant-code and quantity selectors at ef7a42599's parent, and dfb280edb (2026-11-22) introduced the regression that ef7a42599 inherited. The repair is right; the history it cites is not."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T201343068852-main-suite-green/manifest.md",
+      "line": 14,
+      "severity": "non-blocking",
+      "text": "landing states the fourteen ids pass on all_debug -n 8, but the -n 8 base and head suites ran as job 1355657 on partition all; only the serial repeats ran on all_debug (job 1366207). The result stands; the placement label does not."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T201343068852-main-suite-green/manifest.md",
+      "line": 24,
+      "severity": "non-blocking",
+      "text": "Head adds two failures that base does not carry, and the run records no suite_delta_waiver; green rests on the coordinator_disposition text alone. The disposition is reasonable and the serial 3/3 evidence supports it, but a reviewer must record the measured count of 2 here because the run has no waiver to file in its place."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T201343068852-main-suite-green/scope-blocker.md",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "reckon crew widen could not take the run lock under the worker fence (OSError on the read-only ~/.config/reckon/crew/locks/<run>.lock), so the worker could not widen its own scope and had to escalate. The coordinator widened externally, so the node completed; the tool path is still broken for a fenced worker."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "met",
+    "done_when": "met",
+    "goal": "met",
+    "manifest": "met with two factual errors",
+    "write_paths": "met"
+  },
+  "justifications": {
+    "durability": "The repairs are substantive rather than assertion-loosening: the cypher-property guard gains comment masking, an explicit {dynamic} allowance whose adjacent static properties are still checked, and two new adjudication reasons that are themselves parametrized so growth is rejected; the updated_at debt baseline keeps four named entries and its test still demands exact identity. The signed-manifest change repairs a real null (target.id AS name, since StandardName has no name attribute). Docked because the two head failures are environmental and the node's green rests on a coordinator disposition rather than on a clean delta.",
+    "evidence": "The gate logs are real and mutually consistent: base-suite.log ends '11 failed, 13437 passed, 21 skipped ... EXIT=1' at revision 8e119416 on partition all (job 1355657), and head-suite.log ends '2 failed, 13452 passed ... EXIT=1' at 4974ad641. Ten of eleven base failures are repaired by the diff; the eleventh repair (updated_at debt baseline identity) is verified by re-running the single named test. Guard controls, a live-graph EXPLAIN of eight statements and the ruff log are all present. Docked for a manifest that cites ef7a42599 for a regression introduced by dfb280edb and labels the -n 8 suite as all_debug when it ran in job 1355657 on all.",
+    "fit": "The changes use the repository's existing machinery: the checker's own allowlist and baseline structures, the existing Cypher audit, the existing provider ceiling tests. The plant-context repair replaces an OR-on-Facility predicate with a key chosen by relationship target class, which is the same semantics written so the property audit can see it. Docked for the provider_limits.py repair, which changes one SET clause in a request path without a stated reason at that site.",
+    "goal_fidelity": "The goal was to make main's suite green. At head 4974ad641 the suite runs 2 failed, 13452 passed against base 8e119416's 11 failed, 13437 passed, and all fourteen ids the node listed pass at head; no listed failure survives. The two head failures are absent from base, so the run reaches green only under the coordinator's load-dependent disposition rather than by its own delta, which is why this is 18 rather than 20.",
+    "reuse": "The strongest dimension: provider_attempts is moved to iter_codex.core and all four consumers reuse it rather than duplicating it; the signed-manifest and graph-write repairs reuse the existing updated_at stamping rule rather than inventing a second mechanism; the test repairs extend existing AST walkers and fixtures. No new parallel implementation was added.",
+    "scope_discipline": "Every changed path lies inside the dispatch-declared write paths; the only auxiliary edits are the tests that cover the changed behaviour, which the brief admits. The provider_attempts move is the one structural change and it is a 1:1 relocation with all consumers updated and no stale iter_codex.llm.provider_attempts reference left at head. Docked for the rename touching four files beyond the module itself in a suite-green node."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "coordinator",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is that main's suite is green after the updated_at, Cypher-property, import-boundary and vocabulary-role repairs. At head 4974ad641eb1774e80fa021005f3f130932028b9 the suite runs 2 failed, 13452 passed, 21 skipped against base 8e11941635d93eb89bd48387f8854c0f2a5d223c's 11 failed, 13437 passed, 21 skipped, and every one of the fourteen ids the node listed passes at head (focused gate 261 passed; serial repeats family 3/3 and export 3/3). The goal is met; the two head failures are not on the node's list and are dispositioned as load-dependent.\nVERDICT done_when: the done-when is met as recorded. base-suite.log's last line is '11 failed, 13437 passed, 21 skipped, ... EXIT=1' and head-suite.log's is '2 failed, 13452 passed, 21 skipped, ... EXIT=1'; the failure sets do not intersect, so the delta is two added. Both added ids pass serially on all_debug job 1366207 (3/3 each). Guards keep their refusals (guard-controls.log: three outcomes, EXIT=0), the eight repaired statements EXPLAIN against the live graph (context-explain.log 1 passed), and ruff is clean over the changed paths (EXIT=0). The remaining condition is the coordinator's disposition rather than the worker's evidence, so the item is met but not self-contained.\nVERDICT write_paths: honoured. Every path in the 27-file diff lies inside the dispatch-declared write paths, including the test files that cover the changed behaviour and the two schema additions. The only paths outside the declared product roots are tests and the docs figure receipt, all named in the brief. The provider_attempts move is the widest edit and is a 1:1 relocation with every consumer updated.\nVERDICT manifest: complete but not fully accurate. It records the revision pair, both gate logs, the failure causes, the false-positive exceptions, the serial stability job and the coordinator disposition, so it is auditable. Two claims are wrong: the routing regression is attributed to ef7a42599 where dfb280edb introduced it, and the -n 8 suite is labelled all_debug where it ran in job 1355657 on partition all. Neither changes the verdict on the code.\nVERDICT diff: no blocking defect. The substantive changes are the signed-manifest identifier repair (target.id AS name, correct because the StandardName schema has no name attribute), the removal of updated_at stamps from relationship-only and lock-only writes, the addition of stamps to the domain writes that lacked them, the Cypher-property guard's comment masking and explicit {dynamic} allowance, and the REST/archive test isolation. The one thing the diff does not state is why provider_limits.py:222-224 rewrites its SET clause to a self-assignment; the sibling site does.\nCALL_SITES: iter_codex/llm/server.py:2530 (_search_signals), iter_codex/discovery/base/llm.py:66, iter_codex/discovery/base/llm.py:2215, iter_codex/standard_names/loop.py:721, iter_codex/standard_names/provider_limits.py:74, iter_codex/discovery/signals/plant_context_graph.py:173\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: The goal was to make main's suite green. At head 4974ad641 the suite runs 2 failed, 13452 passed against base 8e119416's 11 failed, 13437 passed, and all fourteen ids the node listed pass at head; no listed failure survives. The two head failures are absent from base, so the run reaches green only under the coordinator's load-dependent disposition rather than by its own delta, which is why this is 18 rather than 20.\nOWNER goal_fidelity: worker\nSCORE evidence: 16\nJUSTIFICATION evidence: The gate logs are real and mutually consistent: base-suite.log ends '11 failed, 13437 passed, 21 skipped ... EXIT=1' at revision 8e119416 on partition all (job 1355657), and head-suite.log ends '2 failed, 13452 passed ... EXIT=1' at 4974ad641. Ten of eleven base failures are repaired by the diff; the eleventh repair (updated_at debt baseline identity) is verified by re-running the single named test. Guard controls, a live-graph EXPLAIN of eight statements and the ruff log are all present. Docked for a manifest that cites ef7a42599 for a regression introduced by dfb280edb and labels the -n 8 suite as all_debug when it ran in job 1355657 on all.\nOWNER evidence: coordinator\nSCORE scope_discipline: 17\nJUSTIFICATION scope_discipline: Every changed path lies inside the dispatch-declared write paths; the only auxiliary edits are the tests that cover the changed behaviour, which the brief admits. The provider_attempts move is the one structural change and it is a 1:1 relocation with all consumers updated and no stale iter_codex.llm.provider_attempts reference left at head. Docked for the rename touching four files beyond the module itself in a suite-green node.\nOWNER scope_discipline: worker\nSCORE durability: 16\nJUSTIFICATION durability: The repairs are substantive rather than assertion-loosening: the cypher-property guard gains comment masking, an explicit {dynamic} allowance whose adjacent static properties are still checked, and two new adjudication reasons that are themselves parametrized so growth is rejected; the updated_at debt baseline keeps four named entries and its test still demands exact identity. The signed-manifest change repairs a real null (target.id AS name, since StandardName has no name attribute). Docked because the two head failures are environmental and the node's green rests on a coordinator disposition rather than on a clean delta.\nOWNER durability: worker\nSCORE fit: 17\nJUSTIFICATION fit: The changes use the repository's existing machinery: the checker's own allowlist and baseline structures, the existing Cypher audit, the existing provider ceiling tests. The plant-context repair replaces an OR-on-Facility predicate with a key chosen by relationship target class, which is the same semantics written so the property audit can see it. Docked for the provider_limits.py repair, which changes one SET clause in a request path without a stated reason at that site.\nOWNER fit: worker\nSCORE reuse: 19\nJUSTIFICATION reuse: The strongest dimension: provider_attempts is moved to iter_codex.core and all four consumers reuse it rather than duplicating it; the signed-manifest and graph-write repairs reuse the existing updated_at stamping rule rather than inventing a second mechanism; the test repairs extend existing AST walkers and fixtures. No new parallel implementation was added.\nOWNER reuse: worker\nFINDING iter_codex/standard_names/provider_limits.py:224 non-blocking: A lock-only write now reads SET sn.claim_seq=sn.claim_seq with no comment; the sibling repair at graph_review_persistence.py:832 carries a comment explaining that the self-assignment takes the name's write lock, so a later reader cannot tell this one from a stray no-op.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T201343068852-main-suite-green/manifest.md:24 non-blocking: The manifest attributes the plant-listing/vocabulary-role routing regression to ef7a42599 in four failure_causes entries; git show dfb280edb^:iter_codex/llm/search_tools.py shows the listing trigger already ignored the plant-code and quantity selectors at ef7a42599's parent, and dfb280edb (2026-11-22) introduced the regression that ef7a42599 inherited. The repair is right; the history it cites is not.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T201343068852-main-suite-green/manifest.md:14 non-blocking: landing states the fourteen ids pass on all_debug -n 8, but the -n 8 base and head suites ran as job 1355657 on partition all; only the serial repeats ran on all_debug (job 1366207). The result stands; the placement label does not.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T201343068852-main-suite-green/manifest.md:24 non-blocking: Head adds two failures that base does not carry, and the run records no suite_delta_waiver; green rests on the coordinator_disposition text alone. The disposition is reasonable and the serial 3/3 evidence supports it, but a reviewer must record the measured count of 2 here because the run has no waiver to file in its place.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T201343068852-main-suite-green/scope-blocker.md:1 non-blocking: reckon crew widen could not take the run lock under the worker fence (OSError on the read-only ~/.config/reckon/crew/locks/<run>.lock), so the worker could not widen its own scope and had to escalate. The coordinator widened externally, so the node completed; the tool path is still broken for a fenced worker.",
+  "review_run_id": "r-20261206T215906929964-review-of-main-suite-green-4974ad641eb1",
+  "reviewed_base_sha": "8e11941635d93eb89bd48387f8854c0f2a5d223c",
+  "reviewed_head_sha": "4974ad641eb1774e80fa021005f3f130932028b9",
+  "reviewed_run_id": "r-20261206T201343068852-main-suite-green",
+  "rubric": "landed",
+  "scores": {
+    "durability": 16,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T03:06:00.056494+00:00",
+  "total": 103
+}
