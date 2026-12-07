@@ -25,8 +25,8 @@
 <title>Decision Reading Lifts SN Quality | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="260">
-<meta name="plan-modified" content="2026-12-07">
+<meta name="plan-version" content="261">
+<meta name="plan-modified" content="2026-12-08">
 </head>
 <body>
 <main class="plan-doc">
@@ -264,7 +264,7 @@ Detection is at least 13 of 17 and false alarms at most 1 of 13.</li>
 
 <h2 id="s30">The documentation pipeline writes documents a gated reader accepts, before its attempts run out</h2>
 <section data-reckon="section" data-id="s30" data-effort-hours="10.0" data-capability-version="1.0" data-capability-class="orchestrator" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links=""></section>
-<p><strong>Why.</strong> §28's repair pass sent unaccepted names through the documentation pools. Over the pass, names terminal at the documentation attempt cap rose from 612 to 718, while accepted documentation rose by only 41, and its governing readers still flagged a substantial share of what the pools regenerated. This section does not rest its measure on that pass's figures. It measures its own baseline. The pipeline's own review settles names on its own scoring, and that scoring does not agree with readers that pass a reliability gate. Repairing names one batch at a time treats the symptom. The lead's ruling of 2026-12-07 for names applies here too: find where the weak output comes from, with diagnostic tools, and fix it there.</p>
+<p><strong>Why.</strong> §28's repair pass sent unaccepted names through the documentation pools. Its record, which lands with that section, shows names terminal at the documentation attempt cap growing while accepted documentation barely moved, and its governing readers still flagging a substantial share of what the pools regenerated. This section does not rest its measure on that pass's figures. It measures its own baseline. The pipeline's own review settles names on its own scoring, and that scoring does not agree with readers that pass a reliability gate. Repairing names one batch at a time treats the symptom. The lead's ruling of 2026-12-07 for names applies here too: find where the weak output comes from, with diagnostic tools, and fix it there.</p>
 <p><strong>Done when:</strong></p>
 <ul>
 <li><strong>Each failure traced.</strong> A committed diagnostic that can be re-run covers a seeded sample of at least 100 names §28 left at the attempt cap and at least 100 names it regenerated that a governing reader still flags. For each attempt it records what the generator was given, what the pipeline's reviewer scored and why, and what the governing readers flag. Each failure is assigned one cause:
@@ -282,7 +282,7 @@ Detection is at least 13 of 17 and false alarms at most 1 of 13.</li>
 <li>the two readers' drops in flagged share, base arm to fixed arm, agree within 10 percentage points.</li>
 </ul></li>
 <li><strong>Applied.</strong> Once the measure holds, every live name whose documentation is not accepted is regenerated. Each ends accepted, or listed with its stage and reason. The record gives the accepted count before and after.</li>
-<li><code>tests/standard_names</code> adds no failure against base on <code>all_debug</code>, and both arms reach pytest's summary line. Spend is at most USD 40.</li>
+<li><code>tests/standard_names</code> adds no failure against base on <code>all_debug</code>, and the base and head suite runs both reach pytest's summary line. Spend is at most USD 60. The cost reference is §28's pass, which spent USD 7.80 on its full scope.</li>
 </ul>
 <p><strong>Negative control:</strong> at least 200 accepted documents the section does not touch are read in both rounds. Under each governing reader they move by a difference whose 95% interval includes zero. A reader that moves on them is reported as an instrument change and does not certify the measure.</p>
 <p><strong>Evidence:</strong> <code>docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.json</code>.</p>
