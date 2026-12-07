@@ -25,7 +25,7 @@
 <title>Decision Reading Lifts SN Quality | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="255">
+<meta name="plan-version" content="256">
 <meta name="plan-modified" content="2026-12-07">
 </head>
 <body>
@@ -259,12 +259,12 @@ Detection is at least 13 of 17 and false alarms at most 1 of 13.</li>
 <li>Every consumer of the chat seat takes its model and threshold from one place. A test fails if a consumer pairs the new model with a threshold calibrated for another.</li>
 <li><code>tests/standard_names</code> adds no failure against base on <code>all_debug</code>, and both arms reach pytest's summary line. Spend is at most USD 5.</li>
 </ul>
-<p><strong>Negative control:</strong> the previous threshold, applied to the new model on the same held-out names, is recorded beside the calibrated one. The test refuses that pairing.</p>
+<p><strong>Negative control:</strong> the bar fitted for the previous local seat's model, paired with the new model, is refused by the test. That bar is stamped for a different model, so the refusal shows the guard fires.</p>
 <p><strong>Evidence:</strong> <code>docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.json</code>.</p>
 
 <h2 id="s30">The documentation pipeline writes documents a gated reader accepts, before its attempts run out</h2>
 <section data-reckon="section" data-id="s30" data-effort-hours="10.0" data-capability-version="1.0" data-capability-class="orchestrator" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="elevated" data-status="implementable" data-links=""></section>
-<p><strong>Why.</strong> §28's repair pass (evidence <code>docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-repair-pass.json</code>) sent 232 unaccepted names through the documentation pools. Afterwards, its two governing readers still flag 47% of them (gemini-decision-1, 110 of 232) and 59% (jev-1.14, 136 of 232). Over the whole pass, accepted documentation rose by only 41, from 2250 to 2291, while names terminal at the documentation attempt cap rose from 612 to 718. The pipeline's own review settles names on its own scoring, and that scoring does not agree with readers that pass a reliability gate. Repairing names one batch at a time treats the symptom. The lead's ruling of 2026-12-07 for names applies here too: find where the weak output comes from, with diagnostic tools, and fix it there.</p>
+<p><strong>Why.</strong> §28's repair pass (evidence <code>docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-repair-pass.json</code>) sent 232 unaccepted names through the documentation pools. Its receipt records each governing reader's after-reading of those names, which is still well above zero. Across the pass, names terminal at the documentation attempt cap grew while accepted documentation barely moved. The baselines this section compares against are the receipt's own fields, not figures restated here. The pipeline's own review settles names on its own scoring, and that scoring does not agree with readers that pass a reliability gate. Repairing names one batch at a time treats the symptom. The lead's ruling of 2026-12-07 for names applies here too: find where the weak output comes from, with diagnostic tools, and fix it there.</p>
 <p><strong>Done when:</strong></p>
 <ul>
 <li><strong>Each failure traced.</strong> A committed diagnostic that can be re-run covers a seeded sample of at least 100 names §28 left at the attempt cap and at least 100 names it regenerated that a governing reader still flags. For each attempt it records what the generator was given, what the pipeline's reviewer scored and why, and what the governing readers flag. Each failure is assigned one cause:
@@ -274,12 +274,12 @@ Detection is at least 13 of 17 and false alarms at most 1 of 13.</li>
 <li>a rubric or bar the document cannot reach;</li>
 <li>sources that contradict each other, so no single document can agree with all of them.</li>
 </ul></li>
-<li><strong>Fixed at the source.</strong> Every cause with at least a tenth of the traced failures is fixed in the generator's context, the pipeline reviewer or the rubric. No name is exempted to clear a flag.</li>
+<li><strong>Fixed at the source.</strong> Every cause with at least a tenth of the traced failures is fixed in the generator's context, the pipeline reviewer or the rubric. No name is exempted to clear a flag. Sources that contradict each other cannot be fixed there: each such name is recorded as Data Dictionary defect evidence through <code>sn ddgap</code> and listed.</li>
 <li><strong>Measured.</strong> A fresh seeded sample of at least 150 unaccepted names, disjoint from the diagnostic sample, is regenerated after the fix. It is read blind by §28's two governing readers at the instruction §28 recorded. Three conditions must all hold:
 <ul>
-<li>each reader's flagged share is below its §28 after-reading of the 232 (0.474 and 0.586), by a difference whose 95% interval excludes zero;</li>
-<li>the share of names reaching accepted documentation exceeds §28's pool pass, by a difference whose interval excludes zero;</li>
-<li>the two readers' estimates agree within 10 percentage points.</li>
+<li>each reader's flagged share is below its own after-reading of the pool-pass names in §28's receipt, by a difference whose 95% interval excludes zero;</li>
+<li>of the names sent through the documentation pools, the share that ends with accepted documentation exceeds the same share in §28's receipt, by a difference whose interval excludes zero;</li>
+<li>the two readers' drops in flagged share, each from its own §28 baseline, agree within 10 percentage points.</li>
 </ul></li>
 <li><strong>Applied.</strong> Once the measure holds, every live name whose documentation is not accepted is regenerated. Each ends accepted, or listed with its stage and reason. The record gives the accepted count before and after.</li>
 <li><code>tests/standard_names</code> adds no failure against base on <code>all_debug</code>, and both arms reach pytest's summary line. Spend is at most USD 40.</li>
