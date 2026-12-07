@@ -1,0 +1,66 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "the reviewed run records empty baseline_suite and after_suite blocks and its gate is a purpose-built verifier rather than a suite pair, so no arm delta exists; its gate log comparison-check.log ends EXIT=0 with PASS and no failure id, which is the evidence the zero rests on.",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-07T08:27:04.880Z",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "coordinator",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-07T08:09:32Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-audited-group-release/sample-second-reading.json",
+      "line": "13",
+      "severity": "non-blocking",
+      "text": "non-blocking: the brief requires 'the file's sha256 of the packet text you read, which must match the member's text_sha256', but text_sha256 is audited_text_digest over the original stored description and documentation, not a packet-text hash, and only 2 of 20 recompute from the frozen packet's rendered strings (hash_contract at line 13 records this). The record's packet_text_sha256 is a different digest that matches the frozen packet lines 20/20, so the identity requirement is met in substance and missed in letter; the brief's premise, not the reading, is at fault."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-audited-group-release/sample-second-reading.json",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the verifier that proves this fragment (check_reading.py, with its three mutation controls) exists only under the reckon run directory, while the 14 sibling generators in docs/evidence/fragments/sn-audited-group-release/ are committed beside their artefacts; nothing in the repository re-checks the record, and a reader cannot reproduce the gate from the checkout once the run directory is reclaimed."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "no production code reads the fragment; a repository search for sample-second-reading finds only docs/plans and docs/state review records, so there is no runtime call site.",
+    "diff": "read commit by commit: c86df58a1 seals 2317 lines of independent readings with sealed fields null, 8e2b5418 fills the sealed verdicts and adds the 62-line HTML table; no path outside the two declared files.",
+    "done_when": "the done_when asks for per-member verdict, defects, evidence, sealed verdict, agreement, packet-text sha256 matching text_sha256, an agreement count, plain disagreement prose, and a 20-row HTML table; all land except the literal sha256 equality, which holds for 2 of 20 and is explained at sample-second-reading.json:13.",
+    "goal": "the goal is a second independent verdict per sealed member with every disagreement explained; sample-second-reading.json:1 records 20 independent verdicts, 7 disagreements each with preferred_reading and reason, and the HTML renders them.",
+    "manifest": "read; it states the gate command, records comparison-check.log with EXIT=0, three refused mutation controls, and names 20 independent verdicts with 13 agreements.",
+    "write_paths": "the declared paths are sample-second-reading.json and sample-second-reading.html; git diff e5044642..8e2b5418 touches exactly those two files."
+  },
+  "justifications": {
+    "durability": "check_reading.py lives only in the reckon run directory and is not committed beside the fragment, so nothing in the repository reddens if the record is later edited; the seal (c86df58a1, sealed fields null) is the one durable guard and it is real.",
+    "evidence": "comparison-check.log records EXIT=0 from check_reading.py, which recomputes each packet_text_sha256 from the frozen packet lines and derives agreements=13, disagreements=7 and the 11/8/1 counts independently; three mutation runs (comparison-packet_hash-refused.log, comparison-agreement_count-refused.log, comparison-table_row-refused.log) refuse with EXIT=1.",
+    "fit": "sample-second-reading.html follows the evidence-fragment page idiom (plan-* meta, /imas-codex links, native table) and the JSON follows the sibling fragment layout, but the 14 sibling evidence generators commit their .py beside the artefact and this node left check_reading.py in the run directory.",
+    "goal_fidelity": "docs/evidence/fragments/sn-audited-group-release/sample-second-reading.json carries all 20 independent verdicts, the sealed verdict and a agree flag per member, a 7-entry disagreements list with preferred_reading and reason, and sample-second-reading.html renders the same 20 rows.",
+    "reuse": "the diff adds only evidence data and an HTML page, no definitions; the mechanisms it invokes are the existing owners, audited_text_digest in iter_codex/standard_names/export.py:1599, GraphPathTool.fetch_dd_paths, and iter_codex/cocos/calculator.py for COCOS 17.",
+    "scope_discipline": "git diff e5044642..8e2b5418 changes exactly the two declared paths, docs/evidence/fragments/sn-audited-group-release/sample-second-reading.json and .html; no other path moved."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read the node goal (a second independent verdict per sealed member with every disagreement explained) against sample-second-reading.json:1, which records 20 independent verdicts, 7 disagreements each with preferred_reading and a plain reason, and the HTML renders the same rows.\nVERDICT done_when: read the done_when and the gate; check_reading.py recomputes packet hashes, agreements, counts and HTML rows independently and comparison-check.log records PASS EXIT=0, but the literal 'sha256 of the packet text must match text_sha256' holds for 2 of 20, explained at sample-second-reading.json:13.\nVERDICT write_paths: read the manifest's two declared paths; git diff e5044642..8e2b5418 touches exactly sample-second-reading.json and sample-second-reading.html and no other path.\nVERDICT manifest: read the reviewed manifest; it names the gate command, records comparison-check.log EXIT=0, three refused mutation controls, the seal commit, and the 13/20 agreement result.\nVERDICT diff: read both commits against e5044642: c86df58a1 seals 2317 lines of independent readings with sealed fields null, 8e2b5418 fills the sealed verdicts and adds the 62-line HTML table, all inside the two declared paths.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: sample-second-reading.json:1 carries every required per-member field and a 7-entry disagreement list with preferred_reading and reason, and sample-second-reading.html renders the 20-row table.\nOWNER goal_fidelity: worker\nSCORE evidence: 16\nJUSTIFICATION evidence: comparison-check.log records EXIT=0 from a verifier that recomputes each packet hash and derives agreements=13 and disagreements=7 from the frozen sample, and three mutation logs refuse with EXIT=1.\nOWNER evidence: coordinator\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff e5044642..8e2b5418 changes only the two declared paths, docs/evidence/fragments/sn-audited-group-release/sample-second-reading.json and .html.\nOWNER scope_discipline: worker\nSCORE durability: 13\nJUSTIFICATION durability: the seal at c86df58a1 has null sealed fields so the independent reading preceded unsealing, but check_reading.py is uncommitted and nothing in the repository reddens if the record is edited.\nOWNER durability: worker\nSCORE fit: 15\nJUSTIFICATION fit: sample-second-reading.html follows the sibling evidence-page idiom and passes its own checks, but the generator/verifier is not committed beside the fragment where the other 14 evidence generators live.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: the diff adds only evidence data and an HTML page; the mechanisms are existing owners at iter_codex/standard_names/export.py:1599, iter_codex/tools/graph_search.py fetch_dd_paths and iter_codex/cocos/calculator.py.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/sn-audited-group-release/sample-second-reading.json:13 non-blocking: text_sha256 is an original-stored-string digest, not a packet-text hash, so the brief's 'must match' holds for 2 of 20; the record states this plainly at hash_contract.\nFINDING docs/evidence/fragments/sn-audited-group-release/sample-second-reading.json:1 non-blocking: the verifier check_reading.py and its three mutation controls live only under the reckon run directory, unlike the 14 committed sibling evidence generators, so the checkout cannot re-check the record.",
+  "review_run_id": "r-20261207T080902668283-review-of-sample-second-reader-8e2b54183242",
+  "reviewed_base_sha": "e5044642dea06c598274ca807ba7d32663425c37",
+  "reviewed_head_sha": "8e2b5418324260e222aa3677b3a50259be437e91",
+  "reviewed_run_id": "r-20261207T053029231804-sample-second-reader",
+  "rubric": "landed",
+  "scores": {
+    "durability": 13,
+    "evidence": 16,
+    "fit": 15,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T08:29:00.929243+00:00",
+  "total": 103
+}
