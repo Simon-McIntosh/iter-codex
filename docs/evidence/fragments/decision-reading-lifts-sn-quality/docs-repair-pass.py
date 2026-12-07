@@ -1032,13 +1032,16 @@ def cmd_fragment(args) -> int:
     ])
 
     comparison_rows = []
-    span = '<td rowspan="3">'
     for model in readers:
         block = record["comparison"]["readers"][model]
-        for label, group in (("repaired", "repaired"), ("held out", "held_out")):
+        for offset, (label, group) in enumerate(
+            (("repaired", "repaired"), ("held out", "held_out"))
+        ):
             share = block[group]
+            lead = f'<td rowspan="3">{model}</td>' if offset == 0 else ""
+            paired = share["change"].get("n", share["n"])
             comparison_rows.append(
-                f"<tr>{span}{model}</td><td>{label}</td><td>{share['n']}</td>"
+                f"<tr>{lead}<td>{label}</td><td>{paired}</td>"
                 f"<td>{_f3(share['before']['point'])}</td>"
                 f"<td>{_f3(share['after']['point'])}</td>"
                 f"<td>{_f3(share['change']['point'])} ({_interval(share['change'])})</td></tr>"
