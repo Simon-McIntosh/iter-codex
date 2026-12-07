@@ -100,7 +100,7 @@ def render(record: dict, gates: dict) -> str:
     <h1 id="names-follow-the-rules-s10-title">Every ion family is whole, or names the member that keeps it from moving</h1>
     <p id="names-follow-the-rules-s10-meta">
       Node <code>names-follow-the-rules-s10</code> · plan
-      <code>names-follow-the-rules</code> §10 · rules version
+      <code>names-follow-the-rules</code> · rules version
       <code>{record["rules_version"]}</code> · every rename went through
       <code>sn edit --scope family --override-edits --include-accepted</code>,
       so no name was written outside the sanctioned path.
@@ -115,7 +115,7 @@ def render(record: dict, gates: dict) -> str:
       species' charge class, so no parent and child describe different
       populations. The remaining <strong>{blocked} families keep a blocking
       member</strong>, each named below with the reason its ion spelling did not
-      move; those families keep the conforming child renames §8 landed and
+      move; those families keep the conforming child renames the repair pass landed and
       change no member in this pass.
     </p>
     <p id="names-follow-the-rules-s10-counts">
@@ -124,7 +124,7 @@ def render(record: dict, gates: dict) -> str:
       All {bare_after} that remain lie in the {blocked} blocked families. The
       live population moves from {population["before_live_names"]} names to
       {population["after_live_names"]}: {len(record["changed"])} old identities
-      are replaced by their ion spelling and three identities §8 lost are
+      are replaced by their ion spelling and three identities the repair pass lost are
       restored.
     </p>
     <figure id="nftr-ion-families-figure">
@@ -183,7 +183,7 @@ def render(record: dict, gates: dict) -> str:
   <section id="names-follow-the-rules-s10-identity">
     <h2 id="names-follow-the-rules-s10-identity-heading">No identity is lost</h2>
     <p id="names-follow-the-rules-s10-identity-text">
-      Each of the three names §8 lost again has exactly one live identity,
+      Each of the three names the repair pass lost again has exactly one live identity,
       accepted, with its sources attached.
     </p>
     <table>
@@ -195,7 +195,7 @@ def render(record: dict, gates: dict) -> str:
       </tbody>
     </table>
     <p id="names-follow-the-rules-s10-coverage">
-      Source coverage is measured over the whole pre-§8 population of
+      Source coverage is measured over the whole pre-repair population of
       {coverage["pre_s8_names"]} names. {coverage["pre_s8_names_with_sources"]}
       of them carried a real source path, {coverage["pre_s8_source_paths"]}
       distinct paths in all; every one of those paths is attached to a live
@@ -248,7 +248,7 @@ def render(record: dict, gates: dict) -> str:
     <ul>
       <li><code>ion-families-whole.json</code> — the measured record: every
       family's members before and after, the bare members, the blocking
-      member and its reason, the identity resolution of every pre-§8 name, the
+      member and its reason, the identity resolution of every pre-repair name, the
       source-path coverage, and the negative control.</li>
       <li><code>ion-families-whole.py</code> — the driver that reads the
       snapshots and the live graph and writes the record.</li>

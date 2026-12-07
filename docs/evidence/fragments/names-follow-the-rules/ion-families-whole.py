@@ -1,26 +1,26 @@
 """Measure the ion families before and after this node's family renames.
 
-Reads §8's family audit and repair record, the live population before this
+Reads the repair pass's family audit and repair record, the live population before this
 node's writes (a snapshot taken immediately before the first rename) and the
 live graph after them, and writes the record the plan section cites:
 
 * every density/velocity member of every species family, before and after;
 * which families are now whole and which keep a blocking member, with the
   reason the blocking member's ion spelling did not move;
-* the identity resolution of every name that was live before §8;
+* the identity resolution of every name that was live before the repair pass;
 * the source-path coverage the identity restoration delivers;
 * the negative control: every member this node did not rename keeps its
   spelling.
 
 A family is the set of names whose grammar physical base is a number density
 or a particle velocity and whose spelling names the species (the selection
-§8's audit records), plus every name that embeds the species as a bare
+the repair pass's audit records), plus every name that embeds the species as a bare
 ``<species>_density`` or ``<species>_velocity`` inside a longer name (a ratio
 member), because that is the spelling the ruling is written against.
 
 A family is *whole* when no member keeps the bare spelling. A family with a
 remaining bare member is *blocked*; its blocking members are the bare members
-§8's repair record shows were refused at the pre-read, refused as a duplicate
+the repair pass's record shows were refused at the pre-read, refused as a duplicate
 of a live name, or — for a source-less pending candidate — refused by the
 sanctioned edit path because there is no identity to rename.
 
@@ -29,8 +29,8 @@ Usage::
     python ion-families-whole.py --before <before.json> \
         --readings-before <readings-before.json> --out <record.json>
 
-``--before-all`` and ``--after-all`` read whole-node snapshots, so the pre-§8
-population is measured where an identity is no longer live, and
+``--before-all`` and ``--after-all`` read whole-node snapshots, so the population before the
+repair pass is measured where an identity is no longer live, and
 ``--successor-cache`` reuses a previously recorded successor resolution
 instead of querying the graph again.
 """
@@ -59,7 +59,7 @@ FAMILY_SPECIES_FALLBACK = (
 )
 NUMBER_BASES = frozenset({"density", "velocity"})
 
-# §8's repair categories that leave a member's spelling where it was.
+# The repair pass's refusal categories that leave a member's spelling where it was.
 BLOCKING_PREREAD_CATEGORIES = frozenset({"preread_refused", "duplicate_of_live_name"})
 
 # The sanctioned edit path's answer for a name no source produced.
@@ -141,7 +141,7 @@ def _real_sources(sources: list[str] | None) -> list[str]:
 
 
 def _blocking_records(s8: dict) -> dict[str, dict]:
-    """§8's refusal for each member, keyed by the member's spelling."""
+    """The repair pass's refusal for each member, keyed by the member's spelling."""
     out: dict[str, dict] = {}
     for entry in s8["repairs"]["repairs"]:
         if entry.get("category") in BLOCKING_PREREAD_CATEGORIES:
@@ -164,7 +164,7 @@ def measure(
     before = json.loads(before_path.read_text())
     before_live = {row["id"]: row for row in before["names"]}
     # The all-node snapshot also carries names that are no longer live, so the
-    # pre-§8 population is measured in full rather than only where the identity
+    # population before the repair pass is measured in full rather than only where the identity
     # is still live.
     before_all = (
         {row["id"]: row for row in json.loads(before_all_path.read_text())["names"]}
@@ -295,7 +295,7 @@ def measure(
                 }
             )
 
-    # The three names §8 lost: each must resolve to a live identity, accepted,
+    # The three names the repair pass lost: each must resolve to a live identity, accepted,
     # with its sources attached.
     lost = [
         "effective_neutral_diffusivity",
@@ -335,7 +335,7 @@ def measure(
             }
         )
 
-    # Source coverage: every real source path the pre-§8 population carried must
+    # Source coverage: every real source path the population carried before the must
     # still be attached to a live name.
     pre_s8_sources: set[str] = set()
     for name in pre_s8:
@@ -347,7 +347,7 @@ def measure(
         live_source_set.update(_real_sources(row.get("sp")))
     missing_sources = sorted(pre_s8_sources - live_source_set)
 
-    # An identity this node and §8 inherited with no source on the snapshot kept
+    # An identity this node and the repair pass inherited with no source on the snapshot kept
     # its sources where the rename put them: on its live successor. Count that
     # separately, so a name with no observable source is never read as a name
     # whose sources were dropped.
