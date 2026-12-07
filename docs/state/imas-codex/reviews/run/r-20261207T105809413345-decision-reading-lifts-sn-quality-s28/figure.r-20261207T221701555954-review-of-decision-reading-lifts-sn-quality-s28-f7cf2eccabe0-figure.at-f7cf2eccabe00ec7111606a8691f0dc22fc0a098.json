@@ -1,0 +1,44 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-07T22:25:45.948Z",
+  "dispatched_at": "2026-12-07T22:17:41Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-repair-pass.py",
+      "line": 928,
+      "severity": "non-blocking",
+      "summary": "The legend handles for the two after series are Line2D objects left on matplotlib's default solid linestyle, so the rendered legend draws a horizontal line through each 'repaired, after' and 'held out, after' marker. The plotted after points use linestyle='none' and have no connecting line anywhere in the data. The legend therefore depicts a line series that the figure does not draw, and a reader may look for (or imagine) a connecting trend between the before and after markers."
+    },
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s28/defect-share-by-reader.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Within each reader the two 'before' readings (repaired and held out) are drawn with an identical hollow grey ring, and the legend gives only one 'before' entry. Which hollow circle is the repaired group's before reading and which is the control's is not encoded anywhere in the figure; it must be inferred from left-to-right adjacency to the blue versus grey after point. The caption explains the after colours but not the before pairing, so a reader can mis-attribute the two 1.00 values."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-repair-pass.py",
+      "line": 916,
+      "severity": "non-blocking",
+      "summary": "The category tick label is placed at the repaired sub-pair's midpoint (tick 0) while that reader's four marks span roughly x=0.00 to x=1.00 in axes units, so each reader name sits noticeably left of its group's visual centre. Under google/gemini-decision-1 the grey held-out point is drawn well to the right of the label's end, sitting between the two reader labels, which makes belonging to a reader slightly ambiguous on a first glance."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261207T221701555954-review-of-decision-reading-lifts-sn-quality-s28-f7cf2eccabe0-figure",
+  "reviewed_base_sha": "5ae8b08ae6f7dddcb3d1b49272cb7c804b5ed320",
+  "reviewed_head_sha": "f7cf2eccabe00ec7111606a8691f0dc22fc0a098",
+  "reviewed_run_id": "r-20261207T105809413345-decision-reading-lifts-sn-quality-s28",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Passes for text: the y-axis label, y tick labels and legend text are dark on white and clear the contrast of their background. The #929292 ring and whiskers used for the before readings are non-text marks and remain visible against white.",
+    "data_ink": "Passes. Thin 1.2 pt whiskers and small point markers carry the data; no thick fills, bands or shading compete with it, and the empty space does not obscure a value.",
+    "decoration": "Passes. No gradient, background fill, gridline or decorative styling; the top and right spines are removed and the figure-level legend is frameless.",
+    "label_collision": "Passes. No label is clipped or overlapping: both x tick labels and every y tick label sit in clear space, the legend clears the plot area, and the gemini repaired point at 0.00 is now fully above the axis spine with its whole marker visible.",
+    "legibility": "Passes. The picture reads at a glance: under google/gemini-decision-1 the blue repaired point sits at 0.00 while both hollow before markers and the grey held-out point sit at 1.00; under typesafe/jev-1.14 the blue repaired point sits at 0.36 while the grey held-out point stays near 0.93. Marker shapes and colours are distinguishable at full size and the interval whiskers are visible. Caveat recorded non-blocking: the two hollow before markers inside a reader share one encoding, so which one belongs to the repaired group is inferred from adjacency rather than marked.",
+    "table_form": "Passes. Eight point estimates with Wilson intervals across two readers and repaired/held-out groups are a legitimate before/after comparison chart; the visual collapse to zero is the point of the figure, which a number grid alone would not show. The same figures are also given in the adjacent second-reading table, so precision is available elsewhere."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T22:28:36.273360+00:00",
+  "total": null
+}
