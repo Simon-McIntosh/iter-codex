@@ -1,0 +1,85 @@
+{
+  "added_failure_count": 1,
+  "added_failure_ids": [
+    "tests/standard_names/test_export_sidecar_surface.py::TestPublishGateMovesWithTheShape::test_the_exporter_stamps_what_the_gate_requires"
+  ],
+  "added_failures_note": "derived from baseline_suite and after_suite logs: the base arm reports 9419 passed 0 failed, the head arm 1 failed at the named id; the reviewed manifest attributes it to a 10 s git describe timeout in scaffolding and it passes on rerun, so it is counted here as the mechanical log difference and not as a code regression.",
+  "call_sites": [
+    "iter_codex/standard_names/enrichment.py:263",
+    "iter_codex/standard_names/sources/dd.py:329",
+    "iter_codex/standard_names/attachment_audit.py:829",
+    "iter_codex/standard_names/edit.py:2527",
+    "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:849"
+  ],
+  "completed_at": "2026-12-07T16:38:59.109Z",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-07T16:23:51Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-07T17:41:45.470075+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261207T081115110581-decision-reading-lifts-sn-quality-s27",
+      "section": "\u00a727"
+    }
+  },
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/sources/dd.py",
+      "line": 158,
+      "severity": "non-blocking",
+      "text": "_bind_shared_name_bases and _bind_one_shared_name carry the goal's census binding but have no unit test, so a regression that silently drops or mislabels a base would not redden the suite the done_when rests on."
+    },
+    {
+      "file": "iter_codex/standard_names/worker_tasks/worker_extraction_and_enrichment.py",
+      "line": 1356,
+      "severity": "non-blocking",
+      "text": "the path_is_time_axis exemption added to _is_attachment_consistent has no test; removing the 'and (not path_is_time_axis)' clause at line 1390 would leave every existing attachment test green."
+    },
+    {
+      "file": "iter_codex/standard_names/sources/dd.py",
+      "line": 176,
+      "severity": "non-blocking",
+      "text": "_bind_shared_name_bases calls get_services() outside the try/except that guards write_skipped_sources, so a graph outage raises and aborts the whole DD qualification rather than returning the refused-base records its docstring promises."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s27.html",
+      "line": 24,
+      "severity": "non-blocking",
+      "text": "the done_when requires time to be accepted, but the record and fragment show only that the sn edit redesign's review was applied and the documentation text the graph carries, with no name_stage or acceptance outcome recorded."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "five commits against 40d0bb4d; 941867ea7 adds assigned status, shared-name settlement, graph binding and attachment exemption, and the four docs commits add the record, figure and fragment.",
+    "done_when": "node.json:4 is the measure; the record's gate block and the fragment gate table report each part, draw 0/60 and 1/59, both Wilson uppers under 10%.",
+    "goal": "docs/plans/decision-reading-lifts-sn-quality.html:222 states the goal, and dd_qualifier.py:134 settles every temporal leaf with no documented instant onto SHARED_TIME_BASE_NAME.",
+    "manifest": "records baseline 9419 passed 0 failed and head 1 failed 9428 passed, with the failure attributed to a git describe timeout and both log paths named.",
+    "write_paths": "declared exclusive paths are the s27 fragment and its figure directory; the source and test files in the diff are the code path and merge-reconciled, no other exclusive path touched."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: docs/plans/decision-reading-lifts-sn-quality.html:222 states the goal, and dd_qualifier.py:134 settles every temporal leaf with no documented instant onto SHARED_TIME_BASE_NAME while a documented instant or length still reaches the composer.\nVERDICT done_when: node.json:4 names the four-part measure; the record's gate block and the fragment's gate table report each part, with the fresh draw scored 0/60 and 1/59 and both Wilson uppers under 10%.\nVERDICT write_paths: the declared exclusive paths are the s27 fragment and its figure directory; the diff's source and test files are the code path implies and a merge reconciles them, and no other exclusive path is touched.\nVERDICT manifest: the reviewed manifest records baseline 9419 passed 0 failed and head 1 failed 9428 passed with the single failure attributed to a git describe timeout, naming both log paths.\nVERDICT diff: five commits read against 40d0bb4d; the code commit 941867ea7 adds the assigned status, the shared-name settlement, the graph binding and the attachment exemption, and four documentation commits add the record, figure and fragment.\nCALL_SITES: iter_codex/standard_names/enrichment.py:263, iter_codex/standard_names/sources/dd.py:329, iter_codex/standard_names/attachment_audit.py:829, iter_codex/standard_names/edit.py:2527, iter_codex/standard_names/worker_tasks/worker_compose_batches.py:849\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: dd_qualifier.py:134-150 binds a time base to the one time identity and dd.py:158-337 attaches the 500 census bases, while the definition itself is a sanctioned sn edit evidenced only by the record's documentation text.\nOWNER goal_fidelity: worker\nSCORE evidence: 16\nJUSTIFICATION evidence: record gate reports reader_admitted, 60 bases and 59 quantities read 0/60 and 1/59, and catalog.time_base_paths_carrying_another_name is empty, but the time name's accepted stage is not recorded though done_when requires it.\nOWNER evidence: worker\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: every path in the diff serves the shared-time settlement (dd_qualifier.py, dd.py, base.py, worker_extraction, two tests, the record and figure), and no exclusive path outside the two declared ones is changed.\nOWNER scope_discipline: worker\nSCORE durability: 12\nJUSTIFICATION durability: test_dd_qualifier.py:439-648 asserts the qualifier's assigned/eligible split, but dd.py:158 _bind_shared_name_bases and worker_extraction_and_enrichment.py:1356 path_is_time_axis have no added test, so a regression in the binding or the attachment exemption reddens nothing.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: the assign factory at base.py:66 extends the existing skip/not_physical factory idiom and names_time_set at dd_qualifier.py:317 extends the time-quantity classifier, with no plan, stage or version label in any added name.\nOWNER fit: worker\nSCORE reuse: 19\nJUSTIFICATION reuse: the new code wraps the owners rather than forking them, calling attachment_audit.py:2736 attach_one_source, graph_source_bindings.py:508 merge_standard_name_sources and the existing _is_time_quantity, and no second binding or classification mechanism is introduced.\nOWNER reuse: worker\nFINDING iter_codex/standard_names/sources/dd.py:158 non-blocking: _bind_shared_name_bases and _bind_one_shared_name carry the goal's census binding but have no unit test, so a regression that silently drops or mislabels a base would not redden the suite the done_when rests on.\nFINDING iter_codex/standard_names/worker_tasks/worker_extraction_and_enrichment.py:1356 non-blocking: the path_is_time_axis exemption added to _is_attachment_consistent has no test; removing the and-(not path_is_time_axis) clause at line 1390 would leave every existing attachment test green.\nFINDING iter_codex/standard_names/sources/dd.py:176 non-blocking: _bind_shared_name_bases calls get_services() outside the try/except that guards write_skipped_sources, so a graph outage raises and aborts the whole DD qualification rather than returning the refused-base records its docstring promises.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s27.html:24 non-blocking: the done_when requires time to be accepted, but the record and fragment show only that the sn edit redesign's review was applied and the documentation text the graph carries, with no name_stage or acceptance outcome recorded.\n",
+  "review_run_id": "r-20261207T162318495419-review-of-decision-reading-lifts-sn-quality-s27-4b58da5fff83",
+  "reviewed_base_sha": "40d0bb4d0f994813145d8fc12cc2de2f8d2eefc9",
+  "reviewed_head_sha": "4b58da5fff8397eb98e6a2e1c5e6ed3c3b8d45ed",
+  "reviewed_run_id": "r-20261207T081115110581-decision-reading-lifts-sn-quality-s27",
+  "rubric": "landed",
+  "scores": {
+    "durability": 12,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 19,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T16:47:28.697307+00:00",
+  "total": 101
+}
