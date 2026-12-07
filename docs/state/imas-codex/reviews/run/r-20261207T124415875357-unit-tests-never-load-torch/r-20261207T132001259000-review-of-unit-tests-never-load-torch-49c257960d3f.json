@@ -1,0 +1,81 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "The reviewed manifest records after_suite and baseline_suite as null. From the run's own gate logs on disk: gate-run-1.log and gate-run-2.log each end '11997 passed, 11 skipped, ... ' with no FAILED line and EXIT=0 at head 49c257960; the base arm is the two-test probe recorded in negative-control-base.log (EXIT=1). The suite gate reports 0 failures at head, so the added-failure set is empty (0).",
+  "call_site_count": 2,
+  "call_sites": [
+    "iter_codex/standard_names/audits.py:3907 (run_all_audits imports embed_descriptions_batch at call time; the test patches that module attribute)",
+    "iter_codex/discovery/signals/parallel.py:2774 (mark_signals_underspecified calls write_signal_descriptions, patched in the test)"
+  ],
+  "completed_at": "2026-12-07T13:26:19.813Z",
+  "dispatched_at": "2026-12-07T13:20:34Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_house_style_checks.py",
+      "line": "181",
+      "severity": "blocking",
+      "text": "blocking: the change adds only a patch around run_all_audits and no assertion that 'torch' is absent from sys.modules. Reinstating the regression (removing the patch) leaves the test green, so no test in the suite fails if the torch import returns; the done_when's required assertion is absent."
+    },
+    {
+      "file": "tests/discovery/test_context_quality.py",
+      "line": "170",
+      "severity": "blocking",
+      "text": "blocking: the change adds only a patch of write_signal_descriptions; no assertion checks sys.modules for torch, so removing the patch restores the torch import while the test still passes. The no-torch guard exists only as a scratch probe, not as a durable test."
+    },
+    {
+      "file": "tests/discovery/test_context_quality.py",
+      "line": "174",
+      "severity": "non-blocking",
+      "text": "non-blocking: patch(..., return_value=1) is dead. mark_signals_underspecified returns len(signals), never the write_signal_descriptions return, so the injected value is unused and misleading."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261207T124415875357-unit-tests-never-load-torch/negative-control-base.log",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the base control log names no failing test id; the wrapped test reports '1 passed' and the failure comes from an external probe script (EXIT=1). Promotion requires a failing test id the head arm does not fail, so this control is not admitted on its recorded facts as it stands."
+    }
+  ],
+  "item_verdicts": {
+    "diff": "Read commit 49c257960 against base 377ed9d: two test files, +9/-3 and +6/-1. The house-style test adds a patch of iter_codex.embeddings.description.embed_descriptions_batch around run_all_audits; the discovery test wraps the existing GraphClient patch in a parenthesised context and adds a patch of write_signal_descriptions. No assertion is added.",
+    "done_when": "The done_when requires a fresh-interpreter assertion 'torch' not in sys.modules that fails at base. The diff adds no such assertion; the measurement exists only as a scratch probe under the run's scratch directory (negative-control-base.log records the base arm failing). The suite gate (pytest tests/standard_names tests/discovery -n 8) records 0 failed but does not assert torch absence, so the gate does not assert the stated measure.",
+    "goal": "The goal is that both named tests pass under -n 8 and neither imports torch. The landed patches isolate the embedding call through iter_codex/embeddings/description.py on the audit path and iter_codex/discovery/signals/parallel.py:write_signal_descriptions on the discovery path; the manifest's probe records TORCH_IN_SYS_MODULES=False at head for both, so the functional goal is met.",
+    "manifest": "Read; status complete, one commit 49c257960, two gate logs with EXIT=0 and 0 failed, and a base negative control. It records no baseline_suite/after_suite JSON and its checkpoint's claim that the base arm fails the no-torch assertion is true only of the external probe, not of a test in the suite.",
+    "write_paths": "Declared paths were tests/standard_names/test_house_style_checks.py, tests/discovery/test_context_quality.py and tests/conftest.py. The diff changes exactly the first two; every changed path is inside the declared set and conftest.py is untouched."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_house_style_checks.py:181 and tests/discovery/test_context_quality.py:170 add only patches; removing either patch restores the torch import and the test still passes, so no test fails on regression.",
+    "evidence": "gate-run-1.log and gate-run-2.log record 0 failed under -n 8, but neither asserts torch absence, and the head-arm no-torch measurement is recorded only in the worker transcript, not in a log under the run directory.",
+    "fit": "the change uses unittest.mock.patch and parenthesised multi-context form, matching the surrounding idiom of tests/discovery/test_context_quality.py:158 and tests/standard_names/test_house_style_checks.py:169.",
+    "goal_fidelity": "tests/standard_names/test_house_style_checks.py:181 and tests/discovery/test_context_quality.py:170 isolate the encoder call, and the run's probe records torch absent at head for both tests, so the tests pass without the import.",
+    "reuse": "the change adds no new definition and patches the existing owners iter_codex/embeddings/description.py:29 and iter_codex/discovery/signals/parallel.py:1552; a search over tests/ and iter_codex/ for an existing no-torch guard found none.",
+    "scope_discipline": "git diff 377ed9d..49c257960 touches only tests/standard_names/test_house_style_checks.py and tests/discovery/test_context_quality.py, both declared, with no product-code change."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read the brief goal and iter_codex/standard_names/audits.py:3907 plus iter_codex/discovery/signals/parallel.py:2774; the two named tests now isolate the encoder call and pass without importing torch.\nVERDICT done_when: read the done_when and the diff; the required fresh-interpreter 'torch' not in sys.modules assertion is not added to either test, so the gate recorded (pytest -n 8) does not assert the stated measure.\nVERDICT write_paths: read the declared paths and git diff 377ed9d..49c257960; only tests/standard_names/test_house_style_checks.py and tests/discovery/test_context_quality.py changed, both declared.\nVERDICT manifest: read; status complete, commit 49c257960, gate runs with EXIT=0 and 0 failed, base negative control EXIT=1, but no baseline_suite/after_suite records.\nVERDICT diff: read commit 49c257960 against base 377ed9d; two test files, +15/-4, both changes are patches around existing calls with no assertion added.\nCALL_SITES: iter_codex/standard_names/audits.py:3907, iter_codex/discovery/signals/parallel.py:2774\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: tests/standard_names/test_house_style_checks.py:181 and tests/discovery/test_context_quality.py:170 isolate the encoder call and the probe records torch absent.\nOWNER goal_fidelity: worker\nSCORE evidence: 10\nJUSTIFICATION evidence: gate-run-1.log records 0 failed under -n 8 but no log under the run directory records the head-arm torch absence; only negative-control-base.log records the base arm.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff 377ed9d..49c257960 touches only the two declared test files with no product-code change.\nOWNER scope_discipline: worker\nSCORE durability: 5\nJUSTIFICATION durability: removing the patch at tests/standard_names/test_house_style_checks.py:181 or tests/discovery/test_context_quality.py:170 restores the torch import while both tests still pass.\nOWNER durability: worker\nSCORE fit: 19\nJUSTIFICATION fit: the parenthesised multi-context patch follows the idiom at tests/discovery/test_context_quality.py:158.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: no new definition is added and the change patches the existing owners iter_codex/embeddings/description.py:29 and iter_codex/discovery/signals/parallel.py:1552.\nOWNER reuse: worker\nFINDING tests/standard_names/test_house_style_checks.py:181 blocking: only a patch is added, with no 'torch' not in sys.modules assertion, so the test stays green if the import returns.\nFINDING tests/discovery/test_context_quality.py:170 blocking: only a patch is added, with no torch-absence assertion, so the test stays green if the import returns.\nFINDING tests/discovery/test_context_quality.py:174 non-blocking: return_value=1 is dead because the function returns len(signals).\nFINDING negative-control-base.log:1 non-blocking: the log names no failing test id; the wrapped test passed and the failure came from an external probe.",
+  "review_node": "review-of-unit-tests-never-load-torch-49c257960d3f",
+  "review_run_id": "r-20261207T132001259000-review-of-unit-tests-never-load-torch-49c257960d3f",
+  "reviewed_base_sha": "377ed9ddec393e09c2b7c88628b2c25e139046d1",
+  "reviewed_head_sha": "49c257960d3fe4bdd04a621c404ec8c09ad4fec9",
+  "reviewed_run_id": "r-20261207T124415875357-unit-tests-never-load-torch",
+  "reviewer": "deepseek-v4.1-flash",
+  "scores": {
+    "durability": 5,
+    "evidence": 10,
+    "fit": 19,
+    "goal_fidelity": 16,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T13:26:40.754290+00:00",
+  "total": 90
+}
