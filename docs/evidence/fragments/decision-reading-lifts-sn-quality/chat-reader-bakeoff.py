@@ -91,25 +91,84 @@ def set_candidate(module: Any, model: str, work: Path) -> None:
     settings.get_model = candidate_get_model
 
 
-def summarize_candidate(model: str, alias: str, report: dict) -> dict:
+def summarize_candidate(module: Any, model: str, alias: str, report: dict) -> dict:
     floor = report["calibration"]["floor"]["chat"]
     ceiling = report["gates"]["detection_floor"]["readers"]["sn-name-reading"][
         "ceiling"
     ]
-    agreement = report["sample"]["agreement"]["chat_calibrated_vs_decisions"]["agree"]
+    reference = json.loads((HERE / "both-readers-calibrated.json").read_text())
+    matched_names = set(reference["sample"]["probabilities"])
+    probabilities = report["sample"]["probabilities"]
+    missing = sorted(matched_names - set(probabilities))
+    if missing:
+        raise RuntimeError(
+            f"candidate lacks {len(missing)} of the reference sample names"
+        )
+    threshold = report["calibration"]["floor"]["chat"]["threshold"]
+    adopted_threshold = reference["sample"]["thresholds"]["decisions"]
+    reference_probabilities = reference["sample"]["probabilities"]
+    matched = [
+        (probabilities[name]["chat"], reference_probabilities[name]["decisions"])
+        for name in sorted(matched_names)
+    ]
+    agreed = sum(
+        int((candidate >= threshold) == (adopted >= adopted_threshold))
+        for candidate, adopted in matched
+    )
+    agreement = module.rate(agreed, len(matched))
+    distinct_scores = len({candidate for candidate, _ in matched})
+    floor_met = (
+        floor["real_defects_flagged"]["count"] >= 15
+        and floor["non_defects_flagged"]["count"] <= 2
+    )
     return {
         "model": model,
         "family": alias,
         "fitted_bar": floor["threshold"],
-        "distinct_scores": report["negative_control"]["distinct_scores"],
+        "distinct_scores": distinct_scores,
         "detections_at_bar": floor["real_defects_flagged"],
         "false_alarms_at_bar": floor["non_defects_flagged"],
-        "best_detections_at_two_or_fewer_false_alarms": ceiling["real_defects_flagged"],
+        "best_detections_at_two_or_fewer_false_alarms": ceiling["real_defects"],
         "nc8_agreement": report["nc8"]["agreement"],
         "adopted_reader_agreement_on_314": agreement,
         "spend_usd": report["spend"]["usd"],
-        "measurement_status": report["status"],
+        "floor_met": floor_met,
     }
+
+
+def seed_reference_receipts(
+    source: Path, target: Path, matched_names: set[str], module: Any
+) -> None:
+    """Reuse adopted-reader receipts without repeating paid comparison calls."""
+    for filename in (
+        "reads-holdout.jsonl",
+        "reads-floor.jsonl",
+        "reads-sample.jsonl",
+        "reads-nc8.jsonl",
+        "disagreement-rules.jsonl",
+    ):
+        source_path = source / filename
+        if not source_path.exists():
+            continue
+        target_path = target / filename
+        existing = module.receipts(target_path)
+        for line in source_path.read_text().splitlines():
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("reader") != "decisions":
+                continue
+            if filename == "reads-sample.jsonl":
+                name = str(row.get("key", "")).removeprefix("decisions|")
+                if name not in matched_names:
+                    continue
+            key = str(row.get("key"))
+            if key in existing:
+                continue
+            row["cost"] = 0.0
+            row["reused_reference"] = True
+            module.append_receipt(target_path, row)
+            existing[key] = row
 
 
 def main() -> None:
@@ -123,18 +182,53 @@ def main() -> None:
         raise RuntimeError(f"expected rules 3.13, found {name_reading.rules_version()}")
     if module.question_digest() != EXPECTED_QUESTION:
         raise RuntimeError("question hash differs from the calibrated record")
+    reference = json.loads((HERE / "both-readers-calibrated.json").read_text())
+    matched_names = set(reference["sample"]["probabilities"])
+    if len(matched_names) != 314:
+        raise RuntimeError(f"expected 314 reference names, found {len(matched_names)}")
+    if reference["sample"]["rules_version"] != "3.13":
+        raise RuntimeError("reference sample does not use rules 3.13")
+    if reference["sample"]["question_sha256"] != EXPECTED_QUESTION:
+        raise RuntimeError("reference sample question hash differs")
+    if reference["calibration"]["floor"]["population"] != 30:
+        raise RuntimeError("floor control population is not 30")
+    floor_reference = reference["calibration"]["floor"]["chat"]
+    if (
+        floor_reference["real_defects_flagged"]["total"] != 17
+        or floor_reference["non_defects_flagged"]["total"] != 13
+    ):
+        raise RuntimeError("floor controls are not 17 defects and 13 conforming names")
     candidates = {args.only: CANDIDATES[args.only]} if args.only else CANDIDATES
     results: list[dict] = []
     for model, alias in candidates.items():
         work = RUN_DIR / alias
         work.mkdir(parents=True, exist_ok=True)
         set_candidate(module, model, work)
+        if alias == "anthropic":
+            seed_reference_receipts(RUN_DIR / "openai", work, matched_names, module)
+        original_sample_rows = module.sample_rows
+
+        def matched_sample_rows(sample_rows=original_sample_rows):
+            rows, design = sample_rows()
+            available = {row["sn_id"] for row in rows}
+            absent = sorted(matched_names - available)
+            if absent:
+                raise RuntimeError(
+                    f"live matched sample is missing {len(absent)} names"
+                )
+            return (
+                [row for row in rows if row["sn_id"] in matched_names],
+                {**design, "drawn": len(rows), "size": len(matched_names)},
+            )
+
+        module.sample_rows = matched_sample_rows
         calibration = module.stage_calibrate()
         sample = module.stage_sample()
         nc8 = module.stage_nc8()
         report = module.stage_report()
-        results.append(summarize_candidate(model, alias, report))
+        results.append(summarize_candidate(module, model, alias, report))
         write_result(results, calibration, sample, nc8)
+        module.sample_rows = original_sample_rows
 
 
 def write_result(
@@ -160,7 +254,7 @@ def write_result(
             "chat_calibrated_vs_decisions"
         ]["agree"],
         "spend_usd": prior["spend"]["usd"],
-        "measurement_status": "calibrated reference reading",
+        "floor_met": False,
     }
     total = sum(row["spend_usd"] for row in results)
     eligible = [
@@ -192,8 +286,24 @@ def write_result(
         "decision": best["model"]
         if best
         else "No measured candidate meets the detection floor.",
+        "floor_population": {
+            "total": 30,
+            "defects": 17,
+            "conforming": 13,
+        },
         "calibration_measure": calibration["measure"],
-        "sample_design": sample["design"],
+        "fresh_sample": {
+            "size": 314,
+            "rules_version": "3.13",
+            "question_sha256": EXPECTED_QUESTION,
+            "source": "the names retained in the calibrated record after excluding six registered names",
+        },
+        "superseded_320_name_result": {
+            "size": 320,
+            "agreement": "286/320 for the OpenAI-family candidate",
+            "reason": "the earlier draw includes six registered names that receive no verdict; the matched 314-name result supersedes it",
+        },
+        "spend_accounting": "Candidate 2 reuses candidate 1's adopted-reader call receipts at zero additional cost; total is the sum of unique model-call spend in the candidate measurements.",
         "nc8_design": {
             "rule": nc8["rule"],
             "attribution_threshold": nc8["attribution_threshold"],
