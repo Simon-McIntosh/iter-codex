@@ -43,8 +43,17 @@ def draw(record: dict, out: Path) -> dict:
             zorder=1,
             solid_capstyle="round",
         )
-    left.scatter(before, rows, s=42, color=REFERENCE, zorder=2, label="before")
-    left.scatter(after, rows, s=52, color=SUBJECT, zorder=3, label="after")
+    left.scatter(
+        before,
+        rows,
+        s=150,
+        facecolors="none",
+        edgecolors=REFERENCE,
+        linewidths=1.4,
+        zorder=2,
+        label="before",
+    )
+    left.scatter(after, rows, s=36, color=SUBJECT, zorder=3, label="after")
 
     left.set_yticks(list(rows))
     left.set_yticklabels(labels)

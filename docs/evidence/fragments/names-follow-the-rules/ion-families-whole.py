@@ -111,13 +111,23 @@ def _live_snapshot(client: GraphClient) -> dict[str, dict]:
     return {row["id"]: row for row in rows}
 
 
-def _live_snapshot_from(path: Path) -> dict[str, dict]:
+def _snapshot_from(path: Path, *, live_only: bool = True) -> dict[str, dict]:
     rows = json.loads(path.read_text())["names"]
     return {
         row["id"]: {"id": row["id"], "stage": row["st"], "sp": row["sp"]}
         for row in rows
-        if row["st"] in LIVE_NAME_STAGES
+        if not live_only or row["st"] in LIVE_NAME_STAGES
     }
+
+
+def _family_membership(name: str, tokens: list[str]) -> str | None:
+    """The species family *name* belongs to, or None if it belongs to none."""
+    species = _species_of(name, tokens)
+    if species is None:
+        return None
+    if _physical_base(name) in NUMBER_BASES or _embeds_bare(name, species):
+        return species
+    return None
 
 
 def _live_successors(client: GraphClient, start: str) -> list[dict]:
@@ -140,10 +150,10 @@ def _real_sources(sources: list[str] | None) -> list[str]:
     return [s for s in (sources or []) if not str(s).startswith("derived:")]
 
 
-def _blocking_records(s8: dict) -> dict[str, dict]:
+def _blocking_records(repair_record: dict) -> dict[str, dict]:
     """The repair pass's refusal for each member, keyed by the member's spelling."""
     out: dict[str, dict] = {}
-    for entry in s8["repairs"]["repairs"]:
+    for entry in repair_record["repairs"]["repairs"]:
         if entry.get("category") in BLOCKING_PREREAD_CATEGORIES:
             out[entry["from"]] = {
                 "reason": entry.get("outcome_reason") or "",
@@ -167,21 +177,19 @@ def measure(
     # population before the repair pass is measured in full rather than only where the identity
     # is still live.
     before_all = (
-        {row["id"]: row for row in json.loads(before_all_path.read_text())["names"]}
+        _snapshot_from(before_all_path, live_only=False)
         if before_all_path
         else dict(before_live)
     )
     readings = json.loads(readings_before.read_text())
-    pre_s8 = [row["name"] for row in readings["rows"]]
-    s8 = json.loads((here / "catalog-pass.json").read_text())
-    tokens = _species_tokens(s8["family_audit"]["families"])
-    refusals = _blocking_records(s8)
+    pre_pass_names = [row["name"] for row in readings["rows"]]
+    repair_record = json.loads((here / "catalog-pass.json").read_text())
+    tokens = _species_tokens(repair_record["family_audit"]["families"])
+    refusals = _blocking_records(repair_record)
 
     client = None if after_all_path else GraphClient()
     after_live = (
-        _live_snapshot_from(after_all_path)
-        if after_all_path
-        else _live_snapshot(client)
+        _snapshot_from(after_all_path) if after_all_path else _live_snapshot(client)
     )
     cache = (
         json.loads(successor_cache_path.read_text()) if successor_cache_path else None
@@ -306,7 +314,7 @@ def measure(
         ),
     ]
     identity_resolution = []
-    for name in pre_s8:
+    for name in pre_pass_names:
         if name in after_live:
             identity_resolution.append(
                 {
@@ -337,15 +345,15 @@ def measure(
 
     # Source coverage: every real source path the population carried before the must
     # still be attached to a live name.
-    pre_s8_sources: set[str] = set()
-    for name in pre_s8:
+    pre_pass_sources: set[str] = set()
+    for name in pre_pass_names:
         row = before_all.get(name)
         if row:
-            pre_s8_sources.update(_real_sources(row.get("sp")))
+            pre_pass_sources.update(_real_sources(row.get("sp")))
     live_source_set: set[str] = set()
     for row in after_live.values():
         live_source_set.update(_real_sources(row.get("sp")))
-    missing_sources = sorted(pre_s8_sources - live_source_set)
+    missing_sources = sorted(pre_pass_sources - live_source_set)
 
     # An identity this node and the repair pass inherited with no source on the snapshot kept
     # its sources where the rename put them: on its live successor. Count that
@@ -354,7 +362,7 @@ def measure(
     resolved = {row["name"]: row["live"] for row in identity_resolution}
     sourceless = [
         name
-        for name in pre_s8
+        for name in pre_pass_names
         if not _real_sources((before_all.get(name) or {}).get("sp"))
     ]
     moved_with_sources = [
@@ -363,30 +371,39 @@ def measure(
         if any(live["sources"] for live in resolved.get(name, []))
     ]
 
-    # Negative control: the members this node did not rename, before and after,
-    # by spelling. Every family member present both before and after must carry
-    # the same id; no member may change stage by this node's hand.
+    # Negative control measured against the pre-pass record rather than against
+    # the members that happen to survive both snapshots: every family member the
+    # pre-pass record carries is either still live under the same spelling, or
+    # resolved by the record to a live successor. A member that is neither is an
+    # unreconciled loss, which is the outcome this control exists to catch.
+    pre_pass_members = sorted(
+        name for name in pre_pass_names if _family_membership(name, tokens)
+    )
     untouched = []
-    for species in species_all:
-        old = set(before_fam.get(species, {}).get("members", []))
-        new = set(after_fam.get(species, {}).get("members", []))
-        for member in sorted(old & new):
-            untouched.append(
-                {
-                    "species": species,
-                    "name": member,
-                    "before_stage": before_live[member]["stage"],
-                    "after_stage": after_live[member]["stage"],
-                    "unchanged": member in after_live,
-                }
-            )
+    for member in pre_pass_members:
+        still_live = member in after_live
+        untouched.append(
+            {
+                "species": _family_membership(member, tokens),
+                "name": member,
+                "before_stage": (before_all.get(member) or {}).get("stage"),
+                "after_stage": after_live[member]["stage"] if still_live else None,
+                "unchanged": still_live,
+                "live_successors": [] if still_live else resolved.get(member, []),
+            }
+        )
+    unaccounted = [
+        row["name"]
+        for row in untouched
+        if not row["unchanged"] and not row["live_successors"]
+    ]
 
     return {
         "node": "names-follow-the-rules-s10",
         "plan_section": "s10",
         "rules_version": rules_version(),
         "population": {
-            "pre_s8_live_names": len(pre_s8),
+            "pre_pass_live_names": len(pre_pass_names),
             "before_live_names": len(before_live),
             "after_live_names": len(after_live),
         },
@@ -406,35 +423,42 @@ def measure(
         },
         "changed": changed,
         "lost_identities": lost_report,
-        "pre_s8_identity_resolution": identity_resolution,
-        "pre_s8_unresolved": unresolved,
+        "pre_pass_identity_resolution": identity_resolution,
+        "pre_pass_unresolved": unresolved,
         "source_coverage": {
-            "pre_s8_names": len(pre_s8),
-            "pre_s8_names_with_sources": sum(
+            "pre_pass_names": len(pre_pass_names),
+            "pre_pass_names_with_sources": sum(
                 1
-                for name in pre_s8
+                for name in pre_pass_names
                 if before_all.get(name) and _real_sources(before_all[name].get("sp"))
             ),
-            "pre_s8_names_without_observed_sources": len(sourceless),
+            "pre_pass_names_without_observed_sources": len(sourceless),
             "sourceless_renamed_identities_whose_successor_carries_sources": len(
                 moved_with_sources
             ),
             "sourceless_names_resolving_to_a_live_identity": sum(
                 1 for name in sourceless if resolved.get(name)
             ),
-            "pre_s8_source_paths": len(pre_s8_sources),
+            "pre_pass_source_paths": len(pre_pass_sources),
             "live_source_paths_after": len(live_source_set),
             "missing_source_paths": missing_sources,
-            "every_pre_s8_source_path_is_live": not missing_sources,
+            "every_pre_pass_source_path_is_live": not missing_sources,
             "every_sourceless_name_resolves_to_a_live_identity": all(
                 resolved.get(name) for name in sourceless
             ),
         },
         "negative_control": {
-            "members_present_before_and_after": len(untouched),
-            "all_untouched_members_keep_their_spelling": all(
-                row["unchanged"] for row in untouched
+            "measured_against": (
+                "every family member of the pre-pass record, not only the "
+                "members present in both snapshots"
             ),
+            "pre_pass_members": len(untouched),
+            "members_unchanged": sum(1 for row in untouched if row["unchanged"]),
+            "members_renamed_with_a_live_successor": sum(
+                1 for row in untouched if row["live_successors"]
+            ),
+            "unaccounted_members": unaccounted,
+            "every_pre_pass_member_accounted_for": not unaccounted,
             "members": untouched,
         },
     }

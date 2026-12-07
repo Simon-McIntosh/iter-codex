@@ -196,12 +196,12 @@ def render(record: dict, gates: dict) -> str:
     </table>
     <p id="names-follow-the-rules-s10-coverage">
       Source coverage is measured over the whole pre-repair population of
-      {coverage["pre_s8_names"]} names. {coverage["pre_s8_names_with_sources"]}
-      of them carried a real source path, {coverage["pre_s8_source_paths"]}
+      {coverage["pre_pass_names"]} names. {coverage["pre_pass_names_with_sources"]}
+      of them carried a real source path, {coverage["pre_pass_source_paths"]}
       distinct paths in all; every one of those paths is attached to a live
       name after this pass ({coverage["live_source_paths_after"]} distinct live
       paths), and none is missing.
-      {coverage["pre_s8_names_without_observed_sources"]} names carry no real
+      {coverage["pre_pass_names_without_observed_sources"]} names carry no real
       source on the snapshot; every one still resolves to exactly one live
       identity, and the
       {coverage["sourceless_renamed_identities_whose_successor_carries_sources"]}
@@ -212,10 +212,16 @@ def render(record: dict, gates: dict) -> str:
   <section id="names-follow-the-rules-s10-control">
     <h2 id="names-follow-the-rules-s10-control-heading">Negative control</h2>
     <p id="names-follow-the-rules-s10-control-text">
-      Every family member present both before and after keeps exactly its
-      spelling and its id: {record["negative_control"]["members_present_before_and_after"]}
-      members, all unchanged. The only spellings removed are the
-      {len(record["changed"])} the family renames replaced.
+      The control is taken over the pre-pass record, not over whichever
+      members happen to survive both snapshots. Of its
+      {record["negative_control"]["pre_pass_members"]} family members,
+      {record["negative_control"]["members_unchanged"]} are still live under
+      exactly their original spelling and
+      {record["negative_control"]["members_renamed_with_a_live_successor"]}
+      are resolved by the record to a live successor. None is unaccounted for:
+      every family member of the
+      {coverage["pre_pass_names"]}-name pre-pass record either keeps its
+      spelling or has its live identity named.
     </p>
     <table>
       <thead>
