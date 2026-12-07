@@ -15,7 +15,7 @@ SOURCE = HERE / "both-readers-calibrated.py"
 EXPECTED_QUESTION = "f29fe9443d732605d5860c3b642e613861ebd2ced687927053b3ef695e5f6d85"
 CANDIDATES = {
     "openrouter/openai/gpt-6-luna": "openai",
-    "openrouter/anthropic/claude-sonnet-5.5": "anthropic",
+    "openrouter/anthropic/claude-haiku-5.5": "anthropic",
 }
 OUTPUT = HERE / "chat-reader-bakeoff.json"
 HTML = HERE / "chat-reader-bakeoff.html"
@@ -625,6 +625,7 @@ def run_shared_live_population() -> None:
                 receipt
                 for receipt in done.values()
                 if receipt.get("packet_sha256") == packet
+                and receipt.get("model") == (model or name_reading.ADOPTED_MODEL)
                 and receipt.get("rules_version") == snapshot["rules_version"]
                 and receipt.get("question_sha256") == snapshot["question_sha256"]
             ),
@@ -656,6 +657,7 @@ def run_shared_live_population() -> None:
             "rules_version": snapshot["rules_version"],
             "question_sha256": snapshot["question_sha256"],
             "reader": reader_key,
+            "model": model or name_reading.ADOPTED_MODEL,
         }
         module.append_receipt(path, receipt)
         return receipt
@@ -802,7 +804,7 @@ def run_shared_live_population() -> None:
         row.pop("scores")
         row.pop("flags")
     spend_prior = 0.5402469
-    spend_current = round(sum(row["spend_usd"] for row in metrics), 8)
+    spend_current = receipt_spend(RUN_DIR)
     eligible = [
         r
         for r in metrics
