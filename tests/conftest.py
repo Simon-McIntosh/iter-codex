@@ -2,6 +2,7 @@
 Test configuration and fixtures for the MCP-based architecture.
 """
 
+import hashlib
 import os
 from importlib import import_module
 from pathlib import Path
@@ -72,7 +73,61 @@ def pytest_addoption(parser):
 
 def pytest_configure(config):
     """Configure pytest."""
-    pass
+    config.addinivalue_line(
+        "markers",
+        "real_embedding: use the real embedding encoder instead of the "
+        "default stub; the test reaches a live embedding backend",
+    )
+
+
+class _StubEmbeddingEncoder:
+    """Deterministic stand-in for the real encoder.
+
+    Unit tests call embedding paths incidentally (preflight, description
+    writes, rerank). Building the real model imports torch and downloads
+    weights, which outlasts the per-test timeout under load. Vectors are
+    derived from the text so distinct texts stay distinct.
+    """
+
+    def __init__(self, config=None):
+        self.config = config
+
+    def embed_texts(self, texts, *, prompt_name=None, **kwargs):
+        from iter_codex.settings import get_embedding_dimension
+
+        dimension = get_embedding_dimension()
+        vectors = np.zeros((len(texts), dimension), dtype=np.float32)
+        for index, text in enumerate(texts):
+            seed = int.from_bytes(
+                hashlib.sha256(str(text).encode("utf-8")).digest()[:8], "big"
+            )
+            vector = np.random.default_rng(seed).standard_normal(dimension)
+            vectors[index] = vector / (np.linalg.norm(vector) or 1.0)
+        return vectors
+
+    def get_model(self):
+        return MagicMock(name="StubSentenceTransformer")
+
+    def get_cache_info(self):
+        return {}
+
+    def build_document_embeddings(self, *args, **kwargs):
+        raise NotImplementedError(
+            "the unit-tier stub does not build corpora; mark the test "
+            "real_embedding to use the real encoder"
+        )
+
+
+@pytest.fixture(autouse=True)
+def _stub_embedding_encoder(request, monkeypatch):
+    """Keep torch out of the unit tier unless a test opts in."""
+    if request.node.get_closest_marker("real_embedding"):
+        return
+    monkeypatch.setattr("iter_codex.embeddings.encoder.Encoder", _StubEmbeddingEncoder)
+    monkeypatch.setattr(
+        "iter_codex.embeddings.description.Encoder", _StubEmbeddingEncoder
+    )
+    monkeypatch.setattr("iter_codex.embeddings.description._encoder", None)
 
 
 # ── Auto-skip graph/integration tests when Neo4j is unreachable ──────────
