@@ -130,6 +130,59 @@ FALSE_ALARM_CEILING = (2, 13)
 CONCURRENCY = 8
 SPEND_CEILING = 15.0
 
+#: The catalog repair pass's own record, whose applied rows name the spellings
+#: it replaced. A population read before the pass holds those spellings, and
+#: they no longer resolve as live names, so a later reading drops them by name
+#: and reports them rather than reading a name the catalog no longer carries.
+CATALOG_PASS = FRAGMENTS.parent / "names-follow-the-rules/catalog-pass.json"
+
+
+def replaced_spellings() -> dict[str, str]:
+    """Every spelling the repair pass replaced, mapped to the name that replaced it.
+
+    A name dropped because it no longer resolves is only readable evidence when
+    the rename that displaced it is recorded beside it, so an applied repair
+    with no replacement is refused rather than silently omitted.
+    """
+    record = read_json(CATALOG_PASS, {}) or {}
+    repairs = (record.get("repairs") or {}).get("repairs") or []
+    mapping: dict[str, str] = {}
+    for row in repairs:
+        if not row.get("applied") or not row.get("from"):
+            continue
+        replacement = row.get("to")
+        if not replacement:
+            raise SystemExit(
+                "the repair pass records no replacement for "
+                + repr(row["from"])
+                + ", so an excluded name would carry no rename"
+            )
+        mapping[row["from"]] = replacement
+    return mapping
+
+
+def dropped_names(
+    names: list[str | dict], mapping: dict[str, str], population: str
+) -> list[dict]:
+    """Each excluded name with the rename that displaced it; refuse an unnamed drop."""
+    out = []
+    for entry in sorted(
+        names, key=lambda row: row["name"] if isinstance(row, dict) else row
+    ):
+        name = entry["name"] if isinstance(entry, dict) else entry
+        replacement = (
+            entry.get("replaced_by") if isinstance(entry, dict) else None
+        ) or (mapping.get(name))
+        if not replacement:
+            raise SystemExit(
+                population
+                + ": "
+                + repr(name)
+                + " no longer resolves and the repair record names no replacement"
+            )
+        out.append({"name": name, "replaced_by": replacement})
+    return out
+
 
 def log(message: str) -> None:
     print("[" + time.strftime("%H:%M:%S") + "] " + message, flush=True)
@@ -391,10 +444,29 @@ def spend_of(done: dict[str, dict]) -> float:
 # ------------------------------------------------------------ stage: the cases
 
 
+def without_unresolvable_cases(out: dict) -> dict:
+    """The cases a later rules version can still read, with the rest named.
+
+    A case recovered from an older composition reading carries the spelling it
+    had then; when the catalog repair pass has replaced that spelling, the name
+    no longer resolves and the case is dropped by name and reported.
+    """
+    gone = replaced_spellings()
+    cases = out.get("cases") or []
+    unresolved = sorted(case["name"] for case in cases if case["name"] in gone)
+    kept = [case for case in cases if case["name"] not in gone]
+    out["cases"] = kept
+    out["case_names"] = sorted({case["name"] for case in kept})
+    out["dropped_for_no_longer_resolving"] = dropped_names(
+        unresolved, gone, "the open exchange cases"
+    )
+    return out
+
+
 def stage_cases() -> dict:
     path = WORK / "nc8-cases.json"
     if path.exists():
-        return read_json(path)
+        return without_unresolvable_cases(read_json(path))
     os.environ["FRESH_COMPOSE_WORK"] = str(ARCHIVE_WORK)
     import runpy
 
@@ -435,28 +507,33 @@ def stage_cases() -> dict:
     }
     write_json(path, out)
     log(f"cases: {len(cases)} NC-8 cases from {len(attributed)} disputed")
-    return out
+    return without_unresolvable_cases(out)
 
 
 # ------------------------------------------------------- stage: calibration
 
 
-def holdout_population() -> tuple[list[dict], list[int], list[str]]:
+def holdout_population() -> tuple[list[dict], list[int], list[str], list[str]]:
     from iter_codex.standard_names import name_reading
 
     rows = [norm_row(row) for row in read_json(HOLDOUT)]
     labels = {row["name"]: row["label"] for row in read_json(REFERENCE)["labels"]}
     quoted = set(re.findall(r"`([a-z][a-z0-9_]*)`", name_reading.reading_rules_text()))
-    keep = [row for row in rows if row["sn_id"] not in quoted]
+    gone = replaced_spellings()
+    keep = [
+        row for row in rows if row["sn_id"] not in quoted and row["sn_id"] not in gone
+    ]
     dropped = sorted(row["sn_id"] for row in rows if row["sn_id"] in quoted)
+    unresolved = sorted(row["sn_id"] for row in rows if row["sn_id"] in gone)
     return (
         keep,
         [1 if labels[row["sn_id"]] == "breaks_a_rule" else 0 for row in keep],
         dropped,
+        dropped_names(unresolved, gone, "the labelled holdout"),
     )
 
 
-def floor_population() -> tuple[list[dict], list[int]]:
+def floor_population() -> tuple[list[dict], list[int], list[str]]:
     members = read_json(FLOOR_MEMBERS)
     positives = {row["member"] for row in members["real_defects"]}
     negatives = {row["member"] for row in members["not_defects_under_the_rules"]}
@@ -466,9 +543,12 @@ def floor_population() -> tuple[list[dict], list[int]]:
             continue
         row = json.loads(line)
         packet[row["name"]] = norm_row(row)
-    rows = [packet[name] for name in sorted(positives | negatives)]
+    gone = replaced_spellings()
+    named = sorted((positives | negatives) - set(gone))
+    unresolved = sorted((positives | negatives) & set(gone))
+    rows = [packet[name] for name in named]
     labels = [1 if row["sn_id"] in positives else 0 for row in rows]
-    return rows, labels
+    return rows, labels, dropped_names(unresolved, gone, "the detection floor")
 
 
 def floor_report(
@@ -501,7 +581,7 @@ def stage_calibrate() -> dict:
         return read_json(path)
     from iter_codex.standard_names import name_reading, reader_measurement
 
-    rows, labels, dropped = holdout_population()
+    rows, labels, dropped, unresolved = holdout_population()
     done = asyncio.run(read_population("holdout", rows))
     chat = arm_values(rows, done)
     decisions = arm_values(rows, done, "decisions|")
@@ -535,7 +615,7 @@ def stage_calibrate() -> dict:
     chat_threshold = record["arms"]["sn-name-reading"]["pooled"]["threshold"]
     decisions_fitted = record["arms"][name_reading.ADOPTED_MODEL]["pooled"]["threshold"]
 
-    floor_rows, floor_labels = floor_population()
+    floor_rows, floor_labels, floor_unresolved = floor_population()
     floor_done = asyncio.run(read_population("floor", floor_rows))
     floor_chat = arm_values(floor_rows, floor_done)
     floor_decisions = arm_values(floor_rows, floor_done, "decisions|")
@@ -543,6 +623,8 @@ def stage_calibrate() -> dict:
         "labelled_population": "the final holdout's adjudicated reference labels",
         "labelled_size": len(rows),
         "dropped_for_quoting_in_rules_text": dropped,
+        "dropped_for_no_longer_resolving": unresolved,
+        "floor_dropped_for_no_longer_resolving": floor_unresolved,
         "positives": sum(labels),
         "rules_version": name_reading.rules_version(),
         "question_sha256": question_digest(),
@@ -598,7 +680,7 @@ def live_sample() -> tuple[list[dict], dict[str, Any]]:
     labelled |= {row["name"] for row in read_json(HOLDOUT)}
     quoted = set(re.findall(r"`([a-z][a-z0-9_]*)`", name_reading.reading_rules_text()))
     open_cases = set(name_reading.open_edge_case_names())
-    floor_rows, _ = floor_population()
+    floor_rows, _, _ = floor_population()
     floor_names = {row["sn_id"] for row in floor_rows}
     cases = set(stage_cases()["case_names"])
     excluded = labelled | quoted | open_cases | floor_names | cases
@@ -707,7 +789,9 @@ def sample_rows() -> tuple[list[dict], dict[str, Any]]:
     removes names from the candidate pool. To compare two readings of one
     population, the later reading re-reads the names the earlier one drew; a
     name the register now holds gets no verdict by design and is excluded, and
-    the count is recorded. Only an untagged run draws afresh.
+    the count is recorded. A name that no longer resolves in the catalog is
+    excluded for the same reason: it cannot be read as a live name is. Only an
+    untagged run draws afresh.
     """
     from iter_codex.standard_names import name_reading
     from iter_codex.standard_names.audits import live_name_rows
@@ -719,13 +803,12 @@ def sample_rows() -> tuple[list[dict], dict[str, Any]]:
     drawn = sorted(prior["probabilities"])
     live = {row["sn_id"]: norm_row(row) for row in live_name_rows()}
     missing = sorted(name for name in drawn if name not in live)
-    if missing:
-        raise SystemExit(
-            "the earlier sample names that are no longer live: " + str(missing)
-        )
+    replaced = dropped_names(missing, replaced_spellings(), "the reused sample")
     open_cases = set(name_reading.open_edge_case_names())
     registered = sorted(name for name in drawn if name in open_cases)
-    kept = [name for name in drawn if name not in open_cases]
+    kept = [
+        name for name in drawn if name not in open_cases and name not in set(missing)
+    ]
     design = {
         "seed": prior["design"].get("seed"),
         "size": len(kept),
@@ -733,7 +816,8 @@ def sample_rows() -> tuple[list[dict], dict[str, Any]]:
         "reused_from": "the earlier reading's sample",
         "excluded": {
             "in_the_open_register": registered,
-            "excluded_total": len(registered),
+            "no_longer_live": replaced,
+            "excluded_total": len(registered) + len(replaced),
         },
     }
     return [live[name] for name in kept], design
@@ -952,7 +1036,7 @@ def held_out_at_configured() -> dict:
     """The decisions reader on the labelled population at its configured bar."""
     from iter_codex.standard_names import name_reading
 
-    rows, labels, _ = holdout_population()
+    rows, labels, _, _ = holdout_population()
     done = receipts(reads_path("holdout"))
     return floor_report(
         name_reading.ADOPTED_THRESHOLD,
@@ -1019,27 +1103,20 @@ def live_rules_block() -> dict:
 
 
 HISTORY_NOTE = (
-    "The earlier reading, taken while the rules file carried 3.8. Its rule text "
-    "is unchanged in the file this record measures, but the rendered question "
-    "moved when a lead ruling and the open edge-case register were added, so "
-    "the reading was retaken at the later version and its numbers live in the "
-    "blocks above. These are kept as the history they are, quoted from the "
-    "stage files of that reading."
+    "The earlier readings, each quoted from its own stage files. The record's "
+    "own blocks above are the reading at the live rules version; these are the "
+    "readings it supersedes, kept so a reader sees the floor and the agreement "
+    "move version by version rather than only in the latest reading. A reading "
+    "taken before the catalog repair pass holds the spellings that pass "
+    "replaced, and the names it dropped for that reason are listed with it."
 )
 
 
-def history_block() -> dict:
-    """The earlier reading's numbers, from that reading's own stage files."""
-    calibration = read_json(WORK / "calibration.json")
-    sample = read_json(WORK / "sample.json")
-    nc8 = read_json(WORK / "nc8.json")
-    if not calibration or not sample or not nc8:
-        return {}
+def summarise_reading(calibration: dict, sample: dict, nc8: dict) -> dict:
     agreement = sample["agreement"]
     return {
-        "rules_version": MEASURED_RULES["rules_version"],
-        "file_sha256": MEASURED_RULES["file"]["sha256"],
-        "question_sha256": MEASURED_RULES["question_sha256"],
+        "rules_version": calibration["rules_version"],
+        "question_sha256": calibration["question_sha256"],
         "thresholds": {
             "sn-name-reading": calibration["chat_threshold"],
             "sn-name-reading-whole-rule": calibration["decisions_configured_threshold"],
@@ -1056,8 +1133,25 @@ def history_block() -> dict:
         "spend_usd": round(
             calibration["spend_usd"] + sample["spend_usd"] + nc8["spend_usd"], 8
         ),
-        "note": HISTORY_NOTE,
+        "dropped_for_no_longer_resolving": calibration.get(
+            "dropped_for_no_longer_resolving", []
+        )
+        + calibration.get("floor_dropped_for_no_longer_resolving", []),
     }
+
+
+def history_block() -> dict:
+    """The earlier readings' numbers, from each reading's own stage files."""
+    readings = []
+    for suffix in ("-3.13", ""):
+        calibration = read_json(WORK / ("calibration" + suffix + ".json"))
+        sample = read_json(WORK / ("sample" + suffix + ".json"))
+        nc8 = read_json(WORK / ("nc8" + suffix + ".json"))
+        if calibration and sample and nc8:
+            readings.append(summarise_reading(calibration, sample, nc8))
+    if not readings:
+        return {}
+    return {"readings": readings, "note": HISTORY_NOTE}
 
 
 def merged_rules_block(open_sample_names: list[str], sample_size: int) -> dict:
@@ -1085,7 +1179,7 @@ def merged_rules_block(open_sample_names: list[str], sample_size: int) -> dict:
 
 def floor_scores() -> list[dict]:
     """Each control's reading by both readers, so the figure reads the record."""
-    rows, labels = floor_population()
+    rows, labels, _ = floor_population()
     members = read_json(FLOOR_MEMBERS)
     rule = {row["member"]: row["rule"] for row in members["real_defects"]}
     rule |= {
@@ -1371,6 +1465,13 @@ def stage_report() -> dict:
     nc8 = read_json(stage_path("nc8"))
     if not calibration or not sample or not nc8:
         raise SystemExit("run calibrate, sample and nc8 first")
+    mapping = replaced_spellings()
+    for key, population in (
+        ("dropped_for_no_longer_resolving", "the calibration population"),
+        ("floor_dropped_for_no_longer_resolving", "the detection floor"),
+    ):
+        if key in calibration:
+            calibration[key] = dropped_names(calibration[key], mapping, population)
     from iter_codex.settings import get_model
     from iter_codex.standard_names import name_reading
 
@@ -1466,6 +1567,12 @@ def stage_report() -> dict:
         "dropped_for_quoting_in_rules_text": calibration[
             "dropped_for_quoting_in_rules_text"
         ],
+        "dropped_for_no_longer_resolving": calibration.get(
+            "dropped_for_no_longer_resolving", []
+        ),
+        "floor_dropped_for_no_longer_resolving": calibration.get(
+            "floor_dropped_for_no_longer_resolving", []
+        ),
         "rules": rules,
         "threshold": {
             "rule": "maximise recall at no more than 10% false alarms, ties to fewer "
@@ -1488,6 +1595,7 @@ def stage_report() -> dict:
     }
     report.update(
         {
+            "reading": summarise_reading(calibration, sample, nc8),
             "forward": {
                 "rules_version": rules["rules_version"],
                 "question_sha256": rules["question_sha256"],
