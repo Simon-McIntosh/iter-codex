@@ -1,0 +1,77 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "attachments_judged": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T222247745980-review-of-decision-reading-lifts-sn-quality-s26-6656fa83178e-figure/image-0.png"
+  ],
+  "completed_at": "",
+  "dispatched_at": "2026-12-06T22:27:39Z",
+  "figures": [
+    "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg"
+  ],
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "id": "f64e7eb804a",
+      "line": 43,
+      "severity": "non-blocking",
+      "summary": "The spread() helper only nudges marks whose chat and whole-rule scores are equal after rounding to three decimals, so controls that are close but not identical still overplot and the caption's claim that 'every mark is visible' overstates the render. Measured on the attached 1399x720 PNG through the data the script reads: seven real defects at chat score 1.00 with whole-rule scores 0.9702-0.9878 (a 0.0176 span, about 10 px in a ~590 px panel) render as roughly one or two visible dots, and the pair at chat 0.05 (0.97648, 0.97903) merges; at chat 0.00 thirteen conforming controls span 0.0072-0.0822 (about 42 px) and overlap into a pile that cannot be counted. The separation story is still readable, so this does not hold the node, but a reader cannot recover the multiplicity of the dense groups."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "id": "f607e3857f9",
+      "line": 195,
+      "severity": "non-blocking",
+      "summary": "The panel-1 legend is placed at loc='upper center' with no frame and no offset clear of the vertical reference lines, so the reference lines run into the legend. On the rendered PNG the dashed old-bar vertical (chat score 0.172, drawn at line 112) rises to the legend band and crosses the legend's marker column and the leading edge of its four entries. All four words remain readable and the panel's argument is unaffected, so this does not hold the node; placing the legend clear of the reference lines, or giving it an opaque background, would clear it."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "id": "f49023179ea",
+      "line": 130,
+      "severity": "non-blocking",
+      "summary": "The single sampled name at chat score 0.35 is drawn in panel 2 as a bar of height 1 against a y-axis scaled to the tallest bar (220 of a 0-242 range), so the bar is about 2-3 px and effectively invisible; only the '1 name' annotation reveals it. The reader sees the label but not the datum it labels, so the count is stated rather than shown."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26.html",
+      "id": "f72f9f120d5",
+      "line": 99,
+      "severity": "non-blocking",
+      "summary": "The caption says 'the dotted lines mark the fitted bar (0.10), the old bar (0.172) and the floor', but the old-bar verticals are drawn dashed (linestyle='--' at lines 112 and 144) rather than dotted, and the third dotted rule in the left panel is the old-bar pass-line at whole-rule 0.172, not the floor; the floor rules (15 defects, 2 alarms) appear only in the right panel (lines 174-175). A reader matching line styles to the caption is told all three are dotted. The figure is still readable, so this does not hold the node."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "id": "fde017d5d8f",
+      "line": 164,
+      "severity": "non-blocking",
+      "summary": "Panel 3 excludes the one control that returned no chat score (chat is None), so its curve tops at 16 flagged defects while the y-axis label reads 'real defects flagged [17]' (line 180) and the sample holds 17 real defects. The missing control is the hollow diamond of panel 1, not an error in the curve, but the right panel states a total it cannot reach without saying that one defect is unplaceable. The caption's alt text does reconcile it ('13 of 17'), so this does not hold the node."
+    }
+  ],
+  "notes": "Read-only figure review of the single attached PNG. All six rubric items answered; no blocking defect, so no finding holds the node. Prior figure reviews of this run at other heads recorded a similar panel-1 overplot finding; the overplot finding here is confirmed independently against the data the script reads at the reviewed head. All five findings give a reproducible geometric basis stated relative to the axis ranges, so none relies on an SVG.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T222247745980-review-of-decision-reading-lifts-sn-quality-s26-6656fa83178e-figure",
+  "reviewed_base_sha": "2fda4ffa88e42cf83a20b252213197e512ed3a8c",
+  "reviewed_figures": [
+    {
+      "drawing_script": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T222247745980-review-of-decision-reading-lifts-sn-quality-s26-6656fa83178e-figure/image-0.png",
+      "pixels": "1399x720",
+      "rendered_from": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg"
+    }
+  ],
+  "reviewed_head_sha": "6656fa83178e60d52714e05908d129fb107c42fa",
+  "reviewed_run_id": "r-20261206T094646235962-decision-reading-lifts-sn-quality-s26",
+  "reviewer": "figure-review worker, deepseek-v4.1-flash",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. Body text and annotations are near-black (#1a1a1a) on white, well above WCAG AA for text; the grey reference marks and bars (#929292) sit near 3.1:1 on white, which clears the 3:1 threshold for non-text graphical objects and is adequate for the bar masses and thin rules.",
+    "data_ink": "Pass. The data carry the weight: solid grey histogram bars, four-colour scatter marks, and a single 3.0 pt blue step curve, against thin (1.2 pt) reference rules and no fill. No gradient, no band, no shading.",
+    "decoration": "Pass. No gradient fills, no background shading, no boxes or styled theme; spines other than the scaled axes are removed and the reference rules are data (threshold bars and the 15-defect floor), not decoration.",
+    "label_collision": "Pass, with two non-blocking marks. No label is clipped and no two labels overlap; axis labels and tick labels fit within their panels, and the '1 name' and 'the reader never scores here' annotations sit in clear space. The one collision is non-label: the dashed old-bar vertical at chat 0.172 runs into the panel-1 legend's marker column and leading edge (recorded as a non-blocking finding), and the legend does not otherwise cover a data mark.",
+    "legibility": "Pass at a glance. The attached 1399x720 PNG reads as three panels in reading order. Panel 1 is the 30 labelled controls as one scatter, chat score against whole-rule score, with a frameless four-entry legend naming the classes in the image's colours (grey conforms, blue defect flagged, red defect missed, hollow red diamond for the control with no chat score) and two vertical reference bars. Panel 2 is the chat score over the 320 sampled names on a 'names [320]' axis, with the tall 0.00 bar (~220), the 0.05 bar (~57), five small bars from 0.10 to 0.35, the lone 0.35 bar labelled '1 name', and three bars at 0.80-1.00. Panel 3 is the detection curve, a monotone step from (0 alarms, 13 defects) up to (13 alarms, 16 defects), with a dotted 15-defect horizontal and a dotted vertical near 2.5 alarms. Non-blocking limits: the dense groups of panel 1 cannot be counted (see the overplotting finding), and the 1-name bar of panel 2 is effectively invisible. Neither stops a reader reading the figure.",
+    "table_form": "Pass. None of the three panels depicts information that is naturally a table: a two-axis scatter, a histogram, and a step trade-off curve each carry a relationship (separation, resolution, detection) that a table would not show at a glance."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T03:05:27.839385+00:00",
+  "total": null
+}

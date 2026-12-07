@@ -1,0 +1,79 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's own gate logs: work/base.log names revision 2fda4ffa88e4 and ends '9384 passed, 12 skipped' then EXIT=0; work/head-final.log names revision 2a8185ce04fc and ends '9386 passed, 12 skipped' then EXIT=0; neither arm has a failure, and the two extra head tests are the scored reading of this record and the NC-8 assertion.",
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:268",
+    "iter_codex/llm/prompt_loader.py:1496",
+    "iter_codex/standard_names/context.py:163",
+    "iter_codex/standard_names/campaign_pricing.py:450",
+    "iter_codex/standard_names/benchmark_roles.py:659",
+    "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:185",
+    "iter_codex/standard_names/worker_tasks/worker_refine_names.py:576",
+    "iter_codex/standard_names/audits.py:6077",
+    "iter_codex/standard_names/graph_store/graph_catalog.py:855",
+    "iter_codex/standard_names/graph_store/graph_catalog.py:2260"
+  ],
+  "completed_at": "2026-12-06T22:11:09.920Z",
+  "dispatched_at": "2026-12-06T22:00:14Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-decision-reading-lifts-sn-quality-s26-232181afb5b8",
+      "recorded_at": "2026-12-06T22:21:51.682286+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.py",
+      "line": 1045,
+      "severity": "blocking",
+      "text": "gates_met builds 'replaced' from each gate's replaced_by value, so the loop skips sensitivity_control (the replacement) and counts negative_control_old_threshold_fails (met:false); evaluated on the committed gates it returns false and the script writes status incomplete, contradicting the committed status complete at both-readers-calibrated.json:6565, so the record cannot be reproduced by its own generator."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.py",
+      "line": 1027,
+      "severity": "non-blocking",
+      "text": "detection_floor_gate attaches chat_ceiling(rows) to any reader that misses the floor, so if the adopted whole-rule reader regressed the record would report the chat reader's ceiling and accepted_as_measured:true under the adopted reader's entry, excusing the very regression the gate exists to catch."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json",
+      "line": 6754,
+      "severity": "non-blocking",
+      "text": "status_note is written by no script and the record is overwritten whole by write_json, so the committed note and the hand-set status complete are erased by any rerun."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T094646235962-decision-reading-lifts-sn-quality-s26/work/head-final.log",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "the arm log names its revision and command but neither the imported module path (module.__file__) nor the resolved cwd, so it cannot show which tree its 9,386 tests imported; this repeats a prior review's finding and the manifest carries no measurement_module or measurement_cwd field."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T094646235962-decision-reading-lifts-sn-quality-s26/manifest.md",
+      "line": 42,
+      "severity": "non-blocking",
+      "text": "the tests field describes the suite in prose rather than carrying the literal command a shell was handed, which promotion refuses when it fills the gate receipt from this line."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the plan's \u00a726 goal is that both name readers are calibrated and NC-8 reads one way (docs/plans/decision-reading-lifts-sn-quality.html); the landed change clarifies NC-8 at rules 3.8 (iter_codex/llm/config/sn_composition_rules.yaml:147) with 24 of 24 agreement on the recovered cases, and records both readers calibrated, with the detection floor met by the adopted reader (both-readers-calibrated.json:6565 block readers[\"sn-name-reading-whole-rule\"].met=true) and reported short for the chat reader (readers[\"sn-name-reading\"].met=false).\nVERDICT done_when: the done_when names the chat reader's detection floor, 85% agreement on 320 fresh names, Wilson intervals, and a negative control that fails; the record asserts every one of these, and the increment makes the floor a per-reader block with met_by naming only the adopted reader, so the gate cannot be read as met overall (both-readers-calibrated.py:1005-1035).\nVERDICT write_paths: the declared exclusive paths are the s26 HTML, the s26 figures directory and both-readers-calibrated.json; the increment a44cede79..232181afb changes only those three plus two mergeable files (both-readers-calibrated.py, tests/standard_names/test_naming_rules_file.py) and the floor-separation-figure.py source, with no undeclared exclusive path.\nVERDICT manifest: read manifest.md; it states head 9386 passed / 12 skipped at 2a8185ce04fc and base 9384 passed / 12 skipped at 2fda4ffa88e4, both EXIT=0, 0 added failures, and names work/head-final.log and work/base.log.\nVERDICT diff: read a44cede79a3755681bf18d3d6ae1baab1efe6e39..232181afb5b89c488b38b7cba20ffc081a1988f4 commit by commit (2a8185ce04fc and 232181afb5b8, 6 paths): per-reader floor block, corrected old-threshold mechanism note, sensitivity control, NC-8 wording assertion, figure jitter and label, HTML and SVG updated.\nCALL_SITES: iter_codex/standard_names/name_reading.py:268, iter_codex/llm/prompt_loader.py:1496, iter_codex/standard_names/context.py:163, iter_codex/standard_names/campaign_pricing.py:450, iter_codex/standard_names/benchmark_roles.py:659, iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:185, iter_codex/standard_names/worker_tasks/worker_refine_names.py:576, iter_codex/standard_names/audits.py:6077, iter_codex/standard_names/graph_store/graph_catalog.py:855, iter_codex/standard_names/graph_store/graph_catalog.py:2260\nSCORE goal_fidelity: 14\nJUSTIFICATION goal_fidelity: both-readers-calibrated.json:6565 reports the floor per reader with met_by naming the adopted reader alone, but readers[\"sn-name-reading\"].met is false, so the second reader the goal names does not meet the floor it was to be calibrated to.\nOWNER goal_fidelity: coordinator\nSCORE evidence: 14\nJUSTIFICATION evidence: work/head-final.log:1 names revision 2a8185ce04fc and ends '9386 passed' then EXIT=0, yet both-readers-calibrated.json:6565 carries status complete while gates_met at both-readers-calibrated.py:1037 returns false on the committed gates.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: the a44cede79..232181afb increment changes only the declared HTML, figures directory and JSON plus the mergeable record script, test file and figure script.\nOWNER scope_discipline: worker\nSCORE durability: 16\nJUSTIFICATION durability: tests/standard_names/test_naming_rules_file.py:110 asserts the clarified NC-8 wording and work/nc8-reverted-to-3.7.log shows the test failing (EXIT=1) when the paragraph is reverted.\nOWNER durability: worker\nSCORE fit: 17\nJUSTIFICATION fit: the added names in both-readers-calibrated.py:1037-1096 describe their mechanism, but gates_met's docstring at :1041 claims 'counted through its replacement' while its code skips the replacement.\nOWNER fit: worker\nSCORE reuse: 18\nJUSTIFICATION reuse: both-readers-calibrated.py:25 imports the statistics from reader_measurement and benchmark and floor-separation-figure.py:15 imports iter_codex.plotting.style, so no owned capability is forked.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.py:1045 blocking: gates_met builds 'replaced' from each gate's replaced_by value, so the loop skips sensitivity_control (the replacement) and counts negative_control_old_threshold_fails (met:false); evaluated on the committed gates it returns false and the script writes status incomplete, contradicting the committed status complete at both-readers-calibrated.json:6565, so the record cannot be reproduced by its own generator.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.py:1027 non-blocking: detection_floor_gate attaches chat_ceiling(rows) to any reader that misses the floor, so if the adopted whole-rule reader regressed the record would report the chat reader's ceiling and accepted_as_measured:true under the adopted reader's entry, excusing the very regression the gate exists to catch.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json:6754 non-blocking: status_note is written by no script and the record is overwritten whole by write_json, so the committed note and the hand-set status complete are erased by any rerun.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T094646235962-decision-reading-lifts-sn-quality-s26/work/head-final.log:1 non-blocking: the arm log names its revision and command but neither the imported module path (module.__file__) nor the resolved cwd, so it cannot show which tree its 9,386 tests imported; this repeats a prior review's finding and the manifest carries no measurement_module or measurement_cwd field.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T094646235962-decision-reading-lifts-sn-quality-s26/manifest.md:42 non-blocking: the tests field describes the suite in prose rather than carrying the literal command a shell was handed, which promotion refuses when it fills the gate receipt from this line.\n",
+  "review_run_id": "r-20261206T215934787815-review-of-decision-reading-lifts-sn-quality-s26-232181afb5b8",
+  "reviewed_base_sha": "2fda4ffa88e42cf83a20b252213197e512ed3a8c",
+  "reviewed_head_sha": "232181afb5b89c488b38b7cba20ffc081a1988f4",
+  "reviewed_increment": "two commits since the prior review: 2a8185ce04fcd0f7ef2ba73cde5ad216605cd1d6 and 232181afb5b89c488b38b7cba20ffc081a1988f4",
+  "reviewed_prior_review_head_sha": "a44cede79a3755681bf18d3d6ae1baab1efe6e39",
+  "reviewed_run_id": "r-20261206T094646235962-decision-reading-lifts-sn-quality-s26",
+  "rubric": "landed",
+  "scores": {
+    "durability": 16,
+    "evidence": 14,
+    "fit": 17,
+    "goal_fidelity": 14,
+    "reuse": 18,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T03:06:36.502168+00:00",
+  "total": 97
+}
