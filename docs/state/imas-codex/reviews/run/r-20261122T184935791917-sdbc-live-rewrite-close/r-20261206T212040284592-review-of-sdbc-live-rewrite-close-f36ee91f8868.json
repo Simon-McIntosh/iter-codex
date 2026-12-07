@@ -1,0 +1,73 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_derivation": "The reviewed run's own record (classification.json .manifest.data) carries baseline_suite null and after_suite null \u2014 suite_gate 'unarmed' \u2014 so there is no arm pair to difference. The gained commit f36ee91f changes only documentation/evidence files (html, json, py under docs/evidence/fragments/sn-definitions-by-construction/) and no product source or test file, so no test failure can have been added. The run's delivered gate log census-measure-gate.log ran at fad81677 and reports 2 passed, EXIT=0. added_failure_count = 0.",
+  "added_failure_ids": [],
+  "added_failure_waiver": null,
+  "after_suite": null,
+  "baseline_suite": null,
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-06T21:21:31Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-definitions-by-construction/sdbc-live-rewrite-close.py",
+      "id": "f233d3cd0fe",
+      "line": "1059",
+      "severity": "non-blocking",
+      "text": "non-blocking: the environment variable SDBC_UNPLANT_CARRYING_BASIS embeds the plan-section abbreviation in a symbol name, which the repository naming rules forbid."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "none",
+    "diff": "read over base 388917fe2; one gained commit f36ee91f changes three evidence files (+41 -8): carrying_basis construction at :1054-1063, two new census fields at :1192-1199, two new asserts at :1215-1217, and save_census moved after the asserts at :1221.",
+    "done_when": "the gained commit's claims are recorded by planted-controls.log (both controls read) and planted-carrying-control-failure.log (assertion raises on 'ee carrying []'); the node's named gate tests/standard_names/test_family_wording_census.py still does not load the changed script.",
+    "goal": "the reviewed changed commit f36ee91f has the goal of putting the carrying control inside the measured population; the JSON now shows carrying ['planted_equivalent_electron_count'] and population of both controls.",
+    "manifest": "read; five commits, gate log census-measure-gate.log, planted-control failure log and clean worktree stated at f36ee91f8.",
+    "write_paths": "the changed commit touches html, json and py inside docs/evidence/fragments/sn-definitions-by-construction/; nothing outside the evidence directory; json and py lie outside the declared html/figure paths but are the instrument and record the goal implies."
+  },
+  "justifications": {
+    "durability": "sdbc-live-rewrite-close.py:1192-1217 adds an independent assertion on electron[\"carrying_names\"] and it is shown reddenable by planted-carrying-control-failure.log, with save_census moved after the asserts at :1221.",
+    "evidence": "planted-controls.log and planted-carrying-control-failure.log record the phase reading and raising, though the named gate tests/standard_names/test_family_wording_census.py does not load the changed script.",
+    "fit": "the change follows the instrument idiom but SDBC_UNPLANT_CARRYING_BASIS at :1059 embeds the plan-section abbreviation in a variable name.",
+    "goal_fidelity": "sdbc-live-rewrite-close.json records planted.equivalent_electron populating both controls, exactly the defect the prior review named at .py:1069.",
+    "reuse": "the change adds no capability; it reuses ee_evidence and equivalent_electron_clause at :601-660 and no owner of planted-control measurement exists under iter_codex.",
+    "scope_discipline": "all three changed paths are under docs/evidence/fragments/sn-definitions-by-construction/ and the json/py edits are the instrument and record the goal implies."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the reviewed commits are the single gained commit f36ee91f8, whose stated purpose is to put the equivalent-electron carrying control inside the measured population; the landed change does that, and the JSON at docs/evidence/fragments/sn-definitions-by-construction/sdbc-live-rewrite-close.json now records carrying [\"planted_equivalent_electron_count\"] and population [\"planted_equivalent_count\",\"planted_equivalent_electron_count\"].\nVERDICT done_when: for this incremental review the done-when of the gained commit is its own claim \u2014 that the carrying control is measured and the carrying assertion is shown failing; the planted phase at sdbc-live-rewrite-close.py:1027-1221 records both, and planted-carrying-control-failure.log shows the assertion raising on 'ee carrying []'.\nVERDICT write_paths: the gained commit touches three files (html, json, py) under docs/evidence/fragments/sn-definitions-by-construction/; json and py lie outside the declared html and figure paths but are the census instrument and its record, implied by the goal, and no plan, state, lock, source or test path is touched.\nVERDICT manifest: read; it states five commits, the census gate log, the review's answers and the planted-control failure log, and the worktree is clean at f36ee91f8.\nVERDICT diff: read over base 388917fe2 (the previous review's head); one commit changes three evidence files (+41 -8): carrying_basis construction at :1054-1063, two new census fields at :1192-1199, two new asserts at :1215-1217, and save_census moved after the assertions at :1221.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: sdbc-live-rewrite-close.json records planted.equivalent_electron populating both controls, which is exactly the defect the prior review named at .py:1069.\nOWNER goal_fidelity: worker\nSCORE evidence: 17\nJUSTIFICATION evidence: planted-controls.log and planted-carrying-control-failure.log at 388917fe..f36ee91f record the phase reading both controls and the assertion raising, though the named gate tests/standard_names/test_family_wording_census.py does not load the changed script.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: all three changed paths are under docs/evidence/fragments/sn-definitions-by-construction/, and the json and py edits are the instrument and record the goal implies.\nOWNER scope_discipline: worker\nSCORE durability: 19\nJUSTIFICATION durability: sdbc-live-rewrite-close.py:1192-1217 adds an independent assertion on electron[\"carrying_names\"] and it is shown reddenable by planted-carrying-control-failure.log, with save_census at :1221 moved after the asserts so the rejected reading cannot replace the accepted one.\nOWNER durability: worker\nSCORE fit: 17\nJUSTIFICATION fit: the change follows the instrument's idiom, but the environment variable SDBC_UNPLANT_CARRYING_BASIS at :1059 embeds the plan-section abbreviation as a variable name.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: the change adds no capability; it reuses ee_evidence and equivalent_electron_clause at :601-660 and no owner of planted-control measurement exists under iter_codex.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/sn-definitions-by-construction/sdbc-live-rewrite-close.py:1059 non-blocking: the environment variable SDBC_UNPLANT_CARRYING_BASIS embeds the plan-section abbreviation in a symbol name, which the repository naming rules forbid.\n",
+  "review_run_id": "r-20261206T212040284592-review-of-sdbc-live-rewrite-close-f36ee91f8868",
+  "reviewed_base_sha": "388917fe28c69fa95a4306aca91bb45bbd75724a",
+  "reviewed_head_sha": "f36ee91f88684e0e71bea983b7e8407db05bd790",
+  "reviewed_run_id": "r-20261122T184935791917-sdbc-live-rewrite-close",
+  "reviewer": {
+    "backend": "clive",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261206T212040284592-review-of-sdbc-live-rewrite-close-f36ee91f8868"
+  },
+  "reviewer_run_id": "r-20261206T212040284592-review-of-sdbc-live-rewrite-close-f36ee91f8868",
+  "rubric": "landed",
+  "scores": {
+    "durability": 19,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T21:25:46.085014+00:00",
+  "total": 110
+}
