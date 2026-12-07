@@ -27,9 +27,22 @@ class CustomBuildHook(BuildHookInterface):
         """Print trace message for debugging build hook execution."""
         print(f"[BUILD HOOK] {message}", flush=True)
 
+    def _package_root(self) -> Path:
+        """Return the project root, independent of the caller's cwd.
+
+        The hook may be loaded by a build backend whose working directory is
+        not the project tree, so a relative `__file__` or the process cwd is
+        not a reliable anchor. hatchling owns the project root; the hook
+        file's own resolved location is the fallback.
+        """
+        root = getattr(self, "root", None)
+        if root:
+            return Path(root).resolve()
+        return Path(__file__).resolve().parent
+
     def _check_graph_models_exist(self) -> bool:
         """Check if graph models exist and are up to date."""
-        package_root = Path(__file__).parent
+        package_root = self._package_root()
         schemas_dir = package_root / "iter_codex" / "schemas"
 
         # Check all schema files that contribute to generated models
@@ -228,7 +241,7 @@ class CustomBuildHook(BuildHookInterface):
         os.environ["_ITER_CODEX_BUILD"] = "1"
 
         # Add package root to sys.path temporarily to resolve internal imports
-        package_root = Path(__file__).parent
+        package_root = self._package_root()
         original_path = sys.path[:]
         if str(package_root) not in sys.path:
             sys.path.insert(0, str(package_root))
