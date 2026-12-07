@@ -1,6 +1,6 @@
 {
  "group": "equilibrium",
- "read_at": "2026-12-06T06:16:40.563118+00:00",
+ "read_at": "2026-12-07T20:32:02.589804+00:00",
  "members": [
   {
    "name": "alpha_angle_of_plasma_filament",
@@ -82,9 +82,10 @@
   },
   {
    "name": "derivative_of_poloidal_plane_cross_sectional_area_of_flux_surface_with_respect_to_toroidal_flux_coordinate",
-   "text_sha256": "f382e87f9289ddf2f424290d6f2a6b507e1b6181cf0fa2113480f72fda14f578",
+   "text_sha256": "dbcb67448bc06ff74291eb367b72dcf1d5e56c0500a46614fe0a80d93c66c82b",
    "verdict": "sound",
-   "defects": []
+   "defects": [],
+   "reason": "Stored text changed since the prior read. It now states dA_p/drho_tor with A_p the poloidal-plane enclosed area and rho_tor the dimensionful toroidal-flux coordinate, unit m, which matches the bound source equilibrium/time_slice/profiles_1d/darea_drho_tor."
   },
   {
    "name": "derivative_of_sine_coefficient_of_flux_surface_with_respect_to_normalized_minor_radius",
@@ -289,13 +290,15 @@
    "name": "inverse_of_square_of_magnetic_field_magnitude",
    "text_sha256": "6872413cc98d3ef3c27c15f580722698fcf231c0e27a4437f51d59d735ce44fc",
    "verdict": "sound",
-   "defects": []
+   "defects": [],
+   "reason": "The quantity is the reciprocal square of the total field, unit T^-2, and the fold of square_of_magnetic_field_magnitude carried the source that realizes the same quantity. Name, definition, unit and sources agree."
   },
   {
    "name": "inverse_of_square_of_major_radius",
    "text_sha256": "8d9e7cf47a363902b2ee194b60dba29aa78f7ddf1291e59145c5f6bb4bc59d96",
    "verdict": "sound",
-   "defects": []
+   "defects": [],
+   "reason": "The quantity is the reciprocal-square major-radius coefficient, unit m^-2, and the fold of square_of_major_radius carried the source that realizes the same quantity. Name, definition, unit and sources agree."
   },
   {
    "name": "loop_voltage_at_plasma_boundary",
@@ -491,9 +494,10 @@
   },
   {
    "name": "normalized_toroidal_flux_coordinate_at_minimum_absolute_safety_factor",
-   "text_sha256": "d167cb149f55a70b459446866cf1655ad71fb6ee2e8b5043f27af41496c2bb53",
+   "text_sha256": "3583db634766e121edbfd4690f2c77d39cb0e4bbb977c6f01a13c1b5afdb5e04",
    "verdict": "sound",
-   "defects": []
+   "defects": [],
+   "reason": "Stored text changed since the prior read. It defines rho_tor norm as rho_tor/rho_tor,b, dimensionless, at the surface where |q| is minimum, matching the bound source equilibrium/time_slice/global_quantities/q_min/rho_tor_norm."
   },
   {
    "name": "outer_squareness_of_flux_surface",
@@ -545,12 +549,10 @@
   },
   {
    "name": "poloidal_angle_of_flux_surface",
-   "text_sha256": "81628ef03f694b0a0ddacfe64de5acfb1c6cfe4d2db59430b7d66b8945b4964e",
-   "verdict": "defective",
-   "defects": [
-    "definition_contradicts_source"
-   ],
-   "reason": "The documentation now states both conventions correctly, but the stored definition still says the angle is measured about the magnetic axis for every locus. Two of the six bound sources (gyrokinetics_local linear and non-linear angle_pol) define it with respect to (Rmax-Rmin)/2, (Zmax-Zmin)/2, the geometric centre of the cross-section, which is not the magnetic axis for a non-circular surface. A hint edit cannot rewrite the definition of an accepted name, so the slot is unchanged."
+   "text_sha256": "75b49849177d1b10ce3fe6bb9ff4bfc6aa3447dfc0aa5acde8c251ca71429c86",
+   "verdict": "sound",
+   "defects": [],
+   "reason": "The regenerated definition and documentation now describe the angle about the specified reference center of the poloidal cross-section and state that the magnetic-axis and geometric-center conventions need not coincide, which matches the bound sources."
   },
   {
    "name": "poloidal_angle_of_gyrokinetic_eigenmode",
@@ -927,23 +929,6 @@
    "defects": []
   },
   {
-   "name": "square_of_magnetic_field_magnitude",
-   "text_sha256": "c41eaa369a10aa54b2148e4058cdc171dde8cc8f9024a598ccdbe46a53f7bf6a",
-   "verdict": "defective",
-   "defects": [
-    "unit_wrong"
-   ]
-  },
-  {
-   "name": "square_of_major_radius",
-   "text_sha256": "b291e0fed706ffff7053b4df5648ea85c6231668fa846ee428d9340f76b2684b",
-   "verdict": "defective",
-   "defects": [
-    "name_definition_disagree",
-    "unit_wrong"
-   ]
-  },
-  {
    "name": "square_of_toroidal_flux_coordinate_gradient_magnitude",
    "text_sha256": "0e5e690cff928852d565354fc421c4e32f1dc7ed268656aed33b6a564a99ddff",
    "verdict": "sound",
@@ -981,13 +966,10 @@
   },
   {
    "name": "toroidal_angle",
-   "text_sha256": "7ee54de905b4be446a0dc91573a16613e33540cb04119eeaab764d76c1acfbd1",
-   "verdict": "defective",
-   "defects": [
-    "definition_contradicts_source",
-    "name_definition_disagree"
-   ],
-   "reason": "The documentation is now the generic azimuthal coordinate, but the stored definition still restricts the quantity to a position along the pellet path. Three of the four bound sources are other loci (3D field-map grid point, gas-injection pipe point, NBI beamlet position), so the definition contradicts them and the generic name disagrees with its pellet-specific definition. A hint edit cannot rewrite the definition of an accepted name."
+   "text_sha256": "49d59f0ece84a9f492dab66dfe7e693e74ea0297d82800c09c8c9f7cf5f61bab",
+   "verdict": "sound",
+   "defects": [],
+   "reason": "The regenerated definition and documentation now describe the azimuthal coordinate of any point in the toroidal frame and state that it is not restricted to a particular object or trajectory, which matches all four bound loci."
   },
   {
    "name": "toroidal_angle_of_control_surface",
@@ -1189,9 +1171,10 @@
   },
   {
    "name": "vertical_coordinate_of_coordinate_system",
-   "text_sha256": "78f2af9f7bf78826c6ca5ddbf381a018eac7d60cc1c25177ab97fd02917aba05",
+   "text_sha256": "d2edd24bd40946cbf83b7cc0a9003d0551fddce90ebaafec957f3c36873bb61b",
    "verdict": "sound",
-   "defects": []
+   "defects": [],
+   "reason": "Stored text changed since the prior read. It defines the signed vertical coordinate of a point in the cylindrical (R, phi, Z) frame, unit m, which matches all four bound sources: the equilibrium coordinate system, the GGD z values, the b_field_non_axisymmetric field-map grid and the mhd_linear vacuum coordinate system."
   },
   {
    "name": "vertical_coordinate_of_current_center",
@@ -1272,16 +1255,6 @@
    "defects": []
   },
   {
-   "name": "vertical_outline",
-   "text_sha256": "262dd13393b9a0b91f537fef5342666afd2fbad9cb84b39e8b16b299741302ca",
-   "verdict": "defective",
-   "defects": [
-    "name_omits_source",
-    "wrong_physics_domain"
-   ],
-   "reason": "No producing source is bound, and the stored definition names no owner or locus. Its own HAS_PHYSICS_DOMAIN edges are structural_components and magnetic_field_systems and do not include equilibrium, while the scalar physics_domain that places it in this group does. The member is therefore also in the wrong group; moving it is a catalog-structure decision the run does not make unruled."
-  },
-  {
    "name": "vertical_outline_of_plasma_boundary",
    "text_sha256": "af21634a7121d1c3a640ebde20b989751d049d9fa08ddedde8a14d2a01a9f881",
    "verdict": "sound",
@@ -1289,9 +1262,10 @@
   },
   {
    "name": "vertical_outline_of_plasma_filament",
-   "text_sha256": "2b6e8c8a817f19da2cf44d679ccb7315d40b22f7652ea9c4b07104c42af4d6db",
+   "text_sha256": "b24cde60683a01586c8f81a9c3c7754d3871aa3bfed65832b68ea96b0b692e73",
    "verdict": "sound",
-   "defects": []
+   "defects": [],
+   "reason": "Stored text changed since the prior read. It defines the vertical coordinate of each point on one plasma filament's outline, unit m, matching the bound source pf_plasma/element/geometry/outline/z."
   },
   {
    "name": "vertical_velocity_at_current_center",
@@ -1320,21 +1294,22 @@
  ],
  "ruled_class_notes": {
   "locus_without_owner": {
-   "members": [
-    "vertical_outline"
-   ],
+   "members": [],
    "mapping": "name_omits_source, wrong_physics_domain",
-   "why": "The release gate's fixed class list does not include the ruled locus class; the member is counted defective under name_omits_source so the defect is not dropped from the rate. Its own domain edges also exclude equilibrium, so wrong_physics_domain is recorded beside it.",
+   "why": "No member of this read needed the ruled locus class. The class is absent from the release gate's fixed list, so a record carrying it would be refused as unknown.",
    "source": "equilibrium-read-before-repair.json"
   }
  },
- "carried_from_prior_read": 211,
+ "carried_from_prior_read": 205,
  "reread_inline_after_change": [
-  "flux_surface_averaged_toroidal_current_density",
+  "derivative_of_poloidal_plane_cross_sectional_area_of_flux_surface_with_respect_to_toroidal_flux_coordinate",
+  "inverse_of_square_of_magnetic_field_magnitude",
+  "inverse_of_square_of_major_radius",
+  "normalized_toroidal_flux_coordinate_at_minimum_absolute_safety_factor",
   "poloidal_angle_of_flux_surface",
-  "poloidal_angle_of_plasma_boundary_gap",
-  "safety_factor_at_pedestal_top",
-  "toroidal_angle"
+  "toroidal_angle",
+  "vertical_coordinate_of_coordinate_system",
+  "vertical_outline_of_plasma_filament"
  ],
- "blindness": "The four members whose stored text changed in the repair round, and one member whose duplicate relation changed while its text did not, were re-read against packets built from current stored text and the bound DD source text. The read was performed inline in the run that made the repairs, so it is not blind to the repair history; it is blind only in that no prior verdict was consulted for the re-read members."
+ "blindness": "Four members were re-read after their stored text or source set changed in this round: the two regenerated angle texts and the two reciprocal names that received a folded source. Their packets carried current stored text and the folded source, and no prior verdict was consulted for them. The read was performed inline in the run that made the repairs, so it is not blind to the repair history. Every other member's recorded digest was checked against its current stored text."
 }
