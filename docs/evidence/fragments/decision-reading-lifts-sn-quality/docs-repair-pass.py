@@ -628,8 +628,13 @@ def _read_names(model: str, names: list[str], rows: dict[str, dict]) -> dict[str
 
 def cmd_second(_args) -> int:
     plan = read_json(PLAN)
-    first = read_json(FIRST)
-    rows = {str(r["sn_id"]): r for r in snapshot_rows()}
+    after = RUN / "snapshot-after.jsonl"
+    current = (
+        [json.loads(line) for line in after.read_text().splitlines()]
+        if after.exists()
+        else snapshot_rows()
+    )
+    rows = {str(r["sn_id"]): r for r in current}
     readers = plan["readers"]
     groups = {
         "held_out": sorted(plan["held_out_union"]),
@@ -904,9 +909,6 @@ def draw_figure(record: dict[str, Any], path: Path) -> dict[str, Any]:
             axis.plot([x, x], [ax_["low"], ax_["high"]], color=colour, linewidth=1.2)
             axis.plot([x], [ax_["point"]], color=colour, marker="o", markersize=8,
                       linestyle="none", zorder=4)
-            axis.annotate(f"{ax_['point']:.2f}", (x, ax_["high"]),
-                          textcoords="offset points", xytext=(0, 5),
-                          ha="center", fontsize=14, color=colour)
         tick += 1.0
     axis.set_xticks([i for i in range(len(readers))])
     axis.set_xticklabels(list(readers))
@@ -956,6 +958,7 @@ def cmd_result(_args) -> int:
         before.update(first["readings"][reader]["accepted_sample"])
         after_block = dict(second["readings"][reader]["held_out"])
         after_block.update(second["readings"][reader]["repaired"])
+        after_block.update(second["readings"][reader].get("accepted_unrepaired", {}))
         union_before[reader] = before
         union_after[reader] = after_block
         flagged = set(plan["flags"][reader])
@@ -1107,14 +1110,14 @@ def cmd_result(_args) -> int:
 def main() -> int:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
-    for name in ("census", "calibrate", "first", "plan", "second", "result"):
+    for name in ("census", "census-after", "calibrate", "first", "plan", "second", "result"):
         sub.add_parser(name)
     repair = sub.add_parser("repair")
     repair.add_argument("--cost", type=float, default=30.0)
     repair.add_argument("--minutes", type=float, default=90.0)
     repair.add_argument("--resume", action="store_true")
     args = parser.parse_args()
-    return globals()["cmd_" + args.command](args)
+    return globals()["cmd_" + args.command.replace("-", "_")](args)
 
 
 if __name__ == "__main__":
