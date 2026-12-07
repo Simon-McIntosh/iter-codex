@@ -221,6 +221,8 @@ def pytest_sessionfinish(session, exitstatus):
     session.config.hook.pytest_runtest_logreport(report=report)
     if session.exitstatus == pytest.ExitCode.OK:
         session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
+
 _neo4j_available: bool | None = None
 
 

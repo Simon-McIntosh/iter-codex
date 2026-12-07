@@ -20,8 +20,7 @@ def test_export_version_lookup_spawns_no_git(monkeypatch):
     def _forbidden_run(*args, **kwargs):
         subprocess_calls.append((args, kwargs))
         raise AssertionError(
-            "the grammar version lookup spawned a subprocess under the "
-            "default fixtures"
+            "the grammar version lookup spawned a subprocess under the default fixtures"
         )
 
     monkeypatch.setattr(export.subprocess, "run", _forbidden_run)
