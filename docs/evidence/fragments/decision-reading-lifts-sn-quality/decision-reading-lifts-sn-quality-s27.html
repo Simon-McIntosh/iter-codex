@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality">
+<meta name="plan-slug" content="decision-reading-lifts-sn-quality">
+<title>A time base carries the shared time name, and a time quantity keeps its own</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<article id="decision-reading-lifts-sn-quality-s27">
+<h1 id="decision-reading-lifts-sn-quality-s27-title">A time base carries the shared time name, and a time quantity keeps its own</h1>
+
+<p id="decision-reading-lifts-sn-quality-s27-rule">The standard name
+<code>time</code> described an elapsed duration — its docs introduced the name
+as a time interval — while the data it must name are the coordinate that orders
+sibling data. A reader following the old text would read every duration in the
+catalog as a <code>time</code>. The docs are now the coordinate: the ordered
+instant assigned to an event or state relative to a chosen origin, with the
+elapsed interval given as the difference of two coordinates,
+<code>Δt = t₂ − t₁</code>, and with the two characteristic durations this
+catalog already names (<code>energy_confinement_time</code>,
+<code>plasma_decay_time_due_to_disruption</code>) named as other quantities.
+The edit went through <code>iter-codex sn edit --docs</code> as a redesign and
+its review applied; the graph now carries that text and it is reproduced in the
+record under <code>catalog.shared_name_documentation</code>.</p>
+
+<p id="decision-reading-lifts-sn-quality-s27-discriminator">The rule that
+separates the two classes reads the record's own documentation. A temporal
+leaf is the shared axis when its text names the set of instants the record
+shares with its siblings — a time array, vector, base, axis, coordinate, grid,
+sampling time, or a set of stamps — and is not itself a documented instant or
+length, and does not select slices from another record's array. Every other
+temporal leaf is a time quantity and keeps a name of its own. Two examples fix
+the edge. A record that reports the <em>time slice used from the time array of
+the measurement source data</em> reports where its data were taken; it does not
+order them, so it is a quantity even though its value is an instant. A record
+documented as the time of an event, such as the time a disruption occurs, is
+also a quantity: it names one instant rather than the axis its siblings are
+sampled on. The same test reaches the scrape-off and profile leaves that
+spell the axis with a suffix — <code>time_orbit</code>,
+<code>time_detailed</code>, <code>time_within_plunge</code>,
+<code>time_detector</code>, <code>time_stamp</code> — because those records
+document a sampled coordinate just as the leaf <code>time</code> does.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s27-catalog-title">One shared name now covers every time base in DD 4.1.1</h2>
+
+<p id="decision-reading-lifts-sn-quality-s27-catalog">Of the 1,075 DD 4.1.1
+paths whose unit is <code>s</code>, 808 carry a temporal leaf. <strong>500</strong>
+of them are attached to <code>time</code>: the 493 leaf-<code>time</code>
+paths the rule reads as the axis, plus 7 that spell the axis another way. No
+time base carries any other name, and no attached path is a documented instant
+or a length, so nothing outside the base class was swept in by spelling alone.
+The remaining 308 temporal leaves are quantities and carry no shared name yet:
+258 durations, widths, intervals, steps and characteristic times that the
+composer names individually; 2 documented event times under the leaf
+<code>time</code> (<code>summary/disruption/time</code> and
+<code>langmuir_probes/reciprocating/plunge/time</code>); and 48 records whose
+values are slices selected from another record's time array. Every one of the
+258 left unattached was re-checked against the text test, and none names a set
+of instants.</p>
+
+<table id="decision-reading-lifts-sn-quality-s27-census"><caption>DD 4.1.1 unit-<code>s</code> temporal leaves by disposition</caption><thead><tr><th>Class</th><th>Paths</th><th>Shared <code>time</code>?</th><th>Name of its own?</th></tr></thead><tbody>
+<tr><td>leaf <code>time</code>, the record's sampled coordinate</td><td>493</td><td>yes</td><td>no</td></tr>
+<tr><td>axis spelled with a temporal leaf</td><td>7</td><td>yes</td><td>no</td></tr>
+<tr><td>documented event time under leaf <code>time</code></td><td>2</td><td>no</td><td>by composition</td></tr>
+<tr><td>slice selected from another record's time array</td><td>48</td><td>no</td><td>by composition</td></tr>
+<tr><td>duration, width, interval, step, characteristic time</td><td>258</td><td>no</td><td>by composition</td></tr>
+</tbody></table>
+
+<p id="decision-reading-lifts-sn-quality-s27-moved">No pre-existing source of
+<code>time</code> had to move: before this change the name had no DD source at
+all, so there was nothing to displace. The duration meaning lived in the name's
+documentation, and correcting the documentation is where it was removed. The
+sources that did change side are the 48 borrowed-slice records: an earlier pass
+in this node had attached temporal leaves by their spelling alone, which put
+them on <code>time</code>; the refined rule names them quantities, they were
+detached through the sanctioned detach path, and they now wait for the
+composer to mint their own names. They are listed path by path under
+<code>catalog.borrowed_time_records_passed_to_composition</code>.</p>
+
+<p id="decision-reading-lifts-sn-quality-s27-count">The count attached is
+<strong>500</strong>, of which <strong>7</strong> carry the axis under another
+spelling: <code>time_orbit</code> (3 paths), <code>time_detailed</code>,
+<code>time_within_plunge</code>, <code>time_detector</code>,
+<code>time_stamp</code>. <code>unbound_time_bases</code> and
+<code>time_base_paths_carrying_another_name</code> are both empty, and
+<code>time_leaf_paths_carrying_another_name</code> is empty as well.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s27-reading-title">A reader not told the verdict separates the two classes within the bound</h2>
+
+<p id="decision-reading-lifts-sn-quality-s27-calibration">The reader was
+admitted before the fresh draw by classifying the plan's labelled control set
+with no more than one error in each class. It read all <strong>45</strong>
+controls — 25 time bases and 20 time quantities — with <strong>0</strong>
+errors in each class and nothing unreadable, so it was admitted. The control
+reading is the record
+<code>time-axes-share-one-name-control-read.json</code>, named under
+<code>design.reader_admitted_by</code>.</p>
+
+<p id="decision-reading-lifts-sn-quality-s27-reading">The fresh draw is seed
+<code>20261209</code>, drawn from the unit-<code>s</code> non-struct,
+non-temporary DD paths after excluding every path a prior reading in this plan
+had already touched; its order hash is
+<code>55415482aa0d79f50d95a7706f11f991835697b70dcc76158c5a8d45fa93e074</code>.
+The reader saw <strong>60</strong> paths the rule reads as bases and
+<strong>59</strong> it reads as quantities — the eligible population held 59 in
+that class — and was not told which was which. It read <strong>0 of 60</strong>
+bases as quantities (Wilson 95% 0.0% to <strong>6.0%</strong>) and
+<strong>1 of 59</strong> quantities as a base (1.7%, Wilson 95% 0.3% to
+<strong>9.0%</strong>). Both upper bounds sit under the 10% ceiling, and no
+reading was unreadable.</p>
+
+<p id="decision-reading-lifts-sn-quality-s27-error">The single error is
+<code>equilibrium/time_slice/constraints/n_e_line/time_measurement</code>: the
+reader called it a base because its value is the instant at which the
+line-integrated density was sampled, and an instant that positions sibling data
+reads as a coordinate. The rule calls it a quantity because the record selects
+that instant from the measurement source's array rather than defining the axis
+its siblings share — the distinction the reader was asked to apply but did not
+carry across on this path. It is inside the bound and is reported as measured,
+not repaired by moving the reader's bar.</p>
+
+<figure id="decision-reading-lifts-sn-quality-s27-figure">
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s27/time-base-reading.svg" alt="Left: the 808 DD 4.1.1 unit-second temporal leaves split by leaf spelling into those bound to the shared time name and those passed as quantities; the 493 leaf-time paths are almost all bound, while of 313 other temporal leaves only 7 are bound, 48 are slices borrowed from another record's time array, and 258 are ordinary quantities. Right: the two error directions of the blind read, each as its Wilson 95% interval ending below the dotted 10% bound.">
+<figcaption>Left, the catalog after the change: the leaf-<code>time</code> row
+is bound in all but two paths, and the other-spelling row is mostly
+quantities, of which the lighter band is the 48 borrowed-slice records. Right,
+the blind read on the fresh draw: 0 of 60 bases read as quantities and 1 of 59
+quantities read as a base, each interval's upper end below the dotted 10%
+bound. The bar counts and the intervals are read from the record.</figcaption>
+</figure>
+
+<h2 id="decision-reading-lifts-sn-quality-s27-control-title">The negative controls land on the right side</h2>
+
+<p id="decision-reading-lifts-sn-quality-s27-controls">The measured-power axis
+<code>bolometer/camera/channel/power/time</code> becomes a source of the shared
+name and receives no name of its own: the graph returns exactly
+<code>["time"]</code> for it. The current-quench path
+<code>summary/disruption/decay_times/ip/linear_20_80/value</code> keeps
+<code>plasma_decay_time_due_to_disruption</code> and is not attached to
+<code>time</code>. A second quench-related instant,
+<code>summary/disruption/time_half_ip</code>, is a quantity and carries no name
+at all yet; it is reported in the record for completeness and is passed to the
+composer like the other unnamed quantities, rather than counted as a pass.</p>
+
+<table id="decision-reading-lifts-sn-quality-s27-gates"><caption>What this node set out to show</caption><thead><tr><th>Gate</th><th>Target</th><th>Observed</th><th>Met</th></tr></thead><tbody>
+<tr><td>Reader admitted on the labelled controls</td><td>≤ 1 error in each class</td><td>45 controls, 0 errors in bases and 0 in quantities</td><td>yes</td></tr>
+<tr><td>Fresh draw read</td><td>≥ 50 per class or all held</td><td>60 bases, 59 quantities; 0 unreadable</td><td>yes</td></tr>
+<tr><td>Time base read as a quantity</td><td>Wilson upper &lt; 10%</td><td>0 of 60; 0.0%–6.0%</td><td>yes</td></tr>
+<tr><td>Quantity read as a time base</td><td>Wilson upper &lt; 10%</td><td>1 of 59; 0.3%–9.0%</td><td>yes</td></tr>
+<tr><td>Every time base bound to <code>time</code></td><td>none unbound, none under another name</td><td>500 attached; 0 unbound; 0 carrying another name</td><td>yes</td></tr>
+<tr><td>Measured-power axis takes the shared name</td><td>no name of its own</td><td><code>bolometer/camera/channel/power/time</code> → only <code>time</code></td><td>yes</td></tr>
+<tr><td>Current-quench time keeps its own name</td><td>not attached to <code>time</code></td><td><code>summary/disruption/decay_times/ip/linear_20_80/value</code> → <code>plasma_decay_time_due_to_disruption</code> only</td><td>yes</td></tr>
+<tr><td>Suite adds no failure against base</td><td>none added</td><td>SUITE_RESULT</td><td>SUITE_MET</td></tr>
+<tr><td>Spend within ceiling</td><td>≤ USD 10</td><td>USD 0.376</td><td>yes</td></tr>
+</tbody></table>
+
+<h2 id="decision-reading-lifts-sn-quality-s27-suite-title">The standard-names suite adds no failure</h2>
+
+<p id="decision-reading-lifts-sn-quality-s27-tests">SUITE_PARAGRAPH</p>
+
+<p id="decision-reading-lifts-sn-quality-s27-spend">The node spent
+<strong>USD 0.376</strong> against the USD 10 ceiling: USD 0.055 for the
+documentation edit's review, USD 0.087 for the control-set calibration and
+USD 0.234 for the fresh draw and its reasons. The record is
+<code>time-axes-share-one-name.json</code>, written by
+<code>time-axes-share-one-name.py</code> and redrawn by
+<code>time-base-reading-figure.py</code>. Every graph write went through the
+sanctioned paths: <code>sn edit</code> for the documentation, the shared-name
+settlement in the DD source qualification for the 500 attachments, and the
+attachment detach for the 48 borrowed-slice records.</p>
+
+<p id="decision-reading-lifts-sn-quality-s27-opening">The catalog now says what
+a time coordinate is and which paths carry it: <code>time</code> means the
+coordinate sibling data are sampled on, 500 DD 4.1.1 paths that are time bases
+carry it, and no other name is minted for one. A reader that was not told the
+verdict separates the two classes on a fresh draw within the declared bound in
+both directions, the two documented event times and the 48 borrowed-slice
+records are kept as quantities, and the controls land on the right side.</p>
+
+</article>
+</main></body></html>
