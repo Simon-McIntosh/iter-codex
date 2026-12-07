@@ -59,7 +59,7 @@ MODEL_READS = 1
 #: may report. The adopted reader's threshold and detection figures are
 #: measured at this version, so a reading at an older one answers a different
 #: question; the stage refuses it rather than mixing versions in one record.
-ADOPTED_RULES_VERSION = "3.7"
+ADOPTED_RULES_VERSION = "3.12"
 
 #: The reader measured and adopted, the seat its model is configured under, and
 #: the threshold fixed on the development labels at rules 3.7. The stage's tests
@@ -349,11 +349,7 @@ def rule_block(
     omitted = set(omit_examples)
 
     def forms(key: str) -> list[str]:
-        return [
-            str(item)
-            for item in rule.get(key) or ()
-            if str(item) not in omitted
-        ]
+        return [str(item) for item in rule.get(key) or () if str(item) not in omitted]
 
     def line(label: str, items: Sequence[str]) -> str:
         shown = [f"`{item}`" for item in items] if quote_forms else list(items)

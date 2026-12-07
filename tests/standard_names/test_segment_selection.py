@@ -211,7 +211,9 @@ def test_base_choice_offers_no_none(monkeypatch: pytest.MonkeyPatch):
         _stub_decisions(_choose_by_slot({"physical_base": "density"}), record),
     )
     run = _run([_source()], shortlist_size=5)
-    base_offers = [criteria for slot, criteria in record if slot == ss.SLOT_PHYSICAL_BASE]
+    base_offers = [
+        criteria for slot, criteria in record if slot == ss.SLOT_PHYSICAL_BASE
+    ]
     assert base_offers
     assert all(NONE not in criteria for criteria in base_offers)
     assert run.items[0].chosen()[ss.SLOT_PHYSICAL_BASE] == "density"
@@ -285,6 +287,47 @@ def test_base_shortlist_ranks_by_similarity(monkeypatch: pytest.MonkeyPatch):
     # that does, so the shortlist is the query's vocabulary and not the enum.
     unrelated = _source("/dd/void", description="a void measurement", documentation="")
     assert "density" not in ss.base_shortlists([unrelated], size=5)[0]
+
+
+@pytest.mark.parametrize("query_dimensions", [1, 3])
+def test_base_shortlist_refuses_mismatched_embedding_dimensions(
+    monkeypatch: pytest.MonkeyPatch, query_dimensions: int
+):
+    """A dot product requires equal token and query vector dimensions."""
+    monkeypatch.setattr(ss, "_slot_tokens", lambda slot: ["density", "temperature"])
+    monkeypatch.setattr(ss, "_retrieval_text", str)
+    monkeypatch.setattr(
+        ss,
+        "_embed",
+        lambda texts: [[1.0, 0.0], [0.0, 1.0], [1.0] * query_dimensions],
+    )
+
+    with pytest.raises(ValueError, match=r"zip\(\) argument 2 is (shorter|longer)"):
+        ss.base_shortlists([_source()], size=2)
+
+
+def test_base_shortlist_refuses_a_missing_token_vector(monkeypatch: pytest.MonkeyPatch):
+    """Losing a vector at the token-pairing boundary must refuse the ranking.
+
+    The response partition normally guarantees equal counts. Inject the loss
+    at that boundary so the pairing contract is exercised independently of it.
+    """
+    tokens = ["density", "temperature"]
+    monkeypatch.setattr(ss, "_slot_tokens", lambda slot: tokens)
+    monkeypatch.setattr(ss, "_retrieval_text", str)
+    monkeypatch.setattr(
+        ss, "_embed", lambda texts: [[1.0, 0.0], [0.0, 1.0], [1.0, 0.0]]
+    )
+    original_zip = zip
+
+    def lose_token_vector(left, right, *, strict=False):
+        if right is tokens:
+            left = left[:-1]
+        return original_zip(left, right, strict=strict)
+
+    monkeypatch.setattr(ss, "zip", lose_token_vector, raising=False)
+    with pytest.raises(ValueError, match=r"zip\(\) argument 2 is longer"):
+        ss.base_shortlists([_source()], size=2)
 
 
 def test_base_is_asked_over_the_shortlist_and_membership_is_recorded(

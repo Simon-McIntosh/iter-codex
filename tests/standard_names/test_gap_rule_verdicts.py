@@ -127,6 +127,12 @@ class TestSettledFoldCoverage:
             ("position", "oblique"): "wrong_slot_placement",
             ("geometry", "oblique"): "wrong_slot_placement",
             ("position", "arc_of_circle"): "wrong_slot_placement",
+            # The grammar now registers ``other_isotope`` as a scoping
+            # qualifier, so the fold decomposes into registered parts.
+            (
+                "physical_base",
+                "ratio_of_neutral_density_to_other_isotope_neutral_density",
+            ): "decomposable",
         }
         expected.update(
             {
@@ -189,6 +195,12 @@ class TestSettledFoldCoverage:
             ("position", "oblique"),
             ("geometry", "oblique"),
             ("position", "arc_of_circle"),
+            # Registered by the grammar as a scoping qualifier: the fold
+            # decomposes into registered parts instead of staying unresolved.
+            (
+                "physical_base",
+                "ratio_of_neutral_density_to_other_isotope_neutral_density",
+            ),
         }
         mechanically_resolved.update(_public_advisory_aliases())
         unresolved = 0
@@ -223,7 +235,6 @@ class TestOrdinalSamples:
             ("position", "conductor_start_point", "conductor"),
             ("position", "conductor_element_intermediate_point", None),
             ("position", "thick_line_first_point", "thick_line"),
-            ("position", "arc_of_circle_start_point", "arc_of_circle"),
             ("position", "first_point", None),
             ("position", "starting_position", "position"),
             ("component", "second_coordinate", "coordinate"),

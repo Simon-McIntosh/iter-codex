@@ -17,6 +17,7 @@ before it.
 """
 
 from __future__ import annotations
+
 import argparse
 import asyncio
 import collections
@@ -57,13 +58,26 @@ OPERATORS = (
 #: reading before the first write and the reading after the rewrite are the
 #: same measure.
 SPECIES = [
-    "helium_3", "helium_4", "deuterium_tritium",
-    "deuterium", "tritium",
-    "helium", "hydrogen", "lithium",
-    "beryllium", "boron", "carbon",
-    "nitrogen", "oxygen", "neon",
-    "argon", "krypton", "xenon",
-    "iron", "tungsten", "total_hydrogenic",
+    "helium_3",
+    "helium_4",
+    "deuterium_tritium",
+    "deuterium",
+    "tritium",
+    "helium",
+    "hydrogen",
+    "lithium",
+    "beryllium",
+    "boron",
+    "carbon",
+    "nitrogen",
+    "oxygen",
+    "neon",
+    "argon",
+    "krypton",
+    "xenon",
+    "iron",
+    "tungsten",
+    "total_hydrogenic",
 ]
 
 
@@ -78,7 +92,9 @@ BASELINE_SPECIES_WORDS = _species_words(BASELINE_SPECIES)
 
 SPECIES_NAME_RE = re.compile(r"(?<![a-z])(" + "|".join(SPECIES) + r")(?![a-z])")
 SPECIES_WORD_RE = re.compile("|".join(SPECIES_WORDS), re.IGNORECASE)
-BASELINE_NAME_RE = re.compile(r"(?<![a-z])(" + "|".join(BASELINE_SPECIES) + r")(?![a-z])")
+BASELINE_NAME_RE = re.compile(
+    r"(?<![a-z])(" + "|".join(BASELINE_SPECIES) + r")(?![a-z])"
+)
 BASELINE_WORD_RE = re.compile("|".join(BASELINE_SPECIES_WORDS), re.IGNORECASE)
 NEUTRAL_WORD_RE = re.compile(r"\bneutrals?\b|z\s*=\s*0", re.IGNORECASE)
 
@@ -233,11 +249,11 @@ def operator_census(rows, before):
             "before_form_count": before.get(operator),
         }
         if sentence and names:
-            forms = shared_part_form_counts(names, lambda entry_row: sentence)
+            forms = shared_part_form_counts(
+                names, lambda entry_row, sentence=sentence: sentence
+            )
             entry["form_count"] = len(forms)
-            entry["forms"] = {
-                form: sorted(members) for form, members in forms.items()
-            }
+            entry["forms"] = {form: sorted(members) for form, members in forms.items()}
             entry["omitted_count"] = len(forms.get("<omitted>", []))
         else:
             entry["form_count"] = None
@@ -351,12 +367,14 @@ def population_census(rows):
     unparaphrased = [
         entry["name"]
         for entry in departing
-        if entry["reason"] == "does not write the settled wording" and not entry["names_the_sum"]
+        if entry["reason"] == "does not write the settled wording"
+        and not entry["names_the_sum"]
     ]
     paraphrased = [
         entry["name"]
         for entry in departing
-        if entry["reason"] == "does not write the settled wording" and entry["names_the_sum"]
+        if entry["reason"] == "does not write the settled wording"
+        and entry["names_the_sum"]
     ]
     return {
         "ruled_statement": SPECIES_POPULATION_SENTENCE,
@@ -390,9 +408,7 @@ def score_census(rows, rewrite):
         if score is None:
             held.append({"name": name, "score": None, "why": "no documentation score"})
         elif float(score) < DEFAULT_MIN_SCORE:
-            held.append(
-                {"name": name, "score": float(score), "why": "below threshold"}
-            )
+            held.append({"name": name, "score": float(score), "why": "below threshold"})
     scores = sorted(
         float(row["score_docs"]) for row in rows if row.get("score_docs") is not None
     )
@@ -442,7 +458,9 @@ def operator_phrase_census(rows):
         absent = [
             row["id"]
             for row in names
-            if not pattern.search((row["description"] or "") + " " + (row["documentation"] or ""))
+            if not pattern.search(
+                (row["description"] or "") + " " + (row["documentation"] or "")
+            )
         ]
         out[operator] = {
             "name_count": len(names),
@@ -468,11 +486,12 @@ def annotate_family_reasons(families, rewrite):
             entry["reason"] = "no member was in the rewrite population"
         elif touched < len(members):
             entry["reason"] = (
-                "%d of %d members were rewritten; the family was never brought to "
-                "one wording as a whole" % (touched, len(members))
+                f"{int(touched):d} of {int(len(members)):d} members were rewritten; the family was never brought to one wording as a whole"
             )
         else:
-            entry["reason"] = "every member was rewritten and the descriptions still differ"
+            entry["reason"] = (
+                "every member was rewritten and the descriptions still differ"
+            )
 
 
 def rewritten_subset(rows, rewrite, before):
@@ -501,7 +520,7 @@ def phase_live():
     with GraphClient() as client:
         watermark_before = dict(client.query(WATERMARK_QUERY)[0])
         rows = live_rows(client)
-        print("live names read: %d" % len(rows), flush=True)
+        print(f"live names read: {int(len(rows)):d}", flush=True)
         result = {
             "watermark_before": watermark_before,
             "live_name_count": len(rows),
@@ -532,8 +551,18 @@ def phase_live():
     annotate_family_reasons(result["families"], rewrite)
     census["phases"]["live"] = result
     save_census(census)
-    print("operators:", {op: e["form_count"] for op, e in result["operators"].items()}, flush=True)
-    print("families divergent:", result["families"]["divergent_count"], "of", result["families"]["family_count"], flush=True)
+    print(
+        "operators:",
+        {op: e["form_count"] for op, e in result["operators"].items()},
+        flush=True,
+    )
+    print(
+        "families divergent:",
+        result["families"]["divergent_count"],
+        "of",
+        result["families"]["family_count"],
+        flush=True,
+    )
     print("population departing:", result["population"]["departing_count"], flush=True)
     print("unit duplicates:", len(result["units"]["duplicate_quantities"]), flush=True)
     print("unit mismatches:", len(result["units"]["dimension_mismatches"]), flush=True)
@@ -554,36 +583,45 @@ def phase_seat():
             if line.strip():
                 verdict = json.loads(line)
                 recorded[verdict["name"]] = verdict
-    live_ids = set(row["id"] for row in rows)
-    recorded = dict((n, v) for n, v in recorded.items() if n in live_ids)
+    live_ids = {row["id"] for row in rows}
+    recorded = {n: v for n, v in recorded.items() if n in live_ids}
     remaining = [row for row in rows if row["id"] not in recorded]
-    print("seat: recorded %d, remaining %d" % (len(recorded), len(remaining)), flush=True)
+    print(
+        f"seat: recorded {int(len(recorded)):d}, remaining {int(len(remaining)):d}",
+        flush=True,
+    )
     cost = 0.0
     if remaining:
         items = []
         for row in remaining:
-            items.append({
-                "id": row["id"],
-                "description": row["description"],
-                "documentation": row["documentation"],
-                "unit": row["unit"],
-                "derived_children": row["children"],
-            })
+            items.append(
+                {
+                    "id": row["id"],
+                    "description": row["description"],
+                    "documentation": row["documentation"],
+                    "unit": row["unit"],
+                    "derived_children": row["children"],
+                }
+            )
         verdicts, cost = asyncio.run(
             seat.judge_name_definitions(
-                items, concurrency=12, progress_path=SEAT_PARTIAL,
+                items,
+                concurrency=12,
+                progress_path=SEAT_PARTIAL,
             )
         )
         for verdict in verdicts:
             recorded[verdict["name"]] = verdict
-    stage = dict((row["id"], row["name_stage"]) for row in rows)
+    stage = {row["id"]: row["name_stage"] for row in rows}
 
     def stage_of(name):
         return stage.get(name)
 
     flagged = sorted(n for n, v in recorded.items() if v["verdict"] == "flag")
     unanswered = sorted(n for n, v in recorded.items() if v["verdict"] == "unanswered")
-    by_qualifier = collections.Counter(recorded[n].get("qualifier") or "unanswered" for n in flagged)
+    by_qualifier = collections.Counter(
+        recorded[n].get("qualifier") or "unanswered" for n in flagged
+    )
     census["phases"]["seat"] = {
         "model": seat.review_model(),
         "prompt": "sn/review_name_definition_system",
@@ -597,14 +635,15 @@ def phase_seat():
             float(census["phases"].get("seat", {}).get("cost_usd", 0.0)) + cost, 4
         ),
         "flagged_names": flagged,
-        "flagged_published": sum(
-            1 for n in flagged if stage_of(n) == "published"
-        ),
+        "flagged_published": sum(1 for n in flagged if stage_of(n) == "published"),
         "judged_published": sum(1 for n in recorded if stage_of(n) == "published"),
         "earlier": EARLIER["seat"],
     }
     save_census(census)
-    print("seat judged %d flagged %d unanswered %d cost %.4f" % (len(recorded) - len(unanswered), len(flagged), len(unanswered), cost), flush=True)
+    print(
+        f"seat judged {int(len(recorded) - len(unanswered)):d} flagged {int(len(flagged)):d} unanswered {int(len(unanswered)):d} cost {cost:.4f}",
+        flush=True,
+    )
 
 
 def _free_port_pair():
@@ -648,7 +687,7 @@ def _stop_neo4j(directory, process):
 def _planted_members(sentence):
     members = []
     for species in ("argon", "iron", "boron", "neon", "helium"):
-        description = "Number density of %s ions in the plasma." % species
+        description = f"Number density of {species} ions in the plasma."
         documentation = description + " " + sentence
         if species == "helium":
             description = "Number density of helium atoms in the plasma."
@@ -657,17 +696,18 @@ def _planted_members(sentence):
                 + " The density counts ions and neutral atoms together, so the ions are "
                 "not counted on their own."
             )
-        members.append({
-            "id": species + "_density",
-            "description": description,
-            "documentation": documentation,
-        })
+        members.append(
+            {
+                "id": species + "_density",
+                "description": description,
+                "documentation": documentation,
+            }
+        )
     return members
 
 
 def phase_planted():
-    """Plant a five-member family in a disposable graph and read it back.
-"""
+    """Plant a five-member family in a disposable graph and read it back."""
 
     from iter_codex.standard_names.docs_gates import (
         SPECIES_POPULATION_SENTENCE,
@@ -679,6 +719,7 @@ def phase_planted():
     directory, process, log, bolt_port = _start_neo4j()
     try:
         from neo4j import GraphDatabase
+
         members = _planted_members(SPECIES_POPULATION_SENTENCE)
         with GraphDatabase.driver("bolt://127.0.0.1:" + str(bolt_port)) as driver:
             with driver.session() as session:
@@ -699,13 +740,16 @@ def phase_planted():
                     rows.append(dict(record))
         forms = shared_part_form_counts(rows, lambda entry: SPECIES_POPULATION_SENTENCE)
         control_rows = [row for row in rows if row["id"] != "helium_density"]
-        control = shared_part_form_counts(control_rows, lambda entry: SPECIES_POPULATION_SENTENCE)
+        control = shared_part_form_counts(
+            control_rows, lambda entry: SPECIES_POPULATION_SENTENCE
+        )
         family = family_census(rows)
         contradictions = sorted(
             row["id"]
             for row in rows
             if population_contradiction(
-                row["id"], (row["description"] or "") + "\n" + (row["documentation"] or "")
+                row["id"],
+                (row["description"] or "") + "\n" + (row["documentation"] or ""),
             )
         )
         census["phases"]["planted"] = {
@@ -713,9 +757,9 @@ def phase_planted():
             "family": sorted(row["id"] for row in rows),
             "divergent_member": "helium_density",
             "population_form_count": len(forms),
-            "population_forms": dict((form, sorted(m)) for form, m in forms.items()),
+            "population_forms": {form: sorted(m) for form, m in forms.items()},
             "control_form_count": len(control),
-            "control_forms": dict((form, sorted(m)) for form, m in control.items()),
+            "control_forms": {form: sorted(m) for form, m in control.items()},
             "family_divergent_count": family["divergent_count"],
             "family_count": family["family_count"],
             "family_divergent_families": sorted(family["divergent_families"]),
@@ -723,7 +767,13 @@ def phase_planted():
         }
         save_census(census)
         census_planted = census["phases"]["planted"]
-        print("planted: forms %d, control forms %d" % (census_planted["population_form_count"], census_planted["control_form_count"]), flush=True)
+        print(
+            "planted: forms {:d}, control forms {:d}".format(
+                int(census_planted["population_form_count"]),
+                int(census_planted["control_form_count"]),
+            ),
+            flush=True,
+        )
     finally:
         _stop_neo4j(directory, process)
 
@@ -756,7 +806,9 @@ def phase_figure():
     census = load_census()
     live = census["phases"]["live"]
     rendered = json.loads(RENDERED.read_text())
-    before_families = rendered["published_baseline"]["species_families_with_more_than_one_wording"]
+    before_families = rendered["published_baseline"][
+        "species_families_with_more_than_one_wording"
+    ]
 
     colours = _plot_style(plt)
     fig, (ax_op, ax_fam) = plt.subplots(1, 2, figsize=(14, 7.2))
@@ -766,7 +818,13 @@ def phase_figure():
     after = [entry["form_count"] or 0 for entry in operators.values()]
     before_op = [entry.get("before_form_count") for entry in operators.values()]
     y = list(range(len(labels)))
-    ax_op.barh([v + 0.19 for v in y], after, height=0.36, color=colours["after"], label="after the rewrite")
+    ax_op.barh(
+        [v + 0.19 for v in y],
+        after,
+        height=0.36,
+        color=colours["after"],
+        label="after the rewrite",
+    )
     ax_op.barh(
         [v - 0.19 for v in y],
         [b if b is not None else 0 for b in before_op],
@@ -781,20 +839,44 @@ def phase_figure():
     ax_op.set_title("operator sentence")
     span = max(after + [b for b in before_op if b] or [1])
     ax_op.set_xlim(0, span * 1.25)
-    for row, value in zip(y, after):
-        ax_op.text(value + span * 0.03, row + 0.19, str(value), va="center", fontsize=14, color=colours["after"])
-    for row, value in zip(y, before_op):
+    for row, value in zip(y, after, strict=True):
+        ax_op.text(
+            value + span * 0.03,
+            row + 0.19,
+            str(value),
+            va="center",
+            fontsize=14,
+            color=colours["after"],
+        )
+    for row, value in zip(y, before_op, strict=True):
         if value is None:
-            ax_op.text(span * 0.02, row - 0.19, "not measured", va="center", fontsize=11, color=colours["before"])
+            ax_op.text(
+                span * 0.02,
+                row - 0.19,
+                "not measured",
+                va="center",
+                fontsize=11,
+                color=colours["before"],
+            )
         else:
-            ax_op.text(value + span * 0.03, row - 0.19, str(value), va="center", fontsize=14, color=colours["before"])
+            ax_op.text(
+                value + span * 0.03,
+                row - 0.19,
+                str(value),
+                va="center",
+                fontsize=14,
+                color=colours["before"],
+            )
 
     families = live["families"]
     matches = re.findall(r"\d+", str(before_families))
     before_divergent = int(matches[0]) if matches else 0
     before_total = int(matches[1] if len(matches) > 1 else before_divergent)
     before_one = before_total - before_divergent
-    groups = ["one wording\nshared by the family\nmembers", "more than one\nwording in the family"]
+    groups = [
+        "one wording\nshared by the family\nmembers",
+        "more than one\nwording in the family",
+    ]
     before_vals = [before_one, before_divergent]
     after_vals = [families["one_wording_count"], families["divergent_count"]]
     x = [0.0, 1.0]
@@ -806,10 +888,24 @@ def phase_figure():
     ax_fam.set_title("species family description wordings")
     top = max(before_vals + after_vals + [1])
     ax_fam.set_ylim(0, top * 1.2)
-    for pos, value in zip(x, before_vals):
-        ax_fam.text(pos - 0.18, value + top * 0.03, str(value), ha="center", fontsize=14, color=colours["before"])
-    for pos, value in zip(x, after_vals):
-        ax_fam.text(pos + 0.18, value + top * 0.03, str(value), ha="center", fontsize=14, color=colours["after"])
+    for pos, value in zip(x, before_vals, strict=True):
+        ax_fam.text(
+            pos - 0.18,
+            value + top * 0.03,
+            str(value),
+            ha="center",
+            fontsize=14,
+            color=colours["before"],
+        )
+    for pos, value in zip(x, after_vals, strict=True):
+        ax_fam.text(
+            pos + 0.18,
+            value + top * 0.03,
+            str(value),
+            ha="center",
+            fontsize=14,
+            color=colours["after"],
+        )
 
     handles = [
         plt.Rectangle((0, 0), 1, 1, color=colours["before"]),
@@ -833,8 +929,12 @@ def phase_figure():
     census["phases"]["figure"] = {
         "path": str(FIGURE.relative_to(REPO)),
         "before_family_baseline": before_families,
-        "before_operator_forms": dict((op, entry.get("before_form_count")) for op, entry in operators.items()),
-        "after_operator_forms": dict((op, entry["form_count"]) for op, entry in operators.items()),
+        "before_operator_forms": {
+            op: entry.get("before_form_count") for op, entry in operators.items()
+        },
+        "after_operator_forms": {
+            op: entry["form_count"] for op, entry in operators.items()
+        },
         "after_family_one_wording": families["one_wording_count"],
         "after_family_divergent": families["divergent_count"],
         "after_figure_count": families["family_count"],
@@ -864,15 +964,15 @@ def main(argv=None):
     names = ORDER if args.phase == "all" else (args.phase,)
     failed = []
     for name in names:
-        print("=== phase %s" % name, flush=True)
+        print(f"=== phase {name}", flush=True)
         try:
             PHASES[name]()
         except Exception:
             traceback.print_exc()
             failed.append(name)
-            print("=== phase %s FAILED" % name, flush=True)
+            print(f"=== phase {name} FAILED", flush=True)
             continue
-        print("=== phase %s done" % name, flush=True)
+        print(f"=== phase {name} done", flush=True)
     if failed:
         print("failed phases:", ", ".join(failed), flush=True)
         return 1

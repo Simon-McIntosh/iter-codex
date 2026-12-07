@@ -1,0 +1,188 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-06T09:50:32.211Z",
+  "dispatched_at": "2026-12-06T09:45:56Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261206T094517593934-plan-review-of-decision-reading-lifts-sn-quality/plan.html:188",
+      "id": "done_when-1",
+      "reason": "a section marked done with three undelivered clauses will never be dispatched, so the per-rule detection comparison and the stored-attribution arm are dropped silently.",
+      "text": "\u00a718 (`data-status=\"done\"`) is declared complete, but its own partial-landing comment (c-s18-partial) records that the rule labels on the development names, the detection comparison against the whole-rule reader and the stored-attribution repair form are undelivered, \"so \u00a718 stays implementable\"; the section's `per-rule-reading.json` record does not exist, so none of its clauses can be re-checked",
+      "type": "done_when",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261206T094517593934-plan-review-of-decision-reading-lifts-sn-quality/plan.html:184",
+      "id": "evidence_paths-1",
+      "reason": "a later node reading the done-when would write a second, differently named record, and a coordinator looking for the named file finds nothing.",
+      "text": "\u00a717 and \u00a718 name `candidate-selection.json` and `per-rule-reading.json` as where their records are committed, but neither file exists at HEAD (the run committed `decision-reading-lifts-sn-quality-s17.html` and `decision-reading-lifts-sn-quality-s18-per-rule-reading.json`)",
+      "type": "evidence_paths",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261206T094517593934-plan-review-of-decision-reading-lifts-sn-quality/plan.html:145",
+      "id": "anchors_resolve-1",
+      "reason": "the one versioned house-style file is the rule source \u00a79 and \u00a713 read against, and a dangling pointer to it leaves the reader unable to resolve which rules text applies.",
+      "text": "\u00a79 states \"The house style is the one the `sn-house-style` evidence records\", and no file matching that name exists under `docs/evidence/fragments/names-follow-the-rules/`, so the style's authoritative text cannot be located from the plan",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261206T094517593934-plan-review-of-decision-reading-lifts-sn-quality/plan.html:184",
+      "id": "reasoning-1",
+      "reason": "the section as written both forbids the state that now ships and gives no authority for it, so a later reader applying the rule would revert a live default.",
+      "text": "\u00a717's done-when says composition \"switches to candidate selection only if the paired differences against both the current form and the seeded pick have intervals lying wholly in favour\", while the recorded measure is \u22124.1 points [\u22128.8, +0.7] against the seeded pick, an interval containing zero; selection was adopted anyway on a lead ruling recorded only in a comment, and the section text neither states the ruling nor removes the unmeetable rule",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261206T094517593934-plan-review-of-decision-reading-lifts-sn-quality/plan.html:204",
+      "id": "reasoning-2",
+      "reason": "a section closed over a failing negative control records its measure as passed where the plan's own evidence says the measure is void.",
+      "text": "\u00a722 is declared done, but its own landed run records the break rate, reader agreement, one-quantity-one-name and the negative control as failing (\"a draw composed with the naming rules withheld ... breaks more often than the default\" did not hold), which is the control the section's whole conclusion rests on",
+      "type": "reasoning",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/decision-reading-lifts-sn-quality/r-20261206T094517593934-plan-review-of-decision-reading-lifts-sn-quality/plan.html:219",
+      "id": "wiring-1",
+      "reason": "\u00a722 and \u00a716 have both landed with their records committed, so the missing declaration changes no dispatch order today and only matters if \u00a722 is ever re-run.",
+      "text": "\u00a726 declares no `depends-on` at all and is absent from `plan-section-depends-on`, though its done-when recovers cases from \u00a722's run `r-20261204T180943099176` and calibrates the second reader \u00a716 left uncalibrated",
+      "type": "wiring",
+      "would_change": false
+    }
+  ],
+  "plan_commit": "517648e20c306e02aeb05f2afb7bf59a890213e7",
+  "plan_fingerprint": "9f3f1ed162fce7bf240af0fcfc5b4775f3c9b105c8b202d5ffb375e53e28e7c3",
+  "plan_slug": "decision-reading-lifts-sn-quality",
+  "plan_version": 215,
+  "project": "imas-codex",
+  "response_events": [
+    {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "finding": "done_when-1",
+      "reason": "\u00a718 is landed; its undelivered parts are recorded in its partial-landing comment and carried by the per-rule-detection follow-up brief, and per-rule attribution is now also measured in \u00a726's reader calibration.",
+      "when": "2026-12-06T10:02:00.935364+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "finding": "evidence_paths-1",
+      "reason": "\u00a717 and \u00a718 are landed; their records exist under the s17- and s18-prefixed names beside the cited paths, and no build reads those landed citations.",
+      "when": "2026-12-06T10:02:03.804508+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "finding": "anchors_resolve-1",
+      "reason": "\u00a79 is landed; the house style it cites is carried in the naming rules file the pipeline loads, which is the authoritative text.",
+      "when": "2026-12-06T10:02:06.788222+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "finding": "reasoning-1",
+      "reason": "\u00a717 is landed on the lead's 2026-12-04 ruling to adopt selection because it clearly beats the current form; the ruling is recorded and selection is merged as the default.",
+      "when": "2026-12-06T10:02:10.133085+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "finding": "reasoning-2",
+      "reason": "\u00a722 landed its two composition changes with every failed gate stated in its outcome; its break rate and control cannot be read honestly until the readers agree, which \u00a726 now owns, after which the break-rate target is re-measured.",
+      "when": "2026-12-06T10:02:13.221014+00:00"
+    },
+    {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "finding": "wiring-1",
+      "reason": "\u00a722 and \u00a716 are both landed, so a wait on either orders nothing; \u00a726 reads \u00a722's archived records directly and is already running.",
+      "when": "2026-12-06T10:02:16.412121+00:00"
+    }
+  ],
+  "responses": {
+    "anchors_resolve-1": {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "reason": "\u00a79 is landed; the house style it cites is carried in the naming rules file the pipeline loads, which is the authoritative text.",
+      "when": "2026-12-06T10:02:06.788222+00:00"
+    },
+    "done_when-1": {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "reason": "\u00a718 is landed; its undelivered parts are recorded in its partial-landing comment and carried by the per-rule-detection follow-up brief, and per-rule attribution is now also measured in \u00a726's reader calibration.",
+      "when": "2026-12-06T10:02:00.935364+00:00"
+    },
+    "evidence_paths-1": {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "reason": "\u00a717 and \u00a718 are landed; their records exist under the s17- and s18-prefixed names beside the cited paths, and no build reads those landed citations.",
+      "when": "2026-12-06T10:02:03.804508+00:00"
+    },
+    "reasoning-1": {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "reason": "\u00a717 is landed on the lead's 2026-12-04 ruling to adopt selection because it clearly beats the current form; the ruling is recorded and selection is merged as the default.",
+      "when": "2026-12-06T10:02:10.133085+00:00"
+    },
+    "reasoning-2": {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "reason": "\u00a722 landed its two composition changes with every failed gate stated in its outcome; its break rate and control cannot be read honestly until the readers agree, which \u00a726 now owns, after which the break-rate target is re-measured.",
+      "when": "2026-12-06T10:02:13.221014+00:00"
+    },
+    "wiring-1": {
+      "action": "declined",
+      "by": "8e101d1f-e306-47cb-a56a-48cba5e5c742",
+      "reason": "\u00a722 and \u00a716 are both landed, so a wait on either orders nothing; \u00a726 reads \u00a722's archived records directly and is already running.",
+      "when": "2026-12-06T10:02:16.412121+00:00"
+    }
+  },
+  "review_path": "/home/ITER/mcintos/Code/imas-codex/docs/state/imas-codex/reviews/plan/decision-reading-lifts-sn-quality/r-20261206T094517593934-plan-review-of-decision-reading-lifts-sn-quality.json",
+  "review_run_id": "r-20261206T094517593934-plan-review-of-decision-reading-lifts-sn-quality",
+  "reviewed_blob_sha": "4b4eab9c618387c361fdabc311d7f23456213d52",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 \u00a79 cites \"the `sn-house-style` evidence\" and no such file exists under `docs/evidence/fragments/names-follow-the-rules/`.",
+    "done_when": "a finding \u2014 \u00a718 is declared `done` while its own partial-landing comment names three undelivered clauses and its named evidence record does not exist.",
+    "evidence_paths": "a finding \u2014 \u00a717 and \u00a718 name record paths under `docs/evidence/fragments/decision-reading-lifts-sn-quality/` that are absent from HEAD.",
+    "naming": "pass \u2014 section text carries no plan labels, stage names or ticket numbers into code; NC-8, NR-1 and NR-5 are identifiers of rules in the live rules file, not plan labels.",
+    "reasoning": "a finding \u2014 \u00a717 is declared done and its adopted form is live, but its own adoption rule was not met and the section text never records the lead ruling that overrode it; \u00a722 is declared done while its own recorded outcome shows the break rate, reader agreement and negative control failing.",
+    "single_goal": "pass \u2014 each of the 26 sections names one measure or one adoption decision, and \u00a77's three verdicts sit behind a single combined decision.",
+    "wiring": "a finding \u2014 \u00a726 is absent from `plan-section-depends-on` although its done-when consumes \u00a722's per-name reading records and the second-name-reader calibration that \u00a716 establishes."
+  },
+  "section_digests": {
+    "_document": "349c21a584c2197c332e65c5216e3f0949940ac5d663b2968a878c217c1280f3",
+    "s1": "ecfceb7e90ef9f5124c54530ad781196a414b2a3676b5c3ef9aa6bc835c7a22b",
+    "s10": "7d77bc1b868d41fefedef6621b221b1294f5e8bc584a5e963993e127cc1b00b7",
+    "s11": "85b679eb3ebdc380e9e57dea17c2f6540751fab32900eba51f420c07619906ec",
+    "s12": "21d90895dc8acf9cdd096782e6c1ecc920407058dabf12ff58e4489e4a71eb08",
+    "s13": "f0f248026627406b500dc05191b97f96ff3b51910fb5a4fecfff58883645fc1f",
+    "s14": "bf5af3428e0f831fead889c8f9397fb6bce95dd8a2bfacd873f486f22c51f5b8",
+    "s15": "d5eb00a569cbf996f3d8cbe518349f03ab3582ababe70cb4fe622d664927ad84",
+    "s16": "392f113e8ae1ba6f21ad8f681fdcaf5aeb1a33df34784cb5b723aaad5139ab51",
+    "s17": "6048d8549eb14c3974f8256ad217b83fdf2e8ad3a23f75367c93a8013d059ba5",
+    "s18": "2339892abc351c1750af5c2b63eda273274e0784e400e76e7a8342b7de1645ad",
+    "s19": "d2fbfbf58825d1119a2571d3babbcef7c4e5a4f91aaf71e5f434a08889a4cad0",
+    "s2": "f9726330e7e863fac26d336140da18747700ba0f7d39ed0c91e7540888005bc7",
+    "s20": "68a99e3773299cb8c5e3c6a40379719e73350d3495b97066602be8b791e2f3d2",
+    "s21": "59d9e7c0b0b5aff49435f5d27bf63d7c481408ca9ced36d84629886d388e3ca1",
+    "s22": "0350b2dda00eb044d2baf7a8964f760732e23cf7375afda8555b3cb518638be7",
+    "s23": "fd8dccee6ffdca90ecc6b709fd0a262304901fb2e172638f5a74f5114f8f1b60",
+    "s24": "ee701690d2e8990c278629c091f3215ff4474f875e2ee6474ffb87103a90c6a2",
+    "s25": "1fc9ea46d4aece868f36ef74f3e21d865a1fcc64dded2a13063d2437715a8f09",
+    "s26": "90b2e1217cbeda33e0d034f9186e237cd47552086de62d4459e051fe1058acf9",
+    "s3": "c0f3af2cc57eabf0fc22aabc9ae183594e5e4a9208a0ff9c63013709cdc1c78e",
+    "s4": "ae3f0071322af9790442de0a4d3985f80bbf45777c02b902ec1c6713df183c6d",
+    "s5": "17480be61fd7de519291733b659f3456788c39492ce15177c3434e0722e1a866",
+    "s6": "eda31fd5fe07e0598491ece99e74bdbd20540b5340ea278d633c10699a5d34e1",
+    "s7": "fdaccb306f27d7b167ec276cd0262f287b513e2f7e81696a3880ede81bc1a765",
+    "s8": "51f0192b00f8d7de8cf96fa2eccd76c277a53c142a3b5310e5c5093a498b521b",
+    "s9": "2c00f6b263fcc2c056b29e633b94db7ca64429455c7ad9952a302765aa901c17"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T09:51:11.776000+00:00",
+  "total": null
+}

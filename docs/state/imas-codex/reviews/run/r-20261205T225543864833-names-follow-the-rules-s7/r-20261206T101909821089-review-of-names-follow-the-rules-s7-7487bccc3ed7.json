@@ -1,0 +1,71 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": "iter_codex/standard_names/name_rule_attribution.py:107, iter_codex/standard_names/name_reading.py:_reading_prompt, iter_codex/standard_names/name_reading.py:model_reading_prompt",
+  "completed_at": "2026-12-06T10:35:22.744Z",
+  "dimension_dispositions": {
+    "durability": {
+      "kind": "folded",
+      "node": "repair-of-names-follow-the-rules-s7-7487bccc3ed7",
+      "recorded_at": "2026-12-06T10:48:53.052601+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-06T10:19:37Z",
+  "findings": [
+    {
+      "detail": "The right panel's two title counts are still recomputed inline from literal disposition strings ('repair', 'repair_landed') at :98-101 rather than through the module's REPAIR_RULED tuple or disposition_counts, so a future change to that shared population can leave the title disagreeing with the bar it describes; this is the finding raised at the 93732e288 review and it is not yet addressed.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py",
+      "line": 98,
+      "severity": "non-blocking",
+      "summary": "The right panel's two title counts are still recomputed inline from literal disposition strings ('repair', 'repair_landed') at :98-101 rather than through the module's REPAIR_RULED tuple or disposition_counts, so a future change to that shared population can leave the title disagreeing with the bar it describes; this is the finding raised at the 93732e288 review and it is not yet addressed."
+    },
+    {
+      "detail": "The footnote hardcodes '19 dispositions, made of 9 repair rulings (2 terminal, 7 refused) and 10 names (6 accepted this round, 4 retired before it)' as literal text while the title above it computes the same numbers dynamically, so a re-run against a changed record would print a footnote contradicting its own panel; it also calls the right panel's 19 'dispositions' while the axis unit and the left bar call the same rows 'names'.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py",
+      "line": 160,
+      "severity": "non-blocking",
+      "summary": "The footnote hardcodes '19 dispositions, made of 9 repair rulings (2 terminal, 7 refused) and 10 names (6 accepted this round, 4 retired before it)' as literal text while the title above it computes the same numbers dynamically, so a re-run against a changed record would print a footnote contradicting its own panel; it also calls the right panel's 19 'dispositions' while the axis unit and the left bar call the same rows 'names'."
+    }
+  ],
+  "justifications": {
+    "durability": "No test runs docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py (tests/plotting/test_figure_text.py:17-22 hard-codes five other figure directories), so nothing reddens if the panel title, the footnote or the outcome-sum guard at repairs.py:84-88 regress; the increment 93732e288..7487bccc3 adds no assertion at all, its only test-file change being a reformatted constant.",
+    "evidence": "logs/base-suite2.gate.log:1245 and logs/head-suite3.gate.log:1202 each reach pytest's summary line at '9343 passed, 11 skipped, 601 deselected, 44 warnings' with no failure recorded and EXIT=0, but head-suite3.gate.log's first line names only the worktree and command, not the revision, and the head arm ran at bbc041a37 rather than at the reviewed head 7487bccc3, so the head-revision claim rests on the manifest's checkpoint and on logs/format-gate.log rather than on the suite log itself.",
+    "fit": "The new labels at repairs.py:53, :80 and :113-115 use the record's own words and carry no plan, stage or ticket identifier; the script keeps the repository plotting style through iter_codex/plotting/style.py, though the title counts are still built from literal disposition strings rather than the module's REPAIR_RULED tuple at :43.",
+    "goal_fidelity": "docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py:113-115 titles the right panel with the split it counts and :160-164 states the relation, so the record a reader of section 7 sees now reconciles its two panels.",
+    "reuse": "The change draws through iter_codex/plotting/style.py save_figure/use_style with CANVAS, SUBJECT and REFERENCE (repairs.py:34-40) and reuses the module's own REPAIR_RULED population for its bars and guard; no second plotting or counting mechanism is introduced, with only the two title counts re-derived inline.",
+    "scope_discipline": "Every path in 2d659f09f..7487bccc3 is one of repairs.py, repairs.svg, iter_codex/standard_names/name_reading.py or tests/standard_names/test_name_reading.py, and the first two sit inside the declared figure directory."
+  },
+  "owners": {
+    "durability": "tooling",
+    "evidence": "coordinator",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T101909821089-review-of-names-follow-the-rules-s7-7487bccc3ed7",
+  "reviewed_base_sha": "2d659f09ff4a2dd72eaacc831f104b994f01d34e",
+  "reviewed_head_sha": "7487bccc3ed7224914d57f500f50db37b7af4c55",
+  "reviewed_run_id": "r-20261205T225543864833-names-follow-the-rules-s7",
+  "rubric": "landed",
+  "scores": {
+    "durability": 6,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 18,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T10:40:30.159776+00:00",
+  "total": 94,
+  "verdicts": {
+    "diff": "Read commit by commit from 2d659f09f to 7487bccc3. 93732e288 renames the left bar to 'repair, ruled or landed' and the right 'landed earlier' to 'retired earlier', retitles the right panel 'The 19 repair-related dispositions: 9 repair rulings and 10 already landed', adds a stronger two-line footnote, widens the left margin to 0.19, and appends the missing trailing newline; repairs.svg is the re-render. 7487bccc3 collapses rule_block's forms() list comprehension to one line (iter_codex/standard_names/name_reading.py:352) and parenthesises _ADOPTED_SCORE (tests/standard_names/test_name_reading.py:54); both are pure formatting, confirmed by reading the diff and by the same-list equivalence of the comprehension.",
+    "done_when": "Section 7's done_when names pytest tests/standard_names against base on all_debug with both arms at pytest's summary line. The reviewed run records logs/base-suite2.gate.log (base f200160aa) and logs/head-suite3.gate.log, each reaching pytest's summary line at '9343 passed, 11 skipped, 601 deselected, 44 warnings' and ending in a bare EXIT=0 line, so no failure is recorded in either arm and added_failure_count is 0. The head arm ran at bbc041a37, not at the reviewed head; the two commits after it are a figure script no test reaches and a ruff-format rewrite of name_reading.py (a collapsed list comprehension at :352, same list) plus a parenthesised path constant in the test, and logs/format-gate.log records ruff check and ruff format --check on all four changed Python paths with EXIT=0.",
+    "goal": "The node goal is section 7's ruled deferred set ('every deferred repair is ruled, and the lead reads only the unclear ones'). The increment the review covers is 2d659f09f..7487bccc3. The last two commits serve that goal's record: 93732e288 relabels the repairs figure (docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py) so its two panels count one population, and 7487bccc3 formats iter_codex/standard_names/name_reading.py:352 and tests/standard_names/test_name_reading.py:54 so whole-tree ruff passes. Rendered the SVG at 7487bccc3 to /tmp: left panel 71 keep / 80 unclear / 19 repair, ruled or landed; right panel 6 accepted, 4 retired, 2 terminal, 7 refused; labels legible, nothing clipped or overlapping, and every count matches deferred-rulings.json and deferred-rulings-settlement.json at that head.",
+    "manifest": "Read the reviewed run's manifest.md; status complete. It records the format fix at checkpoint 7487bccc3 (ruff format rewrote exactly the two paths, an all_debug job 1365705 ran ruff check and ruff format --check clean on all four Python paths, logged in logs/format-gate.log with EXIT=0, nothing pushed) and the figure fix at 93732e288 (new panel title, renamed bars, trailing newline, SVG re-rendered and inspected as PNG).",
+    "write_paths": "Declared write paths are docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s7.html and the figure directory docs/figures/names-follow-the-rules/names-follow-the-rules-s7. The increment touches only two paths in that figure directory (repairs.py, repairs.svg) plus iter_codex/standard_names/name_reading.py and tests/standard_names/test_name_reading.py, both mergeable source/test files that git reconciles and neither of the declared-only kinds."
+  }
+}

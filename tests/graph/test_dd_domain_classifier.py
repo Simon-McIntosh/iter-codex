@@ -1223,7 +1223,6 @@ class TestGoldSet:
         known_domains = {
             "auxiliary_heating",
             "data_management",
-            "data_management",
             "divertor_physics",
             "edge_plasma_physics",
             "electromagnetic_wave_diagnostics",
@@ -1449,9 +1448,7 @@ class TestPathDomainOverride:
         ]
         llm_result = DomainBatchResult(
             classifications=[
-                DomainClassification(
-                    path_index=1, physics_domain="data_management"
-                ),
+                DomainClassification(path_index=1, physics_domain="data_management"),
                 DomainClassification(path_index=2, physics_domain="equilibrium"),
             ]
         )

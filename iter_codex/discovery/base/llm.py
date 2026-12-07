@@ -63,12 +63,12 @@ from typing import TYPE_CHECKING, Any, Literal, TypeVar, get_args, get_origin
 import yaml
 from pydantic import BaseModel, ValidationError
 
-from iter_codex.discovery.base.rate_governor import get_rate_governor
-from iter_codex.llm.provider_attempts import (
+from iter_codex.core.provider_attempts import (
     ProviderAttemptRefused,
     aprovider_call,
     provider_call,
 )
+from iter_codex.discovery.base.rate_governor import get_rate_governor
 
 if TYPE_CHECKING:
     pass
@@ -2212,7 +2212,7 @@ def _build_kwargs(
             extra_body["reasoning"] = {"effort": or_effort}
 
     if service == "standard-names" and not _is_local_model(model):
-        from iter_codex.llm.provider_attempts import text_request_tokens
+        from iter_codex.core.provider_attempts import text_request_tokens
 
         if api_base:
             raise ProviderPricingUnbounded(

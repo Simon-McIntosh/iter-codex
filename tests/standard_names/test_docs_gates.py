@@ -686,7 +686,7 @@ def test_a_definition_that_already_carries_the_stored_wording_is_unchanged() -> 
 
     # A rendered definition carries each shared part in its stored wording: the
     # family's sentence, which states the population as ruled, and nothing else.
-    family_sentence = species_family_sentence("argon_density")
+    family_sentence = species_family_sentence("argon_ion_density")
     assert family_sentence is not None
     documentation = f"{family_sentence}\n\n{ARGON_POPULATION_SENTENCE}"
 

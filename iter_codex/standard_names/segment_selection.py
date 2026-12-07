@@ -251,8 +251,7 @@ class SourceSelection:
 
 @dataclass
 class SelectionRun:
-    """Every source's selection plus the decisions cost the run booked.
-    """
+    """Every source's selection plus the decisions cost the run booked."""
 
     items: list[SourceSelection]
     cost_usd: float
@@ -399,7 +398,9 @@ def _none_leaf() -> _Node:
     return _Node(NONE, "none of the offered tokens fits this slot")
 
 
-def _leaf_nodes(tokens: Sequence[str], *, include_none: bool = True) -> tuple[_Node, ...]:
+def _leaf_nodes(
+    tokens: Sequence[str], *, include_none: bool = True
+) -> tuple[_Node, ...]:
     """Token leaves, each carrying its meaning, plus the ``none`` leaf.
 
     ``include_none`` is False for the base slot, which every name must fill.
@@ -493,7 +494,11 @@ def _build_tree(
         return _Node(slot, slot, _leaf_nodes(tokens, include_none=include_none))
 
     partitions = tuple(
-        _Node(key, f"{key} ({description})", _leaf_nodes(members, include_none=include_none))
+        _Node(
+            key,
+            f"{key} ({description})",
+            _leaf_nodes(members, include_none=include_none),
+        )
         for key, members in groups
     )
     if include_none:
@@ -750,9 +755,7 @@ async def _search_slot(
 # ---------------------------------------------------------------------------
 
 
-def _composes(
-    chosen: Mapping[str, str | None], slot: str, token: str
-) -> bool:
+def _composes(chosen: Mapping[str, str | None], slot: str, token: str) -> bool:
     """Whether ``token`` composes with the tokens already chosen for ``chosen``.
 
     The test is the grammar's own: the trial token set is rendered through
@@ -859,8 +862,11 @@ def base_shortlists(
     shortlists: list[list[str]] = []
     for query in query_vectors:
         scored = [
-            (sum(left * right for left, right in zip(query, vector)), token)
-            for vector, token in zip(base_vectors, tokens)
+            (
+                sum(left * right for left, right in zip(query, vector, strict=True)),
+                token,
+            )
+            for vector, token in zip(base_vectors, tokens, strict=True)
         ]
         scored.sort(key=lambda pair: (-pair[0], pair[1]))
         shortlists.append([token for _, token in scored[:size]])
@@ -936,9 +942,7 @@ async def _select_sequence(
             allowed_per_source: list[Sequence[str]] = list(shortlists)
             include_none = False
         else:
-            allowed_per_source = [
-                admissible(slot, entry) for entry in chosen
-            ]
+            allowed_per_source = [admissible(slot, entry) for entry in chosen]
             include_none = True
         ranked = await _search_groups(
             slot,
@@ -1160,9 +1164,7 @@ async def select_segments(
     for index, item in enumerate(items):
         item.shortlist = tuple(shortlists[index])
         expected = sources[index].get(EXPECTED_BASE_KEY)
-        item.base_in_shortlist = (
-            None if not expected else expected in item.shortlist
-        )
+        item.base_in_shortlist = None if not expected else expected in item.shortlist
         for slot in SLOT_ORDER:
             paths = selections[slot][index]
             if not paths:

@@ -2785,7 +2785,6 @@ def mark_sources_stale(source_ids: list[str], *, services: Any) -> int:
                     moved.claim_token = null
                 MERGE (moved)-[:FROM_DD_PATH]->(succ)
                 MERGE (moved)-[:PRODUCED_NAME]->(sn)
-                SET sn.updated_at = datetime()
               )
               FOREACH (_ IN CASE WHEN branch = $move THEN [1] ELSE [] END |
                 DELETE own

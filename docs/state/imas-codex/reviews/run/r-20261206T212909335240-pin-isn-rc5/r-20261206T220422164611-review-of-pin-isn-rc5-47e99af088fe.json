@@ -1,0 +1,75 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 3,
+  "call_sites": [
+    "iter_codex/standard_names/context.py",
+    "iter_codex/standard_names/grammar_adapter.py",
+    "iter_codex/standard_names/grammar_sync.py"
+  ],
+  "completed_at": "2026-12-06T22:12:39.492Z",
+  "dimension_owners": {
+    "durability": "coordinator",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-06T22:04:46Z",
+  "findings": [
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T212909335240-pin-isn-rc5/family-contended-rc4.log",
+      "line": "109",
+      "severity": "non-blocking",
+      "text": "non-blocking: all seven error sections carry a `Failed: Timeout (>30.0s)` line (lines 109, 212, 314, 400, 505, 614, 735) while manifest.md:19 and evidence.md report five, so the base arm's failure count is understated; the conclusion that rc4 fails all seven family tests still holds."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T212909335240-pin-isn-rc5/manifest.md",
+      "line": "19",
+      "severity": "non-blocking",
+      "text": "non-blocking: the done_when's negative control - the same tests/standard_names run at fa22aee under rc4 reporting the two family-test crashes - was not produced, since gate-rc4.log also reports 9375 passed; the substitute is a CPU-pinned family-only arm, so the manifest states the contention arm rather than the negative control the manifest's own line names as the negative_control_log."
+    },
+    {
+      "file": "tests/core/test_isn_pin_agreement.py",
+      "line": "68",
+      "severity": "non-blocking",
+      "text": "non-blocking: no test asserts the per-process registry parse the pin exists for, so a revert of both pin files to a non-caching release with a resynced environment passes every gate; the pin-agreement test guards version consistency only."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "iter_codex/standard_names/context.py, iter_codex/standard_names/grammar_adapter.py, iter_codex/standard_names/grammar_sync.py",
+    "diff": "read commit 47e99af08 against fa22aee; three pin sites in pyproject.toml and the lock's version, source and dev requirement.",
+    "done_when": "gate-rc5.log records 9375 passed, 11 skipped, 0 failed in 146.52 s, EXIT=0, so the suite measure is met; the base-arm negative control was not reproduced by the same run and is a CPU-pinned family-only substitute.",
+    "goal": "the goal is that imas-codex pins imas-standard-names v0.12.0rc5 so tests/standard_names passes; pyproject.toml:18, pyproject.toml:185 and pyproject.toml:1269 name 0.12.0rc5 and uv.lock:1153 resolves tag v0.12.0rc5 at commit f856460e0f.",
+    "manifest": "read the manifest; it reports complete status, the two gate arms, and the contended negative control, with a timeout count that understates the log.",
+    "write_paths": "the diff fa22aee..47e99af touches only pyproject.toml and uv.lock, both declared."
+  },
+  "justifications": {
+    "durability": "tests/core/test_isn_pin_agreement.py:68 guards only that the pyproject pins agree with each other and the installed package, and gate-rc4.log shows the whole gate green on the non-caching release, so nothing fails if the per-process cache the pin exists for regresses.",
+    "evidence": "gate-rc5.log:1 and its EXIT=0 summary record 9375 passed at 47e99af, but the done_when's base-arm negative control was not produced (gate-rc4.log also reports 9375 passed) and the substitute in family-contended-rc4.log:18 is a CPU-pinned family-only arm whose timeout count the manifest understates.",
+    "fit": "pyproject.toml:1269 keeps the existing git-tag source idiom and the commit's conventional subject carries a body, matching the surrounding pin style.",
+    "goal_fidelity": "pyproject.toml:18, pyproject.toml:185 and pyproject.toml:1269 all name 0.12.0rc5 and uv.lock:1153 resolves tag v0.12.0rc5, so the repository pins the release the goal names.",
+    "reuse": "the diff adds no definition; it extends the repository's existing pin mechanism at pyproject.toml:1269 rather than introducing a second one, and a search of iter_codex/standard_names/ found no competing pin owner to fork.",
+    "scope_discipline": "the diff fa22aee..47e99af touches only pyproject.toml and uv.lock, both declared, with no source or test edit."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the goal is that imas-codex pins imas-standard-names v0.12.0rc5 so tests/standard_names passes; pyproject.toml:18, pyproject.toml:185 and pyproject.toml:1269 name 0.12.0rc5 in the build requires, the dev extra and the git tag source, and uv.lock:1153 resolves tag v0.12.0rc5 at commit f856460e0f, so the pin is in place and the suite result is judged under done_when.\nVERDICT done_when: the done_when asks tests/standard_names under pytest -n 8 on all_debug to report 0 failed with no crashed worker, to report the two family-test durations, and to produce a base-arm negative control at fa22aee (rc4) reporting the two family-test crashes; gate-rc5.log records 9375 passed, 11 skipped, 0 failed in 146.52 s, EXIT=0, and gate-rc4.log records the same 9375 passed in 206.86 s, so the base arm did not reproduce the crashes and the negative control is a CPU-pinned family-only run in family-contended-rc4.log, not the same run; the family durations come from that separate family-only run, not from the gate log.\nVERDICT write_paths: the declared write paths are pyproject.toml and uv.lock; the delivered diff fa22aee..47e99af touches exactly those two files (+3 -3 each) and nothing else, and the live-graph grammar snapshot sync the done_when ordered leaves no repository path.\nVERDICT manifest: read /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T212909335240-pin-isn-rc5/manifest.md; it reports status complete and commit 47e99af08, the vendored rc5 and rc4 gate commands with their logs, baseline_suite and after_suite JSON both completed with failure_count 0 and empty ids, and the contended negative control, but its artifacts line states \"7 errors (5 pytest-timeout >30.0s)\" where the log carries a timeout line in all seven error sections.\nVERDICT diff: read commit 47e99af08 against fa22aee commit by commit; it moves the ISN pin in three pyproject.toml sites and the lock's package version, source tag and dev requirement, and its body states the per-process registry-cache mechanism; no source or test file is touched, so the six \u00a725 test-expectation adaptations are not carried by this diff.\nCALL_SITES: iter_codex/standard_names/context.py, iter_codex/standard_names/grammar_adapter.py, iter_codex/standard_names/grammar_sync.py\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: pyproject.toml:18, pyproject.toml:185 and pyproject.toml:1269 all name 0.12.0rc5 and uv.lock:1153 resolves tag v0.12.0rc5, so the repository pins the release the goal names.\nOWNER goal_fidelity: worker\nSCORE evidence: 14\nJUSTIFICATION evidence: gate-rc5.log:1 and its EXIT=0 summary record 9375 passed at 47e99af, but the done_when's base-arm negative control was not produced (gate-rc4.log also reports 9375 passed) and the substitute in family-contended-rc4.log:18 is a CPU-pinned family-only arm whose timeout count the manifest understates.\nOWNER evidence: worker\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: the diff fa22aee..47e99af touches only pyproject.toml and uv.lock, both declared, with no source or test edit.\nOWNER scope_discipline: worker\nSCORE durability: 12\nJUSTIFICATION durability: tests/core/test_isn_pin_agreement.py:68 guards only that the pyproject pins agree with each other and the installed package, and gate-rc4.log shows the whole gate green on the non-caching release, so nothing fails if the per-process cache the pin exists for regresses.\nOWNER durability: coordinator\nSCORE fit: 18\nJUSTIFICATION fit: pyproject.toml:1269 keeps the existing `[tool.uv.sources]` git-tag idiom and the commit's conventional subject carries a body, matching the surrounding pin style.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: the diff adds no definition; it extends the repository's existing pin mechanism at pyproject.toml:1269 rather than introducing a second one, and a search of iter_codex/standard_names/ found no competing pin owner to fork.\nOWNER reuse: worker\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T212909335240-pin-isn-rc5/family-contended-rc4.log:109 non-blocking: all seven error sections carry a `Failed: Timeout (>30.0s)` line (lines 109, 212, 314, 400, 505, 614, 735) while manifest.md:19 reports five timeouts and evidence.md the same, so the base arm's failure count is understated; the conclusion that rc4 fails all seven family tests still holds.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T212909335240-pin-isn-rc5/manifest.md:19 non-blocking: the done_when's negative control - the same tests/standard_names run at fa22aee under rc4 reporting the two family-test crashes - was not produced, since gate-rc4.log also reports 9375 passed; the substitute is a CPU-pinned family-only arm, so the base-arm evidence measures a different surface than the done_when names.\nFINDING tests/core/test_isn_pin_agreement.py:68 non-blocking: no test asserts the per-process registry parse the pin exists for, so a revert of both pin files to a non-caching release with a resynced environment passes every gate; the pin-agreement test guards version consistency only.\n",
+  "review_run_id": "r-20261206T220422164611-review-of-pin-isn-rc5-47e99af088fe",
+  "reviewed_base_sha": "fa22aee242841a476eff3659090f024c7fdba7b5",
+  "reviewed_head_sha": "47e99af088feebb7e32b33d77ea56bd47a481aa7",
+  "reviewed_run_id": "r-20261206T212909335240-pin-isn-rc5",
+  "rubric": "landed",
+  "scores": {
+    "durability": 12,
+    "evidence": 14,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 20,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T03:06:50.624350+00:00",
+  "total": 102
+}

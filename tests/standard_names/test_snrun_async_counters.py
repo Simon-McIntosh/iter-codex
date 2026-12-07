@@ -16,7 +16,6 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 import iter_codex.standard_names.graph_ops  # noqa: F401  (wires the graph composition root)
-
 from tests.standard_names.conftest import answer_domain_state as _answer_domain_state
 from tests.standard_names.graph_transaction_doubles import transaction_double
 
@@ -38,7 +37,6 @@ def _mock_gc_ctx():
     MockGC.return_value.__enter__ = MagicMock(return_value=mock_gc)
     MockGC.return_value.__exit__ = MagicMock(return_value=False)
     return patcher, _answer_domain_state(mock_gc)
-
 
 
 def _extract_bump_calls(mock_gc: MagicMock) -> list[dict[str, Any]]:

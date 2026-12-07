@@ -1,0 +1,93 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 4,
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:927 process_generate_docs_batch -> :614 _documentation_with_registry_form -> :670 replace_altered_shared_parts",
+    "iter_codex/standard_names/docs_gates.py:2029 conformance_findings -> :1985 _family_opening_findings -> :1965 _template_openings_exist -> rendered_template_opening",
+    "iter_codex/standard_names/worker_tasks/worker_review_docs.py:648 conformance_findings",
+    "iter_codex/standard_names/review/audits.py:719 conformance_findings"
+  ],
+  "completed_at": "2026-12-06T16:26:48.858Z",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-06T16:19:57Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-06T16:51:35.708763+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261122T184923314229-sdbc-family-rerender"
+    },
+    "1": {
+      "kind": "deferred",
+      "recorded_at": "2026-12-06T16:51:35.708763+00:00",
+      "rule": "landing-defers-non-blocking-findings",
+      "run": "r-20261122T184923314229-sdbc-family-rerender"
+    }
+  },
+  "findings": [
+    {
+      "file": "tests/standard_names/test_family_sentences.py",
+      "line": "470",
+      "severity": "non-blocking",
+      "text": "non-blocking: test_the_writer_takes_its_opening_from_the_gate_reading asserts opening == rendered_template_opening(name, conventions.templates), but iter_codex/standard_names/worker_tasks/worker_generate_docs.py:554 returns rendered_template_opening(name, templates) verbatim, so the assertion's two sides are the same call and it cannot fail for any input; it does not detect a re-introduced second traversal that agrees, and the only instrument that falsifies duplication is work/reuse-check.sh, a shell script outside the test suite."
+    },
+    {
+      "file": "iter_codex/standard_names/worker_tasks/worker_generate_docs.py",
+      "line": "518",
+      "severity": "non-blocking",
+      "text": "non-blocking: _fill_template_sentence is now a dead delegating wrapper \u2014 e7270bd77 removes the only resolver, _worker_dependency(\"_fill_template_sentence\"), and nothing else calls it \u2014 yet it remains defined and registered at iter_codex/standard_names/worker_tasks/__init__.py:209, and its docstring claims it \"keeps it available to worker dependencies\", which no longer holds."
+    }
+  ],
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 4 production call site(s)",
+    "diff": "read commit by commit over base 941efa703: e7270bd77 extracts template_fields, fill_template_sentence and rendered_template_opening into docs_gates.py, makes the writer import and delegate to them instead of parsing and filling itself, derives opening_expected from the opening it already holds, strengthens the move test with paragraph and index ordering assertions, and adds an opening-equality test; 3611692d0 records the repair, its gate and its control in the evidence HTML.",
+    "done_when": "the done_when's directory clause is measured at the gained head: tests/standard_names ran 9353 passed, 11 skipped EXIT=0 at e7270bd77 (work/gate-directory.raw.log) against a base arm of 9348 passed, 11 skipped EXIT=0 at 4bcd18b2d (work/gate-head2.log), and the reviewed head 3611692d0 changes only the record HTML; the family-sentence, score-floor and spend clauses are untouched by these commits and the spend overrun the node reports still stands.",
+    "goal": "the source run's goal is one stored sentence per species family rendered by the documentation writer and held by the house-style gate; the gained commits answer the prior review's reuse finding by giving how a name fills a template one owner in iter_codex/standard_names/docs_gates.py (template_fields:1889, fill_template_sentence:1915, rendered_template_opening:1930), and the writer at iter_codex/standard_names/worker_tasks/worker_generate_docs.py:554 now takes both its opening paragraph and its placement flag from that one reading.",
+    "manifest": "read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T184923314229-sdbc-family-rerender/manifest.md; status complete, the checkpoint states the third repair round, test_logs name work/gate-refactor.raw.log and work/gate-directory.raw.log, negative_control_log names work/negctl-reuse.raw.log, and the manifest carries no baseline_suite/after_suite JSON so added failures are derived from work/gate-head2.log and work/gate-directory.raw.log.",
+    "write_paths": "git diff --stat 941efa703..3611692d0 touches four paths; docs/evidence/fragments/sn-definitions-by-construction/sdbc-family-rerender.html, iter_codex/standard_names/docs_gates.py and tests/standard_names/test_family_sentences.py are declared, and iter_codex/standard_names/worker_tasks/worker_generate_docs.py is a mergeable source file whose edit is required because it is the only production caller of replace_altered_shared_parts and the owner of _instantiated_template_sentences, and the node declares it in outside_scope."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_family_sentences.py:389-445 reddens if the repair appends the sentence at the end (the rendered.index ordering assertion), but the one-owner property rests on work/reuse-check.sh, a shell control outside the suite, and the test at :470 compares the writer's opening to the function it now delegates to.",
+    "evidence": "the focused gate records 15 passed EXIT=0 at e7270bd77 (work/gate-refactor.raw.log) and the whole directory 9353 passed EXIT=0 (work/gate-directory.raw.log), and work/negctl-reuse.raw.log fails the pre-refactor tree at 941efa703 and passes the repaired head, though no baseline_suite/after_suite JSON is filed and the directory arm is at e7270bd77 rather than the docs-only reviewed head.",
+    "fit": "the added docs_gates.py:1889-1950 helpers follow the module's function-level-import idiom and carry no plan, ticket or author identifier, but worker_generate_docs.py:518 keeps a dead delegating wrapper whose docstring claims a registry need that no longer exists.",
+    "goal_fidelity": "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:554 now returns rendered_template_opening(name, templates) as the opening and :673 derives opening_expected from it, so the writer and the gate answer \"is there an opening\" through one function.",
+    "reuse": "template_fields, fill_template_sentence and rendered_template_opening are the single owner in iter_codex/standard_names/docs_gates.py:1889-1950 and both the writer and the opening gate read them, with the pre-refactor duplicate reading absent at the head per work/negctl-reuse.raw.log; the search of iter_codex/ found no other standard-name template-fill owner (discovery/signals/parallel.py:_fill_member_template and standard_names/context.py fill unrelated domains).",
+    "scope_discipline": "the gained diff touches only docs_gates.py, worker_generate_docs.py, test_family_sentences.py and the evidence HTML, with the worker edit justified and declared under outside_scope; no figure, plan or unrelated module is changed."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the source run's goal is one stored sentence per species family rendered by the documentation writer and held by the house-style gate; the gained commits answer the prior review's reuse finding by giving how a name fills a template one owner in iter_codex/standard_names/docs_gates.py (template_fields:1889, fill_template_sentence:1915, rendered_template_opening:1930), and the writer at iter_codex/standard_names/worker_tasks/worker_generate_docs.py:554 now takes both its opening paragraph and its placement flag from that one reading.\nVERDICT done_when: the done_when's directory clause is measured at the gained head: tests/standard_names ran 9353 passed, 11 skipped EXIT=0 at e7270bd77 (work/gate-directory.raw.log) against a base arm of 9348 passed, 11 skipped EXIT=0 at 4bcd18b2d (work/gate-head2.log), and the reviewed head 3611692d0 changes only the record HTML; the family-sentence, score-floor and spend clauses are untouched by these commits and the spend overrun the node reports still stands.\nVERDICT write_paths: git diff --stat 941efa703..3611692d0 touches four paths; docs/evidence/fragments/sn-definitions-by-construction/sdbc-family-rerender.html, iter_codex/standard_names/docs_gates.py and tests/standard_names/test_family_sentences.py are declared, and iter_codex/standard_names/worker_tasks/worker_generate_docs.py is a mergeable source file whose edit is required because it is the only production caller of replace_altered_shared_parts and the owner of _instantiated_template_sentences, and the node declares it in outside_scope.\nVERDICT manifest: read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261122T184923314229-sdbc-family-rerender/manifest.md; status complete, the checkpoint states the third repair round, test_logs name work/gate-refactor.raw.log and work/gate-directory.raw.log, negative_control_log names work/negctl-reuse.raw.log, and the manifest carries no baseline_suite/after_suite JSON so added failures are derived from work/gate-head2.log and work/gate-directory.raw.log.\nVERDICT diff: read commit by commit over base 941efa703: e7270bd77 extracts template_fields, fill_template_sentence and rendered_template_opening into docs_gates.py, makes the writer import and delegate to them instead of parsing and filling itself, derives opening_expected from the opening it already holds, strengthens the move test with paragraph and index ordering assertions, and adds an opening-equality test; 3611692d0 records the repair, its gate and its control in the evidence HTML.\nCALL_SITES: iter_codex/standard_names/worker_tasks/worker_generate_docs.py:927 process_generate_docs_batch -> :614 _documentation_with_registry_form -> :670 replace_altered_shared_parts, iter_codex/standard_names/docs_gates.py:2029 conformance_findings -> :1985 _family_opening_findings -> :1965 _template_openings_exist -> rendered_template_opening, iter_codex/standard_names/worker_tasks/worker_review_docs.py:648 conformance_findings, iter_codex/standard_names/review/audits.py:719 conformance_findings\nreviewed_base_sha: 941efa703c55d0d8af7e56fe517af551ff13fc6d\nreviewed_head_sha: 3611692d04d557f045897c5f8e21e78d760dcf92\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: iter_codex/standard_names/worker_tasks/worker_generate_docs.py:554 now returns rendered_template_opening(name, templates) as the opening and :673 derives opening_expected from it, so the writer and the gate answer \"is there an opening\" through one function.\nOWNER goal_fidelity: worker\nSCORE evidence: 17\nJUSTIFICATION evidence: the focused gate records 15 passed EXIT=0 at e7270bd77 (work/gate-refactor.raw.log) and the whole directory 9353 passed EXIT=0 (work/gate-directory.raw.log), and work/negctl-reuse.raw.log fails the pre-refactor tree at 941efa703 and passes the repaired head, though no baseline_suite/after_suite JSON is filed and the directory arm is at e7270bd77 rather than the docs-only reviewed head.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: the gained diff touches only docs_gates.py, worker_generate_docs.py, test_family_sentences.py and the evidence HTML, with the worker edit justified and declared under outside_scope; no figure, plan or unrelated module is changed.\nOWNER scope_discipline: worker\nSCORE durability: 14\nJUSTIFICATION durability: tests/standard_names/test_family_sentences.py:389-445 reddens if the repair appends the sentence at the end (the rendered.index ordering assertion), but the one-owner property rests on work/reuse-check.sh, a shell control outside the suite, and the test at :470 compares the writer's opening to the function it now delegates to.\nOWNER durability: worker\nSCORE fit: 16\nJUSTIFICATION fit: the added docs_gates.py:1889-1950 helpers follow the module's function-level-import idiom and carry no plan, ticket or author identifier, but worker_generate_docs.py:518 keeps a dead delegating wrapper whose docstring claims a registry need that no longer exists.\nOWNER fit: worker\nSCORE reuse: 19\nJUSTIFICATION reuse: template_fields, fill_template_sentence and rendered_template_opening are the single owner in iter_codex/standard_names/docs_gates.py:1889-1950 and both the writer and the opening gate read them, with the pre-refactor duplicate reading absent at the head per work/negctl-reuse.raw.log; the search of iter_codex/ found no other standard-name template-fill owner (discovery/signals/parallel.py:_fill_member_template and standard_names/context.py fill unrelated domains).\nOWNER reuse: worker\nFINDING tests/standard_names/test_family_sentences.py:470 non-blocking: test_the_writer_takes_its_opening_from_the_gate_reading asserts opening == rendered_template_opening(name, conventions.templates), but iter_codex/standard_names/worker_tasks/worker_generate_docs.py:554 returns rendered_template_opening(name, templates) verbatim, so the assertion's two sides are the same call and it cannot fail for any input; it does not detect a re-introduced second traversal that agrees, and the only instrument that falsifies duplication is work/reuse-check.sh, a shell script outside the test suite.\nFINDING iter_codex/standard_names/worker_tasks/worker_generate_docs.py:518 non-blocking: _fill_template_sentence is now a dead delegating wrapper \u2014 e7270bd77 removes the only resolver, _worker_dependency(\"_fill_template_sentence\"), and nothing else calls it \u2014 yet it remains defined and registered at iter_codex/standard_names/worker_tasks/__init__.py:209, and its docstring claims it \"keeps it available to worker dependencies\", which no longer holds.",
+  "review_run_id": "r-20261206T161923305273-review-of-sdbc-family-rerender-3611692d04d5",
+  "reviewed_base_sha": "941efa703c55d0d8af7e56fe517af551ff13fc6d",
+  "reviewed_head_sha": "3611692d04d557f045897c5f8e21e78d760dcf92",
+  "reviewed_run_id": "r-20261122T184923314229-sdbc-family-rerender",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261206T161923305273-review-of-sdbc-family-rerender-3611692d04d5"
+  },
+  "reviewer_run_id": "r-20261206T161923305273-review-of-sdbc-family-rerender-3611692d04d5",
+  "scores": {
+    "durability": 14,
+    "evidence": 17,
+    "fit": 16,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T16:28:31.385771+00:00",
+  "total": 102
+}

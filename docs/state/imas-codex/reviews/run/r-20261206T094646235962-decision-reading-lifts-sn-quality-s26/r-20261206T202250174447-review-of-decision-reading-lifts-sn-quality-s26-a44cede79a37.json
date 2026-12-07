@@ -1,0 +1,64 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's own gate logs: work/base.log names revision 2fda4ffa88e4 and ends '9384 passed, 12 skipped' then EXIT=0; work/head.log names revision 0a0d8570a9d1 and ends '9385 passed, 12 skipped' then EXIT=0; neither arm has a failure.",
+  "call_sites": [
+    "iter_codex/llm/prompt_loader.py:1490",
+    "iter_codex/standard_names/name_reading.py:268",
+    "iter_codex/standard_names/name_reading.py:471",
+    "iter_codex/standard_names/name_reading.py:744",
+    "iter_codex/standard_names/graph_store/graph_catalog.py:855",
+    "iter_codex/standard_names/graph_store/graph_catalog.py:2260",
+    "iter_codex/standard_names/audits.py:6077",
+    "iter_codex/standard_names/campaign_pricing.py:433"
+  ],
+  "completed_at": "2026-12-06T20:32:02.416Z",
+  "dispatched_at": "2026-12-06T20:23:30Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json",
+      "line": 673,
+      "severity": "non-blocking",
+      "text": "gates.detection_floor is computed on the already-calibrated adopted reader, so the top-level gate reads met:true while the landed change does not meet the plan's done_when for the chat reader (11 of 17, met:false at :708); the coordinator's repair ruling accepted this as measured, but a reader of the gates block alone can take the node as meeting the plan's measure."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json",
+      "line": 1293,
+      "severity": "non-blocking",
+      "text": "the note says 0.10 and 0.172 \"fall in the same empty gap\", but the record's own sample holds three names each at 0.10 and 0.15 and 0.172 lies in the 0.15-0.20 gap, not 0.10's, so six names are classified differently between the two bars; the aggregate 281/320 and 279/320 figures are correct but the stated mechanism is not."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json",
+      "line": 305,
+      "severity": "non-blocking",
+      "text": "the head suite arm ran at 0a0d8570a9d1 (work/head.log), three commits before the reviewed head a44cede79, so the final head's status and gates change carries no suite run; the delta is docs-only, which bounds but does not remove the gap."
+    },
+    {
+      "file": "tests/standard_names/test_name_reading.py",
+      "line": 157,
+      "severity": "non-blocking",
+      "text": "no assertion checks the NC-8 wording at iter_codex/llm/config/sn_composition_rules.yaml:147, so reverting the clarified paragraph to the 3.7 text while keeping version 3.8 leaves the suite green."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the plan's \u00a726 goal is that both name readers are calibrated and NC-8 reads one way (docs/plans/decision-reading-lifts-sn-quality.html); the landed change clarifies NC-8 at rules 3.8, records the 24 recovered NC-8 cases agreeing 24 of 24, and calibrates both readers, but the floor the plan names is met by the adopted reader (both-readers-calibrated.json:673, 16 of 17) and not by the chat reader it names (:708, 11 of 17).\nVERDICT done_when: the done_when requires the second (chat) reader to meet the detection floor and its old-threshold control to fail below 85%; the record reads the chat reader at 11 of 17 (met:false) and the control at 281 of 320 = 87.8% (fired:false, vacuous), and the coordinator's repair ruling (resume-2-advice.txt) accepted both as measured, so the gate the record computes at :673 is the adopted reader's, not the done_when's reader.\nVERDICT write_paths: the declared exclusive paths are the s26 HTML, the s26 figures directory and both-readers-calibrated.json; the repair commit a44cede79 changes only the JSON and the HTML, both declared, while the wider node also edits sn_composition_rules.yaml and two test files (never declared, in scope) and the s5 rules-history ledger (generated state, undeclared).\nVERDICT manifest: read manifest.md \u2014 status complete, head arm 9385 passed / 12 skipped and base arm 9384 passed / 12 skipped both EXIT=0, 0 added failures, both prior findings named as acted in a44cede79 with a stated revert control.\nVERDICT diff: read 2fda4ffa88e42cf83a20b252213197e512ed3a8c..a44cede79a3755681bf18d3d6ae1baab1efe6e39 commit by commit (9 commits); the increment since the prior review is a44cede79 alone, which re-points gates.detection_floor to the adopted reader, records detection_floor_chat as met:false accepted-as-measured, marks the old-threshold control vacuous, adds a sensitivity control and sets status complete.\nCALL_SITES: iter_codex/llm/prompt_loader.py:1490, iter_codex/standard_names/name_reading.py:268, iter_codex/standard_names/name_reading.py:471, iter_codex/standard_names/name_reading.py:744, iter_codex/standard_names/graph_store/graph_catalog.py:855, iter_codex/standard_names/graph_store/graph_catalog.py:2260, iter_codex/standard_names/audits.py:6077, iter_codex/standard_names/campaign_pricing.py:433\nSCORE goal_fidelity: 12\nJUSTIFICATION goal_fidelity: the adopted reader meets the floor at docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json:673 but the chat reader the done_when names is recorded at 11 of 17 (:708).\nOWNER goal_fidelity: coordinator\nSCORE evidence: 14\nJUSTIFICATION evidence: every gate figure reconciles exactly from the record's own per-name scores (:673 16/17 and 0/13, :762 251/320) and the unmet control is recorded honestly at :1293, but the primary gate measures the adopted reader rather than the one the done_when names.\nOWNER evidence: coordinator\nSCORE scope_discipline: 17\nJUSTIFICATION scope_discipline: the repair commit a44cede79 touches only the declared JSON and HTML, while the wider node writes the undeclared generated ledger docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s5-rules-history.json.\nOWNER scope_discipline: coordinator\nSCORE durability: 13\nJUSTIFICATION durability: tests/standard_names/test_name_reading.py:157 and the new _BOTH_READERS entry at :56 guard the open case, the version and the record's threshold, but no assertion reddens if gates.detection_floor is re-pointed or the NC-8 wording at iter_codex/llm/config/sn_composition_rules.yaml:147 is reverted.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: the new record keys (detection_floor_chat, sensitivity_control) are descriptive and follow the surrounding schema of both-readers-calibrated.json, with no plan or ticket label.\nOWNER fit: worker\nSCORE reuse: 18\nJUSTIFICATION reuse: the repair adds no definition; the record's measurement still reuses iter_codex/standard_names/reader_measurement.py's fitted-threshold procedure and benchmark.wilson_interval.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json:673 non-blocking: gates.detection_floor is computed on the already-calibrated adopted reader, so the top-level gate reads met:true while the landed change does not meet the plan's done_when for the chat reader (11 of 17, met:false at :708); the coordinator's repair ruling accepted this as measured, but a reader of the gates block alone can take the node as meeting the plan's measure.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json:1293 non-blocking: the note says 0.10 and 0.172 \"fall in the same empty gap\", but the record's own sample holds three names each at 0.10 and 0.15 and 0.172 lies in the 0.15-0.20 gap, not 0.10's, so six names are classified differently between the two bars; the aggregate 281/320 and 279/320 figures are correct but the stated mechanism is not.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json:305 non-blocking: the head suite arm ran at 0a0d8570a9d1 (work/head.log), three commits before the reviewed head a44cede79, so the final head's status and gates change carries no suite run; the delta is docs-only, which bounds but does not remove the gap.\nFINDING tests/standard_names/test_name_reading.py:157 non-blocking: no assertion checks the NC-8 wording at iter_codex/llm/config/sn_composition_rules.yaml:147, so reverting the clarified paragraph to the 3.7 text while keeping version 3.8 leaves the suite green.\n",
+  "review_run_id": "r-20261206T202250174447-review-of-decision-reading-lifts-sn-quality-s26-a44cede79a37",
+  "reviewed_base_sha": "2fda4ffa88e42cf83a20b252213197e512ed3a8c",
+  "reviewed_head_sha": "a44cede79a3755681bf18d3d6ae1baab1efe6e39",
+  "reviewed_increment": "one commit since the prior review: a44cede79a3755681bf18d3d6ae1baab1efe6e39",
+  "reviewed_prior_review_head_sha": "4ad3e94b487c954205a57a4c38e5ad9f2d4d82b2",
+  "reviewed_run_id": "r-20261206T094646235962-decision-reading-lifts-sn-quality-s26",
+  "rubric": "landed",
+  "scores": {
+    "durability": 13,
+    "evidence": 14,
+    "fit": 18,
+    "goal_fidelity": 12,
+    "reuse": 18,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T21:05:41.556265+00:00",
+  "total": 92
+}

@@ -209,9 +209,7 @@ def test_the_whole_rules_document_and_a_rule_question_share_one_builder(
 
 def test_a_scored_name_is_dropped_from_the_forms_it_would_appear_in():
     rule = next(
-        rule
-        for rule in rules_config()["composition_rules"]
-        if rule.get("examples_bad")
+        rule for rule in rules_config()["composition_rules"] if rule.get("examples_bad")
     )
     rule_id = str(rule["id"])
     scored = str(rule["examples_bad"][0])

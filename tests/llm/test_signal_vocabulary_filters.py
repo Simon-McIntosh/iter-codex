@@ -112,7 +112,7 @@ def test_a_quantity_and_a_role_combine_with_and():
 
 
 def test_a_plant_listing_refuses_the_vocabulary_filters():
-    with pytest.raises(ValueError, match="plant-code filters only"):
+    with pytest.raises(ValueError, match="plant-code and vocabulary-role filters only"):
         _search_signals(
             None,
             "demo",

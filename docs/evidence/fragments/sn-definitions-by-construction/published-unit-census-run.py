@@ -21,13 +21,18 @@ def H(h):
 
 show(lambda r: H("current")(r) and r["unit"] != "A", "current not A")
 show(lambda r: H("area")(r) and r["unit"] != "m^2", "area not m^2")
-show(lambda r: H("coordinate")(r) and r["unit"] not in ("m", "rad", "1"), "coordinate odd")
+show(
+    lambda r: H("coordinate")(r) and r["unit"] not in ("m", "rad", "1"),
+    "coordinate odd",
+)
 show(lambda r: H("source_rate")(r) and r["unit"] == "Hz", "source_rate Hz")
 show(lambda r: H("particle_flux")(r) and r["unit"] == "s^-1", "particle_flux s^-1")
 show(lambda r: H("temperature")(r) and r["unit"] != "eV", "temperature not eV")
 show(lambda r: H("energy")(r) and r["unit"] in ("1", "W"), "energy 1/W")
 show(lambda r: H("torque")(r) and r["unit"] != "N.m", "torque unit")
-show(lambda r: H("torque_density")(r) and r["unit"] != "N.m^-2", "torque density unit", 4)
+show(
+    lambda r: H("torque_density")(r) and r["unit"] != "N.m^-2", "torque density unit", 4
+)
 show(lambda r: H("frequency")(r), "frequency")
 show(lambda r: H("current_density")(r) and r["unit"] == "1", "current density 1")
 show(lambda r: H("pressure")(r) and r["unit"] == "1", "pressure 1")

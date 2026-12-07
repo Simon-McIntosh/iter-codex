@@ -46,7 +46,6 @@ _ROTATION_CAP: int = 3
 # =============================================================================
 
 
-
 def _mock_gc_query(
     return_values: list[list[dict[str, Any]]] | None = None,
 ) -> MagicMock:

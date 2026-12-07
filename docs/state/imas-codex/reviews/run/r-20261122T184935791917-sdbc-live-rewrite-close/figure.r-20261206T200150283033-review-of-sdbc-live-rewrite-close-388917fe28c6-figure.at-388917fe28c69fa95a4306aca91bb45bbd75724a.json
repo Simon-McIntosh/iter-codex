@@ -1,0 +1,48 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-06T20:07:48.173Z",
+  "dispatched_at": "2026-12-06T20:02:35Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-definitions-by-construction/sdbc-live-rewrite-close.py",
+      "line": 1717,
+      "severity": "non-blocking",
+      "summary": "The section-spend bar is filled with colours['after'] unconditionally, so the one panel reporting an overrun is drawn in the colour every other panel uses for the good count, while the figure's own legend says red marks 'not carrying, or over a limit'. Measured spend is USD 153.98 against a USD 150 ceiling, USD 3.98 over, and the evidence text states the overrun is 'recorded rather than absorbed'; the picture nevertheless paints the spend as met. A reader taking the green at face value (green = the good outcome in the other five panels) reads the bottom-right panel as the section having stayed inside its ceiling; only the printed 'USD 153.98 of 150' and the dotted rule carry the overrun."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-definitions-by-construction/sdbc-live-rewrite-close.py",
+      "line": 1750,
+      "severity": "non-blocking",
+      "summary": "The 'ceiling 150' annotation is placed with ha='center' at the ceiling's x, so the dotted ceiling rule is drawn straight through the glyphs of the word 'ceiling' (the rule passes through the 'g'). The label is still readable and the limit is still findable, so it does not stop a reader, but a rule struck through a label is a placement defect that an offset to one side of the rule would remove."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-definitions-by-construction/sdbc-live-rewrite-close.py",
+      "line": 1542,
+      "severity": "non-blocking",
+      "summary": "The population markers in the operator panel \u2014 a short vertical tick per operator drawn from colours['neutral'] \u2014 have no entry in the figure's three-swatch legend, so the fourth mark a reader sees in that panel is decodable only from the caption's 'with each operator's population marked'. The earlier review's ambiguity is resolved on colour at this head: the tick renders (#4a4a4a) clearly darker than the #929292 of the 'before the rewrite' bars, so the two no longer read as one legend colour. What remains is that the legend alone does not name the tick."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T200150283033-review-of-sdbc-live-rewrite-close-388917fe28c6-figure",
+  "reviewed_base_sha": "0cf41f7cb7a0c4f48879f3259337edb640074bad",
+  "reviewed_figure": "docs/figures/sn-definitions-by-construction/sdbc-live-rewrite-close/clauses-after-the-rewrite.svg",
+  "reviewed_head_sha": "388917fe28c69fa95a4306aca91bb45bbd75724a",
+  "reviewed_renders": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T200150283033-review-of-sdbc-live-rewrite-close-388917fe28c6-figure/image-0.png"
+  ],
+  "reviewed_run_id": "r-20261122T184935791917-sdbc-live-rewrite-close",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Passes. Near-black tick and axis labels on white; neutral grey panel annotations on white; white in-bar text on the green bar (#2e8b57) and on the red segment (#b3261e) is clean at this size. One red label is crossed by a red dotted rule (see the label_collision verdict and finding), which is a placement defect, not a contrast failure.",
+    "data_ink": "Passes. The data carry the visual weight: solid single-hue bars whose length encodes the count, with the number printed once beside or inside each bar. No texture, no gradient, no repeated per-panel legend. The only non-data ink is axis furniture and the dotted ceiling rule, which marks a limit the caption names.",
+    "decoration": "Passes. The plot interiors are pure white with no gridline, background fill, frame or drop shadow; the top and right spines are absent, and the only fill besides the bars is the dotted vertical rule at the spend ceiling.",
+    "label_collision": "Not a clean pass. No label is clipped and no label overlaps another. One label overlaps a data mark: the dotted red ceiling rule is drawn through the glyphs of the 'ceiling 150' annotation, which is centred on the rule it names (see finding at sdbc-live-rewrite-close.py line 1750). The text stays readable, so this is recorded as non-blocking.",
+    "legibility": "Passes. Readable at a glance at the rendered 1400x720 size. Six panels share one three-swatch legend along the top; every operator bar carries its count as text to the right (65 of 78, 27 of 28, 3 of 3, 6 of 9, 62 of 66); the two part-to-whole panels print their split inside the bar (65 carry / 14 do not, 473 pass) and the thin 12-held strip is labelled above the bar, as the caption says it must be. Panel labels, axis labels and units are all legible, and no non-white pixel is within 18 px of any canvas edge.",
+    "table_form": "Passes. No panel depicts information that is naturally a table; each value is a count or a part-to-whole split read by length against a zero baseline, and the spend bar against its dotted ceiling carries a comparison the printed numbers alone would not show."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T21:06:25.843203+00:00",
+  "total": null
+}

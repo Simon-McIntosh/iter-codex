@@ -9,7 +9,6 @@ from unittest.mock import patch
 
 import pytest
 
-from .graph_transaction_doubles import transaction_double
 from iter_codex.standard_names import graph_ops
 from iter_codex.standard_names.graph_store import (
     graph_catalog as _owning_graph_catalog,
@@ -23,6 +22,8 @@ from iter_codex.standard_names.promote import (
     mark_catalog_name_approved,
     resolve_contested_override,
 )
+
+from .graph_transaction_doubles import transaction_double
 
 
 class _ClaimTransaction:

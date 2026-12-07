@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The live catalog after the rewrite</title>
+<style>
+:root { --ink:#1a1a1a; --mute:#5b5b5b; --rule:#d8d8d8; --met:#1f6b3a; --bad:#a2231d; }
+body { max-width: 62rem; margin: 2.5rem auto; padding: 0 1.25rem 6rem;
+       font: 16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .6rem; }
+h2 { font-size: 1.15rem; margin: 2.6rem 0 .7rem; padding-bottom: .3rem;
+     border-bottom: 1px solid var(--rule); }
+h3 { font-size: 1rem; margin: 2rem 0 .5rem; }
+p, li { margin: .55rem 0; }
+code { font: 13px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+       background: #f4f4f2; padding: .05rem .25rem; }
+p.lede { color: var(--mute); margin-bottom: 1.4rem; }
+p.sub, p.note { color: var(--mute); }
+table { border-collapse: collapse; width: 100%; margin: .8rem 0;
+        font-size: .85rem; }
+th, td { text-align: left; vertical-align: top; padding: .3rem .45rem;
+         border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; color: var(--mute); }
+figure { margin: 1.4rem 0 1.8rem; }
+figure img { width: 100%; height: auto; }
+figcaption { font-size: .85rem; color: var(--mute); margin-top: .5rem; }
+.met { color: var(--met); font-weight: 600; }
+.notmet { color: var(--bad); font-weight: 600; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<h1 id="sdbc-live-rewrite-close-title">The live catalog after the rewrite</h1>
+<p class="lede">This record measures the clauses of the closing census over the live graph once every earlier write has landed: the operator sentences, the family wordings, the ruled population statement, the equivalent-electron qualifier, the unit census and the name-definition check. Of the five operator sentences, <span class="met">163 of 184</span> names whose identifier carries the operator also carry its stored sentence and the other 21 are named with their reasons. <span class="met">296 of 298</span> family members carry their family's sentence, with the two exceptions the family re-render named. <span class="met">191 of 191</span> members of the density families write the ruled population statement. <span class="met">65 of 79</span> names whose source states an equivalent-electron basis carry the qualifier in their identifier, and the 14 that do not are listed with the source evidence for leaving them. The name-definition check returns a verdict on all 3&nbsp;260 live names; its flag count is not comparable with the earlier reading because the seat's own classification changed between them, and the documentation score census is what the publishing threshold reads. The passes sum to <span class="met">USD 153.98</span> against a USD 150 ceiling, USD 3.98 over, and the overrun is recorded rather than absorbed.</p>
+<h2 id="sdbc-live-rewrite-close-what-it-reads">What this measures, and over what population</h2>
+<p>The live rule is the one the unit census uses: a <code>StandardName</code> whose <code>name_stage</code> is not <code>superseded</code>. Over that rule the graph holds <span class="met">3&nbsp;260</span> live names. This node issued only reads to the live graph — its own graph writes are none — so the watermark is unchanged across the measurement: the last write is <code>2026-12-06T13:10:41.639Z</code> with 5&nbsp;904 nodes both before and after. Every count below is a reading of that state, not a claim about a write this node made.</p>
+<p>The instrument is <code>sdbc-live-rewrite-close.py</code> beside this page, and its output is <code>sdbc-live-rewrite-close.json</code>. The comparator for the pre-rewrite state is the frozen <code>rewrite-closing-census.json</code>, read through <code>rewrite-closing-census.py</code> rather than restated here. The published <code>§1</code> census that counted notation styles is a different population and is history, not a comparator.</p>
+<h2 id="sdbc-live-rewrite-close-operators">&sect;2 operator sentences</h2>
+<p>A name is in an operator's population when the operator's phrase appears in its identifier. It carries the operator's sentence when its definition holds a form of that sentence. A definition that states a variant of the sentence, or states no form of it, is listed by name with the reason: by the clause, a variant counts as not carrying.</p>
+<p>The <q>after the first rewrite</q> column is the same measure taken over the live graph as the first rewrite left it, derived per name from the <code>forms</code> records in <code>rewrite-closing-census.json</code>: each form is keyed by its normalized wording, and a name carries the sentence there when it holds the form whose normalized wording equals the stored sentence's own. The population differs slightly between the two readings because the identifiers that the equivalent-electron renames changed leave or enter an operator's population.</p>
+<table><thead><tr><th>operator</th><th>population</th><th>carrying now</th><th>variants now</th><th>after the first rewrite</th><th>derived population then</th></tr></thead><tbody>
+<tr><td><code>flux_surface_averaged</code></td><td class="num">78</td><td class="num">65</td><td class="num">2</td><td class="num">3 of 73</td><td class="num">73</td></tr>
+<tr><td><code>line_averaged</code></td><td class="num">28</td><td class="num">27</td><td class="num">0</td><td class="num">5 of 28</td><td class="num">28</td></tr>
+<tr><td><code>line_integrated</code></td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">0 of 3</td><td class="num">3</td></tr>
+<tr><td><code>time_derivative</code></td><td class="num">9</td><td class="num">6</td><td class="num">0</td><td class="num">0 of 9</td><td class="num">9</td></tr>
+<tr><td><code>volume_averaged</code></td><td class="num">66</td><td class="num">62</td><td class="num">0</td><td class="num">13 of 66</td><td class="num">66</td></tr>
+<tr><td><strong>all five</strong></td><td class="num">184</td><td class="num">163</td><td class="num">2</td><td class="num">21 of 179</td><td class="num">179</td></tr>
+</tbody></table>
+<h3 id="sdbc-live-rewrite-close-operators-not-carrying">The 21 names that do not carry the sentence</h3>
+<table><thead><tr><th>operator</th><th>name</th><th>reason the census gives</th></tr></thead><tbody>
+<tr><td><code>flux_surface_averaged</code></td><td><code>deuterium_tritium_density_flux_surface_averaged_at_plasma_boundary</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>flux_surface_averaged</code></td><td><code>flux_surface_averaged_co_passing_thermal_particle_source_rate</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>flux_surface_averaged</code></td><td><code>flux_surface_averaged_deuterium_tritium_ion_density_at_separatrix</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>flux_surface_averaged</code></td><td><code>flux_surface_averaged_normalized_toroidal_flux_coordinate_at_plasma_boundary</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>flux_surface_averaged</code></td><td><code>flux_surface_averaged_perpendicular_wave_vector_magnitude</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>flux_surface_averaged</code></td><td><code>flux_surface_averaged_toroidal_current_density</code></td><td>states a variant of the operator's sentence</td></tr>
+<tr><td><code>flux_surface_averaged</code></td><td><code>flux_surface_averaged_toroidal_helium_4_ion_velocity_at_plasma_boundary</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>flux_surface_averaged</code></td><td><code>flux_surface_averaged_total_absorbed_wave_power_density</code></td><td>states a variant of the operator's sentence</td></tr>
+<tr><td><code>flux_surface_averaged</code></td><td><code>flux_surface_averaged_trapped_thermal_particle_source_rate</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>flux_surface_averaged</code></td><td><code>flux_surface_normal_contravariant_flux_surface_averaged_metric</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>flux_surface_averaged</code></td><td><code>parallel_current_density_flux_surface_averaged_due_to_wave_driven_current_drive</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>flux_surface_averaged</code></td><td><code>poloidal_electron_beta_flux_surface_averaged_at_pedestal_top</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>flux_surface_averaged</code></td><td><code>toroidal_current_density_flux_surface_averaged_at_constraint_position</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>line_averaged</code></td><td><code>line_averaged_neon_density</code></td><td>carries no description and no documentation</td></tr>
+<tr><td><code>time_derivative</code></td><td><code>rotation_frequency_time_derivative_of_neoclassical_tearing_mode</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>time_derivative</code></td><td><code>time_derivative_of_derivative_of_volume_of_flux_surface_with_respect_to_toroidal_flux_coordinate</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>time_derivative</code></td><td><code>time_derivative_of_electron_density</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>volume_averaged</code></td><td><code>runaway_electron_critical_momentum_volume_averaged_due_to_avalanche</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>volume_averaged</code></td><td><code>volume_averaged_runaway_electron_pitch_angle</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>volume_averaged</code></td><td><code>volume_averaged_runaway_electron_source_rate</code></td><td>states no form of the operator</td></tr>
+<tr><td><code>volume_averaged</code></td><td><code>volume_averaged_total_xenon_fraction</code></td><td>states no form of the operator</td></tr>
+</tbody></table>
+<p class="note">The operator population is read as the operator phrase appearing in the identifier. A stricter positional phrase reading reports 75 of the 78 flux-surface-averaged names as naming the operator, counting <code>deuterium_tritium_density_flux_surface_averaged_at_plasma_boundary</code>, <code>flux_surface_averaged_normalized_toroidal_flux_coordinate_at_plasma_boundary</code> and <code>flux_surface_averaged_perpendicular_wave_vector_magnitude</code> as not naming it in the position it reads. The population stays the substring reading, so all three remain in it and each appears above with its reason. <code>line_averaged_neon_density</code> is in both the operator clause and the population clause's outside-family list: it has no description and no documentation at all, so it can carry no sentence.</p>
+<h2 id="sdbc-live-rewrite-close-families">&sect;6 species families at one wording</h2>
+<p>A family is at one wording when every member's documentation carries its family's stored sentence rendered for that member's species; the description is read separately, because the review seat may rewrite a description without touching the documentation. The registry holds 23 families with members. <span class="met">296 of 298</span> members carry their sentence and <span class="met">21 of 23</span> families read at one wording.</p>
+<p>Before the family re-render, the census measured <span class="notmet">9</span> divergent families of 24, over 301 members, by its own template-and-unit measure. The two families that still read divergent are exactly the two the family re-render named as exceptions, and the census matches the not-carrying list against that named set rather than deciding the set itself.</p>
+<table><thead><tr><th>family named as an exception</th><th>members</th><th>the member that leaves the wording</th><th>what it holds instead</th></tr></thead><tbody>
+<tr><td><code>flux_surface_averaged_toroidal_&lt;X&gt;_ion_velocity_at_plasma_boundary</code></td><td class="num">17</td><td><code>flux_surface_averaged_toroidal_helium_4_ion_velocity_at_plasma_boundary</code></td><td>no documentation</td></tr>
+<tr><td><code>volume_averaged_&lt;X&gt;_ion_density</code></td><td class="num">18</td><td><code>volume_averaged_carbon_ion_density</code></td><td>a description that is not the family sentence</td></tr>
+</tbody></table>
+<p>A 24th family, <code>flux_surface_averaged_&lt;X&gt;_ion_density_at_plasma_boundary</code>, was added during the work and is withdrawn pending the lead's approval of its sentence. It contributes no key to the registry, which holds 23. Its three members are live and each scored above the publishing floor: <code>flux_surface_averaged_carbon_ion_density_at_plasma_boundary</code> at 0.919, and its nitrogen and oxygen counterparts alongside.</p>
+<p>The family measure is the committed census's own, not a re-implementation: this record imports it, and its test that a member leaving its family's wording is counted and named runs green at revision <code>fad8167</code>, reporting <strong>2 passed, 2 warnings in 19.19s</strong>. That is the one pytest gate this node runs; what proves the record's other clauses is the planted-control phase described below, which measures the census against a graph holding the cases it must count.</p>
+<h2 id="sdbc-live-rewrite-close-population">The ruled population statement</h2>
+<p>The lead ruled on 2026-11-12 that the population statement is <q>The density counts ions summed over all charge states; neutral atoms are excluded.</q> The population is every member of every stored species family whose sentence contains that statement: a member that does not write it has left its family. Over the 13 density families the question applies to, that is <span class="met">191 of 191</span> names, with no member leaving.</p>
+<table><thead><tr><th>family</th><th>members</th><th>writing the ruled statement</th></tr></thead><tbody>
+<tr><td><code>&lt;X&gt;_density_at_plasma_boundary</code></td><td class="num">11</td><td class="num">11</td></tr>
+<tr><td><code>&lt;X&gt;_ion_density</code></td><td class="num">17</td><td class="num">17</td></tr>
+<tr><td><code>&lt;X&gt;_ion_density_at_divertor_target</code></td><td class="num">18</td><td class="num">18</td></tr>
+<tr><td><code>&lt;X&gt;_ion_density_at_internal_transport_barrier</code></td><td class="num">18</td><td class="num">18</td></tr>
+<tr><td><code>&lt;X&gt;_ion_density_at_limiter</code></td><td class="num">18</td><td class="num">18</td></tr>
+<tr><td><code>&lt;X&gt;_ion_density_at_magnetic_axis</code></td><td class="num">18</td><td class="num">18</td></tr>
+<tr><td><code>&lt;X&gt;_ion_density_at_pedestal_top</code></td><td class="num">18</td><td class="num">18</td></tr>
+<tr><td><code>&lt;X&gt;_ion_density_at_plasma_boundary</code></td><td class="num">7</td><td class="num">7</td></tr>
+<tr><td><code>flux_surface_averaged_&lt;X&gt;_density_at_plasma_boundary</code></td><td class="num">14</td><td class="num">14</td></tr>
+<tr><td><code>line_averaged_&lt;X&gt;_ion_density</code></td><td class="num">17</td><td class="num">17</td></tr>
+<tr><td><code>ratio_of_&lt;X&gt;_ion_density_to_electron_density</code></td><td class="num">3</td><td class="num">3</td></tr>
+<tr><td><code>ratio_of_volume_averaged_&lt;X&gt;_ion_density_to_volume_averaged_electron_density</code></td><td class="num">14</td><td class="num">14</td></tr>
+<tr><td><code>volume_averaged_&lt;X&gt;_ion_density</code></td><td class="num">18</td><td class="num">18</td></tr>
+</tbody></table>
+<h3 id="sdbc-live-rewrite-close-population-outside">Bare species densities outside the family registry</h3>
+<p>Three live names end in <code>density</code>, contain a species word, are not ratios, and sit outside every stored family, so the ruled statement reaches them by its wording but no family carries it for them. They do not write it and are named here rather than counted as leaving a family they were never in: <code>hydrogenic_ion_density</code>, <code>line_averaged_neon_density</code>, and <code>total_hydrogenic_density</code>. A second reading by the broader <code>is_species_density_name</code> predicate finds 91 names, 53 writing the statement and 44 <q>contradictions</q>; those 44 are current, power and ratio densities that the predicate over-triggers on (it fires on any name containing a species word and <q>density</q>), so that figure is reported as a caveat on the predicate, not as a population of names that left the wording.</p>
+<h2 id="sdbc-live-rewrite-close-ee">The equivalent-electron qualifier</h2>
+<p>The population is every live name whose Data Dictionary source states an equivalent-electron counting basis, on the leaf itself or on an enclosing structure. The source is read through the name's <code>PRODUCED_NAME</code> edge to <code>StandardNameSource</code> and then to the <code>IMASNode</code> at that path, with up to four enclosing structures walked; a name carries the qualifier when its identifier states <code>equivalent_electron</code>.</p>
+<p>The population is <span class="met">79</span> names, of which <span class="met">65</span> carry the qualifier and 14 do not. Each of the 14 is listed with the source evidence for leaving it; 13 are gas-injection counts or rates whose enclosing structure states the basis (the leaf path itself is a plain <code>value</code>), and one states it on the leaf.</p>
+<table><thead><tr><th>name left without the qualifier</th><th>source</th><th>where the basis is stated, and its text</th></tr></thead><tbody>
+<tr><td><code>accumulated_hydrogen_prefill_count</code></td><td><code>dd:summary/gas_injection_prefill/hydrogen/value</code></td><td>enclosing <code>summary/gas_injection_prefill</code> &mdash; &ldquo;Accumulated injected gas during the prefill in equivalent electrons&rdquo;</td></tr>
+<tr><td><code>accumulated_total_gas_count_at_midplane_due_to_gas_injection</code></td><td><code>dd:summary/gas_injection_accumulated/midplane/value</code></td><td>enclosing <code>summary/gas_injection_accumulated</code> &mdash; &ldquo;Accumulated injected gas since the plasma breakdown in equivalent electrons&rdquo;</td></tr>
+<tr><td><code>accumulated_tritium_count_due_to_gas_injection</code></td><td><code>dd:summary/gas_injection_accumulated/tritium/value</code></td><td>enclosing <code>summary/gas_injection_accumulated</code> &mdash; &ldquo;Accumulated injected gas since the plasma breakdown in equivalent electrons&rdquo;</td></tr>
+<tr><td><code>accumulated_tritium_prefill_count</code></td><td><code>dd:summary/gas_injection_prefill/tritium/value</code></td><td>enclosing <code>summary/gas_injection_prefill</code> &mdash; &ldquo;Accumulated injected gas during the prefill in equivalent electrons&rdquo;</td></tr>
+<tr><td><code>ammonia_deuterated_source_rate</code></td><td><code>dd:summary/gas_injection_rates/ammonia_deuterated/value</code></td><td>enclosing <code>summary/gas_injection_rates</code> &mdash; &ldquo;Gas injection rates in equivalent electrons.s^-1&rdquo;</td></tr>
+<tr><td><code>deuterium_prefill_count</code></td><td><code>dd:summary/gas_injection_prefill/deuterium/value</code></td><td>enclosing <code>summary/gas_injection_prefill</code> &mdash; &ldquo;Accumulated injected gas during the prefill in equivalent electrons&rdquo;</td></tr>
+<tr><td><code>deuterium_source_rate_due_to_injection</code></td><td><code>dd:summary/gas_injection_rates/deuterium/value</code></td><td>enclosing <code>summary/gas_injection_rates</code> &mdash; &ldquo;Gas injection rates in equivalent electrons.s^-1&rdquo;</td></tr>
+<tr><td><code>hydrogen_source_rate_due_to_gas_injection</code></td><td><code>dd:summary/gas_injection_rates/hydrogen/value</code></td><td>enclosing <code>summary/gas_injection_rates</code> &mdash; &ldquo;Gas injection rates in equivalent electrons.s^-1&rdquo;</td></tr>
+<tr><td><code>incident_electron_particle_rate_at_wall</code></td><td><code>dd:wall/global_quantities/electrons/particle_flux_from_plasma</code></td><td><strong>leaf</strong> &mdash; &ldquo;Particle flux from the plasma (in equivalent electrons)&rdquo;</td></tr>
+<tr><td><code>methane_source_rate</code></td><td><code>dd:summary/gas_injection_rates/methane/value</code></td><td>enclosing <code>summary/gas_injection_rates</code> &mdash; &ldquo;Gas injection rates in equivalent electrons.s^-1&rdquo;</td></tr>
+<tr><td><code>silane_prefill_count</code></td><td><code>dd:summary/gas_injection_prefill/silane/value</code></td><td>enclosing <code>summary/gas_injection_prefill</code> &mdash; &ldquo;Accumulated injected gas during the prefill in equivalent electrons&rdquo;</td></tr>
+<tr><td><code>total_gas_source_rate_at_midplane_due_to_gas_injection</code></td><td><code>dd:summary/gas_injection_rates/midplane/value</code></td><td>enclosing <code>summary/gas_injection_rates</code> &mdash; &ldquo;Gas injection rates in equivalent electrons.s^-1&rdquo;</td></tr>
+<tr><td><code>tritium_prefill_count</code></td><td><code>dd:summary/gas_injection_prefill/tritium/value</code></td><td>enclosing <code>summary/gas_injection_prefill</code> &mdash; &ldquo;Accumulated injected gas during the prefill in equivalent electrons&rdquo;</td></tr>
+<tr><td><code>tritium_source_rate_due_to_gas_injection</code></td><td><code>dd:summary/gas_injection_rates/tritium/value</code></td><td>enclosing <code>summary/gas_injection_rates</code> &mdash; &ldquo;Gas injection rates in equivalent electrons.s^-1&rdquo;</td></tr>
+</tbody></table>
+<h3 id="sdbc-live-rewrite-close-ee-recorded">The 56-name equivalent-electron class of the first rewrite</h3>
+<p>The first rewrite's equivalent-electron class held 56 names. Each one is verified here by identity: the old identifier, the live identifier after the rename path, whether that identifier is live, and whether it carries the qualifier.</p>
+<table><thead><tr><th>outcome</th><th>names</th><th>live and carrying</th></tr></thead><tbody>
+<tr><td>renamed by the signed rename path</td><td class="num">48</td><td class="num">48</td></tr>
+<tr><td>renamed, with the review not accepting the new name</td><td class="num">4</td><td class="num">4</td></tr>
+<tr><td>already renamed by the time this census ran</td><td class="num">3</td><td class="num">3</td></tr>
+<tr><td>left at its reviewed identity</td><td class="num">1</td><td class="num">0</td></tr>
+<tr><td><strong>all 56</strong></td><td class="num">56</td><td class="num">55</td></tr>
+</tbody></table>
+<p>Eight of the class have since been renamed again and forty-eight were not, which is why the class is verified by identity rather than by counting the qualifier in the population. All 55 renamed identities are live and carry <code>equivalent_electron</code>.</p>
+<p>The one name left is <code>source_rate_due_to_gas_injection</code>. Its recorded reason is that four candidate forms were tried and none cleared the name review: the equivalent-electron form scored 0.482 and 0.725, the gas-subject form 0.681, and the particle-subject form 0.603, each refused on a missing required subject segment for the base <code>source_rate</code>. The name aggregates per-species gas-injection children and states no subject of its own. The accepted identity was restored in name, the rescore path refuses it on deterministic revalidation, and the identity stays at <code>reviewed</code>. It is listed here rather than counted as carrying.</p>
+<h2 id="sdbc-live-rewrite-close-units">&sect;3 unit census, re-run after the last write</h2>
+<p>The unit census is re-run over the live graph and compared with its earlier reading. The population shrank by three names because the renames changed identifiers, not because names were removed: 3&nbsp;260 scanned, 3&nbsp;257 carrying a unit.</p>
+<table><thead><tr><th>measure</th><th>earlier reading</th><th>now</th></tr></thead><tbody>
+<tr><td>names scanned</td><td class="num">3&nbsp;263</td><td class="num">3&nbsp;260</td></tr>
+<tr><td>names carrying a unit</td><td class="num">&mdash;</td><td class="num">3&nbsp;257</td></tr>
+<tr><td>duplicate quantities</td><td class="num">4</td><td class="num">5</td></tr>
+<tr><td>unresolved duplicates</td><td class="num">0</td><td class="num">1</td></tr>
+<tr><td>dimension mismatches</td><td class="num">41</td><td class="num">41</td></tr>
+<tr><td>unrecorded divergences</td><td class="num">42</td><td class="num">35</td></tr>
+<tr><td>names with no unit</td><td class="num">3</td><td class="num">3</td></tr>
+<tr><td>clean</td><td class="num">false</td><td class="num">false</td></tr>
+</tbody></table>
+<p>The one new duplicate is <code>energy</code>: <code>energy_due_to_fusion_reactions</code> carries <code>J</code> and <code>energy_of_neutron_detector</code> carries <code>eV</code>, an equal dimension with two spellings and no recorded canonical form. Neither name is in this rewrite's population, so the duplicate is reported under <code>outside_scope</code> rather than repaired here. The three names with no unit are <code>ion_charge_state_torque_density_due_to_collisions</code>, <code>outline</code>, and <code>particle_temperature</code>, unchanged from the earlier reading.</p>
+<h2 id="sdbc-live-rewrite-close-scores">Documentation review scores of the rewritten names</h2>
+<p>The rewrite touched 485 live names. None of them falls strictly below the publishing threshold of 0.85 as a result of the rewrite.</p>
+<table><thead><tr><th>reading</th><th>names</th><th>treatment</th></tr></thead><tbody>
+<tr><td>strictly below 0.85</td><td class="num">0</td><td>&mdash;</td></tr>
+<tr><td>at 0.849&hellip; (the float representation of 0.85)</td><td class="num">8</td><td>listed and held</td></tr>
+<tr><td>no documentation score (nothing to score)</td><td class="num">12</td><td>listed and held</td></tr>
+<tr><td>scored at or above 0.85</td><td class="num">465</td><td>&mdash;</td></tr>
+</tbody></table>
+<p>The 8 at the float representation of the threshold are <code>breakdown_magnetic_field</code>, <code>brightness_of_visible_camera</code>, <code>ion_charge_number</code>, <code>ion_momentum_source_due_to_diamagnetic_drift</code>, <code>outer_squareness_of_flux_surface</code>, <code>volume_averaged_ion_charge</code>, <code>x_unit_vector_of_pellet_injector</code>, and <code>z_direction_unit_vector_of_pellet_injector</code>. The 12 with no score are <code>density_at_limiter</code>, <code>density_at_plasma_boundary</code>, <code>fast_particle_power_due_to_collisions</code>, <code>flux_surface_averaged_parallel_current_density</code>, <code>ion_charge</code>, <code>ion_particle_source_rate</code>, <code>momentum_diffusion_coefficient</code>, <code>neutral_particle_flux_at_wall_due_to_pumping</code>, <code>radius_of_coil_conductor_element</code>, <code>spectral_signal_to_noise_ratio_of_spectrometer_channel</code>, <code>temperature_at_divertor_target</code>, and <code>total_hydrogenic_density</code>. The median score over the 2&nbsp;416 live names that carry one is 0.94.</p>
+<h2 id="sdbc-live-rewrite-close-sourceless">Sourceless live names do not rise</h2>
+<p>Ten live names carry a unit and no incoming <code>PRODUCED_NAME</code> edge, the same count as before the rewrite. The count is taken by <code>size()</code> over the edges rather than from the copied <code>source_paths</code> property, so a stale producer reads as no producer. The ten are <code>beta</code>, <code>coolant_absorbed_energy_accumulated_of_plasma_facing_component</code>, <code>deposited_power_at_divertor_target</code>, <code>electron_temperature_at_plasma_boundary</code>, <code>line_averaged_neon_density</code>, <code>poloidal_total_momentum_convection_velocity</code>, <code>radius_of_soft_xray_detector</code>, <code>ratio_of_diamagnetic_vorticity_to_major_radius</code>, <code>voltage_of_diagnostic_antenna</code>, and <code>volume_averaged_electron_number_density_over_scrape_off_layer</code>.</p>
+<h2 id="sdbc-live-rewrite-close-seat">&sect;5 name-definition check, re-run after the last write</h2>
+<p>The name-definition seat was re-run over every live name after the last write, and returned a verdict for each: <span class="met">3&nbsp;260</span> judged, <span class="met">0</span> unanswered, <span class="met">1&nbsp;110</span> flagged, at <span class="met">USD 9.1574</span>. The earlier readings are recorded beside it exactly as they were taken.</p>
+<table><thead><tr><th>reading</th><th>names judged</th><th>flagged</th><th>unanswered</th><th>cost [USD]</th><th>when</th></tr></thead><tbody>
+<tr><td>this run</td><td class="num">3&nbsp;260</td><td class="num">1&nbsp;110</td><td class="num">0</td><td class="num">9.1574</td><td>after the family re-render and the renames</td></tr>
+<tr><td><code>rewrite-closing-census.json</code></td><td class="num">3&nbsp;256</td><td class="num">817</td><td class="num">0</td><td class="num">8.7992</td><td>before the family re-render and the renames</td></tr>
+<tr><td><code>name-definition-seat-catalog.json</code></td><td class="num">1&nbsp;977</td><td class="num">429</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td>the catalog-wide pass, at USD 0.00009 per name</td></tr>
+</tbody></table>
+<p>The two full readings are <strong>not the same instrument</strong>, so their difference is not a measure of the rewrite. The earlier reading classed its 817 flags as restriction-to-one-object (294), family-of-quantities (232), integration (125), counting-convention (80), weighting (44) and normalisation (42). The seat's prompt and class set were rewritten on 2026-11-14 to answer the name-versus-definition question once, and this run classes its 1&nbsp;110 flags as abstract-parent-as-quantity (466), qualifier-missing-from-name (287), definition-narrower-than-name (256) and unit-does-not-fit-name (101). Different vocabularies, so a name can move between the readings with no text changing.</p>
+<p>Because of that, the movement is read by name against the populations each pass actually wrote. Every figure below is a per-name set comparison against the earlier reading's own flagged-name list.</p>
+<table><thead><tr><th>population</th><th>live names</th><th>flagged now</th><th>flagged then</th></tr></thead><tbody>
+<tr><td>first rewrite, identity unchanged by any rename</td><td class="num">379</td><td class="num">254</td><td class="num">165</td></tr>
+<tr><td>&ensp;of which the held-names refine pass rewrote</td><td class="num">103</td><td class="num">87</td><td class="num">85</td></tr>
+<tr><td>&ensp;of which no write in the window touched</td><td class="num">276</td><td class="num">167</td><td class="num">80</td></tr>
+<tr><td>first rewrite, live under a rename successor's identity</td><td class="num">56</td><td class="num">7</td><td>not comparable</td></tr>
+<tr><td>family re-render, worked member</td><td class="num">98</td><td class="num">19</td><td class="num">8</td></tr>
+<tr><td>no write in the window</td><td class="num">2&nbsp;716</td><td class="num">827</td><td class="num">515</td></tr>
+</tbody></table>
+<p>The row that decides the question is the third. The 276 names the window's writes did not touch moved from 80 flags to 167 &mdash; <span class="met">87</span> of them on text that did not change, which is the scale of the instrument change and sampling variance and nothing else. The 2&nbsp;716 names no write in the window touched show the same shape without any attribution available for it at all: 444 newly flagged and 132 no longer flagged, a per-name flip of 16&nbsp;% up and 5&nbsp;% down. Against that background the populations that were written moved from 85 to 87 over the 103 refine-pass names (+2) and from 8 to 19 over the 98 family-worked names (+11), and the 7 flagged successor identities have no earlier reading of their own to move from. <strong>The seat therefore gives no evidence that the window's writes raised or lowered the flag rate, and its aggregate 817&rarr;1&nbsp;110 must not be read as one.</strong></p>
+<p>They are recorded as numbers, and the seat is not the publishing threshold. That threshold is the documentation score census above, where no rewritten name falls strictly below 0.85, the eight sitting at the float representation of it are named and held, and the twelve unscored are named. The 254 rewritten names the seat flags were already flagged by the earlier reading on 165 of the same identities; the rewrite neither created nor cleared them, and repairing them is not this node's scope.</p>
+<p>Identity accounting, so that no name leaves the population silently: of the first rewrite's <span class="met">485</span> recorded names, 379 are live under the recorded identity and 56 under a successor identity the signed rename path produced. Those two counts overlap in one identity, <code>source_rate_due_to_gas_injection</code>: it is live under its own name, and it is also the live identity a rename record names for it, because all four candidate spellings that record tried were refused and the accepted identity was restored under the same id. The union therefore counts it once, <span class="met">434</span> = 379 + 56 &minus; 1. The other 106 are not live. The family pass's 75 not-live worked members overlap those 106 in one identity as well, <code>hydrogenic_density</code>, which the first rewrite named and the family pass worked and which is no longer live, so the not-live set is <span class="met">180</span> = 106 + 75 &minus; 1. One bounded read of those 180 identities found every one still present in the graph and every one marked <code>superseded</code> &mdash; none deleted, none unaccounted for. Both overlaps are recorded by name as <code>first_rewrite_identity_overlap</code> and <code>not_live_overlap</code> in the census. A successor identity is a new name, so the earlier reading judged its predecessor; that row is reported as not comparable rather than as a delta.</p>
+<p class="note">The seat's per-name verdicts, with the reasoning behind each flag, are 1.1&nbsp;MB and so sit in the run directory rather than the repository: <code>seat-verdicts.jsonl</code> beside this run's manifest. The census keeps every flagged name and every reader class, so the counts above can be checked from the repository alone; setting <code>SDBC_SEAT_VERDICTS</code> to that file replays the verdicts without paying for the run again.</p>
+<h2 id="sdbc-live-rewrite-close-spend">Spend, per family and in total</h2>
+<p>Each pass records its own spend in its own record; this table reads them rather than restating them. The family rate is the family-wording pass's measured rate of <code>USD 0.081925</code> per worked name over its 159 rated names.</p>
+<table><thead><tr><th>pass</th><th>record</th><th>spend [USD]</th><th>its ceiling [USD]</th></tr></thead><tbody>
+<tr><td>first rewrite</td><td><code>live-rewrite-bulk.json</code></td><td class="num">70.24</td><td class="num">90</td></tr>
+<tr><td>family wording pass</td><td><code>family-wording-pass.json</code></td><td class="num">13.03</td><td class="num">30</td></tr>
+<tr><td>equivalent-electron renames</td><td><code>equivalent-electron-renames.json</code></td><td class="num">5.55</td><td class="num">8</td></tr>
+<tr><td>held names refine pass</td><td><code>held-names-refine-pass.json</code></td><td class="num">11.56</td><td class="num">20</td></tr>
+<tr><td>family re-render</td><td><code>sdbc-family-rerender.html</code></td><td class="num">44.44</td><td class="num">30</td></tr>
+</tbody></table>
+<p>The family re-render's own record states it spent USD 44.44 against a stated USD 30. It is reported here as it was recorded, not revised.</p>
+<table><thead><tr><th>family</th><th>members</th><th>worked members</th><th>derived spend [USD]</th></tr></thead><tbody>
+<tr><td><code>&lt;X&gt;_density</code></td><td class="num">18</td><td class="num">14</td><td class="num">1.15</td></tr>
+<tr><td><code>&lt;X&gt;_density_at_divertor_target</code></td><td class="num">18</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>&lt;X&gt;_density_at_internal_transport_barrier</code></td><td class="num">18</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>&lt;X&gt;_density_at_limiter</code></td><td class="num">18</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>&lt;X&gt;_density_at_magnetic_axis</code></td><td class="num">18</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>&lt;X&gt;_density_at_pedestal_top</code></td><td class="num">18</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>&lt;X&gt;_density_at_plasma_boundary</code></td><td class="num">18</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>&lt;X&gt;_prefill_count</code></td><td class="num">6</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>&lt;X&gt;_source_rate_due_to_gas_injection</code></td><td class="num">11</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>accumulated_&lt;X&gt;_count</code></td><td class="num">3</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>accumulated_&lt;X&gt;_count_due_to_gas_injection</code></td><td class="num">9</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>accumulated_&lt;X&gt;_prefill_count</code></td><td class="num">3</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>accumulated_&lt;X&gt;_prefill_count_due_to_gas_injection</code></td><td class="num">3</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>flux_surface_averaged_&lt;X&gt;_density_at_plasma_boundary</code></td><td class="num">17</td><td class="num">16</td><td class="num">1.31</td></tr>
+<tr><td><code>flux_surface_averaged_toroidal_&lt;X&gt;_velocity_at_plasma_boundary</code></td><td class="num">17</td><td class="num">17</td><td class="num">1.39</td></tr>
+<tr><td><code>line_averaged_&lt;X&gt;_density</code></td><td class="num">18</td><td class="num">13</td><td class="num">1.07</td></tr>
+<tr><td><code>ratio_of_&lt;X&gt;_density_to_electron_density</code></td><td class="num">3</td><td class="num">3</td><td class="num">0.25</td></tr>
+<tr><td><code>ratio_of_volume_averaged_&lt;X&gt;_density_to_volume_averaged_electron_density</code></td><td class="num">14</td><td class="num">10</td><td class="num">0.82</td></tr>
+<tr><td><code>toroidal_&lt;X&gt;_velocity_at_internal_transport_barrier</code></td><td class="num">17</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>toroidal_&lt;X&gt;_velocity_at_magnetic_axis</code></td><td class="num">17</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>toroidal_&lt;X&gt;_velocity_at_pedestal_top</code></td><td class="num">17</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>toroidal_&lt;X&gt;_velocity_at_plasma_boundary</code></td><td class="num">17</td><td class="num">0</td><td class="num">0.00</td></tr>
+<tr><td><code>volume_averaged_&lt;X&gt;_density</code></td><td class="num">18</td><td class="num">12</td><td class="num">0.98</td></tr>
+</tbody></table>
+<p class="note">The per-family figure is derived as worked members times the measured rate, not read from a per-family record; the family pass recorded one total. The derived sum over all 23 families is USD 6.96.</p>
+<p id="sdbc-live-rewrite-close-spend-total">The passes sum to <span class="met">USD 153.98</span> against this section's <span class="met">USD 150</span> ceiling, an overrun of <span class="met">USD 3.98</span>. Five passes carry their own stated figures (USD 70.2411, 13.026, 5.548, 11.5642 and 44.44) and sum to USD 144.82; the sixth is this node's name-definition re-run at USD 9.1574, which the done-when requires after the last write and which the earlier figures did not include. Two facts belong beside the total rather than behind it. The family re-render states USD 44.44 against its own USD 30 ceiling, USD 14.44 over, and the other four passes came in USD 47.62 under their ceilings, which is what kept the section inside USD 150 before the re-run. The re-run was not discretionary: skipping it would have left the &sect;5 clause unmeasured, so the choice was between an unmet done-when and a recorded overrun, and the overrun is recorded here. Its per-name cost is USD 0.0028, above the catalog-wide pass's USD 0.00009 because it carries the enclosing-structure context each name needs.</p>
+<p>The per-family figures above are a decomposition of the family pass's USD 13.03, not additional spend; their derived sum of USD 6.96 covers the 85 worked members whose families the record lists and is not added to any total.</p>
+<h2 id="sdbc-live-rewrite-close-planted">The census counts its own controls</h2>
+<p>Six planted readings were taken in a disposable Neo4j graph started for this run, written, measured and removed, so the census is shown counting what it claims to count rather than only reading a catalog in which nothing is wrong. The same functions the live phase uses read the planted graph. The planted graph is not the live graph and nothing from it was written to the live catalog.</p>
+<table><thead><tr><th>planted case</th><th>what the census read</th></tr></thead><tbody>
+<tr><td>A divergent family: five members of <code>&lt;X&gt;_ion_density</code> with <code>carbon_ion_density</code> given a different sentence</td><td><span class="met">1 divergent family counted</span>, named <code>&lt;X&gt;_ion_density</code>, with <code>carbon_ion_density</code> as its divergent member</td></tr>
+<tr><td>An operator name stating no form: <code>flux_surface_averaged_ion_temperature</code></td><td>listed as not carrying, with the reason &ldquo;states no form of the operator&rdquo;</td></tr>
+<tr><td>An operator name carrying a variant: <code>flux_surface_averaged_electron_pressure</code>, whose documentation paraphrases the sentence at high token overlap</td><td>listed as not carrying, with the reason &ldquo;states a variant of the operator's sentence&rdquo;, alongside the canonical member that does carry it</td></tr>
+<tr><td>A name whose source's enclosing structure states an equivalent-electron basis while its identifier does not: <code>planted_equivalent_count</code></td><td>listed as not carrying the qualifier, with the enclosing structure's text as its evidence</td></tr>
+<tr><td>A name with the same enclosing basis whose identifier does carry the qualifier: <code>planted_equivalent_electron_count</code></td><td><span class="met">in the population and listed as carrying</span>, which is the reading the carrying assertion checks</td></tr>
+<tr><td>A name whose source states no counting basis on the leaf or any enclosing structure: <code>planted_plain_count</code></td><td>absent from the population, so the measure does not count a name merely because it exists</td></tr>
+</tbody></table>
+<p>The carrying assertion is shown failing rather than assumed: re-running the phase with the carrying control's enclosing basis withheld (<code>SDBC_UNPLANT_CARRYING_BASIS=1</code>) leaves that member outside the population, and the run stops on the carrying assertion itself — the phase prints <code>ee carrying []</code>, the assertion on <code>counts_the_planted_carrying_control</code> raises and the process exits 1. The recorded phase is untouched by that run, because the phase writes the census only after every control reads as planted, so a rejected reading cannot replace the accepted one. The failing run's log is kept in the run directory as <code>planted-carrying-control-failure.log</code>.</p>
+<h2 id="sdbc-live-rewrite-close-figure">The clauses in one figure</h2>
+<figure id="sdbc-live-rewrite-close-figure-wrap"><img src="/imas-codex/figures/sn-definitions-by-construction/sdbc-live-rewrite-close/clauses-after-the-rewrite.svg" alt="Six panels: each operator sentence's carrying count after the rewrite against the derived before reading and its population tick; family members carrying their sentence; the equivalent-electron population split into carrying and not; the ruled population statement by density family; the rewritten names against the publishing threshold with those held; and section spend against its ceiling."><figcaption>Each count is drawn beside the population it is a count of. Top row: the five operator sentences, after the rewrite against the derived reading after the first rewrite, with each operator's population marked; the 23 families' members carrying their own sentence; and the equivalent-electron population split by whether the identifier carries the qualifier. Bottom row: the 13 density families writing the ruled population statement; the 485 rewritten names against the 0.85 publishing threshold, with the 12 held shown above the bar because the strip is too thin to hold a label; and the section's measured spend against the USD 150 ceiling. The grey bar is the pre-rewrite reading and the red is what does not carry or what is over a limit.</figcaption></figure>
+<h2 id="sdbc-live-rewrite-close-outside">Outside this node's scope</h2>
+<ul>
+<li>The new <code>energy</code> unit duplication (<code>J</code> against <code>eV</code>) is not in this rewrite's population and is not repaired here.</li>
+<li>The 41 dimension mismatches and 35 unrecorded divergences the unit census reports are pre-existing; the rewrite moved them from 42 to 35 unrecorded by resolving the spellings it touched, and did not introduce any.</li>
+<li>The 20 names held on the review score are held, not repaired: 8 at the float representation of the threshold and 12 with no documentation score.</li>
+<li>Two family members are the family re-render's named exceptions and one family is withdrawn pending the lead's approval; none is repaired or re-approved here.</li>
+</ul>
+</body>
+</html>

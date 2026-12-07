@@ -1,0 +1,60 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 1,
+  "call_sites": [
+    "iter_codex/standard_names/segment_selection.py:1153"
+  ],
+  "completed_at": "2026-12-06T20:55:04.459Z",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-06T20:46:42Z",
+  "findings": [
+    {
+      "file": "manifest.md",
+      "line": "23",
+      "severity": "non-blocking",
+      "text": "non-blocking: the after_suite arm runs only tests/standard_names/test_segment_selection.py, so the six-directory no-added-failure property is established at 155b39f2 rather than re-measured at 2f2e57a; the change is test-only, so the exposure is low, but the new head has no full-suite arm of its own."
+    }
+  ],
+  "item_verdicts": {
+    "call_sites": "verified 1 production call site of the function under test",
+    "diff": "two added test functions exercising the inner and outer strict zips with ValueError assertions",
+    "done_when": "base arm 12 passed at 155b39f2, head arm 15 passed at 2f2e57a, both EXIT=0 with recorded logs",
+    "goal": "the gained commit tests the two strict zip contracts at segment_selection.py:862-863 that the repair exists to cover",
+    "manifest": "records the repair commit, both suite arms with logs, two strictness mutations, and an inverse-commit control",
+    "write_paths": "the single gained path tests/standard_names/test_segment_selection.py is inside the declared write paths"
+  },
+  "justifications": {
+    "durability": "disabling either strict=True in segment_selection.py reddens the matching new case (DID NOT RAISE), recorded in repair-dimension-mutation.log and repair-token-mutation.log",
+    "evidence": "both suite logs carry revision headers and bare EXIT=0, and the mutation and inverse controls are recorded; the after arm is file-scoped",
+    "fit": "the tests follow the surrounding pytest.MonkeyPatch and _source idiom and the commit is conventional with a body and no attribution",
+    "goal_fidelity": "tests/standard_names/test_segment_selection.py:292-330 exercises both strict zip contracts; repair-ruff logs show the head archive remains lint-clean",
+    "reuse": "no production definition is added and the tests reuse the existing _source helper",
+    "scope_discipline": "git diff --name-only 155b39f2..2f2e57a lists only tests/standard_names/test_segment_selection.py"
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: read the source node goal (docs/evidence/fragments/repo-health/briefs/lint-sweep.md) and the gained commit 2f2e57a; the commit's own subject is \"test(standard-names): cover embedding alignment refusals\", and the two strict zip contracts it was added to guard are present in segment_selection.py at the reviewed head.\nVERDICT done_when: read the source done_when and the manifest's baseline_suite/after_suite arms; repair-base-suite.log (revision 155b39f2) ends \"12 passed\" EXIT=0 and repair-head-suite.log (revision 2f2e57a) ends \"15 passed\" EXIT=0, so the gained commit adds three passing refusal cases with zero failures either side.\nVERDICT write_paths: the gained diff 155b39f2..2f2e57a touches exactly tests/standard_names/test_segment_selection.py, which is inside the source node's declared write paths; no lock, configuration or generated path is touched.\nVERDICT manifest: read the reviewed run manifest; it records the repair commit, its expected path, the three committed case ids, both suite arms with logs, two strictness-mutation controls and an inverse-commit control, and the reproduction that the cases are absent at the parent.\nVERDICT diff: read commit 2f2e57a commit by commit against its parent 155b39f2; it adds two test functions (one parametrised over query dimensions 1 and 3) that exercise zip(query, vector, strict=True) and zip(base_vectors, tokens, strict=True) in segment_selection.py and assert ValueError on each mismatch.\nCALL_SITES: iter_codex/standard_names/segment_selection.py:1153\nSCORE goal_fidelity: 20\nJUSTIFICATION goal_fidelity: tests/standard_names/test_segment_selection.py:292-330 exercises both strict zip contracts the repair exists to cover, and the head archive stays Ruff-clean (repair-ruff-check.log \"All checks passed!\", EXIT=0).\nOWNER goal_fidelity: worker\nSCORE evidence: 19\nJUSTIFICATION evidence: repair-base-suite.log and repair-head-suite.log carry revision headers with bare EXIT=0 lines (12 then 15 passed), and the mutation and inverse-commit controls are recorded, though the after arm runs only the affected test file rather than the six directories.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git diff --name-only 155b39f2..2f2e57a lists only tests/standard_names/test_segment_selection.py, matching the repair's expected path with nothing extra.\nOWNER scope_discipline: worker\nSCORE durability: 20\nJUSTIFICATION durability: repair-dimension-mutation.log (inner strict disabled) reddens both parametrised cases with DID NOT RAISE and repair-token-mutation.log (outer strict disabled) reddens the missing-token case, while repair-inverse-commit.log shows the cases absent at the parent (EXIT=4).\nOWNER durability: worker\nSCORE fit: 20\nJUSTIFICATION fit: the tests use the file's existing pytest.MonkeyPatch and _source idioms (tests/standard_names/test_segment_selection.py:283) with mechanism-naming test names, and the commit is conventional with a body and no AI trailer.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: the diff adds only test functions and reuses the existing _source helper; no production definition or capability is added or duplicated.\nOWNER reuse: worker\nFINDING manifest.md:23 non-blocking: the after_suite arm runs only tests/standard_names/test_segment_selection.py, so the six-directory no-added-failure property is established at 155b39f2 rather than re-measured at 2f2e57a; the change is test-only, so the exposure is low, but the new head has no full-suite arm of its own.\n",
+  "review_run_id": "r-20261206T204312419567-review-of-repo-lint-sweep-2f2e57a253d0",
+  "reviewed_base_sha": "155b39f2a9a723d6b52dd1b55eae7c2c5c4908bb",
+  "reviewed_head_sha": "2f2e57a253d0e6378eddf58e066f95a40234a7b8",
+  "reviewed_run_id": "r-20261206T195201169116-repo-lint-sweep",
+  "scores": {
+    "durability": 20,
+    "evidence": 19,
+    "fit": 20,
+    "goal_fidelity": 20,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T21:05:30.964859+00:00",
+  "total": 119
+}

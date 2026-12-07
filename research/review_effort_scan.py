@@ -28,7 +28,6 @@ import time
 from pathlib import Path
 
 import anyio
-
 from imas_codex.standard_names.benchmark import score_with_reviewer
 
 _PASS_THRESHOLD = 0.6

@@ -129,9 +129,7 @@ def test_reviewing_guide_url_raises_when_no_catalog_checkout_is_resolved(monkeyp
 
 
 def test_static_body_links_the_catalog_reviewing_guide(monkeypatch, catalog_checkout):
-    monkeypatch.setattr(
-        "iter_codex.settings.get_sn_isnc_dir", lambda: catalog_checkout
-    )
+    monkeypatch.setattr("iter_codex.settings.get_sn_isnc_dir", lambda: catalog_checkout)
     body = _fallback_body()
 
     match = _GUIDE_LINK.search(body)
@@ -148,9 +146,7 @@ def test_static_body_links_the_catalog_reviewing_guide(monkeypatch, catalog_chec
 def test_static_body_derived_url_is_the_catalog_checkouts_own(
     monkeypatch, catalog_checkout
 ):
-    monkeypatch.setattr(
-        "iter_codex.settings.get_sn_isnc_dir", lambda: catalog_checkout
-    )
+    monkeypatch.setattr("iter_codex.settings.get_sn_isnc_dir", lambda: catalog_checkout)
     body = _fallback_body()
 
     # The composed body must carry exactly the derived address of the checkout

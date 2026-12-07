@@ -22,12 +22,11 @@ from unittest.mock import MagicMock, call, patch
 
 import pytest
 
-from tests.standard_names.graph_transaction_doubles import transaction_double
-
 from iter_codex.standard_names.graph_store import (
     graph_cost_and_claims as _owning_graph_cost_and_claims,
     graph_refinement as _owning_graph_refinement,
 )
+from tests.standard_names.graph_transaction_doubles import transaction_double
 
 # =============================================================================
 # Shared helpers / paths
@@ -1217,9 +1216,7 @@ class TestPersistWritesReviewNode:
 
     def test_persist_reviewed_docs_calls_write_reviews(self):
         """persist_reviewed_docs must MERGE a :StandardNameReview node with axis='docs'."""
-        gc = _persist_gc(
-            [{"docs_chain_length": 0}], [{"id": "electron_temperature"}]
-        )
+        gc = _persist_gc([{"docs_chain_length": 0}], [{"id": "electron_temperature"}])
 
         with (
             _patch_gc(gc),

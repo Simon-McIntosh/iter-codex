@@ -45,10 +45,13 @@ def test_a_qualified_quantity_keeps_its_head_nonetheless() -> None:
 
 
 def test_a_quantity_inside_a_qualifying_clause_is_not_the_head() -> None:
-    assert _check(
-        "derivative_of_logarithm_of_density_with_respect_to_normalized_minor_radius",
-        "1",
-    )[0] is False
+    assert (
+        _check(
+            "derivative_of_logarithm_of_density_with_respect_to_normalized_minor_radius",
+            "1",
+        )[0]
+        is False
+    )
 
 
 def test_a_trailing_dimensionless_weight_does_not_change_the_quantity() -> None:

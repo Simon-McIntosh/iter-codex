@@ -1,4 +1,4 @@
-version: "3.8"
+version: "3.13"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -1009,12 +1009,16 @@ composition_rules:
     affects:
       - "name"
 
-# Two lists carry edge cases. `edge_case_rulings` is the log of the lead's
-# rulings; a ruling is added here with its date and the incumbent example, and
-# the rule prose changes only when a ruling changes a rule, at which point the
-# file version rises. `open_edge_cases` holds cases a reading left open, each
-# dated, named by an incumbent example, and marked as awaiting a ruling; the
-# lead's ruling moves a case out of it.
+# Two lists carry edge cases. `edge_case_rulings` is the log of rulings; a
+# ruling is added with its date and an incumbent example, and the rule prose
+# changes only when a ruling changes a rule. The ruling of edge cases was
+# delegated to the coordinator on 2026-12-05, so an entry may be made under
+# that delegation, and it records the two readers' verdicts on the case.
+# `open_edge_cases` holds cases the two name readers do not decide alike, each
+# dated, named by an incumbent example, and marked as awaiting a ruling; a
+# ruling moves a case out of it. Any change to either list changes the reading
+# question rendered from this file, so it raises the file version: the adopted
+# reader's threshold is fixed on that one question.
 edge_case_rulings:
   - date: "2026-11-30"
     rule: "NR-1"
@@ -1255,19 +1259,724 @@ edge_case_rulings:
       definition measures a particle count. The constructed
       `constructed_particle_count_of_test_vessel` conforms for a particle
       count definition even if a source description calls it energy.
-
-open_edge_cases:
   - date: "2026-12-06"
     rule: "NR-1"
     example: "height_of_toroidal_field_coil"
-    proposed_disposition: >-
-      Read as the height of one conductor element's rectangular cross-section
-      along the binormal direction, as its definition states, rather than as
-      the coil's overall vertical extent. If the lead rules that the element
-      scope is a differentiator, the name becomes the grammar's spelling for a
-      cross-section height of one conductor element; if the lead rules the
-      population implied, the name stays.
+    ruling: >-
+      A correction the composition grammar cannot build. Where the only word a
+      name omits is one the settled forms cannot express — a donor that no
+      `due_to` form can name, a base quantity the grammar carries only as a
+      different kind of object, a locus with no form for the element that
+      gates it, an operation that exists only as a coefficient — the name
+      keeps its current spelling and conforms as far as these rules decide.
+      The missing form is a limit of the grammar, not a defect in the name;
+      the grammar work owns the correction, and no rename can be applied until
+      the grammar carries the form.
+
+open_edge_cases:
+  - date: "2026-12-06"
+    example: "alfven_frequency"
     awaiting: >-
-      a lead ruling on whether the element scope changes the quantity, so the
-      two readers disagree on it
+      Awaiting a ruling: The definition is the local shear Alfven continuum
+      angular frequency, whose two parts are its real frequency and its damping
+      rate.
+    proposed_disposition: >-
+      Keep the current name, with the definition stating that the complex value is
+      the frequency and its decay rate; a spelling that names both parts needs a
+      grammar form the catalog does not carry, and the name's frequency head is
+      the quantity's head.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "beryllium_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The definition counts beryllium ions only, summed over
+      charge states with neutral atoms excluded; the name carries the bare
+      species, which reads as every particle of beryllium, ions and neutrals
+      together, a different and larger number.
+    proposed_disposition: >-
+      Repair the family from the child down: rename
+      flux_surface_averaged_beryllium_density_at_plasma_boundary to its ion-class
+      spelling, then rename this name to beryllium_ion_density_at_plasma_boundary.
+      Until the child carries the word both readers do not accept the parent's
+      candidate, so the case stays open.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "boron_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The definition counts boron ions only, summed over charge
+      states with neutral atoms excluded; the name carries the bare species, which
+      reads as every particle of boron, ions and neutrals together, a different
+      and larger number.
+    proposed_disposition: >-
+      Repair the family from the child down: rename
+      flux_surface_averaged_boron_density_at_plasma_boundary to its ion-class
+      spelling, then rename this name to boron_ion_density_at_plasma_boundary.
+      Until the child carries the word both readers do not accept the parent's
+      candidate, so the case stays open.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "calibration_factor_of_thomson_scattering_detector"
+    awaiting: >-
+      Awaiting a ruling: The quantity is an absolute calibration factor that
+      converts a spectrally calibrated signal to a detected-signal fraction per
+      incident photon, in each energy channel.
+    proposed_disposition: >-
+      Keep the current name. Absolute and per-photon are not tokens the
+      composition grammar carries, so the words that separate this factor from a
+      relative one cannot be built; the definition holds them and the grammar work
+      owns the form that would name them.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "calibration_factor_of_visible_camera"
+    awaiting: >-
+      Awaiting a ruling: The definition is the multiplicative coefficient that
+      corrects the camera signal to photon radiance, integrated over the admitted
+      spectral band.
+    proposed_disposition: >-
+      Keep the current name, with the definition stating the corrected radiance
+      target and the spectral band; a spelling that carries both needs a qualifier
+      chain the composition grammar does not build for a calibration factor.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "flux_surface_averaged_argon_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a flux-surface average of argon density
+      at the plasma boundary, and the two spellings differ on two things at once.
+    proposed_disposition: >-
+      Repair the species class and the definition together: insert the ion class
+      and state in the definition that the average is taken over the flux surface
+      at the plasma boundary, so the name and the definition agree about both what
+      is counted and how it is averaged. The candidate on record fixes only the
+      species class, which is why both readers read it as still breaking a rule.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "flux_surface_averaged_beryllium_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a flux-surface average of beryllium
+      density at the plasma boundary, and the two spellings differ on two things
+      at once.
+    proposed_disposition: >-
+      Repair the species class and the definition together: insert the ion class
+      and state in the definition that the average is taken over the flux surface
+      at the plasma boundary, so the name and the definition agree about both what
+      is counted and how it is averaged. The candidate on record fixes only the
+      species class, which is why both readers read it as still breaking a rule.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "flux_surface_averaged_boron_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a flux-surface average of boron density
+      at the plasma boundary, and the two spellings differ on two things at once.
+    proposed_disposition: >-
+      Repair the species class and the definition together: insert the ion class
+      and state in the definition that the average is taken over the flux surface
+      at the plasma boundary, so the name and the definition agree about both what
+      is counted and how it is averaged. The candidate on record fixes only the
+      species class, which is why both readers read it as still breaking a rule.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "flux_surface_averaged_deuterium_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a flux-surface average of deuterium
+      density at the plasma boundary, and the two spellings differ on two things
+      at once.
+    proposed_disposition: >-
+      Repair the species class and the definition together: insert the ion class
+      and state in the definition that the average is taken over the flux surface
+      at the plasma boundary, so the name and the definition agree about both what
+      is counted and how it is averaged. The candidate on record fixes only the
+      species class, which is why both readers read it as still breaking a rule.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "flux_surface_averaged_helium_3_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a flux-surface average of helium-3
+      density at the plasma boundary, and the two spellings differ on two things
+      at once.
+    proposed_disposition: >-
+      Repair the species class and the definition together: insert the ion class
+      and state in the definition that the average is taken over the flux surface
+      at the plasma boundary, so the name and the definition agree about both what
+      is counted and how it is averaged. The candidate on record fixes only the
+      species class, which is why both readers read it as still breaking a rule.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "flux_surface_averaged_helium_4_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a flux-surface average of helium-4
+      density at the plasma boundary, and the two spellings differ on two things
+      at once.
+    proposed_disposition: >-
+      Repair the species class and the definition together: insert the ion class
+      and state in the definition that the average is taken over the flux surface
+      at the plasma boundary, so the name and the definition agree about both what
+      is counted and how it is averaged. The candidate on record fixes only the
+      species class, which is why both readers read it as still breaking a rule.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "flux_surface_averaged_hydrogen_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a flux-surface average of hydrogen
+      density at the plasma boundary, and the two spellings differ on two things
+      at once.
+    proposed_disposition: >-
+      Repair the species class and the definition together: insert the ion class
+      and state in the definition that the average is taken over the flux surface
+      at the plasma boundary, so the name and the definition agree about both what
+      is counted and how it is averaged. The candidate on record fixes only the
+      species class, which is why both readers read it as still breaking a rule.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "flux_surface_averaged_iron_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a flux-surface average of iron density at
+      the plasma boundary, and the two spellings differ on two things at once.
+    proposed_disposition: >-
+      Repair the species class and the definition together: insert the ion class
+      and state in the definition that the average is taken over the flux surface
+      at the plasma boundary, so the name and the definition agree about both what
+      is counted and how it is averaged. The candidate on record fixes only the
+      species class, which is why both readers read it as still breaking a rule.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "flux_surface_averaged_krypton_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a flux-surface average of krypton density
+      at the plasma boundary, and the two spellings differ on two things at once.
+    proposed_disposition: >-
+      Repair the species class and the definition together: insert the ion class
+      and state in the definition that the average is taken over the flux surface
+      at the plasma boundary, so the name and the definition agree about both what
+      is counted and how it is averaged. The candidate on record fixes only the
+      species class, which is why both readers read it as still breaking a rule.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "flux_surface_averaged_lithium_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a flux-surface average of lithium density
+      at the plasma boundary, and the two spellings differ on two things at once.
+    proposed_disposition: >-
+      Repair the species class and the definition together: insert the ion class
+      and state in the definition that the average is taken over the flux surface
+      at the plasma boundary, so the name and the definition agree about both what
+      is counted and how it is averaged. The candidate on record fixes only the
+      species class, which is why both readers read it as still breaking a rule.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "flux_surface_averaged_oxygen_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a flux-surface average of oxygen density
+      at the plasma boundary, and the two spellings differ on two things at once.
+    proposed_disposition: >-
+      Repair the species class and the definition together: insert the ion class
+      and state in the definition that the average is taken over the flux surface
+      at the plasma boundary, so the name and the definition agree about both what
+      is counted and how it is averaged. The candidate on record fixes only the
+      species class, which is why both readers read it as still breaking a rule.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "flux_surface_averaged_xenon_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a flux-surface average of xenon density
+      at the plasma boundary, and the two spellings differ on two things at once.
+    proposed_disposition: >-
+      Repair the species class and the definition together: insert the ion class
+      and state in the definition that the average is taken over the flux surface
+      at the plasma boundary, so the name and the definition agree about both what
+      is counted and how it is averaged. The candidate on record fixes only the
+      species class, which is why both readers read it as still breaking a rule.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "heat_coefficient_due_to_convection"
+    awaiting: >-
+      Awaiting a ruling: The definition is a dimensionless coefficient that
+      selects which thermal-energy term a particle flux carries in a transport
+      energy equation; it chooses a formulation rather than measuring heat.
+    proposed_disposition: >-
+      Keep the current name, with the definition stating that the coefficient is
+      dimensionless and selects the energy-equation formulation. A correction
+      would need a form for a formulation selector, which the composition grammar
+      does not carry.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "height_of_hard_xray_detector"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the edge-to-edge extent of a detector
+      aperture along its second local tangential direction.
+    proposed_disposition: >-
+      Keep the current name. A detector aperture has no composition-grammar locus,
+      so a name placing the extent on the aperture cannot be built; the definition
+      holds the quantity and the grammar work owns the locus.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "helium_3_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The definition counts helium-3 ions only, summed over
+      charge states with neutral atoms excluded; the name carries the bare
+      species, which reads as every particle of helium-3, ions and neutrals
+      together, a different and larger number.
+    proposed_disposition: >-
+      Repair the family from the child down: rename
+      flux_surface_averaged_helium_3_density_at_plasma_boundary to its ion-class
+      spelling, then rename this name to helium_3_ion_density_at_plasma_boundary.
+      Until the child carries the word both readers do not accept the parent's
+      candidate, so the case stays open.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "helium_4_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The definition counts helium-4 ions only, summed over
+      charge states with neutral atoms excluded; the name carries the bare
+      species, which reads as every particle of helium-4, ions and neutrals
+      together, a different and larger number.
+    proposed_disposition: >-
+      Repair the family from the child down: rename
+      flux_surface_averaged_helium_4_density_at_plasma_boundary to its ion-class
+      spelling, then rename this name to helium_4_ion_density_at_plasma_boundary.
+      Until the child carries the word both readers do not accept the parent's
+      candidate, so the case stays open.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "hydrogen_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The definition counts hydrogen ions only, summed over
+      charge states with neutral atoms excluded; the name carries the bare
+      species, which reads as every particle of hydrogen, ions and neutrals
+      together, a different and larger number.
+    proposed_disposition: >-
+      Repair the family from the child down: rename
+      flux_surface_averaged_hydrogen_density_at_plasma_boundary to its ion-class
+      spelling, then rename this name to hydrogen_ion_density_at_plasma_boundary.
+      Until the child carries the word both readers do not accept the parent's
+      candidate, so the case stays open.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "implicit_electron_particle_source_rate"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a coefficient, not a rate: it multiplies
+      electron number density to give the implicitly treated part of free-electron
+      production or removal.
+    proposed_disposition: >-
+      Keep the current name. The coefficient form needs a source-rate-coefficient
+      head, and the composition grammar cannot build it; the definition states
+      that the quantity is a coefficient and the grammar work owns the form.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "ion_average_temperature_at_magnetic_axis"
+    awaiting: >-
+      Awaiting a ruling: The definition is a density-weighted effective
+      temperature of the combined thermal ion population, so the weighting and the
+      word effective carry meaning.
+    proposed_disposition: >-
+      Repair to effective_ion_temperature_at_magnetic_axis; the readers agree on
+      the candidate and disagree only on the incumbent, so the case resolves as
+      soon as a ruling admits the candidate.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "ion_charge_number"
+    awaiting: >-
+      Awaiting a ruling: The definition is a number-density-weighted mean of the
+      ionic charge number over all resolved charge states, so it is an average
+      over states.
+    proposed_disposition: >-
+      Keep the current name until a spelling states the density-weighted mean over
+      resolved charge states; the average alone does not carry the weighting that
+      changes the number.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "length_of_antenna_strap"
+    awaiting: >-
+      Awaiting a ruling: The definition measures one reference edge of the
+      conductor's oblique trapezoidal cross-section, not the strap.
+    proposed_disposition: >-
+      Keep the current name while no spelling for the conductor cross-section's
+      base edge exists; the correction needs a part form the composition grammar
+      does not carry, and the definition already states that the dimension is a
+      reference edge.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "length_of_interferometer_beam"
+    awaiting: >-
+      Awaiting a ruling: The definition measures an effective optical propagation
+      distance along the whole beam path, which includes the refractive effect of
+      the plasma.
+    proposed_disposition: >-
+      Keep the current name, with the definition stating the effective optical
+      distance; the correction needs a grammar form the composition grammar does
+      not carry.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "major_length_of_ferritic_element"
+    awaiting: >-
+      Awaiting a ruling: The definition measures one side of the ferritic
+      element's tilted cross-section, the alpha-inclined side, and distinguishes
+      it explicitly from the element's overall length.
+    proposed_disposition: >-
+      Keep the current name while no spelling for the inclined side exists; the
+      deferred repair records that the inclined-side length does not parse, and
+      the definition already distinguishes the side from the overall length.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "neon_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The definition counts neon ions only, summed over charge
+      states with neutral atoms excluded; the name carries the bare species, which
+      reads as every particle of neon, ions and neutrals together, a different and
+      larger number.
+    proposed_disposition: >-
+      Repair the family from the child down: rename
+      flux_surface_averaged_neon_density_at_plasma_boundary to its ion-class
+      spelling, then rename this name to neon_ion_density_at_plasma_boundary.
+      Until the child carries the word both readers do not accept the parent's
+      candidate, so the case stays open.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "neutron_flux_at_first_wall"
+    awaiting: >-
+      Awaiting a ruling: The quantity is an energy flux: incoming neutron kinetic
+      energy per unit wall area and time, integrated over neutron energies, with
+      units of watts per square metre.
+    proposed_disposition: >-
+      Repair to neutron_energy_flux_at_first_wall. Neither reader accepts the
+      candidate as written: the whole-rule reader still reads a surface flux where
+      the definition is an energy flux, so the case stays open until the spelling
+      that separates energy flux from count flux is settled.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "normal_wave_electric_field"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the component of the wave electric field
+      along the flux-surface normal.
+    proposed_disposition: >-
+      Repair to flux_surface_normal_electric_field, so the name states which
+      surface the normal is taken to. The whole-rule reader sits just above its
+      bar on the candidate, so the case stays open until the two readers read the
+      candidate the same way.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "parallel_momentum_flux_normalized_due_to_perturbed_parallel_vector_potential"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a normalised toroidal momentum flux in
+      the parallel velocity-space channel, driven by parallel vector-potential
+      fluctuations.
+    proposed_disposition: >-
+      Keep the current name. The parallel velocity-space channel cannot be kept
+      beside a toroidal momentum head in the composition grammar, so the name that
+      would separate the two cannot be built; the definition states the quantity
+      and the grammar work owns the form.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "pedestal_critical_ballooning_parameter"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the normalised pedestal pressure-gradient
+      threshold that separates stable from unstable equilibria.
+    proposed_disposition: >-
+      Keep the current name. The spelled-out form needs the normalised pressure
+      gradient of the pedestal, which the composition grammar cannot build; the
+      definition carries it and the grammar work owns the form.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "pellet_angle_at_shattering_position"
+    awaiting: >-
+      Awaiting a ruling: The definition is the grazing impact angle between the
+      incoming pellet's velocity and the local tangent plane of the shattering
+      element.
+    proposed_disposition: >-
+      Keep the current name, with the definition stating the grazing impact
+      construction; a spelling that names both the velocity and the tangent plane
+      needs a grammar form the catalog does not carry.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "perturbed_plasma_potential"
+    awaiting: >-
+      Awaiting a ruling: The quantity is an electromagnetic super-potential
+      perturbation whose field-aligned gradient gives the parallel
+      magnetic-vector-potential eigenfunction.
+    proposed_disposition: >-
+      Keep the current name. The electromagnetic super-potential has no
+      composition-grammar base, so its own name cannot be built; the definition
+      states the quantity and the grammar work owns the base.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "power_of_bolometer"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the total radiated power received on one
+      bolometer channel.
+    proposed_disposition: >-
+      Repair to radiated_power_of_bolometer, so the name says what the power is.
+      The whole-rule reader reads the candidate as still breaking, so the case
+      stays open until both readers read it alike.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "power_of_plant_system"
+    awaiting: >-
+      Awaiting a ruling: The definition is the real electrical power consumed
+      across a plant system's electrical boundary, so it is one kind of power.
+    proposed_disposition: >-
+      Keep the current name, with the definition stating real electrical power;
+      the kind of power belongs in the definition where the grammar cannot carry
+      it in the name.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "radial_coordinate_of_beamlet_group"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the major-radius coordinate of an
+      individual beamlet within its beamlet group.
+    proposed_disposition: >-
+      Keep the current name. The beamlet has no composition-grammar locus, so the
+      name that moves the coordinate onto the individual beamlet cannot be built;
+      the definition carries it and the grammar work owns the locus.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "radial_coordinate_of_ion_cyclotron_heating_antenna"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the major-radius coordinate of a pressure
+      measurement position on a heating antenna module.
+    proposed_disposition: >-
+      Keep the current name. The measurement position on an antenna has no
+      composition-grammar locus, so a name placing the coordinate there cannot be
+      built; the definition carries it and the grammar work owns the locus.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "radiative_calibration_factor_of_spectrometer_channel"
+    awaiting: >-
+      Awaiting a ruling: The quantity is an absolute calibration factor that
+      converts a detector count rate to photon spectral radiance.
+    proposed_disposition: >-
+      Keep the current name. The words that would state spectral radiance and
+      absolute have no composition-grammar tokens, so the fuller name cannot be
+      built; the definition carries them and the grammar work owns the form.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "radius_of_filter_window"
+    awaiting: >-
+      Awaiting a ruling: The definition is the distance from the centre of one
+      filter window's circular aperture to its boundary, and it says explicitly
+      that this is an aperture radius and not a curvature radius.
+    proposed_disposition: >-
+      Keep the current name, with the definition stating the aperture radius and
+      that it is not a curvature radius; a spelling that says aperture radius
+      needs a form for a part-of-aperture extent the grammar does not carry.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "ratio_of_line_averaged_hydrogen_density_to_line_averaged_total_hydrogenic_density"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the fraction of the line-averaged
+      hydrogenic-ion density that is protium, where the denominator counts
+      hydrogen, deuterium and tritium ions together.
+    proposed_disposition: >-
+      Repair to a spelling that states the ion class in each member. The
+      whole-rule reader reads the candidate as still breaking, so the case stays
+      open until both readers read it alike.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "ratio_of_volume_averaged_helium_3_density_to_volume_averaged_electron_density"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the ratio of the volume-averaged helium-3
+      ion density to the volume-averaged free-electron density.
+    proposed_disposition: >-
+      Repair to the candidate that states helium-3 ion density. The whole-rule
+      reader still reads the candidate as breaking, so the case stays open until
+      both readers read it alike.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "ratio_of_volume_averaged_helium_4_density_to_volume_averaged_electron_density"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the ratio of the volume-averaged helium-4
+      ion number density to the volume-averaged free-electron number density.
+    proposed_disposition: >-
+      Repair to the candidate that states helium-4 ion density. The whole-rule
+      reader still reads the candidate as breaking, so the case stays open until
+      both readers read it alike.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "ratio_of_volume_averaged_hydrogen_density_to_volume_averaged_total_hydrogenic_density"
+    awaiting: >-
+      Awaiting a ruling: The definition is the protium-ion density divided by the
+      total hydrogenic-ion density, so both populations count ions.
+    proposed_disposition: >-
+      Repair to the ion-class spelling once both readers accept it; the charge
+      class changes the population each term counts and belongs in the name.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "refractive_index"
+    awaiting: >-
+      Awaiting a ruling: The quantity is a vector: the wave phase-gradient vector
+      divided by the vacuum wave number at the same frequency, retaining direction
+      and relative magnitude.
+    proposed_disposition: >-
+      Keep the current name. A vector refractive index has no composition-grammar
+      form, so the name that would state the vector cannot be built; the
+      definition carries the direction and the grammar work owns the form.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "shattered_pellet_species_number_density_of_pellet"
+    awaiting: >-
+      Awaiting a ruling: The definition counts atoms of one species per unit
+      volume of the unshattered shell material, before shattering.
+    proposed_disposition: >-
+      Keep the current name, with the definition stating the unshattered shell
+      material as the volume; a spelling that says unshattered shell needs a
+      grammar form the catalog does not carry.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "silane_prefill_count"
+    awaiting: >-
+      Awaiting a ruling: The definition is an accumulated equivalent-electron
+      count, with each silane molecule contributing eighteen equivalent electrons.
+    proposed_disposition: >-
+      Repair to silane_prefill_equivalent_electron_count once both readers agree;
+      the counting convention changes the number and belongs in the name.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "spectral_wavelength_of_filter"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the nominal central wavelength of an
+      optical filter's transmission band.
+    proposed_disposition: >-
+      Keep the current name. The central wavelength of a band has no
+      composition-grammar form, so the name that would state the centre cannot be
+      built; the definition carries it and the grammar work owns the form.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "square_of_ion_charge_number"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the density-weighted mean of the squared
+      charge numbers over all charge states of one ion species.
+    proposed_disposition: >-
+      Repair to a spelling that says the square of the mean, or keep the name and
+      state in the definition that the mean is taken of the squares. The two
+      readers do not yet agree on the candidate on record, so the case stays open.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "thermal_electron_power_density"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the volumetric rate of direct
+      coherent-wave energy absorption by bulk thermal electrons.
+    proposed_disposition: >-
+      Keep the current name. The name cannot take the absorbed word while a live
+      child omits it, and an edit that renamed both at once would move a settled
+      child on the strength of this case alone. The definition already states the
+      absorbed wave power, and a documentation edit through the sanctioned path is
+      the repair that does not disturb the family.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "toroidal_angle_of_detector"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the toroidal angle of the plasma
+      positions that emit into a detector's field of view.
+    proposed_disposition: >-
+      Keep the current name. The emitting positions in the field of view have no
+      composition-grammar locus, so the separating name cannot be built; the
+      definition carries it and the grammar work owns the locus.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "toroidal_runaway_electron_current"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the toroidal electric current carried by
+      runaway electrons.
+    proposed_disposition: >-
+      Keep the current name. The name is right and the definition is the weaker
+      text; a definition correction through the sanctioned edit path owns this,
+      not a rename.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "toroidal_torque_density"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the signed source rate of plasma angular
+      momentum about the symmetry axis per unit volume.
+    proposed_disposition: >-
+      Keep the current name. The angular-momentum source rate has no
+      composition-grammar form, so the name that would state it cannot be built;
+      the definition carries it and the grammar work owns the form.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "toroidal_torque_density_due_to_j_cross_b_force"
+    awaiting: >-
+      Awaiting a ruling: The definition is the toroidal angular-momentum source
+      per unit volume delivered by the Lorentz force, which is a force density
+      multiplied by the major radius.
+    proposed_disposition: >-
+      Keep the current name, with the definition stating the major-radius
+      weighting; the corrected base has no composition form and the family shares
+      the same limit.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "toroidal_trapped_torque_density_due_to_j_cross_b_force"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the flux-surface-averaged toroidal
+      angular-momentum source per unit volume from the Lorentz force on trapped
+      particles' cross-surface current.
+    proposed_disposition: >-
+      Keep the current name. The angular-momentum source rate has no
+      composition-grammar form, so the separating name cannot be built; the
+      definition carries the quantity and the grammar work owns the form.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "total_xenon_fraction"
+    awaiting: >-
+      Awaiting a ruling: The definition is a species abundance fraction: xenon
+      number density summed over charge states, divided by the electron density in
+      the same scope.
+    proposed_disposition: >-
+      Keep the current name, with the definition stating the ratio to the electron
+      density and the charge-state sum; a candidate that names the reference
+      population would need a form the readers accept.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "velocity_due_to_diamagnetic_drift"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the signed scalar projection of the
+      diamagnetic drift velocity onto a specified direction.
+    proposed_disposition: >-
+      Keep the current name. The projection onto a stated component has no
+      composition-grammar form, so the name that states the component cannot be
+      built; the definition carries the projection and the grammar work owns the
+      form.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "vertical_outline_of_plasma_filament"
+    awaiting: >-
+      Awaiting a ruling: The definition is a signed vertical ordinate of a
+      filament contour, so its value carries a sign and it is a coordinate.
+    proposed_disposition: >-
+      Keep the current name, with the definition stating the signed convention; a
+      spelling that says signed coordinate needs a grammar form the catalog does
+      not carry.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "volume_integrated_square_of_poloidal_magnetic_field"
+    awaiting: >-
+      Awaiting a ruling: The quantity is the volume integral of the squared
+      poloidal magnetic field divided by twice the vacuum permeability, so it is a
+      magnetic energy, not the bare integral of the squared field.
+    proposed_disposition: >-
+      Keep the current name. The one-over-two-mu-zero normalisation has no
+      composition-grammar form, so the name that states the energy cannot be
+      built; the definition carries the factor and the grammar work owns the form.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "width_of_correction_coil"
+    awaiting: >-
+      Awaiting a ruling: The definition is the width of the conductor
+      cross-section: full side-to-side extent for rectangular sections and the
+      diameter for circular ones.
+    proposed_disposition: >-
+      Keep the current name, with the definition stating that the width is the
+      conductor cross-section's and how circular sections are measured; a spelling
+      for the cross-section needs a part form the grammar does not carry.
+    status: "awaiting lead ruling"
+  - date: "2026-12-06"
+    example: "xenon_density_at_plasma_boundary"
+    awaiting: >-
+      Awaiting a ruling: The definition counts xenon ions only, summed over charge
+      states with neutral atoms excluded; the name carries the bare species, which
+      reads as every particle of xenon, ions and neutrals together, a different
+      and larger number.
+    proposed_disposition: >-
+      Repair the family from the child down: rename
+      flux_surface_averaged_xenon_density_at_plasma_boundary to its ion-class
+      spelling, then rename this name to xenon_ion_density_at_plasma_boundary.
+      Until the child carries the word both readers do not accept the parent's
+      candidate, so the case stays open.
     status: "awaiting lead ruling"

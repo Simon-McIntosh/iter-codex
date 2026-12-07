@@ -718,7 +718,7 @@ def _build_pool_specs(
                         return await process_fn(
                             items, mgr, stop_event, on_event=on_event, **kwargs
                         )
-                    from iter_codex.llm.provider_attempts import provider_account
+                    from iter_codex.core.provider_attempts import provider_account
 
                     completed = 0
                     for item in items:

@@ -1,0 +1,65 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "attachments_judged": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T220033042308-review-of-decision-reading-lifts-sn-quality-s26-232181afb5b8-figure/image-0.png"
+  ],
+  "completed_at": "2026-12-06T22:11:26.856Z",
+  "dispatched_at": "2026-12-06T22:01:15Z",
+  "figures": {
+    "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg": {
+      "contrast": "pass \u2014 see rubric_items.contrast",
+      "data_ink": "pass \u2014 see rubric_items.data_ink",
+      "decoration": "pass \u2014 see rubric_items.decoration",
+      "label_collision": "pass with one non-blocking defect \u2014 see rubric_items.label_collision and finding 1",
+      "legibility": "pass with two non-blocking limits \u2014 see rubric_items.legibility and findings 1 and 2",
+      "table_form": "pass \u2014 see rubric_items.table_form"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "line": 195,
+      "severity": "non-blocking",
+      "summary": "The panel-1 legend is placed at loc='upper center' without a frame and without offsetting it clear of the vertical reference lines, so the two lines fall inside the legend. Measured on the rendered PNG, the dashed old-bar vertical sits at columns 192-193 and the legend text begins at column 187, so the dashed line runs behind the leading glyph of all four entries ('conforms', 'defect, flagged', 'defect, missed', 'missed, no chat score'); the dotted fitted-bar vertical at column 170 crosses the legend's marker column. Every word stays readable and the panel's argument is unaffected, so this does not hold the node, but the dashes graze the first letter of each label and slightly clutter it. Placing the legend where the reference lines do not cross it, or drawing the legend with an opaque white background, would clear it."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "line": 43,
+      "severity": "non-blocking",
+      "summary": "The 'spread' helper nudges marks apart only when their chat and whole-rule values are exactly equal after rounding to three decimals, so controls that are close but not identical still land on top of each other, and the caption's claim that 'every mark is visible' overstates the render. The seven flagged defects at chat score 1.00 have whole-rule scores from 0.970 to 0.988 \u2014 a span of 0.018, about 11 pixels against a 13-pixel marker \u2014 so they merge into a single stacked column in the top-right of panel 1, and the thirteen conforming controls near chat 0 and whole-rule 0.008-0.082 likewise merge in the lower-left cluster. A reader cannot count the controls from the picture and must take the counts from the body text and panels 2 and 3. Non-blocking because the class separation the panel exists to show \u2014 missed defects at chat 0 in red, flagged defects high and to the right in blue \u2014 is plainly visible; a vertical dodge or a count annotation at each pile would make the marks individually visible."
+    }
+  ],
+  "notes": "Read-only figure review of the single rendered PNG named in this review (image-0.png, 1399x720). Only that PNG was opened, plus crops of it; no SVG and no other image was opened, read, listed, searched, rendered or shown, and no file was edited, created, moved, deleted, redrawn, relabelled or reformatted. The drawing script floor-separation-figure.py and the s26 evidence fragment were read as text at the reviewed head to establish what each panel intends to show and what the caption claims; every verdict above is anchored in what the PNG renders. The drawing script was revised between the earlier review head a44cede79a37 (blob b5e58c1) and the reviewed head 232181afb (blob bf0043f): the revision adds the spread helper that nudges coincident marks, the hollow diamond for the one control that returned no chat score, the '1 name' label on the lone 0.35 bar, and dark annotation text. This pass is an independent reading of that revised render, and the earlier non-blocking findings on the unscored control, the one-pixel bar and the grey annotation are confirmed fixed in the PNG; findings 1 and 2 above are what remains. No suite ran for this figure review; added_failure_count is 0 by construction.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T220033042308-review-of-decision-reading-lifts-sn-quality-s26-232181afb5b8-figure",
+  "reviewed_base_sha": "2fda4ffa88e42cf83a20b252213197e512ed3a8c",
+  "reviewed_figures": [
+    {
+      "drawing_script": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T220033042308-review-of-decision-reading-lifts-sn-quality-s26-232181afb5b8-figure/image-0.png",
+      "pixels": "1399x720",
+      "rendered_from": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg"
+    }
+  ],
+  "reviewed_head_sha": "232181afb5b89c488b38b7cba20ffc081a1988f4",
+  "reviewed_run_id": "r-20261206T094646235962-decision-reading-lifts-sn-quality-s26",
+  "reviewer": {
+    "model": "deepseek-v4.1-flash",
+    "reviewed_at": "2026-12-06T22:09:18Z",
+    "reviewer_run_id": "r-20261206T220033042308-review-of-decision-reading-lifts-sn-quality-s26-232181afb5b8-figure"
+  },
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass \u2014 measured on the rendered PNG, axis and legend text renders near-black (11,11,11) at about 19.7:1 on white, tick labels at (82,81,78) at about 7.9:1, and the panel-2 annotation 'the reader never scores here' is the same near-black text rather than the grey bars it sits above. The grey #929292 data bars are (146,146,146), about 3.1:1, which clears the 3:1 floor for data marks; the red #b03a2e and blue #2878a5 marks are darker still. No text falls below the 4.5:1 floor.",
+    "data_ink": "pass \u2014 measured on the rendered PNG, the plotted marks carry the ink: panel 1 is 30 markers with no area fill, panel 2 is nine solid grey #929292 bars with no pattern, panel 3 is one 3 pt blue step line. The remaining ink is the 1.2 pt grey reference set (bars 0.10 and 0.172, the 15-defect floor, the 2-alarm ceiling), which marks measured thresholds the figure argues about, plus tick and axis labels. No gradients, drop shadows, panel boxes or filled backgrounds.",
+    "decoration": "pass \u2014 measured on the rendered PNG, 95.1 percent of pixels are pure white (255,255,255) and no column or row carries a gridline-scale grey run; the only grey areas are the nine histogram bars and the dotted/dashed threshold lines. The top and right spines are absent on all three panels and no shading, gradient or decorative styling appears.",
+    "label_collision": "pass with one non-blocking defect \u2014 no label is clipped at the canvas edge, no label overlaps another label, and no label is drawn on a data mark. Measured on the PNG: the dashed old-bar vertical sits at columns 192-193 while the legend text begins at column 187, so the dashed line runs behind the leading glyph of all four legend entries (recorded as finding 1); the panel-2 '1 name' label and 'the reader never scores here' note sit in clear space, and panel 3's dotted floor and ceiling lines meet the curve only at its plotted marks \u2014 their crossing point on the left is the drawn step, not a label.",
+    "legibility": "pass with the two recorded non-blocking limits \u2014 the attached 1399x720 PNG reads at a glance as three panels in reading order. Panel 1 is the 30 labelled controls as one scatter, chat score (0.00-1.00) against whole-rule score (0.00-1.00), with a frameless four-entry legend at upper centre naming the classes in the image's colours (grey conforms, blue defect flagged, red defect missed, hollow red diamond missed with no chat score), and the fitted chat bar (0.10, dotted) and old bar (0.172, dashed) drawn as faint grey verticals with the old bar repeated as a dotted pass-line. Panel 2 is the chat score over the 320 sampled live names, y 'names [320]' ticking 0/50/100/150/200, with the tall 0.00 bar (about 228 names), the 0.05 bar (about 57), five small bars between 0.10 and 0.35, the lone 0.35 bar labelled '1 name', and three bars at 0.80-1.00; the empty band is named in place by 'the reader never scores here' in dark text. Panel 3 is the detection curve, x 'non-defect alarms [13]', y 'real defects flagged [17]', flat at 13 defects from zero alarms to 12 and stepping to 16 at the far right, with the 15-defect requirement (horizontal) and the 2-alarm ceiling (vertical) drawn dotted. The message is visible without the caption. Two limits, both recorded as non-blocking findings: the reference lines cross the legend, and several controls at one chat score still overplot.",
+    "table_form": "pass \u2014 the image is not a table drawn as a picture. Panel 1 is a two-axis scatter, panel 2 a nine-value distribution, panel 3 a step curve over false-alarm counts; every claim depends on position along a continuous axis, which a table cannot carry."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-07T03:07:42.062295+00:00",
+  "total": null
+}

@@ -300,7 +300,9 @@ class TestFindCode:
         """The embedding retrieves a pool larger than the limit."""
         from iter_codex.llm.search_tools import RERANK_POOL
 
-        find_code(query="test", facility="tcv", limit=5, gc=mock_gc, embed_fn=mock_embed)
+        find_code(
+            query="test", facility="tcv", limit=5, gc=mock_gc, embed_fn=mock_embed
+        )
 
         assert mock_gc.query.call_args[1]["k"] == RERANK_POOL
 

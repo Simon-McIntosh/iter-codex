@@ -16,6 +16,9 @@ from iter_codex.standard_names.worker_tasks import (
 )
 
 _AVERAGED = "flux_surface_averaged_argon_density_at_plasma_boundary"
+#: An averaged quantity that belongs to no species family, so its opening comes
+#: from the grammar's subject template rather than a stored family sentence.
+_AVERAGED_TEMPERATURE = "flux_surface_averaged_argon_temperature_at_plasma_boundary"
 _CANONICAL_AVERAGE = (
     r"$$\langle f\rangle = \oint f\,dS/|\nabla\psi| \,/\, \oint dS/|\nabla\psi|$$"
 )
@@ -85,13 +88,14 @@ def _persisted_documentation(name: str, documentation: str, writer: str) -> str:
 def test_wrong_opening_is_replaced_with_subject_template(writer: str) -> None:
     document = "A model-written opening about argon.\n\nFurther documentation remains."
 
-    persisted = _persisted_documentation(_AVERAGED, document, writer)
+    persisted = _persisted_documentation(_AVERAGED_TEMPERATURE, document, writer)
 
     # The subject template is a noun-phrase fragment, and a definition that
     # opened with it alone reads as a truncated heading, so the writer joins
-    # the fragment to the paragraph that follows it.
+    # the fragment to the paragraph that follows it. A species family opens
+    # with its stored sentence instead, which is tested beside the families.
     assert persisted.splitlines()[0] == (
-        "Number density of argon. Further documentation remains."
+        "Temperature of argon at plasma boundary. Further documentation remains."
     )
     assert "A model-written opening" not in persisted
 

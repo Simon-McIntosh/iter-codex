@@ -54,7 +54,9 @@ def chat_answers(baseline):
 
 
 def sources_by_name(baseline):
-    return {row["name"]: [s["path"] for s in row["sources"]] for row in baseline["rows"]}
+    return {
+        row["name"]: [s["path"] for s in row["sources"]] for row in baseline["rows"]
+    }
 
 
 def build_labels(sheet, baseline):
@@ -69,7 +71,11 @@ def build_labels(sheet, baseline):
         outside = [p for p in src if p not in bench]
         if outside:
             excluded.append(
-                {"name": row["name"], "reason": "source path outside benchmark", "paths": outside}
+                {
+                    "name": row["name"],
+                    "reason": "source path outside benchmark",
+                    "paths": outside,
+                }
             )
             continue
         included.append(row["name"])
@@ -81,7 +87,11 @@ def build_labels(sheet, baseline):
 
 def score(paths, labels, answers):
     correct = sum(answers.get(p) == labels[p] for p in paths)
-    return {"correct": correct, "total": len(paths), "accuracy": round(correct / len(paths), 4) if paths else None}
+    return {
+        "correct": correct,
+        "total": len(paths),
+        "accuracy": round(correct / len(paths), 4) if paths else None,
+    }
 
 
 def confusion(paths, labels, answers):
@@ -92,7 +102,14 @@ def confusion(paths, labels, answers):
             groups[(labels[p], a)].append(p)
     rows = []
     for (label, predicted), members in groups.items():
-        rows.append({"label": label, "predicted": predicted, "count": len(members), "paths": sorted(members)})
+        rows.append(
+            {
+                "label": label,
+                "predicted": predicted,
+                "count": len(members),
+                "paths": sorted(members),
+            }
+        )
     rows.sort(key=lambda r: (-r["count"], r["label"], str(r["predicted"])))
     return rows
 
@@ -142,6 +159,7 @@ def load_domains():
 
 def guidance(label, predicted, domains):
     """Quote both domains' guidance and say whether it separates them."""
+
     def entry(domain):
         return domains.get(domain) or {}
 
@@ -249,7 +267,9 @@ def render_fragment(payload, path):
         "source paths do not all lie in the benchmark set.</p>"
     )
     parts.append("<h3>Path-level accuracy</h3>")
-    parts.append("<table><thead><tr><th>Split</th><th>Paths</th><th>Tree</th><th>Chat</th></tr></thead><tbody>")
+    parts.append(
+        "<table><thead><tr><th>Split</th><th>Paths</th><th>Tree</th><th>Chat</th></tr></thead><tbody>"
+    )
     for split in SPLITS:
         s = ps[split]
         parts.append(
@@ -259,7 +279,9 @@ def render_fragment(payload, path):
         )
     parts.append("</tbody></table>")
     parts.append("<h3>Tree accuracy by probability band</h3>")
-    parts.append("<table><thead><tr><th>Band</th><th>Paths</th><th>Tree correct</th><th>Tree accuracy</th></tr></thead><tbody>")
+    parts.append(
+        "<table><thead><tr><th>Band</th><th>Paths</th><th>Tree correct</th><th>Tree accuracy</th></tr></thead><tbody>"
+    )
     for b in payload["tree_probability_bands"]:
         parts.append(
             f"<tr><td>{b['band']}</td><td>{b['paths']}</td>"
@@ -277,15 +299,19 @@ def render_fragment(payload, path):
         "missing from the classified set and no path was classified to no domain, so the "
         "selector's empty-set rule is the step that empties the answer.</p>"
     )
-    parts.append("<table><thead><tr><th>Name</th><th>Cause</th><th>Sources</th></tr></thead><tbody>")
+    parts.append(
+        "<table><thead><tr><th>Name</th><th>Cause</th><th>Sources</th></tr></thead><tbody>"
+    )
     for r in payload["none_names_validation"]:
         parts.append(
             f"<tr><td>{r['name']}</td><td>{r['cause']}</td><td>{r['sources']}</td></tr>"
         )
     parts.append("</tbody></table>")
     parts.append("<h3>Confused paths by domain pair</h3>")
-    parts.append("<p>Both classifiers are listed per path, with the tree's cell and probability "
-                 "and the guidance verdict for the pair.</p>")
+    parts.append(
+        "<p>Both classifiers are listed per path, with the tree's cell and probability "
+        "and the guidance verdict for the pair.</p>"
+    )
     for arm, key in (("tree", "confusion_tree"), ("chat", "confusion_chat")):
         parts.append(f"<h4>{arm} classifier</h4>")
         for row in payload[key]:
@@ -306,10 +332,14 @@ def render_fragment(payload, path):
                         )
             elif g:
                 parts.append(
-                    "<p><code>{}</code> scope: {}</p>".format(row["label"], g.get("label_scope", ""))
+                    "<p><code>{}</code> scope: {}</p>".format(
+                        row["label"], g.get("label_scope", "")
+                    )
                 )
                 parts.append(
-                    "<p><code>{}</code> scope: {}</p>".format(row["predicted"], g.get("predicted_scope", ""))
+                    "<p><code>{}</code> scope: {}</p>".format(
+                        row["predicted"], g.get("predicted_scope", "")
+                    )
                 )
             parts.append("<ul>")
             for p in row["paths"]:
@@ -354,7 +384,9 @@ def render_figure(payload, path):
     matrix = np.zeros((len(row_labels), len(col_labels)))
     for r in tree_conf:
         if r["label"] in row_labels and r["predicted"] in col_labels:
-            matrix[row_labels.index(r["label"]), col_labels.index(r["predicted"])] = r["count"]
+            matrix[row_labels.index(r["label"]), col_labels.index(r["predicted"])] = r[
+                "count"
+            ]
     plt.style.use("data-ink")
     fig, ax = plt.subplots(figsize=(14, 0.5 * len(row_labels) + 1.6))
     im = ax.imshow(matrix, cmap="viridis", aspect="auto")
@@ -396,7 +428,9 @@ def main():
         cache = json.loads(args.tree_cache.read_text())["decisions"]
         tree = {p: cache[p] for p in paths}
         desc = json.loads(args.descriptions.read_text()) if args.descriptions else {}
-        payload = compute(tree, desc, labels, splits, excluded, included, sheet, baseline)
+        payload = compute(
+            tree, desc, labels, splits, excluded, included, sheet, baseline
+        )
         RESULTS.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n")
         render_fragment(payload, FRAGMENT)
         render_figure(payload, FIGURE)
@@ -424,14 +458,26 @@ def main():
         sheet,
         baseline,
     )
-    for key in ("path_label_count", "per_split", "tree_probability_bands", "confusion_tree", "confusion_chat", "none_names_validation"):
+    for key in (
+        "path_label_count",
+        "per_split",
+        "tree_probability_bands",
+        "confusion_tree",
+        "confusion_chat",
+        "none_names_validation",
+    ):
         assert recomputed[key] == payload[key], f"rescore differs at {key}"
     render_fragment(recomputed, FRAGMENT)
     render_figure(recomputed, FIGURE)
     print("RESCORE OK")
     print("REWROTE", FRAGMENT)
     print("REWROTE", FIGURE)
-    print("tree acc", payload["per_split"]["validation"]["tree"]["accuracy"], "chat acc", payload["per_split"]["validation"]["chat"]["accuracy"])
+    print(
+        "tree acc",
+        payload["per_split"]["validation"]["tree"]["accuracy"],
+        "chat acc",
+        payload["per_split"]["validation"]["chat"]["accuracy"],
+    )
 
 
 if __name__ == "__main__":

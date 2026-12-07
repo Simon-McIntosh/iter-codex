@@ -81,9 +81,7 @@ def test_declared_slide_size_keeps_the_ratio_of_any_canvas(tmp_path):
         save_figure(figure, path)
     finally:
         plt.close(figure)
-    declared = re.search(
-        r'width="([\d.]+)cm" height="([\d.]+)cm"', path.read_text()
-    )
+    declared = re.search(r'width="([\d.]+)cm" height="([\d.]+)cm"', path.read_text())
     assert declared is not None
     width, height = (float(value) for value in declared.groups())
     drawn = canvas[0] / canvas[1]

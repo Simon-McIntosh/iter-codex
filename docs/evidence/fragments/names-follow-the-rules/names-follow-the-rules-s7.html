@@ -1,0 +1,386 @@
+<article class="evidence-fragment" id="nftr-deferred-rulings">
+  <header>
+    <h1 id="nftr-deferred-rulings-title">Every deferred case is ruled; the lead reads only the unclear ones</h1>
+    <p id="nftr-deferred-rulings-meta">
+      Node <code>names-follow-the-rules-s7</code> · plan
+      <code>names-follow-the-rules</code> §7 · rules file at version
+      <code>3.12</code> · 170 deferred names (one name among the 172 requested
+      entries is out of scope), each read blind by two independent readers · spend
+      USD 0.79 of a USD 25 ceiling · graph writes
+      only through <code>iter-codex sn edit</code>, never by hand.
+    </p>
+  </header>
+
+  <section id="nftr-deferred-rulings-result">
+    <h2>Result</h2>
+    <p id="nftr-deferred-rulings-counts">
+      All <strong>170</strong> names in scope carry a ruling:
+      <strong>71</strong> keep their current name under a cited rule,
+      <strong>9</strong> are repaired to a stated spelling,
+      <strong>10</strong> were already superseded by a landed repair, and
+      <strong>80</strong> stay unclear because the two readers do not decide
+      them alike. A case is ruled only where the readers agree, re-calibrated
+      at the live rules version; a case they read differently keeps its name
+      and waits for the lead.
+    </p>
+    <p id="nftr-deferred-rulings-exclusion">
+      The request named <strong>172</strong> case entries.
+      <code>minor_angle_of_pellet_injector</code> is excluded as out of scope:
+      <code>imas-standard-names</code> owns the name as a grammar-slot case
+      under its vocabulary-for-current-gaps work. It is the one name the
+      request lists twice — once among the pre-read-uncleared rows and once
+      among the refused-and-blocked parents — so the 172 entries name 171
+      distinct names. Excluding it leaves the <strong>170</strong> names in
+      scope, and every one carries a ruling.
+    </p>
+    <figure id="nftr-deferred-rulings-figure">
+      <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.svg"
+           alt="The 170 deferred names by disposition, and the 19 repair rulings by outcome.">
+      <figcaption>
+        Left: the 170 names in scope by disposition, with the cases the lead
+        must read in blue. Right: the 19 repair-related dispositions by
+        outcome, counted as the left panel's repair bar rather than as a
+        second population. 6 landed this round and were accepted, 4 had
+        already landed before this round, 2 became terminal lineage when the
+        target's review exhausted, and 7 were refused by the catalog; none
+        remains blocked at the provider's per-name ceiling, because the two
+        that were ceiling-blocked were retried once the ceiling fix landed and
+        both settled accepted. Blue names unclear for the lead and green names
+        a repair that landed or was accepted, in both panels. Drawn by
+        <code>docs/figures/names-follow-the-rules/names-follow-the-rules-s7/repairs.py</code>
+        from the committed records beside this fragment.
+      </figcaption>
+    </figure>
+  </section>
+
+  <section id="nftr-deferred-rulings-agreement">
+    <h2>The agreement gate</h2>
+    <p>
+      Two readers read every case blind at rules <code>3.12</code> before any
+      ruling rested on them: the chat seat <code>sn-name-reading</code> names the
+      rule it sees broken, and the whole-rule seat
+      <code>sn-name-reading-whole-rule</code> returns a probability against its
+      adopted threshold. Agreement was measured first, and a case where they
+      differ is never counted as ruled.
+    </p>
+    <table id="nftr-deferred-rulings-agreement-table">
+      <thead><tr><th>Reading</th><th>Read</th><th>Agree</th><th>Rate</th></tr></thead>
+      <tbody>
+        <tr><td>cases</td><td>167</td><td>154</td><td>92.2%</td></tr>
+        <tr><td>cases, excluding those both read as open</td><td>105</td><td>92</td><td>87.6%</td></tr>
+        <tr><td>candidate spellings</td><td>58</td><td>54</td><td>93.1%</td></tr>
+      </tbody>
+    </table>
+    <p>
+      They disagree on 13 cases (7.8%): 7 where the chat reader names a break
+      and the whole-rule reader conforms, and 6 the other way. Where it calls
+      a break the chat reader names NR-1 in 6 and NR-5 in 1. Both figures sit
+      under the 15% ceiling, so two-reader agreement remains a valid basis for
+      a ruling. The four cases not re-read are ones the catalog had already
+      retired, each with a live successor that carries the repair.
+    </p>
+  </section>
+
+  <section id="nftr-deferred-rulings-controls">
+    <h2>Controls</h2>
+    <p>
+      The detection floor was re-measured at <code>3.12</code> on 17 known
+      defects and 13 names that do not break a rule, so a reader that had
+      drifted would be caught before it ruled anything.
+    </p>
+    <table id="nftr-deferred-rulings-floor">
+      <thead><tr><th>Reader</th><th>Real defects flagged</th><th>Not defects flagged</th><th>Floor</th></tr></thead>
+      <tbody>
+        <tr><td>chat seat</td><td>16 of 17</td><td>0 of 13</td><td>met</td></tr>
+        <tr><td>whole-rule seat</td><td>16 of 17</td><td>0 of 13</td><td>met</td></tr>
+        <tr><td>string reader</td><td>15 of 17</td><td>0 of 13</td><td>met</td></tr>
+      </tbody>
+    </table>
+    <p>
+      All three miss <code>field_aligned_surface_tilt_angle_of_langmuir_probe</code>,
+      and the string reader also misses <code>decay_time_due_to_disruption</code>.
+      The floor is at least 15 of 17 defects with at most 2 false alarms.
+    </p>
+    <p>
+      The adopted whole-rule reader was scored on the adjudicated holdout at
+      this version: recall 48 of 78 (61.5%, 95% interval 50.4–71.6%),
+      specificity 187 of 208 (89.9%, 85.1–93.3%), false alarm 10.1%, and area
+      under the two-class curve 0.861. On the development labels it holds 69.2%
+      recall and 93.3% specificity at the adopted threshold, so it is not
+      reading better on its own tuning set than on unseen names.
+    </p>
+    <p id="nftr-deferred-rulings-negative-control">
+      <strong>Negative control.</strong> A planted pair, outside the 170
+      cases, joins the live name <code>power_density</code> with the proposed
+      correction <code>thermal_electron_absorbed_power_density</code>. The
+      correction breaks NR-4: no live child carries its words, while its live
+      child <code>per_toroidal_mode_thermal_electron_power_density</code> would
+      name a different quantity as parent. The string reader and the chat
+      reader both reject the correction, and the whole-rule reader is under
+      threshold (p=0.148). The proposal was never applied, which is the
+      control's requirement: a proposal that clearly breaks a rule must never
+      be applied as proposed.
+    </p>
+  </section>
+
+  <section id="nftr-deferred-rulings-repairs">
+    <h2>Repairs ruled</h2>
+    <p>
+      Both readers read the current name as breaking a rule and the repaired
+      spelling as conforming. Each repair was attached through
+      <code>iter-codex sn edit</code> with a reason grounded in the
+      data-dictionary path; the last column records what the catalog then did
+      with it. The ruling is recorded with its settlement rather than replaced
+      by a keep, because the blocker is not a judgement about the name.
+    </p>
+    <p>
+      The 9 repair rulings and the 10 names whose repair had already landed make
+      19 repair-related dispositions. The settlement record's 15 outcomes attach
+      to 15 of the 19, and no outcome is missing an owner. All 9 repair rulings
+      settled: 7 were refused by the catalog and 2 became terminal, which is the
+      9 rows in the table below. Of the 10 already-landed names, 6 settled
+      accepted, and the other 4 were retired before this round and so had
+      nothing to settle. The table's 9 rows and the accepted 6 therefore account
+      for every one of the 15 outcomes, and every one of the 19 dispositions is
+      either in the table or listed among the already-superseded names above.
+    </p>
+    <table id="nftr-deferred-rulings-repairs-table">
+      <thead><tr><th>Current name</th><th>Repaired spelling</th><th>Rule</th><th>Settled</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>back_surface_neutron_flux</code></td>
+          <td><code>back_surface_neutron_energy_flux</code></td>
+          <td>NR-5</td>
+          <td>terminal — the rename landed as lineage, and the target's name review exhausted after 3 reviews. The source is superseded, so the repair did not reach accepted.</td>
+        </tr>
+        <tr>
+          <td><code>carbon_density_at_plasma_boundary</code></td>
+          <td><code>carbon_ion_density_at_plasma_boundary</code></td>
+          <td>NR-1</td>
+          <td>refused — the predecessor has a live descendant whose spelling already carries the ion class, so the derived child collides with it.</td>
+        </tr>
+        <tr>
+          <td><code>neutron_flux_maximum_at_first_wall</code></td>
+          <td><code>neutron_energy_flux_maximum_at_first_wall</code></td>
+          <td>NR-5</td>
+          <td>terminal — the rename landed as lineage, and the target's name review exhausted after 3 reviews. The source is superseded.</td>
+        </tr>
+        <tr>
+          <td><code>spectral_etendue_of_soft_xray_detector</code></td>
+          <td><code>spectral_etendue_of_spectrometer_channel</code></td>
+          <td>NR-2</td>
+          <td>refused — the target spelling is already held by a composed name, so the correction needs a merge with that composed name first.</td>
+        </tr>
+        <tr>
+          <td><code>toroidal_helium_3_velocity_at_plasma_boundary</code></td>
+          <td><code>toroidal_helium_3_ion_velocity_at_plasma_boundary</code></td>
+          <td>NR-1</td>
+          <td>refused — the predecessor has a live descendant whose spelling already carries the ion class.</td>
+        </tr>
+        <tr>
+          <td><code>toroidal_helium_4_velocity_at_plasma_boundary</code></td>
+          <td><code>toroidal_helium_4_ion_velocity_at_plasma_boundary</code></td>
+          <td>NR-1</td>
+          <td>refused — the predecessor has a live descendant whose spelling already carries the ion class.</td>
+        </tr>
+        <tr>
+          <td><code>toroidal_hydrogen_velocity_at_plasma_boundary</code></td>
+          <td><code>toroidal_hydrogen_ion_velocity_at_plasma_boundary</code></td>
+          <td>NR-1</td>
+          <td>refused — the predecessor has a live descendant whose spelling already carries the ion class.</td>
+        </tr>
+        <tr>
+          <td><code>toroidal_krypton_velocity_at_plasma_boundary</code></td>
+          <td><code>toroidal_krypton_ion_velocity_at_plasma_boundary</code></td>
+          <td>NR-1</td>
+          <td>refused — the predecessor has a live descendant whose spelling already carries the ion class.</td>
+        </tr>
+        <tr>
+          <td><code>toroidal_nitrogen_velocity_at_plasma_boundary</code></td>
+          <td><code>toroidal_nitrogen_ion_velocity_at_plasma_boundary</code></td>
+          <td>NR-1</td>
+          <td>refused — the predecessor has a live descendant whose spelling already carries the ion class.</td>
+        </tr>
+        <tr>
+          <td><code>volume_averaged_ratio_of_hydrogen_density_to_electron_density</code></td>
+          <td><code>ratio_of_volume_averaged_hydrogen_ion_density_to_volume_averaged_electron_density</code></td>
+          <td>NR-1</td>
+          <td>accepted — the name review accepted the target at 0.90 and the source is superseded. The first attempt was ceiling-blocked; on retry the previously recorded spelling re-quarantined in the deterministic composition audit because its prefix order does not parse, and the catalogue's canonical ratio order was used instead. The docs chain exhausted, so the documentation keeps its pre-edit text.</td>
+        </tr>
+        <tr>
+          <td><code>volume_averaged_ratio_of_lithium_density_to_electron_density</code></td>
+          <td><code>ratio_of_volume_averaged_lithium_ion_density_to_volume_averaged_electron_density</code></td>
+          <td>NR-1</td>
+          <td>accepted — the name review accepted the target at 0.89 and the source is superseded. Same retry as the hydrogen ratio: the recorded prefix order does not parse, and the canonical ratio order was used instead.</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>
+      Six repairs did land on their name axis:
+      <code>flux_surface_averaged_tritium_density_at_plasma_boundary</code>
+      became <code>flux_surface_averaged_tritium_ion_density_at_plasma_boundary</code>,
+      <code>methane_carbon_13_prefill_count</code> became
+      <code>methane_carbon_13_prefill_equivalent_electron_count</code>,
+      <code>neutron_flux_due_to_beam_thermal_fusion</code> became
+      <code>neutron_source_rate_due_to_beam_thermal_fusion</code>, and
+      <code>tritium_velocity</code> became <code>tritium_ion_velocity</code>,
+      and the two volume-averaged ratios became
+      <code>ratio_of_volume_averaged_hydrogen_ion_density_to_volume_averaged_electron_density</code>
+      and
+      <code>ratio_of_volume_averaged_lithium_ion_density_to_volume_averaged_electron_density</code>.
+      In each case the name axis is accepted; where the docs chain exhausted the
+      documentation keeps its pre-edit text.
+    </p>
+    <p>
+      The six descendant-collision refusals share one cause: the parent's
+      correction re-derives a child, and a live child already states the ion
+      class, so the catalog refuses rather than create a duplicate. They need a
+      rename that moves the parent without re-deriving that child — a catalog
+      capability, not a different spelling. The seventh refusal,
+      <code>spectral_etendue_of_soft_xray_detector</code>, is different: its
+      target spelling is already held by a composed name. The two ratios that
+      first stopped at the provider's per-name ceiling were retried once the
+      ceiling fix landed on main; both settled accepted, and the ceiling was
+      neither raised nor worked around at any point.
+    </p>
+  </section>
+
+  <section id="nftr-deferred-rulings-unclear">
+    <h2>Cases that stay unclear</h2>
+    <p>
+      <strong>80</strong> cases keep their current name and wait for the lead.
+      68 are ones neither rule set settles, 11 raise NR-1 and 1 raises NR-5
+      without the two readers agreeing on the reading; 40 have a candidate
+      spelling on record and 40 do not. 62 are in the rules file's open edge-case
+      register, 17 belong to a scored reading population, so they may not be
+      quoted there and are listed only in
+      <a href="/imas-codex/evidence/fragments/names-follow-the-rules/deferred-rulings-digest.html">the lead's digest</a>, and one is held out
+      of the register for the reason in the next paragraph.
+      Representative cases: <code>beryllium_density_at_plasma_boundary</code>
+      (candidate <code>beryllium_ion_density_at_plasma_boundary</code>),
+      <code>deuterium_density_at_plasma_boundary</code> (candidate
+      <code>deuterium_ion_density_at_plasma_boundary</code>),
+      <code>alfven_frequency</code> (no candidate), and
+      <code>calibration_factor_of_visible_camera</code> (no candidate). The
+      digest gives the current name, the candidates, both readers' verdicts and
+      what separates the spellings in plain language for every one of them.
+    </p>
+    <p>
+      <code>height_of_toroidal_field_coil</code> is unclear rather than kept:
+      one reader reads it as omitting the conductor-element locus under NR-1
+      while the whole-rule reader reads it conforming, and disagreement makes a
+      case unclear even where the grammar-limit ruling could cover a name both
+      readers refuse. It is not added to the rules file's open edge-case
+      register: that section is part of the text the whole-rule reader is
+      asked, so adding a line changes the measured question and invalidates
+      the adopted-reader score and the detection floor that the rulings rest
+      on. Registering it therefore needs a version bump and a re-measurement,
+      which is a separate decision for the coordinator; this record and the
+      digest carry the case meanwhile.
+    </p>
+    <p>
+      <code>field_aligned_surface_tilt_angle_of_langmuir_probe</code> has no
+      candidate spelling, and none exists under the current grammar: the
+      incidence spelling
+      <code>field_aligned_incident_angle_of_langmuir_probe</code> does not
+      parse (the catalog holds it quarantined for a grammar round-trip
+      failure), <code>tilt</code> is not a registered segment, and the grammar
+      has no form for an angle between the field and a surface. The definition
+      itself is what would have to change, which is the lead's call.
+    </p>
+  </section>
+
+  <section id="nftr-deferred-rulings-keeps">
+    <h3>Kept</h3>
+    <p>
+      <strong>71</strong> names keep their current spelling. 56 do so under a
+      named rule — 27 NR-1, 26 NR-5, 2 NR-3 and 1 NR-2 — and 15 conform under
+      every rule as both readers read them. Most of the named-rule keeps are
+      the grammar-limit ruling: the correction needs a form the composition
+      grammar cannot build, so the name keeps its spelling until the grammar
+      work owns the correction. Examples: <code>area_of_poloidal_field_coil</code>
+      and <code>area_of_toroidal_field_coil</code> (NR-1),
+      <code>decay_time_due_to_disruption</code> (NR-1) and
+      <code>curvature_of_grating</code> (NR-1).
+    </p>
+    <h3>Already superseded</h3>
+    <p>
+      <strong>10</strong> cases need no ruling of their own because a landed repair
+      already moved the quantity:
+      <code>accumulated_ethylene_count</code> to
+      <code>accumulated_ethylene_equivalent_electron_count</code>,
+      <code>flux_surface_averaged_carbon_density_at_plasma_boundary</code> to
+      <code>flux_surface_averaged_carbon_ion_density_at_plasma_boundary</code>,
+      <code>flux_surface_averaged_nitrogen_density_at_plasma_boundary</code> to
+      <code>flux_surface_averaged_nitrogen_ion_density_at_plasma_boundary</code>,
+      and <code>krypton_density_at_magnetic_axis</code> to
+      <code>krypton_ion_density_at_magnetic_axis</code>, with the rest in the
+      record.
+    </p>
+  </section>
+
+  <section id="nftr-deferred-rulings-suite">
+    <h2>Suite</h2>
+    <p>
+      <code>pytest tests/standard_names</code> on a compute partition, base
+      against head, each arm captured to one log read to its summary line.
+    </p>
+    <table id="nftr-deferred-rulings-suite-table">
+      <thead><tr><th>Arm</th><th>Result</th><th>Time</th></tr></thead>
+      <tbody>
+        <tr><td>base, first round</td><td>9342 passed, 12 skipped, 601 deselected, 0 failed</td><td>25 min 30 s</td></tr>
+        <tr><td>head, first run</td><td>9341 passed, 11 skipped, 601 deselected, 2 failed</td><td>23 min 22 s</td></tr>
+        <tr><td>head, after the ledger repair</td><td>9343 passed, 11 skipped, 601 deselected, 0 failed</td><td>23 min 16 s</td></tr>
+        <tr><td>base, repair round</td><td>9343 passed, 11 skipped, 601 deselected, 0 failed</td><td>23 min 25 s</td></tr>
+        <tr><td>head, repair round, first run</td><td>9342 passed, 11 skipped, 601 deselected, 1 failed</td><td>23 min 19 s</td></tr>
+        <tr><td>head, repair round, final</td><td>9343 passed, 11 skipped, 601 deselected, 0 failed</td><td>23 min 34 s</td></tr>
+      </tbody>
+    </table>
+    <p>
+      The first round's head failure on <code>test_committed_ledger_passes</code>
+      was a real gap: the catalog-quality history stopped at rules version 3.7
+      while the rules file had reached 3.12, and the history now records 3.8,
+      3.9 and 3.12. Its other failure,
+      <code>test_generated_roles_mark_quantity_parent_and_leaf</code>, calls
+      <code>git describe --tags --always --dirty</code> with a ten-second
+      timeout, which exceeded the bound under suite load and passes in an
+      isolated run.
+    </p>
+    <p>
+      The repair round's head failure was on
+      <code>test_the_question_is_the_one_the_holdout_scored</code>: the round
+      had edited the rules file, which is the body of the whole-rule reader's
+      question, so its hash no longer matched the score recorded in
+      <code>adopted-reader-score.json</code>. The rules file is restored to the
+      revision that score was measured at, and the case the round had added to
+      the open register is recorded outside the file. The final head run passes
+      9343 with 11 skipped and none failed, against the base arm's 9343 and 11,
+      and both arms reach pytest's summary line. The same base revision
+      reported 12 skipped in the first round, which is
+      <code>test_export_determinism</code>'s source-commit check skipping
+      because the commit could not be resolved in that checkout: the condition
+      depends on the checkout, not on the revision.
+    </p>
+  </section>
+
+  <section id="nftr-deferred-rulings-limits">
+    <h2>What remains, and why</h2>
+    <p>
+      Seven repairs were refused by the catalog; each is recorded above with its
+      blocker and none was retried into a different outcome. The two that had
+      stopped at the per-name provider ceiling were retried once the ceiling
+      fix landed and both settled accepted. The 80 unclear cases are the lead's to
+      read; the digest is the short list. No rule was added at version
+      <code>3.12</code> beyond the grammar-limit ruling at 3.8, so no case had
+      to be re-read at a new version. The rules file's open edge-case register
+      and its ruling log are the durable record; this fragment and its JSON are
+      the evidence for the ledger.
+    </p>
+    <p>
+      Records: <a href="/imas-codex/evidence/fragments/names-follow-the-rules/deferred-rulings.json">the full ruling record</a>,
+      <a href="/imas-codex/evidence/fragments/names-follow-the-rules/deferred-rulings-agreement.json">the agreement measurement</a>,
+      <a href="/imas-codex/evidence/fragments/names-follow-the-rules/deferred-rulings-settlement.json">the repair settlements</a>,
+      and <a href="/imas-codex/evidence/fragments/names-follow-the-rules/deferred-rulings-digest.html">the lead's digest</a>.
+    </p>
+  </section>
+</article>

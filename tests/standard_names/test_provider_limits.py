@@ -9,12 +9,12 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from pydantic import BaseModel
 
-from iter_codex.discovery.base import llm
-from iter_codex.llm.provider_attempts import (
+from iter_codex.core.provider_attempts import (
     aprovider_call,
     provider_account,
     provider_call,
 )
+from iter_codex.discovery.base import llm
 from iter_codex.standard_names.provider_limits import NameProviderLimit, ProviderLimits
 
 
@@ -261,7 +261,7 @@ def test_unknown_chat_route_keeps_the_enforced_policy_cap(monkeypatch):
     "model", ["local/test", "hosted_vllm/test", "ollama/test", "openai/localhost"]
 )
 def test_local_cost_uses_the_canonical_route_classifier(model):
-    from iter_codex.llm.provider_attempts import _billed_cost
+    from iter_codex.core.provider_attempts import _billed_cost
 
     assert ProviderLimits("run", 1).exposure({"model": model}, False) == (0.0, "local")
     assert _billed_cost(SimpleNamespace(), False, model) == 0.0

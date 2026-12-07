@@ -49,7 +49,6 @@ import re
 import sys
 from pathlib import Path
 
-
 # domain_source values the two-tier classifier writes for a path it judged
 # itself, as opposed to one that inherited a parent's domain or was left null
 # for infrastructure metadata.
@@ -206,7 +205,14 @@ def _readback(args: argparse.Namespace) -> int:
     # each label entry is a per-path record whose adjudicated rule label is its
     # "label" field; the revised label set is the primary score, and the label
     # set this node was originally scored against is kept beside it.
-    _score(labels, graph, Path(args.labels).name, out, "revised", instrument=args.instrument)
+    _score(
+        labels,
+        graph,
+        Path(args.labels).name,
+        out,
+        "revised",
+        instrument=args.instrument,
+    )
     if args.labels_prior:
         prior = json.loads(Path(args.labels_prior).read_text())["path_answers"]
         _score(prior, graph, Path(args.labels_prior).name, out, "prerevision")

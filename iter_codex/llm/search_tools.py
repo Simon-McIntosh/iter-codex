@@ -488,7 +488,10 @@ def _search_signals(
         "field": field,
         "vocabulary_role": vocabulary_role,
     }
-    if query is None or any(value is not None for value in plant_filters.values()):
+    if query is None or any(
+        value is not None
+        for value in (plant_system, function, component_category, field)
+    ):
         from iter_codex.tools.plant_search import list_plant_signals
 
         if query is not None:

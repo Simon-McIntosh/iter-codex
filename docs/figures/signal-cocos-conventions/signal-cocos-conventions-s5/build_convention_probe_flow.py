@@ -124,7 +124,15 @@ label(5.50, 6.10, "SignalSource\nsurvivors, confidence\nstatus probed")
 label(9.10, 6.10, "MappingEvidence\ndata_validation\nclass factor, unanimity")
 
 label(2.75, 2.50, "stored code", size=12, color=NOTE)
-ax.text(10.00, 2.50, "prior contradicted:\nown survivors kept", ha="left", va="center", fontsize=12, color=NOTE)
+ax.text(
+    10.00,
+    2.50,
+    "prior contradicted:\nown survivors kept",
+    ha="left",
+    va="center",
+    fontsize=12,
+    color=NOTE,
+)
 
 save_figure(fig, OUT)
 print(OUT)

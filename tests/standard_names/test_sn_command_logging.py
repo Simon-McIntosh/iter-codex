@@ -105,7 +105,9 @@ def _module_call_graph(path: Path) -> dict[str, tuple[set[str], set[str]]]:
     return graph
 
 
-def _reachable_names(start: str, graph: dict[str, tuple[set[str], set[str]]]) -> set[str]:
+def _reachable_names(
+    start: str, graph: dict[str, tuple[set[str], set[str]]]
+) -> set[str]:
     """Every call name reachable from *start* through functions in this module."""
     seen = {start}
     stack = [start]
@@ -238,12 +240,16 @@ def test_edit_inline_review_writes_a_run_log(monkeypatch: Any) -> None:
         mode="hint",
     )
     outcome = SimpleNamespace(ran=True, all_accepted=True)
-    monkeypatch.setattr("iter_codex.standard_names.edit.apply_edit", lambda *a, **k: plan)
+    monkeypatch.setattr(
+        "iter_codex.standard_names.edit.apply_edit", lambda *a, **k: plan
+    )
     monkeypatch.setattr(
         "iter_codex.standard_names.edit.run_inline_review", lambda *a, **k: outcome
     )
     monkeypatch.setattr(sn_module, "_render_edit_plan", lambda *a, **k: None)
-    monkeypatch.setattr(sn_module, "_render_inline_review_outcome", lambda *a, **k: None)
+    monkeypatch.setattr(
+        sn_module, "_render_inline_review_outcome", lambda *a, **k: None
+    )
 
     result = CliRunner().invoke(
         sn, ["edit", "electron_temperature", "--hint", "clarify", "--reason", "why"]
@@ -266,7 +272,9 @@ def test_rescore_inline_review_writes_a_run_log(monkeypatch: Any) -> None:
         "run_id": "run-2",
         "reviewed": False,
     }
-    monkeypatch.setattr("iter_codex.standard_names.edit.rescore_name", lambda *a, **k: receipt)
+    monkeypatch.setattr(
+        "iter_codex.standard_names.edit.rescore_name", lambda *a, **k: receipt
+    )
 
     result = CliRunner().invoke(sn, ["rescore", "electron_temperature"])
 

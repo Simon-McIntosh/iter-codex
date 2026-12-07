@@ -71,8 +71,9 @@ def _label_count() -> int:
 
 
 def compare_role_to_fusion(
-    rows_by_arm: dict[str, list[dict]], role_arm: str = "rrf_rerank_role",
-    base_arm: str = "rrf"
+    rows_by_arm: dict[str, list[dict]],
+    role_arm: str = "rrf_rerank_role",
+    base_arm: str = "rrf",
 ) -> dict:
     """Per-question role-aware-versus-fusion comparison on mean nDCG@10.
 
@@ -231,9 +232,7 @@ def measure_signal_arms(passes: int) -> dict:
                     eligible=eligible,
                     spend_jev=arm in harness.JEV_ARMS,
                 )
-                rows, refused = _score_arm(
-                    arm, ctx, harness.QUESTIONS, pass_index
-                )
+                rows, refused = _score_arm(arm, ctx, harness.QUESTIONS, pass_index)
                 rows_all.extend(rows)
                 per_pass_ndcg.append(harness.mean(rows, "ndcg@10"))
                 per_pass_prec.append(harness.mean(rows, "grade3_precision@5"))

@@ -20,13 +20,13 @@
 <meta name="plan-sprint" content="S20">
 <meta name="plan-tags" content="standard-names">
 <meta name="plan-blocks" content="sn-audited-group-release">
-<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;done&quot;,&quot;s6&quot;:&quot;done&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;implementable&quot;}">
+<meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;done&quot;,&quot;s6&quot;:&quot;done&quot;,&quot;s7&quot;:&quot;done&quot;,&quot;s8&quot;:&quot;implementable&quot;}">
 <meta name="plan-section-depends-on" content="{&quot;s2&quot;:[&quot;names-follow-the-rules#s1&quot;],&quot;s3&quot;:[&quot;names-follow-the-rules#s5&quot;,&quot;names-follow-the-rules#s6&quot;,&quot;sn-case-file-generation#s10&quot;,&quot;domains-follow-the-physics#s1&quot;,&quot;imas-standard-names:physics-domain-vocabulary#s5&quot;,&quot;imas-standard-names:physics-domain-vocabulary#s2&quot;],&quot;s4&quot;:[&quot;names-follow-the-rules#s2&quot;],&quot;s5&quot;:[&quot;names-follow-the-rules#s4&quot;],&quot;s6&quot;:[&quot;imas-standard-names:species-charge-class-repairs#s4&quot;,&quot;names-follow-the-rules#s5&quot;],&quot;s8&quot;:[&quot;names-follow-the-rules#s7&quot;,&quot;decision-reading-lifts-sn-quality#s24&quot;,&quot;decision-reading-lifts-sn-quality#s25&quot;,&quot;decision-reading-lifts-sn-quality#s26&quot;]}">
 <title>Names Follow The Rules | imas-codex</title>
 <link rel="stylesheet" href="/_shared/foundation.css">
 <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="78">
-<meta name="plan-modified" content="2026-12-06">
+<meta name="plan-version" content="86">
+<meta name="plan-modified" content="2026-12-07">
 <meta name="plan-informs" content="sn-case-file-generation">
 </head>
 <body>
@@ -112,7 +112,7 @@
 <p>Lead ruling, 2026-12-02: imas-codex installs imas-standard-names as a tagged release rather than tracking the editable checkout beside it, and it waits for the candidate that carries the charge-class repairs (<a href="/imas-standard-names/plans/species-charge-class-repairs">species-charge-class-repairs</a>) rather than pinning <code>v0.12.0rc2</code> first. Repair (§3) spells the deuterium-tritium fuel-mix names with that candidate's <code>ion</code> form, so it waits on this section.</p><p><strong>Done when:</strong></p><ul><li>The project's dependency on imas-standard-names names the tag that species-charge-class-repairs §4 verified, with no local path source, and the lock file resolves that tag. Both files are committed together.</li><li>The main checkout's project environment, synced from those files, imports imas-standard-names from outside any checkout and reports the tagged version. The output is committed at <code>docs/evidence/fragments/names-follow-the-rules/installed-release.log</code>.</li><li>The test that checks the installed grammar against the declared version passes, and <code>test_endorsed_prompt_name_round_trips[ratio_of_ion_to_electron_density]</code> passes, where both fail at base. Both results are in the same log.</li><li>The live graph's active grammar snapshot names the same imas-standard-names version as the pin. It is synced through the repository's grammar-snapshot sync after a verified graph checkpoint, and no other graph write is made. <code>tests/graph/test_isn_grammar_snapshot_pin.py</code> passes with the graph marker after the sync and fails before it. Both results are in the log.</li><li>The whole <code>tests/standard_names</code> directory adds no failure at head against base, run as one job on <code>all_debug</code>. Both arms run to pytest's summary line with no collection or setup errors.</li></ul>
 
 <h2 id="s7">Every deferred repair is ruled, and the lead reads only the unclear ones</h2>
-<section data-reckon="section" data-id="s7" data-effort-hours="4.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links=""></section>
+<section data-reckon="section" data-id="s7" data-effort-hours="4.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="done" data-links=""></section>
 <p><strong>Why.</strong> §3 left 172 cases for a ruling, as its record commits: 111 edge cases, 42 names the pre-read did not clear and no ruling covers, and 19 parents waiting on their children. On 2026-12-05 the lead ruled that the coordinator decides these with two blind readers and the rules file, and that the lead receives a digest of the cases that stay unclear. Rule gaps found on the way go into the rules file.</p><p><strong>Done when:</strong></p><ul><li>Every one of the 172 cases ends with a ruling: repair to a stated spelling, keep the current name, or <em>unclear</em>. Each ruling cites the rule that decides it.</li><li>The rulings enter the rules file's own log of edge-case rulings, each dated with its example. The log's description is updated to say that rulings may be made by the coordinator under the lead's 2026-12-05 delegation. Cases still unclear stay in the file's list of open edge cases.</li><li>A case is ruled only when the repository's two name readers agree on it, read blind against the live rules version. Both readers are re-calibrated at that version first, and both must meet the existing detection floor. A case on which they disagree is <em>unclear</em>.</li><li>Every repair ruling is applied through the sanctioned edit path. Each repaired name settles accepted or terminal within its pool bounds, and its review counts are recorded.</li><li>A rule a case shows to be missing or ambiguous is added to or clarified in the rules file, and the rules version is bumped. Every case that rule decides is read again at the new version.</li><li>The digest for the lead, <code>docs/evidence/fragments/names-follow-the-rules/deferred-rulings-digest.html</code>, lists each <em>unclear</em> case. Each shows the current name, the candidate spellings, the readers' verdicts and the semantic distinction between the spellings, in plain language.</li><li><code>tests/standard_names</code> adds no failure against base on <code>all_debug</code>. Both arms reach pytest's summary line with no collection or setup error.</li></ul><p><strong>Negative control:</strong> a planted case whose proposed spelling clearly breaks a rule is ruled <em>keep the current name</em> or repaired to a conforming spelling, never applied as proposed.</p><p><strong>Evidence:</strong> <code>docs/evidence/fragments/names-follow-the-rules/deferred-rulings.json</code>. Spend is at most USD 25.</p>
 
 <h2 id="s8">The whole catalog is repaired against the rules, and the gain is measured</h2>
@@ -254,6 +254,43 @@ evidence 15, scope_discipline 18, durability 10, fit 15, reuse 20; added failure
 </div>
 <div class="r-comment" data-section="s7" data-id="c-run-r-20261206T091358449043-review-of-names-follow-the-rules-s7-2d659f09ff4a-figure" data-who="reckon-build" data-when="2026-12-06T09:23:16.972Z">
     <div class="r-comment-body"><p>figure review for names-follow-the-rules §7 at head 2d659f09: one attached rendered figure judged, all six rubric items pass, no findings, no blocking defect; record stored at both declared paths.</p></div>
+</div>
+<div class="r-comment" data-section="s7" data-id="c-run-r-20261206T101010557738-review-of-names-follow-the-rules-s7-93732e2881ea-figure" data-who="reckon-build" data-when="2026-12-06T10:14:42.524Z">
+    <div class="r-comment-body"><p>figure review of r-20261205T225543864833-names-follow-the-rules-s7 at head 93732e2881ea stored parsed with all six rubric items; the single figure is legible and undecorated, its printed counts match the evidence records, no label collides, and no finding blocks or is recorded.</p></div>
+</div>
+<div class="r-comment" data-section="s7" data-id="c-run-r-20261206T100926173387-review-of-names-follow-the-rules-s7-93732e2881ea" data-who="reckon-build" data-when="2026-12-06T10:17:40.170Z">
+    <div class="r-comment-body"><p>Review landed for run r-20261205T225543864833-names-follow-the-rules-s7 at
+base 2d659f09ff4a2dd72eaacc831f104b994f01d34e / head
+93732e2881ea5a6e4dca8f1d78e391b4db16398a: a parsed landed review scoring
+goal_fidelity 18, evidence 16, scope_discipline 20, durability 6, fit 17,
+reuse 20, with added_failure_count 0 and one non-blocking finding at
+repairs.py:98.</p></div>
+</div>
+<div class="r-comment" data-section="s7" data-id="c-run-r-20261206T101952469079-review-of-names-follow-the-rules-s7-7487bccc3ed7-figure" data-who="reckon-build" data-when="2026-12-06T10:23:22.298Z">
+    <div class="r-comment-body"><p>figure review of r-20261205T225543864833-names-follow-the-rules-s7 at head 7487bccc3ed7224914d57f500f50db37b7af4c55 recorded as parsed; the attached repairs PNG is legible and carries the data; all six rubric items pass with no blocking finding.</p></div>
+</div>
+<div class="r-comment" data-section="s7" data-id="c-run-r-20261206T101909821089-review-of-names-follow-the-rules-s7-7487bccc3ed7" data-who="reckon-build" data-when="2026-12-06T10:35:22.744Z">
+    <div class="r-comment-body"><p>Independent review of r-20261205T225543864833-names-follow-the-rules-s7 at
+head 7487bccc3 against base 2d659f09f: parsed, all six dimensions scored
+(goal_fidelity 18, evidence 15, scope_discipline 20, durability 6, fit 17,
+reuse 18), added_failure_count 0 with no failure ids, two non-blocking
+findings at repairs.py:98 and repairs.py:160, no blocking finding.</p></div>
+</div>
+<div class="r-comment" data-section="s7" data-id="c-run-r-20261206T104755634794-review-of-names-follow-the-rules-s7-310059750e2c" data-who="reckon-build" data-when="2026-12-06T10:55:44.525Z">
+    <div class="r-comment-body"><p>Independently reviewed run r-20261205T225543864833-names-follow-the-rules-s7
+over the increment 7487bccc3..310059750 (tests/plotting/test_deferred_rulings_figure.py,
++111 lines): six dimensions scored goal_fidelity 18, evidence 17,
+scope_discipline 19, durability 19, fit 18, reuse 17; added_failure_count 0
+from the run's base and head suite arms; no findings.</p></div>
+</div>
+<div class="r-comment" data-section="s7" data-id="c-run-r-20261206T104833296678-review-of-names-follow-the-rules-s7-310059750e2c-figure" data-who="reckon-build" data-when="2026-12-06T10:55:13.529Z">
+    <div class="r-comment-body"><p>Figure review of docs/figures/names-follow-the-rules/names-follow-the-rules-s7 at head 310059750e2c — 6 of 6 rubric items pass, 0 findings, status parsed; 170-name disposition and 19-disposition repair breakdown both reconcile with the committed evidence.</p></div>
+</div>
+<div class="r-comment" data-section="s7" data-id="c-run-r-20261205T225543864833-names-follow-the-rules-s7" data-who="reckon-build" data-when="2026-12-06T10:47:25Z">
+    <div class="r-comment-body"><p>Rename pass applied with the deferred-rulings digest (170 cases: 9 repairs, 71 keeps, 10 superseded, 80 unclear awaiting lead). Coordinator merged-head gate at df39a1af (main after main-suite-green, tree-identical to 1782f51c outside docs/state, + 310059750) on all_debug, six directories -n 8, ISN rc5: 13471 passed, 0 failed, EXIT=0.</p></div>
+</div>
+<div class="r-comment" data-section="s7" data-id="c-close-s7" data-who="reckon-build" data-when="2026-12-07T03:28:00.857032+00:00">
+    <div class="r-comment-body"><p>Landed r-20261205T225543864833-names-follow-the-rules-s7 on the measured suite pair; <a href="/imas-codex/evidence/archive/names-follow-the-rules-landed.html#names-follow-the-rules-s7">evidence</a></p></div>
 </div>
 </section>
 </main>

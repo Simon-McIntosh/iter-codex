@@ -347,6 +347,9 @@ def test_cycle_push_refuses_a_package_that_stays_public(monkeypatch, tmp_path):
 
 def test_cycle_push_records_the_push_when_the_package_is_private(monkeypatch, tmp_path):
     calls = _prepare_local(monkeypatch, tmp_path, FACILITY_LABELS, visibility="private")
+    monkeypatch.setattr(
+        "iter_codex.graph.ghcr.LOCAL_GRAPH_MANIFEST", tmp_path / "manifest.json"
+    )
     cycle_archive = tmp_path / "cycle.tar.gz"
     _archive(cycle_archive, FACILITY_LABELS, with_dump=True)
 
@@ -359,6 +362,8 @@ def test_cycle_push_records_the_push_when_the_package_is_private(monkeypatch, tm
 
     assert reference.endswith("iter-codex-graph:20260101T000000Z-r1")
     assert calls["manifest"]
+    revision = json.loads((tmp_path / "manifest.json").read_text())
+    assert revision["dev_revision"] == 1
 
 
 def test_remote_push_refuses_a_package_that_stays_public_before_tagging(

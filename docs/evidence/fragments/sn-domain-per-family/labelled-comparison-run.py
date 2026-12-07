@@ -990,7 +990,9 @@ def _ruling_divergences(
             )
             continue
         decision = decisions.get(target["family_key"])
-        chosen = str(decision.choice) if decision is not None and decision.decided else None
+        chosen = (
+            str(decision.choice) if decision is not None and decision.decided else None
+        )
         if item.get("kind") == "single":
             stored = None
             for member in by_key[target["family_key"]]["members"]:
@@ -1247,19 +1249,19 @@ def main() -> int:
                 "agreement": agreement["agreed_by_kind"],
                 "reported_arm": reported,
                 "readings": readings,
-        "readings_with_rulings": readings_with_rulings,
-        "ruling_divergences": _ruling_divergences(
-            family_targets_ruled,
-            single_targets_ruled,
-            by_key,
-            decided[reported][0],
-            _ruled_labels(),
-        ),
-        "reference_with_rulings": {
-            "agreed_items": len(agreed),
-            "ruled_items_added": len(_ruled_labels()),
-            "families_mapping_to_more_than_one_decision_family": multi_ruled,
-        },
+                "readings_with_rulings": readings_with_rulings,
+                "ruling_divergences": _ruling_divergences(
+                    family_targets_ruled,
+                    single_targets_ruled,
+                    by_key,
+                    decided[reported][0],
+                    _ruled_labels(),
+                ),
+                "reference_with_rulings": {
+                    "agreed_items": len(agreed),
+                    "ruled_items_added": len(_ruled_labels()),
+                    "families_mapping_to_more_than_one_decision_family": multi_ruled,
+                },
                 "multi_mapped": len(multi_mapped),
             },
             indent=1,

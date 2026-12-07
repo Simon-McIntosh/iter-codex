@@ -126,8 +126,9 @@ def stamp_source_snapshots(
         if only_unstamped:
             clauses.append("sn.source_path IS NULL")
         where = " AND ".join(clauses)
-        rows = gc.query(
-            f"""
+        rows = (
+            gc.query(
+                f"""
             MATCH (src:StandardNameSource)-[:PRODUCED_NAME]->(sn:StandardName)
             MATCH (o:IMASNode {{id: src.source_id}})
             WHERE {where}
@@ -135,8 +136,10 @@ def stamp_source_snapshots(
             RETURN sn.id AS sn_id, n.id AS path, n.unit AS unit,
                    n.documentation AS documentation
             """,
-            sn_ids=sn_ids,
-        ) or []
+                sn_ids=sn_ids,
+            )
+            or []
+        )
         updates = []
         for row in rows:
             resolved = _resolved_source_context(

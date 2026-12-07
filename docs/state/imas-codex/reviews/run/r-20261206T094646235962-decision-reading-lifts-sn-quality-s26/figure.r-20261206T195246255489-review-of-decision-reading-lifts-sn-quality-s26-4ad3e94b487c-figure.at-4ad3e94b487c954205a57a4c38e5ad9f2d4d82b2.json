@@ -1,0 +1,57 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "attachments_judged": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T195246255489-review-of-decision-reading-lifts-sn-quality-s26-4ad3e94b487c-figure/image-0.png"
+  ],
+  "completed_at": "2026-12-06T20:01:39.899Z",
+  "dispatched_at": "2026-12-06T19:53:07Z",
+  "figures": {
+    "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg": {
+      "contrast": "pass with one minor defect (non-blocking) \u2014 see rubric_items.contrast and finding 2",
+      "data_ink": "pass \u2014 see rubric_items.data_ink",
+      "decoration": "pass \u2014 see rubric_items.decoration",
+      "label_collision": "pass \u2014 see rubric_items.label_collision",
+      "legibility": "pass \u2014 see rubric_items.legibility",
+      "table_form": "pass \u2014 see rubric_items.table_form"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "line": 62,
+      "severity": "non-blocking",
+      "summary": "Panel 1 draws every control at a fixed marker size (s=42, about 7-8 px across in the render) with no offset or jitter, so controls that share a score sit on top of each other and cannot be counted from the picture. The 13 conforming controls all have chat score 0.00 and whole-rule scores between about 0.03 and 0.11; in the render their grey discs occupy a 50 px column (y 587-637) and overlap so heavily that the fills are cut into fragments by each other's white edges \u2014 only five grey blobs are separable and two of them (26 px and 19 px) are partial rings rather than whole markers. At the other end, 'defect, flagged' markers at chat scores 0.95-1.00 sit within a few pixels of each other (two pairs at x 449 with 4 px of clear space between them). The panel's job is to show the two readers separate the classes, and that survives \u2014 but a reader cannot see how many controls sit at a given point. Non-blocking because the counts live in panel 2 (nine bins) and panel 3 (13 of 17), so the figure as a whole still supports its claim. A small horizontal jitter on the x=0.00 column, or a count annotation at the origin cluster, would make the pile readable without changing any measurement."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/floor-separation-figure.py",
+      "line": 102,
+      "severity": "non-blocking",
+      "summary": "The panel-2 annotation 'the reader never scores here' is drawn with color=REFERENCE (#929292), measured in the render as rgb(146,146,146), about 3.1:1 against white \u2014 below the 4.5:1 AA floor for text. It is also the same grey the histogram bars are filled with, so the sentence sits above the data in the data's own colour and reads at first glance as a bar label rather than as a note about the empty band. It is legible and the sentence is not lost, so this does not hold the node; a near-black or muted-blue fill for this one text artist would both clear the contrast and separate it from the bars. Non-blocking, and the colour is the repository's shared reference role rather than a one-off choice in this figure."
+    }
+  ],
+  "notes": "Read-only figure review of the single rendered PNG named in this review (image-0.png, 1399x720). Only that PNG was opened, plus pixel measurements taken from it (marker blob geometry, text colours, canvas-edge occupancy); no SVG and no other image was opened, read, listed, searched, rendered or shown, and no file was edited, created, moved, deleted, redrawn, relabelled or reformatted. The drawing script floor-separation-figure.py and the s26 evidence fragment were read as text to establish what the panels intend to show and what the caption claims; every verdict above is anchored in what the PNG renders. The figcaption gives each panel's reading and names the three dotted/dashed thresholds rather than repeating a title, so no caption finding is recorded. No suite ran for this figure review; added_failure_count is 0 by construction.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261206T195246255489-review-of-decision-reading-lifts-sn-quality-s26-4ad3e94b487c-figure",
+  "reviewed_base_sha": "2fda4ffa88e42cf83a20b252213197e512ed3a8c",
+  "reviewed_head_sha": "4ad3e94b487c954205a57a4c38e5ad9f2d4d82b2",
+  "reviewed_run_id": "r-20261206T094646235962-decision-reading-lifts-sn-quality-s26",
+  "reviewer": {
+    "model": "deepseek-v4.1-flash",
+    "reviewed_at": "2026-12-06T20:58:00Z",
+    "reviewer_run_id": "r-20261206T195246255489-review-of-decision-reading-lifts-sn-quality-s26-4ad3e94b487c-figure"
+  },
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass with one minor defect (non-blocking) \u2014 axis labels render near-black (11,11,11) and tick labels at (82,81,78), roughly 8:1 on white; legend text at (11,11,11). The single exception is the panel-2 annotation 'the reader never scores here', drawn in the reference grey #929292 measured as rgb(146,146,146), about 3.1:1 on white: legible in the render but the only text in the figure under the 4.5:1 AA floor for body text, and it is the sentence that explains why the middle panel's band is empty. Recorded as finding 2.",
+    "data_ink": "pass \u2014 the data carry the ink. Panel 1 is points only; panel 2 is nine solid grey bars with no fill pattern; panel 3 is one 3 pt blue line. The only non-data ink is the 1.2 pt dotted/dashed reference set (0.10, 0.172, 15 defects, 2 alarms), which is data (the thresholds the figure argues about), and the five tick/label artists. No gradients, no drop shadows, no panel boxes.",
+    "decoration": "pass \u2014 no gradient, background fill, shading, gridline or drop shadow appears in the render. The white canvas is unfilled; top and right spines are absent on all three panels. The three grey reference lines are labelled by the caption and mark measured thresholds rather than decorating the panel.",
+    "label_collision": "pass \u2014 no label is clipped, overlapping another label, or overlapping data in the render. Measured on the PNG: no content pixel lies on any of the four canvas border rows/columns (content bounding box x 4..1396, y 3..712), so nothing is cut at the canvas edge; the legend sits in empty space clear of the topmost markers (its markers at x 193-204 against the nearest data marker at x 396); panel 2's annotation sits above the tiny bar at x~0.55 with roughly 70 px of clearance; panel 3's dotted horizontal at 15 runs to the right edge without crossing a label. The plot style's own save path refuses clipped or intersecting text, which is consistent with what the render shows.",
+    "legibility": "pass \u2014 the attached 1399x720 PNG reads at a glance as three panels with a shared reading order. Panel 1 is a scatter of 30 labelled controls, chat score against whole-rule score, with the fitted bar (0.10, dotted), the old bar (0.172, dashed) and the old bar's horizontal pass-line drawn; a frameless three-entry legend at upper centre names the three point classes in the image's own colours (grey conforms, blue defect flagged, red defect missed) and sits in clear space above the empty upper-middle region. Panel 2 is a nine-bar histogram of the chat score over 320 sampled live names, y-axis 'names [320]', ticking 0/50/100/150/200 with the tallest bar (225) inside the axis top; the visible empty band between 0.35 and 0.80 is the point of the panel and is named in place by the annotation 'the reader never scores here'. Panel 3 is the detection curve, x 'non-defect alarms [13]', y 'real defects flagged [17]', flat at 13 across the alarms the floor allows and rising to 16 at the far right, with the floor's 15-defect requirement and 2-alarm vertical drawn dotted. Every axis names its quantity and its sample size, so no panel needs the caption to be identified.",
+    "table_form": "pass \u2014 the image is not a table rendered as a picture. Panel 1 is a two-axis scatter, panel 2 a 9-bin distribution, panel 3 a step curve over an operating curve; every claim depends on position along a continuous axis, which a table cannot carry."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T21:04:53.883020+00:00",
+  "total": null
+}

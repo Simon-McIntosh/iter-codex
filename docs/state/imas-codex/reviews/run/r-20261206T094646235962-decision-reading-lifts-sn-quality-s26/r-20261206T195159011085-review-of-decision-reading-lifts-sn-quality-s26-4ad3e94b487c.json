@@ -1,0 +1,81 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failures_note": "derived from the reviewed run's own gate logs: base.log names revision 2fda4ffa88e4 and ends `9384 passed, 12 skipped` then `EXIT=0`; head.log names revision 0a0d8570a9d1 and ends `9385 passed, 12 skipped` then `EXIT=0`; neither arm has a failure, and the three commits after the head arm touch only the s26 HTML.",
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:314",
+    "iter_codex/standard_names/name_reading.py:373",
+    "iter_codex/standard_names/name_reading.py:830",
+    "iter_codex/standard_names/name_reading.py:1194",
+    "iter_codex/standard_names/name_reading.py:1358",
+    "iter_codex/llm/prompt_loader.py:1490",
+    "iter_codex/standard_names/graph_store/graph_catalog.py:855",
+    "iter_codex/standard_names/graph_store/graph_catalog.py:2260",
+    "iter_codex/standard_names/audits.py:6077"
+  ],
+  "completed_at": "2026-12-06T20:02:59.735Z",
+  "dispatched_at": "2026-12-06T19:52:29Z",
+  "finding_dispositions": {
+    "0": {
+      "kind": "folded",
+      "node": "repair-of-decision-reading-lifts-sn-quality-s26-4ad3e94b487c",
+      "recorded_at": "2026-12-06T20:22:07.431660+00:00"
+    },
+    "1": {
+      "kind": "folded",
+      "node": "repair-of-decision-reading-lifts-sn-quality-s26-4ad3e94b487c",
+      "recorded_at": "2026-12-06T20:22:08.074584+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json",
+      "line": 652,
+      "severity": "blocking",
+      "text": "the artifact's own detection-floor gate is computed from the chat reader (both-readers-calibrated.py:966) and reads met:false at 11 of 17 defects against the 15-of-17 floor, so the reader the done_when and the dispatch brief name as the one to calibrate does not meet the node's named quantitative measure; the later HTML framing that the floor was written for the whole-rule reader is not the gate the record computes."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json",
+      "line": 690,
+      "severity": "blocking",
+      "text": "the done_when's declared negative control does not fire \u2014 the chat reader at its old 0.172 bar agrees on 281 of 320 names (87.8%), above the 85% target, and negative_control.fails_target is false \u2014 so the calibration's teeth are unproven and the agreement figure rests on the whole-rule reader's verdicts."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26.html",
+      "line": 55,
+      "severity": "non-blocking",
+      "text": "the whole-rule holdout row names both \"0.136 fitted, 0.172 configured\" yet reports the fitted-bar counts (75 of 87 recall, 21 of 212 alarms), while the record's own forward.decisions_on_labelled_population_at_configured at both-readers-calibrated.json:625 gives 71 of 87 and 14 of 212 at the configured bar, so a reader takes 86.2% as the configured-bar figure."
+    },
+    {
+      "file": "iter_codex/llm/config/sn_composition_rules.yaml",
+      "line": 147,
+      "severity": "non-blocking",
+      "text": "the NC-8 paragraph is the node's central change and no test asserts its new wording, so reverting it to the 3.7 text while keeping version 3.8 and the open edge case leaves tests/standard_names/test_name_reading.py:156 and test_naming_rules_file.py:106 green."
+    },
+    {
+      "file": "work/head.log",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "the suite arm ran from a git-archive scratch tree but its header names neither the imported module path (module.__file__) nor the resolved cwd, so the log alone cannot show which tree the tests imported."
+    }
+  ],
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is that both name readers are calibrated and NC-8 reads one way; iter_codex/llm/config/sn_composition_rules.yaml:142-160 raises the rules to 3.8 with conforming and breaking examples on NC-8, both readers are scored at 3.8, and docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json records the 24 recovered NC-8 cases agreeing 24 of 24.\nVERDICT done_when: the done_when names the calibrated (chat) reader meeting the 15-of-17 / 2-of-13 detection floor and a negative control that fails the 85% agreement; both-readers-calibrated.json:652 records detection_floor met:false (11 of 17, 0 of 13) and :690 records negative_control_old_threshold_fails met:false (281 of 320 = 87.8% at the old 0.172 bar), so two named clauses are unmet while the fresh-sample 85% clause (279 of 320 = 87.2%) and the NC-8 clause (24 of 24) are met.\nVERDICT write_paths: the node declared docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26.html and the figures directory; the delivered diff also reaches the rules YAML, two test files, three evidence records and the s5 rules-history ledger, all of which are the change a source or test file never declares plus \u00a726's own generated evidence, so no undeclared exclusive path was rewritten.\nVERDICT manifest: read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T094646235962-decision-reading-lifts-sn-quality-s26/manifest.md; status complete, both suite arms recorded (head 9385 passed 12 skipped, base 9384 passed 12 skipped, both EXIT=0), 0 added failures.\nVERDICT diff: read 2fda4ffa88e42cf83a20b252213197e512ed3a8c..4ad3e94b487c954205a57a4c38e5ad9f2d4d82b2 commit by commit (8 commits); the source change is the NC-8 paragraph, the 3.8 version bump and the open-edge-case registration, and the three commits after the suite arm touch only the s26 HTML.\nCALL_SITES: iter_codex/standard_names/name_reading.py:314, iter_codex/standard_names/name_reading.py:373, iter_codex/standard_names/name_reading.py:830, iter_codex/standard_names/name_reading.py:1194, iter_codex/standard_names/name_reading.py:1358, iter_codex/llm/prompt_loader.py:1490, iter_codex/standard_names/graph_store/graph_catalog.py:855, iter_codex/standard_names/graph_store/graph_catalog.py:2260, iter_codex/standard_names/audits.py:6077\nSCORE goal_fidelity: 13\nJUSTIFICATION goal_fidelity: the goal is reached at iter_codex/llm/config/sn_composition_rules.yaml:142-160 and the NC-8 agreement, but the calibrated reader at docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json:652 is recorded short of the floor the done_when names.\nOWNER goal_fidelity: coordinator\nSCORE evidence: 16\nJUSTIFICATION evidence: the gate is recorded rather than claimed \u2014 both-readers-calibrated.json carries honest met:false rows at :652 and :690 \u2014 but its status is \"incomplete\" at :6480 and the arm logs at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T094646235962-decision-reading-lifts-sn-quality-s26/work/head.log:1 name no imported module path or resolved cwd.\nOWNER evidence: worker\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: every changed path is implied by the goal \u2014 the rules YAML and tests are never declared, and the evidence records are \u00a726's own deliverable \u2014 but both-readers-calibrated.json and the s5 rules-history ledger are generated state written without a declared path.\nOWNER scope_discipline: coordinator\nSCORE durability: 12\nJUSTIFICATION durability: tests/standard_names/test_name_reading.py:156 and test_naming_rules_file.py:106 redden if the open case or the version regresses, but no assertion checks the NC-8 wording at iter_codex/llm/config/sn_composition_rules.yaml:147, so reverting that paragraph leaves the suite green.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: the figure at docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26/floor-separation.svg renders clean on the 31.1x16 cm canvas and its script builds on iter_codex.plotting.style, and no added name carries a plan or ticket label.\nOWNER fit: worker\nSCORE reuse: 18\nJUSTIFICATION reuse: both-readers-calibrated.py:479 extends iter_codex/standard_names/reader_measurement.py:410 and takes Wilson intervals from benchmark.wilson_interval rather than re-deriving them; its floor_report at :444 is a small local sweep no owner already offers.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json:652 blocking: the artifact's own detection-floor gate is computed from the chat reader (both-readers-calibrated.py:966) and reads met:false at 11 of 17 defects against the 15-of-17 floor, so the reader the done_when and the dispatch brief name as the one to calibrate does not meet the node's named quantitative measure; the later HTML framing that the floor was written for the whole-rule reader is not the gate the record computes.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json:690 blocking: the done_when's declared negative control does not fire \u2014 the chat reader at its old 0.172 bar agrees on 281 of 320 names (87.8%), above the 85% target, and negative_control.fails_target is false \u2014 so the calibration's teeth are unproven and the agreement figure rests on the whole-rule reader's verdicts.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s26.html:55 non-blocking: the whole-rule holdout row names both \"0.136 fitted, 0.172 configured\" yet reports the fitted-bar counts (75 of 87 recall, 21 of 212 alarms), while the record's own forward.decisions_on_labelled_population_at_configured at both-readers-calibrated.json:625 gives 71 of 87 and 14 of 212 at the configured bar, so a reader takes 86.2% as the configured-bar figure.\nFINDING iter_codex/llm/config/sn_composition_rules.yaml:147 non-blocking: the NC-8 paragraph is the node's central change and no test asserts its new wording, so reverting it to the 3.7 text while keeping version 3.8 and the open edge case leaves tests/standard_names/test_name_reading.py:156 and test_naming_rules_file.py:106 green.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261206T094646235962-decision-reading-lifts-sn-quality-s26/work/head.log:1 non-blocking: the suite arm ran from a git-archive scratch tree but its header names neither the imported module path (module.__file__) nor the resolved cwd, so the log alone cannot show which tree the tests imported.\n",
+  "review_run_id": "r-20261206T195159011085-review-of-decision-reading-lifts-sn-quality-s26-4ad3e94b487c",
+  "reviewed_base_sha": "2fda4ffa88e42cf83a20b252213197e512ed3a8c",
+  "reviewed_head_sha": "4ad3e94b487c954205a57a4c38e5ad9f2d4d82b2",
+  "reviewed_run_id": "r-20261206T094646235962-decision-reading-lifts-sn-quality-s26",
+  "rubric": "landed",
+  "scores": {
+    "durability": 12,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 13,
+    "reuse": 18,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-06T21:07:33.209742+00:00",
+  "total": 93
+}
