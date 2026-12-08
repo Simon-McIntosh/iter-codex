@@ -245,10 +245,11 @@ _MODEL_DEFAULTS: dict[str, str] = {
     # model call is the section's only spend.
     "sn-family-consistency": "local/deepseek-v4.1-flash",
     # Reads one live standard name against its own definition and the rules,
-    # which needs the whole record rather than a family's flags. A local lane
-    # seat for the same reason as the family reader: the string detectors
-    # pre-filter and the model call is the section's only spend.
-    "sn-name-reading": "local/deepseek-v4.1-flash",
+    # which needs the whole record rather than a family's flags. The seat's
+    # model and its bar are measured together, so a model change here must be
+    # accompanied by a refit of the bar in the reader module, which refuses a
+    # pairing it has no measurement for.
+    "sn-name-reading": "openrouter/anthropic/claude-haiku-5.5",
     # Asks one whole-rule question of each name's whole record and takes the
     # probability the decisions endpoint returns. The seat is the reader the
     # threshold was measured on, so model and threshold move together.

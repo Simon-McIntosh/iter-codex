@@ -25,15 +25,20 @@ from iter_codex.standard_names.name_reading import (
     ADOPTED_MODEL,
     ADOPTED_SEAT,
     ADOPTED_THRESHOLD,
+    CHAT_SEAT,
     MODEL_SEAT,
     AdoptedCatalogRead,
     ModelReadResult,
     NameModelAnswer,
     NameModelRead,
     RulesVersionBehindAdopted,
+    SeatCalibration,
+    SeatCalibrationMismatch,
     adopted_threshold,
+    ask_model,
     build_adopted_read,
     build_model_read,
+    chat_seat,
     mechanical_hints,
     model_messages,
     open_edge_case_names,
@@ -55,6 +60,7 @@ _ADOPTED_SCORE = (
     _REPO / "docs/evidence/fragments/names-follow-the-rules/adopted-reader-score.json"
 )
 _BOTH_READERS = _EVIDENCE / "both-readers-calibrated.json"
+_CHAT_SEAT = _EVIDENCE / "chat-seat-moved.json"
 
 _BOTH_READERS_QUESTION = ("design", "rules")
 _BOTH_READERS_THRESHOLD = ("design", "threshold", "arms", ADOPTED_MODEL, "threshold")
@@ -179,9 +185,9 @@ class TestTheRulesText:
         }
         assert not ruled.intersection(open_cases)
 
-    def test_the_seat_is_registered_and_resolves_locally(self):
+    def test_the_seat_is_registered_and_resolves_to_its_calibrated_model(self):
         assert MODEL_SEAT in MODEL_SECTIONS
-        assert get_model(MODEL_SEAT).startswith("local/")
+        assert get_model(MODEL_SEAT) == chat_seat().model
 
 
 # ---------------------------------------------------------------------------
@@ -747,6 +753,44 @@ class TestTheAdoptedReaderIsTheMeasuredOne:
         assert read.result == "breaks_a_rule"
         assert read.rule == "NR-5"
         assert read.words == ("magnetic axis",)
+
+
+class TestTheChatSeatCarriesItsOwnBar:
+    def test_the_bar_is_the_one_the_holdout_scored_at_the_live_version(self):
+        record = json.loads(_CHAT_SEAT.read_text())
+        assert record["rules_version"] == rules_version()
+        assert chat_seat().threshold == record["fitted_bar"]
+        assert chat_seat().question_sha256 == record["question_sha256"]
+        assert record["spend"]["usd"] <= record["spend"]["ceiling_usd"]
+
+    def test_every_consumer_asks_the_seat_for_its_model(self, monkeypatch):
+        from iter_codex.discovery.base import llm
+
+        seen: dict[str, str] = {}
+
+        def fake(model, messages, response_model, **kwargs):
+            seen["model"] = model
+            return NameModelAnswer(verdict="conforms"), 0.0, {}
+
+        monkeypatch.setattr(llm, "call_llm_structured", fake)
+        ask_model([{"role": "user", "content": "Name: plasma_current"}])
+        assert seen["model"] == chat_seat().model
+
+    def test_the_previous_local_seats_bar_is_refused_with_the_new_model(self):
+        prior = json.loads(_BOTH_READERS.read_text())
+        previous_model = prior["design"]["threshold"]["arms"][MODEL_SEAT]["model"]
+        previous_bar = prior["sample"]["thresholds"]["chat_calibrated"]
+        assert previous_model != chat_seat().model
+        previous = SeatCalibration(
+            model=previous_model,
+            threshold=previous_bar,
+            rules_version=rules_version(),
+            question_sha256=prior["sample"]["question_sha256"],
+        )
+        with pytest.raises(SeatCalibrationMismatch):
+            previous.for_model(chat_seat().model)
+        with pytest.raises(SeatCalibrationMismatch):
+            chat_seat(previous_model)
 
 
 class TestTheCatalogRecord:

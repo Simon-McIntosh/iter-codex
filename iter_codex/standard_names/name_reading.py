@@ -6,7 +6,7 @@ patterns, which is cheap and exact but blind to a name whose words contradict
 its own definition: ``electron_decay_time_at_magnetic_axis_due_to_disruption``
 is the decay time of the electron temperature, and nothing in the name says so.
 This module adds the second reader. It keeps the string read as a pre-filter
-and asks a model on the local lane to read one name whole — its name, unit,
+and asks the seat's model to read one name whole — its name, unit,
 definition, documentation and data-dictionary source descriptions — against the
 same rules file the generation prompts render, and at the same version.
 
@@ -72,6 +72,65 @@ ADOPTED_THRESHOLD = 0.17218027452442722
 #: model, so it is kept apart from the chat reader's seat rather than sharing
 #: one section across two request shapes.
 ADOPTED_SEAT = "sn-name-reading-whole-rule"
+
+
+class SeatCalibrationMismatch(ValueError):
+    """A bar was paired with a model it was not fitted for."""
+
+
+@dataclass(frozen=True)
+class SeatCalibration:
+    """A reader seat's model, and the bar fitted for that model.
+
+    A bar answers one question of one model: it is the probability above which
+    that model's answer counts as a break, measured on a labelled population
+    at a stated rules version. Two models do not share a bar, and a bar does
+    not survive a change to the question, so the calibration carries both and
+    refuses a model it was not fitted for rather than running a pairing nobody
+    measured.
+    """
+
+    model: str
+    threshold: float
+    rules_version: str
+    question_sha256: str
+
+    def for_model(self, model: str) -> SeatCalibration:
+        if not model:
+            raise SeatCalibrationMismatch("no model was given to run the bar")
+        if model != self.model:
+            raise SeatCalibrationMismatch(
+                f"the bar {self.threshold!r} was fitted for {self.model} at rules "
+                f"{self.rules_version} and cannot be paired with {model}"
+            )
+        return self
+
+
+#: The chat seat's calibration, fitted on the final holdout at the live rules
+#: version: 0.35 catches 14 of the 17 floor defects with 1 false alarm of 13.
+#: Every consumer of the seat takes its model and this bar from here.
+CHAT_SEAT = SeatCalibration(
+    model="openrouter/anthropic/claude-haiku-5.5",
+    threshold=0.35,
+    rules_version="3.16",
+    question_sha256="7859329265ff7a138a3c1f40cb12d3a50d01e90ab83edf4f64fe9fc6b1a89eca",
+)
+
+
+def chat_seat(model: str | None = None) -> SeatCalibration:
+    """The chat seat's model and bar, refusing a model the bar was not fitted for.
+
+    Without an argument the model is the one configured under the seat, so a
+    configuration change reaches this check rather than bypassing it: a model
+    swapped in without refitting its bar is refused here, at the one place
+    every consumer reads the seat from.
+    """
+    if model is None:
+        from iter_codex.settings import get_model
+
+        model = get_model(MODEL_SEAT)
+    return CHAT_SEAT.for_model(model)
+
 
 #: The one whole-rule question the measurement rounds have asked verbatim
 #: since the decision-model bake-off. The rules text follows it, rendered from
@@ -755,10 +814,9 @@ def model_messages(
 def ask_model(messages: list[dict[str, str]]) -> tuple[NameModelAnswer, float]:
     """Put one name to the model seat this reader is registered under."""
     from iter_codex.discovery.base.llm import call_llm_structured
-    from iter_codex.settings import get_model
 
     answer, cost, _tokens = call_llm_structured(
-        model=get_model(MODEL_SEAT),
+        model=chat_seat().model,
         messages=messages,
         response_model=NameModelAnswer,
         temperature=0.0,
