@@ -764,7 +764,9 @@ class TestTheChatSeatCarriesItsOwnBar:
         assert record["spend"]["usd"] <= record["spend"]["ceiling_usd"]
 
     def test_every_consumer_asks_the_seat_for_its_model(self, monkeypatch):
+        from iter_codex import settings
         from iter_codex.discovery.base import llm
+        from iter_codex.standard_names import name_reading
 
         seen: dict[str, str] = {}
 
@@ -772,9 +774,48 @@ class TestTheChatSeatCarriesItsOwnBar:
             seen["model"] = model
             return NameModelAnswer(verdict="conforms"), 0.0, {}
 
+        # The seat and the configured default are deliberately different here,
+        # so a reader that reaches around the seat for the configured model
+        # reports the wrong one instead of passing on equal strings.
+        crafted = SeatCalibration(
+            model="crafted/seat-model",
+            threshold=0.35,
+            rules_version=rules_version(),
+            question_sha256=chat_seat().question_sha256,
+        )
+        monkeypatch.setattr(settings, "get_model", lambda seat: "crafted/default-only")
+        monkeypatch.setattr(name_reading, "chat_seat", lambda model=None: crafted)
         monkeypatch.setattr(llm, "call_llm_structured", fake)
         ask_model([{"role": "user", "content": "Name: plasma_current"}])
-        assert seen["model"] == chat_seat().model
+        assert seen["model"] == "crafted/seat-model"
+
+    def test_the_seat_applies_its_bar_to_the_answers_probability(self):
+        from iter_codex.standard_names.name_reading import (
+            RESULT_BREAKS,
+            RESULT_CONFORMS,
+            validate_answer,
+        )
+
+        row = {
+            "sn_id": "plasma_current",
+            "unit": "A",
+            "description": "Current flowing in the plasma.",
+        }
+        answer = NameModelAnswer(
+            verdict="breaks_a_rule",
+            probability_of_break=chat_seat().threshold - 0.01,
+            rule="NR-1",
+            words=["plasma"],
+        )
+        assert validate_answer(answer, row)[0] is None
+        above = answer.model_copy(
+            update={"probability_of_break": chat_seat().threshold}
+        )
+        assert validate_answer(above, row)[0] == RESULT_BREAKS
+        conforming = answer.model_copy(
+            update={"verdict": "conforms", "probability_of_break": 0.99}
+        )
+        assert validate_answer(conforming, row)[0] == RESULT_CONFORMS
 
     def test_the_previous_local_seats_bar_is_refused_with_the_new_model(self):
         prior = json.loads(_BOTH_READERS.read_text())

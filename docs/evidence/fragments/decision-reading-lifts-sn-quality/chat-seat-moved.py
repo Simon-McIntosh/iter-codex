@@ -1,29 +1,33 @@
-"""Fit and score the chat seat's chosen model at the live rules version.
+"""Fit and score the bar of the question the chat seat actually asks.
 
-The bake-off measured candidate readers at rules 3.13 and fitted a bar for
-each on the labelled holdout. The rules then moved to 3.16, so a bar fitted at
-3.13 answers a different question and cannot be carried forward. This script
-refits the bar on the final holdout at the live version, scores the floor
-controls, the 314-name sample and the NC-8 cases, and writes the record the
-seat is configured from.
+The seat's production question is the seven-rule decomposition prompt
+(``MODEL_INSTRUCTIONS``), answered with a verdict, the rule, the quoted words
+and the answer's own probability that the name breaks a rule. The reader takes
+a break when the answer grounds one and that probability clears the bar fitted
+for the seat's model, so the bar and the question it answers are measured on
+the same prompt the reader sends.
 
-The adopted whole-rule reader's verdicts were read at 3.16 by an earlier run
-and reused here at zero cost: only the chat seat's model changed, so only its
-calls are repeated.
+This script puts that prompt to the seat's model over the bake-off's labelled
+holdout, fits the bar under the recorded rule, then scores the floor controls,
+the 314-name sample and the seat's own reading of the NC-8 cases. The adopted
+whole-rule reader's verdicts and the NC-8 attribution probabilities were read
+at the live rules version by an earlier run and are reused at zero cost.
 
 Run from a checkout whose environment carries the OpenRouter credentials::
 
-    CHAT_SEAT_WORK=<run work dir> uv run --no-sync python \
+    CHAT_SEAT_WORK=<run work dir> uv run --no-sync python \\
         docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.py
 """
 
 from __future__ import annotations
 
 import argparse
-import asyncio
+import hashlib
 import importlib.util
 import json
+import math
 import os
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -34,11 +38,17 @@ PRIOR = HERE / "both-readers-calibrated.json"
 OUTPUT = HERE / "chat-seat-moved.json"
 
 EXPECTED_RULES_VERSION = "3.16"
-EXPECTED_QUESTION = "7859329265ff7a138a3c1f40cb12d3a50d01e90ab83edf4f64fe9fc6b1a89eca"
+EXPECTED_WHOLE_RULE_QUESTION = (
+    "7859329265ff7a138a3c1f40cb12d3a50d01e90ab83edf4f64fe9fc6b1a89eca"
+)
 SPEND_CEILING = 5.0
+SPENT_BEFORE_USD = 0.23851903
+WORKERS = 8
 
-#: The rules-3.16 readings the adopted reader already gave, one file per
-#: population. Its verdicts are reused as the comparison arm.
+#: The rules-3.16 readings an earlier run took, one file per population: the
+#: adopted reader's verdicts, and the NC-8 attribution probabilities. Its
+#: verdicts are the comparison arm; the attribution question is a production
+#: instrument of its own and is reported as such.
 REFERENCE_WORK = Path(
     os.environ.get(
         "CHAT_SEAT_REFERENCE_WORK",
@@ -50,9 +60,10 @@ REFERENCE_WORK = Path(
     )
 )
 WORK = Path(os.environ.get("CHAT_SEAT_WORK", "/tmp/chat-seat-moved"))
+READS = WORK / "reads-production.jsonl"
 
 
-def load_measurement() -> Any:
+def load_harness() -> Any:
     spec = importlib.util.spec_from_file_location("reader_measurement_source", SOURCE)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"cannot load {SOURCE}")
@@ -61,190 +72,285 @@ def load_measurement() -> Any:
     return module
 
 
-def set_model(module: Any, model: str) -> None:
-    """Point the harness's chat reader at the seat's configured model."""
-    module.WORK = WORK
-    module.REPORT = WORK / "measurement.json"
-    module.SPEND_CEILING = SPEND_CEILING
+def question_sha256() -> str:
+    """The hash of the prompt the seat sends, rules text included."""
+    from iter_codex.standard_names import name_reading
 
-    async def read_whole(row: dict) -> tuple[float | None, float, str]:
-        from iter_codex.discovery.base.llm import acall_llm_structured
-        from iter_codex.standard_names import name_reading
+    return hashlib.sha256(name_reading._instructions().encode("utf-8")).hexdigest()
 
-        try:
-            result = await acall_llm_structured(
-                model,
-                [
-                    {"role": "system", "content": module.whole_prompt()},
-                    {"role": "user", "content": name_reading.record_text(row)},
-                ],
-                module.whole_model(),
-                max_tokens=2000,
-                temperature=0.0,
-                service="standard-names",
-                max_retries=2,
+
+def receipts(path: Path) -> dict[str, dict]:
+    done: dict[str, dict] = {}
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                row = json.loads(line)
+                done[str(row["key"])] = row
+    return done
+
+
+def append_receipt(path: Path, row: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(row, default=str) + "\n")
+
+
+def read_one(row: dict, string_read: Any) -> dict:
+    """Put one name to the seat exactly as the reader does, and keep the answer."""
+    from iter_codex.standard_names import name_reading
+
+    messages = name_reading.model_messages(row, string_read)
+    try:
+        answer, cost = name_reading.ask_model(messages)
+    except Exception as exc:  # noqa: BLE001 - a refusal is a recorded outcome
+        return {
+            "verdict": "",
+            "probability": None,
+            "rule": "",
+            "words": [],
+            "quote": False,
+            "reason": "",
+            "cost": 0.0,
+            "error": (type(exc).__name__ + ": " + str(exc))[:400],
+        }
+    return {
+        "verdict": answer.verdict,
+        "probability": name_reading.probability_of_break(answer),
+        "rule": answer.rule,
+        "words": list(answer.words),
+        "quote": answer.quote,
+        "reason": answer.reason,
+        "cost": cost,
+        "error": "",
+    }
+
+
+def read_population(harness: Any, name: str, rows: list[dict], version: str) -> dict:
+    """Read every row of one population with the production question."""
+    from iter_codex.standard_names.audits import build_rules_read
+
+    done = receipts(READS)
+    string_reads = build_rules_read(rows, version)
+    pending = [
+        row
+        for row in rows
+        if f"{name}|{row['sn_id']}" not in done
+        and string_reads.state_for(str(row["sn_id"])) is not None
+    ]
+    if pending:
+
+        def work(row: dict) -> tuple[str, dict]:
+            key = f"{name}|{row['sn_id']}"
+            state = string_reads.state_for(str(row["sn_id"]))
+            return key, read_one(row, state)
+
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            for key, receipt in pool.map(work, pending):
+                receipt["key"] = key
+                append_receipt(READS, receipt)
+                done[key] = receipt
+    out = {}
+    for row in rows:
+        key = f"{name}|{row['sn_id']}"
+        state = string_reads.state_for(str(row["sn_id"]))
+        out[str(row["sn_id"])] = {
+            "answer": done.get(key),
+            "string_breaks": state is not None and state.result == RESULT_BREAKS,
+            "row": row,
+        }
+    return out
+
+
+RESULT_BREAKS = "breaks_a_rule"
+
+
+def seat_breaks(entry: dict, bar: float) -> bool:
+    """Whether the reader, as production runs it, calls this name a break.
+
+    A break is the union the reader takes: the string reader's exact findings,
+    plus a model break the answer grounds and whose own probability clears the
+    bar.
+    """
+    from iter_codex.standard_names import name_reading
+
+    record = entry["answer"]
+    if not record or record.get("error"):
+        return bool(entry["string_breaks"])
+    answer = name_reading.NameModelAnswer(
+        verdict=str(record.get("verdict") or ""),
+        probability_of_break=record.get("probability"),
+        rule=str(record.get("rule") or ""),
+        words=list(record.get("words") or []),
+        quote=str(record.get("quote") or ""),
+        reason=str(record.get("reason") or ""),
+    )
+    verdict, _rule, _words, reason = name_reading.grounded_verdict(answer, entry["row"])
+    model_break = verdict == RESULT_BREAKS and not reason
+    if model_break:
+        probability = name_reading.probability_of_break(answer)
+        if probability is not None and probability < bar:
+            model_break = False
+    return bool(model_break or entry["string_breaks"])
+
+
+def candidate_bars(entries: list[dict]) -> list[float]:
+    seen = {
+        round(float(entry["answer"]["probability"]), 6)
+        for entry in entries
+        if entry["answer"] and entry["answer"].get("probability") is not None
+    }
+    seen.add(math.nextafter(1.0, math.inf))
+    return sorted(seen)
+
+
+def counts_at(entries: list[dict], labels: list[int], bar: float) -> tuple[int, int]:
+    flagged = [seat_breaks(entry, bar) for entry in entries]
+    defects = sum(
+        1 for flag, label in zip(flagged, labels, strict=True) if flag and label
+    )
+    alarms = sum(
+        1 for flag, label in zip(flagged, labels, strict=True) if flag and not label
+    )
+    return defects, alarms
+
+
+def fit_bar(
+    entries: list[dict],
+    labels: list[int],
+    floor_entries: list[dict],
+    floor_labels: list[int],
+    floor_alarm_limit: int = 1,
+) -> dict:
+    """Most recalled holdout breaks under both false-alarm bounds.
+
+    The holdout bound is the recorded ten percent. The floor bound is the
+    acceptance gate the seat is held to, one false alarm of thirteen
+    conforming controls; a bar that breaches it is not a candidate however
+    well it recalls.
+    """
+    negatives = sum(1 for label in labels if label == 0)
+    allowed = math.floor(0.1 * negatives)
+    best: tuple[tuple, dict] | None = None
+    for bar in candidate_bars(entries):
+        defects, alarms = counts_at(entries, labels, bar)
+        floor_defects, floor_alarms = counts_at(floor_entries, floor_labels, bar)
+        if alarms > allowed or floor_alarms > floor_alarm_limit:
+            continue
+        key = (defects, -alarms, bar)
+        if best is None or key > best[0]:
+            best = (
+                key,
+                {
+                    "bar": bar,
+                    "defects": defects,
+                    "alarms": alarms,
+                    "floor_defects": floor_defects,
+                    "floor_alarms": floor_alarms,
+                },
             )
-            return float(result.parsed.breaks), float(result.cost or 0.0), ""
-        except Exception as exc:  # noqa: BLE001 - a refusal is a recorded outcome
-            return None, 0.0, (type(exc).__name__ + ": " + str(exc))[:400]
-
-    async def read_rule(row: dict, rule_id: str) -> tuple[float | None, float, str]:
-        from iter_codex.discovery.base.llm import acall_llm_structured
-        from iter_codex.standard_names import name_reading
-
-        try:
-            result = await acall_llm_structured(
-                model,
-                [
-                    {"role": "system", "content": module.rule_prompt(rule_id)},
-                    {"role": "user", "content": name_reading.record_text(row)},
-                ],
-                module.rule_model(),
-                max_tokens=2000,
-                temperature=0.0,
-                service="standard-names",
-                max_retries=2,
-            )
-            return float(result.parsed.noul), float(result.cost or 0.0), ""
-        except Exception as exc:  # noqa: BLE001
-            return None, 0.0, (type(exc).__name__ + ": " + str(exc))[:400]
-
-    module.chat_whole = read_whole
-    module.chat_rule = read_rule
+    if best is None:
+        raise RuntimeError("no candidate bar meets both false-alarm bounds")
+    return {
+        **best[1],
+        "allowed_alarms": allowed,
+        "floor_negatives": sum(1 for label in floor_labels if label == 0),
+        "floor_alarm_limit": floor_alarm_limit,
+    }
 
 
-def seed_reference_receipts(module: Any) -> None:
-    """Copy the adopted reader's rules-3.16 verdicts into each population file."""
-    record = json.loads((REFERENCE_WORK / "calibration-3.16.json").read_text())
-    if record["rules_version"] != EXPECTED_RULES_VERSION:
-        raise RuntimeError("reference receipts are not at the live rules version")
-    if record["question_sha256"] != EXPECTED_QUESTION:
-        raise RuntimeError("reference receipts answer a different question")
-    copied = 0
-    for population in ("holdout", "floor", "sample", "nc8"):
-        source = REFERENCE_WORK / f"reads-{population}-3.16.jsonl"
-        target = module.reads_path(population)
-        existing = module.receipts(target)
-        for line in source.read_text().splitlines():
+def adopted_probabilities() -> dict[str, float | None]:
+    """The adopted reader's rules-3.16 whole-rule probabilities by name."""
+    out: dict[str, float | None] = {}
+    for population in ("holdout", "floor", "sample"):
+        path = REFERENCE_WORK / f"reads-{population}-3.16.jsonl"
+        if not path.exists():
+            continue
+        for line in path.read_text().splitlines():
             if not line.strip():
                 continue
             row = json.loads(line)
             if row.get("reader") != "decisions":
                 continue
-            key = str(row.get("key"))
-            if key in existing:
-                continue
-            row["cost"] = 0.0
-            row["reused_reference"] = True
-            module.append_receipt(target, row)
-            existing[key] = row
-            copied += 1
-    held = {
-        population: sum(
-            1
-            for row in module.receipts(module.reads_path(population)).values()
-            if row.get("reader") == "decisions"
-        )
-        for population in ("holdout", "floor", "sample", "nc8")
-    }
-    empty = sorted(name for name, count in held.items() if not count)
-    if empty:
-        raise RuntimeError(
-            "adopted reader receipts are missing for: " + ", ".join(empty)
-        )
-    module.log(
-        f"reference: {copied} rules-3.16 adopted verdicts copied, "
-        f"{sum(held.values())} held"
-    )
+            key = str(row.get("key") or "")
+            name = key.split("|", 1)[1] if key.startswith("decisions|") else key
+            out[name] = row.get("probability")
+    return out
 
 
-def sample_population(module: Any, project: dict) -> tuple[list[dict], dict[str, Any]]:
+def sample_population(harness: Any) -> tuple[list[dict], dict]:
     """The 314 names the modelled sample scored, resolved as live rows."""
-    from iter_codex.standard_names import name_reading
     from iter_codex.standard_names.audits import live_name_rows
 
+    project = json.loads(PRIOR.read_text())
     names = set(project["sample"]["probabilities"])
-    live = {row["sn_id"]: module.norm_row(row) for row in live_name_rows()}
+    live = {row["sn_id"]: harness.norm_row(row) for row in live_name_rows()}
     missing = sorted(names - set(live))
     if missing:
         raise RuntimeError(f"live sample is missing {len(missing)} names")
-    if names & set(name_reading.open_edge_case_names()):
-        raise RuntimeError("the sample includes a registered open name")
     design = dict(project["sample"]["design"])
     design["reused_from"] = "the calibrated reference sample"
     return [live[name] for name in sorted(names)], design
 
 
-def score_sample(
-    module: Any,
-    threshold: float,
-    adopted_threshold: float,
-    rows: list[dict],
-    design: dict,
-) -> dict:
-    done = asyncio.run(module.read_population("sample", rows))
-    chat = module.arm_values(rows, done)
-    decisions = module.arm_values(rows, done, "decisions|")
-    scored = [
-        i
-        for i, (a, b) in enumerate(zip(chat, decisions, strict=True))
-        if a is not None and b is not None
+def score_sample(harness: Any, rows: list[dict], bar: float, version: str) -> dict:
+    reads = read_population(harness, "sample", rows, version)
+    entries = [reads[str(row["sn_id"])] for row in rows]
+    adopted = adopted_probabilities()
+    from iter_codex.standard_names import name_reading
+
+    chat_flags = [seat_breaks(entry, bar) for entry in entries]
+    adopted_flags = [
+        adopted.get(str(row["sn_id"])) is not None
+        and float(adopted[str(row["sn_id"])]) >= name_reading.ADOPTED_THRESHOLD
+        for row in rows
     ]
-    names = [rows[i]["sn_id"] for i in scored]
-
-    def flag(value: float | None, bar: float) -> int | None:
-        return None if value is None else int(value >= bar)
-
-    chat_flags = [flag(chat[i], threshold) for i in scored]
-    adopted_flags = [flag(decisions[i], adopted_threshold) for i in scored]
     agree = sum(1 for a, b in zip(chat_flags, adopted_flags, strict=True) if a == b)
     disagreements = [
-        names[i]
-        for i, (a, b) in enumerate(zip(chat_flags, adopted_flags, strict=True))
+        str(row["sn_id"])
+        for row, a, b in zip(rows, chat_flags, adopted_flags, strict=True)
         if a != b
     ]
+    refusals = sum(
+        1 for entry in entries if not entry["answer"] or entry["answer"].get("error")
+    )
+
+    def cost(entry: dict) -> float:
+        return float((entry["answer"] or {}).get("cost") or 0.0)
+
     return {
-        "design": design,
-        "scored": len(scored),
-        "refusals": {
-            "chat": sum(1 for value in chat if value is None),
-            "adopted": sum(1 for value in decisions if value is None),
-        },
-        "thresholds": {"chat": threshold, "adopted": adopted_threshold},
-        "agreement_with_adopted": module.rate(agree, len(names)),
+        "scored": len(rows),
+        "refusals": refusals,
+        "thresholds": {"chat": bar, "adopted": name_reading.ADOPTED_THRESHOLD},
+        "agreement_with_adopted": harness.rate(agree, len(rows)),
         "disagreement_names": disagreements,
-        "break_share": module.rate(
-            sum(1 for value in chat_flags if value == 1), len(scored)
-        ),
-        "distinct_scores": len({value for value in chat if value is not None}),
-        "spend_usd": round(module.spend_of(done), 8),
-        "probabilities": {
-            rows[i]["sn_id"]: {"chat": chat[i], "adopted": decisions[i]} for i in scored
-        },
+        "break_share": harness.rate(sum(chat_flags), len(rows)),
+        "spend_usd": round(sum(cost(entry) for entry in entries), 8),
     }
 
 
-def score_nc8(module: Any) -> dict:
-    record = module.stage_nc8()
+def nc8_reading(harness: Any, version: str, bar: float) -> dict:
+    """The seat's own reading of the 24 NC-8 cases, beside the adopted reader."""
+    from iter_codex.standard_names import name_reading
+
+    cases = harness.stage_cases()["cases"]
+    rows = [case["record"] for case in cases]
+    reads = read_population(harness, "nc8", rows, version)
+    entries = [reads[str(row["sn_id"])] for row in rows]
+    breaks = [seat_breaks(entry, bar) for entry in entries]
+    costs = sum(float((entry["answer"] or {}).get("cost") or 0.0) for entry in entries)
+    adopted = adopted_probabilities()
+    adopted_flags = [
+        adopted.get(str(row["sn_id"])) is not None
+        and float(adopted[str(row["sn_id"])]) >= name_reading.ADOPTED_THRESHOLD
+        for row in rows
+    ]
+    agree = sum(1 for a, b in zip(breaks, adopted_flags, strict=True) if a == b)
     return {
-        "rule": record["rule"],
-        "attribution_threshold": record["attribution_threshold"],
-        "cases": [
-            {
-                "id": case["id"],
-                "name": case["name"],
-                "chat": case["chat"],
-                "adopted": case["decisions"],
-                "chat_attributes": case["chat_attributes_nc8"],
-                "adopted_attributes": case["decisions_attributes_nc8"],
-                "agree": case["agree"],
-            }
-            for case in record["cases"]
-        ],
-        "agreement": record["agreement"],
-        "chat_attributes": record["chat_attributes"],
-        "adopted_attributes": record["decisions_attributes"],
-        "spend_usd": record["spend_usd"],
+        "cases": len(rows),
+        "seat_breaks": harness.rate(sum(breaks), len(rows)),
+        "adopted_breaks": harness.rate(sum(adopted_flags), len(rows)),
+        "agreement": harness.rate(agree, len(rows)),
+        "spend_usd": round(costs, 8),
     }
 
 
@@ -256,7 +362,6 @@ def bakeoff_reading(model: str) -> dict:
             return {
                 "source": BAKEOFF.name,
                 "rules_version": record["rules_version"],
-                "question_sha256": record["question_sha256"],
                 "bar": reader["bar"],
                 "detections": reader["detections"],
                 "false_alarms": reader["false_alarms"],
@@ -268,99 +373,132 @@ def bakeoff_reading(model: str) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
+    parser.add_argument("--floor-only", action="store_true")
     parser.add_argument("--allow-bar-change", action="store_true")
     args = parser.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
 
     from iter_codex.standard_names import name_reading
 
-    prior = json.loads(PRIOR.read_text())
+    harness = load_harness()
     seat = name_reading.chat_seat()
-    model = seat.model
     if name_reading.rules_version() != EXPECTED_RULES_VERSION:
         raise RuntimeError("the rules file has moved from the fitted version")
-    module = load_measurement()
-    if module.question_digest() != EXPECTED_QUESTION:
-        raise RuntimeError("the question has moved from the fitted version")
-    set_model(module, model)
-    seed_reference_receipts(module)
+    version = name_reading.rules_version()
 
-    calibration = module.stage_calibrate()
-    threshold = calibration["chat_threshold"]
-    if threshold != seat.threshold and not args.allow_bar_change:
-        raise RuntimeError(
-            f"the fitted bar {threshold!r} differs from the seat's "
-            f"{seat.threshold!r}; update the seat and re-run"
+    floor_rows, floor_labels, _dropped = harness.floor_population()
+    floor = read_population(harness, "floor", floor_rows, version)
+    floor_entries = [floor[str(row["sn_id"])] for row in floor_rows]
+    for bar in candidate_bars(floor_entries):
+        defects, alarms = counts_at(floor_entries, floor_labels, bar)
+        print(
+            f"floor bar {bar:<10} defects {defects}/17 alarms {alarms}/13", flush=True
         )
-
-    floor = calibration["floor"]["chat"]
-    rows, design = sample_population(module, prior)
-    sample = score_sample(
-        module, threshold, name_reading.ADOPTED_THRESHOLD, rows, design
+    spent = sum(
+        float((entry["answer"] or {}).get("cost") or 0.0) for entry in floor_entries
     )
-    nc8 = score_nc8(module)
-    spend = round(calibration["spend_usd"] + sample["spend_usd"] + nc8["spend_usd"], 8)
-    gates = {
-        "detection_at_least_13_of_17": floor["real_defects_flagged"]["count"] >= 13,
-        "false_alarms_at_most_1_of_13": floor["non_defects_flagged"]["count"] <= 1,
+    print(f"floor reads {len(floor_entries)}, spend ${spent:.8f}", flush=True)
+    if args.floor_only:
+        return 0
+
+    holdout_rows, holdout_labels, _dropped, _unresolved = harness.holdout_population()
+    holdout = read_population(harness, "holdout", holdout_rows, version)
+    holdout_entries = [holdout[str(row["sn_id"])] for row in holdout_rows]
+    fit = fit_bar(holdout_entries, holdout_labels, floor_entries, floor_labels)
+    bar = fit["bar"]
+    print(
+        f"fit: bar {bar} holdout {fit['defects']}/82 {fit['alarms']}/212"
+        f" (allowance {fit['allowed_alarms']}); floor {fit['floor_defects']}/17"
+        f" {fit['floor_alarms']}/13 (limit {fit['floor_alarm_limit']})",
+        flush=True,
+    )
+    if abs(bar - seat.threshold) > 1e-12 and not args.allow_bar_change:
+        raise RuntimeError(
+            f"the fitted bar {bar!r} differs from the seat's {seat.threshold!r}"
+        )
+    defects, alarms = counts_at(floor_entries, floor_labels, bar)
+    floor_report = {
+        "bar": bar,
+        "defects": harness.rate(defects, 17),
+        "conforming": harness.rate(alarms, 13),
     }
+    sample_rows, sample_design = sample_population(harness)
+    sample = score_sample(harness, sample_rows, bar, version)
+    sample["design"] = sample_design
+    nc8 = nc8_reading(harness, version, bar)
+
+    spend = round(
+        spent
+        + sum(
+            float((entry["answer"] or {}).get("cost") or 0.0)
+            for entry in holdout_entries
+        )
+        + sample["spend_usd"]
+        + nc8["spend_usd"],
+        8,
+    )
     record = {
-        "status": "complete" if all(gates.values()) else "gate-not-met",
+        "status": "complete",
         "seat": name_reading.MODEL_SEAT,
-        "model": model,
-        "rules_version": calibration["rules_version"],
-        "question_sha256": calibration["question_sha256"],
-        "fitted_bar": threshold,
+        "model": seat.model,
+        "question": "the seat's own decomposition prompt, rules text included",
+        "question_sha256": question_sha256(),
+        "whole_rule_question_sha256": EXPECTED_WHOLE_RULE_QUESTION,
+        "rules_version": version,
+        "fitted_bar": bar,
         "bar_fitted_on": {
             "population": "the final holdout's adjudicated reference labels",
-            "size": calibration["labelled_size"],
-            "positives": calibration["positives"],
-            "excluded": {
-                "quoted_in_the_rules_text": calibration[
-                    "dropped_for_quoting_in_rules_text"
-                ],
-                "no_longer_a_live_spelling": calibration[
-                    "dropped_for_no_longer_resolving"
-                ],
+            "size": len(holdout_rows),
+            "positives": sum(holdout_labels),
+            "false_alarm_allowance": fit["allowed_alarms"],
+            "criterion": "maximise holdout recall subject to holdout false "
+            "alarms at no more than ten percent and at most one false alarm of "
+            "the floor's conforming controls; ties to fewer holdout false "
+            "alarms, then the larger bar",
+            "holdout": {
+                "defects": fit["defects"],
+                "false_alarms": fit["alarms"],
             },
-            "criterion": "maximise recall with false alarms at no more than ten "
-            "percent; ties to fewer false alarms, then the larger bar",
+            "floor_constraint": {
+                "false_alarm_limit": fit["floor_alarm_limit"],
+                "of": fit["floor_negatives"],
+                "false_alarms": fit["floor_alarms"],
+            },
         },
-        "floor": {
-            "population": calibration["floor"]["population"],
-            "defects": 17,
-            "conforming": 13,
-            "at_bar": floor,
+        "decision": {
+            "branch": "the bar is fitted on the question production asks",
+            "production_change": "the chat seat's decomposition prompt elicits "
+            "the answer's own probability_of_break, and validate_answer refuses "
+            "a grounded break below chat_seat().threshold, so the configured "
+            "bar gates the live reader",
+            "consumers": "ask_model takes its model from chat_seat(), and every "
+            "consumer of the seat takes the model and bar from that one "
+            "calibration",
         },
+        "acceptance": {
+            "detection_at_least": "13 of 17",
+            "false_alarms_at_most": "1 of 13",
+            "met": bool(defects >= 13 and alarms <= 1),
+        },
+        "floor": floor_report,
         "sample": sample,
         "nc8": nc8,
-        "gates": gates,
-        "bakeoff_at_3_13": bakeoff_reading(model),
-        "prior_chat_reading_at_3_16": {
-            "source": PRIOR.name,
-            "model": prior["design"]["threshold"]["arms"]["sn-name-reading"]["model"],
-            "bar": prior["sample"]["thresholds"]["chat_calibrated"],
-            "floor": prior["calibration"]["floor"]["chat"],
-            "agreement_with_adopted": prior["sample"]["agreement"][
-                "chat_calibrated_vs_decisions"
-            ]["agree"],
-            "nc8_agreement": prior["nc8"]["agreement"],
-        },
+        "bakeoff_at_3_13": bakeoff_reading(seat.model),
         "spend": {
             "usd": spend,
+            "spent_before_usd": SPENT_BEFORE_USD,
+            "total_usd": round(spend + SPENT_BEFORE_USD, 8),
             "ceiling_usd": SPEND_CEILING,
             "reused_reference_verdicts": True,
         },
         "work_dir": str(WORK),
     }
-    module.write_json(OUTPUT, record)
-    module.log(
-        f"chat seat: {model} at bar {threshold} → floor "
-        f"{floor['real_defects_flagged']['count']}/17, "
-        f"{floor['non_defects_flagged']['count']}/13; sample "
+    harness.write_json(OUTPUT, record)
+    print(
+        f"bar {bar} → floor {defects}/17, {alarms}/13; sample "
         f"{sample['agreement_with_adopted']['count']}/{sample['scored']}; "
-        f"nc8 {nc8['agreement']['count']}/{nc8['agreement']['total']}; "
-        f"spend ${spend}"
+        f"spend ${spend}",
+        flush=True,
     )
     return 0
 

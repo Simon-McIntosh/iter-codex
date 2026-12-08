@@ -1,0 +1,99 @@
+Negative control: the chat seat pairs one model with the bar fitted for it
+Worktree: /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/decision-reading-lifts-sn-quality-s29
+Revision: d4b48b298443f5380c5b2bb6ec1cc9b0ab4247b4
+
+== shipped reader: the seat-to-model test passes ==
+$ pytest tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar
+
+============================= test session starts ==============================
+collected 4 items
+
+tests/standard_names/test_name_reading.py ....                           [100%]
+
+=============================== warnings summary ===============================
+../../../../imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+0.48s setup    tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_the_bar_is_the_one_the_holdout_scored_at_the_live_version
+0.06s call     tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_the_bar_is_the_one_the_holdout_scored_at_the_live_version
+0.06s call     tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_the_previous_local_seats_bar_is_refused_with_the_new_model
+0.06s call     tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_every_consumer_asks_the_seat_for_its_model
+
+(6 durations < 0.005s hidden.  Use -vv to show these durations.)
+======================== 4 passed, 2 warnings in 5.71s =========================
+
+
+== mutation: ask_model reverted to get_model(MODEL_SEAT) ==
+The test makes the seat return crafted/seat-model and the configured default
+crafted/default-only, so a reader that reaches around the seat reports the default.
+
+$ pytest ...::test_every_consumer_asks_the_seat_for_its_model
+
+============================= test session starts ==============================
+collected 1 item
+
+tests/standard_names/test_name_reading.py F                              [100%]
+
+=================================== FAILURES ===================================
+_ TestTheChatSeatCarriesItsOwnBar.test_every_consumer_asks_the_seat_for_its_model _
+tests/standard_names/test_name_reading.py:790: in test_every_consumer_asks_the_seat_for_its_model
+    assert seen["model"] == "crafted/seat-model"
+E   AssertionError: assert 'crafted/default-only' == 'crafted/seat-model'
+E     
+E     - crafted/seat-model
+E     + crafted/default-only
+=============================== warnings summary ===============================
+../../../../imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+0.47s setup    tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_every_consumer_asks_the_seat_for_its_model
+0.06s call     tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_every_consumer_asks_the_seat_for_its_model
+
+(1 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_every_consumer_asks_the_seat_for_its_model
+======================== 1 failed, 2 warnings in 5.29s =========================
+
+
+== restored reader: the same test passes again ==
+
+============================= test session starts ==============================
+collected 4 items
+
+tests/standard_names/test_name_reading.py ....                           [100%]
+
+=============================== warnings summary ===============================
+../../../../imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+0.50s setup    tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_the_bar_is_the_one_the_holdout_scored_at_the_live_version
+0.07s call     tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_the_previous_local_seats_bar_is_refused_with_the_new_model
+0.07s call     tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_the_bar_is_the_one_the_holdout_scored_at_the_live_version
+0.06s call     tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_every_consumer_asks_the_seat_for_its_model
+
+(6 durations < 0.005s hidden.  Use -vv to show these durations.)
+======================== 4 passed, 2 warnings in 5.10s =========================
