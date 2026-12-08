@@ -1,0 +1,69 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:905 read_name_with_model",
+    "iter_codex/standard_names/name_reading.py:1008 build_model_read",
+    "iter_codex/standard_names/review/cascade.py:781 adopted whole-rule seat threshold consumer (not the chat seat's bar)"
+  ],
+  "completed_at": "2026-12-08T01:27:55.975Z",
+  "control_check": "declared mutation (previous local seat's bar, local/deepseek-v4.1-flash at 0.15, paired with the new model, refused by the test): reddened \u2014 independently reproduced at d4b48b298 by patching SeatCalibration.for_model to return self; test_the_previous_local_seats_bar_is_refused_with_the_new_model FAILED with 'DID NOT RAISE SeatCalibrationMismatch' (1 failed), matching the reviewed run's work/negative-control.log; the refitted bar is 0.35, not 0.15.",
+  "dispatched_at": "2026-12-08T01:13:17Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/name_reading.py",
+      "line": 819,
+      "severity": "blocking",
+      "text": "ask_model takes only chat_seat().model; the fitted bar CHAT_SEAT.threshold=0.35 (name_reading.py:112) has no production consumer, and the seat's production question is the categorical MODEL_INSTRUCTIONS/NameModelAnswer while docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.py scores the adopted whole-rule probability question (both-readers-calibrated.py:264). No live seat runs the measured configuration, so 'runs Haiku 5.5 at a bar fitted for it' and 'every consumer takes its model and threshold from one place' are unmet in the shipped path."
+    },
+    {
+      "file": "tests/standard_names/test_name_reading.py",
+      "line": 777,
+      "severity": "non-blocking",
+      "text": "test_every_consumer_asks_the_seat_for_its_model asserts seen['model'] == chat_seat().model, but chat_seat().model is get_model(MODEL_SEAT) by construction (name_reading.py:131), so reverting ask_model to get_model(MODEL_SEAT) at name_reading.py:819 leaves the assertion green; it cannot fail on the consumer regression it is named for."
+    }
+  ],
+  "gate_rerun": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD python -m pytest tests/standard_names/test_name_reading.py -p no:cacheprovider at d4b48b298443f5380c5b2bb6ec1cc9b0ab4247b4: passed \u2014 56 passed, 2 warnings in 9.21s, EXIT=0.",
+  "item_verdicts": {
+    "diff": "Six paths at 67362530..d4b48b298: settings.py moves the seat's model, name_reading.py adds SeatCalibration/chat_seat and routes ask_model through it, the test file adds three seat tests, and the evidence json/py plus the fragment record the reading; read commit by commit at d4b48b298.",
+    "done_when": "The done_when asks for the record with Wilson intervals on the 30 floor controls, the 314-name sample and NC-8, detection at least 13/17, false alarms at most 1/13, one-place wiring and no added suite failure; docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.json records floor 14/13 gates true, sample 280/314, NC-8 0/24 with intervals, and the suite arms add no failure, but the record measures the whole-rule probability question rather than the categorical seat as wired.",
+    "goal": "The section goal is that the chat seat sn-name-reading runs Haiku 5.5 at a bar fitted at the live rules version with every consumer taking model and threshold from one place; the diff moves the model (iter_codex/settings.py:252) and stores CHAT_SEAT at name_reading.py:112, but the bar has no production consumer and the shipped seat asks a categorical question, so the goal is only partly met.",
+    "manifest": "Read; it records the focused run at 56 passed, suite base 9434 passed/12 skipped and after 9438 passed/11 skipped with EXIT=0, spend 0.23851903 of 5.00, and a negative-control log; the suite counts reconcile with work/suite-after.log and work/suite-base.log.",
+    "write_paths": "Declared paths are the s29 fragment and a figures topic directory; the diff touches no plan document, archive, lock or generated receipt, and the source, test and evidence files it adds are implied by the done_when, so no undeclared exclusive path changed; the figures directory is unused and the manifest states figures: none."
+  },
+  "justifications": {
+    "durability": "test_the_previous_local_seats_bar_is_refused_with_the_new_model at tests/standard_names/test_name_reading.py:781 reddened under the guard-disabled mutation, while :777 cannot fail on a consumer revert.",
+    "evidence": "chat-seat-moved.json records floor, sample and NC-8 figures with Wilson intervals and gates true, but both-readers-calibrated.py:264 measures the adopted whole-rule probability question rather than the seat's categorical MODEL_INSTRUCTIONS.",
+    "fit": "SeatCalibration at name_reading.py:82 is a frozen dataclass with mechanism-named fields, matching the module's dataclass idiom.",
+    "goal_fidelity": "name_reading.py:819 wires only the seat's model; the fitted bar at name_reading.py:112 is read by no production consumer.",
+    "reuse": "no existing owner pairs a model with its bar; the search over iter_codex/standard_names and settings found only adopted_threshold(), which the new accessor complements rather than duplicates.",
+    "scope_discipline": "every changed path lies in the section's implied scope and the manifest's declared fragment; no plan, archive, lock or generated receipt changed."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "rederived_number": "after-suite passing tests: manifest and after_suite claim 9438; re-read 9438 from the summary line '== 9438 passed, 11 skipped, 601 deselected' in work/suite-after.log (and 9434 in work/suite-base.log), both EXIT=0.",
+  "review_run_id": "r-20261208T011231492726-review-of-decision-reading-lifts-sn-quality-s29-d4b48b298443",
+  "reviewed_base_sha": "67362530db991c5164b346210b38cb6be977dd49",
+  "reviewed_head_sha": "d4b48b298443f5380c5b2bb6ec1cc9b0ab4247b4",
+  "reviewed_run_id": "r-20261208T000610488060-decision-reading-lifts-sn-quality-s29",
+  "rubric": "landed",
+  "scores": {
+    "durability": 13,
+    "evidence": 11,
+    "fit": 18,
+    "goal_fidelity": 10,
+    "reuse": 16,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T01:28:13.301131+00:00",
+  "total": 86
+}
