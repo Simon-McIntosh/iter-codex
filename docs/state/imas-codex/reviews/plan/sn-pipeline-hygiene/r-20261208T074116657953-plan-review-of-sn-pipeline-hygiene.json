@@ -1,0 +1,69 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-08T07:48:38.987Z",
+  "dispatched_at": "2026-12-08T07:41:49Z",
+  "findings": [
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/sn-pipeline-hygiene/r-20261208T074116657953-plan-review-of-sn-pipeline-hygiene/plan.html:122",
+      "id": "wiring-1",
+      "reason": "a coordinator reading the followups section sees \"\u00a710 is the one open section\" and \u00a77 deferred, which contradicts the two implementable declarations it is about to dispatch and is the exact state the comment says no longer holds.",
+      "text": "`f-sph-001`'s body reads \"\u00a77 waits on the first upstream catalog release\" and its outcome (line 124) reads \"Section 7 is deferred on the first upstream catalog release. Section 10 is the one open section\", while `plan-section-declarations` (line 23) declares \u00a77 and \u00a713 `implementable`, `plan-section-depends-on` (line 27) wires \u00a713 to \u00a77, and the new `_top` comment `c-s7-runs-now-20261208` (line 149) states the 2026-12-08 ruling that \u00a77 runs now; the comment records the contradiction rather than removing it, so the plan's only followup still recommends nothing and defers the section the plan is about to build",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/sn-pipeline-hygiene/r-20261208T074116657953-plan-review-of-sn-pipeline-hygiene/plan.html:13",
+      "id": "wiring-2",
+      "reason": "anything sizing the plan from its declared effort reads 38 h against 32 h of open work and a 62 h document, and a total that was not updated is a declaration no section can be checked against.",
+      "text": "`plan-effort-hours` declares 38.0, but the thirteen sections sum to 62.0 at version 64, and the 38.0 is exactly that sum before the new 24.0 h \u00a713 was added, so the total still priced a one-section-shorter plan; the two implementable sections alone (\u00a77 8.0 + \u00a713 24.0) exceed the declared remaining figure",
+      "type": "wiring",
+      "would_change": true
+    },
+    {
+      "anchor": "/home/ITER/mcintos/.config/reckon/crew/reports/imas-codex/plan-review/sn-pipeline-hygiene/r-20261208T074116657953-plan-review-of-sn-pipeline-hygiene/plan.html:114",
+      "id": "done_when-1",
+      "reason": "a clause that a zero-test arm passes cannot show a graph-side regression, and \u00a713 either needs the `-m graph` arm stated or the graph half is a phantom control on a section whose repairs are the ones the full-DD run inherits.",
+      "text": "\u00a713's third bullet requires \"<code>tests/standard_names</code> and <code>tests/graph add no failure against base on all_debug</code>\", and the repository's default `addopts` exclude the `graph` marker, so unless the node passes `-m graph` with a live Neo4j the `tests/graph` arm selects nothing and prints a summary line with zero tests \u2014 satisfying both \"no failure\" and \"reach pytest's summary line\" while measuring nothing",
+      "type": "done_when",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "c0117eddc113177d6c3bf2ac08113e49d2e82f3b",
+  "plan_fingerprint": "0ef8ad90c82a9809f9ea52bbe13516675f4e41d0e3f64a6e667e7be289a1a50d",
+  "plan_slug": "sn-pipeline-hygiene",
+  "plan_version": 64,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261208T074116657953-plan-review-of-sn-pipeline-hygiene",
+  "reviewed_blob_sha": "ca31f3de095374304d50842c72c623188dcb9a6e",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 `sn-integrity-backlog#s17` resolves at `docs/plans/sn-integrity-backlog.html:164`; the cited code-review report `~/.config/reckon/crew/reports/imas-codex/code-review/d6c322cc9d29/report.md` and the review run directories named in \u00a710 all exist; \"the 2026-10-12 census\" resolves to `docs/evidence/fragments/sn-integrity-backlog/row-census.html`, whose row table carries the per-row prices and the embedder row \u00a77 now defers.",
+    "done_when": "a finding \u2014 \u00a713 (plan.html:114) requires `tests/graph` to \"add no failure against base\", a clause an arm satisfies by selecting zero graph tests under the default markers.",
+    "evidence_paths": "pass \u2014 \u00a77's record is a committed fragment at `docs/evidence/fragments/sn-pipeline-hygiene/off-path-rows-reconfirmed.json`, which is the directory \u00a711 and \u00a712 already write to; \u00a713's commits and tests land in that same committed record, and no gate log is sent to a scratch path.",
+    "naming": "pass \u2014 \u00a713 and \u00a77 carry no plan-label, ticket number or version tag into a symbol or a path; the section ids stay on the plan surface and the evidence path is named by what it holds.",
+    "reasoning": "pass \u2014 the three checks hold on the changed units.",
+    "single_goal": "pass \u2014 \u00a77 is now record-only (\"The section writes no code and no graph property\"), and \u00a713 carries one deliverable, the repairs \u00a77's record marks, closed on one verdict per base-red/head-green test.",
+    "wiring": "a finding \u2014 plan.html:13 still declares `plan-effort-hours=\"38.0\"` while its thirteen sections sum to 62.0, and plan.html:122/124's followup `f-sph-001` still records \u00a77 as waiting on a catalog release that \u00a77 and \u00a713 now run ahead of."
+  },
+  "section_digests": {
+    "_document": "200f807617e57c2b682758c775d41205b05a56c2006c2f09035202c57d1dc384",
+    "s1": "6c7ce003b6eaddfc625831d909473de570f043c2ff5449f741bcb6f21e026024",
+    "s10": "74688d482ee00f0f28ed1052be32bb9bb31527aa48192d5a4a5fc24b9676c610",
+    "s11": "3cc8ef6b37a24a901c30863cbb7c6bd07d95d776c0092f7641217f06b4060fc5",
+    "s12": "1ff22a20672ed136c4ed617c41e5313f6ab56bb1e4e59eb195d56f5192a06306",
+    "s13": "0cf0571fbb3a48c7ea37ff3b94ab6795122f930a8f5851510e1c69ebe34e0ed2",
+    "s2": "e9d021306c93e843cfa1ad6c6c66f401b766ba90335edf46b9827be8671de3e5",
+    "s3": "a205991a491d3ca44d31ed4fd17f44659f56c383526f7ed4ee27ad22f9520561",
+    "s4": "e19655648e3f9a005df4834ac35f5fb2bc214b6707a17a98b1218f40d3cd2c7d",
+    "s5": "22355c76f1a73f28bb10c96b7844c864ff49c695fe02732dc5952823ab5cfd70",
+    "s6": "8159bf6d6723b63ae9ea529cb516e69681047379b40e53f1271a4f47c9b0194f",
+    "s7": "a72c8e4a533e19b0d22475bf9d2c003f443922ac183b61b6af46f796ab9a393b",
+    "s8": "1b61eb49b7e3985650f5e8b81e1658ef1d47c219e7f293bc18878de8199fdfdb",
+    "s9": "9670782eb7a3f85867e8bd04c827e01638e499e80e222de614f4dd9af22271ba"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T07:48:44.275004+00:00",
+  "total": null
+}
