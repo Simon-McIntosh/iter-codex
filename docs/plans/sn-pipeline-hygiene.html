@@ -10,7 +10,7 @@
   <meta name="plan-summary" content="Fix or own the 13 tests red on main, declare CORRECTS, close private imports between standard-names modules, pin-test ISN, and let releases run from a worker.">
   <meta name="plan-status" content="active">
   <meta name="plan-roi" content="mid">
-  <meta name="plan-effort-hours" content="38.0">
+  <meta name="plan-effort-hours" content="62.0">
   <meta name="plan-capability-version" content="1.0">
   <meta name="plan-capability-class" content="orchestrator">
   <meta name="plan-capability-reasoning" content="deep">
@@ -23,7 +23,7 @@
   <title>Standard-Name Pipeline Hygiene: Red Tests, Loose Boundaries, Release Plumbing | imas-codex</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="64">
+<meta name="plan-version" content="66">
 <meta name="plan-modified" content="2026-12-08">
 <meta name="plan-section-depends-on" content="{&quot;s13&quot;:[&quot;sn-pipeline-hygiene#s7&quot;]}">
 </head>
@@ -111,7 +111,7 @@
 <ul>
 <li>Every row §7's record marks for repair and reads as reproducing is repaired, each with a test that fails on the base revision and passes on the head. A row §7 reads as no longer reproducing is not touched.</li>
 <li>The record from §7 is updated with each repaired row's commit and test.</li>
-<li><code>tests/standard_names</code> and <code>tests/graph</code> add no failure against base on <code>all_debug</code>, and both arms reach pytest's summary line.</li>
+<li><code>tests/standard_names</code> and <code>tests/graph</code> add no failure against base on <code>all_debug</code>, and both arms reach pytest's summary line. Any repair that changes Cypher is also run with <code>-m graph</code> against the live graph, and each arm's selected count is non-zero and stated.</li>
 </ul>
 <p><strong>Negative control:</strong> each new test is run against the base revision and its failure is recorded.</p>
 
@@ -122,6 +122,11 @@
     <div class="r-fu-body"><p>§1 to §6 and §8 are independent and can run in parallel; §7 waits on the first upstream catalog release.</p></div>
     <pre class="r-fu-prompt">/reckon-build sn-pipeline-hygiene §1</pre>
     <p class="r-fu-outcome">Sections 1 to 6, 8 and 9 have landed and are declared done. Section 7 is deferred on the first upstream catalog release. Section 10 is the one open section and its node is running.</p>
+    </article>
+<article class="r-fu" data-id="f-sph-002" data-status="open" data-written-by="reckon-edit" data-written-at="2026-12-08" data-recommends-skill="/reckon-build sn-pipeline-hygiene §7" data-resolved-at="" data-resolved-by="">
+    <h4 class="r-fu-title">Re-confirm the off-path integrity rows, then repair the ones the full-DD run would inherit</h4>
+    <div class="r-fu-body"><p>Lead ruling 2026-12-08: §7 and §13 run now, before the full-DD run. §7 is the read-only re-confirmation on the live graph. §13 repairs the rows §7 confirms, and waits on §7. This supersedes f-sph-001's statement that §7 waits on the first upstream catalog release.</p></div>
+    <pre class="r-fu-prompt">/reckon-build sn-pipeline-hygiene §7</pre>
     </article>
 </section>
   <section data-reckon="questions" id="questions" class="r-questions">
