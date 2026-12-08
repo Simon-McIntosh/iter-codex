@@ -18,13 +18,13 @@
   <meta name="plan-sprint" content="S20">
   <meta name="plan-owner" content="Simon McIntosh">
   <meta name="plan-tags" content="standard-names,catalog-release">
-  <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;done&quot;,&quot;s12&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;done&quot;,&quot;s6&quot;:&quot;done&quot;,&quot;s7&quot;:&quot;deferred&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;}">
+  <meta name="plan-section-declarations" content="{&quot;s1&quot;:&quot;done&quot;,&quot;s10&quot;:&quot;done&quot;,&quot;s11&quot;:&quot;done&quot;,&quot;s12&quot;:&quot;done&quot;,&quot;s2&quot;:&quot;done&quot;,&quot;s3&quot;:&quot;done&quot;,&quot;s4&quot;:&quot;done&quot;,&quot;s5&quot;:&quot;done&quot;,&quot;s6&quot;:&quot;done&quot;,&quot;s7&quot;:&quot;implementable&quot;,&quot;s8&quot;:&quot;done&quot;,&quot;s9&quot;:&quot;done&quot;}">
   <meta name="plan-standalone" content="Each section repairs a defect no other live plan consumes, and nothing downstream waits on this plan.">
   <title>Standard-Name Pipeline Hygiene: Red Tests, Loose Boundaries, Release Plumbing | imas-codex</title>
   <link rel="stylesheet" href="/_shared/foundation.css">
   <link rel="stylesheet" href="/_shared/dashboard.css">
-<meta name="plan-version" content="60">
-<meta name="plan-modified" content="2026-11-22">
+<meta name="plan-version" content="62">
+<meta name="plan-modified" content="2026-12-08">
 </head>
 <body>
   <main class="plan-doc">
@@ -68,10 +68,17 @@
     <p>reckon's landing check counts warning lines a test prints as test failures. On 2026-11-11 that turned two imas-codex landings, among them <code>sib-stranded-pool-admission</code>, into failed verdicts although their suite arms carried identical failure ids. The defect is in reckon, so this section raises it there and does not patch it here.</p>
     <p><strong>Done when:</strong> the reckon project carries the defect as a plan section or followup, with the two runs' landing records as evidence; this section records its reference; no imas-codex test is altered to avoid printing a warning.</p>
 
-    <h2 id="s7">§7 — Off-path repairs, held until the first upstream catalog release</h2>
-    <section data-reckon="section" data-id="s7" data-effort-hours="8.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="deferred" data-links="sn-integrity-backlog#s17"></section>
+    <h2 id="s7">§7 — The integrity rows the full-DD run would inherit are re-confirmed and repaired first</h2>
+    <section data-reckon="section" data-id="s7" data-effort-hours="8.0" data-capability-version="1.0" data-capability-class="general" data-capability-reasoning="deep" data-capability-verification="strict" data-capability-risk="moderate" data-status="implementable" data-links="sn-integrity-backlog#s17"></section>
     <p>Carried from <code>sn-integrity-backlog</code> §17: rows the 2026-10-12 census placed off the release path, each with its proposed repair in that census. The parked-disposition net has no caller; the parked census cohort is wider than its writer's; the parked refusal raises the wrong exception; four bypasses of the defaulted-attribute guard; names labelled scaffolding while carrying reviewed documentation; recovering origin and status from generation evidence; a schema digest node; released manifests recording worktree paths; reviewer swings wider than the exhaustion margin; the declared-attribute check judging 5 of 18 sites; an unreachable embedder becoming a finding. Four open questions travel with them: whether stages are terminal under each domain route, whether one DD path may hold several source nodes, the three schema allowances, and the lead questions <code>unbound-source-backlog</code> recorded.</p>
-    <p>Once the first upstream catalog release is cut, each row is re-confirmed on the live graph and becomes a section of its own; a row that no longer reproduces is dropped with that reading.</p>
+    <p><strong>Why now.</strong> Lead ruling 2026-12-08: the catalog strategy is a full and robust catalog over every DD path first, with physics domains then released one at a time for review, all from a solid base. A defect left in the pipeline is written into every name the full run produces, so these rows come before that run rather than after the first release.</p>
+<p><strong>Done when:</strong></p>
+<ul>
+<li>A committed record, <code>docs/evidence/fragments/sn-pipeline-hygiene/off-path-rows-reconfirmed.json</code>, gives each of the eleven rows and four open questions a reading on the live graph and the current code at a stated revision: reproduces, with the count of names or sites it touches, or no longer reproduces, with the reading that shows it. No LLM spend.</li>
+<li>Every row that reproduces and touches what a name is written with (the defaulted-attribute guard, scaffolding labels, origin and status recovery, the reviewer swing against the exhaustion margin, the declared-attribute check, the embedder finding, the release manifests) is repaired, each with a test that fails on the base revision and passes on the head. Each remaining row is either repaired the same way or listed with the reason it does not affect the full run, and each open question is listed for the lead with the reading that bears on it.</li>
+<li><code>tests/standard_names</code> and <code>tests/graph</code> add no failure against base on <code>all_debug</code>, and both arms reach pytest's summary line.</li>
+</ul>
+<p><strong>Negative control:</strong> a planted row describing a defect the code does not have is read as not reproducing.</p>
 
     
 
