@@ -245,10 +245,10 @@ _MODEL_DEFAULTS: dict[str, str] = {
     # model call is the section's only spend.
     "sn-family-consistency": "local/deepseek-v4.1-flash",
     # Reads one live standard name against its own definition and the rules,
-    # which needs the whole record rather than a family's flags. The seat's
-    # model and its bar are measured together, so a model change here must be
-    # accompanied by a refit of the bar in the reader module, which refuses a
-    # pairing it has no measurement for.
+    # which needs the whole record rather than a family's flags. The fields
+    # under [tool.iter-codex.sn-name-reading] hold the model and the bar the
+    # seat was measured at; this entry is the fallback and must agree with
+    # them, and the reader refuses a pairing it has no measurement for.
     "sn-name-reading": "openrouter/anthropic/claude-haiku-5.5",
     # Asks one whole-rule question of each name's whole record and takes the
     # probability the decisions endpoint returns. The seat is the reader the
@@ -1441,6 +1441,21 @@ def get_sn_domain_tree_threshold() -> float:
         return float(env)
     section = _get_section("sn-domain-tree")
     return float(section.get("threshold", 0.9))
+
+
+def get_sn_name_reading_chat_threshold() -> float:
+    """Probability bar above which the chat reader counts an answer as a break.
+
+    The chat seat's decomposition prompt answers with its own probability that
+    the name breaks a rule; a probability at or above this bar is a break. The
+    bar was fitted for the seat's model on that same prompt at rules 3.16, so
+    it lives beside the model in [tool.iter-codex.sn-name-reading] and the
+    reader refuses a pairing it has no measurement for.
+
+    Priority: [sn-name-reading].threshold → ``0.55``.
+    """
+    section = _get_section("sn-name-reading")
+    return float(section.get("threshold", 0.55))
 
 
 def get_sn_name_reading_threshold() -> float:

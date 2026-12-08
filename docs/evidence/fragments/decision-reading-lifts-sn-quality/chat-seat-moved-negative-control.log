@@ -140,3 +140,72 @@ tests/standard_names/test_name_reading.py ......                         [100%]
 (6 durations < 0.005s hidden.  Use -vv to show these durations.)
 ======================== 6 passed, 2 warnings in 4.32s =========================
 EXIT=0
+
+
+== control 3: the pyproject section moved to a bar nobody measured ==
+
+mutation: [tool.iter-codex.sn-name-reading].threshold changed 0.55 -> 0.45, no refit
+command: PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/decision-reading-lifts-sn-quality-s29 /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_pyproject_holds_the_measured_pairing
+
+============================= test session starts ==============================
+collected 1 item
+
+tests/standard_names/test_name_reading.py F                              [100%]
+
+=================================== FAILURES ===================================
+__ TestTheChatSeatCarriesItsOwnBar.test_pyproject_holds_the_measured_pairing ___
+tests/standard_names/test_name_reading.py:795: in test_pyproject_holds_the_measured_pairing
+    seat = chat_seat()
+           ^^^^^^^^^^^
+iter_codex/standard_names/name_reading.py:159: in chat_seat
+    return CHAT_SEAT.for_pairing(model, threshold)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/standard_names/name_reading.py:119: in for_pairing
+    raise SeatCalibrationMismatch(
+E   iter_codex.standard_names.name_reading.SeatCalibrationMismatch: no measurement pairs openrouter/anthropic/claude-haiku-5.5 with the bar 0.45; the measured bar is 0.55 at rules 3.16 on question d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f
+=============================== warnings summary ===============================
+../../../../imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+0.47s setup    tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_pyproject_holds_the_measured_pairing
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_pyproject_holds_the_measured_pairing
+======================== 1 failed, 2 warnings in 5.44s =========================
+EXIT=1
+
+
+restored: [tool.iter-codex.sn-name-reading].threshold back to 0.55
+command: PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/decision-reading-lifts-sn-quality-s29 /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_pyproject_holds_the_measured_pairing
+
+============================= test session starts ==============================
+collected 1 item
+
+tests/standard_names/test_name_reading.py .                              [100%]
+
+=============================== warnings summary ===============================
+../../../../imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+0.44s setup    tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_pyproject_holds_the_measured_pairing
+
+(2 durations < 0.005s hidden.  Use -vv to show these durations.)
+======================== 1 passed, 2 warnings in 4.03s =========================
+EXIT=0

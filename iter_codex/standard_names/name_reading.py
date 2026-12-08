@@ -105,13 +105,32 @@ class SeatCalibration:
             )
         return self
 
+    def for_pairing(self, model: str, threshold: float) -> SeatCalibration:
+        """The calibration for a configured model and bar, or a refusal.
+
+        A model and a bar are one measurement: the bar was fitted on the model
+        answering one question at one rules version. A pair that differs in
+        either half from the measured one is refused, wherever the pair was
+        configured — the seat's pyproject section, the settings fallback, or a
+        model named by the environment override.
+        """
+        self.for_model(model)
+        if abs(float(threshold) - self.threshold) > 1e-12:
+            raise SeatCalibrationMismatch(
+                f"no measurement pairs {model} with the bar {threshold!r}; the "
+                f"measured bar is {self.threshold!r} at rules "
+                f"{self.rules_version} on question {self.question_sha256}"
+            )
+        return self
+
 
 #: The chat seat's calibration, fitted on the final holdout at the live rules
 #: version: 0.55 catches the 17 floor defects with 1 false alarm of 13, and
-#: 68 of the 82 holdout defects at 18 false alarms of 212. The question hash is
-#: the seat's own decomposition prompt, which is what the bar was measured on,
-#: so the bar answers the question the reader sends.
-#: Every consumer of the seat takes its model and this bar from here.
+#: 68 of the 82 holdout defects at 18 false alarms of 212. The
+#: question hash is the seat's own decomposition prompt, which is what the bar
+#: was measured on. The live model and bar are configured in
+#: [tool.iter-codex.sn-name-reading]; this record is the measurement they are
+#: refused against when they disagree with it.
 CHAT_SEAT = SeatCalibration(
     model="openrouter/anthropic/claude-haiku-5.5",
     threshold=0.55,
@@ -120,19 +139,25 @@ CHAT_SEAT = SeatCalibration(
 )
 
 
-def chat_seat(model: str | None = None) -> SeatCalibration:
-    """The chat seat's model and bar, refusing a model the bar was not fitted for.
+def chat_seat(
+    model: str | None = None, threshold: float | None = None
+) -> SeatCalibration:
+    """The chat seat's model and bar, refusing a pair nobody measured.
 
-    Without an argument the model is the one configured under the seat, so a
-    configuration change reaches this check rather than bypassing it: a model
-    swapped in without refitting its bar is refused here, at the one place
-    every consumer reads the seat from.
+    Both halves come from the seat's configuration: the model from ``get_model``
+    (environment override, then [tool.iter-codex.sn-name-reading], then the
+    settings fallback) and the bar from the same section. The resolved pair is
+    refused unless it is the one the bar was fitted on, so a configuration
+    change reaches this check rather than bypassing it, at the one place every
+    consumer reads the seat from.
     """
-    if model is None:
-        from iter_codex.settings import get_model
+    from iter_codex.settings import get_model, get_sn_name_reading_chat_threshold
 
+    if model is None:
         model = get_model(MODEL_SEAT)
-    return CHAT_SEAT.for_model(model)
+    if threshold is None:
+        threshold = get_sn_name_reading_chat_threshold()
+    return CHAT_SEAT.for_pairing(model, threshold)
 
 
 #: The one whole-rule question the measurement rounds have asked verbatim

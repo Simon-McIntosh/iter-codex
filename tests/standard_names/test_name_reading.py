@@ -756,6 +756,23 @@ class TestTheAdoptedReaderIsTheMeasuredOne:
 
 
 class TestTheChatSeatCarriesItsOwnBar:
+    def test_pyproject_holds_the_measured_pairing(self):
+        from iter_codex import settings
+
+        seat = chat_seat()
+        section = settings._get_section("sn-name-reading")
+        assert section["model"] == seat.model
+        assert float(section["threshold"]) == seat.threshold
+        assert settings._MODEL_DEFAULTS["sn-name-reading"] == seat.model
+
+    def test_a_model_the_environment_names_is_refused(self, monkeypatch):
+        monkeypatch.setenv(
+            "ITER_CODEX_SN_NAME_READING_MODEL",
+            "openrouter/anthropic/claude-sonnet-5.5",
+        )
+        with pytest.raises(SeatCalibrationMismatch):
+            chat_seat()
+
     def test_the_bar_is_the_one_the_holdout_scored_at_the_live_version(self):
         record = json.loads(_CHAT_SEAT.read_text())
         assert record["rules_version"] == rules_version()
