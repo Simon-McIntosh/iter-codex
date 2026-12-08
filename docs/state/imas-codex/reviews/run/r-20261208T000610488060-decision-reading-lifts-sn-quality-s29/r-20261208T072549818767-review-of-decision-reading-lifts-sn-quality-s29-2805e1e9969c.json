@@ -1,0 +1,71 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:891 ask_model (takes chat_seat().model for the model call)",
+    "iter_codex/standard_names/name_reading.py:832 validate_answer (applies chat_seat().threshold to a grounded break)",
+    "iter_codex/standard_names/name_reading.py:990 read_name_with_model -> validate_answer, bar defaulting to None so production uses the seat's bar"
+  ],
+  "completed_at": "2026-12-08T07:35:45.381Z",
+  "control_check": "declared mutation (SeatCalibration.for_model returning self before its pairing check) applied to a scratch extraction of the reviewed head: reddened \u2014 tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_the_previous_local_seats_bar_is_refused_with_the_new_model FAILED with 'DID NOT RAISE SeatCalibrationMismatch' (1 failed, EXIT=1) and passed on the unmutated tree (1 passed, EXIT=0); logs control-declared-red.log and control-declared-green.log in this review run's directory.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-08T07:26:26Z",
+  "finding_dispositions": {},
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/name_reading.py",
+      "line": 117,
+      "severity": "non-blocking",
+      "text": "The threshold half of for_pairing has no test that reddens if the branch is removed. No test calls chat_seat(threshold=...) or passes a bar other than the measured one into for_pairing; the suite's pairing test (tests/standard_names/test_name_reading.py:870) refuses on the model mismatch at :882, and test_pyproject_holds_the_measured_pairing stays green while pyproject and the constant agree, so deleting the 'if abs(float(threshold) - self.threshold) > 1e-12' block would leave the suite green. The only record that the threshold branch fires is the manual pyproject mutation in the negative-control log (control 3), not a durable test. The declared control's direction (the previous model's bar paired with the new model) is covered by :870, so this does not hold the node."
+    },
+    {
+      "file": "manifest.md",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "The reviewed run's manifest commits field cites six of the reviewed range's eight commits (d4b48b298, a57124a73, a9798898b, f8b0b7548, 24b48dfe5, 43bc0f944) and omits 20a1d1f38 and 2805e1e99, and its checkpoint says 'Two further commits after the measured head' where three touch only the evidence fragment. Both are factually checkable against git log; they do not change the gate's validity because all three later commits are docs-only, but a reader cannot account for the delivered head 2805e1e99 from the manifest alone."
+    }
+  ],
+  "gate_rerun": "PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/decision-reading-lifts-sn-quality-s29 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -P -m pytest -p no:cacheprovider --rootdir=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/decision-reading-lifts-sn-quality-s29 -c /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/decision-reading-lifts-sn-quality-s29/pyproject.toml /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e101d1f-e306-47cb-a56a-48cba5e5c742/decision-reading-lifts-sn-quality-s29/tests/standard_names/test_name_reading.py at 2805e1e9969c390836a0567accca30a00d81bf52: passed \u2014 60 passed, 2 warnings in 7.46s, EXIT=0 (log gate-rerun-source.log in this review run's directory).",
+  "item_verdicts": {
+    "diff": "Read a57124a738bf..2805e1e9969c commit by commit: a9798898b commits the declared pairing-refusal red run, f8b0b7548 moves model+bar into [tool.iter-codex.sn-name-reading] with for_pairing, 24b48dfe5 refuses an unreadable probability in validate_answer and requires CHAT_SEAT_WORK, and 43bc0f944/20a1d1f38/2805e1e99 touch only the s29 fragment.",
+    "done_when": "The done_when asks for Haiku 5.5 at a bar fitted at the live rules version, detection >=13/17 and false alarms <=1/13 with Wilson intervals, one-place wiring, a test refusing a wrong pairing, and no added failure in tests/standard_names; chat-seat-moved.json records bar 0.55, 17/17 detection, 1/13 false alarms at rules 3.16 and question d51e540e..., and work/suite-base.log and work/suite-head-final.log read 9434 and 9442 passed with EXIT=0.",
+    "goal": "The node's goal is the chat reader seat running Haiku 5.5 at a bar measured for it; this increment lands name_reading.py:117 for_pairing and settings.py:1446 get_sn_name_reading_chat_threshold so chat_seat() resolves the model and the bar together from [tool.iter-codex.sn-name-reading] and refuses a mismatched pair, plus validate_answer's refusal of an unreadable probability.",
+    "manifest": "Read; status complete, it records the JSON suite arms and the negative control, but its commits field cites six of the eight commits in the reviewed range and its checkpoint miscounts the docs-only commits after the measured head, as recorded in the finding at manifest.md:1.",
+    "write_paths": "Declared paths are the s29 fragment, its figures topic, the negative-control log and pyproject.toml; the increment changes those plus name_reading.py, settings.py, test_name_reading.py and the evidence json/py, which are mergeable source/test/evidence files this rubric holds in scope, and changes no plan, archive or lock."
+  },
+  "justifications": {
+    "durability": "tests at test_name_reading.py:228, :792, :801 and :870 each fail under the regression they guard and the declared control reddens, but the threshold half of for_pairing at name_reading.py:117 has no suite test that fails if it is removed.",
+    "evidence": "chat-seat-moved.json records bar 0.55, floor 17/17 and 1/13, sample 273/314, NC-8 1/24 with Wilson intervals and spend USD 0.6961 of 5.00, and work/suite-head-final.log ends on '9442 passed' with EXIT=0 against 9434 at base.",
+    "fit": "SeatCalibration.for_pairing at name_reading.py:108 extends the module's existing frozen-dataclass idiom, and get_sn_name_reading_chat_threshold at settings.py:1446 mirrors get_sn_name_reading_threshold rather than inventing a new pattern.",
+    "goal_fidelity": "name_reading.py:160 chat_seat() returns CHAT_SEAT.for_pairing(model, threshold) with both halves read from settings, and name_reading.py:832 applies it to every grounded break.",
+    "reuse": "the change extends the module's own SeatCalibration/validate_answer owner and settings' one accessor-per-seat idiom, and the measurement reuses model_messages/ask_model; no existing mechanism is duplicated.",
+    "scope_discipline": "every path in the increment is either a declared path or a mergeable source/test/evidence file, and pyproject.toml is the declared dependency manifest."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The node's goal is the chat reader seat running Haiku 5.5 at a bar measured for it; name_reading.py:117 for_pairing and settings.py:1446 get_sn_name_reading_chat_threshold make chat_seat() resolve model and bar together and refuse a mismatched pair.\nVERDICT done_when: The done_when asks for Haiku 5.5 at a bar fitted at the live rules version, detection >=13/17 and false alarms <=1/13 with Wilson intervals, one-place wiring, a wrong-pairing test and no added tests/standard_names failure; chat-seat-moved.json records bar 0.55, 17/17, 1/13 at rules 3.16 question d51e540e..., and suite-head-final.log reads 9442 passed with EXIT=0 against base 9434.\nVERDICT write_paths: Declared paths are the s29 fragment, figures topic, negative-control log and pyproject.toml; the increment also changes name_reading.py, settings.py, test_name_reading.py and the evidence json/py, all mergeable and in scope, with no plan, archive or lock changed.\nVERDICT manifest: Read; status complete with the JSON suite arms and negative control, but its commits field cites six of the eight commits in the reviewed range and its checkpoint miscounts the docs-only commits (finding manifest.md:1).\nVERDICT diff: Read a57124a738bf..2805e1e9969c commit by commit; it commits the declared red run, moves model+bar into [tool.iter-codex.sn-name-reading] with for_pairing, refuses an unreadable probability, and requires CHAT_SEAT_WORK, with three docs-only commits after.\nCALL_SITES: iter_codex/standard_names/name_reading.py:891 ask_model, iter_codex/standard_names/name_reading.py:832 validate_answer, iter_codex/standard_names/name_reading.py:990 read_name_with_model\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: name_reading.py:160 chat_seat() returns CHAT_SEAT.for_pairing(model, threshold) with both halves read from settings, and :832 applies it to every grounded break.\nOWNER goal_fidelity: worker\nSCORE evidence: 18\nJUSTIFICATION evidence: chat-seat-moved.json records bar 0.55, floor 17/17 and 1/13, sample 273/314, NC-8 1/24 with Wilson intervals and spend USD 0.6961 of 5.00, and suite-head-final.log ends on '9442 passed' with EXIT=0 against 9434 at base.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: every path in the increment is a declared path or a mergeable source/test/evidence file, and pyproject.toml is the declared dependency manifest.\nOWNER scope_discipline: worker\nSCORE durability: 15\nJUSTIFICATION durability: tests at test_name_reading.py:228, :792, :801 and :870 each redden under their regression and the declared control reddens, but the threshold branch of for_pairing at name_reading.py:117 has no suite test that fails if it is removed.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: SeatCalibration.for_pairing at name_reading.py:108 extends the module's frozen-dataclass idiom, and settings.py:1446 mirrors get_sn_name_reading_threshold.\nOWNER fit: worker\nSCORE reuse: 18\nJUSTIFICATION reuse: the change extends the module's own SeatCalibration/validate_answer owner and settings' one-accessor-per-seat idiom rather than duplicating a capability.\nOWNER reuse: worker\nFINDING iter_codex/standard_names/name_reading.py:117 non-blocking: the threshold half of for_pairing has no test that reddens if the branch is removed, since no test passes a wrong threshold into chat_seat or for_pairing; only the manual pyproject mutation records it firing.\nFINDING manifest.md:1 non-blocking: the commits field omits 20a1d1f38 and 2805e1e99 (six of eight cited) and the checkpoint says two docs commits follow the measured head where three do, so the delivered head cannot be accounted for from the manifest alone.\nREDERIVED: after-suite 9442 passed re-read from work/suite-head-final.log's summary line (base 9434 from work/suite-base.log); question SHA-256 d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f re-derived from name_reading._instructions() at the reviewed head, matching chat-seat-moved.json; pyproject threshold 0.55 matches CHAT_SEAT.threshold.\nGATE_RERUN: PYTHONPATH=<source worktree> UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -P -m pytest -p no:cacheprovider --rootdir=<source worktree> -c <source worktree>/pyproject.toml <source worktree>/tests/standard_names/test_name_reading.py at 2805e1e9969c390836a0567accca30a00d81bf52: passed \u2014 60 passed, 2 warnings in 7.46s, EXIT=0 (gate-rerun-source.log).\nCONTROL_CHECK: SeatCalibration.for_model returns self before its pairing check: reddened \u2014 test_the_previous_local_seats_bar_is_refused_with_the_new_model FAILED 'DID NOT RAISE SeatCalibrationMismatch' (1 failed, EXIT=1); passed on the unmutated tree (EXIT=0).",
+  "rederived_number": "after-suite passing count 9442 re-read from work/suite-head-final.log's final summary line '9442 passed, 11 skipped, 601 deselected' (base 9434 from work/suite-base.log); the question SHA-256 d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f re-derived by hashing iter_codex.standard_names.name_reading._instructions() at the reviewed head, matching chat-seat-moved.json; pyproject [tool.iter-codex.sn-name-reading] reads threshold 0.55, matching CHAT_SEAT.threshold.",
+  "review_run_id": "r-20261208T072549818767-review-of-decision-reading-lifts-sn-quality-s29-2805e1e9969c",
+  "reviewed_base_sha": "a57124a738bf69afbd4455ee01eb87df8a1374b6",
+  "reviewed_head_sha": "2805e1e9969c390836a0567accca30a00d81bf52",
+  "reviewed_run_id": "r-20261208T000610488060-decision-reading-lifts-sn-quality-s29",
+  "rubric": "landed",
+  "scores": {
+    "durability": 15,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 18,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T07:38:00.472832+00:00",
+  "total": 104
+}
