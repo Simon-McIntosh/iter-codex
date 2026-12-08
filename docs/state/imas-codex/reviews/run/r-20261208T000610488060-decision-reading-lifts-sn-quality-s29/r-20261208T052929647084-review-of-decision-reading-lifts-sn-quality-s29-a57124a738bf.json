@@ -1,0 +1,77 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:900 read_name_with_model (the chat seat's reader API; no caller in iter_codex outside this module)",
+    "iter_codex/standard_names/name_reading.py:1009 build_model_read (driven by the catalog-read evidence scripts under docs/evidence)",
+    "iter_codex/standard_names/name_reading.py:123 chat_seat / :784 validate_answer (the one-place model+bar accessor and its consumer)"
+  ],
+  "completed_at": "2026-12-08T05:43:13.053Z",
+  "control_check": "declared mutation (disable SeatCalibration.for_model's pairing refusal, replacing 'if model != self.model:' with 'if False:') applied at a57124a738bf in a scratch tree: reddened \u2014 tests/standard_names/test_name_reading.py::TestTheChatSeatCarriesItsOwnBar::test_the_previous_local_seats_bar_is_refused_with_the_new_model FAILED with 'DID NOT RAISE SeatCalibrationMismatch' (1 failed, 3 passed, EXIT=1); the committed negative-control log instead records a consumer-revert mutation, which is the blocking finding above.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-08T05:30:00Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log",
+      "line": 1,
+      "severity": "blocking",
+      "text": "The committed red control log records a different mutation from the one the node declared. The declared negative control is that the bar fitted for the previous local seat's model, paired with the new model, is refused by test_the_previous_local_seats_bar_is_refused_with_the_new_model; the log instead reddens test_every_consumer_asks_the_seat_for_its_model by reverting ask_model to get_model(MODEL_SEAT), and it asserts the declared pairing refusal only green, so the log does not evidence the declared control. I applied the declared mutation (disabling SeatCalibration.for_model's pairing refusal) at a57124a738bf and it reddened the declared test with 'DID NOT RAISE SeatCalibrationMismatch', so the guard does fire; the repair is to record that declared mutation's red run in the committed log."
+    },
+    {
+      "file": "iter_codex/standard_names/name_reading.py",
+      "line": 804,
+      "severity": "non-blocking",
+      "text": "validate_answer applies the seat's bar only when the answer carries a usable probability; an answer with probability_of_break absent, non-numeric or outside 0..1 (probability_of_break() at :739 returns None for each) falls through to 'return verdict, rule, words, reason' at :806 and is taken as a break, so a provider that omits or malforms the field bypasses the bar the seat exists to apply. The docstring declares this deliberate, and the shipped prompt elicits the field, so the node lands; the fail-open direction is worth recording because it is the opposite of the guard's purpose."
+    },
+    {
+      "file": "manifest.md",
+      "line": 19,
+      "severity": "non-blocking",
+      "text": "The reviewed run's baseline_suite and after_suite fields are prose sentences rather than the contracted JSON objects (revision, command, exit_status, log_path, completed, failure_count, failure_ids), so a machine reader must re-parse work/suite-base.log and work/suite-after.log to difference the arms; I derived added_failure_count 0 and no ids from both logs' summary lines and EXIT=0."
+    }
+  ],
+  "gate_rerun": "/home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest tests/standard_names/test_name_reading.py -p no:cacheprovider at a57124a738bf69afbd4455ee01eb87df8a1374b6: passed \u2014 57 passed, 2 warnings in 7.32s, EXIT=0 (log: review-gate.log in this run's directory; module imported from the source worktree).",
+  "item_verdicts": {
+    "call_sites": "Checked name_reading.py, settings.py and review/cascade.py; the chat seat is reached through read_name_with_model/build_model_read in name_reading.py, cascade.py:781 consumes the separate sn-name-reading-whole-rule seat (adopted_threshold), and no iter_codex module outside name_reading.py calls the chat-seat reader.",
+    "diff": "Read the increment d4b48b298..a57124a738bf (the commits gained since the prior review of this run) and the whole-run diff 67362530..a57124a738bf: the increment adds NameModelAnswer.probability_of_break, splits grounded_verdict out of validate_answer, applies chat_seat().threshold to grounded breaks, refits the bar from 0.35 to 0.55 with a new question hash, adds three tests, and rewrites the evidence record.",
+    "done_when": "The done_when asks for Haiku 5.5 at a bar fitted at the live rules version, detection at least 13/17 with false alarms at most 1/13, Wilson intervals for floor, the 314-name sample and NC-8, one-place wiring, a test that refuses a wrong pairing, and no added failure in tests/standard_names on all_debug; chat-seat-moved.json records 17/17 detection, 1/13 false alarms, 273/314 agreement and 1/24 NC-8 breaks, and work/suite-base.log reads 9434 passed/12 skipped while work/suite-after.log reads 9439 passed/11 skipped, both EXIT=0.",
+    "goal": "The increment's goal is to close the prior review's blocking finding by making the production question and the measured question the same; name_reading.py:115 CHAT_SEAT holds 0.55 at rules 3.16 for the seat's own decomposition prompt, :803 applies chat_seat().threshold in validate_answer, and I re-derived the question hash d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f from name_reading._instructions() at a57124a738bf, matching CHAT_SEAT.question_sha256, so the bar answers the prompt production sends.",
+    "manifest": "Read; it records complete status, commits d4b48b298 and a57124a73, focused 57 passed, suite base 9434/12 skipped and after 9439/11 skipped with EXIT=0, spend USD 0.6961 of the 5.00 cap, and a negative-control log, though its baseline_suite and after_suite fields are prose rather than the contracted JSON.",
+    "write_paths": "The declared paths are the s29 fragment and a figures topic directory; the increment changes that fragment, the evidence json/py/log the done_when names as Evidence, and name_reading.py and test_name_reading.py, which are never declared and are in scope, and it changes no plan, archive, lock or generated receipt."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_name_reading.py:810 fails if validate_answer stops applying the bar, :790 fails if ask_model reverts to get_model, and :831 fails if the pairing refusal is disabled, which I reproduced.",
+    "evidence": "chat-seat-moved.json records floor 17/17 and 1/13 false alarms, sample agreement 273/314 and NC-8 1/24 with Wilson intervals and spend USD 0.4576 of 5.00, and work/suite-after.log's last summary line reads 9439 passed with EXIT=0.",
+    "fit": "SeatCalibration at name_reading.py:82 is a frozen dataclass with mechanism-named fields and a specific error type, matching the module's existing dataclass idiom.",
+    "goal_fidelity": "name_reading.py:115 sets CHAT_SEAT to 0.55 for the seat's own prompt and :803 applies it in validate_answer, and the question hash re-derives from _instructions() at a57124a738bf.",
+    "reuse": "the addition extends the module's own NameModelAnswer/validate_answer owner rather than forking a capability, and the measurement reuses production model_messages/ask_model at chat-seat-moved.py:102-104; the only prior threshold owner is adopted_threshold(), which this complements.",
+    "scope_discipline": "the increment touches only the s29 fragment, the evidence artefacts the done_when names, and name_reading.py/test_name_reading.py, with no exclusive path (plan, archive, lock, receipt) changed."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: The increment closes the prior blocking finding by making production and the measurement the same question; name_reading.py:115 CHAT_SEAT holds 0.55 at rules 3.16 for the seat's own prompt, :803 applies it, and _instructions() at a57124a hashes to d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f as claimed.\nVERDICT done_when: The done_when asks for Haiku 5.5 at a bar fitted at the live rules version, detection >=13/17 and false alarms <=1/13 with Wilson intervals, one-place wiring, a wrong-pairing test and no added all_debug failure; chat-seat-moved.json records 17/17, 1/13, 273/314 and 1/24, and suite-after.log reads 9439 passed with EXIT=0 against base 9434.\nVERDICT write_paths: Declared paths are the s29 fragment and a figures topic directory; the increment changes the fragment, the evidence json/py/log the done_when names, and name_reading.py/test_name_reading.py, and no exclusive path changed.\nVERDICT manifest: Read; it records complete status, both commits, focused 57 passed, suite base 9434 and after 9439 with EXIT=0, spend USD 0.6961 of 5.00, and a negative-control log, though baseline_suite/after_suite are prose not JSON.\nVERDICT diff: Read the increment d4b48b298..a57124a738bf and the whole-run diff 67362530..a57124a738bf; it adds probability_of_break, splits out grounded_verdict, applies the seat's bar, refits 0.35 to 0.55, adds three tests and rewrites the evidence record.\nCALL_SITES: iter_codex/standard_names/name_reading.py:900 read_name_with_model, iter_codex/standard_names/name_reading.py:1009 build_model_read, iter_codex/standard_names/name_reading.py:123 chat_seat\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: name_reading.py:115 sets CHAT_SEAT to 0.55 for the seat's own prompt and :803 applies it in validate_answer.\nOWNER goal_fidelity: worker\nSCORE evidence: 18\nJUSTIFICATION evidence: chat-seat-moved.json records floor 17/17 and 1/13, sample 273/314, NC-8 1/24 with Wilson intervals, and work/suite-after.log reads 9439 passed with EXIT=0.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: the increment touches only the s29 fragment, the evidence artefacts the done_when names, and name_reading.py/test_name_reading.py, with no exclusive path changed.\nOWNER scope_discipline: worker\nSCORE durability: 17\nJUSTIFICATION durability: tests/standard_names/test_name_reading.py:810, :790 and :831 each redden under the regression they guard, and I reproduced :831 reddening with the pairing refusal disabled.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: SeatCalibration at name_reading.py:82 is a frozen dataclass with mechanism-named fields matching the module's idiom.\nOWNER fit: worker\nSCORE reuse: 18\nJUSTIFICATION reuse: the addition extends the module's own NameModelAnswer/validate_answer owner and the measurement reuses model_messages/ask_model at chat-seat-moved.py:102-104.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log:1 blocking: the red log records a consumer-revert mutation, not the declared pairing-refusal mutation, so it does not evidence the declared control (which I confirmed reddens when applied).\nFINDING iter_codex/standard_names/name_reading.py:804 non-blocking: an answer with no usable probability_of_break bypasses the seat's bar and is taken as a break.\nFINDING manifest.md:19 non-blocking: baseline_suite and after_suite are prose rather than the contracted JSON, so the arms must be re-parsed from the logs.\nREDERIVED: question SHA-256 d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f re-derived by hashing _instructions() at a57124a738bf, and after-suite 9439 passed re-read from work/suite-after.log's summary line.\nGATE_RERUN: /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest tests/standard_names/test_name_reading.py -p no:cacheprovider at a57124a738bf69afbd4455ee01eb87df8a1374b6: passed \u2014 57 passed, 2 warnings, EXIT=0.\nCONTROL_CHECK: disable SeatCalibration.for_model's pairing refusal: reddened \u2014 test_the_previous_local_seats_bar_is_refused_with_the_new_model FAILED 'DID NOT RAISE SeatCalibrationMismatch' (1 failed, 3 passed, EXIT=1).",
+  "rederived_number": "question SHA-256: chat-seat-moved.json and CHAT_SEAT claim d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f; I re-derived it by hashing iter_codex.standard_names.name_reading._instructions() at a57124a738bf (imported from the source worktree) and got d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f, an exact match; the after-suite passing count 9439 re-reads from work/suite-after.log's last summary line '9439 passed, 11 skipped, 601 deselected'.",
+  "review_run_id": "r-20261208T052929647084-review-of-decision-reading-lifts-sn-quality-s29-a57124a738bf",
+  "reviewed_base_sha": "d4b48b298443f5380c5b2bb6ec1cc9b0ab4247b4",
+  "reviewed_head_sha": "a57124a738bf69afbd4455ee01eb87df8a1374b6",
+  "reviewed_run_id": "r-20261208T000610488060-decision-reading-lifts-sn-quality-s29",
+  "rubric": "landed",
+  "scores": {
+    "durability": 17,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 18,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-08T05:43:33.725380+00:00",
+  "total": 107
+}
