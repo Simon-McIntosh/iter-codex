@@ -133,6 +133,11 @@ def row(
 
 
 def answer(**kwargs) -> NameModelAnswer:
+    # Production's prompt always asks for the answer's own probability, and the
+    # seat refuses a break without a readable one, so a helper answer that means
+    # "grounded and confident" carries a probability above the bar unless the
+    # test sets it.
+    kwargs.setdefault("probability_of_break", 0.99)
     return NameModelAnswer(**kwargs)
 
 
@@ -219,6 +224,34 @@ class TestGroundedAnswers:
         assert rule == "NR-1"
         assert words == ["one rectangular conductor element"]
         assert reason == ""
+
+    def test_a_break_without_a_readable_probability_is_refused(self):
+        read = row("x", description="width of one conductor element")
+        unreadable = [
+            answer(
+                verdict="breaks_a_rule",
+                rule="NR-1",
+                words=["one conductor element"],
+                probability_of_break=probability,
+            )
+            for probability in (None, 1.5, -0.1)
+        ]
+        # A non-numeric value never survives pydantic's own parsing, but the
+        # field's guard is what decides when a provider returns one anyway.
+        unreadable.append(
+            NameModelAnswer.model_construct(
+                verdict="breaks_a_rule",
+                probability_of_break="high",
+                rule="NR-1",
+                words=["one conductor element"],
+                quote="",
+                reason="",
+            )
+        )
+        for candidate in unreadable:
+            verdict, _rule, _words, reason = validate_answer(candidate, read)
+            assert verdict is None, candidate.probability_of_break
+            assert reason == "probability_unreadable", candidate.probability_of_break
 
     def test_the_quote_is_matched_without_case_or_extra_spaces(self):
         read = row("x", description="Width of ONE  conductor element.")

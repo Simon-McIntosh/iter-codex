@@ -815,18 +815,22 @@ def validate_answer(
     clears the bar fitted for the seat's model. The bar belongs to the model
     that answered, so a model swapped in without a refit is refused in
     :func:`chat_seat` before its answers can be read at another model's bar.
-    An answer that carries no probability (an older answer shape, or a
-    provider that omitted the field) is read on its grounded verdict alone.
+    An answer that carries no readable probability (absent, non-numeric, or
+    outside 0..1) is refused rather than read on its grounded verdict alone:
+    taking it as a break would bypass the bar the seat was measured at, so the
+    answer abstains instead.
 
     ``bar`` is the calibration's own hook: the measurement scores a candidate
-    bar without moving the seat's constant. Production passes none.
+    bar without moving the seat's configured bar. Production passes none.
     """
     verdict, rule, words, reason = grounded_verdict(answer, row)
     if verdict != RESULT_BREAKS or reason:
         return verdict, rule, words, reason
     probability = probability_of_break(answer)
+    if probability is None:
+        return None, None, words, "probability_unreadable"
     threshold = chat_seat().threshold if bar is None else bar
-    if probability is not None and probability < threshold:
+    if probability < threshold:
         return None, None, words, "probability_below_bar"
     return verdict, rule, words, reason
 

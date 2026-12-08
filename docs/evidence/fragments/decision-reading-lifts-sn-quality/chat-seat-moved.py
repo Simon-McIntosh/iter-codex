@@ -59,11 +59,26 @@ REFERENCE_WORK = Path(
         ),
     )
 )
-WORK = Path(os.environ.get("CHAT_SEAT_WORK", "/tmp/chat-seat-moved"))
+#: The receipt directory the reading is scored against. It is required rather
+#: than defaulted: a fallback path silently scores the measurement against
+#: whatever answers happen to sit there, which reads as a reproducible number
+#: and is not one.
+if not os.environ.get("CHAT_SEAT_WORK"):
+    raise SystemExit(
+        "set CHAT_SEAT_WORK to the directory holding reads-production.jsonl, so "
+        "the reading is scored against the receipts it was taken with"
+    )
+WORK = Path(os.environ["CHAT_SEAT_WORK"])
 READS = WORK / "reads-production.jsonl"
+if not READS.exists():
+    raise SystemExit(f"no receipts at {READS}")
 
 
 def load_harness() -> Any:
+    #: The harness keeps its stage files under a run directory of its own; point
+    #: that at this run's work tree when nothing names one, so the measurement
+    #: never writes into a run that has since gone read-only.
+    os.environ.setdefault("BOTH_READERS_WORK", str(WORK / "harness-work"))
     spec = importlib.util.spec_from_file_location("reader_measurement_source", SOURCE)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"cannot load {SOURCE}")
@@ -188,7 +203,9 @@ def seat_breaks(entry: dict, bar: float) -> bool:
     model_break = verdict == RESULT_BREAKS and not reason
     if model_break:
         probability = name_reading.probability_of_break(answer)
-        if probability is not None and probability < bar:
+        # An unreadable probability is refused, not taken as a break: the
+        # reader must not accept an answer that bypasses the bar.
+        if probability is None or probability < bar:
             model_break = False
     return bool(model_break or entry["string_breaks"])
 
@@ -469,11 +486,14 @@ def main() -> int:
             "branch": "the bar is fitted on the question production asks",
             "production_change": "the chat seat's decomposition prompt elicits "
             "the answer's own probability_of_break, and validate_answer refuses "
-            "a grounded break below chat_seat().threshold, so the configured "
-            "bar gates the live reader",
-            "consumers": "ask_model takes its model from chat_seat(), and every "
-            "consumer of the seat takes the model and bar from that one "
-            "calibration",
+            "a grounded break below chat_seat().threshold and any break whose "
+            "probability is unreadable, so the configured bar gates the live "
+            "reader and no answer bypasses it",
+            "consumers": "the model and the bar live together under "
+            "[tool.iter-codex.sn-name-reading]; settings reads both from that "
+            "section, and name_reading.chat_seat() resolves the pair and "
+            "refuses any model or bar other than the measured one, whichever "
+            "source it arrived from",
         },
         "acceptance": {
             "detection_at_least": "13 of 17",
