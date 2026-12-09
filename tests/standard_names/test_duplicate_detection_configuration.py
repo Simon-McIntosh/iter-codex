@@ -37,7 +37,7 @@ def _name(name: str, vector: list[float] | None = None) -> dict:
 
 def test_the_published_configuration_is_the_delivered_one():
     """The values the measurement fixed are the values every path reads."""
-    assert DETECTION.model == "typesafe/jev-1.14"
+    assert DETECTION.model == "perplexity/pplx-decider-v1.3:free"
     assert DETECTION.cosine_gate == 0.85
     assert DETECTION.lexical_gate == 0.6
     assert DETECTION.name_veto == 0.1

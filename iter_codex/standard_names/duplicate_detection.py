@@ -84,7 +84,7 @@ class DetectionConfiguration:
 
 
 DETECTION = DetectionConfiguration(
-    model="typesafe/jev-1.14",
+    model="perplexity/pplx-decider-v1.3:free",
     cosine_gate=0.85,
     lexical_gate=0.6,
 )
