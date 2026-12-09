@@ -1,0 +1,422 @@
+<article class="evidence-fragment" id="names-follow-the-rules-s12-duplicate-detection">
+  <header>
+    <h1 id="names-follow-the-rules-s12-title">A duplicate verdict is measured right before a name is folded</h1>
+    <p id="names-follow-the-rules-s12-meta">Node <code>names-follow-the-rules-s12</code> · plan <code>names-follow-the-rules</code> §12 · 1298 labelled pairs read blind · pooled spend USD 0.24 of a USD 20 ceiling</p>
+  </header>
+
+  <section id="names-follow-the-rules-s12-result">
+    <h2>Result</h2>
+    <p>Two standard names are one quantity when their stored records read as one
+    quantity <em>and</em> their names do not declare different quantities. The
+    names reading vetoes the pair: a definition that contradicts its own name is
+    a defect in that name, not evidence that two differently named quantities
+    agree. That composite reading is what separates the five pairs the plan
+    asserts are different quantities, which a record reading alone calls
+    duplicates.</p>
+    <p>267 true duplicates and
+    1031 hard negatives were labelled from a
+    blind reading by two readers that are not any detector configuration under
+    test. They disagreed on 123 pairs, all adjudicated by
+    a third reader; 0 were left unread and dropped
+    rather than guessed. A seeded stratified split (20261209) gave
+    648 tuning pairs and 650 held-out
+    pairs (134 duplicates). The five named
+    pairs and the planted control were forced into the held-out half.</p>
+
+    <figure id="names-follow-the-rules-s12-figure">
+      <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.svg" alt="Precision against recall for every measured configuration on the tuning half, and for the base revision and delivered configuration on the held-out half with Wilson 95% intervals.">
+      <figcaption>
+        Left: every configuration on the tuning half, the delivered one marked.
+        Right: the base revision and the delivered configuration on the held-out
+        half, with Wilson's 95% interval on each axis. Dotted lines are the
+        precision 0.95 and recall 0.85 bars. Drawn by
+        <code>docs/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.py</code>
+        from this fragment's own readings.
+      </figcaption>
+    </figure>
+
+    <table id="names-follow-the-rules-s12-iterations-table">
+      <thead><tr><th>configuration</th><th>tp/fp/fn</th><th>precision</th><th>recall</th><th>cost</th></tr></thead>
+      <tbody>
+<tr><td><code>base</code></td><td>13/6/120</td><td>68.4%</td><td>9.8%</td><td>$0.0236</td></tr>
+<tr><td><code>records-only</code></td><td>128/34/5</td><td>79.0%</td><td>96.2%</td><td>$0.0416</td></tr>
+<tr><td><code>two-reading</code></td><td>66/3/67</td><td>95.7%</td><td>49.6%</td><td>$0.0000</td></tr>
+<tr><td><code>two-reading+model-a</code></td><td>124/16/9</td><td>88.6%</td><td>93.2%</td><td>$0.0000</td></tr>
+<tr><td><code>two-reading+model-b</code></td><td>131/29/2</td><td>81.9%</td><td>98.5%</td><td>$0.0283</td></tr>
+<tr><td><code>two-reading+model-c</code></td><td>80/2/53</td><td>97.6%</td><td>60.2%</td><td>$0.0793</td></tr>
+<tr><td><code>two-reading+model-d</code></td><td>126/30/7</td><td>80.8%</td><td>94.7%</td><td>$0.0285</td></tr>
+<tr><td><code>two-reading+model-e</code></td><td>133/39/0</td><td>77.3%</td><td>100.0%</td><td>$0.0143</td></tr>
+<tr><td><code>two-reading+model-a:record-0.85</code></td><td>120/13/13</td><td>90.2%</td><td>90.2%</td><td>$0.0000</td></tr>
+<tr><td><code>two-reading+model-a:veto-0.3</code></td><td>86/2/47</td><td>97.7%</td><td>64.7%</td><td>$0.0000</td></tr>
+<tr><td><code>two-reading+model-a:veto-0.5</code></td><td>56/0/77</td><td>100.0%</td><td>42.1%</td><td>$0.0000</td></tr>
+<tr><td><code>two-reading+model-c:veto-0.3</code></td><td>53/0/80</td><td>100.0%</td><td>39.8%</td><td>$0.0000</td></tr>
+<tr><td><code>two-reading+model-e:veto-0.3</code></td><td>129/30/4</td><td>81.1%</td><td>97.0%</td><td>$0.0000</td></tr>
+      </tbody>
+    </table>
+
+    <p id="names-follow-the-rules-s12-heldout">Base revision: precision 94.7%
+    (75.4%–99.1%), recall 13.4%
+    (8.7%–20.2%). Delivered
+    (<code>two-reading+model-a</code>): precision
+    89.3% (83.1%–93.4%), recall
+    93.3% (87.7%–96.4%). Held-out live
+    duplicate pairs: 4 of 4 caught.</p>
+
+    <p id="names-follow-the-rules-s12-bars">4 of the 5 stated bars are met: recall, held-out live duplicate pairs, the five named pairs read distinct, the planted pair caught. Precision is not: 89.3% against the 95.0% bar, so <strong>nothing was folded</strong> and the node ends blocked. 4 of 5 was the best any configuration reached on the held-out half; the rule that picked the delivered one counts met bars first and tuning-half precision second, so the delivered configuration is the best measured one rather than a passing one. 18 of the 23 held-out errors are in the family whose two names differ only by the token that separates a species from its ion, as in <code>argon_density_at_magnetic_axis</code> against <code>argon_ion_density_at_magnetic_axis</code>. That family is 120 of the 645 scored pairs, and outside it the delivered configuration errs on 5.</p>
+
+    <table id="names-follow-the-rules-s12-five-pairs-table">
+      <caption>The five pairs the plan asserts are different quantities</caption>
+      <thead><tr><th>left</th><th>right</th><th>base</th><th>delivered</th></tr></thead>
+      <tbody>
+<tr><td><code>z_direction_unit_vector_of_neutron_detector</code></td><td><code>z_displacement_of_neutron_detector</code></td><td>distinct (below gate)</td><td>distinct (below gate)</td></tr>
+<tr><td><code>parallel_neutral_species_particle_diffusivity</code></td><td><code>parallel_ion_particle_diffusivity</code></td><td>distinct (below gate)</td><td>distinct (below gate)</td></tr>
+<tr><td><code>parallel_ion_state_momentum</code></td><td><code>parallel_ion_state_momentum_source</code></td><td>duplicate</td><td>distinct</td></tr>
+<tr><td><code>momentum_flux_due_to_e_cross_b_drift</code></td><td><code>momentum_flux_normalized_due_to_e_cross_b_drift</code></td><td>distinct (below gate)</td><td>distinct</td></tr>
+<tr><td><code>first_local_tangential_width_of_aperture</code></td><td><code>radius_of_diagnostic_aperture</code></td><td>distinct (below gate)</td><td>distinct (below gate)</td></tr>
+      </tbody>
+    </table>
+
+    <table id="names-follow-the-rules-s12-live-pairs-table">
+      <caption>Held-out live duplicate pairs</caption>
+      <thead><tr><th>left</th><th>right</th><th>delivered</th></tr></thead>
+      <tbody>
+<tr><td><code>ion_energy_diffusion_coefficient</code></td><td><code>thermal_ion_energy_diffusion_coefficient</code></td><td>caught</td></tr>
+<tr><td><code>neutral_energy_convection_velocity</code></td><td><code>neutral_energy_velocity_due_to_convection</code></td><td>caught</td></tr>
+<tr><td><code>radial_effective_ion_particle_diffusivity</code></td><td><code>radial_ion_particle_diffusion_coefficient</code></td><td>caught</td></tr>
+<tr><td><code>radial_ion_charge_state_momentum_diffusion_coefficient</code></td><td><code>radial_ion_charge_state_momentum_diffusivity</code></td><td>caught</td></tr>
+      </tbody>
+    </table>
+
+    <p id="names-follow-the-rules-s12-planted">Planted control:
+    <code>electron_temperature</code> and
+    <code>temperature_of_electron</code> spell one
+    quantity two ways. Base called it
+    duplicate; the delivered configuration
+    called it duplicate.</p>
+  </section>
+
+  <section id="names-follow-the-rules-s12-folds">
+    <h2>Folds</h2>
+    <p>A fold past the detection still needs both readers to read the pair as one
+    quantity, read the kept spelling alike, and read it as conforming, and the
+    measured bars to be recorded as met. Any failure refuses before a graph
+    session opens.</p>
+    <p id="names-follow-the-rules-s12-folds-summary">The delivered detection ran over every live name. 28773 candidate pairs cleared the cosine gate or the lexical gate, and 304 were read as one quantity. 0 were folded and 304 refused. The bars are recorded as unmet, so neither reader was called and every detected pair stands as a non-fold with that reason.</p>
+    <table id="names-follow-the-rules-s12-folds-table">
+      <thead><tr><th>retired</th><th>kept</th><th>result</th></tr></thead>
+      <tbody>
+<tr><td colspan=3>no fold cleared every bar</td></tr>
+      </tbody>
+    </table>
+    <table id="names-follow-the-rules-s12-non-folds-table">
+      <caption>Detected duplicates not folded</caption>
+      <thead><tr><th>retired</th><th>kept</th><th>reason</th></tr></thead>
+      <tbody>
+<tr><td><code>vector_potential</code></td><td><code>magnetic_vector_potential</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>plasma_magnetic_vector_potential</code></td><td><code>magnetic_vector_potential</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_vector_potential</code></td><td><code>radial_magnetic_vector_potential</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_vector_potential</code></td><td><code>poloidal_magnetic_vector_potential</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>momentum_diffusivity</code></td><td><code>momentum_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_momentum_diffusion_coefficient</code></td><td><code>momentum_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_momentum_diffusivity</code></td><td><code>neutral_momentum_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_state_momentum_diffusivity</code></td><td><code>poloidal_neutral_momentum_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>thermal_ion_charge_state_energy_diffusion_coefficient_due_to_diffusion</code></td><td><code>ion_charge_state_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_ion_charge_state_momentum_diffusivity</code></td><td><code>radial_ion_charge_state_momentum_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_thermal_ion_charge_state_energy_diffusion_coefficient</code></td><td><code>radial_ion_charge_state_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_internal_state_energy_diffusion_coefficient</code></td><td><code>effective_neutral_internal_state_energy_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_neutral_state_momentum_diffusion_coefficient</code></td><td><code>parallel_neutral_internal_state_momentum_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_state_particle_diffusivity</code></td><td><code>poloidal_neutral_internal_state_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_energy_diffusivity</code></td><td><code>poloidal_neutral_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_ion_momentum_diffusion_coefficient</code></td><td><code>toroidal_ion_charge_state_momentum_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_ion_momentum_diffusivity</code></td><td><code>toroidal_ion_momentum_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>electron_diffusion_coefficient</code></td><td><code>effective_electron_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_thermal_ion_energy_diffusion_coefficient</code></td><td><code>ion_energy_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>thermal_ion_energy_diffusion_coefficient</code></td><td><code>ion_energy_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>thermal_ion_charge_state_energy_diffusion_coefficient_due_to_diffusion</code></td><td><code>ion_energy_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_momentum_diffusivity_due_to_diamagnetic_drift</code></td><td><code>ion_diamagnetic_momentum_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_particle_diffusivity</code></td><td><code>neutral_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_ion_charge_state_momentum_diffusivity</code></td><td><code>parallel_ion_charge_state_momentum_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>thermal_ion_energy_diffusion_coefficient</code></td><td><code>ion_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_energy_diffusion_coefficient</code></td><td><code>effective_neutral_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_neutral_species_particle_diffusivity</code></td><td><code>parallel_neutral_particle_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_species_particle_diffusivity</code></td><td><code>neutral_particle_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_particle_diffusivity</code></td><td><code>effective_neutral_particle_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_particle_diffusivity</code></td><td><code>effective_ion_particle_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>thermal_ion_charge_state_energy_diffusion_coefficient_due_to_diffusion</code></td><td><code>thermal_ion_charge_state_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_total_thermal_ion_energy_diffusion_coefficient</code></td><td><code>radial_total_ion_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_electron_particle_diffusion_coefficient</code></td><td><code>electron_particle_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_total_momentum_diffusion_coefficient</code></td><td><code>poloidal_plasma_momentum_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_momentum_diffusion_coefficient</code></td><td><code>plasma_momentum_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_ion_particle_diffusion_coefficient</code></td><td><code>radial_effective_ion_particle_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_particle_diffusion_coefficient</code></td><td><code>effective_ion_particle_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_thermal_ion_energy_diffusion_coefficient</code></td><td><code>total_ion_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_state_momentum_diffusivity</code></td><td><code>ion_charge_state_momentum_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_charge_state_momentum_diffusivity</code></td><td><code>effective_ion_state_momentum_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_ion_charge_state_energy_diffusivity</code></td><td><code>parallel_ion_charge_state_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_ion_charge_state_energy_diffusivity</code></td><td><code>poloidal_ion_charge_state_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>thermal_ion_charge_state_energy_diffusion_coefficient</code></td><td><code>radial_thermal_ion_charge_state_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_state_momentum_diffusivity</code></td><td><code>effective_ion_state_momentum_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_total_thermal_ion_energy_diffusion_coefficient</code></td><td><code>radial_ion_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_total_ion_energy_diffusion_coefficient</code></td><td><code>radial_ion_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_state_diamagnetic_momentum_diffusivity</code></td><td><code>ion_charge_state_diamagnetic_momentum_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_internal_state_energy_diffusivity</code></td><td><code>poloidal_neutral_internal_state_energy_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_plasma_momentum_diffusion_coefficient</code></td><td><code>poloidal_momentum_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_neutral_state_momentum_diffusion_coefficient</code></td><td><code>radial_neutral_internal_state_momentum_diffusion_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_momentum_diffusivity</code></td><td><code>momentum_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>vertical_plasma_momentum_diffusivity</code></td><td><code>vertical_ion_momentum_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_total_momentum_diffusivity</code></td><td><code>toroidal_plasma_momentum_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_particle_diffusivity</code></td><td><code>effective_neutral_particle_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_species_particle_diffusivity</code></td><td><code>effective_neutral_particle_diffusivity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_momentum_flux_due_to_diamagnetic_drift</code></td><td><code>neutral_momentum_flux_due_to_diamagnetic_drift</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_diamagnetic_momentum_flux</code></td><td><code>neutral_momentum_flux_due_to_diamagnetic_drift</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_momentum_flux</code></td><td><code>momentum_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_total_momentum_flux</code></td><td><code>radial_momentum</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_neutral_state_momentum_flux</code></td><td><code>radial_neutral_internal_state_momentum_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_state_momentum_flux</code></td><td><code>poloidal_linear_neutral_internal_state_momentum_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_diamagnetic_momentum_stress</code></td><td><code>neutral_diamagnetic_momentum_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_total_momentum_flux</code></td><td><code>radial_momentum_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>vertical_neutral_state_momentum_flux</code></td><td><code>vertical_neutral_internal_state_momentum_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_momentum_flux_due_to_diamagnetic_drift</code></td><td><code>neutral_state_diamagnetic_momentum_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_diamagnetic_momentum_flux</code></td><td><code>neutral_diamagnetic_momentum_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>net_ion_momentum_source</code></td><td><code>ion_momentum_source</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_neutral_momentum_flux</code></td><td><code>radial_neutral_momentum</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_total_momentum_source</code></td><td><code>radial_momentum_source</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_diamagnetic_current_density</code></td><td><code>parallel_current_density_due_to_diamagnetic_drift</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_total_current_density</code></td><td><code>toroidal_current_density</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>pfirsch_schlueter_current_density_due_to_diamagnetic_drift</code></td><td><code>parallel_pfirsch_schlueter_current_density</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift</code></td><td><code>parallel_pfirsch_schlueter_current_density</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>pfirsch_schlueter_current_density_due_to_diamagnetic_drift</code></td><td><code>parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>flux_surface_averaged_parallel_current_density_at_constraint_position</code></td><td><code>flux_surface_averaged_parallel_current_density</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>flux_surface_averaged_parallel_total_current_density</code></td><td><code>flux_surface_averaged_parallel_current_density</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_current_density_flux_surface_averaged_at_constraint_position</code></td><td><code>flux_surface_averaged_toroidal_current_density</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_total_momentum_convection_velocity</code></td><td><code>parallel_momentum_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_neutral_state_velocity</code></td><td><code>toroidal_neutral_internal_state_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>center_of_mass_velocity</code></td><td><code>bulk_center_of_mass_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_particle_convection_velocity</code></td><td><code>neutral_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_convection_velocity</code></td><td><code>effective_neutral_internal_state_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_charge_state_particle_convection_velocity</code></td><td><code>ion_charge_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_diamagnetic_momentum_velocity_due_to_convection</code></td><td><code>ion_charge_state_diamagnetic_momentum_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_neutral_state_energy_convection_velocity</code></td><td><code>neutral_energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_energy_velocity_due_to_convection</code></td><td><code>neutral_energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_diamagnetic_momentum_convection_velocity</code></td><td><code>diamagnetic_momentum_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_heat_convection_velocity</code></td><td><code>ion_energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_energy_velocity_due_to_convection</code></td><td><code>ion_energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_ion_state_particle_convection_velocity</code></td><td><code>poloidal_ion_charge_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_ion_state_momentum_convection_velocity</code></td><td><code>poloidal_ion_charge_state_momentum_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_ion_momentum_velocity_due_to_convection</code></td><td><code>poloidal_ion_charge_state_momentum_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_internal_state_velocity</code></td><td><code>bulk_neutral_internal_state_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_state_particle_convection_velocity</code></td><td><code>poloidal_neutral_internal_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_particle_convection_velocity</code></td><td><code>poloidal_neutral_internal_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_state_energy_convection_velocity</code></td><td><code>poloidal_neutral_internal_state_energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_neutral_state_momentum_velocity_due_to_convection</code></td><td><code>radial_neutral_internal_state_momentum_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_momentum_velocity_due_to_convection</code></td><td><code>effective_neutral_internal_state_momentum_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>electron_energy_velocity_due_to_convection</code></td><td><code>electron_energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_ion_state_momentum_convection_velocity</code></td><td><code>poloidal_ion_momentum_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_electron_particle_convection_velocity</code></td><td><code>poloidal_electron_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_ion_charge_state_convection_velocity</code></td><td><code>ion_charge_state_particle_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_ion_state_particle_convection_velocity</code></td><td><code>radial_ion_charge_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_state_particle_convection_velocity</code></td><td><code>poloidal_neutral_particle_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_particle_convection_velocity</code></td><td><code>effective_neutral_internal_state_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_particle_convection_velocity</code></td><td><code>neutral_internal_state_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_particle_convection_velocity</code></td><td><code>effective_neutral_particle_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_heat_convection_velocity</code></td><td><code>ion_energy_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_heat_convection_velocity</code></td><td><code>effective_ion_energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>electron_particle_velocity_due_to_convection</code></td><td><code>electron_particle_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_internal_state_velocity_due_to_convection</code></td><td><code>effective_neutral_internal_state_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>thermal_ion_charge_state_energy_velocity_due_to_convection</code></td><td><code>effective_thermal_ion_charge_state_energy_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>energy_velocity_due_to_convection</code></td><td><code>energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_total_momentum_convection_velocity</code></td><td><code>toroidal_momentum_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_total_ion_energy_convection_velocity</code></td><td><code>poloidal_ion_energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_ion_charge_state_energy_velocity_due_to_convection</code></td><td><code>poloidal_ion_charge_state_energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_internal_state_velocity</code></td><td><code>poloidal_neutral_internal_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_velocity</code></td><td><code>poloidal_neutral_particle_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_state_momentum_convection_velocity</code></td><td><code>poloidal_neutral_internal_state_momentum_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_state_momentum_convection_velocity</code></td><td><code>poloidal_neutral_momentum_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_ion_state_energy_convection_velocity</code></td><td><code>radial_ion_charge_state_energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_momentum_velocity_due_to_convection</code></td><td><code>ion_momentum_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_charge_state_velocity</code></td><td><code>ion_charge_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_diamagnetic_momentum_velocity_due_to_convection</code></td><td><code>ion_diamagnetic_momentum_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_energy_convection_velocity</code></td><td><code>effective_ion_energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_ion_charge_state_velocity</code></td><td><code>parallel_ion_charge_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_ion_state_momentum_convection_velocity</code></td><td><code>radial_ion_charge_state_momentum_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_ion_velocity</code></td><td><code>parallel_ion_particle_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_ion_heat_convection_velocity</code></td><td><code>parallel_ion_energy_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_particle_convection_velocity</code></td><td><code>effective_ion_particle_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_neutral_momentum_convection_velocity</code></td><td><code>radial_effective_neutral_momentum_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_convection_velocity</code></td><td><code>neutral_internal_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_neutral_internal_state_momentum_convection_velocity</code></td><td><code>parallel_effective_neutral_internal_state_momentum_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_internal_state_velocity_due_to_convection</code></td><td><code>neutral_internal_state_momentum_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_momentum_velocity_due_to_convection</code></td><td><code>neutral_internal_state_momentum_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_particle_convection_velocity</code></td><td><code>neutral_internal_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_internal_state_convection_velocity</code></td><td><code>effective_neutral_internal_state_velocity_due_to_convection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_internal_state_velocity_due_to_convection</code></td><td><code>neutral_internal_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_neutral_state_velocity_due_to_diamagnetic_drift</code></td><td><code>radial_neutral_internal_state_velocity_due_to_diamagnetic_drift</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_convection_velocity</code></td><td><code>neutral_internal_state_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_internal_state_velocity</code></td><td><code>neutral_internal_state_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_species_internal_state_velocity_due_to_e_cross_b_drift</code></td><td><code>effective_neutral_internal_state_velocity_due_to_e_cross_b_drift</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_electron_velocity</code></td><td><code>parallel_electron_particle_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_neutral_velocity</code></td><td><code>parallel_neutral_particle_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_electron_velocity</code></td><td><code>radial_electron_particle_convection_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_internal_state_convection_velocity</code></td><td><code>bulk_neutral_internal_state_velocity</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_coordinate_of_line_of_sight</code></td><td><code>radial_coordinate</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_coordinate_of_measurement_position</code></td><td><code>radial_coordinate</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_coordinate</code></td><td><code>major_radius</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_coordinate_of_flux_loop</code></td><td><code>radial_coordinate</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_coordinate_of_coil_conductor_element</code></td><td><code>radial_coordinate</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_coordinate_of_control_surface</code></td><td><code>radial_coordinate</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>vertical_coordinate_of_measurement_position</code></td><td><code>vertical_coordinate_of_coordinate_system</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_coordinate_of_conductor_cross_section</code></td><td><code>radial_coordinate_of_coil_conductor_element</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radius_of_reflector</code></td><td><code>radius_of_optical_element</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>vertical_coordinate_of_diagnostic_aperture</code></td><td><code>vertical_coordinate_of_aperture</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_coordinate_of_measurement_position</code></td><td><code>major_radius</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>vertical_coordinate_of_x_point</code></td><td><code>vertical_coordinate_of_primary_x_point</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>vertical_coordinate_of_conductor_cross_section</code></td><td><code>vertical_coordinate_of_coil_conductor_element</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radius_of_diagnostic_aperture</code></td><td><code>radius_of_aperture</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td><code>first_local_tangential_coordinate_of_aperture</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_filter_window</code></td><td><code>first_local_tangential_coordinate_of_filter</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_neutron_detector</code></td><td><code>first_local_tangential_coordinate_of_detector</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_soft_xray_detector</code></td><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td><code>first_local_tangential_coordinate_of_detector</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td><code>first_local_tangential_coordinate_of_bolometer</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_polarizer</code></td><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>second_local_tangential_coordinate_of_diagnostic_aperture</code></td><td><code>second_local_tangential_coordinate_of_aperture</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>second_local_tangential_coordinate_of_optical_element</code></td><td><code>second_local_tangential_coordinate_of_aperture</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>second_local_tangential_coordinate_of_optical_element</code></td><td><code>second_local_tangential_coordinate_of_diagnostic_aperture</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_outline_of_iron_core_segment</code></td><td><code>radial_outline_of_ferritic_element</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_outline_of_ferritic_element</code></td><td><code>radial_coordinate_of_ferritic_element</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>second_local_tangential_width_of_optical_element</code></td><td><code>second_local_tangential_width_of_aperture</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>first_local_tangential_width_of_neutron_detector</code></td><td><code>first_local_tangential_width_of_diagnostic_aperture</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_detector</code></td><td><code>first_local_tangential_coordinate_of_bolometer</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>second_local_tangential_width_of_polarizer</code></td><td><code>second_local_tangential_width_of_optical_element</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_coordinate_of_detector</code></td><td><code>radial_coordinate_of_camera</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>second_local_tangential_coordinate_of_filter_window</code></td><td><code>second_local_tangential_coordinate_of_filter</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>second_local_tangential_width_of_diagnostic_aperture</code></td><td><code>second_local_tangential_width_of_aperture</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>first_local_tangential_width_of_diagnostic_aperture</code></td><td><code>first_local_tangential_width_of_detector</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_hard_xray_detector</code></td><td><code>first_local_tangential_coordinate_of_detector</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>rate_due_to_pumping</code></td><td><code>flux_at_wall_due_to_pumping</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>rate_of_neutron_detector</code></td><td><code>neutron_rate_of_neutron_detector</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_diamagnetic_momentum_damping_rate</code></td><td><code>diamagnetic_momentum_damping_rate</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>rate_due_to_pumping</code></td><td><code>particle_rate_at_wall_due_to_pumping</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>rate_due_to_pumping</code></td><td><code>particle_equivalent_electron_rate_at_wall_due_to_pumping</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>rate_at_wall_due_to_pumping</code></td><td><code>particle_rate_at_wall_due_to_pumping</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>spectral_rate_of_neutron_detector</code></td><td><code>neutron_spectral_rate_of_neutron_detector</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>source_rate_due_to_injection</code></td><td><code>source_rate_due_to_gas_injection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_neutral_equivalent_electron_source_rate_due_to_gas_injection</code></td><td><code>source_rate_due_to_gas_injection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>source_rate_due_to_gas_injection</code></td><td><code>equivalent_electron_source_rate_due_to_injection</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>rate_due_to_pumping</code></td><td><code>flux_due_to_pumping</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>rate_at_wall_due_to_pumping</code></td><td><code>flux_at_wall_due_to_pumping</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>particle_rate_at_wall_due_to_pumping</code></td><td><code>flux_at_wall_due_to_pumping</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radiated_power_density</code></td><td><code>power_density_due_to_radiation</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>thermal_electron_power_density_due_to_collisions</code></td><td><code>electron_power_density_due_to_collisions</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_ion_power</code></td><td><code>total_ion_heating_power</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>thermal_radiative_power_of_divertor_target</code></td><td><code>thermal_radiative_power_of_divertor</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>volume_integrated_electron_power</code></td><td><code>cumulative_inside_flux_surface_electron_power</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_power_at_inside_flux_surface</code></td><td><code>cumulative_inside_flux_surface_ion_power</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_charge_state_power_at_inside_flux_surface</code></td><td><code>cumulative_inside_flux_surface_ion_charge_state_power</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_ion_heating_power</code></td><td><code>ion_heating_power</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>electron_power_at_inside_flux_surface</code></td><td><code>cumulative_inside_flux_surface_electron_power</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_absorbed_wave_power_at_inside_flux_surface</code></td><td><code>power_at_inside_flux_surface</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_absorbed_wave_power</code></td><td><code>absorbed_wave_power</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_incident_power_at_wall</code></td><td><code>incident_thermal_power_at_wall</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>thermal_electron_absorbed_wave_power</code></td><td><code>thermal_electron_absorbed_power</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_power_due_to_fusion</code></td><td><code>power_due_to_fusion</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_magnetic_flux_of_flux_loop</code></td><td><code>poloidal_magnetic_flux_at_measurement_position</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_magnetic_flux_of_flux_loop</code></td><td><code>poloidal_magnetic_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_magnetic_flux_of_flux_loop</code></td><td><code>poloidal_magnetic_flux_at_flux_surface</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_magnetic_flux_at_measurement_position</code></td><td><code>poloidal_magnetic_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_magnetic_flux_at_flux_surface</code></td><td><code>poloidal_magnetic_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>lost_magnetic_flux_due_to_resistive_dissipation</code></td><td><code>cumulative_lost_magnetic_flux_due_to_resistive_dissipation</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>magnetic_flux_due_to_resistive_dissipation</code></td><td><code>lost_magnetic_flux_due_to_resistive_dissipation</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>lower_bound_photon_energy</code></td><td><code>lower_bound_energy_of_detector_pixel</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>normalized_radial_gyrocenter_energy_flux_at_flux_surface_due_to_perturbed_parallel_vector_potential</code></td><td><code>energy_flux_normalized_due_to_perturbed_parallel_vector_potential</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_neutral_state_momentum_flux_limiter_coefficient</code></td><td><code>parallel_neutral_momentum_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>vertical_neutral_state_momentum_flux_limiter_coefficient</code></td><td><code>vertical_neutral_momentum_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_ion_state_momentum_flux_limiter_coefficient</code></td><td><code>poloidal_ion_charge_state_momentum_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_neutral_state_momentum_flux_limiter_coefficient</code></td><td><code>parallel_neutral_internal_state_momentum_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>normalized_toroidal_flux_coordinate_at_measurement_position</code></td><td><code>normalized_toroidal_flux_coordinate</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>normalized_toroidal_flux_coordinate_at_measurement_position</code></td><td><code>normalized_toroidal_flux_coordinate_at_beam_tracing_point</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>normalized_toroidal_flux_coordinate_of_reflectometer_cutoff_position</code></td><td><code>normalized_toroidal_flux_coordinate_at_measurement_position</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>normalized_toroidal_flux_coordinate_at_constraint_position</code></td><td><code>normalized_toroidal_flux_coordinate</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>normalized_toroidal_flux_coordinate_at_beam_tracing_point</code></td><td><code>normalized_toroidal_flux_coordinate</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>lower_outer_squareness_of_plasma_boundary</code></td><td><code>lower_outer_squareness_of_flux_surface</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>normalized_perturbed_pressure</code></td><td><code>normalized_particle_perturbed_pressure</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_particle_perturbed_pressure_normalized_of_gyrokinetic_eigenmode</code></td><td><code>normalized_perturbed_pressure</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>perpendicular_normalized_perturbed_pressure</code></td><td><code>perpendicular_normalized_particle_perturbed_pressure</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_particle_perturbed_pressure_normalized_of_gyrokinetic_eigenmode</code></td><td><code>normalized_particle_perturbed_pressure</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_wave_mode_number</code></td><td><code>toroidal_mhd_mode_number</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>square_of_ion_charge_state_charge_number</code></td><td><code>square_of_ion_charge_number</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_charge_state_average_charge_number</code></td><td><code>ion_charge_number</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ratio_of_poloidal_magnetic_field_at_outboard_midplane_separatrix_to_poloidal_magnetic_field_at_strike_point</code></td><td><code>flux_expansion_factor_at_divertor_plate</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_particle_flux_limiter_coefficient</code></td><td><code>neutral_particle_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_state_particle_flux_limiter_coefficient</code></td><td><code>ion_charge_state_particle_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_particle_flux_limiter_coefficient</code></td><td><code>neutral_internal_state_particle_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_energy_flux_limiter_coefficient</code></td><td><code>neutral_internal_state_energy_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_charge_state_average_charge_number</code></td><td><code>average_charge_number</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>prefill_equivalent_electron_count</code></td><td><code>accumulated_prefill_gas_equivalent_electron_count</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_ion_state_momentum_flux_limiter_coefficient</code></td><td><code>radial_ion_momentum_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_momentum_flux_limiter_coefficient</code></td><td><code>toroidal_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_momentum_flux_limiter_coefficient</code></td><td><code>radial_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_momentum_flux_limiter_coefficient</code></td><td><code>poloidal_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>poloidal_neutral_state_momentum_flux_limiter_coefficient</code></td><td><code>poloidal_momentum_neutral_internal_state_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_neutral_state_momentum_flux_limiter_coefficient</code></td><td><code>radial_neutral_momentum_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_state_diamagnetic_momentum_flux_limiter_coefficient</code></td><td><code>ion_diamagnetic_momentum_flux_limiter_coefficient</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>weight_of_interferometer_beam</code></td><td><code>equilibrium_weight_of_interferometer_beam</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>normalized_toroidal_flux_coordinate_at_measurement_position</code></td><td><code>normalized_toroidal_flux_coordinate_at_ece_channel_emission_position</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>normalized_perturbed_parallel_magnetic_field_magnitude</code></td><td><code>normalized_perturbed_parallel_magnetic_field_amplitude</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_charge_number</code></td><td><code>ion_charge</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_particle_count</code></td><td><code>particle_count</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>normalized_perturbed_parallel_vector_potential_magnitude</code></td><td><code>normalized_perturbed_parallel_vector_potential_amplitude</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_atomic_number</code></td><td><code>atomic_number</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_neutron_source_rate_due_to_thermal_fusion</code></td><td><code>neutron_source_rate_due_to_thermal_fusion</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutron_source_rate_due_to_beam_beam_fusion</code></td><td><code>neutron_rate_due_to_beam_beam_fusion</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>wave_cross_sectional_right_hand_circularly_polarized_electric_field_amplitude</code></td><td><code>right_hand_circularly_polarized_wave_electric_field_amplitude</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>wave_cross_sectional_right_hand_circularly_polarized_electric_field</code></td><td><code>right_hand_circularly_polarized_wave_electric_field_amplitude</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_current_due_to_wave_driven_current_drive</code></td><td><code>current_due_to_wave_driven_current_drive</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_total_runaway_electron_current</code></td><td><code>toroidal_runaway_electron_current</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>wave_current_of_antenna_strap</code></td><td><code>current_of_antenna_strap</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>current_of_passive_structure</code></td><td><code>current_of_passive_loop</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_plasma_mass_density</code></td><td><code>plasma_mass_density</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>wave_phase_of_ion_cyclotron_heating_antenna</code></td><td><code>wave_phase_of_antenna_strap</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_angle_of_measurement_position</code></td><td><code>toroidal_angle</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_coordinate</code></td><td><code>toroidal_angle_of_measurement_position</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_coordinate_of_optical_element</code></td><td><code>toroidal_angle_of_aperture</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_coordinate_of_launching_position</code></td><td><code>toroidal_angle_of_launching_position</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_coordinate_of_aperture</code></td><td><code>toroidal_angle_of_aperture</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_coordinate_of_thomson_scattering_laser</code></td><td><code>toroidal_angle_of_thomson_scattering_channel_position</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>alpha_angle_of_poloidal_field_coil</code></td><td><code>alpha_angle_of_coil_conductor_element</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>mode_reference_phase</code></td><td><code>mhd_mode_reference_phase</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>reference_phase</code></td><td><code>mode_reference_phase</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>flux_at_divertor_target</code></td><td><code>energy_flux_at_divertor_target</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_state_energy_flux</code></td><td><code>ion_charge_state_energy_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_heat_flux_of_plasma_facing_component</code></td><td><code>parallel_heat_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>flux_at_limiter</code></td><td><code>energy_flux_at_limiter</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>flux_due_to_surface_emission</code></td><td><code>flux_at_wall_due_to_surface_emission</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_ion_energy_flux</code></td><td><code>ion_energy_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_ion_state_energy_flux</code></td><td><code>radial_ion_charge_state_energy_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radial_total_ion_energy_flux</code></td><td><code>radial_ion_energy_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>incident_energy_flux_at_wall_due_to_radiation</code></td><td><code>flux_at_wall_due_to_radiation</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>pedestal_electron_density</code></td><td><code>electron_density_at_pedestal_top</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_electron_density</code></td><td><code>electron_density</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>density_at_pedestal_top</code></td><td><code>density_at_pedestal_maximum</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_state_particle_flux</code></td><td><code>neutral_internal_state_particle_flux</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_plasma_momentum</code></td><td><code>plasma_momentum</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_electron_pressure</code></td><td><code>electron_pressure</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_ion_pressure</code></td><td><code>ion_pressure</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_fast_ion_state_pressure</code></td><td><code>parallel_fast_ion_charge_state_pressure</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_neutral_internal_state_pressure</code></td><td><code>neutral_internal_state_pressure</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_fast_neutral_state_pressure</code></td><td><code>parallel_fast_neutral_internal_state_pressure</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>parallel_fast_particle_pressure</code></td><td><code>parallel_fast_ion_pressure</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>thermal_ion_torque_density_due_to_thermalization</code></td><td><code>ion_torque_density_due_to_thermalization</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>torque_density_due_to_coulomb_collisions_with_electrons</code></td><td><code>particle_torque_density_due_to_coulomb_collisions_with_electrons</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_plasma_energy</code></td><td><code>plasma_energy</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>total_thermal_ion_energy</code></td><td><code>thermal_ion_energy</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>radiance_of_spectral_line</code></td><td><code>photon_radiance_at_spectral_line</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_atomic_mass</code></td><td><code>atomic_mass</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>neutral_species_atomic_mass</code></td><td><code>neutral_beam_atomic_mass</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>toroidal_total_plasma_volumetric_angular_momentum_at_charge_exchange_channel</code></td><td><code>toroidal_total_plasma_volumetric_angular_momentum</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>gas_flow_due_to_pumping</code></td><td><code>flow_due_to_pumping</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+<tr><td><code>ion_torque</code></td><td><code>explicit_ion_torque</code></td><td>the detection&#x27;s bars are recorded as unmet, so nothing may be folded</td></tr>
+      </tbody>
+    </table>
+  </section>
+</article>

@@ -1,0 +1,2082 @@
+{
+ "instrument": "record reading, vetoed by a names reading below NAME_VETO",
+ "readers": [
+  "google/gemini-decision-1",
+  "nace-ai/drex-max"
+ ],
+ "adjudicator": "baseten/bison-1",
+ "seed": 20261209,
+ "labelled_set": {
+  "pool_size": 1298,
+  "labelled_size": 1298,
+  "label_counts": {
+   "duplicate": 267,
+   "distinct": 1031
+  },
+  "reader_disagreements": 123,
+  "unadjudicated": 0
+ },
+ "split": {
+  "tuning_size": 648,
+  "tuning_counts": {
+   "duplicate": 133,
+   "distinct": 515
+  },
+  "heldout_size": 650,
+  "heldout_counts": {
+   "duplicate": 134,
+   "distinct": 516
+  }
+ },
+ "iterations": [
+  {
+   "configuration": {
+    "name": "base",
+    "change": "the detection as committed: description context, three-level question, jev-1.14, cosine gate 0.95",
+    "model": "typesafe/jev-1.14",
+    "question": "three",
+    "cosine": 0.95,
+    "jaccard": null
+   },
+   "tuning": {
+    "tp": 13,
+    "fp": 6,
+    "fn": 120,
+    "tn": 509,
+    "precision": 0.6842105263157895,
+    "precision_wilson": [
+     0.46010407675327475,
+     0.8463562091220773
+    ],
+    "recall": 0.09774436090225563,
+    "recall_wilson": [
+     0.05801480382428815,
+     0.1600584254285214
+    ],
+    "ungated": 151,
+    "cost_usd": 0.023633862
+   }
+  },
+  {
+   "configuration": {
+    "name": "records-only",
+    "change": "read the full stored record instead of the description, keep the single same-quantity question",
+    "model": "typesafe/jev-1.14",
+    "question": "composite",
+    "name_reading": false,
+    "cosine": 0.85,
+    "jaccard": 0.6
+   },
+   "tuning": {
+    "tp": 128,
+    "fp": 34,
+    "fn": 5,
+    "tn": 481,
+    "precision": 0.7901234567901234,
+    "precision_wilson": [
+     0.7210628613792565,
+     0.8457435371439963
+    ],
+    "recall": 0.9624060150375939,
+    "recall_wilson": [
+     0.9150133193356746,
+     0.9838370806821235
+    ],
+    "ungated": 1,
+    "cost_usd": 0.041645478
+   }
+  },
+  {
+   "configuration": {
+    "name": "two-reading",
+    "change": "require the name reading and the record reading to agree that the pair is one quantity",
+    "model": "typesafe/jev-1.14",
+    "question": "composite",
+    "name_reading": true,
+    "cosine": 0.85,
+    "jaccard": 0.6
+   },
+   "tuning": {
+    "tp": 66,
+    "fp": 3,
+    "fn": 67,
+    "tn": 512,
+    "precision": 0.9565217391304348,
+    "precision_wilson": [
+     0.8797879725062087,
+     0.9851040961037877
+    ],
+    "recall": 0.49624060150375937,
+    "recall_wilson": [
+     0.4125744390303046,
+     0.5801178341402824
+    ],
+    "ungated": 1,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "configuration": {
+    "name": "two-reading+model-a",
+    "change": "on the two-reading instrument, try the newest decider the judgment layer offers",
+    "model": "perplexity/pplx-decider-v1.3:free",
+    "question": "composite",
+    "name_reading": true,
+    "cosine": 0.85,
+    "jaccard": 0.6
+   },
+   "tuning": {
+    "tp": 124,
+    "fp": 16,
+    "fn": 9,
+    "tn": 499,
+    "precision": 0.8857142857142857,
+    "precision_wilson": [
+     0.8224092535736809,
+     0.9284173918556291
+    ],
+    "recall": 0.9323308270676691,
+    "recall_wilson": [
+     0.8763949725596025,
+     0.9639936128228916
+    ],
+    "ungated": 1,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "configuration": {
+    "name": "two-reading+model-b",
+    "change": "on the two-reading instrument, try the matched-size decider",
+    "model": "liquid/d1.3-ultra",
+    "question": "composite",
+    "name_reading": true,
+    "cosine": 0.85,
+    "jaccard": 0.6
+   },
+   "tuning": {
+    "tp": 131,
+    "fp": 29,
+    "fn": 2,
+    "tn": 486,
+    "precision": 0.81875,
+    "precision_wilson": [
+     0.7518187120680591,
+     0.8707343385101063
+    ],
+    "recall": 0.9849624060150376,
+    "recall_wilson": [
+     0.9468303454594498,
+     0.9958664155348265
+    ],
+    "ungated": 1,
+    "cost_usd": 0.02830464
+   }
+  },
+  {
+   "configuration": {
+    "name": "two-reading+model-c",
+    "change": "on the two-reading instrument, try the decisions model",
+    "model": "openai/gpt-6-luna-decisions",
+    "question": "composite",
+    "name_reading": true,
+    "cosine": 0.85,
+    "jaccard": 0.6
+   },
+   "tuning": {
+    "tp": 80,
+    "fp": 2,
+    "fn": 53,
+    "tn": 513,
+    "precision": 0.975609756097561,
+    "precision_wilson": [
+     0.9153662160893606,
+     0.9932856296688367
+    ],
+    "recall": 0.6015037593984962,
+    "recall_wilson": [
+     0.5165752486776867,
+     0.6807333757164642
+    ],
+    "ungated": 1,
+    "cost_usd": 0.0793429
+   }
+  },
+  {
+   "configuration": {
+    "name": "two-reading+model-d",
+    "change": "on the two-reading instrument, try the incumbent small decider",
+    "model": "microsoft/microsoft-decision-1.1",
+    "question": "composite",
+    "name_reading": true,
+    "cosine": 0.85,
+    "jaccard": 0.6
+   },
+   "tuning": {
+    "tp": 126,
+    "fp": 30,
+    "fn": 7,
+    "tn": 485,
+    "precision": 0.8076923076923077,
+    "precision_wilson": [
+     0.7387540136654593,
+     0.8618411054499775
+    ],
+    "recall": 0.9473684210526315,
+    "recall_wilson": [
+     0.895345221012684,
+     0.9742742716874622
+    ],
+    "ungated": 1,
+    "cost_usd": 0.028543704
+   }
+  },
+  {
+   "configuration": {
+    "name": "two-reading+model-e",
+    "change": "on the two-reading instrument, try the earlier perplexity decider",
+    "model": "perplexity/pplx-decider-v1.2",
+    "question": "composite",
+    "name_reading": true,
+    "cosine": 0.85,
+    "jaccard": 0.6
+   },
+   "tuning": {
+    "tp": 133,
+    "fp": 39,
+    "fn": 0,
+    "tn": 476,
+    "precision": 0.7732558139534884,
+    "precision_wilson": [
+     0.7051094711090863,
+     0.8294629819996656
+    ],
+    "recall": 1.0,
+    "recall_wilson": [
+     0.9719276683119282,
+     1.0
+    ],
+    "ungated": 1,
+    "cost_usd": 0.014347300000000002
+   }
+  },
+  {
+   "configuration": {
+    "name": "two-reading+model-a:record-0.85",
+    "change": "on the best two-reading configuration, require the record reading above 0.85",
+    "model": "perplexity/pplx-decider-v1.3:free",
+    "question": "composite",
+    "name_reading": true,
+    "cosine": 0.85,
+    "jaccard": 0.6,
+    "record_threshold": 0.85
+   },
+   "tuning": {
+    "tp": 120,
+    "fp": 13,
+    "fn": 13,
+    "tn": 502,
+    "precision": 0.9022556390977443,
+    "precision_wilson": [
+     0.8399415745714786,
+     0.9419851961757119
+    ],
+    "recall": 0.9022556390977443,
+    "recall_wilson": [
+     0.8399415745714786,
+     0.9419851961757119
+    ],
+    "ungated": 1,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "configuration": {
+    "name": "two-reading+model-a:veto-0.3",
+    "change": "on the best two-reading configuration, require the names reading above 0.3",
+    "model": "perplexity/pplx-decider-v1.3:free",
+    "question": "composite",
+    "name_reading": true,
+    "cosine": 0.85,
+    "jaccard": 0.6,
+    "name_veto": 0.3
+   },
+   "tuning": {
+    "tp": 86,
+    "fp": 2,
+    "fn": 47,
+    "tn": 513,
+    "precision": 0.9772727272727273,
+    "precision_wilson": [
+     0.9208745464473241,
+     0.9937450717361879
+    ],
+    "recall": 0.6466165413533834,
+    "recall_wilson": [
+     0.5623036100371858,
+     0.7226977363099208
+    ],
+    "ungated": 1,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "configuration": {
+    "name": "two-reading+model-a:veto-0.5",
+    "change": "on the best two-reading configuration, require the names reading above 0.5",
+    "model": "perplexity/pplx-decider-v1.3:free",
+    "question": "composite",
+    "name_reading": true,
+    "cosine": 0.85,
+    "jaccard": 0.6,
+    "name_veto": 0.5
+   },
+   "tuning": {
+    "tp": 56,
+    "fp": 0,
+    "fn": 77,
+    "tn": 515,
+    "precision": 1.0,
+    "precision_wilson": [
+     0.9358060632812366,
+     1.0
+    ],
+    "recall": 0.42105263157894735,
+    "recall_wilson": [
+     0.34051605220038084,
+     0.5060216843819462
+    ],
+    "ungated": 1,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "configuration": {
+    "name": "two-reading+model-c:veto-0.3",
+    "change": "on the highest-precision two-reading configuration, require the names reading above 0.3",
+    "model": "openai/gpt-6-luna-decisions",
+    "question": "composite",
+    "name_reading": true,
+    "cosine": 0.85,
+    "jaccard": 0.6,
+    "name_veto": 0.3
+   },
+   "tuning": {
+    "tp": 53,
+    "fp": 0,
+    "fn": 80,
+    "tn": 515,
+    "precision": 1.0,
+    "precision_wilson": [
+     0.932418011423458,
+     0.9999999999999999
+    ],
+    "recall": 0.39849624060150374,
+    "recall_wilson": [
+     0.3192666242835357,
+     0.48342475132231333
+    ],
+    "ungated": 1,
+    "cost_usd": 0.0
+   }
+  },
+  {
+   "configuration": {
+    "name": "two-reading+model-e:veto-0.3",
+    "change": "on the highest-recall two-reading configuration, require the names reading above 0.3",
+    "model": "perplexity/pplx-decider-v1.2",
+    "question": "composite",
+    "name_reading": true,
+    "cosine": 0.85,
+    "jaccard": 0.6,
+    "name_veto": 0.3
+   },
+   "tuning": {
+    "tp": 129,
+    "fp": 30,
+    "fn": 4,
+    "tn": 485,
+    "precision": 0.8113207547169812,
+    "precision_wilson": [
+     0.7434365256634086,
+     0.8645167604159651
+    ],
+    "recall": 0.9699248120300752,
+    "recall_wilson": [
+     0.9252223795903031,
+     0.9882434740863212
+    ],
+    "ungated": 1,
+    "cost_usd": 0.0
+   }
+  }
+ ],
+ "delivered": {
+  "configuration": {
+   "name": "two-reading+model-a",
+   "change": "on the two-reading instrument, try the newest decider the judgment layer offers",
+   "model": "perplexity/pplx-decider-v1.3:free",
+   "question": "composite",
+   "name_reading": true,
+   "cosine": 0.85,
+   "jaccard": 0.6,
+   "cosine_gate": 0.85,
+   "lexical_gate": 0.6,
+   "name_veto": 0.1,
+   "record_threshold": 0.5,
+   "documentation_chars": 900,
+   "source_chars": 350,
+   "source_limit": 2
+  },
+  "fingerprint": "15fb191ea589bd34408fe127d2a9fdcd56855f65a2de802e9a13580a3741bd68",
+  "selection": {
+   "rule": "no configuration met every stated bar; the delivered one meets the most of them on the held-out half, tuning precision breaking a tie",
+   "bars_met": {
+    "base": 2,
+    "two-reading+model-a": 4,
+    "two-reading+model-a:record-0.85": 3
+   }
+  },
+  "bars": {
+   "precision_threshold": 0.95,
+   "recall_threshold": 0.85,
+   "precision": 0.8928571428571429,
+   "recall": 0.9328358208955224,
+   "precision_met": false,
+   "recall_met": true,
+   "live_pairs": 4,
+   "live_caught": 4,
+   "live_met": true,
+   "five_pairs_distinct": true,
+   "planted_caught": true
+  },
+  "name_veto": 0.1,
+  "heldout": {
+   "tp": 125,
+   "fp": 15,
+   "fn": 9,
+   "tn": 501,
+   "precision": 0.8928571428571429,
+   "precision_wilson": [
+    0.8307429595750218,
+    0.9339878829918682
+   ],
+   "recall": 0.9328358208955224,
+   "recall_wilson": [
+    0.8772811261744599,
+    0.9642653939541049
+   ],
+   "ungated": 5
+  },
+  "base_revision_heldout": {
+   "tp": 18,
+   "fp": 1,
+   "fn": 116,
+   "tn": 515,
+   "precision": 0.9473684210526315,
+   "precision_wilson": [
+    0.753612688331012,
+    0.9906480059376995
+   ],
+   "recall": 0.13432835820895522,
+   "recall_wilson": [
+    0.08668714372451757,
+    0.20235114099445356
+   ]
+  }
+ },
+ "five_distinct_pairs": [
+  {
+   "left": "z_direction_unit_vector_of_neutron_detector",
+   "right": "z_displacement_of_neutron_detector",
+   "base": null,
+   "delivered": null
+  },
+  {
+   "left": "parallel_neutral_species_particle_diffusivity",
+   "right": "parallel_ion_particle_diffusivity",
+   "base": null,
+   "delivered": null
+  },
+  {
+   "left": "parallel_ion_state_momentum",
+   "right": "parallel_ion_state_momentum_source",
+   "base": true,
+   "delivered": false
+  },
+  {
+   "left": "momentum_flux_due_to_e_cross_b_drift",
+   "right": "momentum_flux_normalized_due_to_e_cross_b_drift",
+   "base": null,
+   "delivered": false
+  },
+  {
+   "left": "first_local_tangential_width_of_aperture",
+   "right": "radius_of_diagnostic_aperture",
+   "base": null,
+   "delivered": null
+  }
+ ],
+ "planted_pair": {
+  "pair": [
+   "electron_temperature",
+   "temperature_of_electron"
+  ],
+  "base": true,
+  "delivered": true
+ },
+ "live_duplicate_pairs": {
+  "count": 4,
+  "caught": 4,
+  "pairs": [
+   {
+    "left": "ion_energy_diffusion_coefficient",
+    "right": "thermal_ion_energy_diffusion_coefficient",
+    "delivered": true
+   },
+   {
+    "left": "neutral_energy_convection_velocity",
+    "right": "neutral_energy_velocity_due_to_convection",
+    "delivered": true
+   },
+   {
+    "left": "radial_effective_ion_particle_diffusivity",
+    "right": "radial_ion_particle_diffusion_coefficient",
+    "delivered": true
+   },
+   {
+    "left": "radial_ion_charge_state_momentum_diffusion_coefficient",
+    "right": "radial_ion_charge_state_momentum_diffusivity",
+    "delivered": true
+   }
+  ]
+ },
+ "folds": {
+  "bars_met": false,
+  "candidate_pairs": 28773,
+  "detected_count": 304,
+  "folds": [],
+  "non_folds": [
+   {
+    "old": "vector_potential",
+    "into": "magnetic_vector_potential",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "plasma_magnetic_vector_potential",
+    "into": "magnetic_vector_potential",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_vector_potential",
+    "into": "radial_magnetic_vector_potential",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_vector_potential",
+    "into": "poloidal_magnetic_vector_potential",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "momentum_diffusivity",
+    "into": "momentum_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_momentum_diffusion_coefficient",
+    "into": "momentum_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_momentum_diffusivity",
+    "into": "neutral_momentum_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_state_momentum_diffusivity",
+    "into": "poloidal_neutral_momentum_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "thermal_ion_charge_state_energy_diffusion_coefficient_due_to_diffusion",
+    "into": "ion_charge_state_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_ion_charge_state_momentum_diffusivity",
+    "into": "radial_ion_charge_state_momentum_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_thermal_ion_charge_state_energy_diffusion_coefficient",
+    "into": "radial_ion_charge_state_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_internal_state_energy_diffusion_coefficient",
+    "into": "effective_neutral_internal_state_energy_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_neutral_state_momentum_diffusion_coefficient",
+    "into": "parallel_neutral_internal_state_momentum_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_state_particle_diffusivity",
+    "into": "poloidal_neutral_internal_state_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_energy_diffusivity",
+    "into": "poloidal_neutral_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_ion_momentum_diffusion_coefficient",
+    "into": "toroidal_ion_charge_state_momentum_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_ion_momentum_diffusivity",
+    "into": "toroidal_ion_momentum_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "electron_diffusion_coefficient",
+    "into": "effective_electron_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_thermal_ion_energy_diffusion_coefficient",
+    "into": "ion_energy_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "thermal_ion_energy_diffusion_coefficient",
+    "into": "ion_energy_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "thermal_ion_charge_state_energy_diffusion_coefficient_due_to_diffusion",
+    "into": "ion_energy_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_momentum_diffusivity_due_to_diamagnetic_drift",
+    "into": "ion_diamagnetic_momentum_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_particle_diffusivity",
+    "into": "neutral_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_ion_charge_state_momentum_diffusivity",
+    "into": "parallel_ion_charge_state_momentum_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "thermal_ion_energy_diffusion_coefficient",
+    "into": "ion_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_energy_diffusion_coefficient",
+    "into": "effective_neutral_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_neutral_species_particle_diffusivity",
+    "into": "parallel_neutral_particle_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_species_particle_diffusivity",
+    "into": "neutral_particle_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_particle_diffusivity",
+    "into": "effective_neutral_particle_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_particle_diffusivity",
+    "into": "effective_ion_particle_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "thermal_ion_charge_state_energy_diffusion_coefficient_due_to_diffusion",
+    "into": "thermal_ion_charge_state_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_total_thermal_ion_energy_diffusion_coefficient",
+    "into": "radial_total_ion_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_electron_particle_diffusion_coefficient",
+    "into": "electron_particle_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_total_momentum_diffusion_coefficient",
+    "into": "poloidal_plasma_momentum_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_momentum_diffusion_coefficient",
+    "into": "plasma_momentum_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_ion_particle_diffusion_coefficient",
+    "into": "radial_effective_ion_particle_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_particle_diffusion_coefficient",
+    "into": "effective_ion_particle_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_thermal_ion_energy_diffusion_coefficient",
+    "into": "total_ion_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_state_momentum_diffusivity",
+    "into": "ion_charge_state_momentum_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_charge_state_momentum_diffusivity",
+    "into": "effective_ion_state_momentum_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_ion_charge_state_energy_diffusivity",
+    "into": "parallel_ion_charge_state_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_ion_charge_state_energy_diffusivity",
+    "into": "poloidal_ion_charge_state_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "thermal_ion_charge_state_energy_diffusion_coefficient",
+    "into": "radial_thermal_ion_charge_state_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_state_momentum_diffusivity",
+    "into": "effective_ion_state_momentum_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_total_thermal_ion_energy_diffusion_coefficient",
+    "into": "radial_ion_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_total_ion_energy_diffusion_coefficient",
+    "into": "radial_ion_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_state_diamagnetic_momentum_diffusivity",
+    "into": "ion_charge_state_diamagnetic_momentum_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_internal_state_energy_diffusivity",
+    "into": "poloidal_neutral_internal_state_energy_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_plasma_momentum_diffusion_coefficient",
+    "into": "poloidal_momentum_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_neutral_state_momentum_diffusion_coefficient",
+    "into": "radial_neutral_internal_state_momentum_diffusion_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_momentum_diffusivity",
+    "into": "momentum_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "vertical_plasma_momentum_diffusivity",
+    "into": "vertical_ion_momentum_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_total_momentum_diffusivity",
+    "into": "toroidal_plasma_momentum_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_particle_diffusivity",
+    "into": "effective_neutral_particle_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_species_particle_diffusivity",
+    "into": "effective_neutral_particle_diffusivity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_momentum_flux_due_to_diamagnetic_drift",
+    "into": "neutral_momentum_flux_due_to_diamagnetic_drift",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_diamagnetic_momentum_flux",
+    "into": "neutral_momentum_flux_due_to_diamagnetic_drift",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_momentum_flux",
+    "into": "momentum_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_total_momentum_flux",
+    "into": "radial_momentum",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_neutral_state_momentum_flux",
+    "into": "radial_neutral_internal_state_momentum_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_state_momentum_flux",
+    "into": "poloidal_linear_neutral_internal_state_momentum_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_diamagnetic_momentum_stress",
+    "into": "neutral_diamagnetic_momentum_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_total_momentum_flux",
+    "into": "radial_momentum_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "vertical_neutral_state_momentum_flux",
+    "into": "vertical_neutral_internal_state_momentum_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_momentum_flux_due_to_diamagnetic_drift",
+    "into": "neutral_state_diamagnetic_momentum_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_diamagnetic_momentum_flux",
+    "into": "neutral_diamagnetic_momentum_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "net_ion_momentum_source",
+    "into": "ion_momentum_source",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_neutral_momentum_flux",
+    "into": "radial_neutral_momentum",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_total_momentum_source",
+    "into": "radial_momentum_source",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_diamagnetic_current_density",
+    "into": "parallel_current_density_due_to_diamagnetic_drift",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_total_current_density",
+    "into": "toroidal_current_density",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "pfirsch_schlueter_current_density_due_to_diamagnetic_drift",
+    "into": "parallel_pfirsch_schlueter_current_density",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift",
+    "into": "parallel_pfirsch_schlueter_current_density",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "pfirsch_schlueter_current_density_due_to_diamagnetic_drift",
+    "into": "parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "flux_surface_averaged_parallel_current_density_at_constraint_position",
+    "into": "flux_surface_averaged_parallel_current_density",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "flux_surface_averaged_parallel_total_current_density",
+    "into": "flux_surface_averaged_parallel_current_density",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_current_density_flux_surface_averaged_at_constraint_position",
+    "into": "flux_surface_averaged_toroidal_current_density",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_total_momentum_convection_velocity",
+    "into": "parallel_momentum_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_neutral_state_velocity",
+    "into": "toroidal_neutral_internal_state_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "center_of_mass_velocity",
+    "into": "bulk_center_of_mass_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_particle_convection_velocity",
+    "into": "neutral_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_convection_velocity",
+    "into": "effective_neutral_internal_state_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_charge_state_particle_convection_velocity",
+    "into": "ion_charge_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_diamagnetic_momentum_velocity_due_to_convection",
+    "into": "ion_charge_state_diamagnetic_momentum_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_neutral_state_energy_convection_velocity",
+    "into": "neutral_energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_energy_velocity_due_to_convection",
+    "into": "neutral_energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_diamagnetic_momentum_convection_velocity",
+    "into": "diamagnetic_momentum_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_heat_convection_velocity",
+    "into": "ion_energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_energy_velocity_due_to_convection",
+    "into": "ion_energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_ion_state_particle_convection_velocity",
+    "into": "poloidal_ion_charge_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_ion_state_momentum_convection_velocity",
+    "into": "poloidal_ion_charge_state_momentum_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_ion_momentum_velocity_due_to_convection",
+    "into": "poloidal_ion_charge_state_momentum_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_internal_state_velocity",
+    "into": "bulk_neutral_internal_state_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_state_particle_convection_velocity",
+    "into": "poloidal_neutral_internal_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_particle_convection_velocity",
+    "into": "poloidal_neutral_internal_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_state_energy_convection_velocity",
+    "into": "poloidal_neutral_internal_state_energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_neutral_state_momentum_velocity_due_to_convection",
+    "into": "radial_neutral_internal_state_momentum_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_momentum_velocity_due_to_convection",
+    "into": "effective_neutral_internal_state_momentum_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "electron_energy_velocity_due_to_convection",
+    "into": "electron_energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_ion_state_momentum_convection_velocity",
+    "into": "poloidal_ion_momentum_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_electron_particle_convection_velocity",
+    "into": "poloidal_electron_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_ion_charge_state_convection_velocity",
+    "into": "ion_charge_state_particle_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_ion_state_particle_convection_velocity",
+    "into": "radial_ion_charge_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_state_particle_convection_velocity",
+    "into": "poloidal_neutral_particle_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_particle_convection_velocity",
+    "into": "effective_neutral_internal_state_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_particle_convection_velocity",
+    "into": "neutral_internal_state_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_particle_convection_velocity",
+    "into": "effective_neutral_particle_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_heat_convection_velocity",
+    "into": "ion_energy_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_heat_convection_velocity",
+    "into": "effective_ion_energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "electron_particle_velocity_due_to_convection",
+    "into": "electron_particle_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_internal_state_velocity_due_to_convection",
+    "into": "effective_neutral_internal_state_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "thermal_ion_charge_state_energy_velocity_due_to_convection",
+    "into": "effective_thermal_ion_charge_state_energy_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "energy_velocity_due_to_convection",
+    "into": "energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_total_momentum_convection_velocity",
+    "into": "toroidal_momentum_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_total_ion_energy_convection_velocity",
+    "into": "poloidal_ion_energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_ion_charge_state_energy_velocity_due_to_convection",
+    "into": "poloidal_ion_charge_state_energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_internal_state_velocity",
+    "into": "poloidal_neutral_internal_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_velocity",
+    "into": "poloidal_neutral_particle_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_state_momentum_convection_velocity",
+    "into": "poloidal_neutral_internal_state_momentum_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_state_momentum_convection_velocity",
+    "into": "poloidal_neutral_momentum_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_ion_state_energy_convection_velocity",
+    "into": "radial_ion_charge_state_energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_momentum_velocity_due_to_convection",
+    "into": "ion_momentum_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_charge_state_velocity",
+    "into": "ion_charge_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_diamagnetic_momentum_velocity_due_to_convection",
+    "into": "ion_diamagnetic_momentum_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_energy_convection_velocity",
+    "into": "effective_ion_energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_ion_charge_state_velocity",
+    "into": "parallel_ion_charge_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_ion_state_momentum_convection_velocity",
+    "into": "radial_ion_charge_state_momentum_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_ion_velocity",
+    "into": "parallel_ion_particle_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_ion_heat_convection_velocity",
+    "into": "parallel_ion_energy_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_particle_convection_velocity",
+    "into": "effective_ion_particle_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_neutral_momentum_convection_velocity",
+    "into": "radial_effective_neutral_momentum_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_convection_velocity",
+    "into": "neutral_internal_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_neutral_internal_state_momentum_convection_velocity",
+    "into": "parallel_effective_neutral_internal_state_momentum_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_internal_state_velocity_due_to_convection",
+    "into": "neutral_internal_state_momentum_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_momentum_velocity_due_to_convection",
+    "into": "neutral_internal_state_momentum_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_particle_convection_velocity",
+    "into": "neutral_internal_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_internal_state_convection_velocity",
+    "into": "effective_neutral_internal_state_velocity_due_to_convection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_internal_state_velocity_due_to_convection",
+    "into": "neutral_internal_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_neutral_state_velocity_due_to_diamagnetic_drift",
+    "into": "radial_neutral_internal_state_velocity_due_to_diamagnetic_drift",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_convection_velocity",
+    "into": "neutral_internal_state_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_internal_state_velocity",
+    "into": "neutral_internal_state_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_species_internal_state_velocity_due_to_e_cross_b_drift",
+    "into": "effective_neutral_internal_state_velocity_due_to_e_cross_b_drift",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_electron_velocity",
+    "into": "parallel_electron_particle_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_neutral_velocity",
+    "into": "parallel_neutral_particle_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_electron_velocity",
+    "into": "radial_electron_particle_convection_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_internal_state_convection_velocity",
+    "into": "bulk_neutral_internal_state_velocity",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_coordinate_of_line_of_sight",
+    "into": "radial_coordinate",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_coordinate_of_measurement_position",
+    "into": "radial_coordinate",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_coordinate",
+    "into": "major_radius",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_coordinate_of_flux_loop",
+    "into": "radial_coordinate",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_coordinate_of_coil_conductor_element",
+    "into": "radial_coordinate",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_coordinate_of_control_surface",
+    "into": "radial_coordinate",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "vertical_coordinate_of_measurement_position",
+    "into": "vertical_coordinate_of_coordinate_system",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_coordinate_of_conductor_cross_section",
+    "into": "radial_coordinate_of_coil_conductor_element",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radius_of_reflector",
+    "into": "radius_of_optical_element",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "vertical_coordinate_of_diagnostic_aperture",
+    "into": "vertical_coordinate_of_aperture",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_coordinate_of_measurement_position",
+    "into": "major_radius",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "vertical_coordinate_of_x_point",
+    "into": "vertical_coordinate_of_primary_x_point",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "vertical_coordinate_of_conductor_cross_section",
+    "into": "vertical_coordinate_of_coil_conductor_element",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radius_of_diagnostic_aperture",
+    "into": "radius_of_aperture",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "first_local_tangential_coordinate_of_optical_element",
+    "into": "first_local_tangential_coordinate_of_aperture",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "first_local_tangential_coordinate_of_filter_window",
+    "into": "first_local_tangential_coordinate_of_filter",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "first_local_tangential_coordinate_of_neutron_detector",
+    "into": "first_local_tangential_coordinate_of_detector",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "first_local_tangential_coordinate_of_soft_xray_detector",
+    "into": "first_local_tangential_coordinate_of_optical_element",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "first_local_tangential_coordinate_of_optical_element",
+    "into": "first_local_tangential_coordinate_of_detector",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "first_local_tangential_coordinate_of_optical_element",
+    "into": "first_local_tangential_coordinate_of_bolometer",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "first_local_tangential_coordinate_of_polarizer",
+    "into": "first_local_tangential_coordinate_of_optical_element",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "second_local_tangential_coordinate_of_diagnostic_aperture",
+    "into": "second_local_tangential_coordinate_of_aperture",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "second_local_tangential_coordinate_of_optical_element",
+    "into": "second_local_tangential_coordinate_of_aperture",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "second_local_tangential_coordinate_of_optical_element",
+    "into": "second_local_tangential_coordinate_of_diagnostic_aperture",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_outline_of_iron_core_segment",
+    "into": "radial_outline_of_ferritic_element",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_outline_of_ferritic_element",
+    "into": "radial_coordinate_of_ferritic_element",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "second_local_tangential_width_of_optical_element",
+    "into": "second_local_tangential_width_of_aperture",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "first_local_tangential_width_of_neutron_detector",
+    "into": "first_local_tangential_width_of_diagnostic_aperture",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "first_local_tangential_coordinate_of_detector",
+    "into": "first_local_tangential_coordinate_of_bolometer",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "second_local_tangential_width_of_polarizer",
+    "into": "second_local_tangential_width_of_optical_element",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_coordinate_of_detector",
+    "into": "radial_coordinate_of_camera",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "second_local_tangential_coordinate_of_filter_window",
+    "into": "second_local_tangential_coordinate_of_filter",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "second_local_tangential_width_of_diagnostic_aperture",
+    "into": "second_local_tangential_width_of_aperture",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "first_local_tangential_width_of_diagnostic_aperture",
+    "into": "first_local_tangential_width_of_detector",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "first_local_tangential_coordinate_of_hard_xray_detector",
+    "into": "first_local_tangential_coordinate_of_detector",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "rate_due_to_pumping",
+    "into": "flux_at_wall_due_to_pumping",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "rate_of_neutron_detector",
+    "into": "neutron_rate_of_neutron_detector",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_diamagnetic_momentum_damping_rate",
+    "into": "diamagnetic_momentum_damping_rate",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "rate_due_to_pumping",
+    "into": "particle_rate_at_wall_due_to_pumping",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "rate_due_to_pumping",
+    "into": "particle_equivalent_electron_rate_at_wall_due_to_pumping",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "rate_at_wall_due_to_pumping",
+    "into": "particle_rate_at_wall_due_to_pumping",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "spectral_rate_of_neutron_detector",
+    "into": "neutron_spectral_rate_of_neutron_detector",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "source_rate_due_to_injection",
+    "into": "source_rate_due_to_gas_injection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_neutral_equivalent_electron_source_rate_due_to_gas_injection",
+    "into": "source_rate_due_to_gas_injection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "source_rate_due_to_gas_injection",
+    "into": "equivalent_electron_source_rate_due_to_injection",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "rate_due_to_pumping",
+    "into": "flux_due_to_pumping",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "rate_at_wall_due_to_pumping",
+    "into": "flux_at_wall_due_to_pumping",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "particle_rate_at_wall_due_to_pumping",
+    "into": "flux_at_wall_due_to_pumping",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radiated_power_density",
+    "into": "power_density_due_to_radiation",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "thermal_electron_power_density_due_to_collisions",
+    "into": "electron_power_density_due_to_collisions",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_ion_power",
+    "into": "total_ion_heating_power",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "thermal_radiative_power_of_divertor_target",
+    "into": "thermal_radiative_power_of_divertor",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "volume_integrated_electron_power",
+    "into": "cumulative_inside_flux_surface_electron_power",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_power_at_inside_flux_surface",
+    "into": "cumulative_inside_flux_surface_ion_power",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_charge_state_power_at_inside_flux_surface",
+    "into": "cumulative_inside_flux_surface_ion_charge_state_power",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_ion_heating_power",
+    "into": "ion_heating_power",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "electron_power_at_inside_flux_surface",
+    "into": "cumulative_inside_flux_surface_electron_power",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_absorbed_wave_power_at_inside_flux_surface",
+    "into": "power_at_inside_flux_surface",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_absorbed_wave_power",
+    "into": "absorbed_wave_power",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_incident_power_at_wall",
+    "into": "incident_thermal_power_at_wall",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "thermal_electron_absorbed_wave_power",
+    "into": "thermal_electron_absorbed_power",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_power_due_to_fusion",
+    "into": "power_due_to_fusion",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_magnetic_flux_of_flux_loop",
+    "into": "poloidal_magnetic_flux_at_measurement_position",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_magnetic_flux_of_flux_loop",
+    "into": "poloidal_magnetic_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_magnetic_flux_of_flux_loop",
+    "into": "poloidal_magnetic_flux_at_flux_surface",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_magnetic_flux_at_measurement_position",
+    "into": "poloidal_magnetic_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_magnetic_flux_at_flux_surface",
+    "into": "poloidal_magnetic_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "lost_magnetic_flux_due_to_resistive_dissipation",
+    "into": "cumulative_lost_magnetic_flux_due_to_resistive_dissipation",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "magnetic_flux_due_to_resistive_dissipation",
+    "into": "lost_magnetic_flux_due_to_resistive_dissipation",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "lower_bound_photon_energy",
+    "into": "lower_bound_energy_of_detector_pixel",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "normalized_radial_gyrocenter_energy_flux_at_flux_surface_due_to_perturbed_parallel_vector_potential",
+    "into": "energy_flux_normalized_due_to_perturbed_parallel_vector_potential",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_neutral_state_momentum_flux_limiter_coefficient",
+    "into": "parallel_neutral_momentum_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "vertical_neutral_state_momentum_flux_limiter_coefficient",
+    "into": "vertical_neutral_momentum_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_ion_state_momentum_flux_limiter_coefficient",
+    "into": "poloidal_ion_charge_state_momentum_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_neutral_state_momentum_flux_limiter_coefficient",
+    "into": "parallel_neutral_internal_state_momentum_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "normalized_toroidal_flux_coordinate_at_measurement_position",
+    "into": "normalized_toroidal_flux_coordinate",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "normalized_toroidal_flux_coordinate_at_measurement_position",
+    "into": "normalized_toroidal_flux_coordinate_at_beam_tracing_point",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "normalized_toroidal_flux_coordinate_of_reflectometer_cutoff_position",
+    "into": "normalized_toroidal_flux_coordinate_at_measurement_position",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "normalized_toroidal_flux_coordinate_at_constraint_position",
+    "into": "normalized_toroidal_flux_coordinate",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "normalized_toroidal_flux_coordinate_at_beam_tracing_point",
+    "into": "normalized_toroidal_flux_coordinate",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "lower_outer_squareness_of_plasma_boundary",
+    "into": "lower_outer_squareness_of_flux_surface",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "normalized_perturbed_pressure",
+    "into": "normalized_particle_perturbed_pressure",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_particle_perturbed_pressure_normalized_of_gyrokinetic_eigenmode",
+    "into": "normalized_perturbed_pressure",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "perpendicular_normalized_perturbed_pressure",
+    "into": "perpendicular_normalized_particle_perturbed_pressure",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_particle_perturbed_pressure_normalized_of_gyrokinetic_eigenmode",
+    "into": "normalized_particle_perturbed_pressure",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_wave_mode_number",
+    "into": "toroidal_mhd_mode_number",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "square_of_ion_charge_state_charge_number",
+    "into": "square_of_ion_charge_number",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_charge_state_average_charge_number",
+    "into": "ion_charge_number",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ratio_of_poloidal_magnetic_field_at_outboard_midplane_separatrix_to_poloidal_magnetic_field_at_strike_point",
+    "into": "flux_expansion_factor_at_divertor_plate",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_particle_flux_limiter_coefficient",
+    "into": "neutral_particle_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_state_particle_flux_limiter_coefficient",
+    "into": "ion_charge_state_particle_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_particle_flux_limiter_coefficient",
+    "into": "neutral_internal_state_particle_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_energy_flux_limiter_coefficient",
+    "into": "neutral_internal_state_energy_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_charge_state_average_charge_number",
+    "into": "average_charge_number",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "prefill_equivalent_electron_count",
+    "into": "accumulated_prefill_gas_equivalent_electron_count",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_ion_state_momentum_flux_limiter_coefficient",
+    "into": "radial_ion_momentum_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_momentum_flux_limiter_coefficient",
+    "into": "toroidal_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_momentum_flux_limiter_coefficient",
+    "into": "radial_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_momentum_flux_limiter_coefficient",
+    "into": "poloidal_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "poloidal_neutral_state_momentum_flux_limiter_coefficient",
+    "into": "poloidal_momentum_neutral_internal_state_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_neutral_state_momentum_flux_limiter_coefficient",
+    "into": "radial_neutral_momentum_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_state_diamagnetic_momentum_flux_limiter_coefficient",
+    "into": "ion_diamagnetic_momentum_flux_limiter_coefficient",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "weight_of_interferometer_beam",
+    "into": "equilibrium_weight_of_interferometer_beam",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "normalized_toroidal_flux_coordinate_at_measurement_position",
+    "into": "normalized_toroidal_flux_coordinate_at_ece_channel_emission_position",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "normalized_perturbed_parallel_magnetic_field_magnitude",
+    "into": "normalized_perturbed_parallel_magnetic_field_amplitude",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_charge_number",
+    "into": "ion_charge",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_particle_count",
+    "into": "particle_count",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "normalized_perturbed_parallel_vector_potential_magnitude",
+    "into": "normalized_perturbed_parallel_vector_potential_amplitude",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_atomic_number",
+    "into": "atomic_number",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_neutron_source_rate_due_to_thermal_fusion",
+    "into": "neutron_source_rate_due_to_thermal_fusion",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutron_source_rate_due_to_beam_beam_fusion",
+    "into": "neutron_rate_due_to_beam_beam_fusion",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "wave_cross_sectional_right_hand_circularly_polarized_electric_field_amplitude",
+    "into": "right_hand_circularly_polarized_wave_electric_field_amplitude",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "wave_cross_sectional_right_hand_circularly_polarized_electric_field",
+    "into": "right_hand_circularly_polarized_wave_electric_field_amplitude",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_current_due_to_wave_driven_current_drive",
+    "into": "current_due_to_wave_driven_current_drive",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_total_runaway_electron_current",
+    "into": "toroidal_runaway_electron_current",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "wave_current_of_antenna_strap",
+    "into": "current_of_antenna_strap",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "current_of_passive_structure",
+    "into": "current_of_passive_loop",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_plasma_mass_density",
+    "into": "plasma_mass_density",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "wave_phase_of_ion_cyclotron_heating_antenna",
+    "into": "wave_phase_of_antenna_strap",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_angle_of_measurement_position",
+    "into": "toroidal_angle",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_coordinate",
+    "into": "toroidal_angle_of_measurement_position",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_coordinate_of_optical_element",
+    "into": "toroidal_angle_of_aperture",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_coordinate_of_launching_position",
+    "into": "toroidal_angle_of_launching_position",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_coordinate_of_aperture",
+    "into": "toroidal_angle_of_aperture",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_coordinate_of_thomson_scattering_laser",
+    "into": "toroidal_angle_of_thomson_scattering_channel_position",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "alpha_angle_of_poloidal_field_coil",
+    "into": "alpha_angle_of_coil_conductor_element",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "mode_reference_phase",
+    "into": "mhd_mode_reference_phase",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "reference_phase",
+    "into": "mode_reference_phase",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "flux_at_divertor_target",
+    "into": "energy_flux_at_divertor_target",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_state_energy_flux",
+    "into": "ion_charge_state_energy_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_heat_flux_of_plasma_facing_component",
+    "into": "parallel_heat_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "flux_at_limiter",
+    "into": "energy_flux_at_limiter",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "flux_due_to_surface_emission",
+    "into": "flux_at_wall_due_to_surface_emission",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_ion_energy_flux",
+    "into": "ion_energy_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_ion_state_energy_flux",
+    "into": "radial_ion_charge_state_energy_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radial_total_ion_energy_flux",
+    "into": "radial_ion_energy_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "incident_energy_flux_at_wall_due_to_radiation",
+    "into": "flux_at_wall_due_to_radiation",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "pedestal_electron_density",
+    "into": "electron_density_at_pedestal_top",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_electron_density",
+    "into": "electron_density",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "density_at_pedestal_top",
+    "into": "density_at_pedestal_maximum",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_state_particle_flux",
+    "into": "neutral_internal_state_particle_flux",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_plasma_momentum",
+    "into": "plasma_momentum",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_electron_pressure",
+    "into": "electron_pressure",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_ion_pressure",
+    "into": "ion_pressure",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_fast_ion_state_pressure",
+    "into": "parallel_fast_ion_charge_state_pressure",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_neutral_internal_state_pressure",
+    "into": "neutral_internal_state_pressure",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_fast_neutral_state_pressure",
+    "into": "parallel_fast_neutral_internal_state_pressure",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "parallel_fast_particle_pressure",
+    "into": "parallel_fast_ion_pressure",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "thermal_ion_torque_density_due_to_thermalization",
+    "into": "ion_torque_density_due_to_thermalization",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "torque_density_due_to_coulomb_collisions_with_electrons",
+    "into": "particle_torque_density_due_to_coulomb_collisions_with_electrons",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_plasma_energy",
+    "into": "plasma_energy",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "total_thermal_ion_energy",
+    "into": "thermal_ion_energy",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "radiance_of_spectral_line",
+    "into": "photon_radiance_at_spectral_line",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_atomic_mass",
+    "into": "atomic_mass",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "neutral_species_atomic_mass",
+    "into": "neutral_beam_atomic_mass",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "toroidal_total_plasma_volumetric_angular_momentum_at_charge_exchange_channel",
+    "into": "toroidal_total_plasma_volumetric_angular_momentum",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "gas_flow_due_to_pumping",
+    "into": "flow_due_to_pumping",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   },
+   {
+    "old": "ion_torque",
+    "into": "explicit_ion_torque",
+    "reason": "the detection's bars are recorded as unmet, so nothing may be folded"
+   }
+  ]
+ }
+}
