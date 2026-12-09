@@ -1,0 +1,235 @@
+{
+ "acceptance": {
+  "detection_at_least": "13 of 17",
+  "false_alarms_at_most": "1 of 13",
+  "met": true
+ },
+ "bakeoff_at_3_13": {
+  "agreement_with_adopted": {
+   "count": 279,
+   "rate": 0.8885350318471338,
+   "total": 314,
+   "wilson_95": [
+    0.8489240760596866,
+    0.9187542529579551
+   ]
+  },
+  "bar": 0.3,
+  "detections": {
+   "count": 13,
+   "rate": 0.7647058823529411,
+   "total": 17,
+   "wilson_95": [
+    0.5273820188043501,
+    0.9044495567791988
+   ]
+  },
+  "false_alarms": {
+   "count": 0,
+   "rate": 0.0,
+   "total": 13,
+   "wilson_95": [
+    0.0,
+    0.22809537235419847
+   ]
+  },
+  "nc8_agreement": {
+   "count": 21,
+   "rate": 0.9130434782608695,
+   "total": 23,
+   "wilson_95": [
+    0.7320401892425632,
+    0.9758199955157796
+   ]
+  },
+  "rules_version": "3.13",
+  "source": "chat-reader-bakeoff.json"
+ },
+ "bar_fitted_on": {
+  "criterion": "maximise holdout recall subject to holdout false alarms at no more than ten percent and at most one false alarm of the floor's conforming controls; ties to fewer holdout false alarms, then the larger bar",
+  "false_alarm_allowance": 21,
+  "floor_constraint": {
+   "false_alarm_limit": 1,
+   "false_alarms": 1,
+   "of": 13
+  },
+  "holdout": {
+   "defects": 68,
+   "false_alarms": 18
+  },
+  "population": "the final holdout's adjudicated reference labels",
+  "positives": 82,
+  "size": 294
+ },
+ "decision": {
+  "branch": "the bar is fitted on the question production asks",
+  "consumers": "the model and the bar live together under [tool.iter-codex.sn-name-reading]; settings reads both from that section, and name_reading.chat_seat() resolves the pair and refuses any model or bar other than the measured one, whichever source it arrived from",
+  "production_change": "the chat seat's decomposition prompt elicits the answer's own probability_of_break, and validate_answer refuses a grounded break below chat_seat().threshold and any break whose probability is unreadable, so the configured bar gates the live reader and no answer bypasses it"
+ },
+ "fitted_bar": 0.55,
+ "floor": {
+  "bar": 0.55,
+  "conforming": {
+   "count": 1,
+   "rate": 0.07692307692307693,
+   "total": 13,
+   "wilson_95": [
+    0.013710421242556586,
+    0.333139509210996
+   ]
+  },
+  "defects": {
+   "count": 17,
+   "rate": 1.0,
+   "total": 17,
+   "wilson_95": [
+    0.8156818649911481,
+    1.0
+   ]
+  }
+ },
+ "model": "openrouter/anthropic/claude-haiku-5.5",
+ "nc8": {
+  "adopted_breaks": {
+   "count": 0,
+   "rate": 0.0,
+   "total": 24,
+   "wilson_95": [
+    0.0,
+    0.13797620467498026
+   ]
+  },
+  "agreement": {
+   "count": 23,
+   "rate": 0.9583333333333334,
+   "total": 24,
+   "wilson_95": [
+    0.7975819352134407,
+    0.9926065438344943
+   ]
+  },
+  "cases": 24,
+  "seat_breaks": {
+   "count": 1,
+   "rate": 0.041666666666666664,
+   "total": 24,
+   "wilson_95": [
+    0.007393456165505796,
+    0.20241806478655947
+   ]
+  },
+  "spend_usd": 0.01108188
+ },
+ "question": "the seat's own decomposition prompt, rules text included",
+ "question_sha256": "d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f",
+ "rules_version": "3.16",
+ "sample": {
+  "agreement_with_adopted": {
+   "count": 273,
+   "rate": 0.8694267515923567,
+   "total": 314,
+   "wilson_95": [
+    0.8276523831086682,
+    0.9022712739900731
+   ]
+  },
+  "break_share": {
+   "count": 53,
+   "rate": 0.16878980891719744,
+   "total": 314,
+   "wilson_95": [
+    0.13142015097283297,
+    0.21416553576622668
+   ]
+  },
+  "design": {
+   "drawn": 320,
+   "excluded": {
+    "excluded_total": 6,
+    "in_the_open_register": [
+     "ion_charge_number",
+     "length_of_interferometer_beam",
+     "perturbed_plasma_potential"
+    ],
+    "no_longer_live": [
+     {
+      "name": "flux_surface_averaged_deuterium_density_at_plasma_boundary",
+      "replaced_by": "flux_surface_averaged_deuterium_ion_density_at_plasma_boundary"
+     },
+     {
+      "name": "hydrogen_density_at_plasma_boundary",
+      "replaced_by": "hydrogen_ion_density_at_plasma_boundary"
+     },
+     {
+      "name": "toroidal_deuterium_tritium_velocity_at_plasma_boundary",
+      "replaced_by": "toroidal_deuterium_tritium_ion_velocity_at_plasma_boundary"
+     }
+    ]
+   },
+   "reused_from": "the calibrated reference sample",
+   "seed": 20261207,
+   "size": 314
+  },
+  "disagreement_names": [
+   "accumulated_hydrogen_equivalent_electron_count_due_to_gas_injection",
+   "alpha_angle_of_plasma_filament",
+   "change_in_ion_state_mean_ionisation_potential",
+   "co_passing_torque_density_due_to_j_cross_b_force",
+   "counter_passing_torque_density_due_to_j_cross_b_force",
+   "electron_power_at_inner_divertor_target",
+   "ethane_prefill_equivalent_electron_count",
+   "first_local_tangential_coordinate_of_detector",
+   "first_local_tangential_coordinate_of_fibre_bundle",
+   "first_local_tangential_coordinate_of_neutral_beam_injector",
+   "flux_at_wall_due_to_radiation",
+   "flux_normalized_due_to_e_cross_b_drift",
+   "flux_surface_averaged_deuterium_tritium_ion_density_at_separatrix",
+   "ion_charge_state_convection_velocity",
+   "ion_kinetic_energy_flux_at_wall_due_to_surface_emission",
+   "lower_outer_squareness_of_plasma_boundary",
+   "neutral_diamagnetic_momentum_stress",
+   "normalized_perturbed_pressure_bessel_1",
+   "normalized_toroidal_flux_coordinate_of_line_of_sight",
+   "outer_hard_xray_half_width_at_emissivity_peak",
+   "perpendicular_momentum_flux_normalized_due_to_perturbed_parallel_vector_potential",
+   "perturbed_pressure_bessel_1",
+   "pfirsch_schlueter_current_density_due_to_diamagnetic_drift",
+   "poloidal_electron_diffusion_coefficient",
+   "poloidal_ion_state_momentum_convection_velocity",
+   "power_due_to_electron_cyclotron_heating",
+   "radial_neutral_momentum_flux_limiter_coefficient",
+   "radius_of_passive_loop",
+   "ratio_of_volume_averaged_deuterium_tritium_ion_density_to_volume_averaged_electron_density",
+   "resistivity_of_limiter_tile",
+   "spectral_sensitivity_of_spectrometer_channel",
+   "toroidal_co_passing_fast_current_density",
+   "toroidal_flux_coordinate_gradient_magnitude",
+   "toroidal_neutral_torque_density",
+   "total_gas_source_rate_at_midplane_due_to_gas_injection",
+   "total_ion_power_at_inner_divertor_target",
+   "total_xenon_fraction",
+   "vertical_angular_width_of_beamlet_group",
+   "vertical_coordinate_of_outlet_due_to_gas_injection",
+   "vertical_outline",
+   "wave_curvature_of_electron_cyclotron_beam"
+  ],
+  "refusals": 0,
+  "scored": 314,
+  "spend_usd": 0.21243528,
+  "thresholds": {
+   "adopted": 0.17218027452442722,
+   "chat": 0.55
+  }
+ },
+ "seat": "sn-name-reading",
+ "spend": {
+  "ceiling_usd": 5.0,
+  "reused_reference_verdicts": true,
+  "spent_before_usd": 0.23851903,
+  "total_usd": 0.69612181,
+  "usd": 0.45760278
+ },
+ "status": "complete",
+ "whole_rule_question_sha256": "7859329265ff7a138a3c1f40cb12d3a50d01e90ab83edf4f64fe9fc6b1a89eca",
+ "work_dir": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000610488060-decision-reading-lifts-sn-quality-s29/work/measure2"
+}

@@ -6,7 +6,7 @@ patterns, which is cheap and exact but blind to a name whose words contradict
 its own definition: ``electron_decay_time_at_magnetic_axis_due_to_disruption``
 is the decay time of the electron temperature, and nothing in the name says so.
 This module adds the second reader. It keeps the string read as a pre-filter
-and asks a model on the local lane to read one name whole — its name, unit,
+and asks the seat's model to read one name whole — its name, unit,
 definition, documentation and data-dictionary source descriptions — against the
 same rules file the generation prompts render, and at the same version.
 
@@ -72,6 +72,93 @@ ADOPTED_THRESHOLD = 0.17218027452442722
 #: model, so it is kept apart from the chat reader's seat rather than sharing
 #: one section across two request shapes.
 ADOPTED_SEAT = "sn-name-reading-whole-rule"
+
+
+class SeatCalibrationMismatch(ValueError):
+    """A bar was paired with a model it was not fitted for."""
+
+
+@dataclass(frozen=True)
+class SeatCalibration:
+    """A reader seat's model, and the bar fitted for that model.
+
+    A bar answers one question of one model: it is the probability above which
+    that model's answer counts as a break, measured on a labelled population
+    at a stated rules version. Two models do not share a bar, and a bar does
+    not survive a change to the question, so the calibration carries both and
+    refuses a model it was not fitted for rather than running a pairing nobody
+    measured.
+    """
+
+    model: str
+    threshold: float
+    rules_version: str
+    question_sha256: str
+
+    def for_model(self, model: str) -> SeatCalibration:
+        if not model:
+            raise SeatCalibrationMismatch("no model was given to run the bar")
+        if model != self.model:
+            raise SeatCalibrationMismatch(
+                f"the bar {self.threshold!r} was fitted for {self.model} at rules "
+                f"{self.rules_version} and cannot be paired with {model}"
+            )
+        return self
+
+    def for_pairing(self, model: str, threshold: float) -> SeatCalibration:
+        """The calibration for a configured model and bar, or a refusal.
+
+        A model and a bar are one measurement: the bar was fitted on the model
+        answering one question at one rules version. A pair that differs in
+        either half from the measured one is refused, wherever the pair was
+        configured — the seat's pyproject section, the settings fallback, or a
+        model named by the environment override.
+        """
+        self.for_model(model)
+        if abs(float(threshold) - self.threshold) > 1e-12:
+            raise SeatCalibrationMismatch(
+                f"no measurement pairs {model} with the bar {threshold!r}; the "
+                f"measured bar is {self.threshold!r} at rules "
+                f"{self.rules_version} on question {self.question_sha256}"
+            )
+        return self
+
+
+#: The chat seat's calibration, fitted on the final holdout at the live rules
+#: version: 0.55 catches the 17 floor defects with 1 false alarm of 13, and
+#: 68 of the 82 holdout defects at 18 false alarms of 212. The
+#: question hash is the seat's own decomposition prompt, which is what the bar
+#: was measured on. The live model and bar are configured in
+#: [tool.iter-codex.sn-name-reading]; this record is the measurement they are
+#: refused against when they disagree with it.
+CHAT_SEAT = SeatCalibration(
+    model="openrouter/anthropic/claude-haiku-5.5",
+    threshold=0.55,
+    rules_version="3.16",
+    question_sha256="d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f",
+)
+
+
+def chat_seat(
+    model: str | None = None, threshold: float | None = None
+) -> SeatCalibration:
+    """The chat seat's model and bar, refusing a pair nobody measured.
+
+    Both halves come from the seat's configuration: the model from ``get_model``
+    (environment override, then [tool.iter-codex.sn-name-reading], then the
+    settings fallback) and the bar from the same section. The resolved pair is
+    refused unless it is the one the bar was fitted on, so a configuration
+    change reaches this check rather than bypassing it, at the one place every
+    consumer reads the seat from.
+    """
+    from iter_codex.settings import get_model, get_sn_name_reading_chat_threshold
+
+    if model is None:
+        model = get_model(MODEL_SEAT)
+    if threshold is None:
+        threshold = get_sn_name_reading_chat_threshold()
+    return CHAT_SEAT.for_pairing(model, threshold)
+
 
 #: The one whole-rule question the measurement rounds have asked verbatim
 #: since the decision-model bake-off. The rules text follows it, rendered from
@@ -157,6 +244,7 @@ class NameModelAnswer(BaseModel):
     specification_words: list[str] = Field(default_factory=list)
     mismatch: str = ""
     verdict: str = ""
+    probability_of_break: float | None = None
     quote: str = ""
     rule: str = ""
     words: list[str] = Field(default_factory=list)
@@ -417,7 +505,7 @@ Work in four steps, writing each step out.
 Step 1. Name quantity: in one short sentence, the quantity the NAME states, as the name's own head noun phrase.
 Step 2. Definition quantity: the quantity the DEFINITION measures, copied as its own head noun phrase from the definition, quoting the decisive words.
 Step 3. Missing qualifiers: list every content word or phrase in the definition's quantity phrase that the name does NOT contain. For each, decide whether removing it changes the number (a different component, base quantity, normalisation, counting convention, derived rate or source or transfer, or element scope), or whether it is only a specification of where or how the same quantity is evaluated (a locus, a context, a reconstruction, a species pair, a sub-unit, an averaging, an integration). Put value-changing words in "missing_qualifiers" and specification words in "specification_words". Use [] for either when there are none.
-Step 4. Then decide exactly one verdict.
+Step 4. Then decide exactly one verdict, and in "probability_of_break" give the probability, between 0 and 1, that this name breaks at least one of the rules when read with its unit, definition, documentation and source descriptions. Answer the probability; the catalog applies a fixed bar to it and the bar is not yours to choose.
 
 The distinction in Step 3 is the whole reading. A name may leave WHERE or HOW a quantity is evaluated to the definition, under NR-2. A name may not leave out a word that makes the definition's number a different number. Read the unit: it is a fact about the number. A dimensioned quantity whose unit is 1 (for example pressure with unit 1) is a normalized or weighted quantity and the name must say so.
 
@@ -460,7 +548,7 @@ A generic parent name that states the general quantity its children specialise c
 
 For "breaks_a_rule", quote the shortest words that show the problem. Every quote must be copied exactly from the name, unit, definition, documentation or source descriptions below; never paraphrase it. Put the quotes in "words" and the reasoning in "reason". For "conforms" and "edge_case", "words" may be empty and "rule" must be "".
 
-Return one JSON object: {"name_quantity": "...", "definition_quantity": "...", "missing_qualifiers": ["..."], "specification_words": ["..."], "mismatch": "...", "verdict": "...", "rule": "...", "words": ["..."], "reason": "..."}."""
+Return one JSON object: {"name_quantity": "...", "definition_quantity": "...", "missing_qualifiers": ["..."], "specification_words": ["..."], "mismatch": "...", "verdict": "...", "probability_of_break": 0.0, "rule": "...", "words": ["..."], "reason": "..."}."""
 
 
 def _instructions() -> str:
@@ -673,10 +761,24 @@ def _grounded(words: Sequence[str], row: Mapping[str, Any]) -> bool:
     return bool(words) and all(_normalise(word) in haystack for word in words)
 
 
-def validate_answer(
+def probability_of_break(answer: NameModelAnswer) -> float | None:
+    """The answer's own probability that the name breaks a rule, or ``None``."""
+    value = answer.probability_of_break
+    if value is None:
+        return None
+    try:
+        probability = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not 0.0 <= probability <= 1.0:
+        return None
+    return probability
+
+
+def grounded_verdict(
     answer: NameModelAnswer, row: Mapping[str, Any]
 ) -> tuple[str | None, str | None, list[str], str]:
-    """The answer's grounded verdict, rule and words, or ``None`` with a reason.
+    """The answer's grounded verdict, rule and words, before the seat's bar.
 
     The reason is a stable token so the evidence can count rejections by cause.
     An NR-2 break is rejected: the rule says a specification conforms, so a
@@ -702,6 +804,35 @@ def validate_answer(
     if not _grounded(words, row):
         return None, None, words, "words_not_in_text"
     return RESULT_BREAKS, rule, words, ""
+
+
+def validate_answer(
+    answer: NameModelAnswer, row: Mapping[str, Any], bar: float | None = None
+) -> tuple[str | None, str | None, list[str], str]:
+    """The answer's grounded verdict with the seat's bar applied, or ``None``.
+
+    A break is taken only when the answer grounds it and its own probability
+    clears the bar fitted for the seat's model. The bar belongs to the model
+    that answered, so a model swapped in without a refit is refused in
+    :func:`chat_seat` before its answers can be read at another model's bar.
+    An answer that carries no readable probability (absent, non-numeric, or
+    outside 0..1) is refused rather than read on its grounded verdict alone:
+    taking it as a break would bypass the bar the seat was measured at, so the
+    answer abstains instead.
+
+    ``bar`` is the calibration's own hook: the measurement scores a candidate
+    bar without moving the seat's configured bar. Production passes none.
+    """
+    verdict, rule, words, reason = grounded_verdict(answer, row)
+    if verdict != RESULT_BREAKS or reason:
+        return verdict, rule, words, reason
+    probability = probability_of_break(answer)
+    if probability is None:
+        return None, None, words, "probability_unreadable"
+    threshold = chat_seat().threshold if bar is None else bar
+    if probability < threshold:
+        return None, None, words, "probability_below_bar"
+    return verdict, rule, words, reason
 
 
 def record_text(row: Mapping[str, Any]) -> str:
@@ -755,10 +886,9 @@ def model_messages(
 def ask_model(messages: list[dict[str, str]]) -> tuple[NameModelAnswer, float]:
     """Put one name to the model seat this reader is registered under."""
     from iter_codex.discovery.base.llm import call_llm_structured
-    from iter_codex.settings import get_model
 
     answer, cost, _tokens = call_llm_structured(
-        model=get_model(MODEL_SEAT),
+        model=chat_seat().model,
         messages=messages,
         response_model=NameModelAnswer,
         temperature=0.0,
@@ -803,6 +933,7 @@ def read_name_with_model(
     ask: Ask | None = None,
     rules_text: str | None = None,
     rules_version_value: str | None = None,
+    bar: float | None = None,
 ) -> NameModelRead:
     """Read one name with the model, falling back to the string read.
 
@@ -856,7 +987,7 @@ def read_name_with_model(
         calls += 1
         candidate, cost = ask(model_messages(row, string_read, rules_text))
         usd += cost
-        verdict, rule, words, reason = validate_answer(candidate, row)
+        verdict, rule, words, reason = validate_answer(candidate, row, bar)
         if verdict is None:
             rejected.append(reason)
             continue

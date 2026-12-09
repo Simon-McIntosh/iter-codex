@@ -392,6 +392,17 @@ model = "openrouter/openai/gpt-6-luna"
 model = "typesafe/jev-1.14"
 threshold = 0.8
 
+[tool.iter-codex.sn-name-reading]
+# Chat reader (name_reading): puts one name's record to the seat's own
+# seven-rule decomposition prompt and takes the answer's probability that the
+# name breaks a rule, gating that probability with the bar below. The bar was
+# fitted at rules 3.16 on this same prompt over the bake-off's labelled holdout,
+# so the model and the bar move together — changing either without refitting
+# answers a question the bar was not measured on, and the reader refuses a
+# pairing it has no measurement for.
+model = "openrouter/anthropic/claude-haiku-5.5"
+threshold = 0.55
+
 [tool.iter-codex.sn-name-reading-whole-rule]
 # Whole-rule reader (name_reading): puts each name's record to a decisions
 # endpoint asking the probability that it breaks at least one naming rule, and

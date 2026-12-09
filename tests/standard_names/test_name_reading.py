@@ -25,15 +25,20 @@ from iter_codex.standard_names.name_reading import (
     ADOPTED_MODEL,
     ADOPTED_SEAT,
     ADOPTED_THRESHOLD,
+    CHAT_SEAT,
     MODEL_SEAT,
     AdoptedCatalogRead,
     ModelReadResult,
     NameModelAnswer,
     NameModelRead,
     RulesVersionBehindAdopted,
+    SeatCalibration,
+    SeatCalibrationMismatch,
     adopted_threshold,
+    ask_model,
     build_adopted_read,
     build_model_read,
+    chat_seat,
     mechanical_hints,
     model_messages,
     open_edge_case_names,
@@ -55,6 +60,7 @@ _ADOPTED_SCORE = (
     _REPO / "docs/evidence/fragments/names-follow-the-rules/adopted-reader-score.json"
 )
 _BOTH_READERS = _EVIDENCE / "both-readers-calibrated.json"
+_CHAT_SEAT = _EVIDENCE / "chat-seat-moved.json"
 
 _BOTH_READERS_QUESTION = ("design", "rules")
 _BOTH_READERS_THRESHOLD = ("design", "threshold", "arms", ADOPTED_MODEL, "threshold")
@@ -127,6 +133,11 @@ def row(
 
 
 def answer(**kwargs) -> NameModelAnswer:
+    # Production's prompt always asks for the answer's own probability, and the
+    # seat refuses a break without a readable one, so a helper answer that means
+    # "grounded and confident" carries a probability above the bar unless the
+    # test sets it.
+    kwargs.setdefault("probability_of_break", 0.99)
     return NameModelAnswer(**kwargs)
 
 
@@ -179,9 +190,9 @@ class TestTheRulesText:
         }
         assert not ruled.intersection(open_cases)
 
-    def test_the_seat_is_registered_and_resolves_locally(self):
+    def test_the_seat_is_registered_and_resolves_to_its_calibrated_model(self):
         assert MODEL_SEAT in MODEL_SECTIONS
-        assert get_model(MODEL_SEAT).startswith("local/")
+        assert get_model(MODEL_SEAT) == chat_seat().model
 
 
 # ---------------------------------------------------------------------------
@@ -213,6 +224,34 @@ class TestGroundedAnswers:
         assert rule == "NR-1"
         assert words == ["one rectangular conductor element"]
         assert reason == ""
+
+    def test_a_break_without_a_readable_probability_is_refused(self):
+        read = row("x", description="width of one conductor element")
+        unreadable = [
+            answer(
+                verdict="breaks_a_rule",
+                rule="NR-1",
+                words=["one conductor element"],
+                probability_of_break=probability,
+            )
+            for probability in (None, 1.5, -0.1)
+        ]
+        # A non-numeric value never survives pydantic's own parsing, but the
+        # field's guard is what decides when a provider returns one anyway.
+        unreadable.append(
+            NameModelAnswer.model_construct(
+                verdict="breaks_a_rule",
+                probability_of_break="high",
+                rule="NR-1",
+                words=["one conductor element"],
+                quote="",
+                reason="",
+            )
+        )
+        for candidate in unreadable:
+            verdict, _rule, _words, reason = validate_answer(candidate, read)
+            assert verdict is None, candidate.probability_of_break
+            assert reason == "probability_unreadable", candidate.probability_of_break
 
     def test_the_quote_is_matched_without_case_or_extra_spaces(self):
         read = row("x", description="Width of ONE  conductor element.")
@@ -747,6 +786,102 @@ class TestTheAdoptedReaderIsTheMeasuredOne:
         assert read.result == "breaks_a_rule"
         assert read.rule == "NR-5"
         assert read.words == ("magnetic axis",)
+
+
+class TestTheChatSeatCarriesItsOwnBar:
+    def test_pyproject_holds_the_measured_pairing(self):
+        from iter_codex import settings
+
+        seat = chat_seat()
+        section = settings._get_section("sn-name-reading")
+        assert section["model"] == seat.model
+        assert float(section["threshold"]) == seat.threshold
+        assert settings._MODEL_DEFAULTS["sn-name-reading"] == seat.model
+
+    def test_a_model_the_environment_names_is_refused(self, monkeypatch):
+        monkeypatch.setenv(
+            "ITER_CODEX_SN_NAME_READING_MODEL",
+            "openrouter/anthropic/claude-sonnet-5.5",
+        )
+        with pytest.raises(SeatCalibrationMismatch):
+            chat_seat()
+
+    def test_the_bar_is_the_one_the_holdout_scored_at_the_live_version(self):
+        record = json.loads(_CHAT_SEAT.read_text())
+        assert record["rules_version"] == rules_version()
+        assert chat_seat().threshold == record["fitted_bar"]
+        assert chat_seat().question_sha256 == record["question_sha256"]
+        assert record["spend"]["usd"] <= record["spend"]["ceiling_usd"]
+
+    def test_every_consumer_asks_the_seat_for_its_model(self, monkeypatch):
+        from iter_codex import settings
+        from iter_codex.discovery.base import llm
+        from iter_codex.standard_names import name_reading
+
+        seen: dict[str, str] = {}
+
+        def fake(model, messages, response_model, **kwargs):
+            seen["model"] = model
+            return NameModelAnswer(verdict="conforms"), 0.0, {}
+
+        # The seat and the configured default are deliberately different here,
+        # so a reader that reaches around the seat for the configured model
+        # reports the wrong one instead of passing on equal strings.
+        crafted = SeatCalibration(
+            model="crafted/seat-model",
+            threshold=0.35,
+            rules_version=rules_version(),
+            question_sha256=chat_seat().question_sha256,
+        )
+        monkeypatch.setattr(settings, "get_model", lambda seat: "crafted/default-only")
+        monkeypatch.setattr(name_reading, "chat_seat", lambda model=None: crafted)
+        monkeypatch.setattr(llm, "call_llm_structured", fake)
+        ask_model([{"role": "user", "content": "Name: plasma_current"}])
+        assert seen["model"] == "crafted/seat-model"
+
+    def test_the_seat_applies_its_bar_to_the_answers_probability(self):
+        from iter_codex.standard_names.name_reading import (
+            RESULT_BREAKS,
+            RESULT_CONFORMS,
+            validate_answer,
+        )
+
+        row = {
+            "sn_id": "plasma_current",
+            "unit": "A",
+            "description": "Current flowing in the plasma.",
+        }
+        answer = NameModelAnswer(
+            verdict="breaks_a_rule",
+            probability_of_break=chat_seat().threshold - 0.01,
+            rule="NR-1",
+            words=["plasma"],
+        )
+        assert validate_answer(answer, row)[0] is None
+        above = answer.model_copy(
+            update={"probability_of_break": chat_seat().threshold}
+        )
+        assert validate_answer(above, row)[0] == RESULT_BREAKS
+        conforming = answer.model_copy(
+            update={"verdict": "conforms", "probability_of_break": 0.99}
+        )
+        assert validate_answer(conforming, row)[0] == RESULT_CONFORMS
+
+    def test_the_previous_local_seats_bar_is_refused_with_the_new_model(self):
+        prior = json.loads(_BOTH_READERS.read_text())
+        previous_model = prior["design"]["threshold"]["arms"][MODEL_SEAT]["model"]
+        previous_bar = prior["sample"]["thresholds"]["chat_calibrated"]
+        assert previous_model != chat_seat().model
+        previous = SeatCalibration(
+            model=previous_model,
+            threshold=previous_bar,
+            rules_version=rules_version(),
+            question_sha256=prior["sample"]["question_sha256"],
+        )
+        with pytest.raises(SeatCalibrationMismatch):
+            previous.for_model(chat_seat().model)
+        with pytest.raises(SeatCalibrationMismatch):
+            chat_seat(previous_model)
 
 
 class TestTheCatalogRecord:
