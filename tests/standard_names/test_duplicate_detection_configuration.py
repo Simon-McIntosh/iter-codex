@@ -78,15 +78,28 @@ def test_worklist_gate_matches_the_delivered_configuration():
 
 
 def test_worklist_uses_the_delivered_gates():
+    """A pair between the delivered gate and the old 0.95 gate is a candidate.
+
+    Lexical overlap is held under 0.6, so only the cosine gate can admit it.
+    """
+    between = DETECTION.cosine_gate + 0.02
     names = [
-        _name("neutral_density", [1.0, 0.0]),
-        _name("neutral_state_density", [1.0, 0.0]),
-        _name("electron_density", [0.7, math.sqrt(1 - 0.49)]),
+        _name("alpha_quantity_one", [1.0, 0.0, 0.0]),
+        _name(
+            "beta_quantity_two",
+            [between, math.sqrt(1 - between**2), 0.0],
+        ),
+        _name("gamma_quantity_three", [0.7, 0.0, math.sqrt(1 - 0.49)]),
     ]
-    pairs = build_worklist(names)["other"]
-    identities = {(pair["left"], pair["right"]) for pair in pairs}
-    assert ("neutral_density", "neutral_state_density") in identities
-    assert not any("electron_density" in pair for pair in identities)
+    identities = {
+        (pair["left"], pair["right"]) for pair in build_worklist(names)["other"]
+    }
+    assert ("alpha_quantity_one", "beta_quantity_two") in identities
+    assert not any("gamma_quantity_three" in pair for pair in identities)
+    assert (
+        lexical_overlap("alpha_quantity_one", "beta_quantity_two")
+        < DETECTION.lexical_gate
+    )
 
 
 def test_the_composite_verdict_needs_both_readings():
