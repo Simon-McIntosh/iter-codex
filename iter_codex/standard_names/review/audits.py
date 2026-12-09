@@ -25,6 +25,10 @@ from typing import Any, NoReturn
 from pydantic import BaseModel, Field
 
 from iter_codex.standard_names.domain_priority import domain_key
+from iter_codex.standard_names.duplicate_detection import (
+    DETECTION,
+    configuration_fingerprint,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -90,11 +94,17 @@ class LinkFinding(BaseModel):
 
 
 class DuplicateComponent(BaseModel):
-    """A connected component of near-duplicate names."""
+    """A connected component of near-duplicate names.
+
+    The component carries the fingerprint of the detection configuration that
+    produced it. Settlement refuses a component whose fingerprint is not the
+    delivered one, so a configuration cannot enter the catalog by an old path.
+    """
 
     names: list[str]
     max_similarity: float
     pairs: list[tuple[str, str, float]] = Field(default_factory=list)
+    configuration: str = Field(default_factory=configuration_fingerprint)
 
 
 class AuditReport(BaseModel):
@@ -537,7 +547,10 @@ def run_duplicate_detection(names: list[dict[str, Any]]) -> list[DuplicateCompon
     """Multi-pass near-duplicate detection using blocking + similarity.
 
     Uses embedding-based semantic search when available, with lexical
-    token-overlap as fallback.
+    token-overlap as fallback. The candidate gates are the delivered detection
+    configuration's; candidates are confirmed by
+    :func:`duplicate_detection.classify_components` before a caller acts on
+    them, so a component is not itself a verdict.
     """
     if len(names) < 2:
         return []
@@ -621,7 +634,11 @@ def run_duplicate_detection(names: list[dict[str, Any]]) -> list[DuplicateCompon
                     for r in results:
                         rid = r.get("id", "")
                         score = r.get("score", 0.0)
-                        if rid != nid and rid in block_ids and score > 0.92:
+                        if (
+                            rid != nid
+                            and rid in block_ids
+                            and score >= DETECTION.cosine_gate
+                        ):
                             pair = (min(nid, rid), max(nid, rid))
                             candidate_pairs[pair] = max(
                                 candidate_pairs.get(pair, 0.0), score
@@ -637,7 +654,7 @@ def run_duplicate_detection(names: list[dict[str, Any]]) -> list[DuplicateCompon
                     continue
                 tokens_b = name_tokens.get(oid, set())
                 overlap = _token_overlap(tokens_a, tokens_b)
-                if overlap > 0.8:
+                if overlap >= DETECTION.lexical_gate:
                     pair = (min(nid, oid), max(nid, oid))
                     candidate_pairs[pair] = max(candidate_pairs.get(pair, 0.0), overlap)
 

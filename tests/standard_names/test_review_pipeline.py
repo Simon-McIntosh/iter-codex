@@ -67,14 +67,14 @@ def test_audit_embedding_preflight():
 def test_audit_duplicate_candidates():
     """Multi-pass blocking groups lexically-similar names into components.
 
-    The lexical threshold is Jaccard token-overlap > 0.8.  Names must share
-    at least 9 of 11 distinct tokens to exceed the threshold.  The two
+    The lexical gate is Jaccard token-overlap >= 0.6.  Names must share at
+    least 9 of 11 distinct tokens to clear it.  The two
     ``electron_temperature_profile_core_*`` names each have 9 shared tokens
     and one unique terminal token, giving overlap ≈ 0.818.
     """
     from iter_codex.standard_names.review.audits import run_duplicate_detection
 
-    # These two names share 9 of 11 tokens → Jaccard ≈ 0.818 > 0.8 threshold
+    # These two names share 9 of 11 tokens → Jaccard ≈ 0.818 > 0.6 gate
     names = [
         {
             "id": "electron_temperature_profile_core_radial_ion_flux_energy_pressure_alpha",

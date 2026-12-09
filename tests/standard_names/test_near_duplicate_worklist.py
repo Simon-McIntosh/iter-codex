@@ -25,7 +25,7 @@ def test_worklist_filters_units_threshold_and_groups_overlaps(monkeypatch):
         _name("neutral_temperature", "eV", [0, 1, 0, 0]),
         _name("neutral_state_temperature", "eV", [0, 1, 0, 0]),
         _name("neutral_pressure", "Pa", [1, 0, 0, 0]),
-        _name("electron_density", "m^-3", [0.93, math.sqrt(1 - 0.93**2), 0, 0]),
+        _name("electron_density", "m^-3", [0.7, math.sqrt(1 - 0.7**2), 0, 0]),
     ]
     worklist = build_worklist(names, west_names={"neutral_density"})
     assert [(pair["left"], pair["right"]) for pair in worklist["west"]] == [
@@ -35,7 +35,7 @@ def test_worklist_filters_units_threshold_and_groups_overlaps(monkeypatch):
         ("neutral_state_temperature", "neutral_temperature")
     ]
     first, second = worklist["west"][0], worklist["other"][0]
-    assert first["cosine"] >= 0.95
+    assert first["cosine"] >= 0.85
     assert first["overlap"] == second["overlap"]
     assert set(first["divergent_segments"]) == {"subject"}
     assert not any(
@@ -45,46 +45,53 @@ def test_worklist_filters_units_threshold_and_groups_overlaps(monkeypatch):
         for name in (pair["left"], pair["right"])
     )
 
-    async def stub(states, questions, *, model, service):
+    async def stub(states, questions, *, model, service, concurrency=12):
         assert model == "seat-model"
         assert service == "standard-names"
-        assert len(states) == 2
-        assert len(questions) == 7
-        assert (
-            states[0]["grammar_segments"]["left"]["subject"]
-            != states[0]["grammar_segments"]["right"]["subject"]
-        )
-        assert "Exact equality means no" in questions["differs_subject"]["instructions"]
+        assert list(questions) == ["same_quantity"]
+        reads_records = "record" in states[0]["left"]
+        probability = 0.9 if not reads_records else 0.7
         return [
-            (
-                {
-                    "quantity_relation": {
-                        "type": "score",
-                        "score": 2,
-                        "probabilities": {0: 0.05, 1: 0.1, 2: 0.85},
-                    },
-                    **{
-                        key: {"type": "noul", "noul": 0.2}
-                        for key in questions
-                        if key.startswith("differs_")
-                    },
-                },
-                0.003,
-            )
+            ({"same_quantity": {"type": "noul", "noul": probability}}, 0.003)
             for _ in states
         ], 0.006
 
-    monkeypatch.setattr("iter_codex.standard_names.near_duplicates.decide_batch", stub)
+    monkeypatch.setattr("iter_codex.discovery.base.judgment.decide_batch", stub)
     judged, cost = asyncio.run(
         judge_worklist(worklist["west"] + worklist["other"], model="seat-model")
     )
-    assert cost == 0.006
-    assert all(pair["verdict"] == "same quantity" for pair in judged)
-    assert all(
-        set(pair["segment_judgments"])
-        == {"physical_base", "subject", "component", "operator", "locus", "process"}
-        for pair in judged
-    )
+    assert cost == 0.012
+    assert all(pair["same_quantity"] for pair in judged)
+    assert all(pair["name_probability"] == 0.9 for pair in judged)
+    assert all(pair["record_probability"] == 0.7 for pair in judged)
+    assert all(pair["detection_configuration"] for pair in judged)
+
+
+def test_names_reading_vetoes_a_record_that_reads_as_one_quantity(monkeypatch):
+    pair = {
+        "left": "first_quantity",
+        "right": "second_quantity",
+        "unit": "m",
+        "description_left": "a length",
+        "description_right": "a length",
+        "divergent_segments": {
+            "spelling": {"left": "first_quantity", "right": "second_quantity"}
+        },
+        "overlap": "substitution:x",
+    }
+
+    async def stub(states, questions, *, model, service, concurrency=12):
+        probability = 0.05 if "record" not in states[0]["left"] else 0.95
+        return [
+            ({"same_quantity": {"type": "noul", "noul": probability}}, 0.0)
+            for _ in states
+        ], 0.0
+
+    monkeypatch.setattr("iter_codex.discovery.base.judgment.decide_batch", stub)
+    judged, _ = asyncio.run(judge_worklist([pair], model="seat-model"))
+    assert judged[0]["record_probability"] == 0.95
+    assert judged[0]["name_probability"] == 0.05
+    assert judged[0]["same_quantity"] is False
 
 
 def test_synonym_check_preserves_default_and_can_select_worklist_threshold():
