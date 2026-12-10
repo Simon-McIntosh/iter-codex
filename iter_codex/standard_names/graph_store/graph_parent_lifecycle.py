@@ -10,6 +10,9 @@ from typing import Any
 
 from iter_codex.discovery.base.claims import retry_on_deadlock
 from iter_codex.standard_names.pools import pool_admission_params, pool_admission_where
+from iter_codex.standard_names.provenance_evidence import (
+    has_generation_source_cypher,
+)
 
 from . import graph_foundation as foundation
 from .graph_foundation import (
@@ -601,20 +604,27 @@ def _persist_structural_authority(
     *,
     parent_updates: dict[str, Any] | None = None,
     require_derived: bool = True,
+    require_no_generation_source: bool = False,
     require_source_free: bool = False,
     services: Any,
 ) -> bool:
     """Persist one authority and optional accept transition in one statement.
 
     ``require_source_free`` re-checks inside the same guarded statement that no
-    ``StandardNameSource`` produces the parent. A caller that admits a parent on
-    the strength of it having no producer must hold that fact through the write,
-    or a source attached in between would be accepted without its name reviewed.
+    ``StandardNameSource`` produces the parent. ``require_no_generation_source``
+    does the same for the narrower claim the derived route rests on: a caller
+    that admits a parent because no DD path or signal generates it must hold
+    that fact through the write, or a source attached in between would be
+    accepted without its name reviewed.
     """
     rows = gc.query(
         """
         MATCH (parent:StandardName {id: $parent_id})
         WHERE ($require_derived = false OR parent.origin = 'derived')
+          AND ($require_no_generation_source = false
+               OR NOT """
+        + has_generation_source_cypher("parent")
+        + """)
           AND ($require_source_free = false OR NOT EXISTS {
                 MATCH (:StandardNameSource)-[:PRODUCED_NAME]->(parent) })
           AND parent.name_stage = $expected_name_stage
@@ -678,6 +688,7 @@ def _persist_structural_authority(
         expected_name_stage=record["expected_name_stage"],
         expected_claim_token=record["expected_claim_token"],
         require_derived=require_derived,
+        require_no_generation_source=require_no_generation_source,
         require_source_free=require_source_free,
         parent_updates=parent_updates or {},
         authority_properties={
@@ -730,12 +741,15 @@ def persist_enriched_parent(
     A derived parent's NAME is a deterministic grammar peel that already passed
     the two-clause admission gate, and its DESCRIPTION is a faithful
     generalisation over its already-RD-quorum-accepted children — so it inherits
-    name validity by construction.  It therefore SKIPS REVIEW_NAME: routing a
-    structurally-fixed abstraction through a name quorum that systematically
-    penalises it for being less specific than its children only sends it to a
-    futile refine→exhaust (measured: ~66% of derived parents scored <0.85,
-    mean 0.778, despite clean grammar).  The description's quality is still
-    gated downstream on the DOCS axis (generate_docs + review_docs).
+    name validity by construction.  It therefore SKIPS REVIEW_NAME while the
+    peel is the only thing producing it: routing a structurally-fixed
+    abstraction through a name quorum that systematically penalises it for being
+    less specific than its children only sends it to a futile refine→exhaust
+    (measured: ~66% of derived parents scored <0.85, mean 0.778, despite clean
+    grammar).  A live DD path or signal producing the name is different evidence
+    — text a reviewer can score — and the pool rules leave that name reviewable
+    instead of claiming it here.  The description's quality is still gated
+    downstream on the DOCS axis (generate_docs + review_docs).
 
     Single write:
 
@@ -822,14 +836,22 @@ _UNBACKED_SOURCE_PATH_SCALARS = ("source_path", "source_paths")
 
 
 def _structural_accept_route(
-    *, origin: str | None, producer_count: int, live_child_count: int, services: Any
+    *,
+    origin: str | None,
+    producer_count: int,
+    generation_source_count: int,
+    live_child_count: int,
+    services: Any,
 ) -> str | None:
     """Return how a stuck structural parent may be accepted, or ``None``.
 
     ``derived``
-        The parent already carries the derived-scaffold origin. Unchanged
-        behaviour: a derived parent's name is a grammar peel over its children
-        and is never name-reviewed, whether or not a source also produces it.
+        The parent carries the derived-scaffold origin and NO generation source
+        produces it. Its name is a grammar peel over its children and is never
+        name-reviewed — but only while the peel is the whole story. A DD path or
+        signal that generates the name supplies text a reviewer can score it
+        against, and the label then contradicts the producing edges; the edges
+        win, so the name is left reviewable.
 
     ``source_free``
         The origin scalar is absent, yet the edges say this name is a structural
@@ -839,12 +861,12 @@ def _structural_accept_route(
         the edges rather than from ``origin``/``source_path``, because a scalar
         that disagrees with the topology is the stale half of the pair.
 
-    A name with a live producing source and no scaffold origin is a reviewable
-    name and is refused, as is any name without a live child.
+    A name with a live generation source is reviewable and is refused, as is any
+    name without a live child.
     """
     if live_child_count < 1:
         return None
-    if origin == "derived":
+    if origin == "derived" and generation_source_count == 0:
         return "derived"
     if origin is None and producer_count == 0:
         return "source_free"
@@ -857,8 +879,9 @@ def structural_accept_derived_parents(gc: Any | None = None, *, services: Any) -
 
     A derived parent's name is a deterministic grammar peel that already passed
     the admission gate and generalises its accepted children by construction —
-    so it is NEVER name-reviewed or refined (both claim gates exclude
-    ``origin='derived'``). The enrich pool accepts placeholder parents directly
+    so it is NEVER name-reviewed or refined while no generation source produces
+    it (both claim gates exclude that combination). The enrich pool accepts
+    placeholder parents directly
     (:func:`persist_enriched_parent`), but a derived parent can still reach
     ``drafted`` / ``reviewed`` / ``exhausted`` via OTHER paths — a child's
     refine_name producing the parent-equal general name, or a legacy
@@ -908,6 +931,11 @@ def structural_accept_derived_parents(gc: Any | None = None, *, services: Any) -
                      (:StandardNameSource)-[:PRODUCED_NAME]->(sn)
                    } AS producer_count,
                    count {
+                     MATCH (source:StandardNameSource)-[:PRODUCED_NAME]->(sn)
+                     WHERE source.source_type IN ['dd', 'signals']
+                       AND coalesce(source.status, '') <> 'stale'
+                   } AS generation_source_count,
+                   count {
                      (child:StandardName)-[:HAS_PARENT]->(sn)
                      WHERE NOT coalesce(child.name_stage, '') IN
                        ['superseded', 'exhausted', 'contested']
@@ -921,6 +949,7 @@ def structural_accept_derived_parents(gc: Any | None = None, *, services: Any) -
             route = services._structural_accept_route(
                 origin=row.get("origin"),
                 producer_count=int(row.get("producer_count") or 0),
+                generation_source_count=int(row.get("generation_source_count") or 0),
                 live_child_count=int(row.get("live_child_count") or 0),
             )
             if route is None:
@@ -951,6 +980,7 @@ def structural_accept_derived_parents(gc: Any | None = None, *, services: Any) -
                 record,
                 parent_updates=parent_updates,
                 require_derived=route == "derived",
+                require_no_generation_source=route == "derived",
                 require_source_free=route == "source_free",
             ):
                 raise services.StructuralAuthorityConflict(

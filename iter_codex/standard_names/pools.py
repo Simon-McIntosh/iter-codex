@@ -389,6 +389,9 @@ def identity_state_expressions() -> dict[str, str | _CategoricalProjection]:
     from iter_codex.standard_names.graph_store.graph_foundation import (
         docs_review_winner_query_body,
     )
+    from iter_codex.standard_names.provenance_evidence import (
+        has_generation_source_cypher,
+    )
     from iter_codex.standard_names.review.holds import has_open_docs_hold_where
     from iter_codex.standard_names.source_invariant import live_child_cypher
 
@@ -425,6 +428,7 @@ def identity_state_expressions() -> dict[str, str | _CategoricalProjection]:
         "review_quorum_shortfall": "sn.review_quorum_shortfall IS NOT NULL",
         "docs_review_quorum_shortfall": "sn.docs_review_quorum_shortfall IS NOT NULL",
         "has_live_child": live_child_cypher(),
+        "has_generation_source": has_generation_source_cypher(),
         "has_winning_docs_review": f"EXISTS {{{docs_review_winner_query_body()}}}",
         "has_open_docs_hold": has_open_docs_hold_where(),
         "claim_active": "sn.claim_token IS NOT NULL OR sn.claimed_at IS NOT NULL",
@@ -501,6 +505,12 @@ def standard_name_pool_predicates(
     )
     active = live & unheld
     derived = _state_is("origin", "derived")
+    # A derived name whose grammar peel is the only thing producing it is a
+    # scaffold, and its name is not reviewable. A derived name that a live DD
+    # path or signal also generates has text a reviewer can score it against,
+    # so the label alone cannot take it out of review: the scalar would be
+    # overriding the producing edges.
+    scaffold = derived & ~_state_is("has_generation_source", True)
     vetted = ~_state_is("name_score_state", "missing") | (
         derived & _state_is("has_live_child", True)
     )
@@ -515,13 +525,17 @@ def standard_name_pool_predicates(
         & ~_state_is("edit_mode", "rename")
     )
     if not scoped_docs:
+        # An accepted derived name is not restaged by the missing-score rule:
+        # its acceptance is the record of a decision, and re-reviewing a
+        # documented identity would reopen a settled verdict.
         name_recovery = name_recovery | (
             _state_is("name_stage", "accepted")
             & _state_is("name_score_state", "missing")
+            & ~derived
         )
     review_name = (
         active
-        & ~derived
+        & ~scaffold
         & substantive
         & (_state_is("validation_status", "valid") | validation_pending)
         & (name_entry | name_recovery)
@@ -535,7 +549,7 @@ def standard_name_pool_predicates(
             & _state_is("name_score_state", "below")
             & _state_is("name_attempts_under_cap", True)
             & ~_state_is("rename_resubmit_capped", True)
-            & ~derived
+            & ~scaffold
         )
     )
     enrich_parents = (
