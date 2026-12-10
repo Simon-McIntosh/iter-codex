@@ -1,0 +1,113 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "the reviewed run arms no baseline_suite or after_suite gate log; its measure is the census itself, so no suite delta exists. The gate re-run at bd63711b (py_compile, ruff check, ruff format --check) is green and adds no failing id.",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-10T07:27:17.283Z",
+  "control_check": "declared disposable-graph control not re-applied (needs an extracted Neo4j rootfs outside this review's write grants); the same guards were falsified in memory instead \u2014 assertion of 2 against total 3 reddened with 'class counts sum to 2, the graph reports 3', a duplicate path reddened with \"path 'a' classified twice\" \u2014 both reddened. The committed full-dd-census-negative-control.log records the declared control with ok:true and the two single-class deltas the declaration names.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "coordinator"
+  },
+  "dispatched_at": "2026-12-10T07:18:18Z",
+  "findings": [
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261210T062444009640-sn-full-dd-continuation-s7/manifest.md",
+      "line": "13",
+      "severity": "blocking",
+      "text": "blocking: the tests field is prose, not the command a shell was handed, and test_logs is empty although the run and negative-control logs exist, so promotion cannot rebuild or re-run the gate from the node's own record."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py",
+      "line": "1680",
+      "severity": "non-blocking",
+      "text": "non-blocking: run() returns 0 unconditionally, so a census whose negative control computes ok:false still writes the record and page and exits successfully."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py",
+      "line": "120",
+      "severity": "non-blocking",
+      "text": "non-blocking: SOURCE_CATEGORIES copies SN_SOURCE_CATEGORIES and COMPOSE_ATTEMPT_CAP copies _MAX_COMPOSE_CLAIM_ATTEMPTS instead of importing them, so the census measures the pipeline against a local copy of its rules."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html",
+      "line": "119",
+      "severity": "non-blocking",
+      "text": "non-blocking: the prose claims 31 physics domains plus unclassified, but by_domain holds 31 rows total, one being unclassified."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html",
+      "line": "168",
+      "severity": "non-blocking",
+      "text": "non-blocking: the checkpoint paragraph's final clause is doubly negated and leaves a reader unsure whether a checkpoint exists, while the JSON states false plainly."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261210T062444009640-sn-full-dd-continuation-s7/full-dd-census-negative-control.log",
+      "line": "2",
+      "severity": "non-blocking",
+      "text": "non-blocking: the logged command carries the literal '<extracted rootfs>' placeholder, so the done_when's only falsifier cannot be replayed by an independent reviewer."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: three of the five delivered files sit outside the declared write paths, though the section's done_when itself requires them; the declaration was under-specified rather than the worker overreaching."
+    }
+  ],
+  "gate_rerun": "/home/ITER/mcintos/.../python -m py_compile <tree>/docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py && ruff check --no-cache --config /home/ITER/mcintos/Code/imas-codex/pyproject.toml <same> && ruff format --check --config <same> <same>, at bd63711b2442199a4d6adc735daa226856a6bdf0 on a git-archive tree: passed \u2014 'All checks passed!' and '1 file already formatted', py_compile exit 0.",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read commit by commit from 982c284b4 to bd63711b24; one commit, five added files, 8,771 insertions, all under docs/evidence/fragments/sn-full-dd-continuation/ and docs/figures/, with no source, test or plan file touched.",
+    "done_when": "every element the done_when names is present and measured \u2014 partition (44,150 = 44,150), typed reasons, by_domain, 23 named queries, before/after boundary instruments, and checkpoint.verified_checkpoint_newer_than_last_graph_write=false at full-dd-census.json:checkpoint.",
+    "goal": "the goal is a census that says what the full run has to do; docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json places all 44,150 live DD 4.1.1 paths in 23 classes summing to the graph total, with a per-domain matrix over 31 rows.",
+    "manifest": "read; status complete, one commit bd63711b2, five changed paths, negative_control_log named, but the tests field is a description rather than a command and test_logs is empty.",
+    "write_paths": "the declared paths are the fragment page and the figure directory; the diff also adds full-dd-census-run.py, full-dd-census.html and full-dd-census.json beside them in the same fragment directory, which the section's own done_when requires."
+  },
+  "justifications": {
+    "durability": "full-dd-census-run.py:663 refuses a class sum that misses the graph total and line 604 refuses a path classified twice, both shown to fire, but no test file ships and line 1680 returns 0 even when the negative control computes ok:false.",
+    "evidence": "the class histogram re-derived from the 44,150-row assignment at full-dd-census-assignments.tsv matches all 23 counts, but the manifest's prose tests field and empty test_logs leave the gate unreplayable from its own record.",
+    "fit": "the script follows the surrounding evidence-fragment idiom, imports dd_version, DEFAULT_MIN_SCORE and get_backup_currency from the package, and is ruff clean at bd63711b, but sn-full-dd-continuation-s7.html:119 miscounts the domains as 31 physics plus unclassified when by_domain holds 30 plus unclassified.",
+    "goal_fidelity": "docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json:partition proves the partition rather than asserting it, and the classes cover every category the done_when lists.",
+    "reuse": "full-dd-census-run.py:120 re-declares the eligibility set owned at iter_codex/core/node_categories.py:29 and line 116 duplicates _MAX_COMPOSE_CLAIM_ATTEMPTS, though the census capability itself has no owner in the repository.",
+    "scope_discipline": "all five delivered paths sit inside docs/evidence/fragments/sn-full-dd-continuation/ and docs/figures/sn-full-dd-continuation/, though three sit outside the narrower declared pair."
+  },
+  "plan": "sn-full-dd-continuation",
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the goal is a census that says what the full run has to do; docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json places all 44,150 live DD 4.1.1 paths in 23 classes summing to the graph total, with a per-domain matrix over 31 rows.\nVERDICT done_when: every element the done_when names is present and measured \u2014 partition (44,150 = 44,150), typed reasons, by_domain, 23 named queries, before/after boundary instruments, and checkpoint.verified_checkpoint_newer_than_last_graph_write=false at full-dd-census.json:checkpoint.\nVERDICT write_paths: the declared paths are the fragment page and the figure directory; the diff also adds full-dd-census-run.py, full-dd-census.html and full-dd-census.json beside them in the same fragment directory, which the section's own done_when requires.\nVERDICT manifest: read; status complete, one commit bd63711b2, five changed paths, negative_control_log named, but the tests field is a description rather than a command and test_logs is empty.\nVERDICT diff: read commit by commit from 982c284b4 to bd63711b24; one commit, five added files, 8,771 insertions, all under docs/evidence/fragments/sn-full-dd-continuation/ and docs/figures/, with no source, test or plan file touched.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json:partition proves the partition rather than asserting it, and the classes cover every category the done_when lists.\nOWNER goal_fidelity: worker\nSCORE evidence: 15\nJUSTIFICATION evidence: the class histogram re-derived from the 44,150-row assignment at full-dd-census-assignments.tsv matches all 23 counts, but the manifest's prose tests field and empty test_logs leave the gate unreplayable from its own record.\nOWNER evidence: worker\nSCORE scope_discipline: 17\nJUSTIFICATION scope_discipline: all five delivered paths sit inside docs/evidence/fragments/sn-full-dd-continuation/ and docs/figures/sn-full-dd-continuation/, though three sit outside the narrower declared pair.\nOWNER scope_discipline: coordinator\nSCORE durability: 14\nJUSTIFICATION durability: full-dd-census-run.py:663 refuses a class sum that misses the graph total and line 604 refuses a path classified twice, both shown to fire, but no test file ships and line 1680 returns 0 even when the negative control computes ok:false.\nOWNER durability: worker\nSCORE fit: 16\nJUSTIFICATION fit: the script follows the surrounding evidence-fragment idiom, imports dd_version, DEFAULT_MIN_SCORE and get_backup_currency from the package, and is ruff clean at bd63711b, but sn-full-dd-continuation-s7.html:119 miscounts the domains as 31 physics plus unclassified when by_domain holds 30 plus unclassified.\nOWNER fit: worker\nSCORE reuse: 12\nJUSTIFICATION reuse: full-dd-census-run.py:120 re-declares the eligibility set owned at iter_codex/core/node_categories.py:29 and line 116 duplicates _MAX_COMPOSE_CLAIM_ATTEMPTS, though the census capability itself has no owner in the repository.\nOWNER reuse: worker\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261210T062444009640-sn-full-dd-continuation-s7/manifest.md:13 blocking: the tests field is prose, not the command a shell was handed, and test_logs is empty although the run and negative-control logs exist, so promotion cannot rebuild or re-run the gate from the node's own record.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py:1680 non-blocking: run() returns 0 unconditionally, so a census whose negative control computes ok:false still writes the record and page and exits successfully.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py:120 non-blocking: SOURCE_CATEGORIES copies SN_SOURCE_CATEGORIES and COMPOSE_ATTEMPT_CAP copies _MAX_COMPOSE_CLAIM_ATTEMPTS instead of importing them, so the census measures the pipeline against a local copy of its rules.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html:119 non-blocking: the prose claims 31 physics domains plus unclassified, but by_domain holds 31 rows total, one being unclassified.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html:168 non-blocking: the checkpoint paragraph's final clause is doubly negated and leaves a reader unsure whether a checkpoint exists, while the JSON states false plainly.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261210T062444009640-sn-full-dd-continuation-s7/full-dd-census-negative-control.log:2 non-blocking: the logged command carries the literal '<extracted rootfs>' placeholder, so the done_when's only falsifier cannot be replayed by an independent reviewer.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json:1 non-blocking: three of the five delivered files sit outside the declared write paths, though the section's done_when itself requires them; the declaration was under-specified rather than the worker overreaching.\nREDERIVED: class_counts_sum 44,150 re-derived as 44,150 from the 44,150-row per-path assignment at full-dd-census-assignments.tsv, whose class histogram matches all 23 counts in full-dd-census.json and whose rows-only sha256 d88b49b55ac551f5c0fb764569475144fb0e7210ca34c70f340f5d9f71d1a305 equals the record's assignments.sha256.\nGATE_RERUN: /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m py_compile full-dd-census-run.py && ruff check --no-cache --config /home/ITER/mcintos/Code/imas-codex/pyproject.toml full-dd-census-run.py && ruff format --check --config /home/ITER/mcintos/Code/imas-codex/pyproject.toml full-dd-census-run.py at bd63711b2442199a4d6adc735daa226856a6bdf0: passed \u2014 'All checks passed!' and '1 file already formatted', py_compile silent; the live census run itself needs the live graph and a disposable Neo4j rootfs and is not replayable.\nCONTROL_CHECK: the declared disposable-graph control was not re-applied here (it needs an extracted Neo4j rootfs outside this review's write grants), so the same guards were falsified in memory instead \u2014 a population summing to 2 against a reported total of 3 reddened with 'class counts sum to 2, the graph reports 3' and a duplicated path reddened with \"path 'a' classified twice\"; reddened \u2014 both guard messages fired, and the committed negative-control log records ok:true with remove_unnamed_delta {never_attempted: -1} and remove_docs_pending_delta {accepted_name_documentation_not_accepted: -1}, matching the declaration.\n",
+  "rederived_number": "class_counts_sum 44,150 re-derived as 44,150 from the 44,150-row per-path assignment at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261210T062444009640-sn-full-dd-continuation-s7/full-dd-census-assignments.tsv; its class histogram matches all 23 counts in full-dd-census.json (zero mismatches) and its rows-only sha256 d88b49b55ac551f5c0fb764569475144fb0e7210ca34c70f340f5d9f71d1a305 equals the record's assignments.sha256.",
+  "review_run_id": "r-20261210T071730184156-review-of-sn-full-dd-continuation-s7-bd63711b2442",
+  "reviewed_base_sha": "982c284b4ab1c0523c1c4bcbab643370327af7bc",
+  "reviewed_head_sha": "bd63711b2442199a4d6adc735daa226856a6bdf0",
+  "reviewed_node_id": "sn-full-dd-continuation-s7",
+  "reviewed_run_id": "r-20261210T062444009640-sn-full-dd-continuation-s7",
+  "rubric": "landed",
+  "rubric_self_check": {
+    "durability": "answered",
+    "evidence": "answered",
+    "fit": "answered",
+    "goal_fidelity": "answered",
+    "reuse": "answered",
+    "scope_discipline": "answered"
+  },
+  "scores": {
+    "durability": 14,
+    "evidence": 15,
+    "fit": 16,
+    "goal_fidelity": 18,
+    "reuse": 12,
+    "scope_discipline": 17
+  },
+  "section": "s7",
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-10T07:25:52.317796+00:00",
+  "total": 92
+}
