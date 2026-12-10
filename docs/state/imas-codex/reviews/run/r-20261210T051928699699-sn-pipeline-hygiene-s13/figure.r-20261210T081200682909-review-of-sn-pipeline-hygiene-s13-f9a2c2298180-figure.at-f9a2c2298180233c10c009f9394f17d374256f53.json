@@ -1,0 +1,44 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-10T08:22:50.030Z",
+  "dispatched_at": "2026-12-10T08:12:56Z",
+  "findings": [
+    {
+      "file": "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/sn-pipeline-hygiene-s13.py",
+      "line": 78,
+      "severity": "non-blocking",
+      "summary": "One green (#2e8b57) names two different things across the two panels. In panel a it fills the 'generation-backed' bar (line 42); the figure-level legend above both panels declares the same green as 'recovered derived'. A reader who takes the legend as applying to the whole figure can read the 18-name generation-backed bar as the 8-name recovered-derived cohort. Both bars are directly labelled, so the value is never actually lost, which is why this does not hold the node."
+    },
+    {
+      "file": "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/sn-pipeline-hygiene-s13.py",
+      "line": 67,
+      "severity": "non-blocking",
+      "summary": "The two panels are drawn at equal width on independent x-scales (0-520 at line 48, 0-900 at line 67), with no shared scale or break cue. The 461 bar in panel a and the 797 bar in panel b consequently render at almost the same pixel length, inviting a length comparison between two unrelated populations (names carrying a derived origin vs identities whose origin is written). The printed values and the distinct axis labels are what resolve it."
+    },
+    {
+      "file": "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/sn-pipeline-hygiene-s13.py",
+      "line": 69,
+      "severity": "non-blocking",
+      "summary": "The derived share of the head arm is 8 of 805, about 1% of the 0-900 axis, so the green segment renders as a hairline at the right end of the blue bar and cannot be read as a magnitude. The value survives only because the adjacent '8 derived' text states it; the mark itself carries no readable quantity."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261210T081200682909-review-of-sn-pipeline-hygiene-s13-f9a2c2298180-figure",
+  "reviewed_base_sha": "08b9a46d68da97faf4554a4de91b2b9ca3d1fd00",
+  "reviewed_head_sha": "f9a2c2298180233c10c009f9394f17d374256f53",
+  "reviewed_run_id": "r-20261210T051928699699-sn-pipeline-hygiene-s13",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "passes, one marginal label \u2014 every axis, tick and value label is near-black on white; the white '797' sits on the mid-blue bar at about 5.1:1. The single green label '8 derived' reads about 4.3:1 on white: legible but marginally below the 4.5:1 normal-text threshold.",
+    "data_ink": "passes with a note \u2014 panel a is dense and directly labelled; panel b spends a whole panel and roughly half its area on two numbers, with the base arm carrying no mark at all. The marks that exist carry the data; the empty half of panel b is whitespace, not decoration.",
+    "decoration": "passes \u2014 no gradients, no background fill, no gridlines, top and right spines removed and the left spine hidden, frameless legend. Nothing competes with the bars.",
+    "label_collision": "passes \u2014 no label is clipped at the canvas edge, none overlaps another, and none sits on plotted data. The tightest case is '8 derived', which stops short of the right edge but runs past the axis end into the margin.",
+    "legibility": "passes \u2014 one figure, two panels read at a glance: panel a names three derived-population categories with their counts (461, 18, 40), panel b names two arms (base, head) against 'identities whose origin is written'. Axis labels and tick labels render at full size and are not truncated in the PNG.",
+    "table_form": "passes \u2014 the two panels compare populations whose magnitudes are the point, and panel a's three categories differ 25-fold, so length carries information a table would not; every value is also printed directly, so no figure is doing a table's job by hiding numbers."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-10T08:22:59.938037+00:00",
+  "total": null
+}
