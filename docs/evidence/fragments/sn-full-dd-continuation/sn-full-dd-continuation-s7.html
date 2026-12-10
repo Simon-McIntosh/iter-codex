@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Every live DD path placed in exactly one class</title>
+</head>
+<body>
+<section id="sn-full-dd-continuation-s7-record">
+<h2 id="sn-full-dd-continuation-s7-heading">Every live path of DD 4.1.1 in exactly one class</h2>
+
+<p id="sn-full-dd-continuation-s7-population">The configured Data Dictionary
+version defines the population: it is read from
+<code>iter_codex.dd_version</code> and can be overridden by
+<code>IMAS_DD_VERSION</code>. A path is an <code>IMASNode</code> reached by
+<code>IN_IDS</code> from an <code>IDS</code> whose <code>dd_version</code> is
+the configured one, and whose <code>lifecycle_status</code> is not
+<code>removed</code>. The configured version and the graph's current version
+both read <code>4.1.1</code>, across 82 IDS nodes. The graph reports
+<strong>44,150</strong> such paths. The census read the same 44,150 rows and
+the 23 classes below sum to <strong>44,150</strong>. Every path must land in
+exactly one class, so the partition is proved rather than asserted: a path can
+be neither dropped nor counted twice.</p>
+
+<p id="sn-full-dd-continuation-s7-instrument">One pass produces the reading.
+Six statements read the population, the source rows (9,456), the live bindings
+(6,502), the node categories, and the signal signature (280 paths), and a pure
+function then classifies each path. The signature covers the
+<code>STRUCTURE</code> and <code>STRUCT_ARRAY</code> quantity nodes that carry
+a <code>/data</code> child and no quantity child, which extraction treats as
+quantities rather than containers. Every statement ran through
+<code>Session.execute_read</code>, so the server refuses a write, and every
+statement carries a row limit that raises rather than truncating: 44,150 rows
+against a 200,000 limit on the population read, and 1,000,000 on the readings
+that return one row. The 23 logged statements, with their parameters, row
+counts and elapsed times, are in the record beside this page. The per-path
+assignment (44,150 rows, sha256
+<code>d88b49b55ac551f5c0fb764569475144fb0e7210ca34c70f340f5d9f71d1a305</code>)
+is written beside the run rather than into the repository, because 44,000 rows
+do not belong in a committed evidence file.</p>
+
+<p id="sn-full-dd-continuation-s7-time">The reading is a snapshot. It started
+at 2026-12-10T07:13:26Z and finished at 2026-12-10T07:13:54Z, and other
+processes were working on this graph throughout the day: the
+<code>LLMCost</code> instrument stood at 92,451 calls when the census read it,
+and the name stages it counted had moved by a few dozen paths from one run of
+this census to the next. The counts below describe the graph as read in that
+window, and the drift is the pipeline working, not the census disagreeing with
+itself.</p>
+
+<h3 id="sn-full-dd-continuation-s7-classes">The classes</h3>
+
+<table id="sn-full-dd-continuation-s7-class-table">
+<caption>Every live DD 4.1.1 path in exactly one class</caption>
+<thead><tr><th>Class</th><th>Paths</th><th>What it says</th></tr></thead>
+<tbody>
+<tr><td>not a physical quantity: error field</td><td>17,726</td><td>an error companion (<code>_error_lower</code>, <code>_error_upper</code>) of a quantity</td></tr>
+<tr><td>not a physical quantity: metadata</td><td>9,974</td><td>a metadata record</td></tr>
+<tr><td>not a physical quantity: structure</td><td>5,209</td><td>a structural node</td></tr>
+<tr><td>accepted name, documentation accepted</td><td>3,936</td><td>the finished state: name and documentation both accepted</td></tr>
+<tr><td>not a physical quantity: representation</td><td>2,143</td><td>a representation node</td></tr>
+<tr><td>accepted name, documentation exhausted</td><td>1,727</td><td>name accepted; documentation attempts are used up without acceptance</td></tr>
+<tr><td>not a physical quantity: structure container</td><td>1,004</td><td>a <code>STRUCTURE</code> or <code>STRUCT_ARRAY</code> node outside the signal signature</td></tr>
+<tr><td>not a physical quantity: recorded ruling</td><td>886</td><td>a qualifier reason code a source row carries (split below)</td></tr>
+<tr><td>not a physical quantity: fit artifact</td><td>364</td><td>a fit artifact</td></tr>
+<tr><td>accepted name, documentation not accepted</td><td>307</td><td>name accepted; documentation attempts remain</td></tr>
+<tr><td>not a physical quantity: identifier</td><td>189</td><td>an identifier</td></tr>
+<tr><td>name below acceptance floor</td><td>149</td><td>the bound name's review score is under 0.85</td></tr>
+<tr><td>name at attempt cap</td><td>117</td><td>the bound name's compose attempts are used up</td></tr>
+<tr><td>name awaiting review</td><td>111</td><td>a draft waits on review</td></tr>
+<tr><td>not a physical quantity: duplicate ids</td><td>102</td><td>a <code>core_instant_changes</code> path</td></tr>
+<tr><td>vocabulary gap</td><td>73</td><td>a source row records that no vocabulary covers the meaning yet</td></tr>
+<tr><td>writer refused</td><td>61</td><td>a writer failure with attempts remaining</td></tr>
+<tr><td>queued, not composed</td><td>56</td><td>a source row sits in the pre-draft queue and no compose attempt has run</td></tr>
+<tr><td>superseded name</td><td>16</td><td>the bound name was superseded</td></tr>
+<tr><td>unclassified category</td><td>0</td><td>a node category outside the source taxonomy (none occurred)</td></tr>
+<tr><td>no stage attempted</td><td>0</td><td>no source row and no binding (none remained)</td></tr>
+<tr><td>no DD description</td><td>0</td><td>an eligible path extraction cannot admit because the DD carries no description</td></tr>
+<tr><td>source says named, no binding</td><td>0</td><td>a source row reports a name that no live binding reaches</td></tr>
+</tbody>
+</table>
+
+<p id="sn-full-dd-continuation-s7-rulings">The 886 paths under a recorded
+ruling split by the reason code their source row carries:
+<code>local_coordinate_frame</code> 390, <code>status_skipped</code> 277,
+<code>dd_unit_unresolvable</code> 134, <code>configurable_meaning</code> 70,
+<code>compose_model_skipped</code> 14 and <code>temporal_coordinate</code> 1.
+Each is a ruling the pipeline already recorded, so this class is the pipeline's
+own decision rather than a gap the census found.</p>
+
+<p id="sn-full-dd-continuation-s7-anomaly">One finding deserves its own
+paragraph. 6,036 live paths carry a binding and 5,970 of them sit in an
+accepted-name class; the remaining <strong>66</strong> carry an accepted
+standard name while the extraction rules in use would not admit them, being 35
+structure containers, 16 fit artifacts and 15 metadata records. They are
+counted in the class their structure puts them in, because the census reports
+what the graph holds rather than quietly re-admitting them. They are the
+candidates for a binding audit, not a classification error, and the record
+names every one of them.</p>
+
+<figure id="sn-full-dd-continuation-s7-figure">
+<img src="/imas-codex/figures/sn-full-dd-continuation/sn-full-dd-continuation-s7/full-dd-census-classes.svg" alt="every live DD path in its one census class, and physical-quantity paths by domain">
+<figcaption>Left: every live DD 4.1.1 path in its one class, log scale. Right:
+the physical-quantity paths of each domain, split by where the pipeline stands
+on them; the last bar gathers the 18 domains beyond the twelve largest. The
+not-physical classes are drawn grey, and colour marks only the classes that
+describe work still to do or already done on a name.</figcaption>
+</figure>
+
+<p id="sn-full-dd-continuation-s7-figure-check">The same run draws the figure,
+and refuses to write it if the drawing is defective. Every visible text artist
+is checked against the canvas, and every free-standing value label against the
+other value labels and the axis labels: 75 texts were checked on a 1400×720
+canvas, with 0 outside it and 0 overlapping. The rendered image was then
+inspected at 2800×1440 before the SVG was committed.</p>
+
+<h3 id="sn-full-dd-continuation-s7-domains">By physics domain</h3>
+
+<p id="sn-full-dd-continuation-s7-domain-text">The record carries the class
+matrix for 30 physics domains plus <code>unclassified</code>, and the same
+matrix for all 82 IDS. The twelve largest domains appear here; the other 19
+hold 8,068 paths and 967 accepted names, and all of them are in the record.</p>
+
+<table id="sn-full-dd-continuation-s7-domain-table">
+<caption>Paths by physics domain, split by where the pipeline stands</caption>
+<thead><tr><th>Domain</th><th>Paths</th><th>Physical</th><th>Docs acc.</th><th>Docs open</th><th>Docs exhaust.</th><th>Name not acc.</th><th>Vocab. gap</th><th>Queued</th><th>Not physical</th></tr></thead>
+<tbody>
+<tr><td>transport</td><td>7,652</td><td>1,105</td><td>655</td><td>44</td><td>269</td><td>127</td><td>3</td><td>7</td><td>6,547</td></tr>
+<tr><td>unclassified</td><td>7,333</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>7,333</td></tr>
+<tr><td>edge plasma physics</td><td>4,104</td><td>662</td><td>411</td><td>27</td><td>166</td><td>48</td><td>3</td><td>7</td><td>3,442</td></tr>
+<tr><td>plasma state</td><td>3,503</td><td>648</td><td>413</td><td>37</td><td>177</td><td>20</td><td>0</td><td>1</td><td>2,855</td></tr>
+<tr><td>equilibrium</td><td>2,470</td><td>537</td><td>377</td><td>16</td><td>98</td><td>14</td><td>7</td><td>25</td><td>1,933</td></tr>
+<tr><td>radiation measurement diagnostics</td><td>2,228</td><td>371</td><td>187</td><td>27</td><td>128</td><td>25</td><td>3</td><td>1</td><td>1,857</td></tr>
+<tr><td>spectroscopy</td><td>2,149</td><td>409</td><td>210</td><td>25</td><td>133</td><td>36</td><td>3</td><td>2</td><td>1,740</td></tr>
+<tr><td>fast particles</td><td>1,814</td><td>404</td><td>261</td><td>11</td><td>120</td><td>11</td><td>1</td><td>0</td><td>1,410</td></tr>
+<tr><td>data management</td><td>1,366</td><td>29</td><td>21</td><td>0</td><td>7</td><td>1</td><td>0</td><td>0</td><td>1,337</td></tr>
+<tr><td>magnetic field systems</td><td>1,266</td><td>278</td><td>157</td><td>36</td><td>53</td><td>21</td><td>9</td><td>2</td><td>988</td></tr>
+<tr><td>auxiliary heating</td><td>1,182</td><td>271</td><td>167</td><td>20</td><td>49</td><td>24</td><td>10</td><td>1</td><td>911</td></tr>
+<tr><td>magnetohydrodynamics</td><td>1,015</td><td>187</td><td>110</td><td>7</td><td>38</td><td>22</td><td>9</td><td>1</td><td>828</td></tr>
+</tbody>
+</table>
+
+<h3 id="sn-full-dd-continuation-s7-boundaries">No model call and no graph write</h3>
+
+<p id="sn-full-dd-continuation-s7-boundaries-text">Both are measured at their
+boundaries rather than asserted. Five instruments are read twice, immediately
+either side of the population read: the <code>LLMCost</code> record (call
+count, summed cost and the latest call's stamp), the <code>StandardName</code>
+record (count and newest <code>updated_at</code>), and the counts of nodes,
+relationships and source nodes. All five are identical at the two boundaries:
+2,003,491 nodes, 5,402,223 relationships, 5,963 standard names, 10,210 source
+nodes and 92,451 model calls costing 2,310.42. The newest stamp the first
+reading contained is 2026-12-10T07:13:25Z, and zero <code>LLMCost</code> rows
+and zero <code>StandardName</code> rows carry a stamp later than it, so no
+model call and no graph write is attributable to this run. Turns out the
+window counter alone cannot carry that claim, and the first version of this
+instrument was wrong: a peer writing 24 seconds before the run opened left two
+model calls stamped inside the wall-clock window, which the counter reported as
+if the census had made them. Attributing by the newest stamp the first reading
+already contained, and requiring the totals to be identical, is what makes the
+statement true.</p>
+
+<h3 id="sn-full-dd-continuation-s7-checkpoint">Graph checkpoint</h3>
+
+<p id="sn-full-dd-continuation-s7-checkpoint-text">No verified checkpoint
+newer than the last graph write exists. The newest verified archive is
+<code>iter-codex-graph-dev-f741aca-20261208T230004Z.tar.gz</code>, written
+2026-12-08T23:13:23Z; the graph was written at 2026-12-10T07:13:55Z. The gap is
+about 32 hours: no verified checkpoint newer than that last write exists, so
+this reading cannot be recovered from a backup that already contains every
+write it counted.</p>
+
+<h3 id="sn-full-dd-continuation-s7-negative">The disposable-graph negative control</h3>
+
+<p id="sn-full-dd-continuation-s7-negative-text">The control runs on a fresh
+Neo4j started from an extracted Apptainer rootfs, so it neither reads nor
+writes the live graph. Five paths are planted there: a physical-quantity path
+with no name, a path bound to an accepted name with accepted documentation, a
+path bound to an accepted name whose documentation is not accepted, an error
+field, and a structure container. Read back through the same classifier, they
+are counted as <code>never_attempted</code>,
+<code>accepted_name_accepted_documentation</code>,
+<code>accepted_name_documentation_not_accepted</code>,
+<code>not_a_physical_quantity: error_field</code> and
+<code>not_a_physical_quantity: structure_container</code>, one path each.
+Removing the unnamed path moves <code>never_attempted</code> by exactly
+−1 and leaves every other class unchanged; restoring it and removing the
+docs-pending path moves
+<code>accepted_name_documentation_not_accepted</code> by exactly −1 and
+leaves every other class unchanged. The control passed.</p>
+
+<h3 id="sn-full-dd-continuation-s7-files">What this record is made of</h3>
+
+<p id="sn-full-dd-continuation-s7-files-text">The census is
+<code>docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py</code>
+and it writes three things: the record
+<code>docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json</code>,
+the page
+<code>docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.html</code>
+that carries the same numbers and draws the figure from the same run, and the
+figure at
+<code>docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s7/full-dd-census-classes.svg</code>.
+The per-path assignment lives in the run directory, not the repository. Rerun
+with the run directory and an extracted Neo4j rootfs:</p>
+
+<pre id="sn-full-dd-continuation-s7-command"><code>python full-dd-census-run.py --run-dir "$RUN_DIR" \
+    --neo4j-rootfs "$NEO4J_ROOTFS" --render-figure</code></pre>
+
+<p id="sn-full-dd-continuation-s7-reproduce">The run printed
+<code>path_total 44150, classes 23, negative_control_ok true,
+boundaries_clean true, checkpoint_newer false</code>. It reads the live graph
+from a compute partition, as the compute-node rule requires, and it bounds
+every result at the caller.</p>
+
+<h3 id="sn-full-dd-continuation-s7-checked">How this record is checked</h3>
+
+<p id="sn-full-dd-continuation-s7-checked-text">The record is not taken on
+trust. A gate re-derives every claim in it from the committed census script
+and the committed record, reading neither a graph nor a model, and it runs in
+under two seconds. The command below is the one a shell was handed at the
+census commit <code>a91cd7325</code>, which is the revision whose census code
+the gate exercises; its own output is the log
+<code>census-record-gate.log</code> beside the run. The gate asserts the
+partition (23 classes summing to the graph's 44,150 paths), a typed reason on
+every not-a-physical class, the domain matrix and the IDS matrix summing to
+the same path total, the five boundary instruments identical at both readings
+with zero rows stamped after the newest stamp the first reading contained, the
+negative control's exact one-class deltas, the figure's refused-nothing
+checks, the checkpoint statement, that the classifier still places each
+planted path in its class and moves exactly one class by one when either
+planted path is removed, and that the source categories and the compose
+attempt cap are the owner modules' own objects rather than copies. It printed
+<code>12 passed in 7.12s</code> at revision <code>a91cd7325</code>.</p>
+
+<pre id="sn-full-dd-continuation-s7-gate-command"><code>PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e9b786c-8f70-45d3-84a7-c3ef3b0fb3f3/sn-full-dd-continuation-s7 \
+  /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest \
+  /home/ITER/mcintos/.config/reckon/crew/runs/r-20261210T062444009640-sn-full-dd-continuation-s7/test_census_record.py \
+  -p no:cacheprovider --tb=short --no-header</code></pre>
+
+<p id="sn-full-dd-continuation-s7-checked-control">The repair that added this
+section carries its own negative control. The reconciliation between this page
+and the log it cites, which is the check the repair answers, is run against
+the page exactly as committed before the repair, and it refuses that page
+because it names no revision and quotes no result. That failing run is
+<code>census-record-repair-control.log</code> beside the run, so a reader can
+see the check fail without the change rather than take that on report. The
+passing run of the same reconciliation is recorded too, in
+<code>census-record-reconcile.log</code> beside the run, so both halves of the
+control are logs a reader can open rather than a claim in prose.</p>
+</section>
+</body>
+</html>
