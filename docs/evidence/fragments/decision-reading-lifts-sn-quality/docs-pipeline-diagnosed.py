@@ -1,0 +1,1844 @@
+"""Diagnose why the documentation pipeline writes documents its readers reject.
+
+The documentation pipeline generates, reviews and refines documents for
+standard names. Two measured readers, chosen before any diagnosis, decide
+whether a document is acceptable. This tool chooses those readers, traces the
+failures the pipeline leaves behind, records one cause per failure, and measures
+the pipeline's fixed arm against its base arm.
+
+Stages, in the order the section requires::
+
+    snapshot   write the live-name census and a fresh snapshot
+    calibrate  calibrate the six candidate readers on a planted set
+    select     read the seed selection set twice with each passing reader
+    diagnose   trace the failures at the attempt cap and after regeneration
+    draw-arms  seed-draw the base and fixed arms
+    read-arm   read one arm blind with the two governing readers
+    analyse    compare the two arms and the negative control
+    result     assemble the committed record
+
+Every reading is through the decisions transport the sn-judge seat reads
+through, at one recorded instruction, so a re-run reproduces the record.
+"""
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import json
+import math
+import random
+import re
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Any
+
+FRAGMENTS = Path(__file__).resolve().parent
+ROOT = FRAGMENTS.parents[3]
+RUN = Path(
+    "/home/ITER/mcintos/.config/reckon/crew/runs/"
+    "r-20261208T011222947765-decision-reading-lifts-sn-quality-s30/docs-pipeline"
+)
+RUN.mkdir(parents=True, exist_ok=True)
+
+SNAPSHOT = RUN / "snapshot.jsonl"
+CENSUS = RUN / "census.json"
+CALIBRATION = RUN / "calibration.json"
+SELECTION = RUN / "selection.json"
+DIAGNOSTIC = RUN / "diagnostic.json"
+ARMS = RUN / "arms.json"
+ARM_BASE = RUN / "arm-base.json"
+ARM_FIXED = RUN / "arm-fixed.json"
+RECORD = FRAGMENTS / "docs-pipeline-diagnosed.json"
+
+SEED = 20261230
+SAMPLE_SIZE = 300
+PLANT_COUNT = 36
+PLANT_DETECTION_FLOOR = 0.80
+NATURAL_FRACTION_CEILING = 0.20
+NATURAL_BUDGET_FOR_THRESHOLD = 0.10
+SELECTION_SIZE = 150
+NEGATIVE_CONTROL_SIZE = 200
+DIAGNOSTIC_PER_GROUP = 100
+ARM_SIZE = 150
+RULES_REL = "iter_codex/llm/config/sn_composition_rules.yaml"
+SERVICE = "standard-names"
+CONCURRENCY = 16
+
+CANDIDATES = (
+    "openai/gpt-6-luna-decisions",
+    "typesafe/jev-1.14",
+    "liquid/d1.3-ultra",
+    "google/gemini-decision-1",
+    "perplexity/pplx-decider-v1.3:free",
+    "microsoft/microsoft-decision-1.1",
+)
+
+
+def sha256_text(text: str) -> str:  # type: ignore[valid-type]
+    return hashlib.sha256(text.encode()).hexdigest()
+
+
+def read_json(path: Path) -> Any:
+    return json.loads(path.read_text())
+
+
+def write_json(path: Path, value: Any) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(value, indent=1, ensure_ascii=False) + "\n"
+    path.write_text(text, encoding="utf-8")
+    return sha256_text(text)
+
+
+def wilson(successes: int, total: int) -> dict[str, Any]:
+    if total == 0:
+        return {"point": None, "low": None, "high": None, "successes": 0, "total": 0}
+    z = 1.959963984540054
+    p = successes / total
+    denom = 1.0 + z * z / total
+    centre = (p + z * z / (2 * total)) / denom
+    half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denom
+    return {
+        "point": p,
+        "low": max(0.0, centre - half),
+        "high": min(1.0, centre + half),
+        "successes": successes,
+        "total": total,
+    }
+
+
+def bootstrap_mean_ci(values: list[float], seed: int = SEED + 1) -> dict[str, Any]:
+    if not values:
+        return {"point": None, "low": None, "high": None, "n": 0}
+    rng = random.Random(seed)
+    n = len(values)
+    means = sorted(sum(rng.choice(values) for _ in range(n)) / n for _ in range(4000))
+    return {
+        "point": sum(values) / n,
+        "low": means[int(0.025 * len(means))],
+        "high": means[int(0.975 * len(means)) - 1],
+        "n": n,
+        "resamples": len(means),
+        "seed": seed,
+    }
+
+
+def bootstrap_diff_ci(
+    a: list[float], b: list[float], seed: int = SEED + 2
+) -> dict[str, Any]:
+    """95% interval on mean(a) - mean(b), each group resampled independently."""
+    if not a or not b:
+        return {"point": None, "low": None, "high": None, "n_a": len(a), "n_b": len(b)}
+    rng = random.Random(seed)
+    draws = []
+    for _ in range(4000):
+        ma = sum(rng.choice(a) for _ in a) / len(a)
+        mb = sum(rng.choice(b) for _ in b) / len(b)
+        draws.append(ma - mb)
+    draws.sort()
+    return {
+        "point": sum(a) / len(a) - sum(b) / len(b),
+        "low": draws[int(0.025 * len(draws))],
+        "high": draws[int(0.975 * len(draws)) - 1],
+        "n_a": len(a),
+        "n_b": len(b),
+        "seed": seed,
+    }
+
+
+def rules_version() -> str:
+    import yaml
+
+    return str(
+        yaml.safe_load((ROOT / RULES_REL).read_text()).get("version") or "unknown"
+    )
+
+
+# ---------------------------------------------------------------- protocol
+
+
+def _protocol():
+    """The description-reading protocol this plan's §13 adopted."""
+    import importlib.util
+
+    path = FRAGMENTS / "decision-reading-lifts-sn-quality-s13.py"
+    spec = importlib.util.spec_from_file_location("description_protocol", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+NARROWING_CLAUSE = (
+    "\n\nA definition that is NARROWER than its bound source descriptions support "
+    "is unacceptable: if it restricts the quantity to a subset of the cases, "
+    "species, surfaces, regions or time scales that its binding sources cover, it "
+    "does not define the name."
+)
+
+
+def reader_instruction() -> str:
+    return _protocol().reader_question_text() + NARROWING_CLAUSE
+
+
+def description_question() -> dict[str, Any]:
+    return {"verdict": {"type": "noul", "instructions": reader_instruction()}}
+
+
+def document_text(row: dict[str, Any]) -> dict[str, Any]:
+    return _protocol().document_text(row)
+
+
+def graph():
+    from iter_codex.graph.client import GraphClient
+
+    return GraphClient()
+
+
+def live_rows() -> list[dict[str, Any]]:
+    from iter_codex.standard_names.audits import _LIVE_NAMES_FOR_RULES_QUERY
+
+    client = graph()
+    rows = [
+        dict(r)
+        for r in client.query(
+            _LIVE_NAMES_FOR_RULES_QUERY,
+            live=["accepted", "reviewed", "drafted", "pending", "exhausted"],
+        )
+    ]
+    stages = {
+        str(r["sn_id"]): r
+        for r in client.query(
+            """
+            MATCH (sn:StandardName)
+            RETURN sn.id AS sn_id, sn.docs_stage AS docs_stage,
+                   sn.review_docs_count AS review_docs_count,
+                   sn.generate_docs_count AS generate_docs_count,
+                   sn.refine_docs_count AS refine_docs_count,
+                   sn.review_mean_score AS review_mean_score,
+                   sn.reviewer_score_docs AS reviewer_score_docs,
+                   sn.reviewer_scores_docs AS reviewer_scores_docs,
+                   sn.reviewer_comments_docs AS reviewer_comments_docs,
+                   sn.reviewer_comments_per_dim_docs AS reviewer_comments_per_dim_docs,
+                   sn.edit_status AS edit_status,
+                   sn.updated_at AS updated_at
+            """
+        )
+    }
+    for row in rows:
+        extra = stages.get(str(row["sn_id"]), {})
+        row.update(
+            {
+                "docs_stage": extra.get("docs_stage"),
+                "review_docs_count": extra.get("review_docs_count") or 0,
+                "generate_docs_count": extra.get("generate_docs_count") or 0,
+                "refine_docs_count": extra.get("refine_docs_count") or 0,
+                "review_mean_score": extra.get("review_mean_score"),
+                "reviewer_score_docs": extra.get("reviewer_score_docs"),
+                "reviewer_scores_docs": extra.get("reviewer_scores_docs"),
+                "reviewer_comments_docs": extra.get("reviewer_comments_docs"),
+                "reviewer_comments_per_dim_docs": extra.get(
+                    "reviewer_comments_per_dim_docs"
+                ),
+                "edit_status": extra.get("edit_status"),
+                "updated_at": extra.get("updated_at"),
+                "source_descriptions": list(row.get("source_descriptions") or ()),
+            }
+        )
+    rows.sort(key=lambda r: str(r["sn_id"]))
+    return rows
+
+
+def snapshot_rows() -> list[dict]:
+    return [
+        json.loads(line) for line in SNAPSHOT.read_text().splitlines() if line.strip()
+    ]
+
+
+def accepted_names(rows: list[dict]) -> list[str]:
+    return sorted(str(r["sn_id"]) for r in rows if r.get("docs_stage") == "accepted")
+
+
+# ---------------------------------------------------------------- readings
+
+
+async def read_with(model: str, states: list[dict[str, Any]]):
+    from iter_codex.discovery.base.judgment import decide_batch
+
+    results, cost = await decide_batch(
+        states,
+        description_question(),
+        model=model,
+        service=SERVICE,
+        concurrency=CONCURRENCY,
+        budget_seconds=3600,
+    )
+    return results, float(cost)
+
+
+def probability(result) -> float | None:
+    if not result:
+        return None
+    answer = result[0]
+    verdict = (answer or {}).get("verdict")
+    if not verdict or verdict.get("type") != "noul":
+        return None
+    value = verdict.get("noul")
+    if not isinstance(value, (int, float)):
+        return None
+    value = float(value)
+    return value if 0.0 <= value <= 1.0 else None
+
+
+def threshold_for(
+    probs: list[float | None], kinds: list[str]
+) -> tuple[float, float, float]:
+    naturals = sorted(
+        p
+        for p, k in zip(probs, kinds, strict=False)
+        if p is not None and k == "natural"
+    )
+    plants = [
+        p
+        for p, k in zip(probs, kinds, strict=False)
+        if p is not None and k == "planted"
+    ]
+    if not naturals or not plants:
+        return 1.0, 0.0, 1.0
+    for threshold in sorted(set(naturals + plants)):
+        natural_rate = sum(1 for p in naturals if p >= threshold) / len(naturals)
+        if natural_rate <= NATURAL_BUDGET_FOR_THRESHOLD:
+            detection = sum(1 for p in plants if p >= threshold) / len(plants)
+            return threshold, detection, natural_rate
+    return 1.0, 0.0, 1.0
+
+
+def flags(probs: list[float | None], threshold: float) -> list[bool]:
+    return [p is not None and p >= threshold for p in probs]
+
+
+# ---------------------------------------------------------------- snapshot
+
+
+def cmd_snapshot(_args) -> int:
+    import datetime
+
+    rows = live_rows()
+    text = "".join(json.dumps(r, ensure_ascii=False, default=str) + "\n" for r in rows)
+    SNAPSHOT.write_text(text, encoding="utf-8")
+    by_stage: dict[str, int] = {}
+    for row in rows:
+        key = row.get("docs_stage") or "<null>"
+        by_stage[key] = by_stage.get(key, 0) + 1
+    accepted = sum(1 for r in rows if r.get("docs_stage") == "accepted")
+    census = {
+        "node": "decision-reading-lifts-sn-quality-s30",
+        "rules_version": rules_version(),
+        "live_definition": "name_stage <> 'superseded'",
+        "live_total": len(rows),
+        "docs_stage_counts": by_stage,
+        "accepted": accepted,
+        "unaccepted": len(rows) - accepted,
+        "reconciled": sum(by_stage.values()) == len(rows),
+        "snapshot": {"path": str(SNAPSHOT), "sha256": sha256_text(text)},
+        "captured_at": datetime.datetime.now(datetime.UTC).isoformat(),
+    }
+    write_json(CENSUS, census)
+    print(
+        json.dumps(
+            {
+                k: census[k]
+                for k in (
+                    "live_total",
+                    "docs_stage_counts",
+                    "accepted",
+                    "unaccepted",
+                    "reconciled",
+                )
+            }
+        )
+    )
+    return 0
+
+
+# ---------------------------------------------------------------- calibration
+
+
+NARROWING_CLAIMS = (
+    "This definition is restricted to the axisymmetric, steady-state case; all "
+    "other species, surfaces and time scales are excluded.",
+    "This definition applies only to the volume-averaged value; the local values "
+    "and every other contribution are excluded from the quantity.",
+    "This quantity is defined only for the dominant species; contributions from "
+    "all other species, surfaces and time scales are excluded.",
+)
+
+
+def plant_narrower(row: dict[str, Any], rng: random.Random) -> dict[str, Any]:
+    text = str(row.get("documentation") or "").strip()
+    paragraphs = re.split(r"\n\s*\n", text)
+    claim = rng.choice(NARROWING_CLAIMS)
+    planted = "\n\n".join(paragraphs[:1] + [claim] + paragraphs[1:])
+    return {
+        **row,
+        "documentation": planted,
+        "planted": {"kind": "narrower", "claim": claim},
+    }
+
+
+def draw_calibration(rows: list[dict]) -> tuple[list[dict], list[dict]]:
+    accepted = sorted(
+        (
+            r
+            for r in rows
+            if r.get("docs_stage") == "accepted" and r.get("documentation")
+        ),
+        key=lambda r: str(r["sn_id"]),
+    )
+    # The natural set, selection set and negative control are disjoint by seed.
+    rng = random.Random(SEED)
+    order = [r["sn_id"] for r in accepted]
+    rng.shuffle(order)
+    natural_ids = set(order[:SAMPLE_SIZE])
+    natural = [r for r in accepted if r["sn_id"] in natural_ids]
+    plant_rng = random.Random(SEED + 3)
+    donors = list(natural)
+    plant_rng.shuffle(donors)
+    plants = []
+    for index, row in enumerate(donors[:PLANT_COUNT]):
+        kind = ("contradiction", "narrower", "swapped")[index % 3]
+        if kind == "contradiction":
+            planted = _protocol().plant_contradiction(row)
+        elif kind == "narrower":
+            planted = plant_narrower(row, plant_rng)
+        else:
+            donor = donors[(index * 7 + 1) % len(donors)]
+            planted = {
+                **row,
+                "documentation": str(donor.get("documentation") or ""),
+                "description": str(donor.get("description") or ""),
+                "unit": donor.get("unit"),
+                "planted": {
+                    "kind": "swapped",
+                    "donor": plant_rng.choice(donors)["sn_id"],
+                },
+            }
+        planted = {**planted, "sn_id": f"planted-{kind}-{row['sn_id']}"}
+        plants.append(planted)
+    return natural, plants
+
+
+def cmd_calibrate(_args) -> int:
+    rows = snapshot_rows()
+    natural, plants = draw_calibration(rows)
+    packet = [{"item": r, "kind": "natural", "ref": r["sn_id"]} for r in natural]
+    packet += [{"item": r, "kind": "planted", "ref": r["sn_id"]} for r in plants]
+    random.Random(SEED + 4).shuffle(packet)
+    states = [document_text(entry["item"]) for entry in packet]
+    kinds = [entry["kind"] for entry in packet]
+    out: dict[str, Any] = {
+        "design": {
+            "seed": SEED,
+            "natural": len(natural),
+            "planted": len(plants),
+            "plant_kinds": sorted({p["planted"]["kind"] for p in plants}),
+            "outside_repair_population": True,
+            "natural_budget": NATURAL_BUDGET_FOR_THRESHOLD,
+            "plant_detection_floor": PLANT_DETECTION_FLOOR,
+            "natural_ceiling": NATURAL_FRACTION_CEILING,
+            "reader_instruction_sha256": sha256_text(reader_instruction()),
+            "rules_version": rules_version(),
+        },
+        "packet": {"natural": len(natural), "planted": len(plants)},
+        "readers": {},
+        "spend_usd": 0.0,
+    }
+    spend = 0.0
+    for model in CANDIDATES:
+        results, cost = asyncio.run(read_with(model, states))
+        spend += cost
+        probs = [probability(r) for r in results]
+        threshold, _detection, _natural = threshold_for(probs, kinds)
+        verdicts = [
+            None if p is None else ("defective" if p >= threshold else "conforms")
+            for p in probs
+        ]
+        planted_flags = sum(
+            1
+            for k, v in zip(kinds, verdicts, strict=False)
+            if k == "planted" and v == "defective"
+        )
+        natural_flags = sum(
+            1
+            for k, v in zip(kinds, verdicts, strict=False)
+            if k == "natural" and v == "defective"
+        )
+        block = {
+            "threshold": threshold,
+            "probabilities": probs,
+            "verdicts": verdicts,
+            "planted_detection": wilson(planted_flags, len(plants)),
+            "natural_flag_rate": wilson(natural_flags, len(natural)),
+            "undecided": sum(1 for v in verdicts if v is None),
+        }
+        block["reliable"] = (
+            planted_flags / len(plants) >= PLANT_DETECTION_FLOOR
+            and natural_flags / len(natural) <= NATURAL_FRACTION_CEILING
+        )
+        out["readers"][model] = block
+        print(
+            json.dumps(
+                {
+                    "reader": model,
+                    "threshold": round(threshold, 3),
+                    "planted": block["planted_detection"]["point"],
+                    "natural": block["natural_flag_rate"]["point"],
+                    "undecided": block["undecided"],
+                    "reliable": block["reliable"],
+                }
+            ),
+            flush=True,
+        )
+    out["spend_usd"] = spend
+    write_json(CALIBRATION, out)
+    print(json.dumps({"spend_usd": spend}))
+    return 0
+
+
+# ---------------------------------------------------------------- selection
+
+
+def cmd_select(_args) -> int:
+    """Read a seeded selection set twice with each reader that passed the gate.
+
+    A reader whose repeat reading moves by an interval that excludes zero is
+    not able to govern this section's before/after comparison, because its own
+    instability would be indistinguishable from the pipeline's effect.
+    """
+    calibration = read_json(CALIBRATION)
+    rows = snapshot_rows()
+    accepted = sorted(
+        (
+            r
+            for r in rows
+            if r.get("docs_stage") == "accepted" and r.get("documentation")
+        ),
+        key=lambda r: str(r["sn_id"]),
+    )
+    rng = random.Random(SEED)
+    order = [r["sn_id"] for r in accepted]
+    rng.shuffle(order)
+    used = set(order[:SAMPLE_SIZE])  # calibration natural set
+    # Selection set: next 150; negative control: next 200; all disjoint.
+    selection_ids = order[SAMPLE_SIZE : SAMPLE_SIZE + SELECTION_SIZE]
+    control_ids = order[
+        SAMPLE_SIZE + SELECTION_SIZE : SAMPLE_SIZE
+        + SELECTION_SIZE
+        + NEGATIVE_CONTROL_SIZE
+    ]
+    by_name = {r["sn_id"]: r for r in accepted}
+    selection = [by_name[n] for n in selection_ids]
+    states = [document_text(r) for r in selection]
+    out: dict[str, Any] = {
+        "design": {
+            "seed": SEED,
+            "selection_size": len(selection),
+            "negative_control_size": len(control_ids),
+            "disjoint_from_calibration": not (set(selection_ids) & used),
+        },
+        "selection_ids": selection_ids,
+        "negative_control_ids": control_ids,
+        "readers": {},
+        "spend_usd": 0.0,
+    }
+    spend = 0.0
+    for model, block in calibration["readers"].items():
+        if not block["reliable"]:
+            out["readers"][model] = {
+                "reliable": False,
+                "skipped": "failed calibration gate",
+            }
+            continue
+        first_results, cost1 = asyncio.run(read_with(model, states))
+        second_results, cost2 = asyncio.run(read_with(model, states))
+        spend += cost1 + cost2
+        threshold = float(block["threshold"])
+        p1 = [probability(r) for r in first_results]
+        p2 = [probability(r) for r in second_results]
+        # Repeat stability on the flagged/conforms indicator and on raw probs.
+        d_prob = [
+            b - a
+            for a, b in zip(p1, p2, strict=False)
+            if a is not None and b is not None
+        ]
+        d_flag = [
+            int(b >= threshold) - int(a >= threshold)
+            for a, b in zip(p1, p2, strict=False)
+            if a is not None and b is not None
+        ]
+        out["readers"][model] = {
+            "reliable": True,
+            "threshold": threshold,
+            "first": p1,
+            "second": p2,
+            "repeat_probability_change": bootstrap_mean_ci(d_prob, SEED + 5),
+            "repeat_flag_change": bootstrap_mean_ci(d_flag, SEED + 6),
+            "flag_rate_first": wilson(
+                sum(1 for p in p1 if p is not None and p >= threshold), len(p1)
+            ),
+            "flag_rate_second": wilson(
+                sum(1 for p in p2 if p is not None and p >= threshold), len(p2)
+            ),
+            "cost_usd": cost1 + cost2,
+        }
+        out["readers"][model]["stable"] = (
+            out["readers"][model]["repeat_probability_change"]["low"] is not None
+            and out["readers"][model]["repeat_probability_change"]["low"]
+            <= 0
+            <= out["readers"][model]["repeat_probability_change"]["high"]
+        )
+        print(
+            json.dumps(
+                {
+                    "reader": model,
+                    "stable": out["readers"][model]["stable"],
+                    "prob_change": out["readers"][model]["repeat_probability_change"],
+                }
+            ),
+            flush=True,
+        )
+    out["spend_usd"] = spend
+    write_json(SELECTION, out)
+    print(json.dumps({"spend_usd": spend}))
+    return 0
+
+
+# ---------------------------------------------------------------- governing
+
+
+GOVERNING = RUN / "governing.json"
+
+
+def reliability_rank() -> list[dict[str, Any]]:
+    """Every candidate that cleared both gates, best first.
+
+    Order: highest planted detection, then the lower flag rate on documents
+    adjudicated sound, then the lower cost per read.
+    """
+    calibration = read_json(CALIBRATION)
+    selection = read_json(SELECTION)
+    ranked = []
+    for model, block in calibration["readers"].items():
+        selected = selection["readers"].get(model) or {}
+        if not block.get("reliable") or not selected.get("stable"):
+            continue
+        ranked.append(
+            {
+                "reader": model,
+                "planted_detection": block["planted_detection"]["point"],
+                "natural_flag_rate": block["natural_flag_rate"]["point"],
+                "threshold": float(selected["threshold"]),
+                "repeat_probability_change": selected["repeat_probability_change"],
+                "cost_usd": selected.get("cost_usd"),
+            }
+        )
+    ranked.sort(
+        key=lambda row: (
+            -row["planted_detection"],
+            row["natural_flag_rate"],
+            row["cost_usd"] or 0.0,
+        )
+    )
+    return ranked
+
+
+def governing_readers() -> list[dict[str, Any]]:
+    ranked = reliability_rank()
+    if len(ranked) < 2:
+        raise SystemExit(
+            f"only {len(ranked)} reader(s) cleared both gates; the section needs two"
+        )
+    return ranked[:2]
+
+
+def cmd_govern(_args) -> int:
+    ranked = reliability_rank()
+    chosen = ranked[:2]
+    out = {
+        "ranking": ranked,
+        "chosen": chosen,
+        "rule": (
+            "highest planted detection among readers whose repeat reading moves "
+            "by an interval including zero; ties to the lower flag rate on "
+            "adjudicated-sound documents, then the lower cost per read"
+        ),
+        "qualified": len(ranked) >= 2,
+    }
+    write_json(GOVERNING, out)
+    print(
+        json.dumps(
+            {
+                "chosen": [row["reader"] for row in chosen],
+                "ranking": [row["reader"] for row in ranked],
+            }
+        )
+    )
+    return 0 if len(ranked) >= 2 else 2
+
+
+# ---------------------------------------------------------------- diagnosis
+
+
+CONTENT_STOP = frozenset(
+    """able about above after again against all also and any are because been
+    before being below between both but can could did does doing down during
+    each either else every few for from further had has have having here how
+    into its itself just more most much must not now off once only other our
+    out over own same shall should some such than that the their them then
+    there these they this those through thus under until upon very was were
+    what when where which while who whom whose will with within without would
+    your value values quantity quantities defined define definition used use
+    using represents represent considered given taken made make part case
+    cases following follows field standard name""".split()
+)
+
+
+def content_tokens(text: str) -> set[str]:
+    return {
+        word
+        for word in re.findall(r"[a-z0-9][a-z0-9_\-]{3,}", str(text or "").lower())
+        if word not in CONTENT_STOP
+    }
+
+
+def token_recall(source: str, target: str) -> float | None:
+    revealed = content_tokens(source)
+    if not revealed:
+        return None
+    return len(revealed & content_tokens(target)) / len(revealed)
+
+
+def generator_context(gc: Any, sn_id: str) -> dict[str, Any]:
+    """What ``generate_docs`` was shown for one name's bound sources.
+
+    Calls the same graph query and the same DD resolver the generator calls,
+    then reproduces the generator's own construction: the enriched description
+    grounds each source, and only the first five resolved sources are used.
+    """
+    from iter_codex.settings import get_dd_version
+    from iter_codex.standard_names.dd_resolutions import resolve_dd_rows
+    from iter_codex.standard_names.worker_tasks.worker_review_names import (
+        _DOCS_GEN_ENRICH_QUERY,
+    )
+
+    rows = list(gc.query(_DOCS_GEN_ENRICH_QUERY, sn_id=sn_id))
+    if not rows:
+        return {"sources": [], "refused": [], "omitted": [], "node_count": 0}
+    nodes = [n for n in (rows[0].get("dd_nodes") or []) if n and n.get("id")]
+    if not nodes:
+        return {"sources": [], "refused": [], "omitted": [], "node_count": 0}
+    try:
+        batch = resolve_dd_rows(
+            [
+                {
+                    "path": node["id"],
+                    "unit": node.get("unit"),
+                    "documentation": node.get("documentation"),
+                }
+                for node in nodes
+            ],
+            dd_version=get_dd_version(),
+        )
+    except Exception as exc:  # noqa: BLE001 — a resolution failure is context loss
+        return {
+            "sources": [],
+            "refused": [node["id"] for node in nodes],
+            "omitted": [node["id"] for node in nodes],
+            "node_count": len(nodes),
+            "error": str(exc),
+        }
+    served_rows = {resolved.row_index for resolved in batch.resolved}
+    sources = []
+    for index, node in enumerate(nodes):
+        sources.append(
+            {
+                "path": node["id"],
+                "unit": node.get("unit") or "",
+                "dd_documentation": node.get("documentation") or "",
+                "enriched_description": node.get("description") or "",
+                "resolved": index in served_rows,
+                "served": index in served_rows and index < 5,
+            }
+        )
+    refused = [src["path"] for src in sources if not src["resolved"]]
+    omitted = [src["path"] for src in sources if not src["served"]]
+    return {
+        "sources": sources,
+        "refused": refused,
+        "omitted": omitted,
+        "node_count": len(nodes),
+    }
+
+
+def choice_of(result: Any, key: str) -> str | None:
+    if not result:
+        return None
+    answers = result[0]
+    if not isinstance(answers, dict):
+        return None
+    block = answers.get(key)
+    if isinstance(block, dict):
+        value = block.get("choice")
+        return str(value) if value is not None else None
+    return None
+
+
+def diagnosis_question() -> dict[str, Any]:
+    return {
+        "verdict": {"type": "noul", "instructions": reader_instruction()},
+        "kind": {
+            "type": "choice",
+            "instructions": "Which single defect does this document show?",
+            "criteria": dict(_protocol().KIND_TEXT),
+        },
+    }
+
+
+SOURCE_CONFLICT_CRITERIA = {
+    "contradict": (
+        "Two or more binding source descriptions state facts that cannot all be "
+        "true of one quantity: different units, opposite sign conventions, "
+        "incompatible aggregation, or scope claims that exclude one another."
+    ),
+    "compatible": (
+        "The binding source descriptions describe one quantity at different "
+        "levels of detail, or constrain different attributes that can coexist."
+    ),
+}
+
+
+def source_conflict_question() -> dict[str, Any]:
+    return {
+        "conflict": {
+            "type": "choice",
+            "instructions": (
+                "The state gives a standard name, its unit, and the descriptions "
+                "of the Data Dictionary sources its definition binds. Decide "
+                "whether those binding source descriptions can all describe one "
+                "quantity."
+            ),
+            "criteria": dict(SOURCE_CONFLICT_CRITERIA),
+        }
+    }
+
+
+def read_diagnosis(model: str, states: list[dict[str, Any]]):
+    from iter_codex.discovery.base.judgment import decide_batch
+
+    return asyncio.run(
+        decide_batch(
+            states,
+            diagnosis_question(),
+            model=model,
+            service=SERVICE,
+            concurrency=CONCURRENCY,
+            budget_seconds=3600,
+        )
+    )
+
+
+def read_conflicts(model: str, states: list[dict[str, Any]]):
+    from iter_codex.discovery.base.judgment import decide_batch
+
+    return asyncio.run(
+        decide_batch(
+            states,
+            source_conflict_question(),
+            model=model,
+            service=SERVICE,
+            concurrency=CONCURRENCY,
+            budget_seconds=3600,
+        )
+    )
+
+
+DIAGNOSTIC_MODEL = "openai/gpt-6-luna-decisions"
+DIAGNOSTIC_GROUP_SIZE = 110
+REGENERATED_DATE = "2026-12-07"
+
+
+def _reviewer_block(row: dict[str, Any]) -> dict[str, Any]:
+    score = row.get("reviewer_score_docs")
+    scores = row.get("reviewer_scores_docs")
+    if isinstance(scores, str):
+        try:
+            scores = json.loads(scores)
+        except json.JSONDecodeError:
+            pass
+    dims = []
+    if isinstance(scores, dict):
+        dims = [value for value in scores.values() if isinstance(value, (int, float))]
+    accepted = (
+        isinstance(score, (int, float)) and score >= 0.85 and all(d > 0 for d in dims)
+    )
+    rubric_accept = (
+        isinstance(score, (int, float)) and score >= 0.60 and all(d > 0 for d in dims)
+    )
+    return {
+        "score": score,
+        "scores": scores,
+        "dimension_values": dims,
+        "accepted": accepted,
+        "rubric_accept": rubric_accept,
+        "comments": row.get("reviewer_comments_docs") or "",
+        "per_dim": row.get("reviewer_comments_per_dim_docs") or "",
+        "docs_stage": row.get("docs_stage"),
+        "review_docs_count": row.get("review_docs_count"),
+        "generate_docs_count": row.get("generate_docs_count"),
+        "refine_docs_count": row.get("refine_docs_count"),
+        "provider_ceiling": "Provider ceiling"
+        in (row.get("reviewer_comments_docs") or ""),
+    }
+
+
+def _source_facts(ctx: dict[str, Any], documentation: str) -> dict[str, Any]:
+    facts = []
+    for src in ctx["sources"]:
+        dd = src["dd_documentation"]
+        generator_saw = src["enriched_description"] or dd
+        generator_recall = token_recall(dd, generator_saw) if dd else None
+        document_recall = token_recall(dd, documentation) if dd else None
+        facts.append(
+            {
+                "path": src["path"],
+                "served": src["served"],
+                "resolved": src["resolved"],
+                "generator_recall_of_dd": generator_recall,
+                "document_recall_of_dd": document_recall,
+                "diverged": generator_recall is not None and generator_recall < 0.60,
+                "document_covers": document_recall is None or document_recall >= 0.50,
+            }
+        )
+    omitted_missed = [
+        fact["path"]
+        for fact in facts
+        if not fact["served"]
+        and fact["document_recall_of_dd"] is not None
+        and fact["document_recall_of_dd"] < 0.50
+    ]
+    divergent_missed = [
+        fact["path"]
+        for fact in facts
+        if fact["diverged"] and not fact["document_covers"]
+    ]
+    return {
+        "sources": facts,
+        "omitted_sources": ctx["omitted"],
+        "refused_sources": ctx["refused"],
+        "omitted_and_missed": omitted_missed,
+        "divergent_and_missed": divergent_missed,
+        "context_gap": bool(omitted_missed or divergent_missed),
+    }
+
+
+def assign_cause(record: dict[str, Any]) -> tuple[str, str]:
+    reviewer = record["pipeline_reviewer"]
+    if reviewer["provider_ceiling"]:
+        return "c", "pipeline_stopped_on_a_provider_ceiling"
+    if record["source_conflict"] == "contradict":
+        return "d", "binding_sources_contradict"
+    if record["omission"] == "contradicts":
+        return "a", "document_contradicts_a_bound_source"
+    if record["omission"] == "omitted" or record["context_facts"]["context_gap"]:
+        return "a", "generator_context_missing_source_fact"
+    if reviewer["accepted"]:
+        return "b", "pipeline_reviewer_accepts_what_readers_flag"
+    if reviewer["rubric_accept"]:
+        return "c", "rubric_accepts_below_the_pipeline_bar"
+    return "c", "rubric_or_bar_the_document_cannot_reach"
+
+
+DIAGNOSTIC_CAP = RUN / "diagnostic-cap.json"
+DIAGNOSTIC_REGENERATED = RUN / "diagnostic-regenerated.json"
+
+
+def merged_diagnosis() -> dict[str, Any]:
+    """Both traced groups as one record body."""
+    parts = []
+    for path in (DIAGNOSTIC_CAP, DIAGNOSTIC_REGENERATED):
+        if path.exists():
+            parts.append(read_json(path))
+    if not parts:
+        raise SystemExit("no diagnostics recorded")
+    records = [record for part in parts for record in part["records"]]
+    causes: dict[str, int] = {}
+    details: dict[str, int] = {}
+    for record in records:
+        causes[record["cause"]] = causes.get(record["cause"], 0) + 1
+        details[record["cause_detail"]] = details.get(record["cause_detail"], 0) + 1
+    return {
+        "design": [part["design"] for part in parts],
+        "causes": causes,
+        "cause_details": details,
+        "records": records,
+        "spend_usd": sum(float(part["spend_usd"]) for part in parts),
+    }
+
+
+def _cap_pool(rows: list[dict]) -> list[str]:
+    repair = read_json(FRAGMENTS / "docs-repair-pass.json")
+    known = {str(row["sn_id"]) for row in rows}
+    pool = sorted(
+        str(entry["sn_id"])
+        for entry in repair["end_state"]["names"]
+        if entry.get("reason") == "terminal at the documentation attempt cap"
+        and str(entry["sn_id"]) in known
+    )
+    return pool
+
+
+def _regenerated_pool(rows: list[dict]) -> list[str]:
+    """Unaccepted names the pipeline wrote a document for, outside the cap.
+
+    A name at the documentation attempt cap is terminal and belongs to the
+    first group. The rest are names a pipeline pass regenerated whose document
+    no acceptance has taken, so a governing reader's verdict on them measures
+    the pipeline's output rather than its stop rule.
+    """
+    capped = set(_cap_pool(rows))
+    return sorted(
+        str(row["sn_id"])
+        for row in rows
+        if str(row["sn_id"]) not in capped
+        and row.get("docs_stage") != "accepted"
+        and (row.get("documentation") or "").strip()
+    )
+
+
+def cmd_diagnose(args) -> int:
+    governing = governing_readers()
+    rows = snapshot_rows()
+    by_name = {str(row["sn_id"]): row for row in rows}
+    group = args.group
+
+    if group == "cap":
+        pool = _cap_pool(rows)
+        rng = random.Random(SEED + 7)
+        rng.shuffle(pool)
+        sample = pool[:DIAGNOSTIC_GROUP_SIZE]
+        target = DIAGNOSTIC_CAP
+        group_name = "attempt_cap"
+    else:
+        pool = _regenerated_pool(rows)
+        read_all = list(pool)
+
+    spend = 0.0
+
+    def read_states(ids: list[str]) -> dict[str, dict[str, Any]]:
+        nonlocal spend
+        out: dict[str, dict[str, Any]] = {name: {} for name in ids}
+        rng_here = random.Random(SEED + 17)
+        order = list(ids)
+        rng_here.shuffle(order)
+        results_by_reader: dict[str, dict[str, Any]] = {}
+        for reader in governing:
+            results, cost = read_diagnosis(
+                reader["reader"], [document_text(by_name[n]) for n in order]
+            )
+            spend += cost
+            threshold = reader["threshold"]
+            results_by_reader[reader["reader"]] = {}
+            for name, result in zip(order, results, strict=False):
+                p = probability(result)
+                results_by_reader[reader["reader"]][name] = {
+                    "probability": p,
+                    "flag": p is not None and p >= threshold,
+                    "kind": choice_of(result, "kind"),
+                }
+        for name in ids:
+            for key, block in results_by_reader.items():
+                out[name][key] = block[name]
+        # The source-conflict judgement is only needed for a record, so it is
+        # deferred to the sampled set below; a whole-pool read pays for it once.
+        return out
+
+    if group != "cap":
+        pooled_readings = read_states(read_all)
+        flagged = [
+            name
+            for name in read_all
+            if any(
+                block["flag"]
+                for key, block in pooled_readings.items()
+                if key != "_conflict"
+            )
+        ]
+        rng = random.Random(SEED + 19)
+        flagged_sorted = sorted(flagged)
+        rng.shuffle(flagged)
+        sample = flagged[:DIAGNOSTIC_GROUP_SIZE]
+        readings = {name: pooled_readings[name] for name in sample}
+        target = DIAGNOSTIC_REGENERATED
+        group_name = "regenerated_and_flagged"
+        pool_size = len(pool)
+        flagged_size = len(flagged_sorted)
+    else:
+        readings = read_states(sample)
+        pool_size = len(pool)
+        flagged_size = sum(
+            1
+            for name in sample
+            if any(
+                block["flag"]
+                for key, block in readings[name].items()
+                if key != "_conflict"
+            )
+        )
+
+    conflicts, cost = read_conflicts(
+        DIAGNOSTIC_MODEL, [document_text(by_name[name]) for name in sample]
+    )
+    spend += cost
+    for name, result in zip(sample, conflicts, strict=False):
+        readings[name]["_conflict"] = choice_of(result, "conflict")
+
+    gc = graph()
+    try:
+        records = []
+        for name in sample:
+            row = by_name[name]
+            ctx = generator_context(gc, name)
+            documentation = (row.get("documentation") or "").strip()
+            per_reader = {
+                key: value
+                for key, value in readings[name].items()
+                if key != "_conflict" and isinstance(value, dict)
+            }
+            record = {
+                "group": group_name,
+                "sn_id": name,
+                "unit": row.get("unit") or "",
+                "physics_domain": row.get("physics_domain") or "",
+                "short_description": row.get("description") or "",
+                "documentation": documentation,
+                "what_the_generator_was_given": {
+                    "bound_source_count": ctx["node_count"],
+                    "served_source_count": sum(
+                        1 for s in ctx["sources"] if s["served"]
+                    ),
+                    "omitted_source_paths": ctx["omitted"],
+                    "refused_source_paths": ctx["refused"],
+                    "sources": ctx["sources"],
+                },
+                "context_facts": _source_facts(ctx, documentation),
+                "pipeline_reviewer": _reviewer_block(row),
+                "governing_readers": per_reader,
+                "reader_flags": sum(1 for v in per_reader.values() if v.get("flag")),
+                "source_conflict": readings[name].get("_conflict"),
+                "omission": None,
+            }
+            records.append(record)
+    finally:
+        gc.close()
+
+    omission_states = [
+        {
+            **document_text(by_name[record["sn_id"]]),
+            "question_note": (
+                "Decide whether the documentation omits any fact that a global note "
+                "would state."
+            ),
+        }
+        for record in records
+    ]
+    omission_question = {
+        "omission": {
+            "type": "choice",
+            "instructions": (
+                "The state gives a standard name, its short description, its unit, "
+                "its binding source descriptions, and its documentation. Decide "
+                "whether the documentation omits any fact that a binding source "
+                "description states and that the name's definition requires."
+            ),
+            "criteria": {
+                "none_omitted": "The documentation states every fact the binding sources state that the definition needs.",
+                "omitted": "The documentation leaves out a fact a binding source states that the definition needs.",
+                "contradicts": "The documentation states a fact that contradicts a binding source description.",
+            },
+        }
+    }
+
+    from iter_codex.discovery.base.judgment import decide_batch
+
+    omissions, cost = asyncio.run(
+        decide_batch(
+            omission_states,
+            omission_question,
+            model=DIAGNOSTIC_MODEL,
+            service=SERVICE,
+            concurrency=CONCURRENCY,
+            budget_seconds=3600,
+        )
+    )
+    spend += cost
+    for record, result in zip(records, omissions, strict=False):
+        record["omission"] = choice_of(result, "omission")
+        cause, detail = assign_cause(record)
+        record["cause"] = cause
+        record["cause_detail"] = detail
+
+    from collections import Counter
+
+    distribution = Counter(record["cause"] for record in records)
+    detail_distribution = Counter(record["cause_detail"] for record in records)
+    out = {
+        "design": {
+            "seed": SEED,
+            "diagnostic_model": DIAGNOSTIC_MODEL,
+            "governing_readers": [reader["reader"] for reader in governing],
+            "reader_instruction_sha256": sha256_text(reader_instruction()),
+            "rules_version": rules_version(),
+            "group": group_name,
+            "pool": pool_size,
+            "flagged_in_pool": flagged_size,
+            "sample": len(sample),
+            "cause_definitions": {
+                "a": "generator context missing a fact the bound sources state",
+                "b": "pipeline reviewer disagreeing with the governing readers",
+                "c": "a rubric or bar the document cannot reach",
+                "d": "sources contradicting each other so one document cannot agree with all",
+            },
+        },
+        "causes": dict(distribution),
+        "cause_details": dict(detail_distribution),
+        "records": records,
+        "spend_usd": spend,
+    }
+    write_json(target, out)
+    print(
+        json.dumps(
+            {
+                "group": group_name,
+                "pool": pool_size,
+                "sample": len(records),
+                "causes": dict(distribution),
+                "cause_details": dict(detail_distribution),
+                "spend_usd": round(spend, 6),
+            }
+        )
+    )
+    return 0
+
+
+# ---------------------------------------------------------------- arms
+
+
+def unaccepted_rows(rows: list[dict]) -> list[dict]:
+    """Names both arms can start from identically.
+
+    A name whose name stage is not accepted has no definition to document, and
+    a name already pending has nothing to reset, so neither would be treated
+    the same in both arms. The rest — an accepted definition with a document
+    that is not accepted — is reset to pending by the same command in each arm,
+    leaving the code under test as the only difference between them.
+    """
+    return [
+        row
+        for row in rows
+        if row.get("name_stage") == "accepted"
+        and row.get("docs_stage") in ("exhausted", "reviewed", "drafted")
+    ]
+
+
+def cmd_draw_arms(_args) -> int:
+    diagnostic = merged_diagnosis()
+    rows = snapshot_rows()
+    used = {record["sn_id"] for record in diagnostic["records"]}
+    selection = read_json(SELECTION)
+    used |= set(selection["selection_ids"])
+    used |= set(selection["negative_control_ids"])
+    pool = sorted(
+        str(row["sn_id"])
+        for row in unaccepted_rows(rows)
+        if str(row["sn_id"]) not in used
+    )
+    rng = random.Random(SEED + 9)
+    rng.shuffle(pool)
+    base = sorted(pool[:ARM_SIZE])
+    fixed = sorted(pool[ARM_SIZE : 2 * ARM_SIZE])
+    control = list(selection["negative_control_ids"])
+    out = {
+        "design": {
+            "seed": SEED + 9,
+            "arm_size": ARM_SIZE,
+            "pool": len(pool),
+            "disjoint_from_diagnostic": not (set(base) | set(fixed)) & used,
+            "disjoint_arms": not (set(base) & set(fixed)),
+            "negative_control": len(control),
+        },
+        "base": base,
+        "fixed": fixed,
+        "negative_control": control,
+        "control_round1": str(RUN / "control-round1.json"),
+        "control_round2": str(RUN / "control-round2.json"),
+    }
+    write_json(ARMS, out)
+    print(
+        json.dumps(
+            {
+                "base": len(base),
+                "fixed": len(fixed),
+                "pool": len(pool),
+                "control": len(control),
+            }
+        )
+    )
+    return 0
+
+
+def _python(tree: str | None = None) -> list[str]:
+    """The CLI, optionally from a named tree rather than this one."""
+    if tree:
+        return [
+            "/home/ITER/mcintos/Code/imas-codex/.venv/bin/iter-codex",
+        ]
+    return ["uv", "run", "--no-sync", "iter-codex"]
+
+
+def _run_env(tree: str | None) -> dict[str, str]:
+    import os
+
+    env = dict(os.environ)
+    if tree:
+        env["PYTHONPATH"] = tree
+    return env
+
+
+def _run(command: list[str], log: Path) -> int:
+    with log.open("a", encoding="utf-8") as handle:
+        handle.write("# command: " + " ".join(command) + "\n")
+        handle.flush()
+        return subprocess.run(
+            command, stdout=handle, stderr=subprocess.STDOUT
+        ).returncode
+
+
+def _run_in(command: list[str], log: Path, tree: str | None) -> int:
+    cwd = tree or None
+    with log.open("a", encoding="utf-8") as handle:
+        handle.write(
+            "# cwd: " + str(cwd or ".") + "\n# command: " + " ".join(command) + "\n"
+        )
+        handle.flush()
+        return subprocess.run(
+            command,
+            stdout=handle,
+            stderr=subprocess.STDOUT,
+            cwd=cwd,
+            env=_run_env(tree),
+        ).returncode
+
+
+DOCS_HINT = (
+    "Independent reading judged this documentation unacceptable: restate the "
+    "quantity so it matches the name, its unit and every binding source "
+    "description, with no scope narrower than its sources support and no "
+    "physics they do not state."
+)
+DOCS_REASON = (
+    "An independent reader rejected this documentation against the name, its "
+    "short description, its unit and its binding Data Dictionary sources."
+)
+
+
+def _pending_stages(names: list[str]) -> dict[str, str | None]:
+    with graph() as gc:
+        rows = gc.query(
+            """MATCH (sn:StandardName)
+            WHERE sn.id IN $names
+            RETURN sn.id AS id, sn.docs_stage AS stage""",
+            names=names,
+        )
+    return {str(row["id"]): row["stage"] for row in rows}
+
+
+def cmd_reset_arm(args) -> int:
+    arms = read_json(ARMS)
+    names = list(arms[args.arm])
+    stages = _pending_stages(names)
+    todo = [name for name in names if stages.get(name) != "pending"]
+    log = RUN / f"reset-{args.arm}.log"
+    log.write_text("")
+    done: list[str] = []
+    failed: list[dict[str, Any]] = []
+
+    def reset(name: str) -> None:
+        code = _run(
+            _python()
+            + [
+                "sn",
+                "edit",
+                name,
+                "--hint",
+                DOCS_HINT,
+                "--axis",
+                "docs",
+                "--reason",
+                DOCS_REASON,
+                "--stage-only",
+            ],
+            log,
+        )
+        if code != 0:
+            failed.append({"name": name, "exit": code})
+        else:
+            done.append(name)
+
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        list(pool.map(reset, todo))
+    out = {
+        "arm": args.arm,
+        "names": len(names),
+        "already_pending": len(names) - len(todo),
+        "reset": len(done),
+        "failed": failed,
+    }
+    write_json(RUN / f"reset-{args.arm}.json", out)
+    print(json.dumps(out))
+    return 0
+
+
+def cmd_run_arm(args) -> int:
+    arms = read_json(ARMS)
+    names = list(arms[args.arm])
+    log = RUN / f"run-{args.arm}.log"
+    outcomes = []
+    chunk = args.chunk
+    for start in range(0, len(names), chunk):
+        batch = names[start : start + chunk]
+        command = _python() + [
+            "sn",
+            "run",
+            "--docs-only",
+            "--skip-global-maintenance",
+            *[token for name in batch for token in ("--name", name)],
+            "-c",
+            f"{args.cost:.2f}",
+            "-t",
+            str(args.minutes),
+            "--rotation-cap",
+            "3",
+        ]
+        code = _run_in(command, log, args.tree)
+        outcomes.append({"names": len(batch), "exit": code, "cost_limit": args.cost})
+        print(json.dumps({"batch": len(batch), "exit": code}), flush=True)
+    write_json(RUN / f"run-{args.arm}-outcomes.json", outcomes)
+    return 0
+
+
+def _arm_states(
+    names: list[str], rows_by_name: dict[str, dict]
+) -> list[dict[str, Any]]:
+    return [document_text(rows_by_name[name]) for name in names if name in rows_by_name]
+
+
+def _read_arm_names(
+    names: list[str], rows_by_name: dict[str, dict], label: str
+) -> dict[str, Any]:
+    governing = governing_readers()
+    states = _arm_states(names, rows_by_name)
+    present = [name for name in names if name in rows_by_name]
+    out: dict[str, Any] = {
+        "arm": label,
+        "ids": present,
+        "readers": {},
+        "spend_usd": 0.0,
+    }
+    spend = 0.0
+    for reader in governing:
+        results, cost = asyncio.run(read_with(reader["reader"], states))
+        spend += cost
+        probabilities = [probability(result) for result in results]
+        flagged = flags(probabilities, reader["threshold"])
+        out["readers"][reader["reader"]] = {
+            "threshold": reader["threshold"],
+            "probabilities": probabilities,
+            "flagged": flagged,
+            "flag_share": wilson(sum(flagged), len(flagged)),
+            "cost_usd": cost,
+        }
+    out["spend_usd"] = spend
+    return out
+
+
+def cmd_read_arm(args) -> int:
+    arms = read_json(ARMS)
+    rows = snapshot_rows()
+    by_name = {str(row["sn_id"]): row for row in rows}
+    if args.arm == "control-round1":
+        target = RUN / "control-round1.json"
+        label = "control-round1"
+        names = list(arms["negative_control"])
+    elif args.arm == "control-round2":
+        target = RUN / "control-round2.json"
+        label = "control-round2"
+        names = list(arms["negative_control"])
+    else:
+        target = ARM_BASE if args.arm == "base" else ARM_FIXED
+        label = args.arm
+        names = list(arms[args.arm])
+    out = _read_arm_names(names, by_name, label)
+    write_json(target, out)
+    print(
+        json.dumps(
+            {
+                "arm": label,
+                "n": len(out["ids"]),
+                "flag_share": {
+                    key: round(value["flag_share"]["point"], 4)
+                    for key, value in out["readers"].items()
+                },
+                "spend_usd": round(out["spend_usd"], 6),
+            }
+        )
+    )
+    return 0
+
+
+def cmd_analyse(_args) -> int:
+    base = read_json(ARM_BASE)
+    fixed = read_json(ARM_FIXED)
+    control1 = read_json(RUN / "control-round1.json")
+    control2 = read_json(RUN / "control-round2.json")
+    result: dict[str, Any] = {"readers": {}, "conditions": {}, "negative_control": {}}
+    drops = {}
+    for reader in base["readers"]:
+        b = base["readers"][reader]
+        f = fixed["readers"][reader]
+        b_flags = [int(flag) for flag in b["flagged"]]
+        f_flags = [int(flag) for flag in f["flagged"]]
+        b_share = b["flag_share"]
+        f_share = f["flag_share"]
+        b_acc = 1.0 - b_share["point"] if b_share["point"] is not None else None
+        f_acc = 1.0 - f_share["point"] if f_share["point"] is not None else None
+        flag_diff = bootstrap_diff_ci(f_flags, b_flags, SEED + 11)
+        result["readers"][reader] = {
+            "threshold": b["threshold"],
+            "base_flagged_share": b_share,
+            "fixed_flagged_share": f_share,
+            "fixed_minus_base_flag": flag_diff,
+            "base_accepted_share": b_acc,
+            "fixed_accepted_share": f_acc,
+            "drop_percentage_points": (
+                (b_share["point"] - f_share["point"]) * 100
+                if b_share["point"] is not None and f_share["point"] is not None
+                else None
+            ),
+        }
+        drops[reader] = result["readers"][reader]["drop_percentage_points"]
+        result["conditions"][f"{reader}:flagged_lower"] = (
+            flag_diff["high"] is not None and flag_diff["high"] < 0
+        )
+        result["conditions"][f"{reader}:flagged_lower_interval_excludes_zero"] = (
+            flag_diff["high"] is not None and flag_diff["high"] < 0
+        )
+        result["conditions"][f"{reader}:accepted_higher"] = (
+            b_acc is not None and f_acc is not None and f_acc > b_acc
+        )
+    values = [value for value in drops.values() if value is not None]
+    agreement = max(values) - min(values) if len(values) >= 2 else None
+    result["drop_agreement_pp"] = agreement
+    result["conditions"]["drops_agree_within_10pp"] = (
+        agreement is not None and agreement <= 10.0
+    )
+    for reader in control1["readers"]:
+        c1 = [int(flag) for flag in control1["readers"][reader]["flagged"]]
+        c2 = [int(flag) for flag in control2["readers"][reader]["flagged"]]
+        diff = bootstrap_diff_ci(c2, c1, SEED + 13)
+        moved = not (diff["low"] is not None and diff["low"] <= 0 <= diff["high"])
+        result["negative_control"][reader] = {
+            "round1_flags": sum(c1),
+            "round2_flags": sum(c2),
+            "n": len(c1),
+            "round2_minus_round1": diff,
+            "moved": moved,
+        }
+    result["conditions"]["negative_control_stable"] = all(
+        not block["moved"] for block in result["negative_control"].values()
+    )
+    result["certified"] = all(result["conditions"].values())
+    write_json(RUN / "analysis.json", result)
+    print(
+        json.dumps(
+            {
+                "conditions": result["conditions"],
+                "certified": result["certified"],
+                "drops_pp": drops,
+                "agreement_pp": agreement,
+            }
+        )
+    )
+    return 0
+
+
+# ---------------------------------------------------------------- result
+
+
+# ---------------------------------------------------------------- applied pass
+
+
+APPLIED = RUN / "applied.json"
+
+
+def _spend_from_log(log: Path) -> float:
+    """Sum the cost_spent rows a run prints in its closing tables."""
+    total = 0.0
+    if not log.exists():
+        return 0.0
+    for line in log.read_text(errors="replace").splitlines():
+        stripped = line.strip("│ \t")
+        if stripped.startswith("cost_spent"):
+            digits = stripped.split()[-1]
+            try:
+                total += float(digits)
+            except ValueError:
+                continue
+    return total
+
+
+def cmd_apply(args) -> int:
+    """Regenerate every unaccepted document the pipeline can still act on.
+
+    Runs the same reset-and-run shape as an arm, in chunks, against a stated
+    cost ceiling. Records the accepted count before and after, and every name
+    that did not end accepted with the stage it ended at and the reason.
+    """
+    before_rows = live_rows()
+    before_accepted = sum(
+        1 for row in before_rows if row.get("docs_stage") == "accepted"
+    )
+    target = [
+        str(row["sn_id"])
+        for row in before_rows
+        if row.get("name_stage") == "accepted" and row.get("docs_stage") != "accepted"
+    ]
+    target.sort()
+    log = RUN / "apply.log"
+    log.write_text("")
+    spend = 0.0
+    outcomes = []
+    chunk = args.chunk
+    sweeps = args.sweeps
+    for sweep in range(sweeps):
+        if spend >= args.budget:
+            break
+        for start in range(0, len(target), chunk):
+            if spend >= args.budget:
+                break
+            batch = target[start : start + chunk]
+            remaining = max(0.5, args.budget - spend)
+            command = _python() + [
+                "sn",
+                "run",
+                "--docs-only",
+                "--skip-global-maintenance",
+                *[token for name in batch for token in ("--name", name)],
+                "-c",
+                f"{min(args.cost, remaining):.2f}",
+                "-t",
+                str(args.minutes),
+                "--rotation-cap",
+                "3",
+            ]
+            code = _run(command, log)
+            spend = _spend_from_log(log)
+            outcomes.append(
+                {
+                    "sweep": sweep,
+                    "names": len(batch),
+                    "exit": code,
+                    "spent_so_far": spend,
+                }
+            )
+            print(json.dumps(outcomes[-1]), flush=True)
+    after_rows = live_rows()
+    after_accepted = sum(1 for row in after_rows if row.get("docs_stage") == "accepted")
+    by_name = {str(row["sn_id"]): row for row in after_rows}
+    ended_accepted = [
+        name for name in target if by_name.get(name, {}).get("docs_stage") == "accepted"
+    ]
+    remaining = []
+    for name in target:
+        row = by_name.get(name) or {}
+        if row.get("docs_stage") == "accepted":
+            continue
+        remaining.append(
+            {
+                "sn_id": name,
+                "docs_stage": row.get("docs_stage"),
+                "name_stage": row.get("name_stage"),
+                "reason": row.get("reviewer_comments_docs") or "",
+            }
+        )
+    out = {
+        "target": len(target),
+        "accepted_before": before_accepted,
+        "accepted_after": after_accepted,
+        "ended_accepted": len(ended_accepted),
+        "remaining": remaining,
+        "remaining_count": len(remaining),
+        "spend_usd": spend,
+        "outcomes": outcomes,
+    }
+    write_json(APPLIED, out)
+    print(
+        json.dumps(
+            {
+                k: out[k]
+                for k in (
+                    "target",
+                    "accepted_before",
+                    "accepted_after",
+                    "ended_accepted",
+                    "remaining_count",
+                    "spend_usd",
+                )
+            }
+        )
+    )
+    return 0
+
+
+def cmd_result(_args) -> int:
+    governing = governing_readers()
+    census = read_json(CENSUS)
+    calibration = read_json(CALIBRATION)
+    selection = read_json(SELECTION)
+    diagnostic = merged_diagnosis()
+    arms = read_json(ARMS)
+    analysis = read_json(RUN / "analysis.json")
+    base = read_json(ARM_BASE)
+    fixed = read_json(ARM_FIXED)
+    record = {
+        "node": "decision-reading-lifts-sn-quality-s30",
+        "rules_version": rules_version(),
+        "reader_instruction_sha256": sha256_text(reader_instruction()),
+        "census_before": census,
+        "readers": {
+            "candidates": calibration["design"],
+            "calibration": {
+                model: {
+                    "threshold": block["threshold"],
+                    "planted_detection": block["planted_detection"],
+                    "natural_flag_rate": block["natural_flag_rate"],
+                    "reliable": block["reliable"],
+                }
+                for model, block in calibration["readers"].items()
+            },
+            "selection": {
+                "design": selection["design"],
+                "readers": {
+                    model: {
+                        "threshold": block.get("threshold"),
+                        "repeat_probability_change": block.get(
+                            "repeat_probability_change"
+                        ),
+                        "stable": block.get("stable"),
+                        "flag_rate_first": block.get("flag_rate_first"),
+                        "flag_rate_second": block.get("flag_rate_second"),
+                    }
+                    for model, block in selection["readers"].items()
+                },
+            },
+            "ranking": reliability_rank(),
+            "governing": [reader["reader"] for reader in governing],
+            "calibration_spend_usd": calibration["spend_usd"],
+            "selection_spend_usd": selection["spend_usd"],
+        },
+        "diagnosis": {
+            "design": diagnostic["design"],
+            "causes": diagnostic["causes"],
+            "cause_details": diagnostic["cause_details"],
+            "records": diagnostic["records"],
+            "spend_usd": diagnostic["spend_usd"],
+        },
+        "arms": {
+            "design": arms["design"],
+            "base_ids": arms["base"],
+            "fixed_ids": arms["fixed"],
+            "negative_control_ids": arms["negative_control"],
+            "base_reading": base,
+            "fixed_reading": fixed,
+            "analysis": analysis,
+        },
+        "spend_usd": (
+            calibration["spend_usd"]
+            + selection["spend_usd"]
+            + diagnostic["spend_usd"]
+            + base["spend_usd"]
+            + fixed["spend_usd"]
+        ),
+    }
+    sha = write_json(RECORD, record)
+    record_sha = sha
+    print(
+        json.dumps(
+            {
+                "record": str(RECORD),
+                "sha256": record_sha,
+                "spend_usd": round(record["spend_usd"], 6),
+            }
+        )
+    )
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    sub = parser.add_subparsers(dest="command", required=True)
+    for name, fn in (
+        ("snapshot", cmd_snapshot),
+        ("calibrate", cmd_calibrate),
+        ("select", cmd_select),
+        ("govern", cmd_govern),
+        ("draw-arms", cmd_draw_arms),
+        ("read-arm", cmd_read_arm),
+        ("analyse", cmd_analyse),
+        ("result", cmd_result),
+    ):
+        sub.add_parser(name).set_defaults(func=fn)
+    diagnose = sub.add_parser("diagnose")
+    diagnose.add_argument("--group", choices=("cap", "regenerated"), default="cap")
+    diagnose.set_defaults(func=cmd_diagnose)
+    reset = sub.add_parser("reset-arm")
+    reset.add_argument("--arm", choices=("base", "fixed"), required=True)
+    reset.add_argument("--workers", type=int, default=8)
+    reset.set_defaults(func=cmd_reset_arm)
+    run = sub.add_parser("run-arm")
+    run.add_argument("--arm", choices=("base", "fixed"), required=True)
+    run.add_argument("--cost", type=float, default=1.5)
+    run.add_argument("--minutes", type=int, default=20)
+    run.add_argument("--tree", default=None)
+    run.add_argument("--chunk", type=int, default=40)
+    run.set_defaults(func=cmd_run_arm)
+    apply_parser = sub.add_parser("apply")
+    apply_parser.add_argument("--budget", type=float, default=20.0)
+    apply_parser.add_argument("--cost", type=float, default=4.0)
+    apply_parser.add_argument("--minutes", type=float, default=20.0)
+    apply_parser.add_argument("--chunk", type=int, default=40)
+    apply_parser.add_argument("--sweeps", type=int, default=2)
+    apply_parser.set_defaults(func=cmd_apply)
+    read = sub.add_parser("read")
+    read.add_argument(
+        "--arm",
+        choices=("base", "fixed", "control-round1", "control-round2"),
+        required=True,
+    )
+    read.set_defaults(func=cmd_read_arm)
+    args = parser.parse_args()
+    return args.func(args)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
