@@ -192,12 +192,13 @@ def _enrich_for_docs_gen(
             item["dd_source_docs"] = [
                 {
                     "id": n["id"],
-                    # Rich-first: the LLM-enriched description grounds the docs
-                    # prompts; fall back to terse source documentation only when
-                    # no enriched description exists.
-                    "documentation": n.get("description")
-                    or context.documentation
-                    or "",
+                    # Both readings travel: the enriched description is the
+                    # richer statement, and the DD's own documentation is the
+                    # text a reader compares the finished document against. A
+                    # document must cover what the DD text states, so the
+                    # generator has to see it.
+                    "description": n.get("description") or "",
+                    "documentation": context.documentation or "",
                     "unit": context.unit or "",
                     "raw_dd_context": context.as_pipeline_item()["raw_dd_context"],
                     "published_dd_context": context.as_pipeline_item()[
@@ -213,6 +214,21 @@ def _enrich_for_docs_gen(
                 if resolved.row_index < 5
                 for n, context in [(dd_nodes[resolved.row_index], resolved.context)]
             ]
+            # A source whose graph-caused DD field differs from the DD version
+            # cannot be resolved, but its own documentation is still a fact the
+            # document must cover. Carry it rather than dropping the source.
+            refused_indices = {refusal.row_index for refusal in batch.refusals}
+            item["dd_source_docs"].extend(
+                {
+                    "id": dd_nodes[index]["id"],
+                    "description": dd_nodes[index].get("description") or "",
+                    "documentation": dd_nodes[index].get("documentation") or "",
+                    "unit": dd_nodes[index].get("unit") or "",
+                    "unresolved": True,
+                }
+                for index in sorted(refused_indices)
+                if index < len(dd_nodes)
+            )
             aliases = [n["alias"] for n in dd_nodes if n.get("alias")]
             if aliases:
                 item["dd_aliases"] = aliases

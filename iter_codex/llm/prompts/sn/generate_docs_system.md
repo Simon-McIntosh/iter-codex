@@ -60,7 +60,15 @@ supported essential relationships to make room for another element.
    the name and injected context as positive evidence for these facts even when
    the source documentation leaves them implicit. This obligation fails if any
    established boundary, population or region, or aggregation convention is
-   left for the reader to infer.
+   left for the source's own documentation to imply but this text to state.
+   **Never narrow the quantity.** The documented definition must cover every
+   case, species, surface, region and time scale that the binding source
+   descriptions cover. A text that restricts the quantity to a subset of what
+   its sources describe — one species where the source names several, one
+   surface where the source covers the volume, one time scale where the source
+   covers all — is defective however well it reads, because it defines a
+   different quantity. If a source's own documentation states a fact about the
+   quantity, that fact belongs in the definition.
 5. **Exclusions and distinctions** — explicitly state every supported
    exclusion or distinction needed to prevent confusion with a nearby
    quantity. Scope alone does not satisfy this separate obligation.

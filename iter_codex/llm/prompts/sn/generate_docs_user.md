@@ -241,7 +241,7 @@ replace it with a generic interpretation of the path.
 Extract the PHYSICS MEANING, not the source identity. NEVER copy path identifiers,
 IDS names, or DD-specific language into the output text.
 
-{% for p in item.dd_source_docs %}- `{{ p.id }}` [{{ p.unit }}]: {{ p.description or p.documentation }}
+{% for p in item.dd_source_docs %}- `{{ p.id }}` [{{ p.unit }}]: {{ p.description or p.documentation }}{% if p.description and p.documentation and p.documentation != p.description %} — the source's own documentation says: {{ p.documentation }}{% endif %}{% if p.unresolved %} (source documentation only; the binding is unreconciled with the Data Dictionary){% endif %}
 {% endfor %}{% endif %}
 
 {% if item.ancestor_context %}

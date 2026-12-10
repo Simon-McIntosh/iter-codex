@@ -24,6 +24,7 @@ class _MemoryStore:
         self.run_reserved = 0.0
         self.attempts = {}
         self.terminal_reason = None
+        self.refusal_reason = None
 
 
 class _MemoryTransaction:
@@ -84,11 +85,8 @@ class _MemoryTransaction:
                 attempt["settled"] = settled
                 attempt["receipt_created"] = True
             return [{"reserved": attempt["reservation"], "cost": params["cost"]}]
-        if (
-            "SET sn.docs_stage='exhausted'" in query
-            or "SET sn.name_stage='exhausted'" in query
-        ):
-            self.store.terminal_reason = params["reason"]
+        if "operation:'provider_refusal'" in query:
+            self.store.refusal_reason = params["reason"]
             return [{"id": params["id"]}]
         if "CREATE (sn)-[:HAS_INTERNAL_CHANGE]->(:StandardNameChange" in query:
             self.store.attempts[params["ticket"]] = {
@@ -213,8 +211,8 @@ def test_settled_spend_plus_next_reservation_refuses_at_ceiling(monkeypatch):
             provider_call(_request(), send)
 
     assert send.call_count == 1
-    assert store.terminal_reason is not None
-    assert "settled+in-flight USD 0.95000000/1.00000000" in store.terminal_reason
+    assert store.refusal_reason is not None
+    assert "settled+in-flight USD 0.95000000/1.00000000" in store.refusal_reason
 
 
 def test_call_limit_still_counts_every_provider_attempt(monkeypatch):
@@ -228,7 +226,7 @@ def test_call_limit_still_counts_every_provider_attempt(monkeypatch):
         account.reserve(_request(), False)
 
     assert len(store.attempts) == 64
-    assert store.terminal_reason is not None
+    assert store.refusal_reason is not None and "calls 64/64" in store.refusal_reason
 
 
 def test_concurrent_reservations_all_count_toward_name_ceiling(monkeypatch):
@@ -253,8 +251,8 @@ def test_concurrent_reservations_all_count_toward_name_ceiling(monkeypatch):
     assert all(not worker.is_alive() for worker in workers)
     assert sorted(result[0] for result in outcomes) == ["refused", "reserved"]
     assert len(store.attempts) == 1
-    assert store.terminal_reason is not None
-    assert "settled+in-flight USD" in store.terminal_reason
+    assert store.refusal_reason is not None
+    assert "settled+in-flight USD" in store.refusal_reason
 
 
 def test_concurrent_run_reservations_all_count_toward_run_ceiling(monkeypatch):
