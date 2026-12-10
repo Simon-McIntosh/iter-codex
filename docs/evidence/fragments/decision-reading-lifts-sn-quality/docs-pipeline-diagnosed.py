@@ -1412,6 +1412,8 @@ def cmd_reset_arm(args) -> int:
 def cmd_run_arm(args) -> int:
     arms = read_json(ARMS)
     names = list(arms[args.arm])
+    if args.limit:
+        names = names[: args.limit]
     log = RUN / f"run-{args.arm}.log"
     outcomes = []
     chunk = args.chunk
@@ -1428,7 +1430,7 @@ def cmd_run_arm(args) -> int:
             "-t",
             str(args.minutes),
             "--rotation-cap",
-            "3",
+            str(args.rotation_cap),
         ]
         code = _run_in(command, log, args.tree)
         outcomes.append({"names": len(batch), "exit": code, "cost_limit": args.cost})
@@ -1821,6 +1823,8 @@ def main() -> int:
     run.add_argument("--minutes", type=int, default=20)
     run.add_argument("--tree", default=None)
     run.add_argument("--chunk", type=int, default=40)
+    run.add_argument("--limit", type=int, default=0)
+    run.add_argument("--rotation-cap", type=int, default=3)
     run.set_defaults(func=cmd_run_arm)
     apply_parser = sub.add_parser("apply")
     apply_parser.add_argument("--budget", type=float, default=20.0)
