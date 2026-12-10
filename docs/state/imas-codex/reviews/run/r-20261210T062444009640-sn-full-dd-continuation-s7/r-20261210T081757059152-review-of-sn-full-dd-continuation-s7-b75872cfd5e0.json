@@ -1,0 +1,70 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "the reviewed run arms no baseline_suite or after_suite gate log; its measure is the census and the gate that re-derives it, whose log records 12 passed and EXIT=0, so there is no suite delta and no added failing id.",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-10T08:29:23.322Z",
+  "control_check": "the declared mutation, on a disposable graph: full-dd-census-negative-control.log records observed_planted_counts equal to expected_planted_counts, remove_unnamed_delta {\"never_attempted\": -1}, remove_docs_pending_delta {\"accepted_name_documentation_not_accepted\": -1}, both restores matching baseline, and EXIT=0, exactly as declared; the run's recorded log was read rather than the disposable-graph mutation re-applied. The delta's own reuse control, census-reuse-control.log, reddened only test_classifier_reads_its_rule_from_the_pipeline on the pre-fix script and passes at the head.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "coordinator"
+  },
+  "dispatched_at": "2026-12-10T08:18:44Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html",
+      "line": "219",
+      "severity": "non-blocking",
+      "text": "the page still says the gate runs in under two seconds while the log it cites records 12 passed in 7.12s in the same paragraph, so commit b75872cfd updated the quoted result without updating the timing claim that result invalidates; a rerun at the reviewed head took 5.79s."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py",
+      "line": "120",
+      "severity": "non-blocking",
+      "text": "the delta commit a91cd7325 repairs this file, which lies outside the node's declared write paths (the fragment page and the figure directory), so the repair is a scope deviation even though the done_when requires the file."
+    }
+  ],
+  "gate_rerun": "CENSUS_REPO=<sn-full-dd-continuation-s7 worktree> PYTHONPATH=<same> /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest /home/ITER/mcintos/.config/reckon/crew/runs/r-20261210T062444009640-sn-full-dd-continuation-s7/test_census_record.py -p no:cacheprovider --tb=short --no-header at b75872cfd5e09bf08b3c88926d7b569ab5cce03c: passed \u2014 12 passed in 5.79s, EXIT=0.",
+  "item_verdicts": {
+    "diff": "read commit by commit from 982c284b4 to b75872cfd \u2014 the delta is a91cd7325 (archives the two copied rules into imports from their owners and makes the exit status carry the control verdict) and b75872cfd (page: revision, quoted result, absolute gate command, checkpoint sentence, passing reconciliation log); the other two commits were reviewed at 089c68e01c4cdfc66aeb6686858ffd02a43656f9.",
+    "done_when": "every element is measured in the record \u2014 partition (full-dd-census.json:partition records class_counts_sum 44150 = graph_reported_path_total 44150, match true), per-domain and per-IDS matrices, before/after boundary instruments, the disposable-graph control deltas and the checkpoint statement.",
+    "goal": "plan \u00a77 asks for a committed census placing every live path of the configured DD in exactly one class; docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json:1 places all 44,150 DD 4.1.1 paths in 23 classes with typed not-a-physical reasons.",
+    "manifest": "read at the source run; it lists commits bd63711b2, 089c68e01, a91cd7325, b75872cfd, cites census-record-gate.log as the test log and records the declared negative control log.",
+    "write_paths": "the node declared the fragment page and the figure directory; the delta commit a91cd7325 also edits docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py, outside that declaration, as the prior review already recorded for the same file."
+  },
+  "justifications": {
+    "durability": "test_census_record.py:284 asserts census.SOURCE_CATEGORIES is the owner's frozenset and census-reuse-control.log shows it reddening on the pre-fix script, but the test file lives in the run directory and not the repository, so nothing runs it against a later regression.",
+    "evidence": "census-record-gate.log:1-11 names revision a91cd7325 and the literal gate command and ends in 12 passed / EXIT=0, but the page's claim that the gate runs in under two seconds at sn-full-dd-continuation-s7.html:219 contradicts that log's 7.12s.",
+    "fit": "full-dd-census-run.py:103 imports SN_SOURCE_CATEGORIES and full-dd-census-run.py:106 imports _MAX_COMPOSE_CLAIM_ATTEMPTS, matching the existing idiom at iter_codex/standard_names/orphan_sweep.py:179 and iter_codex/cli/sn.py:601.",
+    "goal_fidelity": "docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json:partition records every live path in one of 23 classes summing to the graph's own 44,150 total.",
+    "reuse": "full-dd-census-run.py:120 now reads SN_SOURCE_CATEGORIES and the compose attempt cap from their owners instead of declaring copies; a search of iter_codex, tests and scripts for the census class taxonomy found no existing owner.",
+    "scope_discipline": "the delta commit a91cd7325 edits full-dd-census-run.py, outside the declared page and figure-directory write paths, though the section's done_when requires the census script."
+  },
+  "plan": "sn-full-dd-continuation",
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: plan \u00a77 asks for a committed census placing every live path of the configured DD in exactly one class; docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json:1 places all 44,150 DD 4.1.1 paths in 23 classes with typed not-a-physical reasons.\nVERDICT done_when: every element is measured in the record \u2014 partition (full-dd-census.json:partition records class_counts_sum 44150 = graph_reported_path_total 44150, match true), per-domain and per-IDS matrices, before/after boundary instruments, the disposable-graph control deltas and the checkpoint statement.\nVERDICT write_paths: the node declared the fragment page and the figure directory; the delta commit a91cd7325 also edits docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py, outside that declaration, as the prior review already recorded for the same file.\nVERDICT manifest: read at the source run; it lists commits bd63711b2, 089c68e01, a91cd7325, b75872cfd, cites census-record-gate.log as the test log and records the declared negative control log.\nVERDICT diff: read commit by commit from 982c284b4 to b75872cfd \u2014 the delta is a91cd7325 (archives the two copied rules into imports from their owners and makes the exit status carry the control verdict) and b75872cfd (page: revision, quoted result, absolute gate command, checkpoint sentence, passing reconciliation log); the other two commits were reviewed at 089c68e01.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json:partition records every live path in one of 23 classes summing to the graph's own 44,150 total.\nOWNER goal_fidelity: worker\nSCORE evidence: 18\nJUSTIFICATION evidence: census-record-gate.log:1-11 names revision a91cd7325 and the page's timing claim at sn-full-dd-continuation-s7.html:219 contradicts that log's 7.12s.\nOWNER evidence: worker\nSCORE scope_discipline: 16\nJUSTIFICATION scope_discipline: the delta commit a91cd7325 edits full-dd-census-run.py, outside the declared page and figure-directory write paths.\nOWNER scope_discipline: coordinator\nSCORE durability: 17\nJUSTIFICATION durability: test_census_record.py:284 asserts the owner's own object and census-reuse-control.log shows it reddening on the pre-fix script, but the test file lives in the run directory and not the repository.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: full-dd-census-run.py:103 imports SN_SOURCE_CATEGORIES and full-dd-census-run.py:106 imports _MAX_COMPOSE_CLAIM_ATTEMPTS, matching the existing idiom at iter_codex/standard_names/orphan_sweep.py:179.\nOWNER fit: worker\nSCORE reuse: 18\nJUSTIFICATION reuse: full-dd-census-run.py:120 reads SN_SOURCE_CATEGORIES and the compose attempt cap from their owners; a search of iter_codex, tests and scripts found no existing owner of the census class taxonomy.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html:219 non-blocking: the page still says the gate runs in under two seconds while the log it cites records 12 passed in 7.12s in the same paragraph, so commit b75872cfd updated the quoted result without updating the timing claim that result invalidates; a rerun at the reviewed head took 5.79s.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py:120 non-blocking: the delta commit a91cd7325 repairs this file, which lies outside the node's declared write paths (the fragment page and the figure directory), so the repair is a scope deviation even though the done_when requires the file.\nREDERIVED: the page quotes 12 passed in 7.12s at revision a91cd7325; re-derived 12 passed from census-record-gate.log:7-11 (line 1 names revision a91cd7325, line 11 reads 12 passed in 7.12s, EXIT=0), and re-derived the 44,150 path total from full-dd-census-assignments.tsv (44,150 data rows after its header).\nGATE_RERUN: CENSUS_REPO=<sn-full-dd-continuation-s7 worktree> PYTHONPATH=<same> /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest /home/ITER/mcintos/.config/reckon/crew/runs/r-20261210T062444009640-sn-full-dd-continuation-s7/test_census_record.py -p no:cacheprovider --tb=short --no-header at b75872cfd5e09bf08b3c88926d7b569ab5cce03c: passed \u2014 12 passed in 5.79s, EXIT=0.\nCONTROL_CHECK: the declared mutation, on a disposable graph: full-dd-census-negative-control.log records the planted counts equal to expected, remove_unnamed_delta {\"never_attempted\": -1} and remove_docs_pending_delta {\"accepted_name_documentation_not_accepted\": -1}, both restores matching baseline, EXIT=0, exactly as declared; the run's recorded log was read. The delta's reuse control, census-reuse-control.log, reddened only test_classifier_reads_its_rule_from_the_pipeline on the pre-fix script and passes at the head.",
+  "rederived_number": "the page quotes 12 passed in 7.12s at revision a91cd7325; re-derived 12 passed from census-record-gate.log:7-11 (line 1 names revision a91cd7325, line 11 reads 12 passed in 7.12s, EXIT=0), and re-derived the 44,150 path total from full-dd-census-assignments.tsv (44,150 data rows after its header) and from full-dd-census.json:partition (class_counts_sum 44150 equals graph_reported_path_total 44150).",
+  "review_run_id": "r-20261210T081757059152-review-of-sn-full-dd-continuation-s7-b75872cfd5e0",
+  "reviewed_base_sha": "982c284b4ab1c0523c1c4bcbab643370327af7bc",
+  "reviewed_head_sha": "b75872cfd5e09bf08b3c88926d7b569ab5cce03c",
+  "reviewed_node_id": "sn-full-dd-continuation-s7",
+  "reviewed_run_id": "r-20261210T062444009640-sn-full-dd-continuation-s7",
+  "scores": {
+    "durability": 17,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 16
+  },
+  "section": "sn-full-dd-continuation-s7",
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-10T09:35:00+00:00",
+  "total": 106
+}
