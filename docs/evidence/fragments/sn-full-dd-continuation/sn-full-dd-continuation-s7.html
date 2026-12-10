@@ -165,8 +165,9 @@ statement true.</p>
 newer than the last graph write exists. The newest verified archive is
 <code>iter-codex-graph-dev-f741aca-20261208T230004Z.tar.gz</code>, written
 2026-12-08T23:13:23Z; the graph was written at 2026-12-10T07:13:55Z. The gap is
-about 32 hours, so the census reading has no checkpoint behind it that predates
-none of the work it counted.</p>
+about 32 hours: no verified checkpoint newer than that last write exists, so
+this reading cannot be recovered from a backup that already contains every
+write it counted.</p>
 
 <h3 id="sn-full-dd-continuation-s7-negative">The disposable-graph negative control</h3>
 
@@ -216,7 +217,7 @@ every result at the caller.</p>
 trust. A gate re-derives every claim in it from the committed census script
 and the committed record, reading neither a graph nor a model, and it runs in
 under two seconds. The command below is the one a shell was handed at the
-census commit <code>bd63711b2</code>, which is the revision whose census code
+census commit <code>a91cd7325</code>, which is the revision whose census code
 the gate exercises; its own output is the log
 <code>census-record-gate.log</code> beside the run. The gate asserts the
 partition (23 classes summing to the graph's 44,150 paths), a typed reason on
@@ -224,13 +225,16 @@ every not-a-physical class, the domain matrix and the IDS matrix summing to
 the same path total, the five boundary instruments identical at both readings
 with zero rows stamped after the newest stamp the first reading contained, the
 negative control's exact one-class deltas, the figure's refused-nothing
-checks, the checkpoint statement, and that the classifier itself still places
-each planted path in its class and moves exactly one class by one when either
-planted path is removed. It printed <code>10 passed in 1.61s</code> at
-revision <code>bd63711b2</code>.</p>
+checks, the checkpoint statement, that the classifier still places each
+planted path in its class and moves exactly one class by one when either
+planted path is removed, and that the source categories and the compose
+attempt cap are the owner modules' own objects rather than copies. It printed
+<code>12 passed in 7.12s</code> at revision <code>a91cd7325</code>.</p>
 
-<pre id="sn-full-dd-continuation-s7-gate-command"><code>PYTHONPATH="$REPO" "$VENV/bin/python" -m pytest \
-    "$RUN_DIR/test_census_record.py" -p no:cacheprovider --tb=short --no-header</code></pre>
+<pre id="sn-full-dd-continuation-s7-gate-command"><code>PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e9b786c-8f70-45d3-84a7-c3ef3b0fb3f3/sn-full-dd-continuation-s7 \
+  /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest \
+  /home/ITER/mcintos/.config/reckon/crew/runs/r-20261210T062444009640-sn-full-dd-continuation-s7/test_census_record.py \
+  -p no:cacheprovider --tb=short --no-header</code></pre>
 
 <p id="sn-full-dd-continuation-s7-checked-control">The repair that added this
 section carries its own negative control. The reconciliation between this page
@@ -238,8 +242,10 @@ and the log it cites, which is the check the repair answers, is run against
 the page exactly as committed before the repair, and it refuses that page
 because it names no revision and quotes no result. That failing run is
 <code>census-record-repair-control.log</code> beside the run, so a reader can
-see the check fail without the change rather than take that on report; the
-passing run of the same reconciliation is the check that accepts this page.</p>
+see the check fail without the change rather than take that on report. The
+passing run of the same reconciliation is recorded too, in
+<code>census-record-reconcile.log</code> beside the run, so both halves of the
+control are logs a reader can open rather than a claim in prose.</p>
 </section>
 </body>
 </html>
