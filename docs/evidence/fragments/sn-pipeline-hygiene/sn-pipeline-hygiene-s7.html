@@ -1,0 +1,162 @@
+<section id="sn-pipeline-hygiene-s7" data-reckon="evidence">
+  <h2>§7 — The integrity rows a full run would inherit are re-confirmed</h2>
+
+  <p>This node takes no repair. It re-reads, at one stated revision, each of the
+  eleven integrity rows and four open questions recorded by the
+  <em>2026-10-12</em> row census, on the current tree and the live graph, and
+  records for each whether it still reproduces — with the count of names or
+  sites it touches — and whether the full run inherits it. Nothing here writes
+  a name, a property, or code; the instrument is
+  <code>off-path-rows-reconfirmed-run.py</code> and the committed record is
+  <code>off-path-rows-reconfirmed.json</code>.</p>
+
+  <p id="sn-pipeline-hygiene-s7-standing"><strong>All eleven rows still
+  reproduce.</strong> That is the expected shape rather than a surprise: every
+  one of them was already true on 2026-10-12 and none has a repair yet, so a
+  run that composed names today would inherit all eleven. Nine readings moved
+  in size since the census — the catalog grew from 4,395 to 5,963 names, the
+  documented <code>derived</code> population from 412 to 417, the census
+  cohort of sources past the claim cap to 353 — and each is counted as it
+  stands now rather than restated from the census. The measured revision is
+  <code>37960e6c3</code>.</p>
+
+  <p id="sn-pipeline-hygiene-s7-rerun">The measure was re-run end to end at the
+  committed head <code>622a157dc</code>, after the record was written, and gave
+  readings identical to the committed record in every field other than the
+  revision stamp and the measurement timestamp: the graph counts, all eleven
+  rows, all four questions and the negative control are unchanged. The
+  record's numbers are therefore reproducible at the head this work is
+  delivered on, not only at the revision it was first written at.</p>
+
+  <table id="sn-pipeline-hygiene-s7-rows">
+    <caption>Eleven rows, read at 37960e6c3 against the live graph of 5,963
+    names and 10,210 sources.</caption>
+    <thead>
+      <tr>
+        <th>row</th><th>reading</th><th>reaches the full run?</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>parked-disposition net</td>
+        <td>2 definitions, 0 production callers, 2 call sites and both in one
+        test; the parking writer stamps a disposition when it parks and no
+        implemented path clears it (<code>models.py:8651</code>)</td>
+        <td>listed — the writer already stamps the value the run writes; the
+        un-wired net forgoes healing older rows only</td></tr>
+      <tr><td>parked census cohort</td>
+        <td>the census cohort (attempt_count ≥ 5, any status) reads 353; the
+        writer's cohort (failed, the cap reason, undisposed) reads 0, so 353
+        rows lie outside it</td>
+        <td>listed — a read-only count; it mislabels a report, not a name</td></tr>
+      <tr><td>parked refusal</td>
+        <td>the message formats <code>row['id']</code>, so a row without id
+        raises <code>KeyError</code> while raising the
+        <code>ValueError</code>; the classifier it guards is total by
+        construction</td>
+        <td>listed — unreachable through the standard cohort and writes
+        nothing</td></tr>
+      <tr><td>defaulted-attribute guard</td>
+        <td>4 of the 4 recorded bypasses remain: hand-literal roots, a
+        literal-<code>getattr</code> substitution aperture, a union candidate
+        floor, an attribute-keyed exemption</td>
+        <td>repaired downstream</td></tr>
+      <tr><td>scaffolding labels</td>
+        <td>519 names carry <code>origin='derived'</code>; 457 are accepted or
+        approved on name and 417 carry accepted documentation with non-empty
+        text</td>
+        <td>repaired downstream</td></tr>
+      <tr><td>origin and status recovery</td>
+        <td>the import path still refuses origin/status at 2 sites; no
+        generation-evidence derivation exists; 639 of 3,007 accepted names
+        carry a null origin</td>
+        <td>repaired downstream</td></tr>
+      <tr><td>schema-digest node</td>
+        <td>0 <code>schema_digest</code> symbol in the tree, while the same
+        search finds the live schema-context symbols</td>
+        <td>listed — an absent startup guard; it touches neither the graph nor
+        what a name is written with</td></tr>
+      <tr><td>release manifests</td>
+        <td>14 committed manifests; 12 carry an absolute worktree path and all
+        12 are dangling; the writer has 3 <code>minted_from=str(...)</code>
+        sites with no normalization</td>
+        <td>repaired downstream</td></tr>
+      <tr><td>reviewer swing</td>
+        <td>121 exhausted names, 113 scored; 37 sit within the recorded 0.125
+        swing below the 0.85 bar; no repeat-measure rule or noise allowance
+        exists</td>
+        <td>repaired downstream</td></tr>
+      <tr><td>declared-attribute check</td>
+        <td>the check resolves 6 of 24 literal three-argument
+        <code>getattr</code> sites in its subtree, leaving 18 read and not
+        judged; 42 <code>getattr(llm_out, …)</code> sites remain tree-wide</td>
+        <td>repaired downstream</td></tr>
+      <tr><td>unreachable embedder</td>
+        <td><code>semantic_similarity_check</code> is still a
+        <code>CRITICAL_CHECKS</code> member (<code>audits.py:301</code>); an
+        unreachable embedder is routed at 3 sites</td>
+        <td>listed — its repair follows the lead's ruling on which contract
+        that check is under</td></tr>
+    </tbody>
+  </table>
+
+  <p>Six of the eleven — the defaulted-attribute guard, the scaffolding
+  labels, origin and status recovery, the release manifests, the reviewer
+  swing and the declared-attribute check — are the rows a later section
+  repairs, because each touches what a name is written with. The other five
+  are listed: three are read-only instruments or guards the run never reaches,
+  one is an absent startup check, and the embedder waits on a contract ruling
+  the node cannot make.</p>
+
+  <figure id="sn-pipeline-hygiene-s7-swing">
+    <img src="/imas-codex/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s7/exhausted-score-band.svg"
+         alt="Histogram of review scores on 113 exhausted names, with the 37
+              names between 0.725 and the 0.85 accept bar highlighted.">
+    <figcaption>The 113 scored exhausted names at 37960e6c3. Grey is the
+    population; the highlighted bars are the 37 names that landed within one
+    0.125 reviewer swing below the 0.85 accept bar — the width at which the
+    reviewers were measured to disagree with themselves on the same input. No
+    repeat-measure rule exists to hold a verdict steady across that band, so
+    whether a name in it exhausts turns on which reviewer drew it.</figcaption>
+  </figure>
+
+  <h3 id="sn-pipeline-hygiene-s7-questions">Four open questions, with the
+  reading that bears on each</h3>
+
+  <table id="sn-pipeline-hygiene-s7-question-table">
+    <thead><tr><th>question</th><th>reading</th></tr></thead>
+    <tbody>
+      <tr><td>Which stages are terminal under which domain routes</td>
+        <td>one shipping-stage declaration (<code>{"accepted","approved"}</code>,
+        <code>export.py:235</code>, 4 use sites); domains filter on
+        <code>physics_domain</code> and never on stage; terminality is decided
+        separately in export's classifier and in <code>edit.py</code>'s
+        <code>terminal_axes</code>. No per-domain table exists.</td></tr>
+      <tr><td>May one DD path hold several source nodes</td>
+        <td>31 semantic-source invariant rows; 11 sources carry two live
+        targets; 9 real DD paths hold two source nodes each (plus a synthetic
+        test path holding 401). Several sources per path is a lived state.</td></tr>
+      <tr><td>The properties the schema and the live graph disagree about</td>
+        <td><code>related_ids</code> is set on 5,111 CodeChunks and on 0 of the
+        77,634 CodeExamples that declare it; <code>alternatives</code> 0;
+        <code>embed_failed_at</code> 1,647 and undeclared;
+        <code>patterns_found</code> 0.</td></tr>
+      <tr><td>The four questions recorded for the lead</td>
+        <td>the graph push timer is documented at
+        <code>graph/AGENTS.md:420</code> with no ruling to change it; the WEST
+        prototype release plan is archived, the lead having retired that batch
+        on 2026-11-11; <code>semantic_similarity_check</code> remains a
+        critical check; worktree back-pressure was resolved upstream and is
+        recorded for closure only.</td></tr>
+    </tbody>
+  </table>
+
+  <p id="sn-pipeline-hygiene-s7-negative-control">The instrument is tested
+  against a row describing a defect the code does not have: a planted claim
+  that the pipeline exposes
+  <code>reconcile_reviewer_swing_allowance</code>. The same tree-wide symbol
+  search every code row uses reads it as <em>not reproducing</em>, while the
+  same call finds <code>classify_parked_source</code> at
+  <code>graph_source_bindings.py:2077</code> — so the absence is a property of
+  the claim, not of the search. The reading is recorded under
+  <code>negative_control</code> in the JSON.</p>
+</section>

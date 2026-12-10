@@ -1,0 +1,571 @@
+{
+  "schema": "off-path-rows-reconfirmed",
+  "plan": "sn-pipeline-hygiene",
+  "section": "7",
+  "revision": "37960e6c38fc7e56a13213f421a7ced0c678f3dd",
+  "revision_label": "iter_codex:sn-pipeline-hygiene@37960e6c3",
+  "measured_at_utc": "2026-12-10T05:57:21+00:00",
+  "graph": {
+    "StandardName": 5963,
+    "StandardNameSource": 10210
+  },
+  "rows": [
+    {
+      "id": "parked-disposition-net-has-no-caller",
+      "title": "The parked-disposition net has no caller and never clears the value",
+      "verdict": "reproduces",
+      "reading": "2 definitions, 0 production callers, 2 call sites and all in tests/standard_names/test_attempt_cap_disposition.py; the parking writer stamps a disposition when it parks (orphan_sweep.py:213), so the value is written and no implemented path clears it",
+      "sites": 4,
+      "names_touched": 0,
+      "disposition": "listed",
+      "reason": "The parking writer stamps a disposition in the same tick as the cap, so a name the full run writes carries its disposition. The un-wired net only forgoes healing pre-existing parks and writes no property a name is written with.",
+      "detail": {
+        "definitions": [
+          "iter_codex/standard_names/graph_store/graph_source_bindings.py:2204: def disposition_parked_sources(",
+          "iter_codex/standard_names/graph_store/graph_source_bindings.py:2293: def census_parked_dispositions("
+        ],
+        "production_callers": [],
+        "test_call_sites": [
+          "tests/standard_names/test_attempt_cap_disposition.py:74: _owning_graph_source_bindings.disposition_parked_sources()",
+          "tests/standard_names/test_attempt_cap_disposition.py:85: out = _owning_graph_source_bindings.disposition_parked_sources()"
+        ],
+        "schema_says_value_never_cleared_at": "iter_codex/graph/models.py:8651"
+      }
+    },
+    {
+      "id": "parked-census-cohort-wider-than-writer",
+      "title": "The parked census cohort is wider than its writer's",
+      "verdict": "reproduces",
+      "reading": "census cohort (attempt_count >= 5, any status) reads 353; the writer's cohort (failed, the cap reason, undisposed) reads 0; 353 census rows lie outside the writer's cohort",
+      "sites": 1,
+      "names_touched": 353,
+      "disposition": "listed",
+      "reason": "A read-only census instrument: it counts rows and writes none. Its widening mislabels a report, not a name.",
+      "detail": {
+        "census_query": "MATCH (sns:StandardNameSource) WHERE coalesce(sns.attempt_count, 0) >= $cap RETURN sns.id AS id, sns.parked_disposition AS disposition ORDER BY sns.id",
+        "writer_query": "MATCH (sns:StandardNameSource) WHERE sns.status = 'failed' AND sns.last_error STARTS WITH $cap_reason AND sns.parked_disposition IS NULL OPTIONAL MATCH (node:IMASNode {id: sns.source_id}) RETURN sns.id AS id, sns.last_error AS last_error, node.lifecycle_status AS lifecycle_status, size([(sns)-[:PRODUCED_NAME]->(:StandardName) | 1]) AS produced, node.node_category AS node_category ORDER BY sns.id",
+        "cap": 5,
+        "reason": "compose claim-attempt cap reached",
+        "census_count": 353,
+        "writer_count": 0,
+        "census_by_status": [
+          {
+            "status": "failed",
+            "c": 170
+          },
+          {
+            "status": "attached",
+            "c": 103
+          },
+          {
+            "status": "composed",
+            "c": 60
+          },
+          {
+            "status": "stale",
+            "c": 19
+          },
+          {
+            "status": "skipped",
+            "c": 1
+          }
+        ],
+        "control_rows_carrying_reason": 318
+      }
+    },
+    {
+      "id": "parked-refusal-raises-wrong-exception",
+      "title": "The parked refusal raises the wrong exception",
+      "verdict": "reproduces",
+      "reading": "the refusal formats row['id'] inside its own message, so a row without id raises KeyError while raising the ValueError; the classifier it guards is total by construction, so the refusal is unreachable through the standard cohort",
+      "sites": 1,
+      "names_touched": 0,
+      "disposition": "listed",
+      "reason": "A guard over a total classification, unreachable through the standard cohort; it writes nothing, so no identity the full run writes is touched.",
+      "detail": {
+        "site": "iter_codex/standard_names/graph_store/graph_source_bindings.py:2189",
+        "statement": "raise ValueError(f\"row {row['id']!r} has no triage disposition\")",
+        "classify_parked_source_total_by_construction": true
+      }
+    },
+    {
+      "id": "defaulted-attribute-guard-bypasses",
+      "title": "Four bypasses of the defaulted-attribute guard",
+      "verdict": "reproduces",
+      "reading": "4 bypasses remain present in tests/standard_names/test_defaulted_attributes_exist.py: aperture; candidate-floor; attribute-keyed-exemption; static-floors",
+      "sites": 4,
+      "names_touched": 0,
+      "disposition": "repaired-by-section-13",
+      "reason": null,
+      "detail": {
+        "present": [
+          "aperture",
+          "candidate-floor",
+          "attribute-keyed-exemption",
+          "static-floors"
+        ],
+        "recorded": {
+          "aperture": "MODULE_ROOTS is a hand-literal tuple while the scanned set is a tree walk, so a module outside the roots is unscanned",
+          "candidate-floor": "the ratchet compares the union candidate count while each root only asserts candidate_count > 0",
+          "attribute-keyed-exemption": "LEGITIMATELY_ABSENT_DEFAULTED_ATTRIBUTES is keyed by attribute name alone, not by (module, attribute)",
+          "static-floors": "the empty-container floors are fixed minimums rather than re-derived from the tree"
+        }
+      }
+    },
+    {
+      "id": "scaffolding-labels-carrying-documentation",
+      "title": "Names labelled scaffolding while carrying reviewed documentation",
+      "verdict": "reproduces",
+      "reading": "519 names carry origin='derived'; 457 are accepted or approved on name and 417 carry docs_stage='accepted' with non-empty documentation (of 417 accepted docs), so the scaffolding label sits on reviewed, documented identities; the catalog holds 5963 names",
+      "sites": 1,
+      "names_touched": 417,
+      "disposition": "repaired-by-section-13",
+      "reason": null,
+      "detail": {
+        "catalog": 5963,
+        "derived": 519,
+        "accepted_or_approved": 457,
+        "docs_accepted_nonempty": 417,
+        "code_readers_branching_on_label": [
+          "iter_codex/standard_names/graph_store/graph_parent_lifecycle.py:847: if origin == \"derived\":",
+          "iter_codex/standard_names/review/pipeline.py:711: For every item with ``origin == 'derived'``, fetch its live ``HAS_PARENT``"
+        ]
+      }
+    },
+    {
+      "id": "origin-and-status-from-generation-evidence",
+      "title": "Recovering origin and status from generation evidence",
+      "verdict": "reproduces",
+      "reading": "the import write path refuses origin/status at 2 sites; 0 generation-evidence derivation symbol exists; 639 of 3007 accepted names carry a null origin",
+      "sites": 2,
+      "names_touched": 639,
+      "disposition": "repaired-by-section-13",
+      "reason": null,
+      "detail": {
+        "import_refusal_sites": [
+          "iter_codex/standard_names/catalog_import.py:61: cannot set, clear, or replace ``origin`` or ``status`` through this",
+          "iter_codex/standard_names/catalog_import.py:73: if \"origin\" in entry or \"status\" in entry:"
+        ],
+        "derivation_symbols": [],
+        "accepted": 3007,
+        "accepted_origin_null": 639,
+        "accepted_status_null": 0,
+        "import_half_closed": true,
+        "recovery_half_started": false
+      }
+    },
+    {
+      "id": "schema-digest-node",
+      "title": "A schema-digest node so a server refuses to serve a drifted graph",
+      "verdict": "reproduces",
+      "reading": "0 schema_digest symbol exists in the tree, so the drifted-graph refusal has nothing to read and no server can make it; the control below shows the same search sees a schema symbol against a known-present name",
+      "sites": 0,
+      "names_touched": 0,
+      "disposition": "listed",
+      "reason": "An absent startup guard. It touches neither the graph nor what a name is written with, so the full run inherits no defect from its absence.",
+      "detail": {
+        "absent": true,
+        "hits": [],
+        "control_symbol_seen": [
+          "iter_codex/graph/client.py:53: from iter_codex.graph.schema_context_data import (",
+          "iter_codex/graph/client.py:58: # Convert schema_context_data format: {name: (label, prop)} -> [(name, label, prop)]"
+        ]
+      }
+    },
+    {
+      "id": "release-manifests-record-worktree-paths",
+      "title": "Released manifests recording worktree paths",
+      "verdict": "reproduces",
+      "reading": "14 committed review manifests; 12 carry an absolute worktree minted_from and 12 of those paths no longer exist; 2 carry a repo-relative path; the writer has 3 minted_from=str(...) sites with no normalization",
+      "sites": 15,
+      "names_touched": 12,
+      "disposition": "repaired-by-section-13",
+      "reason": null,
+      "detail": {
+        "manifests": 14,
+        "worktree_paths": 12,
+        "dangling": 12,
+        "repo_relative": 2,
+        "writer_sites": [
+          "iter_codex/standard_names/catalog_release.py:2284: minted_from=str(focus_file),",
+          "iter_codex/standard_names/catalog_release.py:2424: minted_from=str(focus_file),",
+          "iter_codex/standard_names/catalog_release.py:2434: minted_from=str(focus_file),"
+        ],
+        "sample_dangling": [
+          "/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/west-demo-20260901e/n-west-demo-rc2/iter_codex/standard_names/manifests/west_production_dd_paths.yaml",
+          "/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/ship-s10-20260901/n-west-review-pr-recut/iter_codex/standard_names/manifests/west_production_dd_paths.yaml",
+          "/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/ship-s10-20260901/n-west-review-pr8-cut/iter_codex/standard_names/manifests/west_production_dd_paths.yaml"
+        ]
+      }
+    },
+    {
+      "id": "reviewer-swing-wider-than-exhaustion-margin",
+      "title": "Exhausted verdicts decided across a swing wider than the margin",
+      "verdict": "reproduces",
+      "reading": "121 exhausted names, 113 carrying a name score; 37 of those sit within the recorded 0.125 reviewer swing below the 0.85 bar; 0 repeat-measure rule or noise allowance exists in the tree",
+      "sites": 0,
+      "names_touched": 37,
+      "disposition": "repaired-by-section-13",
+      "reason": null,
+      "detail": {
+        "accept_bar": 0.85,
+        "recorded_swing": 0.125,
+        "exhausted": 121,
+        "scored": 113,
+        "within_band_below_bar": 37,
+        "band": [
+          0.725,
+          0.85
+        ],
+        "repeat_measure_symbols": [],
+        "score_counts": {
+          "0.0": 1,
+          "0.3": 1,
+          "0.3625": 1,
+          "0.425": 1,
+          "0.4375": 2,
+          "0.45": 3,
+          "0.5125": 2,
+          "0.525": 5,
+          "0.5375": 3,
+          "0.55": 3,
+          "0.5625": 3,
+          "0.575": 4,
+          "0.5813": 2,
+          "0.5875": 2,
+          "0.6": 2,
+          "0.6039": 1,
+          "0.6125": 5,
+          "0.625": 5,
+          "0.6262": 1,
+          "0.6312": 1,
+          "0.6375": 2,
+          "0.6438": 1,
+          "0.65": 4,
+          "0.6562": 1,
+          "0.6625": 2,
+          "0.675": 3,
+          "0.6875": 6,
+          "0.7": 4,
+          "0.7125": 3,
+          "0.7178": 1,
+          "0.7188": 1,
+          "0.725": 1,
+          "0.7375": 2,
+          "0.7494": 1,
+          "0.75": 5,
+          "0.775": 1,
+          "0.7812": 1,
+          "0.7875": 2,
+          "0.7937": 1,
+          "0.8": 4,
+          "0.8125": 6,
+          "0.8187": 2,
+          "0.8188": 1,
+          "0.825": 3,
+          "0.8375": 4,
+          "0.8438": 1,
+          "0.8488": 1,
+          "0.8494": 1
+        }
+      }
+    },
+    {
+      "id": "declared-attribute-check-aperture",
+      "title": "The declared-attribute check judges a minority of its sites",
+      "verdict": "reproduces",
+      "reading": "the declared-attribute check resolves 6 of 24 literal three-argument getattr sites in the review subtree (18 unresolved), of which 6 are declared and 0 undeclared; 18 sites are read and not judged, and 42 getattr(llm_out, ...) sites remain",
+      "sites": 18,
+      "names_touched": 0,
+      "disposition": "repaired-by-section-13",
+      "reason": null,
+      "detail": {
+        "total": 24,
+        "resolved": 6,
+        "declared": 6,
+        "undeclared": 0,
+        "unresolved": 18,
+        "unverifiable": 0,
+        "min_resolved_floor": 5,
+        "llm_out_sites": [
+          "iter_codex/standard_names/prose_adjudicator.py:457: tokens_in=int(getattr(llm_out, \"input_tokens\", 0) or 0),",
+          "iter_codex/standard_names/prose_adjudicator.py:458: tokens_out=int(getattr(llm_out, \"output_tokens\", 0) or 0),",
+          "iter_codex/standard_names/prose_adjudicator.py:460: getattr(llm_out, \"cache_read_tokens\", 0) or 0",
+          "iter_codex/standard_names/prose_adjudicator.py:463: getattr(llm_out, \"cache_creation_tokens\", 0) or 0",
+          "iter_codex/standard_names/review/pipeline.py:2241: tokens_in=int(getattr(llm_out, \"input_tokens\", 0) or 0),",
+          "iter_codex/standard_names/review/pipeline.py:2242: tokens_out=int(getattr(llm_out, \"output_tokens\", 0) or 0),",
+          "iter_codex/standard_names/review/pipeline.py:2244: getattr(llm_out, \"cache_read_tokens\", 0) or 0",
+          "iter_codex/standard_names/review/pipeline.py:2247: getattr(llm_out, \"cache_creation_tokens\", 0) or 0",
+          "iter_codex/standard_names/review/pipeline.py:2270: total_input_tokens = getattr(llm_out, \"input_tokens\", 0) or 0",
+          "iter_codex/standard_names/review/pipeline.py:2271: total_output_tokens = getattr(llm_out, \"output_tokens\", 0) or 0",
+          "iter_codex/standard_names/review/pipeline.py:2332: \"_primary_input_tokens\": getattr(llm_out, \"input_tokens\", 0) or 0,",
+          "iter_codex/standard_names/review/pipeline.py:2333: \"_primary_output_tokens\": getattr(llm_out, \"output_tokens\", 0) or 0,",
+          "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:411: _total_tokens_in += getattr(llm_out, \"input_tokens\", 0) or 0",
+          "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:412: _total_tokens_out += getattr(llm_out, \"output_tokens\", 0) or 0",
+          "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:413: _total_cache_read += getattr(llm_out, \"cache_read_tokens\", 0) or 0",
+          "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:414: _total_cache_creation += getattr(llm_out, \"cache_creation_tokens\", 0) or 0",
+          "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:421: tokens_in=getattr(llm_out, \"input_tokens\", 0) or 0,",
+          "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:422: tokens_out=getattr(llm_out, \"output_tokens\", 0) or 0,",
+          "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:423: tokens_cached_read=getattr(llm_out, \"cache_read_tokens\", 0) or 0,",
+          "iter_codex/standard_names/worker_tasks/worker_compose_and_validate.py:425: getattr(llm_out, \"cache_creation_tokens\", 0) or 0",
+          "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:466: _attempt_tokens_in = getattr(llm_out, \"input_tokens\", 0) or 0",
+          "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:467: _attempt_tokens_out = getattr(llm_out, \"output_tokens\", 0) or 0",
+          "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:468: _attempt_cache_r = getattr(llm_out, \"cache_read_tokens\", 0) or 0",
+          "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:469: _attempt_cache_w = getattr(llm_out, \"cache_creation_tokens\", 0) or 0",
+          "iter_codex/standard_names/worker_tasks/worker_enrich_parents.py:176: tokens_in=getattr(llm_out, \"input_tokens\", 0) or 0,",
+          "iter_codex/standard_names/worker_tasks/worker_enrich_parents.py:177: tokens_out=getattr(llm_out, \"output_tokens\", 0) or 0,",
+          "iter_codex/standard_names/worker_tasks/worker_enrich_parents.py:178: tokens_cached_read=(getattr(llm_out, \"cache_read_tokens\", 0) or 0),",
+          "iter_codex/standard_names/worker_tasks/worker_enrich_parents.py:180: getattr(llm_out, \"cache_creation_tokens\", 0) or 0",
+          "iter_codex/standard_names/worker_tasks/worker_extraction_and_enrichment.py:1817: getattr(llm_out, \"input_tokens\", 0) or 0,",
+          "iter_codex/standard_names/worker_tasks/worker_extraction_and_enrichment.py:1818: getattr(llm_out, \"output_tokens\", 0) or 0,",
+          "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:914: tokens_in=getattr(llm_out, \"input_tokens\", 0) or 0,",
+          "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:915: tokens_out=getattr(llm_out, \"output_tokens\", 0) or 0,",
+          "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:916: tokens_cached_read=(getattr(llm_out, \"cache_read_tokens\", 0) or 0),",
+          "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:918: getattr(llm_out, \"cache_creation_tokens\", 0) or 0",
+          "iter_codex/standard_names/worker_tasks/worker_refine_docs.py:297: tokens_in=getattr(llm_out, \"input_tokens\", 0) or 0,",
+          "iter_codex/standard_names/worker_tasks/worker_refine_docs.py:298: tokens_out=getattr(llm_out, \"output_tokens\", 0) or 0,",
+          "iter_codex/standard_names/worker_tasks/worker_refine_docs.py:299: tokens_cached_read=(getattr(llm_out, \"cache_read_tokens\", 0) or 0),",
+          "iter_codex/standard_names/worker_tasks/worker_refine_docs.py:301: getattr(llm_out, \"cache_creation_tokens\", 0) or 0",
+          "iter_codex/standard_names/worker_tasks/worker_review_names.py:580: tokens_in = int(getattr(llm_out, \"input_tokens\", 0) or 0)",
+          "iter_codex/standard_names/worker_tasks/worker_review_names.py:581: tokens_out = int(getattr(llm_out, \"output_tokens\", 0) or 0)",
+          "iter_codex/standard_names/worker_tasks/worker_review_names.py:582: cached_read = int(getattr(llm_out, \"cache_read_tokens\", 0) or 0)",
+          "iter_codex/standard_names/worker_tasks/worker_review_names.py:583: cached_write = int(getattr(llm_out, \"cache_creation_tokens\", 0) or 0)"
+        ]
+      }
+    },
+    {
+      "id": "unreachable-embedder-becomes-a-finding",
+      "title": "An unreachable embedder must not become a finding",
+      "verdict": "reproduces",
+      "reading": "semantic_similarity_check is still a CRITICAL_CHECKS member (audits.py:301); an unreachable embedder is routed at 3 sites",
+      "sites": 3,
+      "names_touched": 0,
+      "disposition": "listed",
+      "reason": "Listed, not repaired: the repair waits on the lead's ruling about which contract semantic_similarity_check is under, because dropping it from CRITICAL_CHECKS follows that ruling rather than a local fix.",
+      "detail": {
+        "critical_membership": true,
+        "membership_line": "iter_codex/standard_names/audits.py:301",
+        "sites": [
+          "iter_codex/standard_names/audits.py:3865",
+          "iter_codex/standard_names/review/audits.py:267",
+          "iter_codex/standard_names/review/audits.py:581"
+        ]
+      }
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "q-sib-terminal-stages",
+      "question": "Which stages are terminal under which domain routes",
+      "reading": "one shipping-stage declaration (export.py:235, 4 use sites); domains filter on the physics_domain criterion (5 site) and not on stage; terminality is decided separately in export's exclusion classifier (3 sites) and edit.py terminal_axes (7 sites). No per-domain terminal-stage table exists.",
+      "detail": {
+        "shipping_stages": "\"accepted\", \"approved\"",
+        "declaration": "iter_codex/standard_names/export.py:235",
+        "shipping_stage_uses": [
+          "iter_codex/standard_names/export.py:235: _SHIPPING_NAME_STAGES: frozenset[str] = frozenset({\"accepted\", \"approved\"})",
+          "iter_codex/standard_names/export.py:1783: if stage not in _SHIPPING_NAME_STAGES:",
+          "iter_codex/standard_names/export.py:3877: and row[\"name_stage\"] not in _SHIPPING_NAME_STAGES",
+          "iter_codex/standard_names/export.py:3882: if row[\"name_stage\"] in _SHIPPING_NAME_STAGES"
+        ],
+        "domain_filter_sites": [
+          "iter_codex/standard_names/export.py:647: cypher += \" AND sn.physics_domain = $domain\"",
+          "iter_codex/standard_names/export.py:2718: WHERE s.physics_domain = $domain AND t.physics_domain = $domain",
+          "iter_codex/standard_names/export.py:2727: WHERE s.physics_domain = $domain AND t.physics_domain = $domain",
+          "iter_codex/standard_names/export.py:2746: WHERE s.physics_domain = $domain AND t.physics_domain <> $domain",
+          "iter_codex/standard_names/export.py:2755: WHERE t.physics_domain = $domain AND s.physics_domain <> $domain"
+        ],
+        "export_terminal_sites": [
+          "iter_codex/standard_names/export.py:3239: #   terminal_identity_unusable  the chain ended in a name this cut cannot carry",
+          "iter_codex/standard_names/export.py:3252: \"terminal_identity_unusable\",",
+          "iter_codex/standard_names/export.py:3279: return \"terminal_identity_unusable\""
+        ],
+        "edit_terminal_axis_sites": [
+          "iter_codex/standard_names/edit.py:4686: gc: GraphClient, ids: list[str], *, axis: str, terminal_axes: tuple[str, ...] = ()",
+          "iter_codex/standard_names/edit.py:4716: if terminal_axes:",
+          "iter_codex/standard_names/edit.py:4721: for terminal_axis in terminal_axes:",
+          "iter_codex/standard_names/edit.py:4891: terminal_axes = []",
+          "iter_codex/standard_names/edit.py:4894: terminal_axes.append(\"name\")",
+          "iter_codex/standard_names/edit.py:4897: terminal_axes.append(\"docs\")",
+          "iter_codex/standard_names/edit.py:4899: gc, ids, axis=plan.axis, terminal_axes=tuple(terminal_axes)"
+        ],
+        "per_domain_terminal_declaration": null
+      }
+    },
+    {
+      "id": "q-sib-path-source-cardinality",
+      "question": "May one DD path hold several source nodes",
+      "reading": "31 semantic-source invariant rows; 11 sources carry two live targets; 9 real DD paths hold two source nodes each, plus a synthetic 'test/path' holding 401. One DD path holding several source nodes is a lived state, not a hypothetical.",
+      "detail": {
+        "invariant_rows": 31,
+        "sources_with_two_live_targets": 11,
+        "dd_paths_with_two_source_nodes": [
+          {
+            "path": "core_profiles/profiles_1d/momentum_phi",
+            "n": 2
+          },
+          {
+            "path": "core_profiles/profiles_2d/momentum_phi",
+            "n": 2
+          },
+          {
+            "path": "core_transport/model/profiles_1d/momentum_phi/flux",
+            "n": 2
+          },
+          {
+            "path": "core_transport/model/profiles_1d/momentum_phi/v",
+            "n": 2
+          },
+          {
+            "path": "edge_profiles/ggd/neutral/velocity/phi",
+            "n": 2
+          },
+          {
+            "path": "equilibrium/time_slice/global_quantities/beta_tor_norm",
+            "n": 2
+          },
+          {
+            "path": "magnetics/b_field_pol_probe/non_linear_response/b_field_non_linear",
+            "n": 2
+          },
+          {
+            "path": "waves/coherent_wave/profiles_1d/power_density_n_phi",
+            "n": 2
+          },
+          {
+            "path": "waves/coherent_wave/profiles_2d/power_density_n_phi",
+            "n": 2
+          }
+        ],
+        "sources_with_multi_targets": [
+          {
+            "source": "dd:core_transport/model/profiles_1d/ion/momentum/diamagnetic/v",
+            "targets": [
+              "diamagnetic_momentum_convection_velocity",
+              "ion_diamagnetic_momentum_convection_velocity"
+            ]
+          },
+          {
+            "source": "dd:core_transport/model/profiles_1d/total_ion_energy/d",
+            "targets": [
+              "total_ion_energy_diffusion_coefficient",
+              "radial_ion_energy_diffusion_coefficient"
+            ]
+          },
+          {
+            "source": "dd:core_transport/model/profiles_1d/total_ion_energy/v",
+            "targets": [
+              "total_ion_energy_convection_velocity",
+              "radial_ion_energy_convection_velocity"
+            ]
+          },
+          {
+            "source": "dd:edge_transport/model/ggd/ion/momentum/d/phi",
+            "targets": [
+              "toroidal_ion_momentum_diffusivity",
+              "toroidal_ion_momentum_diffusion_coefficient"
+            ]
+          },
+          {
+            "source": "dd:neutron_diagnostic/detector/field_of_view/emission_grid/r",
+            "targets": [
+              "radial_coordinate",
+              "radial_coordinate_of_coordinate_system"
+            ]
+          },
+          {
+            "source": "dd:pf_active/coil/element/geometry/oblique/alpha",
+            "targets": [
+              "alpha_angle_of_coil_conductor_element",
+              "alpha_angle_of_poloidal_field_coil"
+            ]
+          },
+          {
+            "source": "dd:plasma_profiles/ggd/neutral/state/velocity_diamagnetic/r",
+            "targets": [
+              "neutral_state_velocity_due_to_diamagnetic_drift",
+              "radial_neutral_state_velocity_due_to_diamagnetic_drift"
+            ]
+          },
+          {
+            "source": "dd:plasma_transport/model/ggd/ion/momentum/v/parallel",
+            "targets": [
+              "parallel_ion_momentum_convection_velocity",
+              "total_plasma_momentum_field_aligned_convection_velocity"
+            ]
+          },
+          {
+            "source": "dd:plasma_transport/model/ggd/neutral/momentum/v/parallel",
+            "targets": [
+              "parallel_neutral_momentum_convection_velocity",
+              "total_plasma_momentum_field_aligned_convection_velocity"
+            ]
+          },
+          {
+            "source": "dd:plasma_transport/model/ggd/neutral/state/momentum/flux/radial",
+            "targets": [
+              "radial_neutral_internal_state_momentum_flux",
+              "radial_neutral_state_momentum_flux"
+            ]
+          },
+          {
+            "source": "dd:plasma_transport/model/profiles_1d/ion/state/energy/flux",
+            "targets": [
+              "radial_ion_charge_state_energy_flux",
+              "radial_ion_state_energy_flux"
+            ]
+          }
+        ],
+        "synthetic_test_path_sources": 401
+      }
+    },
+    {
+      "id": "q-sib-schema-allowances",
+      "question": "The properties the schema and the live graph disagree about",
+      "reading": "related_ids: 5111 on CodeChunk (300877 rows) against 0 on the declared CodeExample (77634 rows); alternatives 0; embed_failed_at 1647 undeclared; patterns_found 0.",
+      "detail": {
+        "counts": {
+          "CodeChunk.related_ids": 5111,
+          "CodeExample.related_ids": 0,
+          "CodeChunk.alternatives": 0,
+          "CodeChunk.embed_failed_at": 1647,
+          "CodeChunk.patterns_found": 0
+        },
+        "totals": {
+          "CodeChunk": 300877,
+          "CodeExample": 77634
+        }
+      }
+    },
+    {
+      "id": "q-sib-four-lead-questions",
+      "question": "The four questions recorded for the lead",
+      "reading": "checkpoint cadence: the graph push timer is documented at iter_codex/graph/AGENTS.md:420 and no ruling changes it. WEST pull request: the prototype release plan is archived (archived). semantic_similarity_check contract: still a CRITICAL_CHECKS member. Worktree back-pressure: resolved upstream, recorded for closure only.",
+      "detail": {
+        "checkpoint_cadence": {
+          "timer_documented_at": "iter_codex/graph/AGENTS.md:420",
+          "ruling": null
+        },
+        "west_pull_request": {
+          "plan_status": "archived",
+          "retired": true
+        },
+        "semantic_similarity_check_contract": {
+          "critical_member": true,
+          "ruling": null
+        },
+        "worktree_back_pressure": "resolved upstream"
+      }
+    }
+  ],
+  "negative_control": {
+    "planted_row": "the pipeline exposes reconcile_reviewer_swing_allowance, which keeps terminal stages out of the reviewer noise band",
+    "instrument": "tree-wide symbol search for def reconcile_reviewer_swing_allowance",
+    "reading": "not reproducing",
+    "hits": [],
+    "positive_control_query": "def classify_parked_source",
+    "positive_control_hits": [
+      "iter_codex/standard_names/graph_store/graph_source_bindings.py:2077: def classify_parked_source(evidence: dict[str, Any], *, services: Any) -> str:"
+    ],
+    "positive_control_seen": true
+  }
+}
