@@ -116,7 +116,7 @@ inspected at 2800×1440 before the SVG was committed.</p>
 <h3 id="sn-full-dd-continuation-s7-domains">By physics domain</h3>
 
 <p id="sn-full-dd-continuation-s7-domain-text">The record carries the class
-matrix for 31 physics domains plus <code>unclassified</code>, and the same
+matrix for 30 physics domains plus <code>unclassified</code>, and the same
 matrix for all 82 IDS. The twelve largest domains appear here; the other 19
 hold 8,068 paths and 967 accepted names, and all of them are in the record.</p>
 
@@ -201,14 +201,45 @@ figure at
 The per-path assignment lives in the run directory, not the repository. Rerun
 with the run directory and an extracted Neo4j rootfs:</p>
 
-<pre id="sn-full-dd-continuation-s7-command"><code>python full-dd-census-run.py --run-dir &lt;run dir&gt; \
-    --neo4j-rootfs &lt;extracted rootfs&gt; --render-figure</code></pre>
+<pre id="sn-full-dd-continuation-s7-command"><code>python full-dd-census-run.py --run-dir "$RUN_DIR" \
+    --neo4j-rootfs "$NEO4J_ROOTFS" --render-figure</code></pre>
 
 <p id="sn-full-dd-continuation-s7-reproduce">The run printed
 <code>path_total 44150, classes 23, negative_control_ok true,
 boundaries_clean true, checkpoint_newer false</code>. It reads the live graph
 from a compute partition, as the compute-node rule requires, and it bounds
 every result at the caller.</p>
+
+<h3 id="sn-full-dd-continuation-s7-checked">How this record is checked</h3>
+
+<p id="sn-full-dd-continuation-s7-checked-text">The record is not taken on
+trust. A gate re-derives every claim in it from the committed census script
+and the committed record, reading neither a graph nor a model, and it runs in
+under two seconds. The command below is the one a shell was handed at the
+census commit <code>bd63711b2</code>, which is the revision whose census code
+the gate exercises; its own output is the log
+<code>census-record-gate.log</code> beside the run. The gate asserts the
+partition (23 classes summing to the graph's 44,150 paths), a typed reason on
+every not-a-physical class, the domain matrix and the IDS matrix summing to
+the same path total, the five boundary instruments identical at both readings
+with zero rows stamped after the newest stamp the first reading contained, the
+negative control's exact one-class deltas, the figure's refused-nothing
+checks, the checkpoint statement, and that the classifier itself still places
+each planted path in its class and moves exactly one class by one when either
+planted path is removed. It printed <code>10 passed in 1.61s</code> at
+revision <code>bd63711b2</code>.</p>
+
+<pre id="sn-full-dd-continuation-s7-gate-command"><code>PYTHONPATH="$REPO" "$VENV/bin/python" -m pytest \
+    "$RUN_DIR/test_census_record.py" -p no:cacheprovider --tb=short --no-header</code></pre>
+
+<p id="sn-full-dd-continuation-s7-checked-control">The repair that added this
+section carries its own negative control. The reconciliation between this page
+and the log it cites, which is the check the repair answers, is run against
+the page exactly as committed before the repair, and it refuses that page
+because it names no revision and quotes no result. That failing run is
+<code>census-record-repair-control.log</code> beside the run, so a reader can
+see the check fail without the change rather than take that on report; the
+passing run of the same reconciliation is the check that accepts this page.</p>
 </section>
 </body>
 </html>
