@@ -2126,7 +2126,7 @@ async def _review_single_batch(
     dicts with ``role``, ``model``, and ``items`` keys, injected into
     the prompt template via the ``{% if prior_reviews %}`` block.
     """
-    from iter_codex.discovery.base.llm import acall_llm_structured
+    from iter_codex.discovery.base.llm import LLMResult, acall_llm_structured
     from iter_codex.llm.prompt_loader import render_prompt
     from iter_codex.standard_names.models import (
         StandardNameQualityReviewDocsBatch,
@@ -2212,7 +2212,9 @@ async def _review_single_batch(
             raise BudgetExceeded("review request has no reservable provider exposure")
     try:
         try:
-            llm_out = await acall_llm_structured(
+            llm_out: (
+                LLMResult | tuple[Any, float, dict[str, Any]]
+            ) = await acall_llm_structured(
                 model=model,
                 messages=messages,
                 response_model=response_model,

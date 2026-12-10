@@ -64,11 +64,15 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import lru_cache
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from iter_codex.discovery.base.judgment import decide_batch
 from iter_codex.standard_names.context import rerank_name_comparators
 from iter_codex.standard_names.grammar_adapter import parse_canonical_name
+
+if TYPE_CHECKING:
+    from iter_codex.standard_names.review.audits import AuditReport
+
 from iter_codex.standard_names.review.checks import (
     JevQuestion,
     JevQuestionKind,
@@ -445,7 +449,7 @@ def _check_decision(answered: bool, failed: bool) -> str:
 
 
 def audit_finding_for(
-    check: ReviewCheck, name_id: str, audit_report: Any | None
+    check: ReviewCheck, name_id: str, audit_report: AuditReport | None
 ) -> str | None:
     """The audit finding that decides one check for one name, or ``None``.
 
