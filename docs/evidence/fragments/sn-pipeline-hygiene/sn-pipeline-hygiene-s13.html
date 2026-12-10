@@ -141,17 +141,24 @@
   <code>all_debug</code>: <code>tests/standard_names</code> and
   <code>tests/graph</code> at the base revision and at the delivered head, each
   arm reaching pytest's summary line. At the base revision
-  <code>08b9a46d6</code> they read <em>9441 passed, 12 skipped, 601
-  deselected</em> and <em>698 passed, 425 deselected</em>; at the head
-  <code>2e403712c</code> they read <em>9491 passed, 11 skipped, 601
-  deselected</em> and <em>698 passed, 425 deselected</em>, both arms exiting
-  zero. The head therefore adds fifty passing tests and no failure in either
-  suite; the one skip that became a pass is a test that could not exercise the
-  identity-origin reconcile before it existed.
-  The <code>-m graph</code> arms selected 27 tests each; two live-graph
-  assertions fail identically at both arms (a COCOS link count and a childless
-  structural-marker count), and fifteen tests that start a disposable Neo4j
-  error at setup on both arms because the node has no
+  <code>08b9a46d6</code> they read
+  <code>9441 passed, 12 skipped, 601 deselected, 44 warnings in 587.64s (0:09:47)</code>
+  and
+  <code>698 passed, 425 deselected, 5 warnings in 72.32s (0:01:12)</code>;
+  at the head <code>2e403712c</code> they read
+  <code>9491 passed, 11 skipped, 601 deselected, 46 warnings in 596.71s (0:09:56)</code>
+  and
+  <code>698 passed, 425 deselected, 4 warnings in 79.16s (0:01:19)</code>,
+  both arms exiting zero. The head therefore adds fifty passing tests and no
+  failure in either suite; the one skip that became a pass is a test that could
+  not exercise the identity-origin reconcile before it existed.
+  The <code>-m graph</code> arms selected 27 tests each and read
+  <code>2 failed, 10 passed, 7 deselected, 2 warnings, 15 errors in 8.15s</code>
+  at base and
+  <code>2 failed, 10 passed, 7 deselected, 2 warnings, 15 errors in 7.77s</code>
+  at head; two live-graph assertions fail identically at both arms (a COCOS
+  link count and a childless structural-marker count), and fifteen tests that
+  start a disposable Neo4j error at setup on both arms because the node has no
   <code>fuse</code> device — the same count at both arms, so neither is added
   by this work.</p>
 
