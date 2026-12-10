@@ -1673,14 +1673,47 @@ def _spend_from_log(log: Path) -> float:
     if not log.exists():
         return 0.0
     for line in log.read_text(errors="replace").splitlines():
-        stripped = line.strip("│ \t")
-        if stripped.startswith("cost_spent"):
-            digits = stripped.split()[-1]
+        cells = [cell.strip() for cell in line.split("│")]
+        if len(cells) >= 3 and cells[1] == "cost_spent":
             try:
-                total += float(digits)
+                total += float(cells[2])
             except ValueError:
                 continue
     return total
+
+
+def _reset_names(names: list[str], log: Path, workers: int) -> dict[str, Any]:
+    """Reopen a document for generation and report every name that refused."""
+    done: list[str] = []
+    failed: list[dict[str, Any]] = []
+
+    def reset(name: str) -> None:
+        code = _run(
+            _python()
+            + [
+                "sn",
+                "edit",
+                name,
+                "--hint",
+                DOCS_HINT,
+                "--axis",
+                "docs",
+                "--reason",
+                DOCS_REASON,
+                "--stage-only",
+                "--scope",
+                "self",
+            ],
+            log,
+        )
+        if code != 0:
+            failed.append({"name": name, "exit": code})
+        else:
+            done.append(name)
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        list(pool.map(reset, names))
+    return {"reset": len(done), "failed": failed, "still": _pending_stages(names)}
 
 
 def cmd_apply(args) -> int:
@@ -1713,6 +1746,11 @@ def cmd_apply(args) -> int:
             if spend >= args.budget:
                 break
             batch = target[start : start + chunk]
+            reset = _reset_names(batch, log, args.workers)
+            batch = [name for name in batch if reset["still"].get(name) == "pending"]
+            if not batch:
+                outcomes.append({"sweep": sweep, "names": 0, "reset_refused": True})
+                continue
             remaining = max(0.5, args.budget - spend)
             command = _python() + [
                 "sn",
@@ -1870,6 +1908,188 @@ def cmd_result(_args) -> int:
     return 0
 
 
+FIGURES = (
+    Path(__file__).resolve().parents[4]
+    / "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30"
+)
+READER_COLOURS = {
+    "google/gemini-decision-1": "#2878a5",
+    "perplexity/pplx-decider-v1.3:free": "#2e8b57",
+}
+CAUSE_LABELS = {
+    "a": "generator context gap",
+    "b": "reviewer disagrees with readers",
+    "c": "rubric or bar unreachable",
+    "d": "sources contradict each other",
+}
+
+
+def cmd_figures(_args) -> int:
+    """Draw the flag and acceptance comparison and the traced causes.
+
+    Every number comes from the recorded analysis and diagnostics; the figures
+    are a reading of those files, not a second measurement.
+    """
+    import matplotlib.pyplot as plt
+
+    from iter_codex.plotting.style import (
+        CANVAS,
+        REFERENCE,
+        SUBJECT,
+        save_figure,
+        use_style,
+    )
+
+    analysis = read_json(RUN / "analysis.json")
+    cap = read_json(DIAGNOSTIC_CAP)
+    regen = read_json(DIAGNOSTIC_REGENERATED)
+    FIGURES.mkdir(parents=True, exist_ok=True)
+
+    use_style()
+    figure, (left, right) = plt.subplots(
+        1, 2, figsize=CANVAS, gridspec_kw={"width_ratios": [1.35, 1.0]}
+    )
+    left.set_yticks(range(len(analysis["readers"])))
+    left.set_yticklabels(
+        [reader.split("/")[-1] for reader in analysis["readers"]], fontsize=14
+    )
+    for index, (reader, block) in enumerate(analysis["readers"].items()):
+        colour = READER_COLOURS.get(reader, SUBJECT)
+        for key, offset, face in (
+            ("base_flagged_share", 0.15, "white"),
+            ("fixed_flagged_share", -0.15, colour),
+        ):
+            share = block[key]
+            left.errorbar(
+                share["point"] * 100,
+                index + offset,
+                xerr=[
+                    [(share["point"] - share["low"]) * 100],
+                    [(share["high"] - share["point"]) * 100],
+                ],
+                fmt="o",
+                markersize=9,
+                markerfacecolor=face,
+                markeredgecolor=colour,
+                ecolor=colour,
+                elinewidth=1.6,
+                capsize=4,
+                zorder=3,
+            )
+            left.annotate(
+                f"{share['point'] * 100:.1f}%",
+                (share["point"] * 100, index + offset),
+                xytext=(10, 0),
+                textcoords="offset points",
+                va="center",
+                fontsize=14,
+            )
+    left.set_xlabel("flagged share [%]")
+    left.set_xlim(0, max(45, left.get_xlim()[1]))
+    left.invert_yaxis()
+
+    acceptance = analysis["pipeline_acceptance"]
+    rows = [
+        ("accepted_before_fix", acceptance["base"], REFERENCE),
+        ("accepted_after_fix", acceptance["fixed"], SUBJECT),
+    ]
+    right.set_yticks(range(len(rows)))
+    right.set_yticklabels(["before the fix", "after the fix"], fontsize=14)
+    for index, (_key, block, colour) in enumerate(rows):
+        interval = wilson(block["accepted"], block["total"])
+        right.errorbar(
+            interval["point"] * 100,
+            index,
+            xerr=[
+                [(interval["point"] - interval["low"]) * 100],
+                [(interval["high"] - interval["point"]) * 100],
+            ],
+            fmt="o",
+            markersize=9,
+            markerfacecolor=colour,
+            markeredgecolor=colour,
+            ecolor=colour,
+            elinewidth=1.6,
+            capsize=4,
+            zorder=3,
+        )
+        right.annotate(
+            f"{block['accepted']}/{block['total']}",
+            (interval["point"] * 100, index),
+            xytext=(10, 0),
+            textcoords="offset points",
+            va="center",
+            fontsize=14,
+        )
+    right.set_xlabel("accepted documentation share [%]")
+    right.set_xlim(0, max(25, right.get_xlim()[1]))
+    right.invert_yaxis()
+
+    figure.legend(
+        handles=[
+            plt.Line2D(
+                [],
+                [],
+                marker="o",
+                linestyle="none",
+                markersize=9,
+                markerfacecolor="white",
+                markeredgecolor=REFERENCE,
+                label="before the fix",
+            ),
+            plt.Line2D(
+                [],
+                [],
+                marker="o",
+                linestyle="none",
+                markersize=9,
+                markerfacecolor=REFERENCE,
+                markeredgecolor=REFERENCE,
+                label="after the fix",
+            ),
+        ],
+        loc="upper center",
+        ncol=2,
+        frameon=False,
+        fontsize=14,
+    )
+    figure.tight_layout(rect=(0, 0, 1, 0.94))
+    save_figure(figure, FIGURES / "reader-flags-and-acceptance.svg")
+    plt.close(figure)
+
+    figure, axes = plt.subplots(1, 2, figsize=CANVAS, sharex=True)
+    for axis, title, part in (
+        (axes[0], "names at the documentation attempt cap", cap),
+        (axes[1], "regenerated names a reader still flags", regen),
+    ):
+        causes = part["causes"]
+        order = ["a", "b", "c", "d"]
+        counts = [causes.get(key, 0) for key in order]
+        axis.barh(range(len(order)), counts, color=SUBJECT, height=0.6, zorder=2)
+        for index, count in enumerate(counts):
+            axis.annotate(
+                str(count),
+                (count, index),
+                xytext=(5, 0),
+                textcoords="offset points",
+                va="center",
+                fontsize=14,
+            )
+        axis.set_yticks(range(len(order)))
+        axis.set_yticklabels(
+            [f"{CAUSE_LABELS[key]} ({key})" for key in order], fontsize=14
+        )
+        axis.set_title(title, fontsize=16)
+        axis.invert_yaxis()
+        axis.set_xlabel("traced failures")
+        axis.set_xlim(0, max(counts + [1]) * 1.18)
+    figure.tight_layout()
+    save_figure(figure, FIGURES / "traced-causes.svg")
+    plt.close(figure)
+    print(json.dumps({"figures": sorted(p.name for p in FIGURES.glob("*.svg"))}))
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1882,6 +2102,7 @@ def main() -> int:
         ("read-arm", cmd_read_arm),
         ("analyse", cmd_analyse),
         ("result", cmd_result),
+        ("figures", cmd_figures),
     ):
         sub.add_parser(name).set_defaults(func=fn)
     diagnose = sub.add_parser("diagnose")
@@ -1905,6 +2126,7 @@ def main() -> int:
     apply_parser.add_argument("--cost", type=float, default=4.0)
     apply_parser.add_argument("--minutes", type=float, default=20.0)
     apply_parser.add_argument("--chunk", type=int, default=40)
+    apply_parser.add_argument("--workers", type=int, default=8)
     apply_parser.add_argument("--sweeps", type=int, default=2)
     apply_parser.set_defaults(func=cmd_apply)
     read = sub.add_parser("read")
