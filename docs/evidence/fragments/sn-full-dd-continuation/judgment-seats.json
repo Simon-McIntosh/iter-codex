@@ -1,0 +1,714 @@
+{
+  "schema": "judgment-seats",
+  "plan": "sn-full-dd-continuation",
+  "section": "8",
+  "goal": "Every generate-step judgment is inventoried against the seat shape.",
+  "read_at": "2026-12-10",
+  "revision": "982c284b4ab1c0523c1c4bcbab643370327af7bc",
+  "rules_version_live": "3.16",
+  "what_counts": {
+    "in_scope": "A place where a model's answer accepts, rejects, flags, scores or retries a name or its documentation. Deterministic validators behind a model answer are recorded as the acceptance rule of that entry, because an answer only enters the pipeline through them.",
+    "verdicts": "met means the record cites both the code and a committed measurement that show the property. short means one or both is missing. not_applicable means the property has no meaning for this entry and the reason is given.",
+    "no_product_change": "No product code was changed by this record. Every cite is to the tree at the revision above."
+  },
+  "properties": {
+    "own_configuration_section": "Its own configuration section holding model and bar together.",
+    "bar_fitted_at_live_rules_on_heldout": "A bar fitted at the live rules version on a labelled held-out set whose labels the arm under test did not produce.",
+    "production_asks_measured_question": "Production asks exactly the measured question and applies the bar to that answer.",
+    "unreadable_answer_abstains": "An unreadable answer abstains.",
+    "unmeasured_pairing_refused": "An unmeasured pairing is refused from every place it can come from.",
+    "floor_controls_with_red_negative_control": "Floor controls with a committed red negative control."
+  },
+  "sources": {
+    "settings": "iter_codex/settings.py",
+    "pyproject": "pyproject.toml",
+    "reader": "iter_codex/standard_names/name_reading.py",
+    "cascade": "iter_codex/standard_names/review/cascade.py",
+    "jev": "iter_codex/standard_names/review/jev_review.py",
+    "review_names": "iter_codex/standard_names/worker_tasks/worker_review_names.py",
+    "review_docs": "iter_codex/standard_names/worker_tasks/worker_review_docs.py",
+    "live_checks": "docs/evidence/fragments/sn-full-dd-continuation/judgment-seats-checks.log",
+    "live_checks_program": "docs/evidence/fragments/sn-full-dd-continuation/judgment-seats-checks.py"
+  },
+  "entries": [
+    {
+      "id": "whole-rule-reader",
+      "stage": "name review (measured reader)",
+      "call_site": [
+        "iter_codex/standard_names/name_reading.py:1423 ask_adopted calls call_decisions with get_model(ADOPTED_SEAT) and whole_rule_question()",
+        "iter_codex/standard_names/name_reading.py:389 whole_rule_question builds the question"
+      ],
+      "question": "One name record, breaks.instructions text; the model returns breaks.noul, the probability the name breaks a rule.",
+      "model": "perplexity/pplx-decider-v1.2",
+      "model_config": "[tool.iter-codex.sn-name-reading-whole-rule] model (pyproject.toml:406); settable through ITER_CODEX_SN_NAME_READING_WHOLE_RULE_MODEL",
+      "threshold": 0.17218027452442722,
+      "threshold_config": "[tool.iter-codex.sn-name-reading-whole-rule].threshold (pyproject.toml:414), read by settings.get_sn_name_reading_threshold",
+      "decides": "break if probability >= threshold; conforming below it; refused when the answer is unreadable",
+      "properties": {
+        "own_configuration_section": {
+          "verdict": "met",
+          "code": ["pyproject.toml:406-414 holds the model and the threshold in the one section"],
+          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json design seat sn-name-reading-whole-rule"]
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "met",
+          "code": ["iter_codex/standard_names/name_reading.py:70 ADOPTED_THRESHOLD", "iter_codex/standard_names/name_reading.py:359 rules_version()"],
+          "measurement": [
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json: rules_version 3.16, labelled_size 295, positives 83, labels are the final holdout's adjudicated reference labels",
+            "judgment-seats-checks.log: rules_version=3.16 in this checkout at the record's revision"
+          ]
+        },
+        "production_asks_measured_question": {
+          "verdict": "met",
+          "code": [
+            "iter_codex/standard_names/name_reading.py:1267 stamps sha256(str(whole_rule_question()['breaks']['instructions'])) on every read",
+            "iter_codex/standard_names/name_reading.py:1423-1435 sends exactly whole_rule_question()"
+          ],
+          "measurement": [
+            "judgment-seats-checks.log: whole_rule_question_sha256=7859329265ff7a138a3c1f40cb12d3a50d01e90ab83edf4f64fe9fc6b1a89eca",
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json records the same question_sha256 for the measured design"
+          ]
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "iter_codex/standard_names/name_reading.py:1441 _answer_probability returns None unless breaks.noul is numeric in 0..1",
+            "iter_codex/standard_names/name_reading.py:1330-1341 read_adopted returns RESULT_REFUSED with refusal='no_probability'"
+          ],
+          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log control 4: reading an unreadable probability as a break fails its assertion (EXIT=1)"]
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "met",
+          "code": [
+            "iter_codex/standard_names/name_reading.py:98-124 SeatCalibration.for_model/for_pairing raise SeatCalibrationMismatch",
+            "tests/standard_names/test_name_reading.py:731 TestTheAdoptedReaderIsTheMeasuredOne asserts get_model(ADOPTED_SEAT) == ADOPTED_MODEL, the threshold equals the holdout's, and the question digest equals the measured one"
+          ],
+          "measurement": ["tests/standard_names/test_name_reading.py:732-757 committed gate"],
+          "enforcement": "committed gate, not a load-time refusal. Unlike chat_seat(), no for_pairing call guards ask_adopted, so a configuration override reaches the call and is caught by the suite rather than at load. Recorded here so section 9 does not read this entry as load-refused."
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "met",
+          "code": ["iter_codex/standard_names/name_reading.py:1296 read_adopted refuses behind the adopted rules version"],
+          "measurement": [
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json calibration.floor: 16/17 real defects flagged (Wilson 0.730-0.990), 0/13 non-defects flagged (Wilson 0.0-0.228) at the configured bar",
+            "docs/evidence/fragments/names-follow-the-rules/name-reading-round-four-negative-control.log and name-reading-question-shape-negative-control.log: committed red runs (planted holdout name in the rules text; planted unseparated model; planted overlap)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "chat-reader",
+      "stage": "name review (measured chat reader, fallback panel)",
+      "call_site": [
+        "iter_codex/standard_names/name_reading.py:142 chat_seat resolves model and bar and refuses an unmeasured pair",
+        "iter_codex/standard_names/name_reading.py:809 validate_answer reads the chat answer"
+      ],
+      "question": "The same 'does this name break a rule' question, asked of a chat model; the answer is validated before use.",
+      "model": "openrouter/anthropic/claude-haiku-5.5",
+      "model_config": "[tool.iter-codex.sn-name-reading] model (pyproject.toml:395); settable through ITER_CODEX_SN_NAME_READING_MODEL",
+      "threshold": 0.55,
+      "threshold_config": "[tool.iter-codex.sn-name-reading].threshold (pyproject.toml:404), read by settings.get_sn_name_reading_chat_threshold",
+      "decides": "refuse above the bar, conforming below it, abstain on an unreadable answer",
+      "properties": {
+        "own_configuration_section": {
+          "verdict": "met",
+          "code": ["pyproject.toml:395-404 holds the model and the threshold in the one section"],
+          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.json seat sn-name-reading"]
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "met",
+          "code": ["iter_codex/standard_names/name_reading.py:134 CHAT_SEAT carries model, threshold, rules_version and question_sha256 together"],
+          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.json: rules 3.16, fitted_bar 0.55, holdout 294 names (82 positives, 68 defects), 68 false alarms"]
+        },
+        "production_asks_measured_question": {
+          "verdict": "met",
+          "code": ["iter_codex/standard_names/name_reading.py:138 CHAT_SEAT.question_sha256 pins the measured question"],
+          "measurement": [
+            "judgment-seats-checks.log: chat_seat_question_sha256=d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f, chat_seat_rules_version=3.16",
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.json declares its seat by its model string, which is the model this checkout resolves"
+          ]
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": ["iter_codex/standard_names/name_reading.py:809 validate_answer; an unreadable answer yields no verdict"],
+          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log control 4 (validate_answer reading unreadable as a break) exits 1"]
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "met",
+          "code": [
+            "iter_codex/standard_names/name_reading.py:142-160 chat_seat calls CHAT_SEAT.for_pairing(model, threshold), so a configuration change reaches the check",
+            "tests/standard_names/test_name_reading.py:791 TestTheChatSeatCarriesItsOwnBar"
+          ],
+          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log controls 1 and 3: disabling for_model and moving the configured bar to 0.45 both raise and exit 1"]
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "met",
+          "code": ["iter_codex/standard_names/name_reading.py:142 chat_seat is the only runtime pairing refusal"],
+          "measurement": [
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.json: floor 13 conforming / 17 defects with Wilson intervals, 24 NC-8 controls",
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log: four committed red runs (for_model disabled, ask_model bypassing the seat, threshold moved, unreadable read as a break)"
+          ]
+        }
+      }
+    },
+    {
+      "id": "name-review-acceptance",
+      "stage": "name review (acceptance of a measured reader's answer)",
+      "call_site": [
+        "iter_codex/standard_names/worker_tasks/worker_review_names.py:1446-1462 the measured-reader branch: whole_rule_semantic then reader_decision_score then persist_reviewed_name(min_score=DEFAULT_MIN_SCORE)",
+        "iter_codex/standard_names/review/cascade.py:742 reader_decision_score maps the probability onto the score scale",
+        "iter_codex/standard_names/review/cascade.py:729 reader_refuses is the seat's own refusal"
+      ],
+      "question": "The whole-rule reader's probability, converted to an acceptance score and compared with the persistence bar.",
+      "model": "perplexity/pplx-decider-v1.2 (through the whole-rule reader)",
+      "model_config": "[tool.iter-codex.sn-name-reading-whole-rule] (pyproject.toml:406), selected by [sn-review].name-semantic-reader = \"whole-rule\" and [sn-review].name-score-source = \"measured-reader\" (pyproject.toml:740, 746)",
+      "threshold": 0.85,
+  "threshold_config": "iter_codex/standard_names/defaults.py:13 DEFAULT_MIN_SCORE. No pyproject key and no configuration section holds it; no measurement fits it.",
+      "decides": "persist the name as reviewed at or above min_score; otherwise refine. The reader's own bar enters only through the score mapping.",
+      "properties": {
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "pyproject.toml:406-414 holds the reader's model and bar",
+            "iter_codex/standard_names/defaults.py:13 holds the acceptance bar the name is actually persisted against, in code"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": ["iter_codex/standard_names/defaults.py:13 DEFAULT_MIN_SCORE: float = 0.85"],
+          "measurement": ["no committed measurement fits 0.85 on any labelled population; the reader's own bar is measured, this acceptance bar is not"]
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [
+            "iter_codex/standard_names/review/cascade.py:742-760 reader_decision_score maps the bar to exactly min_score",
+            "iter_codex/standard_names/review/cascade.py:226-250 _route refuses only when mapped < min_score",
+            "iter_codex/standard_names/review/cascade.py:729 reader_refuses refuses at probability >= threshold"
+          ],
+          "measurement": ["judgment-seats-checks.log boundary_at_bar: refuses=True, score=0.85, accepts_at_min_score=True. At exactly the measured bar the seat's own rule refuses the name and the acceptance mapping accepts it."],
+          "note": "The question half is met (the digest matches); the bar-application half is not. A name landing exactly on the bar is accepted by production and refused by the seat."
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "iter_codex/standard_names/review/cascade.py:766-790 whole_rule_semantic raises when the reader returns no probability",
+            "iter_codex/standard_names/review/cascade.py:856-914 _name_judgment raises on no usable judgment and adjudicate_review falls back to the unjudged path"
+          ],
+          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log control 4"]
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": ["[sn-review].name-semantic-reader and name-score-source are free strings (pyproject.toml:740, 746); no code refuses a pairing of the acceptance bar with a reader it was not fitted for"],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": ["no committed control plants a name at the acceptance bar and requires it to be refused, and none moves 0.85 and requires a failure"]
+        }
+      }
+    },
+    {
+      "id": "cascade-name-route",
+      "stage": "name review (Jev review cascade)",
+      "call_site": [
+        "iter_codex/standard_names/review/cascade.py:856 _name_judgment -> jev_review.decide_batch(model=get_model('sn-judge'))",
+        "iter_codex/standard_names/review/cascade.py:226 _route applies the axis cutoff"
+      ],
+      "question": "Per-axis review judgments (grammar, convention, semantic, completeness) scored by the Jev model; the score is compared with the name accept_threshold.",
+      "model": "typesafe/jev-1.14",
+      "model_config": "[tool.iter-codex.sn-judge] (pyproject.toml:506)",
+      "threshold": 0.32447569396775017,
+      "threshold_config": "iter_codex/standard_names/review/cascade_thresholds.json name.accept_threshold; a separate file from the model's section",
+      "decides": "accept the name at or above the cutoff; refine below it; a veto or a failed check caps the score first",
+      "properties": {
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": ["pyproject.toml:506-513 holds the model", "iter_codex/standard_names/review/cascade_thresholds.json holds the bar"],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": ["cascade_thresholds.json has no rules_version field at all"],
+          "measurement": [
+            "cascade_thresholds.json: name calibration n=283, validation n=259, copy-group bootstrap intervals, policy states validation never fits a cutoff",
+            "judgment-seats-checks.log: has_rules_version=False",
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading.json is at rules_version 3.6; live is 3.16"
+          ]
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": ["no question digest is recorded for the cascade judgments; cascade_thresholds.json.golden_sha256 digests the golden set, not the question"],
+          "measurement": ["judgment-seats-checks.log: has_question_digest=False"]
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "iter_codex/standard_names/review/jev_review.py:derive_dimension_decision maps an unknown category to 'unknown', never to an acceptance",
+            "iter_codex/standard_names/review/cascade.py:856 _name_judgment raises on no usable judgment; adjudicate_review catches and falls back to _chat_then_unjudged"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": ["the model comes from [sn-judge] and the bar from a JSON file; nothing checks the pair"],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-negative-control.log controls the label packet's integrity (digest mismatch, missing item, missing checker), not the floor or the threshold"]
+        }
+      }
+    },
+    {
+      "id": "cascade-docs-route",
+      "stage": "documentation review (Jev review cascade)",
+      "call_site": [
+        "iter_codex/standard_names/review/cascade.py:916 _docs_judgment -> jev_review.decide_batch",
+        "iter_codex/standard_names/review/cascade.py:380 route_docs"
+      ],
+      "question": "Per-axis documentation judgments scored by the Jev model; the score is compared with the docs accept_threshold.",
+      "model": "typesafe/jev-1.14",
+      "model_config": "[tool.iter-codex.sn-judge] (pyproject.toml:506)",
+      "threshold": 0.38828828632095647,
+      "threshold_config": "iter_codex/standard_names/review/cascade_thresholds.json docs.accept_threshold",
+      "decides": "accept the documentation at or above the cutoff; refine below it",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["pyproject.toml:506-513 vs cascade_thresholds.json"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": ["cascade_thresholds.json has no rules_version field"],
+          "measurement": ["cascade_thresholds.json: docs calibration n=210, validation n=176, rubric score kind; the table is at rules 3.6 per cascade-heldout-reading.json, live is 3.16"]
+        },
+        "production_asks_measured_question": {"verdict": "short", "code": ["no question digest recorded"], "measurement": ["judgment-seats-checks.log: has_question_digest=False"]},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["iter_codex/standard_names/review/cascade.py:916-960 _docs_judgment requires a usable judgment; adjudicate_review falls back to unjudged"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": ["model in [sn-judge], bar in JSON, no pair check"], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": ["the committed controls cover the label packet, not the docs floor"]}
+      }
+    },
+    {
+      "id": "cascade-quorum-disagreement",
+      "stage": "name and documentation review (panel quorum)",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_review_names.py:1396 adjudicate_review; iter_codex/standard_names/review/cascade.py disagreement handling",
+      "question": "How far apart the panel models' scores are; a spread at or above the threshold is a disagreement and adds a cycle.",
+      "model": "the [sn-review] panel ([tool.iter-codex.sn-review.names].models)",
+      "model_config": "pyproject.toml:748-808 (name panel and profiles)",
+      "threshold": 0.2,
+      "threshold_config": "[tool.iter-codex.sn-review].disagreement-threshold (pyproject.toml:716), with per-profile overrides 0.20 and 1.0",
+      "decides": "run another review cycle when N>=2 scores and max-min >= threshold",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["panel models in [sn-review.names], bar in [sn-review] and each profile"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["0.20 has no fitted probability meaning; it is a score spread"], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["pyproject.toml:715: disagreement is true iff N>=2 numeric scores; a missing score cannot create one"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "cascade-per-check-failure",
+      "stage": "name and documentation review",
+      "call_site": "iter_codex/standard_names/review/cascade.py:241-252; iter_codex/standard_names/review/jev_review.py:419 check_failed",
+      "question": "For each named check, the probability that the check fails.",
+      "model": "typesafe/jev-1.14",
+      "model_config": "[tool.iter-codex.sn-judge] (pyproject.toml:506)",
+      "threshold": 0.5,
+      "threshold_config": "iter_codex/standard_names/review/jev_review.py:116 CHECK_FAIL_PROBABILITY",
+      "decides": "a check at or above 0.5 marks the judgment failed and forces refine",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["constant in code, model in pyproject"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["jev_review.py:116"], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["check_failed requires a numeric probability; an absent one never fails the check"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "cascade-contradiction-veto",
+      "stage": "documentation review",
+      "call_site": "iter_codex/standard_names/review/cascade.py:255-275; iter_codex/standard_names/review/jev_review.py:526, 1319 claim_contradicts",
+      "question": "Whether the documentation contradicts the bound DD text, by choice or by probability mass.",
+      "model": "typesafe/jev-1.14",
+      "model_config": "[tool.iter-codex.sn-judge] (pyproject.toml:506)",
+      "threshold": 0.3,
+      "threshold_config": "iter_codex/standard_names/review/jev_review.py:526 CONTRADICTION_VETO_PROBABILITY",
+      "decides": "cap the mapped score just below min_score when the contradiction mass reaches 0.30",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["constant in code"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["jev_review.py:526"], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["jev_review.py:1319 requires the contradicts choice or a mass at the constant; an absent answer fires nothing"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "composition-candidate-selection",
+      "stage": "composition",
+      "call_site": "iter_codex/standard_names/compose_selection.py:41-100 compose_candidate_selection",
+      "question": "For each of several composed candidates, the whole-rule reader's break probability; the candidate with the lowest probability is selected.",
+      "model": "perplexity/pplx-decider-v1.2",
+      "model_config": "[tool.iter-codex.sn-compose] selection/candidate-count choose the mode and count (pyproject.toml:537-584); the reader is [sn-name-reading-whole-rule]",
+      "threshold": 0.17218027452442722,
+      "threshold_config": "the reader's bar is recorded in the selection row (compose_selection.py:128 'threshold'), but the selection never compares against it",
+      "decides": "select the argmin probability. The bar is recorded, not applied, so a candidate above the bar can still be selected when every candidate is.",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["mode and count in [sn-compose], the reader's model and bar in another section"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["compose_selection.py:128 records the bar; no measurement fits selection-by-argmin on this population"], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": ["compose_selection.py:103 selects min(readable, key=probability); the measured bar is not applied to the answer"], "measurement": ["judgment-seats-checks.log boundary_at_bar shows the bar is a decision boundary elsewhere; here it is not used at all"]},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["compose_selection.py:94-95 raises ValueError('Compose candidate reader returned no probability'), so an unreadable answer aborts the selection rather than being read as a verdict"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "not_applicable", "code": ["no bar participates in the selection"], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "docs-name-definition-seat",
+      "stage": "documentation review",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_review_docs.py:710-730 _name_definition_note -> name_definition_seat.judge_name_definitions",
+      "question": "Whether the name's definition matches the documented quantity; each verdict is flag, pass, or unanswered.",
+      "model": "get_sn_review_docs_models()[0] (name_definition_seat.review_model, iter_codex/standard_names/review/name_definition_seat.py:74-79)",
+      "model_config": "[tool.iter-codex.sn-review.docs] models (pyproject.toml:805)",
+      "threshold": "none: a categorical verdict, not a probability",
+      "threshold_config": "no bar exists for this seat",
+      "decides": "a flag holds the documentation; unanswered also holds it",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["model in [sn-review.docs]; no bar to hold with it"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["name_definition_seat.py:115-140 verdict is categorical"], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["name_definition_seat.py:115-149 unanswered('the review seat returned no verdict') is a hold, never a pass"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "docs-banned-prose-adjudicator",
+      "stage": "documentation review",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_review_docs.py:685 _documentation_banned_prose_note -> prose_adjudicator._adjudicate_one",
+      "question": "Whether a phrase the deterministic grep flagged as banned prose is genuinely banned in this document.",
+      "model": "openrouter/openai/gpt-6-luna",
+      "model_config": "[tool.iter-codex.sn-prose-adjudicator] (pyproject.toml:416)",
+      "threshold": "none: a boolean (genuine_banned) over each hit",
+      "threshold_config": "no bar exists",
+      "decides": "a genuine hit holds the documentation; anything else keeps the grep verdict",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["model only; no bar"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["prose_adjudicator.py:369-498 returns bool(verdict.genuine_banned)"], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["prose_adjudicator.py:430-470: any error or lease failure returns True, so the grep verdict stands and the candidate is held"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "docs-contradiction-check",
+      "stage": "documentation review",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_review_docs.py:820-860 _documentation_contradiction_note -> jev_review.decide_batch",
+      "question": "Whether the authored documentation claims contradict the bound DD text.",
+      "model": "typesafe/jev-1.14",
+      "model_config": "[tool.iter-codex.sn-judge] (pyproject.toml:506)",
+      "threshold": 0.3,
+      "threshold_config": "jev_review.CONTRADICTION_VETO_PROBABILITY used through claim_contradicts",
+      "decides": "a contradiction holds the documentation",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["two files"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["claim_contradicts needs a choice or a mass; an absent answer fires nothing"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "generate-compose-name",
+      "stage": "composition (name generation)",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:163 and worker_compose_and_validate.py:63 -> get_model('sn-compose')",
+      "question": "Propose a composed standard name from the source vocabulary.",
+      "model": "local/deepseek-v4.1-flash",
+      "model_config": "[tool.iter-codex.sn-compose] (pyproject.toml:537)",
+      "threshold": "none on the answer itself; the proposal enters only through strict grammar validation",
+      "threshold_config": "deterministic validation, not a fitted bar",
+      "decides": "a proposal is accepted as a candidate only if it passes grammar validation",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["the section holds a model and a dedup-similarity bar, but that bar does not gate this answer"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["a malformed proposal fails grammar validation and is dropped; it cannot become a candidate"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "generate-refine-name",
+      "stage": "refinement",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_refine_names.py:36-49 refine_model_for_attempt; the candidate call site in the same module",
+      "question": "Propose a repaired name from the review findings.",
+      "model": "openrouter/openai/gpt-6-luna on ordinary attempts; openrouter/anthropic/claude-sonnet-5.5 on the rotation cap",
+      "model_config": "[tool.iter-codex.sn-refine] (pyproject.toml:325) and [tool.iter-codex.sn-escalation] (pyproject.toml:336); rotation count [sn].refine-rotations (pyproject.toml:693)",
+      "threshold": "none on the answer; a candidate must pass RefineCandidateValidationError",
+      "threshold_config": "deterministic validation",
+      "decides": "a candidate is accepted only if strict grammar validation passes",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["model and rotation count in two sections"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["an invalid candidate raises and cannot be persisted"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "generate-docs",
+      "stage": "documentation writing",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:734 get_model('sn-docs') and :897 acall_llm_structured; worker_refine_docs.py:280 with the [sn-refine] model",
+      "question": "Write the documentation for an accepted name from its DD sources.",
+      "model": "openrouter/openai/gpt-6.1-sol for generation; openrouter/openai/gpt-6-luna for refinement",
+      "model_config": "[tool.iter-codex.sn-docs] (pyproject.toml:310) and [tool.iter-codex.sn-refine] (pyproject.toml:325)",
+      "threshold": "none on the answer; a SharedPartAltered refusal marks docs exhausted",
+      "threshold_config": "deterministic",
+      "decides": "the text is persisted and then reviewed; a shared-part alteration exhausts the documentation",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["model only"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["a shared-part alteration is refused rather than written"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "enrich-parent-documentation",
+      "stage": "documentation writing (parent enrichment)",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_enrich_parents.py:65 get_model('sn-parent-enrich') and :158 acall_llm_structured",
+      "question": "Write a parent structure's description from its children's text.",
+      "model": "local/deepseek-v4.1-flash",
+      "model_config": "[tool.iter-codex.sn-parent-enrich] (pyproject.toml:356)",
+      "threshold": "none",
+      "threshold_config": "no bar",
+      "decides": "the description is written, then rewritten by generate_docs",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["model only"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["a failed structured call writes nothing"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "duplicate-vocabulary-reuse",
+      "stage": "duplicate detection",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_common.py:1363-1395 _compute_token_reuse_hits",
+      "question": "How close a proposed name's tokens are to already-registered tokens, by embedding similarity.",
+      "model": "the local embedding model served for the repo (iter_codex/standard_names/vocab_semantic_dedup.py)",
+      "model_config": "[tool.iter-codex.embedding] (pyproject.toml:263)",
+      "threshold": 0.85,
+      "threshold_config": "[tool.iter-codex.sn-compose].dedup-similarity-threshold (pyproject.toml:583), read by settings.get_sn_dedup_threshold",
+      "decides": "a hit adds a retry trigger; it is advisory and never a hard reject (pyproject.toml:583 comment)",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["the bar is in [sn-compose]; the embedding model is in [embedding]"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["vocab_semantic_dedup.DUPLICATE_THRESHOLD is a second fixed 0.82 for callers that pass no bar"], "measurement": ["no committed measurement fits 0.85 or 0.82 on a labelled duplicate population"]},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["the score is a cosine similarity; a missing score yields no hit"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      },
+      "note": "This is the entry the section's negative control names: a threshold read from a configuration constant with no fitted measurement."
+    },
+    {
+      "id": "duplicate-near-duplicates",
+      "stage": "duplicate detection (near-duplicate worklist)",
+      "call_site": "iter_codex/standard_names/near_duplicates.py:127 build_worklist, :200 judge_worklist",
+      "question": "Which names are near-duplicates of each other, and whether a Jev model judges the pair a duplicate.",
+  "model": "a caller-supplied decisions model (judge_worklist model argument); the module's own default is not bound to a seat",
+      "model_config": "no configuration section; the caller passes the model",
+      "threshold": 0.95,
+      "threshold_config": "iter_codex/standard_names/near_duplicates.py:131 fixed default argument",
+      "decides": "pairs at or above the similarity enter the worklist; the model's answer is recorded with no bar applied",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["none"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["near_duplicates.py:131"], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "short", "code": ["judge_worklist records the model's answer without an abstention state"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      },
+      "note": "No production caller: only tests import this module; iter_codex/cli/sn.py uses families.harmonize's different worklist. Recorded because it is a live code path able to flag duplicates."
+    },
+    {
+      "id": "name-semantic-similarity-gate",
+      "stage": "name review (pre-LLM gate)",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_review_names.py:1239-1268",
+      "question": "The semantic similarity between a proposed name and its accepted siblings, by embedding.",
+      "model": "the local embedding model",
+      "model_config": "[tool.iter-codex.embedding] (pyproject.toml:263)",
+      "threshold": 0.55,
+      "threshold_config": "iter_codex/standard_names/defaults.py:27 SEMANTIC_SIM_CRITICAL (a code constant)",
+      "decides": "below the gate, the name is persisted at a synthetic sub-threshold score (SEMANTIC_SIM_SYNTHETIC_SCORE 0.30) with no LLM review",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["defaults.py:27 constant; embedding model in [embedding]"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["defaults.py:27"], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["worker_review_names.py:1239 guards on sem_sim is not None; a missing similarity skips the gate and the name goes to review rather than being rejected"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "docs-desc-name-similarity-gate",
+      "stage": "documentation review (pre-work gate)",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_review_names.py:1161 should_route_to_refine_docs",
+      "question": "The similarity between a derived name's description and the name itself.",
+      "model": "the local embedding model",
+      "model_config": "[tool.iter-codex.embedding] (pyproject.toml:263)",
+      "threshold": 0.55,
+      "threshold_config": "[tool.iter-codex.sn].desc-name-similarity-threshold (pyproject.toml:704)",
+      "decides": "below the bar, the name is routed to refine documentation instead of review",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["bar in [sn], embedding model in [embedding]"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["a failed similarity computation logs and does not route"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "name-rule-attribution",
+      "stage": "name review (attribution of a reader refusal)",
+      "call_site": "iter_codex/standard_names/name_rule_attribution.py:48, 153-157, 202",
+      "question": "Per rule, whether this name breaks it, asked of the whole-rule reader's model.",
+      "model": "perplexity/pplx-decider-v1.2 (through ADOPTED_SEAT)",
+      "model_config": "[tool.iter-codex.sn-name-reading-whole-rule] (pyproject.toml:406)",
+      "threshold": 0.3,
+      "threshold_config": "iter_codex/standard_names/name_rule_attribution.py:48 RULE_BREAK_THRESHOLD",
+      "decides": "names the rules a refusal is attributed to; it never accepts a name",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["constant in code, model in pyproject"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["the constant is set on labelled development names at the reader's flag rate, not on a held-out set"], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": ["the per-rule question is a different question from the name-level one; no digest is recorded"], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["an absent probability attributes nothing"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "domain-decision",
+      "stage": "composition (physics-domain placement)",
+      "call_site": "iter_codex/standard_names/domain_decision.py:329 decide_domain, :378 floor check; iter_codex/standard_names/worker_tasks/worker_extraction_and_enrichment.py:2024 _decide",
+      "question": "Which physics domain the name's sources place it in, with a probability over the offered domains.",
+      "model": "typesafe/jev-1.14",
+      "model_config": "[tool.iter-codex.sn-domain-tree] (pyproject.toml:382)",
+      "threshold": 0.68,
+      "threshold_config": "iter_codex/standard_names/domain_decision.py:92 CONFIDENCE_FLOOR (code). [sn-domain-tree].threshold = 0.8 (pyproject.toml:393) is a different bar, consumed only by iter_codex/graph/dd_domain_classifier.py:188-190.",
+      "decides": "decide the domain at or above the floor; otherwise leave it undecided",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["the section's clause threshold is 0.8 and unused here; the floor in force is 0.68 in code"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["domain_decision.py:92"], "measurement": ["docs/evidence/fragments/sn-catalog-grouping/scg-name-domain-writer.html: 0.68 is the highest observed probability at which at most 5% of 73 calibration names fall below it; accuracy is reported on calibration 56/70, validation 52/71, pooled 120/159, so a held-out cohort exists, but the floor itself was not selected against a measured target on it"]},
+        "production_asks_measured_question": {"verdict": "short", "code": ["no question digest is recorded for the domain seat"], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["domain_decision.py:340-390 undecided() for no answer, a choice outside the options, no probability, or a probability below the floor"], "measurement": ["docs/evidence/fragments/sn-catalog-grouping/scg-name-domain-writer.html reports the undecided count"]},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": ["the model is resolved through get_model('sn-domain-tree') and the floor is a module constant; nothing checks the pair"], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": ["the fragment reports accuracy and the below-floor fraction; no planted-defect floor control with a committed red run"]}
+      }
+    },
+    {
+      "id": "family-consistency",
+      "stage": "name review (family harmonization)",
+      "call_site": "iter_codex/standard_names/family_consistency.py:1700-1720 ask_model -> get_model(MODEL_SEAT); reads combined at :2550-2600",
+      "question": "Whether a family's quantity, spelling and template are consistent, with a confidence per verdict.",
+      "model": "local/deepseek-v4.1-flash",
+      "model_config": "[tool.iter-codex.sn-family-consistency] (pyproject.toml:346)",
+      "threshold": "none: the verdict is categorical; the probability is recorded as confidence only",
+      "threshold_config": "no bar",
+      "decides": "an inconsistent verdict flags the outlying members; no probability floor gates it",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["model only"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["family_consistency.py:2438 verdict_probability is computed but no floor applies"], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "short", "code": ["a failed or unparseable answer raises; the family is left unjudged by exception, and no abstention is recorded"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "template-anchor-selection",
+      "stage": "family harmonization (template selection)",
+      "call_site": "iter_codex/standard_names/families.py:888 get_model('sn-judge') and :944 select_anchor",
+      "question": "Which family's spelling is the template the family's other members should follow.",
+      "model": "typesafe/jev-1.14",
+      "model_config": "[tool.iter-codex.sn-judge] (pyproject.toml:506)",
+      "threshold": "none: argmax over the model's probabilities",
+      "threshold_config": "no bar",
+      "decides": "the member with the highest expected value anchors the family",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["model only"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["families.py:944 selects max(expected.values()) with no bar"], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["with no expected values there is no anchor and no choice is made"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      }
+    },
+    {
+      "id": "review-audit-judge",
+      "stage": "name review (audit findings)",
+      "call_site": "iter_codex/standard_names/review/judge_stage.py:298 judge_review_stage, called at iter_codex/standard_names/review/pipeline.py:646",
+      "question": "For each reviewed name, a per-concept-token classification into audit categories.",
+      "model": "typesafe/jev-1.14",
+      "model_config": "[tool.iter-codex.sn-judge] (pyproject.toml:506)",
+      "threshold": "none; the findings are report-only and never cap a score (pipeline.py:636-652)",
+      "threshold_config": "no bar",
+      "decides": "adds audit findings to the batch; it cannot accept, reject or score a name",
+      "properties": {
+        "own_configuration_section": {"verdict": "short", "code": ["model only"], "measurement": []},
+        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
+        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
+        "unreadable_answer_abstains": {"verdict": "met", "code": ["findings are optional; an unreadable answer contributes no finding"], "measurement": []},
+        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
+        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+      },
+      "note": "Report-only by construction. Recorded because it flags; section 9 may treat it as out of scope for measurement rather than as a seat to build."
+    }
+  ],
+  "shortfalls": [
+    {"entry": "name-review-acceptance", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "the acceptance bar 0.85 is an unfitted code constant, and at exactly the reader's measured bar the mapping accepts what the seat refuses"},
+    {"entry": "cascade-name-route", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "model and bar in two files; no rules version or question digest in the calibration; no pair check; controls cover the label packet only"},
+    {"entry": "cascade-docs-route", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "same as the name route; the table is at rules 3.6 against a live 3.16"},
+    {"entry": "cascade-quorum-disagreement", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.20 is a score spread with no fitted meaning"},
+    {"entry": "cascade-per-check-failure", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.5 is a code constant"},
+    {"entry": "cascade-contradiction-veto", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.30 is a code constant"},
+    {"entry": "composition-candidate-selection", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "floor_controls_with_red_negative_control"], "why": "the measured bar is recorded in the selection row and never compared; selection is an argmin"},
+    {"entry": "docs-name-definition-seat", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "a categorical verdict with no bar and no measurement"},
+    {"entry": "docs-banned-prose-adjudicator", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "a boolean adjudicator with no bar and no measurement"},
+    {"entry": "docs-contradiction-check", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "shares the unfitted 0.30 veto constant"},
+    {"entry": "generate-compose-name", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "no bar on the answer; grammar validation only"},
+    {"entry": "generate-refine-name", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "no bar on the answer; validation only"},
+    {"entry": "generate-docs", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "no bar on the answer"},
+    {"entry": "enrich-parent-documentation", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "no bar on the answer"},
+    {"entry": "duplicate-vocabulary-reuse", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.85 (and the second 0.82) are configuration constants with no fitted measurement"},
+    {"entry": "duplicate-near-duplicates", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unreadable_answer_abstains", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.95 fixed argument and no model seat; no production caller"},
+    {"entry": "name-semantic-similarity-gate", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "SEMANTIC_SIM_CRITICAL 0.55 is a code constant"},
+    {"entry": "docs-desc-name-similarity-gate", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.55 configured in [sn] with no fitted measurement"},
+    {"entry": "name-rule-attribution", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "RULE_BREAK_THRESHOLD 0.3 is fitted on development names, not a held-out set, and attribution is not acceptance"},
+    {"entry": "domain-decision", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "the floor in force is a code constant 0.68 while the section's 0.8 serves a different consumer"},
+    {"entry": "family-consistency", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unreadable_answer_abstains", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "categorical verdicts with no bar"},
+    {"entry": "template-anchor-selection", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "argmax with no bar"},
+    {"entry": "review-audit-judge", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "report-only; may be out of scope rather than a seat to build"}
+  ],
+  "summary": {
+    "entries": 25,
+    "meet_all_six": ["whole-rule-reader", "chat-reader"],
+    "falling_short": 23,
+    "not_applicable_properties": [
+      {"entry": "composition-candidate-selection", "property": "unmeasured_pairing_refused", "why": "no bar participates in the selection, so there is no pairing to refuse"}
+    ],
+    "negative_control_result": {
+      "whole_rule_reader_meets_all_six": true,
+      "chat_reader_meets_all_six": true,
+      "constant_threshold_without_fitted_measurement_reads_short": true,
+      "entries_marking_everything_met": false
+    }
+  }
+}
