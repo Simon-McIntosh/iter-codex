@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="docs-project" content="imas-codex">
+<meta name="reckon-type" content="evidence">
+<meta name="plan-evidence-for" content="decision-reading-lifts-sn-quality">
+<meta name="plan-slug" content="decision-reading-lifts-sn-quality">
+<title>The documentation pipeline's own bar, not the readers' verdict, held its documents back</title>
+<link rel="stylesheet" href="/_shared/foundation.css">
+<link rel="stylesheet" href="/_shared/evidence.css"></head><body><main>
+<article id="decision-reading-lifts-sn-quality-s30">
+<h1 id="decision-reading-lifts-sn-quality-s30-title">The documentation pipeline's own bar, not the readers' verdict, held its documents back</h1>
+
+<p id="decision-reading-lifts-sn-quality-s30-outcome">Two independent readers were
+calibrated on planted defects and asked to read the same two arms of 150 names,
+drawn by seed and disjoint from the diagnostic sample. The pipeline's acceptance
+share rises from 3 of 150 to 81 of 150, by 52 points with a 150-per-arm interval of
+43.2 to 59.9, so the fixed pipeline writes documents its own reviewer accepts. The
+readable reader's flagged share falls from 6.7 to 4.0 percent, a 2.7-point drop whose
+interval includes zero, so <strong>the section's first condition is not met and the
+measure is not certified</strong>. The second governing reader answered none of the
+300 arm documents: the decisions key it runs on is at its lifetime spend limit with no
+reset date. The negative control of 200 accepted documents does not move under either
+reader. The applied pass could not run at all — the documentation seat calls the same
+exhausted key — so the 707 unaccepted names are recorded with their stage and the
+refusal, and the accepted count is unchanged at 2375.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s30-readers-heading">The readers, chosen
+before anything was measured</h2>
+
+<p id="decision-reading-lifts-sn-quality-s30-readers">The six decision models the
+judging transport offers in that tier were calibrated at rules version 3.16 against
+the floors this section inherits: at least 0.80 of 36 planted defects caught
+(a contradiction, a swapped definition, and a definition narrower than its binding
+sources) and at most 0.20 of 300 natural documents flagged at a reference budget of
+0.10, with the natural set drawn from outside the population under repair. Five
+passed. Ranking is by planted detection, then lower flag rate on adjudicated-sound
+documents, then lower cost per read. The top two govern every reading in this
+section: <code>google/gemini-decision-1</code> at 36 of 36 and
+<code>perplexity/pplx-decider-v1.3:free</code> at 32 of 36. Each was then asked to
+read a seeded selection set of 150 accepted documents twice; for both, the repeat
+reading moved by an interval containing zero, which is the stability the section
+requires.</p>
+
+<table id="decision-reading-lifts-sn-quality-s30-ranking"><caption>Reader calibration at 36 planted and 300 natural documents, and the repeat reading of 150 accepted documents. Planted and flag shares carry 95% intervals in the record.</caption><thead><tr><th>rank</th><th>reader</th><th>threshold</th><th>planted detection</th><th>natural flag rate</th><th>repeat change</th><th>cost per read [USD]</th><th>governing</th></tr></thead><tbody>
+<tr><td>1</td><td>google/gemini-decision-1</td><td>0.177</td><td>36/36 = 1.000</td><td>0.100</td><td>0.000 [0.000, 0.000]</td><td>0.0545</td><td>yes</td></tr>
+<tr><td>2</td><td>perplexity/pplx-decider-v1.3:free</td><td>0.402</td><td>32/36 = 0.889</td><td>0.100</td><td>0.000 [0.000, 0.000]</td><td>0.0000</td><td>yes</td></tr>
+<tr><td>3</td><td>typesafe/jev-1.14</td><td>0.460</td><td>31/36 = 0.861</td><td>0.090</td><td>0.002 [−0.002, 0.007]</td><td>0.0257</td><td>no</td></tr>
+<tr><td>4</td><td>liquid/d1.3-ultra</td><td>0.480</td><td>29/36 = 0.806</td><td>0.097</td><td>0.000 [0.000, 0.000]</td><td>0.0223</td><td>no</td></tr>
+<tr><td>5</td><td>openai/gpt-6-luna-decisions</td><td>0.370</td><td>29/36 = 0.806</td><td>0.100</td><td>0.000 [0.000, 0.000]</td><td>0.0550</td><td>no</td></tr>
+<tr><td>—</td><td>microsoft/microsoft-decision-1.1</td><td>0.913</td><td>0/36 = 0.000</td><td>0.100</td><td>not read</td><td>—</td><td>no (below the floor)</td></tr>
+</tbody></table>
+
+<h2 id="decision-reading-lifts-sn-quality-s30-diagnosis-heading">What the failures
+were</h2>
+
+<p id="decision-reading-lifts-sn-quality-s30-diagnosis">Two strata were traced. The
+first is a seeded sample of 110 names the previous section left at the attempt cap,
+drawn from 708 such names of which 26 are flagged by a governing reader. The second is
+the whole regenerated population — the pipeline regenerated 102 names after the
+repair and 22 of them are still flagged, so all 22 were traced rather than a sample.
+Each failure was assigned exactly one cause: (a) the generator's context missing a
+fact its bound sources state, (b) the pipeline's reviewer disagreeing with the
+governing readers, (c) a rubric or bar the document cannot reach, (d) sources
+contradicting each other. Per attempt the record carries the composed generator input,
+the reviewer's score and comments, and both governing readers' probabilities. One
+diagnostic model, <code>openai/gpt-6-luna-decisions</code>, assigned every cause under
+one instruction, so the classification is a single reader's reading rather than a
+committee's.</p>
+
+<table id="decision-reading-lifts-sn-quality-s30-causes"><caption>Traced failures by
+cause and stratum</caption><thead><tr><th>cause</th><th>at the attempt cap (110 of 708)</th><th>regenerated, still flagged (22 of 22)</th></tr></thead><tbody>
+<tr><td>a — generator context missing a source fact</td><td>4</td><td>13</td></tr>
+<tr><td>b — reviewer disagrees with the readers</td><td>15</td><td>3</td></tr>
+<tr><td>c — rubric or bar the document cannot reach</td><td>91</td><td>5</td></tr>
+<tr><td>d — sources contradict each other</td><td>0</td><td>1</td></tr>
+<tr><td>total traced</td><td>110</td><td>22</td></tr>
+</tbody></table>
+
+<figure id="decision-reading-lifts-sn-quality-s30-causes-figure">
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/traced-causes.svg" alt="Two horizontal bar panels of traced failures by cause. At the attempt cap (110 names) the bar for an unreachable rubric or bar is 91, reviewer disagreement 15, generator context 4 and contradictory sources 0. Among regenerated names still flagged (22 names) generator context is 13, an unreachable bar 5, reviewer disagreement 3 and contradictory sources 1. The panels have separate scales because the strata are 110 and 22 names.">
+<figcaption>Traced failures by cause, one panel per stratum. The panels carry
+separate scales: one is a census of 110 names and the other of 22, so a shared scale
+would hide three of the four bars in the second. The cap stratum is dominated by a bar
+the document cannot reach, which is the pipeline's own fault rather than the
+generator's; the regenerated stratum, after the rubric repairs, moves to facts the
+generator was not shown.</figcaption>
+</figure>
+
+<p id="decision-reading-lifts-sn-quality-s30-causes-read">The cap stratum says the
+bar, not the generator, was the binding constraint: 91 of 110 names were refused by a
+rubric or bar the document could not reach, most of them terminally because a provider
+refusal was recorded as an exhausted attempt. The regenerated stratum says what
+remained once that was repaired: 13 of 22 failures were facts a bound source states
+that the generator never saw. Four causes in total reach the one-in-ten threshold the
+section sets (a, b and c in the cap stratum; a in the regenerated stratum), and each
+was fixed at the source rather than per name: the docs pool now shows the generator
+each source's own DD documentation and its unreconciled sources, the provider refusal
+no longer terminalises an attempt, the reviewer's completeness dimension tests a
+narrowed definition against its sources and its verdict boundary matches the 0.85
+acceptance bar, and both the generator prompt and the reviewer now require a
+cross-reference's label to be the target's own name. The last was found in the base
+arm: 32 names reached the reviewer's score bar and were still refused, every one on a
+shortened link label such as <code>[line-averaged density]</code> pointing at
+<code>line_averaged_argon_ion_density</code>. The one contradictory-source name,
+<code>voltage_of_spectrometer_channel</code>, is recorded as DD-defect evidence:
+<code>dd_gap:spectrometer_visible/channel/filter_spectrometer/photoelectric_voltage:doc_mismatch</code>
+is flagged, with both bound paths named — one reads "Gain corrected and background
+subtracted voltage" and the other "Raw voltage output of the whole acquisition chain",
+so no single document can state one processing stage without contradicting the other.
+No name was exempted to clear a flag.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s30-arms-heading">The two arms</h2>
+
+<p id="decision-reading-lifts-sn-quality-s30-arms">Two arms of 150 names were drawn by
+seed from the 671 unaccepted names left after the diagnostic sample, disjoint from each
+other and from it, and read blind at one recorded instruction whose hash is in the
+record. The base arm was regenerated by the pipeline as it stood before the fixes,
+extracted at its own revision under the job's temporary directory; the fixed arm after
+them. Both ran at a rotation cap of two cycles, which is recorded as a deviation: a
+third cycle for every name would have exceeded the section's spend ceiling. Acceptance
+is read from each name's own stage record at the end of its arm, not sampled — 140
+base-arm names read as pending at the moment the arm was read because a reset had
+reopened their stage while the arm's last chunks were completing, so the count comes
+from those names' accept records.</p>
+
+<table id="decision-reading-lifts-sn-quality-s30-arm-table"><caption>Both arms, 150 names each</caption><thead><tr><th>measure</th><th>base arm (before the fix)</th><th>fixed arm (after it)</th><th>difference [95%]</th></tr></thead><tbody>
+<tr><td>flagged by gemini-decision-1</td><td>no reading (403 on every document)</td><td>no reading</td><td>—</td></tr>
+<tr><td>flagged by pplx-decider-v1.3:free</td><td>10/150 = 6.7%</td><td>6/150 = 4.0%</td><td>−2.7 pp [−8.0, +2.7]</td></tr>
+<tr><td>documentation accepted by the pipeline</td><td>3/150 = 2.0%</td><td>81/150 = 54.0%</td><td>+52.0 pp [43.2, 59.9]</td></tr>
+</tbody></table>
+
+<figure id="decision-reading-lifts-sn-quality-s30-figure">
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/reader-flags-and-acceptance.svg" alt="Left panel: flagged share in percent for the two governing readers, before and after the fix, with Wilson intervals. Only the free reader produced a reading, 6.7 percent before and 4.0 percent after; the gemini row is absent and the panel notes the decisions key is at its spend limit. Right panel: accepted documentation share, 2.0 percent before and 54.0 percent after, with intervals that do not overlap.">
+<figcaption>Left: each governing reader's flagged share over the 150 names of each
+arm, hollow circles before the fix and filled points after it, each with its Wilson
+95% interval. The reader that answered nothing is named on the panel rather than
+drawn as a zero. Right: the share of names whose documentation the pipeline itself
+accepted, read from the stage records. The acceptance jump is the measure this
+section certifies; the reader drop is too small for 150 names per arm to resolve.
+</figcaption>
+</figure>
+
+<p id="decision-reading-lifts-sn-quality-s30-control">The negative control is 200
+accepted documents the section does not touch, read in both rounds. Under
+<code>google/gemini-decision-1</code> 15 of 200 are flagged in each round, a
+difference of 0.0 points with an interval of −5.0 to +5.0. Under
+<code>perplexity/pplx-decider-v1.3:free</code> 26 of 200 are flagged in each round,
+a difference of 0.0 points with an interval of −6.5 to +6.5. Neither moves, so the
+readable instrument is stable across the two readings. The second governing reader
+cannot be controlled at all: it answered no probability for any of the 300 arm
+documents or the 400 control documents, and a reader that answers nothing must not be
+drawn as a reader that flags nothing. Its conditions are recorded unmet rather than
+entering a fabricated zero into the agreement check, which is why
+<code>drops_agree_within_10pp</code> is false — there is no second drop to compare.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s30-applied-heading">The applied pass</h2>
+
+<p id="decision-reading-lifts-sn-quality-s30-applied">The applied population is the 707
+live names the documentation pool can admit whose documentation is not accepted — 686
+exhausted and 21 pending, all with an accepted name stage. That is narrower than the
+967 unaccepted names in the census: 84 of those were accepted by the arms' own runs
+(81 in the fixed arm and 3 in the base arm), and of the 883 that remain, 176 sit at
+name stages the docs pool does not generate documentation for (93 reviewed, 59
+exhausted, 20 drafted, 4 pending), so the pipeline cannot act on them at all. The
+accepted count below and in the record is read at the end of the applied census: 2375,
+the census's 2291 plus those 84. The pass could not run. The
+documentation generator's seat is <code>openrouter/openai/gpt-6.1-sol</code> and the
+reviewer's is a paid decisions model; both call the same OpenRouter workspace key,
+which is at its lifetime cap — 5850.04 of 5850. The single-name probe claims a name
+and then fails with HTTP 403 on the generation call, and per-name refusal records
+show a 0.68 USD exposure estimate against a 1.00 USD per-name bound, so even an
+opening key would have run the pool at a fraction of a provider ceiling. The census
+was therefore recorded with every target listed by stage and reason: accepted
+documentation stands at 2375 before and after, unchanged. No name is excluded; each is
+listed with the refusal that stopped it.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s30-cost-heading">Cost and evidence</h2>
+
+<p id="decision-reading-lifts-sn-quality-s30-cost">The measurement cost 0.42 USD
+against the 60 USD ceiling: 0.20 for calibration, 0.16 for the selection readings,
+0.058 for the two diagnostic strata, and nothing for the two arms or the negative
+control, whose only answering reader is free. Nothing is recorded for the applied
+pass because nothing ran. The OpenRouter workspace ledger records the arm generations
+at 0.00 USD and a null model against every phase, so today's pipeline spend cannot be
+certified from the graph; the workspace key's own cap is the only firm figure. The
+machine-readable record is
+<code>docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.json</code>
+(sha256 <code>da58791b53182648d66994ee6338cf02ea5c220a557c8b1d9e959d80e25522cf</code>),
+and every number in this document is generated from it rather than typed. The
+standard-names suite ran at revision <code>12bf302da762e83b1027a621801919ff5979fe4f</code>
+on the <code>all_debug</code> partition and at the base revision
+<code>37960e6c38fc7e56a13213f421a7ced0c678f3dd</code>, each reaching pytest's summary
+line; both read 9442 passed, 11 skipped, 601 deselected, 44 warnings, exit 0
+(head in 583.96 s, base in 617.99 s). The added-failure count is therefore zero:
+the four source fixes change prompts and the tests that capture them, and no test
+moved.</p>
+
+</article>
+</main></body></html>
