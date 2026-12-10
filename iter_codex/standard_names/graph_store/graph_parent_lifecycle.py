@@ -617,16 +617,15 @@ def _persist_structural_authority(
     that fact through the write, or a source attached in between would be
     accepted without its name reviewed.
     """
+    generation_guard = has_generation_source_cypher("parent")
     rows = gc.query(
-        """
-        MATCH (parent:StandardName {id: $parent_id})
+        f"""
+        MATCH (parent:StandardName {{id: $parent_id}})
         WHERE ($require_derived = false OR parent.origin = 'derived')
           AND ($require_no_generation_source = false
-               OR NOT """
-        + has_generation_source_cypher("parent")
-        + """)
-          AND ($require_source_free = false OR NOT EXISTS {
-                MATCH (:StandardNameSource)-[:PRODUCED_NAME]->(parent) })
+               OR NOT {generation_guard})
+          AND ($require_source_free = false OR NOT EXISTS {{
+                MATCH (:StandardNameSource)-[:PRODUCED_NAME]->(parent) }})
           AND parent.name_stage = $expected_name_stage
           AND (parent.claim_token = $expected_claim_token
                OR (parent.claim_token IS NULL AND $expected_claim_token IS NULL))
