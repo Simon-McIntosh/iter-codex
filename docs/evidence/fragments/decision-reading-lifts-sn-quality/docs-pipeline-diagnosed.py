@@ -31,6 +31,7 @@ import math
 import random
 import re
 import subprocess
+import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -341,6 +342,56 @@ def threshold_for(
 
 def flags(probs: list[float | None], threshold: float) -> list[bool]:
     return [p is not None and p >= threshold for p in probs]
+
+
+PROBE = RUN / "reader-probe.json"
+
+
+def probe_fault(model: str) -> str:
+    """The fault the last probe recorded for one reader, or a plain absence."""
+    if not PROBE.exists():
+        return "no probability returned for any document"
+    block = (read_json(PROBE).get("readers") or {}).get(model) or {}
+    return block.get("fault") or "no probability returned for any document"
+
+
+def cmd_probe(args) -> int:
+    """Ask every candidate reader one document and record whether it answered.
+
+    A reader that stops serving returns no probability for any document, and a
+    flag share computed from absent probabilities reads as a clean reading. One
+    probed document separates "this reader flags nothing" from "this reader
+    said nothing", and names the fault when there is one.
+    """
+    import datetime
+
+    rows = {str(r["sn_id"]): r for r in snapshot_rows()}
+    models = list(read_json(CALIBRATION)["readers"]) + list(args.model or ())
+    name = sorted(rows)[0]
+    states = [document_text(rows[name])]
+    out: dict[str, Any] = {
+        "document": name,
+        "observed_at": datetime.datetime.now(datetime.UTC).isoformat(),
+        "readers": {},
+    }
+    for model in models:
+        entry: dict[str, Any] = {"probability": None, "spend_usd": 0.0, "ok": False}
+        try:
+            results, cost = asyncio.run(read_with(model, states))
+            value = probability(results[0]) if results else None
+            entry = {
+                "probability": value,
+                "spend_usd": cost,
+                "ok": value is not None,
+            }
+            if value is None:
+                entry["fault"] = "no probability returned"
+        except Exception as exc:  # noqa: BLE001 - the fault is the measurement
+            entry["fault"] = f"{type(exc).__name__}: {exc}"
+        out["readers"][model] = entry
+        print(f"{model:42s} {json.dumps(entry)}")
+    write_json(PROBE, out)
+    return 0 if any(e["ok"] for e in out["readers"].values()) else 2
 
 
 # ---------------------------------------------------------------- snapshot
@@ -1511,19 +1562,32 @@ def _read_arm_names(
         "readers": {},
         "spend_usd": 0.0,
     }
+    # The stage each name held when its document was read is part of the
+    # measurement: a later pass may reopen the same names, and the accepted
+    # share must describe the state the reader actually saw.
+    out["stages"] = {name: rows_by_name[name].get("docs_stage") for name in present}
     spend = 0.0
     for reader in governing:
         results, cost = asyncio.run(read_with(reader["reader"], states))
         spend += cost
         probabilities = [probability(result) for result in results]
-        flagged = flags(probabilities, reader["threshold"])
-        out["readers"][reader["reader"]] = {
+        entry: dict[str, Any] = {
             "threshold": reader["threshold"],
             "probabilities": probabilities,
-            "flagged": flagged,
-            "flag_share": wilson(sum(flagged), len(flagged)),
             "cost_usd": cost,
         }
+        if probabilities and all(value is None for value in probabilities):
+            # A reader that answered nothing is not a reader that flagged
+            # nothing. An absent probability reads as a clean document, so the
+            # share is withheld rather than computed from silence.
+            entry["flagged"] = None
+            entry["flag_share"] = None
+            entry["unavailable"] = probe_fault(reader["reader"])
+        else:
+            flagged = flags(probabilities, reader["threshold"])
+            entry["flagged"] = flagged
+            entry["flag_share"] = wilson(sum(flagged), len(flagged))
+        out["readers"][reader["reader"]] = entry
     out["spend_usd"] = spend
     return out
 
@@ -1556,8 +1620,17 @@ def cmd_read_arm(args) -> int:
                 "arm": label,
                 "n": len(out["ids"]),
                 "flag_share": {
-                    key: round(value["flag_share"]["point"], 4)
+                    key: (
+                        round(value["flag_share"]["point"], 4)
+                        if value["flag_share"]
+                        else None
+                    )
                     for key, value in out["readers"].items()
+                },
+                "unavailable": {
+                    key: value["unavailable"]
+                    for key, value in out["readers"].items()
+                    if value.get("unavailable")
                 },
                 "spend_usd": round(out["spend_usd"], 6),
             }
@@ -1577,13 +1650,10 @@ def cmd_analyse(_args) -> int:
     # are two independent instruments, and a measure built from one of them
     # twice would say nothing.
     arms = read_json(ARMS)
-    stages = _pending_stages(list(arms["base"]) + list(arms["fixed"]))
-    accepted = {
-        arm: sum(
-            arm_stage == "accepted" for arm_stage in (stages.get(n) for n in arms[arm])
-        )
-        for arm in ("base", "fixed")
-    }
+    accepted = {}
+    for arm in ("base", "fixed"):
+        recorded = (base if arm == "base" else fixed)["stages"]
+        accepted[arm] = sum(stage == "accepted" for stage in recorded.values())
     accepted_ci = difference_ci(
         accepted["fixed"], len(arms["fixed"]), accepted["base"], len(arms["base"])
     )
@@ -1596,9 +1666,21 @@ def cmd_analyse(_args) -> int:
         accepted_ci["low"] is not None and accepted_ci["low"] > 0
     )
     drops = {}
+    result["unavailable_readers"] = {}
     for reader in base["readers"]:
         b = base["readers"][reader]
         f = fixed["readers"][reader]
+        if b.get("flagged") is None or f.get("flagged") is None:
+            # A reader that never answered has no share to compare, and a
+            # share computed from absent probabilities would enter the
+            # agreement condition as a real zero. Its two conditions stay
+            # unmet and the reason is recorded beside them.
+            result["unavailable_readers"][reader] = b.get("unavailable")
+            result["conditions"][f"{reader}:flagged_lower"] = False
+            result["conditions"][f"{reader}:flagged_lower_interval_excludes_zero"] = (
+                False
+            )
+            continue
         b_flags = [int(flag) for flag in b["flagged"]]
         f_flags = [int(flag) for flag in f["flagged"]]
         b_share = b["flag_share"]
@@ -1733,49 +1815,90 @@ def cmd_apply(args) -> int:
         if row.get("name_stage") == "accepted" and row.get("docs_stage") != "accepted"
     ]
     target.sort()
-    log = RUN / "apply.log"
-    log.write_text("")
     spend = 0.0
-    outcomes = []
+    outcomes: list[dict[str, Any]] = []
     chunk = args.chunk
     sweeps = args.sweeps
-    for sweep in range(sweeps):
-        if spend >= args.budget:
-            break
-        for start in range(0, len(target), chunk):
+
+    def pending_target() -> list[str]:
+        """Every name still without accepted documentation, read fresh.
+
+        A later sweep re-reads the population rather than replaying the first
+        sweep's list: replaying it would reopen names the first sweep had
+        already had accepted and generate their documents again.
+        """
+        names = [
+            str(row["sn_id"])
+            for row in live_rows()
+            if row.get("name_stage") == "accepted"
+            and row.get("docs_stage") != "accepted"
+        ]
+        names.sort()
+        return names
+
+    lock = threading.Lock()
+
+    def run_batch(item: tuple[int, int, list[str]]) -> None:
+        nonlocal spend
+        sweep, index, batch = item
+        # One log per batch: concurrent chunks would otherwise interleave and
+        # neither the command history nor the closing cost table could be read.
+        log = RUN / f"apply-sweep{sweep}-{index:03d}.log"
+        log.write_text("")
+        reset = _reset_names(batch, log, args.workers)
+        names = [name for name in batch if reset["still"].get(name) == "pending"]
+        if not names:
+            with lock:
+                outcomes.append(
+                    {
+                        "sweep": sweep,
+                        "batch": index,
+                        "names": 0,
+                        "reset_refused": True,
+                    }
+                )
+            return
+        with lock:
             if spend >= args.budget:
-                break
-            batch = target[start : start + chunk]
-            reset = _reset_names(batch, log, args.workers)
-            batch = [name for name in batch if reset["still"].get(name) == "pending"]
-            if not batch:
-                outcomes.append({"sweep": sweep, "names": 0, "reset_refused": True})
-                continue
+                return
             remaining = max(0.5, args.budget - spend)
-            command = _python() + [
-                "sn",
-                "run",
-                "--docs-only",
-                "--skip-global-maintenance",
-                *[token for name in batch for token in ("--name", name)],
-                "-c",
-                f"{min(args.cost, remaining):.2f}",
-                "-t",
-                str(args.minutes),
-                "--rotation-cap",
-                "3",
-            ]
-            code = _run(command, log)
-            spend = _spend_from_log(log)
+        command = _python() + [
+            "sn",
+            "run",
+            "--docs-only",
+            "--skip-global-maintenance",
+            *[token for name in names for token in ("--name", name)],
+            "-c",
+            f"{min(args.cost, remaining):.2f}",
+            "-t",
+            str(args.minutes),
+            "--rotation-cap",
+            "3",
+        ]
+        code = _run(command, log)
+        with lock:
+            spend += _spend_from_log(log)
             outcomes.append(
                 {
                     "sweep": sweep,
-                    "names": len(batch),
+                    "batch": index,
+                    "names": len(names),
                     "exit": code,
                     "spent_so_far": spend,
                 }
             )
             print(json.dumps(outcomes[-1]), flush=True)
+
+    with ThreadPoolExecutor(max_workers=max(1, args.parallel)) as pool:
+        for sweep in range(sweeps):
+            names = pending_target()
+            if not names:
+                break
+            batches = [
+                (sweep, start // chunk, names[start : start + chunk])
+                for start in range(0, len(names), chunk)
+            ]
+            list(pool.map(run_batch, batches))
     after_rows = live_rows()
     after_accepted = sum(1 for row in after_rows if row.get("docs_stage") == "accepted")
     by_name = {str(row["sn_id"]): row for row in after_rows}
@@ -2128,8 +2251,12 @@ def main() -> int:
     apply_parser.add_argument("--chunk", type=int, default=40)
     apply_parser.add_argument("--workers", type=int, default=8)
     apply_parser.add_argument("--sweeps", type=int, default=2)
+    apply_parser.add_argument("--parallel", type=int, default=1)
     apply_parser.set_defaults(func=cmd_apply)
     read = sub.add_parser("read")
+    probe = sub.add_parser("probe")
+    probe.add_argument("--model", action="append", default=None)
+    probe.set_defaults(func=cmd_probe)
     read.add_argument(
         "--arm",
         choices=("base", "fixed", "control-round1", "control-round2"),
