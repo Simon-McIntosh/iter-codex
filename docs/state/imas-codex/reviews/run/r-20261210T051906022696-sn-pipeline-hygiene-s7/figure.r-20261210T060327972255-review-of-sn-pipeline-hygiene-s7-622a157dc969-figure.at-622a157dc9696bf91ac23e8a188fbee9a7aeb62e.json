@@ -1,0 +1,33 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-10T06:12:20.533Z",
+  "dispatched_at": "2026-12-10T06:04:02Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-pipeline-hygiene/off-path-rows-reconfirmed-figure.py",
+      "line": 66,
+      "severity": "blocking",
+      "summary": "The histogram bin predicate `e <= s < hi` uses float bin edges (hi = e + 0.025), so every score that lands exactly on an edge is counted in two adjacent bars. Five recorded scores sit on an edge \u2014 0.3 (1 name), 0.425 (1), 0.575 (4), 0.7 (4) and 0.825 (3) \u2014 and all 13 are drawn twice: the rendered bars sum to 126 names against the 113 the record and legend state, and the five highlighted bars sum to 40 (4, 5, 5, 16, 10) against the legend's '37 of 113'. The 0.825 group is inside the band, so the highlight itself overstates the measure the figure exists to show; the tallest blue bar reads 13 true names as 16. A reader adding the bars, or trusting the highlighted total, is shown a population of 126 and a band of 40 where the record says 113 and 37."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261210T060327972255-review-of-sn-pipeline-hygiene-s7-622a157dc969-figure",
+  "reviewed_base_sha": "37960e6c38fc7e56a13213f421a7ced0c678f3dd",
+  "reviewed_head_sha": "622a157dc9696bf91ac23e8a188fbee9a7aeb62e",
+  "reviewed_run_id": "r-20261210T051906022696-sn-pipeline-hygiene-s7",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass \u2014 near-black labels and ticks on white clear the contrast of their background.",
+    "data_ink": "pass \u2014 the grey population bars and the blue band carry the visual weight; no gradient or decorative fill is present.",
+    "decoration": "pass \u2014 the axes are despined, there is no grid or background fill, and the two dotted vertical rules mark the labelled thresholds (0.725 and the 0.85 bar) rather than decorating.",
+    "label_collision": "pass \u2014 the legend sits above the axes in clear space and the two threshold annotations sit in empty headroom; no label overlaps another label or the data.",
+    "legibility": "pass \u2014 axis labels, tick labels and the two direct threshold labels are readable at the rendered size, and nothing is clipped: '0.725', 'accept bar 0.85', 'review score' and 'exhausted names' all render complete.",
+    "table_form": "pass \u2014 a score distribution is not information that is naturally a table."
+  },
+  "status": "parsed",
+  "summary": "One figure reviewed from its rendered PNG: exhausted-score-band.svg (histogram of review scores on 113 exhausted names, 37 within one reviewer swing below the 0.85 accept bar). The image is legible, despined, free of decoration and free of label collisions, and all six rubric items pass on their own terms. One blocking defect is visible in the data: the binning counts 13 edge-valued scores twice, so the bars total 126 (not 113) and the highlighted band totals 40 (not 37), contradicting the legend printed in the same picture. The rendered bar vector matches the committed script's binning of the committed JSON bin for bin, so the picture is faithful to the script and the defect is the predicate at line 66. Scope: the three files delivered outside the declared write paths (off-path-rows-reconfirmed-run.py, -figure.py, .json) are the instrument, the figure script and the record the evidence fragment cites by name, and are this section's own work, not an excursion.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-10T06:12:43.173335+00:00",
+  "total": null
+}
