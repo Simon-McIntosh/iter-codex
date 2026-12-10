@@ -1,0 +1,56 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-10T08:41:49.478Z",
+  "control_check": "The declared negative control reddened as claimed: docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/negative_control_summary.log shows each of the nine test files run against base 08b9a46d6, with eight red \u2014 the two new modules fail at collection because their shared derivation module does not exist, and the edited files fail their assertions \u2014 and the guard row's planted-aperture control reddens test_every_configured_root_is_scanned_over_its_whole_tree with 'configured root was not scanned'.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-10T08:15:04Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/catalog_release.py",
+      "line": 210,
+      "severity": "non-blocking",
+      "text": "The new _checkout_relative_path resolves the git toplevel with `git rev-parse --show-toplevel` and then calls relative_to(root), which is the same two steps _ledger_relative_path in this file already performs at line 233. A single private helper returning (root, relative_path) would own the resolution once; the difference the callers need (ManifestProvenanceError vs ExclusionLedgerLinkError, and 'record as given' vs raise when there is no checkout) is a thin wrapper over it. Two copies is cheap today but the resolution is the part that carries the subtlety, so a later fix to it now has two places to make."
+    },
+    {
+      "file": "tests/standard_names/test_defaulted_attributes_exist.py",
+      "line": 397,
+      "severity": "non-blocking",
+      "text": "The section's done-when asks that each repaired row carry a test failing on base and passing on head. For this row the repair and the test live in the same file, so running the new test on base replaces the repaired scan with the base aperture and the row cannot be shown red the way the other rows are. The manifest substitutes a planted-aperture control that restores the base aperture inside the repaired file and the guard then fails, which does demonstrate the assertion guards the fix; the substitution is sound but it is a different form of control from the one the done-when literally states and is worth recording as such rather than reading as six identical controls."
+    }
+  ],
+  "gate_rerun": "tests/standard_names re-run on the reviewed head f9a2c2298180233c10c009f9394f17d374256f53 passed 9490 of 9502 selected (11 skipped, 46 warnings) with one failed test, tests/standard_names/test_pipeline_version.py::test_pipeline_hash_changes_when_prompt_changes, which raises OSError 30 (Read-only file system) writing iter_codex/llm/prompts/sn/generate_name_system.md inside the review fence; that file and test are unchanged by the diff and the same test passes in a writable archive of the same revision (17/17 in tests/standard_names/test_pipeline_version.py). tests/graph re-run passed 698, 425 deselected, exit 0, matching the manifest. The only divergence from the manifest is the fence artefact, not a regression.",
+  "justifications": {
+    "durability": "The negative control is the declared one and reddens: eight of nine test files fail against the base revision, and the guard row \u2014 whose repair lives in its own file \u2014 is controlled by restoring the base aperture inside the repaired file, where test_every_configured_root_is_scanned_over_its_whole_tree fails with 'configured root was not scanned'. The one caveat is that literal run-the-new-test-on-base is impossible for that row, since running the file on base replaces the repaired scan with the base aperture.",
+    "evidence": "Both arms of the standard-name suite and the graph suite are committed as gate logs at the declared evidence paths and reach pytest's summary (base 9441 passed / 0 failed, head 9491 passed / 0 failed, tests/graph 698 passed at both arms); the -m graph marker run is committed at both arms (27 selected, identical failure ids); the changed Cypher was executed read-only at both arms with non-zero admission and the write statement EXPLAINed, never run; a figure, six per-test base/head logs and a negative-control summary are committed.",
+    "fit": "Identifiers name mechanism rather than plan: reconcile_identity_origins, provenance_evidence.derive_origin, has_generation_source_cypher, _is_structural_scaffold, DEFAULT_REVIEWER_NOISE_BAND; a grep of added lines finds no plan, sprint or ticket label, and the module docstrings state why the rule exists rather than which section motivated it.",
+    "goal_fidelity": "All six rows the plan section marks for repair are addressed in code: the defaulted-attribute guard scans every configured root over its whole tree (tests/standard_names/test_defaulted_attributes_exist.py:397), a derived name is reviewed when a live DD path or signal produces it (iter_codex/standard_names/review/pipeline.py:_is_structural_scaffold), identities with no origin are classified from producing evidence (iter_codex/standard_names/provenance_evidence.py, graph_store/graph_audits.py), released manifests record checkout-relative provenance (catalog_release.py:210), a score inside the reviewer swing holds for a repeat measure (graph_store/graph_review_persistence.py, defaults.py:DEFAULT_REVIEWER_NOISE_BAND), and the declared-attribute check judges the three-argument getattr sites it skipped.",
+    "reuse": "The new provenance_evidence module centralises the origin-classification rule that was inline and duplicated, and pools/review/graph-parent now share has_generation_source_cypher; the one duplication is in catalog_release.py, where _checkout_relative_path re-runs the git rev-parse --show-toplevel resolution that _ledger_relative_path in the same file already performs.",
+    "scope_discipline": "Every changed path serves one of the six repairs or its evidence: 39 code/test files plus committed evidence, figure and logs at the node's declared write paths; the manifest walks the diff file by file, the 12 manifest-provenance edits are mechanical path rewrites, and no unrelated refactor or dependency change rides along."
+  },
+  "project": "imas-codex",
+  "rederived_number": "head standard_names 9491 passed / 11 skipped / 601 deselected / 0 failed in 596.71s and base 9441 passed / 0 failed, from the committed gate logs: difference +50 tests, 0 added failures; the origin cohort re-derived from the probe logs is 805 eligible identities = 797 pipeline + 8 derived + 0 unset, and 805 = 797 + 8 holds exactly.",
+  "review_run_id": "r-20261210T081155622249-review-of-sn-pipeline-hygiene-s13-f9a2c2298180",
+  "reviewed_base_sha": "08b9a46d68da97faf4554a4de91b2b9ca3d1fd00",
+  "reviewed_head_sha": "f9a2c2298180233c10c009f9394f17d374256f53",
+  "reviewed_run_id": "r-20261210T051928699699-sn-pipeline-hygiene-s13",
+  "scores": {
+    "durability": 18,
+    "evidence": 18,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 16,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-10T08:42:05.213076+00:00",
+  "total": 108
+}
