@@ -1,0 +1,108 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "added_failure_note": "the reviewed run arms no baseline_suite or after_suite gate log; its measure is the census and the gate that re-derives it, whose log records 10 passed and EXIT=0, so there is no suite delta and no added failing id.",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-10T08:03:34.902Z",
+  "control_check": "the reconciliation run against the page as committed before the repair: reddened \u2014 it printed \"FAIL census-record-gate.log: the fragment names no revision bd63711b2\" and exited 1, matching census-record-repair-control.log exactly, and the same reconciliation against the head page printed PASS.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "coordinator"
+  },
+  "dispatched_at": "2026-12-10T07:48:32Z",
+  "finding_dispositions": {},
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py",
+      "line": "120",
+      "severity": "non-blocking",
+      "text": "non-blocking: SOURCE_CATEGORIES re-declares SN_SOURCE_CATEGORIES and COMPOSE_ATTEMPT_CAP re-declares _MAX_COMPOSE_CLAIM_ATTEMPTS, although iter_codex/core/node_categories.py states that every consumer must import the category set, so the census measures the pipeline against a local copy that can drift from its owner."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py",
+      "line": "1680",
+      "severity": "non-blocking",
+      "text": "non-blocking: run() returns 0 unconditionally, so a census whose negative control computes ok false still writes the record and page and exits successfully, leaving the exit status unable to carry the control's verdict."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html",
+      "line": "218",
+      "severity": "non-blocking",
+      "text": "non-blocking: the section says the command below is the one a shell was handed, but the block shows $REPO, $VENV and $RUN_DIR variables rather than the absolute-path command census-record-gate.log:2 records, and the page defines none of the three."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html",
+      "line": "168",
+      "severity": "non-blocking",
+      "text": "non-blocking: the checkpoint paragraph ends \"no checkpoint behind it that predates none of the work it counted\", and the triple negative leaves a reader unable to tell whether a usable checkpoint exists while full-dd-census.json:checkpoint states false plainly."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html",
+      "line": "242",
+      "severity": "non-blocking",
+      "text": "non-blocking: the section names a passing reconciliation run as the check that accepts the page, but no log of that passing run is recorded beside the run and test_logs cites only census-record-gate.log, so that half of the control is claimed rather than recorded."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: three of the five delivered files sit outside the declared write paths, though the section's done_when itself requires them, so the declaration was under-specified rather than the worker overreaching."
+    }
+  ],
+  "gate_rerun": "CENSUS_REPO=<extracted 089c68e0 tree> /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest <run>/test_census_record.py -p no:cacheprovider --tb=short --no-header at 089c68e01c4cdfc66aeb6686858ffd02a43656f9: passed \u2014 10 passed in 0.07s, EXIT=0.",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read commit by commit from 982c284b4 to 089c68e0; the run gained one commit since the prior review at bd63711b2, 089c68e0, which changes only the fragment page (+34/-3), and the other four delivered files are unchanged.",
+    "done_when": "every element the done_when names is measured in the record, and the gate at docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html:207 re-derives the partition, the typed reasons, the domain and IDS sums, the boundaries, the negative-control deltas, the figure checks and the classifier from the committed script and record.",
+    "goal": "plan \u00a77 asks for a committed census placing every live path of the configured DD in exactly one class, and docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json does so, with 44,150 paths in 23 classes whose counts sum to the graph's own total at full-dd-census.json:partition.",
+    "manifest": "read at the source run; its tests field now carries the literal pytest and reconciliation commands and cites census-record-gate.log with EXIT=0, which repairs the prose tests field the earlier review refused.",
+    "write_paths": "the declared paths are the fragment page and the figure directory; the diff also adds full-dd-census-run.py, full-dd-census.html and full-dd-census.json beside them in the same fragment directory, which the section's own done_when requires."
+  },
+  "justifications": {
+    "durability": "test_census_record.py asserts the classifier reproduces five planted classes and their one-class deltas, but the file lives in the run directory and not the repository, so nothing runs it against a later regression of full-dd-census-run.py.",
+    "evidence": "census-record-gate.log:1-11 names revision bd63711b2 and the literal pytest command and ends in 10 passed / EXIT=0, so the gate the page names can be re-run rather than trusted.",
+    "fit": "the page follows the fragment idiom beside it and the added section introduces no plan or ticket identifier, citing sn-full-dd-continuation-s7.html:207 in the record's own vocabulary.",
+    "goal_fidelity": "full-dd-census.json:partition records class_counts_sum equal to the graph-reported 44,150 with match true, and each of the 23 classes the plan enumerates carries its count and definition.",
+    "reuse": "full-dd-census-run.py:120 copies SN_SOURCE_CATEGORIES from iter_codex/core/node_categories.py and line 116 copies _MAX_COMPOSE_CLAIM_ATTEMPTS from iter_codex/standard_names/graph_store/graph_cost_and_claims.py instead of importing either owner.",
+    "scope_discipline": "the delta commit changes only the declared page, but three of the five delivered files in the run's diff sit outside the declared write paths at full-dd-census.json:1."
+  },
+  "plan": "sn-full-dd-continuation",
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: plan \u00a77 asks for a committed census placing every live path of the configured DD in exactly one class, and docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json does so, with 44,150 paths in 23 classes whose counts sum to the graph's own total at full-dd-census.json:partition.\nVERDICT done_when: every element the done_when names is measured in the record, and the gate at docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html:207 re-derives the partition, the typed reasons, the domain and IDS sums, the boundaries, the negative-control deltas, the figure checks and the classifier from the committed script and record.\nVERDICT write_paths: the declared paths are the fragment page and the figure directory; the diff also adds full-dd-census-run.py, full-dd-census.html and full-dd-census.json beside them in the same fragment directory, which the section's own done_when requires.\nVERDICT manifest: read at the source run; its tests field now carries the literal pytest and reconciliation commands and cites census-record-gate.log with EXIT=0, which repairs the prose tests field the earlier review refused.\nVERDICT diff: read commit by commit from 982c284b4 to 089c68e0; the run gained one commit since the prior review at bd63711b2, 089c68e0, which changes only the fragment page (+34/-3), and the other four delivered files are unchanged.\nCALL_SITES: none\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: full-dd-census.json:partition records class_counts_sum equal to the graph-reported 44,150 with match true, and each of the 23 classes the plan enumerates carries its count and definition.\nOWNER goal_fidelity: worker\nSCORE evidence: 18\nJUSTIFICATION evidence: census-record-gate.log:1-11 names revision bd63711b2 and the literal pytest command and ends in 10 passed / EXIT=0, so the gate the page names can be re-run rather than trusted.\nOWNER evidence: worker\nSCORE scope_discipline: 17\nJUSTIFICATION scope_discipline: the delta commit changes only the declared page, but three of the five delivered files in the run's diff sit outside the declared write paths at full-dd-census.json:1.\nOWNER scope_discipline: coordinator\nSCORE durability: 16\nJUSTIFICATION durability: test_census_record.py asserts the classifier reproduces five planted classes and their one-class deltas, but the file lives in the run directory and not the repository, so nothing runs it against a later regression of full-dd-census-run.py.\nOWNER durability: worker\nSCORE fit: 17\nJUSTIFICATION fit: the page follows the fragment idiom beside it and the added section introduces no plan or ticket identifier, citing sn-full-dd-continuation-s7.html:207 in the record's own vocabulary.\nOWNER fit: worker\nSCORE reuse: 5\nJUSTIFICATION reuse: full-dd-census-run.py:120 copies SN_SOURCE_CATEGORIES from iter_codex/core/node_categories.py and line 116 copies _MAX_COMPOSE_CLAIM_ATTEMPTS from iter_codex/standard_names/graph_store/graph_cost_and_claims.py instead of importing either owner.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py:120 non-blocking: SOURCE_CATEGORIES re-declares SN_SOURCE_CATEGORIES and COMPOSE_ATTEMPT_CAP re-declares _MAX_COMPOSE_CLAIM_ATTEMPTS, although iter_codex/core/node_categories.py states that every consumer must import the category set, so the census measures the pipeline against a local copy that can drift from its owner.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/full-dd-census-run.py:1680 non-blocking: run() returns 0 unconditionally, so a census whose negative control computes ok false still writes the record and page and exits successfully, leaving the exit status unable to carry the control's verdict.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html:218 non-blocking: the section says the command below is the one a shell was handed, but the block shows $REPO, $VENV and $RUN_DIR variables rather than the absolute-path command census-record-gate.log:2 records, and the page defines none of the three.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html:168 non-blocking: the checkpoint paragraph ends \"no checkpoint behind it that predates none of the work it counted\", and the triple negative leaves a reader unable to tell whether a usable checkpoint exists while full-dd-census.json:checkpoint states false plainly.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s7.html:242 non-blocking: the section names a passing reconciliation run as the check that accepts the page, but no log of that passing run is recorded beside the run and test_logs cites only census-record-gate.log, so that half of the control is claimed rather than recorded.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/full-dd-census.json:1 non-blocking: three of the five delivered files sit outside the declared write paths, though the section's done_when itself requires them, so the declaration was under-specified rather than the worker overreaching.\nREDERIVED: the page quotes \"10 passed in 1.61s\" at revision bd63711b2; census-record-gate.log:11 carries that summary and line 1 that revision, and re-running the same gate at the reviewed head printed \"10 passed in 0.07s\" over the same ten test functions, while the 44,150 path total re-read from full-dd-census-assignments.tsv is 44,150 data rows after its header.\nGATE_RERUN: CENSUS_REPO=<extracted 089c68e0 tree> /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest <run>/test_census_record.py -p no:cacheprovider --tb=short --no-header at 089c68e01c4cdfc66aeb6686858ffd02a43656f9: passed \u2014 10 passed in 0.07s, EXIT=0.\nCONTROL_CHECK: the reconciliation run against the page as committed before the repair: reddened \u2014 it printed \"FAIL census-record-gate.log: the fragment names no revision bd63711b2\" and exited 1, matching census-record-repair-control.log exactly, and the same reconciliation against the head page printed PASS.",
+  "rederived_number": "the page quotes \"10 passed in 1.61s\" at revision bd63711b2; census-record-gate.log:11 carries that summary and line 1 that revision, and re-running the same gate at the reviewed head printed \"10 passed in 0.07s\" over the same ten test functions, while the 44,150 path total re-read from full-dd-census-assignments.tsv is 44,150 data rows after its header.",
+  "review_run_id": "r-20261210T074739241956-review-of-sn-full-dd-continuation-s7-089c68e01c4c",
+  "reviewed_base_sha": "982c284b4ab1c0523c1c4bcbab643370327af7bc",
+  "reviewed_head_sha": "089c68e01c4cdfc66aeb6686858ffd02a43656f9",
+  "reviewed_node_id": "sn-full-dd-continuation-s7",
+  "reviewed_run_id": "r-20261210T062444009640-sn-full-dd-continuation-s7",
+  "rubric": "landed",
+  "rubric_self_check": {
+    "durability": "answered",
+    "evidence": "answered",
+    "fit": "answered",
+    "goal_fidelity": "answered",
+    "reuse": "answered",
+    "scope_discipline": "answered"
+  },
+  "scores": {
+    "durability": 16,
+    "evidence": 18,
+    "fit": 17,
+    "goal_fidelity": 19,
+    "reuse": 5,
+    "scope_discipline": 17
+  },
+  "section": "s7",
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-10T08:00:15.813453+00:00",
+  "total": 92
+}
