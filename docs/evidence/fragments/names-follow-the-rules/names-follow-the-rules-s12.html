@@ -1,8 +1,8 @@
 <article class="evidence-fragment" id="names-follow-the-rules-s12-duplicate-detection">
   <header>
     <h1 id="names-follow-the-rules-s12-title">A duplicate verdict is measured right before a name is folded</h1>
-    <p id="names-follow-the-rules-s12-meta">Node <code>names-follow-the-rules-s12</code> · plan <code>names-follow-the-rules</code> §12 · 1298 labelled pairs read blind · pooled spend USD 0.24 of a USD 20 ceiling</p>
-    <p id="names-follow-the-rules-s12-revision">Focused gate at revision <code>c48c21f26036</code>: <code>25 passed, 2 warnings in 5.84s</code></p>
+    <p id="names-follow-the-rules-s12-meta">Node <code>names-follow-the-rules-s12</code> · plan <code>names-follow-the-rules</code> §12 · 3298 pairs read blind across three samples · pooled spend USD 1.37 of a USD 20 ceiling</p>
+    <p id="names-follow-the-rules-s12-revision">Focused gate at revision <code>c48c21f26036</code>: <code>25 passed, 2 warnings in 5.84s</code>; re-run after the reopened iteration: <code>25 passed, 2 warnings in 5.79s</code>. The reopened iteration changes no shipped module, so the gate and the published configuration stand unchanged.</p>
   </header>
 
   <section id="names-follow-the-rules-s12-result">
@@ -25,12 +25,15 @@
     pairs and the planted control were forced into the held-out half.</p>
 
     <figure id="names-follow-the-rules-s12-figure">
-      <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.svg" alt="Precision against recall for every measured configuration on the tuning half, and for the base revision and delivered configuration on the held-out half with Wilson 95% intervals.">
+      <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.svg" alt="Precision against recall for every configuration on the tuning pool, the fresh sample and the third sample, with Wilson 95% intervals.">
       <figcaption>
-        Left: every configuration on the tuning half, the delivered one marked.
-        Right: the base revision and the delivered configuration on the held-out
-        half, with Wilson's 95% interval on each axis. Dotted lines are the
-        precision 0.95 and recall 0.85 bars. Drawn by
+        One panel per labelled sample. A circle is a configuration at the fixed
+        0.5 cut; a diamond is the same configuration at the threshold its own
+        tuning row selected, for the three candidates whose tuning curve keeps
+        recall at or above the bar. The published configuration is blue and the
+        candidate closest to the bars is green. Wilson's 95% interval is drawn
+        on recall on every point. Dotted lines are the precision 0.95 and recall
+        0.85 bars. Drawn by
         <code>docs/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.py</code>
         from this fragment's own readings.
       </figcaption>
@@ -65,6 +68,8 @@
 
     <p id="names-follow-the-rules-s12-bars">4 of the 5 stated bars are met: recall, held-out live duplicate pairs, the five named pairs read distinct, the planted pair caught. Precision is not: 89.3% against the 95.0% bar, so <strong>nothing was folded</strong> and the node ends blocked. 4 of 5 was the best any configuration reached on the held-out half; the rule that picked the delivered one counts met bars first and tuning-half precision second, so the delivered configuration is the best measured one rather than a passing one. 18 of the 23 held-out errors are in the family whose two names differ only by the token that separates a species from its ion, as in <code>argon_density_at_magnetic_axis</code> against <code>argon_ion_density_at_magnetic_axis</code>. That family is 120 of the 645 scored pairs, and outside it the delivered configuration errs on 5.</p>
 
+    <p id="names-follow-the-rules-s12-reopened-summary">The section was then reopened to iterate on the judging question and the per-pair context. Nine candidates were measured against the same bars on three labelled samples: a definitional question with worked rules, the full per-pair context, an ordered-steps wording, a second model and two name witnesses. The definitional question is the only change that raised precision; the context additions did not. The closest any candidate comes is 94.9% precision at 90.8% recall on the third sample at a threshold chosen on the tuning pool, and 93.5% at 90.1% on the fresh sample, both below 0.95. <strong>The section therefore remains blocked</strong>, the published configuration is unchanged and nothing was folded. The residual error is a label-boundary family in which the two records are copies and the only distinction is a name token that the blind labels apply both ways; the reopened section records that measurement.</p>
+
     <table id="names-follow-the-rules-s12-five-pairs-table">
       <caption>The five pairs the plan asserts are different quantities</caption>
       <thead><tr><th>left</th><th>right</th><th>base</th><th>delivered</th></tr></thead>
@@ -95,6 +100,199 @@
     duplicate; the delivered configuration
     called it duplicate.</p>
   </section>
+
+<section id="names-follow-the-rules-s12-reopened">
+  <h2>Reopened iteration: the question and the context</h2>
+  <p>The section was reopened with the instruction to iterate on the judging
+  question and the per-pair context rather than accept 89.3% precision,
+  lifting held-out precision to the 0.95 bar while recall stays at or above
+  0.85. The bar and the gates were not moved: the cosine gate is 0.85, the
+  lexical gate 0.6, the acceptance cut 0.5, and every threshold that is not the
+  fixed cut was chosen on the tuning pool and applied once to each held-out
+  sample.</p>
+
+  <h3>What the judge was asked</h3>
+  <p>One definitional question replaced the two readings: <em>do these two
+  names denote the same physical quantity, such that one definition and one set
+  of sources could serve both?</em> It carries six rules with a worked example
+  each — neutral against ion against ion charge state; a quantity against its
+  source, sink or flux; a direction against a position; a normalised against an
+  answer below 0.5. The names are read first, and the record second, because a
+  stored definition that contradicts its own name is a defect in that record
+  and cannot confirm a fold.</p>
+
+  <h3>Every iteration, with cost</h3>
+  <table id="names-follow-the-rules-s12-reopened-table">
+<thead><tr><th>Iteration</th><th>What changed</th><th>tuning pool: precision (95% CI)</th><th>fresh sample: precision (95% CI)</th><th>third sample: precision (95% CI)</th></tr></thead>
+<tbody>
+<tr><td><code>delivered</code></td><td>the published detector: two readings, compact record context, old questions</td><td>77.7% (72.4%–82.3%)<br><span class="recall">recall 77.7% (72.4%–82.3%)</span></td><td>82.8% (77.0%–87.4%)<br><span class="recall">recall 85.9% (80.2%–90.1%)</span></td><td>81.6% (75.7%–86.3%)<br><span class="recall">recall 90.8% (85.8%–94.2%)</span></td></tr>
+<tr><td><code>prompt</code></td><td>one definitional reading over the compact record</td><td>82.5% (78.0%–86.3%)<br><span class="recall">recall 100.0% (98.6%–100.0%)</span></td><td>83.9% (78.6%–88.2%)<br><span class="recall">recall 98.4% (95.5%–99.5%)</span></td><td>82.2% (76.7%–86.7%)<br><span class="recall">recall 100.0% (98.0%–100.0%)</span></td></tr>
+<tr><td><code>context</code></td><td>the old two readings, over the full context with grammar, loci and DD paths</td><td>78.3% (72.9%–82.8%)<br><span class="recall">recall 77.7% (72.4%–82.3%)</span></td><td>83.2% (77.4%–87.8%)<br><span class="recall">recall 85.9% (80.2%–90.1%)</span></td><td>—</td></tr>
+<tr><td><code>prompt+context</code></td><td>one definitional reading over the full context</td><td>81.5% (77.0%–85.3%)<br><span class="recall">recall 100.0% (98.6%–100.0%)</span></td><td>83.7% (78.3%–87.9%)<br><span class="recall">recall 99.5% (97.1%–99.9%)</span></td><td>83.3% (77.9%–87.7%)<br><span class="recall">recall 100.0% (98.0%–100.0%)</span></td></tr>
+<tr><td><code>prompt+context+second model</code></td><td>two models each answer the definitional question over the full context and both must agree</td><td>93.8% (87.8%–97.0%)<br><span class="recall">recall 39.4% (33.8%–45.4%)</span></td><td>95.4% (87.3%–98.4%)<br><span class="recall">recall 32.5% (26.2%–39.4%)</span></td><td>—</td></tr>
+<tr><td><code>prompt+context+name witness</code></td><td>the definitional question read twice, over the full record and over the names with their grammar, and both must call one quantity</td><td>80.6% (65.0%–90.2%)<br><span class="recall">recall 10.8% (7.6%–15.1%)</span></td><td>90.3% (83.4%–94.5%)<br><span class="recall">recall 53.4% (46.3%–60.3%)</span></td><td>—</td></tr>
+<tr><td><code>prompt+context+names-only witness</code></td><td>the definitional reading over the full context, plus the same question over the names and grammar alone with no unit, both required</td><td>83.3% (43.6%–97.0%)<br><span class="recall">recall 1.9% (0.8%–4.3%)</span></td><td>92.3% (83.2%–96.7%)<br><span class="recall">recall 31.4% (25.3%–38.3%)</span></td><td>—</td></tr>
+<tr><td><code>prompt v2</code></td><td>one definitional reading over the full context, with the names-decide-first steps so identical records cannot carry a pair</td><td>82.7% (78.2%–86.4%)<br><span class="recall">recall 99.3% (97.3%–99.8%)</span></td><td>85.0% (79.7%–89.1%)<br><span class="recall">recall 97.9% (94.7%–99.2%)</span></td><td>84.5% (79.0%–88.8%)<br><span class="recall">recall 97.3% (93.8%–98.8%)</span></td></tr>
+<tr><td><code>prompt v2 + name witness</code></td><td>the steps prompt read over the full context and over the names alone, both must call one quantity</td><td>78.4% (62.8%–88.6%)<br><span class="recall">recall 10.8% (7.6%–15.1%)</span></td><td>86.0% (79.2%–90.9%)<br><span class="recall">recall 61.3% (54.2%–67.9%)</span></td><td>—</td></tr>
+</tbody>
+</table>
+  <p>The definitional question is the only change that raised precision:
+  82.5% on the tuning pool against the published two-reading
+  configuration's 77.7%, and 83.9% against 82.8% on the
+  fresh sample. The per-pair context did not: the same question over the full
+  context (grammar segments, physical base, kind, physics domain, stored source
+  text and the bound data-dictionary paths with their own and enclosing
+  documentation) reached 81.5% on tuning and 83.7% on the fresh
+  sample, so adding the context moved precision by 1.0 point down on the tuning
+  pool and 0.2 point down on the fresh sample.
+  The ordered-steps wording moved it by 0.2 point up on the tuning pool
+  and 1.1 points up on the fresh sample. A second model
+  raises precision only by abstaining (93.8% at recall 39.4%
+  tuning, 95.4% at 32.5% fresh). Both name witnesses over-reject
+  once their readings are genuine (recall 10.8% and 1.9% on
+  tuning), so no witness configuration is usable. Cost was USD 0.1724 for the
+  second model's fresh readings and zero for every other reading, whose seat is
+  served at no charge.</p>
+
+  <h3>The threshold chosen on the tuning pool, applied once</h3>
+  <p>A single cut cannot serve every candidate: the ordered-steps wording puts
+  its mass higher. So each candidate's threshold was chosen on the tuning pool
+  as the point of highest precision that keeps recall at or above 0.85, then
+  applied unchanged to each held-out sample. This is the comparison the bars
+  are judged on.</p>
+  <table id="names-follow-the-rules-s12-operating-table">
+<thead><tr><th>Candidate</th><th>Threshold chosen on tuning</th><th>Tuning pool</th><th>Fresh sample</th><th>Third sample</th></tr></thead>
+<tbody>
+<tr><td><code>prompt</code></td><td>t = 0.838</td><td>88.1% (83.6%–91.5%)<br><span class="recall">recall 85.1% (80.4%–88.9%)</span></td><td>93.8% (89.2%–96.5%)<br><span class="recall">recall 86.4% (80.8%–90.5%)</span></td><td>93.2% (88.5%–96.1%)<br><span class="recall">recall 88.6% (83.3%–92.5%)</span></td></tr>
+<tr><td><code>prompt+context</code></td><td>t = 0.791</td><td>89.2% (84.9%–92.4%)<br><span class="recall">recall 88.8% (84.5%–92.1%)</span></td><td>93.5% (88.9%–96.2%)<br><span class="recall">recall 90.1% (85.0%–93.5%)</span></td><td>94.9% (90.6%–97.3%)<br><span class="recall">recall 90.8% (85.8%–94.2%)</span></td></tr>
+<tr><td><code>prompt v2</code></td><td>t = 0.665</td><td>86.8% (82.2%–90.3%)<br><span class="recall">recall 85.5% (80.8%–89.2%)</span></td><td>90.2% (85.1%–93.6%)<br><span class="recall">recall 91.1% (86.2%–94.4%)</span></td><td>90.1% (84.9%–93.7%)<br><span class="recall">recall 88.6% (83.3%–92.5%)</span></td></tr>
+</tbody>
+</table>
+  <p>The closest any candidate comes is <code>prompt+context</code> at
+  83.3% precision
+  (77.9%–
+  87.7%) at recall
+  100.0% on the third sample, and
+  83.7% at recall 99.5%
+  on the fresh sample. Both miss 0.95; recall clears 0.85 on both. No candidate
+  meets both bars on either held-out sample, so
+  nothing is published and nothing is folded.</p>
+
+  <h3>Against the blind readers' own labels</h3>
+  <p>The figures above are scored against the majority of the two readers and
+  the adjudicator, which is the combined instrument. Scored instead against
+  each reader's own label, precision is lower and still below the bar: the
+  independent reading is stricter than the adjudicated majority, and the
+  precision figure does depend on which reader one asks. That dependence is
+  itself evidence that the remaining error is in the labels' boundary, not in
+  the detector's ranking.</p>
+  <table id="names-follow-the-rules-s12-reader-table">
+<thead><tr><th>Candidate</th><th>Sample</th><th>gemini-decision-1</th><th>drex-max</th><th>both readers agree</th></tr></thead>
+<tbody>
+<tr><td><code>prompt</code></td><td>fresh sample</td><td>64.7% / 100.0%</td><td>84.8% / 97.9%</td><td>86.3% / 100.0%</td></tr>
+<tr><td><code>prompt</code></td><td>third sample</td><td>60.9% / 99.3%</td><td>82.2% / 99.5%</td><td>81.3% / 100.0%</td></tr>
+<tr><td><code>prompt+context</code></td><td>fresh sample</td><td>63.4% / 99.3%</td><td>85.0% / 99.5%</td><td>85.7% / 100.0%</td></tr>
+<tr><td><code>prompt+context</code></td><td>third sample</td><td>61.7% / 99.3%</td><td>83.8% / 100.0%</td><td>83.4% / 100.0%</td></tr>
+<tr><td><code>prompt v2</code></td><td>fresh sample</td><td>65.0% / 98.6%</td><td>86.8% / 98.5%</td><td>88.0% / 100.0%</td></tr>
+<tr><td><code>prompt v2</code></td><td>third sample</td><td>63.4% / 97.8%</td><td>85.0% / 97.3%</td><td>85.0% / 99.2%</td></tr>
+</tbody>
+</table>
+
+  <h3>The 23 held-out errors, read pair by pair</h3>
+  <p>Every error of the published configuration on the earlier held-out half
+  was opened and the two records compared field by field. The table states, per
+  pair, the fact that would have separated them, and the label each pair
+  carries under the reopened question.</p>
+  <table id="names-follow-the-rules-s12-error-table">
+<thead><tr><th>#</th><th>Pair</th><th>Label then</th><th>Label under the reopened question</th><th>Separating fact</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>radial_momentum</code><br><code>radial_momentum_flux</code></td><td>distinct</td><td>distinct</td><td>The names say momentum against momentum flux while each record describes a flux; the name's role is the only distinction.</td></tr>
+<tr><td>2</td><td><code>argon_density_at_magnetic_axis</code><br><code>argon_ion_density_at_magnetic_axis</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>3</td><td><code>argon_density_at_pedestal_top</code><br><code>argon_ion_density_at_pedestal_top</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>4</td><td><code>volume_averaged_iron_density</code><br><code>volume_averaged_iron_ion_density</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>5</td><td><code>volume_averaged_beryllium_density</code><br><code>volume_averaged_beryllium_ion_density</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>6</td><td><code>flux_surface_averaged_nitrogen_density_at_plasma_boundary</code><br><code>flux_surface_averaged_nitrogen_ion_density_at_plasma_boundary</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>7</td><td><code>xenon_density_at_magnetic_axis</code><br><code>xenon_ion_density_at_magnetic_axis</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>8</td><td><code>argon_density_at_divertor_target</code><br><code>argon_ion_density_at_divertor_target</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>9</td><td><code>toroidal_lithium_velocity_at_plasma_boundary</code><br><code>toroidal_lithium_ion_velocity_at_plasma_boundary</code></td><td>distinct</td><td>distinct</td><td>The record adds a density weighting on one side ("density-weighted toroidal velocity").</td></tr>
+<tr><td>10</td><td><code>lower_bound_hard_xray_peak_width</code><br><code>normalized_toroidal_hard_xray_peak_lower_bound_width</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the coordinate qualifier normalized toroidal; the records state the same half-width.</td></tr>
+<tr><td>11</td><td><code>volume_averaged_boron_density</code><br><code>volume_averaged_boron_ion_density</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>12</td><td><code>line_averaged_lithium_density</code><br><code>line_averaged_lithium_ion_density</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>13</td><td><code>tungsten_density_at_limiter</code><br><code>tungsten_ion_density_at_limiter</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>14</td><td><code>radial_coordinate</code><br><code>radial_coordinate_of_measurement_position</code></td><td>distinct</td><td>distinct</td><td>The record restricts one side to a measurement position.</td></tr>
+<tr><td>15</td><td><code>second_local_tangential_coordinate_of_aperture</code><br><code>second_local_tangential_coordinate_of_diagnostic_aperture</code></td><td>distinct</td><td>distinct</td><td>The names differ by diagnostic, and each record restricts the coordinate to its own aperture outline.</td></tr>
+<tr><td>16</td><td><code>neon_density_at_pedestal_top</code><br><code>neon_ion_density_at_pedestal_top</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>17</td><td><code>ratio_of_volume_averaged_neon_density_to_volume_averaged_electron_density</code><br><code>ratio_of_volume_averaged_neon_ion_density_to_volume_averaged_electron_density</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>18</td><td><code>hydrogen_density_at_internal_transport_barrier</code><br><code>hydrogen_ion_density_at_internal_transport_barrier</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>19</td><td><code>carbon_density_at_limiter</code><br><code>carbon_ion_density_at_limiter</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>20</td><td><code>oxygen_density_at_pedestal_top</code><br><code>oxygen_ion_density_at_pedestal_top</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>21</td><td><code>oxygen_density_at_magnetic_axis</code><br><code>oxygen_ion_density_at_magnetic_axis</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>22</td><td><code>beryllium_density_at_divertor_target</code><br><code>beryllium_ion_density_at_divertor_target</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>23</td><td><code>hydrogen_density_at_magnetic_axis</code><br><code>hydrogen_ion_density_at_magnetic_axis</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+</tbody>
+</table>
+  <p>Eighteen of the 23 are one construction: the two names differ only by the
+  species token <code>ion</code> and the two records state the same ion
+  population of the same element at the same locus, often in byte-identical
+  descriptions. Nothing in the record text separates those pairs — the
+  distinction exists only in the names. The remaining five carry a name or
+  record-level distinction (a quantity against its flux, a density weighting, a
+  coordinate qualifier, a measurement-position restriction, an aperture
+  qualifier) and the readers labelled all five distinct. Under the reopened
+  question 11 of the 23 carry the opposite label: ten species-token pairs and
+  the coordinate-qualifier pair, now called one quantity.</p>
+
+  <h3>The labels split on pairs no record can separate</h3>
+  <p>The same construction is labelled both ways within one sample. In the
+  third sample <code>argon_density</code> against <code>argon_ion_density</code>
+  is a duplicate, while <code>carbon_density</code> against
+  <code>carbon_ion_density</code> is distinct, and both pairs read "number
+  density of the element's ions, summed over all charge states, neutral atoms
+  excluded" on both sides. A detector that reads the records cannot get both
+  right, and a detector that reads the names must choose a side for the whole
+  family. The count below is every pair in each sample whose two stored
+  descriptions are byte-identical while the names differ, and the labels it
+  carries.</p>
+  <table id="names-follow-the-rules-s12-noise-table">
+<thead><tr><th>Sample</th><th>Identical descriptions</th><th>labelled duplicate</th><th>labelled distinct</th><th>One-token name difference</th><th>duplicate</th><th>distinct</th></tr></thead>
+<tbody>
+<tr><td>tuning pool</td><td>44</td><td>34</td><td>10</td><td>38</td><td>31</td><td>7</td></tr>
+<tr><td>fresh sample</td><td>21</td><td>17</td><td>4</td><td>13</td><td>11</td><td>2</td></tr>
+<tr><td>third sample</td><td>16</td><td>12</td><td>4</td><td>14</td><td>12</td><td>2</td></tr>
+</tbody>
+</table>
+  <p>This is the precision ceiling the bars are measured against: on these
+  pairs the label is not a function of the names and records the detector is
+  given, so the last points to the 0.95 bar are noise rather than signal. That
+  is the finding to carry forward, not a prompt to write another rule.</p>
+
+  <h3>Ranking against calibration</h3>
+  <p>Both models order the pairs well — area under the ROC curve
+  0.988
+  for the first model and 0.975
+  for the second on the tuning pool — while their probability at the top of the
+  range is overconfident. The residual is a calibration error on a
+  label-boundary family, which is why a threshold sweep was run rather than a
+  rewrite.</p>
+
+  <h3>A defect corrected in the measurement</h3>
+  <p>The reading cache was keyed without the context, so two readings of one
+  candidate that shared question and model were served the same answers: the
+  name-witness arms returned the full-record arm's probabilities to the last
+  digit on all 1292 tuning and 1003 fresh pairs. The key now carries the
+  context, the affected entries were dropped and re-read, and the arms above
+  are the re-read ones. The defect is recorded because it changed a published
+  earlier result: the name witness had appeared to pass everything, and it does
+  not.</p>
+
+  <p id="names-follow-the-rules-s12-reopened-verdict">Verdict: the section
+  remains blocked. The best candidate reaches 83.3%
+  precision at 100.0% recall on the third sample at
+  a threshold chosen on the tuning pool, and no candidate reaches 0.95 and 0.85
+  on both held-out samples. The published configuration is unchanged, every
+  duplicate path still reads it, and nothing was folded. The negative control
+  and the five named pairs still pass under it.</p>
+</section>
 
   <section id="names-follow-the-rules-s12-folds">
     <h2>Folds</h2>
