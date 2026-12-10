@@ -1,0 +1,79 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 5,
+  "call_sites": [
+    "iter_codex/standard_names/name_reading.py:1423 ask_adopted",
+    "iter_codex/standard_names/review/cascade.py:729 reader_refuses",
+    "iter_codex/standard_names/review/cascade.py:742 reader_decision_score",
+    "iter_codex/standard_names/graph_store/graph_review_persistence.py:263 score >= min_score accepted",
+    "iter_codex/standard_names/worker_tasks/worker_review_names.py:1446 measured-reader acceptance branch"
+  ],
+  "completed_at": "2026-12-10T07:09:56.369Z",
+  "control_check": "the declared mutation (mark duplicate-vocabulary-reuse met on the fitted-bar property and drop its shortfall row; and a record with every entry met): reddened \u2014 judgment-seats-negative-control.py reports the constant entry \"reads as met on the fitted-bar property\" and \"is short on a property and unlisted\" (2 mismatches) and the all-entries-met record 1 mismatch naming the same entry, exactly as the declaration states.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "coordinator"
+  },
+  "dispatched_at": "2026-12-10T06:59:41Z",
+  "finding_dispositions": {},
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/judgment-seats-negative-control.py",
+      "line": "38",
+      "severity": "non-blocking",
+      "text": "non-blocking: check() asserts verdict strings and shortfall listing only, never that a met verdict carries a code cite and a measurement, nor that a listed shortfall row is actually short, so the done_when's rule that an entry meets a property only where the record cites the code and the committed measurement is guarded for no entry but the hardcoded constant one."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/judgment-seats.json",
+      "line": "1",
+      "severity": "non-blocking",
+      "text": "non-blocking: the record and its five companion files sit outside the brief's two declared write paths, although the section's done_when names judgment-seats.json and its page explicitly; the content is entirely in section scope and git reconciles it, so the defect is the brief's under-declaration rather than the worker's."
+    }
+  ],
+  "gate_rerun": "PYTHONPATH=<worktree> /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_name_reading.py tests/standard_names/test_review_cascade.py at 24d4a2a39 (iter_codex/ and tests/ identical to reviewed head 08af20670): passed \u2014 \"145 passed, 2 warnings in 14.65s\", EXIT=0.",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "iter_codex/standard_names/name_reading.py:1423 ask_adopted, iter_codex/standard_names/review/cascade.py:729 reader_refuses, iter_codex/standard_names/review/cascade.py:742 reader_decision_score, iter_codex/standard_names/graph_store/graph_review_persistence.py:263 score >= min_score accepted, iter_codex/standard_names/worker_tasks/worker_review_names.py:1446 measured-reader acceptance branch",
+    "diff": "Six commits 2f186f95a..08af20670 against base 982c284b4: seven new evidence files under docs/evidence/fragments/sn-full-dd-continuation/, no product source, no test, no figure, every subject conventional with a body.",
+    "done_when": "The done_when requires a committed record with a page beside it, every judgment read against the six properties with a code cite and a committed measurement each, and the shortfall list at the end; judgment-seats.json supplies that at revision 982c284b4, judgment-seats.html renders the same 25 entries, and judgment-seats-negative-control.py:38 reports 0 mismatches green and rejects both declared mutations.",
+    "goal": "The node's goal is to inventory every generate-step judgment against the seat shape; docs/evidence/fragments/sn-full-dd-continuation/judgment-seats.json carries 25 entries with call site, question, resolved model, model and bar configuration, and six per-property verdicts each, then ends with 23 shortfall rows.",
+    "manifest": "The manifest records the 145-test focused gate, the record's green and two red runs, 25 entries with 23 shortfalls, and the reader-bar boundary disagreement; each reconciles with the committed artefacts opened.",
+    "write_paths": "The brief declares the s8 fragment HTML and docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s8; the diff adds judgment-seats.json, its page, two programs and two logs, which the section's done_when names by name, and all seven delivered paths sit inside docs/evidence/fragments/sn-full-dd-continuation/."
+  },
+  "justifications": {
+    "durability": "judgment-seats-negative-control.py:38-58 asserts the readers meet all six, the constant-threshold entry is short, and every short entry is listed, but never that a met verdict carries a code cite and a measurement.",
+    "evidence": "judgment-seats-checks.log:1 and judgment-seats-negative-control.log:1 both record EXIT=0 at revision 749d9e1bf, and my re-run of the named gate at the reviewed product tree gave 145 passed, EXIT=0.",
+    "fit": "the two programs follow the per-record check-script idiom already used at docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading-negative-control.py, and no added filename or symbol carries a plan, stage, ticket or version label.",
+    "goal_fidelity": "judgment-seats.json records 25 entries and its cites at pyproject.toml:406-414, pyproject.toml:583 and iter_codex/standard_names/vocab_semantic_dedup.py:56 re-read accurately; completeness rests on the record's own enumeration, which the review cannot exhaustively re-derive.",
+    "reuse": "judgment-seats-checks.py:19-31 reads the live facts through their owners (get_model, name_reading.whole_rule_question, cascade.reader_refuses/reader_decision_score), and a search of docs/evidence/fragments/ found no shared record-check owner.",
+    "scope_discipline": "every path in git diff --name-only 982c284b4..08af20670 is a new file under docs/evidence/fragments/sn-full-dd-continuation/, which the section's done_when names, though six of the seven are outside the brief's two declared paths."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node's goal is to inventory every generate-step judgment against the seat shape; docs/evidence/fragments/sn-full-dd-continuation/judgment-seats.json carries 25 entries, each naming its call site, the question, the resolved model, where the model and any bar are configured, and six per-property verdicts with code and measurement cites, then ends with 23 shortfall rows, which is what the goal asks.\nVERDICT done_when: the done_when requires a committed record with a page beside it, every judgment read against the six properties with a code cite and a committed measurement each, and the shortfall list at the end; judgment-seats.json:1 supplies that at revision 982c284b4, the page judgment-seats.html renders the same 25 entries, and the record's own control at judgment-seats-negative-control.py:38 reports 0 mismatches green and rejects both declared mutations.\nVERDICT write_paths: the brief declares docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s8.html and docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s8, while the diff adds six companion evidence files the section's done_when names explicitly (judgment-seats.json \"with a page beside it\"); all seven delivered paths sit inside the section's own fragment directory and none is outside docs/evidence.\nVERDICT manifest: read; it records the 145-test focused gate, the record's green and two red runs, the entry and shortfall counts, and the reader-bar boundary disagreement, and each of those reconciles with the committed artefacts I opened.\nVERDICT diff: read the six commits 2f186f95a..08af20670 against base 982c284b4 commit by commit; seven new evidence files under docs/evidence/fragments/sn-full-dd-continuation/ (record JSON, page, two programs, two logs, landing page), no product source, no test, no figure, every subject conventional with a body.\nCALL_SITES: iter_codex/standard_names/name_reading.py:1423 ask_adopted, iter_codex/standard_names/review/cascade.py:729 reader_refuses, iter_codex/standard_names/review/cascade.py:742 reader_decision_score, iter_codex/standard_names/graph_store/graph_review_persistence.py:263 score >= min_score accepted, iter_codex/standard_names/worker_tasks/worker_review_names.py:1446 measured-reader acceptance branch\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: judgment-seats.json records 25 entries and I re-read its cites at pyproject.toml:406-414, pyproject.toml:583 and iter_codex/standard_names/vocab_semantic_dedup.py:56, all accurate; completeness rests on the record's own enumeration, which the review cannot exhaustively re-derive.\nOWNER goal_fidelity: worker\nSCORE evidence: 17\nJUSTIFICATION evidence: judgment-seats-checks.log:1 and judgment-seats-negative-control.log:1 both record EXIT=0 at revision 749d9e1bf, and my re-run of the named gate at the reviewed product tree gave 145 passed, EXIT=0, matching the manifest.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: every path in git diff --name-only 982c284b4..08af20670 is a new file under docs/evidence/fragments/sn-full-dd-continuation/, which the section's done_when names, though six of the seven are outside the brief's two declared paths.\nOWNER scope_discipline: coordinator\nSCORE durability: 15\nJUSTIFICATION durability: judgment-seats-negative-control.py:38-58 asserts the readers meet all six, the constant-threshold entry is short, and every short entry is listed, but never that a met verdict carries a code cite and a measurement, so a later edit marking another entry met with empty cites passes the check.\nOWNER durability: worker\nSCORE fit: 19\nJUSTIFICATION fit: the two programs follow the per-record check-script idiom already used at docs/evidence/fragments/decision-reading-lifts-sn-quality/description-reading-negative-control.py, and no added filename or symbol carries a plan, stage, ticket or version label.\nOWNER fit: worker\nSCORE reuse: 19\nJUSTIFICATION reuse: judgment-seats-checks.py:19-31 reads the live facts through their owners (get_model at iter_codex/settings.py, name_reading.whole_rule_question, cascade.reader_refuses/reader_decision_score), and a search of docs/evidence/fragments/ found no shared record-check owner, so the bespoke program extends the established per-record idiom rather than forking one.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/sn-full-dd-continuation/judgment-seats-negative-control.py:38 non-blocking: check() asserts verdict strings and shortfall listing only, never that a met verdict carries a code cite and a measurement, nor that a listed shortfall row is actually short, so the done_when's rule that an entry meets a property only where the record cites the code and the committed measurement is guarded for no entry but the hardcoded constant one.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/judgment-seats.json:1 non-blocking: the record and its five companion files sit outside the brief's two declared write paths, although the section's done_when names judgment-seats.json and its page explicitly; the content is entirely in section scope and git reconciles it, so the defect is the brief's under-declaration rather than the worker's.\nREDERIVED: the manifest and landing page claim \"145 passed\" for the focused gate; I re-ran tests/standard_names/test_name_reading.py and tests/standard_names/test_review_cascade.py at the reviewed product tree and read \"145 passed, 2 warnings in 14.65s\" EXIT=0 from /home/ITER/mcintos/.config/reckon/crew/runs/r-20261210T065841876900-review-of-sn-full-dd-continuation-s8-08af206702c9/gate-rerun.log.\nGATE_RERUN: PYTHONPATH=<worktree> /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_name_reading.py tests/standard_names/test_review_cascade.py at 24d4a2a39 (iter_codex/ and tests/ identical to reviewed head 08af20670): passed \u2014 \"145 passed, 2 warnings in 14.65s\", EXIT=0.\nCONTROL_CHECK: the declared mutation (mark duplicate-vocabulary-reuse met on the fitted-bar property and drop its shortfall row, and a record with every entry met): reddened \u2014 judgment-seats-negative-control.py reports the constant entry \"reads as met on the fitted-bar property\" and \"is short on a property and unlisted\" (2 mismatches), and the all-entries-met record 1 mismatch naming the same entry, exactly as the declaration states.",
+  "rederived_number": "the manifest and landing page claim 145 passed for the focused gate; re-derived 145 passed (2 warnings, 14.65s, EXIT=0) by re-running tests/standard_names/test_name_reading.py and tests/standard_names/test_review_cascade.py at the reviewed product tree, log /home/ITER/mcintos/.config/reckon/crew/runs/r-20261210T065841876900-review-of-sn-full-dd-continuation-s8-08af206702c9/gate-rerun.log; also re-derived 25 entries and 23 shortfalls from the committed judgment-seats.json and the calibration floor 16/17 real defects, 0/13 non-defects from both-readers-calibrated.json calibration.floor.decisions_at_configured.",
+  "review_run_id": "r-20261210T065841876900-review-of-sn-full-dd-continuation-s8-08af206702c9",
+  "reviewed_base_sha": "982c284b4ab1c0523c1c4bcbab643370327af7bc",
+  "reviewed_head_sha": "08af206702c98680a38967c8a1bfbdb1f3961caa",
+  "reviewed_run_id": "r-20261210T062449161707-sn-full-dd-continuation-s8",
+  "reviewer_run_id": "r-20261210T065841876900-review-of-sn-full-dd-continuation-s8-08af206702c9",
+  "rubric": "landed",
+  "scores": {
+    "durability": 15,
+    "evidence": 17,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-10T07:10:13.949772+00:00",
+  "total": 106
+}
