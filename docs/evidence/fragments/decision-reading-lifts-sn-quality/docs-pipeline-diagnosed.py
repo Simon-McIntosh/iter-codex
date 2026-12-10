@@ -109,6 +109,31 @@ def wilson(successes: int, total: int) -> dict[str, Any]:
     }
 
 
+def difference_ci(
+    successes_a: int, total_a: int, successes_b: int, total_b: int
+) -> dict[str, Any]:
+    """Newcombe's hybrid score interval on p_a - p_b for independent samples.
+
+    The two arms are disjoint sets of names, so their acceptance shares are
+    independent proportions; a score interval is what keeps the comparison
+    honest at the small counts an arm of this size produces.
+    """
+    if not total_a or not total_b:
+        return {"point": None, "low": None, "high": None}
+    pa, pb = successes_a / total_a, successes_b / total_b
+    ia, ib = wilson(successes_a, total_a), wilson(successes_b, total_b)
+    point = pa - pb
+    low = point - math.sqrt((pa - ia["low"]) ** 2 + (ib["high"] - pb) ** 2)
+    high = point + math.sqrt((ia["high"] - pa) ** 2 + (pb - ib["low"]) ** 2)
+    return {
+        "point": point,
+        "low": low,
+        "high": high,
+        "a": {"successes": successes_a, "total": total_a, "share": pa},
+        "b": {"successes": successes_b, "total": total_b, "share": pb},
+    }
+
+
 def bootstrap_mean_ci(values: list[float], seed: int = SEED + 1) -> dict[str, Any]:
     if not values:
         return {"point": None, "low": None, "high": None, "n": 0}
@@ -1543,6 +1568,29 @@ def cmd_analyse(_args) -> int:
     control1 = read_json(RUN / "control-round1.json")
     control2 = read_json(RUN / "control-round2.json")
     result: dict[str, Any] = {"readers": {}, "conditions": {}, "negative_control": {}}
+    # The accepted-documentation share is the pipeline's own verdict, not the
+    # readers' complement: a reader's flag share and the pipeline's acceptance
+    # are two independent instruments, and a measure built from one of them
+    # twice would say nothing.
+    arms = read_json(ARMS)
+    stages = _pending_stages(list(arms["base"]) + list(arms["fixed"]))
+    accepted = {
+        arm: sum(
+            arm_stage == "accepted" for arm_stage in (stages.get(n) for n in arms[arm])
+        )
+        for arm in ("base", "fixed")
+    }
+    accepted_ci = difference_ci(
+        accepted["fixed"], len(arms["fixed"]), accepted["base"], len(arms["base"])
+    )
+    result["pipeline_acceptance"] = {
+        "base": {"accepted": accepted["base"], "total": len(arms["base"])},
+        "fixed": {"accepted": accepted["fixed"], "total": len(arms["fixed"])},
+        "difference": accepted_ci,
+    }
+    result["conditions"]["accepted_share_higher_interval_excludes_zero"] = (
+        accepted_ci["low"] is not None and accepted_ci["low"] > 0
+    )
     drops = {}
     for reader in base["readers"]:
         b = base["readers"][reader]
@@ -1551,16 +1599,12 @@ def cmd_analyse(_args) -> int:
         f_flags = [int(flag) for flag in f["flagged"]]
         b_share = b["flag_share"]
         f_share = f["flag_share"]
-        b_acc = 1.0 - b_share["point"] if b_share["point"] is not None else None
-        f_acc = 1.0 - f_share["point"] if f_share["point"] is not None else None
         flag_diff = bootstrap_diff_ci(f_flags, b_flags, SEED + 11)
         result["readers"][reader] = {
             "threshold": b["threshold"],
             "base_flagged_share": b_share,
             "fixed_flagged_share": f_share,
             "fixed_minus_base_flag": flag_diff,
-            "base_accepted_share": b_acc,
-            "fixed_accepted_share": f_acc,
             "drop_percentage_points": (
                 (b_share["point"] - f_share["point"]) * 100
                 if b_share["point"] is not None and f_share["point"] is not None
@@ -1573,9 +1617,6 @@ def cmd_analyse(_args) -> int:
         )
         result["conditions"][f"{reader}:flagged_lower_interval_excludes_zero"] = (
             flag_diff["high"] is not None and flag_diff["high"] < 0
-        )
-        result["conditions"][f"{reader}:accepted_higher"] = (
-            b_acc is not None and f_acc is not None and f_acc > b_acc
         )
     values = [value for value in drops.values() if value is not None]
     agreement = max(values) - min(values) if len(values) >= 2 else None
