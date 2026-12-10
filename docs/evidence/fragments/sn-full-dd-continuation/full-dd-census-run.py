@@ -100,7 +100,11 @@ from pathlib import Path
 from typing import Any
 
 from iter_codex import dd_version as CONFIGURED_DD_VERSION
+from iter_codex.core.node_categories import SN_SOURCE_CATEGORIES
 from iter_codex.standard_names.defaults import DEFAULT_MIN_SCORE
+from iter_codex.standard_names.graph_store.graph_cost_and_claims import (
+    _MAX_COMPOSE_CLAIM_ATTEMPTS,
+)
 
 ROOT = Path(__file__).resolve().parents[4]
 FRAGMENT_DIR = ROOT / "docs/evidence/fragments/sn-full-dd-continuation"
@@ -112,12 +116,14 @@ FIGURE = (
     / "full-dd-census-classes.svg"
 )
 
-#: The claim cap the pipeline applies to a source's compose attempts.
-COMPOSE_ATTEMPT_CAP = 5
+#: The claim cap the pipeline applies to a source's compose attempts, read from
+#: the pipeline so the census counts attempts against the same number it
+#: enforces rather than against a copy that can drift.
+COMPOSE_ATTEMPT_CAP = _MAX_COMPOSE_CLAIM_ATTEMPTS
 
-#: Node categories the standard-names pipeline sources names from.  Kept in
-#: step with ``iter_codex.core.node_categories.SN_SOURCE_CATEGORIES``.
-SOURCE_CATEGORIES = frozenset({"quantity", "geometry", "coordinate"})
+#: Node categories the standard-names pipeline sources names from, read from
+#: the module that owns the rule every consumer is required to import.
+SOURCE_CATEGORIES = SN_SOURCE_CATEGORIES
 
 NOT_PHYSICAL_BY_CATEGORY = {
     "error": "error_field",
@@ -1677,7 +1683,17 @@ def run(args: argparse.Namespace) -> int:
             indent=2,
         )
     )
-    return 0
+    return exit_status(record)
+
+
+def exit_status(record: dict) -> int:
+    """Carry the negative control's verdict in the process status.
+
+    A census whose control did not pass has not shown that the classifier
+    still places a planted path in the class its structure names, so the
+    record is written and the run reports failure rather than success.
+    """
+    return 0 if record["negative_control"]["ok"] else 1
 
 
 def boundaries_identical(before: dict, after: dict) -> bool:
