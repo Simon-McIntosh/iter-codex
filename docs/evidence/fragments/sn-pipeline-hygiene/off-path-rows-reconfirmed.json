@@ -110,6 +110,16 @@
           "attribute-keyed-exemption": "LEGITIMATELY_ABSENT_DEFAULTED_ATTRIBUTES is keyed by attribute name alone, not by (module, attribute)",
           "static-floors": "the empty-container floors are fixed minimums rather than re-derived from the tree"
         }
+      },
+      "repair": {
+        "commit": "274931ad75f6bc448501a11ddd3ebf300b18ee79",
+        "test": "tests/standard_names/test_defaulted_attributes_exist.py",
+        "head_reading": "7 passed",
+        "base_reading": "7 passed — the repair is confined to the guard, whose aperture and floors live in this file, so the base source already satisfies the widened scan",
+        "negative_control": "the repaired guard run with its base aperture restored (MODULE_ROOTS as the three literal roots) fails 1 of 7: test_every_configured_root_is_scanned_over_its_whole_tree, 'configured root was not scanned: iter_codex/standard_names'",
+        "base_log": "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/base_test_defaulted_attributes_exist.log",
+        "negative_control_log": "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/base_planted_aperture_test_defaulted_attributes_exist.log",
+        "head_log": "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/head_test_defaulted_attributes_exist.log"
       }
     },
     {
@@ -129,6 +139,26 @@
         "code_readers_branching_on_label": [
           "iter_codex/standard_names/graph_store/graph_parent_lifecycle.py:847: if origin == \"derived\":",
           "iter_codex/standard_names/review/pipeline.py:711: For every item with ``origin == 'derived'``, fetch its live ``HAS_PARENT``"
+        ]
+      },
+      "repair": {
+        "commit": "fb7b96da996d044ed6bc4f2ff17f981a90560d5a",
+        "tests": [
+          "tests/standard_names/test_generation_backed_review.py",
+          "tests/standard_names/test_provenance_evidence.py",
+          "tests/standard_names/test_source_free_parent_admission.py"
+        ],
+        "base_reading": "7 failed / 5 passed; collection error; 6 failed / 8 passed",
+        "head_reading": "12 passed; 13 passed; 14 passed",
+        "base_logs": [
+          "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/base_test_generation_backed_review.log",
+          "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/base_test_provenance_evidence.log",
+          "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/base_test_source_free_parent_admission.log"
+        ],
+        "head_logs": [
+          "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/head_test_generation_backed_review.log",
+          "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/head_test_provenance_evidence.log",
+          "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/head_test_source_free_parent_admission.log"
         ]
       }
     },
@@ -152,6 +182,23 @@
         "accepted_status_null": 0,
         "import_half_closed": true,
         "recovery_half_started": false
+      },
+      "repair": {
+        "commit": "8901942f3c8244e545beaa2cb784ba9be9337285",
+        "tests": [
+          "tests/standard_names/test_identity_origin_reconcile.py",
+          "tests/standard_names/test_scoped_global_maintenance.py"
+        ],
+        "base_reading": "collection error; 4 failed / 13 passed",
+        "head_reading": "7 passed; 17 passed",
+        "base_logs": [
+          "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/base_test_identity_origin_reconcile.log",
+          "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/base_test_scoped_global_maintenance.log"
+        ],
+        "head_logs": [
+          "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/head_test_identity_origin_reconcile.log",
+          "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/head_test_scoped_global_maintenance.log"
+        ]
       }
     },
     {
@@ -196,6 +243,14 @@
           "/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/ship-s10-20260901/n-west-review-pr-recut/iter_codex/standard_names/manifests/west_production_dd_paths.yaml",
           "/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/ship-s10-20260901/n-west-review-pr8-cut/iter_codex/standard_names/manifests/west_production_dd_paths.yaml"
         ]
+      },
+      "repair": {
+        "commit": "128b9818c018d733b3a978fc1022bc498b5ad667",
+        "test": "tests/standard_names/test_review_artifact_schema.py",
+        "base_reading": "2 failed / 2 passed",
+        "head_reading": "4 passed",
+        "base_log": "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/base_test_review_artifact_schema.log",
+        "head_log": "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/head_test_review_artifact_schema.log"
       }
     },
     {
@@ -268,6 +323,14 @@
           "0.8488": 1,
           "0.8494": 1
         }
+      },
+      "repair": {
+        "commit": "570f001b30ce7ce82161d1a5107667f529c7f296",
+        "test": "tests/standard_names/test_review_name_stages.py",
+        "base_reading": "6 failed / 56 passed",
+        "head_reading": "62 passed",
+        "base_log": "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/base_test_review_name_stages.log",
+        "head_log": "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/head_test_review_name_stages.log"
       }
     },
     {
@@ -331,6 +394,14 @@
           "iter_codex/standard_names/worker_tasks/worker_review_names.py:582: cached_read = int(getattr(llm_out, \"cache_read_tokens\", 0) or 0)",
           "iter_codex/standard_names/worker_tasks/worker_review_names.py:583: cached_write = int(getattr(llm_out, \"cache_creation_tokens\", 0) or 0)"
         ]
+      },
+      "repair": {
+        "commit": "57061b1ce01420dac1a65105e9364341eb9f2302",
+        "test": "tests/standard_names/test_declared_attribute_access.py",
+        "base_reading": "2 failed / 10 passed",
+        "head_reading": "12 passed",
+        "base_log": "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/base_test_declared_attribute_access.log",
+        "head_log": "docs/figures/sn-pipeline-hygiene/sn-pipeline-hygiene-s13/head_test_declared_attribute_access.log"
       }
     },
     {
