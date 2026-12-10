@@ -56,6 +56,10 @@ class ExportReportLinkError(RuntimeError):
     """The per-reason exclusion breakdown is absent from a published cut."""
 
 
+class ManifestProvenanceError(RuntimeError):
+    """A frozen manifest cannot record a checkout-relative source path."""
+
+
 class _GitHubClient:
     """The single pull-request boundary; every call goes over GitHub REST.
 
@@ -201,6 +205,29 @@ def exclusion_ledger_path(focus_file: str | Path) -> Path | None:
     focus = Path(focus_file)
     ledger = focus.with_name(f"{focus.stem}{_EXCLUSION_LEDGER_SUFFIX}")
     return ledger if ledger.is_file() else None
+
+
+def _checkout_relative_path(path: str | Path) -> str:
+    """Express a path relative to the git checkout that holds it.
+
+    A frozen manifest outlives the checkout it was minted in, so a source path
+    inside the repository is recorded relative to the repository root rather
+    than as a machine-local absolute path a later reader cannot resolve. A path
+    outside any checkout has no such representation and is recorded as given;
+    the committed manifests are scanned for absolute provenance, which is where
+    that case is refused.
+    """
+    resolved = Path(path).resolve()
+    toplevel = _run_git("rev-parse", "--show-toplevel", cwd=resolved.parent)
+    if toplevel.returncode != 0:
+        return str(path)
+    root = Path(toplevel.stdout.strip())
+    try:
+        return resolved.relative_to(root).as_posix()
+    except ValueError:
+        raise ManifestProvenanceError(
+            f"{resolved} is outside the checkout at {root}"
+        ) from None
 
 
 def _ledger_relative_path(ledger: str | Path) -> tuple[Path, str]:
@@ -1828,7 +1855,7 @@ def _freeze_review_artifact(
         "name": _slug_from_rc(rc_version),
         "rc_version": rc_version,
         "batch_label": batch_label or _parse_build(rc_version),
-        "minted_from": minted_from,
+        "minted_from": _checkout_relative_path(minted_from),
         "minted_at": datetime.now(UTC).isoformat(),
         "names": sorted(names),
         "unmatched_sources": sorted(unmatched),
