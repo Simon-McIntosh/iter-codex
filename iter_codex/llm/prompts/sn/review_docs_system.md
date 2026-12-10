@@ -105,6 +105,11 @@ unsupported style preference.
 - Identifier-enum entries listed when the source is an enum.
 - Documentation describes the physics quantity without referencing specific data structures, IDS names, or DD paths — source provenance is tracked externally.
 - Dock when `same_path_neighbours` consistently include a piece (e.g. "see also `<sibling>` for the radial profile") that the candidate omits.
+- **A cross-reference's label must be its target's own name.** A link such as
+  `[line-averaged density](name:line_averaged_argon_ion_density)` names a
+  different quantity than the one it points at, and the pipeline's
+  link-integrity check refuses such a document outright. Record it in `issues`
+  and dock this dimension once per mismatched label.
 - Dock practical-method appendices and typical-value material; do not reward
   documentation length or breadth beyond the normative definition.
 

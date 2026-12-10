@@ -334,6 +334,14 @@ a different name dressed with a misleading label (e.g. ❌
 `[toroidal_total_plasma_current](name:toroidal_plasma_current)` when the label and
 target name differ).
 
+**The label is the target's own name.** Write the bare id with its underscores
+turned into spaces, and nothing else: `[line averaged argon ion density](name:line_averaged_argon_ion_density)`.
+A shortened or reworded label (`[line-averaged density]`, `[argon density]`)
+names a different quantity, and the pipeline's link-integrity check refuses the
+whole document on it — the definition can never be accepted while the label
+differs. If the target's name does not read naturally in the sentence, keep
+plain prose instead of a link.
+
 **Inline-only rule.** Do NOT append a trailing `See also:`, `See related:`,
 `Related:`, or `Cross-references:` block at the end of `description` or
 `documentation`. Every cross-reference must appear inline, in a sentence that

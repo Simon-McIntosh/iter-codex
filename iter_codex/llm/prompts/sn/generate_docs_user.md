@@ -349,7 +349,13 @@ Return a JSON object with exactly these two fields:
   typical machine values, experiment ranges, or padding
 - Mention measurement/computation only when constitutive of the quantity or
   necessary to distinguish it from another quantity
-- Cross-references to related standard names use `[label](name:bare_id)` inline links only
+- Cross-references to related standard names use `[label](name:bare_id)` inline links only.
+  The label must be the target standard name itself, written with its spaces in
+  place of underscores — `[line averaged argon ion density](name:line_averaged_argon_ion_density)`.
+  A paraphrased or shortened label (dropping `ion`, replacing the noun) names a
+  different quantity, so the pipeline's link-integrity check refuses the
+  document and it can never be accepted. If you cannot write the target's own
+  name as the label, drop the link and keep plain prose
 - {% if cocos_sensitive %}Sign convention is REQUIRED for this quantity (see COCOS section above): use exactly `Sign convention: Positive when …` as a standalone paragraph (blank line before and after, plain text — no markdown headings, no bold){% else %}Sign convention (if COCOS-dependent): use exactly `Sign convention: Positive when …` as a standalone paragraph (blank line before and after, plain text — no markdown headings, no bold); omit if sign-invariant{% endif %}
 - American spelling throughout
 - Minimum 20 characters
