@@ -13,6 +13,17 @@ from iter_codex.settings import get_model, get_sn_refine_rotations
 DEFAULT_MIN_SCORE: float = 0.85
 """Minimum reviewer score (0-1) for a name or docs revision to be marked accepted."""
 
+DEFAULT_REVIEWER_NOISE_BAND: float = 0.125
+"""Width of the score band a single review cannot resolve, stated as a number.
+
+Two reviews of identical text do not return identical scores: the same chain
+disagrees with itself across a band about this wide. A score that sits inside
+that band below the acceptance bar therefore cannot be told apart from a
+passing one, so it is not treated as a below-bar verdict. A name or docs
+revision in the band is held at ``reviewed`` instead of being declared
+exhausted, which is terminal; a terminal verdict rests only on a score the
+instrument can resolve."""
+
 # ── Semantic similarity gate ──────────────────────────────────────────
 # Cosine similarity between embed(name_as_words) and embed(description).
 # Names below CRITICAL receive a deterministic, non-winning verdict.

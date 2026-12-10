@@ -18,6 +18,7 @@ from iter_codex.discovery.base.claims import retry_on_deadlock
 from iter_codex.standard_names.defaults import (
     DEFAULT_MIN_SCORE,
     DEFAULT_REFINE_ROTATIONS,
+    DEFAULT_REVIEWER_NOISE_BAND,
 )
 from iter_codex.standard_names.pools import pool_admission_params, pool_admission_where
 from iter_codex.standard_names.review.holds import (
@@ -121,8 +122,9 @@ def persist_reviewed_name(
     2. Compute target stage:
        - ``'accepted'`` if ``score >= min_score`` and no docs hold is open
        - ``'exhausted'`` if a positive ``refine_attempts`` count has reached
-         ``rotation_cap`` and the score is below min_score (every rotation
-         spent, including the escalated final one)
+         ``rotation_cap`` and the score is below min_score by more than the
+         reviewer noise band (every rotation spent, including the escalated
+         final one, and a score the instrument can resolve as a rejection)
        - ``'reviewed'`` otherwise (eligible for refine_name pickup; the last
          remaining rotation routes through the escalation seat in
          process_refine_name_batch)
@@ -262,6 +264,20 @@ def persist_reviewed_name(
     # routes through the escalation seat in process_refine_name_batch.
     if score >= min_score:
         target_stage = "accepted"
+    elif score >= min_score - DEFAULT_REVIEWER_NOISE_BAND:
+        # Inside the band the reviewer disagrees with itself: this score is
+        # indistinguishable from one that would have accepted, so it is not a
+        # below-bar verdict and cannot ground a terminal exhaustion. Hold the
+        # name where it can still be rescored.
+        target_stage = "reviewed"
+        logger.warning(
+            "persist_reviewed_name: holding %s at reviewed at score %.3f — "
+            "within the %.3f reviewer band below the %.3f bar",
+            sn_id,
+            score,
+            DEFAULT_REVIEWER_NOISE_BAND,
+            min_score,
+        )
     elif has_refine_attempt and refine_attempts >= rotation_cap:
         target_stage = "exhausted"
     else:
@@ -857,6 +873,18 @@ def persist_reviewed_docs(
 
                 if score >= min_score:
                     target_stage = "accepted"
+                elif score >= min_score - DEFAULT_REVIEWER_NOISE_BAND:
+                    # Inside the reviewer's own disagreement band the score is
+                    # not a below-bar verdict, so it cannot ground exhaustion.
+                    target_stage = "reviewed"
+                    logger.warning(
+                        "persist_reviewed_docs: holding %s at reviewed at score "
+                        "%.3f — within the %.3f reviewer band below the %.3f bar",
+                        sn_id,
+                        score,
+                        DEFAULT_REVIEWER_NOISE_BAND,
+                        min_score,
+                    )
                 elif docs_chain_length >= rotation_cap:
                     target_stage = "exhausted"
                 else:
