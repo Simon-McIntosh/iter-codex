@@ -1095,7 +1095,7 @@ def cmd_diagnose(args) -> int:
             for name in read_all
             if any(
                 block["flag"]
-                for key, block in pooled_readings.items()
+                for key, block in pooled_readings[name].items()
                 if key != "_conflict"
             )
         ]
@@ -1530,7 +1530,11 @@ def _read_arm_names(
 
 def cmd_read_arm(args) -> int:
     arms = read_json(ARMS)
-    rows = snapshot_rows()
+    control = args.arm.startswith("control")
+    # The control names are documents the section does not touch, so the
+    # snapshot's text is their text in both rounds and the pair measures the
+    # readers alone.
+    rows = snapshot_rows() if control else live_rows()
     by_name = {str(row["sn_id"]): row for row in rows}
     if args.arm == "control-round1":
         target = RUN / "control-round1.json"
