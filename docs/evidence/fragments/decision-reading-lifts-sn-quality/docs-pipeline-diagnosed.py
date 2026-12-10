@@ -1387,6 +1387,8 @@ def cmd_reset_arm(args) -> int:
                 "--reason",
                 DOCS_REASON,
                 "--stage-only",
+                "--scope",
+                "self",
             ],
             log,
         )
@@ -1397,11 +1399,24 @@ def cmd_reset_arm(args) -> int:
 
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         list(pool.map(reset, todo))
+    # A reset that reports success and leaves the name elsewhere is the failure
+    # this verification catches: the name would then be silently absent from
+    # the arm it was seeded into.
+    stragglers = [
+        name for name, stage in _pending_stages(names).items() if stage != "pending"
+    ]
+    for name in stragglers:
+        reset(name)
+    still = [
+        name for name, stage in _pending_stages(names).items() if stage != "pending"
+    ]
     out = {
         "arm": args.arm,
         "names": len(names),
         "already_pending": len(names) - len(todo),
         "reset": len(done),
+        "retried": len(stragglers),
+        "still_not_pending": still,
         "failed": failed,
     }
     write_json(RUN / f"reset-{args.arm}.json", out)
@@ -1417,24 +1432,38 @@ def cmd_run_arm(args) -> int:
     log = RUN / f"run-{args.arm}.log"
     outcomes = []
     chunk = args.chunk
-    for start in range(0, len(names), chunk):
-        batch = names[start : start + chunk]
-        command = _python() + [
-            "sn",
-            "run",
-            "--docs-only",
-            "--skip-global-maintenance",
-            *[token for name in batch for token in ("--name", name)],
-            "-c",
-            f"{args.cost:.2f}",
-            "-t",
-            str(args.minutes),
-            "--rotation-cap",
-            str(args.rotation_cap),
-        ]
-        code = _run_in(command, log, args.tree)
-        outcomes.append({"names": len(batch), "exit": code, "cost_limit": args.cost})
-        print(json.dumps({"batch": len(batch), "exit": code}), flush=True)
+    for sweep in range(3):
+        if sweep:
+            names = [
+                name
+                for name, stage in _pending_stages(list(arms[args.arm])).items()
+                if stage not in ("accepted", "exhausted")
+            ]
+            if not names:
+                break
+        for start in range(0, len(names), chunk):
+            batch = names[start : start + chunk]
+            command = _python() + [
+                "sn",
+                "run",
+                "--docs-only",
+                "--skip-global-maintenance",
+                *[token for name in batch for token in ("--name", name)],
+                "-c",
+                f"{args.cost:.2f}",
+                "-t",
+                str(args.minutes),
+                "--rotation-cap",
+                str(args.rotation_cap),
+            ]
+            code = _run_in(command, log, args.tree)
+            outcomes.append(
+                {"sweep": sweep, "names": len(batch), "exit": code, "cost": args.cost}
+            )
+            print(
+                json.dumps({"sweep": sweep, "batch": len(batch), "exit": code}),
+                flush=True,
+            )
     write_json(RUN / f"run-{args.arm}-outcomes.json", outcomes)
     return 0
 
