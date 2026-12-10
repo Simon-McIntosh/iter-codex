@@ -1,0 +1,64 @@
+F..F.FF..FFF                                                             [100%]
+=================================== FAILURES ===================================
+____________ test_a_generation_backed_derived_name_is_name_reviewed ____________
+tests/standard_names/test_generation_backed_review.py:46: in test_a_generation_backed_derived_name_is_name_reviewed
+    assert _admits(_state(has_generation_source=True)) == ["review_name"]
+E   AssertionError: assert [] == ['review_name']
+E     
+E     Right contains one more item: 'review_name'
+E     Use -v to get more diff
+________ test_a_generation_backed_derived_name_below_the_bar_is_refined ________
+tests/standard_names/test_generation_backed_review.py:71: in test_a_generation_backed_derived_name_below_the_bar_is_refined
+    assert "refine_name" in _admits(state)
+E   AssertionError: assert 'refine_name' in []
+E    +  where [] = _admits({'claim_active': False, 'description_state': 'substantive', 'docs_attempts_under_cap': True, 'docs_review_quorum_shortfall': False, ...})
+____________ test_the_graph_rule_carries_the_generation_source_test ____________
+tests/standard_names/test_generation_backed_review.py:85: in test_the_graph_rule_carries_the_generation_source_test
+    assert "PRODUCED_NAME" in rendered
+E   assert 'PRODUCED_NAME' in "(((((((((coalesce(sn.name_stage, '') <> 'superseded' AND coalesce(sn.name_stage, '') <> 'exhausted') AND coalesce(sn.... NULL THEN 'missing' WHEN sn.reviewer_score_name < $min_score THEN 'below' ELSE 'passing' END = 'missing'), false)))))"
+_________ test_a_generation_backed_item_is_not_given_the_scaffold_note _________
+tests/standard_names/test_generation_backed_review.py:120: in test_a_generation_backed_item_is_not_given_the_scaffold_note
+    assert fetched == ["ion_pressure_density"]
+E   AssertionError: assert ['ion_pressur...ion_pressure'] == ['ion_pressure_density']
+E     
+E     Left contains one more item: 'ion_pressure'
+E     Use -v to get more diff
+________ test_a_non_derived_item_never_carries_the_scaffold_note[None] _________
+tests/standard_names/test_generation_backed_review.py:167: in test_a_non_derived_item_never_carries_the_scaffold_note
+    assert pipeline._is_structural_scaffold({"origin": origin}) is False
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'iter_codex.standard_names.review.pipeline' has no attribute '_is_structural_scaffold'
+______ test_a_non_derived_item_never_carries_the_scaffold_note[pipeline] _______
+tests/standard_names/test_generation_backed_review.py:167: in test_a_non_derived_item_never_carries_the_scaffold_note
+    assert pipeline._is_structural_scaffold({"origin": origin}) is False
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'iter_codex.standard_names.review.pipeline' has no attribute '_is_structural_scaffold'
+____ test_a_non_derived_item_never_carries_the_scaffold_note[catalog_edit] _____
+tests/standard_names/test_generation_backed_review.py:167: in test_a_non_derived_item_never_carries_the_scaffold_note
+    assert pipeline._is_structural_scaffold({"origin": origin}) is False
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AttributeError: module 'iter_codex.standard_names.review.pipeline' has no attribute '_is_structural_scaffold'
+=============================== warnings summary ===============================
+../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+0.37s setup    tests/standard_names/test_generation_backed_review.py::test_a_generation_backed_derived_name_is_name_reviewed
+
+(9 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/standard_names/test_generation_backed_review.py::test_a_generation_backed_derived_name_is_name_reviewed
+FAILED tests/standard_names/test_generation_backed_review.py::test_a_generation_backed_derived_name_below_the_bar_is_refined
+FAILED tests/standard_names/test_generation_backed_review.py::test_the_graph_rule_carries_the_generation_source_test
+FAILED tests/standard_names/test_generation_backed_review.py::test_a_generation_backed_item_is_not_given_the_scaffold_note
+FAILED tests/standard_names/test_generation_backed_review.py::test_a_non_derived_item_never_carries_the_scaffold_note[None]
+FAILED tests/standard_names/test_generation_backed_review.py::test_a_non_derived_item_never_carries_the_scaffold_note[pipeline]
+FAILED tests/standard_names/test_generation_backed_review.py::test_a_non_derived_item_never_carries_the_scaffold_note[catalog_edit]
+7 failed, 5 passed, 2 warnings in 5.03s

@@ -1,0 +1,77 @@
+FFFF.............                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_scoped_run_bypasses_complete_global_maintenance_set ___________
+tests/standard_names/test_scoped_global_maintenance.py:263: in test_scoped_run_bypasses_complete_global_maintenance_set
+    result = await _run_loop(skip_global_maintenance=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/standard_names/test_scoped_global_maintenance.py:158: in _run_loop
+    maintenance = _maintenance_mocks(stack)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/standard_names/test_scoped_global_maintenance.py:80: in _maintenance_mocks
+    patch(f"{_owner_module_path(name)}.{name}", return_value=result)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/standard_names/graph_store/__init__.py:598: in owner_module_path
+    return f"{__name__}.{_OWNER_BY_NAME[name]}"
+                         ^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'reconcile_identity_origins'
+______________ test_ordinary_scoped_run_keeps_global_maintenance _______________
+tests/standard_names/test_scoped_global_maintenance.py:283: in test_ordinary_scoped_run_keeps_global_maintenance
+    result = await _run_loop(skip_global_maintenance=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/standard_names/test_scoped_global_maintenance.py:158: in _run_loop
+    maintenance = _maintenance_mocks(stack)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/standard_names/test_scoped_global_maintenance.py:80: in _maintenance_mocks
+    patch(f"{_owner_module_path(name)}.{name}", return_value=result)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/standard_names/graph_store/__init__.py:598: in owner_module_path
+    return f"{__name__}.{_OWNER_BY_NAME[name]}"
+                         ^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'reconcile_identity_origins'
+____________ test_catalog_status_summary_reports_quarantined_count _____________
+tests/standard_names/test_scoped_global_maintenance.py:298: in test_catalog_status_summary_reports_quarantined_count
+    await _run_loop(
+tests/standard_names/test_scoped_global_maintenance.py:158: in _run_loop
+    maintenance = _maintenance_mocks(stack)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/standard_names/test_scoped_global_maintenance.py:80: in _maintenance_mocks
+    patch(f"{_owner_module_path(name)}.{name}", return_value=result)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/standard_names/graph_store/__init__.py:598: in owner_module_path
+    return f"{__name__}.{_OWNER_BY_NAME[name]}"
+                         ^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'reconcile_identity_origins'
+_________ test_scoped_idle_completion_refuses_transient_claim_residue __________
+tests/standard_names/test_scoped_global_maintenance.py:334: in test_scoped_idle_completion_refuses_transient_claim_residue
+    maintenance = _maintenance_mocks(stack)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/standard_names/test_scoped_global_maintenance.py:80: in _maintenance_mocks
+    patch(f"{_owner_module_path(name)}.{name}", return_value=result)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+iter_codex/standard_names/graph_store/__init__.py:598: in owner_module_path
+    return f"{__name__}.{_OWNER_BY_NAME[name]}"
+                         ^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'reconcile_identity_origins'
+=============================== warnings summary ===============================
+../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+0.37s setup    tests/standard_names/test_scoped_global_maintenance.py::test_scoped_run_bypasses_complete_global_maintenance_set
+0.02s call     tests/standard_names/test_scoped_global_maintenance.py::test_orchestrator_rejects_unbounded_maintenance_bypass
+0.01s call     tests/standard_names/test_scoped_global_maintenance.py::test_cli_help_documents_scoped_maintenance_bypass
+
+(7 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/standard_names/test_scoped_global_maintenance.py::test_scoped_run_bypasses_complete_global_maintenance_set
+FAILED tests/standard_names/test_scoped_global_maintenance.py::test_ordinary_scoped_run_keeps_global_maintenance
+FAILED tests/standard_names/test_scoped_global_maintenance.py::test_catalog_status_summary_reports_quarantined_count
+FAILED tests/standard_names/test_scoped_global_maintenance.py::test_scoped_idle_completion_refuses_transient_claim_residue
+4 failed, 13 passed, 2 warnings in 5.62s
