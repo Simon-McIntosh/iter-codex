@@ -1,0 +1,115 @@
+<section id="jt60sa-discovery-completion-s62-enrichment-regenerated">
+  <h3>Regenerate the JT-60SA signal enrichment after the batch-order defect</h3>
+  <p id="jt60sa-discovery-completion-s62-enrichment-population">
+    Every one of the 15,111 JT-60SA <code>FacilitySignal</code> nodes carries an
+    <code>enriched_at</code> after the batch-order fix. The regeneration's own
+    write spans <code>2026-10-13T12:00:02.305Z</code> to
+    <code>2026-10-13T17:12:54.894Z</code>; the twenty signals repaired after it
+    carry 2026-11-23 timestamps, so the population's current maximum is their
+    last write, <code>2026-11-23T18:43:13.519Z</code>, and no row predates the
+    fix (<code>gate-census.log</code>). The plan's two production examples now
+    read their own coil's current: <code>curEF1LKAT</code> is "EF1 Coil Current
+    (LKAT2)" and <code>curEF4LKAT</code> is "EF4 Coil Current (LKAT2)", both EF
+    coil currents through the LKAT2 chain.
+  </p>
+
+  <p id="jt60sa-discovery-completion-s62-enrichment-residual">
+    That population was not uniformly clean, and the exception is the
+    batch-order defect surviving in the write rather than a
+    group-individualization artefact. One nineteen-signal batch at
+    <code>2026-10-13T15:04:27.227Z</code> was written in a single statement — one
+    <code>enriched_at</code> millisecond — and eighteen of its members carried
+    the name and description of the signal following them. One member
+    (<code>cam_divirmp15r1</code>) reads correctly against its own catalogue
+    text, which fixes the direction of the rotation. The chain crosses group
+    boundaries (cryogenic status, cryogenic thermal shield and ECH launcher
+    signals in one run) and ends at <code>ech_modphu2</code>, which carries the
+    text of <code>psscfst_refvolef1bst</code>, a signal from a batch sixteen
+    seconds later. Two singletons outside that batch repeated the signature:
+    <code>dhc_comnbi2</code> (catalogue "Com. of Control Method No.(NBI Gr.2)",
+    named "NBI Group 7 Control Method Command") and
+    <code>lcdb_h060029_ofmc.o010_ion_heat_momentum1</code> (named "Ion Heat
+    Momentum Source (ofmc.o008)" against an empty catalogue text). The full
+    chain is recorded in the run directory as <code>rotation-mapping.md</code>.
+  </p>
+
+  <p id="jt60sa-discovery-completion-s62-enrichment-screens">
+    Two carriers of the leak were screened, and neither alone accounts for the
+    twenty. The numeric screen (<code>number-conflict.log</code>) reports 16
+    strict conflicts: the numeric rule finds both singletons above and 14 of the
+    18 rotated signals, and the rule is blind to the other four because the name
+    they borrowed carries the same unit number as their own
+    (<code>mstts4m</code>, <code>polu5</code>, <code>powu5omode</code>,
+    <code>modfrqu1</code>). Those four were identified by reading the batch's
+    stored text against each member's catalogue text, which also fixes the chain
+    recorded in <code>rotation-mapping.md</code>. The content screen
+    (<code>batch-leaks.log</code>) reports 16 within-batch leaks, but it is not a
+    confirmation of the set: 5 of them lie among the twenty while 11 lie outside
+    it, and none of the 11 is one of the four the numeric screen missed. Each of
+    those 11 was read against its own catalogue text and describes it correctly;
+    the hits are artefacts of the coverage rule on short or generic catalogue text — a description naming "plasma control" covers a probe whose
+    catalogue text reads "AT-PL15-SP (P09) for Plasma Control". The evidence the
+    census rests on was taken before any write:
+    <code>enrichment-before-regeneration.jsonl</code> holds all 15,111 rows (id,
+    name, description, source_description, enrichment_source, enriched_at,
+    status).
+  </p>
+
+  <p id="jt60sa-discovery-completion-s62-enrichment-repair">
+    The twenty were returned to <code>discovered</code> with the reset spec's own
+    field list through the pipeline (including <code>generated_description</code>,
+    <code>embedded_text_hash</code>, <code>claimed_at</code> and
+    <code>claim_token</code>, and deleting their <code>MEMBER_OF</code> edges) and
+    re-enriched with <code>iter-codex discover jt-60sa --only signals --flush
+    --enrich-workers 2 --focus &lt;id&gt;</code> on the local lane, no SSH. All
+    twenty now carry their own catalogue's name, read from the repair log and
+    re-checked against the graph: <code>cryoct_m3wctfsb</code> is "WCS Cooling
+    Tower Fan Standby Signal (3)",
+    <code>cryomcil_mc100tr</code> "CryoMCIL Loop 1 Fault",
+    <code>cryomcil_mc200tr</code> "CryoMCIL Loop 2 Fault",
+    <code>cryomcil_me1pfl</code> "EF 01P Mass Flow Low (Busbar Water)",
+    <code>cryomcil_me5nfl</code> "EF 05N Mass Flow Low (Busbar Water)",
+    <code>cryots_mstts2ta</code>/<code>mstts3m</code>/<code>mstts4m</code>/<code>mstts4ta</code>
+    each named for its own TE/PM sensor, <code>ech_modphu2</code> "ECH Unit 2
+    Modulation Phase", <code>dhc_comnbi2</code> "NBI Group 2 Control Command", and
+    <code>lcdb_h060029_ofmc.o010_ion_heat_momentum1</code> "Ion Heat Momentum
+    Density 1". The run cost USD&nbsp;0.02.
+  </p>
+
+  <p id="jt60sa-discovery-completion-s62-enrichment-sample">
+    A fresh sample of 30 directly enriched signals, drawn with a seed unused by
+    the pre-repair sample, is printed with full text at
+    <code>verify-sample.log</code>; every entry's name and description agree with
+    its own <code>source_description</code>, and none describes another signal.
+    The population-level screen in the same log reports zero numeric conflicts
+    over the 3,879 directly enriched signals, so the clean sample is backed by a
+    screen of the whole population it was drawn from. Both facts are asserted by
+    a gate arm run at revision <code>eed4150c1</code>, which reported
+    <code>2 passed in 8.38s</code> (<code>gate-sample.log</code>).
+  </p>
+
+  <p id="jt60sa-discovery-completion-s62-enrichment-side-effect">
+    Re-running the stage also re-individualized one group, and the snapshot makes
+    the change visible rather than silent: 366 signals moved from
+    <code>direct</code> to <code>individualized</code> and 409 descriptions and
+    396 names were rewritten, with no row added or removed (15,111 before and
+    after). The arithmetic closes the count — 4,233 direct before the repair less
+    366 relabels plus 12 underspecified signals enriched directly equals 3,879 —
+    and every rewritten text was re-screened by the population numeric test above.
+  </p>
+
+  <p id="jt60sa-discovery-completion-s62-enrichment-embedding">
+    One fault in the reset path was found and worked around, not fixed here:
+    <code>SIGNAL_RESET_SPECS["discovered"]</code> clears <code>embedding</code>
+    and <code>embedded_at</code> but not <code>embedded_text_hash</code>, so
+    after a reset the census and the re-embed sweep — both keyed on the hash —
+    report zero mismatches over rows whose vectors are gone. A reset of 15,111
+    signals therefore leaves 15,037 with a null vector and a clean-looking
+    census. The vectors were rebuilt here by nulling the hash on exactly the
+    missing-embedding rows and running
+    <code>reembed_stale_signal_descriptions(facility="jt-60sa")</code>: 15,111
+    written, final census 15,111 rows with zero mismatches, zero missing hashes
+    and zero rows with a null vector. The missing field is reported for the
+    reset module.
+  </p>
+</section>
