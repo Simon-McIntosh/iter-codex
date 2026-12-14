@@ -1,0 +1,429 @@
+{
+  "schema": "seat-triage",
+  "plan": "sn-full-dd-continuation",
+  "section": "9",
+  "goal": "Propose one ending for each entry section 8 records as falling short, before any seat is fitted or any spend is made.",
+  "written_at": "2026-12-14",
+  "base_revision": "d250ea29be3f6553c5140fa99e44eaba6744f9d8",
+  "source_record": "docs/evidence/fragments/sn-full-dd-continuation/judgment-seats.json",
+  "source_record_shortfalls": 23,
+  "section_spend_ceiling_usd": 20.0,
+  "section_spend_to_date_usd": 0.0,
+  "cost_anchor": {
+    "precedent": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json",
+    "what_it_measured": "295 labelled names, two blind readers plus adjudication, both arms read over the population",
+    "spent_usd": 0.13035,
+    "rate_usd_per_labelled_item": 0.00044,
+    "rate_used_here_usd_per_labelled_item": 0.002,
+    "why_higher": "Jev judgments carry a longer per-axis prompt than a single name read, and this rate also buys re-runs of a refused fit. It is about four and a half times the one rate the repository has measured, so the totals below are a ceiling rather than a forecast."
+  },
+  "endings": {
+    "a": "fit as its own measured seat",
+    "b": "merge under another seat because it asks the same question or reuses that seat's measured answer",
+    "c": "remove or exempt because it never accepts, rejects or retries on its own"
+  },
+  "counts": {
+    "a_fit": 4,
+    "b_merge": 8,
+    "c_exempt_or_remove": 11,
+    "total": 23
+  },
+  "entries": [
+    {
+      "entry": "cascade-name-route",
+      "stage": "name review (Jev review cascade)",
+      "ending": "a",
+      "why": "It is the pipeline's name acceptance decision and it asks a question the whole-rule reader does not: a per-axis Jev rubric scored to a logistic, not one whole-rule break probability. No other seat answers it, so merging would mean discarding the cascade entirely.",
+      "needs_new_labelled_set": true,
+      "labelled_set": {
+        "size": 283,
+        "population": "the size of the existing golden set, re-drawn from the live accepted names it was drawn from",
+        "label_source": "two blind readers outside the Jev arm, neither of them the cascade, adjudicated against each other; a disagreement is adjudicated by the whole-rule reader's measured verdict only where the two labels differ, so no label comes from the arm under test",
+        "cost_usd_estimate": 0.6
+      },
+      "effort_hours": 4.0,
+      "reusable": "the threshold file already holds a committed calibration at n=283 with AUC and bootstrap precision/recall intervals, but it records no rules version, its source_receipts path is dead (see dead_calibration below) and section 8 read the table as fitted at rules 3.6 against a live 3.16, so the fit must be redone at 3.16 and the population re-labelled",
+      "code_change": "one [tool.iter-codex.sn-judge-name-route] section holding model and bar; a question digest stamped on every judgment; a SeatCalibration.for_pairing-style refusal at load and at the call site; a floor-control block and a red negative control"
+    },
+    {
+      "entry": "cascade-docs-route",
+      "stage": "documentation review (Jev review cascade)",
+      "ending": "a",
+      "why": "The documentation acceptance decision. It is the name route's sibling but asks about a different object against a different rubric, so it needs its own labels; it cannot reuse the name route's population.",
+      "needs_new_labelled_set": true,
+      "labelled_set": {
+        "size": 210,
+        "population": "the size of the existing docs golden set, re-drawn from accepted documentation",
+        "label_source": "the same two-reader adjudication as the name route, neither reader a documentation cascade",
+        "cost_usd_estimate": 0.45
+      },
+      "effort_hours": 4.0,
+      "reusable": "as the name route: a committed calibration exists at n=210 but with no rules version and a dead receipt path, and it is the joint home of the three docs-branch constants listed under b",
+      "code_change": "as the name route, on the docs section, plus the three folded constants below"
+    },
+    {
+      "entry": "domain-decision",
+      "stage": "composition (physics-domain placement)",
+      "ending": "a",
+      "why": "It decides which physics domain owns a name and does it on a probability with a floor. The floor in force is 0.68 in code while the section's own 0.8 serves a different consumer, so today the seat's configured bar is not the bar the seat uses. No other seat answers the question, and §7's census reports per domain, so a placement error is visible in every downstream count.",
+      "needs_new_labelled_set": true,
+      "labelled_set": {
+        "size": 300,
+        "population": "accepted names stratified over the live physics domains, at least 20 per domain for the twelve largest",
+        "label_source": "the Data Dictionary path's own domain assignment, which is outside the arm, with every path whose DD domain is ambiguous or absent adjudicated by two blind readers that are not the domain seat",
+        "cost_usd_estimate": 0.6
+      },
+      "effort_hours": 4.0,
+      "reusable": "none: no measurement fits 0.68 or explains why it differs from the section's 0.8",
+      "code_change": "one bar in [tool.iter-codex.sn-domain-tree], with the 0.8 consumer given its own key rather than sharing the section; a question digest; a pairing refusal; an abstention for an unreadable domain distribution; floor controls and a red negative control"
+    },
+    {
+      "entry": "family-consistency",
+      "stage": "name review (family harmonization)",
+      "ending": "a",
+      "why": "It flags family members whose quantity, spelling or template diverges, and a flag routes them to harmonization. It already computes a verdict probability at family_consistency.py:2438 that nothing applies, so the seat is one floor short of the shape rather than one mechanism short. It asks about a family, which no other seat reads.",
+      "needs_new_labelled_set": true,
+      "labelled_set": {
+        "size": 250,
+        "population": "family members drawn from sibling families at least three deep, including the outlying members harmonization actually moved",
+        "label_source": "adjudicated harmonization outcomes recorded in the graph, read by two blind readers that are neither the family-consistency model nor the harmonization writer",
+        "cost_usd_estimate": 0.5
+      },
+      "effort_hours": 3.5,
+      "reusable": "the computed verdict probability is the arm's answer; nothing has measured a floor for it",
+      "code_change": "a floor in [tool.iter-codex.sn-family-consistency], an explicit abstention where a failed or unparseable answer now raises, a question digest, a pairing refusal, floor controls and a red negative control"
+    },
+    {
+      "entry": "name-review-acceptance",
+      "stage": "name review (acceptance of a measured reader's answer)",
+      "ending": "b",
+      "why": "It asks nothing new: it reads the whole-rule reader's probability and compares it with a persistence bar. The question half already carries that seat's digest, so the acceptance decision is a property of the whole-rule seat, not a fourth model seat.",
+      "merge_into": "whole-rule-reader",
+      "needs_new_labelled_set": false,
+      "labelled_set": {
+        "size": 295,
+        "population": "reuses the whole-rule reader's committed held-out set",
+        "label_source": "already committed: two blind readings neither of which is a reader under test, adjudicated (docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json)",
+        "cost_usd_estimate": 0.0
+      },
+      "effort_hours": 1.5,
+      "reusable": "yes, fully: the committed 295-item calibration at rules 3.16 supplies this answer. It needs wiring, not a labelled set. It also carries the acceptance-boundary defect.",
+      "code_change": "a key for min_score in the whole-rule section so model and bar sit together; a pairing refusal binding the acceptance path to the measured reader and its fitted bar; the boundary fix below; a control that plants a name at exactly the bar and requires refine"
+    },
+    {
+      "entry": "composition-candidate-selection",
+      "stage": "composition",
+      "ending": "b",
+      "why": "It is an argmin over the whole-rule reader's probabilities, so the arm is that seat and its measured probability is the answer. It needs no bar of its own; what is wrong is that it records the reader's bar and never applies it, so every candidate can be above the bar and one is still selected.",
+      "merge_into": "whole-rule-reader",
+      "needs_new_labelled_set": false,
+      "labelled_set": {
+        "size": 0,
+        "population": "the reader's own committed held-out set",
+        "label_source": "as name-review-acceptance",
+        "cost_usd_estimate": 0.0
+      },
+      "effort_hours": 1.0,
+      "reusable": "yes: the reader's measured bar is already the number to apply",
+      "code_change": "apply the reader's fitted bar to the selected candidate's probability and refuse to select when every candidate is at or above it, which is the same rule the acceptance path uses"
+    },
+    {
+      "entry": "cascade-quorum-disagreement",
+      "stage": "name and documentation review (panel quorum)",
+      "ending": "b",
+      "why": "It reads no new answer: it is a spread over the panel scores the cascade routes already produce, and it decides only whether to run another cycle. Its 0.20 is a hyperparameter of the same classifier, fitted for free on the same held-out judgments.",
+      "merge_into": "cascade-name-route and cascade-docs-route",
+      "needs_new_labelled_set": false,
+      "labelled_set": {
+        "size": 0,
+        "population": "the two cascade held-out sets",
+        "label_source": "as the two cascade routes",
+        "cost_usd_estimate": 0.0
+      },
+      "effort_hours": 1.0,
+      "reusable": "the spread distribution is already produced by any cascade run over a labelled population",
+      "code_change": "fit the spread cutoff inside the route's joint calibration and record it there; refuse a spread cutoff that no fit produced"
+    },
+    {
+      "entry": "cascade-per-check-failure",
+      "stage": "name and documentation review",
+      "ending": "b",
+      "why": "A per-check failure probability inside the same Jev judgment that the cascade route scores. It is a component of that classifier, so 0.5 is fitted with it, not on a population of its own.",
+      "merge_into": "cascade-name-route and cascade-docs-route",
+      "needs_new_labelled_set": false,
+      "labelled_set": {
+        "size": 0,
+        "population": "the two cascade held-out sets",
+        "label_source": "as the two cascade routes",
+        "cost_usd_estimate": 0.0
+      },
+      "effort_hours": 1.0,
+      "reusable": "the per-check probabilities are already recorded on every judgment the cascade keeps",
+      "code_change": "move CHECK_FAIL_PROBABILITY into the route's fitted calibration and refuse an unfitted value"
+    },
+    {
+      "entry": "cascade-contradiction-veto",
+      "stage": "documentation review",
+      "ending": "b",
+      "why": "A hard veto inside the docs route, on a probability mass from the same Jev judgment. It belongs to the docs route's calibration; giving it a separate labelled set would fit the same classifier twice.",
+      "merge_into": "cascade-docs-route",
+      "needs_new_labelled_set": false,
+      "labelled_set": {
+        "size": 0,
+        "population": "the docs cascade held-out set, which must include documents whose claims contradict their DD text",
+        "label_source": "as the docs cascade route",
+        "cost_usd_estimate": 0.0
+      },
+      "effort_hours": 1.0,
+      "reusable": "the veto already caps the mapped score with math.nextafter(min_score, 0.0), which is the correct boundary behaviour and is the precedent for the acceptance-boundary fix below",
+      "code_change": "move CONTRADICTION_VETO_PROBABILITY into the docs route's fitted calibration and refuse an unfitted value; require the held-out set to carry at least 30 contradicting documents so the veto has a denominator"
+    },
+    {
+      "entry": "docs-name-definition-seat",
+      "stage": "documentation review",
+      "ending": "b",
+      "why": "It answers one question about whether a document matches its name, and that answer is a check in the docs route's judgment. Merged as a scored check it gains a probability and a fitted floor; as a separate seat it would need its own labelled documents for the same question.",
+      "merge_into": "cascade-docs-route",
+      "needs_new_labelled_set": false,
+      "labelled_set": {
+        "size": 0,
+        "population": "the docs cascade held-out set, extended by at least 60 documents whose name and definition disagree",
+        "label_source": "two blind readers outside the docs cascade",
+        "cost_usd_estimate": 0.12
+      },
+      "effort_hours": 1.5,
+      "reusable": "none: the verdict is categorical today and no floor has ever gated it",
+      "code_change": "return the seat's verdict as a scored check with a probability rather than a categorical flag; fit its floor with the docs route; make 'unanswered' an abstention rather than a silent hold"
+    },
+    {
+      "entry": "docs-banned-prose-adjudicator",
+      "stage": "documentation review",
+      "ending": "b",
+      "why": "A boolean per grep hit, and the hit is already one check among the docs route's checks. It decides no acceptance of its own; the grep decides the suspicion and the adjudicator only resolves it.",
+      "merge_into": "cascade-docs-route",
+      "needs_new_labelled_set": false,
+      "labelled_set": {
+        "size": 0,
+        "population": "the docs cascade held-out set, extended by at least 60 documents carrying a genuine banned phrase and 60 carrying a false-positive grep hit",
+        "label_source": "two blind readers outside the adjudicator",
+        "cost_usd_estimate": 0.12
+      },
+      "effort_hours": 1.0,
+      "reusable": "none",
+      "code_change": "score the adjudicator's answer as a check probability and fit its floor with the docs route; abstain rather than fall back to the grep verdict when the answer is unreadable"
+    },
+    {
+      "entry": "docs-contradiction-check",
+      "stage": "documentation review",
+      "ending": "b",
+      "why": "It is the call site of cascade-contradiction-veto's constant; keeping it separate would fit one threshold twice.",
+      "merge_into": "cascade-docs-route (through cascade-contradiction-veto)",
+      "needs_new_labelled_set": false,
+      "labelled_set": {
+        "size": 0,
+        "population": "as cascade-contradiction-veto",
+        "label_source": "as cascade-contradiction-veto",
+        "cost_usd_estimate": 0.0
+      },
+      "effort_hours": 0.5,
+      "reusable": "shares the veto's constant, so it is fixed when the veto is",
+      "code_change": "read the veto's fitted value; no separate threshold"
+    },
+    {
+      "entry": "generate-compose-name",
+      "stage": "composition (name generation)",
+      "ending": "c",
+      "why": "A generator. It writes candidate text and the only accept decision on that text is deterministic grammar validation, which is not a model judgment and cannot be a measured seat. The text it writes is measured by the whole-rule reader and the cascade route downstream.",
+      "disposition": "exempt, recorded",
+      "effort_hours": 0.5,
+      "code_change": "none in this node class; record the exemption in section 8's shortfall list and in the seat inventory so a later pass does not re-open it"
+    },
+    {
+      "entry": "generate-refine-name",
+      "stage": "refinement",
+      "ending": "c",
+      "why": "A generator, accepted only through RefineCandidateValidationError, which is deterministic. Its candidate is measured by the review seats that read it.",
+      "disposition": "exempt, recorded",
+      "effort_hours": 0.5,
+      "code_change": "none beyond the record"
+    },
+    {
+      "entry": "generate-docs",
+      "stage": "documentation writing",
+      "ending": "c",
+      "why": "A generator. The SharedPartAltered refusal is deterministic, and the written text is measured by the documentation seats that read it.",
+      "disposition": "exempt, recorded",
+      "effort_hours": 0.5,
+      "code_change": "none beyond the record"
+    },
+    {
+      "entry": "enrich-parent-documentation",
+      "stage": "documentation writing (parent enrichment)",
+      "ending": "c",
+      "why": "A generator whose output generate_docs rewrites and the documentation seats then read.",
+      "disposition": "exempt, recorded",
+      "effort_hours": 0.5,
+      "code_change": "none beyond the record"
+    },
+    {
+      "entry": "duplicate-vocabulary-reuse",
+      "stage": "duplicate detection",
+      "ending": "c",
+      "why": "An embedding similarity that the configuration itself calls advisory and that never rejects a name. It is a flag on a deterministic distance, has no model answer and no probability to read, so the seat shape does not describe it. Its false-negative risk is real but is a recall question about a distance, not a fitted bar on a model's answer.",
+      "disposition": "exempt, recorded; a recall measurement on planted defective names is a separate measurement the lead may ask for",
+      "effort_hours": 0.5,
+      "code_change": "none beyond the record"
+    },
+    {
+      "entry": "duplicate-near-duplicates",
+      "stage": "duplicate detection (near-duplicate worklist)",
+      "ending": "c",
+      "why": "It has no production caller: iter_codex/standard_names/near_duplicates.py is imported only by its own test, and judge_worklist is called nowhere else. Nothing in the pipeline retries or accepts on it.",
+      "disposition": "remove from the pipeline, recorded; the module and its test go in the same commit",
+      "verification": "rg -n 'near_duplicates|judge_worklist' over iter_codex/ and tests/ returns the module itself and tests/standard_names/test_near_duplicate_worklist.py only",
+      "effort_hours": 0.5,
+      "code_change": "delete iter_codex/standard_names/near_duplicates.py and tests/standard_names/test_near_duplicate_worklist.py"
+    },
+    {
+      "entry": "name-semantic-similarity-gate",
+      "stage": "name review (pre-LLM gate)",
+      "ending": "c",
+      "why": "It compares an embedding distance with 0.55 and, below it, persists at a synthetic sub-threshold score with no review. It therefore never accepts anything, and its threshold is on a distance rather than on a model's answer. A miscalibrated gate costs recall (a name never reviewed), which the seat shape cannot express.",
+      "disposition": "exempt, recorded; the recall risk is stated in the record so section 10's pilot can measure it",
+      "effort_hours": 0.5,
+      "code_change": "none beyond the record"
+    },
+    {
+      "entry": "docs-desc-name-similarity-gate",
+      "stage": "documentation review (pre-work gate)",
+      "ending": "c",
+      "why": "An embedding distance with 0.55 that routes to refine-docs instead of review. It rejects nothing and has no model answer.",
+      "disposition": "exempt, recorded",
+      "effort_hours": 0.5,
+      "code_change": "none beyond the record"
+    },
+    {
+      "entry": "name-rule-attribution",
+      "stage": "name review (attribution of a reader refusal)",
+      "ending": "c",
+      "why": "It names which rules a refusal is attributed to and never accepts or rejects. Section 8 recorded the same reading. Its 0.3 is fitted on development names rather than a held-out set, which matters for the quality of the explanation but not for any acceptance.",
+      "disposition": "exempt from the seat shape, recorded; if the lead wants the attribution measured it is an explanation-quality measurement beside the whole-rule seat, not a new seat",
+      "effort_hours": 0.5,
+      "code_change": "none beyond the record"
+    },
+    {
+      "entry": "template-anchor-selection",
+      "stage": "family harmonization (template selection)",
+      "ending": "c",
+      "why": "An argmax over the model's expected values. It selects among candidates and accepts nothing; the selected spelling is reviewed by the name seats.",
+      "disposition": "exempt, recorded",
+      "effort_hours": 0.5,
+      "code_change": "none beyond the record"
+    },
+    {
+      "entry": "review-audit-judge",
+      "stage": "name review (audit findings)",
+      "ending": "c",
+      "why": "Report-only. Its findings are added to the batch and never cap a score, so it cannot accept, reject or retry a name. Section 8 recorded that it may be out of scope rather than a seat to build.",
+      "disposition": "exempt, recorded",
+      "effort_hours": 0.5,
+      "code_change": "none beyond the record"
+    }
+  ],
+  "already_calibrated_wiring_only": [
+    {
+      "entry": "name-review-acceptance",
+      "committed_calibration": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json",
+      "labelled_size": 295,
+      "rules_version": "3.16",
+      "what_is_missing": "its own configuration key for the persistence bar beside the reader's model, a pairing refusal, and the acceptance-boundary fix"
+    },
+    {
+      "entry": "composition-candidate-selection",
+      "committed_calibration": "as above, through the whole-rule reader",
+      "labelled_size": 295,
+      "rules_version": "3.16",
+      "what_is_missing": "applying the reader's fitted bar to the selected candidate, and the same pairing refusal"
+    }
+  ],
+  "calibration_present_but_not_reusable": [
+    {
+      "entry": "cascade-name-route",
+      "n": 283,
+      "what_it_holds": "accept_threshold, logistic/rubric AUC, bootstrap precision/recall intervals, golden_sha256, matched_calibration"
+    },
+    {
+      "entry": "cascade-docs-route",
+      "n": 210,
+      "what_it_holds": "as the name route"
+    }
+  ],
+  "dead_calibration": {
+    "finding": "cascade_thresholds.json names source_receipts at a run directory that no longer exists, and nothing in the package reads it: cascade_calibration.py defines ReceiptUnavailable and _read_json and no call site uses either, so no load, no dispatch and no test verifies the receipts, the golden digest or the paired evidence digest.",
+    "reproduce": "rg -n 'source_receipts|ReceiptUnavailable|_read_json' over iter_codex/ returns cascade_calibration.py:16, :19-27 only, plus the JSON key itself; the named path /home/ITER/mcintos/.config/reckon/crew/runs/r-20261016T101231058904-srtj-evidence-supply/evidence-decisions.jsonl does not exist",
+    "consequence": "the cascade pairing is not merely unrefused; it is unverifiable, so the recorded calibration cannot be re-scored and a refit needs a fresh population",
+    "also_absent": ["rules_version", "question digest"]
+  },
+  "acceptance_boundary_disagreement": {
+    "recorded_by": "docs/evidence/fragments/sn-full-dd-continuation/judgment-seats.json entry name-review-acceptance, and judgment-seats-checks.log boundary_at_bar",
+    "reproduced_at_base": {
+      "command": "reader_decision_score(p, threshold=0.17218027452442722, min_score=0.85) against reader_refuses(p, threshold)",
+      "at_the_bar": {"p": 0.17218027452442722, "refuses": true, "score": 0.85, "accepted": true},
+      "below": {"p": 0.17218027352442722, "refuses": false, "score": 0.8500000008711799, "accepted": true},
+      "above": {"p": 0.17218027552442722, "refuses": true, "score": 0.8499999995772026, "accepted": false}
+    },
+    "why_it_happens": "reader_decision_score maps the break probability continuously so that the reader's threshold lands exactly on min_score, and the accept path accepts at mapped >= min_score. The reader's own rule is a refusal at p >= threshold. At the single point p == threshold the two rules disagree: the seat refuses and production accepts.",
+    "proposed_one_line_resolution": "reader_decision_score caps its refuse branch at math.nextafter(min_score, 0.0), so a name the reader flags can never score at or above the acceptance minimum, which is the cap _route already applies to the contradiction veto.",
+    "resolution_shape": "if break_probability >= threshold: return min(min_score - (min_score - 0.5) * ((break_probability - threshold) / (1.0 - threshold)), math.nextafter(min_score, 0.0)) and otherwise the existing accept branch unchanged",
+    "validated_at_the_bar": {"p": 0.17218027452442722, "refuses": true, "score": 0.8499999999999999, "accepted": false},
+    "validated_either_side": {"below_accepted": true, "above_accepted": false, "scores_unchanged": true},
+    "what_the_change_does_not_touch": "map_decision_score, whose inclusive boundary at the cutoff is fitted as inclusive on the paired calibration (policy.accept_selection in cascade_thresholds.json), and which is not this defect",
+    "why_not_the_other_direction": "moving min_score is the other available repair and is refused: the bar 0.85 would then have to be fitted as well, and name-review-acceptance has no measurement for it. Making acceptance the reader's verdict needs no new number, because the reader's bar is already fitted."
+  },
+  "totals": {
+    "a_entries": 4,
+    "a_labelled_items": 1043,
+    "a_cost_usd_estimate": 2.15,
+    "a_effort_hours": 15.5,
+    "b_entries": 8,
+    "b_cost_usd_estimate": 0.24,
+    "b_effort_hours": 8.5,
+    "c_entries": 11,
+    "c_cost_usd_estimate": 0.0,
+    "c_effort_hours": 5.5,
+    "cost_usd_estimate": 2.39,
+    "cost_usd_ceiling_with_reruns": 7.2,
+    "effort_hours": 29.5,
+    "section_spend_ceiling_usd": 20.0,
+    "headroom_usd_at_estimate": 17.61
+  },
+  "node_plan": [
+    "one node per a-entry, since section 9 requires the seats to run side by side",
+    "one node for the two wiring-only merges (name-review-acceptance and composition-candidate-selection), because both are the whole-rule seat's and both want the boundary fix in the same test",
+    "the b-entries that fold into a cascade route land in that route's own node; they are not separate dispatches",
+    "one node for the c-dispositions, which is a record plus the near-duplicate module's removal"
+  ],
+  "decision_required": [
+    {
+      "id": "exemption-as-a-third-ending",
+      "question": "Section 9's done-when admits two endings: meet all six properties, or be removed because the judgment duplicates another seat's. Eleven of the twenty-three entries are neither: they are generators, argmins, embedding gates, advisory flags or report-only judges which never accept, reject or retry on their own. Does an exemption, recorded with its reason, count as a close?",
+      "why_it_matters": "Without a rule, those eleven must either be forced into a seat shape that does not describe them or removed from the pipeline, and removing the generators would remove generation. With a rule, section 9's done-when needs one clause added and eleven entries close at their recorded disposition.",
+      "lead_ask": "rule yes or no; if yes, the exemption clause is added to section 9's done-when by the coordinator, not by a worker"
+    },
+    {
+      "id": "domain-floor-conflict",
+      "question": "domain-decision runs a 0.68 floor in code while [tool.iter-codex.sn-domain-tree].threshold is 0.8 and serves only the graph domain classifier. Should the seat's fitted bar replace 0.68 and the 0.8 consumer get its own key, or should the two consumers keep one shared number?",
+      "why_it_matters": "sharing one number means one fit must serve two populations, and the graph classifier's population is DD paths rather than standard names",
+      "lead_ask": "a ruling before the domain seat node is dispatched"
+    }
+  ],
+  "measurement_note": "No seat is fitted in this node and no model call is made: this record is the proposal the lead rules on. Spend is USD 0.00 against the section's USD 20 ceiling.",
+  "negative_control": {
+    "what_this_record_can_be_falsified_by": "a reader can check any entry's ending against section 8's recorded question and call site; an entry marked c whose record shows it accepts, rejects or retries on its own falsifies the triage, and an entry marked b whose merged seat does not already measure that question falsifies the merge",
+    "checked_here": [
+      "duplicate-near-duplicates has no production caller (rg over iter_codex/ and tests/)",
+      "the cascade receipts are unread (rg over iter_codex/ finds no call site)",
+      "the acceptance boundary disagrees at exactly the bar (reproduced above with the repository's own functions)"
+    ]
+  }
+}
