@@ -1,7 +1,7 @@
 <article class="evidence-fragment" id="names-follow-the-rules-s12-duplicate-detection">
   <header>
     <h1 id="names-follow-the-rules-s12-title">A duplicate verdict is measured right before a name is folded</h1>
-    <p id="names-follow-the-rules-s12-meta">Node <code>names-follow-the-rules-s12</code> · plan <code>names-follow-the-rules</code> §12 · 3298 pairs read blind across three samples · pooled spend USD 1.37 of a USD 20 ceiling</p>
+    <p id="names-follow-the-rules-s12-meta">Node <code>names-follow-the-rules-s12</code> · plan <code>names-follow-the-rules</code> §12 · 3298 pairs read blind across three samples · pooled spend USD 1.39 of a USD 20 ceiling</p>
     <p id="names-follow-the-rules-s12-revision">Focused gate at revision <code>c48c21f26036</code>: <code>25 passed, 2 warnings in 5.84s</code>; re-run at revision <code>15d7bdd74</code> after the reopened iteration: <code>25 passed, 2 warnings in 5.36s</code>. The reopened iteration changes no shipped module, so the gate and the published configuration stand unchanged.</p>
   </header>
 
@@ -68,7 +68,13 @@
 
     <p id="names-follow-the-rules-s12-bars">4 of the 5 stated bars are met: recall, held-out live duplicate pairs, the five named pairs read distinct, the planted pair caught. Precision is not: 89.3% against the 95.0% bar, so <strong>nothing was folded</strong> and the node ends blocked. 4 of 5 was the best any configuration reached on the held-out half; the rule that picked the delivered one counts met bars first and tuning-half precision second, so the delivered configuration is the best measured one rather than a passing one. 18 of the 23 held-out errors are in the family whose two names differ only by the token that separates a species from its ion, as in <code>argon_density_at_magnetic_axis</code> against <code>argon_ion_density_at_magnetic_axis</code>. That family is 120 of the 645 scored pairs, and outside it the delivered configuration errs on 5.</p>
 
-    <p id="names-follow-the-rules-s12-reopened-summary">The section was then reopened to iterate on the judging question and the per-pair context. Nine candidates were measured against the same bars on three labelled samples: a definitional question with worked rules, the full per-pair context, an ordered-steps wording, a second model and two name witnesses. The definitional question is the only change that raised precision; the context additions did not. The closest any candidate comes is 94.9% precision at 90.8% recall on the third sample at a threshold chosen on the tuning pool, and 93.5% at 90.1% on the fresh sample, both below 0.95. <strong>The section therefore remains blocked</strong>, the published configuration is unchanged and nothing was folded. The residual error is a label-boundary family in which the two records are copies and the only distinction is a name token that the blind labels apply both ways; the reopened section records that measurement.</p>
+    <p id="names-follow-the-rules-s12-reopened-summary">The section was then reopened to iterate on the judging question and the per-pair context. Nine candidates were measured against the same bars on three labelled samples: a definitional question with worked rules, the full per-pair context, an ordered-steps wording, a second model and two name witnesses. The definitional question is the only change that raised precision; the context additions did not. The closest any candidate comes is 94.9% precision at 90.8% recall on the third sample at a threshold chosen on the tuning pool, and 93.5% at 90.1% on the fresh sample, both below 0.95. <strong>The section therefore remains blocked</strong>, the published configuration is unchanged and nothing was folded. The residual error is a label-boundary family in which the two records are copies and the only distinction is a name token that the blind labels apply both ways; the reopened section records that measurement. A third round then cleaned the
+  labels instead of the detector: a third blind reader adjudicated every pair
+  the two readers disagreed on and every identical-record group whose labels
+  split, and the frozen configuration was scored again on each sample. Precision
+  fell on all three samples (87.4% fresh, 89.1% third) and two thirds of the
+  moved labels moved against the detector, so that round is recorded in full
+  below and the section stays blocked.</p>
 
     <table id="names-follow-the-rules-s12-five-pairs-table">
       <caption>The five pairs the plan asserts are different quantities</caption>
@@ -233,9 +239,16 @@
 </table>
   <p>Eighteen of the 23 are one construction: the two names differ only by the
   species token <code>ion</code> and the two records state the same ion
-  population of the same element at the same locus, often in byte-identical
-  descriptions. Nothing in the record text separates those pairs — the
-  distinction exists only in the names. The remaining five carry a name or
+  population of the same element at the same locus. Their descriptions are not
+  byte-identical — one is a longer definition, the other a shorter one — but
+  they say the same thing, as in
+  <code>argon_density_at_magnetic_axis</code> ("Particle number density of argon
+  ions evaluated at the magnetic axis is the local argon-ion count per physical
+  volume at that location, summed over all argon ionic charge states") against
+  <code>argon_ion_density_at_magnetic_axis</code> ("Number density of argon ions
+  at the magnetic axis. The density counts ions summed over all charge states;
+  neutral atoms are excluded"). Nothing in the record text separates those
+  pairs — the distinction exists only in the names. The remaining five carry a name or
   record-level distinction (a quantity against its flux, a density weighting, a
   coordinate qualifier, a measurement-position restriction, an aperture
   qualifier) and the readers labelled all five distinct. Under the reopened
@@ -244,15 +257,20 @@
 
   <h3>The labels split on pairs no record can separate</h3>
   <p>The same construction is labelled both ways within one sample. In the
-  third sample <code>argon_density</code> against <code>argon_ion_density</code>
-  is a duplicate, while <code>carbon_density</code> against
-  <code>carbon_ion_density</code> is distinct, and both pairs read "number
-  density of the element's ions, summed over all charge states, neutral atoms
-  excluded" on both sides. A detector that reads the records cannot get both
-  right, and a detector that reads the names must choose a side for the whole
-  family. The count below is every pair in each sample whose two stored
-  descriptions are byte-identical while the names differ, and the labels it
-  carries.</p>
+  third sample <code>argon_density_at_limiter</code> against
+  <code>argon_ion_density_at_limiter</code> is a duplicate, while
+  <code>carbon_density_at_divertor_target</code> against
+  <code>carbon_ion_density_at_divertor_target</code> is distinct. The two pairs
+  carry the same pair of statements: the superseded name's record gives the
+  longer definition and the live name's the shorter one, and both say the local
+  count of the element's ions per volume, summed over all charge states, with
+  neutral atoms excluded. The texts are paraphrases rather than byte-identical —
+  in this sample the two pairs' descriptions differ in wording on both sides —
+  so a detector that reads them sees an identical quantity twice and cannot get
+  both labels right; a detector that reads the names must choose one side for
+  the whole family. The count below is every pair in each sample whose two
+  stored descriptions are byte-identical while the names differ, and the labels
+  it carries.</p>
   <table id="names-follow-the-rules-s12-noise-table">
 <thead><tr><th>Sample</th><th>Identical descriptions</th><th>labelled duplicate</th><th>labelled distinct</th><th>One-token name difference</th><th>duplicate</th><th>distinct</th></tr></thead>
 <tbody>
@@ -292,6 +310,240 @@
   on both held-out samples. The published configuration is unchanged, every
   duplicate path still reads it, and nothing was folded. The negative control
   and the five named pairs still pass under it.</p>
+</section>
+
+  <section id="names-follow-the-rules-s12-cleaning">
+  <h2>Reopened again: the labels, not the detector</h2>
+  <p>The section was reopened a second time with the detector, its gates, the
+  question it is asked and the acceptance threshold all frozen, and the
+  instruction to clean the labels instead: enumerate every pair the two blind
+  readers disagreed on and every group of pairs whose records are identical but
+  whose labels split, have a third blind reader adjudicate those, then score the
+  configuration already selected on the tuning pool once on each held-out
+  sample. The published configuration and the tuning-chosen threshold of
+  <code>prompt+context</code> (t = 0.791) are unchanged, so the only thing that
+  moved between the before and after columns is the label.</p>
+
+  <h3>What was enumerated</h3>
+  <p>Two kinds of pair can be wrong in a label set. The first is a pair the two
+  readers read differently and an adjudicator settled; the second is a group of
+  pairs whose stored records are identical, where a final label that differs
+  inside the group is a defect no reading of the records can justify. Both are
+  counted below, per sample and per family, and every pair in either kind was
+  sent to the third reader.</p>
+  <table id="names-follow-the-rules-s12-cleaning-target-table">
+<thead><tr><th>Sample</th><th>Labelled pairs</th><th>Reader disagreements</th><th>By family</th><th>Identical-record groups</th><th>Groups whose labels split</th><th>Pairs inside those groups</th><th>Candidates read</th></tr></thead>
+<tbody>
+<tr><td>tuning pool</td><td>1298</td><td>167</td><td>ion 140, other 23, flux 2, source 1, position 1</td><td>12</td><td>2</td><td>24 (ion 22, flux 2)</td><td>178</td></tr>
+<tr><td>fresh sample</td><td>1006</td><td>76</td><td>other 60, ion 10, source 2, position 2, flux 1, normalised 1</td><td>14</td><td>1</td><td>2 (source 2)</td><td>77</td></tr>
+<tr><td>third sample</td><td>1006</td><td>73</td><td>other 59, ion 8, source 2, position 2, flux 1, neutral 1</td><td>8</td><td>0</td><td>0</td><td>73</td></tr>
+</tbody>
+</table>
+  <p>That is 328 candidate pairs and 326 unique name pairs. Of the 328, 316 are
+  reader disagreements and 12 more came only from the three split groups: the
+  split groups hold 26 pairs, 14 of which were already disagreements. The tuning pool holds far more
+  ion-family disagreement than either held-out sample (167 of 1298 against 76
+  and 73), which is the family the earlier rounds' residual error sat on.</p>
+
+  <h3>The third reader</h3>
+  <p>One model that is none of the label readers, not the earlier adjudicator
+  and not a configuration under test read every candidate:
+  <code>microsoft/microsoft-decision-1</code>, over the same reopened
+  definitional question and the same full per-pair context, plus a second
+  question asking which relation separates the pair — the same species
+  population, a quantity against its flux, a direction against a position, a
+  normalised against a raw value, a different locus, a record defect, or nothing
+  it can decide on. The choice question is what gives each pair a reason. All
+  326 pairs were read, none unread, for USD 0.0236.</p>
+  <p>It labels 234 duplicate and 92 distinct. By the relation it named:
+  same quantity 265, species population 32, different locus 12, undecidable 8,
+  record defect 4, normalised against raw 2, direction against position 2,
+  quantity against flux 1. Against the labels it was asked to adjudicate it is
+  systematically more permissive: the merged label set it produces has 234
+  duplicates out of 326 candidates, and most of its moves turn a reader's
+  duplicate into a distinct or the reverse on grounds the readers had already
+  weighed.</p>
+  <p><strong>Its answer scale is coarse, and that limits what it can settle.</strong>
+  326 pairs receive only 144 distinct probabilities, and 17 pairs across seven
+  structurally different questions land within 1e-4 of the 0.5 cut — where any
+  fixed rule reads them all as duplicate. One of those 17 is a mandated-distinct
+  control pair. A sensitivity run that treats the whole boundary bucket as
+  undecidable instead of reading it as duplicate changes precision by at most
+  0.4 point on any sample (last column below), so no conclusion here rests on
+  that bucket. The bucket is still a real defect of the instrument, and it is
+  why the reader's label is used only as a label and never as a probability.</p>
+
+  <h3>Undecidable pairs and the grouped pairs</h3>
+  <p>Ten pairs were marked undecidable — 3 in the tuning pool, 3 in the fresh
+  sample and 4 in the third — and are excluded from both arms of the comparison
+  so that the before and after figures are computed on the same rows. They are
+  pairs the reader named as undecidable in its choice question, for example
+  <code>flux_due_to_eddy_current</code> against
+  <code>energy_flux_due_to_eddy_current</code> and
+  <code>total_thermal_radiative_power_of_divertor_target</code> against
+  <code>thermal_radiative_power_of_divertor_target</code>.</p>
+  <p>The identical-record groups resolve as one label each. The tuning pool's
+  22-pair group — density and toroidal velocity at the plasma boundary and the
+  magnetic axis, whose records are identical within the group — carried 16
+  duplicate and 6 distinct labels and is now one <em>duplicate</em> label
+  throughout. A two-pair flux-against-rate group in the tuning pool tied between
+  its members and is undecidable. The fresh sample's two-pair source group
+  resolves to <em>distinct</em> for both. The third sample had no split group.</p>
+
+  <h3>Before and after, scored once on each sample</h3>
+  <p>Nothing about the detector changed: same configuration, same gates, same
+  question, same threshold, applied to the cleaned labels exactly once. Both
+  arms are scored on the same rows, the undecidable pairs excluded.</p>
+  <table id="names-follow-the-rules-s12-cleaning-score-table">
+<thead><tr><th>Sample</th><th>Before: precision (95% CI)</th><th>Before: recall (95% CI)</th><th>After: precision (95% CI)</th><th>After: recall (95% CI)</th><th>Away-only moves applied: precision</th><th>After, reader's boundary bucket excluded</th></tr></thead>
+<tbody>
+<tr><td>tuning pool</td><td>89.4% (85.2%–92.6%)</td><td>88.8% (84.4%–92.0%)</td><td>82.6% (77.6%–86.7%)</td><td>86.9% (82.2%–90.5%)</td><td>81.9%</td><td>82.2%</td></tr>
+<tr><td>fresh sample</td><td>93.4% (88.8%–96.2%)</td><td>89.9% (84.8%–93.5%)</td><td>87.4% (81.8%–91.4%)</td><td>91.9% (86.9%–95.1%)</td><td>85.7%</td><td>87.2%</td></tr>
+<tr><td>third sample</td><td>94.8% (90.5%–97.3%)</td><td>91.2% (86.1%–94.5%)</td><td>89.1% (83.6%–92.9%)</td><td>90.1% (84.7%–93.7%)</td><td>87.9%</td><td>89.0%</td></tr>
+</tbody>
+</table>
+  <p>Cleaning the labels lowers precision on all three samples and raises recall
+  on two of them. Neither held-out sample reaches 0.95 after cleaning — 87.4% on
+  the fresh sample and 89.1% on the third — and neither reached it before
+  (93.4% and 94.8%). The decision the lead set on this round is therefore
+  answered the same way the previous one was: the configuration is not
+  published and nothing is folded.</p>
+
+  <h3>Where the errors sit, by family</h3>
+  <p>The family is the token that separates the two names: the species token
+  <code>ion</code> or <code>neutral</code>, a flux, a source, a normalisation, a
+  position, or none of those. The counts are the detector's false positives plus
+  false negatives over the same scored rows.</p>
+  <table id="names-follow-the-rules-s12-cleaning-error-table">
+<thead><tr><th>Family</th><th>tuning pool, before → after</th><th>fresh sample, before → after</th><th>third sample, before → after</th></tr></thead>
+<tbody>
+<tr><td>species token <code>ion</code></td><td>48 → 66</td><td>8 → 8</td><td>6 → 5</td></tr>
+<tr><td>no differentiating token</td><td>8 → 12</td><td>22 → 28</td><td>17 → 26</td></tr>
+<tr><td>flux</td><td>1 → 2</td><td>0 → 1</td><td>0 → 0</td></tr>
+<tr><td>source</td><td>1 → 0</td><td>1 → 0</td><td>0 → 2</td></tr>
+<tr><td>neutral</td><td>0 → 0</td><td>0 → 0</td><td>0 → 1</td></tr>
+<tr><td>position</td><td>0 → 0</td><td>0 → 0</td><td>1 → 1</td></tr>
+<tr><td>normalisation</td><td>0 → 0</td><td>0 → 0</td><td>1 → 1</td></tr>
+<tr><td>total</td><td>58 → 80</td><td>31 → 37</td><td>25 → 36</td></tr>
+</tbody>
+</table>
+  <p>Cleaning raises the error count on every sample, because most of the moved
+  labels move a pair off the detector's answer rather than onto it. The
+  species-token family remains the largest single source of error, and on the
+  tuning pool it nearly doubles, which is the same conclusion the earlier round
+  reached from the other direction: that family is where the labels themselves
+  disagree, not where the detector is failing to apply a rule.</p>
+
+  <figure id="names-follow-the-rules-s12-cleaning-figure">
+    <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.svg" alt="Precision of one frozen configuration against the blind labels and against the cleaned labels on three samples, with Wilson 95% intervals, and the number of labels that moved toward or away from the detector.">
+    <figcaption>
+      Left: precision against the blind labels (grey circles) and against the
+      same labels after the third reader cleaned them (magenta diamonds), with
+      Wilson's 95% interval and a dotted line at the 0.95 bar. Right: how many
+      labels moved in each sample, split by whether the new label agrees with
+      the detector's answer. Cleaning that fitted the labels to the detector
+      would put most moves on the grey bars; most sit on the magenta ones.
+      Drawn by
+      <code>docs/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.py</code>
+      from the fragment's <code>label_cleaning</code> block.
+    </figcaption>
+  </figure>
+
+  <h3>Which way the labels moved</h3>
+  <p>A cleaning that fitted the labels to the detector would move them toward
+  the detector's answer. This one does the opposite in every sample: 62 of the
+  85 moves go away from the detector and 23 toward it, and away moves
+  outnumber toward moves in each sample separately.</p>
+  <table id="names-follow-the-rules-s12-cleaning-move-table">
+<thead><tr><th>Sample</th><th>Labels moved</th><th>Toward the detector</th><th>Away from it</th><th>duplicate → distinct</th><th>distinct → duplicate</th><th>By family</th></tr></thead>
+<tbody>
+<tr><td>tuning pool</td><td>36</td><td>7</td><td>29</td><td>25</td><td>11</td><td>ion 28, other 6, flux 1, source 1</td></tr>
+<tr><td>fresh sample</td><td>28</td><td>11</td><td>17</td><td>22</td><td>6</td><td>other 24, ion 2, flux 1, source 1</td></tr>
+<tr><td>third sample</td><td>21</td><td>5</td><td>16</td><td>15</td><td>6</td><td>other 17, source 2, ion 1, neutral 1</td></tr>
+<tr><td>pooled</td><td>85</td><td>23</td><td>62</td><td>62</td><td>23</td><td>—</td></tr>
+</tbody>
+</table>
+  <p>Applied on their own, the corrections that move a label away from the
+  detector give 81.9% precision on the tuning pool, 85.7% on the fresh sample
+  and 87.9% on the third — at or below the full-cleaning figures, so keeping
+  only the moves that hurt the detector does not recover the bar either. The
+  cleaning is not fitting the labels to the score; it moves against it.</p>
+
+  <h3>Ten of the moved pairs, read</h3>
+  <p>Four of the ten moved toward the detector and six away, across the
+  families that moved and both directions of change. The reader's reason is the
+  relation it named; its probability is the same-quantity reading.</p>
+  <table id="names-follow-the-rules-s12-cleaning-pair-table">
+<thead><tr><th>Sample</th><th>Pair</th><th>Old label</th><th>New label</th><th>Reader</th><th>Reason it gave</th></tr></thead>
+<tbody>
+<tr><td>fresh</td><td><code>parallel_neutral_state_energy_convection_velocity</code><br><code>parallel_neutral_internal_state_energy_convection_velocity</code></td><td>distinct</td><td>duplicate</td><td>0.706</td><td>The gas-kinetic internal energy and the total parallel energy carried by the same neutral population differ by a qualifier, not by a quantity.</td></tr>
+<tr><td>third</td><td><code>emissivity_due_to_fusion</code><br><code>rate_due_to_fusion</code></td><td>distinct</td><td>duplicate</td><td>0.651</td><td>Both records state the volume rate of fusion energy release; the names differ in one word for it.</td></tr>
+<tr><td>third</td><td><code>wavelength_of_filter</code><br><code>spectral_wavelength_of_filter</code></td><td>distinct</td><td>duplicate</td><td>0.622</td><td>The spectral qualifier names the same filter property its record already states.</td></tr>
+<tr><td>fresh</td><td><code>vertical_ion_state_velocity_due_to_diamagnetic_drift</code><br><code>vertical_ion_charge_state_velocity_due_to_diamagnetic_drift</code></td><td>distinct</td><td>duplicate</td><td>0.593</td><td>The ion state and the ion charge state are the same population in these two records.</td></tr>
+<tr><td>fresh</td><td><code>ratio_of_lithium_density_to_electron_density</code><br><code>ratio_of_lithium_ion_density_to_electron_density</code></td><td>distinct</td><td>duplicate</td><td>0.893</td><td>Same ratio; the species token names the ion population the record already counts.</td></tr>
+<tr><td>tuning</td><td><code>argon_density_at_limiter</code><br><code>argon_ion_density_at_limiter</code></td><td>duplicate</td><td>distinct</td><td>0.438</td><td>One record counts the ion population, the other admits neutral atoms; the reader reads that as two quantities.</td></tr>
+<tr><td>fresh</td><td><code>fast_ion_charge_number</code><br><code>fast_ion_atomic_number</code></td><td>duplicate</td><td>distinct</td><td>0.202</td><td>A recorded defect: the name says charge number while its record's stored definition states the atomic number.</td></tr>
+<tr><td>third</td><td><code>poloidal_neutral_state_momentum</code><br><code>poloidal_neutral_state_momentum_source</code></td><td>duplicate</td><td>distinct</td><td>0.349</td><td>A quantity against its source.</td></tr>
+<tr><td>tuning</td><td><code>absorbed_power_of_plant_system</code><br><code>total_absorbed_power_of_plant_system</code></td><td>duplicate</td><td>distinct</td><td>0.133</td><td>The totalling qualifier names a plant-wide sum that the other name does not.</td></tr>
+<tr><td>fresh</td><td><code>flux_surface_averaged_co_passing_thermal_ion_charge_state_power_density_due_to_coulomb_collisions</code><br><code>co_passing_thermal_power_density_due_to_coulomb_collisions_with_ion_state</code></td><td>duplicate</td><td>distinct</td><td>0.407</td><td>The flux-surface average and the ion-state qualifier are absent from the second name.</td></tr>
+</tbody>
+</table>
+  <p>Read as a whole the column shows the cleaning is not a re-scoring exercise:
+  the towards-detector moves are ordinary synonym collapses the readers had
+  split on, the against ones include a real record defect
+  (<code>fast_ion_charge_number</code>) and the species-token family in both
+  directions, and the reader disagrees with the merged label on a construction
+  that no record can settle.</p>
+
+  <h3>The mandated pairs, and one reader error</h3>
+  <p>The five pairs the plan requires to read distinct were checked against the
+  third reader's output. One of them is read wrong:
+  <code>z_direction_unit_vector_of_neutron_detector</code> against
+  <code>z_displacement_of_neutron_detector</code> comes back <em>duplicate</em>
+  <strong>at p = 0.5000055 in all three samples</strong>, a direction against a
+  displacement, which the reopened question's third rule and the mandated list
+  both call distinct. Its reading sits in the boundary bucket described above,
+  so it is a coin flip the 0.5 rule resolves the wrong way. The pair is
+  protected in the applied labels — its label is kept and the reading is
+  recorded as a reader error, not as a cleaning move. Of the other four, three
+  were not candidates at all and one,
+  <code>parallel_ion_state_momentum</code> against
+  <code>parallel_ion_state_momentum_source</code>, was read distinct by the
+  third reader, agreeing.</p>
+  <p>This is the strongest evidence in the round that the third reader is not a
+  better instrument than the two it was asked to adjudicate. It is independent
+  and it is cheap, but on the control pair its answer is where its scale rounds
+  to a tie, and a tie read as duplicate would have moved a mandated-distinct
+  pair the wrong way had it not been protected.</p>
+
+  <h3>Against the blind readers' own labels, after cleaning</h3>
+  <p>The bars are stated against the adjudicated majority. Scored instead
+  against each blind reader alone, the same configuration separates widely, and
+  the spread is wider than the distance to the bar.</p>
+  <table id="names-follow-the-rules-s12-cleaning-reader-table">
+<thead><tr><th>Sample</th><th>gemini-decision-1</th><th>drex-max</th><th>both readers agree</th></tr></thead>
+<tbody>
+<tr><td>tuning pool</td><td>81.1% / 87.8%</td><td>49.1% / 94.2%</td><td>80.3% / 96.4%</td></tr>
+<tr><td>fresh sample</td><td>73.1% / 91.7%</td><td>95.1% / 90.6%</td><td>95.6% / 98.5%</td></tr>
+<tr><td>third sample</td><td>72.4% / 91.3%</td><td>95.4% / 91.2%</td><td>96.8% / 96.8%</td></tr>
+</tbody>
+</table>
+  <p>Against <code>drex-max</code> alone the detector clears 0.95 precision on
+  both held-out samples (95.1% and 95.4%) at recall above 0.90; against
+  <code>gemini-decision-1</code> it reaches 73.1% and 72.4%; against the majority
+  of the two it reaches 93.4% and 94.8% before cleaning. The bar's verdict
+  therefore depends on which reader one asks, and that dependence is the label
+  boundary itself, not a property of the detector. Publishing against the most
+  favourable reader would be choosing the instrument to pass the bar.</p>
+
+  <p id="names-follow-the-rules-s12-cleaning-verdict">Verdict: the section
+  remains blocked. Cleaning the labels, with a third blind reader and with every
+  identical-record group forced to one label, lowers precision on all three
+  samples — 87.4% on the fresh sample and 89.1% on the third — so the 0.95 bar
+  is unmet where it was already unmet, and the movement is overwhelmingly
+  against the detector (62 of 85), which rules out the cleaning having been
+  fitted to it. The published configuration is unchanged, every duplicate path
+  still reads it, and nothing was folded.</p>
 </section>
 
   <section id="names-follow-the-rules-s12-folds">
