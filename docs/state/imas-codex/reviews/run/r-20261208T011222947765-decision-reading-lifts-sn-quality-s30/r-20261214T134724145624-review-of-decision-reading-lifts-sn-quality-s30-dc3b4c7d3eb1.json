@@ -1,0 +1,81 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "37960e6c38fc7e56a13213f421a7ced0c678f3dd",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-14T13:55:01.648Z",
+  "control_check": {
+    "declared": "at least 200 accepted documents the section does not touch are read in both rounds; under each governing reader they move by a difference whose 95% interval includes zero, or the measure is not certified",
+    "detail": "docs-pipeline-diagnosed.json arms.analysis.negative_control records n=200 for both governing readers with round1_flags == round2_flags (google/gemini-decision-1 15/200, perplexity/pplx-decider-v1.3:free 26/200), point 0.0, intervals [-0.05, 0.05] and [-0.065, 0.065], moved false for both. The repair's own control, which the run's manifest declares, also reddens on the mutation: I patched iter_codex.standard_names.benchmark.wilson_interval at runtime and wilson(81, 150) returned the sentinel bounds low 0.111 high 0.999, while with the owner restored it returned low 0.4602382146466695 high 0.6177641658038844 \u2014 so the delegation is real and a reversion to the tool's own formula is observable.",
+    "result": "did not redden, as declared"
+  },
+  "dimension_dispositions": {},
+  "dispatched_at": "2026-12-14T13:48:19Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30.html",
+      "line": "162",
+      "severity": "non-blocking",
+      "text": "non-blocking: the paragraph opens 'Every interval above' and then accounts for only two producers \u2014 wilson_interval for an arm and Newcombe for a difference \u2014 but the ranking table at line 52, which is above it, quotes repeat-change intervals such as '0.002 [\u22120.002, 0.007]' that docs-pipeline-diagnosed.py:723-724 computes with bootstrap_mean_ci; the negative-control difference below it is likewise bootstrap_diff_ci. A reader checking a bound in that column is pointed at the wrong code, which is the confusion the paragraph exists to remove."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T011222947765-decision-reading-lifts-sn-quality-s30/manifest.md",
+      "line": "26",
+      "severity": "non-blocking",
+      "text": "non-blocking: the tests line states 'tests/standard_names on the all_debug partition, reaching pytest's summary line' and the two run times, which is a description rather than the literal command a shell was handed, and the suite logs carry no '# command:' header either; promotion therefore cannot replay the gate it records, and the 9442-passed result is readable only as prose."
+    }
+  ],
+  "gate_rerun": {
+    "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync --offline pytest -p no:cacheprovider tests/standard_names/test_record_benchmark.py tests/standard_names/test_reader_measurement.py",
+    "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261214T134724145624-review-of-decision-reading-lifts-sn-quality-s30-dc3b4c7d3eb1/gate-rerun.log",
+    "reported": "passed \u2014 24 passed, 2 warnings in 37.43s, EXIT=0. These are the two test files that reach wilson_interval at iter_codex/standard_names/benchmark.py:2372, the function this delta newly calls, so they are the gate that can redden on it; the run's own tests/standard_names result is read from suite-base.log and suite-head.log, both 9442 passed / 0 FAILED / EXIT=0, and no source the suite imports changed in this delta.",
+    "revision": "dc3b4c7d3eb1b4e7b4483e456054da5c5316a7c9"
+  },
+  "head_log_revision": "12bf302da762e83b1027a621801919ff5979fe4f",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "The delegated function is reached through the tool's own wilson() at docs-pipeline-diagnosed.py:124, :619, :620, :725, :728, :1662, :2720 and :2749; there is no production runtime call site outside the evidence tool, because the tool is a standalone script and nothing in iter_codex imports it.",
+    "diff": "Read both commits from 2726388eb to dc3b4c7d3: c81394703 deletes the tool's own Wilson centre/half-width and z constant and delegates to standard_names.benchmark.wilson_interval; dc3b4c7d3 adds a nine-line paragraph to the page naming where each quoted interval comes from.",
+    "done_when": "Read node.json's done_when and the run manifest's tests line: the manifest names tests/standard_names in prose rather than a literal command, and the delta touches only the evidence tool, which the suite does not import; the arithmetic-neutrality claim is instead measured by regenerating the record and the three figures from the stored artefacts, which I re-ran and which reproduce byte for byte.",
+    "goal": "The run's goal is that the documentation pipeline writes documents a gated reader accepts before its attempts run out; the delta under this review is the repair of the previous review's blocking reuse finding, and docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.py:96 now calls iter_codex.standard_names.benchmark.wilson_interval instead of restating its formula.",
+    "manifest": "Read: status complete, checkpoint records the repair round and its measured neutrality (same sha256, same three figures), and names a sentinel patched over wilson_interval as the repair's control, but its tests line at manifest.md:26 is a sentence rather than the literal gate command a promotion can replay.",
+    "write_paths": "The declared exclusive paths are docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30.html and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30; the delta touches only the first of them plus a mergeable evidence script, so no undeclared exclusive path is changed."
+  },
+  "justifications": {
+    "durability": "No test asserts the record regenerates or that wilson delegates, so a restored local formula would leave the suite green and the record silently stale; only the promotion-time clone detector and the committed sha256 stand against it, which is why docs-pipeline-diagnosed.py:96 is unguarded by any assertion in this repository.",
+    "evidence": "The arithmetic-neutrality claim in docs-pipeline-diagnosed.py is recorded rather than asserted: regenerating the record reproduced sha256 dc9716921a0547d79d835b859e47951fb960089389c5b4545400523988cc524e and all three figures byte for byte.",
+    "fit": "The added docstring at docs-pipeline-diagnosed.py:97 is one line stating the mechanism, the local import matches the file's existing idiom at docs-pipeline-diagnosed.py:177 and :219, and ruff check and ruff format --check both pass on the file.",
+    "goal_fidelity": "docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.py:100 now imports and calls iter_codex.standard_names.benchmark.wilson_interval, which is exactly the repair the run's goal was extended to make.",
+    "reuse": "The one definition this delta adds \u2014 docs-pipeline-diagnosed.py:96 \u2014 now extends the owner rather than duplicating it, and difference_ci at :112 has no repository owner: a search over iter_codex/ for newcombe, hybrid score, difference_ci and proportion difference returns no hit.",
+    "scope_discipline": "The two commits touch only docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.py and decision-reading-lifts-sn-quality-s30.html, both inside the section's declared evidence paths, and the earlier 37960e6c..2726388eb changes belong to the review already recorded."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the run's goal is a documentation pipeline whose documents a gated reader accepts before its attempts run out; this delta is the repair of the previous review's reuse finding, and docs-pipeline-diagnosed.py:96 now calls iter_codex.standard_names.benchmark.wilson_interval rather than restating its formula.\nVERDICT done_when: read node.json's done_when and the manifest's tests line; the delta touches only the evidence tool, which tests/standard_names does not import, so the arithmetic-neutrality claim is measured instead by regenerating the record and the three figures from the stored artefacts.\nVERDICT write_paths: the section declares decision-reading-lifts-sn-quality-s30.html and the figure topic directory; the delta changes the html plus a mergeable evidence script and no undeclared exclusive path.\nVERDICT manifest: read; status complete, checkpoint records the repair and its measured neutrality, but manifest.md:26 states the gate as prose rather than the literal command a promotion can replay.\nVERDICT diff: read both commits from 2726388eb to dc3b4c7d3; c81394703 removes the tool's own Wilson centre, half-width and z constant and delegates to the repository owner, and dc3b4c7d3 adds nine lines to the page naming where each interval comes from.\nCALL_SITES: none\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.py:100 imports and calls iter_codex.standard_names.benchmark.wilson_interval, which is the repair the run was sent back to make.\nOWNER goal_fidelity: worker\nSCORE evidence: 16\nJUSTIFICATION evidence: regenerating the record from the stored artefacts reproduced sha256 dc9716921a0547d79d835b859e47951fb960089389c5b4545400523988cc524e and all three figures byte for byte, so the neutrality the commit claims is a measurement.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: the two commits touch only docs-pipeline-diagnosed.py and decision-reading-lifts-sn-quality-s30.html, both inside the section's declared evidence paths.\nOWNER scope_discipline: worker\nSCORE durability: 12\nJUSTIFICATION durability: no test asserts the record regenerates or that docs-pipeline-diagnosed.py:96 delegates, so a restored local formula leaves the suite green and the committed receipt silently stale.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: the one-line docstring at docs-pipeline-diagnosed.py:97 states the mechanism, the local import matches the file's idiom at :177 and :219, and ruff check and format both pass.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: docs-pipeline-diagnosed.py:96 now extends standard_names.benchmark.wilson_interval, and a search of iter_codex/ for newcombe, hybrid score, difference_ci and proportion difference finds no owner for the difference interval.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30.html:162 non-blocking: the paragraph says every interval above is wilson_interval or Newcombe, but the ranking table at line 52 quotes repeat-change intervals that docs-pipeline-diagnosed.py:723 compute with bootstrap_mean_ci, so a reader checking that column is sent to the wrong code.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T011222947765-decision-reading-lifts-sn-quality-s30/manifest.md:26 non-blocking: the tests line is a description rather than the literal command that ran, and the suite logs carry no command header, so the recorded gate cannot be replayed.\nREDERIVED: record sha256 dc9716921a0547d79d835b859e47951fb960089389c5b4545400523988cc524e, re-derived by running the tool's result stage over the stored artefacts in the run's docs-pipeline/ directory with RECORD redirected to scratch, matching docs-pipeline-diagnosed.json byte for byte; wilson(81, 150) re-derived at low 0.4602382146466695 high 0.6177641658038844.\nGATE_RERUN: UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync --offline pytest -p no:cacheprovider tests/standard_names/test_record_benchmark.py tests/standard_names/test_reader_measurement.py at dc3b4c7d3eb1b4e7b4483e456054da5c5316a7c9: passed \u2014 24 passed, 2 warnings in 37.43s, EXIT=0.\nCONTROL_CHECK: the 200-document negative control: did not redden as declared \u2014 both governing readers move 0.0 (15/200 and 26/200 identical in both rounds) with intervals [-0.05, 0.05] and [-0.065, 0.065] and moved false; the repair's own sentinel over wilson_interval reddened, returning bounds (0.111, 0.999) through wilson() against (0.460238, 0.617764) with the owner restored.",
+  "rederived_number": "The record's sha256 is dc9716921a0547d79d835b859e47951fb960089389c5b4545400523988cc524e. I re-derived it rather than reading it: I loaded docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.py, redirected its RECORD constant into a scratch path, ran its result stage over the stored artefacts in the run's docs-pipeline/ directory, and got the same sha256 byte for byte \u2014 which is the commit's central claim that the delegation changed no number. I also re-derived the fixed arm's interval directly: wilson(81, 150) now returns point 0.540, low 0.4602382146466695, high 0.6177641658038844, matching the arms table's 81/150 and its 95% [43.2, 59.9] difference interval when read through the Newcombe difference rather than the arm interval.",
+  "review_run_id": "r-20261214T134724145624-review-of-decision-reading-lifts-sn-quality-s30-dc3b4c7d3eb1",
+  "reviewed_base_sha": "2726388ebd24c998ffad13994ffa9de91951c910",
+  "reviewed_head_sha": "dc3b4c7d3eb1b4e7b4483e456054da5c5316a7c9",
+  "reviewed_range": "2726388ebd24c998ffad13994ffa9de91951c910..dc3b4c7d3eb1b4e7b4483e456054da5c5316a7c9 \u2014 the commits the run gained since review r-20261214T132911892825 read it; that review covered 37960e6c38fc7e56a13213f421a7ced0c678f3dd..2726388ebd24c998ffad13994ffa9de91951c910",
+  "reviewed_run_id": "r-20261208T011222947765-decision-reading-lifts-sn-quality-s30",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261214T134724145624-review-of-decision-reading-lifts-sn-quality-s30-dc3b4c7d3eb1"
+  },
+  "scores": {
+    "durability": 12,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-14T13:55:14.562127+00:00",
+  "total": 104
+}
