@@ -564,6 +564,10 @@ def _run_sn_pools_patches(seed_mock: AsyncMock):
             return_value={},
         ),
         patch(
+            "iter_codex.standard_names.graph_store.graph_audits.reconcile_identity_origins",
+            return_value={},
+        ),
+        patch(
             "iter_codex.standard_names.graph_store.graph_audits.reconcile_standard_name_cocos_links",
             return_value={},
         ),

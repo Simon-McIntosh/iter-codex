@@ -36,11 +36,13 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 PACKAGE_NAME = "iter_codex"
 REVIEW_SUBTREE = "standard_names/review"
 
-# Measured on the base revision: five of eighteen sites resolve to an annotated
-# class. The floor reddens when the review package loses a resolvable site, so
-# an instrument that silently narrows cannot report a clean tree. A commit that
+# Seventeen of the twenty-four literal three-argument getattr sites in the
+# review subtree resolve to an annotated class; the other seven read an object
+# whose class no annotation names (a loop variable, an unannotated manager).
+# The floor reddens when the review package loses a resolvable site, so an
+# instrument that silently narrows cannot report a clean tree. A commit that
 # legitimately removes a resolvable site lowers this floor alongside it.
-MIN_RESOLVED_SITES = 5
+MIN_RESOLVED_SITES = 17
 
 
 @dataclass(frozen=True)
@@ -192,6 +194,26 @@ def _assigned_names(target: ast.expr) -> set[str]:
     return set()
 
 
+def _slot_names(stmt: ast.Assign) -> set[str]:
+    # ``__slots__ = ("a", "b")`` declares each string entry as an attribute the
+    # class carries at runtime. Without reading the entries the check sees only
+    # the name ``__slots__`` and reports every slot read as undeclared, which
+    # would punish the narrowest declaration a class can make.
+    if not any(
+        isinstance(target, ast.Name) and target.id == "__slots__"
+        for target in stmt.targets
+    ):
+        return set()
+    value = stmt.value
+    if isinstance(value, ast.Tuple | ast.List | ast.Set):
+        return {
+            element.value
+            for element in value.elts
+            if isinstance(element, ast.Constant) and isinstance(element.value, str)
+        }
+    return set()
+
+
 def _declared_fields(
     info: _ClassInfo, index: _Index, seen: frozenset[str] = frozenset()
 ) -> _Fields:
@@ -204,6 +226,10 @@ def _declared_fields(
         if isinstance(stmt, ast.AnnAssign):
             names |= _assigned_names(stmt.target)
         elif isinstance(stmt, ast.Assign):
+            slots = _slot_names(stmt)
+            if slots:
+                names |= slots
+                continue
             for target in stmt.targets:
                 names |= _assigned_names(target)
         elif isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -446,6 +472,25 @@ def test_three_argument_getattr_names_a_declared_attribute() -> None:
     assert report.violations == []
 
 
+def test_the_annotated_objects_are_judged_not_skipped() -> None:
+    """A site whose object class is declared must resolve, not pass unexamined.
+
+    ``llm_out`` and ``audit_report`` are objects the review subtree reads
+    through literal-name defaulted getattr whose classes are declared in this
+    package. Without an annotation naming that class the scan reports them
+    unresolved, which is how most of the subtree's sites escaped judgement.
+    """
+    report = scan()
+    by_object: dict[str, list[Finding]] = {}
+    for finding in report.findings:
+        by_object.setdefault(finding.site.object_expr, []).append(finding)
+    for name in ("llm_out", "audit_report"):
+        findings = by_object.get(name, [])
+        assert findings, f"no getattr site on {name} was scanned"
+        outcomes = {finding.outcome for finding in findings}
+        assert outcomes == {"declared"}, (name, findings)
+
+
 def test_undeclared_attribute_is_refused(tmp_path: Path) -> None:
     root = _fixture(tmp_path, '    getattr(state, "no_such_field", None)\n')
     with pytest.raises(AssertionError) as excinfo:
@@ -472,6 +517,38 @@ def test_attribute_declared_in_a_method_is_accepted(tmp_path: Path) -> None:
     root = _fixture(tmp_path, '    getattr(state, "runtime", None)\n')
     report = assert_declared_attribute_access(root, min_resolved=0)
     assert len(report.resolved) == 1
+
+
+def test_slots_entries_are_declared_attributes(tmp_path: Path) -> None:
+    root = _fixture(
+        tmp_path,
+        '    getattr(state, "target", None)\n',
+        extra=(
+            "class Slotted:\n"
+            '    __slots__ = ("slotted",)\n\n'
+            "def slotted_reader(state: Slotted) -> None:\n"
+            '    getattr(state, "slotted", None)\n'
+        ),
+    )
+    report = assert_declared_attribute_access(root, min_resolved=0)
+    assert report.violations == []
+    assert len(report.resolved) == 2
+
+
+def test_a_slot_the_class_does_not_declare_is_refused(tmp_path: Path) -> None:
+    root = _fixture(
+        tmp_path,
+        '    getattr(state, "target", None)\n',
+        extra=(
+            "class Slotted:\n"
+            '    __slots__ = ("slotted",)\n\n'
+            "def slotted_reader(state: Slotted) -> None:\n"
+            '    getattr(state, "missing_slot", None)\n'
+        ),
+    )
+    with pytest.raises(AssertionError) as excinfo:
+        assert_declared_attribute_access(root, min_resolved=0)
+    assert "missing_slot" in str(excinfo.value)
 
 
 def test_unannotated_object_is_reported_not_refused(tmp_path: Path) -> None:

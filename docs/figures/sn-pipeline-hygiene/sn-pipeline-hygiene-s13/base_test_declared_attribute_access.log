@@ -1,0 +1,65 @@
+FF..........                                                             [100%]
+=================================== FAILURES ===================================
+____________ test_three_argument_getattr_names_a_declared_attribute ____________
+tests/standard_names/test_declared_attribute_access.py:471: in test_three_argument_getattr_names_a_declared_attribute
+    report = assert_declared_attribute_access()
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/standard_names/test_declared_attribute_access.py:434: in assert_declared_attribute_access
+    raise AssertionError("\n".join(lines))
+E   AssertionError: the scan resolved 6 sites, below the floor 17: the instrument has narrowed. Unresolved sites:
+E     iter_codex/standard_names/review/cascade.py:993 getattr(mgr, 'run_id', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/jev_review.py:475 getattr(audit_report, 'lint_findings', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/jev_review.py:484 getattr(audit_report, 'link_findings', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/jev_review.py:468 getattr(audit_report, 'duplicate_components', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/panel_audit.py:111 getattr(incumbent, 'keywords', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:1944 getattr(review, 'suggested_name', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:1945 getattr(review, 'suggestion_justification', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:1963 getattr(review, 'revised_name', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:2270 getattr(llm_out, 'input_tokens', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:2271 getattr(llm_out, 'output_tokens', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:2609 getattr(state, 'loop_stats', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:1979 getattr(review, 'revised_fields', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:2332 getattr(llm_out, 'input_tokens', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:2333 getattr(llm_out, 'output_tokens', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:2241 getattr(llm_out, 'input_tokens', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:2242 getattr(llm_out, 'output_tokens', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:2244 getattr(llm_out, 'cache_read_tokens', ...) -> no annotation names an indexed class
+E     iter_codex/standard_names/review/pipeline.py:2247 getattr(llm_out, 'cache_creation_tokens', ...) -> no annotation names an indexed class
+______________ test_the_annotated_objects_are_judged_not_skipped _______________
+tests/standard_names/test_declared_attribute_access.py:491: in test_the_annotated_objects_are_judged_not_skipped
+    assert outcomes == {"declared"}, (name, findings)
+E   AssertionError: ('llm_out', [Finding(site=Site(path='iter_codex/standard_names/review/pipeline.py', module='iter_codex.standard_names....expr='llm_out', attribute='output_tokens'), outcome='unresolved', detail='no annotation names an indexed class'), ...])
+E   assert {'unresolved'} == {'declared'}
+E     
+E     Extra items in the left set:
+E     'unresolved'
+E     Extra items in the right set:
+E     'declared'
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/joblib/_multiprocessing_helpers.py:44: UserWarning: [Errno 30] Read-only file system.  joblib will operate in serial mode
+    warnings.warn("%s.  joblib will operate in serial mode" % (e,))
+
+../../../../home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434
+  /home/ITER/mcintos/Code/imas-codex/.venv/lib/python3.12/site-packages/_pytest/config/__init__.py:1434: PytestConfigWarning: Unknown config option: cache_dir
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+tests/standard_names/test_declared_attribute_access.py::test_three_argument_getattr_names_a_declared_attribute
+tests/standard_names/test_declared_attribute_access.py::test_a_reintroduced_findings_getattr_is_refused
+  <unknown>:1077: SyntaxWarning: invalid escape sequence '\s'
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============================= slowest 10 durations =============================
+4.76s call     tests/standard_names/test_declared_attribute_access.py::test_a_reintroduced_findings_getattr_is_refused
+4.34s call     tests/standard_names/test_declared_attribute_access.py::test_three_argument_getattr_names_a_declared_attribute
+3.85s setup    tests/standard_names/test_declared_attribute_access.py::test_three_argument_getattr_names_a_declared_attribute
+0.21s call     tests/standard_names/test_declared_attribute_access.py::test_the_annotated_objects_are_judged_not_skipped
+0.06s call     tests/standard_names/test_declared_attribute_access.py::test_attribute_declared_in_a_method_is_accepted
+
+(5 durations < 0.005s hidden.  Use -vv to show these durations.)
+=========================== short test summary info ============================
+FAILED tests/standard_names/test_declared_attribute_access.py::test_three_argument_getattr_names_a_declared_attribute
+FAILED tests/standard_names/test_declared_attribute_access.py::test_the_annotated_objects_are_judged_not_skipped
+2 failed, 10 passed, 4 warnings in 14.33s

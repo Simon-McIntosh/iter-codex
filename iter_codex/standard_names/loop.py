@@ -1992,6 +1992,7 @@ async def run_sn_pools(
         # advanced names the same run.
         from iter_codex.standard_names.graph_store.graph_audits import (
             reconcile_catalog_status,
+            reconcile_identity_origins,
             reconcile_reviewable_name_stage,
         )
 
@@ -2005,6 +2006,24 @@ async def run_sn_pools(
                 catalog_status.get("drafted", 0),
                 catalog_status.get("superseded", 0),
                 catalog_status.get("quarantined", 0),
+            )
+
+        # Recover each identity's origin from the sources producing it. An
+        # identity whose origin was never written, and a catalog_edit claim
+        # without catalog evidence, both disagree with their own producing
+        # edges; the scalar is repaired from the edges rather than guessed.
+        # Idempotent: only an identity whose value actually changes is written.
+        identity_origins = await _global_maintenance_call(
+            reconcile_identity_origins, default={}
+        )
+        if identity_origins.get("changed", 0):
+            logger.info(
+                "run_sn_pools: identity-origin reconcile — %d recovered "
+                "(%d pipeline, %d derived, %d unset)",
+                identity_origins["changed"],
+                identity_origins.get("pipeline", 0),
+                identity_origins.get("derived", 0),
+                identity_origins.get("unset", 0),
             )
 
         entry_result = await _global_maintenance_call(

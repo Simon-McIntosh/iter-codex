@@ -84,6 +84,10 @@ def _stub_parent_lifecycle_startup():
             return_value={},
         ),
         patch(
+            "iter_codex.standard_names.graph_store.graph_audits.reconcile_identity_origins",
+            return_value={},
+        ),
+        patch(
             "iter_codex.standard_names.graph_store.graph_lineage.rederive_structural_edges",
             return_value={},
         ),

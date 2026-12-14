@@ -23,6 +23,8 @@ from unittest.mock import MagicMock, call, patch
 import pytest
 
 from iter_codex.standard_names.graph_store import (
+    graph_audits as _owning_graph_audits,
+    graph_catalog as _owning_graph_catalog,
     graph_cost_and_claims as _owning_graph_cost_and_claims,
     graph_refinement as _owning_graph_refinement,
 )
@@ -468,7 +470,7 @@ class TestScoreCanonicalPolicy:
             )
 
             result = persist_reviewed_name(
-                sn_id="x",
+                sn_id="electron_temperature",
                 claim_token="tok",
                 score=0.8,
                 model="m",
@@ -1641,3 +1643,97 @@ class TestQuorumGatedRefineRouting:
             )
 
         assert gc.query.call_args_list[1].kwargs["quorum_shortfall"] is None
+
+
+class TestReviewerNoiseBand:
+    """A score the reviewer cannot resolve does not ground a terminal verdict.
+
+    Two reviews of identical text disagree across a band about 0.125 wide, so a
+    score inside that band below the acceptance bar cannot be told apart from a
+    passing one. Exhaustion is terminal, so it must rest only on a score the
+    instrument resolves as a rejection.
+    """
+
+    _READ_ROW = {
+        "chain_length": 3,
+        "refine_attempts": 3,
+        "validation_status": "valid",
+        "edit_status": None,
+        "edit_scope": None,
+        "edit_override_edits": False,
+        "edit_include_accepted": False,
+    }
+
+    @pytest.mark.parametrize(
+        ("score", "expected"),
+        [
+            (0.70, "exhausted"),
+            (0.7249, "exhausted"),
+            (0.725, "reviewed"),
+            (0.80, "reviewed"),
+            (0.8499, "reviewed"),
+            (0.85, "accepted"),
+        ],
+    )
+    def test_name_axis(self, score: float, expected: str) -> None:
+        from iter_codex.standard_names.graph_store.graph_review_persistence import (
+            persist_reviewed_name,
+        )
+
+        gc = _mock_gc_query(
+            return_values=[
+                [dict(self._READ_ROW) for _ in range(4)],
+                [{"id": "x"}],
+            ]
+        )
+        with _patch_gc(gc):
+            result = persist_reviewed_name(
+                sn_id="electron_temperature",
+                claim_token="tok",
+                score=score,
+                model="m",
+                min_score=0.85,
+                rotation_cap=3,
+                skip_review_node=True,
+                resolution_method="quorum_consensus",
+                reviewer_chain_size=3,
+            )
+
+        assert result == expected
+
+    @pytest.mark.parametrize(
+        ("score", "expected"),
+        [
+            (0.70, "exhausted"),
+            (0.725, "reviewed"),
+            (0.80, "reviewed"),
+            (0.8499, "reviewed"),
+        ],
+    )
+    def test_docs_axis(self, score: float, expected: str) -> None:
+        from iter_codex.standard_names.graph_store.graph_review_persistence import (
+            persist_reviewed_docs,
+        )
+
+        gc = _persist_gc(
+            [{"docs_chain_length": 3, "documentation": "doc", "edit_status": None}],
+            [{"id": "x"}],
+        )
+        with (
+            _patch_gc(gc),
+            patch.object(_owning_graph_catalog, "write_reviews"),
+            patch.object(_owning_graph_audits, "bump_sn_run_counter"),
+        ):
+            result = persist_reviewed_docs(
+                sn_id="x",
+                claim_token="tok",
+                score=score,
+                model="m",
+                min_score=0.85,
+                rotation_cap=3,
+                skip_review_node=True,
+                resolution_method="quorum_consensus",
+                reviewer_chain_size=3,
+            )
+
+        assert result == expected

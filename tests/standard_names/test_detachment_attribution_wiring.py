@@ -49,6 +49,7 @@ def _maintenance_mocks(stack: ExitStack) -> None:
         "retire_unreachable_hint_edits": 0,
         "reconcile_grammar_segments": {},
         "reconcile_catalog_status": {},
+        "reconcile_identity_origins": {},
         "reconcile_reviewable_name_stage": {},
         "reconcile_standard_name_cocos_links": {},
         "reconcile_standard_name_unit_edges": {},

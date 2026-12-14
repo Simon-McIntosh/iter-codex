@@ -104,7 +104,7 @@ class _RecordingGraph:
 def test_source_free_structural_parent_takes_the_source_free_route() -> None:
     assert (
         _owning_graph_parent_lifecycle._structural_accept_route(
-            origin=None, producer_count=0, live_child_count=3
+            origin=None, producer_count=0, generation_source_count=0, live_child_count=3
         )
         == "source_free"
     )
@@ -113,31 +113,52 @@ def test_source_free_structural_parent_takes_the_source_free_route() -> None:
 def test_a_live_producing_source_leaves_the_name_reviewable() -> None:
     assert (
         _owning_graph_parent_lifecycle._structural_accept_route(
-            origin=None, producer_count=1, live_child_count=3
+            origin=None, producer_count=1, generation_source_count=1, live_child_count=3
         )
         is None
     )
 
 
-def test_a_stamped_derived_parent_keeps_its_existing_route() -> None:
+def test_a_stamped_derived_parent_keeps_its_route_while_nothing_generates_it() -> None:
     assert (
         _owning_graph_parent_lifecycle._structural_accept_route(
-            origin="derived", producer_count=1, live_child_count=2
+            origin="derived",
+            producer_count=1,
+            generation_source_count=0,
+            live_child_count=2,
         )
         == "derived"
+    )
+
+
+def test_a_generation_source_takes_a_stamped_derived_name_out_of_the_route() -> None:
+    # The derived label records how the name was minted. A live DD path or
+    # signal producing it supplies text a reviewer can score it against, so
+    # the label cannot accept the name without a review.
+    assert (
+        _owning_graph_parent_lifecycle._structural_accept_route(
+            origin="derived",
+            producer_count=2,
+            generation_source_count=1,
+            live_child_count=2,
+        )
+        is None
     )
 
 
 def test_a_childless_name_has_no_route_by_either_rule() -> None:
     assert (
         _owning_graph_parent_lifecycle._structural_accept_route(
-            origin=None, producer_count=0, live_child_count=0
+            origin=None, producer_count=0, generation_source_count=0, live_child_count=0
         )
         is None
     )
     assert (
         _owning_graph_parent_lifecycle._structural_accept_route(
-            origin="derived", producer_count=0, live_child_count=0
+            origin="derived",
+            producer_count=0,
+            generation_source_count=0,
+            live_child_count=0,
         )
         is None
     )
@@ -147,7 +168,10 @@ def test_an_authored_name_is_never_admitted_structurally() -> None:
     for origin in ("pipeline", "catalog_edit", "deterministic"):
         assert (
             _owning_graph_parent_lifecycle._structural_accept_route(
-                origin=origin, producer_count=0, live_child_count=4
+                origin=origin,
+                producer_count=0,
+                generation_source_count=0,
+                live_child_count=4,
             )
             is None
         )

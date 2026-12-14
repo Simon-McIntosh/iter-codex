@@ -705,11 +705,35 @@ def _derived_parent_peel_note(parent_id: str, children: list[dict]) -> str:
     )
 
 
-def _fetch_review_derived_children(names: list[dict]) -> None:
-    """Attach child grounding + a peel note to derived-parent review items.
+def _is_structural_scaffold(item: dict) -> bool:
+    """Return whether an item is a scaffold by evidence, not by its label alone.
 
-    For every item with ``origin == 'derived'``, fetch its live ``HAS_PARENT``
-    children (the concrete family members it heads) and a human-readable peel
+    A derived label records how the name was minted; it is not evidence that no
+    source produces it now. A DD path or signal that generates the name is text
+    a reviewer can score it against, so the item is reviewed as a name of its
+    own rather than as a partial abstraction. A derived source is the scaffold's
+    own edge and evidences nothing beyond the label.
+    """
+    from iter_codex.standard_names.provenance_evidence import (
+        GENERATION_SOURCE_TYPES,
+    )
+
+    if item.get("origin") != "derived":
+        return False
+    bindings = item.get("source_bindings") or []
+    return not any(
+        binding.get("source_type") in GENERATION_SOURCE_TYPES
+        and (binding.get("status") or "") != "stale"
+        for binding in bindings
+    )
+
+
+def _fetch_review_derived_children(names: list[dict]) -> None:
+    """Attach child grounding + a peel note to structural-scaffold items.
+
+    For every item that is a scaffold by evidence (see
+    :func:`_is_structural_scaffold`), fetch its live ``HAS_PARENT`` children
+    (the concrete family members it heads) and a human-readable peel
     explanation. Both flow into the review prompt so the model scores the
     parent as the abstraction it is rather than flagging a partial name blind.
     Modifies items in-place, adding ``derived_children`` and
@@ -720,7 +744,7 @@ def _fetch_review_derived_children(names: list[dict]) -> None:
     )
 
     parent_ids = [
-        n.get("id", "") for n in names if (n.get("origin") == "derived") and n.get("id")
+        n.get("id", "") for n in names if _is_structural_scaffold(n) and n.get("id")
     ]
     if not parent_ids:
         return
@@ -730,7 +754,7 @@ def _fetch_review_derived_children(names: list[dict]) -> None:
         logger.debug("Review derived-parent children fetch failed", exc_info=True)
         return
     for item in names:
-        if item.get("origin") != "derived":
+        if not _is_structural_scaffold(item):
             continue
         children = children_map.get(item.get("id", "")) or []
         if children:
@@ -2126,7 +2150,7 @@ async def _review_single_batch(
     dicts with ``role``, ``model``, and ``items`` keys, injected into
     the prompt template via the ``{% if prior_reviews %}`` block.
     """
-    from iter_codex.discovery.base.llm import acall_llm_structured
+    from iter_codex.discovery.base.llm import LLMResult, acall_llm_structured
     from iter_codex.llm.prompt_loader import render_prompt
     from iter_codex.standard_names.models import (
         StandardNameQualityReviewDocsBatch,
@@ -2212,7 +2236,9 @@ async def _review_single_batch(
             raise BudgetExceeded("review request has no reservable provider exposure")
     try:
         try:
-            llm_out = await acall_llm_structured(
+            llm_out: (
+                LLMResult | tuple[Any, float, dict[str, Any]]
+            ) = await acall_llm_structured(
                 model=model,
                 messages=messages,
                 response_model=response_model,

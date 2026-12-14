@@ -1722,45 +1722,52 @@ def reconcile_provenance() -> dict[str, int]:
     }
 
 
-def reconcile_catalog_edit_origins(
+def reconcile_identity_origins(
     gc: Any | None = None,
     *,
     dry_run: bool = False,
 ) -> dict[str, int]:
-    """Remove catalog authority from identities without catalog evidence.
+    """Recover each identity's origin from the sources that produced it.
 
-    ``StandardName.origin`` describes how an identity entered the graph.  A
-    catalog edit is a stronger claim: it says a catalog request supplied the
-    authoritative edit.  Keep that claim only when the identity carries a
-    catalog request number, approval timestamp, or approved lifecycle stage.
+    ``StandardName.origin`` describes how an identity entered the graph.  Two
+    populations disagree with their own producing edges: identities whose
+    origin was never written, and identities carrying ``catalog_edit`` without
+    the catalog evidence that claim requires (a request number, approval
+    timestamp, or approved lifecycle stage).
 
-    The export/import provenance path historically used ``catalog_edit`` as a
-    fallback for every imported identity.  For the unearned residue, recover
-    the strongest provenance still present in the graph: a derived source
-    wins over a regular DD or signal source, and an identity with no such
-    evidence has the stale property removed.  The operation is idempotent and
-    records one non-catalog reconciliation event per changed identity.
+    For both, the strongest provenance still present in the graph decides:
+    :func:`~iter_codex.standard_names.provenance_evidence.derive_origin` states
+    the rule once.  An identity with no producer evidence is left unset rather
+    than given a guess, and an unset identity with no evidence is not rewritten
+    — so the pass is idempotent and records one reconciliation event per
+    identity whose value actually changes.
 
     Returns counts for ``eligible``, ``pipeline``, ``derived``, ``unset``, and
     ``changed``.  With ``dry_run=True`` no graph mutation occurs.
     """
+    from iter_codex.standard_names.provenance_evidence import (
+        origin_case_cypher,
+    )
+
+    case = origin_case_cypher()
     own = gc is None
     client = foundation.get_services().GraphClient() if own else gc
     try:
         classification = client.query(
-            """
-            MATCH (sn:StandardName {origin: 'catalog_edit'})
-            WHERE sn.catalog_pr_number IS NULL
-              AND sn.catalog_approved_at IS NULL
-              AND coalesce(sn.name_stage, '') <> 'approved'
+            f"""
+            MATCH (sn:StandardName)
+            WHERE sn.origin IS NULL
+               OR (sn.origin = 'catalog_edit'
+                   AND sn.catalog_pr_number IS NULL
+                   AND sn.catalog_approved_at IS NULL
+                   AND coalesce(sn.name_stage, '') <> 'approved')
             OPTIONAL MATCH (source:StandardNameSource)-[:PRODUCED_NAME]->(sn)
+              WHERE coalesce(source.status, '') <> 'stale'
             WITH sn, collect(DISTINCT source.source_type) AS source_types
-            WITH CASE
-                   WHEN 'derived' IN source_types THEN 'derived'
-                   WHEN any(kind IN source_types
-                            WHERE kind IN ['dd', 'signals']) THEN 'pipeline'
-                   ELSE null
-                 END AS target_origin
+            WITH sn, {case} AS target_origin
+            WHERE (sn.origin IS NULL AND target_origin IS NOT NULL)
+               OR (sn.origin = 'catalog_edit'
+                   AND (target_origin IS NULL OR target_origin <> 'catalog_edit'))
             RETURN target_origin, count(*) AS changed
             ORDER BY target_origin
             """
@@ -1788,30 +1795,36 @@ def reconcile_catalog_edit_origins(
             return counts
 
         changed = client.query(
-            """
-            MATCH (sn:StandardName {origin: 'catalog_edit'})
-            WHERE sn.catalog_pr_number IS NULL
-              AND sn.catalog_approved_at IS NULL
-              AND coalesce(sn.name_stage, '') <> 'approved'
+            f"""
+            MATCH (sn:StandardName)
+            WHERE sn.origin IS NULL
+               OR (sn.origin = 'catalog_edit'
+                   AND sn.catalog_pr_number IS NULL
+                   AND sn.catalog_approved_at IS NULL
+                   AND coalesce(sn.name_stage, '') <> 'approved')
             OPTIONAL MATCH (source:StandardNameSource)-[:PRODUCED_NAME]->(sn)
+              WHERE coalesce(source.status, '') <> 'stale'
             WITH sn, collect(DISTINCT source.source_type) AS source_types
-            WITH sn, CASE
-                       WHEN 'derived' IN source_types THEN 'derived'
-                       WHEN any(kind IN source_types
-                                WHERE kind IN ['dd', 'signals']) THEN 'pipeline'
-                       ELSE null
-                     END AS target_origin
+            WITH sn, {case} AS target_origin
+            WHERE (sn.origin IS NULL AND target_origin IS NOT NULL)
+               OR (sn.origin = 'catalog_edit'
+                   AND (target_origin IS NULL OR target_origin <> 'catalog_edit'))
+            WITH sn, target_origin,
+                 CASE WHEN sn.origin IS NULL
+                      THEN 'origin recovered from generation evidence'
+                      ELSE 'catalog_edit origin had no catalog request evidence'
+                 END AS change_reason
             SET sn.origin = target_origin, sn.updated_at = datetime()
-            CREATE (change:StandardNameChange {
+            CREATE (change:StandardNameChange {{
               id: 'sn-change:' + randomUUID(),
               from_name: sn.id,
               to_name: sn.id,
-              operation: 'reconcile_catalog_edit_origin',
-              reason: 'catalog_edit origin had no catalog request evidence',
+              operation: 'reconcile_identity_origin',
+              reason: change_reason,
               origin: 'lineage_reconciliation',
               changed_at: datetime(),
               internal: true
-            })
+            }})
             MERGE (sn)-[:HAS_INTERNAL_CHANGE]->(change)
             RETURN count(sn) AS changed
             """
@@ -1823,7 +1836,7 @@ def reconcile_catalog_edit_origins(
 
     if counts["changed"]:
         logger.info(
-            "reconcile_catalog_edit_origins: reassigned %d identity origin(s) "
+            "reconcile_identity_origins: reassigned %d identity origin(s) "
             "(%d pipeline, %d derived, %d unset)",
             counts["changed"],
             counts["pipeline"],
