@@ -1,0 +1,61 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-14T13:52:28.327Z",
+  "dispatched_at": "2026-12-14T13:48:50Z",
+  "figures_reviewed": [
+    {
+      "caption": "Every name the applied pass was aimed at, one mark each: 3 accepted, 3 exhausted, 3 quarantined, 7 awaiting an enriched description, and 691 closed at the admission ceiling.",
+      "path": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/applied-disposition.svg",
+      "rendered_png": "image-0.png"
+    },
+    {
+      "caption": "Left: each governing reader's flagged share over the 150 names of each arm, before and after the fix, with Wilson 95% intervals. Right: the share of names whose documentation the pipeline accepted.",
+      "path": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/reader-flags-and-acceptance.svg",
+      "rendered_png": "image-1.png"
+    },
+    {
+      "caption": "Traced failures by cause, one panel per stratum, each on its own scale (110 names at the cap, 22 regenerated).",
+      "path": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/traced-causes.svg",
+      "rendered_png": "image-2.png"
+    }
+  ],
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.py",
+      "line": 2841,
+      "severity": "non-blocking",
+      "summary": "In the rendered applied-disposition PNG the two smallest live categories are drawn in greys too pale and too close to each other to separate: the 3 quarantined marks (#b9b9b9, line 2836) and the 7 awaiting-an-enriched-description marks (#d4d4d4, line 2841) are both far lighter than the 691 closed marks and only a short step apart, so a reader can read their counts from the legend but cannot pick those ten marks out of the waffle or tell the two categories apart by position. A distinct step at or above the population grey, or a second hue as the blue already does for accepted, would fix it."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.py",
+      "line": 2694,
+      "severity": "non-blocking",
+      "summary": "In the rendered reader-flags-and-acceptance PNG the left panel's x-axis runs to roughly 45 percent while the widest interval ends near 23 percent, so about half the panel's width carries no data and the four points the panel exists to compare sit inside its left half; it is also the wider of the two panels (width ratio 1.35). Setting the limit from the widest upper bound plus a small margin, as the right panel already does by rounding to its next 20, would let a reader separate the before and after intervals at a glance."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.py",
+      "line": 2817,
+      "severity": "non-blocking",
+      "summary": "In the rendered traced-causes PNG the two panels carry different x scales (about 0 to 113 on the left, 0 to 19 on the right), so equal bar lengths encode different counts and a reader comparing across panels can be misled. The axis labels ('traced failures (of 110)' and '(of 22)') and the panel titles state the denominators and warn the reader, so the hazard is mitigated and nothing is unreadable, but it is worth recording because the panels sit side by side inviting the comparison."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261214T134753553747-review-of-decision-reading-lifts-sn-quality-s30-dc3b4c7d3eb1-figure",
+  "reviewed_base_sha": "37960e6c38fc7e56a13213f421a7ced0c678f3dd",
+  "reviewed_head_sha": "dc3b4c7d3eb1b4e7b4483e456054da5c5316a7c9",
+  "reviewed_run_id": "r-20261208T011222947765-decision-reading-lifts-sn-quality-s30",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "all three pass for text: every label, tick, legend entry and annotation renders in near-black on white, well above body-text contrast. The pale mark fills on applied-disposition are data, not text, so they are reported under legibility rather than here.",
+    "data_ink": "all three pass. The 707 unit marks, the interval-bearing points and the cause bars are solid flat fills with no stroke, shadow or gradient; the visual weight is the data and nothing decorative competes with it.",
+    "decoration": "all three pass. No gridlines, background fills, bounding boxes, inset shading or styled theme appear in any of the three rendered PNGs; the axes in both chart-style figures are despined to the scale-carrying edges.",
+    "label_collision": "all three pass. No label is clipped at a canvas edge, no two labels overlap, and no label crosses a mark or a bar in any of the three rendered PNGs: waffle legend entries are spaced above the grid, direct percentage and fraction labels sit off the end of their intervals in clear space, and cause-count labels sit to the right of each bar end.",
+    "legibility": "reader-flags-and-acceptance and traced-causes pass: reader names, before/after points, annotated percentages (11.3, 16.0, 4.0, 6.7), acceptance fractions (3/150, 81/150), cause labels and per-panel counts all read at a glance. applied-disposition mostly passes but states a defect: the five categories are separated by grey alone, and the 3 quarantined marks (#b9b9b9) and 7 awaiting-description marks (#d4d4d4) are very pale and close in value, so those ten of the 707 marks are hard to pick out of the waffle and hard to tell apart from each other, even though their counts are legible in the legend.",
+    "table_form": "all three pass. applied-disposition is a one-mark-per-name pictogram whose point is the visible dominance of the 691 closed marks over the 16 reachable ones; reader-flags-and-acceptance draws interval lengths a table of point estimates cannot show; traced-causes uses bars to show within-stratum dominance and the shift of mass between strata rather than restating the counts already tabulated in the fragment."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-14T13:52:44.110089+00:00",
+  "total": null
+}
