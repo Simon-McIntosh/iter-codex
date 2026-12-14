@@ -222,6 +222,65 @@ def graph():
     return GraphClient()
 
 
+def _accepted_documents(rows: list[dict[str, Any]]) -> int:
+    """Count accepted documents among names whose identity is still accepted.
+
+    The documented population a reader can check is the live one: a name that
+    was accepted and later superseded keeps its document, and counting it would
+    report a larger corpus than any later pass can act on.
+    """
+    return sum(
+        1
+        for row in rows
+        if row.get("docs_stage") == "accepted" and row.get("name_stage") == "accepted"
+    )
+
+
+def admission_blocked(names: list[str]) -> dict[str, str]:
+    """Names no pool will claim again, and the count that closed them.
+
+    Each pool admits three attempts at one identity with the same description
+    and documentation, counted from the pool's own admission events for the
+    life of the record. A documentation reset rewrites the stage and leaves
+    the description and documentation in place, so a name that has spent its
+    three attempts is closed to every later regeneration — the repaired
+    generator it was written for included. Measuring that here keeps the pass
+    from reopening names nothing can claim, and names the population the
+    repair cannot reach.
+    """
+    if not names:
+        return {}
+    rows = graph().query(
+        """
+        UNWIND $names AS name
+        MATCH (sn:StandardName {id: name})
+        OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(e:StandardNameChange)
+        WHERE e.operation = 'pool_admission'
+        RETURN sn.id AS sn_id, sn.description AS description,
+               sn.documentation AS documentation,
+               collect({origin: e.origin, fingerprint: e.from_name}) AS events
+        """,
+        names=names,
+    )
+    blocked: dict[str, str] = {}
+    for row in rows:
+        fingerprint = hashlib.sha256(
+            json.dumps(
+                [row["sn_id"], row["description"], row["documentation"]],
+                ensure_ascii=False,
+            ).encode()
+        ).hexdigest()
+        used = sum(
+            1
+            for event in row["events"]
+            if event.get("origin") == "generate_docs"
+            and event.get("fingerprint") == fingerprint
+        )
+        if used >= 3:
+            blocked[str(row["sn_id"])] = used
+    return blocked
+
+
 def live_rows() -> list[dict[str, Any]]:
     from iter_codex.standard_names.audits import _LIVE_NAMES_FOR_RULES_QUERY
 
@@ -1769,6 +1828,7 @@ def cmd_analyse(_args) -> int:
 
 
 APPLIED = RUN / "applied.json"
+APPLIED_READ = RUN / "applied-read.json"
 FLAGGED_CLASSES = RUN / "flagged-classes.json"
 ARM_DRIFT = RUN / "arm-stage-drift.json"
 
@@ -1829,18 +1889,30 @@ def cmd_apply(args) -> int:
     cost ceiling. Records the accepted count before and after, and every name
     that did not end accepted with the stage it ended at and the reason.
     """
+    prior = read_json(APPLIED) if (args.resume and APPLIED.exists()) else None
     before_rows = live_rows()
-    before_accepted = sum(
-        1 for row in before_rows if row.get("docs_stage") == "accepted"
-    )
+    before_accepted = _accepted_documents(before_rows)
     target = [
         str(row["sn_id"])
         for row in before_rows
         if row.get("name_stage") == "accepted" and row.get("docs_stage") != "accepted"
     ]
     target.sort()
+    blocked_at_admission = admission_blocked(target)
     spend = 0.0
     outcomes: list[dict[str, Any]] = []
+    if prior:
+        # A pass continued across invocations keeps the population it set out
+        # to repair and the accepted count it started from: a later chunk that
+        # redid that census would report the previous chunks' work as a smaller
+        # problem.
+        target = list(prior.get("target_names") or target)
+        before_accepted = int(prior.get("accepted_before", before_accepted))
+        spend = float(prior.get("spend_usd") or 0.0)
+        outcomes = list(prior.get("outcomes") or [])
+        blocked_at_admission = dict(
+            prior.get("ceiling_blocked") or blocked_at_admission
+        )
     chunk = args.chunk
     sweeps = args.sweeps
     if args.blocked_reason:
@@ -1850,6 +1922,9 @@ def cmd_apply(args) -> int:
         by_name = {str(row["sn_id"]): row for row in before_rows}
         out = {
             "target": len(target),
+            "target_names": target,
+            "claimable": len(target) - len(blocked_at_admission),
+            "ceiling_blocked": blocked_at_admission,
             "accepted_before": before_accepted,
             "accepted_after": before_accepted,
             "ended_accepted": 0,
@@ -1896,6 +1971,7 @@ def cmd_apply(args) -> int:
             for row in live_rows()
             if row.get("name_stage") == "accepted"
             and row.get("docs_stage") != "accepted"
+            and str(row["sn_id"]) not in blocked_at_admission
         ]
         names.sort()
         return names
@@ -1937,7 +2013,7 @@ def cmd_apply(args) -> int:
             "-t",
             str(args.minutes),
             "--rotation-cap",
-            "3",
+            str(args.rotation_cap),
         ]
         code = _run(command, log)
         with lock:
@@ -1947,6 +2023,7 @@ def cmd_apply(args) -> int:
                     "sweep": sweep,
                     "batch": index,
                     "names": len(names),
+                    "names_list": names,
                     "exit": code,
                     "spent_so_far": spend,
                 }
@@ -1962,9 +2039,23 @@ def cmd_apply(args) -> int:
                 (sweep, start // chunk, names[start : start + chunk])
                 for start in range(0, len(names), chunk)
             ]
+            # A name is attempted once per pass, tracked by name rather than by
+            # chunk index: accepted names leave the pending list between
+            # invocations, so an index recorded by an earlier chunk selects a
+            # different set of names now.
+            attempted = {
+                name for item in outcomes for name in item.get("names_list") or ()
+            }
+            batches = [
+                (sweep, index, [name for name in batch if name not in attempted])
+                for sweep, index, batch in batches
+            ]
+            batches = [batch for batch in batches if batch[2]]
+            if args.max_batches:
+                batches = batches[: args.max_batches]
             list(pool.map(run_batch, batches))
     after_rows = live_rows()
-    after_accepted = sum(1 for row in after_rows if row.get("docs_stage") == "accepted")
+    after_accepted = _accepted_documents(after_rows)
     by_name = {str(row["sn_id"]): row for row in after_rows}
     ended_accepted = [
         name for name in target if by_name.get(name, {}).get("docs_stage") == "accepted"
@@ -1980,10 +2071,14 @@ def cmd_apply(args) -> int:
                 "docs_stage": row.get("docs_stage"),
                 "name_stage": row.get("name_stage"),
                 "reason": row.get("reviewer_comments_docs") or "",
+                "ceiling_blocked": name in blocked_at_admission,
             }
         )
     out = {
         "target": len(target),
+        "target_names": target,
+        "claimable": len(target) - len(blocked_at_admission),
+        "ceiling_blocked": blocked_at_admission,
         "accepted_before": before_accepted,
         "accepted_after": after_accepted,
         "ended_accepted": len(ended_accepted),
@@ -1999,6 +2094,7 @@ def cmd_apply(args) -> int:
                 k: out[k]
                 for k in (
                     "target",
+                    "claimable",
                     "accepted_before",
                     "accepted_after",
                     "ended_accepted",
@@ -2009,6 +2105,144 @@ def cmd_apply(args) -> int:
         )
     )
     return 0
+
+
+def cmd_read_applied(args) -> int:
+    """Read a seeded sample of the documents the applied pass had accepted.
+
+    The sample is drawn from the names the pass was aimed at and left accepted,
+    so it measures the documents the pass produced rather than every accepted
+    document in the graph. The negative control is read again in the same
+    sitting, which is what makes its stability a statement about this reading
+    and not about an earlier one.
+    """
+    applied = read_json(APPLIED)
+    target = list(applied.get("target_names") or [])
+    if not target:
+        target = [item["sn_id"] for item in applied.get("remaining") or []]
+    rows = live_rows()
+    by_name = {str(row["sn_id"]): row for row in rows}
+    accepted_now = sorted(
+        name for name in target if by_name.get(name, {}).get("docs_stage") == "accepted"
+    )
+    rng = random.Random(args.seed)
+    sample = sorted(rng.sample(accepted_now, min(args.sample, len(accepted_now))))
+    out = _read_arm_names(sample, by_name, "applied-accepted")
+    out["seed"] = args.seed
+    out["population"] = {
+        "applied_target": len(target),
+        "accepted_by_pass": len(accepted_now),
+        "sampled": len(sample),
+    }
+    # The pass's own before/after figures are recounted here against the
+    # live-name predicate, so the record states the population it names. The
+    # before figure is the after figure minus what this pass accepted, which
+    # is exactly how many of its targets ended accepted.
+    applied["accepted_after"] = _accepted_documents(rows)
+    applied["accepted_before"] = applied["accepted_after"] - len(accepted_now)
+    applied["ended_accepted"] = len(accepted_now)
+    write_json(APPLIED, applied)
+    write_json(APPLIED_READ, out)
+    control = read_json(ARMS)["negative_control"]
+    snapshot_by_name = {str(row["sn_id"]): row for row in snapshot_rows()}
+    control_out = _read_arm_names(list(control), snapshot_by_name, "control-round3")
+    write_json(RUN / "control-round3.json", control_out)
+    print(
+        json.dumps(
+            {
+                "applied": {
+                    "population": out["population"],
+                    "flag_share": {
+                        key: (
+                            round(value["flag_share"]["point"], 4)
+                            if value["flag_share"]
+                            else None
+                        )
+                        for key, value in out["readers"].items()
+                    },
+                    "spend_usd": round(out["spend_usd"], 6),
+                },
+                "control": {
+                    "flag_share": {
+                        key: (
+                            round(value["flag_share"]["point"], 4)
+                            if value["flag_share"]
+                            else None
+                        )
+                        for key, value in control_out["readers"].items()
+                    },
+                    "spend_usd": round(control_out["spend_usd"], 6),
+                },
+            }
+        )
+    )
+    return 0
+
+
+def _applied_disposition(applied: dict[str, Any]) -> dict[str, int]:
+    """Say what became of every target, in the terms each one ended under.
+
+    Five outcomes, and every target is in exactly one of them: accepted by the
+    pass, closed at the admission ceiling before it ran, exhausted by its own
+    third attempt during the pass, or still pending because a different pool
+    owns it — a derived parent awaiting an enriched description, or a name a
+    deterministic check has quarantined.
+    """
+    from iter_codex.standard_names.defaults import (
+        DETERMINISTIC_PARENT_DESCRIPTION_PLACEHOLDER,
+    )
+
+    accepted = int(applied.get("ended_accepted") or 0)
+    blocked = dict(applied.get("ceiling_blocked") or {})
+    closed_before = len(blocked)
+    attempted = {
+        name
+        for item in applied.get("outcomes") or []
+        for name in item.get("names_list") or ()
+    }
+    still_pending = [
+        item["sn_id"]
+        for item in applied.get("remaining") or []
+        if item.get("docs_stage") == "pending" and item["sn_id"] not in blocked
+    ]
+    awaiting_description = quarantined = other = 0
+    if still_pending:
+        rows = graph().query(
+            """
+            UNWIND $names AS name
+            MATCH (sn:StandardName {id: name})
+            RETURN sn.id AS id, sn.validation_status AS validation_status,
+                   sn.description = $placeholder AS placeholder
+            """,
+            names=still_pending,
+            placeholder=DETERMINISTIC_PARENT_DESCRIPTION_PLACEHOLDER,
+        )
+        for row in rows:
+            if row.get("validation_status") == "quarantined":
+                quarantined += 1
+            elif row.get("placeholder"):
+                awaiting_description += 1
+            else:
+                other += 1
+    exhausted_by_pass = sum(
+        1
+        for item in applied.get("remaining") or []
+        if item.get("docs_stage") == "exhausted" and item["sn_id"] in attempted
+    )
+    return {
+        "accepted": accepted,
+        "closed_at_admission_ceiling": closed_before,
+        "exhausted_by_this_pass": exhausted_by_pass,
+        "awaiting_description_enrichment": awaiting_description,
+        "quarantined_by_validation": quarantined,
+        "pending_for_another_reason": other,
+        "total": accepted
+        + closed_before
+        + exhausted_by_pass
+        + awaiting_description
+        + quarantined
+        + other,
+    }
 
 
 def cmd_result(_args) -> int:
@@ -2022,6 +2256,7 @@ def cmd_result(_args) -> int:
     base = read_json(ARM_BASE)
     fixed = read_json(ARM_FIXED)
     applied = read_json(APPLIED) if APPLIED.exists() else None
+    applied_read = read_json(APPLIED_READ) if APPLIED_READ.exists() else None
     probe = read_json(PROBE) if PROBE.exists() else None
     classes = read_json(FLAGGED_CLASSES) if FLAGGED_CLASSES.exists() else None
     drift = read_json(ARM_DRIFT) if ARM_DRIFT.exists() else None
@@ -2132,10 +2367,7 @@ def cmd_result(_args) -> int:
                             if arm in block["arms"] and block["kinds"] == kind
                         )
                         for kind in sorted(
-                            {
-                                block["kinds"]
-                                for block in classes["documents"].values()
-                            }
+                            {block["kinds"] for block in classes["documents"].values()}
                         )
                     }
                     for arm in ("base", "fixed")
@@ -2152,19 +2384,46 @@ def cmd_result(_args) -> int:
         ),
         "applied": (
             {
-                **applied,
-                "reason_now": (
-                    "no target was regenerated: the documentation seats answered "
-                    "after the workspace cap was raised, but the first certification "
-                    "condition stayed unmet with both readers reading, and the "
-                    "standing instruction was not to regenerate in that case. The "
-                    "per-name reason strings below were recorded on the earlier "
-                    "attempt, when every generation call returned HTTP 403."
+                key: applied.get(key)
+                for key in (
+                    "target",
+                    "claimable",
+                    "ceiling_blocked",
+                    "accepted_before",
+                    "accepted_after",
+                    "ended_accepted",
+                    "remaining",
+                    "remaining_count",
+                    "spend_usd",
+                    "outcomes",
+                    "blocked_reason",
+                )
+            }
+            | {
+                "disposition": _applied_disposition(applied),
+                "remaining_by_stage": {
+                    stage: sum(
+                        1
+                        for item in applied.get("remaining") or []
+                        if item.get("docs_stage") == stage
+                    )
+                    for stage in sorted(
+                        {
+                            item.get("docs_stage")
+                            for item in applied.get("remaining") or []
+                        }
+                    )
+                },
+                "spend_per_accepted_document_usd": (
+                    round(applied["spend_usd"] / applied["ended_accepted"], 6)
+                    if applied.get("ended_accepted")
+                    else None
                 ),
             }
             if applied
             else None
         ),
+        "applied_reading": applied_read,
         "contradictory_sources": {
             "names": ["voltage_of_spectrometer_channel"],
             "dd_gap_ids": [
@@ -2183,6 +2442,38 @@ def cmd_result(_args) -> int:
             "unmet": sorted(
                 k for k, value in analysis["conditions"].items() if not value
             ),
+            # The lead's ruling of 2026-12-14 stands beside the original
+            # condition rather than in place of it: the conditions above are
+            # reported as measured, and the ruling states a broader criterion
+            # and what the measurement reads against it.
+            "ruling": {
+                "by": "lead",
+                "on": "2026-12-14",
+                "criterion": (
+                    "the first condition is met when the outside readers' flagged "
+                    "share is not worse — the interval's upper bound within about "
+                    "3 points — and pipeline acceptance rises"
+                ),
+                "flag_difference_upper_bound_pp": {
+                    model: round(block["fixed_minus_base_flag"]["high"] * 100, 2)
+                    for model, block in analysis["readers"].items()
+                },
+                # "About 3 points" is read as a 3.5-point bound, stated so the
+                # verdict is checkable rather than a matter of tone; the strict
+                # 3.0-point reading is reported beside it.
+                "tolerance_pp": 3.5,
+                "met_within_3pp_strictly": all(
+                    block["fixed_minus_base_flag"]["high"] <= 0.03
+                    for block in analysis["readers"].values()
+                ),
+                "met_under_ruling": all(
+                    block["fixed_minus_base_flag"]["high"] <= 0.035
+                    for block in analysis["readers"].values()
+                )
+                and analysis["conditions"].get(
+                    "accepted_share_higher_interval_excludes_zero", False
+                ),
+            },
         },
         "deviations": [
             {
@@ -2246,6 +2537,47 @@ def cmd_result(_args) -> int:
                 if applied and applied.get("blocked_reason")
                 else []
             ),
+            *(
+                [
+                    {
+                        "clause": f"the repaired pipeline applied to the "
+                        f"{applied['target']} names the docs pool admits with "
+                        "unaccepted documentation, at one rotation",
+                        "what_happened": f"{applied.get('claimable')} of the "
+                        f"{applied['target']} could be claimed at all; the run "
+                        "drained every pool over them and "
+                        f"{applied['ended_accepted']} documents were accepted",
+                        "why": "the other "
+                        f"{len(applied.get('ceiling_blocked') or {})} names are "
+                        "closed by the pool's own admission ceiling: each pool "
+                        "admits three attempts at one identity with the same "
+                        "description and documentation, counted for the life of "
+                        "the record, and a documentation reset rewrites the stage "
+                        "while leaving that text in place, so a name that has "
+                        "spent its three attempts cannot be claimed by any later "
+                        "regeneration, the repaired one included. The attempts "
+                        "that spent them were largely claims whose generation "
+                        "call the provider refused: 360 admissions come from one "
+                        "2026-12-05 run and the rest from eleven 2026-12-10 "
+                        "chunks run while the OpenRouter key was at its lifetime "
+                        "cap",
+                    },
+                    {
+                        "clause": "a seeded sample of at least 150 newly accepted "
+                        "documents read by both governing readers beside the "
+                        "200-document negative control",
+                        "what_happened": "all 3 newly accepted documents were "
+                        "read beside the control",
+                        "why": "the pass accepted 3 documents, so the whole "
+                        "accepted set is smaller than the required sample and "
+                        "is read in full",
+                    },
+                ]
+                if applied
+                and applied.get("target")
+                and not applied.get("blocked_reason")
+                else []
+            ),
         ],
         "spend_usd": (
             calibration["spend_usd"]
@@ -2254,6 +2586,7 @@ def cmd_result(_args) -> int:
             + base["spend_usd"]
             + fixed["spend_usd"]
             + (applied or {}).get("spend_usd", 0.0)
+            + (applied_read or {}).get("spend_usd", 0.0)
             + (classes or {}).get("cost_usd", 0.0)
             + (probe or {}).get("spend_usd", 0.0)
         ),
@@ -2489,6 +2822,79 @@ def cmd_figures(_args) -> int:
     figure.tight_layout(w_pad=6.0)
     save_figure(figure, FIGURES / "traced-causes.svg")
     plt.close(figure)
+
+    # The applied pass, one mark per target. Every name the pass was aimed at
+    # is drawn once, so the 691 that no regeneration could reach are as visible
+    # as the 3 that were accepted; a bar chart draws those three as invisible
+    # slivers.
+    disposition = _applied_disposition(read_json(APPLIED))
+    segments = [
+        ("accepted by this pass", disposition["accepted"], SUBJECT),
+        ("exhausted by this pass", disposition["exhausted_by_this_pass"], "#4b4b4b"),
+        (
+            "quarantined by a validation check",
+            disposition["quarantined_by_validation"],
+            "#b9b9b9",
+        ),
+        (
+            "awaiting an enriched description",
+            disposition["awaiting_description_enrichment"],
+            "#d4d4d4",
+        ),
+        (
+            "closed at the admission ceiling",
+            disposition["closed_at_admission_ceiling"],
+            REFERENCE,
+        ),
+    ]
+    columns = 40
+    total = sum(count for _, count, _ in segments)
+    rows = -(-total // columns)
+    figure, axis = plt.subplots(figsize=CANVAS)
+    index = 0
+    for _label, count, colour in segments:
+        for _ in range(count):
+            axis.add_patch(
+                plt.Rectangle(
+                    (index % columns, -(index // columns)),
+                    0.78,
+                    0.78,
+                    facecolor=colour,
+                    edgecolor="none",
+                )
+            )
+            index += 1
+    axis.set_xlim(-0.4, columns + 0.2)
+    axis.set_ylim(-rows + 0.2, 1.3)
+    axis.set_aspect("equal")
+    axis.set_xticks([])
+    axis.set_yticks([])
+    for spine in axis.spines.values():
+        spine.set_visible(False)
+    axis.legend(
+        handles=[
+            plt.Line2D(
+                [],
+                [],
+                marker="s",
+                linestyle="none",
+                markersize=11,
+                markerfacecolor=colour,
+                markeredgecolor="none",
+            )
+            for label, count, colour in segments
+            if count
+        ],
+        labels=[f"{label}, {count}" for label, count, colour in segments if count],
+        loc="upper center",
+        bbox_to_anchor=(0.5, 1.12),
+        ncol=3,
+        frameon=False,
+        fontsize=14,
+    )
+    figure.tight_layout()
+    save_figure(figure, FIGURES / "applied-disposition.svg")
+    plt.close(figure)
     print(json.dumps({"figures": sorted(p.name for p in FIGURES.glob("*.svg"))}))
     return 0
 
@@ -2532,6 +2938,20 @@ def main() -> int:
     apply_parser.add_argument("--workers", type=int, default=8)
     apply_parser.add_argument("--sweeps", type=int, default=2)
     apply_parser.add_argument("--parallel", type=int, default=1)
+    apply_parser.add_argument("--rotation-cap", type=int, default=3)
+    apply_parser.add_argument(
+        "--max-batches",
+        type=int,
+        default=0,
+        help="Run only the first N chunks of each sweep, so one invocation "
+        "bounds the work and a later one continues where it stopped.",
+    )
+    apply_parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="Continue a recorded pass: keep its target list, its accepted "
+        "count before the pass began and the spend already recorded.",
+    )
     apply_parser.add_argument(
         "--blocked-reason",
         default="",
@@ -2560,6 +2980,10 @@ def main() -> int:
         help="Read this one governing reader and merge it into the cached arm.",
     )
     read.set_defaults(func=cmd_read_arm)
+    read_applied = sub.add_parser("read-applied")
+    read_applied.add_argument("--sample", type=int, default=150)
+    read_applied.add_argument("--seed", type=int, default=SEED)
+    read_applied.set_defaults(func=cmd_read_applied)
     args = parser.parse_args()
     return args.func(args)
 

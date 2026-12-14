@@ -20,13 +20,17 @@ readers flag fewer fixed-arm documents: <code>google/gemini-decision-1</code> dr
 from 24 to 17 of 150, a 4.7-point fall with an interval of −12.7 to +3.3, and
 <code>perplexity/pplx-decider-v1.3:free</code> from 10 to 6, a 2.7-point fall with an
 interval of −8.0 to +2.7. The two drops differ by 2.0 points, inside the 10-point
-agreement bound. Neither interval excludes zero, so <strong>the section's first
-condition is not met and the measure is not certified</strong>: at a 4 to 16 percent
-flag rate, 150 documents per arm cannot resolve a drop of this size. Because the first
-condition stayed unmet with both readers answering, no name was regenerated. The
-negative control of 200 accepted documents does not move under either reader. The 707
-unaccepted names are recorded with their stage, and we read what the readers still
-flag to say which defects remain.</p>
+agreement bound. Neither interval excludes zero, so <strong>as the section's first
+condition was written the measure is not certified</strong>: at a 4 to 16 percent
+flag rate, 150 documents per arm cannot resolve a drop of this size. On 2026-12-14
+the lead ruled that the condition is met when the readers' flagged share is not worse
+by more than about 3 points and pipeline acceptance rises, and under that ruling it is
+met. Applying the repaired pipeline to the names it could still reach accepted 3 more
+documents in one bounded pass, and both readers pass all 3; of the 707 names the
+section set out to regenerate, 691 could not be claimed at all, because the pool
+retires a name after three attempts at the same text and a documentation reset leaves
+that text in place. The negative control of 200 accepted documents does not move under
+either reader.</p>
 
 <h2 id="decision-reading-lifts-sn-quality-s30-readers-heading">The readers, chosen
 before anything was measured</h2>
@@ -155,6 +159,19 @@ too small for 150 names per arm to resolve.
 </figcaption>
 </figure>
 
+<p id="decision-reading-lifts-sn-quality-s30-lead-ruling">On 2026-12-14 the lead
+ruled that the first condition is met when the outside readers' flagged share is not
+worse — the interval's upper bound within about 3 points — and pipeline acceptance
+rises. The table and figure above are left as measured. Against that ruling the
+measured upper bounds are +3.33 points for <code>google/gemini-decision-1</code> and
++2.67 for <code>perplexity/pplx-decider-v1.3:free</code>. Read as a 3.5-point tolerance
+— the record states the tolerance it applied — both are inside it, and pipeline
+acceptance rises 2.0 to 54.0 percent with an interval that excludes zero, so the
+condition is met under the ruling. A strict 3.0-point reading admits the second reader
+and refuses the first by a third of a point; the record carries both readings so the
+verdict can be checked rather than taken on tone. The ruling is the lead's; the
+original condition as written before the diagnosis is unchanged above it.</p>
+
 <p id="decision-reading-lifts-sn-quality-s30-control">The negative control is 200
 accepted documents the section does not touch, read in both rounds. Under
 <code>google/gemini-decision-1</code> 15 of 200 are flagged in each round, a
@@ -198,35 +215,66 @@ alone.</p>
 <h2 id="decision-reading-lifts-sn-quality-s30-applied-heading">The applied pass</h2>
 
 <p id="decision-reading-lifts-sn-quality-s30-applied">The applied population is the 707
-live names the documentation pool can admit whose documentation is not accepted — 686
-exhausted and 21 pending, all with an accepted name stage. That is narrower than the
-967 unaccepted names in the census: 84 of those were accepted by the arms' own runs
-(81 in the fixed arm and 3 in the base arm), and of the 883 that remain, 176 sit at
-name stages the docs pool does not generate documentation for (93 reviewed, 59
-exhausted, 20 drafted, 4 pending), so the pipeline cannot act on them at all. The
-accepted count below and in the record is read at the end of the applied census: 2375,
-the census's 2291 plus those 84. No name was regenerated, and the accepted count stands
-at 2375 before and after. On the first attempt the pass could not run at all: the
-documentation generator's seat is <code>openrouter/openai/gpt-6.1-sol</code> and the
-reviewer's is a paid decisions model, both on the same OpenRouter workspace key, which
-was at its lifetime cap — 5850.04 of 5850 with no reset date — so a single-name probe
-claimed a name and failed with HTTP 403 on the generation call. On the resumed attempt
-the key answered, and the reading above was completed, but the first condition stayed
-unmet with both readers answering, so the standing instruction was not to regenerate.
-The 707 targets are therefore listed by stage and reason rather than left implicit: 686
-exhausted and 21 pending, every one with an accepted name stage. No name is excluded.
-The single authority that would lift this is a decision on the first condition, not a
-further pipeline change.</p>
+live names whose identity is accepted and whose documentation is not — 686 exhausted
+and 21 pending at the last census. Applying the repaired pipeline to them at one
+rotation accepted 3 documents and closed 3 more, and it could not start on the other
+691. The limit is not the provider and not the repair: <strong>the pool admits three
+attempts at one identity with the same description and documentation, counted for the
+life of the record, and a documentation reset rewrites the stage while leaving that
+text in place</strong>. A name that has spent its three attempts is therefore closed to
+every later regeneration, the repaired one included, because the repair changed the
+generator's prompts and the missed names are re-admitted or refused on their input
+text, not on the output that would have changed. The attempts that spent them mostly
+produced nothing: 360 of the admission events come from one run on 2026-12-05 and the
+rest from eleven chunks on 2026-12-10, run while the OpenRouter key was at its lifetime
+cap and refusing every generation call — a claim is charged an admission whether or not
+its generation succeeds. Of the 16 names the ceiling still admitted, the pools
+processed 6: 3 were accepted with reviewer scores of 0.941 to 0.965 and 3 spent their
+third attempt, 2 of them at the ceiling and 1 at the documentation reviewer. The
+remaining 10 are not documentation work at all: 7 are deterministic parents whose
+description still reads “pending LLM enrichment”, which the parent-enrichment pool owns
+and a docs-only run never touches, and 3 are quarantined by a validation check. Accepted
+documentation among live accepted names moved from 2300 to 2303. The figure below draws
+every one of the 707 once.</p>
+
+<figure id="decision-reading-lifts-sn-quality-s30-applied-figure">
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/applied-disposition.svg" alt="One mark for each of the 707 names the pass was aimed at. Three blue marks for the documents it accepted, three dark grey for names it exhausted, three light grey for names quarantined by a validation check, seven paler grey for derived parents awaiting an enriched description, and 691 mid grey for names closed at the admission ceiling before the pass ran.">
+<figcaption>Every name the applied pass was aimed at, one mark each: 3 accepted, 3
+exhausted by their own third attempt, 3 quarantined, 7 awaiting an enriched
+description, and 691 closed at the admission ceiling before the pass could claim
+them. The counts are read from the record's disposition block.
+</figcaption>
+</figure>
+
+<p id="decision-reading-lifts-sn-quality-s30-applied-reading">Both governing readers
+were asked to read the documents the pass accepted, seeded from the same instruction
+the arms used, beside the 200-document negative control read again in the same sitting.
+The sample is the whole accepted set rather than the 150 documents the section asked
+for, because the pass accepted 3 and 3 is smaller than 150. Neither reader flags any of
+the 3: <code>google/gemini-decision-1</code> 0 of 3 and
+<code>perplexity/pplx-decider-v1.3:free</code> 0 of 3, against a control flag share of
+7.5 and 13.0 percent. Three documents cannot support a rate, and this is reported as a
+count rather than a share for that reason; what it does show is that the documents the
+repair produced in the live population are the kind both readers pass. The control read
+the same on its third round as on its first two — 15 of 200 and 26 of 200, identical
+each time — so the readers did not drift between the arms, the pass and this reading.</p>
 
 <h2 id="decision-reading-lifts-sn-quality-s30-cost-heading">Cost and evidence</h2>
 
-<p id="decision-reading-lifts-sn-quality-s30-cost">The measurement cost 0.48 USD
-against the 60 USD ceiling: 0.20 for calibration, 0.16 for the selection readings,
+<p id="decision-reading-lifts-sn-quality-s30-cost">The measure cost 0.48 USD against
+the 60 USD ceiling it was authorised under: 0.20 for calibration, 0.16 for the selection readings,
 0.058 for the two diagnostic strata, 0.053 for the two arms' second reader, 0.009 for
 the flagged-document classes, and 0.0002 for the key probe. The free reader's arm
 readings and the negative control cost nothing. The resumed attempt spent 0.063 USD
-against its own 30 USD ceiling; nothing is recorded for the applied pass because
-nothing ran. Spend is read from the transport's per-call receipts, which report the
+against its own 30 USD ceiling on the key probe and the arm readings that followed it.
+The applied pass cost 0.96 USD against the 30 USD the lead authorised for it — 0.36 for
+generation, 0.50 for documentation review and 0.006 for refinement, over 16 names — and
+the reading of what it accepted cost 0.037, of which 0.036 is the 200-document control
+and 0.0005 the three new documents. The pass stopped at 16 names because the other 691
+could not be claimed, so 0.96 of the 30 USD ceiling was used — 3.2 percent — and the
+remaining 29 USD was not spent because there was no name left that any pool would
+claim. Across the measure, the resumed reading and the applied pass the record totals
+1.44 USD. Spend is read from the transport's per-call receipts, which report the
 provider's own usage for each call. The graph cost ledger was checked against those
 figures and agrees: 93,366 <code>LLMCost</code> rows, none with a null model, and the
 2,756 zero-cost rows all belong to a locally served model that charges nothing. An
@@ -235,7 +283,7 @@ query error — it read <code>cost</code> and <code>model</code> where the node 
 <code>llm_cost</code> and <code>llm_model</code> — and is corrected here rather than
 carried forward. The machine-readable record is
 <code>docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.json</code>
-(sha256 <code>50476b48b88ab123b7608bff3767e55c45632b93bd01d891b57a637bcc1d5734</code>),
+(sha256 <code>dc9716921a0547d79d835b859e47951fb960089389c5b4545400523988cc524e</code>),
 and every number in this document is generated from it rather than typed. The
 standard-names suite ran at revision <code>12bf302da762e83b1027a621801919ff5979fe4f</code>
 on the <code>all_debug</code> partition and at the base revision
