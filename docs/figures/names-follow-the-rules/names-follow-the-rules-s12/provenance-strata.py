@@ -46,24 +46,45 @@ for ax, (key, title) in zip(axes, SAMPLES, strict=True):
         cell = row["by_stratum"][stratum]["cleaned"]
         if cell["precision"] is not None:
             low, high = cell["precision_wilson"]
-            ax.errorbar(index - offset, cell["precision"],
-                        yerr=[[cell["precision"] - low], [high - cell["precision"]]],
-                        fmt="o", color=PRECISION, markersize=9, capsize=4,
-                        linewidth=2.0, zorder=4)
+            ax.errorbar(
+                index - offset,
+                cell["precision"],
+                yerr=[[cell["precision"] - low], [high - cell["precision"]]],
+                fmt="o",
+                color=PRECISION,
+                markersize=9,
+                capsize=4,
+                linewidth=2.0,
+                zorder=4,
+            )
         if cell["recall"] is not None:
             low, high = cell["recall_wilson"]
-            ax.errorbar(index + offset, cell["recall"],
-                        yerr=[[cell["recall"] - low], [high - cell["recall"]]],
-                        fmt="s", color=RECALL, markersize=9, capsize=4,
-                        linewidth=2.0, zorder=4)
-        ax.annotate(f"{cell['tp']} found", (index, 1.03), ha="center",
-                    va="bottom", color="#444444", fontsize=14,
-                    annotation_clip=False)
+            ax.errorbar(
+                index + offset,
+                cell["recall"],
+                yerr=[[cell["recall"] - low], [high - cell["recall"]]],
+                fmt="s",
+                color=RECALL,
+                markersize=9,
+                capsize=4,
+                linewidth=2.0,
+                zorder=4,
+            )
+        ax.annotate(
+            f"{cell['tp']} found",
+            (index, 1.055),
+            ha="center",
+            va="bottom",
+            color="#444444",
+            fontsize=14,
+            annotation_clip=False,
+        )
     ax.set_xticks(range(len(STRATA)))
     ax.set_xticklabels([f"{s}\n{row['counts'][s]} pairs" for s in STRATA])
     ax.set_xlim(-0.55, 2.55)
-    ax.set_ylim(0.0, 1.0)
-    ax.set_title(title, fontsize=16, pad=26)
+    ax.set_ylim(-0.06, 1.12)
+    ax.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    ax.set_title(title, fontsize=16, pad=34)
     ax.set_xlabel("provenance stratum")
 
 axes[0].set_ylabel("score against cleaned labels")
