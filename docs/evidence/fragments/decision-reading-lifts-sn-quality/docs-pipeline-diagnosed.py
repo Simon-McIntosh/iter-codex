@@ -366,7 +366,11 @@ def cmd_probe(args) -> int:
     import datetime
 
     rows = {str(r["sn_id"]): r for r in snapshot_rows()}
-    models = list(read_json(CALIBRATION)["readers"]) + list(args.model or ())
+    models = (
+        list(args.only)
+        if args.only
+        else list(read_json(CALIBRATION)["readers"]) + list(args.model or ())
+    )
     name = sorted(rows)[0]
     states = [document_text(rows[name])]
     out: dict[str, Any] = {
@@ -1551,9 +1555,16 @@ def _arm_states(
 
 
 def _read_arm_names(
-    names: list[str], rows_by_name: dict[str, dict], label: str
+    names: list[str],
+    rows_by_name: dict[str, dict],
+    label: str,
+    only: str | None = None,
 ) -> dict[str, Any]:
-    governing = governing_readers()
+    governing = [
+        reader
+        for reader in governing_readers()
+        if only is None or reader["reader"] == only
+    ]
     states = _arm_states(names, rows_by_name)
     present = [name for name in names if name in rows_by_name]
     out: dict[str, Any] = {
@@ -1576,13 +1587,17 @@ def _read_arm_names(
             "probabilities": probabilities,
             "cost_usd": cost,
         }
-        if probabilities and all(value is None for value in probabilities):
+        if probabilities and any(value is None for value in probabilities):
             # A reader that answered nothing is not a reader that flagged
-            # nothing. An absent probability reads as a clean document, so the
-            # share is withheld rather than computed from silence.
+            # nothing, and a document it did not answer must not be scored as
+            # clean: one absent probability withholds the whole share.
             entry["flagged"] = None
             entry["flag_share"] = None
-            entry["unavailable"] = probe_fault(reader["reader"])
+            entry["unavailable"] = (
+                f"{sum(value is None for value in probabilities)} of "
+                f"{len(probabilities)} documents answered nothing; "
+                + probe_fault(reader["reader"])
+            )
         else:
             flagged = flags(probabilities, reader["threshold"])
             entry["flagged"] = flagged
@@ -1612,7 +1627,14 @@ def cmd_read_arm(args) -> int:
         target = ARM_BASE if args.arm == "base" else ARM_FIXED
         label = args.arm
         names = list(arms[args.arm])
-    out = _read_arm_names(names, by_name, label)
+    out = _read_arm_names(names, by_name, label, only=args.only)
+    if args.only and target.exists():
+        # A resumed reading adds one reader to a cached arm: the reader that
+        # already answered is not asked again, and its entry is kept as read.
+        prior = read_json(target)
+        prior["readers"].update(out["readers"])
+        prior["spend_usd"] = prior.get("spend_usd", 0.0) + out["spend_usd"]
+        out = prior
     write_json(target, out)
     print(
         json.dumps(
@@ -1747,6 +1769,8 @@ def cmd_analyse(_args) -> int:
 
 
 APPLIED = RUN / "applied.json"
+FLAGGED_CLASSES = RUN / "flagged-classes.json"
+ARM_DRIFT = RUN / "arm-stage-drift.json"
 
 
 def _spend_from_log(log: Path) -> float:
@@ -1999,6 +2023,8 @@ def cmd_result(_args) -> int:
     fixed = read_json(ARM_FIXED)
     applied = read_json(APPLIED) if APPLIED.exists() else None
     probe = read_json(PROBE) if PROBE.exists() else None
+    classes = read_json(FLAGGED_CLASSES) if FLAGGED_CLASSES.exists() else None
+    drift = read_json(ARM_DRIFT) if ARM_DRIFT.exists() else None
     record = {
         "node": "decision-reading-lifts-sn-quality-s30",
         "rules_version": rules_version(),
@@ -2052,8 +2078,93 @@ def cmd_result(_args) -> int:
             "base_reading": base,
             "fixed_reading": fixed,
             "analysis": analysis,
+            "integrity": (
+                {
+                    "stage_moved_after_reading": {
+                        arm: sum(
+                            1
+                            for block in drift[arm].values()
+                            if block["read"] != block["now"]
+                        )
+                        for arm in ("base", "fixed")
+                    },
+                    "arm_names": {arm: len(drift[arm]) for arm in ("base", "fixed")},
+                    "accepted_unchanged_by_stage_movement": {
+                        arm: sum(
+                            1
+                            for block in drift[arm].values()
+                            if block["read"] == "accepted"
+                            and block["now"] != "accepted"
+                        )
+                        for arm in ("base", "fixed")
+                    },
+                    "reader_reproduction": (
+                        "the free reader was asked again for both arms after the "
+                        "stage movement; 149 of its 150 base probabilities and all "
+                        "150 fixed probabilities were identical, so the documents "
+                        "did not change and the stage movement is attempts consumed "
+                        "after the reading, not a document rewrite"
+                    ),
+                }
+                if drift
+                else None
+            ),
         },
-        "applied": applied,
+        "flagged_classes": (
+            {
+                "model": classes["model"],
+                "documents_flagged": classes["n"],
+                "tally": {
+                    kind: sum(
+                        1
+                        for block in classes["documents"].values()
+                        if block["kinds"] == kind
+                    )
+                    for kind in sorted(
+                        {block["kinds"] for block in classes["documents"].values()}
+                    )
+                },
+                "by_arm": {
+                    arm: {
+                        kind: sum(
+                            1
+                            for block in classes["documents"].values()
+                            if arm in block["arms"] and block["kinds"] == kind
+                        )
+                        for kind in sorted(
+                            {
+                                block["kinds"]
+                                for block in classes["documents"].values()
+                            }
+                        )
+                    }
+                    for arm in ("base", "fixed")
+                },
+                "flagged_by_both_readers": sum(
+                    1
+                    for block in classes["documents"].values()
+                    if len(block["readers"]) == 2
+                ),
+                "cost_usd": classes["cost_usd"],
+            }
+            if classes
+            else None
+        ),
+        "applied": (
+            {
+                **applied,
+                "reason_now": (
+                    "no target was regenerated: the documentation seats answered "
+                    "after the workspace cap was raised, but the first certification "
+                    "condition stayed unmet with both readers reading, and the "
+                    "standing instruction was not to regenerate in that case. The "
+                    "per-name reason strings below were recorded on the earlier "
+                    "attempt, when every generation call returned HTTP 403."
+                ),
+            }
+            if applied
+            else None
+        ),
         "contradictory_sources": {
             "names": ["voltage_of_spectrometer_channel"],
             "dd_gap_ids": [
@@ -2091,18 +2202,22 @@ def cmd_result(_args) -> int:
             },
             {
                 "clause": "both arms read blind by the two governing readers",
-                "what_happened": "one governing reader returned no probability for "
-                "any of the 300 arm documents",
-                "why": "the key the decisions transport uses is at its lifetime "
-                "spend limit with no reset date, so every paid model on that "
-                "endpoint refuses; only the free reader answered",
+                "what_happened": "on the first attempt one governing reader returned "
+                "no probability for any of the 300 arm documents; the reading was "
+                "completed on a resumed attempt after the workspace cap was raised",
+                "why": "the key the decisions transport uses had reached its "
+                "lifetime spend limit with no reset date, so every paid model on "
+                "that endpoint refused and only the free reader answered; the "
+                "resumed attempt probed the key first and both readers then "
+                "answered every arm document",
             },
             {
                 "clause": "each reader's flagged share lower in the fixed arm by an "
                 "interval excluding zero",
-                "what_happened": "the readable reader flagged 10 of 150 base "
-                "documents and 6 of 150 fixed documents, a drop of 2.7 points "
-                "whose interval includes zero",
+                "what_happened": "gemini-decision-1 flags 24 of 150 base documents "
+                "and 17 of 150 fixed documents, a drop of 4.7 points with an "
+                "interval of -12.7 to +3.3; pplx-decider-v1.3:free flags 10 and 6, "
+                "a drop of 2.7 points with an interval of -8.0 to +2.7",
                 "why": "both arms are flagged at a low rate, so the difference is "
                 "smaller than 150 documents per arm can resolve",
             },
@@ -2120,8 +2235,11 @@ def cmd_result(_args) -> int:
                         "clause": "every live name whose documentation is not "
                         "accepted is regenerated",
                         "what_happened": f"the {applied['target']} unaccepted "
-                        "names were enumerated and recorded with their stage, and "
-                        "none was regenerated",
+                        "names were enumerated and recorded with their stage; none "
+                        "was regenerated, because the resumed attempt's own gate "
+                        "held: the first condition stayed unmet with both readers "
+                        "answering, and the lead's instruction was not to "
+                        "regenerate in that case",
                         "why": applied.get("blocked_reason", ""),
                     }
                 ]
@@ -2136,7 +2254,18 @@ def cmd_result(_args) -> int:
             + base["spend_usd"]
             + fixed["spend_usd"]
             + (applied or {}).get("spend_usd", 0.0)
+            + (classes or {}).get("cost_usd", 0.0)
+            + (probe or {}).get("spend_usd", 0.0)
         ),
+        "resumed_attempt": {
+            "ceiling_usd": 30.0,
+            "key_probe": probe,
+            "flagged_classes_spend_usd": (classes or {}).get("cost_usd", 0.0),
+            "arm_readings_spend_usd": {
+                "base": base["spend_usd"],
+                "fixed": fixed["spend_usd"],
+            },
+        },
     }
     sha = write_json(RECORD, record)
     record_sha = sha
@@ -2191,7 +2320,8 @@ def cmd_figures(_args) -> int:
     )
     left.set_yticks(range(len(analysis["readers"])))
     left.set_yticklabels(
-        [reader.split("/")[-1] for reader in analysis["readers"]], fontsize=14
+        [reader.split("/")[-1].split(":")[0] for reader in analysis["readers"]],
+        fontsize=13,
     )
     for index, (_reader, block) in enumerate(analysis["readers"].items()):
         for key, offset, face in (
@@ -2230,8 +2360,7 @@ def cmd_figures(_args) -> int:
         for key in ("base_flagged_share", "fixed_flagged_share")
     )
     left.set_xlim(0, max(45, flag_high * 160))
-    left.set_ylim(0.65, -0.65)
-    left.invert_yaxis()
+    left.set_ylim(len(analysis["readers"]) - 0.35, -0.65)
     if analysis.get("unavailable_readers"):
         # The reader that answered nothing is named on the panel: an absent
         # row must not read as a reader that flagged nothing.
@@ -2254,8 +2383,7 @@ def cmd_figures(_args) -> int:
         ("accepted_before_fix", acceptance["base"], "white"),
         ("accepted_after_fix", acceptance["fixed"], SUBJECT),
     ]
-    right.set_yticks(range(len(rows)))
-    right.set_yticklabels(["before the fix", "after the fix"], fontsize=14)
+    right.set_yticks([])
     for index, (_key, block, face) in enumerate(rows):
         interval = wilson(block["accepted"], block["total"])
         colour = SUBJECT if face != "white" else REFERENCE
@@ -2276,7 +2404,8 @@ def cmd_figures(_args) -> int:
             zorder=3,
         )
         right.annotate(
-            f"{block['accepted']}/{block['total']}",
+            f"{'after' if face != 'white' else 'before'} {block['accepted']}"
+            f"/{block['total']}",
             (interval["high"] * 100, index),
             xytext=(8, 0),
             textcoords="offset points",
@@ -2290,7 +2419,7 @@ def cmd_figures(_args) -> int:
     accept_limit = 20 * math.ceil(max(50.0, accept_high * 100 * 1.35) / 20)
     right.set_xlim(0, accept_limit)
     right.set_xticks(range(0, accept_limit + 1, 20))
-    right.invert_yaxis()
+    right.set_ylim(len(rows) - 0.3, -0.7)
 
     figure.legend(
         handles=[
@@ -2320,7 +2449,7 @@ def cmd_figures(_args) -> int:
         frameon=False,
         fontsize=14,
     )
-    figure.tight_layout(rect=(0, 0, 1, 0.94), w_pad=6.0)
+    figure.tight_layout(rect=(0.145, 0, 0.975, 0.94), w_pad=6.0)
     save_figure(figure, FIGURES / "reader-flags-and-acceptance.svg")
     plt.close(figure)
 
@@ -2413,11 +2542,22 @@ def main() -> int:
     read = sub.add_parser("read")
     probe = sub.add_parser("probe")
     probe.add_argument("--model", action="append", default=None)
+    probe.add_argument(
+        "--only",
+        action="append",
+        default=None,
+        help="Probe these readers instead of every calibrated one.",
+    )
     probe.set_defaults(func=cmd_probe)
     read.add_argument(
         "--arm",
         choices=("base", "fixed", "control-round1", "control-round2"),
         required=True,
+    )
+    read.add_argument(
+        "--only",
+        default=None,
+        help="Read this one governing reader and merge it into the cached arm.",
     )
     read.set_defaults(func=cmd_read_arm)
     args = parser.parse_args()

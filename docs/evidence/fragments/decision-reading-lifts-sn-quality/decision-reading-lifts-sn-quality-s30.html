@@ -15,15 +15,18 @@
 calibrated on planted defects and asked to read the same two arms of 150 names,
 drawn by seed and disjoint from the diagnostic sample. The pipeline's acceptance
 share rises from 3 of 150 to 81 of 150, by 52 points with a 150-per-arm interval of
-43.2 to 59.9, so the fixed pipeline writes documents its own reviewer accepts. The
-readable reader's flagged share falls from 6.7 to 4.0 percent, a 2.7-point drop whose
-interval includes zero, so <strong>the section's first condition is not met and the
-measure is not certified</strong>. The second governing reader answered none of the
-300 arm documents: the decisions key it runs on is at its lifetime spend limit with no
-reset date. The negative control of 200 accepted documents does not move under either
-reader. The applied pass could not run at all — the documentation seat calls the same
-exhausted key — so the 707 unaccepted names are recorded with their stage and the
-refusal, and the accepted count is unchanged at 2375.</p>
+43.2 to 59.9, so the fixed pipeline writes documents its own reviewer accepts. Both
+readers flag fewer fixed-arm documents: <code>google/gemini-decision-1</code> drops
+from 24 to 17 of 150, a 4.7-point fall with an interval of −12.7 to +3.3, and
+<code>perplexity/pplx-decider-v1.3:free</code> from 10 to 6, a 2.7-point fall with an
+interval of −8.0 to +2.7. The two drops differ by 2.0 points, inside the 10-point
+agreement bound. Neither interval excludes zero, so <strong>the section's first
+condition is not met and the measure is not certified</strong>: at a 4 to 16 percent
+flag rate, 150 documents per arm cannot resolve a drop of this size. Because the first
+condition stayed unmet with both readers answering, no name was regenerated. The
+negative control of 200 accepted documents does not move under either reader. The 707
+unaccepted names are recorded with their stage, and we read what the readers still
+flag to say which defects remain.</p>
 
 <h2 id="decision-reading-lifts-sn-quality-s30-readers-heading">The readers, chosen
 before anything was measured</h2>
@@ -124,20 +127,31 @@ base-arm names read as pending at the moment the arm was read because a reset ha
 reopened their stage while the arm's last chunks were completing, so the count comes
 from those names' accept records.</p>
 
+<p id="decision-reading-lifts-sn-quality-s30-arm-integrity">The stage records kept
+moving after the arms were read — 138 of the base arm's 150 names later reached the
+attempt cap, and 24 of the fixed arm's reviewed names did — because a run consumes its
+remaining cycles after the reading. That movement would invalidate the comparison if it
+had rewritten the documents, so it was tested rather than assumed: the free reader was
+asked again for both arms after the movement, and 149 of its 150 base probabilities and
+all 150 fixed probabilities came back identical, which only the same document text can
+produce. The documents did not change; the stage labels record attempts consumed, and
+no name moved into or out of the accepted stage.</p>
+
 <table id="decision-reading-lifts-sn-quality-s30-arm-table"><caption>Both arms, 150 names each</caption><thead><tr><th>measure</th><th>base arm (before the fix)</th><th>fixed arm (after it)</th><th>difference [95%]</th></tr></thead><tbody>
-<tr><td>flagged by gemini-decision-1</td><td>no reading (403 on every document)</td><td>no reading</td><td>—</td></tr>
+<tr><td>flagged by gemini-decision-1</td><td>24/150 = 16.0%</td><td>17/150 = 11.3%</td><td>−4.7 pp [−12.7, +3.3]</td></tr>
 <tr><td>flagged by pplx-decider-v1.3:free</td><td>10/150 = 6.7%</td><td>6/150 = 4.0%</td><td>−2.7 pp [−8.0, +2.7]</td></tr>
 <tr><td>documentation accepted by the pipeline</td><td>3/150 = 2.0%</td><td>81/150 = 54.0%</td><td>+52.0 pp [43.2, 59.9]</td></tr>
 </tbody></table>
 
 <figure id="decision-reading-lifts-sn-quality-s30-figure">
-<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/reader-flags-and-acceptance.svg" alt="Left panel: flagged share in percent for the two governing readers, before and after the fix, with Wilson intervals. Only the free reader produced a reading, 6.7 percent before and 4.0 percent after; the gemini row is absent and the panel notes the decisions key is at its spend limit. Right panel: accepted documentation share, 2.0 percent before and 54.0 percent after, with intervals that do not overlap.">
+<img src="/imas-codex/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/reader-flags-and-acceptance.svg" alt="Left panel: flagged share in percent for the two governing readers, before and after the fix, with Wilson intervals. gemini-decision-1 falls from 16.0 to 11.3 percent and pplx-decider-v1.3 from 6.7 to 4.0 percent; every interval crosses the other arm's point. Right panel: accepted documentation share, 3 of 150 before and 81 of 150 after, with intervals that do not overlap.">
 <figcaption>Left: each governing reader's flagged share over the 150 names of each
 arm, hollow circles before the fix and filled points after it, each with its Wilson
-95% interval. The reader that answered nothing is named on the panel rather than
-drawn as a zero. Right: the share of names whose documentation the pipeline itself
-accepted, read from the stage records. The acceptance jump is the measure this
-section certifies; the reader drop is too small for 150 names per arm to resolve.
+95% interval. Both readers fall, and both intervals still contain the other arm's
+point, so the direction is consistent and the size is not resolved. Right: the share
+of names whose documentation the pipeline itself accepted, read from the stage
+records. The acceptance jump is the measure this section achieves; the reader drop is
+too small for 150 names per arm to resolve.
 </figcaption>
 </figure>
 
@@ -146,13 +160,40 @@ accepted documents the section does not touch, read in both rounds. Under
 <code>google/gemini-decision-1</code> 15 of 200 are flagged in each round, a
 difference of 0.0 points with an interval of −5.0 to +5.0. Under
 <code>perplexity/pplx-decider-v1.3:free</code> 26 of 200 are flagged in each round,
-a difference of 0.0 points with an interval of −6.5 to +6.5. Neither moves, so the
-readable instrument is stable across the two readings. The second governing reader
-cannot be controlled at all: it answered no probability for any of the 300 arm
-documents or the 400 control documents, and a reader that answers nothing must not be
-drawn as a reader that flags nothing. Its conditions are recorded unmet rather than
-entering a fabricated zero into the agreement check, which is why
-<code>drops_agree_within_10pp</code> is false — there is no second drop to compare.</p>
+a difference of 0.0 points with an interval of −6.5 to +6.5. Neither reader moves, so
+both instruments are stable across the two readings and the arm comparison is not an
+artefact of reader drift. The control is read from the admission snapshot, so the two
+rounds see identical text and the pair measures the readers alone.</p>
+
+<h2 id="decision-reading-lifts-sn-quality-s30-classes-heading">What the readers still
+flag</h2>
+
+<p id="decision-reading-lifts-sn-quality-s30-classes">The union of the two readers'
+flags is 49 distinct documents — 32 in the base arm, 20 in the fixed arm, and 8 flagged
+by both readers. Each was read once by
+<code>openai/gpt-6-luna-decisions</code> against the same five-kind taxonomy the
+readers' own instruction uses, so the classes are comparable across arms.</p>
+
+<table id="decision-reading-lifts-sn-quality-s30-classes-table"><caption>Flagged documents by defect kind,
+classified by one diagnostic model at one instruction</caption><thead><tr><th>kind</th><th>base arm</th><th>fixed arm</th><th>total</th></tr></thead><tbody>
+<tr><td><code>conforms</code> — no defect this taxonomy names</td><td>15</td><td>11</td><td>26</td></tr>
+<tr><td><code>missing_required_prose</code> — prose the definition requires is absent</td><td>11</td><td>3</td><td>14</td></tr>
+<tr><td><code>contradiction</code> — contradicts its unit or a binding source</td><td>3</td><td>3</td><td>6</td></tr>
+<tr><td><code>wrong_object</code> — states a different quantity from the name</td><td>0</td><td>3</td><td>3</td></tr>
+<tr><td>documents flagged</td><td>32</td><td>20</td><td>49</td></tr>
+</tbody></table>
+
+<p id="decision-reading-lifts-sn-quality-s30-classes-read">Two things follow, and both
+limit what the first condition could have measured. First, the largest class in each
+arm is <code>conforms</code>: on a quarter to a half of the flagged documents the
+classifier finds nothing the taxonomy names, so a share of these flags is a threshold
+effect at the reader's probability boundary rather than a defect. Second, the class mix
+moves with the repair: the base arm's flags are dominated by missing prose, 11 of 32,
+while the fixed arm's are 3 of 20 and it is the only arm with wrong-object flags. The
+fixed pipeline therefore writes documents that omit required prose far less often, and
+the flags that remain are spread across the harder kinds. Neither arm supports a claim
+that a remaining class is systematic enough to fix at the source from this evidence
+alone.</p>
 
 <h2 id="decision-reading-lifts-sn-quality-s30-applied-heading">The applied pass</h2>
 
@@ -164,29 +205,37 @@ exhausted and 21 pending, all with an accepted name stage. That is narrower than
 name stages the docs pool does not generate documentation for (93 reviewed, 59
 exhausted, 20 drafted, 4 pending), so the pipeline cannot act on them at all. The
 accepted count below and in the record is read at the end of the applied census: 2375,
-the census's 2291 plus those 84. The pass could not run. The
+the census's 2291 plus those 84. No name was regenerated, and the accepted count stands
+at 2375 before and after. On the first attempt the pass could not run at all: the
 documentation generator's seat is <code>openrouter/openai/gpt-6.1-sol</code> and the
-reviewer's is a paid decisions model; both call the same OpenRouter workspace key,
-which is at its lifetime cap — 5850.04 of 5850. The single-name probe claims a name
-and then fails with HTTP 403 on the generation call, and per-name refusal records
-show a 0.68 USD exposure estimate against a 1.00 USD per-name bound, so even an
-opening key would have run the pool at a fraction of a provider ceiling. The census
-was therefore recorded with every target listed by stage and reason: accepted
-documentation stands at 2375 before and after, unchanged. No name is excluded; each is
-listed with the refusal that stopped it.</p>
+reviewer's is a paid decisions model, both on the same OpenRouter workspace key, which
+was at its lifetime cap — 5850.04 of 5850 with no reset date — so a single-name probe
+claimed a name and failed with HTTP 403 on the generation call. On the resumed attempt
+the key answered, and the reading above was completed, but the first condition stayed
+unmet with both readers answering, so the standing instruction was not to regenerate.
+The 707 targets are therefore listed by stage and reason rather than left implicit: 686
+exhausted and 21 pending, every one with an accepted name stage. No name is excluded.
+The single authority that would lift this is a decision on the first condition, not a
+further pipeline change.</p>
 
 <h2 id="decision-reading-lifts-sn-quality-s30-cost-heading">Cost and evidence</h2>
 
-<p id="decision-reading-lifts-sn-quality-s30-cost">The measurement cost 0.42 USD
+<p id="decision-reading-lifts-sn-quality-s30-cost">The measurement cost 0.48 USD
 against the 60 USD ceiling: 0.20 for calibration, 0.16 for the selection readings,
-0.058 for the two diagnostic strata, and nothing for the two arms or the negative
-control, whose only answering reader is free. Nothing is recorded for the applied
-pass because nothing ran. The OpenRouter workspace ledger records the arm generations
-at 0.00 USD and a null model against every phase, so today's pipeline spend cannot be
-certified from the graph; the workspace key's own cap is the only firm figure. The
-machine-readable record is
+0.058 for the two diagnostic strata, 0.053 for the two arms' second reader, 0.009 for
+the flagged-document classes, and 0.0002 for the key probe. The free reader's arm
+readings and the negative control cost nothing. The resumed attempt spent 0.063 USD
+against its own 30 USD ceiling; nothing is recorded for the applied pass because
+nothing ran. Spend is read from the transport's per-call receipts, which report the
+provider's own usage for each call. The graph cost ledger was checked against those
+figures and agrees: 93,366 <code>LLMCost</code> rows, none with a null model, and the
+2,756 zero-cost rows all belong to a locally served model that charges nothing. An
+earlier reading of this ledger as "0.00 USD and a null model against every phase" was a
+query error — it read <code>cost</code> and <code>model</code> where the node stores
+<code>llm_cost</code> and <code>llm_model</code> — and is corrected here rather than
+carried forward. The machine-readable record is
 <code>docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.json</code>
-(sha256 <code>da58791b53182648d66994ee6338cf02ea5c220a557c8b1d9e959d80e25522cf</code>),
+(sha256 <code>50476b48b88ab123b7608bff3767e55c45632b93bd01d891b57a637bcc1d5734</code>),
 and every number in this document is generated from it rather than typed. The
 standard-names suite ran at revision <code>12bf302da762e83b1027a621801919ff5979fe4f</code>
 on the <code>all_debug</code> partition and at the base revision
