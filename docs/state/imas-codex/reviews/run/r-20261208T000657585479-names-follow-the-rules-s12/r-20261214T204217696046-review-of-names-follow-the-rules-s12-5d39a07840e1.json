@@ -1,0 +1,68 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/study.py:export -> iter_codex/plotting/style.py:save_figure",
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/study.py:use_style -> iter_codex/plotting/style.py:use_style",
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/provenance-strata.py:96",
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.py:146",
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.py:160"
+  ],
+  "completed_at": "2026-12-14T20:48:20.490Z",
+  "control_check": "Reddened. The reviewed commit's declared negative control (manifest repair field, recorded in the run's work/negative-control-reuse.log) is re-derived here from git rather than re-applied: reading the three scripts at 5d39a0784^ gives 3 of 3 loading data-ink.mplstyle by hand and calling fig.savefig, 0 importing the house module and 0 exporting through a checked path; reading them at HEAD gives 0 of 3 loading the sheet or calling savefig and 3 of 3 importing study.py, which imports iter_codex.plotting.style and exports through save_figure. Tree-wide the counts move 5 -> 2 hand-loaded and 25 -> 26 house imports. The check the repair answers therefore fails without the commit and passes with it.",
+  "dispatched_at": "2026-12-14T20:43:21Z",
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/provenance-strata.py",
+      "line": 27,
+      "severity": "non-blocking",
+      "summary": "DATA still reads an absolute path inside the coordinator's crew run directory (/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/strata.json), so this one figure cannot be regenerated from the repository, from another checkout or in CI. The path predates this commit, but the commit's purpose was to route the study's three scripts through study.py, and the committed fragment already carries the identical data: provenance_measurement.strata.samples in docs/evidence/fragments/names-follow-the-rules/duplicate-detection-measured.json compares equal to strata.json['samples'] for all three samples (tuning, fresh, holdout), so the other two scripts' fragment() helper would serve this one unchanged."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.py",
+      "line": 80,
+      "severity": "non-blocking",
+      "summary": "leaders is accumulated (leaders.append(leader)) and never read: the figure-level legend is built from plt.Line2D handles, so the list is dead state left from the previous layout. Harmless, but it reads as though the leader lines are meant to be labelled."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/study.py",
+      "line": 9,
+      "severity": "non-blocking",
+      "summary": "The colour roles name structural parts rather than quantities, so one hue changes meaning between figures of the same study: SUBJECT (#2878a5) is the precision series in provenance-strata.py:55 and the published configuration in detection-iterations.py:55; CONTRAST (#2e8b57) is the recall series in provenance-strata.py:68 and the closest candidate in detection-iterations.py:56. The module docstring defines the roles as parts, which is coherent, but a reader moving between the three figures cannot carry a hue's meaning with them. Naming the roles PRECISION, RECALL, PUBLISHED, CLEANED and BLIND_LABELS would make each hue name one thing across the study."
+    }
+  ],
+  "gate_rerun": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=<worktree> <worktree>/.venv/bin/python <script>.py for provenance-strata.py, detection-iterations.py and label-cleaning.py, run from a scratch mirror of the figure directory under $TMPDIR with docs/evidence/fragments symlinked back, at 5d39a07840e12698dffeb92267d574625ed39e80: passed \u2014 all three exit 0 through save_figure, each receipt declaring declared_cm [31.1, 16.0], pixel_size [2800, 1440], export_dpi 200 (66173 / 61637 / 50039 bytes); the three committed SVGs each declare width=\"31.1cm\" height=\"16cm\" viewBox 0 0 1008 518.4; each was rasterised and inspected as an image \u2014 no clipped or overlapping text, the moves panel's former off-canvas \"50\" tick is gone (ticks 0..30, longest bar 29), the detection figure's y axis is labelled once and its ticks sit inside the view, one figure-level legend per figure. Worktree clean afterwards. Log: /home/ITER/mcintos/.config/reckon/crew/runs/r-20261214T204217696046-review-of-names-follow-the-rules-s12-5d39a07840e1/gate-review.log",
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "rederived_number": "The commit's size re-read from git: git show --stat 5d39a0784 gives 7 files changed, 3160 insertions, 3236 deletions (3 scripts, 3 SVGs, study.py) \u2014 matching the manifest's claim of three rewired scripts plus one shared module and the three SVGs they write. The reuse counts re-derived by grep at both revisions: files loading data-ink.mplstyle by hand under docs/figures fall 5 -> 2 (remaining: sn-catalog-grouping/scg-ids-domain-refresh/make_figure.py, sn-case-file-generation/grammar-repair-rules/plot.py), files importing iter_codex.plotting.style rise 25 -> 26, and at HEAD none of the study's three scripts calls plt.style.use, names the sheet, or calls savefig directly.",
+  "review_run_id": "r-20261214T204217696046-review-of-names-follow-the-rules-s12-5d39a07840e1",
+  "reviewed_base_sha": "905290a4c9dc7783255e9aec5100238a4257029c",
+  "reviewed_head_sha": "5d39a07840e12698dffeb92267d574625ed39e80",
+  "reviewed_run_id": "r-20261208T000657585479-names-follow-the-rules-s12",
+  "scores": {
+    "durability": 15,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 17,
+    "reuse": 14,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-14T20:50:44.217536+00:00",
+  "total": 98,
+  "verdicts": {
+    "diff": "One commit read in full: study.py (new, 78 lines: ROOT/sys.path, the fragment path, the two study-local hues, the two bars, the three sample labels, fragment(), export() through save_figure); provenance-strata.py (sheet load, local colours, figsize and bare savefig replaced, y limits and annotation nudged, fig/ax renamed); detection-iterations.py (same conversion, explicit ticks added \u2014 the clipped-tick repair, y label written once, legend via Line2D); label-cleaning.py (same conversion, explicit ticks on both panels \u2014 the off-canvas \"50\" repair, leader-line capture).",
+    "done_when": "The delta's own done-when is the prior review's reuse finding: the study's figure code must stop restating what the repository provides. Verified at HEAD \u2014 no study script calls plt.style.use, names a sheet path or calls savefig; all three obtain the style, the canvas and the export from study.py, which takes them from the house module; no SVG is written outside save_figure.",
+    "goal": "This node reviews only the delta 905290a4c..5d39a0784, whose declared purpose is the reuse repair of the prior review's acted finding: three study figure scripts loaded the matplotlib style sheet by hand, restated the 14x7.2 canvas and wrote unchecked SVGs. The commit adds docs/figures/names-follow-the-rules/names-follow-the-rules-s12/study.py and rewires all three scripts onto it; the reuse target (iter_codex/plotting/style.py) exists at HEAD and provides CANVAS, SUBJECT, REFERENCE, use_style and save_figure with export-time text checks.",
+    "manifest": "Read: round4, the repair block (which states the finding, the measurement and the both-ways negative control), the checkpoint update, the 12-commit list ending at 5d39a0784, changed_paths and artifacts. The repair block's claims reproduce: commit stat 7 files / +3160 / -3236, 5 -> 2 hand-loaded sheet and 25 -> 26 house imports, and the negative control in work/negative-control-reuse.log matches a grep at both revisions.",
+    "write_paths": "The run's declared figure path is docs/figures/names-follow-the-rules/names-follow-the-rules-s12 (orientation_write_paths) and the review brief names the same seven files. The diff touches exactly those seven and nothing else: three scripts, three SVGs, one new module in the same directory. No shipped module, test, evidence page, fragment or graph row changed."
+  }
+}
