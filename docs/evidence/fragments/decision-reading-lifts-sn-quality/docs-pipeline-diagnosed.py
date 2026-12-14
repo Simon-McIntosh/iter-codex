@@ -94,17 +94,16 @@ def write_json(path: Path, value: Any) -> str:
 
 
 def wilson(successes: int, total: int) -> dict[str, Any]:
+    """One arm's share with the repository's Wilson score interval beside it."""
     if total == 0:
         return {"point": None, "low": None, "high": None, "successes": 0, "total": 0}
-    z = 1.959963984540054
-    p = successes / total
-    denom = 1.0 + z * z / total
-    centre = (p + z * z / (2 * total)) / denom
-    half = z * math.sqrt(p * (1 - p) / total + z * z / (4 * total * total)) / denom
+    from iter_codex.standard_names.benchmark import wilson_interval
+
+    low, high = wilson_interval(successes, total)
     return {
-        "point": p,
-        "low": max(0.0, centre - half),
-        "high": min(1.0, centre + half),
+        "point": successes / total,
+        "low": low,
+        "high": high,
         "successes": successes,
         "total": total,
     }
