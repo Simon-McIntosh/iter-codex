@@ -1,0 +1,69 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/near_duplicates.py:build_worklist",
+    "iter_codex/standard_names/review/audits.py:run_duplicate_detection",
+    "iter_codex/standard_names/review/consolidation.py:resolve_duplicates",
+    "iter_codex/cli/sn.py:sn_review (classify_components)",
+    "iter_codex/standard_names/review/pipeline.py:1866",
+    "iter_codex/standard_names/review/jev_review.py:468"
+  ],
+  "completed_at": "2026-12-14T20:30:42.476Z",
+  "control_check": "The run's declared mutation \u2014 the names reading removed from the veto in a scratch copy \u2014 reddened the claimed tests: work/negative-control-red.log records FAILED tests/standard_names/test_near_duplicate_worklist.py::test_names_reading_vetoes_a_record_that_reads_as_one_quantity, 1 failed, matching the manifest's negative_control declaration. Read against the log rather than re-applied, per the review bound.",
+  "dispatched_at": "2026-12-14T20:24:27Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/duplicate_fold.py",
+      "line": 129,
+      "severity": "non-blocking",
+      "summary": "duplicate_fold.fold_duplicate and read_pair have no production call site: no CLI, review, settlement or supersede path invokes the guard, so the shipped code does not enforce the reader bars for any future fold. This run's 53 folds were applied by an uncommitted run-directory script (work/apply_supersedes.py) that calls supersede_into directly and re-reads the readers itself; the guard is exercised only by tests/standard_names/test_duplicate_fold_guard.py."
+    },
+    {
+      "file": "iter_codex/standard_names/duplicate_detection.py",
+      "line": 141,
+      "severity": "non-blocking",
+      "summary": "lexical_overlap re-implements the token-Jaccard formula the package already owns at iter_codex/standard_names/review/audits.py:539 (_token_overlap) rather than importing or extending it; audits.py keeps its private copy and still imports DETECTION for the gate, so two implementations of one gate formula now exist and can drift apart."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/duplicate-detection-measured.json",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "In five_distinct_pairs three of the five mandated pairs carry delivered: null, meaning the delivered detection never read them because neither the cosine gate nor the lexical gate admitted them; only two carry a read verdict (false, vetoed by the names reading). The evidence page states 'three below both gates', but the receipt field does not distinguish 'read and rejected' from 'never a candidate', so 'the delivered detection calls all five distinct' rests on gate exclusion for three of them rather than a verdict."
+    }
+  ],
+  "gate_rerun": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_duplicate_detection_configuration.py tests/standard_names/test_duplicate_fold_guard.py tests/standard_names/test_near_duplicate_worklist.py at 905290a4c9dc7783255e9aec5100238a4257029c: passed \u2014 25 passed, 2 warnings in 7.07s, EXIT=0 (log: /home/ITER/mcintos/.config/reckon/crew/runs/r-20261214T202314867122-review-of-names-follow-the-rules-s12-905290a4c9dc/gate-review.log)",
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "rederived_number": "53 folds applied: docs/evidence/fragments/names-follow-the-rules/duplicate-detection-measured.json provenance_measurement.folds_applied_count = 53, len(folds.folds) = 53, outcome_counts {folded: 42, already-superseded: 11}; detected_count re-read as 281 (folds.detected_count and provenance_measurement.sweep.detected_count). Matches the manifest's 53 folds and 281 detected pairs.",
+  "review_run_id": "r-20261214T202314867122-review-of-names-follow-the-rules-s12-905290a4c9dc",
+  "reviewed_base_sha": "9703d24ce97a736118767efb99dcde6adbc0edd4",
+  "reviewed_head_sha": "905290a4c9dc7783255e9aec5100238a4257029c",
+  "reviewed_run_id": "r-20261208T000657585479-names-follow-the-rules-s12",
+  "scores": {
+    "durability": 18,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 16,
+    "reuse": 5,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-14T20:30:53.182958+00:00",
+  "total": 93,
+  "verdicts": {
+    "diff": "Read commit by commit (14 commits, 18 paths): duplicate_detection.py and duplicate_fold.py are new, near_duplicates.py rewires the worklist onto judge_pairs, audits.py and consolidation.py pin and refuse the configuration fingerprint, sn.py classifies the review's candidate components, plus three tests, the evidence page, the machine-readable receipt and three figures.",
+    "done_when": "done_when read; its enumerated gates are asserted by tests/standard_names/test_duplicate_detection_configuration.py and test_duplicate_fold_guard.py, its measurement is recorded in docs/evidence/fragments/names-follow-the-rules/duplicate-detection-measured.json, and its suite arm is recorded in work/suite-{base,after}.log (9442 vs 9462 passed, 0 failed, both EXIT=0).",
+    "goal": "goal read from the dispatch prompt (GOAL: 'A duplicate verdict is measured right before any name is folded'); iter_codex/standard_names/duplicate_detection.py publishes one DETECTION read by the worklist, the review candidate gate, the composite verdict and the component fingerprint, and duplicate_fold.py refuses a fold without two agreeing readers.",
+    "manifest": "Read in full (35 KB); it records round3, round4, checkpoint, 11 commits, changed_paths, the focused gate re-runs and both suite arms, and its stated 25-passed gate result reproduces at head.",
+    "write_paths": "Declared paths read from the run manifest's orientation_write_paths and from the review brief; every path in the diff is either declared or a source/test change the done_when's 'every place ... uses the delivered configuration' clause requires."
+  }
+}
