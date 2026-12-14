@@ -84,6 +84,19 @@ unsupported style preference.
   necessary to distinguish it from another quantity.
 
 ### 3. Completeness (0–20)
+
+**Two failure modes are scored here and are not style preferences.**
+
+- **Narrowing** — the documentation restricts the quantity to a subset of the
+  cases, species, surfaces, regions or time scales its binding source
+  descriptions cover (one species where the sources name several, one surface
+  where they cover the volume, one time scale where they cover all). A narrower
+  definition denotes a *different quantity*: cap this dimension at 5 and record
+  the claim and the source that contradicts the narrower scope in `issues`.
+- **Omission of a source fact** — a binding source's own documentation states a
+  fact about the quantity that the candidate does not state and that the
+  definition needs. Record each in `issues` and dock this dimension once per
+  fact omitted.
 - All required documentation fields populated.
 - Physical definition covers the full scope of the quantity: defining equation
   and symbols where applicable, scope/exclusions, essential relationships, and
@@ -92,6 +105,11 @@ unsupported style preference.
 - Identifier-enum entries listed when the source is an enum.
 - Documentation describes the physics quantity without referencing specific data structures, IDS names, or DD paths — source provenance is tracked externally.
 - Dock when `same_path_neighbours` consistently include a piece (e.g. "see also `<sibling>` for the radial profile") that the candidate omits.
+- **A cross-reference's label must be its target's own name.** A link such as
+  `[line-averaged density](name:line_averaged_argon_ion_density)` names a
+  different quantity than the one it points at, and the pipeline's
+  link-integrity check refuses such a document outright. Record it in `issues`
+  and dock this dimension once per mismatched label.
 - Dock practical-method appendices and typical-value material; do not reward
   documentation length or breadth beyond the normative definition.
 
@@ -135,9 +153,14 @@ is WRONG is the single most dangerous failure mode — score it harshly.
 
 ## Verdict Rules
 
-- **accept**: Total ≥ 48 AND no dimension scores 0
+The pipeline accepts a document only when its score reaches 0.85, which is 68
+on this 80-point scale. Your verdict uses that same boundary: a document you
+call acceptable is a document the pipeline can accept, and a document you call
+"good but not yet" is one the pipeline will send back for refinement.
+
+- **accept**: Total ≥ 68 AND no dimension scores 0
 - **reject**: Total < 32 OR any dimension scores 0
-- **revise**: Otherwise — provide `revised_description` and/or `revised_documentation`
+- **revise**: Otherwise (32–67, no dimension 0) — provide `revised_description` and/or `revised_documentation`
 
 ## Per-dimension comments
 

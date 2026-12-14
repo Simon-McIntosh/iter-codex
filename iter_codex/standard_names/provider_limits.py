@@ -170,19 +170,36 @@ class NameAccount:
         )
 
     def _stop(self, tx: Any, reason: str) -> None:
+        """Release a refused claim without changing the name's stage.
+
+        A provider or budget refusal says the account, not the name, reached a
+        ceiling. The name has produced nothing and is unchanged, so it returns
+        to the pool it came from: the claim is released and ``refining``
+        reverts to ``reviewed``. The refusal is kept as a change node so the
+        cause stays queryable. A terminal stage here would make a transient
+        infrastructure refusal indistinguishable from a name that used up its
+        own attempt budget, and no pool would claim it again.
+        """
+        stage = f"sn.{self.axis}_stage"
         rows = list(
             tx.run(
                 f"""MATCH (sn:StandardName {{id:$id}})
             WHERE sn.claim_token=$token AND sn.claim_seq=$sequence
               AND NOT (coalesce(sn.name_stage,'') IN ['approved','contested'])
-            SET sn.{self.axis}_stage='exhausted', sn.reviewer_comments_{self.axis}=$reason,
-                sn.edit_status=CASE WHEN sn.edit_status='open' THEN 'exhausted' ELSE sn.edit_status END,
+            SET {stage} = CASE WHEN {stage}='refining' THEN 'reviewed' ELSE {stage} END,
                 sn.claim_token=null, sn.claimed_at=null, sn.updated_at=datetime()
+            WITH sn
+            CREATE (sn)-[:HAS_INTERNAL_CHANGE]->(:StandardNameChange {{
+                id:$ticket, operation:'provider_refusal', from_name:$reason,
+                to_name:sn.id, origin:$pool, run_id:sn.run_id, reason:$reason,
+                changed_at:datetime(), internal:true}})
             RETURN sn.id AS id""",
                 id=self.item["id"],
                 token=self.item.get("claim_token"),
                 sequence=self.item.get("claim_seq"),
                 reason=reason,
+                pool=self.pool,
+                ticket=str(uuid.uuid4()),
             )
         )
         if not rows:

@@ -60,7 +60,15 @@ supported essential relationships to make room for another element.
    the name and injected context as positive evidence for these facts even when
    the source documentation leaves them implicit. This obligation fails if any
    established boundary, population or region, or aggregation convention is
-   left for the reader to infer.
+   left for the source's own documentation to imply but this text to state.
+   **Never narrow the quantity.** The documented definition must cover every
+   case, species, surface, region and time scale that the binding source
+   descriptions cover. A text that restricts the quantity to a subset of what
+   its sources describe — one species where the source names several, one
+   surface where the source covers the volume, one time scale where the source
+   covers all — is defective however well it reads, because it defines a
+   different quantity. If a source's own documentation states a fact about the
+   quantity, that fact belongs in the definition.
 5. **Exclusions and distinctions** — explicitly state every supported
    exclusion or distinction needed to prevent confusion with a nearby
    quantity. Scope alone does not satisfy this separate obligation.
@@ -325,6 +333,14 @@ name in `[...]` unless you immediately supply its `(name:bare_id)` target.
 a different name dressed with a misleading label (e.g. ❌
 `[toroidal_total_plasma_current](name:toroidal_plasma_current)` when the label and
 target name differ).
+
+**The label is the target's own name.** Write the bare id with its underscores
+turned into spaces, and nothing else: `[line averaged argon ion density](name:line_averaged_argon_ion_density)`.
+A shortened or reworded label (`[line-averaged density]`, `[argon density]`)
+names a different quantity, and the pipeline's link-integrity check refuses the
+whole document on it — the definition can never be accepted while the label
+differs. If the target's name does not read naturally in the sentence, keep
+plain prose instead of a link.
 
 **Inline-only rule.** Do NOT append a trailing `See also:`, `See related:`,
 `Related:`, or `Cross-references:` block at the end of `description` or
