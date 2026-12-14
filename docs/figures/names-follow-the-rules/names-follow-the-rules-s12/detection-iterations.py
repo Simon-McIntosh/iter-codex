@@ -10,62 +10,55 @@ fixed cut. The published configuration and the one closest to the bars are
 drawn in their own colours; the rest are grey.
 """
 
-import json
+from __future__ import annotations
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-
-ROOT = Path(__file__).resolve().parents[4]
-FRAGMENT = (
-    ROOT
-    / "docs/evidence/fragments/names-follow-the-rules/duplicate-detection-measured.json"
+from study import (
+    CANVAS,
+    CONTRAST,
+    PRECISION_BAR,
+    RECALL_BAR,
+    REFERENCE,
+    SAMPLES,
+    SUBJECT,
+    export,
+    fragment,
+    use_style,
 )
+
 OUT = Path(__file__).with_suffix(".svg")
 
-PUBLISHED = "#1f6fb4"
-CLOSEST = "#2e8b57"
-OTHER = "#929292"
-LIMIT = "#929292"
-PRECISION_BAR = 0.95
-RECALL_BAR = 0.85
+use_style()
 
-HALVES = (
-    ("tuning", "tuning pool"),
-    ("fresh", "fresh sample"),
-    ("holdout", "third sample"),
-)
-
-SHEET = Path.home() / "Code/dotfiles/matplotlib/stylelib/data-ink.mplstyle"
-STYLE = str(SHEET) if SHEET.exists() else "data-ink"
-plt.style.use(STYLE)
-
-fragment = json.loads(FRAGMENT.read_text())
-measurement = fragment["definitional_measurement"]
+measurement = fragment()["definitional_measurement"]
 candidates = measurement["candidates"]
 closest = measurement["selection"]["closest_candidate"]
 operating = measurement.get("operating_point") or {}
 
-present = [(key, label) for key, label in HALVES
-           if any(key in row for row in candidates)]
+sampled = [
+    (key, label) for key, label in SAMPLES if any(key in row for row in candidates)
+]
 
-fig, axes = plt.subplots(1, len(present), figsize=(14, 7.2))
-if len(present) == 1:
+figure, axes = plt.subplots(1, len(sampled), figsize=CANVAS, sharey=True)
+if len(sampled) == 1:
     axes = [axes]
-fig.subplots_adjust(bottom=0.14, top=0.86, wspace=0.24)
+figure.subplots_adjust(bottom=0.14, top=0.86, wspace=0.24)
 
-for ax, (key, half) in zip(axes, present, strict=True):
+for axis, (key, half) in zip(axes, sampled, strict=True):
     for row in candidates:
         section = row.get(key)
         if not section:
             continue
         if row["name"] == "delivered":
-            colour, order = PUBLISHED, 4
+            colour, order = SUBJECT, 4
         elif row["name"] == closest:
-            colour, order = CLOSEST, 6
+            colour, order = CONTRAST, 6
         else:
-            colour, order = OTHER, 3
+            colour, order = REFERENCE, 3
         low, high = section["recall_wilson"]
-        ax.errorbar(
+        axis.errorbar(
             section["recall"],
             section["precision"],
             xerr=[[section["recall"] - low], [high - section["recall"]]],
@@ -81,7 +74,7 @@ for ax, (key, half) in zip(axes, present, strict=True):
         if not chosen:
             continue
         low, high = chosen["recall_wilson"]
-        ax.errorbar(
+        axis.errorbar(
             chosen["recall"],
             chosen["precision"],
             xerr=[[chosen["recall"] - low], [high - chosen["recall"]]],
@@ -92,26 +85,56 @@ for ax, (key, half) in zip(axes, present, strict=True):
             markeredgewidth=1.0,
             zorder=order + 1,
         )
-    ax.axhline(PRECISION_BAR, color=LIMIT, linewidth=1.2, linestyle=":", zorder=1)
-    ax.axvline(RECALL_BAR, color=LIMIT, linewidth=1.2, linestyle=":", zorder=1)
-    ax.set_xlim(0, 1.04)
-    ax.set_ylim(0, 1.04)
-    ax.set_xlabel("recall")
-    ax.set_ylabel("precision")
-    ax.set_title(half, fontsize=14)
-    ax.spines[["top", "right"]].set_visible(False)
+    axis.axhline(PRECISION_BAR, color=REFERENCE, linewidth=1.2, linestyle=":", zorder=1)
+    axis.axvline(RECALL_BAR, color=REFERENCE, linewidth=1.2, linestyle=":", zorder=1)
+    axis.set_xlim(0, 1.04)
+    axis.set_ylim(0, 1.04)
+    axis.set_xticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    axis.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
+    axis.set_xlabel("recall")
+    axis.set_title(half, fontsize=14)
+    axis.spines[["top", "right"]].set_visible(False)
+
+axes[0].set_ylabel("precision")
 
 handles = [
-    plt.Line2D([], [], marker="o", linestyle="", color=PUBLISHED,
-               markersize=8, label="published configuration"),
-    plt.Line2D([], [], marker="D", linestyle="", color=CLOSEST,
-               markersize=9, label="closest to the bars"),
-    plt.Line2D([], [], marker="o", linestyle="", color=OTHER,
-               markersize=8, label="other configurations"),
-    plt.Line2D([], [], color=LIMIT, linewidth=1.2, linestyle=":",
-               label="precision 0.95 and recall 0.85 bars"),
+    plt.Line2D(
+        [],
+        [],
+        marker="o",
+        linestyle="",
+        color=SUBJECT,
+        markersize=8,
+        label="published configuration",
+    ),
+    plt.Line2D(
+        [],
+        [],
+        marker="D",
+        linestyle="",
+        color=CONTRAST,
+        markersize=9,
+        label="closest to the bars",
+    ),
+    plt.Line2D(
+        [],
+        [],
+        marker="o",
+        linestyle="",
+        color=REFERENCE,
+        markersize=8,
+        label="other configurations",
+    ),
+    plt.Line2D(
+        [],
+        [],
+        color=REFERENCE,
+        linewidth=1.2,
+        linestyle=":",
+        label="precision 0.95 and recall 0.85 bars",
+    ),
 ]
-fig.legend(
+figure.legend(
     handles=handles,
     loc="upper center",
     ncol=4,
@@ -120,5 +143,4 @@ fig.legend(
     bbox_to_anchor=(0.5, 0.985),
 )
 
-fig.savefig(OUT)
-print("wrote", OUT)
+export(figure, OUT)
