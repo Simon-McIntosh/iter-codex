@@ -1,0 +1,66 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-14T20:28:41.217Z",
+  "dispatched_at": "2026-12-14T20:24:46Z",
+  "figures": {
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.svg": {
+      "contrast": "Pass \u2014 legend and axis text near-black on white; the grey marks are data, not text.",
+      "data_ink": "Pass \u2014 the configuration cloud, the highlighted published and closest configurations, their recall intervals and the two dotted bars are the only ink.",
+      "decoration": "Pass \u2014 despined panels, white background, no shading; grey is used to recede the population behind the two highlighted configurations.",
+      "label_collision": "Pass \u2014 no text collision; the grey points overlap as a population but their white edges keep every mark and the highlighted configurations visible.",
+      "legibility": "Pass with one non-blocking gap \u2014 each panel reads clearly against the 0.95 precision and 0.85 recall bars, but the legend's green 'closest to the bars' entry is a diamond only while the tuning-pool panel draws that configuration at the fixed cut as a green circle, so the circle is unexplained by the legend (the caption recovers it).",
+      "table_form": "Pass \u2014 a precision-recall scatter per sample, not tabular data."
+    },
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.svg": {
+      "contrast": "Non-blocking defect \u2014 grey #929292 value labels are about 3.1:1 on white at 14 pt, under the 4.5:1 norm; the black axis/legend text and magenta labels clear the background.",
+      "data_ink": "Pass \u2014 points, intervals, connecting segment and bars carry all the ink; no gridlines.",
+      "decoration": "Pass \u2014 despined, white background, no decorative fill; the grey/magenta split encodes the before/after and toward/away comparisons.",
+      "label_collision": "Pass \u2014 value labels sit above their intervals and clear each other; bar labels sit beyond the bar ends and fit inside the axis.",
+      "legibility": "Pass \u2014 the paired before/after precision and the split move counts read at a glance, with the direction of each move shown by the labelled bars.",
+      "table_form": "Pass \u2014 the move counts are drawn as bars beside the paired precision, which a table could not show; the figure is a comparison, not a table."
+    },
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/provenance-strata.svg": {
+      "contrast": "Pass \u2014 all text is near-black or #444444 on white.",
+      "data_ink": "Pass \u2014 data marks, error bars and the single 0.95 dotted bar only; no gridlines or fills.",
+      "decoration": "Pass \u2014 white background, right and top spines removed, no shading or gradient.",
+      "label_collision": "Pass \u2014 the 'N found' annotations sit above the points, inside the panel, with no clipping and no overlap.",
+      "legibility": "Pass \u2014 three labelled sample panels; precision circles and recall squares with Wilson intervals; each stratum labelled with its pair count and its count of true duplicates; the third sample's stratum A has no precision point because it found no positive, and the caption states that.",
+      "table_form": "Pass \u2014 a point-and-interval plot by stratum, not tabular data."
+    }
+  },
+  "findings": [
+    {
+      "disposition": "exempted \u2014 a tonal defect that does not stop a reader reading the figure; recorded so a later figure pass can darken the label colour.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.py",
+      "line": 108,
+      "severity": "non-blocking",
+      "summary": "The grey #929292 value labels (the blind-label percentages in the left panel and the 'N toward' move counts in the right panel) are drawn at 14 pt on a white background at about 3.1:1 contrast, under the 4.5:1 norm for normal-size text. Readable but weak; darkening the label colour while keeping the grey marks as data would fix it."
+    },
+    {
+      "disposition": "exempted \u2014 a legend-completeness gap the caption covers; recorded for a later figure pass to add a circle entry.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.py",
+      "line": 107,
+      "severity": "non-blocking",
+      "summary": "The legend draws 'closest to the bars' as a green diamond, but the tuning-pool panel draws that configuration at the fixed cut as a green circle, so a reader consulting the legend alone cannot identify the green circle. The caption states that a circle is a configuration at the fixed cut, so the meaning is recoverable, but the legend is incomplete."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261214T202346557269-review-of-names-follow-the-rules-s12-905290a4c9dc-figure",
+  "reviewed_base_sha": "9703d24ce97a736118767efb99dcde6adbc0edd4",
+  "reviewed_head_sha": "905290a4c9dc7783255e9aec5100238a4257029c",
+  "reviewed_run_id": "r-20261208T000657585479-names-follow-the-rules-s12",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Provenance strata: pass \u2014 annotations #444444 and axis text near-black on white. Label cleaning: non-blocking defect \u2014 axis, legend and magenta labels clear the background, but the grey #929292 value labels (the blind-label percentages and the 'N toward' move counts) sit at about 3.1:1 on white, under the 4.5:1 norm for 14 pt text. Detection iterations: pass \u2014 legend and axis text near-black; the grey marks are data.",
+    "data_ink": "All three: pass \u2014 marks, error bars and the named dotted bars are the only ink; no grid, no fill carrying no measurement.",
+    "decoration": "All three: pass \u2014 white background, despined axes, no gradient, shading or decorative styling.",
+    "label_collision": "All three: pass \u2014 no text is clipped, no two labels overlap, and no label sits over data; the dense grey configuration cloud in the detection-iterations panels overlaps only as a population, with white marker edges keeping the highlighted configurations distinct.",
+    "legibility": "Provenance strata: pass \u2014 three labelled panels, markers and Wilson intervals read at a glance, and each stratum carries its pair count. Label cleaning: pass \u2014 the before/after pair and the move counts read at a glance. Detection iterations: pass with one non-blocking gap \u2014 the three panels read clearly, but the green circle drawn in the tuning-pool panel is not explained by the legend, whose green entry is a diamond only (the caption's 'a circle is a configuration at the fixed cut' recovers it).",
+    "table_form": "All three: pass \u2014 each is a measurement plot (point/interval, paired before/after, and precision-recall scatter); none depicts information that is naturally a table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-14T20:28:53.540032+00:00",
+  "total": null
+}
