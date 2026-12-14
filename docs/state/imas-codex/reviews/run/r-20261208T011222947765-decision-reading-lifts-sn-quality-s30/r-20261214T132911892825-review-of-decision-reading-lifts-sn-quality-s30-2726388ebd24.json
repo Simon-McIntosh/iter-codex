@@ -1,0 +1,110 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "37960e6c38fc7e56a13213f421a7ced0c678f3dd",
+  "call_site_count": 3,
+  "call_sites": [
+    "iter_codex/standard_names/loop.py:725 ProviderLimits.account -> NameAccount.reserve -> _stop",
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:779 _enrich_for_docs_gen",
+    "iter_codex/standard_names/docs_holdout_eval.py:218 _enrich_for_docs_gen"
+  ],
+  "completed_at": "2026-12-14T13:37:54.956Z",
+  "control_check": {
+    "declared": "at least 200 accepted documents the section does not touch are read in both rounds; under each governing reader they move by a difference whose 95% interval includes zero, or the measure is not certified",
+    "detail": "docs-pipeline-diagnosed.json arms.analysis.negative_control records n=200 for both readers with round1_flags == round2_flags (gemini 15/200, pplx 26/200), point 0.0, intervals [-0.05, 0.05] and [-0.065, 0.065], moved false, and certification.conditions.negative_control_stable true, which is the pass condition the control declares; re-reading 400 documents would spend provider budget and is outside this review's reading bound. The node declares no code mutation for this control (its write paths include no test path), so there is no red log to compare against a declaration.",
+    "outcome": "confirmed as recorded, not re-executed"
+  },
+  "dimension_dispositions": {
+    "reuse": {
+      "kind": "folded",
+      "node": "repair-of-decision-reading-lifts-sn-quality-s30-2726388ebd24",
+      "recorded_at": "2026-12-14T13:50:39.724919+00:00"
+    }
+  },
+  "dispatched_at": "2026-12-14T13:30:40Z",
+  "findings": [
+    {
+      "file": "iter_codex/llm/prompts/sn/review_docs_system.md",
+      "line": "96",
+      "severity": "non-blocking",
+      "text": "non-blocking: the new omission rule orders the reviewer to dock when 'a binding source's own documentation states a fact' the candidate omits, but the review prompt at iter_codex/llm/prompts/sn/review_docs.md:180 still renders `{{ p.description or p.documentation }}`, so whenever a DD description exists the documentation the rule names is never shown; the landed change widened the generator (worker_generate_docs.py:192-216 supplies both fields) without widening the reviewer, so the rule cannot be executed on most names."
+    },
+    {
+      "file": "tests/standard_names/test_per_name_provider_ceiling.py",
+      "line": "214",
+      "severity": "non-blocking",
+      "text": "non-blocking: the three assertions guard only that the refusal path writes a `provider_refusal` change node, because the stub matches the new `operation:'provider_refusal'` literal; nothing asserts that the name's stage is left unchanged and `refining` reverts to `reviewed` (iter_codex/standard_names/provider_limits.py:189), so a regression that re-added a terminalising SET beside the new CREATE would keep every test green."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.py",
+      "line": "96",
+      "severity": "non-blocking",
+      "text": "non-blocking: `wilson` re-implements iter_codex/standard_names/benchmark.py:2372 `wilson_interval` with the same centre and half-width formula, in a tool that already imports iter_codex.graph.client, standard_names.audits, dd_resolutions, worker_review_names and plotting.style, so the repository's owner of that interval is duplicated instead of-called; `difference_ci` (Newcombe) has no owner and is a legitimate addition."
+    },
+    {
+      "file": "iter_codex/standard_names/pool_limits.py",
+      "line": "24",
+      "severity": "non-blocking",
+      "text": "non-blocking: the applied pass could claim only 16 of its 707 targets because the admission ceiling counts attempts against an unchanged input pair, so a documentation reset cannot reopen a name the guard has closed; that is what leaves 691 names permanently unregenerated and is the reason the goal's 'before its attempts run out' is unmet. The worker records it in the reviewed manifest's outside_scope item (3) and does not repair it; it needs its own node."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T011222947765-decision-reading-lifts-sn-quality-s30/manifest.md",
+      "line": "9",
+      "severity": "non-blocking",
+      "text": "non-blocking: `commits:` lists only 2726388eb while the delivered diff is 13 commits, and the checkpoint prose calls the live population '3007 name-accepted names' where docs-pipeline-diagnosed.json census_before records live_total 3258 under live_definition `name_stage <> 'superseded'`, so the two live counts do not name the same population and a reader cannot reconcile them from the record alone."
+    }
+  ],
+  "gate_rerun": {
+    "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync --offline pytest -p no:cacheprovider -q tests/standard_names/test_per_name_provider_ceiling.py tests/standard_names/test_docs_context_injection.py tests/standard_names/test_prompt_context_wiring.py tests/standard_names/test_edit_prompt_injection.py",
+    "log_path": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261214T132911892825-review-of-decision-reading-lifts-sn-quality-s30-2726388ebd24/gate-rerun.log",
+    "reported": "40 passed, 2 warnings in 8.69s, EXIT=0 \u2014 the four files that cover the changed code at the reviewed head; log at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261214T132911892825-review-of-decision-reading-lifts-sn-quality-s30-2726388ebd24/gate-rerun.log. The manifest's full tests/standard_names arm was not re-run: it is a 10-minute all_debug job, its 9442 passed / 0 failed is recorded at suite-base.log and suite-head.log, and no production source changed after 12bf302da (only the evidence tool and docs artefacts, which the suite does not import).",
+    "result": "passed",
+    "revision": "2726388ebd24c998ffad13994ffa9de91951c910"
+  },
+  "head_log_revision": "2726388ebd24c998ffad13994ffa9de91951c910",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "three production call sites verified: loop.py:725 wraps provider_limits.account(item, pool) in provider_account so NameAccount.reserve/_stop run per claim, worker_generate_docs.py:779 calls _enrich_for_docs_gen in the docs batch, and docs_holdout_eval.py:218 calls it in the holdout evaluation.",
+    "diff": "read all 13 commits from 37960e6c to 2726388eb: 4 commit source changes (provider_limits._stop no longer terminalises a refused claim, worker_generate_docs carries each source's DD documentation and its unresolved refusals, the docs generate/review prompts gain the narrowing and cross-reference-label rules and the reviewer bar moves from 48 to 68 of 80), 2 commit test and golden updates, and 7 commits of the evidence tool, JSON, HTML and figures; no production source changes after 12bf302da.",
+    "done_when": "read node.json's done_when against docs-pipeline-diagnosed.json: readers chosen first (gemini 36/36 planted defects, pplx 32/36), diagnostic 110 attempt-cap + 22 regenerated records with 4 cause classes, 150/arm two-arm measure with certification 3 of 7 conditions met and certified false, applied disposition summing to 707, spend USD 1.441, control 200 documents stable; the 100-name regenerated stratum fell to a census of 22 because only 22 flagged regenerated names exist, recorded in deviations.",
+    "goal": "the section heading at docs/plans/decision-reading-lifts-sn-quality.html:265 states the goal as a pipeline that writes documents a gated reader accepts before its attempts run out; the landed change raises pipeline acceptance 3/150 to 81/150 and both governing readers pass all 3 newly accepted documents, but 691 of 707 applied targets are closed at the admission ceiling, so the attempts-run-out half of the goal stands unmet.",
+    "manifest": "read; status complete, landing and checkpoint record the measure, the unmet first condition, the lead ruling, the applied shortfall and the USD 1.44 spend, tests names tests/standard_names at base 37960e6c and head 12bf302da with 9442 passed, but the commits field lists only 2726388eb while the delivered diff is 13 commits.",
+    "write_paths": "declared exclusive paths were the s30 evidence fragment and the s30 figures directory; git diff 37960e6c..2726388eb adds the fragment and three SVG figures under that directory, and the other 11 changed paths are mergeable source, test and evidence files that the done_when requires and that a merge reconciles."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_per_name_provider_ceiling.py:214 keys the stub on the new `operation:'provider_refusal'` literal, so it reddens if the whole query reverts to `SET sn.docs_stage='exhausted'`; no assertion distinguishes the release behaviour at iter_codex/standard_names/provider_limits.py:189 from a re-terminalising SET that keeps the new change node, and that behaviour is the change as claimed.",
+    "evidence": "the gate is the tests/standard_names suite and it does not measure the done_when's measure; the two-arm certification is recorded honestly instead \u2014 docs-pipeline-diagnosed.json certification reads certified false with 3 of 7 condition keys met and the 2026-12-14 lead ruling and its 3.5-point tolerance stated beside the strict reading, and both suite arms record 9442 passed / 0 failed at suite-base.log and suite-head.log.",
+    "fit": "the added docstring at iter_codex/standard_names/provider_limits.py:173-181 states the mechanism in physics terms with no plan, sprint or ticket identifier, the prompt additions at iter_codex/llm/prompts/sn/generate_docs_system.md:64-71 follow the surrounding numbered-obligation idiom, and a scan of the added source lines finds no plan label or attribution.",
+    "goal_fidelity": "the goal is that the documentation pipeline writes documents a gated reader accepts before its attempts run out (docs/plans/decision-reading-lifts-sn-quality.html:265); pipeline acceptance rises from 3/150 to 81/150 (docs-pipeline-diagnosed.json arms.analysis.pipeline_acceptance), but the applied pass at docs-pipeline-diagnosed.json applied.disposition reached 16 of 707 targets and closed 691 at the pool admission ceiling, so the 'before its attempts run out' half is not delivered for 98% of the names the section set out to regenerate.",
+    "reuse": "docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.py:96 re-implements the Wilson interval that iter_codex/standard_names/benchmark.py:2372 wilson_interval already owns with an identical formula, in a tool that already imports six iter_codex modules, so the capability is duplicated rather than called.",
+    "scope_discipline": "the declared exclusive paths are the s30 evidence fragment and the s30 figures directory (docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30.html, docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30), both present in the diff; the remaining 11 paths are mergeable source, test and evidence files that the done_when's own clauses require (generator context, reviewer rubric, a committed re-runnable diagnostic), and the node declared the tool and JSON in its own manifest.md orientation_write_paths."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the section heading at docs/plans/decision-reading-lifts-sn-quality.html:265 states the goal as a pipeline that writes documents a gated reader accepts before its attempts run out; pipeline acceptance rises 3/150 to 81/150 in docs-pipeline-diagnosed.json and both governing readers pass all 3 newly accepted documents, but applied.disposition closes 691 of 707 targets at the admission ceiling, so the 'before its attempts run out' half stands unmet.\nVERDICT done_when: read node.json's done_when against docs-pipeline-diagnosed.json \u2014 readers chosen first (gemini 36/36 planted, pplx 32/36), 132 traced records in 4 cause classes, both certification conditions for each reader's flag interval unmet with certified false and a recorded 2026-12-14 lead ruling at a 3.5-point tolerance, applied disposition summing to 707, spend USD 1.441, and a 200-document control that does not move.\nVERDICT write_paths: the declared exclusive paths are docs/evidence/fragments/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30.html and docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30, both in the diff; the other 11 changed paths are mergeable source, test and evidence files that the done_when's own clauses require.\nVERDICT manifest: read; status complete, landing and checkpoint record the measure, the unmet first condition, the lead ruling, the applied shortfall and the spend, and tests names tests/standard_names at base 37960e6c and head 12bf302da at 9442 passed / 0 failed, but commits lists only 2726388eb against a 13-commit diff.\nVERDICT diff: read all 13 commits 37960e6c..2726388eb \u2014 provider_limits._stop releases a refused claim instead of terminalising it, worker_generate_docs supplies each source's DD documentation and its unresolved refusals, the three docs prompts gain the narrowing, cross-reference-label and omission rules with the reviewer bar moved from 48 to 68 of 80, and the rest is the re-runnable diagnostic, JSON, HTML and three figures; no production source change after 12bf302da.\nCALL_SITES: iter_codex/standard_names/loop.py:725 ProviderLimits.account -> NameAccount.reserve -> _stop, iter_codex/standard_names/worker_tasks/worker_generate_docs.py:779 _enrich_for_docs_gen, iter_codex/standard_names/docs_holdout_eval.py:218 _enrich_for_docs_gen\nSCORE goal_fidelity: 13\nJUSTIFICATION goal_fidelity: docs-pipeline-diagnosed.json arms.analysis.pipeline_acceptance shows the acceptance rise but applied.disposition closes 691 of 707 names at the admission ceiling, so the goal's attempts-run-out clause is not delivered.\nOWNER goal_fidelity: coordinator\nSCORE evidence: 15\nJUSTIFICATION evidence: docs-pipeline-diagnosed.json certification records certified false, 3 of 7 conditions met, and the lead ruling beside the strict reading, while suite-base.log and suite-head.log both read 9442 passed / 0 failed.\nOWNER evidence: coordinator\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: every declared exclusive path appears in the diff and every other changed path is a mergeable source, test or evidence file the done_when requires.\nOWNER scope_discipline: worker\nSCORE durability: 13\nJUSTIFICATION durability: tests/standard_names/test_per_name_provider_ceiling.py:214 reddens on a full reversion of the refusal query but no assertion distinguishes the release at iter_codex/standard_names/provider_limits.py:189 from a terminalising SET kept beside the new change node.\nOWNER durability: worker\nSCORE fit: 17\nJUSTIFICATION fit: the docstring at iter_codex/standard_names/provider_limits.py:173-181 states the mechanism with no plan label or attribution, and a scan of added source lines finds none.\nOWNER fit: worker\nSCORE reuse: 5\nJUSTIFICATION reuse: docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.py:96 re-implements iter_codex/standard_names/benchmark.py:2372 wilson_interval with an identical formula inside a tool that already imports six iter_codex modules.\nOWNER reuse: worker\nFINDING iter_codex/llm/prompts/sn/review_docs_system.md:96 non-blocking: the reviewer is told to dock for an omitted source-documentation fact it cannot see, because iter_codex/llm/prompts/sn/review_docs.md:180 still renders only `p.description or p.documentation`.\nFINDING tests/standard_names/test_per_name_provider_ceiling.py:214 non-blocking: the assertions guard the change node's presence only, not the stage-release behaviour at iter_codex/standard_names/provider_limits.py:189 that the change claims.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.py:96 non-blocking: `wilson` duplicates iter_codex/standard_names/benchmark.py:2372 `wilson_interval` rather than calling it.\nFINDING iter_codex/standard_names/pool_limits.py:24 non-blocking: the admission ceiling keys on the unchanged input pair so a documentation reset cannot reopen a closed name, which leaves 691 of 707 targets permanently unregenerated; recorded in the reviewed manifest's outside_scope and needing its own node.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T011222947765-decision-reading-lifts-sn-quality-s30/manifest.md:9 non-blocking: commits lists one sha against a 13-commit diff, and the checkpoint's 3007 'name-accepted' names does not reconcile with census_before's 3258 under its own live_definition.\nREDERIVED: pipeline acceptance fixed 81/150 = 0.540 versus base 3/150 = 0.020, difference +0.520, re-derived from docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.json arms.analysis.pipeline_acceptance; applied.disposition sums to 707 = applied.target.\nGATE_RERUN: UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync --offline pytest -p no:cacheprovider -q tests/standard_names/test_per_name_provider_ceiling.py tests/standard_names/test_docs_context_injection.py tests/standard_names/test_prompt_context_wiring.py tests/standard_names/test_edit_prompt_injection.py at 2726388ebd24c998ffad13994ffa9de91951c910: passed \u2014 40 passed, 0 failed, EXIT=0.\nCONTROL_CHECK: at least 200 accepted documents read in both rounds with an interval including zero: did not move \u2014 negative_control records 15/15 and 26/26 flags, point 0.0, intervals [-0.05,0.05] and [-0.065,0.065], moved false; confirmed from the record, not re-executed, and no code mutation is declared by this node.",
+  "rederived_number": "pipeline acceptance in the fixed arm is 81/150 = 0.540 against 3/150 = 0.020 in the base arm, a difference of +0.520 (52.0 percentage points), re-derived from docs/evidence/fragments/decision-reading-lifts-sn-quality/docs-pipeline-diagnosed.json at arms.analysis.pipeline_acceptance (difference.a.successes 81, a.total 150, b.successes 3, b.total 150, point 0.52); the applied disposition reconciles independently at applied.disposition (3 accepted + 691 closed_at_admission_ceiling + 3 exhausted_by_this_pass + 7 awaiting_description_enrichment + 3 quarantined_by_validation + 0 pending = 707 = applied.target).",
+  "review_run_id": "r-20261214T132911892825-review-of-decision-reading-lifts-sn-quality-s30-2726388ebd24",
+  "reviewed_base_sha": "37960e6c38fc7e56a13213f421a7ced0c678f3dd",
+  "reviewed_head_sha": "2726388ebd24c998ffad13994ffa9de91951c910",
+  "reviewed_run_id": "r-20261208T011222947765-decision-reading-lifts-sn-quality-s30",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261214T132911892825-review-of-decision-reading-lifts-sn-quality-s30-2726388ebd24"
+  },
+  "reviewer_run_id": "r-20261214T132911892825-review-of-decision-reading-lifts-sn-quality-s30-2726388ebd24",
+  "scores": {
+    "durability": 13,
+    "evidence": 15,
+    "fit": 17,
+    "goal_fidelity": 13,
+    "reuse": 5,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-14T13:38:05.293986+00:00",
+  "total": 81
+}
