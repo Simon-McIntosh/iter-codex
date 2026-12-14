@@ -1,0 +1,55 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-14T13:35:49.177Z",
+  "dispatched_at": "2026-12-14T13:30:42Z",
+  "figures_reviewed": [
+    {
+      "caption": "Every name the applied pass was aimed at, one mark each, with the counts read from the record's disposition block.",
+      "path": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/applied-disposition.svg",
+      "rendered_png": "image-0.png"
+    },
+    {
+      "caption": "Left: each governing reader's flagged share over the 150 names of each arm with Wilson intervals. Right: the share of names whose documentation the pipeline accepted.",
+      "path": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/reader-flags-and-acceptance.svg",
+      "rendered_png": "image-1.png"
+    },
+    {
+      "caption": "Traced failures by cause, one panel per stratum, on separate scales (110 names and 22 names).",
+      "path": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/traced-causes.svg",
+      "rendered_png": "image-2.png"
+    }
+  ],
+  "findings": [
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/applied-disposition.svg",
+      "line": 2837,
+      "severity": "non-blocking",
+      "summary": "The two smallest live categories are drawn in greys too pale to separate on the rendered PNG: #b9b9b9 (3 quarantined) measures 1.96:1 against white and #d4d4d4 (7 awaiting an enriched description) measures 1.48:1, against 3.11:1 for the 691 closed marks and 8.72:1 for the 3 exhausted. Both sit below the approximately 2:1 grey the plotting standard rejects as fading out, and they are only 27 levels apart from each other, so a reader cannot pick those ten marks out of the waffle or tell the two categories apart by position, though the counts themselves are legible in the legend text. Raising each to a distinct step at or above 3:1, or separating them by a second hue as the blue already does for accepted, would fix it."
+    },
+    {
+      "file": "docs/figures/decision-reading-lifts-sn-quality/decision-reading-lifts-sn-quality-s30/reader-flags-and-acceptance.svg",
+      "line": 2695,
+      "severity": "non-blocking",
+      "summary": "The left panel's x-axis runs to 45 percent while the widest interval ends at 22.7 percent, so about half of the panel's plotting width carries no data and the four points the panel exists to compare sit inside its left 50 percent. The panel is also the wider of the two (width ratio 1.35). Setting the limit from the widest interval's upper bound plus a small margin, as the right panel already does by rounding to its next 20, would let a reader separate the before and after intervals at a glance."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261214T132946798956-review-of-decision-reading-lifts-sn-quality-s30-2726388ebd24-figure",
+  "reviewed_base_sha": "37960e6c38fc7e56a13213f421a7ced0c678f3dd",
+  "reviewed_head_sha": "2726388ebd24c998ffad13994ffa9de91951c910",
+  "reviewed_run_id": "r-20261208T011222947765-decision-reading-lifts-sn-quality-s30",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "all three pass for text: every label, tick, legend entry and annotation renders in near-black (11,11,11) on white, far above body-text contrast. Mark fills on applied-disposition are reported under legibility, not here, because the item concerns text on its background.",
+    "data_ink": "all three pass. The 707 unit marks, the interval-carrying points and the cause bars are solid flat fills with no strokes, shadow or gradient; nothing decorative competes with them.",
+    "decoration": "all three pass. No gridlines, background fills, bounding boxes, inset shading or styled theme appears in any rendered PNG; axes are despined to the scale-carrying edges.",
+    "label_collision": "all three pass. A pixel scan of each rendered PNG found no non-white pixel within two pixels of any canvas edge, so nothing is clipped; direct labels sit off the end of their intervals or bars in clear space, no two labels overlap, and no label crosses a mark or a bar.",
+    "legibility": "reader-flags-and-acceptance and traced-causes pass: values, reader names, cause labels and panel headings read at a glance, and the annotated percentages and counts let a reader recover every number. applied-disposition states a defect: the legend and marks separate five categories by colour alone, and two of the five greys are too faint to pick out against the white gutters (3 quarantined marks at 1.96:1 and 7 awaiting-description marks at 1.48:1 measured on the rendered PNG), so the placement of those ten of the 707 marks cannot be read even though their counts can be read from the legend text.",
+    "table_form": "all three pass. applied-disposition is a one-mark-per-name pictogram whose value is the visible proportion of 691 closed marks to the handful of others; reader-flags-and-acceptance draws interval lengths that a table of point estimates cannot show; traced-causes uses bars to show within-stratum dominance (91 of 110 at the cap; the shift of mass from cause c to cause a) rather than restating its counts."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-14T13:36:01.901247+00:00",
+  "total": null
+}
