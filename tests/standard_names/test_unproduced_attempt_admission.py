@@ -9,6 +9,7 @@ operation that re-admits the names already closed by it.
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 
@@ -19,6 +20,7 @@ from iter_codex.standard_names.graph_store.graph_docs_persistence import (
     claim_generate_docs_batch,
 )
 from iter_codex.standard_names.pool_limits import admission_limit
+from tests.recording_graph_client import RecordingGraphClient
 
 pytestmark = [pytest.mark.graph, pytest.mark.timeout(180)]
 
@@ -625,3 +627,321 @@ def test_writer_check_reads_a_clean_graph_as_open():
     }
 
 
+# ---------------------------------------------------------------------------
+# The production wiring. Each worker task that charges a generation attempt
+# returns that admission when the attempt comes back empty, so an exception
+# that names one of the three endings must leave the name where it started.
+# Deleting a worker's return call reddens that worker's test here.
+# ---------------------------------------------------------------------------
+
+WORKER_CLAIM_SEQ = 7
+
+
+def _plant_claim(graph, sn_id: str, *, token: str, pool: str, stage: str):
+    fingerprint = _fingerprint(TEXT[0], TEXT[1])
+    graph.query(
+        "CREATE (sn:StandardName {id:$id, description:$description,"
+        " documentation:$documentation, validation_status:'valid',"
+        " name_stage:'accepted', docs_stage:$stage, status:'draft', run_id:$run_id,"
+        " docs_chain_length:0, generate_docs_count:0, refine_docs_count:0})"
+        " SET sn.claim_token=$token, sn.claim_seq=$seq, sn.claimed_at=datetime()",
+        id=sn_id,
+        description=TEXT[0],
+        documentation=TEXT[1],
+        stage=stage,
+        run_id=RUN,
+        token=token,
+        seq=WORKER_CLAIM_SEQ,
+    )
+    graph.query(
+        "MATCH (sn:StandardName {id:$id}) "
+        "CREATE (sn)-[:HAS_INTERNAL_CHANGE]->(:StandardNameChange {"
+        "  id:'pool-admission:' + $id + ':' + toString($seq),"
+        "  operation:'pool_admission', from_name:$fingerprint, to_name:$id,"
+        "  origin:$pool, reason:'planted', run_id:$run_id,"
+        "  changed_at:datetime(), internal:true})",
+        id=sn_id,
+        fingerprint=fingerprint,
+        pool=pool,
+        run_id=RUN,
+        seq=WORKER_CLAIM_SEQ,
+    )
+
+
+def _charged_attempts(graph, sn_id: str, pool: str) -> int:
+    """Admissions of *pool* the name is still charged for.
+
+    This is the counting rule the claim itself applies: a charged admission is
+    spent unless a return names its attempt number.
+    """
+    rows = graph.query(
+        "MATCH (sn:StandardName {id:$id})-[:HAS_INTERNAL_CHANGE]->"
+        "      (e:StandardNameChange) "
+        "WHERE e.operation IN ['pool_admission','pool_admission_returned'] "
+        "  AND e.origin = $pool "
+        "WITH [x IN collect(e) WHERE x.operation = 'pool_admission'] AS charged, "
+        "     [x IN collect(e) WHERE x.operation = 'pool_admission_returned'] "
+        "     AS returned "
+        "RETURN size([c IN charged WHERE NOT any(r IN returned "
+        "            WHERE last(split(r.id, ':')) = last(split(c.id, ':')))]) "
+        "       AS remaining",
+        id=sn_id,
+        pool=pool,
+    )
+    return int(rows[0]["remaining"])
+
+
+class _ClientContext(RecordingGraphClient):
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class _RecordingServices:
+    """Services whose graph client answers with no rows and records calls."""
+
+    def __init__(self) -> None:
+        self.client = _ClientContext()
+
+    @property
+    def calls(self):
+        return self.client.calls
+
+    def GraphClient(self):  # noqa: N802 - mirrors the services attribute
+        return self.client
+
+
+def _passthrough(fn, *args, **kwargs):
+    async def _run():
+        return fn(*args, **kwargs)
+
+    return _run()
+
+
+def _returned_events(graph, sn_id: str) -> list[dict]:
+    return graph.query(
+        "MATCH (:StandardName {id:$id})-[:HAS_INTERNAL_CHANGE]->"
+        "      (e:StandardNameChange) "
+        "WHERE e.operation = 'pool_admission_returned' "
+        "RETURN e.id AS id, e.origin AS origin, e.reason AS reason",
+        id=sn_id,
+    )
+
+
+@pytest.mark.asyncio
+async def test_generate_docs_worker_returns_the_admission_a_refusal_spent(
+    disposable_neo4j_empty,
+):
+    """A provider refusal inside process_generate_docs_batch leaves no charge."""
+    from contextlib import ExitStack
+    from unittest.mock import MagicMock, patch
+
+    from iter_codex.discovery.base.llm import ProviderBudgetExhausted
+    from iter_codex.standard_names.worker_tasks.worker_generate_docs import (
+        process_generate_docs_batch,
+    )
+    from tests.standard_names.test_generate_docs import _make_docs_item
+
+    with GraphClient() as graph:
+        _plant_claim(graph, SN, token="tok-gen", pool="generate_docs", stage="pending")
+        assert _charged_attempts(graph, SN, "generate_docs") == 1
+
+    item = _make_docs_item(sn_id=SN, claim_token="tok-gen", claim_seq=WORKER_CLAIM_SEQ)
+    services = _RecordingServices()
+    mgr = MagicMock()
+    mgr.reserve = MagicMock(return_value=MagicMock())
+
+    with ExitStack() as stack:
+        stack.enter_context(
+            patch(
+                "iter_codex.discovery.base.llm.acall_llm_structured",
+                side_effect=ProviderBudgetExhausted("no credit"),
+            )
+        )
+        stack.enter_context(
+            patch("iter_codex.llm.prompt_loader.render_prompt", return_value="prompt")
+        )
+        stack.enter_context(
+            patch("iter_codex.settings.get_model", return_value="model-x")
+        )
+        stack.enter_context(
+            patch(
+                "iter_codex.standard_names.graph_store.graph_foundation.get_services",
+                return_value=services,
+            )
+        )
+        stack.enter_context(
+            patch(
+                "iter_codex.standard_names.graph_store.graph_docs_persistence."
+                "persist_generated_docs",
+                MagicMock(return_value="drafted"),
+            )
+        )
+        stack.enter_context(
+            patch(
+                "iter_codex.standard_names.graph_store.graph_docs_persistence."
+                "release_generate_docs_failed_claims",
+                MagicMock(return_value=1),
+            )
+        )
+        stack.enter_context(patch("asyncio.to_thread", new=_passthrough))
+        processed = await process_generate_docs_batch([item], mgr, asyncio.Event())
+
+    assert processed == 0
+    with GraphClient() as graph:
+        assert _charged_attempts(graph, SN, "generate_docs") == 0, (
+            "the refused attempt is still charged to the name"
+        )
+        (returned,) = _returned_events(graph, SN)
+        assert returned["origin"] == "generate_docs"
+        assert returned["reason"].endswith("unproduced attempt: provider_refusal")
+
+
+@pytest.mark.asyncio
+async def test_refine_docs_worker_returns_the_admission_a_refusal_spent(
+    disposable_neo4j_empty,
+):
+    """The same, through process_refine_docs_batch."""
+    from contextlib import ExitStack
+    from unittest.mock import MagicMock, patch
+
+    from iter_codex.discovery.base.llm import ProviderBudgetExhausted
+    from iter_codex.standard_names.worker_tasks.worker_refine_docs import (
+        process_refine_docs_batch,
+    )
+    from tests.standard_names.test_refine_docs_chain import _make_refine_docs_item
+
+    with GraphClient() as graph:
+        _plant_claim(graph, SN, token="tok-docs", pool="refine_docs", stage="refining")
+        assert _charged_attempts(graph, SN, "refine_docs") == 1
+
+    item = _make_refine_docs_item(sn_id=SN, claim_token="tok-docs")
+    item["claim_seq"] = WORKER_CLAIM_SEQ
+    services = _RecordingServices()
+    mgr = MagicMock()
+    mgr.reserve = MagicMock(return_value=MagicMock())
+
+    with ExitStack() as stack:
+        stack.enter_context(
+            patch(
+                "iter_codex.discovery.base.llm.acall_llm_structured",
+                side_effect=ProviderBudgetExhausted("no credit"),
+            )
+        )
+        stack.enter_context(
+            patch("iter_codex.llm.prompt_loader.render_prompt", return_value="prompt")
+        )
+        stack.enter_context(
+            patch("iter_codex.settings.get_model", return_value="model-x")
+        )
+        stack.enter_context(
+            patch(
+                "iter_codex.standard_names.graph_store.graph_foundation.get_services",
+                return_value=services,
+            )
+        )
+        stack.enter_context(
+            patch(
+                "iter_codex.standard_names.graph_store.graph_docs_persistence."
+                "persist_refined_docs",
+                MagicMock(return_value="reviewed"),
+            )
+        )
+        stack.enter_context(
+            patch(
+                "iter_codex.standard_names.graph_store.graph_docs_persistence."
+                "release_refine_docs_failed_claims",
+                MagicMock(return_value=1),
+            )
+        )
+        stack.enter_context(patch("asyncio.to_thread", new=_passthrough))
+        stack.enter_context(
+            patch(
+                "iter_codex.standard_names.dd_resolutions.resolve_dd_rows",
+                side_effect=lambda rows, **_kwargs: rows,
+            )
+        )
+        processed = await process_refine_docs_batch([item], mgr, asyncio.Event())
+
+    assert processed == 0
+    with GraphClient() as graph:
+        assert _charged_attempts(graph, SN, "refine_docs") == 0, (
+            "the refused attempt is still charged to the name"
+        )
+        (returned,) = _returned_events(graph, SN)
+        assert returned["origin"] == "refine_docs"
+        assert returned["reason"].endswith("unproduced attempt: provider_refusal")
+
+
+@pytest.mark.asyncio
+async def test_refine_names_worker_returns_the_admission_a_refusal_spent(
+    disposable_neo4j_empty,
+):
+    """The same, through process_refine_name_batch."""
+    from contextlib import ExitStack
+    from unittest.mock import MagicMock, patch
+
+    from iter_codex.discovery.base.llm import ProviderBudgetExhausted
+    from iter_codex.standard_names.worker_tasks.worker_refine_names import (
+        process_refine_name_batch,
+    )
+    from tests.standard_names.test_refine_name_chain import _make_refine_item
+
+    with GraphClient() as graph:
+        _plant_claim(graph, SN, token="tok-name", pool="refine_name", stage="pending")
+        assert _charged_attempts(graph, SN, "refine_name") == 1
+
+    item = _make_refine_item(sn_id=SN, claim_token="tok-name")
+    item["claim_seq"] = WORKER_CLAIM_SEQ
+    services = _RecordingServices()
+    mgr = MagicMock()
+    mgr.reserve = MagicMock(return_value=MagicMock())
+
+    with ExitStack() as stack:
+        stack.enter_context(
+            patch(
+                "iter_codex.discovery.base.llm.acall_llm_structured",
+                side_effect=ProviderBudgetExhausted("no credit"),
+            )
+        )
+        stack.enter_context(
+            patch("iter_codex.llm.prompt_loader.render_prompt", return_value="prompt")
+        )
+        stack.enter_context(
+            patch("iter_codex.settings.get_model", return_value="model-x")
+        )
+        stack.enter_context(
+            patch(
+                "iter_codex.standard_names.worker_tasks.worker_extraction_and_enrichment."
+                "_hybrid_search_neighbours",
+                return_value=[],
+            )
+        )
+        stack.enter_context(
+            patch(
+                "iter_codex.standard_names.graph_store.graph_foundation.get_services",
+                return_value=services,
+            )
+        )
+        stack.enter_context(
+            patch(
+                "iter_codex.standard_names.graph_store.graph_claim_release."
+                "stop_refine_name_attempt",
+                MagicMock(return_value="exhausted"),
+            )
+        )
+        # A provider refusal is not this name's failure to absorb: the batch
+        # re-raises it so the pool stops, and the return still has to be
+        # written before it leaves.
+        with pytest.raises(ProviderBudgetExhausted):
+            await process_refine_name_batch([item], mgr, asyncio.Event())
+
+    with GraphClient() as graph:
+        assert _charged_attempts(graph, SN, "refine_name") == 0, (
+            "the refused attempt is still charged to the name"
+        )
+        (returned,) = _returned_events(graph, SN)
+        assert returned["origin"] == "refine_name"
+        assert returned["reason"].endswith("unproduced attempt: provider_refusal")
