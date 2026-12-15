@@ -15,6 +15,7 @@ judge falls to the one chat reviewer rather than to a quorum.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import math
@@ -27,6 +28,10 @@ from pathlib import Path
 from typing import Any
 
 from iter_codex.standard_names.defaults import DEFAULT_MIN_SCORE
+from iter_codex.standard_names.name_reading import (
+    SeatCalibration,
+    SeatCalibrationMismatch,
+)
 
 logger = logging.getLogger(__name__)
 _THRESHOLDS = Path(__file__).with_name("cascade_thresholds.json")
@@ -377,13 +382,86 @@ def route_name(
     )
 
 
+#: The configuration section holding the docs route's model and bar.
+DOCS_ROUTE_SECTION = "sn-cascade-docs"
+
+#: The docs route's measured operating point. The route decides on the rubric
+#: total, and the bar is the value at which its accept predicate (no check
+#: failed and the mapped score clears the consumer minimum) maximises balanced
+#: accuracy on the labelled calibration split: 216 coordinator-labelled
+#: documents, 120 accepted at 0.556, 0.75 balanced accuracy. Read once on 184
+#: held-out documents it settled 102 at 0.692 (recall 0.784, specificity 0.600,
+#: precision 0.569), against 0.583 at the 95th percentile of shuffled-label
+#: refits. The cutoff this replaced, 0.388, accepts 98.9 percent of the same
+#: held-out documents at chance discrimination: it was fitted to a population
+#: whose panel accepted 208 of 210. Sixty planted contradictions all route
+#: refine with the contradiction check failed.
+#:
+#: The question identity is the digest of the review-check taxonomy the
+#: documentation questions come from, so a bar survives only while those
+#: questions do. The model, the bar and the digest are one measurement:
+#: :func:`docs_route_seat` refuses any other pairing, and the section's model
+#: must be the model the deciding pass actually calls.
+DOCS_ROUTE_SEAT = SeatCalibration(
+    model="typesafe/jev-1.14",
+    threshold=0.7718623962205128,
+    rules_version="checks-at-1c334b8688ed",
+    question_sha256="1c334b8688ed31e4980564021f89a09a9d9366308849ceca8c0e2bf5112567e2",
+)
+
+
+@lru_cache(maxsize=1)
+def docs_question_sha256() -> str:
+    """Digest of the check taxonomy the documentation questions are read from."""
+    from iter_codex.standard_names.review.checks import CHECKS_PATH
+
+    return hashlib.sha256(CHECKS_PATH.read_bytes()).hexdigest()
+
+
+def docs_route_seat(
+    model: str | None = None, threshold: float | None = None
+) -> SeatCalibration:
+    """The docs route's measured model and bar, refusing an unmeasured pair.
+
+    The pair comes from the ``sn-cascade-docs`` section (or its environment
+    override), so a configured change reaches this refusal instead of bypassing
+    it. The judging model is checked too: the bar was fitted on the answers of
+    the model the deciding pass calls, and configuring that pass differently
+    leaves the bar measured against a reader that no longer answers.
+    """
+    from iter_codex.settings import get_model, get_sn_cascade_docs_threshold
+
+    seat = DOCS_ROUTE_SEAT.for_pairing(
+        model if model is not None else get_model(DOCS_ROUTE_SECTION),
+        threshold if threshold is not None else get_sn_cascade_docs_threshold(),
+    )
+    judging = get_model("sn-judge")
+    if seat.model != judging:
+        raise SeatCalibrationMismatch(
+            f"the docs route bar was fitted on {seat.model} and the deciding "
+            f"pass calls {judging}; refit before deciding documentation"
+        )
+    live = docs_question_sha256()
+    if live != seat.question_sha256:
+        raise SeatCalibrationMismatch(
+            "the review-check taxonomy changed since the docs route bar was "
+            f"fitted (question {live[:12]} is not {seat.question_sha256[:12]}); "
+            "refit before deciding documentation"
+        )
+    return seat
+
+
 def route_docs(
     judgment: Mapping[str, Any],
     *,
     probability: float | None = None,
     min_score: float = DEFAULT_MIN_SCORE,
 ) -> CascadeRoute:
-    return _route("docs", judgment, probability, min_score=min_score)
+    seat = docs_route_seat()
+    thresholds = {**_calibration()["docs"], "accept_threshold": seat.threshold}
+    return _route(
+        "docs", judgment, probability, min_score=min_score, thresholds=thresholds
+    )
 
 
 def _judgment_payload(

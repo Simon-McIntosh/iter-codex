@@ -394,6 +394,22 @@ model = "openrouter/openai/gpt-6-luna"
 model = "typesafe/jev-1.14"
 threshold = 0.8
 
+[tool.iter-codex.sn-cascade-docs]
+# The documentation route that decides whether a name's documentation is
+# accepted: the documentation rubric total, read against the bar below once the
+# per-check failures are removed. The bar is fitted on 216 coordinator-labelled
+# documents at the check taxonomy the tree holds, where the route's own accept
+# predicate maximises balanced accuracy (0.75); read once on 184 held-out
+# documents it settled 102 at 0.692 balanced accuracy (recall 0.784,
+# specificity 0.600, precision 0.569), against 0.583 at the 95th percentile of
+# shuffled-label refits, and 60 planted contradictions all route refine. The
+# cutoff this replaced accepts 98.9 percent of the same held-out documents at
+# chance discrimination, because it was fitted to a population whose panel
+# accepted 208 of 210. `cascade.docs_route_seat` refuses any other model or bar,
+# and refuses when the judging model or the check taxonomy has changed.
+model = "typesafe/jev-1.14"
+threshold = 0.7718623962205128
+
 [tool.iter-codex.sn-name-domain]
 # The physics domain a standard name's record measures: the seat offers the
 # domains the name's own DD sources supply and takes the probability of the
