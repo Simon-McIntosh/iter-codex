@@ -1,0 +1,86 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "c08fe05cc5cb2aa631a9ab5dd5c521e16f7a5e44",
+  "call_site_count": 1,
+  "call_sites": [
+    "iter_codex/cli/sn.py:7784 sn_reverse_fold (imports and calls iter_codex.standard_names.edit.reverse_fold)"
+  ],
+  "completed_at": "2026-12-15T23:20:31.813Z",
+  "control_check": {
+    "declared": "a planted fold whose survivor was renamed after the fold is refused with the rename named; a planted pair that was never folded is refused; reversing a planted fold twice refuses the second time",
+    "detail": "No code mutation is declared; the controls are behavioural. The declared run s15-logs/negative-control.log shows the three named tests passing at head (3 passed EXIT=0), and I re-ran them at c15967c61 (logs/negative-control-rerun.log, 3 passed): test_reversal_refuses_a_pair_that_was_never_folded, test_reversal_refuses_a_rename_after_the_fold and test_reversing_twice_refuses_the_second_time each assert the refusal fires and the graph is unchanged.",
+    "result": "reddened (guards fired)"
+  },
+  "dispatched_at": "2026-12-15T23:06:29Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_fold_reversal.py",
+      "line": "234",
+      "severity": "non-blocking",
+      "text": "non-blocking: the dry-run plan assertion compares mutation_plan.sources_to_retired[0]._remove_binding_element_ids to itself, so that element-id list is not guarded by anything; reverting the element-id selection leaves the assertion true. The source id, remove_bindings_to and bind_to keys beside it are independent."
+    },
+    {
+      "file": "manifest.md",
+      "line": "27",
+      "severity": "non-blocking",
+      "text": "non-blocking: the tests field is a sentence describing the suite rather than the literal command a shell was handed, so promotion cannot re-run it from that line and must fall back to the log header; the same manifest carries baseline_suite and after_suite as prose rather than the recorded JSON shape."
+    }
+  ],
+  "gate_rerun": {
+    "command": "PYTHONPATH=<review worktree> ITER_CODEX_TEST_NEO4J_URI=bolt://127.0.0.1:17687 ITER_CODEX_TEST_NEO4J_EPHEMERAL=1 /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_fold_reversal.py -m graph",
+    "detail": "7 passed, 2 warnings in 12.85s EXIT=0 against a disposable Neo4j extracted from the SIF and run without FUSE (log: logs/gate-rerun.log)",
+    "result": "passed",
+    "revision": "c15967c61a753230b11aac09af1ddf9e160b6f88"
+  },
+  "head_log_revision": "c15967c61a753230b11aac09af1ddf9e160b6f88",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "The only production caller is iter_codex/cli/sn.py:7784 sn_reverse_fold, which imports iter_codex.standard_names.edit.reverse_fold; the test file does not count.",
+    "diff": "Read commit by commit against c08fe05cc: b644046e2 adds reverse_fold and its helpers plus the CLI and tests; c15967c61 adds the evidence JSON, its page, the node page and the figure script and SVG.",
+    "done_when": "The done_when names tests for the round trip and each refusal plus an added-failure-free suite; tests/standard_names/test_fold_reversal.py carries seven such tests, the manifest records them 7 passed at head and 7 failed at base (s15-logs/head-focused.log, base-focused.log) and the suite delta with zero added failures (s15-logs/head_suite.log, base_suite.log), so the gate asserts the measure.",
+    "goal": "The goal is that one command reverses a supersede-path fold from the snapshot the fold recorded; iter_codex/standard_names/edit.py:3715 reverse_fold does exactly that and iter_codex/cli/sn.py:7761 exposes it as sn reverse-fold.",
+    "manifest": "Read; status complete, two commits (b644046e2, c15967c61), changed_paths listing all nine files, tests reported as 7 passed at head, baseline_suite 53 failed and after_suite 52 failed with the one base-only failure named; the tests line is prose rather than the literal command.",
+    "write_paths": "The node declared docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s15.html and the figure topic directory; the diff also lands edit.py, sn.py, the test, AGENTS.md and the fold-reversals record, all mergeable source/evidence inside the worktree and implied by the done-when."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_fold_reversal.py:257 compares each restored field to the pre-fold state read from the graph and :259-260 the text digests, so a reversal that skipped a field reddens; the refusal tests at :286,:310,:329,:366,:387,:404 redden if a guard stops refusing. The only non-independent assertion is :234-236.",
+    "evidence": "The manifest's gate is tests/standard_names/test_fold_reversal.py -m graph (s15-logs/head-focused.log, 7 passed EXIT=0) and the suite delta 53->52 failed with zero added (s15-logs/head_suite.log), both recorded in logs at rev c15967c61; I re-ran the gate at c15967c61 and got 7 passed.",
+    "fit": "iter_codex/standard_names/edit.py:3714 uses the same @retry_on_deadlock, GraphClient session and typed-Cypher-constant idiom as supersede_into at :2966, and the added names (_reverse_fold_*, unfold_identity) describe the mechanism with no plan or ticket label.",
+    "goal_fidelity": "iter_codex/standard_names/edit.py:3715 reverse_fold restores the retired name from the fold's own recorded receipt and refuses the enumerated cases; the application step reversed zero because iter_codex/.../fold-reversals.json records per_pair_rulings_recorded 0, which the done_when permits.",
+    "reuse": "reverse_fold reuses the existing fold machinery \u2014 _fold_snapshot at edit.py:1682, _fold_verification_state at :2585, _fold_participant_ids at :2860 and _FOLD_LOCK_QUERY at :1463 \u2014 and no prior reversal owner exists in iter_codex/standard_names, so the new helpers extend the fold owner rather than forking it.",
+    "scope_discipline": "git diff --stat c08fe05cc..c15967c61 lists edit.py, sn.py, the new test, AGENTS.md and the evidence/figure files; every one is inside the worktree and implied by the done_when, and the declared evidence and figure paths are the record artefacts."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the goal is that one command reverses a supersede-path fold from the snapshot the fold recorded; iter_codex/standard_names/edit.py:3715 reverse_fold does exactly that and iter_codex/cli/sn.py:7761 exposes it as sn reverse-fold.\nVERDICT done_when: the done_when names tests for the round trip and each refusal plus an added-failure-free suite; tests/standard_names/test_fold_reversal.py carries seven such tests, the manifest records them 7 passed at head and 7 failed at base (s15-logs/head-focused.log, base-focused.log) and the suite delta with zero added failures (s15-logs/head_suite.log, base_suite.log), so the gate asserts the measure.\nVERDICT write_paths: the node declared docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s15.html and the figure topic directory; the diff also lands edit.py, sn.py, the test, AGENTS.md and the fold-reversals record, all mergeable source/evidence inside the worktree and implied by the done-when.\nVERDICT manifest: read; status complete, two commits (b644046e2, c15967c61), changed_paths listing all nine files, tests reported as 7 passed at head, baseline_suite 53 failed and after_suite 52 failed with the one base-only failure named; the tests line is prose rather than the literal command.\nVERDICT diff: read commit by commit against c08fe05cc: b644046e2 adds reverse_fold and its helpers plus the CLI and tests; c15967c61 adds the evidence JSON, its page, the node page and the figure script and SVG.\nCALL_SITES: iter_codex/cli/sn.py:7784 sn_reverse_fold (imports and calls iter_codex.standard_names.edit.reverse_fold)\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: iter_codex/standard_names/edit.py:3715 reverse_fold restores the retired name from the fold's own recorded receipt and refuses the enumerated cases; the application step reversed zero because fold-reversals.json records per_pair_rulings_recorded 0, which the done_when permits.\nOWNER goal_fidelity: worker\nSCORE evidence: 16\nJUSTIFICATION evidence: the gate tests/standard_names/test_fold_reversal.py -m graph is recorded 7 passed at head (s15-logs/head-focused.log) and the base/head suite logs show zero added failures, and I re-ran the gate at c15967c61 for 7 passed.\nOWNER evidence: coordinator\nSCORE scope_discipline: 17\nJUSTIFICATION scope_discipline: git diff --stat c08fe05cc..c15967c61 lists edit.py, sn.py, the test, AGENTS.md and the evidence/figure files, every one inside the worktree and implied by the done-when.\nOWNER scope_discipline: worker\nSCORE durability: 18\nJUSTIFICATION durability: tests/standard_names/test_fold_reversal.py:257 and :259-260 compare the restored fields and text digests against the pre-fold state read from the graph, so a skipped restoration reddens; only :234-236 compares a field to itself.\nOWNER durability: worker\nSCORE fit: 17\nJUSTIFICATION fit: iter_codex/standard_names/edit.py:3714 reuses supersede_into's @retry_on_deadlock, session and typed-Cypher-constant idiom with mechanism-named helpers and no plan label.\nOWNER fit: worker\nSCORE reuse: 19\nJUSTIFICATION reuse: reverse_fold reuses _fold_snapshot (edit.py:1682), _fold_verification_state (:2585), _fold_participant_ids (:2860) and _FOLD_LOCK_QUERY (:1463); no prior reversal owner exists.\nOWNER reuse: worker\nFINDING tests/standard_names/test_fold_reversal.py:234 non-blocking: the dry-run plan assertion compares sources_to_retired[0]._remove_binding_element_ids to itself, so that element-id list is not guarded; the sibling keys are independent.\nFINDING manifest.md:27 non-blocking: the tests field is prose rather than the literal gate command, so promotion cannot re-run it from that line and must fall back to the log header; baseline_suite and after_suite are likewise prose rather than the recorded JSON shape.\nREDERIVED: 7 passed at head and 0 added suite failures; re-read from s15-logs/head-focused.log (7 passed EXIT=0), head_suite.log (52 failed, 536 passed) and base_suite.log (53 failed), comm of base_fails.txt vs head_fails.txt empty, and reproduced by my gate rerun at c15967c61.\nGATE_RERUN: PYTHONPATH=<worktree> ITER_CODEX_TEST_NEO4J_URI=bolt://127.0.0.1:17687 ITER_CODEX_TEST_NEO4J_EPHEMERAL=1 python -m pytest -p no:cacheprovider tests/standard_names/test_fold_reversal.py -m graph at c15967c61a753230b11aac09af1ddf9e160b6f88: passed \u2014 7 passed, 2 warnings in 12.85s EXIT=0 against a disposable Neo4j.\nCONTROL_CHECK: the three declared controls (renamed survivor, never-folded pair, double reversal): reddened \u2014 no code mutation is declared; s15-logs/negative-control.log and my re-run at c15967c61 (3 passed) show each refusal fires and leaves the graph unchanged.",
+  "rederived_number": {
+    "claim": "7 tests pass at head; suite adds zero failures over base (52 failed at head vs 53 at base)",
+    "source": "re-read s15-logs/head-focused.log ('7 passed ... EXIT=0'), s15-logs/head_suite.log ('52 failed, 536 passed ...') and s15-logs/base_suite.log ('53 failed ...'), and comm of base_fails.txt against head_fails.txt yields empty added set; independently reproduced by my gate rerun at c15967c61 (7 passed, 2 warnings in 12.85s)",
+    "value": "7 passed, and added_failure_count 0 / added_failure_ids []"
+  },
+  "review_run_id": "r-20261215T230524372004-review-of-names-follow-the-rules-s15-c15967c61a75",
+  "reviewed_base_sha": "c08fe05cc5cb2aa631a9ab5dd5c521e16f7a5e44",
+  "reviewed_head_sha": "c15967c61a753230b11aac09af1ddf9e160b6f88",
+  "reviewed_run_id": "r-20261215T064433423417-names-follow-the-rules-s15",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261215T230524372004-review-of-names-follow-the-rules-s15-c15967c61a75"
+  },
+  "reviewer_run_id": "r-20261215T230524372004-review-of-names-follow-the-rules-s15-c15967c61a75",
+  "scores": {
+    "durability": 18,
+    "evidence": 16,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 19,
+    "scope_discipline": 17
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-15T23:20:45.205636+00:00",
+  "total": 105
+}
