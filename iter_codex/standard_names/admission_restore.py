@@ -2,10 +2,10 @@
 
 The pool ceiling is enforced when a name is claimed, so an attempt whose
 provider refused the call, whose transport failed, or whose spending ceiling
-refused the reservation still wrote an admission. Names that spent all three
-admissions that way are closed to every later regeneration on the same
-description and documentation, which is what the 2026-12-05 and 2026-12-10
-runs did while the provider key was at its lifetime cap.
+refused the reservation still wrote an admission. A name that spends all three
+admissions that way is closed to every later regeneration on the same
+description and documentation, although none of its attempts produced
+anything to review.
 
 This module returns those admissions: it writes a ``pool_admission_returned``
 event beside each charged admission that produced no candidate, and resets the
