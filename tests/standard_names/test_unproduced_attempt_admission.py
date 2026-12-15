@@ -23,6 +23,12 @@ from iter_codex.standard_names.pool_limits import admission_limit
 pytestmark = [pytest.mark.graph, pytest.mark.timeout(180)]
 
 SN = "ion_temperature"
+
+#: What the charging claim stores in ``reviewer_comments_docs`` when it closes
+#: a name, which is therefore the value the restore clears and the undo restores.
+LOCKOUT_REASON = (
+    "generate_docs admission limit: unchanged text 3/3; identity admissions 3/18"
+)
 TEXT = ("Ion temperature.", "Temperature of the ions.")
 RUN = "bounded-test"
 
@@ -79,13 +85,15 @@ def _plant_admission(graph, *, seq: int, pool: str, fingerprint: str, at: int = 
     )
 
 
-def _plant_provider(graph, *, seq: int, at: int, receipt: bool):
+def _plant_provider(graph, *, seq: int, at: int, ending: str):
     """The provider record one attempt leaves behind.
 
-    An attempt writes its attempt event before the call and a receipt once the
-    provider answers, so a receipt is the record that something came back. A
-    refused call leaves its refusal instead, and a call that never happened
-    leaves nothing.
+    An attempt writes its attempt event before the call and either a receipt
+    once the provider answers or a refusal when the provider declines, so those
+    two events are the record of what came back. *ending* is one of
+    ``"receipt"``, ``"refusal"`` or ``"transport"``: the last leaves the
+    attempt event with neither a receipt nor a refusal, which is how a call
+    that never reached an answer is recorded.
     """
     attempt = f"provider-attempt:{seq}"
     graph.query(
@@ -99,7 +107,7 @@ def _plant_provider(graph, *, seq: int, at: int, receipt: bool):
         run_id=RUN,
         at=at,
     )
-    if receipt:
+    if ending == "receipt":
         graph.query(
             "MATCH (sn:StandardName {id:$id}) "
             "CREATE (sn)-[:HAS_INTERNAL_CHANGE]->(:StandardNameChange {"
@@ -109,6 +117,21 @@ def _plant_provider(graph, *, seq: int, at: int, receipt: bool):
             "  changed_at: datetime() + duration({milliseconds:$at + 5})})",
             id=SN,
             receipt_id=attempt + ":receipt",
+            attempt=attempt,
+            run_id=RUN,
+            at=at,
+        )
+    elif ending == "refusal":
+        # The provider's own budget check writes this before the call is made.
+        graph.query(
+            "MATCH (sn:StandardName {id:$id}) "
+            "CREATE (sn)-[:HAS_INTERNAL_CHANGE]->(:StandardNameChange {"
+            "  id:$refusal_id, operation:'provider_refusal', from_name:'',"
+            "  to_name:$id, origin:'generate_docs', reason:$attempt,"
+            "  run_id:$run_id,"
+            "  changed_at: datetime() + duration({milliseconds:$at + 5})})",
+            id=SN,
+            refusal_id=attempt + ":refusal",
             attempt=attempt,
             run_id=RUN,
             at=at,
@@ -131,7 +154,9 @@ def _claim():
 def _stage(graph):
     return graph.query(
         "MATCH (sn:StandardName {id:$id}) RETURN sn.docs_stage AS stage, "
-        "sn.description AS description, sn.documentation AS documentation",
+        "sn.description AS description, sn.documentation AS documentation, "
+        "sn.reviewer_comments_docs AS reviewer_comments_docs, "
+        "sn.edit_status AS edit_status",
         id=SN,
     )[0]
 
@@ -248,23 +273,33 @@ def test_endings_are_classified_from_the_exception():
     assert unproduced_attempt_ending(ValueError("something else")) is None
 
 
-def _plant_exhausted(graph, *, produced: int):
+def _plant_exhausted(graph, *, produced: int, ending: str = "transport"):
     """A name closed at the ceiling after *produced* candidates came back.
 
     A closed name carries the bound's worth of charged admissions and one
     further event that parks the stage. The charging claim is the next one:
     the guard counts admissions, not the exhausted marker. The first
     *produced* attempts left a provider receipt, which is the record that a
-    candidate came back; the rest left an attempt and no receipt.
+    candidate came back; the rest ended in *ending*.
     """
     bound = admission_limit()
     fingerprint = _fingerprint(TEXT[0], TEXT[1])
-    _plant(graph, docs_stage="exhausted")
+    _plant(
+        graph,
+        docs_stage="exhausted",
+        reviewer_comments_docs=LOCKOUT_REASON,
+        edit_status="exhausted",
+    )
     for seq in range(1, bound + 1):
         _plant_admission(
             graph, seq=seq, pool="generate_docs", fingerprint=fingerprint, at=seq * 100
         )
-        _plant_provider(graph, seq=seq, at=seq * 100 + 10, receipt=seq <= produced)
+        _plant_provider(
+            graph,
+            seq=seq,
+            at=seq * 100 + 10,
+            ending="receipt" if seq <= produced else ending,
+        )
     graph.query(
         "MATCH (sn:StandardName {id:$id}) SET sn.generate_docs_count = $produced",
         id=SN,
@@ -341,6 +376,69 @@ def test_restore_is_a_dry_run_first(disposable_neo4j_empty):
             )[0]["n"]
             == 0
         )
+
+
+def test_restore_readmits_a_name_whose_attempts_the_provider_refused(
+    disposable_neo4j_empty,
+):
+    """The refusal ending, read from a real refusal record the provider wrote.
+
+    A refused call leaves ``provider_refusal`` beside its attempt, which is a
+    different event from the attempt-without-a-receipt a transport failure
+    leaves. Both are unproduced, and the plan must name each one for what it
+    was rather than folding them together.
+    """
+    from iter_codex.standard_names.admission_restore import (
+        apply_restore,
+        plan_restore,
+        plan_sha256,
+    )
+
+    with GraphClient() as graph:
+        _plant_exhausted(graph, produced=0, ending="refusal")
+        plan = plan_restore(graph)
+        assert plan["names_restored"] == 1
+        endings = plan["names"][0]["pools"]["generate_docs"]["unproduced_endings"]
+        assert endings == {
+            "provider_refusal": admission_limit(),
+            "transport_failure": 0,
+            "spending_ceiling": 0,
+        }
+        record = apply_restore(
+            graph, plan, dry_run=False, manifest_sha256=plan_sha256(plan)
+        )
+        assert record["admissions_restored"] == admission_limit()
+        returned = graph.query(
+            "MATCH (:StandardName)-[:HAS_INTERNAL_CHANGE]->(e:StandardNameChange) "
+            "WHERE e.operation = 'pool_admission_returned' "
+            "RETURN e.reason AS reason"
+        )
+        assert {row["reason"] for row in returned} == {
+            "unproduced admission restored (provider_refusal)"
+        }
+        assert _stage(graph)["stage"] == "pending"
+
+
+def test_restore_readmits_a_name_whose_attempts_the_transport_dropped(
+    disposable_neo4j_empty,
+):
+    """The transport ending, kept distinct from the refusal above.
+
+    A call that never reached an answer leaves its attempt event and no
+    receipt, so the plan must classify it as a transport failure — not as a
+    refusal, which would mean an event that is not there.
+    """
+    from iter_codex.standard_names.admission_restore import plan_restore
+
+    with GraphClient() as graph:
+        _plant_exhausted(graph, produced=0, ending="transport")
+        plan = plan_restore(graph)
+        endings = plan["names"][0]["pools"]["generate_docs"]["unproduced_endings"]
+        assert endings == {
+            "provider_refusal": 0,
+            "transport_failure": admission_limit(),
+            "spending_ceiling": 0,
+        }
 
 
 def test_restore_keeps_a_name_whose_attempts_produced_candidates(
