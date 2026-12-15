@@ -192,6 +192,7 @@ with `ModuleNotFoundError`.
 | `sn recover-terminal-attachments` | Plan or recover one exact terminal-binding cohort with full CAS fencing. |
 | `sn release` | Release standard names to the ISNC catalog. |
 | `sn release-refine-claim` | Release one stranded refine claim without changing lifecycle authority. |
+| `sn release-unproduced-attempts` | Give back the documentation admissions an attempt spent while its generation produced nothing. |
 | `sn remove-lineage` | Remove one incorrect successor-to-predecessor lineage relationship. |
 | `sn remove-source-backing` | Remove one incorrect source-to-DD-path backing relationship. |
 | `sn rescore` | Re-score a stranded non-accepted name with a fresh review quorum. |
