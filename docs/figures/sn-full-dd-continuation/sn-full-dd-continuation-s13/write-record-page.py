@@ -126,8 +126,9 @@ stored name, description or documentation text:
 names</strong> carry byte-identical text before and after.
 <code>{escape(record.get("schema") or "")}</code> is the record's own schema.</p>
 
-<p id="sn-full-dd-continuation-s13-landing-population">The graph holds
-{plan.get("names_exhausted", 0)} names whose documentation stage is exhausted.
+<p id="sn-full-dd-continuation-s13-landing-population">Before the write the
+graph held {plan.get("names_exhausted", 0)} names whose documentation stage was
+exhausted.
 {plan.get("names_scanned", 0)} of them carry admissions from a documentation
 generation pool inside the run that closed them.
 {plan.get("names_restored", 0)} names were given back
