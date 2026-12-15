@@ -3224,6 +3224,1018 @@ def supersede_into(
 
 
 # ---------------------------------------------------------------------------
+# Reversing a fold
+# ---------------------------------------------------------------------------
+
+#: The identity-bearing fields a fold reversal restores on the retired name,
+#: read from the snapshot the fold itself recorded before it moved anything.
+#: Every one is compared with both the recorded pre-fold value and the recorded
+#: post-fold value, so a value that is neither is a change written since the
+#: fold and refuses the reversal instead of being overwritten.
+_REVERSE_FOLD_RESTORED_FIELDS = (
+    "name_stage",
+    "status",
+    "validation_status",
+    "description",
+    "documentation",
+    "docs_stage",
+    "unit",
+    "kind",
+    "physics_domain",
+    "source_paths",
+    "edit_status",
+)
+
+#: The fields a fold may have written on the surviving name, which its reversal
+#: puts back. A field the fold never touched is left alone: rewriting it would
+#: be a change nobody asked the reversal to make, and would silently undo work
+#: done on the survivor since the fold.
+_REVERSE_FOLD_TARGET_FIELDS = (
+    "name_stage",
+    "status",
+    "documentation",
+    "docs_stage",
+    "source_paths",
+)
+
+#: Every key a fold receipt must carry for a reversal to be reconstructed from
+#: it. A receipt missing any of these cannot say what the retired name held, so
+#: the pair is listed for the lead rather than restored from a guess.
+_REVERSE_FOLD_REQUIRED_RECEIPT_KEYS = frozenset(
+    {
+        "receipt_type",
+        "schema_version",
+        "mechanism",
+        "run_id",
+        "change_id",
+        "old_id",
+        "into_id",
+        "predecessor_stage",
+        "source_ids",
+        "backing_ids",
+        "source_count",
+        "projection_count",
+        "before",
+        "expected_after",
+    }
+)
+
+_REVERSE_FOLD_ACTIVE_WRITER_QUERY = """
+// REVERSE_FOLD_ACTIVE_WRITERS
+MATCH (n)
+WHERE (n:StandardName OR n:StandardNameSource)
+  AND n.id IS NOT NULL
+  AND (n.claim_token IS NOT NULL OR n.claimed_at IS NOT NULL)
+RETURN count(DISTINCT n) AS total,
+       collect(DISTINCT n.id)[0..20] AS ids
+"""
+
+_REVERSE_FOLD_MUTATE_RETIRED = """
+// ATOMIC_FOLD_REVERSE_RETIRED
+MATCH (old:StandardName {id: $old_id})
+WHERE elementId(old) = $old_element_id
+SET old.name_stage = $name_stage,
+    old.status = $status,
+    old.validation_status = $validation_status,
+    old.description = $description,
+    old.documentation = $documentation,
+    old.docs_stage = $docs_stage,
+    old.unit = $unit,
+    old.kind = $kind,
+    old.physics_domain = $physics_domain,
+    old.source_paths = $source_paths,
+    old.edit_status = $edit_status,
+    old.updated_at = datetime($changed_at)
+REMOVE old.superseded_from_stage
+RETURN old.name_stage AS name_stage
+"""
+
+_REVERSE_FOLD_MUTATE_SURVIVOR = """
+// ATOMIC_FOLD_REVERSE_SURVIVOR
+MATCH (target:StandardName {id: $into_id})
+WHERE elementId(target) = $target_element_id
+SET target.name_stage = $name_stage,
+    target.status = $status,
+    target.documentation = $documentation,
+    target.docs_stage = $docs_stage,
+    target.source_paths = $source_paths,
+    target.updated_at = datetime($changed_at)
+RETURN target.name_stage AS name_stage
+"""
+
+_REVERSE_FOLD_MOVE_SOURCES = """
+// ATOMIC_FOLD_REVERSE_SOURCES
+MATCH (old:StandardName {id: $old_id}),
+      (target:StandardName {id: $into_id})
+WHERE elementId(old) = $old_element_id
+  AND elementId(target) = $target_element_id
+CALL (old, target) {
+  UNWIND $sources AS expected
+  MATCH (source:StandardNameSource {id: expected.id})
+  WHERE elementId(source) = expected.element_id
+  OPTIONAL MATCH (source)-[binding:PRODUCED_NAME]->(bound:StandardName)
+  WHERE elementId(binding) IN expected.remove_binding_element_ids
+  WITH source, old, collect(binding) AS bindings
+  FOREACH (binding IN bindings | DELETE binding)
+  CREATE (source)-[:PRODUCED_NAME]->(old)
+  SET source.produced_sn_id = old.id
+  RETURN count(DISTINCT source) AS sources_restored
+}
+CALL (old, target) {
+  UNWIND $backings AS expected
+  MATCH (backing)
+  WHERE elementId(backing) = expected.element_id
+  OPTIONAL MATCH (backing)-[projection:HAS_STANDARD_NAME]->(bound:StandardName)
+  WHERE elementId(projection) IN expected.remove_projection_element_ids
+  WITH backing, old, expected, collect(projection) AS projections
+  FOREACH (projection IN projections | DELETE projection)
+  CREATE (backing)-[:HAS_STANDARD_NAME]->(old)
+  SET backing.standard_name_id = CASE
+    WHEN expected.has_standard_name_id THEN expected.prior_standard_name_id
+    ELSE backing.standard_name_id
+  END
+  RETURN count(DISTINCT backing) AS backings_restored
+}
+RETURN sources_restored, backings_restored
+"""
+
+_REVERSE_FOLD_CLOSE_LINEAGE = """
+// ATOMIC_FOLD_REVERSE_LINEAGE
+MATCH (target:StandardName {id: $into_id})-[edge:REFINED_FROM]->(old:StandardName {id: $old_id})
+WHERE elementId(target) = $target_element_id
+  AND elementId(old) = $old_element_id
+  AND edge.writer = $writer
+  AND edge.created_at = datetime($created_at)
+WITH edge
+DELETE edge
+RETURN 1 AS removed
+"""
+
+_REVERSE_FOLD_EVENT = """
+// ATOMIC_FOLD_REVERSE_EVENT
+MATCH (old:StandardName {id: $old_id}),
+      (target:StandardName {id: $into_id})
+WHERE elementId(old) = $old_element_id
+  AND elementId(target) = $target_element_id
+CREATE (change:StandardNameChange {
+  id: $change_id,
+  // The pair is written in the direction the reversal moves the meaning: the
+  // survivor no longer carries the retired name's quantity, so the meaning
+  // returns to the retired name. The fold's own row keeps the opposite order.
+  from_name: $into_id,
+  to_name: $old_id,
+  operation: 'unfold_identity',
+  reason: $receipt,
+  origin: 'catalog_edit',
+  run_id: $run_id,
+  changed_at: datetime($changed_at),
+  internal: true
+})
+MERGE (old)-[:HAS_INTERNAL_CHANGE]->(change)
+MERGE (target)-[:HAS_INTERNAL_CHANGE]->(change)
+RETURN change.id AS change_id
+"""
+
+
+def _reverse_fold_bound_sources(state: dict[str, Any], side: str) -> set[str]:
+    """The producing sources a normalised fold state binds to one name."""
+    name_id = state["names"][side].get("id")
+    bound: set[str] = set()
+    for source in state.get("sources") or []:
+        if (source.get("scalar_target") or {}).get("target_id") == name_id:
+            bound.add(source["id"])
+        for binding in source.get("bindings") or []:
+            if binding.get("target_id") == name_id:
+                bound.add(source["id"])
+    return bound
+
+
+def _reverse_fold_bound_backings(state: dict[str, Any], side: str) -> set[str]:
+    """The IMAS nodes whose standard-name projection points at one name."""
+    name_id = state["names"][side].get("id")
+    bound: set[str] = set()
+    for backing in state.get("backings") or []:
+        if backing.get("id"):
+            for projection in backing.get("projections") or []:
+                if projection.get("target_id") == name_id:
+                    bound.add(backing["id"])
+    return bound
+
+
+def _reverse_fold_text_digest(properties: dict[str, Any]) -> str:
+    """A digest of the text and lifecycle a name stores, for round-trip proof.
+
+    ``source_paths`` is sorted so the digest measures the set a name holds
+    rather than the order a particular write happened to store it in.
+    """
+    payload: dict[str, Any] = {}
+    for name_field in _REVERSE_FOLD_RESTORED_FIELDS:
+        value = properties.get(name_field)
+        if name_field == "source_paths" and isinstance(value, list):
+            value = sorted(value)
+        payload[name_field] = value
+    encoded = json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), default=str
+    ).encode()
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _reverse_fold_receipt_problem(receipt: Any, old: str, into: str) -> str | None:
+    """Why this recorded fold's receipt cannot reconstruct its pre-fold text."""
+    if not isinstance(receipt, dict):
+        return "the recorded fold change carries no parseable receipt"
+    missing = sorted(_REVERSE_FOLD_REQUIRED_RECEIPT_KEYS - set(receipt))
+    if missing:
+        return "the recorded fold receipt carries no " + ", ".join(
+            repr(key) for key in missing
+        )
+    if (
+        receipt.get("receipt_type") != _FOLD_RECEIPT_TYPE
+        or receipt.get("schema_version") != _FOLD_RECEIPT_SCHEMA
+        or receipt.get("mechanism") != _FOLD_REASON
+    ):
+        return "the recorded fold receipt is not a fold receipt this code can read"
+    if receipt.get("old_id") != old or receipt.get("into_id") != into:
+        return "the recorded fold receipt names a different pair"
+    before = receipt.get("before")
+    if not isinstance(before, dict) or not isinstance(
+        before.get("old_properties"), dict
+    ):
+        return (
+            "the recorded fold receipt carries no 'before.old_properties' "
+            "snapshot of the retired name"
+        )
+    if not isinstance(before.get("target_properties"), dict):
+        return (
+            "the recorded fold receipt carries no 'before.target_properties' snapshot"
+        )
+    if not isinstance(receipt.get("expected_after"), dict):
+        return "the recorded fold receipt carries no expected post-fold state"
+    source_ids = receipt.get("source_ids")
+    backing_ids = receipt.get("backing_ids")
+    if not isinstance(source_ids, list) or not isinstance(backing_ids, list):
+        return "the recorded fold receipt carries no source or backing list"
+    if len(source_ids) != receipt.get("source_count") or len(
+        backing_ids
+    ) != receipt.get("projection_count"):
+        return (
+            "the recorded fold receipt's source or backing cardinality is inconsistent"
+        )
+    return None
+
+
+def _reverse_fold_drift(snapshot: dict[str, Any], receipt: dict[str, Any]) -> list[str]:
+    """Every recorded identity fact that changed after the fold would refuse it.
+
+    Each restored field is compared with the fold's recorded pre-fold value and
+    its recorded post-fold value. A field holding neither was written after the
+    fold, so restoring it would overwrite work this class is not authorised to
+    undo; the change is named so the operator can read what it is.
+    """
+    before_state = _fold_verification_state(receipt["before"])
+    after_state = receipt["expected_after"]
+    current_state = _fold_verification_state(snapshot)
+    changed: list[str] = []
+    for side, label, fields in (
+        ("old", "retired name", _REVERSE_FOLD_RESTORED_FIELDS),
+        ("target", "surviving name", _REVERSE_FOLD_TARGET_FIELDS),
+    ):
+        now_properties = current_state["names"].get(side) or {}
+        was = before_state["names"].get(side) or {}
+        after = after_state["names"].get(side) or {}
+        for name_field in fields:
+            now = now_properties.get(name_field)
+            if now != after.get(name_field) and now != was.get(name_field):
+                changed.append(
+                    f"{label} {name_field!r} changed since the fold: now {now!r}, "
+                    f"the fold left {after.get(name_field)!r}, pre-fold was "
+                    f"{was.get(name_field)!r}"
+                )
+    for side, label in (("old", "retired name"), ("target", "surviving name")):
+        now_sources = _reverse_fold_bound_sources(current_state, side)
+        after_sources = _reverse_fold_bound_sources(after_state, side)
+        if now_sources != after_sources:
+            changed.append(
+                f"{label} producing sources changed since the fold: "
+                f"added {sorted(now_sources - after_sources)}, "
+                f"removed {sorted(after_sources - now_sources)}"
+            )
+        now_backings = _reverse_fold_bound_backings(current_state, side)
+        after_backings = _reverse_fold_bound_backings(after_state, side)
+        if now_backings != after_backings:
+            changed.append(
+                f"{label} data-dictionary backings changed since the fold: "
+                f"added {sorted(now_backings - after_backings)}, "
+                f"removed {sorted(after_backings - now_backings)}"
+            )
+    now_lineage = [
+        relationship
+        for relationship in current_state.get("lineage") or []
+        if relationship.get("start_id") == receipt["into_id"]
+        and relationship.get("end_id") == receipt["old_id"]
+    ]
+    after_lineage = [
+        relationship
+        for relationship in after_state.get("lineage") or []
+        if relationship.get("start_id") == receipt["into_id"]
+        and relationship.get("end_id") == receipt["old_id"]
+    ]
+    if now_lineage != after_lineage:
+        changed.append(
+            f"the fold's lineage edge {receipt['into_id']!r} -[:REFINED_FROM]-> "
+            f"{receipt['old_id']!r} changed since the fold: now {now_lineage}, "
+            f"the fold left {after_lineage}"
+        )
+    return changed
+
+
+def _reverse_fold_later_identity(
+    snapshot: dict[str, Any], receipt: dict[str, Any]
+) -> list[str]:
+    """A fold or rename recorded after the fold being reversed.
+
+    Reversing the selected fold would restore a name that has since been moved
+    or given a successor spelling, so the later event is named rather than
+    overwritten. Rows are ordered by the instant they carry, which is the order
+    the graph wrote them.
+    """
+    changes = [
+        change
+        for change in snapshot.get("changes") or []
+        if (change.get("properties") or {}).get("changed_at")
+    ]
+    changes.sort(
+        key=lambda change: (
+            str((change.get("properties") or {}).get("changed_at") or ""),
+            str((change.get("properties") or {}).get("id") or ""),
+        )
+    )
+    fold_change_id = receipt.get("change_id")
+    position = next(
+        (
+            index
+            for index, change in enumerate(changes)
+            if (change.get("properties") or {}).get("id") == fold_change_id
+        ),
+        None,
+    )
+    if position is None:
+        return [
+            "the fold change this receipt belongs to is no longer readable in "
+            "the pair's recorded history"
+        ]
+    names = {receipt["old_id"], receipt["into_id"]}
+    later = []
+    for change in changes[position + 1 :]:
+        properties = change.get("properties") or {}
+        operation = properties.get("operation")
+        touched = {properties.get("from_name"), properties.get("to_name")} & names
+        if not touched:
+            continue
+        if operation == "fold_identity":
+            later.append(
+                "a later fold (change "
+                f"{properties.get('id')!r}) moved "
+                f"{properties.get('from_name')!r} into "
+                f"{properties.get('to_name')!r} at "
+                f"{properties.get('changed_at')}, touching "
+                + ", ".join(sorted(name for name in touched if name))
+            )
+        elif operation == "semantics_preserving_rename":
+            later.append(
+                f"{properties.get('from_name')!r} was renamed to "
+                f"{properties.get('to_name')!r} after the fold (change "
+                f"{properties.get('id')!r} at {properties.get('changed_at')})"
+            )
+    return later
+
+
+def _reverse_fold_active_writers(transaction: Any) -> list[str]:
+    """Names or sources another standard-name writer currently claims."""
+    rows = list(transaction.run(_REVERSE_FOLD_ACTIVE_WRITER_QUERY))
+    if not rows:
+        return []
+    total = int(dict(rows[0]).get("total") or 0)
+    if not total:
+        return []
+    ids = [str(item) for item in (dict(rows[0]).get("ids") or [])]
+    suffix = f" (first {len(ids)}: {', '.join(ids)})" if ids else ""
+    return [f"{total} claimed standard-name name(s) or source(s){suffix}"]
+
+
+def _reverse_fold_plan(
+    receipt: dict[str, Any],
+    before_state: dict[str, Any],
+    *,
+    old: str,
+    into: str,
+    reason: str,
+    active_writers: list[str],
+    snapshot: dict[str, Any],
+) -> dict[str, Any]:
+    """Everything the reversal would write, in the order it would write it."""
+    old_before = before_state["names"]["old"]
+    target_before = before_state["names"]["target"]
+    sources = []
+    for source in snapshot.get("sources") or []:
+        if source["id"] not in set(receipt["source_ids"]):
+            continue
+        remove = [
+            binding.get("element_id")
+            for binding in source.get("bindings") or []
+            if binding.get("target_id") in {old, into}
+        ]
+        sources.append(
+            {
+                "source": source["id"],
+                "remove_bindings_to": sorted(
+                    {
+                        binding.get("target_id")
+                        for binding in source.get("bindings") or []
+                        if binding.get("target_id") in {old, into}
+                    }
+                ),
+                "bind_to": old,
+                "_remove_binding_element_ids": remove,
+            }
+        )
+    backings = []
+    for backing in snapshot.get("backings") or []:
+        if backing["id"] not in set(receipt["backing_ids"]):
+            continue
+        projections = [
+            projection.get("target_id")
+            for projection in backing.get("projections") or []
+            if projection.get("target_id") in {old, into}
+        ]
+        backings.append(
+            {
+                "backing": backing["id"],
+                "remove_projections_to": sorted(set(projections)),
+                "bind_to": old,
+            }
+        )
+    return {
+        "retired_name": {
+            "name": old,
+            "set": {
+                field: old_before.get(field)
+                for field in _REVERSE_FOLD_RESTORED_FIELDS
+                if (snapshot["old_properties"].get(field)) != old_before.get(field)
+            },
+            "remove": ["superseded_from_stage"],
+        },
+        "surviving_name": {
+            "name": into,
+            "set": {
+                field: target_before.get(field)
+                for field in _REVERSE_FOLD_TARGET_FIELDS
+                if (snapshot["target_properties"].get(field))
+                != target_before.get(field)
+            },
+        },
+        "sources_to_retired": sources,
+        "backings_to_retired": backings,
+        "lineage_removed": {
+            "type": "REFINED_FROM",
+            "start": into,
+            "end": old,
+        },
+        "change_row": {
+            "operation": "unfold_identity",
+            "from": into,
+            "to": old,
+            "reason": reason,
+        },
+        "active_writers": active_writers,
+    }
+
+
+@retry_on_deadlock()
+def reverse_fold(
+    old: str,
+    into: str,
+    *,
+    reason: str,
+    dry_run: bool = False,
+) -> dict[str, Any]:
+    """Restore a name a fold retired, from the snapshot the fold recorded.
+
+    ``supersede_into`` writes a typed receipt on the ``StandardNameChange`` it
+    creates, carrying the whole identity of both names as they stood before the
+    fold. This reads that receipt back and writes the retired name, its Data
+    Dictionary sources, its backings and its children's live parent into the
+    state they held then, and closes the lineage edge the fold drew with a
+    reversal row that names the reason. Nothing is recomposed: a field the
+    receipt does not carry is refused, not reconstructed.
+
+    A dry run prints every change it would make and checks the same structural
+    refusals. It does not enforce the active-writer gate, because a dry run
+    writes nothing and its reading is the reason an operator runs it while the
+    catalog is busy; the write refuses while any other standard-name writer
+    holds a claim.
+    """
+    old = (old or "").strip()
+    into = (into or "").strip()
+    reason = (reason or "").strip()
+    if not old or not into:
+        return _fold_refusal(
+            "both the retired name and the name it was folded into are required"
+        )
+    if old == into:
+        return _fold_refusal(
+            "the retired name and the name it was folded into are the same name"
+        )
+    if not reason:
+        return _fold_refusal("reversing a fold requires a reason")
+
+    with GraphClient() as graph:
+        with graph.session() as session:
+            transaction = session.begin_transaction()
+            try:
+                snapshot = _fold_snapshot(transaction, old, into)
+                if snapshot is None:
+                    transaction.rollback()
+                    return _fold_refusal(f"name {old!r} or {into!r} was not found")
+                events = sorted(
+                    snapshot.get("fold_events") or [],
+                    key=lambda event: str(
+                        (event.get("properties") or {}).get("changed_at") or ""
+                    ),
+                )
+                if not events:
+                    transaction.rollback()
+                    return _fold_refusal(
+                        f"{old!r} was never folded into {into!r}: the graph holds "
+                        "no fold_identity change for that pair"
+                    )
+                event = events[-1]
+                event_properties = event.get("properties") or {}
+                fold_change_id = event_properties.get("id")
+                if not fold_change_id:
+                    transaction.rollback()
+                    return _fold_refusal(
+                        "the recorded fold change carries no identifier"
+                    )
+                reversal_rows = [
+                    change
+                    for change in snapshot.get("changes") or []
+                    if (change.get("properties") or {}).get("operation")
+                    == "unfold_identity"
+                    and _reverse_fold_event_closes(
+                        (change.get("properties") or {}).get("reason") or "",
+                        fold_change_id,
+                    )
+                ]
+                current_stage = snapshot["old_properties"].get("name_stage")
+                if current_stage != "superseded":
+                    transaction.rollback()
+                    if reversal_rows:
+                        return _fold_refusal(
+                            f"{old!r} is already live at name_stage="
+                            f"{current_stage!r}; the fold of {old!r} into {into!r} "
+                            "was already reversed by change "
+                            f"{(reversal_rows[0].get('properties') or {}).get('id')}"
+                        )
+                    return _fold_refusal(
+                        f"{old!r} is not superseded (name_stage="
+                        f"{current_stage!r}), so there is no fold of it into "
+                        f"{into!r} to reverse"
+                    )
+                try:
+                    receipt = json.loads(event_properties.get("reason") or "")
+                except (TypeError, ValueError):
+                    receipt = None
+                problem = _reverse_fold_receipt_problem(receipt, old, into)
+                if problem is not None:
+                    transaction.rollback()
+                    return _fold_refusal(
+                        f"the graph holds no recorded change carrying {old!r}'s "
+                        f"prior text: {problem} (fold change {fold_change_id}); "
+                        "nothing can be restored without guesswork"
+                    )
+                drift = _reverse_fold_drift(snapshot, receipt)
+                drift += _reverse_fold_later_identity(snapshot, receipt)
+                if drift:
+                    transaction.rollback()
+                    return _fold_refusal(
+                        f"{old!r} or {into!r} changed since the fold in a way the "
+                        "reversal would overwrite: " + "; ".join(drift)
+                    )
+                before_state = _fold_verification_state(receipt["before"])
+                active_writers = _reverse_fold_active_writers(transaction)
+                plan = _reverse_fold_plan(
+                    receipt,
+                    before_state,
+                    old=old,
+                    into=into,
+                    reason=reason,
+                    active_writers=active_writers,
+                    snapshot=snapshot,
+                )
+                if dry_run:
+                    transaction.rollback()
+                    return {
+                        "ok": True,
+                        "old_id": old,
+                        "into_id": into,
+                        "fold_change_id": fold_change_id,
+                        "predecessor_stage": receipt["predecessor_stage"],
+                        "dry_run": True,
+                        "already_superseded": False,
+                        "sources_restored": len(receipt["source_ids"]),
+                        "backings_restored": len(receipt["backing_ids"]),
+                        "active_writers": active_writers,
+                        "mutation_plan": plan,
+                        "text_digest_before_fold": {
+                            "retired": _reverse_fold_text_digest(
+                                before_state["names"]["old"]
+                            ),
+                            "surviving": _reverse_fold_text_digest(
+                                before_state["names"]["target"]
+                            ),
+                        },
+                    }
+                if active_writers:
+                    transaction.rollback()
+                    return _fold_refusal(
+                        "another standard-name writer is active: "
+                        + "; ".join(active_writers)
+                    )
+
+                participants = _fold_participant_ids(snapshot)
+                lock_rows = list(
+                    transaction.run(_FOLD_LOCK_QUERY, element_ids=participants)
+                )
+                locked = int(dict(lock_rows[0]).get("locked") or 0) if lock_rows else 0
+                if locked != len(participants):
+                    raise RuntimeError(
+                        "fold reversal participant set changed before locking"
+                    )
+                locked_snapshot = _fold_snapshot(transaction, old, into)
+                if locked_snapshot is None or locked_snapshot.get(
+                    "_cas_signature"
+                ) != snapshot.get("_cas_signature"):
+                    raise RuntimeError(
+                        "fold reversal graph state changed after preflight snapshot"
+                    )
+                locked_drift = _reverse_fold_drift(locked_snapshot, receipt)
+                locked_drift += _reverse_fold_later_identity(locked_snapshot, receipt)
+                if locked_drift:
+                    transaction.rollback()
+                    return _fold_refusal(
+                        f"{old!r} or {into!r} changed since the fold in a way the "
+                        "reversal would overwrite: " + "; ".join(locked_drift)
+                    )
+
+                change_id = f"sn-change:{uuid.uuid4()}"
+                run_id = f"sn-unfold:{uuid.uuid4()}"
+                changed_at = DateTime.from_native(datetime.now(UTC)).iso_format()
+                old_before = before_state["names"]["old"]
+                target_before = before_state["names"]["target"]
+                transaction.run(
+                    _REVERSE_FOLD_MUTATE_RETIRED,
+                    old_id=old,
+                    old_element_id=locked_snapshot["old_element_id"],
+                    name_stage=old_before["name_stage"],
+                    status=old_before.get("status"),
+                    validation_status=old_before.get("validation_status"),
+                    description=old_before.get("description"),
+                    documentation=old_before.get("documentation"),
+                    docs_stage=old_before.get("docs_stage"),
+                    unit=old_before.get("unit"),
+                    kind=old_before.get("kind"),
+                    physics_domain=old_before.get("physics_domain"),
+                    source_paths=old_before.get("source_paths") or [],
+                    edit_status=old_before.get("edit_status"),
+                    changed_at=changed_at,
+                ).consume()
+                transaction.run(
+                    _REVERSE_FOLD_MUTATE_SURVIVOR,
+                    into_id=into,
+                    target_element_id=locked_snapshot["target_element_id"],
+                    name_stage=target_before["name_stage"],
+                    status=target_before.get("status"),
+                    documentation=target_before.get("documentation"),
+                    docs_stage=target_before.get("docs_stage"),
+                    source_paths=target_before.get("source_paths") or [],
+                    changed_at=changed_at,
+                ).consume()
+                source_rows = list(
+                    transaction.run(
+                        _REVERSE_FOLD_MOVE_SOURCES,
+                        old_id=old,
+                        into_id=into,
+                        old_element_id=locked_snapshot["old_element_id"],
+                        target_element_id=locked_snapshot["target_element_id"],
+                        sources=[
+                            {
+                                "id": item["source"],
+                                "element_id": next(
+                                    source["element_id"]
+                                    for source in locked_snapshot.get("sources") or []
+                                    if source["id"] == item["source"]
+                                ),
+                                "remove_binding_element_ids": item[
+                                    "_remove_binding_element_ids"
+                                ],
+                            }
+                            for item in plan["sources_to_retired"]
+                        ],
+                        backings=[
+                            {
+                                "element_id": next(
+                                    backing["element_id"]
+                                    for backing in locked_snapshot.get("backings") or []
+                                    if backing["id"] == item["backing"]
+                                ),
+                                "remove_projection_element_ids": [
+                                    projection["element_id"]
+                                    for backing in locked_snapshot.get("backings") or []
+                                    if backing["id"] == item["backing"]
+                                    for projection in backing.get("projections") or []
+                                    if projection.get("target_id") in {old, into}
+                                ],
+                                "has_standard_name_id": has_scalar,
+                                "prior_standard_name_id": prior_scalar,
+                            }
+                            for item in plan["backings_to_retired"]
+                            for has_scalar, prior_scalar in (
+                                _reverse_fold_prior_standard_name_id(
+                                    receipt["before"], item["backing"]
+                                ),
+                            )
+                        ],
+                    )
+                )
+                if len(source_rows) != 1:
+                    raise RuntimeError(
+                        "fold reversal source migration returned no receipt"
+                    )
+                moved = dict(source_rows[0])
+                if int(moved.get("sources_restored") or 0) != len(
+                    receipt["source_ids"]
+                ):
+                    raise RuntimeError(
+                        "fold reversal source set changed during migration"
+                    )
+                if int(moved.get("backings_restored") or 0) != len(
+                    receipt["backing_ids"]
+                ):
+                    raise RuntimeError(
+                        "fold reversal backing set changed during migration"
+                    )
+                lineage_written = [
+                    relationship
+                    for relationship in (receipt["expected_after"].get("lineage") or [])
+                    if relationship.get("start_id") == into
+                    and relationship.get("end_id") == old
+                ]
+                if len(lineage_written) != 1:
+                    raise RuntimeError(
+                        "the recorded fold did not write exactly one lineage edge"
+                    )
+                lineage_properties = lineage_written[0].get("properties") or {}
+                close_rows = list(
+                    transaction.run(
+                        _REVERSE_FOLD_CLOSE_LINEAGE,
+                        old_id=old,
+                        into_id=into,
+                        old_element_id=locked_snapshot["old_element_id"],
+                        target_element_id=locked_snapshot["target_element_id"],
+                        writer=lineage_properties.get("writer"),
+                        created_at=lineage_properties.get("created_at"),
+                    )
+                )
+                if len(close_rows) != 1:
+                    raise RuntimeError(
+                        "the fold's lineage edge could not be closed exactly once"
+                    )
+                reversal_receipt = json.dumps(
+                    {
+                        "receipt_type": "standard_name_identity_unfold",
+                        "schema_version": _FOLD_RECEIPT_SCHEMA,
+                        "closes_fold_change_id": fold_change_id,
+                        "run_id": run_id,
+                        "change_id": change_id,
+                        "old_id": old,
+                        "into_id": into,
+                        "reason": reason,
+                        "restored_stage": old_before["name_stage"],
+                        "sources_restored": receipt["source_ids"],
+                        "backings_restored": receipt["backing_ids"],
+                        "lineage_closed": {
+                            "type": "REFINED_FROM",
+                            "start": into,
+                            "end": old,
+                            "properties": lineage_properties,
+                        },
+                        "changed_at": changed_at,
+                    },
+                    sort_keys=True,
+                    separators=(",", ":"),
+                )
+                event_rows = list(
+                    transaction.run(
+                        _REVERSE_FOLD_EVENT,
+                        old_id=old,
+                        into_id=into,
+                        old_element_id=locked_snapshot["old_element_id"],
+                        target_element_id=locked_snapshot["target_element_id"],
+                        change_id=change_id,
+                        run_id=run_id,
+                        receipt=reversal_receipt,
+                        changed_at=changed_at,
+                    )
+                )
+                if len(event_rows) != 1:
+                    raise RuntimeError(
+                        "fold reversal event cardinality was not exactly one"
+                    )
+
+                post_snapshot = _fold_snapshot(transaction, old, into)
+                if post_snapshot is None:
+                    raise RuntimeError("fold reversal post-state could not be read")
+                _reverse_fold_postflight(
+                    post_snapshot,
+                    before_state,
+                    receipt,
+                    fold_change_id=fold_change_id,
+                    reversal_change_id=change_id,
+                    expected_stage=old_before["name_stage"],
+                )
+                transaction.commit()
+                return {
+                    "ok": True,
+                    "old_id": old,
+                    "into_id": into,
+                    "fold_change_id": fold_change_id,
+                    "change_id": change_id,
+                    "run_id": run_id,
+                    "predecessor_stage": old_before["name_stage"],
+                    "dry_run": False,
+                    "already_superseded": False,
+                    "sources_restored": len(receipt["source_ids"]),
+                    "backings_restored": len(receipt["backing_ids"]),
+                    "active_writers": active_writers,
+                    "text_digest_before_fold": {
+                        "retired": _reverse_fold_text_digest(
+                            before_state["names"]["old"]
+                        ),
+                        "surviving": _reverse_fold_text_digest(
+                            before_state["names"]["target"]
+                        ),
+                    },
+                    "mutation_plan": plan,
+                }
+            except BaseException:
+                with suppress(Exception):
+                    transaction.rollback()
+                raise
+
+
+def _reverse_fold_prior_standard_name_id(
+    before_snapshot: dict[str, Any], backing_id: str
+) -> tuple[bool, Any]:
+    """The ``standard_name_id`` a backing carried before the fold.
+
+    The fold rewrote the scalar only for a backing that carried one, so the
+    reversal must know whether to write it back at all: writing null onto a
+    backing that never held the scalar would invent a property.
+    """
+    for backing in before_snapshot.get("backings") or []:
+        if backing.get("id") == backing_id:
+            properties = backing.get("properties") or {}
+            return (
+                "standard_name_id" in properties,
+                properties.get("standard_name_id"),
+            )
+    return (False, None)
+
+
+def _reverse_fold_event_closes(reason: str, fold_change_id: str) -> bool:
+    try:
+        receipt = json.loads(reason)
+    except (TypeError, ValueError):
+        return False
+    return (
+        isinstance(receipt, dict)
+        and receipt.get("receipt_type") == "standard_name_identity_unfold"
+        and receipt.get("closes_fold_change_id") == fold_change_id
+    )
+
+
+def _reverse_fold_postflight(
+    post_snapshot: dict[str, Any],
+    before_state: dict[str, Any],
+    receipt: dict[str, Any],
+    *,
+    fold_change_id: str,
+    reversal_change_id: str,
+    expected_stage: str,
+) -> None:
+    """Refuse to commit unless the read-back is the state the reversal promised."""
+    post_state = _fold_verification_state(post_snapshot)
+    old_name = post_state["names"]["old"]
+    target_name = post_state["names"]["target"]
+    before_old = before_state["names"]["old"]
+    before_target = before_state["names"]["target"]
+    if old_name.get("name_stage") != expected_stage:
+        raise RuntimeError(
+            "fold reversal postflight: retired name stage is "
+            f"{old_name.get('name_stage')!r}, not {expected_stage!r}"
+        )
+    if "superseded_from_stage" in old_name:
+        raise RuntimeError(
+            "fold reversal postflight: retired name still carries superseded_from_stage"
+        )
+    for name_field in _REVERSE_FOLD_RESTORED_FIELDS:
+        expected = before_old.get(name_field)
+        if name_field == "source_paths":
+            expected = sorted(expected or [])
+            actual = sorted(old_name.get(name_field) or [])
+        else:
+            actual = old_name.get(name_field)
+        if actual != expected:
+            raise RuntimeError(
+                f"fold reversal postflight: retired name {name_field!r} is {actual!r}, "
+                f"the fold recorded {expected!r}"
+            )
+    for name_field in _REVERSE_FOLD_TARGET_FIELDS:
+        expected = before_target.get(name_field)
+        if name_field == "source_paths":
+            expected = sorted(expected or [])
+            actual = sorted(target_name.get(name_field) or [])
+        else:
+            actual = target_name.get(name_field)
+        if actual != expected:
+            raise RuntimeError(
+                f"fold reversal postflight: surviving name {name_field!r} is {actual!r}, "
+                f"the fold recorded {expected!r}"
+            )
+    if _reverse_fold_bound_sources(post_state, "old") != set(receipt["source_ids"]):
+        raise RuntimeError(
+            "fold reversal postflight: the retired name does not hold exactly the "
+            "sources the fold moved"
+        )
+    if _reverse_fold_bound_sources(post_state, "target") != (
+        _reverse_fold_bound_sources(before_state, "target")
+    ):
+        raise RuntimeError(
+            "fold reversal postflight: the surviving name does not hold exactly "
+            "the sources it held before the fold"
+        )
+    if _reverse_fold_bound_backings(post_state, "old") != set(receipt["backing_ids"]):
+        raise RuntimeError(
+            "fold reversal postflight: the retired name does not hold exactly the "
+            "backings the fold moved"
+        )
+    if _reverse_fold_bound_backings(post_state, "target") != (
+        _reverse_fold_bound_backings(before_state, "target")
+    ):
+        raise RuntimeError(
+            "fold reversal postflight: the surviving name does not hold exactly "
+            "the backings it held before the fold"
+        )
+    remaining = [
+        relationship
+        for relationship in post_state.get("lineage") or []
+        if relationship.get("start_id") == receipt["into_id"]
+        and relationship.get("end_id") == receipt["old_id"]
+    ]
+    if remaining:
+        raise RuntimeError(
+            "fold reversal postflight: the fold's lineage edge is still present"
+        )
+    if _reverse_fold_text_digest(old_name) != _reverse_fold_text_digest(before_old):
+        raise RuntimeError(
+            "fold reversal postflight: the retired name's text digest does not "
+            "equal its pre-fold value"
+        )
+    if _reverse_fold_text_digest(target_name) != _reverse_fold_text_digest(
+        before_target
+    ):
+        raise RuntimeError(
+            "fold reversal postflight: the surviving name's text digest does not "
+            "equal its pre-fold value"
+        )
+    events = [
+        change
+        for change in post_state.get("changes") or []
+        if (change.get("properties") or {}).get("id")
+        in {fold_change_id, reversal_change_id}
+    ]
+    if {((change.get("properties") or {}).get("id")) for change in events} != {
+        fold_change_id,
+        reversal_change_id,
+    }:
+        raise RuntimeError(
+            "fold reversal postflight: the fold and its reversal are not both "
+            "readable as history"
+        )
+
+
+# ---------------------------------------------------------------------------
 # Rename mode
 # ---------------------------------------------------------------------------
 
