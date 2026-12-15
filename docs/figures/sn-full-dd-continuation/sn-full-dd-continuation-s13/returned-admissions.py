@@ -84,8 +84,11 @@ def main(record_path: str, out_path: str) -> None:
     after = record.get("docs_pool_claimable_after") or before
     pools = ["generate_docs", "refine_docs", "review_docs"]
     positions = list(range(len(pools)))
-    top = max(max(before.get(pool, 0) for pool in pools),
-              max(after.get(pool, 0) for pool in pools), 1)
+    top = max(
+        max(before.get(pool, 0) for pool in pools),
+        max(after.get(pool, 0) for pool in pools),
+        1,
+    )
     width = 0.34
     shift = width / 2 + 0.02
     right.bar(
@@ -103,8 +106,10 @@ def main(record_path: str, out_path: str) -> None:
         label="after the restore",
     )
     for position, pool in zip(positions, pools, strict=True):
-        for offset, value in ((-shift, before.get(pool, 0)),
-                              (shift, after.get(pool, 0))):
+        for offset, value in (
+            (-shift, before.get(pool, 0)),
+            (shift, after.get(pool, 0)),
+        ):
             right.text(
                 position + offset,
                 value + top * 0.015,
@@ -123,8 +128,12 @@ def main(record_path: str, out_path: str) -> None:
     save_figure(figure, out_path)
     print(
         json.dumps(
-            {"endings": dict(endings), "kept_closed": kept,
-             "before": before, "after": after},
+            {
+                "endings": dict(endings),
+                "kept_closed": kept,
+                "before": before,
+                "after": after,
+            },
             indent=2,
         )
     )

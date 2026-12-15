@@ -80,8 +80,9 @@ def _checks(path: str | None) -> str:
     )
 
 
-def main(record_path: str, out_path: str, plan_path: str,
-         checks_path: str | None = None) -> None:
+def main(
+    record_path: str, out_path: str, plan_path: str, checks_path: str | None = None
+) -> None:
     record = json.loads(Path(record_path).read_text())
     plan = json.loads(Path(plan_path).read_text())
     before = record.get("docs_pool_claimable_before") or {}
@@ -117,22 +118,22 @@ claim, so the text moves and returns, while a receipt does not.</p>
 
 <p id="sn-full-dd-continuation-s13-landing-record">The committed operation ran
 as <code>sn release-unproduced-attempts</code>, first as a dry run whose sha
-<code>{escape(record.get('manifest_sha256') or '')}</code> bound the apply, then
-applied with the same sha. It wrote {len(record.get('returned_event_ids') or [])}
-return events and reset {record.get('stages_reset', 0)} stages. It changed no
+<code>{escape(record.get("manifest_sha256") or "")}</code> bound the apply, then
+applied with the same sha. It wrote {len(record.get("returned_event_ids") or [])}
+return events and reset {record.get("stages_reset", 0)} stages. It changed no
 stored name, description or documentation text:
-<strong>{record.get('text_unchanged', 0)} of {record.get('text_checked', 0)}
+<strong>{record.get("text_unchanged", 0)} of {record.get("text_checked", 0)}
 names</strong> carry byte-identical text before and after.
-<code>{escape(record.get('schema') or '')}</code> is the record's own schema.</p>
+<code>{escape(record.get("schema") or "")}</code> is the record's own schema.</p>
 
 <p id="sn-full-dd-continuation-s13-landing-population">The graph holds
-{plan.get('names_exhausted', 0)} names whose documentation stage is exhausted.
-{plan.get('names_scanned', 0)} of them carry admissions from a documentation
+{plan.get("names_exhausted", 0)} names whose documentation stage is exhausted.
+{plan.get("names_scanned", 0)} of them carry admissions from a documentation
 generation pool inside the run that closed them.
-{plan.get('names_restored', 0)} names were given back
-{plan.get('admissions_restored', 0)} admissions, every one of which had
+{plan.get("names_restored", 0)} names were given back
+{plan.get("admissions_restored", 0)} admissions, every one of which had
 produced nothing. The endings those admissions recorded:
-{escape(', '.join(f'{LABELS[key]} {endings.get(key, 0)}' for key in LABELS))}.</p>
+{escape(", ".join(f"{LABELS[key]} {endings.get(key, 0)}" for key in LABELS))}.</p>
 
 <p id="sn-full-dd-continuation-s13-landing-negative">Held closed, because they
 produced candidates: {len(kept)} names, listed below with the number of
@@ -144,8 +145,8 @@ recorded at all.</p>
 
 <h3>Names the documentation pool can claim</h3>
 <table><thead><tr><th>pool</th><th>before</th><th>after</th></tr></thead><tbody>
-{''.join(f'<tr><td>{escape(pool)}</td><td>{before.get(pool, 0)}</td><td>{after.get(pool, 0)}</td></tr>' for pool in ('generate_docs', 'review_docs', 'refine_docs'))}
-<tr><td><strong>any documentation pool</strong></td><td><strong>{before.get('total', 0)}</strong></td><td><strong>{after.get('total', 0)}</strong></td></tr>
+{"".join(f"<tr><td>{escape(pool)}</td><td>{before.get(pool, 0)}</td><td>{after.get(pool, 0)}</td></tr>" for pool in ("generate_docs", "review_docs", "refine_docs"))}
+<tr><td><strong>any documentation pool</strong></td><td><strong>{before.get("total", 0)}</strong></td><td><strong>{after.get("total", 0)}</strong></td></tr>
 </tbody></table>
 <p>Both columns are the pool's own admission query
 (<code>pool_admission_where</code> over the three documentation pools), run
@@ -164,7 +165,7 @@ the record of what was charged survives both directions.</p>
 {_list(untouched)}
 
 <h3>Every name whose attempts were returned</h3>
-{_table(record.get('names') or [])}
+{_table(record.get("names") or [])}
 
 <figure>
 <img src="/imas-codex/figures/sn-full-dd-continuation/sn-full-dd-continuation-s13/returned-admissions.svg"
