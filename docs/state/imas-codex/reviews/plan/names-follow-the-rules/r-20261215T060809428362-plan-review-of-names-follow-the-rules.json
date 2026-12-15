@@ -1,0 +1,71 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-15T06:12:58.684Z",
+  "dispatched_at": "2026-12-15T06:09:02Z",
+  "findings": [
+    {
+      "anchor": "plan.html:211",
+      "id": "anchors_resolve-1",
+      "reason": "without the page or a section that produces it, s15's second step cannot be dispatched at all; the plan must name the page's producer as a dependency or define the population from a record that exists.",
+      "text": "the section applies its reversal only to \"the folds of \u00a712 that the lead rules distinct on the ruling page `docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.html`\"; that file does not exist in the repository (the fragment directory holds no such page, and `grep -rl disputed-folds-for-ruling docs/` matches only this plan), so the worker has no list of the 16 folds to reverse and the committed record it must write has no input",
+      "type": "anchors_resolve",
+      "would_change": true
+    },
+    {
+      "anchor": "plan.html:211",
+      "id": "evidence_paths-1",
+      "reason": "a node cannot be closed against an undeclared evidence path, and a coordinator has nothing declared to open when checking the reversals.",
+      "text": "the section requires \"a committed record lists each reversal with the lead's ruling, the state read back, and any the command refused with its reason\" but names no path, and unlike every other section it has no `Evidence:` line, so neither the reversal record nor the gate log has a declared durable home",
+      "type": "evidence_paths",
+      "would_change": true
+    },
+    {
+      "anchor": "plan.html:23",
+      "id": "wiring-1",
+      "reason": "with s12 declared unbuilt, s15 is held `awaiting-upstream` even though the folds it reverses have been written, so either the declaration must be brought current or s15 must not assert a state the plan says does not exist yet.",
+      "text": "the declaration block still reads `\"s12\":\"implementable\"` while s15's Why asserts in the past tense that \"\u00a712 folded 53 detected duplicate pairs, and an independent third reader separates 16 of them\", a state the plan's own review comments for 2026-12-14 record as landed; the queue and the coordinator both key on the declaration, so the two readings disagree about whether s12's folds exist",
+      "type": "wiring",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "cdd987d31d22287f170dfb6d02d9ab9fe23c5884",
+  "plan_fingerprint": "3a32da65ea20772d92de04c0c65e15ae36ba3a54d8d3cf17d9888522d7a1dc88",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 136,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261215T060809428362-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "8f6b13ed337025e30019064dd3a14d70731c0843",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "a finding \u2014 the ruling page s15 applies to, `docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.html`, exists nowhere in the repository and no section declares producing it.",
+    "done_when": "pass \u2014 every clause is measurable from the graph and the test suite (the restored name stage, validation status, description, documentation and unit; the source re-binding on both names; the child's live parent; the closed lineage; the dry run; four typed refusals; the round-trip digest equality; the base-red/head-green test; the base-relative suite delta; the disposable-graph Cypher run at both revisions), and the three-part negative control can fail. One caveat not raised as a finding: the gate reads \"measured on a compute partition\" where every sibling section names `all_debug`, so the coordinator's brief must supply the partition.",
+    "evidence_paths": "a finding \u2014 s15 is the only section in the plan with no `Evidence:` line, and the \"committed record\" it requires names no path.",
+    "naming": "pass \u2014 s15 carries no plan label, stage name, ticket number or version tag into code; the `\u00a715 \u2014` prefix is plan text, and the Why's refusal list is stated as mechanism rather than as a tracker entry.",
+    "reasoning": "pass \u2014 the root cause matches the code rather than only the plan's assertion: `supersede_into` snapshots every identity-bearing scalar and relationship and writes a typed before/expected-after receipt (`iter_codex/standard_names/edit.py:2968`), so \"taken from the fold's own recorded change and not recomposed\" is obtainable, and no inverse command exists in `iter_codex/standard_names`, so the premise that a fold cannot be reversed today holds; the endpoint is checkable and each control can fail.",
+    "single_goal": "pass \u2014 one deliverable (a recorded fold reversal), and the application to the lead-ruled folds is that command's use rather than a second independently failing outcome.",
+    "wiring": "pass \u2014 s15's one depends-on edge (`names-follow-the-rules#s12`) is the section that writes the folds it reverses, and the declaration block admits s15 as implementable with `data-links` on s12. The one input s15 needs that no node produces is the ruling page, raised under `anchors_resolve`."
+  },
+  "section_digests": {
+    "_document": "74355f85b2ccf890d894e3bfadc0bcfd41129f7437d6068ca512afdf0ad35481",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s10": "08f4498f35ef71d14a7a628755921fbdd3e36970991f7bf435efc346317daa4c",
+    "s11": "1d1ba8e016c2d4c423f86bde4d6ece851837ab6ffa1c382c626a8bf065e12d00",
+    "s12": "f7bd1d620cd2654290c519c329f39e95a0052af1696e96357b22fb3729b014fd",
+    "s13": "b1f3bf5d4fdbabdf1e88e6ede3be3b0072a59a76b87ff10a0ebea829b22fa69e",
+    "s14": "289df62b4751c9078e4747c4cb1f54d92e45fe8c14198bcb7d93a2eb1efc939e",
+    "s15": "4da777ed75bcd1e32fb9674493c6588ce366aad526e335db6994c44562bde907",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "01a7195154783e4b70f0bf784ae01a9d880830b7a056c899fd0828381f79c497",
+    "s4": "63fdd1d51683e9bbafe7afeecbe76183309142262cb787e4998b85bafa0bd4c7",
+    "s5": "9d8f9ffa66cee6f4b087b85df524087a174567727de84f22d293b506b90d4a5a",
+    "s6": "ed45ca30b5cde89eb5c9152800bd94294f59b26ba420ee6baa96c7be53a018e1",
+    "s7": "a28466837d4f119a5a48e1f423d5168082a9e6c707be61d02b29d4b60f83e96b",
+    "s8": "85911a84412fcf353bd713b829cfddf465acc8ae772faca4177b18a9584abeea",
+    "s9": "c0f4eab4559436e88f8d1d6ec628468b334d968a304ff7cf28c417629797dedf"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-15T06:13:36.551115+00:00",
+  "total": null
+}
