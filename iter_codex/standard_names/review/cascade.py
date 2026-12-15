@@ -744,11 +744,15 @@ def reader_decision_score(
 ) -> float:
     """Map a break probability onto the score scale acceptance is read on.
 
-    The map is monotone and continuous at the reader's threshold, which lands
-    exactly on ``min_score``: a name the reader does not flag scores at or
-    above the acceptance minimum, and a name it flags scores below it. The
-    ordering survives, so a persisted score still ranks names by how confident
-    the reader is, while acceptance is the reader's own verdict.
+    The map is monotone and leaves a gap at the reader's threshold: a name the
+    reader does not flag scores above ``min_score``, and a name it flags scores
+    strictly below it. The threshold itself is a break, because the reader's
+    own verdict is a break at or above it, so the map caps a flagged name at the
+    float before ``min_score`` rather than landing on the minimum. Landing on it
+    would let acceptance take a name the reader refused, since acceptance reads
+    ``mapped >= min_score``. The ordering survives, so a persisted score still
+    ranks names by how confident the reader is, while acceptance is the
+    reader's own verdict.
     """
     if not 0.0 <= break_probability <= 1.0:
         raise ValueError("a break probability must be in [0, 1]")
@@ -756,11 +760,12 @@ def reader_decision_score(
         raise ValueError("a reader threshold must be in (0, 1)")
     if not 0.0 <= min_score <= 1.0:
         raise ValueError("a minimum score must be in [0, 1]")
-    if break_probability <= threshold:
-        return min_score + (1.0 - min_score) * (1.0 - break_probability / threshold)
-    return min_score - (min_score - 0.5) * (
-        (break_probability - threshold) / (1.0 - threshold)
-    )
+    if break_probability >= threshold:
+        flagged = min_score - (min_score - 0.5) * (
+            (break_probability - threshold) / (1.0 - threshold)
+        )
+        return min(flagged, math.nextafter(min_score, 0.0))
+    return min_score + (1.0 - min_score) * (1.0 - break_probability / threshold)
 
 
 def whole_rule_semantic(

@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+import math
 from copy import deepcopy
 from pathlib import Path
 from unittest.mock import MagicMock
@@ -1452,9 +1453,10 @@ def test_reader_decision_score_meets_the_acceptance_minimum_at_the_threshold():
         cascade.reader_decision_score(0.0, threshold=threshold, min_score=minimum)
         == 1.0
     )
-    assert cascade.reader_decision_score(
-        threshold, threshold=threshold, min_score=minimum
-    ) == pytest.approx(minimum)
+    assert (
+        cascade.reader_decision_score(threshold, threshold=threshold, min_score=minimum)
+        < minimum
+    )
     assert cascade.reader_decision_score(
         1.0, threshold=threshold, min_score=minimum
     ) == (pytest.approx(0.5))
@@ -1473,6 +1475,31 @@ def test_reader_decision_score_meets_the_acceptance_minimum_at_the_threshold():
         cascade.reader_decision_score(1.5, threshold=threshold, min_score=minimum)
     with pytest.raises(ValueError):
         cascade.reader_decision_score(0.1, threshold=0.0, min_score=minimum)
+
+
+def test_a_probability_at_the_bar_is_refused_by_the_map_acceptance_reads():
+    """The reader's verdict and the score acceptance reads agree at the bar.
+
+    The reader refuses at or above its threshold, while acceptance takes a name
+    whose mapped score is at or above the minimum. A map that lands the
+    threshold exactly on the minimum therefore accepts the one probability the
+    reader refuses, and the two paths disagree on a single point of the scale.
+    """
+    threshold, minimum = 0.17218027452442722, 0.85
+
+    for probability in (threshold, threshold + 1e-12, 1.0):
+        assert cascade.reader_refuses(probability, threshold) is True
+        mapped = cascade.reader_decision_score(
+            probability, threshold=threshold, min_score=minimum
+        )
+        assert mapped < minimum, (probability, mapped)
+        assert mapped == min(mapped, math.nextafter(minimum, 0.0))
+
+    just_below = cascade.reader_decision_score(
+        threshold - 1e-12, threshold=threshold, min_score=minimum
+    )
+    assert just_below >= minimum
+    assert cascade.reader_refuses(threshold - 1e-12, threshold) is False
 
 
 def test_a_reader_refusal_names_its_failure_for_the_refiner():
