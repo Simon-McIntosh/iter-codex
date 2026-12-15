@@ -1,0 +1,65 @@
+<article class="evidence-fragment" id="names-follow-the-rules-s15">
+  <header>
+    <h1 id="names-follow-the-rules-s15-title">Reversing a recorded fold through one command</h1>
+    <p id="names-follow-the-rules-s15-meta">Node <code>names-follow-the-rules-s15</code> · plan <code>names-follow-the-rules</code> §15 · 2026-12-15 · 7 new tests, 0 added failures · 0 folds reversed, 16 awaiting the lead's ruling</p>
+  </header>
+
+  <section id="names-follow-the-rules-s15-result">
+    <h2>Result</h2>
+    <p><code>sn reverse-fold OLD --into SURVIVOR --reason TEXT</code> reverses a fold the supersede path wrote, restoring the retired name from the text the fold itself recorded. It has a dry run that prints every change it would make, and it refuses every case §15 names.</p>
+    <p>The command was then read against the live graph for the sixteen folds the third blind reader separates. <strong>None of the sixteen was reversed</strong>: the lead's 2026-12-15 ruling puts each pair to the lead for a ruling on its own physics, and no per-pair ruling is recorded, so under §15's rule every one stays folded and is listed as awaiting the ruling. The dry run reports eleven pairs ready to reverse and five refused, each refusal naming the field that moved after the fold. The rule-by-rule record is the <a href="/imas-codex/evidence/fragments/names-follow-the-rules/fold-reversals">reversal record page</a>.</p>
+  </section>
+
+  <section id="names-follow-the-rules-s15-mechanism">
+    <h2>What it restores, and from where</h2>
+    <p>A fold writes an internal change row of operation <code>fold_identity</code>, and its reason carries a receipt: a snapshot of both names taken before the fold, the Data Dictionary sources and backings the fold moved, the lineage edge it wrote, and the exact state the fold expected to leave. The reversal reads that snapshot. Every value it writes back — the retired name's eleven identity-bearing fields, its stage, its sources and backings, the absent lineage edge — comes from the receipt, so nothing is recomposed and the restored text is what the name held immediately before the fold, whatever run wrote the fold.</p>
+    <p>The reversal then records its own row: operation <code>unfold_identity</code>, naming the reason, the fold's change id it closes, and the lineage edge it removed. The fold row and the reversal row both stay readable, and neither is rewritten.</p>
+    <p>Children need no write. A child's live-parent edge is unchanged by the fold, so restoring the retired name's stage to a live stage makes that edge live again; the round trip asserts the child's parent reads back under the retired name.</p>
+  </section>
+
+  <section id="names-follow-the-rules-s15-refusals">
+    <h2>The refusals, in the order the command applies them</h2>
+    <ol>
+      <li><strong>Another standard-name writer is active.</strong> Names and sources carrying a claim token refuse the write, and the refusal names the claimed names it found.</li>
+      <li><strong>The pair was never folded.</strong> No <code>fold_identity</code> row touches both names.</li>
+      <li><strong>The fold's record cannot say what the retired name held.</strong> A receipt missing a snapshot, or missing any part of it, refuses with the missing parts named, so nothing is reconstructed by guesswork.</li>
+      <li><strong>A name was written since the fold.</strong> Each field the reversal would overwrite is compared with <em>both</em> the recorded pre-fold value and the recorded post-fold value; a value that is neither has moved since, and the refusal names the field with all three values. The source set, the backing set and the exact lineage edge are compared the same way, and a later fold or a rename of either name refuses and is named.</li>
+      <li><strong>The pair was already reversed.</strong> The second run refuses rather than reversing the reversal.</li>
+    </ol>
+    <p>The dry run applies every refusal except the first: it writes nothing, so a busy catalog is exactly when an operator wants its reading. It prints the active writers it found alongside the plan.</p>
+  </section>
+
+  <section id="names-follow-the-rules-s15-representative">
+    <h2>Two pairs, one ready and one refused</h2>
+    <p><strong>Ready.</strong> <code>electron_diffusion_coefficient</code> was folded into <code>effective_electron_diffusivity</code> on 2026-12-06 (stratum A). The retired name's recorded description read <em>“Effective electron particle diffusivity relating diffusive number flux to the opposing number-density gradient, without selecting a spatial direction.”</em>, unit <code>m^2.s^-1</code>, bound to <code>dd:edge_transport/model/ggd/electrons/particles/d/values</code> and <code>dd:plasma_transport/model/ggd/electrons/particles/d/values</code>. The survivor's reads <em>“Effective Fickian coefficient relating diffusive electron particle flux in a selected transport direction to the electron number-density gradient in that direction.”</em>, bound to a derived source and to <code>dd:core_transport/model/profiles_1d/electrons/particles/d</code> — a directional coefficient, which is not what the retired name meant. The reversal would return both DD sources to the retired name, restore it to <code>accepted</code>, and leave the survivor its own two sources.</p>
+    <p><strong>Refused.</strong> <code>first_local_tangential_coordinate_of_aperture</code> was folded into <code>first_local_tangential_coordinate_of_optical_element</code> on 2026-12-10 (stratum A). The retired name was bound to twelve DD paths, all of them <code>…/aperture/outline/x1</code> — <code>soft_x_rays</code>, <code>mse</code>, <code>nbi</code>, <code>bolometer</code> and eight others; the survivor is bound to five paths under <code>optical_element</code>, <code>grating</code> and <code>detector</code>. The third blind reader calls them distinct because <em>“they are bound to different structures, components or data-dictionary loci”</em>. The reversal is refused all the same: on 2026-12-15T06:03:40Z a name-pool return reset the retired name's <code>docs_stage</code> from <code>exhausted</code> to <code>pending</code> and cleared its <code>edit_status</code>, so restoring the fold's recorded values would silently discard that later write. Reversing this pair needs the pool-return work settled first, or a narrower contract that leaves the documentation stage alone.</p>
+  </section>
+
+  <section id="names-follow-the-rules-s15-figure">
+    <h2>What a reversal would move</h2>
+    <figure>
+      <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s15/reversal-radius.svg" alt="Bar chart of the Data Dictionary sources each fold moved off its retired name, one bar per pair, coloured by whether the reversal is ready or refused">
+      <figcaption>The Data Dictionary sources each fold moved off the retired name, which is what its reversal returns to it. Blue marks the eleven pairs the dry run reports ready; red marks the five it refuses because the recorded text drifted since the fold. A refused pair's count is read from the fold's recorded pre-fold state, since the command refuses before it plans the mutation. Pairs are numbered as in the reversal record; stratum A holds eleven, stratum B five.</figcaption>
+    </figure>
+    <p>Five joins the two findings: the two pairs whose reversal would move the most binding — twelve and thirteen sources — are both among the five refused, so the pairs a reader is most likely to want undone are the ones that now need a decision first.</p>
+  </section>
+
+  <section id="names-follow-the-rules-s15-gates">
+    <h2>Gates</h2>
+    <p><strong>Round trip and refusals, at head and at base.</strong> Seven tests on a disposable graph: the full round trip through a real <code>supersede_into</code> fold, plus one per refusal — never folded, no recorded prior text, a name changed since the fold, a rename after the fold, another active writer, and reversing twice. At head all seven pass. The same file run against the base revision fails all seven with <code>module 'iter_codex.standard_names.edit' has no attribute 'reverse_fold'</code>, which is the round trip's proof that the command is the thing being measured.</p>
+    <p>The round trip asserts the stored text digests of both names equal their pre-fold values, and reads back every restored field, both names' bound sources and backings, the absent lineage edge, the child's parent, and the two change rows with the reversal's receipt naming the fold it closes.</p>
+    <p><strong>The suite adds no failure.</strong> On the same disposable graph, the marker-<code>graph</code> suite over <code>tests/standard_names</code> runs 52 failed, 536 passed, 20 skipped, 9522 deselected at head (203.81 s) against 53 failed, 528 passed, 20 skipped, 9522 deselected at base (169.47 s). The difference is one failure present only at base, <code>test_sourceless_draft_is_reported_and_does_not_block</code>, plus the seven new tests; no failure present at head is absent at base. Both arms ran on a compute node, not the login node.</p>
+    <p><strong>The changed Cypher ran against a disposable graph.</strong> Every statement the reversal adds executed on a real Neo4j instance started for the suite: the round trip drives all five mutation statements and the postflight. The base arm cannot execute them because the module has no such code at base, which is what makes the head arm the measurement of them. The instance was extracted from its SIF and run without FUSE, because <code>/dev/fuse</code> is absent on the compute node and the suite's own launcher cannot mount one there.</p>
+  </section>
+
+  <section id="names-follow-the-rules-s15-controls">
+    <h2>Negative controls</h2>
+    <p>All three declared controls hold, and each is a test rather than a one-off run. <strong>A fold whose survivor was renamed after the fold</strong> is refused, and the refusal names the successor: a planted <code>semantics_preserving_rename</code> row after the fold makes the pair refuse with <em>“was renamed to '…' after the fold”</em>. <strong>A pair that was never folded</strong> is refused, and the state is byte-identical afterwards. <strong>Reversing a fold twice</strong> refuses the second time, naming the pair as already live, with the state unchanged.</p>
+    <p>Two further controls come from the live dry run rather than a fixture: five of the sixteen real pairs refuse on a genuine later write, and the refusal names the field, the pre-fold value, the post-fold value and the current value.</p>
+  </section>
+
+  <section id="names-follow-the-rules-s15-remaining">
+    <h2>What remains</h2>
+    <p>The sixteen pairs need the lead's ruling on each. A ruling that a pair is one quantity leaves it folded; a ruling that it is two distinct quantities is the reason to run <code>sn reverse-fold</code> on it, and the eleven pairs the dry run reports ready can be reversed the moment that reason exists. The five refused pairs cannot be reversed until the pool-return write that reset their documentation stage is settled, or until the reversal's contract is narrowed to leave the documentation stage alone.</p>
+  </section>
+</article>
