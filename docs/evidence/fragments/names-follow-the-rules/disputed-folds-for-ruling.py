@@ -458,6 +458,8 @@ RUN = (
 )
 DRIVERS = (
     ("work/preflight-writers.py", 0, "gate-logs/preflight-writers.log"),
+    ("work/audit-writers-window.py", 0, "gate-logs/audit-writers-window.log"),
+    ("work/run-preflight-controls.sh", 0, "gate-logs/preflight-controls-run.log"),
     ("work/revert_attempts.py", 0, "gate-logs/revert-attempts.log"),
     ("work/collect_disputed.py", 0, "gate-logs/collect-disputed.log"),
     ("work/verify_unchanged.py", 0, "gate-logs/verify-unchanged.log"),
@@ -470,12 +472,17 @@ DRIVERS = (
 
 
 def driver_rows() -> list[str]:
-    return [
-        f"<tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python "
-        f"{html.escape(script)}</code></td><td>{code}</td>"
-        f"<td><code>{html.escape(f'{RUN}/{log}')}</code></td></tr>"
-        for script, code, log in DRIVERS
-    ]
+    rows = []
+    for script, code, log in DRIVERS:
+        if script.endswith(".sh"):
+            command = f"bash {script}"
+        else:
+            command = f"/home/ITER/mcintos/Code/imas-codex/.venv/bin/python {script}"
+        rows.append(
+            f"<tr><td><code>{html.escape(command)}</code></td><td>{code}</td>"
+            f"<td><code>{html.escape(f'{RUN}/{log}')}</code></td></tr>"
+        )
+    return rows
 
 
 def gate_rows(pairs: list[dict]) -> list[str]:
