@@ -420,3 +420,62 @@ def test_restore_is_reversible(disposable_neo4j_empty):
             )[0]["n"]
             == 0
         )
+
+
+class _ScriptedGraph:
+    """A graph whose every query returns the rows it was given."""
+
+    def __init__(self, rows: list):
+        self.rows = rows
+
+    def query(self, _statement: str, **_params):
+        return list(self.rows)
+
+
+def test_writer_check_fails_closed_when_its_read_returns_nothing():
+    """An empty read is an unknown answer, and unknown refuses.
+
+    Both statements behind the check aggregate, so a healthy read returns one
+    row. A read that returns none means the question was not answered, and
+    treating it as "no writers" is how a restore runs beside an unobserved
+    one.
+    """
+    from iter_codex.standard_names.admission_restore import (
+        active_standard_name_writers,
+    )
+
+    result = active_standard_name_writers(_ScriptedGraph([]))
+    assert result["readable"] is False
+    assert result["refused"] is True
+    assert result["active_identities"] is None
+    assert "unknown" in result["reason"]
+
+
+def test_writer_check_fails_closed_when_a_count_is_missing():
+    from iter_codex.standard_names.admission_restore import (
+        active_standard_name_writers,
+    )
+
+    result = active_standard_name_writers(_ScriptedGraph([{"sample": []}]))
+    assert result["readable"] is False
+    assert result["refused"] is True
+
+
+def test_writer_check_reads_a_clean_graph_as_open():
+    from iter_codex.standard_names.admission_restore import (
+        active_standard_name_writers,
+    )
+
+    result = active_standard_name_writers(
+        _ScriptedGraph([{"identities": 0, "sources": 0, "sample": []}])
+    )
+    assert result == {
+        "active_identities": 0,
+        "active_sources": 0,
+        "sample": [],
+        "readable": True,
+        "unreadable": [],
+        "refused": False,
+    }
+
+

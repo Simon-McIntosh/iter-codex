@@ -51,6 +51,13 @@ def active_standard_name_writers(graph: Any) -> dict[str, Any]:
     A claim older than the orphan-sweep window is not a writer: the sweep
     would have reclaimed it, so treating it as one would refuse forever after
     a crash.
+
+    The check fails closed. Both statements are aggregations, so a healthy
+    read always returns exactly one row; an empty result or a row without its
+    count means the read did not complete, and the answer to "is anyone else
+    writing?" is then unknown rather than no. An unknown answer refuses, the
+    same as a live claim does, because a restore that runs beside an
+    unobserved writer is the state this check exists to prevent.
     """
     rows = list(
         graph.query(
@@ -80,13 +87,35 @@ def active_standard_name_writers(graph: Any) -> dict[str, Any]:
             ttl=int(DEFAULT_ORPHAN_SWEEP_TIMEOUT_S),
         )
     )
-    identities = int(rows[0]["identities"]) if rows else 0
-    source_count = int(sources[0]["sources"]) if sources else 0
+    unreadable = [
+        label
+        for label, result, key in (
+            ("identities", rows, "identities"),
+            ("sources", sources, "sources"),
+        )
+        if not result or result[0].get(key) is None
+    ]
+    if unreadable:
+        return {
+            "active_identities": None,
+            "active_sources": None,
+            "sample": [],
+            "readable": False,
+            "unreadable": unreadable,
+            "refused": True,
+            "reason": "the writer check could not read "
+            + " and ".join(unreadable)
+            + ", so live writers are unknown",
+        }
+    identities = int(rows[0]["identities"])
+    source_count = int(sources[0]["sources"])
     return {
         "active_identities": identities,
         "active_sources": source_count,
         "sample": list(rows[0]["sample"] if rows else [])
         + list(sources[0]["sample"] if sources else []),
+        "readable": True,
+        "unreadable": [],
         "refused": identities > 0 or source_count > 0,
     }
 
@@ -110,7 +139,14 @@ def docs_pool_claimable(graph: Any) -> dict[str, int]:
             **pool_admission_params(rotation_cap=admission_limit()),
         )
     )
-    counts = {pool: int(rows[0][pool]) for pool in DOCS_POOLS} if rows else {}
+    if not rows or any(rows[0].get(pool) is None for pool in DOCS_POOLS):
+        # The three subqueries aggregate, so a complete read returns one row
+        # with all three counts. Anything less is an unreadable count, and
+        # reporting zero there would read as "no name can be claimed".
+        raise RuntimeError(
+            "the documentation pools' admission query returned no counts"
+        )
+    counts = {pool: int(rows[0][pool]) for pool in DOCS_POOLS}
     counts["total"] = sum(counts.values())
     return counts
 
@@ -444,10 +480,16 @@ def apply_restore(
     """Write (or dry-run) the plan, returning the record for the run."""
     expected = plan_sha256(plan)
     if plan["refused"]:
+        writers = plan["writer_check"]
+        if not writers.get("readable", True):
+            raise ValueError(
+                f"{writers.get('reason')}: refusing to restore attempts while "
+                "another writer may be active"
+            )
         raise ValueError(
             "an active standard-name writer holds "
-            f"{plan['writer_check']['active_identities']} identity claim(s) "
-            f"and {plan['writer_check']['active_sources']} source claim(s): "
+            f"{writers['active_identities']} identity claim(s) "
+            f"and {writers['active_sources']} source claim(s): "
             "refusing to restore attempts under a live writer"
         )
     if not dry_run:
