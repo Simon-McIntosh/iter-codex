@@ -1294,4 +1294,72 @@
     readers split on, and the 42 stratum-C leftovers,
     all listed above with the reason each carries.</p>
   </section>
+
+  <section id="names-follow-the-rules-s12-disputed">
+    <h2>The third reader separates sixteen of the fifty-three</h2>
+    <p>Read 2026-12-15. The third blind reader, <code>microsoft/microsoft-decision-1</code>,
+    answered a categorical role for all fifty-three folded pairs rather than the
+    boolean the two deciding readers answered. Sixteen it does not call
+    <code>same_quantity</code>: nine where the names differ in geometry or locus,
+    four where they differ in the species population, three it could not decide.
+    The lead's ruling of that date separates those sixteen for a ruling on its
+    own physics and leaves the other thirty-seven folds standing.</p>
+    <p><strong>None of the sixteen was reverted, because no sanctioned command
+    can revert an accepted-to-accepted fold.</strong> Every candidate verb was
+    dry-run on every pair and every one refused: 44 dry runs, 0 accepted, 0
+    graph writes. The refusals are guards, not bad invocations.</p>
+    <table id="names-follow-the-rules-s12-disputed-verbs">
+      <thead><tr><th>verb</th><th>what it would undo</th><th>why it refuses</th></tr></thead>
+      <tbody>
+        <tr><td><code>sn remove-lineage KEPT RETIRED</code></td>
+          <td>the lineage edge the fold wrote</td>
+          <td>a superseded predecessor must keep another successor; none has one</td></tr>
+        <tr><td><code>sn supersede KEPT --into RETIRED</code></td>
+          <td>the fold itself, making the retired name live again</td>
+          <td>the target is superseded and still carries a parent or a child, or the move would close a REFINED_FROM cycle</td></tr>
+        <tr><td><code>sn attach DD_PATH RETIRED</code></td>
+          <td>a source binding the fold carried onto the kept name</td>
+          <td>a name at <code>superseded</code> may not acquire a source</td></tr>
+        <tr><td><code>sn restore apply</code></td>
+          <td>the whole record, from a signed archive reconstruction</td>
+          <td>it needs a signed extraction of a store dump, which this run does not hold; the node is live in a superseded state rather than archived, so a reconstruction of it would differ from the node</td></tr>
+      </tbody>
+    </table>
+    <p>Counts for the round: <strong>37 folds standing, 16 disputed, 0 reverted,
+    16 refused</strong>. The read-back asserts for every pair that the retired
+    name is still at <code>superseded</code> when the round ends, that no DD
+    source produces it, that the kept name is still at <code>accepted</code> and
+    holds exactly the sources it held after the fold, and that exactly one
+    REFINED_FROM edge runs from kept to retired: 16 of 16 hold.</p>
+    <p>The material for the ruling is in
+    <a href="/imas-codex/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.html">the
+    disputed-folds page</a> and its
+    <code>disputed-folds-for-ruling.json</code>: one row per pair with both
+    names, both definitions in full as they stood at the fold, units, physics
+    domains, the DD paths each name was produced by and by what it is produced
+    now, both deciding readers' verdicts with their conformance scores, the third
+    reader's role with the criterion that defines it, and the state after every
+    refusal. The eleven whose retired name carried DD sources of its own come
+    first.</p>
+    <p>Before the first attempt the run checked for other standard-name writers:
+    the graph held 0 <code>StandardNameChange</code> rows in the preceding ten
+    minutes; of the two live peer runs of the same project, one had been idle for
+    ten hours and the other was mid-turn on package and test code and had run no
+    <code>iter-codex sn</code> command at all. The scheduler queue held the graph
+    and embedding services and no standard-name job.</p>
+    <p>Gates, each the literal command with its exit status and log, all at
+    revision <code>5d39a07840</code>:</p>
+    <table id="names-follow-the-rules-s12-disputed-gates">
+      <thead><tr><th>command</th><th>exit</th><th>log</th></tr></thead>
+      <tbody>
+        <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/preflight-writers.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/preflight-writers.log</code></td></tr>
+        <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/revert_attempts.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/revert-attempts.log</code></td></tr>
+        <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/collect_disputed.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/collect-disputed.log</code></td></tr>
+        <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/verify_unchanged.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/verify-unchanged.log</code></td></tr>
+        <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/render-ruling-page.log</code></td></tr>
+      </tbody>
+    </table>
+    <p>Each dry run's own log is listed in the ruling page's gate table, one per
+    command, with the refusal it returned.</p>
+  </section>
 </article>
