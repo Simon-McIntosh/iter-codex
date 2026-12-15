@@ -1,27 +1,26 @@
 <article class="evidence-fragment" id="names-follow-the-rules-s12-disputed-folds">
   <header>
-    <h1 id="names-follow-the-rules-s12-disputed-folds-title">Sixteen folds the third reader separates, for a ruling</h1>
+    <h1 id="names-follow-the-rules-s12-disputed-folds-title">16 folds the third reader separates, for a ruling</h1>
     <p id="names-follow-the-rules-s12-disputed-folds-meta">Node <code>names-follow-the-rules-s12</code> · plan <code>names-follow-the-rules</code> §12 · 2026-12-15 · 16 of 53 folds · no graph write, no model spend</p>
   </header>
 
   <section id="names-follow-the-rules-s12-disputed-folds-result">
     <h2>Result</h2>
     <p>The duplicate-detection round folded 53 pairs. The lead's
-    ruling of 2026-12-15 separates sixteen of them, on the third blind reader's
-    verdict: nine where the names differ in geometry or locus, four where they
-    differ in the species population and three the reader could not decide. The
-    remaining thirty-seven folds the reader calls the same quantity stand.</p>
-    <p>The sixteen were put through every sanctioned reversal the command set
-    offers. All sixteen were refused, by every verb that could run against them —
-    44 dry runs, 0 accepted — so nothing was reverted and the graph is
-    unchanged: each retired name is still superseded, still produced
+    ruling of 2026-12-15 separates 16 of them, on the third blind
+    reader's verdict: 9 where the names differ in geometry or locus, 4 where they differ in the species population, 3 where the reader could not decide. The remaining 37
+    folds the reader calls the same quantity stand.</p>
+    <p>The 16 were put through every sanctioned reversal the
+    command set offers. All were refused, by every verb that could run against
+    them — 44 dry runs, 0 accepted — so nothing was reverted and
+    the graph is unchanged: each retired name is still superseded, still produced
     by no DD source, and still the predecessor of the lineage edge the fold wrote.
     The reverts are therefore not done, and the page below is the material the
     lead needs to rule each pair on its own physics.</p>
-    <p>Eleven of the sixteen retired names carried DD sources of their own before
-    the fold, so a restore would return real bindings to them; the other five are
-    second-tier duplicates whose only pre-fold source was derived. Those eleven
-    come first.</p>
+    <p>12 of the 16 retired names carried DD
+    sources of their own before the fold, so a restore would return real bindings
+    to them; the other 4 are second-tier duplicates whose
+    only pre-fold source was derived. Those 12 come first.</p>
   </section>
 
   <section id="names-follow-the-rules-s12-disputed-folds-no-path">
@@ -52,21 +51,85 @@
   </section>
 
   <section id="names-follow-the-rules-s12-disputed-folds-preflight">
-    <h2>What was checked for other writers</h2>
-    <p>Read before the first attempt, 2026-12-15. The graph holds
-    <strong>0</strong> <code>StandardNameChange</code> rows in the ten minutes
-    before the check. Two peer runs of the same project were live: <code>sn-full-dd-continuation</code>
-    §9, whose stream had not been written for ten hours, and §13, which was
-    mid-turn. §13 executed no <code>iter-codex sn</code> command at all — its
-    stream carries code edits to the standard-names package and its test suite,
-    and no graph write — and §9 was idle. The scheduler queue held
-    <code>codex-neo4j</code> and <code>codex-embed</code> running and no
-    standard-name job. Nothing was written to the graph by this round either.</p>
+    <h2>What was checked for other writers, and what the check actually read</h2>
+    <p>This page first stated the following:</p>
+    <blockquote id="names-follow-the-rules-s12-disputed-folds-preflight-claim">
+      <p>“Read before the first attempt, 2026-12-15. The graph holds 0 StandardNameChange rows in the ten minutes before the check. Two peer runs of the same project were live: sn-full-dd-continuation §9, whose stream had not been written for ten hours, and §13, which was mid-turn. §13 executed no iter-codex sn command at all — its stream carries code edits to the standard-names package and its test suite, and no graph write — and §9 was idle. The scheduler queue held codex-neo4j and codex-embed running and no standard-name job. Nothing was written to the graph by this round either.”</p>
+    </blockquote>
+    <p>That is not what the check produced. It failed open in two places, and
+    what it wrote into its record was an error string it then reported as a
+    clean result.</p>
+    <ul>
+      <li>The live-view probe read <code>row['plan']</code> with a bare
+      subscript. One row of the live view carries no <code>plan</code> key at
+      all; the resulting <code>KeyError</code> was caught, written into the
+      record as an error entry, and the script exited 0. A live run was never
+      examined, and nothing in the output said so.</li>
+      <li>The graph probe counted <code>StandardNameChange</code> rows by
+      <code>c.created_at</code>, a property the label does not carry — it holds
+      <code>operation, from_name, origin, changed_at, internal, reason,
+      to_name, id</code>. A missing property compares null, so the count was
+      <strong>0</strong> however busy the ledger was. The “0 rows” above is that
+      null read as a measurement.</li>
+    </ul>
+    <p>The check now fails closed: any exception, any row it cannot read, and any
+    empty reading it cannot tell from a failed one makes it exit non-zero and
+    refuse the write before anything is written. It was run against five
+    controls — two recorded live rows, and three readings broken in the ways
+    that used to pass silently:</p>
+    <table id="names-follow-the-rules-s12-disputed-folds-preflight-controls">
+      <thead><tr><th>control</th><th>exit</th><th>verdict</th><th>log</th></tr></thead>
+      <tbody>
+<tr><td><code>writer</code></td><td>1</td><td>REFUSED: another standard-name writer is live or was recently</td><td><code>preflight-control-writer.log</code></td></tr><tr><td><code>not-writer</code></td><td>0</td><td>PASSED: no other standard-name writer found</td><td><code>preflight-control-not-writer.log</code></td></tr><tr><td><code>live-empty</code></td><td>1</td><td>REFUSED: a probe could not be read</td><td><code>preflight-control-live-empty.log</code></td></tr><tr><td><code>live-unreadable-row</code></td><td>1</td><td>REFUSED: a probe could not be read</td><td><code>preflight-control-live-unreadable-row.log</code></td></tr><tr><td><code>live-missing-file</code></td><td>1</td><td>REFUSED: a probe could not be read</td><td><code>preflight-control-live-missing-file.log</code></td></tr>
+      </tbody>
+    </table>
+    <p>Pointed at the live view on 2026-12-15 it refuses, naming the two
+    standard-name runs then working (<code>sn-full-dd-continuation</code> §9 and
+    §13).</p>
+    <h3>What was true when the writes happened</h3>
+    <p>The gate of the day produced no data, so the question was put to the
+    graph's own change ledger afterwards (<code>audit-writers-window.py</code>,
+    exit 0). Each window runs from ten minutes before the first write to ten
+    minutes after the last, and every <code>StandardNameChange</code> row in it
+    is listed and attributed.</p>
+    <p><strong>The folds</strong> — 53 writes between 2026-12-14T19:48:58Z
+    and 2026-12-14T20:08:51Z — lie in a window
+    holding 53 change rows, all of them this run's own;
+    <strong>0 rows by any other writer</strong>, and
+    none of the 103 names this run folded appears in another
+    writer's row. The nearest other row is
+    <code>review_docs/pool_exhausted</code>
+    at 2026-12-14T13:19:02Z, 6 h 29 min before. One
+    standard-name run was live across the window's start:
+    <code>r-20261210T062450136594-sn-full-dd-continuation-s9</code>, created
+    2026-12-14T19:32:27Z, whose stream was last written
+    6 min 49 s before, then silent until it resumed
+    at 2026-12-15T05:11:39Z.</p>
+    <p><strong>The reversal attempts</strong> — the window around the dry runs —
+    hold 1288 change rows,
+    <strong>0 by this run</strong> and
+    1288 by <code>generate_docs/pool_admission_returned</code>, all
+    stamped 2026-12-15T06:03:40Z, naming 1060 names.
+    They change 0 definitions, and none
+    shares a name with this run's folds.
+    2 standard-name runs were live
+    throughout the window: <code>s9</code>, <code>s13</code>.</p>
+    <p>So no other writer moved a name this run folded, and no name was written
+    by two writers in either window. But both windows hold a live standard-name
+    run — one that had written seconds before the first fold, and two working
+    throughout the attempts. <strong>A gate that worked would have refused both
+    writes.</strong> The claims above that nothing else was writing are therefore
+    not supported: the folds and the attempts ran without a working guard, and it
+    is the ledger, not the guard, that shows nothing was interfered with. The
+    sentence that no graph write happened at all is also contradicted for the
+    attempt window, where 1288 rows landed.</p>
   </section>
 
+
+
   <section id="names-follow-the-rules-s12-disputed-folds-pairs">
-    <h2>The sixteen pairs</h2>
-    <p>One row per pair, the eleven that carried DD sources first. Each row gives
+    <h2>The 16 pairs</h2>
+    <p>One row per pair, the 12 that carried DD sources first. Each row gives
     both names, both definitions in full as they stood at the fold — description,
     documentation, unit, physics domain and kind — the DD paths each name was
     produced by and by what it is produced now, both deciding readers' verdicts
@@ -75,7 +138,7 @@
     verb's refusal. The two deciding readers answered a boolean: whether the pair
     names one quantity. The third reader answered a categorical role at a
     quantised probability, and a role other than <code>same_quantity</code> is
-    what separates these sixteen.</p>
+    what separates these 16.</p>
     <table id="names-follow-the-rules-s12-disputed-folds-table">
       <thead><tr>
         <th>#</th>
@@ -239,7 +302,14 @@ $$</p><p>where $\Gamma_{W,i}$ is the signed ion energy flux through the surface,
     <code>superseded</code>, that no DD source produces it, that the kept name is
     still at <code>accepted</code> and holds exactly the sources it held after
     the fold, and that exactly one REFINED_FROM edge runs from kept to retired.
-    <strong>16 of 16 pairs held</strong>, exit 0. No revert happened, so nothing
-    moved.</p>
+    <strong>16 of 16 pairs held</strong>, exit 0. No revert
+    happened, so nothing moved.</p>
+    <p>Every driver, control record and dry-run log this page cites is committed
+    beside it under
+    <code>docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers/</code>,
+    so the gate trail travels with the repository. The per-row audit the preflight
+    correction rests on is far over the size a repository file may take, so its
+    full listing stays in the run directory and the committed summary carries every
+    figure this page states.</p>
   </section>
 </article>

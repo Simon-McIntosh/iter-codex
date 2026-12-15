@@ -684,6 +684,23 @@
     pair by pair before anything further ran: the folds that had committed came
     back with their receipts intact and the aborted pair was untouched, and the
     run was resumed with one exception recorded per pair rather than aborting.</p>
+    <p>That check failed open, and the sentence above records what it appeared to
+    return rather than what it read. Its live-view probe subscripted
+    <code>row['plan']</code>, one live row carries no such key, and the
+    <code>KeyError</code> was written into the record as an error entry while the
+    script exited 0; its graph probe counted the ledger by
+    <code>c.created_at</code>, a property <code>StandardNameChange</code> does not
+    carry, so a missing property compared null and the count was 0 whatever the
+    ledger held. Read afterwards from the ledger itself, the window around the 53
+    folds (ten minutes either side of 2026-12-14T19:48:58Z to
+    2026-12-14T20:08:51Z) holds 53 change rows, all of them this run's own and
+    none by another writer, with no name shared — but a standard-name run
+    (<code>sn-full-dd-continuation</code> §9) was live across the window's start
+    and had written to its stream 6 min 49 s before the first fold. A gate that
+    worked would have refused the write. The check is repaired and now refuses on
+    any unreadable probe; the correction, its five controls and the audit are on
+    <a href="/imas-codex/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.html">the
+    disputed-folds page</a>.</p>
     <p>Of the 80 confirmed pairs: 42 were
     folded by this round, 11 were already
     folded by the aborted first pass and verified idempotent,
@@ -1341,18 +1358,24 @@
     reader's role with the criterion that defines it, and the state after every
     refusal. The eleven whose retired name carried DD sources of its own come
     first.</p>
-    <p>Before the first attempt the run checked for other standard-name writers:
-    the graph held 0 <code>StandardNameChange</code> rows in the preceding ten
-    minutes; of the two live peer runs of the same project, one had been idle for
-    ten hours and the other was mid-turn on package and test code and had run no
-    <code>iter-codex sn</code> command at all. The scheduler queue held the graph
-    and embedding services and no standard-name job.</p>
+    <p>Before the first attempt the run checked for other standard-name writers,
+    and that check failed open in the two ways the disputed-folds page records:
+    its live-view probe subscripted a key one live row does not carry, and its
+    graph probe counted the ledger by a property the label does not hold, so it
+    reported 0 rows whatever the ledger held. Read afterwards from the ledger,
+    the window around the 46 dry runs holds 1288 change rows by another writer,
+    all <code>generate_docs/pool_admission_returned</code> at
+    2026-12-15T06:03:40Z, naming 1060 names and changing no definition; none
+    shares a name with the folds, and this run wrote nothing in the window. Two
+    standard-name runs (<code>sn-full-dd-continuation</code> §9 and §13) were
+    live throughout, so a gate that worked would have refused the attempts. No
+    attempt was written, refused or not, and the graph never moved.</p>
     <p>Gates, each the literal command with its exit status and log, all at
     revision <code>5d39a07840</code>:</p>
     <table id="names-follow-the-rules-s12-disputed-gates">
       <thead><tr><th>command</th><th>exit</th><th>log</th></tr></thead>
       <tbody>
-        <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/preflight-writers.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/preflight-writers.log</code></td></tr>
+        <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/preflight-writers.py</code></td><td>0 (failed open: the record holds an error entry, not a reading)</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/preflight-writers.log</code></td></tr>
         <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/revert_attempts.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/revert-attempts.log</code></td></tr>
         <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/collect_disputed.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/collect-disputed.log</code></td></tr>
         <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/verify_unchanged.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/verify-unchanged.log</code></td></tr>
@@ -1372,5 +1395,12 @@
     </table>
     <p>Each dry run's own log is listed in the ruling page's gate table, one per
     command, with the refusal it returned.</p>
+    <p>The repaired writer check, its five controls, the after-the-fact audit and
+    every driver, control record and dry-run log this section cites are committed
+    beside this page under
+    <code>docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers/</code>,
+    so the gate trail travels with the repository. The per-row audit listing is
+    too large for a repository file, so it stays in the run directory and the
+    committed summary carries every figure stated here.</p>
   </section>
 </article>

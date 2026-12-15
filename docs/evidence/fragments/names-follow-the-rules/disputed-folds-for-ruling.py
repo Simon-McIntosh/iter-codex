@@ -11,12 +11,29 @@ from __future__ import annotations
 
 import html
 import json
+from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DATA = HERE / "disputed-folds-for-ruling.json"
 OUT = HERE / "disputed-folds-for-ruling.html"
 PREFIX = "names-follow-the-rules-s12-disputed-folds"
+DRIVERS_DIR = HERE / "disputed-folds-drivers"
+AUDIT = DRIVERS_DIR / "writers-window-audit-summary.json"
+CONTROLS = DRIVERS_DIR / "preflight-controls.json"
+
+# The claim this page made before the check behind it was examined. It is kept
+# verbatim because the correction is only readable beside what it corrects.
+EARLIER_CLAIM = (
+    "Read before the first attempt, 2026-12-15. The graph holds 0 "
+    "StandardNameChange rows in the ten minutes before the check. Two peer runs "
+    "of the same project were live: sn-full-dd-continuation §9, whose stream had "
+    "not been written for ten hours, and §13, which was mid-turn. §13 executed "
+    "no iter-codex sn command at all — its stream carries code edits to the "
+    "standard-names package and its test suite, and no graph write — and §9 was "
+    "idle. The scheduler queue held codex-neo4j and codex-embed running and no "
+    "standard-name job. Nothing was written to the graph by this round either."
+)
 
 
 def prose(text: str | None) -> str:
@@ -136,9 +153,167 @@ def name_block(name: str, before: dict, now: dict, role: str) -> str:
     )
 
 
+ROLE_PHRASES = {
+    "geometry_or_locus": "the names differ in geometry or locus",
+    "species_population": "they differ in the species population",
+    "cannot_decide": "the reader could not decide",
+}
+
+
+def summary(data: dict) -> dict:
+    """Every count this page states, derived from the JSON rather than typed."""
+    pairs = data["pairs"]
+    roles: dict[str, int] = {}
+    for row in pairs:
+        role = (row.get("third_reader") or {}).get("role") or "unread"
+        roles[role] = roles.get(role, 0) + 1
+    carried = sum(1 for row in pairs if row["old_before"].get("source_paths"))
+    disputed = len(pairs)
+    total = int(data["folded_total"])
+    separable = ", ".join(
+        f"{n} where {ROLE_PHRASES.get(role, 'the reader returned ' + role)}"
+        for role, n in sorted(roles.items(), key=lambda kv: (-kv[1], kv[0]))
+    )
+    return {
+        "disputed": disputed,
+        "total": total,
+        "standing": total - disputed,
+        "carried": carried,
+        "not_carried": disputed - carried,
+        "attempts": sum(len(row["attempts"]) for row in pairs),
+        "roles": roles,
+        "separable": separable,
+        "strata": data.get("strata") or {},
+    }
+
+
+def _moment(stamp: str) -> datetime:
+    return datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+
+
+def stamp(value: str) -> str:
+    return _moment(value).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def gap(later: str, earlier: str) -> str:
+    """The interval between two stamps, in the largest units that stay exact."""
+    seconds = int((_moment(later) - _moment(earlier)).total_seconds())
+    sign = "before" if seconds >= 0 else "after"
+    seconds = abs(seconds)
+    hours, rest = divmod(seconds, 3600)
+    minutes, secs = divmod(rest, 60)
+    if hours:
+        return f"{hours} h {minutes} min {sign}"
+    if minutes:
+        return f"{minutes} min {secs} s {sign}"
+    return f"{secs} s {sign}"
+
+
+def preflight_section(audit: dict, controls: list[dict]) -> str:
+    """The corrected account of the writer check, from the records it cites."""
+    windows = {w["window"]: w for w in audit["windows"]}
+    fold, attempt = windows["fold"], windows["attempt"]
+    first_fold = audit["anchors"]["fold_writes"]["first"]
+    fold_rows = audit["anchors"]["fold_writes"]["rows"]
+    before = fold["nearest_other_before"][0]
+    s9 = next(r for r in fold["live_standard_name_runs"] if r["run_id"].endswith("-s9"))
+    s9_original = next(s for s in s9["streams"] if s["file"] == "stream.jsonl")
+    op, stats = next(iter(attempt["other_operations"].items()))
+    live_attempt = ", ".join(
+        f"<code>{html.escape(r['run_id'].rsplit('-', 1)[-1])}</code>"
+        for r in attempt["live_standard_name_runs"]
+    )
+    control_rows = "".join(
+        f"<tr><td><code>{html.escape(c['case'])}</code></td>"
+        f"<td>{c['exit']}</td>"
+        f"<td>{html.escape(c['verdict'])}</td>"
+        f"<td><code>{html.escape(c['log'].rsplit('/', 1)[-1])}</code></td></tr>"
+        for c in controls
+    )
+    return f"""  <section id="{PREFIX}-preflight">
+    <h2>What was checked for other writers, and what the check actually read</h2>
+    <p>This page first stated the following:</p>
+    <blockquote id="{PREFIX}-preflight-claim">
+      <p>“{html.escape(EARLIER_CLAIM)}”</p>
+    </blockquote>
+    <p>That is not what the check produced. It failed open in two places, and
+    what it wrote into its record was an error string it then reported as a
+    clean result.</p>
+    <ul>
+      <li>The live-view probe read <code>row['plan']</code> with a bare
+      subscript. One row of the live view carries no <code>plan</code> key at
+      all; the resulting <code>KeyError</code> was caught, written into the
+      record as an error entry, and the script exited 0. A live run was never
+      examined, and nothing in the output said so.</li>
+      <li>The graph probe counted <code>StandardNameChange</code> rows by
+      <code>c.created_at</code>, a property the label does not carry — it holds
+      <code>operation, from_name, origin, changed_at, internal, reason,
+      to_name, id</code>. A missing property compares null, so the count was
+      <strong>0</strong> however busy the ledger was. The “0 rows” above is that
+      null read as a measurement.</li>
+    </ul>
+    <p>The check now fails closed: any exception, any row it cannot read, and any
+    empty reading it cannot tell from a failed one makes it exit non-zero and
+    refuse the write before anything is written. It was run against five
+    controls — two recorded live rows, and three readings broken in the ways
+    that used to pass silently:</p>
+    <table id="{PREFIX}-preflight-controls">
+      <thead><tr><th>control</th><th>exit</th><th>verdict</th><th>log</th></tr></thead>
+      <tbody>
+{control_rows}
+      </tbody>
+    </table>
+    <p>Pointed at the live view on 2026-12-15 it refuses, naming the two
+    standard-name runs then working (<code>sn-full-dd-continuation</code> §9 and
+    §13).</p>
+    <h3>What was true when the writes happened</h3>
+    <p>The gate of the day produced no data, so the question was put to the
+    graph's own change ledger afterwards (<code>audit-writers-window.py</code>,
+    exit 0). Each window runs from ten minutes before the first write to ten
+    minutes after the last, and every <code>StandardNameChange</code> row in it
+    is listed and attributed.</p>
+    <p><strong>The folds</strong> — {fold_rows} writes between {stamp(first_fold)}
+    and {stamp(audit["anchors"]["fold_writes"]["last"])} — lie in a window
+    holding {fold["rows_total"]} change rows, all of them this run's own;
+    <strong>{fold["other_writer_count"]} rows by any other writer</strong>, and
+    none of the {fold["own_names"]} names this run folded appears in another
+    writer's row. The nearest other row is
+    <code>{html.escape(before["origin"])}/{html.escape(before["operation"])}</code>
+    at {stamp(before["at"])}, {gap(first_fold, before["at"])}. One
+    standard-name run was live across the window's start:
+    <code>{html.escape(s9["run_id"])}</code>, created
+    {stamp(s9["created_at"])}, whose stream was last written
+    {gap(first_fold, s9_original["last_written"])}, then silent until it resumed
+    at {stamp(s9["launched_at"])}.</p>
+    <p><strong>The reversal attempts</strong> — the window around the dry runs —
+    hold {attempt["rows_total"]} change rows,
+    <strong>{attempt["own_rows"]} by this run</strong> and
+    {attempt["other_writer_count"]} by <code>{html.escape(op)}</code>, all
+    stamped {stamp(stats["first"])}, naming {attempt["other_names"]} names.
+    They change {attempt["other_writer_definition_count"]} definitions, and none
+    shares a name with this run's folds.
+    {len(attempt["live_standard_name_runs"])} standard-name runs were live
+    throughout the window: {live_attempt}.</p>
+    <p>So no other writer moved a name this run folded, and no name was written
+    by two writers in either window. But both windows hold a live standard-name
+    run — one that had written seconds before the first fold, and two working
+    throughout the attempts. <strong>A gate that worked would have refused both
+    writes.</strong> The claims above that nothing else was writing are therefore
+    not supported: the folds and the attempts ran without a working guard, and it
+    is the ledger, not the guard, that shows nothing was interfered with. The
+    sentence that no graph write happened at all is also contradicted for the
+    attempt window, where {attempt["other_writer_count"]} rows landed.</p>
+  </section>
+
+"""
+
+
 def main() -> None:
     data = json.loads(DATA.read_text())
+    audit = json.loads(AUDIT.read_text())
+    controls = json.loads(CONTROLS.read_text())
     pairs = data["pairs"]
+    counts = summary(data)
     rows = []
     for row in pairs:
         rows.append(
@@ -156,28 +331,27 @@ def main() -> None:
 
     doc = f"""<article class="evidence-fragment" id="{PREFIX}">
   <header>
-    <h1 id="{PREFIX}-title">Sixteen folds the third reader separates, for a ruling</h1>
-    <p id="{PREFIX}-meta">Node <code>names-follow-the-rules-s12</code> · plan <code>names-follow-the-rules</code> §12 · 2026-12-15 · {data["disputed"]} of {data["folded_total"]} folds · no graph write, no model spend</p>
+    <h1 id="{PREFIX}-title">{counts["disputed"]} folds the third reader separates, for a ruling</h1>
+    <p id="{PREFIX}-meta">Node <code>names-follow-the-rules-s12</code> · plan <code>names-follow-the-rules</code> §12 · 2026-12-15 · {counts["disputed"]} of {counts["total"]} folds · no graph write, no model spend</p>
   </header>
 
   <section id="{PREFIX}-result">
     <h2>Result</h2>
-    <p>The duplicate-detection round folded {data["folded_total"]} pairs. The lead's
-    ruling of 2026-12-15 separates sixteen of them, on the third blind reader's
-    verdict: nine where the names differ in geometry or locus, four where they
-    differ in the species population and three the reader could not decide. The
-    remaining thirty-seven folds the reader calls the same quantity stand.</p>
-    <p>The sixteen were put through every sanctioned reversal the command set
-    offers. All sixteen were refused, by every verb that could run against them —
-    44 dry runs, 0 accepted — so nothing was reverted and the graph is
-    unchanged: each retired name is still superseded, still produced
+    <p>The duplicate-detection round folded {counts["total"]} pairs. The lead's
+    ruling of 2026-12-15 separates {counts["disputed"]} of them, on the third blind
+    reader's verdict: {counts["separable"]}. The remaining {counts["standing"]}
+    folds the reader calls the same quantity stand.</p>
+    <p>The {counts["disputed"]} were put through every sanctioned reversal the
+    command set offers. All were refused, by every verb that could run against
+    them — {counts["attempts"]} dry runs, 0 accepted — so nothing was reverted and
+    the graph is unchanged: each retired name is still superseded, still produced
     by no DD source, and still the predecessor of the lineage edge the fold wrote.
     The reverts are therefore not done, and the page below is the material the
     lead needs to rule each pair on its own physics.</p>
-    <p>Eleven of the sixteen retired names carried DD sources of their own before
-    the fold, so a restore would return real bindings to them; the other five are
-    second-tier duplicates whose only pre-fold source was derived. Those eleven
-    come first.</p>
+    <p>{counts["carried"]} of the {counts["disputed"]} retired names carried DD
+    sources of their own before the fold, so a restore would return real bindings
+    to them; the other {counts["not_carried"]} are second-tier duplicates whose
+    only pre-fold source was derived. Those {counts["carried"]} come first.</p>
   </section>
 
   <section id="{PREFIX}-no-path">
@@ -207,22 +381,11 @@ def main() -> None:
     it was not used.</p>
   </section>
 
-  <section id="{PREFIX}-preflight">
-    <h2>What was checked for other writers</h2>
-    <p>Read before the first attempt, 2026-12-15. The graph holds
-    <strong>0</strong> <code>StandardNameChange</code> rows in the ten minutes
-    before the check. Two peer runs of the same project were live: <code>sn-full-dd-continuation</code>
-    §9, whose stream had not been written for ten hours, and §13, which was
-    mid-turn. §13 executed no <code>iter-codex sn</code> command at all — its
-    stream carries code edits to the standard-names package and its test suite,
-    and no graph write — and §9 was idle. The scheduler queue held
-    <code>codex-neo4j</code> and <code>codex-embed</code> running and no
-    standard-name job. Nothing was written to the graph by this round either.</p>
-  </section>
+{preflight_section(audit, controls)}
 
   <section id="{PREFIX}-pairs">
-    <h2>The sixteen pairs</h2>
-    <p>One row per pair, the eleven that carried DD sources first. Each row gives
+    <h2>The {counts["disputed"]} pairs</h2>
+    <p>One row per pair, the {counts["carried"]} that carried DD sources first. Each row gives
     both names, both definitions in full as they stood at the fold — description,
     documentation, unit, physics domain and kind — the DD paths each name was
     produced by and by what it is produced now, both deciding readers' verdicts
@@ -231,7 +394,7 @@ def main() -> None:
     verb's refusal. The two deciding readers answered a boolean: whether the pair
     names one quantity. The third reader answered a categorical role at a
     quantised probability, and a role other than <code>same_quantity</code> is
-    what separates these sixteen.</p>
+    what separates these {counts["disputed"]}.</p>
     <table id="{PREFIX}-table">
       <thead><tr>
         <th>#</th>
@@ -273,8 +436,15 @@ def main() -> None:
     <code>superseded</code>, that no DD source produces it, that the kept name is
     still at <code>accepted</code> and holds exactly the sources it held after
     the fold, and that exactly one REFINED_FROM edge runs from kept to retired.
-    <strong>16 of 16 pairs held</strong>, exit 0. No revert happened, so nothing
-    moved.</p>
+    <strong>{len(pairs)} of {len(pairs)} pairs held</strong>, exit 0. No revert
+    happened, so nothing moved.</p>
+    <p>Every driver, control record and dry-run log this page cites is committed
+    beside it under
+    <code>docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers/</code>,
+    so the gate trail travels with the repository. The per-row audit the preflight
+    correction rests on is far over the size a repository file may take, so its
+    full listing stays in the run directory and the committed summary carries every
+    figure this page states.</p>
   </section>
 </article>
 """
