@@ -1,0 +1,1407 @@
+<article class="evidence-fragment" id="names-follow-the-rules-s12-duplicate-detection">
+  <header>
+    <h1 id="names-follow-the-rules-s12-title">A duplicate verdict is measured right before a name is folded</h1>
+    <p id="names-follow-the-rules-s12-meta">Node <code>names-follow-the-rules-s12</code> · plan <code>names-follow-the-rules</code> §12 · 3298 pairs read blind across three samples · pooled spend USD 1.44 of a USD 20 ceiling</p>
+    <p id="names-follow-the-rules-s12-revision">Focused gate at revision <code>c48c21f26036</code>: <code>25 passed, 2 warnings in 5.84s</code>; re-run at revision <code>15d7bdd74</code> after the reopened iteration: <code>25 passed, 2 warnings in 5.36s</code>; re-run again at revision <code>091805d4c</code> after the label-cleaning round: <code>25 passed, 2 warnings in 6.05s</code>; and re-run at revision <code>84f747913d05</code> at the head the provenance round's evidence was written at: <code>25 passed, 2 warnings in 6.82s</code>. None of the reopened rounds changes a shipped module, so the gate and the published configuration stand unchanged.</p>
+  </header>
+
+  <section id="names-follow-the-rules-s12-result">
+    <h2>Result</h2>
+    <p>Two standard names are one quantity when their stored records read as one
+    quantity <em>and</em> their names do not declare different quantities. The
+    names reading vetoes the pair: a definition that contradicts its own name is
+    a defect in that name, not evidence that two differently named quantities
+    agree. That composite reading is what separates the five pairs the plan
+    asserts are different quantities, which a record reading alone calls
+    duplicates.</p>
+    <p>267 true duplicates and
+    1031 hard negatives were labelled from a
+    blind reading by two readers that are not any detector configuration under
+    test. They disagreed on 123 pairs, all adjudicated by
+    a third reader; 0 were left unread and dropped
+    rather than guessed. A seeded stratified split (20261209) gave
+    648 tuning pairs and 650 held-out
+    pairs (134 duplicates). The five named
+    pairs and the planted control were forced into the held-out half.</p>
+
+    <figure id="names-follow-the-rules-s12-figure">
+      <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.svg" alt="Precision against recall for every configuration on the tuning pool, the fresh sample and the third sample, with Wilson 95% intervals.">
+      <figcaption>
+        One panel per labelled sample. A circle is a configuration at the fixed
+        0.5 cut; a diamond is the same configuration at the threshold its own
+        tuning row selected, for the three candidates whose tuning curve keeps
+        recall at or above the bar. The published configuration is blue and the
+        candidate closest to the bars is green. Wilson's 95% interval is drawn
+        on recall on every point. Dotted lines are the precision 0.95 and recall
+        0.85 bars. Drawn by
+        <code>docs/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.py</code>
+        from this fragment's own readings.
+      </figcaption>
+    </figure>
+
+    <table id="names-follow-the-rules-s12-iterations-table">
+      <thead><tr><th>configuration</th><th>tp/fp/fn</th><th>precision</th><th>recall</th><th>cost</th></tr></thead>
+      <tbody>
+<tr><td><code>base</code></td><td>13/6/120</td><td>68.4%</td><td>9.8%</td><td>$0.0236</td></tr>
+<tr><td><code>records-only</code></td><td>128/34/5</td><td>79.0%</td><td>96.2%</td><td>$0.0416</td></tr>
+<tr><td><code>two-reading</code></td><td>66/3/67</td><td>95.7%</td><td>49.6%</td><td>$0.0000</td></tr>
+<tr><td><code>two-reading+model-a</code></td><td>124/16/9</td><td>88.6%</td><td>93.2%</td><td>$0.0000</td></tr>
+<tr><td><code>two-reading+model-b</code></td><td>131/29/2</td><td>81.9%</td><td>98.5%</td><td>$0.0283</td></tr>
+<tr><td><code>two-reading+model-c</code></td><td>80/2/53</td><td>97.6%</td><td>60.2%</td><td>$0.0793</td></tr>
+<tr><td><code>two-reading+model-d</code></td><td>126/30/7</td><td>80.8%</td><td>94.7%</td><td>$0.0285</td></tr>
+<tr><td><code>two-reading+model-e</code></td><td>133/39/0</td><td>77.3%</td><td>100.0%</td><td>$0.0143</td></tr>
+<tr><td><code>two-reading+model-a:record-0.85</code></td><td>120/13/13</td><td>90.2%</td><td>90.2%</td><td>$0.0000</td></tr>
+<tr><td><code>two-reading+model-a:veto-0.3</code></td><td>86/2/47</td><td>97.7%</td><td>64.7%</td><td>$0.0000</td></tr>
+<tr><td><code>two-reading+model-a:veto-0.5</code></td><td>56/0/77</td><td>100.0%</td><td>42.1%</td><td>$0.0000</td></tr>
+<tr><td><code>two-reading+model-c:veto-0.3</code></td><td>53/0/80</td><td>100.0%</td><td>39.8%</td><td>$0.0000</td></tr>
+<tr><td><code>two-reading+model-e:veto-0.3</code></td><td>129/30/4</td><td>81.1%</td><td>97.0%</td><td>$0.0000</td></tr>
+      </tbody>
+    </table>
+
+    <p id="names-follow-the-rules-s12-heldout">Base revision: precision 94.7%
+    (75.4%–99.1%), recall 13.4%
+    (8.7%–20.2%). Delivered
+    (<code>two-reading+model-a</code>): precision
+    89.3% (83.1%–93.4%), recall
+    93.3% (87.7%–96.4%). Held-out live
+    duplicate pairs: 4 of 4 caught.</p>
+
+    <p id="names-follow-the-rules-s12-bars">4 of the 5 stated bars are met: recall, held-out live duplicate pairs, the five named pairs read distinct, the planted pair caught. Precision is not: 89.3% against the 95.0% bar, so <strong>nothing was folded</strong> and the node ends blocked. 4 of 5 was the best any configuration reached on the held-out half; the rule that picked the delivered one counts met bars first and tuning-half precision second, so the delivered configuration is the best measured one rather than a passing one. 18 of the 23 held-out errors are in the family whose two names differ only by the token that separates a species from its ion, as in <code>argon_density_at_magnetic_axis</code> against <code>argon_ion_density_at_magnetic_axis</code>. That family is 120 of the 645 scored pairs, and outside it the delivered configuration errs on 5.</p>
+
+    <p id="names-follow-the-rules-s12-reopened-summary">The section was then reopened to iterate on the judging question and the per-pair context. Nine candidates were measured against the same bars on three labelled samples: a definitional question with worked rules, the full per-pair context, an ordered-steps wording, a second model and two name witnesses. The definitional question is the only change that raised precision; the context additions did not. The closest any candidate comes is 94.9% precision at 90.8% recall on the third sample at a threshold chosen on the tuning pool, and 93.5% at 90.1% on the fresh sample, both below 0.95. <strong>The section therefore remains blocked</strong>, the published configuration is unchanged and nothing was folded. The residual error is a label-boundary family in which the two records are copies and the only distinction is a name token that the blind labels apply both ways; the reopened section records that measurement. A third round then cleaned the
+  labels instead of the detector: a third blind reader adjudicated every pair
+  the two readers disagreed on and every identical-record group whose labels
+  split, and the frozen configuration was scored again on each sample. Precision
+  fell on all three samples (87.4% fresh, 89.1% third) and two thirds of the
+  moved labels moved against the detector, so that round is recorded in full
+  below and the section stays blocked.</p>
+
+    <table id="names-follow-the-rules-s12-five-pairs-table">
+      <caption>The five pairs the plan asserts are different quantities</caption>
+      <thead><tr><th>left</th><th>right</th><th>base</th><th>delivered</th></tr></thead>
+      <tbody>
+<tr><td><code>z_direction_unit_vector_of_neutron_detector</code></td><td><code>z_displacement_of_neutron_detector</code></td><td>distinct (below gate)</td><td>distinct (below gate)</td></tr>
+<tr><td><code>parallel_neutral_species_particle_diffusivity</code></td><td><code>parallel_ion_particle_diffusivity</code></td><td>distinct (below gate)</td><td>distinct (below gate)</td></tr>
+<tr><td><code>parallel_ion_state_momentum</code></td><td><code>parallel_ion_state_momentum_source</code></td><td>duplicate</td><td>distinct</td></tr>
+<tr><td><code>momentum_flux_due_to_e_cross_b_drift</code></td><td><code>momentum_flux_normalized_due_to_e_cross_b_drift</code></td><td>distinct (below gate)</td><td>distinct</td></tr>
+<tr><td><code>first_local_tangential_width_of_aperture</code></td><td><code>radius_of_diagnostic_aperture</code></td><td>distinct (below gate)</td><td>distinct (below gate)</td></tr>
+      </tbody>
+    </table>
+
+    <table id="names-follow-the-rules-s12-live-pairs-table">
+      <caption>Held-out live duplicate pairs</caption>
+      <thead><tr><th>left</th><th>right</th><th>delivered</th></tr></thead>
+      <tbody>
+<tr><td><code>ion_energy_diffusion_coefficient</code></td><td><code>thermal_ion_energy_diffusion_coefficient</code></td><td>caught</td></tr>
+<tr><td><code>neutral_energy_convection_velocity</code></td><td><code>neutral_energy_velocity_due_to_convection</code></td><td>caught</td></tr>
+<tr><td><code>radial_effective_ion_particle_diffusivity</code></td><td><code>radial_ion_particle_diffusion_coefficient</code></td><td>caught</td></tr>
+<tr><td><code>radial_ion_charge_state_momentum_diffusion_coefficient</code></td><td><code>radial_ion_charge_state_momentum_diffusivity</code></td><td>caught</td></tr>
+      </tbody>
+    </table>
+
+    <p id="names-follow-the-rules-s12-planted">Planted control:
+    <code>electron_temperature</code> and
+    <code>temperature_of_electron</code> spell one
+    quantity two ways. Base called it
+    duplicate; the delivered configuration
+    called it duplicate.</p>
+  </section>
+
+<section id="names-follow-the-rules-s12-reopened">
+  <h2>Reopened iteration: the question and the context</h2>
+  <p>The section was reopened with the instruction to iterate on the judging
+  question and the per-pair context rather than accept 89.3% precision,
+  lifting held-out precision to the 0.95 bar while recall stays at or above
+  0.85. The bar and the gates were not moved: the cosine gate is 0.85, the
+  lexical gate 0.6, the acceptance cut 0.5, and every threshold that is not the
+  fixed cut was chosen on the tuning pool and applied once to each held-out
+  sample.</p>
+
+  <h3>What the judge was asked</h3>
+  <p>One definitional question replaced the two readings: <em>do these two
+  names denote the same physical quantity, such that one definition and one set
+  of sources could serve both?</em> It carries six rules with a worked example
+  each — neutral against ion against ion charge state; a quantity against its
+  source, sink or flux; a direction against a position; a normalised against an
+  answer below 0.5. The names are read first, and the record second, because a
+  stored definition that contradicts its own name is a defect in that record
+  and cannot confirm a fold.</p>
+
+  <h3>Every iteration, with cost</h3>
+  <table id="names-follow-the-rules-s12-reopened-table">
+<thead><tr><th>Iteration</th><th>What changed</th><th>tuning pool: precision (95% CI)</th><th>fresh sample: precision (95% CI)</th><th>third sample: precision (95% CI)</th></tr></thead>
+<tbody>
+<tr><td><code>delivered</code></td><td>the published detector: two readings, compact record context, old questions</td><td>77.7% (72.4%–82.3%)<br><span class="recall">recall 77.7% (72.4%–82.3%)</span></td><td>82.8% (77.0%–87.4%)<br><span class="recall">recall 85.9% (80.2%–90.1%)</span></td><td>81.6% (75.7%–86.3%)<br><span class="recall">recall 90.8% (85.8%–94.2%)</span></td></tr>
+<tr><td><code>prompt</code></td><td>one definitional reading over the compact record</td><td>82.5% (78.0%–86.3%)<br><span class="recall">recall 100.0% (98.6%–100.0%)</span></td><td>83.9% (78.6%–88.2%)<br><span class="recall">recall 98.4% (95.5%–99.5%)</span></td><td>82.2% (76.7%–86.7%)<br><span class="recall">recall 100.0% (98.0%–100.0%)</span></td></tr>
+<tr><td><code>context</code></td><td>the old two readings, over the full context with grammar, loci and DD paths</td><td>78.3% (72.9%–82.8%)<br><span class="recall">recall 77.7% (72.4%–82.3%)</span></td><td>83.2% (77.4%–87.8%)<br><span class="recall">recall 85.9% (80.2%–90.1%)</span></td><td>—</td></tr>
+<tr><td><code>prompt+context</code></td><td>one definitional reading over the full context</td><td>81.5% (77.0%–85.3%)<br><span class="recall">recall 100.0% (98.6%–100.0%)</span></td><td>83.7% (78.3%–87.9%)<br><span class="recall">recall 99.5% (97.1%–99.9%)</span></td><td>83.3% (77.9%–87.7%)<br><span class="recall">recall 100.0% (98.0%–100.0%)</span></td></tr>
+<tr><td><code>prompt+context+second model</code></td><td>two models each answer the definitional question over the full context and both must agree</td><td>93.8% (87.8%–97.0%)<br><span class="recall">recall 39.4% (33.8%–45.4%)</span></td><td>95.4% (87.3%–98.4%)<br><span class="recall">recall 32.5% (26.2%–39.4%)</span></td><td>—</td></tr>
+<tr><td><code>prompt+context+name witness</code></td><td>the definitional question read twice, over the full record and over the names with their grammar, and both must call one quantity</td><td>80.6% (65.0%–90.2%)<br><span class="recall">recall 10.8% (7.6%–15.1%)</span></td><td>90.3% (83.4%–94.5%)<br><span class="recall">recall 53.4% (46.3%–60.3%)</span></td><td>—</td></tr>
+<tr><td><code>prompt+context+names-only witness</code></td><td>the definitional reading over the full context, plus the same question over the names and grammar alone with no unit, both required</td><td>83.3% (43.6%–97.0%)<br><span class="recall">recall 1.9% (0.8%–4.3%)</span></td><td>92.3% (83.2%–96.7%)<br><span class="recall">recall 31.4% (25.3%–38.3%)</span></td><td>—</td></tr>
+<tr><td><code>prompt v2</code></td><td>one definitional reading over the full context, with the names-decide-first steps so identical records cannot carry a pair</td><td>82.7% (78.2%–86.4%)<br><span class="recall">recall 99.3% (97.3%–99.8%)</span></td><td>85.0% (79.7%–89.1%)<br><span class="recall">recall 97.9% (94.7%–99.2%)</span></td><td>84.5% (79.0%–88.8%)<br><span class="recall">recall 97.3% (93.8%–98.8%)</span></td></tr>
+<tr><td><code>prompt v2 + name witness</code></td><td>the steps prompt read over the full context and over the names alone, both must call one quantity</td><td>78.4% (62.8%–88.6%)<br><span class="recall">recall 10.8% (7.6%–15.1%)</span></td><td>86.0% (79.2%–90.9%)<br><span class="recall">recall 61.3% (54.2%–67.9%)</span></td><td>—</td></tr>
+</tbody>
+</table>
+  <p>The definitional question is the only change that raised precision:
+  82.5% on the tuning pool against the published two-reading
+  configuration's 77.7%, and 83.9% against 82.8% on the
+  fresh sample. The per-pair context did not: the same question over the full
+  context (grammar segments, physical base, kind, physics domain, stored source
+  text and the bound data-dictionary paths with their own and enclosing
+  documentation) reached 81.5% on tuning and 83.7% on the fresh
+  sample, so adding the context moved precision by 1.0 point down on the tuning
+  pool and 0.2 point down on the fresh sample.
+  The ordered-steps wording moved it by 0.2 point up on the tuning pool
+  and 1.1 points up on the fresh sample. A second model
+  raises precision only by abstaining (93.8% at recall 39.4%
+  tuning, 95.4% at 32.5% fresh). Both name witnesses over-reject
+  once their readings are genuine (recall 10.8% and 1.9% on
+  tuning), so no witness configuration is usable. Cost was USD 0.1724 for the
+  second model's fresh readings and zero for every other reading, whose seat is
+  served at no charge.</p>
+
+  <h3>The threshold chosen on the tuning pool, applied once</h3>
+  <p>A single cut cannot serve every candidate: the ordered-steps wording puts
+  its mass higher. So each candidate's threshold was chosen on the tuning pool
+  as the point of highest precision that keeps recall at or above 0.85, then
+  applied unchanged to each held-out sample. This is the comparison the bars
+  are judged on.</p>
+  <table id="names-follow-the-rules-s12-operating-table">
+<thead><tr><th>Candidate</th><th>Threshold chosen on tuning</th><th>Tuning pool</th><th>Fresh sample</th><th>Third sample</th></tr></thead>
+<tbody>
+<tr><td><code>prompt</code></td><td>t = 0.838</td><td>88.1% (83.6%–91.5%)<br><span class="recall">recall 85.1% (80.4%–88.9%)</span></td><td>93.8% (89.2%–96.5%)<br><span class="recall">recall 86.4% (80.8%–90.5%)</span></td><td>93.2% (88.5%–96.1%)<br><span class="recall">recall 88.6% (83.3%–92.5%)</span></td></tr>
+<tr><td><code>prompt+context</code></td><td>t = 0.791</td><td>89.2% (84.9%–92.4%)<br><span class="recall">recall 88.8% (84.5%–92.1%)</span></td><td>93.5% (88.9%–96.2%)<br><span class="recall">recall 90.1% (85.0%–93.5%)</span></td><td>94.9% (90.6%–97.3%)<br><span class="recall">recall 90.8% (85.8%–94.2%)</span></td></tr>
+<tr><td><code>prompt v2</code></td><td>t = 0.665</td><td>86.8% (82.2%–90.3%)<br><span class="recall">recall 85.5% (80.8%–89.2%)</span></td><td>90.2% (85.1%–93.6%)<br><span class="recall">recall 91.1% (86.2%–94.4%)</span></td><td>90.1% (84.9%–93.7%)<br><span class="recall">recall 88.6% (83.3%–92.5%)</span></td></tr>
+</tbody>
+</table>
+  <p>The closest any candidate comes is <code>prompt+context</code> at
+  83.3% precision
+  (77.9%–
+  87.7%) at recall
+  100.0% on the third sample, and
+  83.7% at recall 99.5%
+  on the fresh sample. Both miss 0.95; recall clears 0.85 on both. No candidate
+  meets both bars on either held-out sample, so
+  nothing is published and nothing is folded.</p>
+
+  <h3>Against the blind readers' own labels</h3>
+  <p>The figures above are scored against the majority of the two readers and
+  the adjudicator, which is the combined instrument. Scored instead against
+  each reader's own label, precision is lower and still below the bar: the
+  independent reading is stricter than the adjudicated majority, and the
+  precision figure does depend on which reader one asks. That dependence is
+  itself evidence that the remaining error is in the labels' boundary, not in
+  the detector's ranking.</p>
+  <table id="names-follow-the-rules-s12-reader-table">
+<thead><tr><th>Candidate</th><th>Sample</th><th>gemini-decision-1</th><th>drex-max</th><th>both readers agree</th></tr></thead>
+<tbody>
+<tr><td><code>prompt</code></td><td>fresh sample</td><td>64.7% / 100.0%</td><td>84.8% / 97.9%</td><td>86.3% / 100.0%</td></tr>
+<tr><td><code>prompt</code></td><td>third sample</td><td>60.9% / 99.3%</td><td>82.2% / 99.5%</td><td>81.3% / 100.0%</td></tr>
+<tr><td><code>prompt+context</code></td><td>fresh sample</td><td>63.4% / 99.3%</td><td>85.0% / 99.5%</td><td>85.7% / 100.0%</td></tr>
+<tr><td><code>prompt+context</code></td><td>third sample</td><td>61.7% / 99.3%</td><td>83.8% / 100.0%</td><td>83.4% / 100.0%</td></tr>
+<tr><td><code>prompt v2</code></td><td>fresh sample</td><td>65.0% / 98.6%</td><td>86.8% / 98.5%</td><td>88.0% / 100.0%</td></tr>
+<tr><td><code>prompt v2</code></td><td>third sample</td><td>63.4% / 97.8%</td><td>85.0% / 97.3%</td><td>85.0% / 99.2%</td></tr>
+</tbody>
+</table>
+
+  <h3>The 23 held-out errors, read pair by pair</h3>
+  <p>Every error of the published configuration on the earlier held-out half
+  was opened and the two records compared field by field. The table states, per
+  pair, the fact that would have separated them, and the label each pair
+  carries under the reopened question.</p>
+  <table id="names-follow-the-rules-s12-error-table">
+<thead><tr><th>#</th><th>Pair</th><th>Label then</th><th>Label under the reopened question</th><th>Separating fact</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><code>radial_momentum</code><br><code>radial_momentum_flux</code></td><td>distinct</td><td>distinct</td><td>The names say momentum against momentum flux while each record describes a flux; the name's role is the only distinction.</td></tr>
+<tr><td>2</td><td><code>argon_density_at_magnetic_axis</code><br><code>argon_ion_density_at_magnetic_axis</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>3</td><td><code>argon_density_at_pedestal_top</code><br><code>argon_ion_density_at_pedestal_top</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>4</td><td><code>volume_averaged_iron_density</code><br><code>volume_averaged_iron_ion_density</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>5</td><td><code>volume_averaged_beryllium_density</code><br><code>volume_averaged_beryllium_ion_density</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>6</td><td><code>flux_surface_averaged_nitrogen_density_at_plasma_boundary</code><br><code>flux_surface_averaged_nitrogen_ion_density_at_plasma_boundary</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>7</td><td><code>xenon_density_at_magnetic_axis</code><br><code>xenon_ion_density_at_magnetic_axis</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>8</td><td><code>argon_density_at_divertor_target</code><br><code>argon_ion_density_at_divertor_target</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>9</td><td><code>toroidal_lithium_velocity_at_plasma_boundary</code><br><code>toroidal_lithium_ion_velocity_at_plasma_boundary</code></td><td>distinct</td><td>distinct</td><td>The record adds a density weighting on one side ("density-weighted toroidal velocity").</td></tr>
+<tr><td>10</td><td><code>lower_bound_hard_xray_peak_width</code><br><code>normalized_toroidal_hard_xray_peak_lower_bound_width</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the coordinate qualifier normalized toroidal; the records state the same half-width.</td></tr>
+<tr><td>11</td><td><code>volume_averaged_boron_density</code><br><code>volume_averaged_boron_ion_density</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>12</td><td><code>line_averaged_lithium_density</code><br><code>line_averaged_lithium_ion_density</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>13</td><td><code>tungsten_density_at_limiter</code><br><code>tungsten_ion_density_at_limiter</code></td><td>distinct</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>14</td><td><code>radial_coordinate</code><br><code>radial_coordinate_of_measurement_position</code></td><td>distinct</td><td>distinct</td><td>The record restricts one side to a measurement position.</td></tr>
+<tr><td>15</td><td><code>second_local_tangential_coordinate_of_aperture</code><br><code>second_local_tangential_coordinate_of_diagnostic_aperture</code></td><td>distinct</td><td>distinct</td><td>The names differ by diagnostic, and each record restricts the coordinate to its own aperture outline.</td></tr>
+<tr><td>16</td><td><code>neon_density_at_pedestal_top</code><br><code>neon_ion_density_at_pedestal_top</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>17</td><td><code>ratio_of_volume_averaged_neon_density_to_volume_averaged_electron_density</code><br><code>ratio_of_volume_averaged_neon_ion_density_to_volume_averaged_electron_density</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>18</td><td><code>hydrogen_density_at_internal_transport_barrier</code><br><code>hydrogen_ion_density_at_internal_transport_barrier</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>19</td><td><code>carbon_density_at_limiter</code><br><code>carbon_ion_density_at_limiter</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>20</td><td><code>oxygen_density_at_pedestal_top</code><br><code>oxygen_ion_density_at_pedestal_top</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>21</td><td><code>oxygen_density_at_magnetic_axis</code><br><code>oxygen_ion_density_at_magnetic_axis</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>22</td><td><code>beryllium_density_at_divertor_target</code><br><code>beryllium_ion_density_at_divertor_target</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+<tr><td>23</td><td><code>hydrogen_density_at_magnetic_axis</code><br><code>hydrogen_ion_density_at_magnetic_axis</code></td><td>duplicate</td><td>duplicate</td><td>The names differ by the species token ion while the two records state the same ion population of the same element at the same locus; nothing in the record text separates them.</td></tr>
+</tbody>
+</table>
+  <p>Eighteen of the 23 are one construction: the two names differ only by the
+  species token <code>ion</code> and the two records state the same ion
+  population of the same element at the same locus. Their descriptions are not
+  byte-identical — one is a longer definition, the other a shorter one — but
+  they say the same thing, as in
+  <code>argon_density_at_magnetic_axis</code> ("Particle number density of argon
+  ions evaluated at the magnetic axis is the local argon-ion count per physical
+  volume at that location, summed over all argon ionic charge states") against
+  <code>argon_ion_density_at_magnetic_axis</code> ("Number density of argon ions
+  at the magnetic axis. The density counts ions summed over all charge states;
+  neutral atoms are excluded"). Nothing in the record text separates those
+  pairs — the distinction exists only in the names. The remaining five carry a name or
+  record-level distinction (a quantity against its flux, a density weighting, a
+  coordinate qualifier, a measurement-position restriction, an aperture
+  qualifier) and the readers labelled all five distinct. Under the reopened
+  question 11 of the 23 carry the opposite label: ten species-token pairs and
+  the coordinate-qualifier pair, now called one quantity.</p>
+
+  <h3>The labels split on pairs no record can separate</h3>
+  <p>The same construction is labelled both ways within one sample. In the
+  third sample <code>argon_density_at_limiter</code> against
+  <code>argon_ion_density_at_limiter</code> is a duplicate, while
+  <code>carbon_density_at_divertor_target</code> against
+  <code>carbon_ion_density_at_divertor_target</code> is distinct. The two pairs
+  carry the same pair of statements: the superseded name's record gives the
+  longer definition and the live name's the shorter one, and both say the local
+  count of the element's ions per volume, summed over all charge states, with
+  neutral atoms excluded. The texts are paraphrases rather than byte-identical —
+  in this sample the two pairs' descriptions differ in wording on both sides —
+  so a detector that reads them sees an identical quantity twice and cannot get
+  both labels right; a detector that reads the names must choose one side for
+  the whole family. The count below is every pair in each sample whose two
+  stored descriptions are byte-identical while the names differ, and the labels
+  it carries.</p>
+  <table id="names-follow-the-rules-s12-noise-table">
+<thead><tr><th>Sample</th><th>Identical descriptions</th><th>labelled duplicate</th><th>labelled distinct</th><th>One-token name difference</th><th>duplicate</th><th>distinct</th></tr></thead>
+<tbody>
+<tr><td>tuning pool</td><td>44</td><td>34</td><td>10</td><td>38</td><td>31</td><td>7</td></tr>
+<tr><td>fresh sample</td><td>21</td><td>17</td><td>4</td><td>13</td><td>11</td><td>2</td></tr>
+<tr><td>third sample</td><td>16</td><td>12</td><td>4</td><td>14</td><td>12</td><td>2</td></tr>
+</tbody>
+</table>
+  <p>This is the precision ceiling the bars are measured against: on these
+  pairs the label is not a function of the names and records the detector is
+  given, so the last points to the 0.95 bar are noise rather than signal. That
+  is the finding to carry forward, not a prompt to write another rule.</p>
+
+  <h3>Ranking against calibration</h3>
+  <p>Both models order the pairs well — area under the ROC curve
+  0.988
+  for the first model and 0.975
+  for the second on the tuning pool — while their probability at the top of the
+  range is overconfident. The residual is a calibration error on a
+  label-boundary family, which is why a threshold sweep was run rather than a
+  rewrite.</p>
+
+  <h3>A defect corrected in the measurement</h3>
+  <p>The reading cache was keyed without the context, so two readings of one
+  candidate that shared question and model were served the same answers: the
+  name-witness arms returned the full-record arm's probabilities to the last
+  digit on all 1292 tuning and 1003 fresh pairs. The key now carries the
+  context, the affected entries were dropped and re-read, and the arms above
+  are the re-read ones. The defect is recorded because it changed a published
+  earlier result: the name witness had appeared to pass everything, and it does
+  not.</p>
+
+  <p id="names-follow-the-rules-s12-reopened-verdict">Verdict: the section
+  remains blocked. The best candidate reaches 83.3%
+  precision at 100.0% recall on the third sample at
+  a threshold chosen on the tuning pool, and no candidate reaches 0.95 and 0.85
+  on both held-out samples. The published configuration is unchanged, every
+  duplicate path still reads it, and nothing was folded. The negative control
+  and the five named pairs still pass under it.</p>
+</section>
+
+  <section id="names-follow-the-rules-s12-cleaning">
+  <h2>Reopened again: the labels, not the detector</h2>
+  <p>The section was reopened a second time with the detector, its gates, the
+  question it is asked and the acceptance threshold all frozen, and the
+  instruction to clean the labels instead: enumerate every pair the two blind
+  readers disagreed on and every group of pairs whose records are identical but
+  whose labels split, have a third blind reader adjudicate those, then score the
+  configuration already selected on the tuning pool once on each held-out
+  sample. The published configuration and the tuning-chosen threshold of
+  <code>prompt+context</code> (t = 0.791) are unchanged, so the only thing that
+  moved between the before and after columns is the label.</p>
+
+  <h3>What was enumerated</h3>
+  <p>Two kinds of pair can be wrong in a label set. The first is a pair the two
+  readers read differently and an adjudicator settled; the second is a group of
+  pairs whose stored records are identical, where a final label that differs
+  inside the group is a defect no reading of the records can justify. Both are
+  counted below, per sample and per family, and every pair in either kind was
+  sent to the third reader.</p>
+  <table id="names-follow-the-rules-s12-cleaning-target-table">
+<thead><tr><th>Sample</th><th>Labelled pairs</th><th>Reader disagreements</th><th>By family</th><th>Identical-record groups</th><th>Groups whose labels split</th><th>Pairs inside those groups</th><th>Candidates read</th></tr></thead>
+<tbody>
+<tr><td>tuning pool</td><td>1298</td><td>167</td><td>ion 140, other 23, flux 2, source 1, position 1</td><td>12</td><td>2</td><td>24 (ion 22, flux 2)</td><td>178</td></tr>
+<tr><td>fresh sample</td><td>1006</td><td>76</td><td>other 60, ion 10, source 2, position 2, flux 1, normalised 1</td><td>14</td><td>1</td><td>2 (source 2)</td><td>77</td></tr>
+<tr><td>third sample</td><td>1006</td><td>73</td><td>other 59, ion 8, source 2, position 2, flux 1, neutral 1</td><td>8</td><td>0</td><td>0</td><td>73</td></tr>
+</tbody>
+</table>
+  <p>That is 328 candidate pairs and 326 unique name pairs. Of the 328, 316 are
+  reader disagreements and 12 more came only from the three split groups: the
+  split groups hold 26 pairs, 14 of which were already disagreements. The tuning pool holds far more
+  ion-family disagreement than either held-out sample (167 of 1298 against 76
+  and 73), which is the family the earlier rounds' residual error sat on.</p>
+
+  <h3>The third reader</h3>
+  <p>One model that is none of the label readers, not the earlier adjudicator
+  and not a configuration under test read every candidate:
+  <code>microsoft/microsoft-decision-1</code>, over the same reopened
+  definitional question and the same full per-pair context, plus a second
+  question asking which relation separates the pair — the same species
+  population, a quantity against its flux, a direction against a position, a
+  normalised against a raw value, a different locus, a record defect, or nothing
+  it can decide on. The choice question is what gives each pair a reason. All
+  326 pairs were read, none unread, for USD 0.0236.</p>
+  <p>It labels 234 duplicate and 92 distinct. By the relation it named:
+  same quantity 265, species population 32, different locus 12, undecidable 8,
+  record defect 4, normalised against raw 2, direction against position 2,
+  quantity against flux 1. Against the labels it was asked to adjudicate it is
+  systematically more permissive: the merged label set it produces has 234
+  duplicates out of 326 candidates, and most of its moves turn a reader's
+  duplicate into a distinct or the reverse on grounds the readers had already
+  weighed.</p>
+  <p><strong>Its answer scale is coarse, and that limits what it can settle.</strong>
+  326 pairs receive only 144 distinct probabilities, and 17 pairs across seven
+  structurally different questions land within 1e-4 of the 0.5 cut — where any
+  fixed rule reads them all as duplicate. One of those 17 is a mandated-distinct
+  control pair. A sensitivity run that treats the whole boundary bucket as
+  undecidable instead of reading it as duplicate changes precision by at most
+  0.4 point on any sample (last column below), so no conclusion here rests on
+  that bucket. The bucket is still a real defect of the instrument, and it is
+  why the reader's label is used only as a label and never as a probability.</p>
+
+  <h3>Undecidable pairs and the grouped pairs</h3>
+  <p>Ten pairs were marked undecidable — 3 in the tuning pool, 3 in the fresh
+  sample and 4 in the third — and are excluded from both arms of the comparison
+  so that the before and after figures are computed on the same rows. They are
+  pairs the reader named as undecidable in its choice question, for example
+  <code>flux_due_to_eddy_current</code> against
+  <code>energy_flux_due_to_eddy_current</code> and
+  <code>total_thermal_radiative_power_of_divertor_target</code> against
+  <code>thermal_radiative_power_of_divertor_target</code>.</p>
+  <p>The identical-record groups resolve as one label each. The tuning pool's
+  22-pair group — density and toroidal velocity at the plasma boundary and the
+  magnetic axis, whose records are identical within the group — carried 16
+  duplicate and 6 distinct labels and is now one <em>duplicate</em> label
+  throughout. A two-pair flux-against-rate group in the tuning pool tied between
+  its members and is undecidable. The fresh sample's two-pair source group
+  resolves to <em>distinct</em> for both. The third sample had no split group.</p>
+
+  <h3>Before and after, scored once on each sample</h3>
+  <p>Nothing about the detector changed: same configuration, same gates, same
+  question, same threshold, applied to the cleaned labels exactly once. Both
+  arms are scored on the same rows, the undecidable pairs excluded.</p>
+  <table id="names-follow-the-rules-s12-cleaning-score-table">
+<thead><tr><th>Sample</th><th>Before: precision (95% CI)</th><th>Before: recall (95% CI)</th><th>After: precision (95% CI)</th><th>After: recall (95% CI)</th><th>Away-only moves applied: precision</th><th>After, reader's boundary bucket excluded</th></tr></thead>
+<tbody>
+<tr><td>tuning pool</td><td>89.4% (85.2%–92.6%)</td><td>88.8% (84.4%–92.0%)</td><td>82.6% (77.6%–86.7%)</td><td>86.9% (82.2%–90.5%)</td><td>81.9%</td><td>82.2%</td></tr>
+<tr><td>fresh sample</td><td>93.4% (88.8%–96.2%)</td><td>89.9% (84.8%–93.5%)</td><td>87.4% (81.8%–91.4%)</td><td>91.9% (86.9%–95.1%)</td><td>85.7%</td><td>87.2%</td></tr>
+<tr><td>third sample</td><td>94.8% (90.5%–97.3%)</td><td>91.2% (86.1%–94.5%)</td><td>89.1% (83.6%–92.9%)</td><td>90.1% (84.7%–93.7%)</td><td>87.9%</td><td>89.0%</td></tr>
+</tbody>
+</table>
+  <p>Cleaning the labels lowers precision on all three samples and raises recall
+  on two of them. Neither held-out sample reaches 0.95 after cleaning — 87.4% on
+  the fresh sample and 89.1% on the third — and neither reached it before
+  (93.4% and 94.8%). The decision the lead set on this round is therefore
+  answered the same way the previous one was: the configuration is not
+  published and nothing is folded.</p>
+
+  <h3>Where the errors sit, by family</h3>
+  <p>The family is the token that separates the two names: the species token
+  <code>ion</code> or <code>neutral</code>, a flux, a source, a normalisation, a
+  position, or none of those. The counts are the detector's false positives plus
+  false negatives over the same scored rows.</p>
+  <table id="names-follow-the-rules-s12-cleaning-error-table">
+<thead><tr><th>Family</th><th>tuning pool, before → after</th><th>fresh sample, before → after</th><th>third sample, before → after</th></tr></thead>
+<tbody>
+<tr><td>species token <code>ion</code></td><td>48 → 66</td><td>8 → 8</td><td>6 → 5</td></tr>
+<tr><td>no differentiating token</td><td>8 → 12</td><td>22 → 28</td><td>17 → 26</td></tr>
+<tr><td>flux</td><td>1 → 2</td><td>0 → 1</td><td>0 → 0</td></tr>
+<tr><td>source</td><td>1 → 0</td><td>1 → 0</td><td>0 → 2</td></tr>
+<tr><td>neutral</td><td>0 → 0</td><td>0 → 0</td><td>0 → 1</td></tr>
+<tr><td>position</td><td>0 → 0</td><td>0 → 0</td><td>1 → 1</td></tr>
+<tr><td>normalisation</td><td>0 → 0</td><td>0 → 0</td><td>1 → 1</td></tr>
+<tr><td>total</td><td>58 → 80</td><td>31 → 37</td><td>25 → 36</td></tr>
+</tbody>
+</table>
+  <p>Cleaning raises the error count on every sample, because most of the moved
+  labels move a pair off the detector's answer rather than onto it. The
+  species-token family remains the largest single source of error, and on the
+  tuning pool it nearly doubles, which is the same conclusion the earlier round
+  reached from the other direction: that family is where the labels themselves
+  disagree, not where the detector is failing to apply a rule.</p>
+
+  <figure id="names-follow-the-rules-s12-cleaning-figure">
+    <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.svg" alt="Precision of one frozen configuration against the blind labels and against the cleaned labels on three samples, with Wilson 95% intervals, and the number of labels that moved toward or away from the detector.">
+    <figcaption>
+      Left: precision against the blind labels (grey circles) and against the
+      same labels after the third reader cleaned them (magenta diamonds), with
+      Wilson's 95% interval and a dotted line at the 0.95 bar. Right: how many
+      labels moved in each sample, split by whether the new label agrees with
+      the detector's answer. Cleaning that fitted the labels to the detector
+      would put most moves on the grey bars; most sit on the magenta ones.
+      Drawn by
+      <code>docs/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.py</code>
+      from the fragment's <code>label_cleaning</code> block.
+    </figcaption>
+  </figure>
+
+  <h3>Which way the labels moved</h3>
+  <p>A cleaning that fitted the labels to the detector would move them toward
+  the detector's answer. This one does the opposite in every sample: 62 of the
+  85 moves go away from the detector and 23 toward it, and away moves
+  outnumber toward moves in each sample separately.</p>
+  <table id="names-follow-the-rules-s12-cleaning-move-table">
+<thead><tr><th>Sample</th><th>Labels moved</th><th>Toward the detector</th><th>Away from it</th><th>duplicate → distinct</th><th>distinct → duplicate</th><th>By family</th></tr></thead>
+<tbody>
+<tr><td>tuning pool</td><td>36</td><td>7</td><td>29</td><td>25</td><td>11</td><td>ion 28, other 6, flux 1, source 1</td></tr>
+<tr><td>fresh sample</td><td>28</td><td>11</td><td>17</td><td>22</td><td>6</td><td>other 24, ion 2, flux 1, source 1</td></tr>
+<tr><td>third sample</td><td>21</td><td>5</td><td>16</td><td>15</td><td>6</td><td>other 17, source 2, ion 1, neutral 1</td></tr>
+<tr><td>pooled</td><td>85</td><td>23</td><td>62</td><td>62</td><td>23</td><td>—</td></tr>
+</tbody>
+</table>
+  <p>Applied on their own, the corrections that move a label away from the
+  detector give 81.9% precision on the tuning pool, 85.7% on the fresh sample
+  and 87.9% on the third — at or below the full-cleaning figures, so keeping
+  only the moves that hurt the detector does not recover the bar either. The
+  cleaning is not fitting the labels to the score; it moves against it.</p>
+
+  <h3>Ten of the moved pairs, read</h3>
+  <p>Four of the ten moved toward the detector and six away, across the
+  families that moved and both directions of change. The reader's reason is the
+  relation it named; its probability is the same-quantity reading.</p>
+  <table id="names-follow-the-rules-s12-cleaning-pair-table">
+<thead><tr><th>Sample</th><th>Pair</th><th>Old label</th><th>New label</th><th>Reader</th><th>Reason it gave</th></tr></thead>
+<tbody>
+<tr><td>fresh</td><td><code>parallel_neutral_state_energy_convection_velocity</code><br><code>parallel_neutral_internal_state_energy_convection_velocity</code></td><td>distinct</td><td>duplicate</td><td>0.706</td><td>The gas-kinetic internal energy and the total parallel energy carried by the same neutral population differ by a qualifier, not by a quantity.</td></tr>
+<tr><td>third</td><td><code>emissivity_due_to_fusion</code><br><code>rate_due_to_fusion</code></td><td>distinct</td><td>duplicate</td><td>0.651</td><td>Both records state the volume rate of fusion energy release; the names differ in one word for it.</td></tr>
+<tr><td>third</td><td><code>wavelength_of_filter</code><br><code>spectral_wavelength_of_filter</code></td><td>distinct</td><td>duplicate</td><td>0.622</td><td>The spectral qualifier names the same filter property its record already states.</td></tr>
+<tr><td>fresh</td><td><code>vertical_ion_state_velocity_due_to_diamagnetic_drift</code><br><code>vertical_ion_charge_state_velocity_due_to_diamagnetic_drift</code></td><td>distinct</td><td>duplicate</td><td>0.593</td><td>The ion state and the ion charge state are the same population in these two records.</td></tr>
+<tr><td>fresh</td><td><code>ratio_of_lithium_density_to_electron_density</code><br><code>ratio_of_lithium_ion_density_to_electron_density</code></td><td>distinct</td><td>duplicate</td><td>0.893</td><td>Same ratio; the species token names the ion population the record already counts.</td></tr>
+<tr><td>tuning</td><td><code>argon_density_at_limiter</code><br><code>argon_ion_density_at_limiter</code></td><td>duplicate</td><td>distinct</td><td>0.438</td><td>One record counts the ion population, the other admits neutral atoms; the reader reads that as two quantities.</td></tr>
+<tr><td>fresh</td><td><code>fast_ion_charge_number</code><br><code>fast_ion_atomic_number</code></td><td>duplicate</td><td>distinct</td><td>0.202</td><td>A recorded defect: the name says charge number while its record's stored definition states the atomic number.</td></tr>
+<tr><td>third</td><td><code>poloidal_neutral_state_momentum</code><br><code>poloidal_neutral_state_momentum_source</code></td><td>duplicate</td><td>distinct</td><td>0.349</td><td>A quantity against its source.</td></tr>
+<tr><td>tuning</td><td><code>absorbed_power_of_plant_system</code><br><code>total_absorbed_power_of_plant_system</code></td><td>duplicate</td><td>distinct</td><td>0.133</td><td>The totalling qualifier names a plant-wide sum that the other name does not.</td></tr>
+<tr><td>fresh</td><td><code>flux_surface_averaged_co_passing_thermal_ion_charge_state_power_density_due_to_coulomb_collisions</code><br><code>co_passing_thermal_power_density_due_to_coulomb_collisions_with_ion_state</code></td><td>duplicate</td><td>distinct</td><td>0.407</td><td>The flux-surface average and the ion-state qualifier are absent from the second name.</td></tr>
+</tbody>
+</table>
+  <p>Read as a whole the column shows the cleaning is not a re-scoring exercise:
+  the towards-detector moves are ordinary synonym collapses the readers had
+  split on, the against ones include a real record defect
+  (<code>fast_ion_charge_number</code>) and the species-token family in both
+  directions, and the reader disagrees with the merged label on a construction
+  that no record can settle.</p>
+
+  <h3>The mandated pairs, and one reader error</h3>
+  <p>The five pairs the plan requires to read distinct were checked against the
+  third reader's output. One of them is read wrong:
+  <code>z_direction_unit_vector_of_neutron_detector</code> against
+  <code>z_displacement_of_neutron_detector</code> comes back <em>duplicate</em>
+  <strong>at p = 0.5000055 in all three samples</strong>, a direction against a
+  displacement, which the reopened question's third rule and the mandated list
+  both call distinct. Its reading sits in the boundary bucket described above,
+  so it is a coin flip the 0.5 rule resolves the wrong way. The pair is
+  protected in the applied labels — its label is kept and the reading is
+  recorded as a reader error, not as a cleaning move. Of the other four, three
+  were not candidates at all and one,
+  <code>parallel_ion_state_momentum</code> against
+  <code>parallel_ion_state_momentum_source</code>, was read distinct by the
+  third reader, agreeing.</p>
+  <p>This is the strongest evidence in the round that the third reader is not a
+  better instrument than the two it was asked to adjudicate. It is independent
+  and it is cheap, but on the control pair its answer is where its scale rounds
+  to a tie, and a tie read as duplicate would have moved a mandated-distinct
+  pair the wrong way had it not been protected.</p>
+
+  <h3>Against the blind readers' own labels, after cleaning</h3>
+  <p>The bars are stated against the adjudicated majority. Scored instead
+  against each blind reader alone, the same configuration separates widely, and
+  the spread is wider than the distance to the bar.</p>
+  <table id="names-follow-the-rules-s12-cleaning-reader-table">
+<thead><tr><th>Sample</th><th>gemini-decision-1</th><th>drex-max</th><th>both readers agree</th></tr></thead>
+<tbody>
+<tr><td>tuning pool</td><td>81.1% / 87.8%</td><td>49.1% / 94.2%</td><td>80.3% / 96.4%</td></tr>
+<tr><td>fresh sample</td><td>73.1% / 91.7%</td><td>95.1% / 90.6%</td><td>95.6% / 98.5%</td></tr>
+<tr><td>third sample</td><td>72.4% / 91.3%</td><td>95.4% / 91.2%</td><td>96.8% / 96.8%</td></tr>
+</tbody>
+</table>
+  <p>Against <code>drex-max</code> alone the detector clears 0.95 precision on
+  both held-out samples (95.1% and 95.4%) at recall above 0.90; against
+  <code>gemini-decision-1</code> it reaches 73.1% and 72.4%; against the majority
+  of the two it reaches 93.4% and 94.8% before cleaning. The bar's verdict
+  therefore depends on which reader one asks, and that dependence is the label
+  boundary itself, not a property of the detector. Publishing against the most
+  favourable reader would be choosing the instrument to pass the bar.</p>
+
+  <p id="names-follow-the-rules-s12-cleaning-verdict">Verdict: the section
+  remains blocked. Cleaning the labels, with a third blind reader and with every
+  identical-record group forced to one label, lowers precision on all three
+  samples — 87.4% on the fresh sample and 89.1% on the third — so the 0.95 bar
+  is unmet where it was already unmet, and the movement is overwhelmingly
+  against the detector (62 of 85), which rules out the cleaning having been
+  fitted to it. The published configuration is unchanged, every duplicate path
+  still reads it, and nothing was folded in that round. The round that follows
+  changes who decides a fold, and folds on a second independent reading.</p>
+</section>
+
+  <section id="names-follow-the-rules-s12-folds">
+    <h2>Folds: the detector finds, two readers decide</h2>
+    <p>The detector no longer decides a fold. It is a candidate finder, and a
+    pair is folded only when two independent readers, neither of them the
+    detector and neither of them a configuration under test, each read it as one
+    quantity <em>and</em> prefer the same spelling, and only through the
+    sanctioned supersede path, which refuses any fold whose target is not
+    accepted or whose lineage would become ambiguous. The detector's own
+    precision bar of 0.95 remains recorded as unmet; what is measured instead is
+    the precision of the fold decision itself, on the pairs actually folded.</p>
+    <p>The reason for stratifying is in the round's own error tables. Of the 57
+    errors the frozen detector makes at its operating point across the two
+    held-out samples, 56 involve at least one name that no live source produces,
+    and only 1 is a pair where both names are produced. A pair of correctly
+    produced names is almost never a duplicate mistake; a sourceless name is a
+    leftover of the generation pipeline, and most of the error lives there.</p>
+
+    <h3>Reading provenance from the producing edge</h3>
+    <p>A name is <em>produced</em> when a <code>StandardNameSource</code> whose
+    <code>source_type</code> is <code>dd</code> and whose <code>status</code> is
+    not <code>stale</code> carries a <code>PRODUCED_NAME</code> edge to it —
+    <code>(:StandardNameSource {source_type:'dd', status<>'stale'})-[:PRODUCED_NAME]->(:StandardName)</code>. That is the edge
+    <code>dd_source_exists</code> reads, not a scalar mirror such as
+    <code>source_paths</code> on the name. The three strata are A: both names
+    produced; B: exactly one produced; C: neither produced. Across the union of
+    the samples, 1326 of 2278 names are produced, 951 are not, and one
+    (<code>temperature_of_electron</code>) has no node in the graph at all.</p>
+
+    <figure id="names-follow-the-rules-s12-provenance-figure">
+      <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s12/provenance-strata.svg" alt="Precision and recall of the frozen detector by provenance stratum, on the tuning pool, the fresh sample and the third sample, with Wilson 95% intervals and a dotted line at the 0.95 bar.">
+      <figcaption>
+        The frozen detector, scored by provenance stratum against the cleaned
+        labels. Each panel is one labelled sample; circles are precision and
+        squares recall, with Wilson's 95% interval; the number above each stratum
+        is how many of its pairs were truly duplicates; the dotted line is the
+        detector's 0.95 precision bar, cleared only in stratum A, whose positives
+        number one or three. Stratum A carries three, one
+        and zero positives across the three samples, so its interval spans almost
+        the whole range however perfect the point estimate looks, and where it
+        found nothing there is no precision point to draw. The signal and the
+        errors are both in B and C.
+      </figcaption>
+    </figure>
+
+    <h3>Re-scored by provenance, on every sample</h3>
+    <p>The frozen configuration is unchanged: one definitional reading over the
+    full context at the threshold the tuning pool selected, 0.791, and the
+    detector's gates untouched. Precision and recall are against the cleaned
+    labels, the same rows that produced the round's headline figures.</p>
+    <table id="names-follow-the-rules-s12-strata-scores-table">
+      <caption>The frozen detector by provenance stratum, cleaned labels</caption>
+      <thead><tr><th>sample</th><th>stratum</th><th>pairs</th>
+      <th>true duplicates</th><th>tp / fp / fn</th><th>precision</th>
+      <th>recall</th></tr></thead>
+      <tbody>
+<tr><td>tuning pool</td><td>A — both names produced</td><td>798</td><td>3</td><td>3/0/0</td><td>100.0% (43.9–100.0)</td><td>100.0% (43.9–100.0)</td></tr>
+<tr><td>tuning pool</td><td>B — one name produced</td><td>362</td><td>201</td><td>172/41/29</td><td>80.8% (74.9–85.5)</td><td>85.6% (80.0–89.8)</td></tr>
+<tr><td>tuning pool</td><td>C — neither produced</td><td>138</td><td>48</td><td>44/5/4</td><td>89.8% (78.2–95.6)</td><td>91.7% (80.4–96.7)</td></tr>
+<tr><td>fresh sample</td><td>A — both names produced</td><td>561</td><td>1</td><td>1/0/0</td><td>100.0% (20.7–100.0)</td><td>100.0% (20.7–100.0)</td></tr>
+<tr><td>fresh sample</td><td>B — one name produced</td><td>300</td><td>93</td><td>90/22/3</td><td>80.4% (72.0–86.7)</td><td>96.8% (90.9–98.9)</td></tr>
+<tr><td>fresh sample</td><td>C — neither produced</td><td>145</td><td>79</td><td>68/1/11</td><td>98.6% (92.2–99.7)</td><td>86.1% (76.8–92.0)</td></tr>
+<tr><td>third sample</td><td>A — both names produced</td><td>557</td><td>2</td><td>0/0/2</td><td>n/a</td><td>0.0% (0.0–65.8)</td></tr>
+<tr><td>third sample</td><td>B — one name produced</td><td>290</td><td>88</td><td>81/15/7</td><td>84.4% (75.8–90.3)</td><td>92.0% (84.5–96.1)</td></tr>
+<tr><td>third sample</td><td>C — neither produced</td><td>159</td><td>82</td><td>74/4/8</td><td>94.9% (87.5–98.0)</td><td>90.2% (81.9–95.0)</td></tr>
+      </tbody>
+    </table>
+    <p>Stratum A's point estimates are perfect or near-perfect and mean almost
+    nothing: there are three, one and zero true duplicates in it across the three
+    samples, so no estimate can be supported there. Stratum B is where the
+    detector's precision sits at 80–85% while its recall rises with the sample,
+    and stratum C is where precision is good and recall is what varies. Scored
+    against each reader's own labels instead of the cleaned majority, the same
+    ordering holds: A stays unreachable for evidence, and B separates the two
+    readers sharply — on the tuning pool gemini is 80.8%
+    precise at 86.9% recall
+    where drex is 41.1% at
+    92.6%. Requiring both readers to
+    agree raises precision above either alone on both held-out samples
+    (B 92.3% and 98.3%; C
+    100.0% and 95.5%) while keeping
+    recall at or above 94.0%.
+    That both-readers-agree reading, and not either reader alone, is what a fold
+    decision rests on.</p>
+
+    <h3>The live sweep, re-judged because the records moved</h3>
+    <p>The earlier detection ran against a record snapshot. Before folding, the
+    snapshot was compared with the graph as it stands: no name had been created
+    and none superseded since 2026-12-09, but 791 live names had been updated,
+    153 descriptions, 176 documentation fields and 646 embeddings differ, and
+    zero units changed. A fold decided on stale text would be wrong about
+    precisely the thing the readers read, so every candidate pair was re-judged
+    against refreshed records with the reading cache disabled, at zero cost:
+    30616 candidate pairs, 31615 judged rows
+    (999 of them duplicate readings), collapsing to
+    281 distinct detected pairs with
+    0 verdict disagreements in the rows judged
+    twice. The set moved: 260 pairs are common to the old and new
+    detection, 44 fell out and
+    21 are new. These 281 are the pairs the readers
+    read, stratified A 183, B 56,
+    C 42.</p>
+
+    <h3>What the two readers decided</h3>
+    <table id="names-follow-the-rules-s12-decisions-table">
+      <caption>Reader decisions by stratum</caption>
+      <thead><tr><th>stratum</th><th>detected</th><th>folded on agreement</th>
+      <th>held for the lead</th><th>not folded</th></tr></thead>
+      <tbody>
+<tr><td>A — both names produced</td><td>183</td><td>61</td><td>17</td><td>105</td></tr>
+<tr><td>B — one name produced</td><td>56</td><td>19</td><td>4</td><td>33</td></tr>
+<tr><td>C — neither produced</td><td>42</td><td>0</td><td>0</td><td>42</td></tr>
+      </tbody>
+    </table>
+    <p>Every pair in A and B was read by both readers under the same definitional
+    question, each asked whether the pair is one quantity and whether each
+    spelling conforms to the naming rules. 80 pairs cleared both
+    readers' agreement on identity and spelling. 138 were read as distinct by at
+    least one reader. 21 were read as one quantity by both but held back: 15
+    because the readers prefer different spellings — one reader prefers the
+    retired spelling kept — and 6 because a reader reads the spelling both would
+    keep as breaking a naming rule. Those 21 are the lead's, not the fold's, and
+    are listed below. Stratum C was never folded: a pair where neither name is
+    produced is not a duplicate question but a leftover question.</p>
+    <p>The reader pass cost USD 0.0448.</p>
+
+    <h3>What the sanctioned path applied, and what it refused</h3>
+    <p>Before any write the run checked for another standard-name writer: the
+    <code>StandardNameChange</code> rows of the last ten minutes (recorded as 0
+    — the check that produced that figure failed open; see below), the job
+    queue, and the live crew runs. Every supersede was dry-run first and its
+    refusals recorded; a pair the dry run refused was never written. The first
+    apply then stopped on an unhandled guard — the kept name
+    <code>ion_charge_number</code> carries DD paths that state a volume average
+    over the plasma radius while its other sources state none — which the
+    transaction rolled back rather than half-writing. The graph was read back
+    pair by pair before anything further ran: the folds that had committed came
+    back with their receipts intact and the aborted pair was untouched, and the
+    run was resumed with one exception recorded per pair rather than aborting.</p>
+    <p>That check failed open, and the sentence above records what it appeared to
+    return rather than what it read. Its live-view probe subscripted
+    <code>row['plan']</code>, one live row carries no such key, and the
+    <code>KeyError</code> was written into the record as an error entry while the
+    script exited 0; its graph probe counted the ledger by
+    <code>c.created_at</code>, a property <code>StandardNameChange</code> does not
+    carry, so a missing property compared null and the count was 0 whatever the
+    ledger held. Read afterwards from the ledger itself, the window around the 53
+    folds (ten minutes either side of 2026-12-14T19:48:58Z to
+    2026-12-14T20:08:51Z) holds 53 change rows, all of them this run's own and
+    none by another writer, with no name shared — but a standard-name run
+    (<code>sn-full-dd-continuation</code> §9) was live across the window's start
+    and had written to its stream 6 min 49 s before the first fold. A gate that
+    worked would have refused the write. The check is repaired and now refuses on
+    any unreadable probe; the correction, its five controls and the audit are on
+    <a href="/imas-codex/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.html">the
+    disputed-folds page</a>.</p>
+    <p>Of the 80 confirmed pairs: 42 were
+    folded by this round, 11 were already
+    folded by the aborted first pass and verified idempotent,
+    26 were refused at the dry run and
+    1 raised a guard during the write.
+    0 were refused by the write path itself.
+    Each applied fold was then verified by reading back, from the graph, the
+    kept name's live DD sources, the retired name's stage, and the single
+    <code>REFINED_FROM</code> edge from kept to retired.
+    53 folds were read back; 0 failed
+    that check. 2 are chained — the kept name was itself
+    folded later, so its own survivors now hold the paths:
+    <code>deuterium_tritium_ion_density_at_separatrix</code> into <code>deuterium_tritium_density_at_plasma_boundary</code>, whose own successor <code>flux_surface_averaged_deuterium_tritium_density_at_plasma_boundary</code> now stands in its place; <code>neutral_diffusion_coefficient</code> into <code>neutral_particle_diffusivity</code>, whose own successor <code>effective_neutral_particle_diffusivity</code> now stands in its place.</p>
+    <table id="names-follow-the-rules-s12-folds-applied-table">
+  <caption>Every reader-confirmed fold, with its outcome and the state read back</caption>
+  <thead><tr><th>retired</th><th>kept</th><th>stratum</th><th>outcome</th><th>retired stage now</th><th>kept stage now</th><th>REFINED_FROM edges</th><th>kept name's live DD sources</th></tr></thead>
+  <tbody>
+<tr><td><code>radial_thermal_ion_charge_state_energy_diffusion_coefficient</code></td><td><code>radial_ion_charge_state_energy_diffusion_coefficient</code></td><td>A</td><td>already-superseded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>parallel_neutral_internal_state_momentum_diffusivity</code></td><td><code>parallel_neutral_state_momentum_diffusion_coefficient</code></td><td>A</td><td>already-superseded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>radial_effective_ion_particle_diffusivity</code></td><td><code>radial_ion_particle_diffusion_coefficient</code></td><td>A</td><td>already-superseded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>effective_ion_particle_diffusivity</code></td><td><code>ion_particle_diffusion_coefficient</code></td><td>A</td><td>already-superseded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>poloidal_neutral_internal_state_energy_diffusion_coefficient</code></td><td><code>poloidal_neutral_internal_state_energy_diffusivity</code></td><td>A</td><td>already-superseded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>neutral_species_particle_diffusivity</code></td><td><code>effective_neutral_particle_diffusivity</code></td><td>B</td><td>already-superseded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>neutral_energy_convection_velocity</code></td><td><code>neutral_energy_velocity_due_to_convection</code></td><td>A</td><td>already-superseded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>weight_of_interferometer_beam</code></td><td><code>equilibrium_weight_of_interferometer_beam</code></td><td>B</td><td>already-superseded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>total_ion_energy_flux</code></td><td><code>ion_energy_flux</code></td><td>B</td><td>already-superseded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>radial_total_ion_energy_flux</code></td><td><code>radial_ion_energy_flux</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>poloidal_momentum_diffusion_coefficient</code></td><td><code>poloidal_plasma_momentum_diffusion_coefficient</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>radial_neutral_internal_state_momentum_diffusion_coefficient</code></td><td><code>radial_neutral_state_momentum_diffusion_coefficient</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>neutral_species_internal_state_velocity_due_to_e_cross_b_drift</code></td><td><code>effective_neutral_internal_state_velocity_due_to_e_cross_b_drift</code></td><td>B</td><td>already-superseded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>electron_power_at_inside_flux_surface</code></td><td><code>cumulative_inside_flux_surface_electron_power</code></td><td>B</td><td>already-superseded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>poloidal_momentum_neutral_internal_state_flux_limiter_coefficient</code></td><td><code>poloidal_neutral_state_momentum_flux_limiter_coefficient</code></td><td>B</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>ion_charge</code></td><td><code>ion_charge_number</code></td><td>A</td><td>error-write</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>neutral_internal_state_particle_flux_limiter_coefficient</code></td><td><code>neutral_state_particle_flux_limiter_coefficient</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>poloidal_flux_limiter_coefficient</code></td><td><code>poloidal_momentum_flux_limiter_coefficient</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>ion_state_energy_flux</code></td><td><code>ion_charge_state_energy_flux</code></td><td>B</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>deuterium_tritium_ion_density_at_separatrix</code></td><td><code>deuterium_tritium_density_at_plasma_boundary</code></td><td>B</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>neutral_internal_state_particle_flux</code></td><td><code>neutral_state_particle_flux</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>parallel_fast_neutral_internal_state_pressure</code></td><td><code>parallel_fast_neutral_state_pressure</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>radial_ion_charge_state_momentum_diffusion_coefficient</code></td><td><code>radial_ion_charge_state_momentum_diffusivity</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>poloidal_ion_energy_diffusivity</code></td><td><code>poloidal_ion_energy_diffusion_coefficient</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>thermal_ion_energy_diffusion_coefficient</code></td><td><code>ion_energy_diffusivity</code></td><td>B</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>radial_electron_particle_diffusion_coefficient</code></td><td><code>electron_particle_diffusivity</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>radial_neutral_internal_state_momentum_flux</code></td><td><code>radial_neutral_state_momentum_flux</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>radial_momentum_flux</code></td><td><code>radial_total_momentum_flux</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>pfirsch_schlueter_current_density_due_to_diamagnetic_drift</code></td><td><code>parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift</code></td><td>B</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>toroidal_current_density_flux_surface_averaged_at_constraint_position</code></td><td><code>flux_surface_averaged_toroidal_current_density</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>poloidal_ion_charge_state_convection_velocity</code></td><td><code>poloidal_ion_state_particle_convection_velocity</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>poloidal_ion_charge_state_momentum_convection_velocity</code></td><td><code>poloidal_ion_state_momentum_convection_velocity</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>radial_neutral_internal_state_momentum_convection_velocity</code></td><td><code>radial_neutral_state_momentum_velocity_due_to_convection</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>radial_ion_state_particle_convection_velocity</code></td><td><code>radial_ion_charge_state_convection_velocity</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>neutral_internal_state_velocity_due_to_convection</code></td><td><code>neutral_state_particle_convection_velocity</code></td><td>B</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>poloidal_neutral_state_momentum_convection_velocity</code></td><td><code>poloidal_neutral_internal_state_momentum_convection_velocity</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_filter</code></td><td><code>first_local_tangential_coordinate_of_filter_window</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>parallel_neutral_internal_state_momentum_flux_limiter_coefficient</code></td><td><code>parallel_neutral_state_momentum_flux_limiter_coefficient</code></td><td>B</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>toroidal_coordinate_of_aperture</code></td><td><code>toroidal_angle_of_aperture</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>radial_vector_potential</code></td><td><code>radial_magnetic_vector_potential</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>poloidal_neutral_internal_state_diffusion_coefficient</code></td><td><code>poloidal_neutral_state_particle_diffusivity</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>electron_diffusion_coefficient</code></td><td><code>effective_electron_diffusivity</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>neutral_diffusion_coefficient</code></td><td><code>neutral_particle_diffusivity</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>toroidal_momentum_velocity_due_to_convection</code></td><td><code>toroidal_total_momentum_convection_velocity</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>parallel_neutral_internal_state_momentum_convection_velocity</code></td><td><code>parallel_effective_neutral_internal_state_momentum_velocity_due_to_convection</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>neutral_internal_state_velocity_due_to_convection</code></td><td><code>neutral_internal_state_convection_velocity</code></td><td>B</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>radiated_power_density</code></td><td><code>power_density_due_to_radiation</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>thermal_electron_absorbed_wave_power</code></td><td><code>thermal_electron_absorbed_power</code></td><td>B</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>poloidal_magnetic_flux_at_measurement_position</code></td><td><code>poloidal_magnetic_flux</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>ion_charge_state_particle_flux_limiter_coefficient</code></td><td><code>ion_state_particle_flux_limiter_coefficient</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>ion_diamagnetic_momentum_diffusivity</code></td><td><code>ion_momentum_diffusivity_due_to_diamagnetic_drift</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>neutral_particle_diffusivity</code></td><td><code>effective_neutral_particle_diffusivity</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>radial_momentum</code></td><td><code>radial_total_momentum_flux</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>poloidal_neutral_state_momentum_flux</code></td><td><code>poloidal_linear_neutral_internal_state_momentum_flux</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>parallel_momentum_convection_velocity</code></td><td><code>parallel_total_momentum_convection_velocity</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>neutral_state_convection_velocity</code></td><td><code>neutral_state_particle_convection_velocity</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>poloidal_neutral_internal_state_convection_velocity</code></td><td><code>poloidal_neutral_state_particle_convection_velocity</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>poloidal_neutral_internal_state_energy_convection_velocity</code></td><td><code>poloidal_neutral_state_energy_convection_velocity</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>ion_charge_state_particle_convection_velocity</code></td><td><code>radial_ion_charge_state_convection_velocity</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>neutral_state_convection_velocity</code></td><td><code>neutral_internal_state_convection_velocity</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>effective_neutral_internal_state_velocity_due_to_convection</code></td><td><code>neutral_internal_state_convection_velocity</code></td><td>B</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>poloidal_magnetic_flux_of_flux_loop</code></td><td><code>poloidal_magnetic_flux</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>toroidal_runaway_electron_current</code></td><td><code>toroidal_total_runaway_electron_current</code></td><td>B</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>alpha_angle_of_poloidal_field_coil</code></td><td><code>alpha_angle_of_coil_conductor_element</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>ion_pressure</code></td><td><code>total_ion_pressure</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>neutral_internal_state_pressure</code></td><td><code>total_neutral_internal_state_pressure</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>radiance_of_spectral_line</code></td><td><code>photon_radiance_at_spectral_line</code></td><td>B</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>radial_neutral_momentum</code></td><td><code>radial_neutral_momentum_flux</code></td><td>A</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>parallel_diamagnetic_current_density</code></td><td><code>parallel_current_density_due_to_diamagnetic_drift</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>toroidal_current_density</code></td><td><code>toroidal_total_current_density</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>flux_surface_averaged_parallel_current_density</code></td><td><code>flux_surface_averaged_parallel_total_current_density</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>toroidal_neutral_state_velocity</code></td><td><code>toroidal_neutral_internal_state_velocity</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>effective_neutral_internal_state_velocity_due_to_convection</code></td><td><code>neutral_state_convection_velocity</code></td><td>B</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>poloidal_electron_convection_velocity</code></td><td><code>poloidal_electron_particle_convection_velocity</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>effective_neutral_internal_state_velocity_due_to_convection</code></td><td><code>neutral_state_particle_convection_velocity</code></td><td>B</td><td>refused-dry-run</td><td></td><td></td><td></td><td></td></tr>
+<tr><td><code>radial_ion_state_energy_convection_velocity</code></td><td><code>radial_ion_charge_state_energy_convection_velocity</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_aperture</code></td><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>second_local_tangential_width_of_aperture</code></td><td><code>second_local_tangential_width_of_optical_element</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>second_local_tangential_coordinate_of_filter</code></td><td><code>second_local_tangential_coordinate_of_filter_window</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+<tr><td><code>normalized_radial_gyrocenter_energy_flux_at_flux_surface_due_to_perturbed_parallel_vector_potential</code></td><td><code>energy_flux_normalized_due_to_perturbed_parallel_vector_potential</code></td><td>A</td><td>folded</td><td>superseded</td><td></td><td>1</td><td></td></tr>
+  </tbody>
+</table>
+
+    <table id="names-follow-the-rules-s12-refusal-table">
+      <caption>Why a reader-confirmed pair was not folded</caption>
+      <thead><tr><th>reason</th><th>pairs</th></tr></thead>
+      <tbody>
+<tr><td>the retired spelling already refines into a different name</td><td>11</td></tr>
+<tr><td>the kept spelling has not been accepted</td><td>9</td></tr>
+<tr><td>folding would close a REFINED_FROM cycle</td><td>3</td></tr>
+<tr><td>the DD path's stated operation conflicts with the kept name</td><td>1</td></tr>
+<tr><td>a DD source now backs more than one live name</td><td>1</td></tr>
+<tr><td>the DD backing now carries other live projections</td><td>1</td></tr>
+<tr><td>target 'neutral_state_convection_velocity' is superseded and has successor lineage</td><td>1</td></tr>
+      </tbody>
+    </table>
+    <p>The refusals are not all the same kind of fact. A target still at
+    <code>reviewed</code> is a fold waiting on a review, not a defect. A retired
+    name that already refines into a different name, or a fold that would close a
+    cycle, is a lineage question the readers were never asked. A DD source that
+    now backs more than one live name is a graph-state defect the guard caught.
+    The <code>ion_charge_number</code> refusal is the clearest of these: five of
+    its paths state a volume average that the name's other sources do not, so
+    attaching them would make the kept name mean two things at once.</p>
+    <p>One family needs the lead's decision rather than a fold. The readers
+    approved pairs among names that are each one quantity with two of the others,
+    so folding them one at a time would close a cycle:</p>
+    <ul><li><code>effective_neutral_internal_state_velocity_due_to_convection</code> was read as one quantity with <code>neutral_internal_state_convection_velocity</code>, <code>neutral_state_convection_velocity</code>, <code>neutral_state_particle_convection_velocity</code> (3 pairs)</li><li><code>neutral_internal_state_velocity_due_to_convection</code> was read as one quantity with <code>neutral_state_particle_convection_velocity</code>, <code>neutral_internal_state_convection_velocity</code> (2 pairs)</li><li><code>neutral_state_convection_velocity</code> was read as one quantity with <code>neutral_state_particle_convection_velocity</code>, <code>neutral_internal_state_convection_velocity</code> (2 pairs)</li></ul>
+    <p>The graph refuses whichever of the cycle-closing folds comes second, which
+    leaves a consistent partial collapse and an open question: which spelling of
+    that family should survive. That is a three-way adjudication, not a pair.</p>
+
+    <h3>Ten of the folds, with the text the readers read</h3>
+    <table id="names-follow-the-rules-s12-representative-folds-table">
+  <caption>Ten folds, retired and kept</caption>
+  <thead><tr><th>retired</th><th>unit</th><th>retired description</th><th>kept</th><th>unit</th><th>kept description</th><th>kept name's live DD paths</th></tr></thead>
+  <tbody>
+<tr><td><code>flux_surface_averaged_parallel_current_density</code></td><td>A.m^-2</td><td>Parallel current density averaged over a closed magnetic surface is the mean plasma current–magnetic-field dot product divided by a signed reference toroidal magnetic field.</td><td><code>flux_surface_averaged_parallel_total_current_density</code></td><td>A.m^-2</td><td>Parallel total current density averaged over a closed magnetic surface equals the surface mean of the total current–magnetic-field dot product divided by a signed reference toroidal field.</td><td>core_profiles/profiles_1d/j_total, edge_profiles/ggd/j_total/parallel, edge_profiles/profiles_1d/j_total, plasma_profiles/ggd/j_total/parallel, plasma_profiles/profiles_1d/j_total, sawteeth/profiles_1d/j_phi, sawteeth/p…</td></tr>
+<tr><td><code>parallel_fast_neutral_internal_state_pressure</code></td><td>Pa</td><td>Pressure of suprathermal neutrals of one species in a specified internal quantum or excitation state is their kinetic normal stress along the local magnetic field.</td><td><code>parallel_fast_neutral_state_pressure</code></td><td>Pa</td><td>Parallel component of the kinetic pressure tensor for fast (suprathermal) neutral particles in a specified internal quantum or excitation state, directed along the local magnetic field.</td><td>edge_profiles/ggd/neutral/state/pressure_fast_parallel/values</td></tr>
+<tr><td><code>poloidal_ion_charge_state_convection_velocity</code></td><td>m.s^-1</td><td>Poloidal component of the effective convective velocity used for particle transport of a specified ion charge state in an edge plasma.</td><td><code>poloidal_ion_state_particle_convection_velocity</code></td><td>m.s^-1</td><td>Effective poloidal convection velocity for ion charge-state particle transport, representing the signed pinch contribution rather than the ion bulk flow.</td><td>edge_transport/model/ggd/ion/state/particles/v_pol/values</td></tr>
+<tr><td><code>poloidal_momentum_diffusion_coefficient</code></td><td>m^2.s^-1</td><td>Kinematic coefficient relating the diffusive flux of total poloidal momentum to the spatial gradient of its momentum density.</td><td><code>poloidal_plasma_momentum_diffusion_coefficient</code></td><td>m^2.s^-1</td><td>Kinematic diffusion coefficient governing down-gradient transport of aggregate bulk-plasma flow momentum in the poloidal direction.</td><td>edge_transport/model/ggd/momentum/d/poloidal, plasma_transport/model/ggd/momentum/d/poloidal</td></tr>
+<tr><td><code>poloidal_neutral_internal_state_energy_diffusion_coefficient</code></td><td>m^2.s^-1</td><td>Fick&#x27;s-law poloidal neutral internal-state energy diffusion coefficient multiplying the poloidal temperature gradient of neutral particles in a specified internal state in diffusive thermal-energy transport. It is inter…</td><td><code>poloidal_neutral_internal_state_energy_diffusivity</code></td><td>m^2.s^-1</td><td>Effective diagonal diffusivity for down-gradient transport of energy carried by neutral particles in a specified internal state along poloidal flux surfaces.</td><td>edge_transport/model/ggd/neutral/state/energy/d_pol/values</td></tr>
+<tr><td><code>radial_neutral_internal_state_momentum_diffusion_coefficient</code></td><td>m^2.s^-1</td><td>Radial component of the momentum diffusion coefficient for neutral particles in a specified internal quantum or energy state.</td><td><code>radial_neutral_state_momentum_diffusion_coefficient</code></td><td>m^2.s^-1</td><td>Radial component of the momentum diffusion coefficient for neutral particles in a resolved neutral-state channel. It gives the Fickian diffusivity multiplying the outward gradient of neutral momentum per unit volume.</td><td>edge_transport/model/ggd/neutral/state/momentum/d/r, edge_transport/model/ggd/neutral/state/momentum/d/radial, edge_transport/model/ggd/neutral/state/momentum/d_radial/values</td></tr>
+<tr><td><code>radial_total_ion_energy_flux</code></td><td>W.m^-2</td><td>Radial total ion energy flux is the signed energy-transfer rate per unit area carried by all ion species and charge states, resolved along increasing major radius in the right-handed cylindrical (R, φ, Z) frame at the p…</td><td><code>radial_ion_energy_flux</code></td><td>W.m^-2</td><td>Radial component of the ion energy flux on the transport grid</td><td>core_transport/model/profiles_1d/ion/energy/flux, edge_transport/model/ggd/ion/energy/flux_radial/values, plasma_transport/model/ggd/ion/energy/flux_radial/values, plasma_transport/model/profiles_1d/ion/energy/flux</td></tr>
+<tr><td><code>radial_vector_potential</code></td><td>T.m</td><td>Magnetic vector-potential quantity given by the signed projection of the electromagnetic vector potential onto the direction of increasing major radius in the right-handed cylindrical (R, φ, Z) frame, where R is major r…</td><td><code>radial_magnetic_vector_potential</code></td><td>T.m</td><td>Signed projection of the gage-dependent magnetic vector potential toward increasing major radius in the right-handed cylindrical (R, φ, Z) frame.</td><td>plasma_profiles/ggd/a_field/r, wall/description_ggd/ggd/a_field/r</td></tr>
+<tr><td><code>toroidal_coordinate_of_aperture</code></td><td>rad</td><td>Toroidal coordinate of an aperture&#x27;s designated center, specifying its azimuthal position about the symmetry axis in the right-handed cylindrical (R, φ, Z) frame.</td><td><code>toroidal_angle_of_aperture</code></td><td>rad</td><td>Toroidal angular coordinate locating the geometric center of a collimating aperture around the machine symmetry axis in the right-handed cylindrical (R, φ, Z) frame.</td><td>nbi/unit/aperture/centre/phi</td></tr>
+<tr><td><code>toroidal_momentum_velocity_due_to_convection</code></td><td>m.s^-1</td><td>Signed effective velocity coefficient coupling total toroidal momentum density to its convective transport across magnetic flux surfaces. The toroidal qualifier identifies the transported momentum component, not the dir…</td><td><code>toroidal_total_momentum_convection_velocity</code></td><td>m.s^-1</td><td>Effective velocity coefficient for non-diffusive transport of total toroidal plasma momentum across magnetic flux surfaces, distinct from toroidal bulk flow.</td><td>core_transport/model/profiles_1d/momentum_phi/v</td></tr>
+  </tbody>
+</table>
+
+    <p>Every one of these retired spellings is now <code>superseded</code> with
+    one <code>REFINED_FROM</code> edge into the kept spelling, and every kept
+    spelling carries the DD paths it carried before plus any the retired name
+    brought with it.</p>
+
+    <h3>The fold decision, read blind</h3>
+    <p>The share the two readers agree on is not by itself a measurement of the
+    fold decision. A third reader that took no part in the decision —
+    <code>microsoft/microsoft-decision-1</code>, neither of the two readers, not the
+    adjudicator, not a configuration under test — read every folded pair. There
+    are 53 of them, fewer than the sixty a sample would
+    need, so all were read rather than sampled. Each was read under the same
+    definitional question plus the choice question naming the separating
+    relation.</p>
+    <p>It answers the definitional question "nothing distinguishes these" for
+    37 of 53 pairs, a share of 69.8%
+    with Wilson's 95% interval 56.5–80.5%. The remaining
+    16 it separates, and the relation it names is recorded for
+    each: 3 not decided on the evidence, 9 bound to a different data-dictionary locus, 4 differing in the species population. The reader pass cost USD 0.0044.</p>
+    <p>The reader also emits a probability beside that answer, and it is a
+    coarser instrument than the answer itself: 24
+    distinct values across 53 pairs, with unrelated pairs sharing one to
+    six decimals, so it reads a bucket rather than a per-pair confidence. Read
+    at its own 0.5 threshold it crosses for 23 of 53
+    (43.4%, Wilson 31.0–56.7%),
+    and on 14 of those pairs the
+    reader's own categorical answer says one quantity while its number sits
+    below its own bar. Both figures are recorded; the categorical answer is the
+    one comparable to the two deciding readers, which answered a boolean, and it
+    is the figure quoted above. Neither reaches the detector's 0.95 bar.</p>
+    <p>That comparison is not exact: the detector's bar was set over all
+    stratum-A candidate pairs, while this is measured only on pairs two readers
+    had already confirmed. It answers the question the lead asked — how often a
+    third reader disagrees with a fold — and it is why the folds are recorded
+    singly with their receipts rather than as a batch, and why the pairs the
+    third reader separates are listed for the lead rather than left implicit.</p>
+    <table id="names-follow-the-rules-s12-third-reader-table">
+  <caption>The third reader on every folded pair: its categorical answer and the probability it emits beside it</caption>
+  <thead><tr><th>retired name</th><th>kept name</th><th>the relation it names</th><th>its probability</th></tr></thead>
+  <tbody>
+<tr class="separated"><td><code>neutral_internal_state_pressure</code></td><td><code>total_neutral_internal_state_pressure</code></td><td>species population</td><td>0.068</td></tr>
+<tr class="separated"><td><code>normalized_radial_gyrocenter_energy_flux_at_flux_surface_due_to_perturbed_parallel_vector_potential</code></td><td><code>energy_flux_normalized_due_to_perturbed_parallel_vector_potential</code></td><td>geometry or locus</td><td>0.068</td></tr>
+<tr class="separated"><td><code>first_local_tangential_coordinate_of_aperture</code></td><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td>geometry or locus</td><td>0.085</td></tr>
+<tr class="separated"><td><code>second_local_tangential_width_of_aperture</code></td><td><code>second_local_tangential_width_of_optical_element</code></td><td>geometry or locus</td><td>0.085</td></tr>
+<tr class="separated"><td><code>neutral_species_internal_state_velocity_due_to_e_cross_b_drift</code></td><td><code>effective_neutral_internal_state_velocity_due_to_e_cross_b_drift</code></td><td>cannot decide</td><td>0.119</td></tr>
+<tr class="separated"><td><code>poloidal_magnetic_flux_of_flux_loop</code></td><td><code>poloidal_magnetic_flux</code></td><td>geometry or locus</td><td>0.133</td></tr>
+<tr class="separated"><td><code>electron_diffusion_coefficient</code></td><td><code>effective_electron_diffusivity</code></td><td>cannot decide</td><td>0.133</td></tr>
+<tr class="separated"><td><code>second_local_tangential_coordinate_of_filter</code></td><td><code>second_local_tangential_coordinate_of_filter_window</code></td><td>geometry or locus</td><td>0.165</td></tr>
+<tr class="separated"><td><code>first_local_tangential_coordinate_of_filter</code></td><td><code>first_local_tangential_coordinate_of_filter_window</code></td><td>geometry or locus</td><td>0.182</td></tr>
+<tr class="separated"><td><code>toroidal_current_density_flux_surface_averaged_at_constraint_position</code></td><td><code>flux_surface_averaged_toroidal_current_density</code></td><td>geometry or locus</td><td>0.223</td></tr>
+<tr class="separated"><td><code>poloidal_neutral_internal_state_energy_diffusion_coefficient</code></td><td><code>poloidal_neutral_internal_state_energy_diffusivity</code></td><td>cannot decide</td><td>0.269</td></tr>
+<tr class="separated"><td><code>total_ion_energy_flux</code></td><td><code>ion_energy_flux</code></td><td>species population</td><td>0.321</td></tr>
+<tr class="separated"><td><code>toroidal_runaway_electron_current</code></td><td><code>toroidal_total_runaway_electron_current</code></td><td>species population</td><td>0.407</td></tr>
+<tr class="separated"><td><code>pfirsch_schlueter_current_density_due_to_diamagnetic_drift</code></td><td><code>parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift</code></td><td>geometry or locus</td><td>0.407</td></tr>
+<tr class="separated"><td><code>radial_ion_state_energy_convection_velocity</code></td><td><code>radial_ion_charge_state_energy_convection_velocity</code></td><td>species population</td><td>0.469</td></tr>
+<tr class="separated"><td><code>deuterium_tritium_ion_density_at_separatrix</code></td><td><code>deuterium_tritium_density_at_plasma_boundary</code></td><td>geometry or locus</td><td>0.469</td></tr>
+<tr><td><code>radial_thermal_ion_charge_state_energy_diffusion_coefficient</code></td><td><code>radial_ion_charge_state_energy_diffusion_coefficient</code></td><td>same quantity</td><td>0.119</td></tr>
+<tr><td><code>neutral_internal_state_particle_flux_limiter_coefficient</code></td><td><code>neutral_state_particle_flux_limiter_coefficient</code></td><td>same quantity</td><td>0.182</td></tr>
+<tr><td><code>poloidal_neutral_state_momentum_convection_velocity</code></td><td><code>poloidal_neutral_internal_state_momentum_convection_velocity</code></td><td>same quantity</td><td>0.182</td></tr>
+<tr><td><code>effective_ion_particle_diffusivity</code></td><td><code>ion_particle_diffusion_coefficient</code></td><td>same quantity</td><td>0.321</td></tr>
+<tr><td><code>toroidal_current_density</code></td><td><code>toroidal_total_current_density</code></td><td>same quantity</td><td>0.378</td></tr>
+<tr><td><code>poloidal_flux_limiter_coefficient</code></td><td><code>poloidal_momentum_flux_limiter_coefficient</code></td><td>same quantity</td><td>0.407</td></tr>
+<tr><td><code>poloidal_neutral_internal_state_convection_velocity</code></td><td><code>poloidal_neutral_state_particle_convection_velocity</code></td><td>same quantity</td><td>0.407</td></tr>
+<tr><td><code>flux_surface_averaged_parallel_current_density</code></td><td><code>flux_surface_averaged_parallel_total_current_density</code></td><td>same quantity</td><td>0.407</td></tr>
+<tr><td><code>radiance_of_spectral_line</code></td><td><code>photon_radiance_at_spectral_line</code></td><td>same quantity</td><td>0.438</td></tr>
+<tr><td><code>parallel_neutral_internal_state_momentum_diffusivity</code></td><td><code>parallel_neutral_state_momentum_diffusion_coefficient</code></td><td>same quantity</td><td>0.438</td></tr>
+<tr><td><code>toroidal_coordinate_of_aperture</code></td><td><code>toroidal_angle_of_aperture</code></td><td>same quantity</td><td>0.438</td></tr>
+<tr><td><code>electron_power_at_inside_flux_surface</code></td><td><code>cumulative_inside_flux_surface_electron_power</code></td><td>same quantity</td><td>0.469</td></tr>
+<tr><td><code>neutral_particle_diffusivity</code></td><td><code>effective_neutral_particle_diffusivity</code></td><td>same quantity</td><td>0.469</td></tr>
+<tr><td><code>ion_charge_state_particle_flux_limiter_coefficient</code></td><td><code>ion_state_particle_flux_limiter_coefficient</code></td><td>same quantity</td><td>0.469</td></tr>
+<tr><td><code>radial_effective_ion_particle_diffusivity</code></td><td><code>radial_ion_particle_diffusion_coefficient</code></td><td>same quantity</td><td>0.500</td></tr>
+<tr><td><code>alpha_angle_of_poloidal_field_coil</code></td><td><code>alpha_angle_of_coil_conductor_element</code></td><td>same quantity</td><td>0.500</td></tr>
+<tr><td><code>thermal_electron_absorbed_wave_power</code></td><td><code>thermal_electron_absorbed_power</code></td><td>same quantity</td><td>0.562</td></tr>
+<tr><td><code>poloidal_neutral_internal_state_diffusion_coefficient</code></td><td><code>poloidal_neutral_state_particle_diffusivity</code></td><td>same quantity</td><td>0.562</td></tr>
+<tr><td><code>radiated_power_density</code></td><td><code>power_density_due_to_radiation</code></td><td>same quantity</td><td>0.651</td></tr>
+<tr><td><code>toroidal_neutral_state_velocity</code></td><td><code>toroidal_neutral_internal_state_velocity</code></td><td>same quantity</td><td>0.651</td></tr>
+<tr><td><code>thermal_ion_energy_diffusion_coefficient</code></td><td><code>ion_energy_diffusivity</code></td><td>same quantity</td><td>0.706</td></tr>
+<tr><td><code>neutral_diffusion_coefficient</code></td><td><code>neutral_particle_diffusivity</code></td><td>same quantity</td><td>0.777</td></tr>
+<tr><td><code>poloidal_ion_charge_state_convection_velocity</code></td><td><code>poloidal_ion_state_particle_convection_velocity</code></td><td>same quantity</td><td>0.777</td></tr>
+<tr><td><code>poloidal_electron_convection_velocity</code></td><td><code>poloidal_electron_particle_convection_velocity</code></td><td>same quantity</td><td>0.777</td></tr>
+<tr><td><code>radial_vector_potential</code></td><td><code>radial_magnetic_vector_potential</code></td><td>same quantity</td><td>0.777</td></tr>
+<tr><td><code>parallel_neutral_internal_state_momentum_convection_velocity</code></td><td><code>parallel_effective_neutral_internal_state_momentum_velocity_due_to_convection</code></td><td>same quantity</td><td>0.798</td></tr>
+<tr><td><code>ion_pressure</code></td><td><code>total_ion_pressure</code></td><td>same quantity</td><td>0.798</td></tr>
+<tr><td><code>parallel_diamagnetic_current_density</code></td><td><code>parallel_current_density_due_to_diamagnetic_drift</code></td><td>same quantity</td><td>0.798</td></tr>
+<tr><td><code>weight_of_interferometer_beam</code></td><td><code>equilibrium_weight_of_interferometer_beam</code></td><td>same quantity</td><td>0.818</td></tr>
+<tr><td><code>neutral_state_convection_velocity</code></td><td><code>neutral_state_particle_convection_velocity</code></td><td>same quantity</td><td>0.818</td></tr>
+<tr><td><code>radial_ion_charge_state_momentum_diffusion_coefficient</code></td><td><code>radial_ion_charge_state_momentum_diffusivity</code></td><td>same quantity</td><td>0.835</td></tr>
+<tr><td><code>neutral_species_particle_diffusivity</code></td><td><code>effective_neutral_particle_diffusivity</code></td><td>same quantity</td><td>0.852</td></tr>
+<tr><td><code>neutral_energy_convection_velocity</code></td><td><code>neutral_energy_velocity_due_to_convection</code></td><td>same quantity</td><td>0.852</td></tr>
+<tr><td><code>radial_neutral_internal_state_momentum_convection_velocity</code></td><td><code>radial_neutral_state_momentum_velocity_due_to_convection</code></td><td>same quantity</td><td>0.852</td></tr>
+<tr><td><code>ion_state_energy_flux</code></td><td><code>ion_charge_state_energy_flux</code></td><td>same quantity</td><td>0.915</td></tr>
+<tr><td><code>neutral_internal_state_velocity_due_to_convection</code></td><td><code>neutral_state_particle_convection_velocity</code></td><td>same quantity</td><td>0.915</td></tr>
+<tr><td><code>effective_neutral_internal_state_velocity_due_to_convection</code></td><td><code>neutral_internal_state_convection_velocity</code></td><td>same quantity</td><td>0.958</td></tr>
+  </tbody>
+</table>
+
+    <p>Rows marked as separated are the pairs this reader does not read as one
+    quantity; they are the folds whose authority rests on the two deciding
+    readers alone.</p>
+
+    <h3>Every non-fold, with its reason</h3>
+    <table id="names-follow-the-rules-s12-non-folds-table">
+  <caption>Every detected pair not folded, with its reason</caption>
+  <thead><tr><th>retired</th><th>kept</th><th>stratum</th><th>reason</th></tr></thead>
+  <tbody>
+<tr><td><code>accumulated_prefill_gas_equivalent_electron_count</code></td><td><code>prefill_equivalent_electron_count</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>accumulated_total_prefill_gas_equivalent_electron_count</code></td><td><code>prefill_equivalent_electron_count</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>atomic_number</code></td><td><code>ion_atomic_number</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>current_of_passive_structure</code></td><td><code>current_of_passive_loop</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>electron_energy_convection_velocity</code></td><td><code>electron_energy_velocity_due_to_convection</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>electron_particle_convection_velocity</code></td><td><code>electron_particle_velocity_due_to_convection</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_detector</code></td><td><code>first_local_tangential_coordinate_of_bolometer</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_detector</code></td><td><code>first_local_tangential_coordinate_of_hard_xray_detector</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_neutron_detector</code></td><td><code>first_local_tangential_coordinate_of_detector</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td><code>first_local_tangential_coordinate_of_hard_xray_detector</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td><code>first_local_tangential_coordinate_of_reflectometer_antenna</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td><code>first_local_tangential_coordinate_of_bolometer</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td><code>first_local_tangential_coordinate_of_polarizer</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td><code>first_local_tangential_coordinate_of_reflector</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>first_local_tangential_coordinate_of_optical_element</code></td><td><code>first_local_tangential_coordinate_of_detector</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>first_local_tangential_width_of_aperture</code></td><td><code>first_local_tangential_width_of_optical_element</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>first_local_tangential_width_of_aperture</code></td><td><code>first_local_tangential_width_of_neutron_detector</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>first_local_tangential_width_of_diagnostic_aperture</code></td><td><code>first_local_tangential_width_of_detector</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>flux_surface_averaged_parallel_current_density_at_constraint_position</code></td><td><code>flux_surface_averaged_parallel_current_density</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_atomic_mass</code></td><td><code>atomic_mass</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_charge_number</code></td><td><code>ion_charge_state_average_charge_number</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_charge_number</code></td><td><code>ion_charge_state_charge_number</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_charge_state_convection_velocity</code></td><td><code>ion_charge_state_particle_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_charge_state_diamagnetic_momentum_convection_velocity</code></td><td><code>ion_diamagnetic_momentum_velocity_due_to_convection</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_charge_state_diamagnetic_momentum_diffusivity</code></td><td><code>ion_state_diamagnetic_momentum_diffusivity</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>ion_charge_state_energy_diffusion_coefficient</code></td><td><code>thermal_ion_charge_state_energy_diffusion_coefficient_due_to_diffusion</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_diamagnetic_momentum_convection_velocity</code></td><td><code>diamagnetic_momentum_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_diamagnetic_momentum_convection_velocity</code></td><td><code>ion_diamagnetic_momentum_velocity_due_to_convection</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_energy_convection_velocity</code></td><td><code>ion_energy_velocity_due_to_convection</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>ion_energy_diffusivity</code></td><td><code>thermal_ion_charge_state_energy_diffusion_coefficient_due_to_diffusion</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_particle_convection_velocity</code></td><td><code>effective_ion_particle_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_particle_diffusivity</code></td><td><code>effective_ion_particle_diffusivity</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>lower_outer_squareness_of_flux_surface</code></td><td><code>lower_outer_squareness_of_plasma_boundary</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>neutral_diamagnetic_momentum_flux</code></td><td><code>neutral_state_diamagnetic_momentum_flux</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>neutral_diamagnetic_momentum_flux</code></td><td><code>neutral_diamagnetic_momentum_stress</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>neutral_energy_convection_velocity</code></td><td><code>radial_neutral_state_energy_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>neutral_momentum_flux_due_to_diamagnetic_drift</code></td><td><code>neutral_state_diamagnetic_momentum_flux</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>neutral_momentum_flux_due_to_diamagnetic_drift</code></td><td><code>neutral_state_momentum_flux_due_to_diamagnetic_drift</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>neutral_species_atomic_mass</code></td><td><code>neutral_beam_atomic_mass</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>neutral_state_energy_flux_limiter_coefficient</code></td><td><code>neutral_internal_state_energy_flux_limiter_coefficient</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>neutral_state_momentum_flux_due_to_diamagnetic_drift</code></td><td><code>neutral_state_diamagnetic_momentum_flux</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>normalized_poloidal_flux_coordinate</code></td><td><code>normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>normalized_toroidal_flux_coordinate</code></td><td><code>normalized_toroidal_flux_coordinate_at_constraint_position</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>normalized_toroidal_flux_coordinate</code></td><td><code>normalized_toroidal_flux_coordinate_at_beam_tracing_point</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>normalized_toroidal_flux_coordinate_at_measurement_position</code></td><td><code>normalized_toroidal_flux_coordinate_at_beam_tracing_point</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>parallel_electron_velocity</code></td><td><code>parallel_electron_particle_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>parallel_fast_ion_charge_state_pressure</code></td><td><code>parallel_fast_ion_state_pressure</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>parallel_fast_ion_pressure</code></td><td><code>parallel_fast_particle_pressure</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>parallel_gyrocenter_momentum_flux_normalized_of_gyrokinetic_eigenmode_due_to_e_cross_b_drift</code></td><td><code>parallel_momentum_flux_normalized_due_to_e_cross_b_drift</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>parallel_heat_flux</code></td><td><code>parallel_heat_flux_of_plasma_facing_component</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>parallel_ion_charge_state_convection_velocity</code></td><td><code>parallel_ion_charge_state_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>parallel_ion_charge_state_momentum_diffusivity</code></td><td><code>parallel_ion_charge_state_momentum_diffusion_coefficient</code></td><td>A</td><td>a reader reads the kept spelling as breaking a naming rule</td></tr>
+<tr><td><code>parallel_ion_velocity</code></td><td><code>parallel_ion_particle_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>parallel_neutral_momentum_flux_limiter_coefficient</code></td><td><code>parallel_neutral_state_momentum_flux_limiter_coefficient</code></td><td>A</td><td>a reader reads the kept spelling as breaking a naming rule</td></tr>
+<tr><td><code>parallel_neutral_species_particle_diffusivity</code></td><td><code>parallel_neutral_particle_diffusivity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>parallel_neutral_state_velocity</code></td><td><code>parallel_neutral_internal_state_momentum_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>parallel_neutral_velocity</code></td><td><code>parallel_neutral_particle_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>plasma_mass_density</code></td><td><code>total_plasma_mass_density</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_ion_charge_state_energy_convection_velocity</code></td><td><code>poloidal_ion_charge_state_energy_velocity_due_to_convection</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>poloidal_ion_charge_state_energy_diffusivity</code></td><td><code>poloidal_ion_charge_state_energy_diffusion_coefficient</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_ion_charge_state_momentum_convection_velocity</code></td><td><code>poloidal_ion_momentum_velocity_due_to_convection</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_ion_state_momentum_convection_velocity</code></td><td><code>poloidal_ion_momentum_velocity_due_to_convection</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_magnetic_flux</code></td><td><code>poloidal_magnetic_flux_at_flux_surface</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_magnetic_flux_of_flux_loop</code></td><td><code>poloidal_magnetic_flux_at_measurement_position</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_magnetic_flux_of_flux_loop</code></td><td><code>poloidal_magnetic_flux_at_flux_surface</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_momentum_convection_velocity</code></td><td><code>poloidal_ion_momentum_velocity_due_to_convection</code></td><td>A</td><td>a reader reads the kept spelling as breaking a naming rule</td></tr>
+<tr><td><code>poloidal_neutral_energy_diffusivity</code></td><td><code>poloidal_neutral_energy_diffusion_coefficient</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>poloidal_neutral_internal_state_convection_velocity</code></td><td><code>poloidal_neutral_internal_state_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_neutral_internal_state_momentum_diffusion_coefficient</code></td><td><code>poloidal_neutral_state_momentum_diffusivity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_neutral_momentum_diffusion_coefficient</code></td><td><code>poloidal_neutral_state_momentum_diffusivity</code></td><td>A</td><td>a reader reads the kept spelling as breaking a naming rule</td></tr>
+<tr><td><code>poloidal_neutral_state_particle_convection_velocity</code></td><td><code>poloidal_neutral_particle_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_neutral_velocity</code></td><td><code>poloidal_neutral_particle_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_total_ion_energy_convection_velocity</code></td><td><code>poloidal_ion_energy_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_total_ion_energy_diffusion_coefficient</code></td><td><code>poloidal_ion_energy_diffusivity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>poloidal_total_momentum_diffusion_coefficient</code></td><td><code>poloidal_plasma_momentum_diffusion_coefficient</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_coordinate</code></td><td><code>radial_coordinate_of_coil_conductor_element</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_coordinate</code></td><td><code>radial_coordinate_of_measurement_position</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_coordinate</code></td><td><code>radial_coordinate_of_control_surface</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_coordinate</code></td><td><code>radial_coordinate_of_line_of_sight</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_coordinate</code></td><td><code>radial_coordinate_of_flux_loop</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_coordinate_of_camera</code></td><td><code>radial_coordinate_of_detector</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_coordinate_of_conductor_cross_section</code></td><td><code>radial_coordinate_of_coil_conductor_element</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_coordinate_of_ferritic_element</code></td><td><code>radial_outline_of_ferritic_element</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_electron_velocity</code></td><td><code>radial_electron_particle_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_flux_limiter_coefficient</code></td><td><code>radial_momentum_flux_limiter_coefficient</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_ion_energy_diffusion_coefficient</code></td><td><code>radial_total_ion_energy_diffusion_coefficient</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_ion_energy_diffusion_coefficient</code></td><td><code>radial_total_thermal_ion_energy_diffusion_coefficient</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>radial_ion_momentum_flux_limiter_coefficient</code></td><td><code>radial_ion_state_momentum_flux_limiter_coefficient</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_neutral_internal_state_momentum_convection_velocity</code></td><td><code>radial_effective_neutral_internal_state_velocity_due_to_convection</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_neutral_momentum_convection_velocity</code></td><td><code>radial_effective_neutral_momentum_convection_velocity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_neutral_state_momentum_flux_limiter_coefficient</code></td><td><code>radial_neutral_momentum_flux_limiter_coefficient</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_outline_of_iron_core_segment</code></td><td><code>radial_outline_of_ferritic_element</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_total_momentum_source</code></td><td><code>radial_momentum_source</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radial_total_thermal_ion_energy_diffusion_coefficient</code></td><td><code>radial_total_ion_energy_diffusion_coefficient</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radius_of_diagnostic_aperture</code></td><td><code>radius_of_aperture</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radius_of_optical_element</code></td><td><code>radius_of_filter_window</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>radius_of_optical_element</code></td><td><code>radius_of_reflector</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ratio_of_poloidal_magnetic_field_at_outboard_midplane_separatrix_to_poloidal_magnetic_field_at_strike_point</code></td><td><code>flux_expansion_factor_at_divertor_plate</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>second_local_tangential_coordinate_of_aperture</code></td><td><code>second_local_tangential_coordinate_of_diagnostic_aperture</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>second_local_tangential_coordinate_of_aperture</code></td><td><code>second_local_tangential_coordinate_of_optical_element</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>second_local_tangential_coordinate_of_diagnostic_aperture</code></td><td><code>second_local_tangential_coordinate_of_optical_element</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>second_local_tangential_width_of_aperture</code></td><td><code>second_local_tangential_width_of_diagnostic_aperture</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>square_of_ion_charge_number</code></td><td><code>square_of_ion_charge_state_charge_number</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>thermal_ion_charge_state_energy_diffusion_coefficient</code></td><td><code>thermal_ion_charge_state_energy_diffusion_coefficient_due_to_diffusion</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>thermal_radiative_power_of_divertor_target</code></td><td><code>thermal_radiative_power_of_divertor</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>toroidal_angle_of_launching_position</code></td><td><code>toroidal_coordinate_of_launching_position</code></td><td>A</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>toroidal_coordinate</code></td><td><code>toroidal_angle_of_measurement_position</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>toroidal_coordinate_of_line_of_sight</code></td><td><code>toroidal_angle_of_measurement_position</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>toroidal_coordinate_of_thomson_scattering_laser</code></td><td><code>toroidal_angle_of_thomson_scattering_channel_position</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>toroidal_flux_limiter_coefficient</code></td><td><code>toroidal_momentum_flux_limiter_coefficient</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>toroidal_ion_momentum_diffusion_coefficient</code></td><td><code>toroidal_ion_momentum_diffusivity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>toroidal_ion_momentum_diffusion_coefficient</code></td><td><code>toroidal_ion_charge_state_momentum_diffusivity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>toroidal_plasma_momentum_diffusivity</code></td><td><code>toroidal_total_momentum_diffusivity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>toroidal_total_plasma_volumetric_angular_momentum_at_charge_exchange_channel</code></td><td><code>toroidal_total_plasma_volumetric_angular_momentum</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>total_incident_power_at_wall</code></td><td><code>incident_thermal_power_at_wall</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>total_ion_power</code></td><td><code>total_ion_heating_power</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>vertical_coordinate_of_aperture</code></td><td><code>vertical_coordinate_of_diagnostic_aperture</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>vertical_coordinate_of_conductor_cross_section</code></td><td><code>vertical_coordinate_of_coil_conductor_element</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>vertical_coordinate_of_coordinate_system</code></td><td><code>vertical_coordinate_of_measurement_position</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>vertical_coordinate_of_primary_x_point</code></td><td><code>vertical_coordinate_of_x_point</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>vertical_ion_momentum_diffusivity</code></td><td><code>vertical_plasma_momentum_diffusivity</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>vertical_neutral_momentum_flux_limiter_coefficient</code></td><td><code>vertical_neutral_state_momentum_flux_limiter_coefficient</code></td><td>A</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>average_charge_number</code></td><td><code>ion_charge_state_average_charge_number</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>bulk_neutral_internal_state_velocity</code></td><td><code>neutral_internal_state_convection_velocity</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>current_due_to_wave_driven_current_drive</code></td><td><code>toroidal_current_due_to_wave_driven_current_drive</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>diamagnetic_momentum_damping_rate</code></td><td><code>ion_diamagnetic_momentum_damping_rate</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>electron_power_density_due_to_collisions</code></td><td><code>thermal_electron_power_density_due_to_collisions</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>electron_pressure</code></td><td><code>total_electron_pressure</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>flux_at_wall_due_to_radiation</code></td><td><code>incident_energy_flux_at_wall_due_to_radiation</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_heat_convection_velocity</code></td><td><code>ion_energy_convection_velocity</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_heat_convection_velocity</code></td><td><code>effective_ion_energy_convection_velocity</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_heat_convection_velocity</code></td><td><code>ion_energy_velocity_due_to_convection</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>ion_power_at_inside_flux_surface</code></td><td><code>cumulative_inside_flux_surface_ion_power</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>major_radius</code></td><td><code>radial_coordinate_of_measurement_position</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>major_radius</code></td><td><code>radial_coordinate</code></td><td>B</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>neutral_internal_state_velocity</code></td><td><code>neutral_state_convection_velocity</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>neutral_internal_state_velocity</code></td><td><code>neutral_internal_state_convection_velocity</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>neutral_particle_convection_velocity</code></td><td><code>effective_neutral_particle_convection_velocity</code></td><td>B</td><td>the readers split over which spelling to keep</td></tr>
+<tr><td><code>neutral_species_particle_diffusivity</code></td><td><code>neutral_particle_diffusivity</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>neutral_state_momentum_velocity_due_to_convection</code></td><td><code>neutral_state_convection_velocity</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>neutral_state_particle_diffusivity</code></td><td><code>effective_neutral_particle_diffusivity</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>normalized_particle_perturbed_pressure</code></td><td><code>total_particle_perturbed_pressure_normalized_of_gyrokinetic_eigenmode</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>normalized_perturbed_parallel_vector_potential_magnitude</code></td><td><code>normalized_perturbed_parallel_vector_potential_amplitude</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>normalized_perturbed_pressure</code></td><td><code>total_particle_perturbed_pressure_normalized_of_gyrokinetic_eigenmode</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>particle_count</code></td><td><code>total_particle_count</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>pedestal_electron_density</code></td><td><code>electron_density_at_pedestal_top</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>perpendicular_normalized_perturbed_pressure</code></td><td><code>perpendicular_normalized_particle_perturbed_pressure</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>plasma_energy</code></td><td><code>total_plasma_energy</code></td><td>B</td><td>a reader reads the kept spelling as breaking a naming rule</td></tr>
+<tr><td><code>poloidal_ion_charge_state_momentum_flux_limiter_coefficient</code></td><td><code>poloidal_ion_state_momentum_flux_limiter_coefficient</code></td><td>B</td><td>a reader reads the kept spelling as breaking a naming rule</td></tr>
+<tr><td><code>rate_due_to_pumping</code></td><td><code>particle_equivalent_electron_rate_at_wall_due_to_pumping</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>rate_of_neutron_detector</code></td><td><code>neutron_rate_of_neutron_detector</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>source_rate_due_to_gas_injection</code></td><td><code>total_neutral_equivalent_electron_source_rate_due_to_gas_injection</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>source_rate_due_to_gas_injection</code></td><td><code>equivalent_electron_source_rate_due_to_injection</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>spectral_rate_of_neutron_detector</code></td><td><code>neutron_spectral_rate_of_neutron_detector</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>thermal_ion_energy</code></td><td><code>total_thermal_ion_energy</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>thermal_ion_energy_diffusion_coefficient</code></td><td><code>ion_energy_diffusion_coefficient</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>total_thermal_ion_energy_diffusion_coefficient</code></td><td><code>ion_energy_diffusivity</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>total_thermal_ion_energy_diffusion_coefficient</code></td><td><code>total_ion_energy_diffusion_coefficient</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>volume_integrated_electron_power</code></td><td><code>cumulative_inside_flux_surface_electron_power</code></td><td>B</td><td>the readers do not both read the pair as one quantity</td></tr>
+<tr><td><code>center_of_mass_velocity</code></td><td><code>bulk_center_of_mass_velocity</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>cumulative_lost_magnetic_flux_due_to_resistive_dissipation</code></td><td><code>lost_magnetic_flux_due_to_resistive_dissipation</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>density_at_pedestal_top</code></td><td><code>density_at_pedestal_maximum</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>effective_neutral_internal_state_momentum_velocity_due_to_convection</code></td><td><code>neutral_state_momentum_velocity_due_to_convection</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>effective_neutral_internal_state_velocity_due_to_convection</code></td><td><code>neutral_internal_state_velocity_due_to_convection</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>effective_thermal_ion_charge_state_energy_velocity_due_to_convection</code></td><td><code>thermal_ion_charge_state_energy_velocity_due_to_convection</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>energy_flux_at_divertor_target</code></td><td><code>flux_at_divertor_target</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>energy_flux_at_limiter</code></td><td><code>flux_at_limiter</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>energy_velocity_due_to_convection</code></td><td><code>energy_convection_velocity</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>flux_at_wall_due_to_pumping</code></td><td><code>rate_due_to_pumping</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>flux_at_wall_due_to_pumping</code></td><td><code>rate_at_wall_due_to_pumping</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>flux_at_wall_due_to_pumping</code></td><td><code>particle_rate_at_wall_due_to_pumping</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>flux_due_to_pumping</code></td><td><code>rate_due_to_pumping</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>gas_flow_due_to_pumping</code></td><td><code>flow_due_to_pumping</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>ion_momentum_convection_velocity</code></td><td><code>ion_momentum_velocity_due_to_convection</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>ion_momentum_source</code></td><td><code>net_ion_momentum_source</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>ion_torque</code></td><td><code>explicit_ion_torque</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>lost_magnetic_flux_due_to_resistive_dissipation</code></td><td><code>magnetic_flux_due_to_resistive_dissipation</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>magnetic_vector_potential</code></td><td><code>vector_potential</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>magnetic_vector_potential</code></td><td><code>plasma_magnetic_vector_potential</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>mhd_mode_reference_phase</code></td><td><code>mode_reference_phase</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>mode_reference_phase</code></td><td><code>reference_phase</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>momentum_diffusivity</code></td><td><code>total_momentum_diffusion_coefficient</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>momentum_diffusivity</code></td><td><code>total_momentum_diffusivity</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>momentum_diffusivity</code></td><td><code>momentum_diffusion_coefficient</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>momentum_flux</code></td><td><code>total_momentum_flux</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>momentum_source_due_to_diamagnetic_drift</code></td><td><code>source_due_to_diamagnetic_drift</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>neutral_internal_state_momentum_velocity_due_to_convection</code></td><td><code>neutral_state_momentum_velocity_due_to_convection</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>neutral_internal_state_momentum_velocity_due_to_convection</code></td><td><code>neutral_internal_state_velocity_due_to_convection</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>neutral_internal_state_velocity</code></td><td><code>bulk_neutral_internal_state_velocity</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>neutral_momentum_diffusivity</code></td><td><code>neutral_momentum_diffusion_coefficient</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>normalized_perturbed_pressure</code></td><td><code>normalized_particle_perturbed_pressure</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>rate_at_wall_due_to_pumping</code></td><td><code>particle_rate_at_wall_due_to_pumping</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>rate_due_to_pumping</code></td><td><code>particle_rate_at_wall_due_to_pumping</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>right_hand_circularly_polarized_wave_electric_field_amplitude</code></td><td><code>wave_cross_sectional_right_hand_circularly_polarized_electric_field_amplitude</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>source_rate_due_to_injection</code></td><td><code>source_rate_due_to_gas_injection</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>thermal_ion_torque_density_due_to_thermalization</code></td><td><code>ion_torque_density_due_to_thermalization</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>torque_density_due_to_coulomb_collisions_with_electrons</code></td><td><code>particle_torque_density_due_to_coulomb_collisions_with_electrons</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>total_momentum_convection_velocity</code></td><td><code>momentum_velocity_due_to_convection</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>total_momentum_diffusion_coefficient</code></td><td><code>plasma_momentum_diffusion_coefficient</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>total_plasma_momentum</code></td><td><code>plasma_momentum</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+<tr><td><code>wave_current_of_antenna_strap</code></td><td><code>current_of_antenna_strap</code></td><td>C</td><td>neither name has a live DD producing edge</td></tr>
+  </tbody>
+</table>
+
+
+    <h3>Stratum B: names no DD path produces, read against the name that is produced</h3>
+    <p>In stratum B the readers were asked whether the sourceless name is one
+    quantity with the name a DD path produces today. Where they agreed it is, and
+    the sourceless spelling was folded into the produced one. Where they read
+    them as distinct, the sourceless name is not a duplicate; it is listed here
+    with its last known origin, for the lead.</p>
+    <table id="names-follow-the-rules-s12-sourceless-table">
+  <caption>Stratum B pairs the readers read as distinct: the sourceless name is not a duplicate</caption>
+  <thead><tr><th>sourceless name</th><th>the name a DD path produces</th><th>that path</th><th>why it is not folded</th><th>last known origin of the sourceless name</th></tr></thead>
+  <tbody>
+<tr><td><code>average_charge_number</code></td><td><code>ion_charge_state_average_charge_number</code></td><td>core_profiles/profiles_2d/ion/state/z_average, plasma_profiles/profiles_2d/ion/state/z_average</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>bulk_neutral_internal_state_velocity</code></td><td><code>neutral_internal_state_convection_velocity</code></td><td>plasma_transport/model/ggd/neutral/state/particles/v_pol/values</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>current_due_to_wave_driven_current_drive</code></td><td><code>toroidal_current_due_to_wave_driven_current_drive</code></td><td>waves/coherent_wave/global_quantities/current_phi, waves/coherent_wave/profiles_1d/current_phi_inside</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>diamagnetic_momentum_damping_rate</code></td><td><code>ion_diamagnetic_momentum_damping_rate</code></td><td>core_transport/model/profiles_1d/ion/momentum/diamagnetic/flow_damping_rate, plasma_transport/model/profiles_1d/ion/momentum/diamagnetic/flow_damping_rate</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>electron_power_density_due_to_collisions</code></td><td><code>thermal_electron_power_density_due_to_collisions</code></td><td>distributions/distribution/profiles_1d/collisions/electrons/power_thermal, distributions/distribution/profiles_2d/collisions/electrons/power_thermal</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>electron_pressure</code></td><td><code>total_electron_pressure</code></td><td>core_profiles/profiles_1d/electrons/pressure, edge_profiles/ggd/electrons/pressure/values, edge_profiles/profiles_1d/electrons/pressure, plasma_profiles/profiles_1d/electrons/pressure</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>flux_at_wall_due_to_radiation</code></td><td><code>incident_energy_flux_at_wall_due_to_radiation</code></td><td>wall/description_ggd/ggd/energy_fluxes/radiation/incident, wall/description_ggd/ggd/energy_fluxes/radiation/incident/values</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>ion_heat_convection_velocity</code></td><td><code>ion_energy_convection_velocity</code></td><td>core_transport/model/profiles_1d/ion/energy/v, edge_transport/model/ggd/ion/energy/v/values</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>ion_heat_convection_velocity</code></td><td><code>effective_ion_energy_convection_velocity</code></td><td>plasma_transport/model/profiles_1d/ion/energy/v</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>ion_heat_convection_velocity</code></td><td><code>ion_energy_velocity_due_to_convection</code></td><td>plasma_transport/model/profiles_1d/total_ion_energy/v</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>ion_power_at_inside_flux_surface</code></td><td><code>cumulative_inside_flux_surface_ion_power</code></td><td>core_sources/source/profiles_1d/ion/power_inside, plasma_sources/source/profiles_1d/ion/power_inside</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>major_radius</code></td><td><code>radial_coordinate_of_measurement_position</code></td><td>barometry/gauge/position/r, bolometer/camera/channel/aperture/centre/r, bolometer/camera/channel/detector/centre/r, camera_ir/optical_element/geometry/centre/r, camera_visible/channel/fibre_bundle/ge…</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>major_radius</code></td><td><code>radial_coordinate</code></td><td>b_field_non_axisymmetric/time_slice/field_map/grid/r, distributions/distribution/profiles_2d/grid/r, neutron_diagnostic/detector/field_of_view/emission_grid/r</td><td>the readers split over which spelling to keep</td><td>no lineage edge</td></tr>
+<tr><td><code>neutral_internal_state_velocity</code></td><td><code>neutral_state_convection_velocity</code></td><td>core_transport/model/profiles_1d/neutral/state/particles/v, plasma_transport/model/ggd/neutral/state/particles/v/values, plasma_transport/model/profiles_1d/neutral/state/particles/v</td><td>the readers do not both read the pair as one quantity</td><td>refined from neutral_state_velocity</td></tr>
+<tr><td><code>neutral_internal_state_velocity</code></td><td><code>neutral_internal_state_convection_velocity</code></td><td>plasma_transport/model/ggd/neutral/state/particles/v_pol/values</td><td>the readers do not both read the pair as one quantity</td><td>refined from neutral_state_velocity</td></tr>
+<tr><td><code>neutral_particle_convection_velocity</code></td><td><code>effective_neutral_particle_convection_velocity</code></td><td>plasma_transport/model/profiles_1d/neutral/particles/v</td><td>the readers split over which spelling to keep</td><td>no lineage edge</td></tr>
+<tr><td><code>neutral_species_particle_diffusivity</code></td><td><code>neutral_particle_diffusivity</code></td><td>plasma_transport/model/profiles_1d/neutral/particles/d</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>neutral_state_momentum_velocity_due_to_convection</code></td><td><code>neutral_state_convection_velocity</code></td><td>core_transport/model/profiles_1d/neutral/state/particles/v, plasma_transport/model/ggd/neutral/state/particles/v/values, plasma_transport/model/profiles_1d/neutral/state/particles/v</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>neutral_state_particle_diffusivity</code></td><td><code>effective_neutral_particle_diffusivity</code></td><td>core_transport/model/profiles_1d/neutral/particles/d</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>normalized_particle_perturbed_pressure</code></td><td><code>total_particle_perturbed_pressure_normalized_of_gyrokinetic_eigenmode</code></td><td>gyrokinetics_local/linear/wavevector/eigenmode/moments_norm_particle/pressure</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>normalized_perturbed_parallel_vector_potential_magnitude</code></td><td><code>normalized_perturbed_parallel_vector_potential_amplitude</code></td><td>gyrokinetics_local/linear/wavevector/eigenmode/fields/a_field_parallel_perturbed_norm, gyrokinetics_local/linear/wavevector/eigenmode/fields/a_field_parallel_perturbed_weight</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>normalized_perturbed_pressure</code></td><td><code>total_particle_perturbed_pressure_normalized_of_gyrokinetic_eigenmode</code></td><td>gyrokinetics_local/linear/wavevector/eigenmode/moments_norm_particle/pressure</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>particle_count</code></td><td><code>total_particle_count</code></td><td>distributions/distribution/global_quantities/particles_n</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>pedestal_electron_density</code></td><td><code>electron_density_at_pedestal_top</code></td><td>summary/local/pedestal/n_e/value, summary/pedestal_fits/linear/n_e/pedestal_height/value, summary/pedestal_fits/mtanh/n_e/pedestal_height/value</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>perpendicular_normalized_perturbed_pressure</code></td><td><code>perpendicular_normalized_particle_perturbed_pressure</code></td><td>gyrokinetics_local/linear/wavevector/eigenmode/moments_norm_particle/pressure_perpendicular</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>plasma_energy</code></td><td><code>total_plasma_energy</code></td><td>equilibrium/time_slice/global_quantities/energy_mhd, summary/global_quantities/energy_mhd, summary/global_quantities/energy_mhd/value, summary/global_quantities/energy_total/value</td><td>a reader reads the kept spelling as breaking a naming rule</td><td>no lineage edge</td></tr>
+<tr><td><code>poloidal_ion_charge_state_momentum_flux_limiter_coefficient</code></td><td><code>poloidal_ion_state_momentum_flux_limiter_coefficient</code></td><td>edge_transport/model/ggd/ion/state/momentum/flux_limiter/poloidal, plasma_transport/model/ggd/ion/state/momentum/flux_limiter/poloidal</td><td>a reader reads the kept spelling as breaking a naming rule</td><td>refined from poloidal_ion_state_momentum_flux_limiter_coefficient</td></tr>
+<tr><td><code>rate_due_to_pumping</code></td><td><code>particle_equivalent_electron_rate_at_wall_due_to_pumping</code></td><td>wall/global_quantities/electrons/pumping_speed</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>rate_of_neutron_detector</code></td><td><code>neutron_rate_of_neutron_detector</code></td><td>neutron_diagnostic/detector/mode/counting</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>source_rate_due_to_gas_injection</code></td><td><code>total_neutral_equivalent_electron_source_rate_due_to_gas_injection</code></td><td>summary/gas_injection_rates/total/value</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>source_rate_due_to_gas_injection</code></td><td><code>equivalent_electron_source_rate_due_to_injection</code></td><td>gas_injection/valve/electron_rate</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>spectral_rate_of_neutron_detector</code></td><td><code>neutron_spectral_rate_of_neutron_detector</code></td><td>neutron_diagnostic/detector/mode/spectrum</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>thermal_ion_energy</code></td><td><code>total_thermal_ion_energy</code></td><td>summary/global_quantities/energy_ion_total_thermal/value</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>thermal_ion_energy_diffusion_coefficient</code></td><td><code>ion_energy_diffusion_coefficient</code></td><td>core_transport/model/profiles_1d/ion/energy/d, edge_transport/model/ggd/ion/energy/d/values</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>total_thermal_ion_energy_diffusion_coefficient</code></td><td><code>ion_energy_diffusivity</code></td><td>plasma_transport/model/ggd/ion/energy/d/values, plasma_transport/model/profiles_1d/ion/energy/d</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>total_thermal_ion_energy_diffusion_coefficient</code></td><td><code>total_ion_energy_diffusion_coefficient</code></td><td>core_transport/model/profiles_1d/total_ion_energy/d</td><td>the readers do not both read the pair as one quantity</td><td>no lineage edge</td></tr>
+<tr><td><code>volume_integrated_electron_power</code></td><td><code>cumulative_inside_flux_surface_electron_power</code></td><td>core_sources/source/profiles_1d/electrons/power_inside, plasma_sources/source/profiles_1d/electrons/power_inside</td><td>the readers do not both read the pair as one quantity</td><td>refined from volume_integrated_electron_power_density</td></tr>
+  </tbody>
+</table>
+
+
+    <h3>The pairs held for the lead</h3>
+    <p>Both readers read each of these as one quantity. They were not folded
+    because they disagree on which spelling to keep, or because a reader reads
+    the spelling it would keep as breaking a naming rule. Folding on a split
+    would pick a spelling without the readers' agreement; the page records the
+    signals so the choice can be made on the record.</p>
+    <table id="names-follow-the-rules-s12-listed-table">
+  <caption>Pairs both readers read as one quantity but held for the lead</caption>
+  <thead><tr><th>retired</th><th>kept</th><th>stratum</th><th>why it is not folded</th><th>each reader's signal</th></tr></thead>
+  <tbody>
+<tr><td><code>atomic_number</code></td><td><code>ion_atomic_number</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.58, retired 0.87<br>drex-max: one quantity True, kept 0.91, retired 0.38</td></tr>
+<tr><td><code>electron_energy_convection_velocity</code></td><td><code>electron_energy_velocity_due_to_convection</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.35, retired 0.63<br>drex-max: one quantity True, kept 0.35, retired 0.32</td></tr>
+<tr><td><code>electron_particle_convection_velocity</code></td><td><code>electron_particle_velocity_due_to_convection</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.55, retired 0.70<br>drex-max: one quantity True, kept 0.75, retired 0.18</td></tr>
+<tr><td><code>ion_charge_state_diamagnetic_momentum_diffusivity</code></td><td><code>ion_state_diamagnetic_momentum_diffusivity</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.48, retired 0.64<br>drex-max: one quantity True, kept 0.50, retired 0.18</td></tr>
+<tr><td><code>ion_energy_convection_velocity</code></td><td><code>ion_energy_velocity_due_to_convection</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.36, retired 0.57<br>drex-max: one quantity True, kept 0.86, retired 0.24</td></tr>
+<tr><td><code>ion_particle_diffusivity</code></td><td><code>effective_ion_particle_diffusivity</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.70, retired 0.74<br>drex-max: one quantity True, kept 0.89, retired 0.07</td></tr>
+<tr><td><code>neutral_state_energy_flux_limiter_coefficient</code></td><td><code>neutral_internal_state_energy_flux_limiter_coefficient</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.70, retired 0.72<br>drex-max: one quantity True, kept 0.97, retired 0.04</td></tr>
+<tr><td><code>parallel_fast_ion_charge_state_pressure</code></td><td><code>parallel_fast_ion_state_pressure</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.40, retired 0.53<br>drex-max: one quantity True, kept 0.72, retired 0.10</td></tr>
+<tr><td><code>parallel_ion_charge_state_momentum_diffusivity</code></td><td><code>parallel_ion_charge_state_momentum_diffusion_coefficient</code></td><td>A</td><td>a reader reads the kept spelling as breaking a naming rule</td><td>gemini-decision-1: one quantity True, kept 0.50, retired 0.48<br>drex-max: one quantity True, kept 0.90, retired 0.10</td></tr>
+<tr><td><code>parallel_neutral_momentum_flux_limiter_coefficient</code></td><td><code>parallel_neutral_state_momentum_flux_limiter_coefficient</code></td><td>A</td><td>a reader reads the kept spelling as breaking a naming rule</td><td>gemini-decision-1: one quantity True, kept 0.59, retired 0.40<br>drex-max: one quantity True, kept 0.47, retired 0.10</td></tr>
+<tr><td><code>poloidal_ion_charge_state_energy_convection_velocity</code></td><td><code>poloidal_ion_charge_state_energy_velocity_due_to_convection</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.49, retired 0.56<br>drex-max: one quantity True, kept 0.79, retired 0.20</td></tr>
+<tr><td><code>poloidal_momentum_convection_velocity</code></td><td><code>poloidal_ion_momentum_velocity_due_to_convection</code></td><td>A</td><td>a reader reads the kept spelling as breaking a naming rule</td><td>gemini-decision-1: one quantity True, kept 0.45, retired 0.20<br>drex-max: one quantity True, kept 0.95, retired 0.18</td></tr>
+<tr><td><code>poloidal_neutral_energy_diffusivity</code></td><td><code>poloidal_neutral_energy_diffusion_coefficient</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.50, retired 0.65<br>drex-max: one quantity True, kept 0.90, retired 0.18</td></tr>
+<tr><td><code>poloidal_neutral_momentum_diffusion_coefficient</code></td><td><code>poloidal_neutral_state_momentum_diffusivity</code></td><td>A</td><td>a reader reads the kept spelling as breaking a naming rule</td><td>gemini-decision-1: one quantity True, kept 0.31, retired 0.65<br>drex-max: one quantity True, kept 0.11, retired 0.20</td></tr>
+<tr><td><code>radial_ion_energy_diffusion_coefficient</code></td><td><code>radial_total_thermal_ion_energy_diffusion_coefficient</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.54, retired 0.57<br>drex-max: one quantity True, kept 0.93, retired 0.05</td></tr>
+<tr><td><code>second_local_tangential_coordinate_of_aperture</code></td><td><code>second_local_tangential_coordinate_of_diagnostic_aperture</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.70, retired 0.73<br>drex-max: one quantity True, kept 0.97, retired 0.30</td></tr>
+<tr><td><code>toroidal_angle_of_launching_position</code></td><td><code>toroidal_coordinate_of_launching_position</code></td><td>A</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.73, retired 0.78<br>drex-max: one quantity True, kept 0.81, retired 0.22</td></tr>
+<tr><td><code>major_radius</code></td><td><code>radial_coordinate</code></td><td>B</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.70, retired 0.77<br>drex-max: one quantity True, kept 0.52, retired 0.41</td></tr>
+<tr><td><code>neutral_particle_convection_velocity</code></td><td><code>effective_neutral_particle_convection_velocity</code></td><td>B</td><td>the readers split over which spelling to keep</td><td>gemini-decision-1: one quantity True, kept 0.61, retired 0.78<br>drex-max: one quantity True, kept 0.68, retired 0.16</td></tr>
+<tr><td><code>plasma_energy</code></td><td><code>total_plasma_energy</code></td><td>B</td><td>a reader reads the kept spelling as breaking a naming rule</td><td>gemini-decision-1: one quantity True, kept 0.80, retired 0.79<br>drex-max: one quantity True, kept 0.48, retired 0.21</td></tr>
+<tr><td><code>poloidal_ion_charge_state_momentum_flux_limiter_coefficient</code></td><td><code>poloidal_ion_state_momentum_flux_limiter_coefficient</code></td><td>B</td><td>a reader reads the kept spelling as breaking a naming rule</td><td>gemini-decision-1: one quantity True, kept 0.47, retired 0.46<br>drex-max: one quantity True, kept 0.81, retired 0.11</td></tr>
+  </tbody>
+</table>
+
+
+    <h3>Stratum C: names no source produces</h3>
+    <p>None of these 42 pairs was folded, whatever the
+    detector and the readers said. A name that no live DD source produces is a
+    question about the pipeline that dropped it, not a duplicate question, and
+    retiring it would hide the leftover rather than settle it. Each pair is
+    listed with both descriptions and whatever lineage the graph holds.</p>
+    <table id="names-follow-the-rules-s12-stratum-c-table">
+  <caption>Stratum C: neither name is produced by a live DD source</caption>
+  <thead><tr><th>one name (unit, description)</th><th>the other (unit, description)</th><th>lineage the graph holds</th></tr></thead>
+  <tbody>
+<tr><td><code>center_of_mass_velocity</code><br>m.s^-1<br>Center-of-mass velocity is the mass-weighted barycentric velocity vector of a multicomponent plasma, equal to total momentum density divided by total mass density. It is the single-fluid bulk plasma…</td><td><code>bulk_center_of_mass_velocity</code><br>m.s^-1<br>Center-of-mass velocity is the mass-weighted barycentric velocity vector of a multicomponent plasma, equal to total momentum density divided by total mass density.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>cumulative_lost_magnetic_flux_due_to_resistive_dissipation</code><br>Wb<br>Magnetic flux consumed through resistive dissipation in the plasma and accumulated from the start of the discharge.</td><td><code>lost_magnetic_flux_due_to_resistive_dissipation</code><br>Wb<br>Magnetic flux consumed by electrical resistance in the plasma, distinguished from flux changes attributable to ideal plasma motion or external sources.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>density_at_pedestal_top</code><br>m^-3<br>Local particle concentration of a selected charged plasma population at the H-mode pedestal top. Ion-species forms sum density over all positive charge states and exclude neutral atoms; the electron…</td><td><code>density_at_pedestal_maximum</code><br>m^-3<br>Local particle number density of a selected plasma population evaluated at the pedestal maximum, rather than a density gradient or a spatial average.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>effective_neutral_internal_state_momentum_velocity_due_to_convection</code><br>m.s^-1<br>Effective advective drift velocity of neutral particles in a specified internal state for convective momentum transport; it multiplies the population&#x27;s momentum density to form the convective momentu…</td><td><code>neutral_state_momentum_velocity_due_to_convection</code><br>m.s^-1<br>Effective vector transport coefficient relating the momentum density of one resolved state of a specified neutral species to its convective momentum flux. It selects neither a transport direction nor…</td><td><code>effective_neutral_internal_state_momentum_velocity_due_to_convection</code>: refined from neutral_internal_state_momentum_convection_velocity</td></tr>
+<tr><td><code>effective_neutral_internal_state_velocity_due_to_convection</code><br>m.s^-1<br>Effective vector velocity for convective transport of neutral particles in a specified internal quantum state, without selecting a particular spatial component.</td><td><code>neutral_internal_state_velocity_due_to_convection</code><br>m.s^-1<br>Vector advection velocity governing the non-diffusive particle flux of neutral particles in a specified internal quantum state.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>effective_thermal_ion_charge_state_energy_velocity_due_to_convection</code><br>m.s^-1<br>Effective vector velocity for convective transport of thermal energy by ions in one specified charge state.</td><td><code>thermal_ion_charge_state_energy_velocity_due_to_convection</code><br>m.s^-1<br>Effective velocity for convective transport of thermal energy carried by a specified ion charge state.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>energy_flux_at_divertor_target</code><br>W.m^-2<br>Local rate of energy deposition per unit divertor-target area, combining all incident particle and radiative energy-carrying channels.</td><td><code>flux_at_divertor_target</code><br>W.m^-2<br>Local rate of energy deposition per unit actual divertor-target area, without selecting a particular energy carrier or deposition channel. It is the family parent of divertor-target deposited-flux qu…</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>energy_flux_at_limiter</code><br>W.m^-2<br>Plasma energy deposition rate per unit area on the plasma-facing surface of a limiter, without implying a maximum or other surface aggregation.</td><td><code>flux_at_limiter</code><br>W.m^-2<br>Local plasma energy deposition rate per unit actual surface area at a limiter, without selecting a particular energy carrier or deposition mechanism.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>energy_velocity_due_to_convection</code><br>m.s^-1<br>Effective advection velocity characterizing transport of plasma energy by bulk convection, without restricting the transported energy to a particular species or ion charge state.</td><td><code>energy_convection_velocity</code><br>m.s^-1<br>Effective transport velocity that multiplies a plasma population&#x27;s energy density to give its convective energy flux, distinct from gradient-driven diffusion.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>flux_at_wall_due_to_pumping</code><br>s^-1<br>Flux at wall due to pumping is the wall-integrated rate at which pumping removes the counted particle population through the plasma-facing wall boundary.</td><td><code>particle_rate_at_wall_due_to_pumping</code><br>s^-1<br>Global rate of particle-number removal from the plasma by pumping through the wall, aggregated over carrier species and charge states rather than resolved as an areal flux.</td><td><code>particle_rate_at_wall_due_to_pumping</code>: refined from particle_flux_at_wall_due_to_pumping</td></tr>
+<tr><td><code>flux_at_wall_due_to_pumping</code><br>s^-1<br>Flux at wall due to pumping is the wall-integrated rate at which pumping removes the counted particle population through the plasma-facing wall boundary.</td><td><code>rate_at_wall_due_to_pumping</code><br>s^-1<br>Global particle-number throughput removed from the plasma by pumping at the wall, independent of any particular carrier species and distinct from an areal flux.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>flux_at_wall_due_to_pumping</code><br>s^-1<br>Flux at wall due to pumping is the wall-integrated rate at which pumping removes the counted particle population through the plasma-facing wall boundary.</td><td><code>rate_due_to_pumping</code><br>s^-1<br>Rate of particle removal from the plasma through a wall by pumping, expressed as particle-number throughput rather than energy transport.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>flux_due_to_pumping</code><br>s^-1<br>Particle throughput due to pumping is the boundary-integrated rate at which pumping removes particles from the specified population.</td><td><code>rate_due_to_pumping</code><br>s^-1<br>Rate of particle removal from the plasma through a wall by pumping, expressed as particle-number throughput rather than energy transport.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>gas_flow_due_to_pumping</code><br>Pa.m^3.s^-1<br>Pressure-volume throughput carried by gas removed through pumping, with direction following the exhaust flow.</td><td><code>flow_due_to_pumping</code><br>Pa.m^3.s^-1<br>Pressure-volume throughput carried by gas transport through a system, with direction following the gas motion and magnitude determined by pressure and volumetric flow rate.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>ion_momentum_convection_velocity</code><br>m.s^-1<br>Effective vector velocity at which aggregate ion momentum is advectively transported in plasma fluid models, serving as a closure coefficient distinct from the actual bulk ion flow velocity.</td><td><code>ion_momentum_velocity_due_to_convection</code><br>m.s^-1<br>Effective transport velocity coupling a specified ion species&#x27; momentum density to its convective flux, without selecting a transported momentum component.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>ion_momentum_source</code><br>kg.m^-1.s^-2<br>Local, signed, area-normalized rate of linear-momentum transfer to an ion population by physical source processes, summed over all ionic charge states and contributing processes.</td><td><code>net_ion_momentum_source</code><br>kg.m^-1.s^-2<br>Local, area-normalized net rate of ion momentum transfer, evaluated at a point and summed algebraically over all ionic charge states and all contributing source and sink processes. The directional pr…</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>ion_torque</code><br>kg.m^2.s^-2<br>Volume-integrated torque vector acting on the ion population, representing the net source or sink of ion angular momentum while retaining its direction.</td><td><code>explicit_ion_torque</code><br>kg.m^2.s^-2<br>Volume-integrated explicit torque vector acting on the combined ion population, summed over ion species and charge states and independent of the primary transported momentum variable.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>lost_magnetic_flux_due_to_resistive_dissipation</code><br>Wb<br>Magnetic flux consumed by electrical resistance in the plasma, distinguished from flux changes attributable to ideal plasma motion or external sources.</td><td><code>magnetic_flux_due_to_resistive_dissipation</code><br>Wb<br>Magnetic flux measures the signed magnetic field threading an oriented surface, with reductions describing loss of magnetic linkage associated with plasma currents.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>magnetic_vector_potential</code><br>T.m<br>Vector field whose curl gives the magnetic induction, gage-dependent but physically central to canonical momentum, gyrokinetic, and magnetohydrodynamic formulations of magnetized plasmas.</td><td><code>plasma_magnetic_vector_potential</code><br>T.m<br>Plasma-associated magnetic vector potential whose curl gives the corresponding magnetic induction, including perturbations relative to a reference state in a gage-dependent vector representation.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>magnetic_vector_potential</code><br>T.m<br>Vector field whose curl gives the magnetic induction, gage-dependent but physically central to canonical momentum, gyrokinetic, and magnetohydrodynamic formulations of magnetized plasmas.</td><td><code>vector_potential</code><br>T.m<br>Gage-dependent vector field whose curl gives the magnetic field and whose directional projections define the vector-potential components.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>mhd_mode_reference_phase</code><br>rad<br>Signed angular offset that fixes the complex phase of a mode relative to its zero-phase reference.</td><td><code>mode_reference_phase</code><br>rad<br>Mode reference phase is the signed angular offset that sets the complex phase origin of an oscillatory mode relative to its zero-phase reference. It shifts the represented mode in phase without chang…</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>mode_reference_phase</code><br>rad<br>Mode reference phase is the signed angular offset that sets the complex phase origin of an oscillatory mode relative to its zero-phase reference. It shifts the represented mode in phase without chang…</td><td><code>reference_phase</code><br>rad<br>Reference phase is a signed angular offset that fixes the phase origin of a complex oscillatory quantity relative to a chosen zero-phase reference.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>momentum_diffusivity</code><br>m^2.s^-1<br>Effective kinematic coefficient governing down-gradient diffusion of momentum, without selecting a population, momentum component, or transport direction.</td><td><code>momentum_diffusion_coefficient</code><br>m^2.s^-1<br>Kinematic transport coefficient governing down-gradient diffusive redistribution of bulk-flow momentum in a momentum-transport closure.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>momentum_diffusivity</code><br>m^2.s^-1<br>Effective kinematic coefficient governing down-gradient diffusion of momentum, without selecting a population, momentum component, or transport direction.</td><td><code>total_momentum_diffusion_coefficient</code><br>m^2.s^-1<br>Effective kinematic coefficient governing down-gradient diffusive redistribution of total bulk-flow momentum, aggregated over constituent populations without selecting a transport direction.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>momentum_diffusivity</code><br>m^2.s^-1<br>Effective kinematic coefficient governing down-gradient diffusion of momentum, without selecting a population, momentum component, or transport direction.</td><td><code>total_momentum_diffusivity</code><br>m^2.s^-1<br>Effective Fickian coefficient relating the diffusive flux of total momentum to its local momentum-density gradient without selecting a directional component.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>momentum_flux</code><br>kg.m^-1.s^-2<br>Momentum flux is the rate of linear-momentum transfer per unit area across an oriented surface, including convective transport and pressure and viscous stress contributions.</td><td><code>total_momentum_flux</code><br>kg.m^-1.s^-2<br>Total momentum flux is the transfer rate of aggregate plasma linear momentum per unit area across an oriented surface, combining advective transport, pressure, and stress contributions.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>momentum_source_due_to_diamagnetic_drift</code><br>kg.m^-1.s^-2<br>Local, area-normalized rate of supply of a selected linear-momentum component due to pressure-gradient-driven diamagnetic transport, evaluated pointwise rather than as a flux-surface, line, or volume…</td><td><code>source_due_to_diamagnetic_drift</code><br>kg.m^-1.s^-2<br>Local rate of linear-momentum supply per area attributable to pressure-gradient-driven diamagnetic transport, without prescribing a species or momentum direction.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>neutral_internal_state_momentum_velocity_due_to_convection</code><br>m.s^-1<br>Velocity characterizing convective momentum transport by neutral particles in a resolved internal quantum state, forming the bulk-flow coefficient in the neutral internal-state momentum flux equation.</td><td><code>neutral_internal_state_velocity_due_to_convection</code><br>m.s^-1<br>Vector advection velocity governing the non-diffusive particle flux of neutral particles in a specified internal quantum state.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>neutral_internal_state_momentum_velocity_due_to_convection</code><br>m.s^-1<br>Velocity characterizing convective momentum transport by neutral particles in a resolved internal quantum state, forming the bulk-flow coefficient in the neutral internal-state momentum flux equation.</td><td><code>neutral_state_momentum_velocity_due_to_convection</code><br>m.s^-1<br>Effective vector transport coefficient relating the momentum density of one resolved state of a specified neutral species to its convective momentum flux. It selects neither a transport direction nor…</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>neutral_internal_state_velocity</code><br>m.s^-1<br>Bulk translational velocity vector of neutral particles in one specified internal quantum or energy state, given by the first moment of their velocity distribution.</td><td><code>bulk_neutral_internal_state_velocity</code><br>m.s^-1<br>Bulk translational velocity vector of neutral particles in one specified internal quantum or energy state, given by the first moment of their velocity distribution.</td><td><code>neutral_internal_state_velocity</code>: refined from neutral_state_velocity</td></tr>
+<tr><td><code>neutral_momentum_diffusivity</code><br>m^2.s^-1<br>Effective kinematic coefficient relating down-gradient diffusive transport of neutral bulk-flow momentum to its momentum-density gradient, without selecting a transport direction.</td><td><code>neutral_momentum_diffusion_coefficient</code><br>m^2.s^-1<br>Effective kinematic coefficient governing down-gradient diffusion of bulk-flow momentum in the aggregate neutral population, without selecting a transport direction.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>normalized_perturbed_pressure</code><br>1<br>Dimensionless total isotropic pressure moment of the perturbed particle distribution function for a linear gyrokinetic eigenmode, normalized by the equilibrium species reference pressure.</td><td><code>normalized_particle_perturbed_pressure</code><br>1<br>Local pressure fluctuation carried by a perturbed particle distribution in a linear gyrokinetic eigenmode, expressed relative to a reference pressure. The general quantity does not select a direction…</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>rate_at_wall_due_to_pumping</code><br>s^-1<br>Global particle-number throughput removed from the plasma by pumping at the wall, independent of any particular carrier species and distinct from an areal flux.</td><td><code>particle_rate_at_wall_due_to_pumping</code><br>s^-1<br>Global rate of particle-number removal from the plasma by pumping through the wall, aggregated over carrier species and charge states rather than resolved as an areal flux.</td><td><code>particle_rate_at_wall_due_to_pumping</code>: refined from particle_flux_at_wall_due_to_pumping</td></tr>
+<tr><td><code>rate_due_to_pumping</code><br>s^-1<br>Rate of particle removal from the plasma through a wall by pumping, expressed as particle-number throughput rather than energy transport.</td><td><code>particle_rate_at_wall_due_to_pumping</code><br>s^-1<br>Global rate of particle-number removal from the plasma by pumping through the wall, aggregated over carrier species and charge states rather than resolved as an areal flux.</td><td><code>particle_rate_at_wall_due_to_pumping</code>: refined from particle_flux_at_wall_due_to_pumping</td></tr>
+<tr><td><code>right_hand_circularly_polarized_wave_electric_field_amplitude</code><br>V.m^-1<br>Amplitude representation of the right-hand circularly polarized E-minus component of a coherent electromagnetic-wave electric-field phasor, retaining its polarization direction while removing its com…</td><td><code>wave_cross_sectional_right_hand_circularly_polarized_electric_field_amplitude</code><br>V.m^-1<br>Peak-strength representation of the right-hand circularly polarized wave electric field over a poloidal cross-section, retaining its polarization direction but discarding its complex phase.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>source_rate_due_to_injection</code><br>s^-1<br>Source rate due to injection is the instantaneous rate of electron-equivalent particles supplied by active injection, formed by nuclear-charge weighting of the injected species. It represents the inj…</td><td><code>source_rate_due_to_gas_injection</code><br>s^-1<br>Instantaneous equivalent-electron source rate delivered to the plasma vessel by gas injection systems, where each injected atom contributes Z equivalent electrons per second according to its atomic n…</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>thermal_ion_torque_density_due_to_thermalization</code><br>N.m^-2<br>Angular-momentum transfer rate per unit volume deposited in thermal ions when fast particles undergo thermalization.</td><td><code>ion_torque_density_due_to_thermalization</code><br>N.m^-2<br>Local angular-momentum transfer rate per unit volume to an ion population caused by the thermalization of nonthermal particles.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>torque_density_due_to_coulomb_collisions_with_electrons</code><br>N.m^-2<br>Local vector rate of angular-momentum transfer per unit volume received by a population through Coulomb collisions with electrons.</td><td><code>particle_torque_density_due_to_coulomb_collisions_with_electrons</code><br>N.m^-2<br>Local vector rate of angular-momentum transfer per unit volume delivered to a specified particle population by Coulomb collisions with electrons.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>total_momentum_convection_velocity</code><br>m.s^-1<br>Effective velocity coefficient for advective, non-diffusive transport of total plasma momentum, distinct from the plasma bulk flow velocity.</td><td><code>momentum_velocity_due_to_convection</code><br>m.s^-1<br>Effective vector transport coefficient relating momentum density to its convective flux. It does not select a momentum-carrying population, transported momentum component, or transport direction.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>total_momentum_diffusion_coefficient</code><br>m^2.s^-1<br>Effective kinematic coefficient governing down-gradient diffusive redistribution of total bulk-flow momentum, aggregated over constituent populations without selecting a transport direction.</td><td><code>plasma_momentum_diffusion_coefficient</code><br>m^2.s^-1<br>Directional kinematic coefficients governing diffusive redistribution of aggregate bulk-plasma flow momentum in the total momentum balance.</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>total_plasma_momentum</code><br>kg.m.s^-1<br>Net linear momentum carried by all plasma species within the confined plasma volume, obtained by integrating their local momentum densities as a vector.</td><td><code>plasma_momentum</code><br>kg.m.s^-1<br>Plasma momentum is the net linear momentum of plasma matter, obtained by integrating the local momentum density of the included plasma species over the plasma volume and summing the contributions as…</td><td>no lineage edge on either name</td></tr>
+<tr><td><code>wave_current_of_antenna_strap</code><br>A<br>Wave current of antenna strap is the oscillatory radio-frequency electric current carried along an auxiliary-heating antenna strap during electromagnetic-wave coupling to a plasma, without selecting…</td><td><code>current_of_antenna_strap</code><br>A<br>Current of antenna strap is the oscillatory electric current carried along an auxiliary-heating antenna strap during electromagnetic-wave coupling to a plasma.</td><td>no lineage edge on either name</td></tr>
+  </tbody>
+</table>
+
+
+    <h3>What changed, and what did not</h3>
+    <p>Nothing in the detector changed: the published configuration, its gates,
+    its question and its threshold are the ones the earlier measurement selected,
+    and its 0.95 bar remains unmet. What changed is who decides a fold. The graph
+    now holds 53 reader-confirmed collapses, each through
+    <code>supersede_into</code> with a typed receipt, each verified by reading
+    back the survivor's sources and the retired name's stage. What remains open
+    is the 27 pairs the sanctioned path could not fold, the 21 the
+    readers split on, and the 42 stratum-C leftovers,
+    all listed above with the reason each carries.</p>
+  </section>
+
+  <section id="names-follow-the-rules-s12-disputed">
+    <h2>The third reader separates sixteen of the fifty-three</h2>
+    <p>Read 2026-12-15. The third blind reader, <code>microsoft/microsoft-decision-1</code>,
+    answered a categorical role for all fifty-three folded pairs rather than the
+    boolean the two deciding readers answered. Sixteen it does not call
+    <code>same_quantity</code>: nine where the names differ in geometry or locus,
+    four where they differ in the species population, three it could not decide.
+    The lead's ruling of that date separates those sixteen for a ruling on its
+    own physics and leaves the other thirty-seven folds standing.</p>
+    <p><strong>None of the sixteen was reverted, because no sanctioned command
+    can revert an accepted-to-accepted fold.</strong> Every candidate verb was
+    dry-run on every pair and every one refused: 44 dry runs, 0 accepted, 0
+    graph writes. The refusals are guards, not bad invocations.</p>
+    <table id="names-follow-the-rules-s12-disputed-verbs">
+      <thead><tr><th>verb</th><th>what it would undo</th><th>why it refuses</th></tr></thead>
+      <tbody>
+        <tr><td><code>sn remove-lineage KEPT RETIRED</code></td>
+          <td>the lineage edge the fold wrote</td>
+          <td>a superseded predecessor must keep another successor; none has one</td></tr>
+        <tr><td><code>sn supersede KEPT --into RETIRED</code></td>
+          <td>the fold itself, making the retired name live again</td>
+          <td>the target is superseded and still carries a parent or a child, or the move would close a REFINED_FROM cycle</td></tr>
+        <tr><td><code>sn attach DD_PATH RETIRED</code></td>
+          <td>a source binding the fold carried onto the kept name</td>
+          <td>a name at <code>superseded</code> may not acquire a source</td></tr>
+        <tr><td><code>sn restore apply</code></td>
+          <td>the whole record, from a signed archive reconstruction</td>
+          <td>it needs a signed extraction of a store dump, which this run does not hold; the node is live in a superseded state rather than archived, so a reconstruction of it would differ from the node</td></tr>
+      </tbody>
+    </table>
+    <p>Counts for the round: <strong>37 folds standing, 16 disputed, 0 reverted,
+    16 refused</strong>. The read-back asserts for every pair that the retired
+    name is still at <code>superseded</code> when the round ends, that no DD
+    source produces it, that the kept name is still at <code>accepted</code> and
+    holds exactly the sources it held after the fold, and that exactly one
+    REFINED_FROM edge runs from kept to retired: 16 of 16 hold.</p>
+    <p>The material for the ruling is in
+    <a href="/imas-codex/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.html">the
+    disputed-folds page</a> and its
+    <code>disputed-folds-for-ruling.json</code>: one row per pair with both
+    names, both definitions in full as they stood at the fold, units, physics
+    domains, the DD paths each name was produced by and by what it is produced
+    now, both deciding readers' verdicts with their conformance scores, the third
+    reader's role with the criterion that defines it, and the state after every
+    refusal. The eleven whose retired name carried DD sources of its own come
+    first.</p>
+    <p>Before the first attempt the run checked for other standard-name writers,
+    and that check failed open in the two ways the disputed-folds page records:
+    its live-view probe subscripted a key one live row does not carry, and its
+    graph probe counted the ledger by a property the label does not hold, so it
+    reported 0 rows whatever the ledger held. Read afterwards from the ledger,
+    the window around the 46 dry runs holds 1288 change rows by another writer,
+    all <code>generate_docs/pool_admission_returned</code> at
+    2026-12-15T06:03:40Z, naming 1060 names and changing no definition; none
+    shares a name with the folds, and this run wrote nothing in the window. Two
+    standard-name runs (<code>sn-full-dd-continuation</code> §9 and §13) were
+    live throughout, so a gate that worked would have refused the attempts. No
+    attempt was written, refused or not, and the graph never moved.</p>
+    <p>Gates, each the literal command with its exit status and log, all at
+    revision <code>5d39a07840</code>:</p>
+    <table id="names-follow-the-rules-s12-disputed-gates">
+      <thead><tr><th>command</th><th>exit</th><th>log</th></tr></thead>
+      <tbody>
+        <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/preflight-writers.py</code></td><td>0 (failed open: the record holds an error entry, not a reading)</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/preflight-writers.log</code></td></tr>
+        <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/revert_attempts.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/revert-attempts.log</code></td></tr>
+        <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/collect_disputed.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/collect-disputed.log</code></td></tr>
+        <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python work/verify_unchanged.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/verify-unchanged.log</code></td></tr>
+        <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/render-ruling-page.log</code></td></tr>
+      </tbody>
+    </table>
+    <p>Re-run at the round's head, revision <code>526825907df0</code>, the
+    focused gate against the three duplicate-path test modules, on
+    <code>all_debug</code> as a separate job (<code>1435999</code>) rather than
+    on the host this resume landed on, which is itself a compute node inside a
+    reservation:</p>
+    <table id="names-follow-the-rules-s12-disputed-gate-focused">
+      <thead><tr><th>command</th><th>exit</th><th>log</th></tr></thead>
+      <tbody>
+        <tr><td><code>env -u SLURM_JOB_ID -u SLURM_JOBID sbatch --wait --partition=all_debug --time=00:20:00 --cpus-per-task=4 --mem=16G --output=work/focused-gate-disputed.log work/run-focused-gate-disputed.sh</code>, whose body is <code>UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_duplicate_detection_configuration.py tests/standard_names/test_duplicate_fold_guard.py tests/standard_names/test_near_duplicate_worklist.py</code></td><td>0 (25 passed, 2 warnings in 4.66s)</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/focused-gate-disputed.log</code></td></tr>
+      </tbody>
+    </table>
+    <p>Each dry run's own log is listed in the ruling page's gate table, one per
+    command, with the refusal it returned.</p>
+    <p>The repaired writer check, its five controls, the after-the-fact audit and
+    every driver, control record and dry-run log this section cites are committed
+    beside this page under
+    <code>docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers/</code>,
+    so the gate trail travels with the repository. The per-row audit listing is
+    too large for a repository file, so it stays in the run directory and the
+    committed summary carries every figure stated here.</p>
+  </section>
+</article>

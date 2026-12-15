@@ -6878,6 +6878,17 @@ def sn_review(
                 console.print(f"  Link issues: {len(ar.link_findings)}")
                 console.print(f"  Duplicate components: {len(ar.duplicate_components)}")
 
+                from iter_codex.standard_names.duplicate_detection import (
+                    classify_components,
+                )
+
+                ar.duplicate_components = await classify_components(
+                    ar.duplicate_components, all_names
+                )
+                console.print(
+                    f"  Confirmed duplicate components: {len(ar.duplicate_components)}"
+                )
+
         if dry_run:
             # In dry-run mode, show batch plan but don't run LLM
             console.print("\n[bold]Dry run:[/bold] Showing batch plan (no LLM calls)")

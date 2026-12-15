@@ -118,7 +118,22 @@ def resolve_duplicates(
 
     Returns:
         List of :class:`DuplicateReport`, one per component.
+
+    Raises:
+        ValueError: if a component was not produced by the delivered detection
+            configuration. Settlement reads only what the measured detection
+            found, so a component carrying another configuration's fingerprint
+            is refused rather than reported.
     """
+    from iter_codex.standard_names.duplicate_detection import configuration_fingerprint
+
+    expected = configuration_fingerprint()
+    foreign = [comp for comp in components if comp.configuration != expected]
+    if foreign:
+        raise ValueError(
+            "duplicate component was not produced by the delivered detection "
+            f"configuration: {foreign[0].names[:3]}"
+        )
     reports: list[DuplicateReport] = []
 
     for comp in components:

@@ -7,8 +7,12 @@ import json
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from iter_codex.discovery.base.judgment import decide_batch
 from iter_codex.standard_names.audits import synonym_matches
+from iter_codex.standard_names.duplicate_detection import (
+    DETECTION,
+    judge_pairs,
+    lexical_overlap,
+)
 from iter_codex.standard_names.grammar_adapter import parse_canonical_name
 
 SEGMENTS = {
@@ -19,7 +23,6 @@ SEGMENTS = {
     "locus": "locus",
     "process": "mechanism",
 }
-VERDICTS = ("distinct quantities", "related; needs ruling", "same quantity")
 
 
 def _grammar_parts(name: str) -> dict[str, Any]:
@@ -128,9 +131,16 @@ def build_worklist(
     names: Sequence[Mapping[str, Any]],
     *,
     west_names: set[str] | frozenset[str] = frozenset(),
-    threshold: float = 0.95,
+    threshold: float | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
-    """Build same-unit overlaps using the audit's unrounded cosine comparison."""
+    """Build same-unit candidate pairs under the delivered detection's gates.
+
+    A pair is a candidate when its description embeddings are close or its
+    names share enough tokens, so a respelling the embeddings separate is not
+    lost. *threshold* overrides the cosine gate for a caller that states its
+    own; the default is the delivered configuration's.
+    """
+    cosine_gate = DETECTION.cosine_gate if threshold is None else threshold
     members: list[dict[str, Any]] = []
     for name in names:
         if name.get("unit") is None or name.get("embedding") is None:
@@ -140,6 +150,8 @@ def build_worklist(
                 "name": str(name.get("name") or name["id"]),
                 "unit": str(name["unit"]),
                 "description": name.get("description") or "",
+                "documentation": name.get("documentation") or "",
+                "sources": name.get("sources") or [],
                 "description_embedding": name["embedding"],
             }
         )
@@ -151,10 +163,15 @@ def build_worklist(
             {"id": candidate["name"], **candidate},
             members[index + 1 :],
             same_unit_only=True,
-            threshold=threshold,
+            threshold=-1.0,
             inclusive=True,
         ):
             left, right = candidate["name"], existing["name"]
+            if (
+                cosine < cosine_gate
+                and lexical_overlap(left, right) < DETECTION.lexical_gate
+            ):
+                continue
             changes = _differences(left, right)
             pair = {
                 "left": left,
@@ -172,88 +189,45 @@ def build_worklist(
     return worklist
 
 
-def _questions() -> dict[str, Any]:
-    questions: dict[str, Any] = {
-        "quantity_relation": {
-            "type": "score",
-            "instructions": (
-                "Compare the physical quantities named by these two standard names, "
-                "using their descriptions and grammar. Score semantic identity, "
-                "not spelling similarity. A lexical overlap alone is not identity."
-            ),
-            "criteria": list(VERDICTS),
-        }
-    }
-    for segment in SEGMENTS:
-        questions[f"differs_{segment}"] = {
-            "type": "noul",
-            "instructions": (
-                f"Compare only grammar_segments.left.{segment} with "
-                f"grammar_segments.right.{segment}. Answer the probability that "
-                "these two segment values differ. Exact equality means no, even "
-                "when other segments or the full names differ."
-            ),
-        }
-    return questions
-
-
 async def judge_worklist(
-    pairs: Sequence[dict[str, Any]], *, model: str
+    pairs: Sequence[dict[str, Any]], *, model: str | None = None
 ) -> tuple[list[dict[str, Any]], float]:
-    """Attach Jev's graded verdict and per-segment judgments to each pair."""
-    states = [
+    """Read each candidate pair with the delivered detection and rank the results.
+
+    Both readings come from :func:`duplicate_detection.judge_pairs`, so the
+    worklist and a review cannot disagree about what counts as one quantity.
+    """
+    records = [
         {
-            "left": {"name": pair["left"], "description": pair["description_left"]},
-            "right": {"name": pair["right"], "description": pair["description_right"]},
-            "unit": pair["unit"],
-            "grammar_segments": {
-                "left": _grammar_parts(pair["left"]),
-                "right": _grammar_parts(pair["right"]),
+            "left": {
+                "name": pair["left"],
+                "unit": pair["unit"],
+                "description": pair["description_left"],
             },
-            "divergent_segments": pair["divergent_segments"],
+            "right": {
+                "name": pair["right"],
+                "unit": pair["unit"],
+                "description": pair["description_right"],
+            },
         }
         for pair in pairs
     ]
-    results, cost = await decide_batch(
-        states, _questions(), model=model, service="standard-names"
-    )
+    readings, cost = await judge_pairs(records, model=model)
     judged: list[dict[str, Any]] = []
-    for pair, result in zip(pairs, results, strict=True):
+    for pair, reading in zip(pairs, readings, strict=True):
         item = dict(pair)
-        if result is None:
-            item.update(
-                verdict=None, same_quantity_probability=None, segment_judgments={}
-            )
-        else:
-            answers, spent = result
-            score = answers["quantity_relation"]
-            probabilities = score.get("probabilities") or {}
-            level = (
-                max(
-                    range(3),
-                    key=lambda index: float(
-                        probabilities.get(index, probabilities.get(str(index), 0))
-                    ),
-                )
-                if probabilities
-                else round(float(score["score"]))
-            )
-            item.update(
-                verdict=VERDICTS[level],
-                same_quantity_probability=float(
-                    probabilities.get(2, probabilities.get("2", 0))
-                ),
-                segment_judgments={
-                    segment: float(answers[f"differs_{segment}"]["noul"])
-                    for segment in SEGMENTS
-                },
-                judgment_cost=spent,
-            )
+        item.update(
+            name_probability=reading["name_probability"],
+            record_probability=reading["record_probability"],
+            same_quantity=reading["same_quantity"],
+            detection_configuration=reading["detection_configuration"],
+        )
         judged.append(item)
     judged.sort(
         key=lambda item: (
-            -(VERDICTS.index(item["verdict"]) if item["verdict"] in VERDICTS else -1),
-            -float(item["same_quantity_probability"] or 0),
+            -int(bool(item["same_quantity"])),
+            -float(item["name_probability"] or 0.0),
+            -float(item["record_probability"] or 0.0),
             item["overlap"],
             item["left"],
             item["right"],

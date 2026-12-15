@@ -1,0 +1,37 @@
+[
+ {
+  "case": "writer",
+  "command": "python work/preflight-writers.py --live-json controls/live-writer.json",
+  "exit": 1,
+  "verdict": "REFUSED: another standard-name writer is live or was recently",
+  "log": "work/gate-logs/preflight-control-writer.log"
+ },
+ {
+  "case": "not-writer",
+  "command": "python work/preflight-writers.py --live-json controls/live-not-writer.json",
+  "exit": 0,
+  "verdict": "PASSED: no other standard-name writer found",
+  "log": "work/gate-logs/preflight-control-not-writer.log"
+ },
+ {
+  "case": "live-empty",
+  "command": "python work/preflight-writers.py --live-json controls/live-empty.json",
+  "exit": 1,
+  "verdict": "REFUSED: a probe could not be read",
+  "log": "work/gate-logs/preflight-control-live-empty.log"
+ },
+ {
+  "case": "live-unreadable-row",
+  "command": "python work/preflight-writers.py --live-json controls/live-unreadable-row.json",
+  "exit": 1,
+  "verdict": "REFUSED: a probe could not be read",
+  "log": "work/gate-logs/preflight-control-live-unreadable-row.log"
+ },
+ {
+  "case": "live-missing-file",
+  "command": "python work/preflight-writers.py --live-json controls/live-missing-file.json",
+  "exit": 1,
+  "verdict": "REFUSED: a probe could not be read",
+  "log": "work/gate-logs/preflight-control-live-missing-file.log"
+ }
+]
