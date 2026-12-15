@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-15T06:59:20.196Z",
+  "dispatched_at": "2026-12-15T06:56:22Z",
+  "findings": [
+    {
+      "file": "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s13/returned-admissions.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The figure's only legend names grey as 'before the restore' and blue as 'after the restore', but the left panel uses the same two colours for a different distinction: blue for the admissions a returned ending gave back (provider refusal, transport failure, spending ceiling) and grey for the admissions held closed because their attempt did produce a candidate ('candidate came back'). A reader who takes the single legend as figure-wide reads the left panel's grey bar as 'before the restore', which is the wrong meaning. The caption disambiguates and every bar carries its number, so nothing is unreadable and the node is not held; the fix is a legend (or direct labels) local to the left panel naming its two colour meanings."
+    },
+    {
+      "file": "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s13/returned-admissions.py",
+      "line": 108,
+      "severity": "non-blocking",
+      "summary": "The value label is printed once per series, so each zero category in the right panel prints two adjacent '0' labels for two zero-height bars; the reader sees '0 0' twice with nothing visible under either. The pair is only decipherable by inferring the before/after offsets from the bars that do have height. Suppressing the label for a zero value, or printing one label per category when both series are zero, would remove the ambiguity. Every value is still readable, so this does not hold the node."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261215T065522655954-review-of-sn-full-dd-continuation-s13-288e0031166c-figure",
+  "reviewed_base_sha": "86e22c0d277aa84bfeb661da016c685d706d5cd3",
+  "reviewed_head_sha": "288e0031166c25ec2f8d6520c5abde1c1109ad0f",
+  "reviewed_run_id": "r-20261215T050911489333-sn-full-dd-continuation-s13",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass \u2014 all text is near-black on white and legible at 14\u201316 pt. The grey reference bars (#929292) and the blue subject bars (#2878a5) both read as data against the white page and against each other, and in the right panel the legend's own swatches match the fills of the bars they name.",
+    "data_ink": "Pass with a note \u2014 both panels draw solid bars, value labels and the two scale axes and nothing else. The note is the right panel's zero categories: refine docs and review docs are zero in both series, so four of the panel's six values are drawn as zero-height bars that carry no ink while their printed '0' labels sit twice per category. The four zeros add no information the two printed pairs do not already give.",
+    "decoration": "Pass \u2014 plain white background throughout; no gridlines, no background band or fill, no gradient, no frame or drop shadow. Only the left and bottom spines that carry each panel's two scales are drawn; the top and right spines are absent in both panels.",
+    "label_collision": "Pass \u2014 checked on the rendered PNG at full resolution and on enlarged crops of the legend, the zero labels, the 779 bar end and the 7 bar. No label touches another label, a bar, or the data it labels, and no label is clipped by the canvas edge. The '7' label sits clear of the very thin grey bar it belongs to; the legend sits in clear space above and right of the 518 bar and its label; the four '0' labels are separated along the baseline; the two-line x tick labels of the right panel do not touch each other or the value labels.",
+    "legibility": "Pass \u2014 the rendered PNG (1399\u00d7720) reads at a glance. The left panel names four endings on a categorical y axis (provider refusal, transport failure, spending ceiling, candidate came back) with every bar carrying its own count (779, 371, 138, 7) to the right of the bar; the right panel names three pools on a grouped x axis (generate docs, refine docs, review docs) with the before/after pair labelled 5 and 518 for generate docs and 0/0 for the other two. Both panels carry an axis label naming the quantity and no count has to be estimated from a bar.",
+    "table_form": "Pass \u2014 the left panel's four counts are ordered by magnitude and their bar lengths carry the comparison (779 against 371 against 138), which a table would flatten; the right panel's message is the step between the before and after bars in one category, which the bar pair shows directly. Neither panel depicts information that is naturally a table, although the right panel's four zeros are close to it and are noted under data_ink."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-15T07:02:06.312117+00:00",
+  "total": null
+}
