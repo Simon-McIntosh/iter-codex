@@ -523,18 +523,20 @@ def apply_restore(
         "manifest_sha256": expected,
         **{k: v for k, v in plan.items() if k != "events"},
     }
+    # A dry run writes nothing, so only the before-read exists to report. The
+    # text is compared by reading it again after a write, and there is no after
+    # read here; saying "unchanged" from one reading would be a claim about a
+    # write that did not happen.
     if not plan["events"]:
         record["docs_pool_claimable_after"] = plan["docs_pool_claimable_before"]
-        record["text_unchanged"] = 0
-        record["text_checked"] = len(names)
         record["returned_event_ids"] = []
+        record["text_digests_read"] = len(before)
         return record
 
     if dry_run:
         record["docs_pool_claimable_after"] = None
         record["returned_event_ids"] = [e["returned_id"] for e in plan["events"]]
-        record["text_unchanged"] = len(names)
-        record["text_checked"] = len(names)
+        record["text_digests_read"] = len(before)
         return record
 
     written = list(

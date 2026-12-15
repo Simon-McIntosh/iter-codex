@@ -368,6 +368,11 @@ def test_restore_is_a_dry_run_first(disposable_neo4j_empty):
         record = apply_restore(graph, plan, dry_run=True, manifest_sha256=None)
         assert record["dry_run"] is True
         assert record["applied"] is False
+        # A dry run writes nothing, so it has only the before-read to report:
+        # it must not claim the text came out unchanged.
+        assert "text_unchanged" not in record
+        assert "text_changed" not in record
+        assert record["text_digests_read"] == 1
         assert _stage(graph)["stage"] == "exhausted"
         assert (
             graph.query(
