@@ -1,0 +1,71 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers/preflight-writers.py:33 -> apply_supersedes.preflight (the check is imported, not duplicated)",
+    "docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers/apply_supersedes.py:176 -> WRITER_PLANS ('names-follow-the-rules', 'sn-full-dd-continuation')",
+    "docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers/apply_supersedes.py:284 -> main() raises SystemExit(1) on PreflightError and on a refusing verdict, so the fold driver cannot write past a failed probe",
+    "docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers/run-preflight-controls.sh:47 -> f'work/gate-logs/{log}' (record path that does not resolve from the repository)",
+    ".gitignore:80 -> docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers-style archive logs un-ignored under docs/evidence/fragments/**/*-drivers/**",
+    "docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.html:56 -> the earlier peer-writer claim, kept verbatim in a blockquote",
+    "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s12.html:688 -> the correction, pointing at the ruling page",
+    "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s12.html:1367 -> 'the window around the 46 dry runs' (contradicts the ruling page's 44)"
+  ],
+  "completed_at": "2026-12-15T07:16:30.383Z",
+  "control_check": "The plan section's declared negative control is unchanged by this delta (no shipped detector is touched), and the fold-guard refusals it names are exercised inside the re-run gate, which passed. The control this delta owes is on its own repair, and I ran an independent one rather than repeating theirs: a synthetic live view holding one row that names a standard-name writer run and carries no 'plan' key at all \u2014 the exact shape that made the old probe write an error entry and exit 0 \u2014 now produces exit 1 with 'r-control-no-plan-key is a live standard-name writer (plan -, node sn-full-dd-continuation-sx, role -, phase working)'. So the repaired check reads the row by whatever field identifies it and refuses; the old one discarded the reading. The committed controls were also read and behave as recorded: writer 1, not-writer 0, empty 1, unreadable-row 1, missing-file 1. Instrument and log kept at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261215T070804359416-review-of-names-follow-the-rules-s12-9c45ac1e305e/control-instrument/ (live-no-plan-key.json and no-plan-key.log). This review wrote only its own records and scratch files.",
+  "dispatched_at": "2026-12-15T07:09:05Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.html",
+      "line": 15,
+      "severity": "non-blocking",
+      "summary": "Two committed pages of this round state different counts for the same set of reversal attempts. The ruling page says '44 dry runs, 0 accepted' and its JSON holds 44 attempt records, while the evidence fragment says 'the window around the 46 dry runs' and the committed archive holds 46 logs (16 remove-lineage, 16 supersede-back, 14 attach); the audit summary also counts 46, because it counts the directory. The two unrecorded attempts are pairs 14 and 15 running 'sn attach derived:pfirsch_schlueter_current_density_due_to_diamagnetic_drift' and 'derived:toroidal_runaway_electron_current', both exiting 2 as 'not a DD path in the graph', stamped 05:41:58Z and 05:42:19Z \u2014 inside the same window. The committed revert_attempts.py could not have produced them: it attaches only when the retired name carried a pre-fold DD source, which those pairs did not, so the record and the archive were produced by different code paths and neither page reconciles them. Nothing changes about the conclusion (all 46 refused), but the page that puts the round before the lead understates the evidence by two commands and contradicts its sibling."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.html",
+      "line": 278,
+      "severity": "non-blocking",
+      "summary": "The archive was committed so that the round's claims are verifiable from the repository, but the citations it would be verified through still point outside it: 51 occurrences of '/home/ITER/mcintos/.config/reckon/crew/runs/<run>/work/revert-dry-runs/...' on the ruling page (and 6 on the parent page), and preflight-controls.json records each control's log as 'work/gate-logs/<name>.log'. None of those paths resolve from a checkout; the committed copies live under docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers/. One prose sentence names the archive directory, so a reader can map basenames by hand, but the per-attempt and per-control rows \u2014 the ones a lead would follow to check a refusal \u2014 do not lead to a committed file."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers/audit-writers-window.py",
+      "line": 30,
+      "severity": "non-blocking",
+      "summary": "The archive is not self-contained, so none of its drivers can be re-run from the repository. audit-writers-window.py hardcodes REPO to the main checkout and reads the crew live store at an absolute path; apply_supersedes.py hardcodes REPO to a single ephemeral worktree path; and the records the drivers read are not committed \u2014 folds-applied.json (159 KB, which is how the audit identifies this run's own change rows), folds-reading.json (177 KB) and revert-attempts.json (56 KB) all stay in the run directory. The committed summary carries every figure the page states, so the prose is checkable, but the 44-versus-46 gap in finding 1 cannot be settled from committed data because the record that would settle it was left behind."
+    }
+  ],
+  "gate_rerun": "The delta's focused gate, re-run here at head 9c45ac1e305e16ed77957666679fe5a2275661d1 in this worktree: /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_duplicate_detection_configuration.py tests/standard_names/test_duplicate_fold_guard.py tests/standard_names/test_near_duplicate_worklist.py with PYTHONPATH=<worktree> and a scratch TMPDIR \u2014 25 passed, 2 warnings in 6.35s, exit 0. It ran in place on the fleet allocation node (job 1319168) as light work: 25 tests in six seconds, one process. The project interpreter was used directly because uv cannot write its cache inside the run fence (the same failure the source run recorded as job 1421352). The worktree needed its five gitignored generated models copied in before the gate would import, the usual dispatch provisioning gap; git status was clean before and after. Log: /home/ITER/mcintos/.config/reckon/crew/runs/r-20261215T070804359416-review-of-names-follow-the-rules-s12-9c45ac1e305e/review-evidence.log, with the command on its first line and EXIT=0 as its last. No graph row was read or written by this review.",
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "rederived_number": "Re-derived from the run's per-row audit record (work/writers-window-audit.json, 495263 bytes) independently of the prose and of its summariser: the attempt window's foreign-row list holds exactly 1288 rows, every one of them (generate_docs, pool_admission_returned), every one stamped 2026-12-15T06:03:40.798Z, naming 1060 distinct names, with 0 rows whose retired and kept fields are equal (so none is a fold_identity row); the fold window's endpoints are exactly the first and last fold write each offset by ten minutes; the nearest other ledger row is 6 h 29 min 55 s before the first fold. From the committed ruling JSON: 16 disputed pairs of a folded_total of 53, strata A 11 and B 5, and 44 recorded attempts, every one exit 2. Counting the committed archive instead of the JSON gives 46 dry-run logs (16 remove-lineage, 16 supersede-back, 14 attach), the two extras being pairs 14 and 15 attaching a derived: path, which is the discrepancy in finding 1.",
+  "review_run_id": "r-20261215T070804359416-review-of-names-follow-the-rules-s12-9c45ac1e305e",
+  "reviewed_base_sha": "9703d24ce97a736118767efb99dcde6adbc0edd4",
+  "reviewed_head_sha": "9c45ac1e305e16ed77957666679fe5a2275661d1",
+  "reviewed_run_id": "r-20261208T000657585479-names-follow-the-rules-s12",
+  "scores": {
+    "durability": 16,
+    "evidence": 16,
+    "fit": 19,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-15T07:16:40.812827+00:00",
+  "total": 108,
+  "verdicts": {
+    "diff": "Read in full: the .gitignore hunk; apply_supersedes.py (PreflightError, _call, read_live, read_graph_changes, read_queue, SETTLED_PHASES, is_live_writer, decide, preflight, and main's exit path); preflight-writers.py; run-preflight-controls.sh; the five control inputs; every gate log under gate-logs/; audit-writers-window.py's window construction, ledger queries, live-store reading and classification; writers-window-audit-summary.json; and the changed prose of both pages. Skimmed collect_disputed.py, verify_unchanged.py and revert_attempts.py, whose behaviour is unchanged by this round beyond being committed. No shipped module is touched: the delta is documentation, evidence and one ignore negation.",
+    "done_when": "The round's own done-when is that the guard which failed open now refuses: (a) on a live standard-name writer, (b) on a reading it cannot interpret, and (c) does not refuse a quiescent project. Verified from the committed controls and independently: controls/live-writer.json exits 1 refused on the writer row itself (graph_changes stayed 0 in that log, so the writer row is the discriminator and not the count); controls/live-not-writer.json exits 0 PASSED on a real completed peer row; the empty, unreadable-row and missing-file readings each exit 1 REFUSED with distinct reasons. Pointed at the live view on 2026-12-15 the check refuses naming both working standard-name runs (s9 and s13), which is the behaviour the old probe could not produce. The after-the-fact audit reproduces: the fold window holds 53 change rows, all this run's own, none by another writer, the nearest other row 6 h 29 min earlier; the attempt window holds 1288 foreign rows, all one origin, changing no definition and sharing no name with this run's folds. The one part not met is the count of reversal attempts, which two committed pages state differently (finding 1).",
+    "goal": "This node reviews only the delta 9703d24ce..9c45ac1e3, six commits whose stated purpose is to answer the blocking finding the previous landed review left: the writer preflight that guarded the disputed-folds round failed open, so the page's peer-writer sentence rested on a probe that produced nothing. The deliverable is a repaired check, five controls that exercise both verdicts, an after-the-fact ledger audit of both write windows, a commit of every driver, log and control record under docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers/, and a correction on both pages that keeps the original claim verbatim in a blockquote and states what the check actually read. It exists and does what the subjects say.",
+    "manifest": "Read at head: status complete; the repair_preflight entry (both silent failures, the five controls, the live refusal, the ledger audit, the correction strategy); the revert entry; tests (focused 25 passed at job 1435999, 4.66s, and the suite 9462 passed against a base of 9442 with 0 failed in both arms); artifacts and evidence_inputs naming the committed archive, the five control records and the 499 KB per-row audit that is deliberately not committed; outside_scope stating that no shipped module, graph row, name or plan document was touched. Every specific figure I checked resolves to a committed log or record, with one exception the manifest itself carries in two forms: its revert entry says 44 dry runs while its repair_preflight entry says 46 dry-run logs, and the archive holds 46 (finding 1).",
+    "write_paths": "94 paths, every one an addition: 71 under docs/evidence/fragments/names-follow-the-rules/disputed-folds-drivers/ (six drivers, the control runner, five control inputs, eleven gate logs, the 46 revert dry-run logs, the audit summary), and .gitignore +3. The node's declared write paths were the plan section's evidence page and its figure directory; nothing written here sits under either. It does sit inside the same section's evidence area and is what the previous round's blocking finding asked for, so the scope is the section's rather than a stray. The one repo-wide file is .gitignore: a single negation un-ignores logs under a *-drivers archive and an ordinary *.log elsewhere stays ignored, which I confirmed with git check-ignore on both a normal log path and an archived one."
+  }
+}
