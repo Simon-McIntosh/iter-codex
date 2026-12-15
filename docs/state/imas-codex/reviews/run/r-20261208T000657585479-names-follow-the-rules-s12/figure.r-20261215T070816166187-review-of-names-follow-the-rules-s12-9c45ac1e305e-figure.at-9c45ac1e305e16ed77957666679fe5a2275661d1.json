@@ -1,0 +1,94 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-15T07:19:45.399Z",
+  "dispatched_at": "2026-12-15T07:12:14Z",
+  "figures": {
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.svg": {
+      "contrast": "Pass: legend and axis text near-black on white. The grey marks render lighter than their base grey because they carry alpha, but they are data marks, not text.",
+      "data_ink": "Pass: the configuration cloud, the two highlighted configurations, their recall intervals and the two dotted bars are the only ink.",
+      "decoration": "Pass: despined, white background, no shading; grey recedes the population behind the published and closest configurations.",
+      "label_collision": "Pass for text: no clipped or overlapping label. Non-blocking data occlusion: in the third sample the green threshold diamond is drawn over a grey threshold diamond at almost the same coordinates, and in the tuning pool and fresh sample a green circle sits over a grey circle near recall 1.0, so the buried mark shows only as a crescent.",
+      "legibility": "Pass with a non-blocking gap: the three panels read clearly against the two dotted bars, but the four-entry legend does not decode the two-encoding scheme the figure draws. 'Closest to the bars' is shown only as a green diamond, so the green circle (that same configuration at the fixed cut) has no entry, and 'other configurations' is shown only as a grey circle, so the grey diamonds (other configurations at their own selected thresholds) have no entry. The caption states that a circle is the fixed cut and a diamond the threshold the tuning row selected, so the combined page reads.",
+      "table_form": "Pass: a precision-recall scatter per labelled sample."
+    },
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.svg": {
+      "contrast": "Non-blocking defect: the grey percentage labels and the grey 'N toward' counts are about 3.1:1 on white at 14 pt, under the 4.5:1 norm; the black axis and legend text and the magenta labels clear the background.",
+      "data_ink": "Pass: points, intervals, the connecting segment, the bars and one dotted bar carry all the ink; no gridlines.",
+      "decoration": "Pass: despined, white background, no decorative fill.",
+      "label_collision": "Pass: value labels sit above their interval caps; the connecting segment passes close to but does not touch the lowest magenta label; bar labels sit beyond the bar ends and inside the axis.",
+      "legibility": "Pass: the left panel shows precision against the blind labels and against the cleaned labels on each sample with the value above each interval and the change joined by a segment; the right panel shows how many labels moved each way, directly labelled. The message the section makes (most moves are away from the detector, not toward it) is visible without reading the caption.",
+      "table_form": "Pass: a paired comparison beside a move-count bar chart, which a table would not show as the section argues it."
+    },
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/provenance-strata.svg": {
+      "contrast": "Pass: all text near-black or #444444 on white; the blue circles and green squares clear the background.",
+      "data_ink": "Pass: marks, intervals, the annotations and one dotted bar; no gridlines or fills.",
+      "decoration": "Pass: despined, white background, no shading.",
+      "label_collision": "Pass: 'N found' annotations sit inside the panel with clear space above the marks and below the titles; stratum tick labels are two-line and do not collide.",
+      "legibility": "Pass: three labelled sample panels, precision circles and recall squares with Wilson intervals, pair counts under each stratum and true-positive counts above; the third sample's stratum A has no precision point because it found no duplicate, and its recall square sits at zero with a wide interval, which is the point the section makes. One non-blocking ambiguity is recorded below: the single dotted rule is a precision bar drawn on an axis that also carries recall.",
+      "table_form": "Pass: a point-and-interval plot by provenance stratum, not tabular data."
+    }
+  },
+  "findings": [
+    {
+      "disposition": "exempted \u2014 the caption names the line as a precision bar and the section text argues only the stratum-A precision interval, so no reader's conclusion turns on it; recorded for a later figure pass.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/provenance-strata.py",
+      "line": 45,
+      "severity": "non-blocking",
+      "summary": "The 0.95 line is a precision bar but is drawn as a single horizontal rule across an axis that also carries recall, so each recall square is compared against a threshold that is not recall's. In the fresh and third samples the recall squares sit at or near the line, reading as though recall clears a bar it was never measured against. The legend names only precision and recall marks and never names the line; only the caption does. Drawing the line only across the precision marks' x-offset, or labelling it in the panel, would remove the ambiguity."
+    },
+    {
+      "disposition": "exempted \u2014 a legend-completeness gap the caption and the figure's own docstring both close; recorded so a later figure pass can add a circle entry and a grey-diamond entry.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.py",
+      "line": 137,
+      "severity": "non-blocking",
+      "summary": "The legend carries four entries but the figure encodes two attributes: colour names the configuration and shape names the cut. 'Closest to the bars' is shown only as a diamond, so the green circles the tuning-pool and third-sample panels draw for that configuration at the fixed cut are undescribed; 'other configurations' is shown only as a circle, so the grey diamonds those panels draw for other configurations at their own selected thresholds are undescribed. A reader consulting the legend alone cannot decode either. The caption resolves both ('a circle is a configuration at the fixed cut; a diamond is the same configuration at the threshold its own tuning row selected'), so the page reads."
+    },
+    {
+      "disposition": "exempted \u2014 a data-density limit of drawing many near-identical configurations on one pair of axes, not a defect in what is drawn; the caption states how many diamonds to expect and the section's table carries the per-configuration values.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.py",
+      "line": 54,
+      "severity": "non-blocking",
+      "summary": "Configurations that score almost identically are drawn on top of one another, so a reader counts one mark where two sit. In the third sample the green threshold diamond is drawn over a grey threshold diamond at nearly the same coordinates and the buried diamond is visible only as a thin crescent; in the tuning pool and fresh sample the green circle is drawn over a grey circle near recall 1. This is the shape the study expects (configurations selected along one tuning curve land close together) and the white marker edges keep the highlighted marks distinguishable, but the number of configurations at a point cannot be read off the figure."
+    },
+    {
+      "disposition": "exempted \u2014 a tonal defect that does not stop a reader reading the figure; recorded so a later figure pass can darken the label colour.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.py",
+      "line": 104,
+      "severity": "non-blocking",
+      "summary": "The grey value labels \u2014 the blind-label percentages in the left panel and the 'N toward' counts in the right \u2014 are drawn in the mid grey that also serves as the mark colour, at about 3.1:1 on white at 14 pt, under the 4.5:1 norm for text of that size. They are readable but the weakest text in the figure. Darkening the label colour while leaving the grey marks as data would fix it without changing the encoding."
+    },
+    {
+      "disposition": "exempted \u2014 direct labels on every bar disambiguate the right panel and the caption states the split; recorded for a later figure pass that could give the move bars their own neutral pair.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.py",
+      "line": 95,
+      "severity": "non-blocking",
+      "summary": "One colour pair carries two meanings in one figure: magenta is 'cleaned labels' in the left panel and 'moved away from the detector' in the right, grey is 'blind labels' on the left and 'moved toward' on the right. The right-hand bars are directly labelled ('29 away', '7 toward'), so the panel is readable on its own, but a reader who carries the left panel's legend across will read the magenta bars as cleaned labels rather than as moves."
+    },
+    {
+      "disposition": "exempted \u2014 every value is annotated directly, so the truncated baseline cannot mislead a reader who reads the numbers, and the axis choice is the authors'; recorded for a later figure pass.",
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.py",
+      "line": 84,
+      "severity": "non-blocking",
+      "summary": "The left panel's precision axis starts at 0.65, so the fall from 89.4% to 82.6% on the tuning pool occupies about two-fifths of the panel height although it is 6.8 points. Truncating an axis for a precision comparison is defensible and every value is printed above its interval, but the visual size of the drop is disproportionate to the quantity it represents and a reader skimming the panel will overestimate it."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261215T070816166187-review-of-names-follow-the-rules-s12-9c45ac1e305e-figure",
+  "reviewed_base_sha": "9703d24ce97a736118767efb99dcde6adbc0edd4",
+  "reviewed_head_sha": "9c45ac1e305e16ed77957666679fe5a2275661d1",
+  "reviewed_run_id": "r-20261208T000657585479-names-follow-the-rules-s12",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Label cleaning: non-blocking defect. Axis and legend text are near-black and the magenta labels are strong, but the grey value labels (the blind-label percentages in the left panel and the 'N toward' counts in the right panel) are drawn in the mid grey used for marks, at roughly 3.1:1 on white at 14 pt, under the 4.5:1 norm for text of that size; they are legible but the weakest text in any of the three figures. Detection iterations: pass, legend and axis text near-black; the light grey marks are data rather than text. Provenance strata: pass, all text near-black or #444444 on white.",
+    "data_ink": "All three: pass. Measured marks, their intervals, the connecting segment in the label-cleaning left panel, the moved-label bars, and the one or two named dotted bars are the only ink. No gridlines, no fill that carries no measurement, no tick or spine spent on decoration.",
+    "decoration": "All three: pass. White background, top and right spines removed, no gradient, no background band, no shading. The grey population in detection iterations recedes the other configurations behind the two highlighted ones rather than decorating the panel.",
+    "label_collision": "All three: pass. No text is clipped by a panel edge: the detection-iterations legend fits the canvas width, the label-cleaning percentages sit above their interval caps and clear the connecting segments, the 'N toward'/'N away' bar labels sit inside the plotted x-range, and the provenance 'N found' annotations sit above the points under a title drawn with room for them. No two labels overlap and no label sits over data. In detection iterations two markers of near-identical configurations overlap in each cluster, which is recorded below as a non-blocking data-density finding rather than a label collision.",
+    "legibility": "All three: pass. Detection iterations reads at a glance as three sample panels of configurations against the 0.95 precision and 0.85 recall bars, with the published configuration blue and the closest to the bars green, each point carrying its Wilson interval on recall. Label cleaning reads as a paired before/after precision per sample beside the split toward/away move counts. Provenance strata reads as precision circles and recall squares per stratum, with pair counts under each stratum and true-positive counts above. No figure needs the caption to be readable, though detection iterations needs it to decode the marker shapes (see findings).",
+    "table_form": "All three: pass. Detection iterations is a precision-recall scatter per sample, label cleaning pairs a precision comparison with a move-count bar chart, and provenance strata is a point-and-interval plot by stratum. None depicts information that is naturally a table; the move counts are not a grid of numbers, and the pair and true-positive counts are annotations on the marks they belong to."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-15T07:19:57.137974+00:00",
+  "total": null
+}
