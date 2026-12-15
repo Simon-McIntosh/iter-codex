@@ -421,12 +421,17 @@ _RESET_STAGES = """
 UNWIND $rows AS row
 MATCH (sn:StandardName {id: row.id})
 WHERE sn.docs_stage = $exhausted
+WITH sn, row,
+     sn.reviewer_comments_docs AS prior_comments,
+     sn.edit_status AS prior_edit_status
 SET sn.docs_stage = row.to,
     sn.reviewer_comments_docs = null,
     sn.updated_at = datetime(),
     sn.edit_status = CASE WHEN sn.edit_status = $exhausted
                           THEN null ELSE sn.edit_status END
-RETURN sn.id AS id, sn.docs_stage AS stage
+RETURN sn.id AS id,
+       prior_comments AS reviewer_comments_docs_before,
+       prior_edit_status AS edit_status_before
 """
 
 _DROP_RETURNS = """
@@ -441,7 +446,14 @@ _RESTORE_STAGES = """
 UNWIND $rows AS row
 MATCH (sn:StandardName {id: row.id})
 WHERE sn.docs_stage = row.from
-SET sn.docs_stage = row.to, sn.updated_at = datetime()
+SET sn.docs_stage = row.to,
+    sn.reviewer_comments_docs = CASE WHEN row.has_prior
+                                     THEN row.reviewer_comments_docs
+                                     ELSE sn.reviewer_comments_docs END,
+    sn.edit_status = CASE WHEN row.has_prior
+                          THEN row.edit_status
+                          ELSE sn.edit_status END,
+    sn.updated_at = datetime()
 RETURN sn.id AS id
 """
 
@@ -539,12 +551,25 @@ def apply_restore(
             exhausted="exhausted",
         )
     )
+    prior = {row["id"]: row for row in reset}
+    stage_resets = [
+        {
+            **entry,
+            "prior_captured": entry["id"] in prior,
+            "reviewer_comments_docs_before": prior.get(entry["id"], {}).get(
+                "reviewer_comments_docs_before"
+            ),
+            "edit_status_before": prior.get(entry["id"], {}).get("edit_status_before"),
+        }
+        for entry in plan["stage_resets"]
+    ]
     after = _text_digests(graph, names)
     changed = [name for name in names if before.get(name) != after.get(name)]
     record.update(
         {
             "applied": True,
             "returned_event_ids": [row["id"] for row in written],
+            "stage_resets": stage_resets,
             "stages_reset": len(reset),
             "text_checked": len(names),
             "text_unchanged": len(names) - len(changed),
@@ -560,7 +585,14 @@ def undo_restore(graph: Any, record: dict[str, Any]) -> dict[str, Any]:
     ids = list(record.get("returned_event_ids") or [])
     deleted = list(graph.query(_DROP_RETURNS, ids=ids)) if ids else []
     stages = [
-        {"id": entry["id"], "from": entry["to"], "to": entry["from"]}
+        {
+            "id": entry["id"],
+            "from": entry["to"],
+            "to": entry["from"],
+            "has_prior": bool(entry.get("prior_captured")),
+            "reviewer_comments_docs": entry.get("reviewer_comments_docs_before"),
+            "edit_status": entry.get("edit_status_before"),
+        }
         for entry in record.get("stage_resets") or []
         if entry.get("to")
     ]

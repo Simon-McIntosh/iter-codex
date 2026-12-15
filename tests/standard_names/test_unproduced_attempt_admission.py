@@ -441,6 +441,49 @@ def test_restore_readmits_a_name_whose_attempts_the_transport_dropped(
         }
 
 
+def test_restore_undo_restores_every_property_it_changed(
+    disposable_neo4j_empty,
+):
+    """Apply then undo leaves the name exactly as it was before the apply.
+
+    The reset clears the reviewer comments and the exhausted edit status as
+    well as moving the stage, so the record must carry those values and the
+    undo must put them back. Only ``updated_at`` is out of reach, because no
+    record holds its prior value.
+    """
+    from iter_codex.standard_names.admission_restore import (
+        apply_restore,
+        plan_restore,
+        plan_sha256,
+        undo_restore,
+    )
+
+    with GraphClient() as graph:
+        _plant_exhausted(graph, produced=0)
+        before = _stage(graph)
+        assert before["stage"] == "exhausted"
+        assert before["reviewer_comments_docs"] == LOCKOUT_REASON
+        assert before["edit_status"] == "exhausted"
+
+        plan = plan_restore(graph)
+        record = apply_restore(
+            graph, plan, dry_run=False, manifest_sha256=plan_sha256(plan)
+        )
+        (reset,) = record["stage_resets"]
+        assert reset["prior_captured"] is True
+        assert reset["reviewer_comments_docs_before"] == LOCKOUT_REASON
+        assert reset["edit_status_before"] == "exhausted"
+
+        during = _stage(graph)
+        assert during["stage"] == "pending"
+        assert during["reviewer_comments_docs"] is None
+        assert during["edit_status"] is None
+
+        undo_restore(graph, record)
+        after = _stage(graph)
+        assert after == before
+
+
 def test_restore_keeps_a_name_whose_attempts_produced_candidates(
     disposable_neo4j_empty,
 ):
