@@ -1,0 +1,94 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:917",
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:1019",
+    "iter_codex/standard_names/worker_tasks/worker_refine_docs.py:284",
+    "iter_codex/standard_names/worker_tasks/worker_refine_docs.py:404",
+    "iter_codex/standard_names/worker_tasks/worker_refine_names.py:630",
+    "iter_codex/standard_names/worker_tasks/worker_refine_names.py:828",
+    "iter_codex/cli/sn.py:8678"
+  ],
+  "completed_at": "2026-12-15T08:17:26.719Z",
+  "control_check": {
+    "declared_mutation": "the return_unproduced_attempt call in process_generate_docs_batch deleted",
+    "detail": "In a full tree copy of the reviewed head, the unmutated arm reports 21 passed (EXIT=0) and the mutated arm reports 1 failed, 20 passed, EXIT=1, the failure being test_generate_docs_worker_returns_the_admission_a_refusal_spent with 'the refused attempt is still charged to the name'; the log's module line resolves to the tree copy, and the reviewed run's own arm reports the same failure id.",
+    "reddened": true,
+    "second_half": "The planted-name control also holds: test_restore_readmits_a_name_whose_attempts_the_provider_refused plants a real provider_refusal event and asserts the endings split, and test_restore_keeps_a_name_whose_attempts_produced_candidates keeps the candidate-returning name closed."
+  },
+  "dispatched_at": "2026-12-15T08:04:42Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/admission_restore.py",
+      "line": 579,
+      "severity": "non-blocking",
+      "summary": "docs_pool_claimable now raises on an unreadable count and is called after the write, so a degraded read turns a completed restore into an uncaught RuntimeError with no record written; sn.py:8770 catches only ValueError, and --undo needs the record this path fails to produce."
+    },
+    {
+      "file": "tests/standard_names/test_unproduced_attempt_admission.py",
+      "line": 671,
+      "severity": "non-blocking",
+      "summary": "_charged_attempts re-implements the charging claim's discount rule in its own Cypher instead of calling the production query, so the three worker tests could keep agreeing with themselves if the production rule changed."
+    },
+    {
+      "file": "iter_codex/standard_names/admission_restore.py",
+      "line": 596,
+      "severity": "non-blocking",
+      "summary": "The undo fix applies only to records written after it; the run's own applied record (gate-logs/applied-record.json) has no prior_captured fields, so undoing the 530-name restore puts the stage back and leaves the cleared reviewer comments and edit status unrecovered, which the manifest's evidence_inputs states without that limit."
+    }
+  ],
+  "gate_rerun": {
+    "command": "uv run --no-sync pytest -p no:cacheprovider -m graph tests/standard_names/test_unproduced_attempt_admission.py",
+    "detail": "21 passed, 1 warning in 50.70s, EXIT=0, run on the login node 98dci4-srv-1006 because the disposable Neo4j fixture needs /dev/fuse, absent on this compute node; log gate-rerun-head.log in the review run directory.",
+    "result": "passed",
+    "revision": "482a7852b1ab0d593904cac4f1cae727947f8b0b"
+  },
+  "justifications": {
+    "durability": "Each repair carries a guard that reddens: deleting the generate-docs return call at worker_generate_docs.py:1019 makes test_generate_docs_worker_returns_the_admission_a_refusal_spent fail with 'the refused attempt is still charged to the name' while the other twenty pass, and the undo round-trip at test_unproduced_attempt_admission.py:451-489 asserts the name's properties equal their pre-apply values.",
+    "evidence": "I re-ran the gate at the reviewed head (21 passed, EXIT=0) and reproduced the declared control in a tree copy whose module path the log names; the reviewed run's own harness at gate-logs/run-negative-control.sh copies the generated models and prints the scratch module path, so its red arm is sound.",
+    "fit": "The new comments state the mechanism (why an unknown writer read refuses, why a dry run has no comparison to make) at admission_restore.py:54-59 and 526-529, and the delta's source and test text carries no plan, ticket or version token; only the committed evidence page's anchor ids keep the section id, which is that artifact's own key.",
+    "goal_fidelity": "iter_codex/standard_names/admission_restore.py:446-462 restores the reviewer comments and edit status the reset overwrote, and tests/standard_names/test_unproduced_attempt_admission.py:388-489 exercises the provider-refusal ending with a real provider_refusal event, which were the prior review's two substantive gaps.",
+    "reuse": "The committed values are captured in the reset statement itself rather than a second read, and the batch return still writes the pool_limits.py owner's pool_admission_returned events, so the repair extends the existing owners instead of forking them.",
+    "scope_discipline": "git diff --stat 288e00311..482a7852b lists five paths: the two declared evidence paths, iter_codex/cli/sn.py (help text and docstring only), admission_restore.py and the test module; nothing outside this section's capability appears."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "rederived_number": {
+    "claim": "admissions_restored 1288 and names_restored 530",
+    "derived": "1288 restored and 530 distinct names, with endings summing to 1288 (779 provider refusal + 371 transport failure + 138 spending ceiling)",
+    "source": "docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s13.html, the 530-row names table and the pool table (generate_docs 5 before, 518 after)"
+  },
+  "review_run_id": "r-20261215T080352451452-review-of-sn-full-dd-continuation-s13-482a7852b1ab",
+  "reviewed_base_sha": "86e22c0d277aa84bfeb661da016c685d706d5cd3",
+  "reviewed_delta_base_sha": "288e0031166c25ec2f8d6520c5abde1c1109ad0f",
+  "reviewed_head_sha": "482a7852b1ab0d593904cac4f1cae727947f8b0b",
+  "reviewed_run_id": "r-20261215T050911489333-sn-full-dd-continuation-s13",
+  "rubric": "landed",
+  "scores": {
+    "durability": 19,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 18,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-15T08:17:38.331578+00:00",
+  "total": 110,
+  "verdicts": {
+    "diff": "Read all eight commits of 288e00311..482a7852b: two undo/evidence fixes, a dry-run reporting fix, a fail-closed writer check, three worker-wiring tests, a refusal-ending test, and the evidence page and its generator; five paths, none outside the section.",
+    "done_when": "The done_when names three ending tests, a dry run, a writer refusal, an undo, a per-name record and a before/after pool count; the delta pins each with an assertion at tests/standard_names/test_unproduced_attempt_admission.py:388-489, 574-660, 720-947 and the manifest records the 21-passed gate.",
+    "goal": "The section goal is that an attempt producing nothing is not charged; the delta adds the review-round repairs at iter_codex/standard_names/admission_restore.py:87-150, 421-462, 523-560 and the three worker tests at tests/standard_names/test_unproduced_attempt_admission.py:720-947, so the goal stands met.",
+    "manifest": "Read; it states the focused gate at 15ca2d7d4 (21 passed, EXIT=0), the suite arms, the applied record and a declared negative control, each with a log path under gate-logs/.",
+    "write_paths": "The declared paths are the evidence fragment and the figure topic directory; the delta's five changed paths include those two plus iter_codex/cli/sn.py, iter_codex/standard_names/admission_restore.py and the test file, which are mergeable source and test paths and therefore in scope."
+  }
+}
