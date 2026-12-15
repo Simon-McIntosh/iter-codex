@@ -22,9 +22,20 @@ import pytest
 @pytest.fixture(autouse=True)
 def _stub_measured_reader():
     """Keep the worker hermetic: the configured score source is the reader."""
+    from iter_codex.standard_names.name_reading import WHOLE_RULE_SEAT
+
     with patch(
         "iter_codex.standard_names.review.cascade.whole_rule_semantic",
-        return_value=(0.05, 0.001, {"model": "stub-reader"}),
+        return_value=(
+            0.05,
+            0.001,
+            {
+                "seat": WHOLE_RULE_SEAT.model,
+                "rules_version": WHOLE_RULE_SEAT.rules_version,
+                "threshold": WHOLE_RULE_SEAT.threshold,
+                "min_score": WHOLE_RULE_SEAT.min_score,
+            },
+        ),
     ):
         yield
 

@@ -1452,11 +1452,20 @@ async def process_review_name_batch(
                 )
                 decision_cost += float(reader_cost)
                 # The bar and the minimum acceptance is read at are one
-                # measurement, carried together on the reader's stamp.
-                acceptance_minimum = float(reader_stamp["min_score"])
+                # measurement, carried together on the reader's stamp. A
+                # stamp without them did not come from a measured reading,
+                # so it cannot decide a stage.
+                bar = reader_stamp.get("threshold")
+                minimum = reader_stamp.get("min_score")
+                if bar is None or minimum is None:
+                    raise ValueError(
+                        "the whole-rule reader's stamp carries no bar and no "
+                        "acceptance minimum, so its reading cannot decide a stage"
+                    )
+                acceptance_minimum = float(minimum)
                 decision_score = reader_decision_score(
                     probability,
-                    threshold=float(reader_stamp["threshold"]),
+                    threshold=float(bar),
                     min_score=acceptance_minimum,
                 )
             new_stage = await _asyncio.to_thread(
