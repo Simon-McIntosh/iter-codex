@@ -4,6 +4,15 @@ Each unchanged name/document pair can enter a pool at most three times. All
 six pools together admit one identity at most eighteen times in its edit
 scope, even if a processor keeps changing text. Internal change events make
 both counts survive worker restarts; the claim transaction owns their lock.
+
+An attempt that returns no candidate for review is not charged. The claim
+transaction still writes the admission event, because the ceiling must be
+enforced before a processor runs, but an attempt that ends in a provider
+refusal, a transport failure, or an exhausted spending ceiling writes a
+``pool_admission_returned`` event beside it, and the counting query discounts
+a returned admission. The return is a compensating event rather than a
+deletion, so the operation can be undone and every counted attempt keeps its
+record.
 """
 
 from __future__ import annotations
@@ -22,6 +31,136 @@ IDENTITY_POOLS = (
     "refine_docs",
     "enrich_parents",
 )
+
+#: Pools whose attempt produces the candidate another pool then judges.
+#: A review admission buys a verdict, not a candidate, so an unfunded or
+#: refused cycle inside a quorum is not by itself an attempt that produced
+#: nothing and the pools below are the ones a return applies to.
+GENERATION_POOLS = frozenset({"refine_name", "generate_docs", "refine_docs"})
+
+#: The three endings of an attempt that returned no candidate for review.
+PROVIDER_REFUSAL = "provider_refusal"
+TRANSPORT_FAILURE = "transport_failure"
+SPENDING_CEILING = "spending_ceiling"
+UNPRODUCED_ENDINGS = (PROVIDER_REFUSAL, TRANSPORT_FAILURE, SPENDING_CEILING)
+
+
+def unproduced_attempt_ending(exc: BaseException) -> str | None:
+    """Name why *exc* left the attempt with nothing to review, or ``None``.
+
+    ``ProviderBudgetExhausted`` is the provider refusing the call against the
+    account's own limit, so the whole batch of claims it interrupts returns
+    nothing. A local ``BudgetExceeded`` (or any refusal by the run's budget
+    manager to reserve) is this run's spending ceiling.
+    A structured call that failed before any provider response received
+    nothing at all, which is a transport failure; one that failed *after* a
+    provider answered returned an answer, so it is not one of these endings
+    and stays charged.
+    """
+    from iter_codex.discovery.base.llm import (
+        LLMStructuredCallError,
+        ProviderBudgetExhausted,
+    )
+    from iter_codex.standard_names.budget import BudgetExceeded, BudgetExposureUnknown
+
+    if isinstance(exc, ProviderBudgetExhausted):
+        return PROVIDER_REFUSAL
+    if isinstance(exc, BudgetExceeded | BudgetExposureUnknown):
+        return SPENDING_CEILING
+    if isinstance(exc, LLMStructuredCallError):
+        return TRANSPORT_FAILURE if exc.response_count <= 0 else None
+    if isinstance(exc, ConnectionError | TimeoutError):
+        return TRANSPORT_FAILURE
+    return None
+
+
+_RETURN_UNPRODUCED_ADMISSION = """
+MATCH (sn:StandardName {id: $id})
+WHERE sn.claim_token IS NOT NULL AND sn.claim_seq IS NOT NULL
+WITH sn, 'pool-admission:' + sn.id + ':' + toString(sn.claim_seq)
+     AS admission_id,
+     'pool-admission-returned:' + sn.id + ':' + toString(sn.claim_seq)
+     AS returned_id
+OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(adm:StandardNameChange
+                                             {id: admission_id})
+WITH sn, adm, returned_id
+WHERE adm IS NOT NULL AND adm.operation = 'pool_admission'
+OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(existing:StandardNameChange
+                                             {id: returned_id})
+WITH sn, adm, returned_id, existing
+WHERE existing IS NULL
+CREATE (sn)-[:HAS_INTERNAL_CHANGE]->(ret:StandardNameChange {
+    id: returned_id, operation: 'pool_admission_returned',
+    from_name: adm.from_name, to_name: sn.id, origin: $pool,
+    reason: $reason, run_id: adm.run_id, changed_at: datetime(),
+    internal: true
+})
+RETURN ret.id AS id
+"""
+
+
+def return_unproduced_admission(
+    *,
+    sn_id: str,
+    pool: str,
+    ending: str,
+    graph: Any = None,
+) -> bool:
+    """Give back the admission the live claim charged, for an unproduced ending.
+
+    Fenced on the claim the admission was written under: ``sn.claim_token``
+    must still be held and ``sn.claim_seq`` names the exact admission event.
+    A claim released before this runs leaves the admission in place, because
+    the row no longer proves which attempt came back empty.
+    """
+    if pool not in GENERATION_POOLS:
+        raise ValueError(f"Pool {pool!r} charges no generation attempt")
+    if ending not in UNPRODUCED_ENDINGS:
+        raise ValueError(f"Unknown unproduced ending: {ending!r}")
+    reason = f"{pool} unproduced attempt: {ending}"
+    query = _RETURN_UNPRODUCED_ADMISSION
+    args = {"id": sn_id, "pool": pool, "reason": reason}
+    if graph is not None:
+        rows = list(graph.query(query, **args))
+    else:
+        from iter_codex.graph.client import GraphClient
+
+        with GraphClient() as gc:
+            rows = list(gc.query(query, **args))
+    return bool(rows)
+
+
+def return_unproduced_attempt(
+    *,
+    sn_id: str,
+    pool: str,
+    exc: BaseException,
+    graph: Any = None,
+) -> str | None:
+    """Classify *exc* and return the charge when it names an unproduced ending.
+
+    Returns the ending that was returned, or ``None`` when the exception is
+    not one of the three or the pool does not charge a generation attempt.
+    Never raises: a bookkeeping return must not cost an item its failure path.
+    """
+    ending = unproduced_attempt_ending(exc)
+    if ending is None or pool not in GENERATION_POOLS:
+        return None
+    try:
+        returned = return_unproduced_admission(
+            sn_id=sn_id, pool=pool, ending=ending, graph=graph
+        )
+    except Exception:  # noqa: BLE001 — a return is best effort
+        import logging
+
+        logging.getLogger(__name__).debug(
+            "could not return the unproduced %s admission for %s",
+            pool,
+            sn_id,
+            exc_info=True,
+        )
+        return None
+    return ending if returned else None
 
 
 def admission_limit(rotation_cap: int = DEFAULT_REFINE_ROTATIONS) -> int:
@@ -62,9 +201,27 @@ def admit_claimed_names(
             MATCH (sn:StandardName {id: $id})
             WHERE sn.claim_token = $token AND sn.claim_seq = $sequence
             OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(event:StandardNameChange)
-            WHERE event.operation = 'pool_admission'
-            RETURN count(CASE WHEN coalesce(event.run_id, '') = coalesce(sn.run_id, '') THEN 1 END) AS total,
-                   count(CASE WHEN event.origin = $pool AND event.from_name = $fingerprint THEN 1 END) AS unchanged
+            WHERE event.operation IN ['pool_admission',
+                                      'pool_admission_returned']
+            WITH sn, [e IN collect(DISTINCT event) WHERE e IS NOT NULL] AS events
+            WITH sn,
+                 [e IN events WHERE e.operation = 'pool_admission'] AS charged,
+                 [e IN events WHERE e.operation = 'pool_admission_returned']
+                     AS returned
+            // A returned admission bought no attempt that returned a
+            // candidate, so it is discounted from both ceilings. The attempt
+            // number is the last id segment, which both events carry.
+            WITH sn,
+                 [e IN charged
+                  WHERE NOT any(r IN returned
+                                WHERE last(split(r.id, ':'))
+                                      = last(split(e.id, ':')))] AS remaining
+            RETURN size([e IN remaining
+                         WHERE coalesce(e.run_id, '') = coalesce(sn.run_id, '')])
+                       AS total,
+                   size([e IN remaining
+                         WHERE e.origin = $pool
+                           AND e.from_name = $fingerprint]) AS unchanged
             """,
                 id=item["id"],
                 token=item.get("claim_token"),

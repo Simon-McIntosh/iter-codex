@@ -1,0 +1,385 @@
+"""An attempt that produced nothing does not spend the name's ceiling.
+
+The pool ceiling is charged when a name is claimed, before any processor
+runs. A provider refusal, a transport failure or a run-level spending ceiling
+therefore closed a name even though nothing came back to review. These tests
+pin the return that keeps such an attempt off the ceiling, and the recorded
+operation that re-admits the names already closed by it.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+
+import pytest
+
+from iter_codex.graph.client import GraphClient
+from iter_codex.standard_names.graph_store.graph_docs_persistence import (
+    claim_generate_docs_batch,
+)
+from iter_codex.standard_names.pool_limits import admission_limit
+
+pytestmark = [pytest.mark.graph, pytest.mark.timeout(180)]
+
+SN = "ion_temperature"
+TEXT = ("Ion temperature.", "Temperature of the ions.")
+RUN = "bounded-test"
+
+#: The three endings an attempt can have with nothing to show for it. Spelled
+#: here rather than imported so the requirement is stated by the test that
+#: holds the implementation to it.
+ENDINGS = ("provider_refusal", "transport_failure", "spending_ceiling")
+
+
+def _fingerprint(description: str, documentation: str) -> str:
+    return hashlib.sha256(
+        json.dumps([SN, description, documentation], ensure_ascii=False).encode()
+    ).hexdigest()
+
+
+def _plant(graph, *, docs_stage="pending", **extra):
+    properties = {
+        "id": SN,
+        "description": TEXT[0],
+        "documentation": TEXT[1],
+        "validation_status": "valid",
+        "name_stage": "accepted",
+        "docs_stage": docs_stage,
+        "status": "draft",
+        "reviewer_score_name": 0.95,
+        "reviewer_score_docs": 0.5,
+        "docs_chain_length": 0,
+        "generate_docs_count": 0,
+        "refine_docs_count": 0,
+        "run_id": RUN,
+    }
+    properties.update(extra)
+    graph.query(
+        "CREATE (sn:StandardName) SET sn = $properties RETURN sn.id AS id",
+        properties=properties,
+    )
+    return properties
+
+
+def _plant_admission(graph, *, seq: int, pool: str, fingerprint: str):
+    graph.query(
+        "MATCH (sn:StandardName {id:$id}) "
+        "CREATE (sn)-[:HAS_INTERNAL_CHANGE]->(:StandardNameChange {"
+        "  id: $event_id, operation:'pool_admission', from_name:$fingerprint,"
+        "  to_name:$id, origin:$pool, reason:'planted', run_id:$run_id,"
+        "  changed_at: datetime(), internal:true})",
+        id=SN,
+        event_id=f"pool-admission:{SN}:{seq}",
+        pool=pool,
+        fingerprint=fingerprint,
+        run_id=RUN,
+    )
+
+
+def _release(graph, *, docs_stage):
+    graph.query(
+        "MATCH (sn:StandardName {id:$id}) SET sn.claim_token=null, "
+        "sn.claimed_at=null, sn.docs_stage=$docs_stage",
+        id=SN,
+        docs_stage=docs_stage,
+    )
+
+
+def _claim():
+    return claim_generate_docs_batch(batch_size=1, scope_run_id=RUN)
+
+
+def _stage(graph):
+    return graph.query(
+        "MATCH (sn:StandardName {id:$id}) RETURN sn.docs_stage AS stage, "
+        "sn.description AS description, sn.documentation AS documentation",
+        id=SN,
+    )[0]
+
+
+@pytest.mark.parametrize("ending", ENDINGS)
+def test_unproduced_ending_spends_no_attempt(disposable_neo4j_empty, ending):
+    """Three endings, each leaving more attempts than the ceiling allows."""
+    from iter_codex.standard_names.pool_limits import (
+        return_unproduced_admission,
+    )
+
+    with GraphClient() as graph:
+        _plant(graph)
+        admitted = 0
+        for _ in range(admission_limit() + 2):
+            items = _claim()
+            assert items, f"attempt {admitted + 1} was refused a claim"
+            admitted += 1
+            assert return_unproduced_admission(
+                sn_id=SN, pool="generate_docs", ending=ending, graph=graph
+            )
+            _release(graph, docs_stage="pending")
+        assert admitted == admission_limit() + 2
+        assert _stage(graph)["stage"] == "pending"
+
+
+def test_attempt_that_returns_no_admission_still_exhausts(disposable_neo4j_empty):
+    """The control: without a return, the same loop closes at the ceiling."""
+    with GraphClient() as graph:
+        _plant(graph)
+        admitted = 0
+        for _ in range(admission_limit() + 2):
+            items = _claim()
+            if not items:
+                break
+            admitted += 1
+            _release(graph, docs_stage="pending")
+        assert admitted == admission_limit()
+        assert _stage(graph)["stage"] == "exhausted"
+
+
+def test_returned_admission_buys_one_attempt_not_a_budget(
+    disposable_neo4j_empty,
+):
+    """Each return buys back exactly the attempt it names."""
+    from iter_codex.standard_names.pool_limits import (
+        return_unproduced_admission,
+    )
+
+    with GraphClient() as graph:
+        _plant(graph)
+        for _ in range(admission_limit()):
+            assert _claim()
+            assert return_unproduced_admission(
+                sn_id=SN, pool="generate_docs", ending="transport_failure", graph=graph
+            )
+            _release(graph, docs_stage="pending")
+        # The returned attempts are spent again, this time as charged ones.
+        for _ in range(admission_limit()):
+            assert _claim(), "a returned attempt should be claimable again"
+            _release(graph, docs_stage="pending")
+        assert not _claim()
+        assert _stage(graph)["stage"] == "exhausted"
+
+
+def test_endings_are_classified_from_the_exception():
+    """The three endings are recognised, and an answered call is not one."""
+    from iter_codex.discovery.base.llm import (
+        LLMStructuredCallError,
+        ProviderBudgetExhausted,
+    )
+    from iter_codex.standard_names.budget import BudgetExceeded
+    from iter_codex.standard_names.pool_limits import (
+        PROVIDER_REFUSAL,
+        SPENDING_CEILING,
+        TRANSPORT_FAILURE,
+        unproduced_attempt_ending,
+    )
+
+    assert (
+        unproduced_attempt_ending(ProviderBudgetExhausted("no credit"))
+        == PROVIDER_REFUSAL
+    )
+    assert unproduced_attempt_ending(BudgetExceeded("ceiling")) == SPENDING_CEILING
+    assert (
+        unproduced_attempt_ending(
+            LLMStructuredCallError(
+                "no response",
+                cost=None,
+                input_tokens=None,
+                output_tokens=None,
+                cache_read_tokens=None,
+                cache_creation_tokens=None,
+                response_count=0,
+            )
+        )
+        == TRANSPORT_FAILURE
+    )
+    assert (
+        unproduced_attempt_ending(
+            LLMStructuredCallError(
+                "unparseable",
+                cost=0.1,
+                input_tokens=10,
+                output_tokens=5,
+                cache_read_tokens=0,
+                cache_creation_tokens=0,
+                response_count=1,
+            )
+        )
+        is None
+    )
+    assert unproduced_attempt_ending(ConnectionError("dropped")) == TRANSPORT_FAILURE
+    assert unproduced_attempt_ending(ValueError("something else")) is None
+
+
+def _plant_exhausted(graph, *, produced: int):
+    """A name closed at the ceiling after *produced* candidates landed.
+
+    A closed name carries the bound's worth of charged admissions and one
+    further event that parks the stage. The charging claim is the fourth: the
+    guard counts admissions, not the exhausted marker.
+    """
+    bound = admission_limit()
+    _plant(graph, docs_stage="exhausted")
+    if produced:
+        # Each produced candidate moved the text, so no stored fingerprint
+        # matches what the node holds now.
+        fingerprints = [
+            _fingerprint(f"Draft {index}.", TEXT[1]) for index in range(bound)
+        ]
+    else:
+        fingerprints = [_fingerprint(TEXT[0], TEXT[1])] * bound
+    for seq, fingerprint in enumerate(fingerprints, start=1):
+        _plant_admission(graph, seq=seq, pool="generate_docs", fingerprint=fingerprint)
+    graph.query(
+        "MATCH (sn:StandardName {id:$id}) SET sn.generate_docs_count = $produced",
+        id=SN,
+        produced=produced,
+    )
+    graph.query(
+        "MATCH (sn:StandardName {id:$id}) "
+        "CREATE (sn)-[:HAS_INTERNAL_CHANGE]->(:StandardNameChange {"
+        "  id:'pool-admission:' + $id + ':' + toString($seq),"
+        "  operation:'pool_exhausted', from_name:$fingerprint, to_name:$id,"
+        "  origin:'generate_docs', reason:'ceiling', run_id:$run_id,"
+        "  changed_at:datetime()})",
+        id=SN,
+        seq=bound + 1,
+        fingerprint=_fingerprint(TEXT[0], TEXT[1]),
+        run_id=RUN,
+    )
+    return fingerprints
+
+
+def test_restore_readmits_the_attempts_that_produced_nothing(
+    disposable_neo4j_empty,
+):
+    from iter_codex.standard_names.admission_restore import (
+        apply_restore,
+        plan_restore,
+        plan_sha256,
+    )
+
+    with GraphClient() as graph:
+        _plant_exhausted(graph, produced=0)
+        plan = plan_restore(graph)
+        assert plan["refused"] is False
+        assert plan["names_restored"] == 1
+        assert plan["admissions_restored"] == admission_limit()
+        assert plan["names_closed_with_produced_attempts"] == []
+        assert plan["docs_pool_claimable_before"]["generate_docs"] == 0
+
+        record = apply_restore(
+            graph,
+            plan,
+            dry_run=False,
+            manifest_sha256=plan_sha256(plan),
+        )
+        assert record["applied"] is True
+        assert record["text_changed"] == []
+        assert record["text_unchanged"] == 1
+        assert (
+            record["docs_pool_claimable_after"]["generate_docs"]
+            > record["docs_pool_claimable_before"]["generate_docs"]
+        )
+        assert _stage(graph)["stage"] == "pending"
+        assert _claim(), "the restored name is not admitted again"
+
+
+def test_restore_is_a_dry_run_first(disposable_neo4j_empty):
+    from iter_codex.standard_names.admission_restore import (
+        apply_restore,
+        plan_restore,
+    )
+
+    with GraphClient() as graph:
+        _plant_exhausted(graph, produced=0)
+        plan = plan_restore(graph)
+        record = apply_restore(graph, plan, dry_run=True, manifest_sha256=None)
+        assert record["dry_run"] is True
+        assert record["applied"] is False
+        assert _stage(graph)["stage"] == "exhausted"
+        assert (
+            graph.query(
+                "MATCH (e:StandardNameChange {operation:'pool_admission_returned'}) "
+                "RETURN count(e) AS n"
+            )[0]["n"]
+            == 0
+        )
+
+
+def test_restore_keeps_a_name_whose_attempts_produced_candidates(
+    disposable_neo4j_empty,
+):
+    from iter_codex.standard_names.admission_restore import plan_restore
+
+    with GraphClient() as graph:
+        _plant_exhausted(graph, produced=admission_limit())
+        plan = plan_restore(graph)
+        assert plan["names_restored"] == 0
+        assert plan["admissions_restored"] == 0
+        assert [row["id"] for row in plan["names_closed_with_produced_attempts"]] == [
+            SN
+        ]
+        assert _stage(graph)["stage"] == "exhausted"
+
+
+def test_restore_refuses_while_another_writer_holds_a_claim(
+    disposable_neo4j_empty,
+):
+    from iter_codex.standard_names.admission_restore import (
+        apply_restore,
+        plan_restore,
+        plan_sha256,
+    )
+
+    with GraphClient() as graph:
+        _plant_exhausted(graph, produced=0)
+        graph.query(
+            "CREATE (:StandardName {id:'argon_temperature', claim_token:'live',"
+            " claimed_at: datetime()})"
+        )
+        plan = plan_restore(graph)
+        assert plan["refused"] is True
+        assert plan["writer_check"]["active_identities"] == 1
+        with pytest.raises(ValueError, match="active standard-name writer"):
+            apply_restore(graph, plan, dry_run=False, manifest_sha256=plan_sha256(plan))
+
+
+def test_restore_refuses_a_stale_manifest(disposable_neo4j_empty):
+    from iter_codex.standard_names.admission_restore import (
+        apply_restore,
+        plan_restore,
+    )
+
+    with GraphClient() as graph:
+        _plant_exhausted(graph, produced=0)
+        plan = plan_restore(graph)
+        with pytest.raises(ValueError, match="manifest"):
+            apply_restore(graph, plan, dry_run=False, manifest_sha256="0" * 64)
+
+
+def test_restore_is_reversible(disposable_neo4j_empty):
+    from iter_codex.standard_names.admission_restore import (
+        apply_restore,
+        plan_restore,
+        plan_sha256,
+        undo_restore,
+    )
+
+    with GraphClient() as graph:
+        _plant_exhausted(graph, produced=0)
+        plan = plan_restore(graph)
+        record = apply_restore(
+            graph, plan, dry_run=False, manifest_sha256=plan_sha256(plan)
+        )
+        assert record["returned_event_ids"]
+        receipt = undo_restore(graph, record)
+        assert receipt["deleted_return_events"] == admission_limit()
+        assert receipt["stages_restored"] == 1
+        assert _stage(graph)["stage"] == "exhausted"
+        assert (
+            graph.query(
+                "MATCH (e:StandardNameChange {operation:'pool_admission_returned'}) "
+                "RETURN count(e) AS n"
+            )[0]["n"]
+            == 0
+        )
