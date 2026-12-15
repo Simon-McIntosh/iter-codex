@@ -1,0 +1,67 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.py:17 -> disputed-folds-for-ruling.json",
+    "docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.py:18 -> disputed-folds-for-ruling.html",
+    "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s12.html:1335 -> disputed-folds-for-ruling.html",
+    "docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.py:285 -> <coordinator run>/work (uncommitted drivers and logs)"
+  ],
+  "completed_at": "2026-12-15T06:24:39.088Z",
+  "control_check": "Reddened, and on the declared test only. The reviewed round's declared negative control is the name-reading veto: removing it must redden test_names_reading_vetoes_a_record_that_reads_as_one_quantity (tests/standard_names/test_near_duplicate_worklist.py:70), which is one of the three modules in the delta's gate. Re-derived here without touching the tree: a pytest plugin in $TMPDIR replaces iter_codex.standard_names.duplicate_detection.verdict with the record-threshold-only form at configure time, and the module then reports 1 failed, 5 passed, 2 warnings \u2014 the failure being exactly test_names_reading_vetoes_a_record_that_reads_as_one_quantity, and no other test in the module moving. The guard therefore bears the weight the gate claims: with the veto in place the test passes, with it removed the test fails. Instrument kept at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261215T060611057095-review-of-names-follow-the-rules-s12-acb9f97442ec/control-instrument/without_name_veto.py; log: /home/ITER/mcintos/.config/reckon/crew/runs/r-20261215T060611057095-review-of-names-follow-the-rules-s12-acb9f97442ec/negative-control.log.",
+  "dispatched_at": "2026-12-15T06:10:46Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s12.html",
+      "line": 1346,
+      "severity": "blocking",
+      "summary": "The preflight paragraph names a specific peer-writer inspection: 'of the two live peer runs of the same project, one had been idle for ten hours and the other was mid-turn on package and test code and had run no iter-codex sn command at all'. The gate row the same paragraph cites for it (work/preflight-writers.py, exit 0) recorded live_crew_runs as [{\"error\": \"'plan'\"}]: preflight() in work/apply_supersedes.py:48 reads row[\"plan\"] from 'reckon crew view live --project imas-codex', whose rows carry no plan key, and the KeyError is caught at line 50 and written into the record as an error string while the script still exits 0. So the sentence's support is a probe that failed and was recorded as a pass: no peer-run data was produced at all. The claim may be true, but it is not supported by the evidence the page points at, and any round reusing this preflight will likewise pass a peer-writer check that never ran. Either supply the probe that actually established the two peers' state, or state the peer-run sentence as what the graph-side check alone establishes (0 StandardNameChange rows in the preceding ten minutes, which the same log does support) and record the peer probe as failed."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.py",
+      "line": 166,
+      "severity": "non-blocking",
+      "summary": "The page's arithmetic is carried as literals in the renderer's prose rather than derived from the record it renders: 'sixteen of them', 'nine ... four ... three', 'thirty-seven', '44 dry runs', '16 of 16 pairs held' and 'Eleven of the sixteen ... the other five' are all hard-coded in the template, while only data['disputed'] and data['folded_total'] are substituted. Today the page and the JSON agree on every one of those numbers (independently re-derived below), and the rendered artifact is byte-identical to a fresh render, so nothing is wrong in the committed state. The fragility is forward-looking: a change to disputed-folds-for-ruling.json followed by a re-render would keep the old arithmetic while the per-pair rows moved, and nothing in the output would flag it."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.py",
+      "line": 285,
+      "severity": "non-blocking",
+      "summary": "RUN and every entry in DRIVERS are absolute paths inside the coordinator's crew run directory, and the JSON's 44 per-attempt log paths point at the same place, so no gate the page cites can be re-run from the repository, from another checkout or in CI. The drivers themselves (work/preflight-writers.py, work/revert_attempts.py, work/collect_disputed.py, work/verify_unchanged.py) are uncommitted, and the 44 dry-run logs live only under that run directory. The ruling material itself travels: the committed JSON carries both names' full before/after records, the third reader's role and criterion, and every refusal string, and the committed renderer reproduces the page byte-for-byte from it. The gap is the gate trail, not the physics record."
+    }
+  ],
+  "gate_rerun": "The delta's own focused gate, re-run here at head acb9f97442ec1f25ddda357a6b2166f4c8ace663 on compute node 98dci4-clu-3044 (not the fleet node): UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=<worktree> /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_duplicate_detection_configuration.py tests/standard_names/test_duplicate_fold_guard.py tests/standard_names/test_near_duplicate_worklist.py \u2014 exit 0, 25 passed, 2 warnings in 6.20s. Log: /home/ITER/mcintos/.config/reckon/crew/runs/r-20261215T060611057095-review-of-names-follow-the-rules-s12-acb9f97442ec/review-evidence.log (command line at its head, EXIT=0 as its last line). The rendered page also re-derives: a copy of the committed renderer and JSON run under $TMPDIR with -I wrote a 166880-byte page byte-identical to the committed docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.html. The worktree needed its gitignored generated models placed before the gate would import (iter_codex/graph/models.py and three siblings were absent, the usual dispatch provisioning gap); git status was clean before and after. No graph was read or written by this review.",
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "rederived_number": "Re-derived from the committed record at acb9f9744, independently of the page prose: disputed-folds-for-ruling.json holds 16 pairs, folded_total 53 (so 37 standing), strata A 11 then B 5. The 44 dry runs decompose exactly as the page claims and no further: 16 sn remove-lineage, 16 sn supersede, 12 sn attach, every one carrying --dry-run and exiting 2 with a guard refusal, 0 accepted. sn attach runs on 12 pairs rather than 16 because it is applicable only where the retired name carried a DD path \u2014 the 11 stratum-A pairs plus series 12, whose only pre-fold source is derived:deuterium_tritium_density_at_separatrix; series 13-16 have no DD path, so there was nothing to attach, which makes the page's 'every verb that could run against them' exact rather than loose. Third-reader roles are geometry_or_locus 9, species_population 4, cannot_decide 3, matching the prose. The read-back fields hold 16 of 16: old_now.name_stage superseded in all 16, into_now.name_stage accepted in all 16, lineage.edges_now = 1 in all 16. All 44 cited dry-run logs exist on disk and all 44 carry a non-empty refusal. The committed page is byte-identical (166880 bytes, diff empty) to a fresh render of the committed JSON through the committed renderer. Manifest cross-check: tests: line says 25 passed 2 warnings in 4.66s at job 1435999, and work/focused-gate-disputed.log ends with exactly that plus EXIT=0; work/gate-logs/preflight-writers.log records graph_changes_last_10m = 0.",
+  "review_run_id": "r-20261215T060611057095-review-of-names-follow-the-rules-s12-acb9f97442ec",
+  "reviewed_base_sha": "5d39a07840e12698dffeb92267d574625ed39e80",
+  "reviewed_head_sha": "acb9f97442ec1f25ddda357a6b2166f4c8ace663",
+  "reviewed_run_id": "r-20261208T000657585479-names-follow-the-rules-s12",
+  "scores": {
+    "durability": 15,
+    "evidence": 13,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 15,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-15T06:24:51.632803+00:00",
+  "total": 99,
+  "verdicts": {
+    "diff": "Read in full: the renderer (325 lines \u2014 prose/stage_line/sources_cell/readers_cell/third_cell/state_cell/name_block builders, html.escape on every interpolated value, an evidence-fragment article, the RUN/DRIVERS gate tables and the per-attempt gate rows), the JSON (16 pairs; attempts 44; criteria; third_reader), the rendered HTML (reproduced byte-for-byte, not read as markup) and the +79-line section appended to the parent page.",
+    "done_when": "The delta's purpose is that the lead can rule each of the sixteen pairs on its own physics with every refusal visible. Verified at HEAD: the page's 16 rows carry both definitions and both readers' scores; the refusal section gives the four verbs and why each refuses; the counts (37 standing, 16 disputed, 0 reverted, 16 refused) match the JSON; the JSON's read-back fields hold 16 of 16. What is not met is the preflight paragraph's peer-writer claim, which the cited log cannot support (finding 1).",
+    "goal": "This node reviews only the delta 5d39a0784..acb9f9744, whose three commits put the round's disputed folds before the lead: 8ca596ebe renders the ruling page, 526825907 records the folds and their refusals in the evidence, acb9f9744 records the focused gate against the partition job that ran it. The deliverable exists and does what those subjects say \u2014 a page and a JSON with one row per disputed pair (both definitions in full as they stood at the fold, units, domains, the DD paths each name was produced by and by what it now is, both deciding readers' verdicts with conformance scores, the third reader's role with the criterion defining it, and the state after every refusal), plus a section in the parent page linking to it.",
+    "manifest": "Read: status complete, the tests line (focused gate 25 passed, 2 warnings, EXIT 0, newest disputed-folds job 1435999 at 4.66s; suite 9462 passed against base 9442, 0 failed both arms), the checkpoint's disputed-folds round (lead ruled 2026-12-15 to reverse 16; no sanctioned verb reverses; 44 dry runs 0 accepted; read-back 16/16; commits 8ca596ebe, 526825907, acb9f9744), the negative control (names-reading veto removal reddens the one test; fold guard refusals exercised by test_duplicate_fold_guard.py) and the artifacts. The manifest's gate figures reproduce against the logs it cites.",
+    "write_paths": "The delta touches exactly the four files the brief names and nothing else: disputed-folds-for-ruling.html (+245), .json (+3324), .py (+325) and names-follow-the-rules-s12.html (+79). 3973 insertions, 0 deletions, no shipped module, test, figure or graph row changed."
+  }
+}
