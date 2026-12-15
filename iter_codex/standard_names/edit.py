@@ -3302,7 +3302,11 @@ SET old.name_stage = $name_stage,
     old.docs_stage = $docs_stage,
     old.unit = $unit,
     old.kind = $kind,
-    old.physics_domain = $physics_domain,
+    // The fold does not write a name's physics_domain, so drift has already
+    // proved the retired name carries the value the receipt recorded. The
+    // scalar stays out of this statement: it, its source_domains and its
+    // HAS_PHYSICS_DOMAIN edges belong to one writer, and rewriting a value
+    // that did not move would restamp the decision record and the edges.
     old.source_paths = $source_paths,
     old.edit_status = $edit_status,
     old.updated_at = datetime($changed_at)
@@ -3905,7 +3909,6 @@ def reverse_fold(
                     docs_stage=old_before.get("docs_stage"),
                     unit=old_before.get("unit"),
                     kind=old_before.get("kind"),
-                    physics_domain=old_before.get("physics_domain"),
                     source_paths=old_before.get("source_paths") or [],
                     edit_status=old_before.get("edit_status"),
                     changed_at=changed_at,

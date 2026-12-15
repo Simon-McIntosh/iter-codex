@@ -194,6 +194,24 @@ def _history(endpoint: _Endpoint) -> list[dict[str, Any]]:
         ]
 
 
+def _binding_element_ids(endpoint: _Endpoint, source: str, bound: str) -> list[str]:
+    """The element ids of the edges binding one source to one name."""
+    with endpoint.driver() as driver, driver.session() as session:
+        return [
+            record[0]
+            for record in session.run(
+                """
+                MATCH (source:StandardNameSource {id: $source})
+                      -[binding:PRODUCED_NAME]->(bound:StandardName {id: $bound})
+                RETURN elementId(binding) AS binding
+                ORDER BY binding
+                """,
+                source=source,
+                bound=bound,
+            )
+        ]
+
+
 def _fold(endpoint: _Endpoint) -> dict[str, Any]:
     with (
         patch.object(edit, "GraphClient", side_effect=lambda: endpoint.client()),
@@ -226,14 +244,14 @@ def test_round_trip_restores_the_pair_from_the_fold_snapshot(
     preview = _reverse(endpoint, dry_run=True)
     assert preview["ok"] is True, preview
     assert _state(endpoint) == state_before_dry_run
+    folded_binding_ids = _binding_element_ids(endpoint, "dd:" + DD_PATH, INTO)
+    assert len(folded_binding_ids) == 1, folded_binding_ids
     assert preview["mutation_plan"]["sources_to_retired"] == [
         {
             "source": "dd:" + DD_PATH,
             "remove_bindings_to": [INTO],
             "bind_to": OLD,
-            "_remove_binding_element_ids": preview["mutation_plan"][
-                "sources_to_retired"
-            ][0]["_remove_binding_element_ids"],
+            "_remove_binding_element_ids": folded_binding_ids,
         }
     ]
 
