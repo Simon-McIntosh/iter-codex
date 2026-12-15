@@ -32,7 +32,7 @@ from iter_codex.standard_names.worker_tasks import (
 
 # The refit artifact's digest, derived by this module's own
 # ``_assert_calibration_digest`` expression over ``cascade_thresholds.json``.
-_CALIBRATION_SHA256 = "4ae713f939c94e3a0a47d2ea276b2e9ab5cf9bd2cc6f1ad6e4e5d3908ce5db1f"
+_CALIBRATION_SHA256 = "4b0b2234d20f39b4fc478fe974370625944592aa77843cb7e3059495c9de24a3"
 
 
 # Every test here runs in a tree that exports the decisions key, so the unjudged

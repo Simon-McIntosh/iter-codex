@@ -1,0 +1,118 @@
+{
+  "schema": "seat-merges",
+  "plan": "imas-codex:sn-full-dd-continuation",
+  "section": 9,
+  "written_at": "2026-12-15",
+  "goal": "Record the ending of every shortfall the section's record listed as merging under a seat that already owns the question, and the guard that fails if the merged control starts deciding on its own private value.",
+  "endings_available": {
+    "a": "fitted as its own measured seat",
+    "b": "merged under a seat that owns the question or the answer",
+    "c": "removed, or exempted with a recorded reason and a guard"
+  },
+  "entries": [
+    {
+      "entry": "name-review-acceptance",
+      "stage": "standard-name review acceptance",
+      "ending": "b",
+      "merge_into": "whole-rule reader seat",
+      "what_owns_the_decision": "iter_codex/standard_names/name_reading.py:184 WHOLE_RULE_SEAT binds the reader's model to its fitted bar on 295 committed labelled names; iter_codex/standard_names/review/cascade.py:967 resolves that seat through whole_rule_seat(), so the acceptance path applies the seat's threshold instead of a private constant.",
+      "measured": "fitted on the reader's committed held-out set (295 items, labels from two blind readings, neither of them the reader under test)",
+      "guard": "tests/standard_names/test_cascade_name_seat.py refuses a moved bar, an environment bar, an environment model, a different judging model and a changed taxonomy digest",
+      "spend_usd": 0.0
+    },
+    {
+      "entry": "composition-candidate-selection",
+      "stage": "standard-name composition",
+      "ending": "b",
+      "merge_into": "whole-rule reader seat",
+      "what_owns_the_decision": "iter_codex/standard_names/compose_selection.py:120-147 applies the reader's fitted bar to the selected candidate and records the candidate as refused_at_reader_bar when every candidate sits at or above it, so the argmin no longer stands in for an acceptance.",
+      "measured": "reuses the whole-rule seat's fitted bar; no labels of its own",
+      "guard": "tests/standard_names/test_compose_candidate_selection.py",
+      "spend_usd": 0.0
+    },
+    {
+      "entry": "cascade-per-check-failure",
+      "stage": "name and documentation review",
+      "ending": "b",
+      "merge_into": "cascade name and documentation routes",
+      "what_owns_the_decision": "The cutoff moved from iter_codex/standard_names/review/jev_review.py into the routes' calibration artifact as cutoffs.check_fail_probability, read only through iter_codex/standard_names/review/cascade.py policy_value(); the check reader and the route read the same number, and an unrecorded key is refused rather than defaulted.",
+      "measured": "carried, not fitted: 0.5 is the midpoint of a failure probability, the zero-information boundary on the judge's own answer scale. No labelled set exists at check level, so the triage's claim that the value is fitted free with the route is NOT borne out, and the artifact's provenance says so.",
+      "guard": "tests/standard_names/test_seat_merges.py::test_a_check_failure_cutoff_is_read_from_the_artifact, ::test_the_route_and_the_reader_agree_on_one_check_cutoff, ::test_a_cutoff_the_artifact_does_not_carry_is_refused",
+      "spend_usd": 0.0
+    },
+    {
+      "entry": "cascade-contradiction-veto",
+      "stage": "documentation review",
+      "ending": "b",
+      "merge_into": "cascade documentation route",
+      "what_owns_the_decision": "The veto moved from jev_review.py into the same artifact as cutoffs.contradiction_veto_probability, read through cascade.policy_value(); the route still caps the mapped score at the float immediately below the consumer threshold, which is what makes a vetoed document unable to read as acceptable.",
+      "measured": "carried, not fitted: 0.30 was chosen after a planted contradiction was missed at a lower cutoff, and no held-out contradiction cohort has been measured at this value. Fitting it needs a labelled cohort of claims that contradict their source, which no committed set supplies.",
+      "guard": "tests/standard_names/test_seat_merges.py::test_a_docs_contradiction_veto_reads_the_artifact_cutoff",
+      "spend_usd": 0.0
+    },
+    {
+      "entry": "docs-contradiction-check",
+      "stage": "documentation review",
+      "ending": "b",
+      "merge_into": "cascade documentation route, through the contradiction veto",
+      "what_owns_the_decision": "The claim_contradicts_source check is one docs-axis entry of the review taxonomy; the route reads it as a failed check and the veto value it reports is the same artifact entry cascade-contradiction-veto reads, so one threshold serves both.",
+      "measured": "carried with the veto; no separate value",
+      "guard": "tests/standard_names/test_seat_merges.py::test_a_docs_contradiction_veto_reads_the_artifact_cutoff (asserts the reported cutoff AND the refine route AND the score cap)",
+      "spend_usd": 0.0
+    },
+    {
+      "entry": "cascade-quorum-disagreement",
+      "stage": "name and documentation review quorum",
+      "ending": "b",
+      "merge_into": "the routes' review-cycle machinery",
+      "what_owns_the_decision": "The spread decides whether a third review cycle is requested (iter_codex/standard_names/worker_tasks/worker_review_names.py:714), not whether a name is accepted. Its value is a configured work control, [sn-review].disagreement-threshold, read through iter_codex/settings.py get_sn_review_disagreement_threshold(); no acceptance path reads it.",
+      "measured": "not fitted: it changes how many cycles run, never what a cycle concludes, so no labelled acceptance set can move it. The triage proposed fitting it inside the routes' calibration; that was NOT done, because a fitted spread would still only change cycle count and the merge is by reference and by guard rather than by value.",
+      "guard": "tests/standard_names/test_seat_merges.py::test_the_quorum_spread_decides_a_cycle_and_never_acceptance (makes the settings accessor raise and asserts both acceptance routes still decide)",
+      "spend_usd": 0.0
+    },
+    {
+      "entry": "docs-name-definition-seat",
+      "stage": "documentation review",
+      "ending": "b",
+      "merge_into": "cascade documentation route as a scored check",
+      "what_owns_the_decision": "definition_qualifier_absent_from_name is a docs-axis check in iter_codex/llm/prompts/sn/review_checks.yaml whose options are injected from the one class list in iter_codex/standard_names/review/name_definition_seat.py (QUALIFIER_KINDS, AGREEING_KIND); the docs route scores it and its acceptance bar is the route's fitted bar.",
+      "measured": "the question carries no floor of its own; the route's bar on the labelled documentation population decides what a flagged answer costs",
+      "guard": "tests/standard_names/test_seat_merges.py::test_the_name_definition_answer_is_one_documentation_check, ::test_the_definition_reader_owns_the_only_class_list",
+      "spend_usd": 0.0
+    },
+    {
+      "entry": "docs-banned-prose-adjudicator",
+      "stage": "documentation review and campaign convergence",
+      "ending": "b",
+      "merge_into": "the campaign's banned-prose convergence gate",
+      "what_owns_the_decision": "iter_codex/standard_names/prose_adjudicator.py returns one boolean per grep-flagged document (ProseVerdict carries genuine_banned and reason and NO confidence), and its caller holds a candidate only when that boolean is true: iter_codex/standard_names/worker_tasks/worker_review_docs.py:674-700 for the review hold, and iter_codex/cli/sn.py:2988-3010 for the campaign drain. The rejection decision is the campaign's banned-prose convergence gate; any error, unreadable answer, unfundable budget or refused call keeps the grep verdict, so the gate fails safe.",
+      "measured": "no probability channel exists to fit a bar to (asserted by ::test_the_prose_verdict_schema_has_no_confidence_channel), so this entry CANNOT become a measured seat without changing the model's answer schema. The triage's proposal to score it as a check probability is therefore NOT implemented and would be a change to a deliberately fail-safe gate. Recorded here as a judgment still to be measured if the lead wants a numeric channel; the guard proves the boolean, not a probability, is what decides.",
+      "guard": "tests/standard_names/test_seat_merges.py::test_a_banned_prose_verdict_carries_no_probability_to_compare, ::test_the_prose_verdict_schema_has_no_confidence_channel",
+      "spend_usd": 0.0
+    }
+  ],
+  "counts": {
+    "entries": 8,
+    "merged_by_value": 5,
+    "merged_by_reference": 3,
+    "still_unmeasured": 3
+  },
+  "still_unmeasured": [
+    "cascade-per-check-failure: the 0.5 is the probability midpoint, recorded in the artifact with that provenance; it is not a fitted bar.",
+    "cascade-contradiction-veto: the 0.30 is carried; fitting it needs a labelled cohort of claims that contradict their source.",
+    "docs-banned-prose-adjudicator: the gate's answer carries no probability, so a bar cannot be fitted without a schema change to a fail-safe gate."
+  ],
+  "negative_control": {
+    "what": "a private cutoff planted back into the route: cascade._route was changed to read the literal 0.5 instead of policy_value('check_fail_probability')",
+    "seed_file": "iter_codex/standard_names/review/cascade.py restored byte-for-byte afterwards (sha256 330750d9d8c6b5304edc0161faae2c8ce7a84a1d4c5a94fc8e612b00f5e70b62 before and after)",
+    "result": "2 failed, 7 passed, EXIT=1 — the moved-cutoff test and the reader/route agreement test both fail",
+    "log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261210T062450136594-sn-full-dd-continuation-s9/logs/seat-merges-negative-control.log"
+  },
+  "gate": {
+    "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=<worktree> /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_seat_merges.py tests/standard_names/test_review_cascade.py tests/standard_names/test_jev_docs_review.py tests/standard_names/test_docs_contradiction_veto.py tests/standard_names/test_cascade_veto_cap.py tests/standard_names/test_review_holds.py tests/standard_names/test_cascade_name_seat.py tests/standard_names/test_cascade_docs_seat.py tests/standard_names/test_compose_candidate_selection.py",
+    "result": "see the manifest's tests field",
+    "artifact_digest": "the calibration artifact's content_sha256 recomputed after the cutoffs block was added, and the test constant updated with it"
+  },
+  "spend_usd": 0.0,
+  "spend_note": "every merge reuses a committed answer; none bought a label"
+}

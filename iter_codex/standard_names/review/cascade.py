@@ -184,6 +184,35 @@ def _calibration() -> dict[str, Any]:
     return json.loads(_THRESHOLDS.read_text())
 
 
+@lru_cache(maxsize=1)
+def _carried_cutoffs() -> dict[str, Any]:
+    """The artifact's carried cutoffs, read apart from the fitted thresholds.
+
+    A caller that plants a synthetic calibration replaces the fitted block; the
+    carried cutoffs are not part of that block, so they are read from the
+    committed artifact either way.
+    """
+    cutoffs = json.loads(_THRESHOLDS.read_text()).get("cutoffs", {})
+    if not isinstance(cutoffs, dict):
+        raise ValueError("the review calibration artifact carries no cutoffs block")
+    return cutoffs
+
+
+def policy_value(key: str) -> float:
+    """A cutoff the artifact carries but no labelled set fitted.
+
+    The check-failure and contradiction-veto cutoffs decide a route without a
+    measured bar behind them. They live in the artifact beside the fitted
+    thresholds so one file states every value a route compares against, and a
+    key the artifact does not carry is refused rather than defaulted, so a new
+    cutoff cannot reach a decision without being recorded with its provenance.
+    """
+    entry = _carried_cutoffs().get(key)
+    if not isinstance(entry, Mapping) or "value" not in entry:
+        raise ValueError(f"the review calibration artifact carries no cutoff {key!r}")
+    return float(entry["value"])
+
+
 DECIDING_AXES = ("name", "docs")
 """The review axes the deciding switch may name."""
 
@@ -243,27 +272,23 @@ def _route(
     raw_scores = dict(scores)
     failed = []
     details = {}
-    from iter_codex.standard_names.review.jev_review import CHECK_FAIL_PROBABILITY
+    check_fail_cutoff = policy_value("check_fail_probability")
 
     for check_id, record in judgment.get("checks", {}).items():
         probability_failed = _failure_probability(record)
         if (
             record.get("answered")
             and probability_failed is not None
-            and probability_failed >= CHECK_FAIL_PROBABILITY
+            and probability_failed >= check_fail_cutoff
         ):
             details[check_id] = {
                 "probability": probability_failed,
-                "cutoff": CHECK_FAIL_PROBABILITY,
+                "cutoff": check_fail_cutoff,
                 "evidence": record.get("audit_finding") or record.get("answer"),
                 "criterion": "nonconforming check answer",
             }
     if axis == "docs" and judgment.get("contradiction_veto"):
         failed = tuple(sorted({*failed, "claim_contradicts_source"}))
-        from iter_codex.standard_names.review.jev_review import (
-            CONTRADICTION_VETO_PROBABILITY,
-        )
-
         record = judgment.get("checks", {}).get("claim_contradicts_source", {})
         details["claim_contradicts_source"] = {
             "probability": max(
@@ -274,7 +299,7 @@ def _route(
                 ),
                 default=_failure_probability(record),
             ),
-            "cutoff": CONTRADICTION_VETO_PROBABILITY,
+            "cutoff": policy_value("contradiction_veto_probability"),
             "criterion": "choice=contradicts or probability>=cutoff",
             "evidence": judgment.get("contradiction_reason") or record.get("answer"),
         }
