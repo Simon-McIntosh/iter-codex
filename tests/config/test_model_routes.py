@@ -38,7 +38,7 @@ def test_every_declared_seat_resolves_to_its_endpoint(seat, model, monkeypatch):
         settings._validate_model_identifier(model, seat)
         config = settings.get_model_endpoint(model) or {}
 
-    if model.startswith("typesafe/"):
+    if model.startswith(("typesafe/", "perplexity/", "microsoft/")):
         assert not config.get("api_base"), seat
         received = []
 

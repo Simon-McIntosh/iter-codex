@@ -255,10 +255,11 @@ _MODEL_DEFAULTS: dict[str, str] = {
     # message, the frozen batch artifact, and the per-domain catalog diff to
     # write a concise human summary. Summarisation task — language tier.
     "sn-release-notes": "openrouter/anthropic/claude-sonnet-5.5",
-    # Reads one standard-name family whole and flags inconsistencies within the
-    # closed classes. A local lane seat: the rule detectors pre-filter, and the
-    # model call is the section's only spend.
-    "sn-family-consistency": "local/deepseek-v4.1-flash",
+    # Asks each member of a standard-name family three break questions and
+    # decides the family at the bars fitted for that model. A decisions-endpoint
+    # seat: the answers are typed probabilities, and the bars were fitted on the
+    # model's own answers rather than on a chat completion's prose.
+    "sn-family-consistency": "microsoft/microsoft-decision-1.1",
     # Reads one live standard name against its own definition and the rules,
     # which needs the whole record rather than a family's flags. The fields
     # under [tool.iter-codex.sn-name-reading] hold the model and the bar the
@@ -335,7 +336,13 @@ def get_model(section: str) -> str:
 
 def _validate_model_identifier(model: str, owner: str) -> None:
     """Refuse a seat whose model does not identify a supported route."""
-    prefixes = ("openrouter/", "typesafe/", "perplexity/", *_LOCAL_ENDPOINT_PREFIXES)
+    prefixes = (
+        "openrouter/",
+        "typesafe/",
+        "perplexity/",
+        "microsoft/",
+        *_LOCAL_ENDPOINT_PREFIXES,
+    )
     if not isinstance(model, str) or not any(
         model.startswith(prefix) and model.removeprefix(prefix).strip()
         for prefix in prefixes
@@ -1562,6 +1569,35 @@ def get_sn_name_reading_acceptance_min_score() -> float:
         return float(env)
     section = _get_section("sn-name-reading-whole-rule")
     return float(section.get("min-score", 0.85))
+
+
+def get_sn_family_break_threshold(dimension: str) -> float:
+    """The family break bar for one dimension, as fitted for the seat's model.
+
+    The family break seat asks one member at a time whether it breaks its
+    family on a quantity, spelling or template dimension, and each dimension is
+    a different question with its own base rate, so each carries its own bar.
+    The bars were fitted for the seat's model on the blind family sample at the
+    question's measured level, so they live beside the model in
+    [tool.iter-codex.sn-family-consistency] and the seat refuses a threshold it
+    was not fitted with.
+
+    Priority: ITER_CODEX_SN_FAMILY_BREAK_<DIMENSION>_THRESHOLD env
+              → [sn-family-consistency].threshold-<dimension>
+              → the fitted bar.
+    """
+    from iter_codex.standard_names.family_break_reading import (
+        DIMENSIONS,
+        FAMILY_BREAK_BARS,
+    )
+
+    if dimension not in DIMENSIONS:
+        raise ValueError(f"unknown family break dimension {dimension!r}")
+    env = os.getenv(f"ITER_CODEX_SN_FAMILY_BREAK_{dimension.upper()}_THRESHOLD")
+    if env:
+        return float(env)
+    section = _get_section("sn-family-consistency")
+    return float(section.get(f"threshold-{dimension}", FAMILY_BREAK_BARS[dimension]))
 
 
 NAME_SEMANTIC_READERS = ("whole-rule", "incumbent")

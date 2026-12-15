@@ -29,6 +29,11 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from iter_codex.standard_names.name_reading import (
+    SeatCalibration,
+    SeatCalibrationMismatch,
+)
+
 DIMENSIONS: tuple[str, str, str] = ("quantity", "spelling", "template")
 
 #: What of a family a reader is shown, added one thing at a time.
@@ -117,6 +122,89 @@ def question_sha256() -> str:
     digest.update(json.dumps(list(CONTEXT_LEVELS)).encode())
     digest.update(json.dumps(_GRAMMAR_FIELDS).encode())
     return digest.hexdigest()
+
+
+#: The seat whose pyproject section holds the model and the three bars.
+FAMILY_BREAK_SEAT = "sn-family-consistency"
+
+#: The version of this question's own rule text. The digest below covers the
+#: wording, so the version is the human-readable label the fit record carries.
+FAMILY_BREAK_RULES_VERSION = "1"
+
+#: The context level the bars were fitted at. The context study measured
+#: definitions as the addition that moves the reading; a state at another level
+#: poses a question the bars were not fitted for.
+FAMILY_BREAK_LEVEL = "definition"
+
+#: The digest of the question text the bars were fitted on. Production compares
+#: the live question against it, so a rule wording change refuses the bar rather
+#: than answering a question nobody measured.
+FAMILY_BREAK_QUESTION_SHA256 = (
+    "8ac8a0c89b2a4ed0f18f49526fd9629167fa5da35b4d17b8e8dd3aef19b18497"
+)
+
+#: The decision model the bars were fitted for. It answers each member's three
+#: questions as typed probabilities and repeated the same answer on 0.983 of
+#: members over two reads, where the generative whole-family readers moved on
+#: most families between reads.
+FAMILY_BREAK_MODEL = "microsoft/microsoft-decision-1.1"
+
+#: One bar per dimension, fitted on the blind family sample: the median of the
+#: bars 20 seeded half splits fitted at a 0.20 false-alarm bound. The three base
+#: rates differ by a factor of nine (quantity 4 of 59, spelling 7 of 59,
+#: template 37 of 59), which is why one bar across them was measured to flag the
+#: whole population rather than separate it.
+FAMILY_BREAK_BARS: dict[str, float] = {
+    "quantity": 0.8185,
+    "spelling": 0.1463,
+    "template": 0.3088,
+}
+
+#: Each dimension's calibration: the model and the bar, refused against each
+#: other and against the question digest they were measured with.
+FAMILY_BREAK_CALIBRATIONS: dict[str, SeatCalibration] = {
+    dimension: SeatCalibration(
+        model=FAMILY_BREAK_MODEL,
+        threshold=FAMILY_BREAK_BARS[dimension],
+        rules_version=FAMILY_BREAK_RULES_VERSION,
+        question_sha256=FAMILY_BREAK_QUESTION_SHA256,
+    )
+    for dimension in DIMENSIONS
+}
+
+
+def family_break_seats(
+    model: str | None = None, thresholds: Mapping[str, float] | None = None
+) -> dict[str, SeatCalibration]:
+    """The three measured bars, refusing a pairing nobody measured.
+
+    The model and the bars are configured together under
+    ``[tool.iter-codex.sn-family-consistency]``; each bar is refused unless the
+    resolved model, threshold and question digest are the measured trio, so a
+    section edit, a settings default or an environment override that moves any
+    of them reaches this check instead of running unmeasured.
+    """
+    from iter_codex.settings import get_model, get_sn_family_break_threshold
+
+    if model is None:
+        model = get_model(FAMILY_BREAK_SEAT)
+    if question_sha256() != FAMILY_BREAK_QUESTION_SHA256:
+        raise SeatCalibrationMismatch(
+            "the family break question text has changed since its bars were "
+            f"fitted; the measured digest is {FAMILY_BREAK_QUESTION_SHA256} and "
+            f"the live one is {question_sha256()}"
+        )
+    seats: dict[str, SeatCalibration] = {}
+    for dimension in DIMENSIONS:
+        threshold = (
+            thresholds[dimension]
+            if thresholds is not None and dimension in thresholds
+            else get_sn_family_break_threshold(dimension)
+        )
+        seats[dimension] = FAMILY_BREAK_CALIBRATIONS[dimension].for_pairing(
+            model, threshold
+        )
+    return seats
 
 
 def _trim(text: str | None, limit: int = 400) -> str:
@@ -385,6 +473,93 @@ def read_family_breaks(
         calls=calls,
         cost_usd=usd,
         question_sha256=question_sha256(),
+    )
+
+
+@dataclass(frozen=True)
+class FamilyBreakVerdict:
+    """One family's measured answer: a probability per dimension and a decision.
+
+    A dimension whose members all abstained carries no probability and is not
+    flagged; it is listed, so a silent refusal never reads as consistency. A
+    family is flagged when any dimension clears its own bar, because each bar
+    was fitted on that dimension's own base rate.
+    """
+
+    family: str
+    level: str
+    probabilities: dict[str, float | None]
+    bars: dict[str, float]
+    abstained_members: tuple[str, ...] = ()
+    calls: int = 0
+    cost_usd: float = 0.0
+    question_sha256: str = ""
+
+    def flagged_on(self) -> tuple[str, ...]:
+        """The dimensions whose family probability clears that dimension's bar."""
+        return tuple(
+            dimension
+            for dimension in DIMENSIONS
+            if self.probabilities.get(dimension) is not None
+            and self.probabilities[dimension] >= self.bars[dimension]
+        )
+
+    def flagged(self) -> bool:
+        """Whether the family is flagged for harmonization on any dimension."""
+        return bool(self.flagged_on())
+
+    def as_record(self) -> dict[str, Any]:
+        return {
+            "family": self.family,
+            "level": self.level,
+            "probabilities": dict(self.probabilities),
+            "bars": dict(self.bars),
+            "flagged_on": list(self.flagged_on()),
+            "flagged": self.flagged(),
+            "abstained_members": list(self.abstained_members),
+            "calls": self.calls,
+            "cost_usd": self.cost_usd,
+            "question_sha256": self.question_sha256,
+        }
+
+
+def judge_family_breaks(
+    record: Mapping[str, Any],
+    *,
+    level: str = FAMILY_BREAK_LEVEL,
+    ask: Ask | None = None,
+    reads: int = 2,
+    seats: Mapping[str, SeatCalibration] | None = None,
+) -> FamilyBreakVerdict:
+    """Read one family at the measured level and decide it at the fitted bars.
+
+    The seat is resolved before any call, so a model or bar nobody measured is
+    refused without spending. A family with fewer than two readable members is
+    not sent. ``reads`` repeats the read and keeps the largest probability a
+    member gave, so a single quiet answer cannot make a family look sound.
+    """
+    resolved = dict(seats) if seats is not None else family_break_seats()
+    if level != FAMILY_BREAK_LEVEL:
+        raise SeatCalibrationMismatch(
+            f"the family break bars were fitted at {FAMILY_BREAK_LEVEL!r} and "
+            f"cannot decide a state read at {level!r}"
+        )
+    bars = {dimension: resolved[dimension].threshold for dimension in DIMENSIONS}
+    model = resolved[DIMENSIONS[0]].model
+    reader = ask if ask is not None else decisions_ask(model)
+    reads_out = read_family_breaks(record, level=level, ask=reader, reads=reads)
+    probabilities = {
+        dimension: reads_out.family_probability(dimension) for dimension in DIMENSIONS
+    }
+    return FamilyBreakVerdict(
+        family=reads_out.family,
+        level=level,
+        probabilities=probabilities,
+        bars=bars,
+        abstained_members=reads_out.abstained,
+        calls=reads_out.calls,
+        cost_usd=reads_out.cost_usd,
+        question_sha256=reads_out.question_sha256,
     )
 
 

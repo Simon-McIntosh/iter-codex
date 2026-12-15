@@ -344,14 +344,18 @@ reasoning-effort = "high"
 model = "openrouter/anthropic/claude-sonnet-5.5"
 
 [tool.iter-codex.sn-family-consistency]
-# Reads one standard-name family whole — every member's name, definition,
-# documentation, unit and source text in one context. The rule detectors stay
-# as the cheap pre-filter; this seat is the section's only spend, and it runs
-# on the local lane.
-model = "local/deepseek-v4.1-flash"
-model-route = "ambix-local"
-api-key-env = "AMBIX_API_KEY"
-endpoint-class = "local-free"
+# Asks each member of a standard-name family whether it breaks the family on
+# one of three dimensions — the quantity it measures, the spelling it shares,
+# the template its definition is built to — as a typed probability, and decides
+# the family at a bar per dimension. The bars were fitted for this model on the
+# blind family sample at the question's measured level, one per dimension
+# because the three base rates differ by a factor of nine. Changing the model,
+# a bar, or the question wording without refitting answers a question nobody
+# measured, and the seat refuses that pairing rather than running it.
+model = "microsoft/microsoft-decision-1.1"
+threshold-quantity = 0.8185
+threshold-spelling = 0.1463
+threshold-template = 0.3088
 
 [tool.iter-codex.sn-parent-enrich]
 # Derived-parent description synthesis. A derived parent (e.g.

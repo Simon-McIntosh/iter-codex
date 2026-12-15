@@ -373,12 +373,131 @@ def assemble_family(seed_name: str, gc: Any | None = None) -> dict[str, Any] | N
 # ---------------------------------------------------------------------------
 
 
+_LIVE_FAMILY_PARENT_IDS = """
+MATCH (c:StandardName)-[:HAS_PARENT]->(p:StandardName)
+WHERE coalesce(c.name_stage, '') <> $superseded
+RETURN DISTINCT p.id AS id
+ORDER BY id
+"""
+
+
+def family_break_readings(
+    gc: Any | None = None,
+    *,
+    seeds: list[str] | None = None,
+    judge: Any | None = None,
+) -> list[dict[str, Any]]:
+    """Judge every parent family in scope by the measured family-break seat.
+
+    The scope is the parent families holding a seed id (a member's id or a
+    parent's own id); ``seeds=None`` judges every live parent family. Each
+    result is the seat's record plus ``parent`` and ``n``. A family the level
+    cannot read is reported with no probabilities rather than as consistent.
+    ``judge`` replaces the seat's reader in tests. Read-only against the graph
+    apart from the seat's own calls.
+    """
+    from iter_codex.standard_names.families import fetch_parent_families
+    from iter_codex.standard_names.family_break_reading import (
+        family_record,
+        judge_family_breaks,
+    )
+    from iter_codex.standard_names.family_consistency import Family, FamilyMember
+
+    resolved_gc, own_gc = _resolve_gc(gc)
+    try:
+        if seeds is None:
+            ids = [
+                str(row["id"])
+                for row in (
+                    resolved_gc.query(
+                        _LIVE_FAMILY_PARENT_IDS,
+                        superseded=NameStage.superseded.value,
+                    )
+                    or []
+                )
+                if row.get("id")
+            ]
+        else:
+            ids = list(seeds)
+        rows = fetch_parent_families(
+            ids,
+            resolved_gc,
+            dead_stages=(NameStage.superseded.value,),
+        )
+    finally:
+        _close_if_owned(resolved_gc, own_gc)
+
+    families = [
+        Family(
+            parent=str(row.get("parent") or ""),
+            domain=str(row.get("domain") or ""),
+            members=tuple(
+                FamilyMember(
+                    id=str(member.get("id")),
+                    description=str(member.get("description") or ""),
+                    documentation=str(member.get("documentation") or ""),
+                    unit=(
+                        str(member["unit"]) if member.get("unit") is not None else None
+                    ),
+                    source_paths=tuple(
+                        str(path) for path in member.get("source_paths") or ()
+                    ),
+                )
+                for member in row.get("members") or ()
+            ),
+        )
+        for row in rows
+        if row.get("parent")
+    ]
+    readings: list[dict[str, Any]] = []
+    for family in families:
+        try:
+            record = family_record(family)
+        except Exception:
+            logger.debug(
+                "family break reading failed for %s", family.parent, exc_info=True
+            )
+            continue
+        verdict = judge(record) if judge is not None else judge_family_breaks(record)
+        readings.append(
+            {**verdict.as_record(), "parent": family.parent, "n": len(family.members)}
+        )
+    return readings
+
+
+def _break_reading_admission(
+    parent: str, gc: Any, *, judge: Any | None = None
+) -> dict[str, Any] | None:
+    """The family-break seat's reading of one parent family, or ``None``.
+
+    ``None`` means the family could not be read at the measured level, so it
+    is never admitted on a reading nobody made. The family is read first and
+    judged second: a seat fault raises to the caller, while a family the graph
+    cannot compose is one this path declines to speak about.
+    """
+    from iter_codex.standard_names.family_break_reading import (
+        family_record,
+        judge_family_breaks,
+    )
+    from iter_codex.standard_names.family_consistency import read_family
+
+    try:
+        record = family_record(read_family(parent, gc))
+    except Exception:
+        logger.debug("family break reading failed for %s", parent, exc_info=True)
+        return None
+    verdict = judge(record) if judge is not None else judge_family_breaks(record)
+    return verdict.as_record() if verdict is not None else None
+
+
 def build_worklist(
     gc: Any | None = None,
     *,
     min_drift: float = 0.5,
     min_size: int = 3,
     include_parentless: bool = False,
+    break_reading: bool = False,
+    judge: Any | None = None,
 ) -> list[dict[str, Any]]:
     """Build the harmonization worklist ranked by (drift desc, n desc).
 
@@ -390,6 +509,14 @@ def build_worklist(
     ``drift >= min_drift``, excluding families whose
     ``harmonized_group_signature`` already matches the current signature
     (a missing property is treated as "never harmonized").
+
+    *break_reading* admits a family the drift cut would drop when the
+    measured family-break seat flags it, so a family whose members disagree
+    on quantity, spelling or template is proposed even when their wording
+    happens to look alike. Such an entry carries
+    ``admitted_by: "family-break"`` and the seat's record; every other entry
+    carries no ``admitted_by`` key. *judge* replaces the seat's reader in
+    tests.
 
     Each worklist entry is a dict with keys: ``parent`` (id or ``None``),
     ``grouping``, ``operator_kinds``, ``n``, ``drift``,
@@ -439,13 +566,20 @@ def build_worklist(
             if n < min_size:
                 continue
             d = drift(members, n=6)
-            if d < min_drift:
-                continue
             d_secondary = drift(members, n=8)
             sig = group_signature(members)
             existing_sig = row.get("harmonized_group_signature")
-            if existing_sig is not None and existing_sig == sig:
-                continue
+            already_drifted = d >= min_drift and (
+                existing_sig is None or existing_sig != sig
+            )
+            admitted: dict[str, Any] | None = None
+            if not already_drifted:
+                parent_id = row.get("parent_id")
+                if not break_reading or not parent_id or n < 2:
+                    continue
+                admitted = _break_reading_admission(parent_id, resolved_gc, judge=judge)
+                if admitted is None or not admitted["flagged"]:
+                    continue
 
             parent_id = row.get("parent_id")
             anchor = select_anchor(
@@ -465,6 +599,11 @@ def build_worklist(
                 {
                     "parent": parent_id,
                     "grouping": "parent",
+                    **(
+                        {"admitted_by": "family-break", "break_reading": admitted}
+                        if admitted is not None
+                        else {}
+                    ),
                     "operator_kinds": kinds_seen,
                     "n": n,
                     "drift": d,

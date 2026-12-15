@@ -162,3 +162,97 @@ def test_question_digest_covers_every_dimension_rule():
     digest = fbr.question_sha256()
     assert len(digest) == 64
     assert digest == fbr.question_sha256()
+
+
+def _seats() -> dict:
+    return fbr.family_break_seats(
+        model=fbr.FAMILY_BREAK_MODEL, thresholds=dict(fbr.FAMILY_BREAK_BARS)
+    )
+
+
+def test_the_seat_refuses_a_model_the_bars_were_not_fitted_for():
+    with pytest.raises(fbr.SeatCalibrationMismatch):
+        fbr.family_break_seats(
+            model="local/deepseek-v4.1-flash",
+            thresholds=dict(fbr.FAMILY_BREAK_BARS),
+        )
+
+
+def test_the_seat_refuses_a_bar_the_model_was_not_fitted_with():
+    thresholds = dict(fbr.FAMILY_BREAK_BARS)
+    thresholds["template"] = 0.5
+    with pytest.raises(fbr.SeatCalibrationMismatch):
+        fbr.family_break_seats(model=fbr.FAMILY_BREAK_MODEL, thresholds=thresholds)
+
+
+def test_the_seat_refuses_a_question_whose_wording_drifted(monkeypatch):
+    monkeypatch.setattr(fbr, "FAMILY_BREAK_QUESTION_SHA256", "0" * 64)
+    with pytest.raises(fbr.SeatCalibrationMismatch):
+        fbr.family_break_seats(
+            model=fbr.FAMILY_BREAK_MODEL, thresholds=dict(fbr.FAMILY_BREAK_BARS)
+        )
+
+
+def test_the_seat_answers_each_dimension_at_its_own_bar():
+    readers = fbr.judge_family_breaks(
+        _record(),
+        ask=lambda state, questions: (
+            {name: {"noul": 1.0} for name in questions},
+            0.0,
+        ),
+        seats=_seats(),
+    )
+    assert readers.flagged_on() == ("quantity", "spelling", "template")
+    assert readers.bars == fbr.FAMILY_BREAK_BARS
+
+
+def test_a_family_below_every_bar_is_not_flagged():
+    verdict = fbr.judge_family_breaks(
+        _record(),
+        ask=lambda state, questions: (
+            {name: {"noul": 0.0} for name in questions},
+            0.0,
+        ),
+        seats=_seats(),
+    )
+    assert verdict.flagged() is False
+    assert verdict.flagged_on() == ()
+
+
+def test_only_the_dimension_that_clears_its_bar_is_flagged():
+    def ask(state, questions):
+        return (
+            {
+                name: {"noul": 0.9 if name.startswith("template::") else 0.0}
+                for name in questions
+            },
+            0.0,
+        )
+
+    verdict = fbr.judge_family_breaks(_record(), ask=ask, seats=_seats())
+    assert verdict.flagged_on() == ("template",)
+
+
+def test_a_verdict_refuses_a_state_level_the_bars_were_not_fitted_at():
+    with pytest.raises(fbr.SeatCalibrationMismatch):
+        fbr.judge_family_breaks(
+            _record(),
+            level="ids",
+            ask=lambda state, questions: ({}, 0.0),
+            seats=_seats(),
+        )
+
+
+def test_the_verdict_record_carries_the_question_digest_and_bars():
+    verdict = fbr.judge_family_breaks(
+        _record(),
+        ask=lambda state, questions: (
+            {name: {"noul": 0.0} for name in questions},
+            0.0,
+        ),
+        seats=_seats(),
+    )
+    record = verdict.as_record()
+    assert record["question_sha256"] == fbr.question_sha256()
+    assert record["bars"] == fbr.FAMILY_BREAK_BARS
+    assert record["level"] == "definition"
