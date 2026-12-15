@@ -1,0 +1,38 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-15T23:10:06.754Z",
+  "dispatched_at": "2026-12-15T23:06:27Z",
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s15/reversal-radius.py",
+      "line": 56,
+      "severity": "non-blocking",
+      "summary": "The ready/refused verdict is carried by bar colour alone, and the two hues are near-equal in lightness: blue #2878a5 has relative luminance 0.166 and red #b8322e 0.127, a 1.22:1 contrast between them, far below the 3:1 needed to distinguish two graphical marks by tone, so the split does not contrast well enough as two graphical marks under a red-green deficiency or in greyscale. A second channel, such as a hatch on the refused bars or a mark at the bar end, would preserve it; the accompanying caption states the rule but not which five bars it selects."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s15/reversal-radius.py",
+      "line": 5,
+      "severity": "non-blocking",
+      "summary": "The module docstring says 'A cross marks a pair the command refuses', but no cross or end-of-bar mark is drawn: refusal appears only as the bar's fill colour. The documented reading is therefore not what the rendered PNG shows, and a maintainer altering the colour assignment would believe a redundant marker already carries the verdict."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261215T230537621261-review-of-names-follow-the-rules-s15-c15967c61a75-figure",
+  "reviewed_base_sha": "c08fe05cc5cb2aa631a9ab5dd5c521e16f7a5e44",
+  "reviewed_head_sha": "c15967c61a753230b11aac09af1ddf9e160b6f88",
+  "reviewed_run_id": "r-20261215T064433423417-names-follow-the-rules-s15",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. All text clears its white background: axis and legend text is near-black, the blue value labels (#2878a5) measure 4.86:1 and the red value labels (#b8322e) 5.94:1, both above the 4.5:1 normal-text threshold.",
+    "data_ink": "Pass. The bars carry the visual weight; there is no grid, frame fill or shadcn styling, and only the axes that carry a scale are drawn (top and right spines removed).",
+    "decoration": "Pass. No gradient, background fill or decorative styling anywhere in the image; the two legend swatches are flat.",
+    "label_collision": "Pass. No text is clipped or overlapping. Value labels sit in clear space beyond each bar end, the legend sits above the plot area, and the y tick labels and x axis title are fully inside the canvas.",
+    "legibility": "Pass. Sixteen horizontal bars, one per disputed fold, each labelled with its series number and stratum on the y axis and with its source count immediately beyond the bar end; the x axis is titled 'sources the fold moved off the retired name [count]' with ticks 0-14. Every value and every category is readable.",
+    "table_form": "Pass. Although each bar carries its numeric value, the bar lengths are what the accompanying paragraph reads (the two largest radii). The image shows a magnitude comparison, which is a legitimate chart form here, not tabular data dressed as a figure."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-15T23:10:21.251669+00:00",
+  "total": null
+}
