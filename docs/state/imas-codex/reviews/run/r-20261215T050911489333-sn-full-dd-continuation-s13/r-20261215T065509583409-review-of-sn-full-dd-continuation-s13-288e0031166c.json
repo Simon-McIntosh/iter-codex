@@ -1,0 +1,83 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-15T07:10:17.426Z",
+  "control_check": "the declared control's first half \u2014 a name whose three recorded admissions each returned a rejected candidate is not restored \u2014 reddened when the receipt signal was removed: a pytest plugin dropping provider_receipt events from each scanned row made test_restore_keeps_a_name_whose_attempts_produced_candidates fail with assert 1 == 0 (EXIT=1, log negative-control-rerun.log); the refusal half did not redden because no test plants a provider_refusal event (see the finding at tests/standard_names/test_unproduced_attempt_admission.py:267).",
+  "dispatched_at": "2026-12-15T06:58:59Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/worker_tasks/worker_generate_docs.py",
+      "line": 1019,
+      "severity": "non-blocking",
+      "summary": "The production wiring is untested: no test in tests/standard_names/test_unproduced_attempt_admission.py imports a worker task, so deleting the return_unproduced_attempt calls at worker_generate_docs.py:1019, worker_refine_docs.py:404 and worker_refine_names.py:828 leaves all twelve gate tests green, and the lockout this section repairs would silently return."
+    },
+    {
+      "file": "tests/standard_names/test_unproduced_attempt_admission.py",
+      "line": 267,
+      "severity": "non-blocking",
+      "summary": "The declared control's second half names a name whose three admissions each ended in a provider refusal, but _plant_exhausted plants a provider_attempt with no receipt and no provider_refusal node, so the restored case runs through the transport-failure branch and admission_restore.py:200's provider_refusal classification is never exercised by any test."
+    },
+    {
+      "file": "iter_codex/standard_names/admission_restore.py",
+      "line": 404,
+      "severity": "non-blocking",
+      "summary": "undo_restore restores only docs_stage, while _RESET_STAGES at admission_restore.py:384-394 also cleared reviewer_comments_docs and may have nulled edit_status; the operation is described as reversible but the undo leaves those name properties changed, so only the text-untouched claim and the stage are actually reversible."
+    },
+    {
+      "file": "iter_codex/standard_names/pool_limits.py",
+      "line": 39,
+      "severity": "non-blocking",
+      "summary": "GENERATION_POOLS excludes the review pools, so a review_docs admission is still charged when the provider refuses the review call and three refusals can close a name's review for one unchanged text; the exclusion is documented as deliberate at pool_limits.py:35-38, but the done_when's wording covers documentation attempts generally and this ending of a review attempt has the same no-candidate property."
+    },
+    {
+      "file": "iter_codex/standard_names/admission_restore.py",
+      "line": 482,
+      "severity": "non-blocking",
+      "summary": "The dry-run branch sets record['text_unchanged'] = len(names) without reading any digest, so a dry-run record claims a text check it did not perform; only the applied branch at admission_restore.py:502-509 measures before and after."
+    }
+  ],
+  "gate_rerun": "uv run --no-sync pytest -p no:cacheprovider -m graph tests/standard_names/test_unproduced_attempt_admission.py at 288e0031166c25ec2f8d6520c5abde1c1109ad0f: passed \u2014 12 passed, 1 warning in 46.21s, EXIT=0 (log /home/ITER/mcintos/.config/reckon/crew/runs/r-20261215T065509583409-review-of-sn-full-dd-continuation-s13-288e0031166c/gate-rerun-head.log; run on the login node because the disposable Neo4j needs /dev/fuse, absent on this compute node).",
+  "justifications": {
+    "durability": "tests/standard_names/test_unproduced_attempt_admission.py:346-359 is a real guard \u2014 ignoring the provider receipt reddens it with assert 1 == 0 \u2014 but no test reaches the worker call sites at iter_codex/standard_names/worker_tasks/worker_generate_docs.py:1019, so removing the wiring leaves the gate green.",
+    "evidence": "iter_codex/cli/AGENTS.md:195 and the manifest's gate logs give the command and its EXIT=0 at 288e00311, and the base arm's log at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261215T050911489333-sn-full-dd-continuation-s13/gate-logs/base-admission-final.log:6 proves the base tree by the new module's ModuleNotFoundError.",
+    "fit": "admission_restore.py follows pool_limits.py's module style, its docstrings state the mechanism rather than a plan label, and grep over the new source, test and worker files finds no s13, phase or ticket token.",
+    "goal_fidelity": "iter_codex/standard_names/pool_limits.py:89-160 returns the admission on the three unproduced endings and admission_restore.py:437-513 applies a manifest-bound, writer-refused, stage-resetting restore that changes no text.",
+    "reuse": "docs_pool_claimable at admission_restore.py:94-115 renders the pools' own pool_admission_where/pool_admission_params rather than re-deriving them, and the return discounts the same event the counting query at pool_limits.py:201-225 already owns.",
+    "scope_discipline": "Every changed path in git diff --stat 86e22c0d..288e0031 belongs to this section: the return mechanism, its restore, the CLI verb, the three call sites, one test file, two AGENTS.md lines, the declared evidence fragment and the declared figure directory."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "coordinator",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "rederived_number": "names_restored 530 and admissions_restored 1288: the committed fragment docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s13.html carries a 530-row names table whose restored column sums to 1288 and whose endings column sums to 779 provider refusal + 371 transport failure + 138 spending ceiling, and its pool table reads 5 before and 518 after.",
+  "review_run_id": "r-20261215T065509583409-review-of-sn-full-dd-continuation-s13-288e0031166c",
+  "reviewed_base_sha": "86e22c0d277aa84bfeb661da016c685d706d5cd3",
+  "reviewed_head_sha": "288e0031166c25ec2f8d6520c5abde1c1109ad0f",
+  "reviewed_run_id": "r-20261215T050911489333-sn-full-dd-continuation-s13",
+  "rubric": "landed",
+  "scores": {
+    "durability": 14,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 18,
+    "reuse": 18,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-15T07:10:26.812018+00:00",
+  "total": 102,
+  "verdicts": {
+    "call_sites": "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:917,1019, iter_codex/standard_names/worker_tasks/worker_refine_docs.py:284,404, iter_codex/standard_names/worker_tasks/worker_refine_names.py:630,828, iter_codex/cli/sn.py:8678",
+    "diff": "Read commit by commit from 86e22c0d to 288e0031: ten commits, thirteen paths, three of them adding pool_limits.py's return mechanism, admission_restore.py, the sn CLI verb and the three worker-task call sites, the rest tests and evidence.",
+    "done_when": "The done_when names three ending-specific tests, a dry-run/refusal/undo/record set and a live before/after pool count; tests/standard_names/test_unproduced_attempt_admission.py asserts all of them and the manifest records the gate result.",
+    "goal": "The node's goal is that only an attempt which returned a candidate is charged, plus a recorded reversible restore of the names already closed; iter_codex/standard_names/pool_limits.py:35-160 writes a pool_admission_returned event on a provider refusal, transport failure or spending ceiling and admission_restore.py:288-355 plans the restore, which landed.",
+    "manifest": "Read; it states the focused gate (12 passed, EXIT=0), the base arm (11 failed, 1 passed, EXIT=1), both suite arms, the applied record and the live before/after pool counts, each with a log path.",
+    "write_paths": "The declared paths are the evidence fragment and the figure topic directory, both merge-unreconcilable kinds; the other eleven changed paths are source, test and two AGENTS.md routing lines, which a merge reconciles and which are inside the section's expected scope."
+  }
+}
