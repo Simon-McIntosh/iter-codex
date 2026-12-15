@@ -46,7 +46,7 @@ def test_the_seat_resolves_the_measured_pair():
 
     assert seat.model == cascade.DOCS_ROUTE_SEAT.model
     assert seat.threshold == cascade.DOCS_ROUTE_SEAT.threshold
-    assert seat.question_sha256 == cascade.docs_question_sha256()
+    assert seat.question_sha256 == cascade.checks_question_sha256()
 
 
 def test_the_recorded_bar_is_the_one_the_measurement_fitted():
@@ -131,7 +131,7 @@ def test_a_judging_model_that_is_not_the_fitted_one_is_refused(monkeypatch):
 
 def test_a_changed_question_identity_is_refused(monkeypatch):
     """A bar survives only while the questions it was measured on do."""
-    monkeypatch.setattr(cascade, "docs_question_sha256", lambda: "0" * 64)
+    monkeypatch.setattr(cascade, "checks_question_sha256", lambda: "0" * 64)
 
     with pytest.raises(SeatCalibrationMismatch):
         cascade.docs_route_seat()

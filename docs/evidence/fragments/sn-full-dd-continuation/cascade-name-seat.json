@@ -1,0 +1,164 @@
+{
+  "schema": "standard-name-seat/1",
+  "seat": "sn-cascade-name",
+  "judgment": "the cascade's name route: whether a standard name's composition is accepted or sent to refine",
+  "decided_quantity": "route.selected_score, the calibrated name score (score_kind logistic)",
+  "question_identity": "checks-at-1c334b8688ed-rules-3.16",
+  "question_sha256": "1c334b8688ed31e4980564021f89a09a9d9366308849ceca8c0e2bf5112567e2",
+  "model": "typesafe/jev-1.14",
+  "bar": 0.2298049561943956,
+  "criterion": "cutoff maximising balanced accuracy of the production accept predicate on the calibration split; ties break to the higher cutoff",
+  "population": {
+    "sheet": "docs/evidence/fragments/sn-judgment-evaluation/golden-name-acceptable.json",
+    "rows": {
+      "calibration": 380,
+      "validation": 357
+    },
+    "answerable": {
+      "calibration": 372,
+      "validation": 346
+    },
+    "labels_from": "coordinator-authored sheet built from independent review rows; no judgement of the arm under test contributed a label",
+    "graph_context_missing_count": 19,
+    "why_held_out": "The labels are human accept/refuse decisions on names; no label was produced by the judging model or by any model arm. The cascade's name route is the arm under test, so the labels could not have been produced by it."
+  },
+  "fit": {
+    "calibration": {
+      "n": 372,
+      "labels": {
+        "acceptable": 146,
+        "unacceptable": 226
+      },
+      "accepted": 132,
+      "accept_rate": 0.3548387096774194,
+      "recall": 0.5547945205479452,
+      "recall_interval": [
+        0.4738020388836526,
+        0.6329774874632326
+      ],
+      "specificity": 0.7743362831858407,
+      "specificity_interval": [
+        0.7155152261042519,
+        0.8239870927386508
+      ],
+      "precision": 0.6136363636363636,
+      "precision_interval": [
+        0.5284783456348368,
+        0.6923673391836613
+      ],
+      "balanced_accuracy": 0.664565401866893
+    },
+    "validation": {
+      "n": 346,
+      "labels": {
+        "acceptable": 132,
+        "unacceptable": 214
+      },
+      "accepted": 139,
+      "accept_rate": 0.40173410404624277,
+      "recall": 0.5984848484848485,
+      "recall_interval": [
+        0.5132181756799004,
+        0.6781814178294647
+      ],
+      "specificity": 0.719626168224299,
+      "specificity_interval": [
+        0.6559790668926625,
+        0.7755274080863342
+      ],
+      "precision": 0.5683453237410072,
+      "precision_interval": [
+        0.48526046061567274,
+        0.6477541428255473
+      ],
+      "balanced_accuracy": 0.6590555083545737
+    },
+    "curve_draws": 363
+  },
+  "floor_control": {
+    "draws": 200,
+    "mean_balanced_accuracy": 0.5257076615347315,
+    "p95_balanced_accuracy": 0.5568553764092617,
+    "max_balanced_accuracy": 0.5877682143290096,
+    "seed": 20261215
+  },
+  "planted_floor": {
+    "units": 63,
+    "what": "the same record judged under its own name and under a name whose quantity term contradicts its description",
+    "sound_arm_accepts": 44,
+    "sound_arm_rate": 0.6984126984126984,
+    "sound_arm_interval": [
+      0.5763962768644041,
+      0.7976230883781149
+    ],
+    "defect_arm_accepts": 0,
+    "defect_arm_rate": 0.0,
+    "defect_arm_interval": [
+      3.469446951953614e-18,
+      0.05747119958885172
+    ]
+  },
+  "carried_bar_at_this_question": {
+    "why": "The name route carried 0.32447569396775017 from a 283-name fit at an earlier question. Re-measured at this question and population it accepts fewer held-out names at lower balanced accuracy, so the carried cutoff is not this question's bar.",
+    "bar": 0.32447569396775017,
+    "validation": {
+      "n": 346,
+      "labels": {
+        "acceptable": 132,
+        "unacceptable": 214
+      },
+      "accepted": 100,
+      "accept_rate": 0.28901734104046245,
+      "recall": 0.4318181818181818,
+      "recall_interval": [
+        0.35042761665832967,
+        0.5170649724505716
+      ],
+      "specificity": 0.7990654205607477,
+      "specificity_interval": [
+        0.7403205577573124,
+        0.8472627273204705
+      ],
+      "precision": 0.57,
+      "precision_interval": [
+        0.47215389549212305,
+        0.6626670147588988
+      ],
+      "balanced_accuracy": 0.6154418011894648
+    }
+  },
+  "refusals": [
+    "a model or bar changed in [tool.iter-codex.sn-cascade-name] without a refit",
+    "a model or bar supplied by an environment override",
+    "a judging model ([tool.iter-codex.sn-judge]) different from the fitted one",
+    "a check-taxonomy or naming-rules version different from the measured one",
+    "an unmeasured pairing constructed directly"
+  ],
+  "abstention": "The name route decides on the Jev logistic score; a judgment carrying no readable score raises rather than routing, and the deciding pass records the item as unjudged.",
+  "negative_control": {
+    "what": "test_cascade_name_seat.py::test_the_production_route_applies_the_seat_bar_not_the_earlier_cutoff",
+    "shows": "A Jev score between the carried cutoff (0.3245) and the fitted bar (0.2298) routes accept only because the seat bar is applied; with the carried cutoff it routes refine. Disabling the seat's application fails this test.",
+    "bar_move_test": "test_a_bar_moved_in_the_section_without_a_refit_is_refused",
+    "pairing_refusal_test": "test_an_unmeasured_pairing_cannot_be_constructed"
+  },
+  "instrument_notes": [
+    "The defect arm swaps one quantity token in each planted name so the name contradicts its unchanged description; the route refuses all of them.",
+    "The sound arm is the same names read unchanged; its accept rate is the route's honest yield and is recorded rather than tuned to.",
+    "The shuffle floor refits the bar on 200 label permutations of the calibration population at seed 20261215.",
+    "Graph context (description, documentation, DD source bindings) is read per name with a bounded UNWIND query; names with no readable description are excluded and counted, never judged on empty context."
+  ],
+  "gate": {
+    "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_cascade_name_seat.py tests/standard_names/test_cascade_docs_seat.py tests/standard_names/test_review_cascade.py tests/standard_names/test_cascade_veto_cap.py tests/standard_names/test_review_holds.py tests/config/test_model_seats.py",
+    "exit_status": 1,
+    "result": "1 failed, 447 passed, 19 deselected",
+    "log": "logs/cascade-name-seat-gate.log",
+    "known_failure": "tests/config/test_model_seats.py::test_every_declared_seat_names_a_cataloged_model[sn-name-reading-whole-rule.model] \u2014 pre-existing, unrelated: perplexity/pplx-decider-v1.2 is absent from the catalog snapshot."
+  },
+  "spend": {
+    "seat_usd": 0.344503,
+    "section_ceiling_usd": 20.0,
+    "section_stop_usd": 7.2
+  },
+  "measurement_file": "cascade-name-fit-results.json",
+  "harness": "cascade-name-fit-run.py"
+}

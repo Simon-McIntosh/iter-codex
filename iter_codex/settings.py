@@ -169,6 +169,7 @@ MODEL_SECTIONS = frozenset(
         "sn-domain-tree",
         "sn-name-domain",
         "sn-cascade-docs",
+        "sn-cascade-name",
         "sn-prose-adjudicator",
         "sn-release-notes",
         "sn-family-consistency",
@@ -204,6 +205,7 @@ _MODEL_DEFAULTS: dict[str, str] = {
     # the model the deciding pass calls, so it names that model beside the bar
     # and the route refuses a pair it was not measured on.
     "sn-cascade-docs": "typesafe/jev-1.14",
+    "sn-cascade-name": "typesafe/jev-1.14",
     "cluster-labels": "openrouter/openai/gpt-6.1-sol",
     "ids-mapping": "local/deepseek-v4.1-flash",
     "agent": "openrouter/anthropic/claude-sonnet-5.5",
@@ -293,6 +295,7 @@ _MODEL_ENV_VARS: dict[str, str] = {
     "sn-family-consistency": "ITER_CODEX_SN_FAMILY_CONSISTENCY_MODEL",
     "sn-name-domain": "ITER_CODEX_SN_NAME_DOMAIN_MODEL",
     "sn-cascade-docs": "ITER_CODEX_SN_CASCADE_DOCS_MODEL",
+    "sn-cascade-name": "ITER_CODEX_SN_CASCADE_NAME_MODEL",
     "sn-name-reading": "ITER_CODEX_SN_NAME_READING_MODEL",
     "sn-name-reading-whole-rule": "ITER_CODEX_SN_NAME_READING_WHOLE_RULE_MODEL",
 }
@@ -1473,6 +1476,23 @@ def get_sn_cascade_docs_threshold() -> float:
         return float(env)
     section = _get_section("sn-cascade-docs")
     return float(section.get("threshold", 0.7718623962205128))
+
+
+def get_sn_cascade_name_threshold() -> float:
+    """The name score at which the name route accepts.
+
+    The bar and the model are one measurement on one labelled population at one
+    question identity, so it lives in the seat's own section rather than as a
+    constant in the route. ``cascade.name_route_seat`` refuses a pair that
+    differs from the recorded fit.
+
+    Priority: ITER_CODEX_SN_CASCADE_NAME_THRESHOLD env
+              → [sn-cascade-name].threshold → ``0.2298049561943956``.
+    """
+    if env := os.getenv("ITER_CODEX_SN_CASCADE_NAME_THRESHOLD"):
+        return float(env)
+    section = _get_section("sn-cascade-name")
+    return float(section.get("threshold", 0.2298049561943956))
 
 
 def get_sn_name_domain_threshold() -> float:
