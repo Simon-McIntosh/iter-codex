@@ -8702,8 +8702,12 @@ def sn_release_refine_claim(
     "undo_path",
     type=click.Path(exists=True, dir_okay=False),
     help=(
-        "Delete the return events a previous record names and restore the "
-        "stages it recorded. Requires --apply."
+        "Delete the return events a previous record names and put back every "
+        "property the apply changed: the docs stage, the reviewer comments "
+        "and the edit status, each from the value the record captured before "
+        "the reset. updated_at is not restored, because the record does not "
+        "hold it. A record written before those values were captured restores "
+        "the stage alone. Requires --apply."
     ),
 )
 def sn_release_unproduced_attempts(
@@ -8718,9 +8722,13 @@ def sn_release_unproduced_attempts(
     transport failure, or an exhausted spending ceiling closed the name
     without ever returning a candidate. This writes a returning event beside
     each admission of the documentation generation pools that produced
-    nothing, and resets the stage the exhaustion parked. Stored names,
-    descriptions and documentation are untouched. Refused while another
-    standard-name writer holds a claim, and manifest-bound on apply.
+    nothing, and resets the stage the exhaustion parked, clearing the reviewer
+    comments and the exhausted edit status that belonged to the lockout;
+    --undo restores all three from the record's captured values, but not
+    updated_at. Stored names, descriptions and documentation are untouched.
+    Refused while another standard-name writer holds a claim, and refused when
+    that check cannot be read: an unknown answer is not a quiet one.
+    Manifest-bound on apply.
     """
     import json
 
