@@ -107,6 +107,21 @@ def figure_checks(fig: Any, labels: list) -> dict:
     }
 
 
+def declare_canvas_cm(svg: Path, inches: Any) -> None:
+    """Declare the canvas in centimetres so it drops onto a slide at that size."""
+    import re
+
+    width_cm, height_cm = (round(float(side) * 2.54, 2) for side in inches)
+    text = svg.read_text()
+    text = re.sub(
+        r'(<svg[^>]*?)width="[^"]*" height="[^"]*"',
+        rf'\1width="{width_cm}cm" height="{height_cm}cm"',
+        text,
+        count=1,
+    )
+    svg.write_text(text)
+
+
 def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
     import matplotlib
 
@@ -304,6 +319,7 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
     )
     svg.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(svg)
+    declare_canvas_cm(svg, fig.get_size_inches())
     if png is not None:
         fig.savefig(png, dpi=200)
     plt.close(fig)
