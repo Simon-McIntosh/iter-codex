@@ -17,7 +17,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[3]
 FRAGMENTS = Path(__file__).resolve().parent
-FIGURES = ROOT / "figures" / "sn-full-dd-continuation" / "family-break-seat"
+FIGURES = ROOT / "figures" / "sn-full-dd-continuation" / "sn-full-dd-continuation-s9"
 FIT = FRAGMENTS / "family-consistency-seat-fit-microsoft.json"
 FIT_FAMILY = FRAGMENTS / "family-consistency-seat-fit-microsoft-family.json"
 STUDY = FRAGMENTS / "family-consistency-study-member.json"
