@@ -1476,6 +1476,24 @@ def get_sn_name_reading_threshold() -> float:
     return float(section.get("threshold", 0.17218027452442722))
 
 
+def get_sn_name_reading_acceptance_min_score() -> float:
+    """The acceptance minimum the whole-rule reader's bar was fitted with.
+
+    The reader's probability is mapped onto the score scale acceptance reads,
+    so the bar and the minimum it is mapped against are one measurement. Both
+    live in [tool.iter-codex.sn-name-reading-whole-rule] beside the model, and
+    the reader's seat refuses a minimum it was not fitted with rather than
+    answering a question its measurement does not cover.
+
+    Priority: ITER_CODEX_SN_NAME_READING_ACCEPTANCE_MIN_SCORE env
+              → [sn-name-reading-whole-rule].min-score → ``0.85``.
+    """
+    if env := os.getenv("ITER_CODEX_SN_NAME_READING_ACCEPTANCE_MIN_SCORE"):
+        return float(env)
+    section = _get_section("sn-name-reading-whole-rule")
+    return float(section.get("min-score", 0.85))
+
+
 NAME_SEMANTIC_READERS = ("whole-rule", "incumbent")
 """The judges the cascade's semantic name judgment may be configured to use."""
 

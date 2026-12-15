@@ -998,7 +998,6 @@ async def process_review_name_batch(
     from iter_codex.discovery.base.llm import acall_llm_structured
     from iter_codex.llm.prompt_loader import render_prompt
     from iter_codex.settings import (
-        get_sn_name_reading_threshold,
         get_sn_name_score_source,
         get_sn_review_disagreement_threshold,
         get_sn_review_escalation_reasoning_effort,
@@ -1440,6 +1439,7 @@ async def process_review_name_batch(
             decision_score = float(quorum["winning_score"])
             decision_cost = float(quorum["total_cost"])
             score_source = get_sn_name_score_source()
+            acceptance_minimum = DEFAULT_MIN_SCORE
             reader_stamp: dict[str, Any] | None = None
             if score_source == "measured-reader":
                 from iter_codex.standard_names.review.cascade import (
@@ -1451,10 +1451,13 @@ async def process_review_name_batch(
                     whole_rule_semantic, item
                 )
                 decision_cost += float(reader_cost)
+                # The bar and the minimum acceptance is read at are one
+                # measurement, carried together on the reader's stamp.
+                acceptance_minimum = float(reader_stamp["min_score"])
                 decision_score = reader_decision_score(
                     probability,
-                    threshold=get_sn_name_reading_threshold(),
-                    min_score=DEFAULT_MIN_SCORE,
+                    threshold=float(reader_stamp["threshold"]),
+                    min_score=acceptance_minimum,
                 )
             new_stage = await _asyncio.to_thread(
                 persist_reviewed_name,
@@ -1466,7 +1469,7 @@ async def process_review_name_batch(
                 comments=quorum["winning_comments"],
                 comments_per_dim=quorum["winning_comments_per_dim"],
                 model=quorum["canonical_model"],
-                min_score=DEFAULT_MIN_SCORE,
+                min_score=acceptance_minimum,
                 rotation_cap=DEFAULT_REFINE_ROTATIONS,
                 llm_cost=decision_cost,
                 llm_tokens_in=quorum["total_tokens_in"],

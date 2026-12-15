@@ -1209,7 +1209,7 @@ def test_whole_rule_semantic_asks_the_configured_reader_seat(monkeypatch):
 
     def get_model(seat):
         seen["seat"] = seat
-        return "reader-model"
+        return name_reading.ADOPTED_MODEL
 
     def call_decisions(model, state, question, service=None):
         seen["model"] = model
@@ -1225,7 +1225,7 @@ def test_whole_rule_semantic_asks_the_configured_reader_seat(monkeypatch):
     )
 
     assert seen["seat"] == name_reading.ADOPTED_SEAT
-    assert seen["model"] == "reader-model"
+    assert seen["model"] == name_reading.ADOPTED_MODEL
     assert seen["question"] == name_reading.whole_rule_question()
     assert probability == 0.42
     assert cost == 0.03
@@ -1233,6 +1233,7 @@ def test_whole_rule_semantic_asks_the_configured_reader_seat(monkeypatch):
         "seat": name_reading.ADOPTED_SEAT,
         "rules_version": name_reading.rules_version(),
         "threshold": name_reading.adopted_threshold(),
+        "min_score": name_reading.whole_rule_seat().min_score,
     }
 
 

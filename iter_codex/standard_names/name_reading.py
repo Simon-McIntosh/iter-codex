@@ -45,6 +45,7 @@ from iter_codex.standard_names.audits import (
     RESULT_EDGE,
     NameRuleRead,
 )
+from iter_codex.standard_names.defaults import DEFAULT_MIN_SCORE
 
 #: The pyproject seat this reader's model is chosen from. It holds its own seat
 #: rather than borrowing the family-consistency one: the two read different
@@ -94,6 +95,7 @@ class SeatCalibration:
     threshold: float
     rules_version: str
     question_sha256: str
+    min_score: float | None = None
 
     def for_model(self, model: str) -> SeatCalibration:
         if not model:
@@ -105,14 +107,18 @@ class SeatCalibration:
             )
         return self
 
-    def for_pairing(self, model: str, threshold: float) -> SeatCalibration:
+    def for_pairing(
+        self, model: str, threshold: float, min_score: float | None = None
+    ) -> SeatCalibration:
         """The calibration for a configured model and bar, or a refusal.
 
         A model and a bar are one measurement: the bar was fitted on the model
         answering one question at one rules version. A pair that differs in
         either half from the measured one is refused, wherever the pair was
         configured — the seat's pyproject section, the settings fallback, or a
-        model named by the environment override.
+        model named by the environment override. Where the calibration also
+        carries the minimum its scale was read at, a different minimum is
+        refused the same way.
         """
         self.for_model(model)
         if abs(float(threshold) - self.threshold) > 1e-12:
@@ -120,6 +126,16 @@ class SeatCalibration:
                 f"no measurement pairs {model} with the bar {threshold!r}; the "
                 f"measured bar is {self.threshold!r} at rules "
                 f"{self.rules_version} on question {self.question_sha256}"
+            )
+        if (
+            min_score is not None
+            and self.min_score is not None
+            and abs(float(min_score) - self.min_score) > 1e-12
+        ):
+            raise SeatCalibrationMismatch(
+                f"no measurement reads acceptance at {min_score!r} with this "
+                f"reader; the bar {self.threshold!r} was fitted with the "
+                f"minimum {self.min_score!r}"
             )
         return self
 
@@ -158,6 +174,49 @@ def chat_seat(
     if threshold is None:
         threshold = get_sn_name_reading_chat_threshold()
     return CHAT_SEAT.for_pairing(model, threshold)
+
+
+#: The whole-rule reader's calibration at the live rules version: one break
+#: question over each name's whole record, fitted on the final holdout's 295
+#: adjudicated names. Acceptance reads this reader's answer on the score scale
+#: whose minimum is recorded here with it, so a model, a bar or a minimum that
+#: differs from the measured trio is refused rather than run unmeasured.
+WHOLE_RULE_SEAT = SeatCalibration(
+    model=ADOPTED_MODEL,
+    threshold=ADOPTED_THRESHOLD,
+    rules_version="3.16",
+    question_sha256="7859329265ff7a138a3c1f40cb12d3a50d01e90ab83edf4f64fe9fc6b1a89eca",
+    min_score=DEFAULT_MIN_SCORE,
+)
+
+
+def whole_rule_seat(
+    model: str | None = None,
+    threshold: float | None = None,
+    min_score: float | None = None,
+) -> SeatCalibration:
+    """The whole-rule seat's measured trio, refusing a pairing nobody measured.
+
+    The model, the bar and the acceptance minimum are one measurement, and they
+    are configured together under [tool.iter-codex.sn-name-reading-whole-rule].
+    This is the place every consumer of the acceptance path reads the seat
+    from, so a configuration section, a settings default or an environment
+    override that moves any of the three is refused here rather than reaching
+    the pipeline as an unmeasured pair.
+    """
+    from iter_codex.settings import (
+        get_model,
+        get_sn_name_reading_acceptance_min_score,
+        get_sn_name_reading_threshold,
+    )
+
+    if model is None:
+        model = get_model(ADOPTED_SEAT)
+    if threshold is None:
+        threshold = get_sn_name_reading_threshold()
+    if min_score is None:
+        min_score = get_sn_name_reading_acceptance_min_score()
+    return WHOLE_RULE_SEAT.for_pairing(model, threshold, min_score)
 
 
 #: The one whole-rule question the measurement rounds have asked verbatim

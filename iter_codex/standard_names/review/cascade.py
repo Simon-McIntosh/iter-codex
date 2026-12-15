@@ -783,7 +783,8 @@ def whole_rule_semantic(
 
     version = name_reading.rules_version()
     name_reading.refuse_behind_adopted(version)
-    threshold = name_reading.adopted_threshold()
+    seat = name_reading.whole_rule_seat()
+    threshold = seat.threshold
     probability, cost = name_reading.ask_adopted(_reader_row(item))
     if probability is None:
         raise ValueError("the whole-rule reader returned no probability")
@@ -791,6 +792,7 @@ def whole_rule_semantic(
         "seat": name_reading.ADOPTED_SEAT,
         "rules_version": version,
         "threshold": threshold,
+        "min_score": seat.min_score,
     }
     return probability, float(cost or 0.0), stamp
 

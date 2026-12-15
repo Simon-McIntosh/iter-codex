@@ -27,6 +27,7 @@ from iter_codex.standard_names.name_reading import (
     ADOPTED_THRESHOLD,
     CHAT_SEAT,
     MODEL_SEAT,
+    WHOLE_RULE_SEAT,
     AdoptedCatalogRead,
     ModelReadResult,
     NameModelAnswer,
@@ -50,6 +51,7 @@ from iter_codex.standard_names.name_reading import (
     rules_version,
     validate_answer,
     whole_rule_question,
+    whole_rule_seat,
 )
 
 _REPO = Path(__file__).resolve().parents[2]
@@ -882,6 +884,72 @@ class TestTheChatSeatCarriesItsOwnBar:
             previous.for_model(chat_seat().model)
         with pytest.raises(SeatCalibrationMismatch):
             chat_seat(previous_model)
+
+
+class TestTheWholeRuleSeatCarriesItsBarAndMinimum:
+    def test_pyproject_holds_the_measured_trio(self):
+        from iter_codex import settings
+
+        seat = whole_rule_seat()
+        section = settings._get_section("sn-name-reading-whole-rule")
+        assert section["model"] == seat.model == ADOPTED_MODEL
+        assert float(section["threshold"]) == seat.threshold == ADOPTED_THRESHOLD
+        assert float(section["min-score"]) == seat.min_score
+        assert settings._MODEL_DEFAULTS["sn-name-reading-whole-rule"] == seat.model
+
+    def test_an_environment_model_is_refused(self, monkeypatch):
+        monkeypatch.setenv(
+            "ITER_CODEX_SN_NAME_READING_WHOLE_RULE_MODEL",
+            "openrouter/anthropic/claude-sonnet-5.5",
+        )
+        with pytest.raises(SeatCalibrationMismatch):
+            whole_rule_seat()
+
+    def test_an_environment_bar_is_refused(self, monkeypatch):
+        monkeypatch.setenv("ITER_CODEX_SN_NAME_READING_THRESHOLD", "0.30")
+        with pytest.raises(SeatCalibrationMismatch):
+            whole_rule_seat()
+
+    def test_an_environment_minimum_is_refused(self, monkeypatch):
+        monkeypatch.setenv("ITER_CODEX_SN_NAME_READING_ACCEPTANCE_MIN_SCORE", "0.80")
+        with pytest.raises(SeatCalibrationMismatch):
+            whole_rule_seat()
+
+    def test_a_configuration_minimum_is_refused(self, monkeypatch):
+        from iter_codex import settings
+
+        original = settings._get_section
+
+        def moved(section):
+            found = dict(original(section))
+            if section == "sn-name-reading-whole-rule":
+                found["min-score"] = 0.80
+            return found
+
+        monkeypatch.setattr(settings, "_get_section", moved)
+        with pytest.raises(SeatCalibrationMismatch, match="acceptance"):
+            whole_rule_seat()
+
+    def test_a_settings_default_model_is_refused(self, monkeypatch):
+        from iter_codex import settings
+
+        monkeypatch.setattr(settings, "_get_section", lambda section: {})
+        defaults = dict(settings._MODEL_DEFAULTS)
+        defaults["sn-name-reading-whole-rule"] = "openrouter/anthropic/claude-haiku-5.5"
+        monkeypatch.setattr(settings, "_MODEL_DEFAULTS", defaults)
+        with pytest.raises(SeatCalibrationMismatch):
+            whole_rule_seat()
+
+    def test_the_measurement_is_the_live_rules_version(self):
+        measured = json.loads(_BOTH_READERS.read_text())
+        design = measured["design"]
+        assert WHOLE_RULE_SEAT.rules_version == design["rules"]["rules_version"]
+        assert WHOLE_RULE_SEAT.rules_version == rules_version()
+        assert WHOLE_RULE_SEAT.question_sha256 == design["rules"]["question_sha256"]
+        assert (
+            WHOLE_RULE_SEAT.threshold
+            == design["threshold"]["arms"][ADOPTED_MODEL]["threshold"]
+        )
 
 
 class TestTheCatalogRecord:
