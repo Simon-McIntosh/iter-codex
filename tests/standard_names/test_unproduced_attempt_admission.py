@@ -62,19 +62,57 @@ def _plant(graph, *, docs_stage="pending", **extra):
     return properties
 
 
-def _plant_admission(graph, *, seq: int, pool: str, fingerprint: str):
+def _plant_admission(graph, *, seq: int, pool: str, fingerprint: str, at: int = 0):
     graph.query(
         "MATCH (sn:StandardName {id:$id}) "
         "CREATE (sn)-[:HAS_INTERNAL_CHANGE]->(:StandardNameChange {"
         "  id: $event_id, operation:'pool_admission', from_name:$fingerprint,"
         "  to_name:$id, origin:$pool, reason:'planted', run_id:$run_id,"
-        "  changed_at: datetime(), internal:true})",
+        "  changed_at: datetime() + duration({milliseconds:$at}),"
+        "  internal:true})",
         id=SN,
         event_id=f"pool-admission:{SN}:{seq}",
         pool=pool,
         fingerprint=fingerprint,
         run_id=RUN,
+        at=at,
     )
+
+
+def _plant_provider(graph, *, seq: int, at: int, receipt: bool):
+    """The provider record one attempt leaves behind.
+
+    An attempt writes its attempt event before the call and a receipt once the
+    provider answers, so a receipt is the record that something came back. A
+    refused call leaves its refusal instead, and a call that never happened
+    leaves nothing.
+    """
+    attempt = f"provider-attempt:{seq}"
+    graph.query(
+        "MATCH (sn:StandardName {id:$id}) "
+        "CREATE (sn)-[:HAS_INTERNAL_CHANGE]->(:StandardNameChange {"
+        "  id:$attempt, operation:'provider_attempt', from_name:'', to_name:$id,"
+        "  origin:'generate_docs', reason:'planted', run_id:$run_id,"
+        "  changed_at: datetime() + duration({milliseconds:$at})})",
+        id=SN,
+        attempt=attempt,
+        run_id=RUN,
+        at=at,
+    )
+    if receipt:
+        graph.query(
+            "MATCH (sn:StandardName {id:$id}) "
+            "CREATE (sn)-[:HAS_INTERNAL_CHANGE]->(:StandardNameChange {"
+            "  id:$receipt_id, operation:'provider_receipt', from_name:'',"
+            "  to_name:$id, origin:'generate_docs', reason:$attempt,"
+            "  run_id:$run_id,"
+            "  changed_at: datetime() + duration({milliseconds:$at + 5})})",
+            id=SN,
+            receipt_id=attempt + ":receipt",
+            attempt=attempt,
+            run_id=RUN,
+            at=at,
+        )
 
 
 def _release(graph, *, docs_stage):
@@ -211,24 +249,22 @@ def test_endings_are_classified_from_the_exception():
 
 
 def _plant_exhausted(graph, *, produced: int):
-    """A name closed at the ceiling after *produced* candidates landed.
+    """A name closed at the ceiling after *produced* candidates came back.
 
     A closed name carries the bound's worth of charged admissions and one
-    further event that parks the stage. The charging claim is the fourth: the
-    guard counts admissions, not the exhausted marker.
+    further event that parks the stage. The charging claim is the next one:
+    the guard counts admissions, not the exhausted marker. The first
+    *produced* attempts left a provider receipt, which is the record that a
+    candidate came back; the rest left an attempt and no receipt.
     """
     bound = admission_limit()
+    fingerprint = _fingerprint(TEXT[0], TEXT[1])
     _plant(graph, docs_stage="exhausted")
-    if produced:
-        # Each produced candidate moved the text, so no stored fingerprint
-        # matches what the node holds now.
-        fingerprints = [
-            _fingerprint(f"Draft {index}.", TEXT[1]) for index in range(bound)
-        ]
-    else:
-        fingerprints = [_fingerprint(TEXT[0], TEXT[1])] * bound
-    for seq, fingerprint in enumerate(fingerprints, start=1):
-        _plant_admission(graph, seq=seq, pool="generate_docs", fingerprint=fingerprint)
+    for seq in range(1, bound + 1):
+        _plant_admission(
+            graph, seq=seq, pool="generate_docs", fingerprint=fingerprint, at=seq * 100
+        )
+        _plant_provider(graph, seq=seq, at=seq * 100 + 10, receipt=seq <= produced)
     graph.query(
         "MATCH (sn:StandardName {id:$id}) SET sn.generate_docs_count = $produced",
         id=SN,
@@ -240,13 +276,14 @@ def _plant_exhausted(graph, *, produced: int):
         "  id:'pool-admission:' + $id + ':' + toString($seq),"
         "  operation:'pool_exhausted', from_name:$fingerprint, to_name:$id,"
         "  origin:'generate_docs', reason:'ceiling', run_id:$run_id,"
-        "  changed_at:datetime()})",
+        "  changed_at: datetime() + duration({milliseconds:$at})})",
         id=SN,
         seq=bound + 1,
-        fingerprint=_fingerprint(TEXT[0], TEXT[1]),
+        fingerprint=fingerprint,
         run_id=RUN,
+        at=(bound + 1) * 100,
     )
-    return fingerprints
+    return fingerprint
 
 
 def test_restore_readmits_the_attempts_that_produced_nothing(

@@ -23,7 +23,13 @@ from datetime import UTC, datetime
 from typing import Any
 
 from iter_codex.standard_names.defaults import DEFAULT_ORPHAN_SWEEP_TIMEOUT_S
-from iter_codex.standard_names.pool_limits import admission_limit
+from iter_codex.standard_names.pool_limits import (
+    PROVIDER_REFUSAL,
+    SPENDING_CEILING,
+    TRANSPORT_FAILURE,
+    UNPRODUCED_ENDINGS,
+    admission_limit,
+)
 
 DOCS_GENERATION_POOLS = ("generate_docs", "refine_docs")
 DOCS_POOLS = ("generate_docs", "review_docs", "refine_docs")
@@ -33,13 +39,6 @@ _RESUME_STAGE = {
     "generate_docs": "pending",
     "refine_docs": "reviewed",
 }
-
-
-def _fingerprint(sn_id: str, description: Any, documentation: Any) -> str:
-    """The identity key the admission guard charges against."""
-    return hashlib.sha256(
-        json.dumps([sn_id, description, documentation], ensure_ascii=False).encode()
-    ).hexdigest()
 
 
 def _seq(event_id: str) -> str:
@@ -118,21 +117,21 @@ def docs_pool_claimable(graph: Any) -> dict[str, int]:
 
 _SCAN_QUERY = """
 MATCH (sn:StandardName)
-WHERE sn.docs_stage = 'exhausted'
+WHERE sn.docs_stage = $exhausted
 OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(event:StandardNameChange)
 WHERE event.operation IN ['pool_admission', 'pool_admission_returned',
-                          'pool_exhausted']
+                          'pool_exhausted', 'provider_attempt',
+                          'provider_receipt', 'provider_refusal']
 WITH sn, [x IN collect(DISTINCT event) WHERE x IS NOT NULL] AS events
 RETURN sn.id AS id,
        sn.run_id AS run_id,
-       sn.description AS description,
-       sn.documentation AS documentation,
        sn.generate_docs_count AS generate_docs_count,
        sn.refine_docs_count AS refine_docs_count,
        sn.docs_chain_length AS docs_chain_length,
        [x IN events | {
            id: x.id, operation: x.operation, origin: x.origin,
-           from_name: x.from_name, run_id: x.run_id
+           from_name: x.from_name, run_id: x.run_id,
+           at: x.changed_at.epochMillis
        }] AS events
 """
 
@@ -140,82 +139,107 @@ RETURN sn.id AS id,
 def _plan_for_name(row: dict[str, Any]) -> dict[str, Any] | None:
     """Decide which admissions of one exhausted name produced nothing.
 
-    Two independent instruments must agree before anything is restored. The
-    counters say how many candidates the pools stored; the fingerprint
-    sequence says which admissions left the identity text unchanged. A
-    byte-identical candidate would move the second without the first, so a
-    disagreement is recorded as ambiguous and nothing is restored for that
-    name.
+    The instrument is the provider record the attempt left, which carries the
+    run that made it. Every model call writes a ``provider_attempt`` before it
+    is made and a ``provider_receipt`` once the provider answers, so the events
+    between an admission and the next admission of the same name say what that
+    attempt got: a receipt means a candidate came back, a refusal with no
+    receipt means the provider refused, an attempt with neither means the
+    transport failed, and no attempt at all means the spending ceiling stopped
+    the worker before it called. Only the first of those produced a candidate.
+
+    The windows are sequential because one worker holds a name until it is
+    done with it, so a receipt that arrives late is attributed to the attempt
+    that made the call rather than to the one claimed after it.
     """
     sn_id = row["id"]
     run_id = row.get("run_id")
-    events = list(row.get("events") or [])
-    in_scope = [e for e in events if (e.get("run_id") or "") == (run_id or "")]
+    in_scope = sorted(
+        (
+            e
+            for e in (row.get("events") or [])
+            if (e.get("run_id") or "") == (run_id or "")
+        ),
+        key=lambda e: e.get("at") or 0,
+    )
     returned = {
         _seq(e["id"])
         for e in in_scope
         if e.get("operation") == "pool_admission_returned"
     }
-    current_fingerprint = _fingerprint(
-        sn_id, row.get("description"), row.get("documentation")
-    )
+    boundaries = [
+        index
+        for index, e in enumerate(in_scope)
+        if e.get("operation")
+        in ("pool_admission", "pool_admission_returned", "pool_exhausted")
+    ]
     counters = {
         "generate_docs": int(row.get("generate_docs_count") or 0),
         "refine_docs": int(row.get("refine_docs_count") or 0),
     }
+    chain = int(row.get("docs_chain_length") or 0)
 
     pools: dict[str, Any] = {}
     restore: list[dict[str, Any]] = []
     for pool in DOCS_GENERATION_POOLS:
-        charged = sorted(
-            (
-                e
-                for e in in_scope
-                if e.get("operation") == "pool_admission"
-                and e.get("origin") == pool
-                and _seq(e["id"]) not in returned
-            ),
-            key=lambda e: int(_seq(e["id"])),
-        )
+        charged = 0
+        produced = 0
+        unproduced: list[dict[str, Any]] = []
+        ending_counts = dict.fromkeys(UNPRODUCED_ENDINGS, 0)
+        for index, event in enumerate(in_scope):
+            if event.get("operation") != "pool_admission":
+                continue
+            if event.get("origin") != pool or _seq(event["id"]) in returned:
+                continue
+            charged += 1
+            end = next((b for b in boundaries if b > index), len(in_scope))
+            window = in_scope[index + 1 : end]
+            if any(w.get("operation") == "provider_receipt" for w in window):
+                produced += 1
+                continue
+            if any(w.get("operation") == "provider_refusal" for w in window):
+                ending = PROVIDER_REFUSAL
+            elif any(w.get("operation") == "provider_attempt" for w in window):
+                ending = TRANSPORT_FAILURE
+            else:
+                ending = SPENDING_CEILING
+            ending_counts[ending] += 1
+            unproduced.append({"event": event, "ending": ending})
         if not charged:
             continue
-        # Did the identity text move after each admission? The last admission
-        # is compared against what is stored now.
-        unproduced_by_text = []
-        for index, event in enumerate(charged):
-            later = (
-                charged[index + 1].get("from_name")
-                if index + 1 < len(charged)
-                else None
-            )
-            after = current_fingerprint if later is None else later
-            if event.get("from_name") == after:
-                unproduced_by_text.append(event)
-        produced = min(counters[pool], len(charged))
-        produced_by_counter = max(0, len(charged) - counters[pool])
-        ambiguous = len(unproduced_by_text) != produced_by_counter
         blocked = None
-        chain = int(row.get("docs_chain_length") or 0)
         if pool == "refine_docs" and chain >= admission_limit():
             # Refinement is additionally gated on the landed-docs chain, so
             # returning its admissions would change nothing the pool could
             # claim. Such a name stays closed and is recorded separately.
             blocked = "docs chain at its rotation cap"
+        exhausted_marker = any(
+            e.get("operation") == "pool_exhausted" and e.get("origin") == pool
+            for e in in_scope
+        )
+        # The stage is reset only for the pool that parked it. A name can hold
+        # admissions from a pool that never recorded the exhaustion, and
+        # returning those would leave the name open at a stage nothing closed.
+        ambiguous_pool = bool(unproduced) and not exhausted_marker
         pools[pool] = {
-            "charged": len(charged),
+            "charged": charged,
             "produced": produced,
-            "unproduced_by_text": len(unproduced_by_text),
-            "unproduced_by_counter": produced_by_counter,
+            "unproduced": len(unproduced),
+            "unproduced_endings": ending_counts,
+            "lifetime_candidates": counters[pool],
+            "exhausted_marker": exhausted_marker,
+            "ambiguous": ambiguous_pool,
             "blocked": blocked,
-            "ambiguous": ambiguous,
         }
-        if not ambiguous and blocked is None:
-            for event in unproduced_by_text:
+        if blocked is None and not ambiguous_pool:
+            for entry in unproduced:
+                event = entry["event"]
                 restore.append(
                     {
                         "sn_id": sn_id,
                         "pool": pool,
                         "admission_id": event["id"],
+                        "ending": entry["ending"],
                         "returned_id": "pool-admission-returned:"
                         + event["id"].split(":", 1)[1],
                     }
@@ -234,14 +258,18 @@ def _plan_for_name(row: dict[str, Any]) -> dict[str, Any] | None:
     else:
         resume_stage = None
 
-    reason = None
-    if restore and resume_stage is None:
-        reason = "exhaustion names no documentation generation pool"
-    elif any(p["blocked"] for p in pools.values()) and not restore:
-        reason = next(p["blocked"] for p in pools.values() if p["blocked"])
     ambiguous = any(p["ambiguous"] for p in pools.values())
-    if reason is not None:
-        restore = []
+    reason = None
+    if not restore:
+        if ambiguous:
+            reason = "the pool holding the attempts is not the one that closed the name"
+        elif any(p["blocked"] for p in pools.values()):
+            reason = next(p["blocked"] for p in pools.values() if p["blocked"])
+        elif produced_total:
+            reason = "every charged attempt produced a candidate for review"
+        else:
+            reason = "no unproduced attempt remains to return"
+    if not restore:
         resume_stage = None
 
     return {
@@ -261,7 +289,7 @@ def plan_restore(graph: Any) -> dict[str, Any]:
     """Build the full plan without writing anything."""
     writers = active_standard_name_writers(graph)
     claimable_before = docs_pool_claimable(graph)
-    rows = [dict(r) for r in graph.query(_SCAN_QUERY)]
+    rows = [dict(r) for r in graph.query(_SCAN_QUERY, exhausted="exhausted")]
     decisions = []
     for row in rows:
         decision = _plan_for_name(row)
@@ -295,6 +323,7 @@ def plan_restore(graph: Any) -> dict[str, Any]:
         },
         "writer_check": writers,
         "refused": writers["refused"],
+        "names_exhausted": len(rows),
         "names_scanned": len(decisions),
         "names_restored": len(restored),
         "names_closed_with_produced_attempts": closed,
@@ -345,7 +374,8 @@ WHERE existing IS NULL
 CREATE (sn)-[:HAS_INTERNAL_CHANGE]->(ret:StandardNameChange {
     id: row.returned_id, operation: 'pool_admission_returned',
     from_name: adm.from_name, to_name: sn.id, origin: row.pool,
-    reason: $reason, run_id: adm.run_id, changed_at: datetime(),
+    reason: $reason + ' (' + coalesce(row.ending, 'unrecorded') + ')',
+    run_id: adm.run_id, changed_at: datetime(),
     internal: true
 })
 RETURN ret.id AS id
@@ -354,11 +384,11 @@ RETURN ret.id AS id
 _RESET_STAGES = """
 UNWIND $rows AS row
 MATCH (sn:StandardName {id: row.id})
-WHERE sn.docs_stage = 'exhausted'
+WHERE sn.docs_stage = $exhausted
 SET sn.docs_stage = row.to,
     sn.reviewer_comments_docs = null,
     sn.updated_at = datetime(),
-    sn.edit_status = CASE WHEN sn.edit_status = 'exhausted'
+    sn.edit_status = CASE WHEN sn.edit_status = $exhausted
                           THEN null ELSE sn.edit_status END
 RETURN sn.id AS id, sn.docs_stage AS stage
 """
@@ -460,7 +490,13 @@ def apply_restore(
             reason="unproduced admission restored",
         )
     )
-    reset = list(graph.query(_RESET_STAGES, rows=plan["stage_resets"]))
+    reset = list(
+        graph.query(
+            _RESET_STAGES,
+            rows=plan["stage_resets"],
+            exhausted="exhausted",
+        )
+    )
     after = _text_digests(graph, names)
     changed = [name for name in names if before.get(name) != after.get(name)]
     record.update(
