@@ -1,0 +1,58 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-15T08:11:04.878Z",
+  "dispatched_at": "2026-12-15T08:04:57Z",
+  "findings": [
+    {
+      "disposition": "exempted",
+      "disposition_note": "The caption reads the two panels separately, each panel is titled on its own axes, and every bar prints its count, so no reader is stopped or misled about a value; the correction is cosmetic and does not warrant a node.",
+      "file": "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s13/returned-admissions.py",
+      "line": 63,
+      "severity": "non-blocking",
+      "summary": "One colour carries two meanings in one figure. The right panel's only legend names grey 'before the restore' and blue 'after the restore', while the left panel uses the same blue for the three returned endings and the same grey for the admissions deliberately kept closed ('candidate came back'). The left panel has no legend of its own, so a reader who takes the single legend as figure-wide reads the grey 'candidate came back' bar as a before-the-restore value, which is the opposite of what it counts. No number becomes unreadable \u2014 every bar prints its value and the caption separates the panels \u2014 so this does not hold the node; the fix is a short left-panel legend, or direct labels, naming the two colour meanings there."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_note": "Both labels in each pair read 0, so no value a reader takes from the figure depends on which series a zero belongs to; suppressing the duplicate label would be tidier but changes nothing read.",
+      "file": "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s13/returned-admissions.py",
+      "line": 113,
+      "severity": "non-blocking",
+      "summary": "Each zero category in the right panel prints two adjacent '0' labels for two zero-height bars, so refine docs and review docs each show '0 0' with nothing visible beneath either label. A reader cannot tell from the picture which zero belongs to the before series and which to the after series without inferring the offsets from the one category that has height. Because both values are zero in each pair the ambiguity cannot change any number a reader takes away, which is why this does not hold the node."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_note": "The count is printed above the bar and the caption states the unit, so the missing top tick costs no information a reader needs and does not justify a node.",
+      "file": "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s13/returned-admissions.py",
+      "line": 124,
+      "severity": "non-blocking",
+      "summary": "The right panel's tallest bar (518 names after the restore) rises above the highest labelled y tick, which is 500, so its height cannot be read against the scale. The value is printed directly above the bar and no other bar is near it, so nothing is hidden from a reader; the defect is that the axis offers no tick above the data it measures."
+    },
+    {
+      "disposition": "exempted",
+      "disposition_note": "The value is printed beside the bar, and 'small' is the whole message the bar has to carry, so no reader is stopped; a broken or log axis would cost more legibility than it buys.",
+      "file": "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s13/returned-admissions.py",
+      "line": 80,
+      "severity": "non-blocking",
+      "summary": "The left panel draws 7 admissions on an axis sized to 779, so the 'candidate came back' bar is a hairline roughly 1% of the panel width and carries almost none of the visual weight its category needs. A reader sees that the kept-closed count is small only by reading the printed 7, not by looking; the comparison the panel invites (returned endings against kept-closed admissions) is therefore made in the text rather than by the bars."
+    }
+  ],
+  "project": "imas-codex",
+  "review_run_id": "r-20261215T080405077530-review-of-sn-full-dd-continuation-s13-482a7852b1ab-figure",
+  "reviewed_base_sha": "86e22c0d277aa84bfeb661da016c685d706d5cd3",
+  "reviewed_head_sha": "482a7852b1ab0d593904cac4f1cae727947f8b0b",
+  "reviewed_run_id": "r-20261215T050911489333-sn-full-dd-continuation-s13",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass \u2014 all text is near-black on white at 14 pt or larger and reads without strain. The blue subject bars and the mid-grey reference bars both stand clear of the white page, and in the right panel the legend swatches match the fills of the bars they name.",
+    "data_ink": "Pass \u2014 both panels are solid bars plus their printed values, the two scale axes and one frameless legend. Nothing else is drawn: no gridlines, no trend lines, no annotation boxes. The ink that is not data is limited to the axis titles and tick labels a reader needs to place the bars.",
+    "decoration": "Pass \u2014 plain white background across the whole canvas. No gradient, no background fill or band, no hatching, no frame or drop shadow; the top and right spines are absent in both panels and the legend frame is off. The only non-data grey is the 'before the restore' series, which is a measured series and is named in the legend.",
+    "label_collision": "Pass \u2014 checked on the rendered PNG at full size. No label is clipped by a canvas edge and none overlaps another label or any bar: '779', '371', '138' and '7' sit clear to the right of their bars, '518' and '5' sit above their bars, the four '0' labels are separated along the baseline and clear of the legend, the legend sits in clear space above the zero-height bars, and the two-line pool ticks do not touch each other or the value labels.",
+    "legibility": "Pass \u2014 judged from the rendered PNG (image-0.png, 1399x720) alone. The left panel names four endings on a categorical y axis (provider refusal, transport failure, spending ceiling, candidate came back), each bar printing its own count to its right (779, 371, 138, 7), and carries the axis title 'documentation admissions'. The right panel names three pools on a two-line x axis (generate docs, refine docs, review docs), draws a before/after pair per pool with every value printed (5 and 518; four zeros), and carries the axis title 'names the pool can claim'. No count has to be estimated from a bar length; the one exception is the 7 bar, whose length is a hairline and whose reading rests entirely on its printed label (recorded as a finding).",
+    "table_form": "Pass \u2014 the left panel's four counts are compared by bar length, which a table would flatten, and the right panel's point is the step between the before and after bar of one category, which the paired bars show directly. Neither panel depicts information that is naturally a table; the counts also appear in the fragment's tables, but the figure carries the comparison rather than repeating the table."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-15T08:11:17.675174+00:00",
+  "total": null
+}
