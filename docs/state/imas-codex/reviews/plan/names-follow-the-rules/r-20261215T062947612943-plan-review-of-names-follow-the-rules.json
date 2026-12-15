@@ -1,0 +1,55 @@
+{
+  "absent_items": [],
+  "completed_at": "2026-12-15T06:32:50.765Z",
+  "dispatched_at": "2026-12-15T06:30:41Z",
+  "findings": [
+    {
+      "anchor": "plan.html:211",
+      "id": "reasoning-1",
+      "reason": "the plan must say that some of the folds it reverses predate the run and where their pre-fold state comes from (a fold receipt if one exists, or a stated alternative), or the command cannot meet its own done-when for three of the sixteen.",
+      "text": "s15 says \"The run of \u00a712 wrote 53 folds of detected duplicate pairs to the live graph\" and that each reversal restores state \"taken from the fold's own recorded change and not recomposed\", but the record it names as its input, `duplicate-detection-measured.json` at s12's head `acb9f9744`, lists 53 folds with outcomes `folded` 42 and `already-superseded` 11, and three of the sixteen pairs in its `separated_pairs` list \u2014 `neutral_species_internal_state_velocity_due_to_e_cross_b_drift` \u2192 `effective_\u2026`, `poloidal_neutral_internal_state_energy_diffusion_coefficient` \u2192 `poloidal_neutral_internal_state_energy_diffusivity`, and `total_ion_energy_flux` \u2192 `ion_energy_flux` \u2014 are among the 11, so this run wrote no fold for them and the record carries only a read-back (old stage, lineage, source count), not the pre-fold description, documentation and unit the section requires the reversal to restore",
+      "type": "reasoning",
+      "would_change": true
+    }
+  ],
+  "plan_commit": "3ee6a5b43d529b1dcc6e5a0dcbdc9e3746503831",
+  "plan_fingerprint": "b8567666318d963e86c6400de8e71ff7b0aeb476ed9cfb3f3fea72e68536deb4",
+  "plan_slug": "names-follow-the-rules",
+  "plan_version": 141,
+  "project": "imas-codex",
+  "responses": {},
+  "review_run_id": "r-20261215T062947612943-plan-review-of-names-follow-the-rules",
+  "reviewed_blob_sha": "cf4b513903ea31d2b9fa0d62c5b73e9b94481d91",
+  "rubric": "content",
+  "rubric_items": {
+    "anchors_resolve": "pass \u2014 the section now takes its input from `duplicate-detection-measured.json`, a file s12's own Evidence line names, and the delivered record at s12's head `acb9f9744` holds `provenance_measurement.folds_applied_count` = 53 and `provenance_measurement.fold_decision_reading` with `reader` = `microsoft/microsoft-decision-1` and a `separated_pairs` list of exactly 16 named pairs; the coordinator's ruling comment `c-s12-lead-rulings-20261215` at `plan.html:300` records the 2026-12-14 and 2026-12-15 rulings s15 relies on.",
+    "done_when": "pass \u2014 each clause is countable (a per-fold state read back from the graph, one refusal per planted case, a digest equality on the round trip, base-arm failure and head-arm pass) and three negative controls are declared.",
+    "evidence_paths": "pass \u2014 the reversal record is `docs/evidence/fragments/names-follow-the-rules/fold-reversals.json` with a page beside it, and the gate logs are named in the run's manifest, all durable repository paths.",
+    "naming": "pass \u2014 the model id is a factual citation, not a plan label, and no stage name, ticket number or version tag enters a symbol or comment the section names.",
+    "reasoning": "a finding \u2014 the section states the run \"wrote 53 folds\" to the live graph, but the record it cites records 53 fold entries of which only 42 were `folded` and 11 were already `already-superseded`, and three of the sixteen the lead ruled on are among the 11, so for those the pre-fold state has no fold of this run to be taken from.",
+    "single_goal": "pass \u2014 the unit delivers one command that reverses a supersede-path fold; applying it to the sixteen is the same command's use, not a second deliverable.",
+    "wiring": "pass \u2014 s15 declares `names-follow-the-rules#s12` in `plan-section-depends-on` and `data-links`, s12 resolves at `plan.html:209` as `\"implementable\"`, and s15's Why matches that state (\"delivered and has not yet landed\")."
+  },
+  "section_digests": {
+    "_document": "74355f85b2ccf890d894e3bfadc0bcfd41129f7437d6068ca512afdf0ad35481",
+    "s1": "df7659e1e1526653ec6cd5c2813bb16dc07f545e8f7626a434deb2b50308b20e",
+    "s10": "08f4498f35ef71d14a7a628755921fbdd3e36970991f7bf435efc346317daa4c",
+    "s11": "1d1ba8e016c2d4c423f86bde4d6ece851837ab6ffa1c382c626a8bf065e12d00",
+    "s12": "f7bd1d620cd2654290c519c329f39e95a0052af1696e96357b22fb3729b014fd",
+    "s13": "b1f3bf5d4fdbabdf1e88e6ede3be3b0072a59a76b87ff10a0ebea829b22fa69e",
+    "s14": "289df62b4751c9078e4747c4cb1f54d92e45fe8c14198bcb7d93a2eb1efc939e",
+    "s15": "26288ef6150ca45a24245cd37d450d9b390b1338b00ed99668457dd75632ef1d",
+    "s2": "69dbc3a7a297522abfcfd57ec88168543622c3d048037e863a463d85a38e0698",
+    "s3": "01a7195154783e4b70f0bf784ae01a9d880830b7a056c899fd0828381f79c497",
+    "s4": "63fdd1d51683e9bbafe7afeecbe76183309142262cb787e4998b85bafa0bd4c7",
+    "s5": "9d8f9ffa66cee6f4b087b85df524087a174567727de84f22d293b506b90d4a5a",
+    "s6": "ed45ca30b5cde89eb5c9152800bd94294f59b26ba420ee6baa96c7be53a018e1",
+    "s7": "a28466837d4f119a5a48e1f423d5168082a9e6c707be61d02b29d4b60f83e96b",
+    "s8": "85911a84412fcf353bd713b829cfddf465acc8ae772faca4177b18a9584abeea",
+    "s9": "c0f4eab4559436e88f8d1d6ec628468b334d968a304ff7cf28c417629797dedf"
+  },
+  "status": "ready",
+  "times_source": "run-record",
+  "timestamp": "2026-12-15T06:33:06.114848+00:00",
+  "total": null
+}
