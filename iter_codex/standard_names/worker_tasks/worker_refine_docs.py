@@ -273,6 +273,23 @@ async def process_refine_docs_batch(
         )
         lease = mgr.reserve(maximum_exposure, phase="refine_docs")
         if lease is None:
+            # The run's own spending ceiling refused the reservation: no
+            # provider was called, so the name is not charged an attempt.
+            from iter_codex.standard_names.pool_limits import (
+                SPENDING_CEILING,
+                return_unproduced_admission,
+            )
+
+            try:
+                return_unproduced_admission(
+                    sn_id=sn_id, pool="refine_docs", ending=SPENDING_CEILING
+                )
+            except Exception:
+                logger.debug(
+                    "refine_docs: could not return the unfunded admission for %s",
+                    sn_id,
+                    exc_info=True,
+                )
             continue
 
         # ── LLM call ──────────────────────────────────────────────
@@ -380,6 +397,11 @@ async def process_refine_docs_batch(
                 sn_ids=(sn_id,),
                 phase="refine_docs",
             )
+            from iter_codex.standard_names.pool_limits import (
+                return_unproduced_attempt,
+            )
+
+            return_unproduced_attempt(sn_id=sn_id, pool="refine_docs", exc=exc)
             # A deterministic ``RefinedDocs`` validation failure (docs that
             # consistently violate the schema length bounds) is a NORMAL
             # failed-refine outcome, not a crash — the model keeps producing

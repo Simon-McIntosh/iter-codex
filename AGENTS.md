@@ -101,6 +101,7 @@ content changes, re-enters review. Most take `--reason` (mandatory) and
 | A pattern family that drifts | `sn harmonize --family F` (report), then add `--apply` |
 | Reviewed vocabulary-gap actions | `sn vocab-adjudicate FILE` (dry run), then add `--apply` |
 | A stranded refine claim | `sn release-refine-claim NAME …` |
+| Names closed by documentation attempts that produced nothing | `sn release-unproduced-attempts` (dry run), then the same with `--apply` and the printed `--manifest-sha256`; `--undo <record>` reverses it |
 | Live names that no source produces | `sn sourceless` counts them |
 
 How `sn edit` modes behave in detail is in the `sn-edit` skill

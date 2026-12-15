@@ -619,6 +619,25 @@ async def process_refine_name_batch(
             )
             lease = mgr.reserve(maximum_exposure, phase="refine_name")
             if lease is None:
+                # The run's own spending ceiling refused the reservation: no
+                # provider was called, so the name is not charged an attempt.
+                from iter_codex.standard_names.pool_limits import (
+                    SPENDING_CEILING,
+                    return_unproduced_admission,
+                )
+
+                try:
+                    return_unproduced_admission(
+                        sn_id=sn_id,
+                        pool="refine_name",
+                        ending=SPENDING_CEILING,
+                    )
+                except Exception:
+                    logger.debug(
+                        "refine_name: could not return the unfunded admission for %s",
+                        sn_id,
+                        exc_info=True,
+                    )
                 continue
             original_reservation = lease.reserved
             cost = 0.0
@@ -799,6 +818,14 @@ async def process_refine_name_batch(
                     )
 
             except Exception as exc:
+                from iter_codex.standard_names.pool_limits import (
+                    return_unproduced_attempt,
+                )
+
+                # An attempt that ended in a provider refusal, a transport
+                # failure or an exhausted spending ceiling returned no
+                # candidate, so it does not spend the name's attempt ceiling.
+                return_unproduced_attempt(sn_id=sn_id, pool="refine_name", exc=exc)
                 if isinstance(exc, LLMStructuredCallError | ProviderBudgetExhausted):
                     cost = exc.cost
                     llm_tokens_in = exc.input_tokens

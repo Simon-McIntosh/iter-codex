@@ -8686,6 +8686,111 @@ def sn_release_refine_claim(
         raise SystemExit(3)
 
 
+@sn.command("release-unproduced-attempts")
+@click.option(
+    "--apply",
+    is_flag=True,
+    help=(
+        "Persist the returns. The default is a zero-write dry run that reads "
+        "the same plan and prints the record it would write."
+    ),
+)
+@click.option(
+    "--manifest-sha256",
+    help=(
+        "SHA-256 emitted by the matching dry run; required with --apply and "
+        "refused if any admitted name drifted since."
+    ),
+)
+@click.option(
+    "--record",
+    "record_path",
+    type=click.Path(dir_okay=False),
+    help="Write the JSON record to this path as well as stdout.",
+)
+@click.option(
+    "--undo",
+    "undo_path",
+    type=click.Path(exists=True, dir_okay=False),
+    help=(
+        "Delete the return events a previous record names and put back every "
+        "property the apply changed: the docs stage, the reviewer comments "
+        "and the edit status, each from the value the record captured before "
+        "the reset. updated_at is not restored, because the record does not "
+        "hold it. A record written before those values were captured restores "
+        "the stage alone. Requires --apply."
+    ),
+)
+def sn_release_unproduced_attempts(
+    apply: bool,
+    manifest_sha256: str | None,
+    record_path: str | None,
+    undo_path: str | None,
+) -> None:
+    """Return admissions an attempt was charged while it produced nothing.
+
+    An admission is written when a name is claimed, so a provider refusal, a
+    transport failure, or an exhausted spending ceiling closed the name
+    without ever returning a candidate. This writes a returning event beside
+    each admission of the documentation generation pools that produced
+    nothing, and resets the stage the exhaustion parked, clearing the reviewer
+    comments and the exhausted edit status that belonged to the lockout;
+    --undo restores all three from the record's captured values, but not
+    updated_at. Stored names, descriptions and documentation are untouched.
+    Refused while another standard-name writer holds a claim, and refused when
+    that check cannot be read: an unknown answer is not a quiet one.
+    Manifest-bound on apply.
+    """
+    import json
+
+    from iter_codex.graph import GraphClient
+    from iter_codex.standard_names.admission_restore import (
+        apply_restore,
+        plan_restore,
+        undo_restore,
+    )
+
+    if undo_path and not apply:
+        raise click.UsageError("--undo requires --apply")
+    if undo_path and manifest_sha256:
+        raise click.UsageError("--undo takes a record, not a manifest sha")
+    if apply and not manifest_sha256 and not undo_path:
+        raise click.UsageError("--apply requires --manifest-sha256")
+
+    graph = GraphClient()
+    if undo_path:
+        with open(undo_path, encoding="utf-8") as handle:
+            record = json.load(handle)
+        receipt = undo_restore(graph, record)
+        click.echo(json.dumps(receipt, sort_keys=True, separators=(",", ":")))
+        return
+
+    plan = plan_restore(graph)
+    try:
+        record = apply_restore(
+            graph,
+            plan,
+            dry_run=not apply,
+            manifest_sha256=manifest_sha256,
+        )
+    except ValueError as exc:
+        refusal = {
+            "schema": "iter-codex.unproduced-admission-restore",
+            "outcome": "refused",
+            "dry_run": not apply,
+            "applied": False,
+            "reason": str(exc),
+        }
+        click.echo(json.dumps(refusal, sort_keys=True, separators=(",", ":")))
+        raise SystemExit(3) from exc
+    record["outcome"] = "applied" if record["applied"] else "planned"
+    text = json.dumps(record, sort_keys=True, separators=(",", ":"))
+    if record_path:
+        with open(record_path, "w", encoding="utf-8") as handle:
+            handle.write(text + "\n")
+    click.echo(text)
+
+
 @sn.command("rescore")
 @click.argument("standard_name")
 @click.option(

@@ -906,6 +906,23 @@ async def process_generate_docs_batch(
         )
         lease = mgr.reserve(maximum_exposure, phase="generate_docs")
         if lease is None:
+            # The run's own spending ceiling refused the reservation: no
+            # provider was called, so the name is not charged an attempt.
+            from iter_codex.standard_names.pool_limits import (
+                SPENDING_CEILING,
+                return_unproduced_admission,
+            )
+
+            try:
+                return_unproduced_admission(
+                    sn_id=sn_id, pool="generate_docs", ending=SPENDING_CEILING
+                )
+            except Exception:
+                logger.debug(
+                    "generate_docs: could not return the unfunded admission for %s",
+                    sn_id,
+                    exc_info=True,
+                )
             continue
 
         # ── LLM call ──────────────────────────────────────────────────
@@ -992,6 +1009,14 @@ async def process_generate_docs_batch(
                 sn_ids=(sn_id,),
                 phase="generate_docs",
             )
+            # A provider refusal, a transport failure or an exhausted
+            # spending ceiling returned no candidate to review, so the
+            # attempted generation is not charged to the name's ceiling.
+            from iter_codex.standard_names.pool_limits import (
+                return_unproduced_attempt,
+            )
+
+            return_unproduced_attempt(sn_id=sn_id, pool="generate_docs", exc=_doc_exc)
             # A "token mismatch or node not found" persist error is an EXPECTED
             # race, not a failure: the orphan sweep reclaimed the item (docs
             # generation can outrun the claim TTL) or another worker took it.
