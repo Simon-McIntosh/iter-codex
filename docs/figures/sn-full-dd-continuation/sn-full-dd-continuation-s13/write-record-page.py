@@ -19,6 +19,11 @@ LABELS = {
     "spending_ceiling": "spending ceiling",
 }
 
+# The revisions the gate logs name on their first line: the arm run against the
+# unchanged code, and the arm run at the commit that delivered the change.
+BASE_REVISION = "86e22c0d277aa84bfeb661da016c685d706d5cd3"
+GATE_REVISION = "6bf164fad0f5e4e6d058b2e00753ae3b7695be05"
+
 
 def _endings(pools: dict) -> str:
     parts = []
@@ -125,6 +130,12 @@ stored name, description or documentation text:
 <strong>{record.get("text_unchanged", 0)} of {record.get("text_checked", 0)}
 names</strong> carry byte-identical text before and after.
 <code>{escape(record.get("schema") or "")}</code> is the record's own schema.</p>
+
+<p id="sn-full-dd-continuation-s13-landing-revisions">Every gate ran at a
+named revision, written on the first line of its log. The arm that runs the
+new tests against the unchanged code is at <code>{BASE_REVISION}</code>; the
+arms for the focused tests and the standard-names suite at the delivered head
+are at <code>{GATE_REVISION}</code>.</p>
 
 <p id="sn-full-dd-continuation-s13-landing-population">Before the write the
 graph held {plan.get("names_exhausted", 0)} names whose documentation stage was
