@@ -121,15 +121,16 @@ def question_sha256() -> str:
 
 
 #: The name-domain seat's calibration: the model, and the bar fitted for it on
-#: labelled standard names at the live guidance. A bar answers one question of
-#: one model, so a pair that differs in either half from this record is refused
-#: rather than run — a different model, a different bar, or an edited guidance
-#: is a pairing nobody measured. The DD-path classifier keeps its own seat
+#: 148 labelled standard names at this guidance digest — the highest observed
+#: probability at which at most one in twenty of the names it got right is
+#: refused. A bar answers one question of one model, so a pair that differs in
+#: either half from this record is refused rather than run — a different model,
+#: a different bar, or an edited guidance is a pairing nobody measured. The DD-path classifier keeps its own seat
 #: (``sn-domain-tree``) because it answers a different question of a different
 #: model, and its bar has not been measured at a stated question.
 NAME_DOMAIN_SEAT = SeatCalibration(
     model="typesafe/jev-1.14",
-    threshold=0.68,
+    threshold=0.63,
     rules_version="guidance-at-question-" + question_sha256()[:12],
     question_sha256=question_sha256(),
 )

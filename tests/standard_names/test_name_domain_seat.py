@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 import tomllib
 from pathlib import Path
 
@@ -47,6 +48,29 @@ def test_an_environment_bar_override_is_refused(monkeypatch):
     monkeypatch.setenv("ITER_CODEX_SN_NAME_DOMAIN_THRESHOLD", "0.55")
     with pytest.raises(SeatCalibrationMismatch, match="no measurement pairs"):
         dd.name_domain_seat()
+
+
+def test_a_bar_moved_in_the_section_without_a_refit_is_refused(monkeypatch):
+    """The negative control: an edited bar alone must not reach the decision."""
+    monkeypatch.delenv("ITER_CODEX_SN_NAME_DOMAIN_THRESHOLD", raising=False)
+    monkeypatch.setattr(
+        settings,
+        "_get_section",
+        lambda name: {"threshold": 0.71, "model": dd.NAME_DOMAIN_SEAT.model},
+    )
+    with pytest.raises(SeatCalibrationMismatch, match="no measurement pairs"):
+        dd.name_domain_seat()
+
+
+def test_the_recorded_bar_is_the_one_the_measurement_fitted():
+    results = (
+        _REPO
+        / "docs/evidence/fragments/sn-full-dd-continuation/name-domain-fit-results.json"
+    )
+    assert results.exists(), "the fit this bar came from is committed beside it"
+    payload = json.loads(results.read_text(encoding="utf-8"))
+    assert payload["question_sha256"] == dd.NAME_DOMAIN_SEAT.question_sha256
+    assert payload["fitted"]["bar"] == pytest.approx(dd.NAME_DOMAIN_SEAT.threshold)
 
 
 def test_the_settings_default_agrees_with_the_measurement():

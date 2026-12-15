@@ -1462,12 +1462,12 @@ def get_sn_name_domain_threshold() -> float:
     pair that differs from the recorded fit.
 
     Priority: ITER_CODEX_SN_NAME_DOMAIN_THRESHOLD env
-              → [sn-name-domain].threshold → ``0.68``.
+              → [sn-name-domain].threshold → ``0.63``.
     """
     if env := os.getenv("ITER_CODEX_SN_NAME_DOMAIN_THRESHOLD"):
         return float(env)
     section = _get_section("sn-name-domain")
-    return float(section.get("threshold", 0.68))
+    return float(section.get("threshold", 0.63))
 
 
 def get_sn_name_reading_chat_threshold() -> float:

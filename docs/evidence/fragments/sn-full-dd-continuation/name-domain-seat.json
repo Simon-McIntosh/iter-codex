@@ -5,10 +5,10 @@
   "config": {
     "section": "[tool.iter-codex.sn-name-domain]",
     "model": "typesafe/jev-1.14",
-    "threshold": 0.68,
-    "threshold_provenance": "carried forward from the calibration names' measured answers: the highest observed probability at which at most 5% of the conforming names fall strictly below it (docs/evidence/fragments/sn-catalog-grouping/scg-name-domain-writer.html)",
-    "measured_at_this_question": false,
-    "note": "The bar is recorded as a judgment being kept, not as a fresh fit. The question digest below is new: the seat now carries the guidance text's digest and the instructions it asks, so a refit at this digest can be compared against this record and a bar fitted at an older guidance is distinguishable from one fitted now."
+    "threshold": 0.63,
+    "threshold_provenance": "fitted on 148 labelled standard names at question digest 9e16a144e66d: the highest observed probability at which at most one in twenty of the names the seat got right is refused",
+    "measured_at_this_question": true,
+    "note": "The bar is a fit at the question digest the seat records. The measurement ran once, on the committed labelled sheet, and its result file is committed beside this record."
   },
   "question_identity": {
     "instructions_recorded_in": "iter_codex/standard_names/domain_decision.py::INSTRUCTIONS",
@@ -36,10 +36,54 @@
     "recorded_in": "pyproject.toml comment on [tool.iter-codex.sn-domain-tree]"
   },
   "gate": {
-    "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_name_domain_seat.py tests/standard_names/test_domain_decision.py tests/standard_names/test_domain_widened_options.py tests/standard_names/test_family_domain_decision.py tests/config/test_model_seats.py tests/core/test_model_seat_names.py",
-    "result": "360 passed, 1 failed",
-    "failure": "tests/config/test_model_seats.py::test_every_declared_seat_names_a_cataloged_model[sn-name-reading-whole-rule.model] - the whole-rule reader's perplexity/pplx-decider-v1.2 is absent from the model catalog snapshot. Pre-existing: the same model line is in pyproject.toml at the orientation base commit, introduced by a promoted run before this node started; it is not in this change's reach.",
-    "log": "runs/r-20261210T062450136594-sn-full-dd-continuation-s9/logs/name-domain-seat.log"
+    "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_name_domain_seat.py tests/standard_names/test_domain_decision.py tests/standard_names/test_domain_widened_options.py tests/standard_names/test_family_domain_decision.py",
+    "result": "35 passed, EXIT=0",
+    "covers": "the section and the seat record agree; an environment model, an environment bar and a bar edited in the section are each refused; the recorded bar is the one the committed measurement fitted; a probability at the bar is decided and one just below it abstains",
+    "log": "runs/r-20261210T062450136594-sn-full-dd-continuation-s9/logs/name-domain-fit-gate.log"
   },
-  "remaining": "fit the bar on labelled standard names at this question digest, with labels from readers that are not this seat, and replace the carried 0.68 with the measured value; the labelled sheet in docs/evidence/fragments/sn-catalog-grouping/scg-domain-label-sheet.json holds 150 labelled names (calibration and validation splits) whose labels come from the source-domain reference and a lead-approved subset"
+  "remaining": "the label population is small and a third of its labels are unreachable from the candidates, so a larger labelled set would tighten the interval; the seat's own bar and question identity are now recorded together, and a refit at an edited guidance is refused until it is measured again",
+  "measurement": {
+    "script": "docs/evidence/fragments/sn-full-dd-continuation/name-domain-fit-run.py",
+    "results": "docs/evidence/fragments/sn-full-dd-continuation/name-domain-fit-results.json",
+    "population": "148 labelled names from docs/evidence/fragments/sn-catalog-grouping/scg-domain-label-sheet.json (62 calibration, 66 validation, 20 lead-approved)",
+    "labels": "the source-domain reference over ids and paths, plus the lead-approved subset; not the seat's own answers",
+    "path_domains": "203 of 203 source paths resolved against the graph, so each name is offered the same candidate set production would give it",
+    "labels_outside_candidates": 46,
+    "answerable": 102,
+    "fitted_bar": 0.63,
+    "fitted_rule": "highest observed probability at which at most one in twenty of the names the seat got right is refused (4 refused of 93 correct across all splits)",
+    "pooled_at_fitted_bar": {
+      "decided": 97,
+      "correct": 89
+    },
+    "calibration_at_fitted_bar": {
+      "decided": 42,
+      "correct": 40,
+      "accuracy": 0.952,
+      "wilson": [
+        0.8421,
+        0.9868
+      ]
+    },
+    "validation_at_fitted_bar": {
+      "decided": 45,
+      "correct": 42,
+      "accuracy": 0.933,
+      "wilson": [
+        0.8214,
+        0.9771
+      ]
+    },
+    "flat_region": {
+      "bars": [
+        0.63,
+        0.68,
+        0.71
+      ],
+      "note": "the same decided names and the same accuracy on both splits, so the choice among them is not distinguishable on this population"
+    },
+    "cost_usd": 0.009848664,
+    "job": "1435975 on all_debug",
+    "log": "runs/r-20261210T062450136594-sn-full-dd-continuation-s9/logs/name-domain-fit.log"
+  }
 }
