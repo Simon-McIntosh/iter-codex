@@ -1,0 +1,80 @@
+{
+ "schema": "family-consistency-question-design",
+ "status": "measured-form",
+ "purpose": "State every question shape the family-consistency seat could ask, with the break rules a reader is given, before any arm is measured against the decisions endpoint.",
+ "module": "iter_codex/standard_names/family_break_reading.py",
+ "question_sha256": "8ac8a0c89b2a4ed0",
+ "candidates": [
+  {
+   "id": "member",
+   "question": "For one member and one dimension: the probability, in [0, 1], that this member breaks the family on that dimension.",
+   "family_probability": "the largest member probability on the dimension",
+   "rationale": "A local judgement about one member against the family's pattern. The family is inconsistent exactly when some member breaks it, so the maximum is the family's probability. Each answer is a single comparison rather than a verdict over a set, which is the property the whole-family verdict lacked.",
+   "status": "measured"
+  },
+  {
+   "id": "pair",
+   "question": "For one pair of members and one dimension: the probability, in [0, 1], that the two differ on that dimension.",
+   "family_probability": "the largest pair probability on the dimension",
+   "rationale": "Pairs are the smallest comparison the label semantics support; a family of ten members asks 45 pairs per dimension, so the state is repeated many times and the local evidence is thin.",
+   "status": "measured"
+  },
+  {
+   "id": "family",
+   "question": "For one dimension: the probability, in [0, 1], that at least one member breaks the family on that dimension.",
+   "family_probability": "the answer itself",
+   "rationale": "The shape the incumbent generative reader asks, moved to the decisions endpoint so the comparison measures the question rather than the transport.",
+   "status": "measured"
+  }
+ ],
+ "dimensions": {
+  "quantity": {
+   "breaks": [
+    {"kind": "different base quantity", "example": "In the family of electron densities, time_derivative_of_electron_density states a rate of change (m^-3.s^-1), not a density (m^-3)."},
+    {"kind": "different unit dimension", "example": "radial_momentum states a momentum flux (kg.m^-1.s^-2) in a family whose base is plasma momentum (kg.m.s^-1)."},
+    {"kind": "a member that belongs to another family", "example": "ratio_of_ion_density_to_electron_density states a dimensionless ratio (unit 1) among densities (m^-3)."}
+   ],
+   "not_a_break": [
+    {"kind": "species, component, location, averaging, population, position, process, real or imaginary part, normalization", "example": "ion_absorbed_wave_power and total_absorbed_wave_power are one quantity scoped to ions and to the whole; line_averaged_electron_density is a density averaged along a chord."},
+    {"kind": "the same dimension written another way", "example": "A unit given as m^-3 and as m**-3 is one unit."}
+   ]
+  },
+  "spelling": {
+   "breaks": [
+    {"kind": "different word order for the shared part", "example": "In the family reading '<scope>_current_due_to_wave_driven_...', current_per_toroidal_mode_due_to_wave_driven_current_drive puts the scope after the base."},
+    {"kind": "inserted or omitted connector", "example": "ratio_of_ion_density_to_electron_density inserts ratio_of_..._to_ where the family reads '<qualifier>_electron_density'."},
+    {"kind": "two phrases for one transported quantity", "example": "A member writing '..._due_to_convection' where its siblings write '..._convective'."}
+   ],
+   "not_a_break": [
+    {"kind": "the value a qualifier takes or how many qualifiers", "example": "fast_electron_density and thermal_electron_density share one construction."},
+    {"kind": "the family's base word repeated in a compound", "example": "total_electron_density repeats 'electron_density' as the family's base."}
+   ]
+  },
+  "template": {
+   "breaks": [
+    {"kind": "different opening construction", "example": "In volume_of_flux_surface one member opens 'Geometric rate of change of ... as its ... varies' while its sibling opens 'Geometric rate at which ... changes with ...'."},
+    {"kind": "different sentence shape later in the definition", "example": "A member opening 'Number density of electrons in the edge pedestal differentiated with respect to ...' among members opening 'Number density of X is the local concentration of ...'."}
+   ],
+   "not_a_break": [
+    {"kind": "vocabulary or clause order after the opening", "example": "Two members whose opening clause is the same but whose equations and normalisation sentences differ."},
+    {"kind": "length", "example": "One member's definition running to three sentences where another runs to one, with the same opening."}
+   ]
+  }
+ },
+ "context_levels": [
+  {"level": "ids", "adds": "the family parent and each member's id; the family's shared construction is visible from the ids"},
+  {"level": "grammar", "adds": "each member's parsed grammar: base token and kind, qualifiers, operators, locus, mechanism, projection"},
+  {"level": "unit_domain", "adds": "each member's unit and the family's physics domain"},
+  {"level": "definition", "adds": "each member's definition sentence"},
+  {"level": "source_paths", "adds": "each member's bound DD source paths"},
+  {"level": "documentation", "adds": "each member's DD documentation"}
+ ],
+ "abstention": "A question the endpoint does not answer, or answers outside [0, 1], is dropped from that member's probabilities; a member missing a dimension abstains on that dimension and is listed. A family whose every member abstained has no probability and is not scored as consistent. A family of one member is consistent by construction and is not sent.",
+ "family_probability": "max over members, abstentions excluded",
+ "labels": {
+  "source": "docs/evidence/fragments/decision-reading-lifts-sn-quality/family-verdicts-labels.json",
+  "reader": "blind hand read, 2026-12-03, from the packet's member names, units and definitions only",
+  "units": "one label per (family, dimension); 66 families; quantity 61 consistent / 5 inconsistent, spelling 58/8, template 27/39",
+  "planted": "docs/evidence/fragments/sn-full-dd-continuation/family-consistency-planted.json names 20 families; this study derives one sound variant and three planted breaks (base quantity, unit dimension, template) from each, kept out of the natural counts"
+ }
+}
