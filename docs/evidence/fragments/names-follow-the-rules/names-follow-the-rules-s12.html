@@ -1359,6 +1359,17 @@
         <tr><td><code>/home/ITER/mcintos/Code/imas-codex/.venv/bin/python docs/evidence/fragments/names-follow-the-rules/disputed-folds-for-ruling.py</code></td><td>0</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/gate-logs/render-ruling-page.log</code></td></tr>
       </tbody>
     </table>
+    <p>Re-run at the round's head, revision <code>526825907df0</code>, the
+    focused gate against the three duplicate-path test modules, on
+    <code>all_debug</code> as a separate job (<code>1435999</code>) rather than
+    on the host this resume landed on, which is itself a compute node inside a
+    reservation:</p>
+    <table id="names-follow-the-rules-s12-disputed-gate-focused">
+      <thead><tr><th>command</th><th>exit</th><th>log</th></tr></thead>
+      <tbody>
+        <tr><td><code>env -u SLURM_JOB_ID -u SLURM_JOBID sbatch --wait --partition=all_debug --time=00:20:00 --cpus-per-task=4 --mem=16G --output=work/focused-gate-disputed.log work/run-focused-gate-disputed.sh</code>, whose body is <code>UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_duplicate_detection_configuration.py tests/standard_names/test_duplicate_fold_guard.py tests/standard_names/test_near_duplicate_worklist.py</code></td><td>0 (25 passed, 2 warnings in 4.66s)</td><td><code>/home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000657585479-names-follow-the-rules-s12/work/focused-gate-disputed.log</code></td></tr>
+      </tbody>
+    </table>
     <p>Each dry run's own log is listed in the ruling page's gate table, one per
     command, with the refusal it returned.</p>
   </section>
