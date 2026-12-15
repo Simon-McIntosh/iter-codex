@@ -96,7 +96,13 @@ def test_one_judgment_is_paid_per_family_not_per_member(
         for index in range(3)
     ]
     decision = asyncio.run(
-        dd.decide_family_domain("family-key", members, IDS_MAP, model="test-model")
+        dd.decide_family_domain(
+            "family-key",
+            members,
+            IDS_MAP,
+            model="test-model",
+            threshold=dd.NAME_DOMAIN_SEAT.threshold,
+        )
     )
     assert decision.decided and decision.choice == "transport"
     assert calls == [1], "one family, one state offered to the model"
@@ -119,7 +125,13 @@ def test_a_recorded_correction_applies_to_the_family(
         },
     ]
     decision = asyncio.run(
-        dd.decide_family_domain("key", members, IDS_MAP, model="test-model")
+        dd.decide_family_domain(
+            "key",
+            members,
+            IDS_MAP,
+            model="test-model",
+            threshold=dd.NAME_DOMAIN_SEAT.threshold,
+        )
     )
     assert decision.choice == "equilibrium"
     assert decision.corrected is True
@@ -266,7 +278,13 @@ def test_every_member_reads_the_one_stored_family_decision(
     ]
     assert len(seeds) == 8
     for seed in seeds:
-        dd.decide_and_write_family(graph, seed, IDS_MAP, model="test-model")
+        dd.decide_and_write_family(
+            graph,
+            seed,
+            IDS_MAP,
+            model="test-model",
+            threshold=dd.NAME_DOMAIN_SEAT.threshold,
+        )
     assert len(calls) == 8, (
         f"one judgment per family, not per member: paid {len(calls)}"
     )
@@ -330,7 +348,13 @@ def test_a_planted_disjoint_family_receives_one_domain(
         domains=["transport", "edge_plasma_physics"],
     )
     monkeypatch.setattr(dd, "decide_batch", _fake_batch(_answer("transport", 0.9)))
-    dd.decide_and_write_family(graph, members[0], IDS_MAP, model="test-model")
+    dd.decide_and_write_family(
+        graph,
+        members[0],
+        IDS_MAP,
+        model="test-model",
+        threshold=dd.NAME_DOMAIN_SEAT.threshold,
+    )
     family_domains = _physics_domains(graph, members)
     assert set(family_domains.values()) == {"transport"}, (
         f"the family receives one domain, got {family_domains}"
@@ -351,6 +375,7 @@ def test_a_planted_disjoint_family_receives_one_domain(
                 {f"dd:{member}/quantity": _source_domain(graph, member)},
                 IDS_MAP,
                 model="test-model",
+                threshold=dd.NAME_DOMAIN_SEAT.threshold,
             )
         )
         dd.write_name_domain(graph, member, decision)
@@ -428,7 +453,13 @@ def test_a_family_below_the_floor_is_held_split_across_its_members(
 
     monkeypatch.setattr(dd, "decide_batch", _split_batch(seen))
     monkeypatch.setattr(dd, "write_name_domain", _record)
-    outcome = dd.decide_and_write_family(graph, members[0], IDS_MAP, model="test-model")
+    outcome = dd.decide_and_write_family(
+        graph,
+        members[0],
+        IDS_MAP,
+        model="test-model",
+        threshold=dd.NAME_DOMAIN_SEAT.threshold,
+    )
     assert outcome.decision.decided is False, (
         "the family itself is still below the floor; the split is held, not decided"
     )
@@ -469,7 +500,13 @@ def test_a_member_its_own_sources_cannot_place_keeps_its_stored_domain(
     )
     seen: list[str] = []
     monkeypatch.setattr(dd, "decide_batch", _split_batch(seen, per_name=0.4))
-    outcome = dd.decide_and_write_family(graph, members[0], IDS_MAP, model="test-model")
+    outcome = dd.decide_and_write_family(
+        graph,
+        members[0],
+        IDS_MAP,
+        model="test-model",
+        threshold=dd.NAME_DOMAIN_SEAT.threshold,
+    )
     assert outcome.decision.decided is False
     assert seen.count("name") == len(members), (
         f"every member is still put to its own question: {seen}"
@@ -504,7 +541,13 @@ def test_the_fan_out_goes_through_the_one_writer(
         return original(gc, sn_id, decision, **kwargs)
 
     monkeypatch.setattr(dd, "write_name_domain", recording)
-    dd.decide_and_write_family(graph, members[0], IDS_MAP, model="test-model")
+    dd.decide_and_write_family(
+        graph,
+        members[0],
+        IDS_MAP,
+        model="test-model",
+        threshold=dd.NAME_DOMAIN_SEAT.threshold,
+    )
     assert sorted(seen) == sorted(members)
 
 

@@ -167,6 +167,7 @@ MODEL_SECTIONS = frozenset(
         "sn-parent-enrich",
         "sn-classifier",
         "sn-domain-tree",
+        "sn-name-domain",
         "sn-prose-adjudicator",
         "sn-release-notes",
         "sn-family-consistency",
@@ -232,6 +233,13 @@ _MODEL_DEFAULTS: dict[str, str] = {
     # independently of one another. Active model in
     # [tool.iter-codex.sn-domain-tree].
     "sn-domain-tree": "typesafe/jev-1.14",
+    # The physics domain a standard name's record measures, offered the domains
+    # its own DD sources supply. A different question of the same model family
+    # as the DD-path tree, and a different population (standard names, not DD
+    # paths), so it holds its own seat and its own bar. Active model in
+    # [tool.iter-codex.sn-name-domain]; the reader refuses a pairing it has no
+    # measurement for.
+    "sn-name-domain": "typesafe/jev-1.14",
     # Adjudicates banned-prose grep flags on refined docs at the campaign
     # convergence gate; quorum-independent. Active model in
     # [tool.iter-codex.sn-prose-adjudicator].
@@ -278,6 +286,7 @@ _MODEL_ENV_VARS: dict[str, str] = {
     "sn-prose-adjudicator": "ITER_CODEX_SN_PROSE_ADJUDICATOR_MODEL",
     "sn-release-notes": "ITER_CODEX_SN_RELEASE_NOTES_MODEL",
     "sn-family-consistency": "ITER_CODEX_SN_FAMILY_CONSISTENCY_MODEL",
+    "sn-name-domain": "ITER_CODEX_SN_NAME_DOMAIN_MODEL",
     "sn-name-reading": "ITER_CODEX_SN_NAME_READING_MODEL",
     "sn-name-reading-whole-rule": "ITER_CODEX_SN_NAME_READING_WHOLE_RULE_MODEL",
 }
@@ -1441,6 +1450,24 @@ def get_sn_domain_tree_threshold() -> float:
         return float(env)
     section = _get_section("sn-domain-tree")
     return float(section.get("threshold", 0.9))
+
+
+def get_sn_name_domain_threshold() -> float:
+    """The bar a standard name's measured domain must clear to be decided.
+
+    The seat answers one question — which domain the quantity belongs to — of
+    one model, so the bar was fitted on labelled standard names for that model
+    and lives in the seat's own section rather than as a classifier constant.
+    The model and the bar are one measurement; ``domain_decision`` refuses a
+    pair that differs from the recorded fit.
+
+    Priority: ITER_CODEX_SN_NAME_DOMAIN_THRESHOLD env
+              → [sn-name-domain].threshold → ``0.68``.
+    """
+    if env := os.getenv("ITER_CODEX_SN_NAME_DOMAIN_THRESHOLD"):
+        return float(env)
+    section = _get_section("sn-name-domain")
+    return float(section.get("threshold", 0.68))
 
 
 def get_sn_name_reading_chat_threshold() -> float:

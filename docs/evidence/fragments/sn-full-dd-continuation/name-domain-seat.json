@@ -1,0 +1,45 @@
+{
+  "seat": "sn-name-domain",
+  "question": "physics_domain",
+  "shape": "own pyproject section holding model and bar together; the pair is refused when either half differs from the recorded fit, from the section, the settings default or the environment; a measured answer below the bar abstains rather than writing a guessed domain",
+  "config": {
+    "section": "[tool.iter-codex.sn-name-domain]",
+    "model": "typesafe/jev-1.14",
+    "threshold": 0.68,
+    "threshold_provenance": "carried forward from the calibration names' measured answers: the highest observed probability at which at most 5% of the conforming names fall strictly below it (docs/evidence/fragments/sn-catalog-grouping/scg-name-domain-writer.html)",
+    "measured_at_this_question": false,
+    "note": "The bar is recorded as a judgment being kept, not as a fresh fit. The question digest below is new: the seat now carries the guidance text's digest and the instructions it asks, so a refit at this digest can be compared against this record and a bar fitted at an older guidance is distinguishable from one fitted now."
+  },
+  "question_identity": {
+    "instructions_recorded_in": "iter_codex/standard_names/domain_decision.py::INSTRUCTIONS",
+    "guidance_file": "iter_codex/definitions/physics/domains.yaml",
+    "guidance_sha256_function": "domain_decision.guidance_sha256",
+    "question_sha256_function": "domain_decision.question_sha256",
+    "rules_version_fragment": "guidance-at-question-<first 12 hex of the question digest>"
+  },
+  "code_change": {
+    "before": "CONFIDENCE_FLOOR = 0.68 as a module constant in iter_codex/standard_names/domain_decision.py, applied at three decision sites (one name question, two family questions)",
+    "after": "the bar is resolved from the seat's section through name_domain_seat(model), which returns the recorded calibration or refuses the pair; an explicit threshold argument remains for callers whose subject is not the bar",
+    "sites": [
+      "decide_domain",
+      "decide_family_domain via _decide_bounded",
+      "decide_family_domain via _decide_widened",
+      "decide_domain_for (passes the threshold through)"
+    ]
+  },
+  "dd_path_classifier": {
+    "seat": "sn-domain-tree",
+    "model": "typesafe/jev-1.14",
+    "threshold": 0.8,
+    "kept_under_its_own_key": true,
+    "status": "a judgment still to be measured; the tree re-run that set 0.8 on rule-labelled paths recorded no rules version and no question digest, so it is not a fit at a stated question and is not fitted here",
+    "recorded_in": "pyproject.toml comment on [tool.iter-codex.sn-domain-tree]"
+  },
+  "gate": {
+    "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_name_domain_seat.py tests/standard_names/test_domain_decision.py tests/standard_names/test_domain_widened_options.py tests/standard_names/test_family_domain_decision.py tests/config/test_model_seats.py tests/core/test_model_seat_names.py",
+    "result": "360 passed, 1 failed",
+    "failure": "tests/config/test_model_seats.py::test_every_declared_seat_names_a_cataloged_model[sn-name-reading-whole-rule.model] - the whole-rule reader's perplexity/pplx-decider-v1.2 is absent from the model catalog snapshot. Pre-existing: the same model line is in pyproject.toml at the orientation base commit, introduced by a promoted run before this node started; it is not in this change's reach.",
+    "log": "runs/r-20261210T062450136594-sn-full-dd-continuation-s9/logs/name-domain-seat.log"
+  },
+  "remaining": "fit the bar on labelled standard names at this question digest, with labels from readers that are not this seat, and replace the carried 0.68 with the measured value; the labelled sheet in docs/evidence/fragments/sn-catalog-grouping/scg-domain-label-sheet.json holds 150 labelled names (calibration and validation splits) whose labels come from the source-domain reference and a lead-approved subset"
+}

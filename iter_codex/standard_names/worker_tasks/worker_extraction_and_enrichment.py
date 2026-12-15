@@ -1991,7 +1991,7 @@ async def _write_composed_name_domains(
     one writer's, and its ``physics_domain`` is the Jev decision. Each name the
     batch persisted is asked through ``domain_decision``'s Choice and then set
     by :func:`iter_codex.standard_names.domain_decision.write_name_domain`; a
-    call that fails or a choice below the floor leaves the name undecided, per
+    call that fails or a choice below the bar leaves the name undecided, per
     the writer's rule. ``winner_ids`` are the persisted sources' ids, so a
     composed name is one of *candidates* whose ``source_id`` is among them.
 

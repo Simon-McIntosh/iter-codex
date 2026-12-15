@@ -386,11 +386,27 @@ model = "openrouter/openai/gpt-6-luna"
 # the decisions endpoint, which takes its own request shape — so it holds a
 # seat separate from the chat classifier that re-judges low-confidence paths.
 # The threshold is the two-level probability below which a path is handed to
-# the chat classifier; 0.8 is the bar the tree re-run measured on the
-# rule-labelled paths, where it settles 112 of 201 and beats chat in the
-# 0.8–0.9 band.
+# the chat classifier. 0.8 was set from a tree re-run on rule-labelled paths,
+# where it settled 112 of 201 and beat chat in the 0.8-0.9 band; that run
+# recorded no rules version and no question digest, so the bar is still a
+# judgment rather than a fit at a stated question. It is kept as it stands
+# under this key, and its own fit is a separate piece of work.
 model = "typesafe/jev-1.14"
 threshold = 0.8
+
+[tool.iter-codex.sn-name-domain]
+# The physics domain a standard name's record measures: the seat offers the
+# domains the name's own DD sources supply and takes the probability of the
+# domain it chooses. A different question and a different population from the
+# DD-path tree above (standard names, not DD paths), so it holds its own
+# section, and its model and bar move together — the code refuses a pair it
+# has no measurement for. The bar is carried at 0.68, the value the calibration
+# names' measured answers gave as the highest probability at which at most 5%
+# of the conforming names fall strictly below it; that question answered by this model
+# at the guidance digest the seat records has not yet been measured, so the number is a judgment being kept, not a fresh fit, and the
+# refit is recorded separately when it runs.
+model = "typesafe/jev-1.14"
+threshold = 0.68
 
 [tool.iter-codex.sn-name-reading]
 # Chat reader (name_reading): puts one name's record to the seat's own
