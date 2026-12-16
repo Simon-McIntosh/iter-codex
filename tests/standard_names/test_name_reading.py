@@ -61,6 +61,9 @@ _FRESH = _EVIDENCE / "fresh-holdout/score.json"
 _ADOPTED_SCORE = (
     _REPO / "docs/evidence/fragments/names-follow-the-rules/adopted-reader-score.json"
 )
+_ADOPTED_RESCORE = (
+    _REPO / "docs/evidence/fragments/names-follow-the-rules/adopted-reader-rescore.json"
+)
 _BOTH_READERS = _EVIDENCE / "both-readers-calibrated.json"
 _CHAT_SEAT = _EVIDENCE / "chat-seat-moved.json"
 
@@ -80,6 +83,7 @@ _SCORED_READINGS = (
     ),
     (_FRESH, ("forward",), ("forward", "threshold")),
     (_ADOPTED_SCORE, ("forward",), ("forward", "threshold")),
+    (_ADOPTED_RESCORE, ("forward",), ("forward", "threshold")),
     (_BOTH_READERS, _BOTH_READERS_QUESTION, _BOTH_READERS_THRESHOLD),
 )
 

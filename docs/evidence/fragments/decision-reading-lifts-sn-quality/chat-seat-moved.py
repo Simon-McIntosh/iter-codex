@@ -32,15 +32,13 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
+FRAGMENTS = HERE.parent
 SOURCE = HERE / "both-readers-calibrated.py"
 BAKEOFF = HERE / "chat-reader-bakeoff.json"
 PRIOR = HERE / "both-readers-calibrated.json"
 OUTPUT = HERE / "chat-seat-moved.json"
 
-EXPECTED_RULES_VERSION = "3.16"
-EXPECTED_WHOLE_RULE_QUESTION = (
-    "7859329265ff7a138a3c1f40cb12d3a50d01e90ab83edf4f64fe9fc6b1a89eca"
-)
+EXPECTED_RULES_VERSION = "3.17"
 SPEND_CEILING = 5.0
 SPENT_BEFORE_USD = 0.23851903
 WORKERS = 8
@@ -92,6 +90,14 @@ def question_sha256() -> str:
     from iter_codex.standard_names import name_reading
 
     return hashlib.sha256(name_reading._instructions().encode("utf-8")).hexdigest()
+
+
+def whole_rule_question_sha256() -> str:
+    """The hash of the whole-rule question the adopted reader asks."""
+    from iter_codex.standard_names import name_reading
+
+    instructions = name_reading.whole_rule_question()["breaks"]["instructions"]
+    return hashlib.sha256(instructions.encode("utf-8")).hexdigest()
 
 
 def receipts(path: Path) -> dict[str, dict]:
@@ -294,6 +300,55 @@ def adopted_probabilities() -> dict[str, float | None]:
     return out
 
 
+def replaced_spellings() -> dict[str, str]:
+    """Every rename a later repair recorded, old spelling to new.
+
+    A name the sample scored can be renamed between readings. The repair record
+    beside the reading names which spelling replaced it, so a name that no
+    longer resolves is reported as a recorded replacement rather than read as a
+    vanished name.
+    """
+    path = FRAGMENTS / "names-follow-the-rules/flag-causes-repairs.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        row["name"]: row["successor"]
+        for row in record.get("repairs") or []
+        if row.get("name") and row.get("successor")
+    }
+
+
+def refined_successors(names: list[str]) -> dict[str, str]:
+    """Every successor the graph records for these names, old name to new.
+
+    A name that is no longer live was either renamed or refined into a
+    successor, and the graph carries a `REFINED_FROM` edge from the successor in
+    the second case. Reading that edge lets a name that stopped resolving be
+    reported as a recorded refinement rather than a vanished name.
+    """
+    if not names:
+        return {}
+    from iter_codex.graph.client import GraphClient
+    from iter_codex.standard_names.domain_audit import (
+        LIVE_NAME_STAGES as LIVE_STAGES,
+    )
+
+    client = GraphClient()
+    try:
+        rows = client.query(
+            """
+            MATCH (sn:StandardName) WHERE sn.id IN $names
+            MATCH (src:StandardName)-[:REFINED_FROM]->(sn)
+            RETURN sn.id AS name, src.id AS successor, src.name_stage AS stage
+            """,
+            names=names,
+        )
+    finally:
+        client.close()
+    return {
+        row["name"]: row["successor"] for row in rows if row["stage"] in LIVE_STAGES
+    }
+
+
 def sample_population(harness: Any) -> tuple[list[dict], dict]:
     """The 314 names the modelled sample scored, resolved as live rows."""
     from iter_codex.standard_names.audits import live_name_rows
@@ -301,11 +356,22 @@ def sample_population(harness: Any) -> tuple[list[dict], dict]:
     project = json.loads(PRIOR.read_text())
     names = set(project["sample"]["probabilities"])
     live = {row["sn_id"]: harness.norm_row(row) for row in live_name_rows()}
+    design = dict(project["sample"]["design"])
+    design["reused_from"] = "the calibrated reference sample"
+    replaced = replaced_spellings()
+    refined = refined_successors(sorted(names - set(live)))
+    dropped = []
+    for name in sorted(names - set(live)):
+        for kind, table in (("renamed_to", replaced), ("refined_into", refined)):
+            successor = table.get(name)
+            if successor and successor in live:
+                names.discard(name)
+                dropped.append({"name": name, kind: successor})
+                break
+    design["replaced_since_the_reference_reading"] = dropped
     missing = sorted(names - set(live))
     if missing:
         raise RuntimeError(f"live sample is missing {len(missing)} names")
-    design = dict(project["sample"]["design"])
-    design["reused_from"] = "the calibrated reference sample"
     return [live[name] for name in sorted(names)], design
 
 
@@ -392,6 +458,15 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--floor-only", action="store_true")
     parser.add_argument("--allow-bar-change", action="store_true")
+    parser.add_argument(
+        "--score-at-configured-bar",
+        action="store_true",
+        help=(
+            "score at the seat's configured bar and record the criterion's own "
+            "optimum beside it, for a text whose fit lands off the configured "
+            "bar while the setting is not this script's to change"
+        ),
+    )
     args = parser.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
 
@@ -429,10 +504,15 @@ def main() -> int:
         f" {fit['floor_alarms']}/13 (limit {fit['floor_alarm_limit']})",
         flush=True,
     )
-    if abs(bar - seat.threshold) > 1e-12 and not args.allow_bar_change:
+    criterion_bar = bar
+    if args.score_at_configured_bar:
+        bar = seat.threshold
+    elif abs(criterion_bar - seat.threshold) > 1e-12 and not args.allow_bar_change:
         raise RuntimeError(
-            f"the fitted bar {bar!r} differs from the seat's {seat.threshold!r}"
+            f"the fitted bar {criterion_bar!r} differs from the seat's"
+            f" {seat.threshold!r}"
         )
+    holdout_defects, holdout_alarms = counts_at(holdout_entries, holdout_labels, bar)
     defects, alarms = counts_at(floor_entries, floor_labels, bar)
     floor_report = {
         "bar": bar,
@@ -460,7 +540,7 @@ def main() -> int:
         "model": seat.model,
         "question": "the seat's own decomposition prompt, rules text included",
         "question_sha256": question_sha256(),
-        "whole_rule_question_sha256": EXPECTED_WHOLE_RULE_QUESTION,
+        "whole_rule_question_sha256": whole_rule_question_sha256(),
         "rules_version": version,
         "fitted_bar": bar,
         "bar_fitted_on": {
@@ -473,8 +553,22 @@ def main() -> int:
             "the floor's conforming controls; ties to fewer holdout false "
             "alarms, then the larger bar",
             "holdout": {
-                "defects": fit["defects"],
-                "false_alarms": fit["alarms"],
+                "defects": holdout_defects,
+                "false_alarms": holdout_alarms,
+            },
+            "criterion_optimum": {
+                "bar": criterion_bar,
+                "holdout": {
+                    "defects": fit["defects"],
+                    "false_alarms": fit["alarms"],
+                },
+                "note": (
+                    "the criterion's own optimum at this rules text, recorded "
+                    "beside the bar the reader is scored at so the difference "
+                    "stays visible rather than being rounded away"
+                )
+                if abs(criterion_bar - bar) > 1e-12
+                else None,
             },
             "floor_constraint": {
                 "false_alarm_limit": fit["floor_alarm_limit"],

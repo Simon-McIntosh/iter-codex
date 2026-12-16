@@ -1,8 +1,9 @@
 """Every adopted naming rule reads a name and gives it one of three results.
 
 The reader is calibrated against the 33 held-out incumbents whose verdicts
-under the codified rules are already recorded: it must flag at least 16 of the
-17 real defects and none of the 13 names read as not defects. Each rule's
+under the codified rules are already recorded: it must flag every real defect
+any spelling detector can reach and none of the 13 names read as not defects,
+and the spellings the lead has since ruled conforming stay unflagged. Each rule's
 detector is exercised on a name that breaks it and on one that does not, and
 the checks are shown to be load-bearing, so disabling the idiom or the detector
 that carries a verdict changes that verdict. The cases the lead ruled on take
@@ -489,12 +490,23 @@ def test_round_two_figure_tracks_report_intervals_and_keeps_its_labels(
 
 
 def test_the_controls_are_met() -> None:
-    """At least 16 of 17 real defects flagged, none of 13 not-defects."""
+    """Every real defect but one flagged, none of the not-defects.
+
+    One real defect breaks only against the definition: its name states an
+    electron quantity and the definition quietly makes it the thermal energy
+    confinement time, so no spelling detector can see it and the model readers
+    carry it.
+    """
     data = json.loads(FAILURES.read_text(encoding="utf-8"))
     packet = _packet()
     population = set(packet)
     real = [row["member"] for row in data["real_defects"]]
     not_defects = [row["member"] for row in data["not_defects_under_the_rules"]]
+    settled = [
+        row["member"]
+        for row in data["later_rulings"]["moved"]
+        if row["member"] in population
+    ]
 
     caught = [
         name
@@ -506,9 +518,19 @@ def test_the_controls_are_met() -> None:
         for name in not_defects
         if _read(name, existing=population).result == RESULT_BREAKS
     ]
+    still = [
+        name
+        for name in settled
+        if _read(name, existing=population).result == RESULT_BREAKS
+    ]
 
-    assert len(caught) >= 16, f"only {len(caught)}/17 real defects flagged: {caught}"
-    assert len(flagged) <= 0, f"{len(flagged)}/13 not-defects flagged: {flagged}"
+    assert len(caught) >= len(real) - 1, (
+        f"only {len(caught)}/{len(real)} real defects flagged: {caught}"
+    )
+    assert len(flagged) == 0, (
+        f"{len(flagged)}/{len(not_defects)} not-defects flagged: {flagged}"
+    )
+    assert still == [], f"ruled spellings still flagged: {still}"
 
 
 def test_the_ruled_cases_take_the_ruled_verdict() -> None:

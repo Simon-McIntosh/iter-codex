@@ -141,17 +141,17 @@ class SeatCalibration:
 
 
 #: The chat seat's calibration, fitted on the final holdout at the live rules
-#: version: 0.55 catches the 17 floor defects with 1 false alarm of 13, and
-#: 68 of the 82 holdout defects at 18 false alarms of 212. The
-#: question hash is the seat's own decomposition prompt, which is what the bar
-#: was measured on. The live model and bar are configured in
+#: version: 0.55 catches 13 of the 17 floor defects with one false alarm of its
+#: 13 conforming controls, and 63 of the 82 holdout defects at 11 false alarms of
+#: 212. The question hash is the seat's own decomposition prompt, which is what
+#: the bar was measured on. The live model and bar are configured in
 #: [tool.iter-codex.sn-name-reading]; this record is the measurement they are
 #: refused against when they disagree with it.
 CHAT_SEAT = SeatCalibration(
     model="openrouter/anthropic/claude-haiku-5.5",
     threshold=0.55,
-    rules_version="3.16",
-    question_sha256="d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f",
+    rules_version="3.17",
+    question_sha256="a62d03299a01443c4ffd2c90d1fc616cd52d1bc3bbd4d737a2094eba30906bb6",
 )
 
 
@@ -593,6 +593,10 @@ A term with a settled meaning is used only with that meaning (NR-5). These pairs
 Two readings are not breaks, and each has a settled meaning in the catalog:
 - The definition names the same quantity by an equivalent technical term. A flow is often stated as a throughput: the data dictionary gives a gas flow rate the pressure-volume throughput unit Pa.m^3.s^-1, so "gas flow" and "pressure-volume throughput" are the same number.
 - The definition states a convention on the value the name already states. Where the name carries "effective", "net" or "signed", a definition's "signed" or "positive means ..." describes the number that word already names; it is not a word the name leaves out.
+- The name states the statistic or the value the definition expands. A quantity named `fluctuating_...` whose definition is the standard deviation of the fluctuations states that statistic, a power the definition calls the power still carried at the end of a trajectory is the beam's residual power, and a relative count whose definition gives a count per particle states the count. Read the name's qualifier before deciding the definition adds a word.
+- A component of a unit vector is a direction cosine. A name whose head is `unit_vector` and whose definition gives a signed direction cosine states one number, not two.
+- In this catalog a hydrogen count that the definition fixes to protium is written `hydrogen_...`: the ratio rulings name a protium-ion count `hydrogen_ion_density`, and the definition states that hydrogen denotes protium. Do not require the isotope word where the definition fixes the isotope.
+- A quantity that describes what an instrument component admits, such as an acceptance or an étendue, is owned by that component even where its definition names the channel the component sits in.
 
 Verdicts:
 - "conforms": the name states the quantity the definition measures and breaks none of the rules.
