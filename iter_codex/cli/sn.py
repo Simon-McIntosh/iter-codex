@@ -7835,6 +7835,12 @@ def sn_reverse_fold(old_name: str, into_name: str, reason: str, dry_run: bool) -
     write — when another standard-name writer is active.
 
     \b
+    The documentation lifecycle (the documentation stage, the edit status and
+    the documentation attempt counters) is not treated as a change: a release
+    of unproduced attempts moves those fields without touching recorded text,
+    so the reversal keeps whatever they hold now and prints each one it kept.
+
+    \b
     Example:
       iter-codex sn reverse-fold power_density_at_wall --into energy_flux_at_wall \\
           --reason "the two quantities are distinct, so the fold was wrong"
@@ -7873,6 +7879,12 @@ def sn_reverse_fold(old_name: str, into_name: str, reason: str, dry_run: bool) -
         )
     edge = plan["lineage_removed"]
     click.echo(f"  close lineage {edge['start']} -[:{edge['type']}]-> {edge['end']}")
+    kept = result.get("documentation_lifecycle_kept") or []
+    for item in kept:
+        click.echo(
+            f"  keep {item['name']} {item['field']} at {item['kept']!r} "
+            f"(fold left {item['fold_left']!r}, pre-fold was {item['pre_fold']!r})"
+        )
     click.echo(
         f"  record change {plan['change_row']['operation']} "
         f"{plan['change_row']['from']} -> {plan['change_row']['to']}"

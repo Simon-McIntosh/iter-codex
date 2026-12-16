@@ -3246,6 +3246,32 @@ _REVERSE_FOLD_RESTORED_FIELDS = (
     "edit_status",
 )
 
+#: Fields that record where a name stands in the documentation pipeline rather
+#: than what it says. A sanctioned release of unproduced documentation attempts
+#: rewrites them without touching any name, description or documentation text,
+#: so a reversal treats them as bookkeeping: it keeps whatever each holds now
+#: and never restores the pre-fold value. Restoring it would reopen a stage the
+#: release deliberately reopened, and refusing would leave the retired name's
+#: sources bound to a name their locus does not call for.
+_REVERSE_FOLD_DOCS_LIFECYCLE_FIELDS = (
+    "docs_stage",
+    "edit_status",
+    "docs_chain_length",
+    "generate_docs_count",
+    "review_docs_count",
+    "refine_docs_count",
+)
+
+#: The recorded text a reversal restores and proves by digest. The
+#: documentation lifecycle is deliberately absent: the reversal keeps its
+#: current values, so a digest over it would measure a release rather than the
+#: fold's own writing and could never equal the pre-fold value.
+_REVERSE_FOLD_TEXT_FIELDS = tuple(
+    name_field
+    for name_field in _REVERSE_FOLD_RESTORED_FIELDS
+    if name_field not in _REVERSE_FOLD_DOCS_LIFECYCLE_FIELDS
+)
+
 #: The fields a fold may have written on the surviving name, which its reversal
 #: puts back. A field the fold never touched is left alone: rewriting it would
 #: be a change nobody asked the reversal to make, and would silently undo work
@@ -3427,13 +3453,17 @@ def _reverse_fold_bound_backings(state: dict[str, Any], side: str) -> set[str]:
 
 
 def _reverse_fold_text_digest(properties: dict[str, Any]) -> str:
-    """A digest of the text and lifecycle a name stores, for round-trip proof.
+    """A digest of the recorded text a name stores, for round-trip proof.
+
+    The documentation lifecycle is excluded, because the reversal keeps its
+    current values by design and a release of unproduced attempts may have
+    moved them after the fold.
 
     ``source_paths`` is sorted so the digest measures the set a name holds
     rather than the order a particular write happened to store it in.
     """
     payload: dict[str, Any] = {}
-    for name_field in _REVERSE_FOLD_RESTORED_FIELDS:
+    for name_field in _REVERSE_FOLD_TEXT_FIELDS:
         value = properties.get(name_field)
         if name_field == "source_paths" and isinstance(value, list):
             value = sorted(value)
@@ -3488,6 +3518,40 @@ def _reverse_fold_receipt_problem(receipt: Any, old: str, into: str) -> str | No
     return None
 
 
+def _reverse_fold_kept_lifecycle(
+    snapshot: dict[str, Any], receipt: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """Documentation-lifecycle values the reversal keeps instead of restoring.
+
+    A lifecycle field still holding the value the fold left is bookkeeping the
+    fold never touched, and the reversal writes that same value back. One that
+    moved since the fold is a release of unproduced documentation attempts: it
+    changed no recorded text, so the reversal keeps what it holds now and
+    reports it here rather than restoring the older stage.
+    """
+    before_state = _fold_verification_state(receipt["before"])
+    after_state = receipt["expected_after"]
+    current_state = _fold_verification_state(snapshot)
+    kept: list[dict[str, Any]] = []
+    for side, label in (("old", "retired name"), ("target", "surviving name")):
+        now_properties = current_state["names"].get(side) or {}
+        was = before_state["names"].get(side) or {}
+        after = after_state["names"].get(side) or {}
+        for name_field in _REVERSE_FOLD_DOCS_LIFECYCLE_FIELDS:
+            now = now_properties.get(name_field)
+            if now != after.get(name_field) and now != was.get(name_field):
+                kept.append(
+                    {
+                        "name": label,
+                        "field": name_field,
+                        "kept": now,
+                        "fold_left": after.get(name_field),
+                        "pre_fold": was.get(name_field),
+                    }
+                )
+    return kept
+
+
 def _reverse_fold_drift(snapshot: dict[str, Any], receipt: dict[str, Any]) -> list[str]:
     """Every recorded identity fact that changed after the fold would refuse it.
 
@@ -3495,6 +3559,11 @@ def _reverse_fold_drift(snapshot: dict[str, Any], receipt: dict[str, Any]) -> li
     its recorded post-fold value. A field holding neither was written after the
     fold, so restoring it would overwrite work this class is not authorised to
     undo; the change is named so the operator can read what it is.
+
+    The documentation lifecycle is the one exception and is not compared here:
+    a release of unproduced documentation attempts moves those fields while
+    changing no recorded text, and the reversal keeps their current values
+    rather than refusing or overwriting them.
     """
     before_state = _fold_verification_state(receipt["before"])
     after_state = receipt["expected_after"]
@@ -3508,6 +3577,8 @@ def _reverse_fold_drift(snapshot: dict[str, Any], receipt: dict[str, Any]) -> li
         was = before_state["names"].get(side) or {}
         after = after_state["names"].get(side) or {}
         for name_field in fields:
+            if name_field in _REVERSE_FOLD_DOCS_LIFECYCLE_FIELDS:
+                continue
             now = now_properties.get(name_field)
             if now != after.get(name_field) and now != was.get(name_field):
                 changed.append(
@@ -3627,6 +3698,17 @@ def _reverse_fold_active_writers(transaction: Any) -> list[str]:
     return [f"{total} claimed standard-name name(s) or source(s){suffix}"]
 
 
+def _reverse_fold_expected_properties(
+    before: dict[str, Any], kept: list[dict[str, Any]], label: str
+) -> dict[str, Any]:
+    """Pre-fold properties, with each kept lifecycle field at its current value."""
+    expected = dict(before)
+    for item in kept:
+        if item["name"] == label:
+            expected[item["field"]] = item["kept"]
+    return expected
+
+
 def _reverse_fold_plan(
     receipt: dict[str, Any],
     before_state: dict[str, Any],
@@ -3636,10 +3718,15 @@ def _reverse_fold_plan(
     reason: str,
     active_writers: list[str],
     snapshot: dict[str, Any],
+    kept: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """Everything the reversal would write, in the order it would write it."""
-    old_before = before_state["names"]["old"]
-    target_before = before_state["names"]["target"]
+    old_before = _reverse_fold_expected_properties(
+        before_state["names"]["old"], kept, "retired name"
+    )
+    target_before = _reverse_fold_expected_properties(
+        before_state["names"]["target"], kept, "surviving name"
+    )
     sources = []
     for source in snapshot.get("sources") or []:
         if source["id"] not in set(receipt["source_ids"]):
@@ -3711,6 +3798,7 @@ def _reverse_fold_plan(
             "to": old,
             "reason": reason,
         },
+        "documentation_lifecycle_kept": kept,
         "active_writers": active_writers,
     }
 
@@ -3738,6 +3826,13 @@ def reverse_fold(
     writes nothing and its reading is the reason an operator runs it while the
     catalog is busy; the write refuses while any other standard-name writer
     holds a claim.
+
+    The documentation lifecycle — the documentation stage, the edit status and
+    the documentation attempt counters — is not recorded text. A release of
+    unproduced documentation attempts moves those fields while leaving every
+    name, description and documentation byte in place, so the reversal keeps
+    the value each holds now and reports it, and only a moved recorded field
+    refuses.
     """
     old = (old or "").strip()
     into = (into or "").strip()
@@ -3827,6 +3922,7 @@ def reverse_fold(
                         "reversal would overwrite: " + "; ".join(drift)
                     )
                 before_state = _fold_verification_state(receipt["before"])
+                kept = _reverse_fold_kept_lifecycle(snapshot, receipt)
                 active_writers = _reverse_fold_active_writers(transaction)
                 plan = _reverse_fold_plan(
                     receipt,
@@ -3836,6 +3932,7 @@ def reverse_fold(
                     reason=reason,
                     active_writers=active_writers,
                     snapshot=snapshot,
+                    kept=kept,
                 )
                 if dry_run:
                     transaction.rollback()
@@ -3850,6 +3947,7 @@ def reverse_fold(
                         "sources_restored": len(receipt["source_ids"]),
                         "backings_restored": len(receipt["backing_ids"]),
                         "active_writers": active_writers,
+                        "documentation_lifecycle_kept": kept,
                         "mutation_plan": plan,
                         "text_digest_before_fold": {
                             "retired": _reverse_fold_text_digest(
@@ -3892,11 +3990,22 @@ def reverse_fold(
                         "reversal would overwrite: " + "; ".join(locked_drift)
                     )
 
+                locked_kept = _reverse_fold_kept_lifecycle(locked_snapshot, receipt)
+                if locked_kept != kept:
+                    raise RuntimeError(
+                        "fold reversal documentation lifecycle changed after the "
+                        "preflight snapshot"
+                    )
+
                 change_id = f"sn-change:{uuid.uuid4()}"
                 run_id = f"sn-unfold:{uuid.uuid4()}"
                 changed_at = DateTime.from_native(datetime.now(UTC)).iso_format()
-                old_before = before_state["names"]["old"]
-                target_before = before_state["names"]["target"]
+                old_before = _reverse_fold_expected_properties(
+                    before_state["names"]["old"], kept, "retired name"
+                )
+                target_before = _reverse_fold_expected_properties(
+                    before_state["names"]["target"], kept, "surviving name"
+                )
                 transaction.run(
                     _REVERSE_FOLD_MUTATE_RETIRED,
                     old_id=old,
@@ -4025,6 +4134,7 @@ def reverse_fold(
                         "into_id": into,
                         "reason": reason,
                         "restored_stage": old_before["name_stage"],
+                        "documentation_lifecycle_kept": kept,
                         "sources_restored": receipt["source_ids"],
                         "backings_restored": receipt["backing_ids"],
                         "lineage_closed": {
@@ -4061,7 +4171,7 @@ def reverse_fold(
                     raise RuntimeError("fold reversal post-state could not be read")
                 _reverse_fold_postflight(
                     post_snapshot,
-                    before_state,
+                    {"names": {"old": old_before, "target": target_before}},
                     receipt,
                     fold_change_id=fold_change_id,
                     reversal_change_id=change_id,
@@ -4081,6 +4191,7 @@ def reverse_fold(
                     "sources_restored": len(receipt["source_ids"]),
                     "backings_restored": len(receipt["backing_ids"]),
                     "active_writers": active_writers,
+                    "documentation_lifecycle_kept": kept,
                     "text_digest_before_fold": {
                         "retired": _reverse_fold_text_digest(
                             before_state["names"]["old"]

@@ -470,3 +470,101 @@ def test_reversing_twice_refuses_the_second_time(endpoint, seed_dd_resolutions) 
         or "is already live" in (second["reason"])
     )
     assert _state(endpoint) == after_first
+
+
+def _move_documentation_lifecycle(
+    endpoint: _Endpoint, *, description: str | None = None
+) -> None:
+    """Move only the documentation lifecycle, as a release of unproduced attempts does."""
+    with endpoint.driver() as driver, driver.session() as session:
+        session.run(
+            "MATCH (name:StandardName {id: $old}) "
+            "SET name.docs_stage = 'pending', "
+            "    name.docs_chain_length = 3, "
+            "    name.docs_generated_at = null, "
+            "    name.edit_status = null",
+            old=OLD,
+        ).consume()
+        session.run(
+            "MATCH (name:StandardName {id: $into}) SET name.docs_stage = 'pending'",
+            into=INTO,
+        ).consume()
+        if description is not None:
+            session.run(
+                "MATCH (name:StandardName {id: $old}) SET name.description = $description",
+                old=OLD,
+                description=description,
+            ).consume()
+
+
+def test_reversal_keeps_documentation_lifecycle_moved_after_the_fold(
+    endpoint, seed_dd_resolutions
+) -> None:
+    """A release of unproduced attempts moves lifecycle fields, not recorded text.
+
+    The reversal reads the fold's receipt for every byte of text and keeps the
+    documentation stage and edit status the release left behind, rather than
+    restoring the stage the fold saw and reopening work the release reopened.
+    """
+    _seed(endpoint, seed_dd_resolutions)
+    before = _pair(endpoint)
+    _fold(endpoint)
+    _move_documentation_lifecycle(endpoint)
+    moved = _pair(endpoint)
+    assert moved["old"]["docs_stage"] == "pending"
+    assert "edit_status" not in moved["old"]
+
+    state_before_preview = _state(endpoint)
+    preview = _reverse(endpoint, dry_run=True)
+    assert preview["ok"] is True, preview
+    assert _state(endpoint) == state_before_preview
+    kept = {
+        (item["name"], item["field"]): item
+        for item in preview["documentation_lifecycle_kept"]
+    }
+    assert kept[("retired name", "docs_stage")]["kept"] == "pending"
+    assert (
+        kept[("retired name", "docs_stage")]["pre_fold"] == before["old"]["docs_stage"]
+    )
+    assert kept[("retired name", "edit_status")]["kept"] is None
+    assert kept[("retired name", "docs_chain_length")]["kept"] == 3
+    assert kept[("surviving name", "docs_stage")]["kept"] == "pending"
+    assert "docs_stage" not in preview["mutation_plan"]["retired_name"]["set"]
+    assert "edit_status" not in preview["mutation_plan"]["retired_name"]["set"]
+
+    result = _reverse(endpoint, reason="the two loci are distinct")
+    assert result["ok"] is True, result
+    assert (
+        result["documentation_lifecycle_kept"]
+        == preview["documentation_lifecycle_kept"]
+    )
+    after = _pair(endpoint)
+    assert after["old"]["docs_stage"] == "pending"
+    assert "edit_status" not in after["old"]
+    assert after["old"]["docs_chain_length"] == 3
+    assert after["target"]["docs_stage"] == "pending"
+    assert _digest(after["old"]) == _digest(before["old"])
+    assert _digest(after["target"]) == _digest(before["target"])
+    for field in ("name_stage", "description", "documentation", "unit", "kind"):
+        assert after["old"][field] == before["old"][field], field
+    assert after["bindings"] == [{"source": "dd:" + DD_PATH, "bound": OLD}]
+    assert after["lineage"] == []
+
+
+def test_reversal_still_refuses_when_the_description_moved_too(
+    endpoint, seed_dd_resolutions
+) -> None:
+    """A lifecycle move does not launder a moved description: the refusal stands."""
+    _seed(endpoint, seed_dd_resolutions)
+    _fold(endpoint)
+    _move_documentation_lifecycle(
+        endpoint, description="Rewritten after the fold by a docs attempt."
+    )
+    state_before = _state(endpoint)
+    result = _reverse(endpoint)
+    assert result["ok"] is False
+    assert "retired name 'description' changed since the fold" in result["reason"]
+    assert "Rewritten after the fold by a docs attempt." in result["reason"]
+    assert "docs_stage" not in result["reason"]
+    assert "edit_status" not in result["reason"]
+    assert _state(endpoint) == state_before
