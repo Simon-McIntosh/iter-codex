@@ -7839,6 +7839,8 @@ def sn_reverse_fold(old_name: str, into_name: str, reason: str, dry_run: bool) -
     the documentation attempt counters) is not treated as a change: a release
     of unproduced attempts moves those fields without touching recorded text,
     so the reversal keeps whatever they hold now and prints each one it kept.
+    A source or path the survivor has given up to another live name is kept on
+    that name and printed the same way.
 
     \b
     Example:
@@ -7884,6 +7886,16 @@ def sn_reverse_fold(old_name: str, into_name: str, reason: str, dry_run: bool) -
         click.echo(
             f"  keep {item['name']} {item['field']} at {item['kept']!r} "
             f"(fold left {item['fold_left']!r}, pre-fold was {item['pre_fold']!r})"
+        )
+    for item in result.get("sources_kept") or []:
+        click.echo(
+            f"  keep source {item['source']} on {item['held_by']} "
+            f"(the fold left it on {item['fold_left']})"
+        )
+    for item in result.get("backings_kept") or []:
+        click.echo(
+            f"  keep path {item['backing']} on {item['held_by']} "
+            f"(the fold left it on {item['fold_left']})"
         )
     click.echo(
         f"  record change {plan['change_row']['operation']} "
