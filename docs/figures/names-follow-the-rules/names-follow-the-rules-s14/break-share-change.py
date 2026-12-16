@@ -4,7 +4,10 @@ Reads the section's analysis record, one paired difference per reader and group,
 and draws each with its percentile bootstrap interval against a zero line. The
 regenerated names are the subject, drawn in the feature colour; the untouched
 control names are drawn in grey because the figure exists to show that they did
-not move.
+not move. Every row's label sits in one column to the right of all the
+intervals, so none crosses the zero rule, and it prints the interval's bounds,
+so an interval of zero width reads as measured and not as missing. The row
+names carry the grouping, so there is no legend.
 
     uv run python docs/figures/names-follow-the-rules/names-follow-the-rules-s14/
         break-share-change.py
@@ -33,6 +36,9 @@ from iter_codex.plotting.style import (  # noqa: E402
 ANALYSIS = (
     ROOT / "docs/evidence/fragments/names-follow-the-rules/gap-names-regenerated.json"
 )
+
+# Text naming a grey series: darker than the marks, so it reads as body text.
+NEUTRAL_TEXT = "#5a5a5a"
 
 ROWS = [
     ("decided", "chat", "regenerated names · chat seat"),
@@ -71,11 +77,12 @@ def main() -> int:
     zero = axis.axvline(0, color=REFERENCE, linewidth=1.2, linestyle=(0, (2, 2)))
     # Only the zero rule is paint; the whiskers are the data and stay checked.
     paint.append(zero)
+    label_x = max(max(item["high"], item["value"]) for item in drawn) + 4
     for item in drawn:
         y, group, value = item["y"], item["group"], item["value"]
         low, high = item["low"], item["high"]
         colour = SUBJECT if group == "decided" else REFERENCE
-        (whisker,) = axis.plot(
+        axis.plot(
             [low, high],
             [y, y],
             color=colour,
@@ -84,14 +91,12 @@ def main() -> int:
         )
         axis.plot([value], [y], marker="o", markersize=9, color=colour, zorder=3)
         axis.annotate(
-            f"{value:+.1f} pp  (n={item['n']})\n"
+            f"{value:+.1f} pp  [{low:+.1f}, {high:+.1f}]  (n={item['n']})\n"
             f"{item['before_share']:.0%} → {item['after_share']:.0%} break",
-            xy=(high, y),
-            xytext=(6, 0),
-            textcoords="offset points",
+            xy=(label_x, y),
             va="center",
             fontsize=14,
-            color=colour,
+            color=SUBJECT if group == "decided" else NEUTRAL_TEXT,
         )
 
     axis.set_yticks(ys)
@@ -102,29 +107,13 @@ def main() -> int:
     # values the tick locator can label inside the canvas.
     lo = min(min(item["low"], item["value"]) for item in drawn)
     hi = max(max(item["high"], item["value"]) for item in drawn)
-    axis.set_xlim(lo - 12, hi + 26)
+    axis.set_xlim(lo - 12, hi + 58)
     # Ticks are named explicitly so none is placed outside the view, which the
     # export check counts as clipped text.
     step = 20
     first = int((lo - 12) // step + 1) * step
-    last = int((hi + 26) // step) * step
+    last = int(hi // step + 1) * step
     axis.set_xticks(list(range(first, last + 1, step)))
-
-    legend = [
-        plt.Line2D(
-            [], [], color=SUBJECT, linewidth=2.6, marker="o", label="regenerated names"
-        ),
-        plt.Line2D(
-            [], [], color=REFERENCE, linewidth=2.6, marker="o", label="untouched names"
-        ),
-    ]
-    axis.legend(
-        handles=legend,
-        frameon=False,
-        loc="lower center",
-        bbox_to_anchor=(0.5, 1.0),
-        ncol=2,
-    )
 
     figure.tight_layout()
     out = Path(__file__).with_suffix(".svg")
