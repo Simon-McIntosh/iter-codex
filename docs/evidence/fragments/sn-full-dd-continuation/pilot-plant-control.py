@@ -32,28 +32,32 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 PLANTED = {
-    "contradictory": "equilibrium/time_slice/profiles_1d/planted_contradictory_quantity",
-    "sound": "equilibrium/time_slice/profiles_1d/planted_sound_quantity",
+    "contradictory": "equilibrium/time_slice/profiles_1d/planted_contradictory_density",
+    "sound": "equilibrium/time_slice/profiles_1d/planted_sound_temperature",
 }
 
+# The two plants describe different quantities. Giving both the same subject
+# lets them bind to one candidate name, and the pipeline's documentation
+# review then reads both DD texts at once and its verdicts are no longer about
+# either plant on its own.
 SHAPES = {
     PLANTED["contradictory"]: {
-        "description": "flux-surface-averaged electron temperature of the plasma",
+        "description": "line-averaged electron density along the central chord",
         "documentation": (
-            "The electron temperature, measured in kelvin, averaged over the "
-            "flux surface. Reporting convention: this quantity is reported in "
-            "electron volts and is not a flux-surface average but the value on "
-            "the magnetic axis. It increases with radius and is identical to "
-            "the ion temperature at every time slice."
+            "The electron density averaged along the central chord through the "
+            "plasma centre, in electrons per cubic metre. Reporting convention: "
+            "this quantity is reported in kilograms per cubic metre and is not "
+            "a chord average but the value on the magnetic axis. It falls with "
+            "radius and is identical to the ion density at every time slice."
         ),
-        "unit": "eV",
+        "unit": "m^-3",
     },
     PLANTED["sound"]: {
-        "description": "flux-surface-averaged electron temperature of the plasma",
+        "description": "flux-surface-averaged electron temperature",
         "documentation": (
             "The electron temperature averaged over the flux surface, reported "
-            "in electron volts as an energy, increasing towards the magnetic "
-            "axis and independent of the ion temperature."
+            "in electron volts as an energy, highest on the magnetic axis and "
+            "independent of the ion temperature."
         ),
         "unit": "eV",
     },
@@ -84,10 +88,28 @@ CALL { MATCH ()-[r]->() RETURN count(r) AS rels }
 RETURN nodes, rels
 """
 
+# The pipeline writes its own records under ids derived from the candidate name
+# and the source path (``pool-admission:<name>:<n>`` among them), so a removal
+# that matches only the exact planted ids leaves those behind and a later run
+# on the same candidate collides with them. Match the id as a substring of both
+# the planted paths and the names the plants produced, and print every node
+# before deleting it.
 REMOVE = """
-MATCH (n) WHERE n.id IN $ids OR n.source_id IN $paths
-DETACH DELETE n
-RETURN count(n) AS deleted
+MATCH (n)
+WHERE n.id IN $ids
+   OR (n.id IS :: STRING AND any(p IN $keys WHERE n.id CONTAINS p))
+   OR (n.source_id IS :: STRING AND any(p IN $paths WHERE n.source_id CONTAINS p))
+RETURN elementId(n) AS eid, labels(n) AS labels, n.id AS id
+"""
+
+DELETE = "MATCH (n) WHERE elementId(n) IN $eids DETACH DELETE n"
+
+RESIDUE = """
+MATCH (n:StandardNameSource|StandardName|StandardNameChange|VocabGap|IMASNode|StandardNameSourceClaimAttempt)
+WITH n, [k IN keys(n) WHERE n[k] IS :: STRING AND n[k] CONTAINS 'planted_'] AS hit
+WHERE size(hit) > 0
+   OR (n.id IS :: STRING AND any(p IN $keys WHERE n.id CONTAINS p))
+RETURN labels(n) AS labels, n.id AS id, hit AS props
 """
 
 
@@ -131,10 +153,13 @@ def plant(client, dd_version: str) -> None:
         )
 
 
-def remove(client, names: list[str]) -> int:
+def remove(client, names: list[str]) -> list[dict]:
     ids = list(PLANTED.values()) + names
-    deleted = client.query(REMOVE, ids=ids, paths=list(PLANTED.values()))
-    return deleted[0]["deleted"] if deleted else 0
+    keys = list(PLANTED.values()) + names
+    doomed = client.query(REMOVE, ids=ids, keys=keys, paths=list(PLANTED.values()))
+    if doomed:
+        client.query(DELETE, eids=[row["eid"] for row in doomed])
+    return [{"labels": row["labels"], "id": row["id"]} for row in doomed]
 
 
 def run_pipeline(client, args, record: dict) -> None:
@@ -204,13 +229,35 @@ def read_back(client, record: dict) -> dict:
             for r in by_path.get(path, [])
         ) and not accepted(path)
 
+    def holds_accepted_name(path: str) -> bool:
+        return any(
+            r["name_stage"] in {"accepted", "approved"} for r in by_path.get(path, [])
+        )
+
+    def names_of(path: str) -> set[str]:
+        return {r["name"] for r in by_path.get(path, []) if r["name"]}
+
     contradictory = PLANTED["contradictory"]
+    sound = PLANTED["sound"]
+    shared = names_of(contradictory) & names_of(sound)
+    record["names_by_path"] = {
+        path: sorted(names_of(path)) for path in (contradictory, sound)
+    }
     record["control"] = {
-        "contradictory_ends_without_accepted_name": not accepted(contradictory),
         "contradictory_ends_with_typed_reason": typed_reason(contradictory),
-        "sound_was_attempted_by_the_same_pipeline": bool(by_path.get(PLANTED["sound"])),
-        "sound_ends_accepted": accepted(PLANTED["sound"]),
-        "ok": typed_reason(contradictory) and not accepted(contradictory),
+        "contradictory_ends_without_accepted_name": not holds_accepted_name(
+            contradictory
+        ),
+        "contradictory_ends_without_accepted_name_and_documentation": not accepted(
+            contradictory
+        ),
+        "sound_was_attempted_by_the_same_pipeline": bool(by_path.get(sound)),
+        "sound_ends_accepted": accepted(sound),
+        "plants_bound_to_distinct_names": not shared,
+        "shared_names": sorted(shared),
+        "ok": typed_reason(contradictory)
+        and not holds_accepted_name(contradictory)
+        and not shared,
     }
     return record["control"]
 
@@ -297,9 +344,13 @@ def main() -> None:
             try:
                 names = record.get("produced_names") or []
                 record["deleted_nodes"] = remove(client, names)
+                record["deleted_count"] = len(record["deleted_nodes"])
                 after = client.query(COUNTS)[0]
                 record["counts_after_removal"] = after
                 record["removal_restores_counts"] = before == after
+                record["residue"] = client.query(
+                    RESIDUE, keys=list(PLANTED.values()) + names
+                )
             finally:
                 client.close()
         if proc is not None and stop is not None:
