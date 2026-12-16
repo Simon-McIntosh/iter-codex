@@ -33,7 +33,10 @@ RETURN sns.source_id AS path, sns.status AS status, sns.last_error AS last_error
        x.reviewer_comments_docs AS comments_docs, x.description AS description,
        x.documentation AS documentation, x.unit AS unit, x.physics_domain AS domain,
        x.generate_docs_count AS gen_docs, x.review_docs_count AS rev_docs,
-       x.refine_docs_count AS ref_docs, x.docs_chain_length AS chain_docs
+       x.refine_docs_count AS ref_docs, x.docs_chain_length AS chain_docs,
+       x.validation_status AS validation_status,
+       coalesce(x.validation_issues, []) AS validation_issues,
+       x.review_quorum_shortfall AS quorum_shortfall
 """
 
 GAP_QUERY = """
@@ -53,7 +56,17 @@ RETURN c.llm_at AS at, c.run_id AS run_id, c.pool AS pool, c.llm_model AS model,
 
 
 def outcome_of(row: dict, gaps: dict) -> tuple[str, str | None]:
-    """Return (class, detail). Every row lands in exactly one class."""
+    """Return (class, detail). Every row lands in exactly one class.
+
+    Two holds are recorded by the pipeline as properties rather than as a
+    ``name_stage``: a name the validation audit quarantined keeps its issue
+    text in ``validation_issues``, and a name whose reviewer quorum never
+    reached a verdict keeps the shortfall in ``review_quorum_shortfall``. Both
+    keep the name out of the docs axis for good, so they are typed reasons in
+    everything but storage location and are counted as such here. Quarantine is
+    read first where both are set: it says the candidate text itself failed a
+    gate, which is the more proximate cause than the verdict that never came.
+    """
     ns, ds = row.get("name_stage"), row.get("docs_stage")
     if ns in ACCEPTED and ds in ACCEPTED:
         return "accepted_name_and_documentation", None
@@ -70,6 +83,11 @@ def outcome_of(row: dict, gaps: dict) -> tuple[str, str | None]:
     if gaps.get(row["path"], {}).get("gap_tokens"):
         tokens = [t for t in gaps[row["path"]]["gap_tokens"] if t]
         return "vocabulary_gap", ",".join(sorted(tokens)) or None
+    if row.get("validation_status") == "quarantined":
+        issues = [str(i) for i in row.get("validation_issues") or [] if i]
+        return "name_quarantined_by_validation", issues[0] if issues else None
+    if row.get("quorum_shortfall"):
+        return "name_withheld_by_unresolved_review", row["quorum_shortfall"]
     status = row.get("status")
     if status == "failed" and row.get("last_error"):
         return "failed_with_reason", row["last_error"]
@@ -133,6 +151,10 @@ def main() -> None:
                 "gen_docs": bound.get("gen_docs"),
                 "rev_docs": bound.get("rev_docs"),
                 "status": bound.get("status"),
+                "validation_status": bound.get("validation_status"),
+                "held_by": "quarantine"
+                if bound.get("validation_status") == "quarantined"
+                else ("unresolved_review" if bound.get("quorum_shortfall") else None),
             }
         )
 
