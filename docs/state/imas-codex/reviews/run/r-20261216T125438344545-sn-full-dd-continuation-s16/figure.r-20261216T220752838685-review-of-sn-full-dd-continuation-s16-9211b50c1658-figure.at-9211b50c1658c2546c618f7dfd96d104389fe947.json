@@ -1,0 +1,55 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "caption_check": "Both captions (sn-full-dd-continuation-s16.html:42 and :88) explain the marks rather than restating a title: the first gives the red point's value (44 names, 11.4 points) and the 63-name crossing, the second names each panel and says every value is read from records in the directory. No caption is a title repeat.",
+  "completed_at": "2026-12-16T22:21:21.112Z",
+  "dispatched_at": "2026-12-16T22:13:48Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/pilot-repeated-figure.py",
+      "line": 131,
+      "severity": "blocking",
+      "summary": "the 'first pilot' annotation is placed xytext (8, 6) points above-right of the observed marker, and the 'first pilot's share' curve passes through it: in the rendered interval-sizing figure the blue curve crosses the red label's rows and reaches within one pixel of its glyphs, so a data line is drawn through the label that names the highlighted point. The label sits in the only gap between the point (11.4 points, below the curve) and the curve (about 13.8 points at the same name count). pilot-figure.figure_checks only compares text against text, so this escapes the mechanical check."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/pilot-repeated-figure.py",
+      "line": 33,
+      "severity": "blocking",
+      "summary": "the 'five per cent' curve is drawn in #7aa8cf and its direct label uses the same colour: the label measures 2.5:1 against white, below the 3:1 the repository's figure rules require of a colour that must hold against white. At 14 pt it is the faintest text in either figure, and it is the only thing naming that curve, since there is no legend. (Recorded as blocking only because it is the sole identifier of a plotted series; the text is still readable.)"
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/pilot-repeated-results-figure.py",
+      "line": 73,
+      "severity": "non-blocking",
+      "summary": "the left panel draws the twelve outcome shares as horizontal bars while the same twelve outcomes and shares stand in a table a few lines above the figure in sn-full-dd-continuation-s16.html (lines 46-86). The panel is readable and adds a ranking, but it makes a table-shaped dataset appear twice on one page; the middle and right panels alone carry results the table does not."
+    }
+  ],
+  "project": "imas-codex",
+  "rendered_inputs": [
+    "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s16/results.png (2800x1440, judged directly)",
+    "review run image-1.png (1400x720), the same results drawing at half scale",
+    "review run image-2.png (1400x720), the render of interval-sizing.svg"
+  ],
+  "review_run_id": "r-20261216T220752838685-review-of-sn-full-dd-continuation-s16-9211b50c1658-figure",
+  "reviewed_base_sha": "1efe4f1abdbd9dbe3edd03b53600582b205f3a4a",
+  "reviewed_figures": [
+    "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s16/results.png",
+    "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s16/interval-sizing.svg"
+  ],
+  "reviewed_head_sha": "9211b50c1658c2546c618f7dfd96d104389fe947",
+  "reviewed_run_id": "r-20261216T125438344545-sn-full-dd-continuation-s16",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "PASS for results.png: every label is near-black or the 3.1:1 population grey (#929292) on white. FAILS for one label in interval-sizing: the 'five per cent' curve label is drawn in its series colour #7aa8cf, which measures 2.5:1 against white, under the 3:1 floor this repository's figure rules set for a label.",
+    "data_ink": "PASS. results.png is solid bars, one 2.6 pt interval line per row and two lone markers on white; interval-sizing is three 2.6 pt curves and one marker. The only non-data strokes are the dotted ten-point bound, the dotted zero line and the dotted 63-name marker, each of which is a stated limit the text argues from.",
+    "decoration": "PASS. Neither figure carries a gradient, background fill, shaded band, frame or drop shadow; spines are reduced to the left and bottom rules and the panels sit on plain white.",
+    "label_collision": "FAILS on interval-sizing. The dark-blue 'first pilot's share' curve runs down through the red 'first pilot' label: in the 1400x720 render the curve crosses the label's row band (y 218-235 of 720) from x 219 to 239, coming within one pixel of glyph strokes and passing through the word space between 'first' and 'pilot'. results.png has no clipped, colliding or data-overlapping label; its direct labels sit 7 pt beyond each interval end in clear space.",
+    "legibility": "PASS on both figures. results.png reads at a glance: 12 outcome bars in the left panel with 14 pt category labels, two interval rows in the middle panel and one interval in the right panel, each identified by a single figure-level set of direct labels, axis labels 16 pt and ticks 14 pt at a 2800x1440 canvas. interval-sizing reads the same way at 1400x720: three labelled curves, a dotted ten-point bound, a dotted 63-name marker and one highlighted point. No text is small enough to strain.",
+    "table_form": "PASS for interval-sizing, which draws a continuous interval-width function. results.png's left panel is table-shaped: twelve named outcomes each carrying a share of one cohort, the same twelve values the section's own table prints immediately above the figure (sn-full-dd-continuation-s16.html:46-86). The bars add a glance-level ranking the table does not, so the panel is defensible, but the reader is given the same dataset twice on one page."
+  },
+  "status": "parsed",
+  "summary": "Judged the rendered results.png (2800x1440) and the interval-sizing render (1400x720), plus the same results drawing at half scale. results.png passes all six items. interval-sizing fails label_collision (the first-pilot's-share curve is drawn through the red 'first pilot' label) and contrast (its 'five per cent' label is 2.5:1 on white); both findings are anchored to the drawing script. Two of three findings block under the declared severity set, so the figure does not hold as delivered.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T22:21:30.085463+00:00",
+  "total": null
+}
