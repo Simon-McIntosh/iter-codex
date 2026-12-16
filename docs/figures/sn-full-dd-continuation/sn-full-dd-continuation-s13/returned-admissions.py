@@ -59,25 +59,27 @@ def main(record_path: str, out_path: str) -> None:
 
     figure.subplots_adjust(left=0.17, right=0.99, top=0.86, bottom=0.13)
 
-    rows = [(LABELS[key], endings.get(key, 0), SUBJECT) for key in LABELS]
-    rows.append(("candidate came back", kept, REFERENCE))
+    # One colour for the whole panel: grey and blue mean before and after in
+    # the right panel, so here the row label and the value label say which
+    # admissions were returned and which were kept closed.
+    rows = [(LABELS[key], endings.get(key, 0), "returned") for key in LABELS]
+    rows.append(("candidate came back", kept, "kept closed"))
     names = [row[0] for row in rows]
     values = [row[1] for row in rows]
-    colours = [row[2] for row in rows]
-    bars = left.barh(range(len(rows)), values, color=colours, height=0.55)
+    bars = left.barh(range(len(rows)), values, color=SUBJECT, height=0.55)
     left.set_yticks(range(len(rows)), names)
     left.invert_yaxis()
     left.set_xlabel("documentation admissions")
     total = sum(values)
-    for bar, value in zip(bars, values, strict=True):
+    for bar, value, (_name, _value, outcome) in zip(bars, values, rows, strict=True):
         left.text(
             value + total * 0.01,
             bar.get_y() + bar.get_height() / 2,
-            f"{value}",
+            f"{value}  {outcome}",
             va="center",
             fontsize=14,
         )
-    left.set_xlim(0, max(values) * 1.18)
+    left.set_xlim(0, max(values) * 1.3)
     left.spines[["top", "right"]].set_visible(False)
 
     before = record.get("docs_pool_claimable_before") or {}
@@ -106,10 +108,19 @@ def main(record_path: str, out_path: str) -> None:
         label="after the restore",
     )
     for position, pool in zip(positions, pools, strict=True):
-        for offset, value in (
-            (-shift, before.get(pool, 0)),
-            (shift, after.get(pool, 0)),
-        ):
+        pair = (before.get(pool, 0), after.get(pool, 0))
+        if pair == (0, 0):
+            # Two bars of no height carry one fact: say it once, in words.
+            right.text(
+                position,
+                top * 0.015,
+                "0 before\nand after",
+                ha="center",
+                va="bottom",
+                fontsize=14,
+            )
+            continue
+        for offset, value in ((-shift, pair[0]), (shift, pair[1])):
             right.text(
                 position + offset,
                 value + top * 0.015,
@@ -121,9 +132,12 @@ def main(record_path: str, out_path: str) -> None:
     right.set_xticks(positions, [pool.replace("_", "\n") for pool in pools])
     right.set_ylabel("names the pool can claim")
     right.set_xlim(-0.6, len(pools) - 0.4)
-    right.set_ylim(0, top * 1.12)
+    step = 100 if top > 200 else max(1, round(top / 5))
+    ceiling = (int(top * 1.05) // step + 1) * step
+    right.set_yticks(range(0, ceiling + 1, step))
+    right.set_ylim(0, ceiling)
     right.spines[["top", "right"]].set_visible(False)
-    right.legend(loc="upper right", frameon=False)
+    right.legend(loc="upper right", frameon=False, bbox_to_anchor=(1.0, 1.08))
 
     save_figure(figure, out_path)
     print(
