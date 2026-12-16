@@ -78,9 +78,27 @@ head arm is the worktree at
 <code>c4f2c3a4a5e535cdd6256c6f4358c6657b8566f0</code> for the pipeline,
 <code>cf005e5e321892e12fd0fca6607795ae21d543a1</code> for the tests and
 <code>b5354896ec9866eb608c402008ca137bd11fd61a</code> for the answered-call
-control. Every
+control; both arms were re-measured at
+<code>ab66d93914016a729a7d65ef724b89179be06d8f</code>, which adds only the
+manager-capability fallback the shared suite needed. Every
 graph arm starts its disposable Neo4j through the repository's own path: the
 SIF is unpacked into a per-job sandbox and reached through a per-job
 <code>HOME</code>, because no node on this workstation exposes
-<code>/dev/fuse</code> and apptainer 1.6 mounts a SIF through squashfuse.</p>
+<code>/dev/fuse</code> and apptainer 1.6 mounts a SIF through squashfuse. Three
+suites ran on <code>all_debug</code>, one <code>sbatch</code> job per arm, each
+log opening with its revision and closing with a bare <code>EXIT=</code> line.
+<code>tests/standard_names</code>: head <code>9590 passed, 11 skipped, 656
+deselected</code> and <code>EXIT=0</code>; base <code>11 failed, 9579 passed,
+11 skipped</code>. The eleven base failures are the ten new tests this section
+adds plus one pre-existing checkout-provenance test, so the head adds no
+failure against base and in fact clears every base failure in the suite.
+<code>tests/llm</code>: <code>1 failed, 362 passed, 10 skipped</code> on both
+trees, the same failure (<code>session_keeps_torch_out_of_the_unit_tier</code>,
+which the shared environment's torch install trips on either tree).
+<code>tests/graph</code>: <code>30 failed, 341 passed, 54 skipped, 1
+xfailed</code> on both trees, and the failure sets diff clean. The
+test-level graph arm, where every new test lives, is <code>40 passed</code> at
+the head and <code>14 failed, 26 passed</code> at base. The Cypher property
+check is <code>7 passed</code>, and each changed statement is executed by that
+same graph arm against the disposable graph.</p>
 </section>

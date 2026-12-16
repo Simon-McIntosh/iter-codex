@@ -7,7 +7,8 @@
   "change_commit": "c4f2c3a4a5e535cdd6256c6f4358c6657b8566f0",
   "tests_commits": [
     "cf005e5e321892e12fd0fca6607795ae21d543a1",
-    "b5354896ec9866eb608c402008ca137bd11fd61a"
+    "b5354896ec9866eb608c402008ca137bd11fd61a",
+    "ab66d93914016a729a7d65ef724b89179be06d8f"
   ],
   "read_at": "2026-12-16",
   "defects_measured": {
@@ -150,7 +151,7 @@
         "tests/standard_names/test_terminal_reason_states_the_cap.py"
       ],
       "head": {
-        "revision": "b5354896ec9866eb608c402008ca137bd11fd61a",
+        "revision": "ab66d93914016a729a7d65ef724b89179be06d8f",
         "log": "gate-logs/graph-arm-head.log",
         "result": "40 passed"
       },
@@ -173,32 +174,59 @@
       }
     },
     "changed_cypher": {
-      "property_check_log": "gate-logs/cypher-property-check.log",
-      "property_check_result": "7 passed at the delivered head",
-      "executed_against_a_disposable_graph": "admit_claimed_names' last-event subquery, _RETURN_UNPRODUCED_ADMISSION, _RETURN_UNPRODUCED_SOURCE_ATTEMPTS and the compose parking query are each executed by the graph arm above against a temp Neo4j started from the repository's own start path."
+      "property_check_log": "gate-logs/cypher-property-check-suite.log",
+      "property_check_result": "7 passed, EXIT=0 at ab66d93914016a729a7d65ef724b89179be06d8f, run on all_debug",
+      "executed_against_a_disposable_graph": "admit_claimed_names' last-event subquery, _RETURN_UNPRODUCED_ADMISSION, _RETURN_UNPRODUCED_SOURCE_ATTEMPTS and the compose parking query are each executed by the graph arm above against a temp Neo4j started from the repository's own start path, and the parking query's receipt read is exercised by the two cap-disposition test files."
     },
     "suites": {
+      "method": "one sbatch job per arm on all_debug; each log opens with its revision, tree, command and the module actually imported, and closes with a bare EXIT= line; the base tree is git archive 0eda1504b extracted into the run directory with the four new test files copied in.",
       "tests/standard_names": {
-        "head": "gate-logs/suite-head-standard_names.log",
-        "base": "gate-logs/suite-base-standard_names.log",
-        "result": "arms in flight at b5354896e through the runner that opens the log with a revision/tree/command header and closes it with a bare EXIT= line; the measured counts land in a follow-up commit"
+        "head": {
+          "log": "gate-logs/suite-head-standard_names.log",
+          "revision": "ab66d93914016a729a7d65ef724b89179be06d8f",
+          "result": "9590 passed, 11 skipped, 656 deselected, EXIT=0"
+        },
+        "base": {
+          "log": "gate-logs/suite-base-standard_names.log",
+          "revision": "0eda1504b62922b2d89dccea3f1819c95d299cba",
+          "result": "11 failed, 9579 passed, 11 skipped, 656 deselected, EXIT=1"
+        },
+        "reading": "The eleven base failures are the ten new tests this section adds (five reservation, five review-hold) plus the pre-existing tests/standard_names/test_review_artifact_schema.py::test_frozen_artifact_records_provenance_relative_to_the_checkout. The head adds no failure: it passes all 9590 tests the base tree ran green, and clears every one of the base's eleven."
       },
       "tests/llm": {
-        "head": "gate-logs/suite-head-llm.log",
-        "base": "gate-logs/suite-base-llm.log",
-        "result": "head 1 failed, 362 passed; base 1 failed, 362 passed; the failure sets are identical (tests/conftest.py::session_keeps_torch_out_of_the_unit_tier, which the shared environment's torch install trips on both trees)"
+        "head": {
+          "log": "gate-logs/suite-head-llm.log",
+          "revision": "ab66d93914016a729a7d65ef724b89179be06d8f",
+          "result": "1 failed, 362 passed, 10 skipped, 12 deselected, EXIT=1"
+        },
+        "base": {
+          "log": "gate-logs/suite-base-llm.log",
+          "revision": "0eda1504b62922b2d89dccea3f1819c95d299cba",
+          "result": "1 failed, 362 passed, 10 skipped, 12 deselected, EXIT=1"
+        },
+        "reading": "The failure sets are identical: tests/conftest.py::session_keeps_torch_out_of_the_unit_tier, which the shared environment's torch install trips on both trees. The head adds none."
       },
       "tests/graph": {
-        "head": "gate-logs/suite-head-graph.log",
-        "base": "gate-logs/suite-base-graph.log",
-        "result": "head 30 failed, 341 passed; base 30 failed, 341 passed; the failure sets diff clean (gate-logs/graph-failure-diff.log)"
+        "head": {
+          "log": "gate-logs/suite-head-graph.log",
+          "revision": "ab66d93914016a729a7d65ef724b89179be06d8f",
+          "result": "30 failed, 341 passed, 54 skipped, 698 deselected, 1 xfailed, EXIT=1"
+        },
+        "base": {
+          "log": "gate-logs/suite-base-graph.log",
+          "revision": "0eda1504b62922b2d89dccea3f1819c95d299cba",
+          "result": "30 failed, 341 passed, 54 skipped, 698 deselected, 1 xfailed, EXIT=1"
+        },
+        "reading": "The failure sets diff clean (gate-logs/graph-failure-diff.log). The head adds none."
       }
-    }
+    },
+    "negative_control_log": "gate-logs/graph-arm-head.log"
   },
   "negative_control": {
     "a_call_that_answered_is_still_charged": "tests/standard_names/test_refused_call_spends_no_attempt.py::test_a_call_that_answered_keeps_its_attempt_charged plants a claimed name and hands return_unproduced_attempt a structured call error with response_count=1: it returns None and the planted admission stays charged, so a provider error after the request was answered is left as the earlier section left it. unproduced_attempt_ending covers the same decision for every ending (tests/standard_names/test_unproduced_attempt_admission.py::test_endings_are_classified_from_the_exception).",
     "a_name_three_real_reviews_reject_still_reaches_its_cap": "tests/standard_names/test_terminal_reason_states_the_cap.py::test_a_name_at_the_attempt_cap_states_the_last_score plants three charged attempts with a reviewer score and shows the name at the cap with the last score in its reason.",
     "log": "gate-logs/graph-arm-head.log"
   },
-  "figures": "none: the deliverable is a behavioural change, and every measured claim is a count or a named identity that a figure would restate."
+  "figures": "none: the deliverable is a behavioural change, and every measured claim is a count or a named identity that a figure would restate.",
+  "measured_head": "ab66d93914016a729a7d65ef724b89179be06d8f"
 }
