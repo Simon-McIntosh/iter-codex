@@ -4,7 +4,7 @@
     <p id="names-follow-the-rules-s16-meta">
       Node <code>names-follow-the-rules-s16</code> · plan
       <code>names-follow-the-rules</code> §16 · commits
-      <code>eccb2dff3284</code> through <code>7a2dcb289</code> over base
+      <code>eccb2dff3284</code> through <code>663beafa6</code> over base
       <code>5334c6f7d871</code> · live graph: the first fold reversed, the second
       refused; nothing else written.
     </p>
@@ -44,7 +44,7 @@
   <section id="names-follow-the-rules-s16-tests">
     <h2 id="names-follow-the-rules-s16-tests-heading">Tests on a disposable graph</h2>
     <p id="names-follow-the-rules-s16-tests-head">
-      Head <code>7a2dcb289</code>: <code>pytest -m graph
+      Head <code>663beafa6</code>: <code>pytest -m graph
       tests/standard_names/test_fold_reversal.py</code> on <code>all_debug</code>
       reports <strong>15 passed</strong> against its own disposable Neo4j. Five
       tests carry this section. One plants a fold and moves only the
@@ -67,9 +67,14 @@
       revisions, which is what makes them negative controls.
     </p>
     <p id="names-follow-the-rules-s16-suite">
-      Whole package on <code>all_debug</code>, each arm against its own
-      disposable Neo4j: base and head counts are recorded in the node's manifest
-      and in the gate logs it names. Neither arm adds a failure.
+      The whole package ran on <code>all_debug</code>, each arm against its own
+      disposable Neo4j. Base <code>5334c6f7d871</code>: <strong>32 failed,
+      18538 passed</strong>, 147 skipped, 1215 deselected. Head
+      <code>663beafa6</code>: <strong>30 failed, 18541 passed</strong>, 146
+      skipped, 1220 deselected. The head's 30 are a strict subset of the base's
+      32 by test id, so the head adds no failure; the two that fail only at base
+      are offsite-push timer tests. This suite is what caught the two gates the
+      focused arms cannot reach, both recorded below.
     </p>
   </section>
 
@@ -114,10 +119,9 @@
   </section>
 
   <section id="names-follow-the-rules-s16-fixes">
-    <h2 id="names-follow-the-rules-s16-fixes-heading">Two defects the live apply exposed</h2>
+    <h2 id="names-follow-the-rules-s16-fixes-heading">Five defects, two of them found only by the whole-package suite</h2>
     <p>
-      Both showed only against the live graph, both are fixed and committed, and
-      the test file passes all 15 at the fixed head. The holder reading was
+      The first two showed only against the live graph. The holder reading was
       queried with the fold receipt's moved-source list alone, so a source the
       survivor already held at fold time and later gave away read as a node that
       no longer exists; it now covers every source the recorded post-fold state
@@ -126,6 +130,21 @@
       only when both sides were empty; the first live apply was refused by it
       and rolled back with the graph verified unchanged, and it now compares
       against the recorded pre-fold state less the kept moves.
+    </p>
+    <p>
+      Widening that lookup made the "the survivor also holds it" refusal
+      reachable for sources the survivor shared before the fold, so it now
+      applies only to items the fold itself moved. The whole-package suite then
+      found two gates the focused arms cannot reach: the holder query read a
+      backing's <code>standard_name_id</code> mirror, which no label declares in
+      the LinkML schema, so the repository-wide Cypher property check refused
+      it — the query now takes a backing's holders from
+      <code>HAS_STANDARD_NAME</code> alone, the edge both the fold and the
+      reversal write — and the two new readers of a name's copied
+      <code>source_paths</code> list were unclassified, so the drift comparison
+      takes the guard role and the expected-properties builder the writer role.
+      All five are fixed at <code>663beafa6</code>, where the test file passes
+      all 15 and the head suite adds no failure over the base.
     </p>
   </section>
 
