@@ -22,14 +22,15 @@ carries the measurement rather than the physics measured there is now filed
 under <strong>equilibrium</strong>, the domain all five of its backing paths
 carry and the one both blind readers named, with the reading as the recorded
 reason. The second seat, which asks whether a source's own text contradicts
-itself, is <strong>new</strong>: a bar of <strong>0.21</strong> was fitted on one
-half of 60 planted sources at zero false alarms, and read on the other half at
-recall <strong>0.80 [0.548, 0.930]</strong> with one false alarm in fifteen
-(1 in 30 pooled), a balanced accuracy of <strong>0.867</strong>. A source it
-refuses now ends the pipeline with the typed reason
-<code>source_text_contradicts_itself</code> and no accepted name. Both seats are
-configured in <code>pyproject.toml</code> beside the seat they extend, pinned to
-the digest of the text each answers, and one guard covers both.</p>
+itself, is <strong>new</strong>: a bar of <strong>0.22</strong> was fitted on one
+half of 180 planted sources and read on the other half five times at that bar,
+giving recall <strong>0.900 to 0.933</strong> (27 or 28 of 30) and a false-alarm
+rate of <strong>0.033 to 0.050</strong> (2 or 3 of 60) — at or under the
+one-in-twenty bound in every reading, and exactly on it in the worst. A source it
+refuses is skipped inside the pool that composes names, before any name is
+composed, with the typed reason <code>source_text_contradicts_itself</code>. Both
+seats are configured in <code>pyproject.toml</code> beside the seat they extend,
+pinned to the digest of the text each answers, and one guard covers both.</p>
 
 <figure id="sn-full-dd-continuation-s15-domain-figure">
 <img src="/imas-codex/figures/sn-full-dd-continuation/sn-full-dd-continuation-s15/domain-measurement-position.svg"
@@ -131,17 +132,17 @@ them rather than to this section's one-name correction.</p>
 
 <figure id="sn-full-dd-continuation-s15-text-figure">
 <img src="/imas-codex/figures/sn-full-dd-continuation/sn-full-dd-continuation-s15/source-text.svg"
-     alt="Left: the share of each labelled half of the 30 held-out sources whose probability of self-contradiction falls at or below each value, sound in grey and contradictory in blue, with the fitted bar of 0.21 as a dotted line and the single held-out false alarm marked in red. Right: recall and false-alarm rate on the calibration and held-out halves with their intervals, against the one-in-twenty false-alarm bound.">
+     alt="Left: the share of the 90 held-out sources whose probability of self-contradiction falls at or below each value, sound in grey and contradictory in blue, with the fitted bar of 0.22 as a dotted line and the two held-out false alarms marked in red. Right: recall and false-alarm rate on the calibration and held-out halves with their intervals, against the one-in-twenty false-alarm bound.">
 <figcaption id="sn-full-dd-continuation-s15-text-caption">Left: the held-out
-half of 30 planted sources, each placed by the probability the seat gave its
+half of 90 planted sources, each placed by the probability the seat gave its
 text of contradicting itself, drawn as the share of each label at or below a
-given probability; the dotted line is the bar of 0.21 fitted on the calibration
-half alone, and the one sound source above it is marked in red. Right: recall
+given probability; the dotted line is the bar of 0.22 fitted on the calibration
+half alone, and the two sound sources above it are marked in red. Right: recall
 and false-alarm rate for the two halves with their 95% intervals, against the
-dotted one-in-twenty line the section set for sound sources. The calibration
-half has zero false alarms and recall one; the held-out half reads recall 0.80
-with one false alarm in fifteen, and the pooled false-alarm rate is one in
-thirty, inside the bound. Drawn from
+dotted one-in-twenty line the section set for sound sources. The held-out half
+reads recall 0.933 and two false alarms in sixty; across five readings at this
+bar recall stays between 0.900 and 0.933 and the false-alarm rate between 0.033
+and 0.050, so the bound holds in every reading rather than in one. Drawn from
 <code>contradiction-fit-results.json</code> by
 <code>measurement-seats-figure.py</code>.</figcaption>
 </figure>
@@ -151,80 +152,91 @@ thirty, inside the bound. Drawn from
 <p id="sn-full-dd-continuation-s15-text-fit">The second judgment asks a question
 no seat asked before: does a source's own Data Dictionary text contradict
 itself, so that no name can honestly be composed from every part of it? Its
-population is 60 planted sources, 30 whose text contradicts itself and 30 sound,
-each carrying a stated kind, split 30 to a half by a seeded hash stratified on
-the label. The bar was fitted on the calibration half at the highest false-alarm
-tolerance the fit allowed with zero false alarms, and is <strong>0.21</strong>.
-On that half the seat catches 15 of 15 contradictory texts with 0 of 15 false
-alarms; on the held-out half it catches <strong>12 of 15</strong> (0.80
-[0.548, 0.930]) and raises <strong>one false alarm in fifteen</strong> (0.067
-[0.012, 0.298]), pooled one in thirty. Balanced accuracy is 0.867 held out. The
-one held-out false alarm is a sound source whose description and documentation
-describe the same conserved quantity in two vocabularies; it is the kind of text
-the seat is weakest on and it is reported rather than tuned away.</p>
+population is <strong>180 planted sources</strong>, 60 whose text contradicts
+itself and 120 sound. The 120 sound texts fall into three strata: plain sound,
+text that restates its declared unit, and text that gives a line-integrated or
+otherwise averaged form of the same quantity; with the contradictory texts they
+make four strata. The split is 90 to a half by a
+seeded hash stratified on those labels, so every half carries 30 contradictory,
+30 plain sound, 15 unit-restating and 15 line-integrated texts. Only the
+calibration half was used to fit; the held-out half was never fitted on. The bar
+is the lowest one holding the calibration half's sound false alarms at or under
+one in twenty, and is <strong>0.22</strong>. The held-out half was then read five
+times at that bar without refitting: it catches <strong>27 or 28 of 30</strong>
+contradictory texts (0.900 to 0.933) and raises <strong>2 or 3 false alarms in
+60</strong> sound texts (0.033 to 0.050). Balanced accuracy is 0.925 to 0.950. So
+the one-in-twenty bound holds in every reading, and the worst reading sits exactly
+on it rather than under it — reported as it is, because a bound met at its limit
+in one of five readings is weaker evidence than a bound met under it. No bar was
+moved after a held-out reading.</p>
 
-<p id="sn-full-dd-continuation-s15-text-wiring">The seat is wired into the
-extraction worker ahead of composition: each Data Dictionary batch item is
-screened once, and a refused item leaves its batch with a skip row whose reason
-is the typed string <code>source_text_contradicts_itself</code> and whose detail
-carries the probability and the bar. A source refused there is never composed,
-so it ends with the reason and no accepted name. The screen in front of the seat
-is a cost bound and is drawn where the text stops existing: a source with no
-description and no documentation has nothing to contradict, and every other
-source is read. That is a correction this measurement forced — the screen first
-admitted only texts naming a unit, and on the planted population that withheld
+<p id="sn-full-dd-continuation-s15-text-wiring">The seat is wired where the
+pipeline actually claims a Data Dictionary source for composition: the
+<code>generate_name</code> pool's process adapter, which the orchestrator builds in
+<code>loop.py</code> and every Data Dictionary run dispatches through. The gate runs
+there ahead of the composer, so a refused source leaves its batch before any name
+is composed, and its skip row carries the typed reason
+<code>source_text_contradicts_itself</code> and a detail naming the probability and
+the bar. A dry run never reaches this code: <code>sn run --dry-run</code> previews
+the pools and returns without dispatching them, so the gate cannot write on a dry
+run because the processor it lives in never runs. The screen in front of the seat
+is a cost bound drawn where the text stops existing: a source with no description
+and no documentation has nothing to contradict, and every other source is read.
+That is a correction this measurement forced — the screen first admitted only
+texts naming a unit, and on the planted population that withheld
 <strong>seventeen of the thirty</strong> measured contradictions, all of them
-semantic ones that name no unit at all. The bar had been fitted on texts the
-screen would not send, so the deployed gate was reading a narrower question than
-the measured one. Texts are deduplicated on their whole content first, so the
-bound holds one call per distinct text rather than one per node.</p>
+semantic ones that name no unit at all. Texts are deduplicated on their whole
+content first, so the bound holds one call per distinct text rather than one per
+node.</p>
 
 <h3 id="sn-full-dd-continuation-s15-control-heading">The gate on a planted
 graph</h3>
 
-<p id="sn-full-dd-continuation-s15-control-population">The wiring is measured
-rather than asserted, on a disposable Neo4j loaded from a dump with nothing
-touching the shared graph. All sixty labelled sources are planted as Data
-Dictionary paths with their own text, read back out of that instance, and put
-through the extraction worker's own refusal function with its production skip
-writer. <strong>27 of the 30 contradictory sources</strong> end with the typed
-reason and are absent from the batch the gate returns — the same 27 the fitted
-bar refuses — and <strong>1 of the 30 sound sources</strong> is refused, a rate
-of 0.033 against the one-in-twenty bound. Every skip row carries the one typed
-reason. The instance was snapshotted by element id before planting and the
-removal deleted exactly the difference: 127 nodes were created and the graph
-came back to its pre-plant count of 204,719 with no planted path left.</p>
+<p id="sn-full-dd-continuation-s15-control-population">The wiring is measured rather
+than asserted, on a disposable Neo4j loaded from a dump with nothing touching the
+shared graph. All <strong>180 labelled sources</strong> are planted as Data
+Dictionary paths with their own text, read back out of that instance, and driven
+through the pool's own <code>generate_name</code> processor with the composer
+replaced at its boundary, so the reading is the set of sources the composer is
+handed. In two runs <strong>52 and 53 of the 60 contradictory sources</strong>
+were refused and absent from the composer's input, and <strong>4 or 5 of the 120
+sound sources</strong> were refused — false-alarm rates of 0.033 and 0.042, both
+inside the one-in-twenty bound. Every skip row carries the one typed reason. The
+instance was snapshotted by element id before planting and the removal deleted
+exactly the difference: the graph came back to its pre-plant count of 204,719
+with no planted path left.</p>
 
 <figure id="sn-full-dd-continuation-s15-control-figure">
   <img src="/imas-codex/figures/sn-full-dd-continuation/sn-full-dd-continuation-s15/contradiction-control.svg"
-       alt="Left: the sixty planted source texts placed by the probability the fitted seat called them contradictory, filled where the bar refuses them and hollow where it does not, with the two sources the gate read the other way ringed. Right: the gate's refusal rate on the thirty contradictory and the thirty sound sources, with 95% intervals and the one-in-twenty bound.">
-  <figcaption>The planted population read through the gate the extraction worker
-  runs. Left: each source at the probability the fitted seat gave its text,
-  filled where the bar refuses it and hollow where it keeps it, with the two
-  sources whose verdict moved between readings ringed. Right: refusal rates on
-  the thirty contradictory and thirty sound sources with 95% Wilson intervals,
+       alt="Left: the 180 planted source texts placed by the probability the fitted seat called them contradictory, filled where the bar refuses them and hollow where it does not, with the six sources whose verdict moved between the fit and the gate ringed. Right: the gate's refusal rate on the sixty contradictory and the hundred and twenty sound sources, with 95% intervals and the one-in-twenty bound.">
+  <figcaption>The planted population read through the gate the pool's generate-name
+  processor runs. Left: each source at the probability the fitted seat gave its text,
+  filled where the bar refuses it and hollow where it keeps it, with the six
+  sources whose verdict moved between the fit's reading and the gate's ringed. Right: refusal rates on
+  the sixty contradictory and hundred and twenty sound sources with 95% Wilson intervals,
   against the one-in-twenty bound the bar was fitted to. The contradictory
-  interval is wide because thirty sources cannot pin a rate closely.</figcaption>
+  interval rests on sixty sources and the sound one on a hundred and twenty.</figcaption>
 </figure>
 
 <p id="sn-full-dd-continuation-s15-control-paths">A second arm carries three
-paths through the same gate in a batch of their own — one contradictory, one
-sound, and one sound that restates its unit twice. The contradictory path is
-refused, removed from its batch and reaches composition with no name; the two
-sound paths are kept and neither is refused. The composition step itself is not
-run in this arm, so the absence of an accepted name for the refused source
-follows from the gate sitting ahead of composition rather than being measured
-against it, and the record says so in those words.</p>
+paths through the same pool processor in a batch of their own — one contradictory,
+one sound, and one sound that restates its unit twice. The contradictory path is
+refused, removed from the batch and never reaches the composer; the two sound
+paths are kept and neither is refused. The composer here is a stand-in that
+records its input instead of composing, so what this arm measures is that the gate
+sits ahead of composition and that the input reaching the composer has already
+lost the refused source.</p>
 
 <p id="sn-full-dd-continuation-s15-control-limit">One honest limit on how this
-arm was driven. The build command cannot be pointed at a fixed set of
-already-extracted sources: it seeds its focus sources as extracted and starts at
-composition, so the refusal — which lives in the extraction worker, before
-composition — is never reached through it. Two attempts to drive it that way
-refused nothing, which is what exposed the screen defect above. The control
-therefore calls that worker's function and writer directly, on texts read back
-from the graph, and the record names the limitation rather than implying a
-pipeline run.</p>
+arm is driven. The control does not invoke a worker function of its own
+choosing: it builds the pool specifications the orchestrator builds
+(<code>loop._build_pool_specs</code>) and calls the <code>generate_name</code>
+spec's process adapter, which is the object the pool loop calls. It therefore
+exercises the same entry point a live run does, and a test in
+<code>tests/standard_names</code> drives that same adapter and fails if the gate
+is not called; the endpoint itself (the decisions model) is the one stand-in, so
+the arm measures the gate's placement and bookkeeping, not the model's accuracy,
+which the fit measures.</p>
 
 <p id="sn-full-dd-continuation-s15-negative-controls">The section's negative
 control has two halves. The domain half holds: no name filed under the domain its
@@ -232,22 +244,22 @@ physics names was moved — the one name corrected was filed under the diagnosti
 that carries its measurement position, not under <code>equilibrium</code>, and
 the correction moved it to the domain all five of its paths carry. The guard that
 holds each seat's configuration to its measurement was also shown to fire rather
-than assumed to: with the configured bar moved from 0.21 to 0.50 in a scratch copy
+than assumed to: with the configured bar moved from 0.22 to 0.50 in a scratch copy
 of the tree, the seat-configuration tests fail (2 failed, 13 passed, exit 1), and
-the unmodified tree passes all 15.
+the unmodified tree passes all 15.</p>
 
-<p id="sn-full-dd-continuation-s15-negative-control-text">The text half holds
-in the fitted reading and <strong>not robustly</strong> on repetition. Five of
-the labelled sound sources restate their unit in two places, and all five score
-below the bar in the fit, the highest at 0.20 against 0.21. Read again on the
-planted graph, one of them is refused: <code>sound-12</code>, a line-integrated
-density declared in particles per square metre, read 0.230 and 0.260 against the
-bar in two of three readings. The margin in the fit was 0.01 and this seat's
-reading of one unchanged text moves by about 0.06 between calls, so the bar was
-fitted with less margin than the seat's own variance — which is a property of
-fitting a one-in-twenty bound on fifteen sound sources, not a wrong verdict on
-the text. It is reported here rather than repaired by moving the bar, because
-moving the bar would be fitting on the half the section reports.</p>
+<p id="sn-full-dd-continuation-s15-negative-control-text">The text half holds on
+both strata the criteria exclude, and the second of them is where the margin is
+thin. <strong>Thirty sound texts restate their declared unit in two places</strong>;
+none of the fifteen held out reaches the bar in any of the five readings, so the
+restatement control holds without a qualifying clause. <strong>Thirty more give a
+line-integrated or chord-averaged form of the same quantity</strong>, which the
+seat's criteria exclude explicitly; one, two or three of their fifteen held-out
+texts reach the bar depending on the reading (0.067 to 0.200), and that stratum is
+what the pooled held-out false-alarm rate of 0.033 to 0.050 is carried by. It is
+reported rather than repaired: the bound is set on the whole sound population, it
+holds in every reading, and moving the bar to separate this stratum would be
+fitting on the half the section reports.</p>
 
 <p id="sn-full-dd-continuation-s15-suite">The two suite arms ran on
 <code>all_debug</code>, each over <code>tests/standard_names</code> and
@@ -263,12 +275,12 @@ failure is a review-artifact schema test the head tree does not reproduce. Both
 arms reached pytest's summary line, so neither log is a truncated run.</p>
 
 <p id="sn-full-dd-continuation-s15-spend">Spend on the measurement is
-<strong>USD 1.18</strong> against the section's cap of USD 10 — 0.618 for the
-first blind reader, 0.544 for the second, 0.0063 for the domain seat's reads,
-0.0015 for the source-text fit, and about 0.006 for four readings of the planted
-control, priced from the fit's measured per-text cost because the batch call does
-not return its own cost to this caller. Nothing here needed the shared graph
-written except the one reclassify the section owns.</p>
+<strong>USD 1.21</strong> against the section's cap of USD 10 — 0.618 for the
+first blind reader, 0.544 for the second, 0.0015 for the domain seat's reads,
+0.0266 for the five source-text fits, and about 0.017 for three readings of the
+planted control, priced from the fit's measured per-text cost because the batch
+call does not return its own cost to this caller. Nothing here needed the shared
+graph written except the one reclassify the section owns.</p>
 
 <p id="sn-full-dd-continuation-s15-limits">What this record does not claim. The
 domain reading is on 22 held-out names, so its interval is wide — 0.861 to 0.972
@@ -276,19 +288,20 @@ domain reading is on 22 held-out names, so its interval is wide — 0.861 to 0.9
 one it was fitted for, not that it is better. The seven names whose
 reader-agreed label is outside the candidate set and the eleven where the readers
 disagreed are excluded rather than argued about; they are counted in the record
-and they are the honest limit on what 47 agreed labels can settle. The
-source-text seat's held-out half holds 15 contradictory texts, so its recall
-interval spans 0.55 to 0.93, and its false-alarm estimate rests on 15 sound
-sources held out and 30 pooled; a larger population would tighten both. Read
-three times on the planted graph the same 30 sound sources yield 1, 2 and 1
-refusals (0.033 to 0.067), which brackets the one-in-twenty bound rather than
-settling it — at thirty sound sources no single reading can, and the 0.21 bar
-sits 0.01 below the closest sound source because a one-in-twenty bound on
-fifteen calibration sources can only be enforced as zero of fifteen. The two
-label populations overlap on this sample between 0.28 and 0.32 — the one sound
-source at 0.31 sits between two contradictory texts at 0.28 and 0.32 — so no bar
-separates them perfectly here, and the bar was fitted where the calibration half
-did separate completely rather than moved to fit the half it is reported on.</p>
+and they are the honest limit on what 47 agreed labels can settle. The source-text
+seat's held-out half now carries 60 sound texts and 30 contradictory ones, which
+pins the false-alarm rate much more closely than the earlier 15 and 15: the bound
+holds in all five readings, but the worst of the five sits exactly on one in
+twenty, so the honest statement is that the seat meets the bound rather than
+beating it. That worst reading is driven by the line-integrated stratum, where up
+to three of fifteen texts reach the bar; the criteria exclude that form, but a
+seat reading prose cannot always tell an integrated form from a different
+quantity, and the bound is set on the whole sound population rather than on that
+stratum alone. Recall is 27 or 28 of 30 in every reading, so one or two
+contradictory texts are missed consistently rather than at random. The two label
+populations still overlap on this sample between 0.28 and 0.32, so no bar
+separates them perfectly, and the bar is the one fitted on the calibration half
+rather than one moved to fit the half it is reported on.</p>
 </section>
 </body>
 </html>
