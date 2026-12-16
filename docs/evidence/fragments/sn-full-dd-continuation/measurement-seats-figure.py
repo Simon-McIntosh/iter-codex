@@ -153,7 +153,9 @@ def draw_domain() -> dict:
     ax.bar(
         list(positions),
         [recalls[label] for label in order],
-        color=[MEASURED if recalls[label] == 1.0 else REFERENCE for label in order],
+        # Grey is the passing population in all three figures of this study;
+        # the feature colour marks the subset that falls short.
+        color=[REFERENCE if recalls[label] == 1.0 else MEASURED for label in order],
         width=0.62,
         zorder=3,
     )
@@ -184,7 +186,7 @@ def draw_domain() -> dict:
             f"[{held['balanced_accuracy_interval'][0]:.3f}, "
             f"{held['balanced_accuracy_interval'][1]:.3f}]"
             f"  ·  {held['names']} names",
-            color=MEASURED,
+            color=INK,
             fontsize=14,
             va="top",
         )
@@ -194,7 +196,7 @@ def draw_domain() -> dict:
             -0.42,
             1.33,
             "the whole seat overall, before this set: 0.917",
-            color=REFERENCE,
+            color=INK,
             fontsize=14,
             va="top",
         )
@@ -202,14 +204,27 @@ def draw_domain() -> dict:
 
     ax = axes[1]
     for index, label in enumerate(("correct", "wrong")):
-        rows = [r for r in records if r["correct"] == (label == "correct")]
+        rows = sorted(
+            (r for r in records if r["correct"] == (label == "correct")),
+            key=lambda r: r["probability"],
+        )
+        # Names the seat gave the same probability are stacked about the row,
+        # so every name is its own visible mark and the row can be counted.
+        stacks: dict[float, int] = {}
+        heights = []
+        for r in rows:
+            key = round(r["probability"], 2)
+            rank = stacks.get(key, 0)
+            stacks[key] = rank + 1
+            step = (rank + 1) // 2 * (1 if rank % 2 else -1)
+            heights.append(index + step * 0.075)
         ax.scatter(
             [r["probability"] for r in rows],
-            [index + (i % 7 - 3) * 0.045 for i, r in enumerate(rows)],
+            heights,
             s=46,
-            color=MEASURED if label == "correct" else REFERENCE,
+            color=REFERENCE if label == "correct" else MEASURED,
             zorder=3,
-            label=label,
+            label=f"{label}, {len(rows)} names",
         )
     ax.axvline(payload["bar"], color=INK, linestyle=":", linewidth=1.2, zorder=2)
     axes_label = ax.annotate(
