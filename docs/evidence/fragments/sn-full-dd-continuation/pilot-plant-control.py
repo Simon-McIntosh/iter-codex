@@ -10,8 +10,9 @@ One placement is supported, and live is refused. ``--mode disposable`` loads a
 graph dump into a temporary Neo4j, plants the two paths there, runs
 ``iter-codex sn run --focus`` on exactly those two paths, reads back the outcome
 and removes what the run created. It is the placement that touches no shared
-graph; it needs FUSE, so it is unavailable on the compute partitions of this
-cluster, and it therefore cannot be run here.
+graph. A compute node here has no ``/dev/fuse``, so the image is unpacked into a
+directory with ``unsquashfs`` and apptainer runs that instead of mounting the
+SIF; without it the instance cannot start on the partitions the control runs on.
 
 Live mode was withdrawn after 2026-12-16T11:14:52Z, when a live run of this
 script deleted 84 nodes from the shared graph, three of them published names.
@@ -122,6 +123,34 @@ RETURN labels(n) AS labels, elementId(n) AS eid, n.id AS id
 REMAINS = "MATCH (n) WHERE n.id IN $paths RETURN elementId(n) AS eid, n.id AS id"
 
 
+def sandbox_image(sif: Path, scratch: Path) -> tuple[Path, dict]:
+    """Unsquash the SIF into a directory, which apptainer runs without FUSE.
+
+    A compute node on this cluster has no ``/dev/fuse``, so apptainer cannot
+    mount the image through squashfuse and ``start_temp_neo4j`` fails before it
+    reaches Bolt. Running the same image as an unpacked directory needs no
+    mount. ``unsquashfs`` exits non-zero when it cannot create the image's
+    device nodes as a non-root user, which is expected, so the image is judged
+    by whether the directories apptainer needs came out of it.
+    """
+    target = scratch / "rootfs"
+    report: dict = {"sif": str(sif), "target": str(target)}
+    result = subprocess.run(
+        ["unsquashfs", "-o", "40960", "-d", str(target), str(sif)],
+        capture_output=True,
+        text=True,
+    )
+    report["unsquashfs_exit"] = result.returncode
+    report["unsquashfs_tail"] = result.stdout.strip().splitlines()[-3:]
+    missing = [name for name in ("bin", "etc", "var") if not (target / name).is_dir()]
+    if missing:
+        raise SystemExit(
+            f"unsquashfs produced no {missing} under {target}: "
+            f"{result.stdout[-2000:]} {result.stderr[-1000:]}"
+        )
+    return target, report
+
+
 def free_port() -> int:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -228,13 +257,18 @@ def run_pipeline(client, args, record: dict) -> None:
         str(args.minutes),
     ]
     record["command"] = command
+    record["pipeline_tree"] = str(args.pipeline_tree)
     log_path = Path(args.out).with_suffix(".log")
     with log_path.open("w") as handle:
         completed = subprocess.run(
             command,
             stdout=handle,
             stderr=subprocess.STDOUT,
-            cwd=str(Path(__file__).resolve().parents[4]),
+            # The pipeline is imported by the subprocess from its working
+            # directory first, so this is the tree under test: the checkout
+            # whose code the control is measuring, which is not necessarily the
+            # checkout this script is filed in.
+            cwd=str(args.pipeline_tree),
         )
     record.update(exit_code=completed.returncode, run_log=str(log_path))
     record["run_log_tail"] = log_path.read_text(errors="replace")[-6000:]
@@ -328,9 +362,19 @@ def main() -> None:
         help="only a disposable instance loaded from --dump is accepted",
     )
     ap.add_argument("--dump", help="graph dump or the export's tar.gz")
+    ap.add_argument(
+        "--sif",
+        default="/home/ITER/mcintos/apptainer/neo4j_2026.01.4-community.sif",
+        help="Neo4j Apptainer image, unpacked into a directory to run the instance",
+    )
     ap.add_argument("--out", required=True)
     ap.add_argument("--cost-limit", type=float, default=3.0)
     ap.add_argument("--minutes", type=int, default=20)
+    ap.add_argument(
+        "--pipeline-tree",
+        default=str(Path(__file__).resolve().parents[4]),
+        help="checkout the pipeline subprocess imports from",
+    )
     args = ap.parse_args()
 
     from iter_codex.graph.client import GraphClient
@@ -370,7 +414,11 @@ def main() -> None:
             dump = found[0]
         place = scratch / "instance"
         (place / "dumps").mkdir(parents=True)
-        os.link(dump, place / "dumps/neo4j.dump")
+        # The dump lives on shared storage and the instance on node-local /tmp,
+        # so a hard link is not available; the copy is what the load reads.
+        shutil.copyfile(dump, place / "dumps/neo4j.dump")
+        rootfs, image_report = sandbox_image(Path(args.sif), scratch)
+        temp_neo4j._neo4j_image = lambda: rootfs
         bolt, http = free_port(), free_port()
         proc, log_path = start_temp_neo4j(place, bolt, http)
         stop = stop_temp_neo4j
@@ -383,6 +431,7 @@ def main() -> None:
             graph_address=address(uri),
             shared_graph_address=shared_address(),
             neo4j_log=str(log_path),
+            image=image_report,
         )
 
         version = client.query(
