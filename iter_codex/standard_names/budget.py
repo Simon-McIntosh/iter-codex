@@ -54,6 +54,7 @@ local cache.
 from __future__ import annotations
 
 import asyncio
+import functools
 import json
 import logging
 import math
@@ -283,12 +284,24 @@ async def reserve_async(
     Pool processors are coroutines, so the wait runs in a worker thread: the
     reservation loop sleeps on a condition the releasing lease signals, and
     every other pool keeps making calls while it does.
+
+    A manager that cannot wait answers at once, through its own ``reserve``.
+    Waiting is a capability of the shared manager, not a requirement on every
+    object a pool processor can be handed. The capability is read off the
+    class, because a stub manager answers any attribute name and would
+    otherwise be given a wait it does not implement.
+
+    The wait does not go through ``asyncio.to_thread``, which callers in this
+    tree routinely replace to silence their own background work: a reservation
+    silently answered by such a stub is a lease the caller never had.
     """
-    timeout = (
-        reservation_wait_seconds() if timeout_seconds is None else timeout_seconds
-    )
-    return await asyncio.to_thread(
-        mgr.reserve_wait, amount, phase, timeout_seconds=timeout
+    if not hasattr(type(mgr), "reserve_wait"):
+        return mgr.reserve(amount, phase=phase)
+    timeout = reservation_wait_seconds() if timeout_seconds is None else timeout_seconds
+    loop = asyncio.get_running_loop()
+    return await loop.run_in_executor(
+        None,
+        functools.partial(mgr.reserve_wait, amount, phase, timeout_seconds=timeout),
     )
 
 
@@ -1102,7 +1115,9 @@ class BudgetManager:
         self._reserved[lease_id] = amount
         self._batch_count += 1
         if phase:
-            self._phase_committed[phase] = self._phase_committed.get(phase, 0.0) + amount
+            self._phase_committed[phase] = (
+                self._phase_committed.get(phase, 0.0) + amount
+            )
             # Reset failure counter on successful reservation.
             self._consecutive_reserve_failures[phase] = 0
         self._lease_phases[lease_id] = phase

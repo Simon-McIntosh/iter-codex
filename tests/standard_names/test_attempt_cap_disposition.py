@@ -122,10 +122,14 @@ class ParkingStub:
         if "SET sns.parked_disposition" in cypher:
             self.writes.append(list(params["rows"]))
             return [{"written": len(params["rows"])}]
-        if "StandardNameSourceClaimAttempt" in cypher:
-            return [{"written": len(params.get("entries") or [])}]
+        # The parking statement is identified by the cap reason it writes, and
+        # it reads the claim-attempt receipts to compose that reason. Match it
+        # before the receipt-append branch, which its own subquery would
+        # otherwise claim.
         if _owning_graph_source_bindings._COMPOSE_CAP_REASON in cypher:
             return [dict(r) for r in self.parked_rows]
+        if "StandardNameSourceClaimAttempt" in cypher:
+            return [{"written": len(params.get("entries") or [])}]
         return [{"n": 0}]
 
     def __enter__(self):
