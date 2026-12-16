@@ -1,0 +1,204 @@
+{
+  "schema": "iter-codex.source-stops-on-a-judgment",
+  "plan": "sn-full-dd-continuation",
+  "section": "14",
+  "goal": "A source stops on a judgment, not on the pipeline's own accounting.",
+  "base_revision": "0eda1504b62922b2d89dccea3f1819c95d299cba",
+  "change_commit": "c4f2c3a4a5e535cdd6256c6f4358c6657b8566f0",
+  "tests_commits": [
+    "cf005e5e321892e12fd0fca6607795ae21d543a1",
+    "b5354896ec9866eb608c402008ca137bd11fd61a"
+  ],
+  "read_at": "2026-12-16",
+  "defects_measured": {
+    "provider_budget_refusals_in_cohort": 166,
+    "refusal_price_against_budget": "a USD 1.00 per-provider budget against a USD 0.64-0.69 projected call price",
+    "sources_failed_with_reason": 76,
+    "sources_that_ended_at_the_compose_cap_with_a_refusal_as_last_event": 50,
+    "name_exhausted_sources": 34,
+    "name_exhausted_sources_with_an_empty_detail": 26,
+    "accepted_names_at_a_pending_docs_stage_no_bucket_claimed": 3,
+    "sources_held_by_an_open_edit_record_with_no_expiry": 3,
+    "names_withheld_by_an_unresolved_review_whose_escalating_reviewer_was_reached": "39 of 47",
+    "source": "docs/evidence/fragments/sn-full-dd-continuation/pilot-outcomes.json and sn-full-dd-continuation-s10.html"
+  },
+  "what_changed": {
+    "refused_call_is_not_an_attempt": [
+      "Every pool that charges a claim now buys something the run consumes, so ATTEMPT_CHARGING_POOLS is all six identity pools and each one refunds an admission whose call returned nothing (pool_limits.py).",
+      "The compose path charges the scalar StandardNameSource.attempt_count at claim time, so it refunds it with a compensating event and a claim-attempt receipt with outcome 'refused' that names the refusal (pool_limits.py, worker_compose_batches.py).",
+      "Every worker that holds a lease now calls reserve_async so a wait does not block the event loop, and returns the admission on the unproduced-ending paths (worker_review_names.py, worker_review_docs.py, worker_refine_names.py, worker_refine_docs.py, worker_generate_docs.py, worker_enrich_parents.py, worker_compose_batches.py).",
+      "At the base revision three of the six pools already returned an admission whose call came back empty (generate_docs, refine_docs, refine_name), so the per-pool test is red at base for the three this change adds (review_name, review_docs, enrich_parents) and green for the other three. The base arm's failure list is quoted in the gates block rather than described as a uniform red."
+    ],
+    "reservation_waits_instead_of_refusing": [
+      "reserve_wait loops on the released-reservation condition for a bounded interval and refuses immediately only for a refusal that is not about in-flight reservations (budget.py).",
+      "Every refusal records the ceiling, the requested amount, the spend and what was in flight, and the run's stop_detail reads that sentence (budget.py, loop.py)."
+    ],
+    "terminal_reasons_name_the_cap_and_the_last_attempt": [
+      "admit_claimed_names reads the pool's last admission event and the reviewer score, and appends 'last attempt returned nothing: <reason>' or 'last attempt produced reviewer score <score>' or 'last attempt recorded no reviewer score' beside the cap (pool_limits.py).",
+      "The compose parking sweep reads the source's last claim-attempt receipt and writes 'compose claim-attempt cap reached; last attempt <outcome>: <reason>' (orphan_sweep.py)."
+    ],
+    "docs_pool_ignores_the_name_axis_quarantine": [
+      "docs_active = live & ~quorum_held, so a name-axis quarantine no longer blocks documentation generation or review; a quorum-held identity and a closed one still do (pools.py)."
+    ],
+    "open_edit_hold_is_reported_with_its_age": [
+      "identity_state_groups carries an open_edit_age_seconds field and aggregates open_edit_holds, and the run census reports RunSummary.open_edit_holds with each name and the age of its hold (pools.py, loop.py)."
+    ],
+    "unresolved_review_ends_with_a_typed_reason": [
+      "_quorum_admits_acceptance appends what each seat returned to every shortfall reason, and both review workers pass the quorum records (graph_review_persistence.py, worker_review_names.py, worker_review_docs.py).",
+      "classify_identity_state_groups counts the resulting typed reasons under terminal_for_run_detail_by_reason (pools.py, loop.py)."
+    ]
+  },
+  "open_edit_hold_decision": "Reported, not expired. The census names each name and the age of its hold; expiry would delete an operator's edit request on a timer, which is a decision the operator owns.",
+  "pilot_release": {
+    "command": "iter-codex sn release-unproduced-attempts",
+    "dry_run_log": "gate-logs/release-unproduced-dry.log",
+    "apply_log": "gate-logs/release-unproduced-apply.log",
+    "manifest_sha256": "43e2a8d573ca9ed27fc6b350dff879bb6efda9e43e9d27a86117ef4a2fd4001a",
+    "names_scanned": 13,
+    "names_exhausted_in_scope": 259,
+    "names_before": [],
+    "names_after": [],
+    "names_restored": 0,
+    "admissions_restored": 0,
+    "docs_pool_claimable_before": {
+      "generate_docs": 423,
+      "refine_docs": 0,
+      "review_docs": 10,
+      "total": 433
+    },
+    "docs_pool_claimable_after": {
+      "generate_docs": 423,
+      "refine_docs": 0,
+      "review_docs": 10,
+      "total": 433
+    },
+    "declined": [
+      {
+        "id": "mhd_energy",
+        "reason": "the pool holding the attempts is not the one that closed the name"
+      },
+      {
+        "id": "length_of_beam_tracing_beam",
+        "reason": "the pool holding the attempts is not the one that closed the name"
+      },
+      {
+        "id": "fast_neutron_flux_of_correction_coil",
+        "reason": "the pool holding the attempts is not the one that closed the name"
+      },
+      {
+        "id": "neutron_flux_due_to_beam_thermal_fusion",
+        "reason": "the pool holding the attempts is not the one that closed the name"
+      },
+      {
+        "id": "methane_carbon_13_prefill_count",
+        "reason": "the pool holding the attempts is not the one that closed the name"
+      },
+      {
+        "id": "electron_particle_flux_at_wall_due_to_surface_emission",
+        "reason": "the pool holding the attempts is not the one that closed the name"
+      },
+      {
+        "id": "ion_state_kinetic_energy_density",
+        "reason": "the pool holding the attempts is not the one that closed the name"
+      }
+    ],
+    "closed_with_produced_attempts": [
+      "neutral_source_rate",
+      "total_thermal_ion_heat_flux",
+      "width_of_beam",
+      "square_of_magnetic_field_magnitude",
+      "volume_averaged_ratio_of_hydrogen_density_to_electron_density",
+      "helium_particle_confinement_time"
+    ],
+    "no_other_name_changed": "The apply wrote no return event and reset no stage: names, admissions_restored and returned_event_ids are empty, and every claimable-pool count is identical before and after.",
+    "reading": "The command scanned 13 of the 259 names whose documentation stage is exhausted; the other 246 carry no unproduced admission at all. None of the 13 was restorable. Seven hold a generate_docs admission that produced nothing but were closed by a path that wrote no exhaustion marker, so the command declines them: returning those admissions would leave the name open at a stage nothing closed. The other six produced a candidate on every charged attempt, so there is nothing to give back. The apply therefore wrote no return event and reset no stage, which is the honest outcome for this population rather than a failure of the release."
+  },
+  "census": {
+    "log": "gate-logs/cap-reason-census.log",
+    "query": "closed identities (name_stage or docs_stage = 'exhausted') with an empty reviewer reason, and sources at the compose cap with an empty last_error",
+    "closed_names": 396,
+    "closed_names_without_reason": 5,
+    "closed_name_ids": [
+      "parallel_gyrocenter_momentum_flux_normalized_of_gyrokinetic_eigenmode_due_to_perturbed_parallel_vector_potential",
+      "poloidal_magnetic_flux_perturbed_at_measurement_position_due_to_wave_particle_interaction",
+      "poloidal_magnetic_flux_perturbed_at_ece_channel_emission_position_due_to_wave_particle_interaction",
+      "width_of_poloidal_field_coil_element",
+      "major_length_of_poloidal_field_coil_element"
+    ],
+    "sources_at_compose_cap": 194,
+    "sources_at_cap_without_last_error": 11,
+    "reading": "The change closes no name by itself, so the query over the names it closed returns none. Over the whole live graph it still reports the identities that were closed before this change with an empty reason; they predate the change and its reason writer does not reach them. The count is recorded here rather than explained away.",
+    "sources_at_cap_without_last_error_ids": [
+      "dd:camera_visible/channel/fibre_bundle/geometry/radius",
+      "dd:spectrometer_visible/channel/fibre_bundle/geometry/radius",
+      "dd:spectrometer_visible/channel/fibre_bundle/geometry/centre/z",
+      "dd:spectrometer_visible/channel/fibre_image/outline/phi",
+      "dd:ntms/time_slice/mode/detailed_evolution/rho_tor_norm",
+      "dd:nbi/unit/source/centre/phi",
+      "dd:ec_launchers/beam/polarization/ellipticity_angle",
+      "dd:gyrokinetics_local/linear/wavevector/eigenmode/linear_weights_rotating_frame/momentum_phi_perpendicular_phi_potential",
+      "dd:gyrokinetics_local/non_linear/fluxes_2d_k_x_k_y_sum_rotating_frame/momentum_phi_perpendicular_phi_potential",
+      "dd:thomson_scattering/channel/line_of_sight/first_point/z",
+      "dd:ece/channel/delta_position_suprathermal/rho_tor_norm"
+    ]
+  },
+  "gates": {
+    "graph_arms": {
+      "targets": [
+        "tests/standard_names/test_refused_call_spends_no_attempt.py",
+        "tests/standard_names/test_unproduced_attempt_admission.py",
+        "tests/standard_names/test_terminal_reason_states_the_cap.py"
+      ],
+      "head": {
+        "revision": "b5354896ec9866eb608c402008ca137bd11fd61a",
+        "log": "gate-logs/graph-arm-head.log",
+        "result": "40 passed"
+      },
+      "base": {
+        "revision": "0eda1504b62922b2d89dccea3f1819c95d299cba",
+        "log": "gate-logs/graph-arm-base.log",
+        "result": "14 failed, 26 passed"
+      },
+      "base_failures_are_the_reason": "The fourteen base failures are exactly the properties this change adds: the three pools that had no refund at base (review_name, review_docs, enrich_parents) refuse to return an admission, the pool set is narrowed to the three generation pools, the compose refund and its two fenced variants do not exist, and all six terminal-reason/documentation/census tests fail. The answered-call control and the three pools that already refunded at base pass on both trees, so the red is not uniform."
+    },
+    "terminal_reason_arm": {
+      "head": {
+        "log": "gate-logs/term-reason-head.log",
+        "result": "7 passed"
+      },
+      "base": {
+        "log": "gate-logs/term-reason-base.log",
+        "result": "6 failed, 1 passed",
+        "reading": "the base's single pass is the closed-name control, which holds on both trees"
+      }
+    },
+    "changed_cypher": {
+      "property_check_log": "gate-logs/cypher-property-check.log",
+      "property_check_result": "7 passed at the delivered head",
+      "executed_against_a_disposable_graph": "admit_claimed_names' last-event subquery, _RETURN_UNPRODUCED_ADMISSION, _RETURN_UNPRODUCED_SOURCE_ATTEMPTS and the compose parking query are each executed by the graph arm above against a temp Neo4j started from the repository's own start path."
+    },
+    "suites": {
+      "tests/standard_names": {
+        "head": "gate-logs/suite-head-standard_names.log",
+        "base": "gate-logs/suite-base-standard_names.log",
+        "result": "arms in flight at b5354896e through the runner that opens the log with a revision/tree/command header and closes it with a bare EXIT= line; the measured counts land in a follow-up commit"
+      },
+      "tests/llm": {
+        "head": "gate-logs/suite-head-llm.log",
+        "base": "gate-logs/suite-base-llm.log",
+        "result": "head 1 failed, 362 passed; base 1 failed, 362 passed; the failure sets are identical (tests/conftest.py::session_keeps_torch_out_of_the_unit_tier, which the shared environment's torch install trips on both trees)"
+      },
+      "tests/graph": {
+        "head": "gate-logs/suite-head-graph.log",
+        "base": "gate-logs/suite-base-graph.log",
+        "result": "head 30 failed, 341 passed; base 30 failed, 341 passed; the failure sets diff clean (gate-logs/graph-failure-diff.log)"
+      }
+    }
+  },
+  "negative_control": {
+    "a_call_that_answered_is_still_charged": "tests/standard_names/test_refused_call_spends_no_attempt.py::test_a_call_that_answered_keeps_its_attempt_charged plants a claimed name and hands return_unproduced_attempt a structured call error with response_count=1: it returns None and the planted admission stays charged, so a provider error after the request was answered is left as the earlier section left it. unproduced_attempt_ending covers the same decision for every ending (tests/standard_names/test_unproduced_attempt_admission.py::test_endings_are_classified_from_the_exception).",
+    "a_name_three_real_reviews_reject_still_reaches_its_cap": "tests/standard_names/test_terminal_reason_states_the_cap.py::test_a_name_at_the_attempt_cap_states_the_last_score plants three charged attempts with a reviewer score and shows the name at the cap with the last score in its reason.",
+    "log": "gate-logs/graph-arm-head.log"
+  },
+  "figures": "none: the deliverable is a behavioural change, and every measured claim is a count or a named identity that a figure would restate."
+}
