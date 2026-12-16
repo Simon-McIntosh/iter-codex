@@ -33,6 +33,9 @@ POPULATION = "#929292"
 NEUTRAL = "#4a4a4a"
 LIMIT = "#b03030"
 BAR = "#b03030"
+# The two blind readers are new components of this study, so they take hues of
+# their own rather than the blue that names the pipeline's own result elsewhere.
+READERS = ["#7b4fa8", "#2f8f7a"]
 
 SHORT = {
     "accepted_name_and_documentation": "accepted name and documentation",
@@ -98,15 +101,14 @@ def figure_checks(fig: Any, labels: list) -> dict:
             or box.y1 > height + 0.5
         ):
             outside.append(artist.get_text())
-    axis_labels = [
-        artist for axis in fig.axes for artist in (axis.xaxis.label, axis.yaxis.label)
-    ]
+    # Every text, tick labels included: a tick label that runs into the value
+    # written beside it is as unreadable as two value labels that collide, and
+    # comparing only the annotations the caller passed in lets it through.
+    texts = [artist for artist in fig.findobj(Text) if id(artist) in boxes]
     collisions = []
-    for index, artist in enumerate(labels):
+    for index, artist in enumerate(texts):
         box = boxes[id(artist)]
-        for other in labels[index + 1 :] + axis_labels:
-            if other is None or id(other) not in boxes:
-                continue
+        for other in texts[index + 1 :]:
             if box.overlaps(boxes[id(other)]):
                 collisions.append((artist.get_text(), other.get_text()))
     if outside or collisions:
@@ -116,6 +118,7 @@ def figure_checks(fig: Any, labels: list) -> dict:
         )
     return {
         "texts_checked": len(boxes),
+        "direct_labels": len(labels),
         "outside_canvas": 0,
         "overlapping_labels": 0,
         "canvas_px": f"{width}x{height}",
@@ -164,7 +167,12 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
     score = data["score"]
     arms = data["arms"]["arms"]
     labels: list = []
-    fig, axes = plt.subplots(2, 2, figsize=(14, 7.2))
+    # the top row carries fifteen and ten category rows against the bottom row's
+    # three and six, so it takes the larger share of the height: at an even split
+    # the fifteen rows sit 15 px apart under 11 pt labels and touch.
+    fig, axes = plt.subplots(
+        2, 2, figsize=(14, 7.2), gridspec_kw={"height_ratios": [1.45, 1]}
+    )
 
     # (a) what every cohort source ended as.
     ax = axes[0][0]
@@ -185,13 +193,16 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
                 textcoords="offset points",
                 va="center",
                 color=NEUTRAL,
-                fontsize=14,
+                fontsize=11,
             )
         )
     ax.set_yticks(range(len(names)), names)
+    # fifteen rows in half a canvas: 11 pt is the largest tick label that clears
+    # its neighbours, and the row count rather than the canvas is what binds it.
+    ax.tick_params(axis="y", labelsize=11)
     ax.set_xlim(0, max(values) * 1.16)
     ax.set_xlabel("cohort sources")
-    ax.set_title("a  end state of the 399 cohort sources", loc="left", fontsize=16)
+    ax.set_title("a  how the cohort ended", loc="left", fontsize=14)
 
     # (b) projected spend of the wider run, by needing-work class.
     ax = axes[0][1]
@@ -210,7 +221,9 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
         ax.plot([low[index], high[index]], [index, index], color=NEUTRAL, linewidth=1.2)
         labels.append(
             ax.annotate(
-                f"{point[index]:.0f}",
+                # a class under ten dollars rounds to "0" at integer precision,
+                # which reads as no spend at all where the run would in fact pay.
+                f"{point[index]:.2f}" if point[index] < 10 else f"{point[index]:.0f}",
                 (point[index], index),
                 xytext=(5, 0),
                 textcoords="offset points",
@@ -221,56 +234,74 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
         )
     ax.set_yticks(range(len(names)), names)
     ax.set_xlim(0, max(high) * 1.18)
+    # ticks are placed inside the limits: the auto locator keeps a tick past the
+    # last one, and out there its label falls off the canvas.
+    ax.set_xticks(range(0, int(max(high) * 1.18) + 1, 25))
     ax.set_xlabel("projected spend [USD]")
     total = projection["total"]
     ax.set_title(
-        f"b  projected wider run: {total['projected_cost_usd']:.0f} USD "
-        f"[{total['interval_usd'][0]:.0f}, {total['interval_usd'][1]:.0f}]",
+        f"b  wider run: {total['projected_cost_usd']:.0f} USD",
         loc="left",
-        fontsize=16,
+        fontsize=14,
+    )
+    labels.append(
+        ax.annotate(
+            f"{total['interval_usd'][0]:.0f} - {total['interval_usd'][1]:.0f} USD",
+            (0.98, 0.06),
+            xycoords="axes fraction",
+            ha="right",
+            va="bottom",
+            color=NEUTRAL,
+            fontsize=12,
+        )
     )
 
-    # (c) the blind readers against the bar and against the plants.
+    # (c) the blind readers against the bar and against the plants.  One row per
+    # measure and one dot per reader: grouping three measures inside each reader's
+    # column put two readers' labels on one axis, where the names and the values
+    # both ran together.
     ax = axes[1][0]
     readers = list(score["readers"])
-    series = [
-        ("sample_defective", "defect share in the sample", ACCEPTED),
-        ("planted_defect_recall", "known defects caught", NEUTRAL),
-        ("planted_sound_false_alarm", "known sound flagged", POPULATION),
+    measures = [
+        ("planted_sound_false_alarm", "sound flagged"),
+        ("planted_defect_recall", "defects caught"),
+        ("sample_defective", "sample flagged"),
     ]
-    offsets = [-0.22, 0.0, 0.22]
+    handles = []
     for r_index, reader in enumerate(readers):
-        for s_index, (key, _label, colour) in enumerate(series):
+        colour = READERS[r_index % len(READERS)]
+        for m_index, (key, _label) in enumerate(measures):
             block = score["readers"][reader][key]
             share = block["share"]
             if share is None:
                 continue
-            x = r_index + offsets[s_index]
             low, high = block["wilson95"]
-            ax.plot([x, x], [low, high], color=colour, linewidth=1.4, zorder=2)
-            ax.plot([x], [share], marker="o", color=colour, markersize=8, zorder=4)
-            labels.append(
-                ax.annotate(
-                    f"{share:.2f}",
-                    (x, share),
-                    xytext=(0, 9),
-                    textcoords="offset points",
-                    ha="center",
-                    color=colour,
-                    fontsize=12,
-                )
+            ax.plot(
+                [low, high], [m_index, m_index], color=colour, linewidth=1.4, zorder=2
             )
-    ax.axhline(score["bar"]["max_defect_rate"], color=BAR, linewidth=1.2, linestyle=":")
-    ax.set_xticks(range(len(readers)), [r.split("/")[-1] for r in readers])
-    ax.set_xlim(-0.6, len(readers) - 0.4)
-    ax.set_ylim(-0.03, 1.12)
-    ax.set_yticks([0.0, 0.25, 0.5, 0.75, 1.0])
-    ax.set_ylabel("share")
-    ax.set_title(
-        "c  blind reading: filled blue defect share, dotted red the release bar",
-        loc="left",
-        fontsize=16,
+            ax.plot(
+                [share], [m_index], marker="o", color=colour, markersize=8, zorder=4
+            )
+        handles.append(
+            ax.plot([], [], marker="o", linestyle="none", color=colour, markersize=8)[0]
+        )
+    ax.axvline(score["bar"]["max_defect_rate"], color=BAR, linewidth=1.2, linestyle=":")
+    ax.set_yticks(range(len(measures)), [label for _, label in measures])
+    ax.set_xlim(-0.05, 1.12)
+    ax.set_ylim(-0.6, len(measures) - 0.4)
+    ax.set_xticks([0.0, 0.25, 0.5, 0.75, 1.0])
+    ax.set_xlabel("share")
+    ax.legend(
+        handles,
+        [
+            r.split("/")[-1].replace("-4-hydrogen", "").replace("-4-0", "")
+            for r in readers
+        ],
+        loc="lower right",
+        frameon=False,
+        fontsize=12,
     )
+    ax.set_title("c  blind readers and the release bar", loc="left", fontsize=14)
 
     # (d) wall clock per source advanced, per arm, which the duration spans.
     ax = axes[1][1]
@@ -300,15 +331,24 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
     low_s, high_s = projection["seconds_per_source_measured"]
     ax.axhline(low_s, color=POPULATION, linewidth=1.2, linestyle=":")
     ax.axhline(high_s, color=POPULATION, linewidth=1.2, linestyle=":")
+    labels.append(
+        ax.annotate(
+            "duration interval ends",
+            (0.06, high_s),
+            xytext=(0, 4),
+            textcoords="offset points",
+            ha="left",
+            va="bottom",
+            color=POPULATION,
+            fontsize=11,
+        )
+    )
     ax.set_xticks(range(len(rates)), [f"arm {i + 1}" for i in range(len(rates))])
     ax.set_xlim(-0.5, len(rates) - 0.5)
     ax.set_ylim(0, high_s * 1.22)
+    ax.set_yticks(range(0, int(high_s * 1.22) + 1, 25))
     ax.set_ylabel("seconds per source advanced")
-    ax.set_title(
-        "d  each arm's rate; dotted grey the two ends of the duration interval",
-        loc="left",
-        fontsize=16,
-    )
+    ax.set_title("d  pace of each arm", loc="left", fontsize=14)
 
     fig.tight_layout(pad=1.4)
     checks = figure_checks(fig, labels)
@@ -324,7 +364,10 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
 def main() -> None:
     data = load()
     svg = FIGURES / "pilot.svg"
-    png = FIGURES / "pilot.png"
+    # the PNG is the render check and is looked at, not committed: the page
+    # renders the SVG and a second copy in the tree would drift from it.
+    png = Path("/tmp/sn-full-dd-continuation-s10/pilot.png")
+    png.parent.mkdir(parents=True, exist_ok=True)
     checks = draw(data, svg, png)
     print(json.dumps({"svg": str(svg), "png": str(png), **checks}, indent=1))
 
