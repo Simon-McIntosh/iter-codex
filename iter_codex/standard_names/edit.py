@@ -3664,12 +3664,13 @@ def _reverse_fold_kept_moves(
     ):
         after_items = bind_key(after_state, "target")
         now_items = bind_key(current_state, "target")
+        moved = set(receipt[f"{holder_key}_ids"])
         index = holders.get(bound) or {}
         for item_id in sorted(now_items - after_items):
             refusals.append(
                 f"surviving name {into!r} gained {kind} {item_id!r} since the fold"
             )
-        for item_id in sorted(now_items & after_items):
+        for item_id in sorted((now_items & after_items) & moved):
             info = index.get(item_id) or {}
             others = [
                 name
