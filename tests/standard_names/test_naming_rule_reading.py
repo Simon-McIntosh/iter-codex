@@ -121,6 +121,151 @@ def test_specification_rule_stays_silent_when_a_sibling_separates_the_locus() ->
     assert read.result == RESULT_CONFORMS
 
 
+@pytest.mark.parametrize(
+    "siblings",
+    [(), ("ion_temperature_at_magnetic_axis", "ion_temperature_at_plasma_boundary")],
+)
+def test_a_definition_at_another_locus_breaks_the_named_quantity(siblings):
+    controls = json.loads(
+        (
+            REPO_ROOT
+            / "docs/evidence/fragments/names-follow-the-rules/planted-negative-controls.json"
+        ).read_text()
+    )
+    control = next(
+        row for row in controls if row["name"] == "ion_temperature_at_plasma_boundary"
+    )
+    read = audits.read_name_against_rules(
+        control["name"],
+        description=control["description"],
+        documentation=control["documentation"],
+        unit=control["unit"],
+        existing_names=siblings,
+    )
+    assert read.result == RESULT_BREAKS
+    assert "NR-2" in read.breaking_rules
+
+
+def test_a_definition_that_omits_the_locus_leaves_a_documentation_edge():
+    read = audits.read_name_against_rules(
+        "ion_temperature_at_plasma_boundary", description="Ion temperature.", unit="eV"
+    )
+    assert read.result == RESULT_EDGE
+    assert "NR-2" in read.edge_rules
+    assert not read.breaking_rules
+
+
+def test_a_breeding_ratio_counts_atoms_without_a_plasma_charge_class():
+    read = audits.read_name_against_rules(
+        "tritium_breeding_ratio_in_breeder_blanket_layer",
+        description="Ratio of tritium atoms produced to fusion neutrons consumed in the breeder blanket layer.",
+        unit="1",
+    )
+    assert read.result == RESULT_CONFORMS
+    assert not read.breaking_rules
+
+
+@pytest.mark.parametrize("charge_class", ["ion", "neutral", "atom"])
+def test_a_species_pair_that_states_its_class_is_not_missing_it(charge_class):
+    read = audits.read_name_against_rules(
+        f"deuterium_tritium_{charge_class}_density",
+        description=f"Number density of deuterium and tritium {charge_class} particles.",
+        unit="m^-3",
+    )
+    assert read.result == RESULT_CONFORMS
+    assert not read.breaking_rules
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        row["member"]
+        for row in json.loads(FAILURES.read_text())["later_rulings"]["moved"]
+    ],
+)
+def test_a_settled_spelling_is_neither_a_detector_break_nor_a_calibration_defect(name):
+    members = json.loads(FAILURES.read_text())
+    assert len(members["later_rulings"]["moved"]) == 4
+    assert name not in {row["member"] for row in members["real_defects"]}
+    assert _read(name, existing=_packet()).result != RESULT_BREAKS
+    report = json.loads(
+        (
+            REPO_ROOT
+            / "docs/evidence/fragments/names-follow-the-rules/flag-causes-diagnosed.json"
+        ).read_text()
+    )
+    for reader in ("chat", "whole"):
+        scored = report["calibration"]["after"][reader]
+        assert scored["real_total"] == len(members["real_defects"])
+        assert scored["not_total"] == (
+            len(members["not_defects_under_the_rules"])
+            + len(members["later_rulings"]["moved"])
+        )
+
+
+def test_calibration_counts_current_labels_instead_of_superseded_floor_labels(
+    tmp_path, monkeypatch
+):
+    script = (
+        REPO_ROOT
+        / "docs/evidence/fragments/names-follow-the-rules/flag-cause-diagnostic.py"
+    )
+    harness = runpy.run_path(str(script))
+    members = json.loads(FAILURES.read_text())
+    settled = [row["member"] for row in members["later_rulings"]["moved"]]
+    prior = {
+        "records": [
+            {
+                "name": name,
+                "expected": "breaks_a_rule",
+                "chat_result": RESULT_BREAKS,
+                "whole_result": RESULT_BREAKS,
+            }
+            for name in [*settled, "defective_density"]
+        ]
+    }
+    current = {
+        "real_defects": [{"member": "defective_density"}],
+        "later_rulings": {"moved": [{"member": name} for name in settled]},
+    }
+    owner = harness["calibration_base"]
+    monkeypatch.setitem(
+        owner.__globals__,
+        "read_json",
+        lambda path: current if path == harness["MEMBERS"] else prior,
+    )
+    path = tmp_path / "calibration.json"
+    owner(path)
+    scored = json.loads(path.read_text())
+    for reader in ("chat", "whole"):
+        assert scored[reader]["real_total"] == 1
+        assert scored[reader]["not_total"] == 4
+
+
+def test_refreshing_detector_controls_preserves_model_and_figure_observations(tmp_path):
+    root = REPO_ROOT / "docs/evidence/fragments/names-follow-the-rules"
+    before = json.loads((root / "flag-causes-diagnosed.json").read_text())
+    path = tmp_path / "report.json"
+    path.write_text(json.dumps(before))
+    harness = runpy.run_path(str(root / "flag-cause-diagnostic.py"))
+    harness["refresh_string_controls"](path, root / "planted-negative-controls.json")
+    after = json.loads(path.read_text())
+    for key in before.keys() - {"negative_controls"}:
+        assert after[key] == before[key]
+    for prior, current in zip(
+        before["negative_controls"]["records"],
+        after["negative_controls"]["records"],
+        strict=True,
+    ):
+        assert {k: v for k, v in current.items() if k != "string_result"} == {
+            k: v for k, v in prior.items() if k != "string_result"
+        }
+        if current["name"] == "ion_temperature_at_plasma_boundary":
+            assert current["string_result"] == RESULT_BREAKS
+            assert "string" in after["negative_controls"]["caught_by"][current["name"]]
+    assert after["negative_controls"]["all_caught"]
+
+
 def test_owner_rule_accepts_a_gas_flow_that_states_its_owner() -> None:
     read = audits.read_name_against_rules(
         "gas_flow_of_valve",

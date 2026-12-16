@@ -796,6 +796,42 @@ def calibration_read(rows: list[dict], stage: str, checkpoint: Path, out_path: P
     return payload
 
 
+def refresh_string_controls(report_path: Path, planted_path: Path) -> None:
+    """Recheck detector controls while retaining the recorded model observations."""
+    from iter_codex.standard_names.audits import read_name_against_rules
+
+    payload = read_json(report_path)
+    planted = {row["name"]: row for row in read_json(planted_path)}
+    controls = payload["negative_controls"]
+    changes = []
+    for record in controls["records"]:
+        row = planted[record["name"]]
+        read = read_name_against_rules(
+            row["name"],
+            description=row.get("description", ""),
+            documentation=row.get("documentation", ""),
+            unit=row.get("unit"),
+            source_descriptions=row.get("source_descriptions") or (),
+        )
+        if record["string_result"] != read.result:
+            changes.append(
+                {
+                    "name": row["name"],
+                    "before": record["string_result"],
+                    "after": read.result,
+                }
+            )
+        record["string_result"] = read.result
+        controls["caught_by"][row["name"]] = [
+            reader
+            for reader in ("string", "chat", "whole")
+            if record[f"{reader}_result"] == "breaks_a_rule"
+        ]
+    controls["all_caught"] = all(controls["caught_by"].values())
+    write_json(report_path, payload)
+    print(json.dumps({"string_control_changes": changes}, indent=2))
+
+
 def calibration_base(out_path: Path) -> None:
     """The recorded detection floor, scored against the reference set's labels.
 
@@ -1373,7 +1409,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--evidence", type=Path)
     parser.add_argument("--negative-controls-record", type=Path)
     parser.add_argument("--repairs", type=Path)
+    parser.add_argument("--refresh-string-controls", type=Path)
     args = parser.parse_args(argv)
+
+    if args.refresh_string_controls:
+        refresh_string_controls(args.refresh_string_controls, args.negative_controls)
+        return 0
 
     if args.pull:
         rows = pull_rows()

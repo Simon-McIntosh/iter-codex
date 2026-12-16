@@ -5867,10 +5867,8 @@ def _read_specification(
 ) -> list[NamingRuleFinding]:
     """NR-2: an evaluation locus belongs in the definition unless a sibling needs it.
 
-    A locus the definition does not state is a documentation remark, not a
-    break: NR-2 governs what belongs in a definition, and a name that carries
-    the locus conforms. The finding is recorded as an edge case so the
-    documentation gap stays visible without counting as a rule break.
+    An omitted locus leaves a documentation edge. An explicitly different
+    locus contradicts the quantity the name identifies and is a rule break.
     """
     findings: list[NamingRuleFinding] = []
     name_loci = _maximal_loci(_name_loci(tokens))
@@ -5882,14 +5880,14 @@ def _read_specification(
     # The population counts every name once, the read included, so more than
     # one name on the base is what makes a sibling.
     base = _strip_loci(tokens, name_loci)
-    if sibling_bases is not None and sibling_bases.get(base, 0) > 1:
-        return findings
-
-    # A locus the definition does not itself state is a contradiction. A
-    # definition that names no locus at all shows nothing: an empty or silent
-    # definition is not evidence that the name's locus is wrong.
+    # Silence leaves a documentation gap; a stated alternative is evidence
+    # that the definition and name identify different quantities.
     defined_loci = _name_loci(_words(sentence))
-    if not defined_loci:
+    if (
+        not defined_loci
+        and sibling_bases is not None
+        and sibling_bases.get(base, 0) > 1
+    ):
         return findings
     definition_words = set(_words(sentence))
     for locus in name_loci:
@@ -5901,7 +5899,7 @@ def _read_specification(
                 (locus,),
                 re.search(rf"[^.]*\b{locus}\b[^.]*", sentence, re.IGNORECASE)
                 or sentence,
-                verdict=RESULT_EDGE,
+                verdict=RESULT_BREAKS if defined_loci else RESULT_EDGE,
             )
         )
     return findings
