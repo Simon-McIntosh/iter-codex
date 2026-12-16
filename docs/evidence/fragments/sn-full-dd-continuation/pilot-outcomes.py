@@ -36,7 +36,8 @@ RETURN sns.source_id AS path, sns.status AS status, sns.last_error AS last_error
        x.refine_docs_count AS ref_docs, x.docs_chain_length AS chain_docs,
        x.validation_status AS validation_status,
        coalesce(x.validation_issues, []) AS validation_issues,
-       x.review_quorum_shortfall AS quorum_shortfall
+       x.review_quorum_shortfall AS quorum_shortfall,
+       x.edit_status AS edit_status, x.docs_review_quorum_shortfall AS docs_quorum
 """
 
 GAP_QUERY = """
@@ -55,7 +56,7 @@ RETURN c.llm_at AS at, c.run_id AS run_id, c.pool AS pool, c.llm_model AS model,
 """
 
 
-def outcome_of(row: dict, gaps: dict) -> tuple[str, str | None]:
+def outcome_of(row: dict, gaps: dict, floor: float) -> tuple[str, str | None]:
     """Return (class, detail). Every row lands in exactly one class.
 
     Two holds are recorded by the pipeline as properties rather than as a
@@ -66,6 +67,15 @@ def outcome_of(row: dict, gaps: dict) -> tuple[str, str | None]:
     everything but storage location and are counted as such here. Quarantine is
     read first where both are set: it says the candidate text itself failed a
     gate, which is the more proximate cause than the verdict that never came.
+
+    A name that carries an accepted name and an unfinished documentation is
+    split by the state the pools left it in, because those states have distinct
+    causes and only one of them is a judged rejection: ``pending`` is a state
+    nothing selects (the docs-generation claim set admits ``accepted``,
+    ``exhausted``, ``reviewed`` and ``drafted``), ``drafted`` is waiting for a
+    review, and ``reviewed`` is a judged score that the passing pass did not
+    promote. An open edit is read first: it holds a name out of the pools
+    until the edit is applied.
     """
     ns, ds = row.get("name_stage"), row.get("docs_stage")
     if ns in ACCEPTED and ds in ACCEPTED:
@@ -73,6 +83,18 @@ def outcome_of(row: dict, gaps: dict) -> tuple[str, str | None]:
     if ns in ACCEPTED and ds is not None:
         if ds == "exhausted":
             return "documentation_attempts_exhausted", row.get("comments_docs")
+        if row.get("edit_status") == "open":
+            return "documentation_held_by_open_edit", f"docs_stage={ds}"
+        if ds == "pending":
+            return "documentation_never_claimed", f"chain={row.get('chain_docs')}"
+        if ds == "drafted":
+            return "documentation_awaiting_review", f"chain={row.get('chain_docs')}"
+        if ds == "reviewed":
+            score = row.get("score_docs")
+            where = f"score={score} chain={row.get('chain_docs')}"
+            if score is not None and score >= floor:
+                return "documentation_reviewed_above_floor_not_promoted", where
+            return "documentation_reviewed_below_floor", where
         return "documentation_not_accepted", ds
     if ns == "exhausted":
         return "name_attempts_exhausted", row.get("comments_docs") or row.get(
@@ -88,6 +110,17 @@ def outcome_of(row: dict, gaps: dict) -> tuple[str, str | None]:
         return "name_quarantined_by_validation", issues[0] if issues else None
     if row.get("quorum_shortfall"):
         return "name_withheld_by_unresolved_review", row["quorum_shortfall"]
+    if ns is not None:
+        # A name below the floor that exhausted nothing and carries no hold is
+        # stranded: nothing selects it again, so the stage it stopped at is the
+        # record. The open-edit check comes first for the same reason as on the
+        # docs axis -- an unapplied edit holds a name out of the pools.
+        if row.get("edit_status") == "open":
+            return "name_held_by_open_edit", f"name_stage={ns} docs_stage={ds}"
+        if ns == "reviewed":
+            return "name_reviewed_below_floor", (
+                f"score={row.get('score_name')} name_stage=reviewed"
+            )
     status = row.get("status")
     if status == "failed" and row.get("last_error"):
         return "failed_with_reason", row["last_error"]
@@ -101,6 +134,12 @@ def main() -> None:
     ap.add_argument("--cohort", action="append", required=True)
     ap.add_argument("--since", required=True, help="ISO start of the pilot's spend")
     ap.add_argument("--out", required=True)
+    ap.add_argument(
+        "--acceptance-floor",
+        type=float,
+        default=0.85,
+        help="the acceptance floor the runs were started with, on both axes",
+    )
     args = ap.parse_args()
 
     sources_by_path: dict[str, dict] = {}
@@ -125,7 +164,7 @@ def main() -> None:
         # A path bound to several names is judged by its best end state: the
         # source produced an accepted name and documentation if any binding did.
         ranked = sorted(
-            (outcome_of(r, gaps) for r in variants),
+            (outcome_of(r, gaps, args.acceptance_floor) for r in variants),
             key=lambda o: (o[0] != "accepted_name_and_documentation", o[0]),
         )
         outcome, detail = ranked[0]
@@ -151,6 +190,8 @@ def main() -> None:
                 "gen_docs": bound.get("gen_docs"),
                 "rev_docs": bound.get("rev_docs"),
                 "status": bound.get("status"),
+                "chain_docs": bound.get("chain_docs"),
+                "edit_status": bound.get("edit_status"),
                 "validation_status": bound.get("validation_status"),
                 "held_by": "quarantine"
                 if bound.get("validation_status") == "quarantined"
