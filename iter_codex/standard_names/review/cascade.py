@@ -498,15 +498,9 @@ NAME_ROUTE_SECTION = "sn-cascade-name"
 #: The name route's measured operating point. The route decides on the
 #: calibrated name score (``score_kind`` logistic), and the bar is the value at
 #: which its accept predicate (no check failed, score at or above the bar)
-#: maximises balanced accuracy on the labelled calibration split: 372
-#: coordinator-labelled names, 132 accepted at 0.355, 0.665 balanced accuracy.
-#: Read once on 346 held-out names it settled 139 at 0.659 (recall 0.598,
-#: specificity 0.720, precision 0.568), against 0.557 at the 95th percentile of
-#: shuffled-label refits. The cutoff this replaced, 0.3245, settles 100 of the
-#: same held-out names at 0.615: it buys specificity with recall. Sixty-three
-#: planted names, each a real record judged under a name whose quantity term
-#: contradicts its description, are refused 0 of 63, while the same records
-#: under their own names are accepted 44 of 63.
+#: maximises balanced accuracy on independently labelled calibration names.
+#: Question-isolation exclusions, held-out measurements and planted controls
+#: are recorded in docs/evidence/fragments/sn-full-dd-continuation/cascade-name-fit-results.json.
 #:
 #: The question identity is the check taxonomy digest together with the naming
 #: rules version the route reads at, so a bar survives only while both hold.
@@ -515,8 +509,8 @@ NAME_ROUTE_SECTION = "sn-cascade-name"
 #: must be the model the deciding pass actually calls.
 NAME_ROUTE_SEAT = SeatCalibration(
     model="typesafe/jev-1.14",
-    threshold=0.2298049561943956,
-    rules_version="checks-at-1c334b8688ed-rules-3.16",
+    threshold=0.23828543946504863,
+    rules_version="checks-at-1c334b8688ed-rules-3.17",
     question_sha256="1c334b8688ed31e4980564021f89a09a9d9366308849ceca8c0e2bf5112567e2",
 )
 

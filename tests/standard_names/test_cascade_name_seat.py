@@ -8,8 +8,12 @@ is checked against the measurement it was read from.
 
 from __future__ import annotations
 
+import importlib.util
 import json
+import sys
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -162,3 +166,64 @@ def test_the_dd_path_classifier_keeps_its_own_key():
     assert get_model("sn-domain-tree") == "typesafe/jev-1.14"
     assert cascade.NAME_ROUTE_SECTION != "sn-domain-tree"
     assert cascade.NAME_ROUTE_SECTION != cascade.DOCS_ROUTE_SECTION
+
+
+@pytest.mark.asyncio
+async def test_a_refit_observes_scores_while_a_stale_route_refuses(monkeypatch):
+    from dataclasses import replace
+
+    from iter_codex.standard_names.review import jev_review
+
+    path = MEASUREMENT.with_name("cascade-name-fit-run.py")
+    spec = importlib.util.spec_from_file_location("name_bar_fitter", path)
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, module)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(
+        cascade,
+        "NAME_ROUTE_SEAT",
+        replace(cascade.NAME_ROUTE_SEAT, rules_version="unmeasured"),
+    )
+    monkeypatch.setattr(
+        jev_review,
+        "review_names",
+        AsyncMock(
+            return_value=SimpleNamespace(
+                items=[{"answered": True, "categories": {}, "checks": {}}], cost=0.25
+            )
+        ),
+    )
+    monkeypatch.setattr(cascade, "name_semantic_reader", lambda: "whole-rule")
+    monkeypatch.setattr(
+        cascade,
+        "whole_rule_semantic",
+        lambda item: (0.9, 0.125, {"threshold": 0.5}),
+    )
+    monkeypatch.setattr(cascade, "score_name_review", lambda judgment: 0.8)
+
+    with pytest.raises(SeatCalibrationMismatch, match="question changed"):
+        cascade.name_route_seat()
+    score, failed, cost = await module.observe({"id": "plasma_current"}, "judge")
+    assert score == 0.8
+    assert failed == [cascade.READER_REFUSAL_CHECK]
+    assert cost == 0.375
+
+
+def test_fitting_spend_counts_every_receipt_for_a_repeated_identity(
+    tmp_path, monkeypatch
+):
+    path = MEASUREMENT.with_name("cascade-name-fit-run.py")
+    spec = importlib.util.spec_from_file_location("name_spend_fitter", path)
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, module)
+    spec.loader.exec_module(module)
+    receipts = tmp_path / "readings.jsonl"
+    receipts.write_text(
+        "\n".join(
+            json.dumps({"key": "base:electron_temperature", "cost_usd": cost})
+            for cost in (0.25, 0.5)
+        )
+        + "\n"
+    )
+    assert len(module._load(receipts)) == 1
+    assert module._spend(receipts) == pytest.approx(0.75)

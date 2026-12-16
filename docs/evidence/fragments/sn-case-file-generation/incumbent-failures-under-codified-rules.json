@@ -18,16 +18,6 @@
    "reason": "duplicate of accumulated_total_gas_equivalent_electron_count; retire the shorter"
   },
   {
-   "member": "accumulated_total_prefill_gas_count",
-   "rule": "one_name",
-   "reason": "duplicate of accumulated_total_prefill_gas_equivalent_electron_count; retire the shorter"
-  },
-  {
-   "member": "accumulated_tritium_prefill_count",
-   "rule": "identity",
-   "reason": "an equivalent-electron count named as a tritium count; siblings carry equivalent_electron"
-  },
-  {
    "member": "ethylene_source_rate",
    "rule": "identity",
    "reason": "rate of equivalent electrons (16 per molecule), named as an ethylene rate"
@@ -58,11 +48,6 @@
    "reason": "a photoelectron rate; the name does not say rate of what"
   },
   {
-   "member": "decay_time_due_to_disruption",
-   "rule": "identity",
-   "reason": "a current decay time; the name does not say what decays"
-  },
-  {
    "member": "radius_of_poloidal_field_coil",
    "rule": "conventional_term",
    "reason": "a curvature radius of one contour arc, read as the coil's radius"
@@ -78,11 +63,6 @@
    "reason": "garbled; the quantity is the magnetic-field incidence angle at the probe surface"
   },
   {
-   "member": "normalized_toroidal_displacement_of_pellet_due_to_e_cross_b_drift",
-   "rule": "conventional_term",
-   "reason": "reads as a normalised toroidal displacement; it is a shift in normalised toroidal flux coordinate"
-  },
-  {
    "member": "flux_surface_normal_non_axisymmetric_vacuum_magnetic_field_fourier_coefficient_at_control_surface",
    "rule": "conventional_term",
    "reason": "the normal is to the control surface, not a flux surface"
@@ -93,9 +73,9 @@
    "reason": "reads as the power density of co-passing fast ions; it is transfer from co-passing fast particles to one fast-ion charge state"
   },
   {
-   "member": "weight_of_interferometer_beam",
-   "rule": "conventional_term",
-   "reason": "a residual weight in a fit, read as a mass"
+   "member": "accumulated_total_prefill_gas_count",
+   "rule": "one_name",
+   "reason": "duplicate of accumulated_total_prefill_gas_equivalent_electron_count; retire the shorter"
   }
  ],
  "borderline": [
@@ -180,14 +160,45 @@
   }
  ],
  "counts": {
-  "real": 17,
+  "real": 13,
   "borderline": 3,
   "not_defects": 13,
-  "total": 33
+  "total": 33,
+  "later_rulings": 4
  },
  "reference_set_verdicts": {
   "sound": 17,
   "naming_defect": 12,
   "definition_defect": 4
+ },
+ "later_rulings": {
+  "date": "2026-12-15",
+  "note": "Three entries of this reference set were settled after it was written: two spellings conform under the rules, and one name is a duplicate rather than a spelling defect. The labels move with the rulings, so the reader gate measures the catalog the rules now describe.",
+  "moved": [
+   {
+    "member": "accumulated_tritium_prefill_count",
+    "rule": "identity",
+    "reason": "an equivalent-electron count named as a tritium count; siblings carry equivalent_electron",
+    "ruling": "A hydrogen, deuterium or tritium atom contributes one equivalent electron, so its equivalent-electron count is its particle count and the name conforms. Ruled 2026-12-15 and kept by the remainder settlement."
+   },
+   {
+    "member": "normalized_toroidal_displacement_of_pellet_due_to_e_cross_b_drift",
+    "rule": "conventional_term",
+    "reason": "reads as a normalised toroidal displacement; it is a shift in normalised toroidal flux coordinate",
+    "ruling": "A displacement expressed as a difference in a coordinate is still a displacement. Ruled 2026-12-15 and kept by the remainder settlement."
+   },
+   {
+    "member": "weight_of_interferometer_beam",
+    "rule": "conventional_term",
+    "reason": "a residual weight in a fit, read as a mass",
+    "ruling": "A dimensionless weight on a constraint is a relative factor, so its spelling does not break the settled-term rule. The name is retired as the duplicate of equilibrium_weight_of_interferometer_beam, which the duplicate detector delivers rather than the rule reader."
+   },
+   {
+    "member": "decay_time_due_to_disruption",
+    "rule": "identity",
+    "reason": "a current decay time; the name does not say what decays",
+    "ruling": "A decay time whose definition states it spans a total-current decay and a species-current decay, and whose live children plasma_decay_time_due_to_disruption and runaway_electron_decay_time_due_to_disruption each name one of those currents, states the general quantity its children specialise. It conforms as a generic parent under the rule that a generic parent states what its children specialise. Ruled 2026-12-16."
+   }
+  ]
  }
 }

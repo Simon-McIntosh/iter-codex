@@ -125,7 +125,9 @@ SWEEP_BARS = (
 )
 ATTRIBUTION_THRESHOLD = 0.3
 TARGET_AGREEMENT = 0.85
-DETECTION_FLOOR = (15, 17)
+#: The floor's defect set after the adjudication moved four of its members to
+#: the conforming side, so a reader is asked to find thirteen, not seventeen.
+DETECTION_FLOOR = (12, 13)
 FALSE_ALARM_CEILING = (2, 13)
 CONCURRENCY = 8
 SPEND_CEILING = 15.0

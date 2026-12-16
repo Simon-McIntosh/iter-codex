@@ -418,21 +418,15 @@ threshold = 0.7718623962205128
 # The name route that decides whether a candidate name is accepted: the
 # calibrated name score (logistic over the review dimensions and checks), read
 # against the bar below once the per-check failures and the semantic reader's
-# refusal are removed. The bar is fitted on 372 coordinator-labelled names at
-# the check taxonomy and naming rules the tree holds, where the route's own
-# accept predicate maximises balanced accuracy (0.665); read once on 346
-# held-out names it settled 139 at 0.659 balanced accuracy (recall 0.598,
-# specificity 0.720, precision 0.568), against 0.557 at the 95th percentile of
-# shuffled-label refits. The cutoff this replaced, 0.3245, settles 100 of the
-# same held-out names at 0.615, buying specificity with recall; it was fitted on
-# a population of 283 names at a different question. Sixty-three planted names,
-# each a real record judged under a name whose quantity term contradicts its
-# description, are refused 0 of 63 while the same records under their own names
-# are accepted 44 of 63. `cascade.name_route_seat` refuses any other model or
+# refusal are removed. The route's own accept predicate fits the bar on
+# independently labelled calibration names after question-isolation exclusions.
+# The measurement, exclusions and held-out controls are recorded in
+# docs/evidence/fragments/sn-full-dd-continuation/cascade-name-fit-results.json.
+# `cascade.name_route_seat` refuses any other model or
 # bar, and refuses when the judging model or the naming rules version has
 # changed.
 model = "typesafe/jev-1.14"
-threshold = 0.2298049561943956
+threshold = 0.23828543946504863
 
 [tool.iter-codex.sn-name-domain]
 # The physics domain a standard name's record measures: the seat offers the
@@ -457,7 +451,7 @@ threshold = 0.63
 # Chat reader (name_reading): puts one name's record to the seat's own
 # seven-rule decomposition prompt and takes the answer's probability that the
 # name breaks a rule, gating that probability with the bar below. The bar was
-# fitted at rules 3.16 on this same prompt over the bake-off's labelled holdout,
+# fitted on this same prompt over the bake-off's labelled holdout,
 # so the model and the bar move together — changing either without refitting
 # answers a question the bar was not measured on, and the reader refuses a
 # pairing it has no measurement for.
@@ -468,11 +462,13 @@ threshold = 0.55
 # Whole-rule reader (name_reading): puts each name's record to a decisions
 # endpoint asking the probability that it breaks at least one naming rule, and
 # turns that probability into a verdict. The seat is the reader the threshold
-# was fixed on over 292 labelled names and then scored once on a held-out set,
+# is fitted on independently labelled names after question-isolation exclusions,
+# then scored once on a held-out set. The measurement and exclusions are in
+# docs/evidence/fragments/names-follow-the-rules/whole-rule-fit-results.json,
 # so the model and the bar move together — changing either without re-measuring
 # answers a question the threshold was not calibrated for.
 model = "perplexity/pplx-decider-v1.2"
-threshold = 0.17218027452442722
+threshold = 0.22309907513036448
 # The acceptance minimum the bar is mapped onto: the reader's probability is
 # turned into the score acceptance reads, and a name the reader flags must land
 # below this minimum. The bar and the minimum are one measurement, so the seat

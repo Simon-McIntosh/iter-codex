@@ -63,12 +63,12 @@ MODEL_READS = 1
 ADOPTED_RULES_VERSION = "3.12"
 
 #: The reader measured and adopted, the seat its model is configured under, and
-#: the threshold fixed on the development labels at rules 3.7. The stage's tests
+#: the threshold fitted on independent development labels. The stage's tests
 #: assert the seat's configured model and this threshold against the committed
 #: measurement of the live rules version, so neither can drift from what was
 #: measured without a test failing.
 ADOPTED_MODEL = "perplexity/pplx-decider-v1.2"
-ADOPTED_THRESHOLD = 0.17218027452442722
+ADOPTED_THRESHOLD = 0.22309907513036448
 #: The adopted whole-rule reader's own seat. It holds a decisions-endpoint
 #: model, so it is kept apart from the chat reader's seat rather than sharing
 #: one section across two request shapes.
@@ -141,17 +141,17 @@ class SeatCalibration:
 
 
 #: The chat seat's calibration, fitted on the final holdout at the live rules
-#: version: 0.55 catches the 17 floor defects with 1 false alarm of 13, and
-#: 68 of the 82 holdout defects at 18 false alarms of 212. The
-#: question hash is the seat's own decomposition prompt, which is what the bar
-#: was measured on. The live model and bar are configured in
+#: version: 0.55 catches 13 of the 17 floor defects with one false alarm of its
+#: 13 conforming controls, and 63 of the 82 holdout defects at 11 false alarms of
+#: 212. The question hash is the seat's own decomposition prompt, which is what
+#: the bar was measured on. The live model and bar are configured in
 #: [tool.iter-codex.sn-name-reading]; this record is the measurement they are
 #: refused against when they disagree with it.
 CHAT_SEAT = SeatCalibration(
     model="openrouter/anthropic/claude-haiku-5.5",
     threshold=0.55,
-    rules_version="3.16",
-    question_sha256="d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f",
+    rules_version="3.17",
+    question_sha256="a62d03299a01443c4ffd2c90d1fc616cd52d1bc3bbd4d737a2094eba30906bb6",
 )
 
 
@@ -177,15 +177,15 @@ def chat_seat(
 
 
 #: The whole-rule reader's calibration at the live rules version: one break
-#: question over each name's whole record, fitted on the final holdout's 295
-#: adjudicated names. Acceptance reads this reader's answer on the score scale
+#: question over each name's whole record, fitted on the original development
+#: labels after question-isolation exclusions. Acceptance reads the score scale
 #: whose minimum is recorded here with it, so a model, a bar or a minimum that
 #: differs from the measured trio is refused rather than run unmeasured.
 WHOLE_RULE_SEAT = SeatCalibration(
     model=ADOPTED_MODEL,
     threshold=ADOPTED_THRESHOLD,
-    rules_version="3.16",
-    question_sha256="7859329265ff7a138a3c1f40cb12d3a50d01e90ab83edf4f64fe9fc6b1a89eca",
+    rules_version="3.17",
+    question_sha256="e582dac968e02126bc3470477fc092bf3f0901385de591527f38ddee18a664d2",
     min_score=DEFAULT_MIN_SCORE,
 )
 
@@ -593,6 +593,10 @@ A term with a settled meaning is used only with that meaning (NR-5). These pairs
 Two readings are not breaks, and each has a settled meaning in the catalog:
 - The definition names the same quantity by an equivalent technical term. A flow is often stated as a throughput: the data dictionary gives a gas flow rate the pressure-volume throughput unit Pa.m^3.s^-1, so "gas flow" and "pressure-volume throughput" are the same number.
 - The definition states a convention on the value the name already states. Where the name carries "effective", "net" or "signed", a definition's "signed" or "positive means ..." describes the number that word already names; it is not a word the name leaves out.
+- The name states the statistic or the value the definition expands. A quantity named `fluctuating_...` whose definition is the standard deviation of the fluctuations states that statistic, a power the definition calls the power still carried at the end of a trajectory is the beam's residual power, and a relative count whose definition gives a count per particle states the count. Read the name's qualifier before deciding the definition adds a word.
+- A component of a unit vector is a direction cosine. A name whose head is `unit_vector` and whose definition gives a signed direction cosine states one number, not two.
+- In this catalog a hydrogen count that the definition fixes to protium is written `hydrogen_...`: the ratio rulings name a protium-ion count `hydrogen_ion_density`, and the definition states that hydrogen denotes protium. Do not require the isotope word where the definition fixes the isotope.
+- A quantity that describes what an instrument component admits, such as an acceptance or an étendue, is owned by that component even where its definition names the channel the component sits in.
 
 Verdicts:
 - "conforms": the name states the quantity the definition measures and breaks none of the rules.

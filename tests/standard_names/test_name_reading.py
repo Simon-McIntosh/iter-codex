@@ -61,8 +61,14 @@ _FRESH = _EVIDENCE / "fresh-holdout/score.json"
 _ADOPTED_SCORE = (
     _REPO / "docs/evidence/fragments/names-follow-the-rules/adopted-reader-score.json"
 )
+_ADOPTED_RESCORE = (
+    _REPO / "docs/evidence/fragments/names-follow-the-rules/adopted-reader-rescore.json"
+)
 _BOTH_READERS = _EVIDENCE / "both-readers-calibrated.json"
 _CHAT_SEAT = _EVIDENCE / "chat-seat-moved.json"
+_WHOLE_RULE_FIT = (
+    _REPO / "docs/evidence/fragments/names-follow-the-rules/whole-rule-fit-results.json"
+)
 
 _BOTH_READERS_QUESTION = ("design", "rules")
 _BOTH_READERS_THRESHOLD = ("design", "threshold", "arms", ADOPTED_MODEL, "threshold")
@@ -73,6 +79,7 @@ _BOTH_READERS_THRESHOLD = ("design", "threshold", "arms", ADOPTED_MODEL, "thresh
 #: them, so the configured question and bar are checked against the reading of
 #: that version rather than against an older one.
 _SCORED_READINGS = (
+    (_WHOLE_RULE_FIT, ("forward",), ("forward", "threshold")),
     (
         _HOLDOUT,
         ("design", "rules"),
@@ -80,8 +87,40 @@ _SCORED_READINGS = (
     ),
     (_FRESH, ("forward",), ("forward", "threshold")),
     (_ADOPTED_SCORE, ("forward",), ("forward", "threshold")),
+    (_ADOPTED_RESCORE, ("forward",), ("forward", "threshold")),
     (_BOTH_READERS, _BOTH_READERS_QUESTION, _BOTH_READERS_THRESHOLD),
 )
+
+
+def test_fitting_excludes_only_isolation_refusals_and_preserves_labels():
+    from iter_codex.standard_names.seat_fitting import isolate_population
+
+    rows = [
+        {"name": "radius", "label": 1},
+        {"name": "radius", "label": 1},
+        {"name": "plasma_current", "label": 0},
+    ]
+    retained, record = isolate_population(rows, "name", "The radius is measured.", 1)
+
+    assert retained == [rows[2]]
+    assert record["rows_before"] == 3
+    assert record["rows_after"] == 1
+    assert record["identities_before"] == 2
+    assert record["identities_after"] == 1
+    assert record["excluded"][0]["name"] == "radius"
+    assert record["excluded"][0]["rules_sentence"] == "The radius is measured."
+
+
+def test_fitting_refuses_more_exclusions_than_authorized():
+    from iter_codex.standard_names.seat_fitting import isolate_population
+
+    with pytest.raises(ValueError, match="1 isolation exclusions exceed 0"):
+        isolate_population(
+            [{"name": "radius"}, {"name": "plasma_current"}],
+            "name",
+            "The radius is measured.",
+            0,
+        )
 
 
 def holdout_record() -> dict:
@@ -941,15 +980,15 @@ class TestTheWholeRuleSeatCarriesItsBarAndMinimum:
             whole_rule_seat()
 
     def test_the_measurement_is_the_live_rules_version(self):
-        measured = json.loads(_BOTH_READERS.read_text())
-        design = measured["design"]
-        assert WHOLE_RULE_SEAT.rules_version == design["rules"]["rules_version"]
+        measured = json.loads(_WHOLE_RULE_FIT.read_text())
+        assert WHOLE_RULE_SEAT.rules_version == measured["rules_version"]
         assert WHOLE_RULE_SEAT.rules_version == rules_version()
-        assert WHOLE_RULE_SEAT.question_sha256 == design["rules"]["question_sha256"]
-        assert (
-            WHOLE_RULE_SEAT.threshold
-            == design["threshold"]["arms"][ADOPTED_MODEL]["threshold"]
-        )
+        assert WHOLE_RULE_SEAT.question_sha256 == measured["question_sha256"]
+        assert WHOLE_RULE_SEAT.threshold == measured["threshold"]
+        assert measured["calibration_count"] == 291
+        assert measured["isolation"]["rows_before"] == 292
+        assert [row["name"] for row in measured["isolation"]["excluded"]] == ["radius"]
+        assert measured["floor"]["floor_met"]
 
 
 class TestTheCatalogRecord:

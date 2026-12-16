@@ -3,7 +3,7 @@
 The name route decides with the calibrated name score (``score_kind:
 logistic``): an item is accepted when no check failed and the score is at or
 above the route's cutoff. This runner produces that score for every labelled
-name by calling the production judging path (``cascade._name_judgment``), so
+name by calling the production judging and scoring functions, so
 the quantity measured is the quantity the route applies, at the check taxonomy
 and naming rules the tree holds.
 
@@ -232,12 +232,49 @@ def _append(path: Path, row: dict) -> None:
         stream.flush()
 
 
+def _spend(path: Path) -> float:
+    """Count every paid observation, including repeated identity keys."""
+    if not path.exists():
+        return 0.0
+    return sum(json.loads(line)["cost_usd"] for line in path.read_text().splitlines())
+
+
+async def observe(item: Mapping, model: str) -> tuple[float, list[str], float]:
+    """Collect scores for fitting without deciding on an unmeasured bar.
+
+    Production routing refuses a stale calibration. Fitting needs the raw
+    observations that precede that decision, using the same semantic reader
+    and logistic as production. The check failures are diagnostic only; the
+    whole-rule reader's veto is the name route's independent refusal.
+    """
+    from iter_codex.standard_names.review.jev_review import review_names
+
+    result = await review_names([item], model=model)
+    if not result.items or not result.items[0].get("answered"):
+        raise ValueError("no usable judgment for name review")
+    judgment = result.items[0]
+    cost = float(result.cost)
+    failed = []
+    if cascade.name_semantic_reader() != "incumbent":
+        probability, reader_cost, stamp = await asyncio.to_thread(
+            cascade.whole_rule_semantic, item
+        )
+        cost += reader_cost
+        judgment = cascade.apply_semantic_break_probability(judgment, probability)
+        if cascade.reader_refuses(probability, stamp["threshold"]):
+            failed.append(cascade.READER_REFUSAL_CHECK)
+    score = cascade.score_name_review(judgment)
+    if score is None:
+        raise ValueError("no complete name score to fit")
+    return score, failed, cost
+
+
 async def _judge(
     entries: list[dict], model: str, receipts: Path, concurrency: int
 ) -> None:
     existing = _load(receipts)
     pending = [entry for entry in entries if entry["key"] not in existing]
-    booked = sum(row["cost_usd"] for row in existing.values())
+    booked = _spend(receipts)
     print(f"{len(pending)} pending, booked USD {booked:.6f}", flush=True)
     if not pending:
         return
@@ -249,15 +286,11 @@ async def _judge(
         async with semaphore:
             start = time.monotonic()
             try:
-                route, _answers, cost = await cascade._name_judgment(
-                    entry["item"], model
-                )
+                score, failed, cost = await observe(entry["item"], model)
                 return {
                     "key": entry["key"],
-                    "probability": route.probability,
-                    "selected_score": route.selected_score,
-                    "failed_checks": list(route.failed_checks),
-                    "route": route.route,
+                    "selected_score": score,
+                    "failed_checks": failed,
                     "cost_usd": float(cost),
                     "latency_s": round(time.monotonic() - start, 3),
                 }
@@ -432,9 +465,29 @@ def main() -> None:
     )
     parser.add_argument("--skip-planted", action="store_true")
     parser.add_argument("--out", type=Path, default=RESULTS)
+    parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--max-exclusions", type=int, default=5)
+    parser.add_argument("--refresh-spend", action="store_true")
     args = parser.parse_args()
 
-    rows = _rows()
+    if args.refresh_spend:
+        result = json.loads(args.out.read_text())
+        result["cost_usd"] = round(
+            _spend(args.receipts) + _spend(args.planted_receipts), 9
+        )
+        args.out.write_text(json.dumps(result, indent=1, ensure_ascii=False))
+        print(json.dumps({"cost_usd": result["cost_usd"]}))
+        return
+
+    from iter_codex.standard_names.name_reading import whole_rule_question
+    from iter_codex.standard_names.seat_fitting import isolate_population
+
+    rows, isolation = isolate_population(
+        _rows(),
+        "canonical_unit",
+        whole_rule_question()["breaks"]["instructions"],
+        args.max_exclusions,
+    )
     selected = rows[: args.limit] if args.limit else rows
     context = _graph_context(sorted({row["canonical_unit"] for row in selected}))
     model = get_model("sn-judge")
@@ -477,6 +530,7 @@ def main() -> None:
         "question_identity": question_identity(),
         "question_sha256": question_sha256(),
         "population": {
+            "isolation": isolation,
             "sheet": "docs/evidence/fragments/sn-judgment-evaluation/golden-name-acceptable.json",
             "rows": total,
             "answerable": answerable,
@@ -494,7 +548,7 @@ def main() -> None:
             "cutoff maximising balanced accuracy of the production accept "
             "predicate on the calibration split; ties break to the higher cutoff"
         ),
-        "cost_usd": round(sum(row["cost_usd"] for row in receipts.values()), 9),
+        "cost_usd": round(_spend(args.receipts), 9),
         "errors": sorted(key for key, row in receipts.items() if row.get("error"))[:40],
     }
 
@@ -551,11 +605,33 @@ def main() -> None:
             "defect_arm_interval": wilson(defect_accepts, units) if units else None,
         }
         result["cost_usd"] = round(
-            sum(row["cost_usd"] for row in {**receipts, **planted_receipts}.values()), 9
+            _spend(args.receipts) + _spend(args.planted_receipts), 9
         )
 
     args.out.write_text(json.dumps(result, indent=1, ensure_ascii=False))
     print(json.dumps({"bar": result["fitted"] and result["fitted"]["bar"]}))
+    if args.apply:
+        fitted = result["fitted"]
+        if (
+            not fitted
+            or fitted["validation"]["balanced_accuracy"]
+            <= result["floor_control"]["p95_balanced_accuracy"]
+            or fitted["validation"]["balanced_accuracy"]
+            <= result["carried_bar_at_this_question"]["validation"]["balanced_accuracy"]
+            or result.get("planted_floor", {}).get("defect_arm_accepts") != 0
+        ):
+            raise RuntimeError("the refitted name route misses its measured floor")
+        from iter_codex.standard_names.seat_fitting import apply_fit
+
+        apply_fit(
+            fallback_accessor="get_sn_cascade_name_threshold",
+            section=result["seat"],
+            source=Path(cascade.__file__),
+            symbol="NAME_ROUTE_SEAT",
+            threshold=fitted["bar"],
+            rules_version=result["question_identity"],
+            question_sha256=result["question_sha256"],
+        )
 
 
 if __name__ == "__main__":
