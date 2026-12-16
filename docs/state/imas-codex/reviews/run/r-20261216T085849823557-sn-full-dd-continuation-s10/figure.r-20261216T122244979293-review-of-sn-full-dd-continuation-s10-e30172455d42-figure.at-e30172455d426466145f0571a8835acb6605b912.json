@@ -1,0 +1,40 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "caption_check": "The figcaption at docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s10.html is substantive rather than a repeat of the panel titles: it interprets each panel, states the total projection with its interval, defines the red line as the release bar at zero, and explains both dotted grey lines. Its claims were checked against the render: the red dotted line measures at share 0.000 (x=323 against the 0.00 tick centre at x=323.5, ticks 0.00..1.00 at x 323.5, 402.5, 481.5, 561.5, 640.5), so 'the release bar, which is zero' is correct; both readers' recall marks sit at share 1.0 as the caption states; and the whisker clause is now true of the render. Bar values were reconciled with the data the caption names: panel a's fifteen counts sum to 399, the cohort size in pilot-outcomes.json, and panel b's ten class projections sum to 107.78 against the 107.77 total, with panel d's labels 20/11/10/38/30/115 matching pilot-arms.json at 19.8/10.6/9.9/38.5/29.7/115.1.",
+  "completed_at": "2026-12-16T12:35:01.858Z",
+  "dispatched_at": "2026-12-16T12:26:27Z",
+  "drawing_script": "docs/evidence/fragments/sn-full-dd-continuation/pilot-figure.py",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/pilot-figure.py",
+      "line": 396,
+      "severity": "non-blocking",
+      "summary": "Panel d draws the lower end of the measured duration interval (9.93 s per source) as a grey dotted line at almost exactly the height of the arm 2 marker (10.6) and the arm 3 marker (9.9): the rendered line sits at y=621.5 against marker centres at y=620.7 and y=622.1, well inside their glyphs, so both markers sit on the line and a reader cannot tell an interval end from a gridline at that height. The single 'duration interval ends' label is placed at the upper end only (line 400), so the lower bound is not readable from the picture. Label both ends, or draw the lower arm in a distinguishing style, or print both ends in the panel."
+    }
+  ],
+  "measurement_method": "The verdicts are read from the rendered PNG only: the attached image-0.png was opened and inspected, and its pixels were sampled for colour, canvas-edge ink, axis tick positions, bar and whisker extents, marker positions and text ink. No SVG and no other image was opened, read, rendered or shown.",
+  "prior_findings_check": "The previous figure review at head 3abddd078e141cde46b6ce9fef108057313b89f1 recorded two blocking defects and one non-blocking contrast defect. All three are fixed in the PNG this review judges, each checked by measurement rather than by the claim: (1) panel b's interval now draws over its bar, a dark #4a4a4a line at row 72 spanning x 1278..1305 with a cap at each end, crossing the grey bar fill that ends at x 1292, so the lower arm inside the bar is visible; (2) panel c's two readers no longer coincide, the purple marker occupying y 522..533 and the teal y 543..554 at 'defects caught', both spanning x 606..646 over the share range 0.8928..1.0; (3) the 'duration interval ends' label is now #2b2b2b (221 fully dark pixels in its band) rather than the 3.1:1 grey.",
+  "project": "imas-codex",
+  "read_only": "No file was edited, created, moved or deleted in the repository by this review; the only writes are this record and its at-head copy.",
+  "review_run_id": "r-20261216T122244979293-review-of-sn-full-dd-continuation-s10-e30172455d42-figure",
+  "reviewed_base_sha": "492c0fb6c8f7a3596c9ad4c7caf224f20268a5cc",
+  "reviewed_figure_path": "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s10/pilot.svg",
+  "reviewed_head_sha": "e30172455d426466145f0571a8835acb6605b912",
+  "reviewed_image": "image-0.png attached to review run r-20261216T122244979293-review-of-sn-full-dd-continuation-s10-e30172455d42-figure, the rendered PNG of docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s10/pilot.svg (1400x720)",
+  "reviewed_run_id": "r-20261216T085849823557-sn-full-dd-continuation-s10",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass: panel titles, tick labels and value labels are near-black or the series blue on white at 5:1 or better; the 'duration interval ends' label, which read 3.1:1 in the population grey at the previous head, is now #2b2b2b at about 14.6:1.",
+    "data_ink": "pass: flat grey bars, one blue bar, coloured markers and one blue line on white. Every mark is data or a labelled reference; there is no gradient, no shading and no filled band.",
+    "decoration": "pass: no background fill, no gridlines and no styled theme; the only non-data marks are the red dotted release bar at 0.00 and the two grey dotted duration-interval ends, both named in the caption.",
+    "label_collision": "pass: the ink bounding box is x 26..1372, y 27..702 on a 1400x720 canvas and the outer two-pixel ring holds no non-white pixel, so no text is clipped; no two text artists overlap, and the producer's save-time check agrees (101 texts checked, 0 outside the canvas, 0 overlapping). The 'duration interval ends' label sits clear of the 125 tick label and of the arm-6 marker.",
+    "legibility": "pass: every panel title, axis label, tick label and value label reads at 1400x720; panel a's 15 rows are separated and each bar carries its count; panel c separates both readers on all three rows; panel d labels every arm's rate. The one element a reader cannot read off the picture is the lower end of the duration interval, recorded as a non-blocking finding.",
+    "table_form": "pass: four charts, a ranked bar chart of outcomes, a ranked bar chart of projected spend, a forest plot and a line of pace per arm; none depicts information that is naturally a table."
+  },
+  "status": "parsed",
+  "summary": "Read-only figure review of the rendered pilot figure attached to run r-20261216T085849823557-sn-full-dd-continuation-s10 at head e30172455d426466145f0571a8835acb6605b912: the four-panel figure passes all six rubric items with one non-blocking finding. The two blocking defects the previous review recorded are fixed in this render, verified by pixel measurement, as is the contrast defect. The open finding is that panel d's lower duration-interval end lands on the arm 2 and arm 3 markers, so that bound cannot be read from the picture. No file was edited; no suite runs (figure rubric), so added_failure_count is 0 with an empty id list.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T12:35:10.244053+00:00",
+  "total": null
+}
