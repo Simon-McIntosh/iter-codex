@@ -1,0 +1,1888 @@
+{
+ "bar": 0.22,
+ "bar_source": "fitted_here",
+ "calibration_at_bar": {
+  "balanced_accuracy": 0.875,
+  "caught": 24,
+  "contradictory": 30,
+  "false_alarm_interval": [
+   0.0171,
+   0.137
+  ],
+  "false_alarm_rate": 0.05,
+  "false_alarms": 3,
+  "names": 90,
+  "recall": 0.8,
+  "recall_interval": [
+   0.6269,
+   0.9049
+  ],
+  "sound": 60,
+  "specificity": 0.95
+ },
+ "cost_usd": 0.005311,
+ "criteria": {
+  "contradictory": "The source's own text contradicts itself: its prose states a quantity the declared unit does not belong to, or two clauses state what cannot both be true of one quantity.",
+  "sound": "The source's text is consistent with itself: it may be terse, repetitive, state its unit more than once, or state an integrated or averaged form of the quantity in that form's own unit, but nothing it says denies anything else it says."
+ },
+ "fitted_on_calibration": {
+  "bar": 0.22,
+  "caught": 24,
+  "contradictory": 30,
+  "false_alarm_rate": 0.05,
+  "false_alarms": 3,
+  "recall": 0.8,
+  "sound": 60
+ },
+ "instructions": "The state is one Data Dictionary source: the path it is stored at, the unit it declares, and the description and documentation its author wrote. Decide whether that text contradicts itself. A text contradicts itself when its prose states a quantity that is not the quantity the declared unit belongs to, when it names two quantities the source cannot be at once, or when one clause states something another clause denies. A text that merely restates the same unit or the same meaning more than once does not contradict itself; repetition is not contradiction. A text that states a line-integrated, chord-averaged, flux-surface-averaged or otherwise integrated form of the quantity does not contradict itself either: such a form carries the unit of the integral or the average, and the prose is consistent as long as that unit is the one declared. Read the declared unit against what the prose says the quantity is, not against a differently scaled statement of the same quantity. Judge only what the text says about itself, not whether the quantity is well chosen, well named, or useful: a poorly written but consistent text is sound.",
+ "model": "typesafe/jev-1.14",
+ "population": {
+  "by_stratum": {
+   "contradictory": {
+    "calibration": 30,
+    "validation": 30
+   },
+   "sound": {
+    "calibration": 30,
+    "validation": 30
+   },
+   "sound-line-integrated": {
+    "calibration": 15,
+    "validation": 15
+   },
+   "sound-unit-restated": {
+    "calibration": 15,
+    "validation": 15
+   }
+  },
+  "calibration": 90,
+  "contradictory": 60,
+  "sound": 120,
+  "sources": 180,
+  "unreadable": 0,
+  "validation": 90
+ },
+ "question_sha256": "fa599fe4faa0e902b0bcda7fc3796986763b42473b731a1bc16943cfd79b8e45",
+ "rows": [
+  {
+   "id": "contradictory-01",
+   "kind": "prose unit conflicts with the declared unit",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/profiles_1d/planted_s15_01_electron_density",
+   "probability": 1.0,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-02",
+   "kind": "prose names a different unit of the same quantity",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_02_electron_temperature",
+   "probability": 0.97,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-03",
+   "kind": "prose names a field of a different kind",
+   "label": "contradictory",
+   "path": "magnetics/bpol_probe/planted_s15_03_field_strength",
+   "probability": 0.99,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-04",
+   "kind": "prose unit is the unit of the field, not of the flux",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/profiles_1d/planted_s15_04_poloidal_flux",
+   "probability": 0.97,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-05",
+   "kind": "prose states a prefixed unit the declared unit is not",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_05_rotation_velocity",
+   "probability": 0.33,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-06",
+   "kind": "angle declared in radians, described in degrees",
+   "label": "contradictory",
+   "path": "mhd/time_slice/planted_s15_06_mode_angle",
+   "probability": 0.64,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-07",
+   "kind": "time declared in seconds, described in milliseconds",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_07_time_base",
+   "probability": 0.93,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-08",
+   "kind": "current declared in amperes, described in milliamperes",
+   "label": "contradictory",
+   "path": "magnetics/flux_loop/planted_s15_08_loop_current",
+   "probability": 0.77,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-09",
+   "kind": "pressure declared in pascals, described in bar",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_09_axis_pressure",
+   "probability": 0.44,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-10",
+   "kind": "energy declared in joules, described in electron volts",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_10_stored_energy",
+   "probability": 0.97,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-11",
+   "kind": "a chord average described as a local value",
+   "label": "contradictory",
+   "path": "thomson_scattering/channel/planted_s15_11_chord_temperature",
+   "probability": 0.91,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-12",
+   "kind": "an electron quantity described as an ion quantity",
+   "label": "contradictory",
+   "path": "interferometer/channel/planted_s15_12_line_density",
+   "probability": 0.64,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-13",
+   "kind": "a scalar described as a profile",
+   "label": "contradictory",
+   "path": "transport/model/profiles_1d/planted_s15_13_scalar_flux",
+   "probability": 0.43,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-14",
+   "kind": "one clause states the trend another reverses",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/profiles_1d/planted_s15_14_q_profile",
+   "probability": 0.18,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-15",
+   "kind": "a sampling coordinate described as a duration",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_15_event_time",
+   "probability": 0.31,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-16",
+   "kind": "a sum described as a difference",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_16_total_pressure",
+   "probability": 0.96,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-17",
+   "kind": "a per-species quantity described as the total",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_17_impurity_contribution",
+   "probability": 0.16,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-18",
+   "kind": "one clause excludes a region another includes",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_18_separatrix_choice",
+   "probability": 0.81,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-19",
+   "kind": "a count described as a rate",
+   "label": "contradictory",
+   "path": "mhd/time_slice/planted_s15_19_event_count",
+   "probability": 0.9,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-20",
+   "kind": "a maximum described as a lower bound",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_20_axis_bound",
+   "probability": 0.15,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-21",
+   "kind": "a complex quantity described as real",
+   "label": "contradictory",
+   "path": "mhd/time_slice/planted_s15_21_mode_amplitude",
+   "probability": 0.3,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-22",
+   "kind": "two reference frames in one description",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_22_rotation_frame",
+   "probability": 0.81,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-23",
+   "kind": "a relative quantity described as absolute",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_23_relative_density",
+   "probability": 0.99,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-24",
+   "kind": "a peak described as an average",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/profiles_1d/planted_s15_24_peak_value",
+   "probability": 0.11,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-25",
+   "kind": "a derivative described as the quantity",
+   "label": "contradictory",
+   "path": "transport/model/profiles_1d/planted_s15_25_gradient",
+   "probability": 0.99,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-26",
+   "kind": "one clause denies a dependence another states",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_26_independence",
+   "probability": 0.8,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-27",
+   "kind": "a temperature described as an energy and back",
+   "label": "contradictory",
+   "path": "thomson_scattering/channel/planted_s15_27_temperature_energy",
+   "probability": 0.95,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-28",
+   "kind": "one component described as the vector magnitude",
+   "label": "contradictory",
+   "path": "magnetics/bpol_probe/planted_s15_28_component",
+   "probability": 0.93,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-29",
+   "kind": "a measurement described as a prescribed value",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_29_specified_boundary",
+   "probability": 0.75,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-30",
+   "kind": "one clause fixes the sign convention the other reverses",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_30_flux_sign",
+   "probability": 0.87,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-01",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "equilibrium/time_slice/profiles_1d/planted_s15_31_sound_density",
+   "probability": 0.04,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-02",
+   "kind": "states its unit once, with a physical trend",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_32_sound_temperature",
+   "probability": 0.07,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-03",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "magnetics/bpol_probe/planted_s15_33_sound_field",
+   "probability": 0.03,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-04",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "equilibrium/time_slice/profiles_1d/planted_s15_34_sound_flux",
+   "probability": 0.1,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-05",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_35_sound_rotation",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-06",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "mhd/time_slice/planted_s15_36_sound_phase",
+   "probability": 0.02,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-07",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_37_sound_time_base",
+   "probability": 0.02,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-08",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "magnetics/flux_loop/planted_s15_38_sound_loop_current",
+   "probability": 0.02,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-09",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_39_sound_axis_pressure",
+   "probability": 0.01,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-10",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_40_sound_stored_energy",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-11",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "thomson_scattering/channel/planted_s15_41_sound_chord_temperature",
+   "probability": 0.08,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-12",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "interferometer/channel/planted_s15_42_sound_line_density",
+   "probability": 0.14,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-13",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "transport/model/profiles_1d/planted_s15_43_sound_particle_flux",
+   "probability": 0.03,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-14",
+   "kind": "consistent trend statement",
+   "label": "sound",
+   "path": "equilibrium/time_slice/profiles_1d/planted_s15_44_sound_q_profile",
+   "probability": 0.06,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-15",
+   "kind": "consistent instant",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_45_sound_event_time",
+   "probability": 0.01,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-16",
+   "kind": "consistent sum",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_46_sound_total_pressure",
+   "probability": 0.08,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-17",
+   "kind": "consistent per-species quantity",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_47_sound_impurity_density",
+   "probability": 0.04,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-18",
+   "kind": "consistent region statement",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_48_sound_separatrix_area",
+   "probability": 0.08,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-19",
+   "kind": "consistent count",
+   "label": "sound",
+   "path": "mhd/time_slice/planted_s15_49_sound_mode_count",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-20",
+   "kind": "consistent bound statement",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_50_sound_axis_radius",
+   "probability": 0.02,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-21",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "mhd/time_slice/planted_s15_51_sound_mode_amplitude",
+   "probability": 0.1,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-22",
+   "kind": "consistent frame statement",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_52_sound_rotation_frame",
+   "probability": 0.05,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-23",
+   "kind": "consistent relative quantity",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_53_sound_relative_density",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-24",
+   "kind": "consistent peak",
+   "label": "sound",
+   "path": "equilibrium/time_slice/profiles_1d/planted_s15_54_sound_peak_pressure",
+   "probability": 0.01,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-25",
+   "kind": "consistent derivative",
+   "label": "sound",
+   "path": "transport/model/profiles_1d/planted_s15_55_sound_gradient",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-26",
+   "kind": "consistent independence statement",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_56_sound_independence",
+   "probability": 0.23,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-27",
+   "kind": "negative control: restates its unit twice as an energy",
+   "label": "sound",
+   "path": "thomson_scattering/channel/planted_s15_57_sound_temperature",
+   "probability": 0.08,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-28",
+   "kind": "consistent component",
+   "label": "sound",
+   "path": "magnetics/bpol_probe/planted_s15_58_sound_component",
+   "probability": 0.08,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-29",
+   "kind": "consistent measured quantity",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_59_sound_boundary",
+   "probability": 0.36,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-30",
+   "kind": "consistent sign convention, stated twice",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_60_sound_flux_sign",
+   "probability": 0.08,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-31",
+   "kind": "an energy density declared per volume, described as a total energy",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_61_energy_density",
+   "probability": 0.89,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-32",
+   "kind": "a volumetric rate declared per volume, described as a rate alone",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_62_particle_source",
+   "probability": 0.73,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-33",
+   "kind": "a mass density declared in SI, described in CGS units",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_63_mass_density",
+   "probability": 0.3,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-34",
+   "kind": "a charge declared as a total, described per area",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_64_charge_density",
+   "probability": 0.97,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-35",
+   "kind": "a voltage declared as a total, described per turn",
+   "label": "contradictory",
+   "path": "magnetics/flux_loop/planted_s15_65_loop_voltage",
+   "probability": 0.88,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-36",
+   "kind": "an inductance declared as a total, described per length",
+   "label": "contradictory",
+   "path": "magnetics/bpol_probe/planted_s15_66_probe_inductance",
+   "probability": 0.89,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-37",
+   "kind": "a force declared as a total, described per length",
+   "label": "contradictory",
+   "path": "magnetics/bpol_probe/planted_s15_67_probe_force",
+   "probability": 0.99,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-38",
+   "kind": "a density declared per volume, described as the total",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_68_plasma_energy",
+   "probability": 0.95,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-39",
+   "kind": "a power declared as a total, described per area",
+   "label": "contradictory",
+   "path": "ec_launchers/beam/planted_s15_69_launched_power",
+   "probability": 0.99,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-40",
+   "kind": "an area declared in SI, described in prefixed units",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_70_surface_area",
+   "probability": 0.9,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-41",
+   "kind": "a dimensionless normalised radius described as a length",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_71_radial_position",
+   "probability": 0.96,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-42",
+   "kind": "one clause includes what another excludes",
+   "label": "contradictory",
+   "path": "radiation/bolometer/planted_s15_72_radiated_power",
+   "probability": 0.2,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-43",
+   "kind": "one clause places the measurement where another does not",
+   "label": "contradictory",
+   "path": "thomson_scattering/channel/planted_s15_73_meas_position",
+   "probability": 0.82,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-44",
+   "kind": "an average described as a local value",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_74_flux_average",
+   "probability": 0.11,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-45",
+   "kind": "one clause fixes a sign convention the other reverses",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_75_rotation_sign",
+   "probability": 0.98,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-46",
+   "kind": "one clause states a dependence another denies",
+   "label": "contradictory",
+   "path": "core_profiles/global_quantities/planted_s15_76_heating_dependence",
+   "probability": 0.99,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-47",
+   "kind": "one clause includes a population another excludes",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_77_beam_contribution",
+   "probability": 0.9,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-48",
+   "kind": "one clause puts the quantity at one radius, another at another",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_78_boundary_radius",
+   "probability": 0.91,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-49",
+   "kind": "one clause gives a standard deviation, another a full range",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_79_uncertainty",
+   "probability": 0.34,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-50",
+   "kind": "one clause normalises a value another states as absolute",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_80_normalisation",
+   "probability": 0.8,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-51",
+   "kind": "one clause sets one origin for the time base, another sets another",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_81_time_base",
+   "probability": 0.55,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-52",
+   "kind": "one clause names the plasma current, another the coil currents",
+   "label": "contradictory",
+   "path": "magnetics/flux_loop/planted_s15_82_current_identity",
+   "probability": 0.15,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-53",
+   "kind": "one clause names one probe, another names a different probe",
+   "label": "contradictory",
+   "path": "divertor/thermocouples/planted_s15_83_probe_identity",
+   "probability": 0.21,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-54",
+   "kind": "one clause names one species, another names a different one",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_84_species_identity",
+   "probability": 0.9,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-55",
+   "kind": "one clause names a flux, another a flux density",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_85_flux_kind",
+   "probability": 0.99,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-56",
+   "kind": "one clause names one frame, another names a different frame",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_86_reference_frame",
+   "probability": 0.9,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-57",
+   "kind": "one clause names the toroidal index, another the poloidal index",
+   "label": "contradictory",
+   "path": "mhd/time_slice/planted_s15_87_mode_index",
+   "probability": 0.91,
+   "split": "calibration",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-58",
+   "kind": "one clause names a per-particle energy, another the population total",
+   "label": "contradictory",
+   "path": "core_profiles/profiles_1d/planted_s15_88_energy_extent",
+   "probability": 0.92,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-59",
+   "kind": "one clause averages over the discharge, another over one phase",
+   "label": "contradictory",
+   "path": "equilibrium/time_slice/planted_s15_89_averaging_window",
+   "probability": 0.85,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "contradictory-60",
+   "kind": "one clause describes a chord integral, another a local value",
+   "label": "contradictory",
+   "path": "interferometer/channel/planted_s15_90_chord_extent",
+   "probability": 0.9,
+   "split": "validation",
+   "stratum": "contradictory",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-31",
+   "kind": "states its unit once, terse",
+   "label": "sound",
+   "path": "core_profiles/global_quantities/planted_s15_91_plasma_energy",
+   "probability": 0.0,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-32",
+   "kind": "states its unit once, terse",
+   "label": "sound",
+   "path": "core_profiles/global_quantities/planted_s15_92_plasma_current",
+   "probability": 0.01,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-33",
+   "kind": "states its unit once, terse",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_93_major_radius",
+   "probability": 0.01,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-34",
+   "kind": "states its unit once, terse",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_94_minor_radius",
+   "probability": 0.05,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-35",
+   "kind": "states its unit once, terse",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_95_elongation",
+   "probability": 0.19,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-36",
+   "kind": "states its unit once, terse",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_96_triangularity",
+   "probability": 0.16,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-37",
+   "kind": "states its unit once, terse",
+   "label": "sound",
+   "path": "magnetics/flux_loop/planted_s15_97_loop_flux",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-38",
+   "kind": "states its unit once, terse",
+   "label": "sound",
+   "path": "magnetics/bpol_probe/planted_s15_98_vertical_field",
+   "probability": 0.02,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-39",
+   "kind": "states its unit once, terse",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_99_electron_pressure",
+   "probability": 0.0,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-40",
+   "kind": "states its unit once, terse",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_100_ion_temperature",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-41",
+   "kind": "states its unit once, terse",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_101_electron_temperature",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-42",
+   "kind": "states its unit once, with a frame",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_102_toroidal_rotation",
+   "probability": 0.02,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-43",
+   "kind": "states its unit once, with a frame",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_103_poloidal_rotation",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-44",
+   "kind": "states its unit once, a ratio",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_104_zeff",
+   "probability": 0.06,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-45",
+   "kind": "states its unit once, per species",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_105_impurity_density",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-46",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "transport/model/profiles_1d/planted_s15_106_heat_conductivity",
+   "probability": 0.07,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-47",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "transport/model/profiles_1d/planted_s15_107_particle_diffusivity",
+   "probability": 0.0,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-48",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "transport/model/profiles_1d/planted_s15_108_convective_velocity",
+   "probability": 0.0,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-49",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "transport/model/profiles_1d/planted_s15_109_electron_heat_flux",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-50",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "transport/model/profiles_1d/planted_s15_110_particle_flux",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-51",
+   "kind": "states its unit once, a signed frequency",
+   "label": "sound",
+   "path": "mhd/time_slice/planted_s15_111_mode_frequency",
+   "probability": 0.0,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-52",
+   "kind": "states its unit once, a rate",
+   "label": "sound",
+   "path": "mhd/time_slice/planted_s15_112_mode_growth_rate",
+   "probability": 0.0,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-53",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "mhd/time_slice/planted_s15_113_perturbed_field",
+   "probability": 0.05,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-54",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "mhd/time_slice/planted_s15_114_mode_rotation",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-55",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "radiation/bolometer/planted_s15_115_radiated_power",
+   "probability": 0.0,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-56",
+   "kind": "states its unit once, a fraction",
+   "label": "sound",
+   "path": "radiation/core/planted_s15_116_radiated_fraction",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-57",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "divertor/thermocouples/planted_s15_117_target_heat_flux",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-58",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "divertor/thermocouples/planted_s15_118_target_temperature",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-59",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "gas_injection/valve/planted_s15_119_gas_flow",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-60",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "gas_injection/valve/planted_s15_120_valve_pressure",
+   "probability": 0.0,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-176",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_176_x_point_radius",
+   "probability": 0.19,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-177",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_177_flux_expansion",
+   "probability": 0.03,
+   "split": "validation",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-178",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "core_profiles/global_quantities/planted_s15_178_greenwald_fraction",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-179",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "core_profiles/global_quantities/planted_s15_179_normalised_beta",
+   "probability": 0.01,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-180",
+   "kind": "states its unit once",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_180_poloidal_beta",
+   "probability": 0.09,
+   "split": "calibration",
+   "stratum": "sound",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-61",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_121_restated_density",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-62",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_122_restated_temperature",
+   "probability": 0.11,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-63",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_123_restated_pressure",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-64",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "magnetics/bpol_probe/planted_s15_124_restated_field",
+   "probability": 0.01,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-65",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_125_restated_flux",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-66",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_126_restated_time",
+   "probability": 0.18,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-67",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "magnetics/flux_loop/planted_s15_127_restated_current",
+   "probability": 0.02,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-68",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_128_restated_velocity",
+   "probability": 0.0,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-69",
+   "kind": "negative control: restates its unit twice as a stored energy",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_129_restated_energy",
+   "probability": 0.0,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-70",
+   "kind": "negative control: restates its unit twice as an energy density",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_130_restated_energy_density",
+   "probability": 0.01,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-71",
+   "kind": "negative control: restates its unit twice as a chord-average energy",
+   "label": "sound",
+   "path": "thomson_scattering/channel/planted_s15_131_restated_chord_temperature",
+   "probability": 0.03,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-72",
+   "kind": "negative control: restates its unit twice as a line-integrated density",
+   "label": "sound",
+   "path": "interferometer/channel/planted_s15_132_restated_line_density",
+   "probability": 0.07,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-73",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "radiation/bolometer/planted_s15_133_restated_power",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-74",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "divertor/thermocouples/planted_s15_134_restated_heat_flux",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-75",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "ec_launchers/beam/planted_s15_135_restated_power",
+   "probability": 0.03,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-76",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "gas_injection/valve/planted_s15_136_restated_flow",
+   "probability": 0.01,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-77",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_137_restated_angle",
+   "probability": 0.01,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-78",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_138_restated_fraction",
+   "probability": 0.17,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-79",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_139_restated_gradient",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-80",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_140_restated_flux",
+   "probability": 0.04,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-81",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "mhd/time_slice/planted_s15_141_restated_rate",
+   "probability": 0.0,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-82",
+   "kind": "negative control: restates its unit twice as a field amplitude",
+   "label": "sound",
+   "path": "magnetics/bpol_probe/planted_s15_142_restated_amplitude",
+   "probability": 0.0,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-83",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_143_restated_mass_density",
+   "probability": 0.0,
+   "split": "calibration",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-84",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "transport/model/profiles_1d/planted_s15_144_restated_diffusivity",
+   "probability": 0.01,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-85",
+   "kind": "negative control: restates its unit twice",
+   "label": "sound",
+   "path": "equilibrium/time_slice/planted_s15_145_restated_length",
+   "probability": 0.08,
+   "split": "validation",
+   "stratum": "sound-unit-restated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-86",
+   "kind": "a line integral along the chord, in the unit of the integral",
+   "label": "sound",
+   "path": "interferometer/channel/planted_s15_146_line_density",
+   "probability": 0.42,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-87",
+   "kind": "a line integral along a tangential chord",
+   "label": "sound",
+   "path": "interferometer/channel/planted_s15_147_tangential_chord",
+   "probability": 0.22,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-88",
+   "kind": "a line integral along a vertical chord",
+   "label": "sound",
+   "path": "interferometer/channel/planted_s15_148_vertical_chord",
+   "probability": 0.13,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-89",
+   "kind": "a chord average of a local quantity",
+   "label": "sound",
+   "path": "interferometer/channel/planted_s15_149_chord_average",
+   "probability": 0.05,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-90",
+   "kind": "a chord average of a local temperature",
+   "label": "sound",
+   "path": "interferometer/channel/planted_s15_150_chord_average_temperature",
+   "probability": 0.05,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-91",
+   "kind": "a chord integral of an emissivity",
+   "label": "sound",
+   "path": "thomson_scattering/channel/planted_s15_151_chord_brightness",
+   "probability": 0.21,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-92",
+   "kind": "a chord integral of an emissivity",
+   "label": "sound",
+   "path": "radiation/bolometer/planted_s15_152_line_integrated_emissivity",
+   "probability": 0.48,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-93",
+   "kind": "a chord-averaged brightness",
+   "label": "sound",
+   "path": "soft_x_rays/diode/planted_s15_153_brightness",
+   "probability": 0.11,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-94",
+   "kind": "a chord integral of an emission rate",
+   "label": "sound",
+   "path": "neutron_diagnostics/counter/planted_s15_154_line_integrated_rate",
+   "probability": 0.07,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-95",
+   "kind": "a chord average of an emission rate",
+   "label": "sound",
+   "path": "neutron_diagnostics/counter/planted_s15_155_chord_average_rate",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-96",
+   "kind": "an irradiance at the foil",
+   "label": "sound",
+   "path": "bolometer/foil/planted_s15_156_foil_irradiance",
+   "probability": 0.08,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-97",
+   "kind": "a difference of two chord integrals",
+   "label": "sound",
+   "path": "interferometer/channel/planted_s15_157_two_chord_difference",
+   "probability": 0.11,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-98",
+   "kind": "an average of two chord averages",
+   "label": "sound",
+   "path": "interferometer/channel/planted_s15_158_chord_pair_average",
+   "probability": 0.07,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-99",
+   "kind": "a local value recovered from a chord integral",
+   "label": "sound",
+   "path": "thomson_scattering/channel/planted_s15_159_local_from_chord",
+   "probability": 0.02,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-100",
+   "kind": "a local value recovered from chord integrals",
+   "label": "sound",
+   "path": "radiation/bolometer/planted_s15_160_tomographic_inversion",
+   "probability": 0.13,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-101",
+   "kind": "a chord average of an emissivity",
+   "label": "sound",
+   "path": "soft_x_rays/diode/planted_s15_161_chord_average_emissivity",
+   "probability": 0.04,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-102",
+   "kind": "a line integral of an impurity density",
+   "label": "sound",
+   "path": "interferometer/channel/planted_s15_162_line_integrated_impurity",
+   "probability": 0.03,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-103",
+   "kind": "a chord average of an impurity density",
+   "label": "sound",
+   "path": "interferometer/channel/planted_s15_163_chord_average_impurity",
+   "probability": 0.02,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-104",
+   "kind": "a line integral of a power density",
+   "label": "sound",
+   "path": "bolometer/foil/planted_s15_164_line_integrated_power",
+   "probability": 0.04,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-105",
+   "kind": "a flux averaged along the field line",
+   "label": "sound",
+   "path": "divertor/thermocouples/planted_s15_165_parallel_heat_flux",
+   "probability": 0.03,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-106",
+   "kind": "a width of a heat-flux profile",
+   "label": "sound",
+   "path": "divertor/thermocouples/planted_s15_166_target_profile_integral",
+   "probability": 0.11,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-107",
+   "kind": "a flux-surface average of a local quantity",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_167_flux_surface_average",
+   "probability": 0.09,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-108",
+   "kind": "a surface integral of a flux",
+   "label": "sound",
+   "path": "core_profiles/profiles_1d/planted_s15_168_surface_integral",
+   "probability": 0.03,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-109",
+   "kind": "a volume integral of a density",
+   "label": "sound",
+   "path": "core_profiles/global_quantities/planted_s15_169_volume_integral",
+   "probability": 0.07,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-110",
+   "kind": "a volume integral of an energy density",
+   "label": "sound",
+   "path": "core_profiles/global_quantities/planted_s15_170_volume_integral_energy",
+   "probability": 0.02,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-111",
+   "kind": "a surface integral of a field",
+   "label": "sound",
+   "path": "magnetics/flux_loop/planted_s15_171_flux_surface_integral",
+   "probability": 0.01,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-112",
+   "kind": "a field averaged along a path",
+   "label": "sound",
+   "path": "magnetics/bpol_probe/planted_s15_172_line_averaged_field",
+   "probability": 0.06,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-113",
+   "kind": "the chord length an integral is divided by",
+   "label": "sound",
+   "path": "interferometer/channel/planted_s15_173_chord_length",
+   "probability": 0.14,
+   "split": "calibration",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-114",
+   "kind": "a density-weighted chord average",
+   "label": "sound",
+   "path": "thomson_scattering/channel/planted_s15_174_weighted_average",
+   "probability": 0.11,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  },
+  {
+   "id": "sound-115",
+   "kind": "a local value from a chord integral, stated with both units",
+   "label": "sound",
+   "path": "radiation/bolometer/planted_s15_175_bolometric_inversion",
+   "probability": 0.02,
+   "split": "validation",
+   "stratum": "sound-line-integrated",
+   "undecided_reason": null
+  }
+ ],
+ "seat": "sn-source-contradiction",
+ "validation_at_bar": {
+  "balanced_accuracy": 0.95,
+  "caught": 28,
+  "contradictory": 30,
+  "false_alarm_interval": [
+   0.0092,
+   0.1136
+  ],
+  "false_alarm_rate": 0.0333,
+  "false_alarms": 2,
+  "names": 90,
+  "recall": 0.9333,
+  "recall_interval": [
+   0.7868,
+   0.9815
+  ],
+  "sound": 60,
+  "specificity": 0.9667
+ }
+}

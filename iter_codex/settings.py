@@ -168,6 +168,7 @@ MODEL_SECTIONS = frozenset(
         "sn-classifier",
         "sn-domain-tree",
         "sn-name-domain",
+        "sn-source-contradiction",
         "sn-cascade-docs",
         "sn-cascade-name",
         "sn-prose-adjudicator",
@@ -247,6 +248,13 @@ _MODEL_DEFAULTS: dict[str, str] = {
     # [tool.iter-codex.sn-name-domain]; the reader refuses a pairing it has no
     # measurement for.
     "sn-name-domain": "typesafe/jev-1.14",
+    # Reads one Data Dictionary source's own text for a contradiction inside
+    # it, so a source that states one quantity in its metadata and another in
+    # its prose never reaches composition. A different question of a different
+    # population (source texts, not standard names), so it holds its own seat
+    # and its own bar. Active model in [tool.iter-codex.sn-source-contradiction];
+    # the reader refuses a pairing it has no measurement for.
+    "sn-source-contradiction": "typesafe/jev-1.14",
     # Adjudicates banned-prose grep flags on refined docs at the campaign
     # convergence gate; quorum-independent. Active model in
     # [tool.iter-codex.sn-prose-adjudicator].
@@ -295,6 +303,7 @@ _MODEL_ENV_VARS: dict[str, str] = {
     "sn-release-notes": "ITER_CODEX_SN_RELEASE_NOTES_MODEL",
     "sn-family-consistency": "ITER_CODEX_SN_FAMILY_CONSISTENCY_MODEL",
     "sn-name-domain": "ITER_CODEX_SN_NAME_DOMAIN_MODEL",
+    "sn-source-contradiction": "ITER_CODEX_SN_SOURCE_CONTRADICTION_MODEL",
     "sn-cascade-docs": "ITER_CODEX_SN_CASCADE_DOCS_MODEL",
     "sn-cascade-name": "ITER_CODEX_SN_CASCADE_NAME_MODEL",
     "sn-name-reading": "ITER_CODEX_SN_NAME_READING_MODEL",
@@ -1518,6 +1527,24 @@ def get_sn_name_domain_threshold() -> float:
         return float(env)
     section = _get_section("sn-name-domain")
     return float(section.get("threshold", 0.63))
+
+
+def get_sn_source_contradiction_threshold() -> float:
+    """The probability at which a DD source's own text is refused.
+
+    The seat answers one question — whether one source's text contradicts
+    itself — of one model, so the bar was fitted on labelled contradictory and
+    sound sources for that model and lives in the seat's own section rather
+    than as a classifier constant. The model and the bar are one measurement;
+    ``source_contradiction`` refuses a pair that differs from the recorded fit.
+
+    Priority: ITER_CODEX_SN_SOURCE_CONTRADICTION_THRESHOLD env
+              → [sn-source-contradiction].threshold → the recorded seat bar.
+    """
+    if env := os.getenv("ITER_CODEX_SN_SOURCE_CONTRADICTION_THRESHOLD"):
+        return float(env)
+    section = _get_section("sn-source-contradiction")
+    return float(section.get("threshold", 0.22))
 
 
 def get_sn_name_reading_chat_threshold() -> float:

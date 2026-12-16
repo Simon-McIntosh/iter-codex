@@ -500,6 +500,7 @@ _OWNERS_BY_MODULE = {
         "persist_claimed_source_outcomes",
         "persist_claimed_vocab_gaps",
         "persist_outcome_snapshot",
+        "read_dd_source_texts",
         "record_dispositions_for_undisposed_parks",
         "record_parked_dispositions",
         "release_standard_name_source_claims",

@@ -1359,6 +1359,131 @@ async def compose_batch(
             lease.release_unused()
 
 
+#: The skip reason a source gets when its own text is read as contradictory.
+CONTRADICTION_SKIP_REASON = "source_text_contradicts_itself"
+
+
+async def refuse_contradicted_sources(
+    batch: list[dict[str, Any]],
+    *,
+    wlog: Any,
+) -> list[dict[str, Any]]:
+    """Drop claimed DD sources whose own text contradicts itself.
+
+    This runs inside the generate-name processor, which is what the pool
+    orchestrator calls for every claimed source, so a refused source is skipped
+    before any name is composed, reviewed or accepted from it. The text read is
+    the Data Dictionary node's own — its declared unit, description and
+    documentation — because the claim row carries the stored description alone.
+
+    Texts are read once per (IDS, description, documentation, unit): one DD
+    phrase backs many nodes and the same text at the same IDS is the same
+    question. The screen bounds the cost at the point where the text stops
+    existing, so every contradiction the seat can read is one it is shown.
+    """
+    from iter_codex.standard_names import source_contradiction as sc
+
+    dd_items = [
+        item
+        for item in batch
+        if str(item.get("source_type") or "") == "dd" and item.get("source_id")
+    ]
+    if not dd_items:
+        return batch
+
+    from iter_codex.standard_names.graph_store.graph_foundation import get_services
+    from iter_codex.standard_names.graph_store.graph_source_bindings import (
+        read_dd_source_texts,
+        write_skipped_sources,
+    )
+
+    texts = await asyncio.to_thread(
+        read_dd_source_texts,
+        [str(item["source_id"]) for item in dd_items],
+        services=get_services(),
+    )
+
+    def _key(path: str) -> tuple[str, str, str, str]:
+        text = texts.get(path) or {}
+        ids = path.split("/", 1)[0] if path else ""
+        return (
+            ids,
+            str(text.get("description") or ""),
+            str(text.get("documentation") or ""),
+            str(text.get("unit") or ""),
+        )
+
+    unique: dict[tuple[str, str, str, str], str] = {}
+    for item in dd_items:
+        path = str(item["source_id"])
+        key = _key(path)
+        if not sc.screen(key[1], key[2], key[3]):
+            continue
+        unique.setdefault(key, path)
+
+    if not unique:
+        return batch
+
+    states = [
+        {
+            "path": unique[key],
+            "description": key[1],
+            "documentation": key[2],
+            "unit": key[3],
+        }
+        for key in unique
+    ]
+    decisions, cost = await sc.decide_source_texts(states)
+    refused_by_key = {
+        key: decision
+        for key, decision in zip(unique, decisions, strict=True)
+        if decision.contradictory
+    }
+    if not refused_by_key:
+        wlog.info(
+            "Source-text seat read %d distinct texts (%.4f USD): none refused",
+            len(states),
+            cost,
+        )
+        return batch
+
+    kept: list[dict[str, Any]] = []
+    skip_records: list[dict[str, Any]] = []
+    for item in batch:
+        if str(item.get("source_type") or "") != "dd" or not item.get("source_id"):
+            kept.append(item)
+            continue
+        path = str(item["source_id"])
+        key = _key(path)
+        decision = refused_by_key.get(key)
+        if decision is None:
+            kept.append(item)
+            continue
+        skip_records.append(
+            {
+                "source_type": "dd",
+                "source_id": path,
+                "skip_reason": CONTRADICTION_SKIP_REASON,
+                "skip_reason_detail": (
+                    "the source's own text contradicts itself "
+                    f"(probability {decision.probability:.3f} at the fitted bar)"
+                ),
+                "description": key[1] or None,
+                "status": "skipped",
+            }
+        )
+    wlog.warning(
+        "Refused %d contradicted DD sources: %s",
+        len(skip_records),
+        ", ".join(record["source_id"] for record in skip_records),
+    )
+    written = await asyncio.to_thread(
+        write_skipped_sources, skip_records, services=get_services()
+    )
+    wlog.info("Recorded %d refused DD sources as skipped", written)
+    return kept
+
+
 async def process_generate_name_batch(
     _worker_dependency,
     /,
@@ -1372,10 +1497,20 @@ async def process_generate_name_batch(
     """Pool-mode generate-name batch processor.
 
     Takes pre-claimed source items (dicts from the graph claim query),
-    generates standard names via LLM, and persists results.
+    generates standard names via LLM, and persists results. A DD source whose
+    own text contradicts itself is skipped with the typed reason here, before
+    the batch reaches composition.
 
     Returns count of items successfully processed.
     """
+    from iter_codex.cli.logging import WorkerLogAdapter
+
+    batch = await refuse_contradicted_sources(
+        batch,
+        wlog=WorkerLogAdapter(logger, worker_name="sn_generate_name"),
+    )
+    if not batch:
+        return 0
     return await _worker_dependency("compose_batch")(
         batch,
         mgr,
