@@ -125,8 +125,8 @@ class SeatCalibration:
 
 
 #: The chat seat's calibration, fitted on the final holdout at the live rules
-#: version: 0.55 catches 13 of the 17 floor defects with no false alarm of its
-#: 13 conforming controls, and 62 of the 82 holdout defects at 9 false alarms of
+#: version: 0.55 catches 13 of the 17 floor defects with one false alarm of its
+#: 13 conforming controls, and 63 of the 82 holdout defects at 11 false alarms of
 #: 212. The question hash is the seat's own decomposition prompt, which is what
 #: the bar was measured on. The live model and bar are configured in
 #: [tool.iter-codex.sn-name-reading]; this record is the measurement they are
@@ -135,7 +135,7 @@ CHAT_SEAT = SeatCalibration(
     model="openrouter/anthropic/claude-haiku-5.5",
     threshold=0.55,
     rules_version="3.17",
-    question_sha256="89393de2c2eaef23a9fa33ad8c229c68a7cb682bd98b9587fe444d1dd05db314",
+    question_sha256="a62d03299a01443c4ffd2c90d1fc616cd52d1bc3bbd4d737a2094eba30906bb6",
 )
 
 

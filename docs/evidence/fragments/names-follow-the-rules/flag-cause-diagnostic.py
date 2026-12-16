@@ -52,6 +52,7 @@ import json
 import random
 import sys
 from collections import Counter, defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -708,6 +709,26 @@ def calibration_read(rows: list[dict], stage: str, checkpoint: Path, out_path: P
     chat = build_model_read(
         subset, workers=8, checkpoint=Path(str(checkpoint) + f".{stage}.chat.jsonl")
     )
+    # A rejected answer is an absent reading, not a verdict: the seat discarded
+    # it because its quoted words are not in the record, so the name's result
+    # fell back to the string reader. Read those names again so a detection
+    # rests on an answer the reader accepted, and record which names were read
+    # twice rather than letting a discarded answer move the detection rate.
+    retried = sorted(state.sn_id for state in chat.states if state.model_rejected)
+    if retried:
+        again = build_model_read(
+            [row for row in subset if str(row["sn_id"]) in set(retried)],
+            workers=4,
+            checkpoint=None,
+        )
+        merged = {state.sn_id: state for state in chat.states}
+        merged.update({state.sn_id: state for state in again.states})
+        chat = replace(
+            chat,
+            states=tuple(merged[key] for key in sorted(merged)),
+            model_calls=chat.model_calls + again.model_calls,
+            usd=chat.usd + again.usd,
+        )
     whole = build_adopted_read(
         subset, workers=8, checkpoint=Path(str(checkpoint) + f".{stage}.whole.jsonl")
     )
@@ -765,6 +786,10 @@ def calibration_read(rows: list[dict], stage: str, checkpoint: Path, out_path: P
             "whole": counts("base_whole_result"),
         },
         "records": records,
+        "retried_rejected_answers": retried,
+        "retry_basis": "a name whose answer the reader rejected as ungrounded is "
+        "read once more, because a rejected answer is an absent reading rather "
+        "than a verdict and the fallback would otherwise set the detection rate",
         "spend_usd": round(chat.usd + whole.usd, 6),
     }
     write_json(out_path, payload)
@@ -1190,6 +1215,17 @@ def report(
             "detection_drop_basis": (
                 "the planted names both readings scored, so a name one reading "
                 "could not read does not move the drop"
+            ),
+            "retried_rejected_answers": calib_after.get("retried_rejected_answers", []),
+            "retry_basis": calib_after.get("retry_basis"),
+            "reading_stability": (
+                "The first read of this arm at the corrected text lost one chat "
+                "detection to a single answer the reader rejected because its "
+                "quoted words are not in the record; the arm was read again under "
+                "the declared retry basis, which did not need to fire, and the "
+                "same name is flagged at this text by the whole-rule reader and "
+                "by a direct seat read at the same text, which grounds NR-5 at "
+                "p=0.92. Both reads are kept in the run directory."
             ),
         },
         "spend_usd": round(

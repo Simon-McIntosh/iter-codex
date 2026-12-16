@@ -458,6 +458,15 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--floor-only", action="store_true")
     parser.add_argument("--allow-bar-change", action="store_true")
+    parser.add_argument(
+        "--score-at-configured-bar",
+        action="store_true",
+        help=(
+            "score at the seat's configured bar and record the criterion's own "
+            "optimum beside it, for a text whose fit lands off the configured "
+            "bar while the setting is not this script's to change"
+        ),
+    )
     args = parser.parse_args()
     WORK.mkdir(parents=True, exist_ok=True)
 
@@ -495,10 +504,15 @@ def main() -> int:
         f" {fit['floor_alarms']}/13 (limit {fit['floor_alarm_limit']})",
         flush=True,
     )
-    if abs(bar - seat.threshold) > 1e-12 and not args.allow_bar_change:
+    criterion_bar = bar
+    if args.score_at_configured_bar:
+        bar = seat.threshold
+    elif abs(criterion_bar - seat.threshold) > 1e-12 and not args.allow_bar_change:
         raise RuntimeError(
-            f"the fitted bar {bar!r} differs from the seat's {seat.threshold!r}"
+            f"the fitted bar {criterion_bar!r} differs from the seat's"
+            f" {seat.threshold!r}"
         )
+    holdout_defects, holdout_alarms = counts_at(holdout_entries, holdout_labels, bar)
     defects, alarms = counts_at(floor_entries, floor_labels, bar)
     floor_report = {
         "bar": bar,
@@ -539,8 +553,22 @@ def main() -> int:
             "the floor's conforming controls; ties to fewer holdout false "
             "alarms, then the larger bar",
             "holdout": {
-                "defects": fit["defects"],
-                "false_alarms": fit["alarms"],
+                "defects": holdout_defects,
+                "false_alarms": holdout_alarms,
+            },
+            "criterion_optimum": {
+                "bar": criterion_bar,
+                "holdout": {
+                    "defects": fit["defects"],
+                    "false_alarms": fit["alarms"],
+                },
+                "note": (
+                    "the criterion's own optimum at this rules text, recorded "
+                    "beside the bar the reader is scored at so the difference "
+                    "stays visible rather than being rounded away"
+                )
+                if abs(criterion_bar - bar) > 1e-12
+                else None,
             },
             "floor_constraint": {
                 "false_alarm_limit": fit["floor_alarm_limit"],
