@@ -1,0 +1,495 @@
+{
+ "incident": {
+  "what": "a pilot worker's plant-control teardown deleted three published standard names and their history by id substring",
+  "when": "2026-12-16T11:14:52Z",
+  "deleted_total_nodes": 84,
+  "pilot_created_name_excluded": "flux_surface_averaged_electron_temperature",
+  "deletion_record": "docs/evidence/fragments/sn-full-dd-continuation/pilot-plant-control-deleted.json (in the sn-full-dd-continuation-s10 worktree, read only)"
+ },
+ "checkpoint": {
+  "archive": "/home/ITER/mcintos/.local/share/iter-codex/exports/iter-codex-graph-dev-4466211-20261216T081707Z.tar.gz",
+  "manifest_node_count": 2015275,
+  "manifest_relationship_count": 5414133,
+  "standard_name_count": 6003,
+  "loaded": "graph.dump (2744030303 bytes) loaded into a disposable Neo4j 2026.01.4 on partition rigel (sbatch jobs 1450171, 1450172); the apptainer SIF cannot be mounted on these nodes (no /dev/fuse), so the job extracted the SIF into a sandbox rootfs and ran Neo4j from it",
+  "extraction_jobs": [
+   "1450171",
+   "1450172"
+  ],
+  "disposable_graph_removed": "/tmp/sn-restore-checkpoint-1450172/checkpoint-neo4j (log: work/load_extract.log, final lines)"
+ },
+ "live_counts": {
+  "standard_name_before": 6023,
+  "standard_name_after": 6026,
+  "delta": 3
+ },
+ "route": {
+  "commands": [
+   "sn restore compose",
+   "sn restore apply (preview)",
+   "sn restore apply --apply --manifest-sha256",
+   "sn attach (sources only)"
+  ],
+  "staged_restore": {
+   "why": "the adapter restores one identity per apply, and two of the three names carry edges to each other; PRODUCED_NAME counterparts are live nodes whose composed_at is a Neo4j DateTime that a JSON authority cannot compare equal to",
+   "staging": [
+    "PRODUCED_NAME edges were omitted from the signed extractions (2 for line_averaged_electron_density, 1 for ratio_of_line_averaged_electron_density_to_greenwald_density) and the bindings were restored afterwards with `sn attach`",
+    "the two edges between the deleted pair were omitted from the first of the pair and restored by the second, which carries both directions: HAS_PARENT (ratio -> line) and REFERENCES (ratio -> line)",
+    "line_averaged_electron_density was restored before ratio_of_line_averaged_electron_density_to_greenwald_density; the ratio preview refused with 1 refusal while its StandardName counterpart was still absent"
+   ],
+   "staged_files": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T112422615987-restore-deleted-names/work/staging/",
+   "archive_extractions": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T112422615987-restore-deleted-names/work/extractions/"
+  },
+  "command_note": "the command strings in this record abbreviate the run directory; every invocation used the absolute work/ path under the run directory"
+ },
+ "negative_control": {
+  "name": "electron_temperature",
+  "read_back": "named-node properties, all 72 fields, and every incident relationship compared against the checkpoint extraction",
+  "before_first_apply": {
+   "differing_property_fields": 0,
+   "checkpoint_edge_count": 104,
+   "live_edge_count": 104,
+   "edge_set_equal": true
+  },
+  "after_last_apply": {
+   "differing_property_fields": 0,
+   "checkpoint_edge_count": 104,
+   "live_edge_count": 104,
+   "edge_set_equal": true
+  },
+  "discriminates": "the same read-back returned present:false for all three deleted identities before the restore and present:true with equal fields afterwards, so it distinguishes a restored name from one never touched"
+ },
+ "identities": {
+  "line_averaged_electron_density": {
+   "checkpoint_state": {
+    "name_stage": "accepted",
+    "status": "draft",
+    "unit": "m^-3",
+    "kind": "scalar",
+    "physics_domain": "electromagnetic_wave_diagnostics",
+    "origin": "pipeline",
+    "description_sha256": "96c1ad8c70380c733a36866f440f6d5e9291aed0484ce8a268df32b386643131",
+    "documentation_sha256": "8bea2feec7f18876d57af8bafccb18adf5b0987dc34259bc46120b0e1f6c7758",
+    "source_count": 2,
+    "history_counts": {
+     "StandardNameReview": 17,
+     "DocsRevision": 8,
+     "StandardNameChange": 7,
+     "ReviewHold": 0
+    }
+   },
+   "compose": {
+    "command": "iter-codex sn restore compose work/staging/line_averaged_electron_density.json --origin pipeline --output work/authority-line_averaged_electron_density.json",
+    "stdout": [
+     "composed line_averaged_electron_density",
+     "edges 49",
+     "counterparts 25",
+     "archived roles 9: DOCS_REVISION_OF, FOR_STANDARD_NAME, HAS_INTERNAL_CHANGE, HAS_PARENT, HAS_PHYSICS_DOMAIN, HAS_REVIEW, HAS_STANDARD_NAME, HAS_UNIT, REFERENCES",
+     "signature 116dea99cb33c15d4fcab9b5815f9e4348f482589f5c2477c8e152dfedd6a3ee"
+    ]
+   },
+   "preview": {
+    "command": "iter-codex sn restore apply work/authority-line_averaged_electron_density.json --reason \"restore the published standard name a plant-control teardown deleted: line_averaged_electron_density\"",
+    "stdout": [
+     "would_apply: nodes 1 admitted 1 refused 0",
+     "manifest_sha256 44267727d4cdb4dc7f0dea7a79bfc7ceccde93910722da502f13eb93edafd62c",
+     "re-run with --apply --manifest-sha256 44267727d4cdb4dc7f0dea7a79bfc7ceccde93910722da502f13eb93edafd62c to commit"
+    ],
+    "manifest_sha256": "44267727d4cdb4dc7f0dea7a79bfc7ceccde93910722da502f13eb93edafd62c"
+   },
+   "apply": {
+    "command": "iter-codex sn restore apply work/authority-line_averaged_electron_density.json --reason \"restore the published standard name a plant-control teardown deleted: line_averaged_electron_density\" --apply --manifest-sha256 44267727d4cdb4dc7f0dea7a79bfc7ceccde93910722da502f13eb93edafd62c",
+    "stdout": [
+     "applied: nodes 1 admitted 1 refused 0",
+     "parity line_averaged_electron_density DOCS_REVISION_OF: expected 8 source archive_census observed 8",
+     "parity line_averaged_electron_density HAS_INTERNAL_CHANGE: expected 7 source archive_census observed 7",
+     "parity line_averaged_electron_density HAS_PARENT: expected 1 source archive_census observed 1",
+     "parity line_averaged_electron_density HAS_PHYSICS_DOMAIN: expected 2 source archive_census observed 2",
+     "parity line_averaged_electron_density HAS_REVIEW: expected 17 source archive_census observed 17",
+     "parity line_averaged_electron_density HAS_STANDARD_NAME: expected 2 source archive_census observed 2",
+     "parity line_averaged_electron_density HAS_UNIT: expected 1 source archive_census observed 1",
+     "parity line_averaged_electron_density REFERENCES: expected 11 source archive_census observed 11",
+     "parity line_averaged_electron_density FOR_STANDARD_NAME: expected 23 source archive_census observed 0",
+     "manifest_sha256 44267727d4cdb4dc7f0dea7a79bfc7ceccde93910722da502f13eb93edafd62c"
+    ],
+    "stdout_note": "lines naming a parity role with `expected unestablished ... observed 0` are omitted for brevity; every line shown is verbatim stdout"
+   },
+   "live_readback_after": {
+    "present": true,
+    "name_stage": "accepted",
+    "status": "draft",
+    "unit": "m^-3",
+    "kind": "scalar",
+    "physics_domain": "electromagnetic_wave_diagnostics",
+    "origin": "pipeline",
+    "description_sha256": "96c1ad8c70380c733a36866f440f6d5e9291aed0484ce8a268df32b386643131",
+    "documentation_sha256": "8bea2feec7f18876d57af8bafccb18adf5b0987dc34259bc46120b0e1f6c7758",
+    "source_count": 2,
+    "source_ids": [
+     "dd:interferometer/channel/n_e_line_average",
+     "dd:summary/line_average/n_e/value"
+    ],
+    "history_counts": {
+     "StandardNameReview": 17,
+     "DocsRevision": 8,
+     "StandardNameChange": 9,
+     "ReviewHold": 0
+    },
+    "edge_counts": {
+     "checkpoint": {
+      "DOCS_REVISION_OF": 8,
+      "FOR_STANDARD_NAME": 23,
+      "HAS_INTERNAL_CHANGE": 7,
+      "HAS_PARENT": 2,
+      "HAS_PHYSICS_DOMAIN": 2,
+      "HAS_REVIEW": 17,
+      "HAS_STANDARD_NAME": 2,
+      "HAS_UNIT": 1,
+      "PRODUCED_NAME": 2,
+      "REFERENCES": 12
+     },
+     "live": {
+      "DOCS_REVISION_OF": 8,
+      "HAS_INTERNAL_CHANGE": 9,
+      "HAS_PARENT": 2,
+      "HAS_PHYSICS_DOMAIN": 2,
+      "HAS_REVIEW": 17,
+      "HAS_STANDARD_NAME": 2,
+      "HAS_UNIT": 1,
+      "PRODUCED_NAME": 2,
+      "REFERENCES": 12
+     }
+    },
+    "fields_equal_to_checkpoint": [
+     "name_stage",
+     "status",
+     "unit",
+     "kind",
+     "physics_domain",
+     "origin",
+     "description_sha256",
+     "documentation_sha256",
+     "source_paths"
+    ],
+    "differences_from_checkpoint": [
+     "updated_at moved to the attach write (2026-12-16T11:39:20Z)",
+     "HAS_INTERNAL_CHANGE 7 -> 9: the two `sn attach` records",
+     "FOR_STANDARD_NAME 23 -> 0: LLMCost ledger edges have no reconstruction route"
+    ]
+   }
+  },
+  "ratio_of_line_averaged_electron_density_to_greenwald_density": {
+   "checkpoint_state": {
+    "name_stage": "accepted",
+    "status": "draft",
+    "unit": "1",
+    "kind": "scalar",
+    "physics_domain": "plasma_state",
+    "origin": "pipeline",
+    "description_sha256": "887ac06850a7194788766ca8fff412924bdfbe2d4e47cc61dca939dbbc35a38a",
+    "documentation_sha256": "7c486601093583350ae7c819b8477c5f4f4d1c7b21ac08eed7eab2a8ebc82cba",
+    "source_count": 1,
+    "history_counts": {
+     "StandardNameReview": 8,
+     "DocsRevision": 2,
+     "StandardNameChange": 7,
+     "ReviewHold": 1
+    }
+   },
+   "compose": {
+    "command": "iter-codex sn restore compose work/staging/ratio_of_line_averaged_electron_density_to_greenwald_density.json --origin pipeline --output work/authority-ratio_of_line_averaged_electron_density_to_greenwald_density.json",
+    "stdout": [
+     "composed ratio_of_line_averaged_electron_density_to_greenwald_density",
+     "edges 27",
+     "counterparts 10",
+     "archived roles 12: DOCS_REVISION_OF, ENTAILED_FROM_CHILD, FOR_STANDARD_NAME, HAS_HOLD, HAS_INTERNAL_CHANGE, HAS_PARENT, HAS_PHYSICS_DOMAIN, HAS_REVIEW, HAS_STANDARD_NAME, HAS_UNIT, REFERENCES, REFINED_FROM",
+     "signature 0c9813ee95faf310231dea7ce2f073905c5cc1d355cf19c1bfec5cb69208636d"
+    ]
+   },
+   "preview_before_twin_restored": {
+    "stdout": [
+     "refused: nodes 1 admitted 0 refused 1",
+     "  refused ratio_of_line_averaged_electron_density_to_greenwald_density: archived counterpart is neither live nor included: line_averaged_electron_density",
+     "manifest_sha256 739c9a816ea85bb45004d9ed15baa052b3d09d0e9821cecdd5bf03c31f7ea35f"
+    ],
+    "note": "refusal recorded, not a failure: the pair is restored in two applies, the second carrying the edges that name its live twin"
+   },
+   "preview": {
+    "command": "iter-codex sn restore apply work/authority-ratio_of_line_averaged_electron_density_to_greenwald_density.json --reason \"restore the published standard name a plant-control teardown deleted: ratio_of_line_averaged_electron_density_to_greenwald_density\"",
+    "stdout": [
+     "would_apply: nodes 1 admitted 1 refused 0",
+     "manifest_sha256 3c848a1d04aa68defa7005565b19a852bd2ea8299db28b3f1eed46d68d170377",
+     "re-run with --apply --manifest-sha256 3c848a1d04aa68defa7005565b19a852bd2ea8299db28b3f1eed46d68d170377 to commit"
+    ],
+    "manifest_sha256": "3c848a1d04aa68defa7005565b19a852bd2ea8299db28b3f1eed46d68d170377"
+   },
+   "apply": {
+    "command": "iter-codex sn restore apply work/authority-ratio_of_line_averaged_electron_density_to_greenwald_density.json --reason \"restore the published standard name a plant-control teardown deleted: ratio_of_line_averaged_electron_density_to_greenwald_density\" --apply --manifest-sha256 3c848a1d04aa68defa7005565b19a852bd2ea8299db28b3f1eed46d68d170377",
+    "stdout": [
+     "applied: nodes 1 admitted 1 refused 0",
+     "parity ratio_of_line_averaged_electron_density_to_greenwald_density DOCS_REVISION_OF: expected 2 source archive_census observed 2",
+     "parity ratio_of_line_averaged_electron_density_to_greenwald_density ENTAILED_FROM_CHILD: expected 1 source archive_census observed 1",
+     "parity ratio_of_line_averaged_electron_density_to_greenwald_density HAS_INTERNAL_CHANGE: expected 7 source archive_census observed 7",
+     "parity ratio_of_line_averaged_electron_density_to_greenwald_density HAS_PARENT: expected 2 source archive_census observed 2",
+     "parity ratio_of_line_averaged_electron_density_to_greenwald_density HAS_PHYSICS_DOMAIN: expected 1 source archive_census observed 1",
+     "parity ratio_of_line_averaged_electron_density_to_greenwald_density HAS_REVIEW: expected 8 source archive_census observed 8",
+     "parity ratio_of_line_averaged_electron_density_to_greenwald_density HAS_STANDARD_NAME: expected 1 source archive_census observed 1",
+     "parity ratio_of_line_averaged_electron_density_to_greenwald_density HAS_UNIT: expected 1 source archive_census observed 1",
+     "parity ratio_of_line_averaged_electron_density_to_greenwald_density REFERENCES: expected 3 source archive_census observed 3",
+     "parity ratio_of_line_averaged_electron_density_to_greenwald_density REFINED_FROM: expected 1 source archive_census observed 1",
+     "parity ratio_of_line_averaged_electron_density_to_greenwald_density HAS_HOLD: expected 1 source archive_census observed 0",
+     "parity ratio_of_line_averaged_electron_density_to_greenwald_density FOR_STANDARD_NAME: expected 16 source archive_census observed 0",
+     "manifest_sha256 3c848a1d04aa68defa7005565b19a852bd2ea8299db28b3f1eed46d68d170377"
+    ],
+    "stdout_note": "lines naming a parity role with `expected unestablished ... observed 0` are omitted for brevity; every line shown is verbatim stdout"
+   },
+   "live_readback_after": {
+    "present": true,
+    "name_stage": "accepted",
+    "status": "draft",
+    "unit": "1",
+    "kind": "scalar",
+    "physics_domain": "plasma_state",
+    "origin": "pipeline",
+    "description_sha256": "887ac06850a7194788766ca8fff412924bdfbe2d4e47cc61dca939dbbc35a38a",
+    "documentation_sha256": "7c486601093583350ae7c819b8477c5f4f4d1c7b21ac08eed7eab2a8ebc82cba",
+    "source_count": 1,
+    "source_ids": [
+     "dd:summary/global_quantities/greenwald_fraction/value"
+    ],
+    "history_counts": {
+     "StandardNameReview": 8,
+     "DocsRevision": 2,
+     "StandardNameChange": 8,
+     "ReviewHold": 0
+    },
+    "edge_counts": {
+     "checkpoint": {
+      "DOCS_REVISION_OF": 2,
+      "ENTAILED_FROM_CHILD": 1,
+      "FOR_STANDARD_NAME": 16,
+      "HAS_HOLD": 1,
+      "HAS_INTERNAL_CHANGE": 7,
+      "HAS_PARENT": 2,
+      "HAS_PHYSICS_DOMAIN": 1,
+      "HAS_REVIEW": 8,
+      "HAS_STANDARD_NAME": 1,
+      "HAS_UNIT": 1,
+      "PRODUCED_NAME": 1,
+      "REFERENCES": 3,
+      "REFINED_FROM": 1
+     },
+     "live": {
+      "DOCS_REVISION_OF": 2,
+      "ENTAILED_FROM_CHILD": 1,
+      "HAS_INTERNAL_CHANGE": 8,
+      "HAS_PARENT": 2,
+      "HAS_PHYSICS_DOMAIN": 1,
+      "HAS_REVIEW": 8,
+      "HAS_STANDARD_NAME": 1,
+      "HAS_UNIT": 1,
+      "PRODUCED_NAME": 1,
+      "REFERENCES": 3,
+      "REFINED_FROM": 1
+     }
+    },
+    "fields_equal_to_checkpoint": [
+     "name_stage",
+     "status",
+     "unit",
+     "kind",
+     "physics_domain",
+     "origin",
+     "description_sha256",
+     "documentation_sha256",
+     "source_paths"
+    ],
+    "differences_from_checkpoint": [
+     "updated_at moved to the attach write (2026-12-16T11:39:50Z)",
+     "HAS_INTERNAL_CHANGE 7 -> 8: the `sn attach` record",
+     "HAS_HOLD 1 -> 0: the archived ReviewHold has no reconstruction route",
+     "FOR_STANDARD_NAME 16 -> 0: LLMCost ledger edges have no reconstruction route"
+    ]
+   }
+  },
+  "flux_surface_averaged_electron_temperature_at_plasma_boundary": {
+   "checkpoint_state": {
+    "name_stage": "superseded",
+    "status": "superseded",
+    "unit": "eV",
+    "kind": "scalar",
+    "physics_domain": "edge_plasma_physics",
+    "origin": null,
+    "description_sha256": "1f459850d0365d23dffb0026d03a6cbd20962e0cbd3b85ccf86a370c2ba8ad8a",
+    "documentation_sha256": "9d3dc7038a457dd8b3a18ddd53afc69b84a1272b3c5ed3800677086a15b7b2fc",
+    "source_count": 0,
+    "history_counts": {
+     "StandardNameReview": 5,
+     "DocsRevision": 1,
+     "StandardNameChange": 3,
+     "ReviewHold": 0
+    }
+   },
+   "compose": {
+    "command": "iter-codex sn restore compose work/staging/flux_surface_averaged_electron_temperature_at_plasma_boundary.json --origin pipeline --output work/authority-flux_surface_averaged_electron_temperature_at_plasma_boundary.json",
+    "stdout": [
+     "composed flux_surface_averaged_electron_temperature_at_plasma_boundary",
+     "edges 16",
+     "counterparts 6",
+     "archived roles 9: DOCS_REVISION_OF, FOR_STANDARD_NAME, HAS_INTERNAL_CHANGE, HAS_LOCUS, HAS_PHYSICS_DOMAIN, HAS_REVIEW, HAS_UNIT, REFERENCES, REFINED_FROM",
+     "signature a173b75bcf9c0e52663383e7fe74b3fcbb4257cf552d1543e5691813a6579688"
+    ]
+   },
+   "preview": {
+    "command": "iter-codex sn restore apply work/authority-flux_surface_averaged_electron_temperature_at_plasma_boundary.json --reason \"restore the published standard name a plant-control teardown deleted\"",
+    "stdout": [
+     "would_apply: nodes 1 admitted 1 refused 0",
+     "manifest_sha256 6fd96f20f82d04a6d8972d092d00a8a7ebeef9b6b7fcb62b8e97851192103d97",
+     "re-run with --apply --manifest-sha256 6fd96f20f82d04a6d8972d092d00a8a7ebeef9b6b7fcb62b8e97851192103d97 to commit"
+    ],
+    "manifest_sha256": "6fd96f20f82d04a6d8972d092d00a8a7ebeef9b6b7fcb62b8e97851192103d97"
+   },
+   "apply": {
+    "command": "iter-codex sn restore apply work/authority-flux_surface_averaged_electron_temperature_at_plasma_boundary.json --reason \"restore the published standard name a plant-control teardown deleted\" --apply --manifest-sha256 6fd96f20f82d04a6d8972d092d00a8a7ebeef9b6b7fcb62b8e97851192103d97",
+    "stdout": [
+     "applied: nodes 1 admitted 1 refused 0",
+     "parity flux_surface_averaged_electron_temperature_at_plasma_boundary DOCS_REVISION_OF: expected 1 source archive_census observed 1",
+     "parity flux_surface_averaged_electron_temperature_at_plasma_boundary HAS_INTERNAL_CHANGE: expected 3 source archive_census observed 3",
+     "parity flux_surface_averaged_electron_temperature_at_plasma_boundary HAS_LOCUS: expected 1 source archive_census observed 1",
+     "parity flux_surface_averaged_electron_temperature_at_plasma_boundary HAS_PHYSICS_DOMAIN: expected 1 source archive_census observed 1",
+     "parity flux_surface_averaged_electron_temperature_at_plasma_boundary HAS_REVIEW: expected 5 source archive_census observed 5",
+     "parity flux_surface_averaged_electron_temperature_at_plasma_boundary HAS_UNIT: expected 1 source archive_census observed 1",
+     "parity flux_surface_averaged_electron_temperature_at_plasma_boundary REFERENCES: expected 3 source archive_census observed 3",
+     "parity flux_surface_averaged_electron_temperature_at_plasma_boundary REFINED_FROM: expected 1 source archive_census observed 1",
+     "parity flux_surface_averaged_electron_temperature_at_plasma_boundary FOR_STANDARD_NAME: expected 7 source archive_census observed 0",
+     "manifest_sha256 6fd96f20f82d04a6d8972d092d00a8a7ebeef9b6b7fcb62b8e97851192103d97"
+    ],
+    "stdout_note": "lines naming a parity role with `expected unestablished ... observed 0` are omitted for brevity; every line shown is verbatim stdout"
+   },
+   "live_readback_after": {
+    "present": true,
+    "name_stage": "superseded",
+    "status": "superseded",
+    "unit": "eV",
+    "kind": "scalar",
+    "physics_domain": "edge_plasma_physics",
+    "origin": "pipeline",
+    "description_sha256": "1f459850d0365d23dffb0026d03a6cbd20962e0cbd3b85ccf86a370c2ba8ad8a",
+    "documentation_sha256": "9d3dc7038a457dd8b3a18ddd53afc69b84a1272b3c5ed3800677086a15b7b2fc",
+    "source_count": 0,
+    "history_counts": {
+     "StandardNameReview": 5,
+     "DocsRevision": 1,
+     "StandardNameChange": 3,
+     "ReviewHold": 0
+    },
+    "edge_counts": {
+     "checkpoint": {
+      "DOCS_REVISION_OF": 1,
+      "FOR_STANDARD_NAME": 7,
+      "HAS_INTERNAL_CHANGE": 3,
+      "HAS_LOCUS": 1,
+      "HAS_PHYSICS_DOMAIN": 1,
+      "HAS_REVIEW": 5,
+      "HAS_UNIT": 1,
+      "REFERENCES": 3,
+      "REFINED_FROM": 1
+     },
+     "live": {
+      "DOCS_REVISION_OF": 1,
+      "HAS_INTERNAL_CHANGE": 3,
+      "HAS_LOCUS": 1,
+      "HAS_PHYSICS_DOMAIN": 1,
+      "HAS_REVIEW": 5,
+      "HAS_UNIT": 1,
+      "REFERENCES": 3,
+      "REFINED_FROM": 1
+     }
+    },
+    "fields_equal_to_checkpoint": [
+     "name_stage",
+     "status",
+     "unit",
+     "kind",
+     "physics_domain",
+     "description_sha256",
+     "documentation_sha256",
+     "source_paths"
+    ],
+    "differences_from_checkpoint": [
+     "origin null -> pipeline: `sn restore compose --origin` requires one of pipeline/catalog_edit/derived and the adapter writes the stated origin",
+     "FOR_STANDARD_NAME 7 -> 0: LLMCost ledger edges have no reconstruction route"
+    ]
+   }
+  }
+ },
+ "history_restored": {
+  "StandardNameReview": 30,
+  "DocsRevision": 11,
+  "StandardNameChange": "17 archived nodes re-linked (7 + 7 + 3); 3 new records were written by `sn attach`",
+  "ReviewHold": 0,
+  "archived_ids_accounted": 45
+ },
+ "history_not_restored": {
+  "count": 1,
+  "nodes": [
+   {
+    "label": "ReviewHold",
+    "id": "ratio_of_line_averaged_electron_density_to_greenwald_density:docs:98311161c36393c4111aedf16265cf743ee29231233e7655e4e11a45066cfbac"
+   }
+  ],
+  "sanctioned_command": "none found: the reconstruction registry routes no HAS_HOLD relationship and ReviewHold is not a reconstructable counterpart label, so no `sn restore`/`sn attach` form can create it; it would need a new registered route in the reconstruction adapter"
+ },
+ "unreinstatable_relationships": [
+  {
+   "identity": "line_averaged_electron_density",
+   "relationship_type": "FOR_STANDARD_NAME",
+   "checkpoint_count": 23,
+   "live_count": 0
+  },
+  {
+   "identity": "ratio_of_line_averaged_electron_density_to_greenwald_density",
+   "relationship_type": "FOR_STANDARD_NAME",
+   "checkpoint_count": 16,
+   "live_count": 0
+  },
+  {
+   "identity": "flux_surface_averaged_electron_temperature_at_plasma_boundary",
+   "relationship_type": "FOR_STANDARD_NAME",
+   "checkpoint_count": 7,
+   "live_count": 0
+  },
+  {
+   "identity": "ratio_of_line_averaged_electron_density_to_greenwald_density",
+   "relationship_type": "HAS_HOLD",
+   "checkpoint_count": 1,
+   "live_count": 0
+  }
+ ],
+ "attach_side_effects": {
+  "new_change_nodes": [
+   "sn-change:3b57a837-cf92-4c1d-b935-54456ddc0b7d",
+   "sn-change:87bae2e9-10a4-47c5-a472-1dde6f4c760d",
+   "sn-change:43041962-80ed-4749-8342-16c60eeadec5"
+  ],
+  "source_nodes_rewritten": [
+   "dd:interferometer/channel/n_e_line_average",
+   "dd:summary/line_average/n_e/value",
+   "dd:summary/global_quantities/greenwald_fraction/value"
+  ],
+  "name_fields_rewritten": [
+   "updated_at on all three names"
+  ],
+  "note": "these are the writes `sn attach` performs for a source binding; they are recorded change-ledger entries, not hand-written Cypher"
+ },
+ "planted_material": {
+  "checked": 39,
+  "present": [],
+  "absent": true,
+  "statement": "every deleted id that is neither one of the three published identities, nor one of their archived reviews, docs revisions or sources, nor the archived ratio ReviewHold, is absent from the live graph",
+  "query": "for each remaining id, MATCH (x:<label> {id:$id}) RETURN count(x)"
+ },
+ "verification_script": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T112422615987-restore-deleted-names/work/verify.py",
+ "verification_output": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T112422615987-restore-deleted-names/work/verify.json",
+ "run_directory": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T112422615987-restore-deleted-names"
+}

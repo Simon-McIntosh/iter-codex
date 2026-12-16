@@ -1,0 +1,89 @@
+<article id="deleted-names-restored-evidence">
+  <h2>Three published standard names restored from the 08:17Z checkpoint</h2>
+  <p>A plant-control teardown deleted three published standard names with their history at
+  2026-12-16T11:14:52Z. All three are live again on the shared graph, restored from the verified
+  checkpoint by <code>sn restore compose</code> + <code>sn restore apply</code>, with their source
+  bindings rebound by <code>sn attach</code>. The live graph's <code>StandardName</code> count moved
+  <strong>6023 → 6026</strong> (+3). No other node of the graph was altered outside the recorded
+  change ledger and the three source nodes' attach writes. Every command output, the checkpoint
+  state, and the live read-back are side by side in
+  <code>deleted-names-restored.json</code>.</p>
+
+  <table>
+    <thead><tr>
+      <th>identity</th><th>stage</th><th>unit</th><th>description SHA-256 (checkpoint = live)</th>
+      <th>sources</th><th>reviews</th><th>docs</th><th>changes</th><th>holds</th><th>apply</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><code>line_averaged_electron_density</code></td><td>accepted</td><td>m^-3</td>
+        <td><code>96c1ad8c…</code> equal</td><td>2 / 2</td><td>17 / 17</td><td>8 / 8</td>
+        <td>7 archived + 2 attach</td><td>0</td><td>applied</td>
+      </tr>
+      <tr>
+        <td><code>ratio_of_line_averaged_electron_density_to_greenwald_density</code></td>
+        <td>accepted</td><td>1</td><td><code>887ac068…</code> equal</td><td>1 / 1</td>
+        <td>8 / 8</td><td>2 / 2</td><td>7 archived + 1 attach</td><td>0 of 1</td>
+        <td>applied</td>
+      </tr>
+      <tr>
+        <td><code>flux_surface_averaged_electron_temperature_at_plasma_boundary</code></td>
+        <td>superseded</td><td>eV</td><td><code>1f459850…</code> equal</td><td>0 / 0</td>
+        <td>5 / 5</td><td>1 / 1</td><td>3</td><td>0</td><td>applied</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Counts are checkpoint / live. Description and documentation digests are equal to the
+  checkpoint for all three names, as are <code>name_stage</code>, <code>status</code>,
+  <code>unit</code>, <code>kind</code>, <code>physics_domain</code> and <code>source_paths</code>.
+  Lineage is restored: <code>HAS_PARENT</code>, <code>REFERENCES</code> and
+  <code>REFINED_FROM</code> each match the checkpoint count, including the two edges between the
+  deleted pair.</p>
+
+  <h3>Staged restore</h3>
+  <p>The adapter restores one identity per apply and refuses a <code>StandardName</code>
+  counterpart that is neither live nor included, so the pair was restored in two applies:
+  <code>line_averaged_electron_density</code> first without its two edges to the still-absent
+  ratio, then the ratio carrying both directions (<code>HAS_PARENT</code>,
+  <code>REFERENCES</code>). <code>PRODUCED_NAME</code> edges were omitted from the signed
+  extractions because their live <code>StandardNameSource</code> counterparts carry a Neo4j
+  <code>DateTime</code> <code>composed_at</code> that a JSON authority cannot compare equal to;
+  the three source bindings were rebound with <code>sn attach</code>, which passed its dry-run
+  guard. The pre-restore extraction with those edges produced 3 refusals, recorded in the JSON.</p>
+
+  <h3>History not restored</h3>
+  <table>
+    <thead><tr><th>label</th><th>id</th><th>sanctioned command</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>ReviewHold</code></td>
+        <td><code>ratio_of_line_averaged_electron_density_to_greenwald_density:docs:98311161c36393c4111aedf16265cf743ee29231233e7655e4e11a45066cfbac</code></td>
+        <td>none: no reconstruction route for <code>HAS_HOLD</code></td>
+      </tr>
+    </tbody>
+  </table>
+  <p><strong>1</strong> archived history node remains missing. In addition,
+  <strong>46</strong> <code>FOR_STANDARD_NAME</code> ledger edges (23 + 16 + 7) from
+  <code>LLMCost</code> nodes have no reconstruction route; the cost nodes themselves were never
+  deleted and remain live, orphaned of that edge.</p>
+
+  <h3>Planted material absent</h3>
+  <p>Of the 84 deleted ids, 45 belong to the checkpoint's own state (3 names, 30 reviews, 11 docs
+  revisions, 1 review hold) and 39 are the pilot's planted test material (its created name, planted
+  DD paths, pool-admission change records, review holds of the planted name). A bounded per-id
+  query returned <strong>0 of 39</strong> planted ids present;
+  <code>flux_surface_averaged_electron_temperature</code> is absent.</p>
+
+  <h3>Negative control</h3>
+  <p>Untouched <code>electron_temperature</code> was read against both graphs before the first
+  apply and after the last: <strong>0 differing property fields out of 72</strong>, and
+  <strong>104 = 104</strong> incident relationships. The same read-back returned
+  <code>present: false</code> for all three deleted identities before the restore, so it tells a
+  restored name from one never touched.</p>
+
+  <h3>Known deviations</h3>
+  <p><code>updated_at</code> on the two names with sources moved to the <code>sn attach</code>
+  write; <code>origin</code> on the superseded boundary name reads <code>pipeline</code> because
+  <code>sn restore compose --origin</code> requires an enumerated origin and the checkpoint holds
+  none. Both are recorded in the JSON with their checkpoint and live values.</p>
+</article>
