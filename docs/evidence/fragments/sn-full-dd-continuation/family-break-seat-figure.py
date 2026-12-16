@@ -218,20 +218,24 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
             zorder=3,
         )
         other = family_fit["per_dimension"][dimension]["auc"]
+        # Drawn beside the dimension marker, not beneath it: at template the
+        # two values are 0.011 apart and one marker would hide the other.
         ax.plot(
-            [index],
+            [index + 0.17],
             [other],
             marker="s",
             markerfacecolor="none",
             markeredgecolor=NEUTRAL,
             markersize=8,
-            zorder=3,
+            linestyle="none",
+            zorder=5,
         )
         labels.append(
             ax.annotate(
                 f"{entry['auc']:.3f}",
                 (index, entry["auc"]),
-                xytext=(7, 8),
+                xytext=(-7, 8),
+                ha="right",
                 textcoords="offset points",
                 va="bottom",
                 color=ADOPTED,
@@ -241,17 +245,18 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
         labels.append(
             ax.annotate(
                 f"{other:.3f}",
-                (index, other),
-                xytext=(0, -16),
+                (index + 0.17, other),
+                xytext=(9, 0),
                 textcoords="offset points",
-                ha="center",
-                va="top",
+                ha="left",
+                va="center",
                 color=NEUTRAL,
                 fontsize=14,
             )
         )
     ax.axhline(0.5, color=REJECTED, linewidth=1.0, zorder=1)
     ax.set_xticks(range(len(DIMENSIONS)), DIMENSIONS)
+    ax.set_xlim(-0.45, len(DIMENSIONS) - 0.35)
     ax.set_ylim(0.40, 0.98)
     ax.set_yticks([0.4, 0.5, 0.6, 0.7, 0.8, 0.9])
     ax.set_ylabel("AUC (bar-free)")
