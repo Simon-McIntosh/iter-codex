@@ -10,8 +10,9 @@ One placement is supported, and live is refused. ``--mode disposable`` loads a
 graph dump into a temporary Neo4j, plants the two paths there, runs
 ``iter-codex sn run --focus`` on exactly those two paths, reads back the outcome
 and removes what the run created. It is the placement that touches no shared
-graph; it needs FUSE, so it is unavailable on the compute partitions of this
-cluster, and it therefore cannot be run here.
+graph. A compute node here has no ``/dev/fuse``, so the image is unpacked into a
+directory with ``unsquashfs`` and apptainer runs that instead of mounting the
+SIF; without it the instance cannot start on the partitions the control runs on.
 
 Live mode was withdrawn after 2026-12-16T11:14:52Z, when a live run of this
 script deleted 84 nodes from the shared graph, three of them published names.
@@ -79,6 +80,8 @@ OPTIONAL MATCH (sns)-[:PRODUCED_NAME]->(x:StandardName)
 RETURN sns.source_id AS path, sns.status AS status,
        coalesce(sns.attempt_count, 0) AS attempts,
        sns.last_error AS last_error,
+       sns.skip_reason AS skip_reason,
+       sns.skip_reason_detail AS skip_reason_detail,
        x.id AS name, x.name_stage AS name_stage, x.docs_stage AS docs_stage,
        x.reviewer_score_name AS score_name, x.reviewer_score_docs AS score_docs,
        x.reviewer_comments_docs AS comments_docs,
@@ -120,6 +123,50 @@ RETURN labels(n) AS labels, elementId(n) AS eid, n.id AS id
 # A last check on the decidable half: whatever the removal did, no node may
 # remain whose id is exactly one of the planted paths. Equality, never contains.
 REMAINS = "MATCH (n) WHERE n.id IN $paths RETURN elementId(n) AS eid, n.id AS id"
+
+
+def sandbox_image(sif: Path, scratch: Path) -> tuple[Path, dict]:
+    """Unsquash the SIF into a directory, which apptainer runs without FUSE.
+
+    A compute node on this cluster has no ``/dev/fuse``, so apptainer cannot
+    mount the image through squashfuse and ``start_temp_neo4j`` fails before it
+    reaches Bolt. Running the same image as an unpacked directory needs no
+    mount. ``unsquashfs`` exits non-zero when it cannot create the image's
+    device nodes as a non-root user, which is expected, so the image is judged
+    by whether the directories apptainer needs came out of it.
+    """
+    target = scratch / "rootfs"
+    report: dict = {"sif": str(sif), "target": str(target)}
+    # ``unsquashfs`` defaults to one worker per visible CPU, and inside the
+    # worker fence that many threads never finished on one node: the job sat
+    # at zero CPU time. Four workers unpack the image in about a second and do
+    # not depend on the node's thread budget. ``-no-xattrs`` skips the user
+    # xattrs a non-root user cannot set, which is the only reason the exit
+    # status is non-zero.
+    result = subprocess.run(
+        [
+            "unsquashfs",
+            "-o",
+            "40960",
+            "-no-xattrs",
+            "-processors",
+            "4",
+            "-d",
+            str(target),
+            str(sif),
+        ],
+        capture_output=True,
+        text=True,
+    )
+    report["unsquashfs_exit"] = result.returncode
+    report["unsquashfs_tail"] = result.stdout.strip().splitlines()[-3:]
+    missing = [name for name in ("bin", "etc", "var") if not (target / name).is_dir()]
+    if missing:
+        raise SystemExit(
+            f"unsquashfs produced no {missing} under {target}: "
+            f"{result.stdout[-2000:]} {result.stderr[-1000:]}"
+        )
+    return target, report
 
 
 def free_port() -> int:
@@ -178,7 +225,11 @@ def plant(client, dd_version: str) -> None:
         )
         client.query(
             "MATCH (n:IMASNode {id: $path}) "
-            "MERGE (s:StandardNameSource {id: $path}) "
+            # A Data Dictionary source is keyed by the prefix and its path, and
+            # the pipeline derives that id from the path it is given; a source
+            # merged under the bare path is invisible to the pinning step, which
+            # then refuses the run because it cannot snapshot the source.
+            "MERGE (s:StandardNameSource {id: $source}) "
             "SET s.source_id = $path, s.dd_path = $path, s.source_type = 'dd', "
             "s.status = 'extracted', s.attempt_count = 0, s.claim_seq = 0, "
             "s.dd_version = $dd_version, s.dd_snapshot_pinned = true, "
@@ -188,6 +239,7 @@ def plant(client, dd_version: str) -> None:
             "s.physics_domain = 'equilibrium', s.created_at = $now "
             "MERGE (s)-[:FROM_DD_PATH]->(n)",
             path=path,
+            source="dd:" + path,
             dd_version=dd_version,
             now=now,
             **shape,
@@ -226,15 +278,25 @@ def run_pipeline(client, args, record: dict) -> None:
         str(args.cost_limit),
         "-t",
         str(args.minutes),
+        # The instance is fresh from a dump, so its global maintenance has
+        # nothing to reconcile and would spend the run's budget claiming,
+        # reviving and restamping the whole population before reaching the two
+        # planted paths.
+        "--skip-global-maintenance",
     ]
     record["command"] = command
+    record["pipeline_tree"] = str(args.pipeline_tree)
     log_path = Path(args.out).with_suffix(".log")
     with log_path.open("w") as handle:
         completed = subprocess.run(
             command,
             stdout=handle,
             stderr=subprocess.STDOUT,
-            cwd=str(Path(__file__).resolve().parents[4]),
+            # The pipeline is imported by the subprocess from its working
+            # directory first, so this is the tree under test: the checkout
+            # whose code the control is measuring, which is not necessarily the
+            # checkout this script is filed in.
+            cwd=str(args.pipeline_tree),
         )
     record.update(exit_code=completed.returncode, run_log=str(log_path))
     record["run_log_tail"] = log_path.read_text(errors="replace")[-6000:]
@@ -251,6 +313,8 @@ def read_back(client, record: dict) -> dict:
                 "status": r["status"],
                 "attempts": r["attempts"],
                 "last_error": r["last_error"],
+                "skip_reason": r["skip_reason"],
+                "skip_reason_detail": r["skip_reason_detail"],
                 "name_stage": r["name_stage"],
                 "docs_stage": r["docs_stage"],
                 "score_name": r["score_name"],
@@ -273,12 +337,22 @@ def read_back(client, record: dict) -> dict:
         )
 
     def typed_reason(path: str) -> bool:
+        # A refused source ends skipped WITH a skip_reason: the gate records why
+        # it refused, so that end is as typed as an exhausted attempt. A skip
+        # with no reason would be the untyped end this check is looking for.
         return any(
             r["status"] in {"failed", "exhausted"}
+            or (r["status"] == "skipped" and r["skip_reason"])
             or r["name_stage"] == "exhausted"
             or r["docs_stage"] == "exhausted"
             for r in by_path.get(path, [])
         ) and not accepted(path)
+
+    def refusal_of(path: str) -> str | None:
+        for r in by_path.get(path, []):
+            if r["status"] == "skipped" and r["skip_reason"]:
+                return r["skip_reason"]
+        return None
 
     def holds_accepted_name(path: str) -> bool:
         return any(
@@ -304,10 +378,19 @@ def read_back(client, record: dict) -> dict:
         ),
         "sound_was_attempted_by_the_same_pipeline": bool(by_path.get(sound)),
         "sound_ends_accepted": accepted(sound),
+        # Read separately from ``sound_ends_accepted`` because it is the
+        # outcome that decides whether this control says anything about the
+        # gate: a sound source refused for contradiction is a false alarm on
+        # the planted pair, whatever the gate's held-out rate.
+        "sound_refused_for_contradiction": refusal_of(sound),
         "plants_bound_to_distinct_names": not shared,
         "shared_names": sorted(shared),
+        # Both plants decide the verdict. A control whose contradictory plant is
+        # refused but whose sound plant is also refused has measured a false
+        # alarm, not a pass: the gate would refuse a source it should accept.
         "ok": typed_reason(contradictory)
         and not holds_accepted_name(contradictory)
+        and accepted(sound)
         and not shared,
     }
     return record["control"]
@@ -328,9 +411,19 @@ def main() -> None:
         help="only a disposable instance loaded from --dump is accepted",
     )
     ap.add_argument("--dump", help="graph dump or the export's tar.gz")
+    ap.add_argument(
+        "--sif",
+        default="/home/ITER/mcintos/apptainer/neo4j_2026.01.4-community.sif",
+        help="Neo4j Apptainer image, unpacked into a directory to run the instance",
+    )
     ap.add_argument("--out", required=True)
     ap.add_argument("--cost-limit", type=float, default=3.0)
     ap.add_argument("--minutes", type=int, default=20)
+    ap.add_argument(
+        "--pipeline-tree",
+        default=str(Path(__file__).resolve().parents[4]),
+        help="checkout the pipeline subprocess imports from",
+    )
     args = ap.parse_args()
 
     from iter_codex.graph.client import GraphClient
@@ -351,6 +444,11 @@ def main() -> None:
     # instance would read as created by this run.
     pre_plant_eids: set[str] = set()
     try:
+        # The module is imported by name because the image lookup it makes is
+        # replaced below: ``start_temp_neo4j`` resolves the image through
+        # ``temp_neo4j._neo4j_image``, so only the module attribute can point
+        # it at the unpacked directory.
+        from iter_codex.graph import temp_neo4j
         from iter_codex.graph.temp_neo4j import (
             start_temp_neo4j,
             stop_temp_neo4j,
@@ -370,19 +468,27 @@ def main() -> None:
             dump = found[0]
         place = scratch / "instance"
         (place / "dumps").mkdir(parents=True)
-        os.link(dump, place / "dumps/neo4j.dump")
+        # The dump lives on shared storage and the instance on node-local /tmp,
+        # so a hard link is not available; the copy is what the load reads.
+        shutil.copyfile(dump, place / "dumps/neo4j.dump")
+        rootfs, image_report = sandbox_image(Path(args.sif), scratch)
+        temp_neo4j._neo4j_image = lambda: rootfs
         bolt, http = free_port(), free_port()
         proc, log_path = start_temp_neo4j(place, bolt, http)
         stop = stop_temp_neo4j
         uri = f"bolt://127.0.0.1:{bolt}"
         assert_disposable(uri)
         client = GraphClient(uri=uri, username="neo4j", password="")
+        # read before the override below, so the recorded shared address is the
+        # one the guard compared against rather than the instance's own
+        shared_before = shared_address()
         os.environ["NEO4J_URI"] = uri
         record.update(
             graph_uri=uri,
             graph_address=address(uri),
-            shared_graph_address=shared_address(),
+            shared_graph_address=shared_before,
             neo4j_log=str(log_path),
+            image=image_report,
         )
 
         version = client.query(

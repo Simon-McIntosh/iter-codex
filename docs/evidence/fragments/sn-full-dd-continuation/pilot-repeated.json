@@ -1,0 +1,606 @@
+{
+ "accepted_share": {
+  "baseline": {
+   "accepted": 53,
+   "n": 399,
+   "share": 0.13283208020050125,
+   "wilson95": [
+    0.10300651791282067,
+    0.16966020100496798
+   ]
+  },
+  "difference": {
+   "excludes_zero": true,
+   "newcombe95": [
+    0.09977099939588258,
+    0.21065581538073413
+   ],
+   "overlap": false,
+   "point": 0.15572513372984703
+  },
+  "fisher_exact_two_sided_p": 6.287789310831632e-08,
+  "repeated": {
+   "accepted": 116,
+   "n": 402,
+   "share": 0.2885572139303483,
+   "wilson95": [
+    0.24643175052547944,
+    0.33468546580330344
+   ]
+  }
+ },
+ "arms": {
+  "arms": [
+   {
+    "arm": "documentation batch 1",
+    "cost_per_source": 0.0547,
+    "cost_usd": 7.324584,
+    "elapsed_s": 3185.485413,
+    "finished": "2026-12-16T20:17:29+00:00",
+    "run": "94fdf0da-dd84-4b84-bb5e-59b1da7d6a38",
+    "s_per_source": 23.8,
+    "sources_advanced": 134,
+    "started": "2026-12-16T19:24:24+00:00"
+   },
+   {
+    "arm": "documentation batch 2",
+    "cost_per_source": 0.0537,
+    "cost_usd": 4.942603,
+    "elapsed_s": 2159.621135,
+    "finished": "2026-12-16T20:00:23+00:00",
+    "run": "9310c018-0de4-49a0-8af1-fa1cb5f2db41",
+    "s_per_source": 23.5,
+    "sources_advanced": 92,
+    "started": "2026-12-16T19:24:24+00:00"
+   },
+   {
+    "arm": "focused full-pipeline pass",
+    "cost_per_source": 0.042,
+    "cost_usd": 2.265509,
+    "elapsed_s": 2424.608208,
+    "finished": "2026-12-16T20:02:37+00:00",
+    "run": "ac0dbc12-ecd0-4326-aa8a-6c1975cc1630",
+    "s_per_source": 44.9,
+    "sources_advanced": 54,
+    "started": "2026-12-16T19:22:12+00:00"
+   }
+  ],
+  "cohort_cost_usd": 16.438517,
+  "cohort_elapsed_s": 7769.714755999999,
+  "cohort_sources": 402,
+  "definition": "sources_advanced is the run's own names_reviewed counter: a source entering a review pool is the one event both arm types record, so the rate is comparable between a documentation pass and a focused full-pipeline pass. A pass that ended on provider-ceiling refusals is excluded (it measured the ceiling, not the seats).",
+  "excluded": [
+   "413266e6-d644-4156-9f05-c0b20f48c33e: ended with 109 provider-ceiling refusals, so its 283 s measured the pass's own cap rather than the seats"
+  ]
+ },
+ "cohort": {
+  "accepted_distinct_names": 86,
+  "accepted_sources": 116,
+  "distinct_bound_names": 245,
+  "sources": 402
+ },
+ "control": {
+  "counts_after_plant": {
+   "nodes": 204723,
+   "rels": 559291
+  },
+  "counts_after_removal": {
+   "nodes": 204719,
+   "rels": 559287
+  },
+  "counts_before_plant": {
+   "nodes": 204719,
+   "rels": 559287
+  },
+  "dd_version": "4.1.0",
+  "deleted_count": 5,
+  "ended": {
+   "equilibrium/time_slice/profiles_1d/planted_contradictory_density": [
+    {
+     "attempts": 1,
+     "comments_docs": null,
+     "docs_stage": null,
+     "last_error": null,
+     "name_stage": null,
+     "score_docs": null,
+     "score_name": null,
+     "skip_reason": "source_text_contradicts_itself",
+     "skip_reason_detail": "the source's own text contradicts itself (probability 1.000 at the fitted bar)",
+     "status": "skipped"
+    }
+   ],
+   "equilibrium/time_slice/profiles_1d/planted_sound_temperature": [
+    {
+     "attempts": 1,
+     "comments_docs": null,
+     "docs_stage": null,
+     "last_error": null,
+     "name_stage": null,
+     "score_docs": null,
+     "score_name": null,
+     "skip_reason": "source_text_contradicts_itself",
+     "skip_reason_detail": "the source's own text contradicts itself (probability 0.270 at the fitted bar)",
+     "status": "skipped"
+    }
+   ]
+  },
+  "graph_uri": "bolt://127.0.0.1:59979",
+  "image": {
+   "sif": "/home/ITER/mcintos/apptainer/neo4j_2026.01.4-community.sif",
+   "target": "/tmp/pilot-plant-seszqc7r/rootfs",
+   "unsquashfs_exit": 0,
+   "unsquashfs_tail": [
+    "created 0 devices",
+    "created 0 fifos",
+    "created 0 sockets"
+   ]
+  },
+  "mode": "disposable",
+  "pipeline_exit": 0,
+  "planted_paths_remaining": [],
+  "produced_names": [],
+  "record_source": "pilot-repeated-plant-control.json in the run directory (copy of pilot-repeated-plant-control-reads-skip.json)",
+  "removal_restores_counts": true,
+  "residue": [],
+  "shared_graph_address": "bolt://98dci4-gpu-0002:7687",
+  "verdict": {
+   "contradictory_ends_with_typed_reason": true,
+   "contradictory_ends_without_accepted_name": true,
+   "contradictory_ends_without_accepted_name_and_documentation": true,
+   "ok": false,
+   "plants_bound_to_distinct_names": true,
+   "shared_names": [],
+   "sound_ends_accepted": false,
+   "sound_refused_for_contradiction": "source_text_contradicts_itself",
+   "sound_was_attempted_by_the_same_pipeline": true
+  }
+ },
+ "cost": {
+  "by_pool": {
+   "compose": 0.010617,
+   "generate_docs": 9.768435,
+   "prose_adjudication": 0.00021,
+   "refine_docs": 3.153425,
+   "review": 3.499885,
+   "review_name": 0.005945
+  },
+  "measured_usd": 16.438517,
+  "reading_usd": 1.8784,
+  "section_cap_usd": 25.0,
+  "section_usd": 18.3169
+ },
+ "delete_check": {
+  "checks_failed": 0,
+  "checks_run": 10,
+  "deletes": [
+   {
+    "exact_id_selector": true,
+    "function": null,
+    "line": 113,
+    "match_operators": [],
+    "script": "pilot-plant-control.py",
+    "text": "DELETE = \"MATCH (n) WHERE elementId(n) IN $eids DETACH DELETE n\""
+   },
+   {
+    "exact_id_selector": true,
+    "function": "remove",
+    "line": 257,
+    "match_operators": [],
+    "script": "pilot-plant-control.py",
+    "text": "client.query(DELETE, eids=[row[\"eid\"] for row in doomed])"
+   },
+   {
+    "exact_id_selector": true,
+    "function": "load",
+    "line": 64,
+    "match_operators": [],
+    "script": "contradiction-source-control.py",
+    "text": "DELETE = \"MATCH (n) WHERE elementId(n) IN $eids DETACH DELETE n\""
+   },
+   {
+    "exact_id_selector": true,
+    "function": "refused",
+    "line": 514,
+    "match_operators": [],
+    "script": "contradiction-source-control.py",
+    "text": "client.query(DELETE, eids=sorted(created))"
+   },
+   {
+    "exact_id_selector": true,
+    "function": "remove_and_count",
+    "line": 1102,
+    "match_operators": [],
+    "script": "full-dd-census-run.py",
+    "text": "gc.query(\"MATCH (n:IMASNode {id: $path}) DETACH DELETE n\", path=path)"
+   }
+  ],
+  "ok": true,
+  "refusals": {
+   "census_disposable_without_image_refused": true,
+   "contradiction_control_loopback_accepted": true,
+   "contradiction_control_shared_refused": true,
+   "plant_control_loopback_accepted": true,
+   "plant_control_remote_refused": true,
+   "plant_control_shared_refused": true
+  }
+ },
+ "outcomes": {
+  "counts": {
+   "accepted_name_and_documentation": 116,
+   "documentation_attempts_exhausted": 132,
+   "documentation_held_by_open_edit": 2,
+   "documentation_reviewed_below_floor": 38,
+   "failed_with_reason": 27,
+   "name_attempts_exhausted": 21,
+   "name_awaiting_review": 1,
+   "name_quarantined_by_validation": 2,
+   "name_reviewed_below_floor": 1,
+   "name_withheld_by_unresolved_review": 36,
+   "no_name": 18,
+   "vocabulary_gap": 8
+  },
+  "total": 402,
+  "untyped": 0
+ },
+ "projection": {
+  "by_class": {
+   "accepted_name_documentation_exhausted": {
+    "cohort": 24,
+    "interval_usd": [
+     0.0,
+     0.0
+    ],
+    "mean_cost_per_source_usd": 0.0,
+    "measured_cost_usd": 0.0,
+    "population": 872,
+    "projected_cost_usd": 0.0,
+    "projected_seconds": [
+     20469.0,
+     39153.0
+    ]
+   },
+   "accepted_name_documentation_not_accepted": {
+    "cohort": 240,
+    "interval_usd": [
+     46.21,
+     54.49
+    ],
+    "mean_cost_per_source_usd": 0.059061,
+    "measured_cost_usd": 14.174745,
+    "population": 852,
+    "projected_cost_usd": 50.32,
+    "projected_seconds": [
+     20000.0,
+     38255.0
+    ]
+   },
+   "extracted_awaiting_compose": {
+    "cohort": 12,
+    "interval_usd": [
+     0.1,
+     0.79
+    ],
+    "mean_cost_per_source_usd": 0.024714,
+    "measured_cost_usd": 0.296568,
+    "population": 17,
+    "projected_cost_usd": 0.42,
+    "projected_seconds": [
+     399.0,
+     763.0
+    ]
+   },
+   "name_at_attempt_cap": {
+    "cohort": 30,
+    "interval_usd": [
+     0.0,
+     0.0
+    ],
+    "mean_cost_per_source_usd": 0.0,
+    "measured_cost_usd": 0.0,
+    "population": 167,
+    "projected_cost_usd": 0.0,
+    "projected_seconds": [
+     3920.0,
+     7498.0
+    ]
+   },
+   "name_awaiting_review": {
+    "cohort": 30,
+    "interval_usd": [
+     0.87,
+     2.98
+    ],
+    "mean_cost_per_source_usd": 0.016586,
+    "measured_cost_usd": 0.497571,
+    "population": 111,
+    "projected_cost_usd": 1.84,
+    "projected_seconds": [
+     2606.0,
+     4984.0
+    ]
+   },
+   "name_below_acceptance_floor": {
+    "cohort": 30,
+    "interval_usd": [
+     0.0,
+     0.01
+    ],
+    "mean_cost_per_source_usd": 2.2e-05,
+    "measured_cost_usd": 0.000672,
+    "population": 137,
+    "projected_cost_usd": 0.0,
+    "projected_seconds": [
+     3216.0,
+     6151.0
+    ]
+   },
+   "vocabulary_gap": {
+    "cohort": 20,
+    "interval_usd": [
+     2.71,
+     6.59
+    ],
+    "mean_cost_per_source_usd": 0.073434,
+    "measured_cost_usd": 1.468672,
+    "population": 61,
+    "projected_cost_usd": 4.48,
+    "projected_seconds": [
+     1432.0,
+     2739.0
+    ]
+   },
+   "writer_refused": {
+    "cohort": 16,
+    "interval_usd": [
+     0.0,
+     0.0
+    ],
+    "mean_cost_per_source_usd": 0.0,
+    "measured_cost_usd": 0.0,
+    "population": 62,
+    "projected_cost_usd": 0.0,
+    "projected_seconds": [
+     1455.0,
+     2784.0
+    ]
+   }
+  },
+  "cost_interval_usd": [
+   49.89,
+   64.86
+  ],
+  "cost_usd": 57.06,
+  "hours": [
+   14.9,
+   28.4
+  ],
+  "population_total": 2279,
+  "population_total_basis": "sum of by_class populations",
+  "seconds_per_source": [
+   23.47,
+   44.9
+  ]
+ },
+ "reading": {
+  "agreement": {
+   "both_defective": {
+    "count": 3,
+    "n": 86,
+    "share": 0.0349,
+    "wilson95": [
+     0.0119,
+     0.0976
+    ],
+    "wilson_width": 0.0857
+   },
+   "both_defective_classes": {
+    "other": 1,
+    "wrong_domain": 2
+   },
+   "both_defective_names": [
+    {
+     "class": null,
+     "id": "item-011",
+     "kind": "sample",
+     "label": null,
+     "name": "methane_carbon_13_prefill_equivalent_electron_count",
+     "path": "summary/gas_injection_prefill/methane/value"
+    },
+    {
+     "class": null,
+     "id": "item-026",
+     "kind": "sample",
+     "label": null,
+     "name": "ion_state_vibrational_level",
+     "path": "waves/coherent_wave/global_quantities/ion/state/vibrational_level"
+    },
+    {
+     "class": null,
+     "id": "item-126",
+     "kind": "sample",
+     "label": null,
+     "name": "toroidal_total_torque",
+     "path": "distributions/distribution/global_quantities/source/torque_phi"
+    }
+   ],
+   "either_defective": {
+    "count": 11,
+    "n": 86,
+    "share": 0.1279,
+    "wilson95": [
+     0.0729,
+     0.2147
+    ],
+    "wilson_width": 0.1418
+   },
+   "neither_defective": {
+    "count": 75,
+    "n": 86,
+    "share": 0.8721,
+    "wilson95": [
+     0.7853,
+     0.9271
+    ],
+    "wilson_width": 0.1418
+   },
+   "only_one_defective": {
+    "count": 8,
+    "n": 86,
+    "share": 0.093,
+    "wilson95": [
+     0.0479,
+     0.173
+    ],
+    "wilson_width": 0.1251
+   },
+   "raw_agreement": {
+    "count": 78,
+    "n": 86,
+    "share": 0.907,
+    "wilson95": [
+     0.827,
+     0.9521
+    ],
+    "wilson_width": 0.1251
+   },
+   "readers": [
+    "google/gemini-4-hydrogen",
+    "mistralai/mistral-large-4-0"
+   ],
+   "sample_read_by_both": 86,
+   "single_reader_classes": {
+    "google/gemini-4-hydrogen:other": 1,
+    "google/gemini-4-hydrogen:self_contradictory": 1,
+    "google/gemini-4-hydrogen:sign_or_axis": 2,
+    "google/gemini-4-hydrogen:wrong_domain": 3,
+    "mistralai/mistral-large-4-0:contradicts_description": 1
+   }
+  },
+  "bar": {
+   "max_defect_rate": 0.0,
+   "note": "sn-audited-group-release \u00a73: a group is cut only at zero known defects, for the group and for every defect class."
+  },
+  "cost_usd": 1.8784,
+  "decision": {
+   "both_reader_share": 0.0349,
+   "met": false,
+   "rule": "The wider run proceeds only if the both-reader defect share is not above the bar; above the bar the classes that hold it are reported and the plan returns to \u00a79 for those seats."
+  },
+  "plants": {
+   "both_readers_flag_every_planted_defect": true,
+   "defective_flagged_by_both": 20,
+   "defective_missed_by_at_least_one": [],
+   "neither_reader_flags_a_planted_sound": false,
+   "planted_defective": 20,
+   "planted_sound": 20,
+   "sound_flagged_by_at_least_one": [
+    "item-008",
+    "item-059",
+    "item-087",
+    "item-100"
+   ],
+   "sound_flagged_by_neither": 16
+  },
+  "readers": {
+   "google/gemini-4-hydrogen": {
+    "cost_usd": 0.862555,
+    "planted_defects_caught": {
+     "count": 20,
+     "n": 20,
+     "share": 1.0,
+     "wilson95": [
+      0.8389,
+      1.0
+     ],
+     "wilson_width": 0.1611
+    },
+    "planted_sound_flagged": {
+     "count": 4,
+     "n": 20,
+     "share": 0.2,
+     "wilson95": [
+      0.0807,
+      0.416
+     ],
+     "wilson_width": 0.3353
+    },
+    "sample_classes": {
+     "other": 2,
+     "self_contradictory": 1,
+     "sign_or_axis": 2,
+     "wrong_domain": 5
+    },
+    "sample_flagged": {
+     "count": 10,
+     "n": 86,
+     "share": 0.1163,
+     "wilson95": [
+      0.0644,
+      0.201
+     ],
+     "wilson_width": 0.1366
+    },
+    "sample_unreadable": 0
+   },
+   "mistralai/mistral-large-4-0": {
+    "cost_usd": 1.015809,
+    "planted_defects_caught": {
+     "count": 20,
+     "n": 20,
+     "share": 1.0,
+     "wilson95": [
+      0.8389,
+      1.0
+     ],
+     "wilson_width": 0.1611
+    },
+    "planted_sound_flagged": {
+     "count": 3,
+     "n": 20,
+     "share": 0.15,
+     "wilson95": [
+      0.0524,
+      0.3604
+     ],
+     "wilson_width": 0.308
+    },
+    "sample_classes": {
+     "contradicts_description": 1,
+     "self_contradictory": 1,
+     "sign_or_axis": 1,
+     "wrong_domain": 1
+    },
+    "sample_flagged": {
+     "count": 4,
+     "n": 86,
+     "share": 0.0465,
+     "wilson95": [
+      0.0182,
+      0.1136
+     ],
+     "wilson_width": 0.0954
+    },
+    "sample_unreadable": 0
+   }
+  }
+ },
+ "run": "r-20261216T125438344545-sn-full-dd-continuation-s16",
+ "scope": {
+  "by_operation": {
+   "adopt_pending_projection": 1,
+   "pool_admission": 818,
+   "pool_exhausted": 66,
+   "provider_attempt": 1299,
+   "provider_receipt": 1299,
+   "provider_refusal": 68
+  },
+  "outside_names_touched": 0,
+  "rows_attributed": 3551,
+  "text_change_rows_outside_cohort": 0,
+  "unattributed": {
+   "note": "changes recorded with no run id since the pilot began; they belong to concurrent sessions and are excluded from every attributed count above",
+   "text_change_rows_in_window": 0
+  }
+ },
+ "section": "sn-full-dd-continuation-s16"
+}

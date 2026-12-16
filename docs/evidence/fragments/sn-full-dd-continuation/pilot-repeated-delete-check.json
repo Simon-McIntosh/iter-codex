@@ -1,0 +1,83 @@
+{
+ "runs_with_no_graph": true,
+ "scripts_scanned": [
+  "pilot-repeated-census.py",
+  "pilot-repeated-sizing.py",
+  "pilot-repeated-reading.py",
+  "pilot-cohort.py",
+  "pilot-sample.py",
+  "pilot-sheet.py",
+  "pilot-read.py",
+  "pilot-score.py",
+  "pilot-plants.py",
+  "pilot-plants-accepted.py",
+  "pilot-plant-control.py",
+  "pilot-plant-control-guard-check.py",
+  "contradiction-source-control.py",
+  "full-dd-census-run.py"
+ ],
+ "delete_statements": [
+  {
+   "script": "pilot-plant-control.py",
+   "line": 113,
+   "text": "DELETE = \"MATCH (n) WHERE elementId(n) IN $eids DETACH DELETE n\"",
+   "function": null,
+   "exact_id_selector": true,
+   "match_operators": []
+  },
+  {
+   "script": "pilot-plant-control.py",
+   "line": 257,
+   "text": "client.query(DELETE, eids=[row[\"eid\"] for row in doomed])",
+   "function": "remove",
+   "exact_id_selector": true,
+   "match_operators": []
+  },
+  {
+   "script": "contradiction-source-control.py",
+   "line": 64,
+   "text": "DELETE = \"MATCH (n) WHERE elementId(n) IN $eids DETACH DELETE n\"",
+   "function": "load",
+   "exact_id_selector": true,
+   "match_operators": []
+  },
+  {
+   "script": "contradiction-source-control.py",
+   "line": 514,
+   "text": "client.query(DELETE, eids=sorted(created))",
+   "function": "refused",
+   "exact_id_selector": true,
+   "match_operators": []
+  },
+  {
+   "script": "full-dd-census-run.py",
+   "line": 1102,
+   "text": "gc.query(\"MATCH (n:IMASNode {id: $path}) DETACH DELETE n\", path=path)",
+   "function": "remove_and_count",
+   "exact_id_selector": true,
+   "match_operators": []
+  }
+ ],
+ "refusals": {
+  "plant_control_shared_refused": true,
+  "plant_control_remote_refused": true,
+  "plant_control_loopback_accepted": true,
+  "contradiction_control_shared_refused": true,
+  "contradiction_control_loopback_accepted": true,
+  "census_disposable_without_image_refused": true
+ },
+ "checks": {
+  "every_delete_has_an_exact_id_selector": true,
+  "no_delete_carries_a_match_operator": true,
+  "every_script_with_a_delete_constructs_a_disposable_instance": true,
+  "at_least_one_delete_was_scanned": true,
+  "plant_control_shared_refused": true,
+  "plant_control_remote_refused": true,
+  "plant_control_loopback_accepted": true,
+  "contradiction_control_shared_refused": true,
+  "contradiction_control_loopback_accepted": true,
+  "census_disposable_without_image_refused": true
+ },
+ "failed_checks": [],
+ "ok": true
+}
