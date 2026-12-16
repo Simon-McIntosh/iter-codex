@@ -31,9 +31,40 @@ from . import graph_foundation as foundation
 logger = logging.getLogger(__name__)
 
 
+def _reviewer_returns_sentence(reviewer_returns: list[Any] | None) -> str:
+    """State what each reviewer seat returned, in chain order.
+
+    A hold that says only "the chain did not resolve this" leaves a reader
+    unable to tell a seat that answered with a low score from one that never
+    answered at all, and those call for different recoveries.
+    """
+    if not reviewer_returns:
+        return ""
+    # Records arrive in cycle order, one per seat per cycle; the sentence
+    # states each seat's final return, which is what decided the hold.
+    final_by_seat: dict[str, dict[str, Any]] = {}
+    for record in reviewer_returns:
+        if not isinstance(record, dict):
+            continue
+        seat = str(record.get("resolution_role") or record.get("model") or "seat")
+        final_by_seat[seat] = record
+    parts: list[str] = []
+    for record in final_by_seat.values():
+        role = str(record.get("resolution_role") or "seat")
+        model = record.get("model")
+        score = record.get("score")
+        label = f"{role} {model}" if model else role
+        if isinstance(score, int | float):
+            parts.append(f"{label} scored {float(score):.3f}")
+        else:
+            parts.append(f"{label} returned no score")
+    return "; ".join(parts)
+
+
 def _quorum_admits_acceptance(
     resolution_method: str | None,
     reviewer_chain_size: int | None,
+    reviewer_returns: list[Any] | None = None,
 ) -> str | None:
     """Return why a review cannot carry an acceptance, or ``None`` when it can.
 
@@ -41,19 +72,28 @@ def _quorum_admits_acceptance(
     surviving seat's — and that score is indistinguishable from a quorate one
     once it reaches the stage decision.  Acceptance therefore has to ask how
     the score was reached, not just how high it is.
+
+    ``reviewer_returns`` carries the seats' own returns (role, model, score),
+    so the recorded reason names what each seat answered rather than only the
+    method that ended the disagreement.
     """
     if resolution_method in foundation.get_services().QUORATE_RESOLUTION_METHODS:
         return None
+    seats = _reviewer_returns_sentence(reviewer_returns)
+    suffix = f"; {seats}" if seats else ""
     if resolution_method is None:
-        return "review carried no resolution method"
+        return "review carried no resolution method" + suffix
     if resolution_method == "max_cycles_reached":
         if (reviewer_chain_size or 0) < foundation.get_services()._ESCALATOR_CHAIN_SIZE:
             return None
         return (
             "blind seats disagreed and the escalator seat did not resolve them "
-            f"(method={resolution_method})"
+            f"(method={resolution_method}){suffix}"
         )
-    return f"fewer reviewer seats scored than the chain defines (method={resolution_method})"
+    return (
+        "fewer reviewer seats scored than the chain defines "
+        f"(method={resolution_method}){suffix}"
+    )
 
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -112,6 +152,7 @@ def persist_reviewed_name(
     skip_review_node: bool = False,
     resolution_method: str | None = None,
     reviewer_chain_size: int | None = None,
+    reviewer_returns: list[Any] | None = None,
     quorum_exempt: bool = False,
 ) -> str:
     """Persist name-review results and transition ``name_stage``.
@@ -168,6 +209,10 @@ def persist_reviewed_name(
         Number of seats the configured chain defines.  Distinguishes a
         two-seat chain's terminal disagreement, which is its designed
         outcome, from an escalator chain whose escalator never answered.
+    reviewer_returns:
+        The seats' own returns (``resolution_role``, ``model``, ``score``),
+        recorded into the quorum-shortfall reason so it states what each
+        reviewer answered.
     quorum_exempt:
         Skip the quorum gate for an acceptance carrying a different
         authority than the reviewer chain — a merged catalog PR.  Never set
@@ -303,7 +348,7 @@ def persist_reviewed_name(
     quorum_shortfall: str | None = None
     if not quorum_exempt:
         quorum_shortfall = foundation.get_services()._quorum_admits_acceptance(
-            resolution_method, reviewer_chain_size
+            resolution_method, reviewer_chain_size, reviewer_returns
         )
         if quorum_shortfall is not None:
             if target_stage == "accepted":
@@ -756,6 +801,7 @@ def persist_reviewed_docs(
     skip_review_node: bool = False,
     resolution_method: str | None = None,
     reviewer_chain_size: int | None = None,
+    reviewer_returns: list[Any] | None = None,
 ) -> str:
     """Persist docs-review results and transition ``docs_stage``.
 
@@ -815,6 +861,10 @@ def persist_reviewed_docs(
         Number of seats the configured docs reviewer chain defines. This
         preserves the canonical two-seat terminal policy while distinguishing
         a three-seat chain whose escalator did not answer.
+    reviewer_returns:
+        The seats' own returns (``resolution_role``, ``model``, ``score``),
+        recorded into the quorum-shortfall reason so it states what each
+        reviewer answered.
 
     Returns
     -------
@@ -826,7 +876,7 @@ def persist_reviewed_docs(
     import json as _json
 
     quorum_shortfall = foundation.get_services()._quorum_admits_acceptance(
-        resolution_method, reviewer_chain_size
+        resolution_method, reviewer_chain_size, reviewer_returns
     )
     pending_holds = list(review_holds or [])
     checked_kinds = set(checked_hold_kinds or ())

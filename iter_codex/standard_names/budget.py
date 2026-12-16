@@ -242,6 +242,56 @@ class BudgetExposureUnknown(RuntimeError):
     """Raised when a paid call has no finite pre-launch exposure bound."""
 
 
+#: Why a reservation was refused. The three answers are not interchangeable:
+#: two name a ceiling the run cannot cross, and one names money that is
+#: already committed to work in flight and will come back.
+RESERVE_EXHAUSTED = "budget_exhausted"
+RESERVE_PHASE_CAP = "phase_cap_reached"
+RESERVE_IN_FLIGHT = "in_flight_reservations"
+
+#: How long a reservation waits for other leases to return before it calls the
+#: shortfall real. A call in flight returns when the provider answers, which is
+#: seconds; a wait this long means the pool is not going to free up in time.
+DEFAULT_RESERVATION_WAIT_SECONDS = 30.0
+
+
+def reservation_wait_seconds() -> float:
+    """How long a pool's reservation waits for in-flight money to return."""
+    import os
+
+    raw = os.environ.get("ITER_CODEX_SN_RESERVATION_WAIT_SECONDS")
+    if raw is None or not raw.strip():
+        return DEFAULT_RESERVATION_WAIT_SECONDS
+    try:
+        value = float(raw)
+    except ValueError:
+        return DEFAULT_RESERVATION_WAIT_SECONDS
+    if not math.isfinite(value) or value < 0:
+        return DEFAULT_RESERVATION_WAIT_SECONDS
+    return value
+
+
+async def reserve_async(
+    mgr: BudgetManager,
+    amount: float,
+    *,
+    phase: str = "",
+    timeout_seconds: float | None = None,
+) -> BudgetLease | None:
+    """Await a reservation without blocking the event loop while it waits.
+
+    Pool processors are coroutines, so the wait runs in a worker thread: the
+    reservation loop sleeps on a condition the releasing lease signals, and
+    every other pool keeps making calls while it does.
+    """
+    timeout = (
+        reservation_wait_seconds() if timeout_seconds is None else timeout_seconds
+    )
+    return await asyncio.to_thread(
+        mgr.reserve_wait, amount, phase, timeout_seconds=timeout
+    )
+
+
 def provider_exposure(
     max_cost_per_attempt: float | None,
     *,
@@ -732,6 +782,11 @@ class BudgetManager:
         # to fund any batch.
         self._consecutive_reserve_failures: dict[str, int] = {}
         self.SATURATION_THRESHOLD: int = 10
+        # Lease returns wake a reservation that is waiting for in-flight money
+        # rather than refusing it. The condition guards the same lock, so a
+        # waiter re-checks the pool under the lock that changed it.
+        self._reservation_returned = threading.Condition(self._lock)
+        self._last_refusal: str | None = None
 
     # ------------------------------------------------------------------
     # Async lifecycle
@@ -991,43 +1046,107 @@ class BudgetManager:
         if not math.isfinite(amount) or amount <= 0:
             raise ValueError("reserved provider exposure must be finite and positive")
         with self._lock:
-            # ── Per-phase cap check ────────────────────────────────────────
-            if phase and phase in self._phase_caps:
-                cap = self._phase_caps[phase]
-                committed = self._phase_committed.get(phase, 0.0)
-                if committed + amount > cap * 1.5 + EPSILON:
-                    logger.debug(
-                        "Phase %r cap exceeded: committed=%.4f + amount=%.4f"
-                        " > cap*1.5=%.4f — reservation rejected",
-                        phase,
-                        committed,
-                        amount,
-                        cap * 1.5,
-                    )
-                    if phase:
-                        self._consecutive_reserve_failures[phase] = (
-                            self._consecutive_reserve_failures.get(phase, 0) + 1
-                        )
-                    return None
-            # ── Global pool check ──────────────────────────────────────────
-            if self._pool < amount - EPSILON:
-                if phase:
-                    self._consecutive_reserve_failures[phase] = (
-                        self._consecutive_reserve_failures.get(phase, 0) + 1
-                    )
+            refusal = self._refusal_locked(amount, phase)
+            if refusal is not None:
+                self._record_refusal_locked(amount, phase, refusal)
                 return None
-            lease_id = str(uuid.uuid4())
-            self._pool -= amount
-            self._reserved[lease_id] = amount
-            self._batch_count += 1
-            if phase:
-                self._phase_committed[phase] = (
-                    self._phase_committed.get(phase, 0.0) + amount
-                )
-                # Reset failure counter on successful reservation.
-                self._consecutive_reserve_failures[phase] = 0
-            self._lease_phases[lease_id] = phase
-            return BudgetLease(self, amount, lease_id, phase=phase)
+            return self._reserve_locked(amount, phase)
+
+    def reserve_wait(
+        self,
+        amount: float,
+        phase: str = "",
+        *,
+        timeout_seconds: float = DEFAULT_RESERVATION_WAIT_SECONDS,
+    ) -> BudgetLease | None:
+        """Reserve *amount*, waiting out money other leases hold.
+
+        ``reserve`` answers ``None`` for two different situations: the run's
+        ceiling is reached, and the pool is momentarily short because other
+        replicas hold reservations that will be refunded when their calls
+        return. Treating the second as the first spends an identity's attempt
+        on a pool that was merely busy, and trips the reserve-failure counter
+        that the saturation gate reads long before any in-flight call can
+        return and reset it.
+
+        This waits for a reservation to come back, bounded by
+        *timeout_seconds*, and refuses immediately when the shortfall is a
+        ceiling. The refusal it finally reports is the one the run's stop
+        record names.
+        """
+        if not math.isfinite(amount) or amount <= 0:
+            raise ValueError("reserved provider exposure must be finite and positive")
+        if not math.isfinite(timeout_seconds) or timeout_seconds < 0:
+            raise ValueError("reservation wait must be finite and non-negative")
+        deadline = time.monotonic() + timeout_seconds
+        while True:
+            with self._lock:
+                refusal = self._refusal_locked(amount, phase)
+                if refusal is None:
+                    return self._reserve_locked(amount, phase)
+                if refusal != RESERVE_IN_FLIGHT:
+                    self._record_refusal_locked(amount, phase, refusal)
+                    return None
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                with self._lock:
+                    self._record_refusal_locked(amount, phase, refusal)
+                return None
+            with self._reservation_returned:
+                self._reservation_returned.wait(min(remaining, 0.25))
+
+    def _reserve_locked(self, amount: float, phase: str) -> BudgetLease:
+        """Issue a lease with ``_lock`` already held and the amount available."""
+        lease_id = str(uuid.uuid4())
+        self._pool -= amount
+        self._reserved[lease_id] = amount
+        self._batch_count += 1
+        if phase:
+            self._phase_committed[phase] = self._phase_committed.get(phase, 0.0) + amount
+            # Reset failure counter on successful reservation.
+            self._consecutive_reserve_failures[phase] = 0
+        self._lease_phases[lease_id] = phase
+        return BudgetLease(self, amount, lease_id, phase=phase)
+
+    def _refusal_locked(self, amount: float, phase: str) -> str | None:
+        """Name why a reservation of *amount* cannot be issued, or ``None``.
+
+        The in-flight answer is separated from the ceiling because only one of
+        them is a reason to stop working. Money held by other leases satisfies
+        the invariant ``pool + reserved + spent == total + overspend``, so a
+        shortfall the reservations cover is money that is coming back.
+        """
+        if phase and phase in self._phase_caps:
+            cap = self._phase_caps[phase]
+            committed = self._phase_committed.get(phase, 0.0)
+            if committed + amount > cap * 1.5 + EPSILON:
+                return RESERVE_PHASE_CAP
+        if self._pool >= amount - EPSILON:
+            return None
+        in_flight = sum(self._reserved.values())
+        if in_flight > 0 and self._pool + in_flight >= amount - EPSILON:
+            return RESERVE_IN_FLIGHT
+        return RESERVE_EXHAUSTED
+
+    def _record_refusal_locked(self, amount: float, phase: str, refusal: str) -> None:
+        """Count a refusal and keep the sentence the stop record will carry."""
+        if phase:
+            self._consecutive_reserve_failures[phase] = (
+                self._consecutive_reserve_failures.get(phase, 0) + 1
+            )
+        in_flight = sum(self._reserved.values())
+        self._last_refusal = (
+            f"provider ceiling: {refusal} for phase {phase or '(untagged)'} — "
+            f"requested ${amount:.4f}, cap ${self._total:.4f}, "
+            f"spent ${self._spent:.4f}, in flight ${in_flight:.4f}, "
+            f"available ${self._pool:.4f}"
+        )
+        logger.debug("budget: reservation refused (%s)", self._last_refusal)
+
+    def last_refusal(self) -> str | None:
+        """The sentence describing the most recent refused reservation."""
+        with self._lock:
+            return self._last_refusal
 
     # ------------------------------------------------------------------
     # Internal helpers (called by BudgetLease)
@@ -1134,6 +1253,9 @@ class BudgetManager:
             self._pool += unused
             self._reserved.pop(lease_id, None)
             self._lease_phases.pop(lease_id, None)
+            # A waiter was refused this money while it was in flight; it is now
+            # available, so the waiter must re-check rather than time out.
+            self._reservation_returned.notify_all()
 
     # ------------------------------------------------------------------
     # Read-only access

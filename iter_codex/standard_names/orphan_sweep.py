@@ -111,14 +111,28 @@ _SWEEP_QUERIES: Final[list[tuple[str, str]]] = [
         MATCH (s:StandardNameSource)
         WHERE s.status = 'extracted'
           AND coalesce(s.attempt_count, 0) >= $max_compose_attempts
+        // The cap states the budget; the receipt states what the attempt that
+        // spent the last of it returned. A reader triaging a parked source
+        // needs both, and this is the only moment both are in hand.
+        CALL (s) {
+            OPTIONAL MATCH (s)-[:HAS_CLAIM_ATTEMPT]
+                ->(r:StandardNameSourceClaimAttempt)
+            WITH r ORDER BY r.recorded_at DESC LIMIT 1
+            RETURN r.outcome AS last_outcome, r.reason AS last_reason
+        }
         SET s.status     = 'failed',
             s.failed_at  = datetime(),
             s.last_error = CASE
-              WHEN s.last_error IS NULL OR s.last_error = ''
-                OR s.last_error STARTS WITH 'compose claim-attempt cap reached'
-              THEN 'compose claim-attempt cap reached'
-              ELSE 'compose claim-attempt cap reached; last refusal: ' +
+              WHEN last_outcome IS NOT NULL
+              THEN 'compose claim-attempt cap reached; last attempt ' +
+                   last_outcome + ': ' +
+                   coalesce(last_reason, '(no reason recorded)')
+              WHEN s.last_error IS NOT NULL AND s.last_error <> ''
+                AND NOT s.last_error STARTS WITH 'compose claim-attempt cap reached'
+              THEN 'compose claim-attempt cap reached; last refusal: ' +
                    s.last_error
+              ELSE 'compose claim-attempt cap reached; last attempt recorded '
+                   + 'no receipt'
             END,
             s.claim_token = null,
             s.claimed_at  = null

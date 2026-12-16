@@ -141,6 +141,11 @@ class RunSummary:
     links_resolved: int = 0
     domains_touched: set[str] = field(default_factory=set)
     stop_reason: str = "completed"
+    #: The sentence behind a stop the run did not choose, such as the provider
+    #: ceiling a refused reservation named. ``stop_reason`` stays the closed
+    #: vocabulary the status mapping reads; this carries the specifics that
+    #: vocabulary cannot.
+    stop_detail: str | None = None
     pass_records: list[dict[str, Any]] = field(default_factory=list)
     compose_cost: float = 0.0
     review_cost: float = 0.0
@@ -148,6 +153,13 @@ class RunSummary:
     stranded_count: int | None = None
     stranded_by_state: dict[str, int] = field(default_factory=dict)
     stranded_ids: list[str] = field(default_factory=list)
+    #: Identities an open edit record holds, with the age of each hold. The
+    #: hold has no expiry, so the census is where it becomes visible.
+    open_edit_holds: list[dict[str, Any]] = field(default_factory=list)
+    #: Identities parked by the run counted under the typed reason that parks
+    #: them, so a review the escalator did not resolve is a population the run
+    #: reports rather than a sentence buried per identity.
+    terminal_for_run_detail_by_reason: dict[str, int] = field(default_factory=dict)
     bypassed_maintenance_passes: list[str] = field(default_factory=list)
 
 
@@ -195,10 +207,13 @@ def summary_table(summary: RunSummary) -> dict[str, Any]:
         "links_resolved": summary.links_resolved,
         "domains_touched": sorted(summary.domains_touched),
         "stop_reason": summary.stop_reason,
+        "stop_detail": summary.stop_detail,
         "drain_report": summary.drain_report,
         "stranded_count": summary.stranded_count,
         "stranded_by_state": summary.stranded_by_state,
         "stranded_ids": summary.stranded_ids,
+        "open_edit_holds": summary.open_edit_holds,
+        "terminal_for_run_detail_by_reason": summary.terminal_for_run_detail_by_reason,
         "bypassed_maintenance_passes": summary.bypassed_maintenance_passes,
     }
 
@@ -2722,6 +2737,24 @@ async def run_sn_pools(
             summary.stranded_count = int(stranded["stranded_count"])
             summary.stranded_by_state = dict(stranded["by_state"])
             summary.stranded_ids = list(stranded["stranded_ids"])
+            summary.open_edit_holds = list(stranded.get("open_edit_holds") or [])
+            summary.terminal_for_run_detail_by_reason = dict(
+                stranded.get("terminal_for_run_detail_by_reason") or {}
+            )
+            if summary.terminal_for_run_detail_by_reason:
+                logger.info(
+                    "run_sn_pools: %d identity(ies) parked by this run, by reason: %s",
+                    sum(summary.terminal_for_run_detail_by_reason.values()),
+                    _json.dumps(
+                        summary.terminal_for_run_detail_by_reason, sort_keys=True
+                    ),
+                )
+            if summary.open_edit_holds:
+                logger.info(
+                    "run_sn_pools: %d identity(ies) held by an open edit record: %s",
+                    len(summary.open_edit_holds),
+                    _json.dumps(summary.open_edit_holds, sort_keys=True),
+                )
             logger.info(
                 "run_sn_pools: stranded identities=%d by_state=%s ids=%s",
                 summary.stranded_count,
@@ -2797,12 +2830,20 @@ async def run_sn_pools(
             summary.stop_reason = "stalled"
         elif shared_mgr.hard_exhausted():
             summary.stop_reason = "budget_exhausted"
+            summary.stop_detail = shared_mgr.last_refusal() or (
+                f"provider ceiling: committed spend ${shared_mgr.spent:.4f} "
+                f"reached the run's limit of ${shared_mgr.total_budget:.4f}"
+            )
         elif provider_exhausted_event.is_set():
             # Upstream LLM provider credits / billing limit hit — peer
             # to local cost_limit. Run is degraded: some work may have
             # completed before the failure, but the remaining queue is
             # blocked until the account is topped up.
             summary.stop_reason = "provider_budget_exhausted"
+            summary.stop_detail = (
+                shared_mgr.last_refusal()
+                or "provider ceiling: the provider refused the account's calls"
+            )
         elif budget_saturated_event.is_set():
             from iter_codex.standard_names.rescore import (
                 classify_rescore_budget_stop,
@@ -2814,6 +2855,14 @@ async def run_sn_pools(
                     budget_saturated=True,
                 )
                 or "budget_saturated"
+            )
+            # Name the ceiling the refusal reported, so a run that stopped for
+            # money says which money and which pool rather than only that it
+            # was saturated.
+            summary.stop_detail = shared_mgr.last_refusal() or (
+                "provider ceiling: every pool with pending work refused its "
+                "reservation repeatedly; the run's limit is "
+                f"${shared_mgr.total_budget:.4f} with ${shared_mgr.spent:.4f} spent"
             )
         elif time_limit_event.is_set():
             summary.stop_reason = "time_limit_reached"
@@ -3180,6 +3229,11 @@ async def run_sn_pools(
                     names_reviewed=summary.names_reviewed,
                     names_regenerated=summary.names_regenerated,
                     stop_reason=summary.stop_reason,
+                    stop_detail=summary.stop_detail,
+                    open_edit_holds=[
+                        f"{hold['id']} ({hold['age_seconds']}s)"
+                        for hold in summary.open_edit_holds
+                    ],
                     pipeline_hash=_pipeline_hash,
                     pipeline_hash_detail=_pipeline_hash_detail,
                 ),

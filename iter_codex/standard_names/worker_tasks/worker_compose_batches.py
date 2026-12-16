@@ -78,6 +78,33 @@ def _record_batch_failure(
         )
 
 
+def _return_refused_attempts(
+    batch: list[dict[str, Any]], phase: str, ending: str, detail: str
+) -> None:
+    """Give back the compose attempt a refused batch charged its sources.
+
+    The claim charged ``attempt_count`` before the batch knew whether the
+    provider would serve it. A refusal returned no candidate, so the charge is
+    given back and the receipt records the refusal's own words. Best effort:
+    a bookkeeping return must not replace the exception that ended the batch.
+    """
+    from iter_codex.standard_names.pool_limits import (
+        return_unproduced_source_attempts,
+    )
+
+    try:
+        return_unproduced_source_attempts(
+            batch, pool=phase, ending=ending, detail=detail
+        )
+    except Exception:
+        logger.warning(
+            "Pool %s: could not return %d refused claim attempts",
+            phase,
+            len(batch),
+            exc_info=True,
+        )
+
+
 async def compose_batch(
     _worker_dependency,
     /,
@@ -380,7 +407,9 @@ async def compose_batch(
         provider_attempts=1,
     )
     phase_tag = "regen" if regen else "generate_name"
-    lease = mgr.reserve(maximum_exposure, phase=phase_tag)
+    from iter_codex.standard_names.budget import reserve_async
+
+    lease = await reserve_async(mgr, maximum_exposure, phase=phase_tag)
     if lease is None:
         # Signal the refusal rather than returning a count, matching the
         # review path. Returning would leave the batch's sources claimed with
@@ -391,7 +420,13 @@ async def compose_batch(
         # refused reservation advances the saturation counter so the run exits
         # promptly on the reason that actually stopped it.
         from iter_codex.standard_names.budget import BudgetExceeded
+        from iter_codex.standard_names.pool_limits import SPENDING_CEILING
 
+        detail = (
+            f"run spending ceiling refused ${maximum_exposure:.4f} of provider "
+            f"exposure for a batch of {len(batch)}"
+        )
+        _return_refused_attempts(batch, phase_tag, SPENDING_CEILING, detail)
         raise BudgetExceeded(
             f"{phase_tag} batch of {len(batch)} has no reservable provider "
             f"exposure (${maximum_exposure:.4f} required)"
@@ -1299,14 +1334,25 @@ async def compose_batch(
 
         return written if candidates else 0
 
-    except Exception:
+    except Exception as exc:
         logger.exception("Pool %s: compose batch failed", phase_tag)
-        # The paid batch raised, so none of its claimed sources ended with a
-        # verdict about themselves. Record that on every one of them before the
-        # pool's release hook returns the claims to the queue, so a failure
-        # census can attribute the attempt to the batch rather than to a
-        # missing reason.
-        _record_batch_failure(batch, group_key, phase_tag)
+        # A refusal returned nothing from the provider, so the attempt it
+        # charged is given back and the receipt names the refusal. Only a
+        # batch that was genuinely attempted and produced no verdict is
+        # recorded as a batch failure; the two outcomes are what a census
+        # reads to tell an outage apart from a source that failed.
+        from iter_codex.standard_names.pool_limits import unproduced_attempt_ending
+
+        ending = unproduced_attempt_ending(exc)
+        if ending is None:
+            # The paid batch raised, so none of its claimed sources ended with
+            # a verdict about themselves. Record that on every one of them
+            # before the pool's release hook returns the claims to the queue,
+            # so a failure census can attribute the attempt to the batch
+            # rather than to a missing reason.
+            _record_batch_failure(batch, group_key, phase_tag)
+        else:
+            _return_refused_attempts(batch, phase_tag, ending, str(exc) or repr(exc))
         raise
     finally:
         if lease:
