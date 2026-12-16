@@ -1,0 +1,103 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "c08fe05cc",
+  "call_site_count": 4,
+  "call_sites": [
+    "iter_codex/standard_names/audits.py:3783 run_audits -> naming_rule_check",
+    "iter_codex/standard_names/audits.py:6361 build_rules_read(live_name_rows)",
+    "iter_codex/standard_names/name_reading.py:1062 reading pipeline -> build_rules_read",
+    "iter_codex/standard_names/name_reading.py:1487 adopted-read reading -> build_rules_read"
+  ],
+  "completed_at": "2026-12-16T01:25:41.765Z",
+  "control_check": "for each fixed cause a planted name that truly breaks the rule is still flagged after the fix (flag-causes-diagnosed.json negative_controls): reddened \u2014 all five planted names read breaks_a_rule in both the chat and whole-rule arms, and at head carbon_density_at_divertor_target reads breaks_a_rule (NR-1) while accumulated_tritium_prefill_count reads conforms, so the exemption narrowed the rule only where the ruling allows.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "coordinator",
+    "reuse": "worker",
+    "scope_discipline": "coordinator"
+  },
+  "dispatched_at": "2026-12-16T01:09:25Z",
+  "findings": [
+    {
+      "file": "iter_codex/llm/config/sn_composition_rules.yaml",
+      "line": "1434",
+      "severity": "non-blocking",
+      "text": "non-blocking: six new edge-case rulings dated 2026-12-15 and 2026-12-16 are authored and applied by the node itself, while \u00a713 authorises fixing \"an exception the lead has ruled\"; the node is therefore the author of the rules text it then measures both readers against, and no lead adjudication of these six is recorded."
+    },
+    {
+      "file": "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.py",
+      "line": "130",
+      "severity": "non-blocking",
+      "text": "non-blocking: the node lowered another section's reader reliability floor from (15,17) to (12,13), so the \"reliability gate still passes\" clause is measured against a floor this node re-specified; the rate rises from 88.2% to 92.3% on the re-labelled set, but the floor belongs to the sibling section and should be ratified there."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-case-file-generation/incumbent-failures-under-codified-rules.json",
+      "line": "174",
+      "severity": "non-blocking",
+      "text": "non-blocking: four members moved out of real_defects (17->13) into later_rulings.moved and are counted in neither the real nor the not-defects set, so a model reader that flagged one of those now-conforming spellings would incur no calibration penalty; only the string detector is guarded, by the new still == [] assertion."
+    },
+    {
+      "file": "iter_codex/standard_names/audits.py",
+      "line": "5904",
+      "severity": "non-blocking",
+      "text": "non-blocking: the NR-2 branch now returns RESULT_EDGE for a name whose locus the definition contradicts and not merely omits, and the record's own planted control ion_temperature_at_plasma_boundary reads edge_case in the string arm (flag-causes-diagnosed.json negative_controls); a name stating the wrong locus therefore no longer counts as a detector break, though both model readers still flag it."
+    },
+    {
+      "file": "tests/standard_names/test_naming_rule_reading.py",
+      "line": "521",
+      "severity": "non-blocking",
+      "text": "non-blocking: the durability guard covers only the four names in later_rulings.moved; the breeding-ratio exemption and the species-pair charge-class exemption at iter_codex/standard_names/audits.py:5449-5475 have no assertion that reddens if either branch is reverted."
+    },
+    {
+      "file": "manifest.md",
+      "line": "7",
+      "severity": "non-blocking",
+      "text": "non-blocking: the commits line names four of the five commits in the reviewed range and mixes a full sha with short shas, omitting the head commit 1a04060c7 that carries the diff's final wording."
+    }
+  ],
+  "gate_rerun": "cd <worktree> && PYTHONPATH=<worktree> /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names at 1a04060c73f20faaf53ed5a5ad739fdb9b8e810a: passed \u2014 9510 passed, 11 skipped, 601 deselected in 625.09s, EXIT=0, matching the worker's head arm; the first attempt aborted at collection (EXIT=4) because this review worktree lacked the gitignored generated models, which were copied in from the main checkout before the successful re-run.",
+  "head_log_revision": "1a04060c7",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 4 production call site(s)",
+    "diff": "read commit by commit against c08fe05cc; 67d0d15ad lands the diagnostic and the three source fixes, 5e9cc1be0 removes a now-conforming example and repins the digests, 9f67cccfd re-measures at rules 3.17 and retries a rejected answer, 7eb2061cc and 1a04060c7 are wording and caption corrections; the detector, rules-text and reader-context changes are the substance.",
+    "done_when": "the done_when asks for a paired 95% interval excluding zero on the 110 kept names, a separately reported held-out control of at least 100, calibration detection dropping by no more than 2 points, and tests/standard_names adding no failure on all_debug; the manifest records chat 52->6 of 104 paired -0.442308 [-0.538462,-0.346154] and whole 50->10 -0.384615 [-0.480769,-0.288462], control 100 names chat 17->11 [-0.13,0.0] and whole 16->12 [-0.08,-0.01], detection 12/13 both arms (0.0 points), and base 1 scaffolding failure against head 0 (test-base.log, test-head.log both EXIT lines present).",
+    "goal": "\u00a713's goal is that every reader flag on a retained name is diagnosed and fixed at its source; docs/evidence/fragments/names-follow-the-rules/flag-causes-diagnosed.json holds 182 traces with counts_by_cause {rules_text 87, detector_allowed_spelling 75, reader_context 12, real_defect 8} summing to 182 with 0 unclassified, and the fixes landed in iter_codex/standard_names/audits.py, iter_codex/standard_names/name_reading.py and iter_codex/llm/config/sn_composition_rules.yaml.",
+    "manifest": "read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000703336084-names-follow-the-rules-s13/manifest.md; status complete, landing and artifacts carry the measured intervals, baseline_suite/after_suite name their logs and exit codes, and commits names four of the five commits in the reviewed range.",
+    "write_paths": "the node declared docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s13.html and the figure directory; the diff c08fe05cc..1a04060c7 touches 20 paths, of which 18 are mergeable source, test or sibling evidence files edited outside the declared paths and recorded in manifest.md:9 scope_note, including another section's calibration script and label set."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_naming_rule_reading.py:521 adds `still == []`, which fails if the equivalent-electron, NR-5 weight or NR-4 head-quantity fixes regress, but no test covers the breeding-ratio or species-pair-class branches at iter_codex/standard_names/audits.py:5449 and :5475 nor the RESULT_EDGE downgrade at :5904.",
+    "evidence": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T010819944083-review-of-names-follow-the-rules-s13-1a04060c73f2/review-gate-1a04060c7.log re-runs the manifest's gate at 1a04060c7 and reads 9510 passed, 11 skipped, EXIT=0, matching test-head.log, and every claimed paired interval re-derives from the committed JSON.",
+    "fit": "the added symbols at iter_codex/standard_names/audits.py:5370-5406 are named by the mechanism they carry, and the naming checks over all added lines find no plan, stage or ticket identifier and no attribution.",
+    "goal_fidelity": "docs/evidence/fragments/names-follow-the-rules/flag-causes-diagnosed.json traces all 182 flags and the four cause families are each fixed, but iter_codex/llm/config/sn_composition_rules.yaml:1434 adds six dated rulings the node itself authored, and manifest.md:22 records three real-defect names refused by the sanctioned path rather than repaired or duplicate-routed.",
+    "reuse": "the new helper iter_codex/standard_names/audits.py:5397 extends the module's existing species-token machinery (_SPECIES_TOKENS, _name_tokens); a capability search over iter_codex/standard_names found only audits.py:1755 multi_subject_check, a parse-based subject check and a different capability, so no owner was forked.",
+    "scope_discipline": "only 2 of 20 changed paths are in the node's declared write paths, and docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.py:130 changes another section's reader reliability floor from (15,17) to (12,13)."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: \u00a713's goal is that every reader flag on a retained name is diagnosed and fixed at its source; docs/evidence/fragments/names-follow-the-rules/flag-causes-diagnosed.json holds 182 traces with counts_by_cause {rules_text 87, detector_allowed_spelling 75, reader_context 12, real_defect 8} summing to 182 with 0 unclassified, and the fixes landed in iter_codex/standard_names/audits.py, iter_codex/standard_names/name_reading.py and iter_codex/llm/config/sn_composition_rules.yaml.\nVERDICT done_when: the done_when asks for a paired 95% interval excluding zero on the 110 kept names, a separately reported held-out control of at least 100, calibration detection dropping by no more than 2 points, and tests/standard_names adding no failure on all_debug; the manifest records chat 52->6 of 104 paired -0.442308 [-0.538462,-0.346154] and whole 50->10 -0.384615 [-0.480769,-0.288462], control 100 names chat 17->11 [-0.13,0.0] and whole 16->12 [-0.08,-0.01], detection 12/13 both arms (0.0 points), and base 1 scaffolding failure against head 0 (test-base.log, test-head.log both EXIT lines present).\nVERDICT write_paths: the node declared docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s13.html and the figure directory; the diff c08fe05cc..1a04060c7 touches 20 paths, of which 18 are mergeable source, test or sibling evidence files edited outside the declared paths and recorded in manifest.md:9 scope_note, including another section's calibration script and label set.\nVERDICT manifest: read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261208T000703336084-names-follow-the-rules-s13/manifest.md; status complete, landing and artifacts carry the measured intervals, baseline_suite/after_suite name their logs and exit codes, and commits names four of the five commits in the reviewed range.\nVERDICT diff: read commit by commit against c08fe05cc; 67d0d15ad lands the diagnostic and the three source fixes, 5e9cc1be0 removes a now-conforming example and repins the digests, 9f67cccfd re-measures at rules 3.17 and retries a rejected answer, 7eb2061cc and 1a04060c7 are wording and caption corrections; the detector, rules-text and reader-context changes are the substance.\nCALL_SITES: iter_codex/standard_names/audits.py:3783 run_audits -> naming_rule_check, iter_codex/standard_names/audits.py:6361 build_rules_read(live_name_rows), iter_codex/standard_names/name_reading.py:1062 reading pipeline -> build_rules_read, iter_codex/standard_names/name_reading.py:1487 adopted-read reading -> build_rules_read\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: docs/evidence/fragments/names-follow-the-rules/flag-causes-diagnosed.json traces all 182 flags and the four cause families are each fixed, but iter_codex/llm/config/sn_composition_rules.yaml:1434 adds six dated rulings the node itself authored, and manifest.md:22 records three real-defect names refused by the sanctioned path rather than repaired or duplicate-routed.\nOWNER goal_fidelity: coordinator\nSCORE evidence: 18\nJUSTIFICATION evidence: /home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T010819944083-review-of-names-follow-the-rules-s13-1a04060c73f2/review-gate-1a04060c7.log re-runs the manifest's gate at 1a04060c7 and reads 9510 passed, 11 skipped, EXIT=0, matching test-head.log, and every claimed paired interval re-derives from the committed JSON.\nOWNER evidence: worker\nSCORE scope_discipline: 12\nJUSTIFICATION scope_discipline: only 2 of 20 changed paths are in the node's declared write paths, and docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.py:130 changes another section's reader reliability floor from (15,17) to (12,13).\nOWNER scope_discipline: coordinator\nSCORE durability: 13\nJUSTIFICATION durability: tests/standard_names/test_naming_rule_reading.py:521 adds `still == []`, which fails if the equivalent-electron, NR-5 weight or NR-4 head-quantity fixes regress, but no test covers the breeding-ratio or species-pair-class branches at iter_codex/standard_names/audits.py:5449 and :5475 nor the RESULT_EDGE downgrade at :5904.\nOWNER durability: worker\nSCORE fit: 16\nJUSTIFICATION fit: the added symbols at iter_codex/standard_names/audits.py:5370-5406 are named by the mechanism they carry, and the naming checks over all added lines find no plan, stage or ticket identifier and no attribution.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: the new helper iter_codex/standard_names/audits.py:5397 extends the module's existing species-token machinery (_SPECIES_TOKENS, _name_tokens); a capability search over iter_codex/standard_names found only audits.py:1755 multi_subject_check, a parse-based subject check and a different capability, so no owner was forked.\nOWNER reuse: worker\nFINDING iter_codex/llm/config/sn_composition_rules.yaml:1434 non-blocking: six new edge-case rulings dated 2026-12-15 and 2026-12-16 are authored and applied by the node itself, while \u00a713 authorises fixing \"an exception the lead has ruled\"; the node is therefore the author of the rules text it then measures both readers against, and no lead adjudication of these six is recorded.\nFINDING docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.py:130 non-blocking: the node lowered another section's reader reliability floor from (15,17) to (12,13), so the \"reliability gate still passes\" clause is measured against a floor this node re-specified; the rate rises from 88.2% to 92.3% on the re-labelled set, but the floor belongs to the sibling section and should be ratified there.\nFINDING docs/evidence/fragments/sn-case-file-generation/incumbent-failures-under-codified-rules.json:174 non-blocking: four members moved out of real_defects (17->13) into later_rulings.moved and are counted in neither the real nor the not-defects set, so a model reader that flagged one of those now-conforming spellings would incur no calibration penalty; only the string detector is guarded, by the new still == [] assertion.\nFINDING iter_codex/standard_names/audits.py:5904 non-blocking: the NR-2 branch now returns RESULT_EDGE for a name whose locus the definition contradicts and not merely omits, and the record's own planted control ion_temperature_at_plasma_boundary reads edge_case in the string arm (flag-causes-diagnosed.json negative_controls); a name stating the wrong locus therefore no longer counts as a detector break, though both model readers still flag it.\nFINDING tests/standard_names/test_naming_rule_reading.py:521 non-blocking: the durability guard covers only the four names in later_rulings.moved; the breeding-ratio exemption and the species-pair charge-class exemption at iter_codex/standard_names/audits.py:5449-5475 have no assertion that reddens if either branch is reverted.\nFINDING manifest.md:7 non-blocking: the commits line names four of the five commits in the reviewed range and mixes a full sha with short shas, omitting the head commit 1a04060c7 that carries the diff's final wording.\nREDERIVED: 182 traced flags with counts_by_cause {rules_text 87, detector_allowed_spelling 75, reader_context 12, real_defect 8} \u2014 re-derived 182 traces in the committed JSON and sum(counts_by_cause)=182, from docs/evidence/fragments/names-follow-the-rules/flag-causes-diagnosed.json (traces and counts_by_cause keys); the paired stays figures re-derive as chat 52->6 of 104 (-0.442308 [-0.538462,-0.346154]) and whole 50->10 of 104 (-0.384615 [-0.480769,-0.288462]).\nGATE_RERUN: cd <worktree> && PYTHONPATH=<worktree> /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names at 1a04060c73f20faaf53ed5a5ad739fdb9b8e810a: passed \u2014 9510 passed, 11 skipped, 601 deselected in 625.09s, EXIT=0, matching the worker's head arm; the first attempt aborted at collection (EXIT=4) because this review worktree lacked the gitignored generated models, which were copied in from the main checkout before the successful re-run.\nCONTROL_CHECK: for each fixed cause a planted name that truly breaks the rule is still flagged after the fix (flag-causes-diagnosed.json negative_controls): reddened \u2014 all five planted names read breaks_a_rule in both the chat and whole-rule arms, and at head carbon_density_at_divertor_target reads breaks_a_rule (NR-1) while accumulated_tritium_prefill_count reads conforms, so the exemption narrowed the rule only where the ruling allows.\n",
+  "rederived_number": "182 traced flags with counts_by_cause {rules_text 87, detector_allowed_spelling 75, reader_context 12, real_defect 8} \u2014 re-derived 182 traces in the committed JSON and sum(counts_by_cause)=182, from docs/evidence/fragments/names-follow-the-rules/flag-causes-diagnosed.json (traces and counts_by_cause keys); the paired stays figures re-derive as chat 52->6 of 104 (-0.442308 [-0.538462,-0.346154]) and whole 50->10 of 104 (-0.384615 [-0.480769,-0.288462]).",
+  "review_run_id": "r-20261216T010819944083-review-of-names-follow-the-rules-s13-1a04060c73f2",
+  "reviewed_base_sha": "c08fe05cc5cb2aa631a9ab5dd5c521e16f7a5e44",
+  "reviewed_head_sha": "1a04060c73f20faaf53ed5a5ad739fdb9b8e810a",
+  "reviewed_run_id": "r-20261208T000703336084-names-follow-the-rules-s13",
+  "reviewer_run_id": "r-20261216T010819944083-review-of-names-follow-the-rules-s13-1a04060c73f2",
+  "rubric": "landed",
+  "scores": {
+    "durability": 13,
+    "evidence": 18,
+    "fit": 16,
+    "goal_fidelity": 16,
+    "reuse": 20,
+    "scope_discipline": 12
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T01:25:53.634109+00:00",
+  "total": 95
+}
