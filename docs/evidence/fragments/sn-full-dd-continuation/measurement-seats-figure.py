@@ -1,4 +1,4 @@
-"""Draw the held-out reading of each seat measured beside §9's.
+"""Draw the held-out reading of each measured decision seat.
 
 Two figures, one per seat, from the committed records:
 
