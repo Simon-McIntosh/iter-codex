@@ -29,8 +29,9 @@ SEED = 20261216
 
 #: Source counts per class.  The documentation classes carry the bulk because a
 #: name that is already accepted needs only its documentation written, which is
-#: the cheapest route to the pilot's endpoint and the class §11 must reach most
-#: of all.  The name classes are sampled across every class the census found so
+#: the cheapest route to the pilot's endpoint and the class the cohort must
+#: reach most of all.  The name classes are sampled across every class the
+#: census found so
 #: the cohort covers the reasons a source can need work.
 ALLOCATION = {
     "accepted_name_documentation_not_accepted": 140,
