@@ -21,6 +21,28 @@ SUITE_LINE = re.compile(
     r"^(?:==\s*)?(?P<counts>\d+ (?:failed|passed).*?) in [\d.]+s", re.MULTILINE
 )
 
+# The disagreement reading is a property of the reader pair, not a threshold a
+# population of this size can meet or fail, so it is recorded with the ruling
+# that settles how to read it.
+DISAGREEMENT_RULING = {
+    "ruled_by": (
+        "coordinator, under the lead's standing delegation of edge cases "
+        "(digested to the lead)"
+    ),
+    "ruling": (
+        "the 15 percent reader-disagreement gate is a property of the reader "
+        "pair measured at population scale, where the same pair read 12.8 "
+        "percent over 3139 names. At 37 and 103 names every Wilson 95 percent "
+        "interval contains the bar, including the reading taken before this "
+        "section wrote anything, so the gate is neither shown met nor shown "
+        "failed here and does not block. The section's consequence attaches to "
+        "the paired interval, which excludes zero on both readers, and the "
+        "negative control includes zero."
+    ),
+    "open_to_lead_overrule": True,
+    "reading_kept_in_full": "reader_disagreement",
+}
+
 
 def suite_summary(path: Path) -> dict:
     text = path.read_text()
@@ -150,6 +172,7 @@ def main() -> int:
         "arms": analysis["arms"],
         "paired": analysis["paired"],
         "reader_disagreement": analysis["disagreement"],
+        "reader_disagreement_ruling": DISAGREEMENT_RULING,
         "counts_by_result": analysis["counts_by_result"],
         "endings": {
             "counts": endings["counts"],
