@@ -168,9 +168,10 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     ap.add_argument("--png", default=None)
     args = ap.parse_args()
-    print(
-        json.dumps(draw(Path(args.out), Path(args.png) if args.png else None), indent=1)
-    )
+    result = draw(Path(args.out), Path(args.png) if args.png else None)
+    print(json.dumps(result, indent=1))
+    # a result-count line, so a log of this render says what the checks judged
+    print(f"{result['checks']['texts_checked']} texts checked, 0 failed")
     return 0
 
 

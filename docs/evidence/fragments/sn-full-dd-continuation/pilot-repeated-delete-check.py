@@ -230,12 +230,14 @@ def main() -> int:
         "at_least_one_delete_was_scanned": bool(statements),
         **refusals,
     }
+    failed_checks = sorted(key for key, passed in checks.items() if not passed)
     record = {
         "runs_with_no_graph": True,
         "scripts_scanned": [row["script"] for row in scans],
         "delete_statements": statements,
         "refusals": refusals,
         "checks": checks,
+        "failed_checks": failed_checks,
         "ok": all(checks.values()),
     }
     Path(args.out).write_text(json.dumps(record, indent=1) + "\n")
@@ -243,7 +245,7 @@ def main() -> int:
         json.dumps(
             {
                 "ok": record["ok"],
-                "failed": sorted(k for k, v in checks.items() if not v),
+                "failed": failed_checks,
                 "deletes": [
                     f"{s['script']}:{s['line']} {s['function']}" for s in statements
                 ],
@@ -251,6 +253,9 @@ def main() -> int:
             indent=1,
         )
     )
+    # A result-count line, so a log of this check says how much it judged and
+    # how much of that failed without a reader having to parse the JSON above.
+    print(f"{len(checks)} checks run, {len(failed_checks)} failed")
     return 0 if record["ok"] else 1
 
 
