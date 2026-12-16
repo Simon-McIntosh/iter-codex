@@ -135,8 +135,24 @@ def sandbox_image(sif: Path, scratch: Path) -> tuple[Path, dict]:
     """
     target = scratch / "rootfs"
     report: dict = {"sif": str(sif), "target": str(target)}
+    # ``unsquashfs`` defaults to one worker per visible CPU, and inside the
+    # worker fence that many threads never finished on one node: the job sat
+    # at zero CPU time. Four workers unpack the image in about a second and do
+    # not depend on the node's thread budget. ``-no-xattrs`` skips the user
+    # xattrs a non-root user cannot set, which is the only reason the exit
+    # status is non-zero.
     result = subprocess.run(
-        ["unsquashfs", "-o", "40960", "-d", str(target), str(sif)],
+        [
+            "unsquashfs",
+            "-o",
+            "40960",
+            "-no-xattrs",
+            "-processors",
+            "4",
+            "-d",
+            str(target),
+            str(sif),
+        ],
         capture_output=True,
         text=True,
     )
@@ -255,6 +271,11 @@ def run_pipeline(client, args, record: dict) -> None:
         str(args.cost_limit),
         "-t",
         str(args.minutes),
+        # The instance is fresh from a dump, so its global maintenance has
+        # nothing to reconcile and would spend the run's budget claiming,
+        # reviving and restamping the whole population before reaching the two
+        # planted paths.
+        "--skip-global-maintenance",
     ]
     record["command"] = command
     record["pipeline_tree"] = str(args.pipeline_tree)
@@ -395,6 +416,11 @@ def main() -> None:
     # instance would read as created by this run.
     pre_plant_eids: set[str] = set()
     try:
+        # The module is imported by name because the image lookup it makes is
+        # replaced below: ``start_temp_neo4j`` resolves the image through
+        # ``temp_neo4j._neo4j_image``, so only the module attribute can point
+        # it at the unpacked directory.
+        from iter_codex.graph import temp_neo4j
         from iter_codex.graph.temp_neo4j import (
             start_temp_neo4j,
             stop_temp_neo4j,

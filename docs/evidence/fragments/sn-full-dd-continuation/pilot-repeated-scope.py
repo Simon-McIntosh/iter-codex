@@ -25,6 +25,17 @@ from iter_codex.graph.client import GraphClient
 # never been composed. Those are counted apart from names.
 FINGERPRINT = re.compile(r"[0-9a-f]{64}")
 
+# A provider receipt is charged against a reservation rather than a name, so a
+# provider event's ``from_name`` is the reservation's maximum cost as a decimal
+# string. Counting those as names would report thousands of names outside the
+# cohort that no source and no pool ever mentioned.
+COST_FIGURE = re.compile(r"[0-9]+(?:\.[0-9]+)?")
+
+# A provider refusal records its whole explanation in ``from_name``. A standard
+# name never contains whitespace, so any value that does is a message rather
+# than a name and is counted apart.
+MESSAGE = re.compile(r".*\s.*", re.DOTALL)
+
 CHANGES = """
 MATCH (c:StandardNameChange)
 WHERE c.changed_at > datetime($since)
@@ -78,12 +89,26 @@ def main() -> None:
     outside_rows = []
     text_breaches = []
     fingerprints = 0
+    cost_figures = 0
+    messages = 0
+    stage_labels = 0
     for row in mine:
         names = {n for n in (row["from_name"], row["to_name"]) if n}
         op = row["operation"] or "unrecorded"
+        if op == "adopt_pending_projection":
+            # A projection adoption moves a source between stage labels, so its
+            # from/to values name stages rather than names.
+            stage_labels += len(names)
+            continue
         for name in names:
             if FINGERPRINT.fullmatch(name):
                 fingerprints += 1
+                continue
+            if COST_FIGURE.fullmatch(name):
+                cost_figures += 1
+                continue
+            if MESSAGE.fullmatch(name):
+                messages += 1
                 continue
             if name in cohort_names:
                 inside[name] += 1
@@ -124,6 +149,9 @@ def main() -> None:
             "outside_names_touched": len(outside_names),
             "outside_events": sum(outside.values()),
             "fingerprint_events": fingerprints,
+            "cost_figure_events": cost_figures,
+            "message_events": messages,
+            "stage_label_events": stage_labels,
         },
         "outside": {
             "names": dict(outside_names.most_common()),
@@ -149,7 +177,9 @@ def main() -> None:
     print(
         f"{out['mine']['rows']} rows, {out['outside']['text_changes']} "
         f"text-changing rows outside the cohort, "
-        f"{len(outside_names)} outside names touched"
+        f"{len(outside_names)} outside names touched "
+        f"({fingerprints} fingerprint events, {cost_figures} cost figures, "
+        f"{messages} refusal messages, {stage_labels} stage labels)"
     )
 
 

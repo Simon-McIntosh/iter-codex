@@ -96,6 +96,12 @@ def outcome_of(row: dict, gaps: dict, floor: float) -> tuple[str, str | None]:
                 return "documentation_reviewed_above_floor_not_promoted", where
             return "documentation_reviewed_below_floor", where
         return "documentation_not_accepted", ds
+    if ns == "drafted":
+        # A name the generator wrote that no reviewer has judged yet: the
+        # review pool admits it, nothing in the run's pools held it, and the
+        # docs axis cannot start until the review does. It is a distinct end
+        # state from a name whose attempts ran out.
+        return "name_awaiting_review", f"name_stage=drafted docs_stage={ds}"
     if ns == "exhausted":
         return "name_attempts_exhausted", row.get("comments_docs") or row.get(
             "last_error"
