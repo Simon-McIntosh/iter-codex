@@ -1,0 +1,79 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/cli/sn.py:7827 sn_reverse_fold (the command callback; imports reverse_fold at line 7850 and calls it at line 7852)"
+  ],
+  "completed_at": "2026-12-16T12:21:35.668Z",
+  "control_check": "Declared control (two halves): a planted fold whose retired name's description was edited after the fold is still refused with the description named; a planted fold with only a documentation-stage move is reversed and reads back with the current documentation stage. Reddened on the first half, as declared, at the base revision: gates/base-arm-fold-reversal.log runs this node's final test files against the base source and fails exactly two of fifteen \u2014 test_reversal_keeps_documentation_lifecycle_moved_after_the_fold (the lifecycle move must reverse and keep the current values) and test_reversal_keeps_a_source_the_survivor_gave_to_another_live_name (a source the survivor gave to another live name must be kept with that holder) \u2014 while the refusal tests pass there. The description half held rather than reddened at both revisions, which is what the declaration asserts: test_reversal_still_refuses_when_the_description_moved_too passes in both arms and names the moved description. No mutation contradicts the declaration. I did not apply an additional mutation because this node's write paths reach no test path and the declaration is verifiable from the run's own red log.",
+  "dispatched_at": "2026-12-16T12:11:44Z",
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s16/readback_outcome.py",
+      "line": 61,
+      "severity": "non-blocking",
+      "summary": "The colours map retains a \"blocked\" segment (\"#c0392b\") and the drawing loop still branches on it at line 72, but figure.legend is built from only \"correct\" and \"kept\" at lines 88-96, so any blocked path in a future read-back would render as an unidentified red mark with no legend entry \u2014 the one figure rule this script can still violate. Today there are zero blocked rows, so nothing is drawn and the figure is correct; the defect is latent in the rendering branch."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s16/readback_outcome.py",
+      "line": 43,
+      "severity": "non-blocking",
+      "summary": "PAIR_LABELS hardcodes \"\\nreversal applied\" onto both row labels. The bar geometry and counts are derived from the record, but the outcome word is a literal, so a future read-back showing a refused or partial reversal would still be labelled \"reversal applied\". Both folds are in fact reversed at this head (locus-folds-split.json status \"reversed\"), so the figure is accurate now; the label is the one element that cannot follow the data."
+    },
+    {
+      "file": "manifest.md",
+      "line": 1,
+      "severity": "non-blocking",
+      "summary": "The reviewed manifest's `tests:` key is a prose sentence carrying several commands and their results rather than the single literal command a shell was handed (the key's contract), so promotion's gate receipt cannot be filled from it; the literal commands survive only in the gate logs' `# command:` header lines. `crew check --manifest` reports ok on this run, so the record is admissible, but the line should be one command."
+    }
+  ],
+  "gate_rerun": "uv run --no-sync pytest -p no:cacheprovider -m \"graph or not graph\" tests/standard_names/test_fold_reversal.py tests/standard_names/test_fold_reversal_output.py at 957c82aa2645a79339d2c2426413ce1d1295238b: passed \u2014 17 passed, 2 warnings in 15.87s, EXIT=0, log /home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T121053281060-review-of-names-follow-the-rules-s16-957c82aa2645/gate-rerun-fold-reversal.log, whose header names this review worktree and whose '# module:' line resolves to this worktree's iter_codex/standard_names/edit.py; it used its own disposable Neo4j (bolt 127.0.0.1:50065).",
+  "justifications": {
+    "durability": "tests/standard_names/test_fold_reversal_output.py:104-132 asserts the exact printed strings for the dry run and the applied run, so deleting the keep loops at iter_codex/cli/sn.py:7884-7905 reddens both tests; the lifecycle test now moves all six fields and asserts each on the preview and on the graph (test_fold_reversal.py:531-556), and the duplicate assertion was replaced by a real premise check (_holders(endpoint) == {None}, line 751).",
+    "evidence": "The done_when's outcome re-derives from docs/evidence/fragments/names-follow-the-rules/locus-folds-split.json readback.rows (32 rows, 32 correct, 0 blocked; aperture 22/22; both optical-element survivors hold 0 aperture sources) and every clause is recorded with receipts, but the gate itself still asserts command behaviour rather than the 22-path outcome, and the manifest's `tests:` line is prose.",
+    "fit": "The additions follow the existing _reverse_fold_* and CLI echo idiom and carry no plan, ticket or version label; the deductions are docs-figure details (readback_outcome.py:43 hardcodes the outcome word, line 61 keeps a legend-less blocked colour) rather than source-style deviations.",
+    "goal_fidelity": "The gained commits complete section 16's outcome: docs/evidence/fragments/names-follow-the-rules/locus-folds-split.json section_outcome reads done_when_met true with all 32 paths on their required names, and the three findings the prior review raised are each answered in c238cc89b (the CLI output test, the full lifecycle tuple, the replaced duplicate assertion).",
+    "reuse": "The incremental diff adds no production capability: the new test drives the existing command through its function-local import, the lifecycle test reuses the production digest helper, and the figure script reuses iter_codex/plotting/style; the search over iter_codex/standard_names for a holder lookup found the owner the earlier round already extended.",
+    "scope_discipline": "The gained diff is exactly the seven paths the goal names; locus-folds-split.html and the test files are mergeable and outside the three declared exclusive paths but are the plan's own done-when targets, and no undeclared exclusive path changed."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "coordinator",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "rederived_number": "The run claims a 32-path read-back of 32 correct and 0 blocked. Re-derived from the committed record docs/evidence/fragments/names-follow-the-rules/locus-folds-split.json: readback.rows has 32 entries, all correct=true (readback.counts agrees: bound_correct 32, correct 32, total_paths 32), and by locus the 22 aperture rows are all correct with 0 bound to either optical-element survivor (those two names hold 3 optical-element-locus paths each). Separately, added failures re-derived from the two committed suite logs by diffing failing ids: gates/suite-base.log has 32 unique FAILED ids, gates/suite-head-663beafa6.log has 30, the head set is a strict subset, so added = 0 and the two base-only ids are tests/core/test_offsite_push.py timer tests. The manifest's 9580-passed tests/standard_names claim re-read from gates/suite-standard-names-a19316842.log's summary line (9580 passed, 11 skipped, 637 deselected, EXIT=0). All match the manifest.",
+  "review_notes": {
+    "figure": "Rendered the committed readback-outcome.svg to PNG and read it: two rows (17; 13 grey + 2 green), direct count labels above each segment, frameless two-entry legend, despined axes, 31.1cm x 12cm canvas. It matches the record's rows and contains no blocked segment. A separate figure review at this same head (review-records/...figure.at-957c82aa2645....json, parsed) already records two non-blocking findings about the legend's binary reading and the absence of a before/after panel; my two findings are distinct latent-code issues (an unwritten legend entry for a future blocked segment, and an outcome word hardcoded into the row labels), not a restatement of those.",
+    "method": "Read the plan section 16, the gained commits c238cc89b through 957c82aa2, the reviewed manifest, the base and head gate arms, both whole-suite logs, the tests/standard_names arm, the record JSON and page, the new CLI output test, and the figure. Re-ran only the single gate the manifest names (both test files), at the reviewed head, with the node's own arm script so the disposable graph was independent. Did not re-derive the implementation or review untouched code.",
+    "read_only": true,
+    "scope": "This review covers only the commits gained since the prior review: a4c2d7bd9532aad5d4800f8a2e88b758b9d36533..957c82aa2645a79339d2c2426413ce1d1295238b. The node's overall diff base is 5334c6f7d871aed95f26a328219f4cdff3f26209; the prior review (r-20261216T094002279757-review-of-names-follow-the-rules-s16-a4c2d7bd9532) covered 5334c6f7d..a4c2d7bd9 and its blocking finding \u2014 the unmet 22-path outcome \u2014 is resolved at this head."
+  },
+  "review_run_id": "r-20261216T121053281060-review-of-names-follow-the-rules-s16-957c82aa2645",
+  "reviewed_base_sha": "a4c2d7bd9532aad5d4800f8a2e88b758b9d36533",
+  "reviewed_head_sha": "957c82aa2645a79339d2c2426413ce1d1295238b",
+  "reviewed_run_id": "r-20261216T071521280539-names-follow-the-rules-s16",
+  "rubric": "landed",
+  "scores": {
+    "durability": 18,
+    "evidence": 17,
+    "fit": 17,
+    "goal_fidelity": 19,
+    "reuse": 19,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T12:21:49.530017+00:00",
+  "total": 108,
+  "verdicts": {
+    "diff": "Read commit by commit from a4c2d7bd9 to 957c82aa2: four commits. c238cc89b moves all six lifecycle fields in the test helper, adds the three counter assertions, replaces the duplicate assertion with a holder premise, and adds tests/standard_names/test_fold_reversal_output.py (133 lines) driving the CLI's printing; a19316842 records the then-unlanded section with done_when_met false; bcca37673 records both reversals and the 32-path read-back with the supersede, detach and attach receipts; 957c82aa2 corrects the detach entry to quote the command's own receipt line. All seven changed paths are in the goal's list; no source file changed this increment.",
+    "done_when": "The done_when's outcome clauses are met and recorded: locus-folds-split.json readback.rows is 32 of 32 correct, all 22 aperture paths are on their aperture names, both optical-element survivors hold no aperture source, and the two paths a survivor gave up sit on second_local_tangential_width_of_detector; the soft-X-ray path was not moved by detach/attach (both refused, the refusals read and recorded) but by the authorised supersede. The gate asserts the command behaviour at both revisions (17 passed at head, 2 failed at base) and the outcome is a recorded measurement with receipts, not a gated assertion.",
+    "goal": "The node's goal is to reverse the two locus folds and leave every one of the 32 recorded source paths on the name its locus requires, with the command keeping the current documentation lifecycle and refusing any moved recorded text; the landed state at docs/evidence/fragments/names-follow-the-rules/locus-folds-split.json records both reversals (sn-change:a21039c0-... and sn-change:95d88223-...), the supersede that unblocked the second, and a 32-of-32 read-back.",
+    "manifest": "Read; it states status complete, the 17-passed head and 2-failed base arms, the whole-suite pair (base 32 failed/18538 passed, head 30 failed/18541 passed), the tests/standard_names arm (9580 passed), the 32-path read-back, and the three live-graph write families with their authorisation; the one shape defect is the `tests:` key, which is prose rather than a single command.",
+    "write_paths": "Read the manifest's declared exclusive paths (the section fragment, the figure directory, and the record JSON); every path in the gained diff is either one of those, a mergeable test file the goal names, or locus-folds-split.html, the record's page that the plan's done-when requires updating and that is regenerated from the JSON; no undeclared exclusive path changed."
+  }
+}
