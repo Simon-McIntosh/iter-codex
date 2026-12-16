@@ -1,0 +1,96 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 7,
+  "call_sites": [
+    "iter_codex/standard_names/review/cascade.py:967 whole_rule_semantic calls name_reading.whole_rule_seat() and stamps seat+rules_version+threshold+min_score",
+    "iter_codex/standard_names/harmonize.py family_break_readings and build_worklist(break_reading=...) admit a family the drift cut drops only when the seat flags it",
+    "iter_codex/cli/sn.py sn_harmonize --break-reading (refused without --report)",
+    "iter_codex/standard_names/domain_decision.py decide_domain/_decide_widened/_decide_bounded/decide_family_domain resolve name_domain_seat()",
+    "iter_codex/standard_names/review/jev_review.py check_failed/claim_contradicts read cascade.policy_value from the artifact cutoffs",
+    "iter_codex/standard_names/compose_selection.py compose_candidate_selection reads name_reading.adopted_threshold()",
+    "iter_codex/standard_names/worker_tasks/worker_review_names.py reads the reader stamp's bar and min_score"
+  ],
+  "completed_at": "2026-12-16T00:19:00.184Z",
+  "control_check": "SeatCalibration.for_pairing's bar comparison in iter_codex/standard_names/name_reading.py disabled (the threshold test replaced with a constant false) and the three seat test files run: reddened \u2014 8 failed, 27 passed, EXIT=1, the exact ids the node claimed across the name-domain, documentation-route and name-route seats; the file was restored byte for byte and its sha256 returned to 6fa7152a257f51e6215cc3d5f70ae6acb1ead39fa4b536ea4a4023ec6091159e.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-16T00:01:56Z",
+  "findings": [
+    {
+      "file": "tests/standard_names/test_family_break_reading.py",
+      "line": "164",
+      "severity": "non-blocking",
+      "text": "non-blocking: test_question_digest_covers_every_dimension_rule asserts a digest equals a second call to the same function, so both sides move together and the test cannot fail on any question-content change; the name it carries promises coverage of every dimension rule and the assertion checks only that the string is 64 characters long and self-consistent."
+    },
+    {
+      "file": "tests/standard_names/test_family_break_reading.py",
+      "line": "256",
+      "severity": "non-blocking",
+      "text": "non-blocking: the record digest is compared to fbr.question_sha256() rather than to the committed FAMILY_BREAK_QUESTION_SHA256 constant or to the fit record's question_sha256, so it too compares the function to a record stamped by that same function and no test pins the live question identity to the measurement it belongs to."
+    },
+    {
+      "file": "iter_codex/standard_names/family_break_reading.py",
+      "line": "118",
+      "severity": "non-blocking",
+      "text": "non-blocking: the docstring says the digest covers every rule text and the state renderer's own source, but question_sha256() hashes only _RULES, CONTEXT_LEVELS and _GRAMMAR_FIELDS; an edit to QUESTION_PREFIX or to the renderer leaves the digest unchanged, so the drift guard that refuses a fitted question cannot see the half of the question a model is actually instructed with."
+    },
+    {
+      "file": "docs/plans/sn-full-dd-continuation.html",
+      "line": "108",
+      "severity": "non-blocking",
+      "text": "non-blocking: section 9's done-when still states two endings (measured, or removed because the judgment duplicates another seat) while the lead's ruling and this node's work apply three, the third being a judgment carried by a seat that already measures it; the node recorded this under outside_scope and correctly left the coordinator-owned plan to the coordinator."
+    },
+    {
+      "file": "manifest.md",
+      "line": "15",
+      "severity": "non-blocking",
+      "text": "non-blocking: the tests field is a concatenation of gate commands whose working trees and PYTHONPATHs are written as replaced-worktree placeholders, so the field records what was run but cannot be re-executed as written; the family-break focused gate is the exception and is fully literal."
+    }
+  ],
+  "gate_rerun": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=<review worktree> python -m pytest -p no:cacheprovider tests/standard_names/test_family_break_reading.py tests/standard_names/test_family_consistency.py tests/standard_names/test_harmonize.py tests/standard_names/test_harmonize_command.py tests/standard_names/test_source_reads.py tests/config/test_model_seats.py tests/config/test_model_routes.py at 19110a7bf: passed \u2014 504 passed, 6 deselected, EXIT=0 in 14.6s, log /home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T000103712583-review-of-sn-full-dd-continuation-s9-19110a7bf4a8/gate.log.",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "verified 7 production call site(s)",
+    "diff": "pass \u2014 the diff removes a duplicate owner (near_duplicates and the generative verdict path) rather than adding beside it, and every new mechanism is the repo's existing measured-seat shape: a pyproject section, a SeatCalibration refusal, a question digest and a carried cutoff read through one accessor.",
+    "done_when": "pass \u2014 every seeded judgment is either measured or recorded as deciding nothing; each seat refuses a moved bar, a moved model, a moved question digest or an unmeasured pairing, and the run carries a base/head suite pair showing zero added failures plus a red negative control for the pairing refusal.",
+    "goal": "pass \u2014 section 9 asks that each judgment which falls short become a measured seat; the node removes the unmeasured generative near-duplicate path plus ten exempted generators and one removal, and wires seven seats whose every acceptance route is a calibrated decision (name domain, cascade docs, cascade name, whole-rule name reading, family consistency, family break, name acceptance), each guarded by a calibration object that refuses a model/bar/min-score trio no committed measurement fitted.",
+    "manifest": "pass \u2014 the manifest names its commits, its gate commands with their exit codes, its logs, its negative controls and its spend; the tests field's replaced-worktree placeholders are the one defect and are filed below as a non-blocking finding.",
+    "write_paths": "pass \u2014 the 88 changed paths sit inside the declared set (standard_names source and tests, pyproject.toml, docs/evidence/fragments, the section's figures), and nothing exclusive to another owner was touched: no plan HTML, no docs/state, no docs/evidence/archive, no uv.lock, no receipt."
+  },
+  "justifications": {
+    "durability": "the guards bite \u2014 I reproduced the pairing negative control and got the exact eight failures the run claims, and the exemption guard drives every exempted symbol; but the family-break seat's own digest is not pinned to its committed fit record the way the cascade and name-domain seats are, so an edit to the question's instruction text would pass a guard that reads as a pin.",
+    "evidence": "the run carries a base/head archive suite pair with identical pre-existing failure ids, a whole-suite added-failure comparison, four recorded negative controls and its per-study spend; it loses points because its manifest tests field carries literal replaced-worktree placeholders a later reader must reconstruct, and because the newest seat's digest test is the tautological pair named in the first two findings.",
+    "fit": "the new code reads as the surrounding code does \u2014 pyproject sections hold model and bar together, cutoffs are carried in the artifact and a missing key is refused rather than defaulted, the report-only seat cannot write because the CLI refuses --break-reading without --report, and identifiers name mechanisms with no plan labels.",
+    "goal_fidelity": "the section's endpoint is reached seat by seat \u2014 every acceptance symbol now resolves through a fitted calibration, the unmeasured generative owner is deleted rather than disabled, and the eleven exempted generators are recorded with the symbol that decides nothing and a test that drives each one to prove it cannot accept.",
+    "reuse": "SeatCalibration, call_decisions and the family reader are reused rather than re-implemented, the per-member question is a thin adapter over the existing decisions endpoint, and the work deletes a duplicate owner instead of adding a second one; one search outside the diff found no existing owner of the per-member probability question.",
+    "scope_discipline": "all 88 paths are declared; the plan text was left untouched even where it disagreed with the ruling that governs the work, and the discrepancy was recorded as outside scope rather than edited, which is exactly the coordinator-owned boundary the brief names."
+  },
+  "project": "imas-codex",
+  "raw_text": "REVIEWED_BASE_SHA: d250ea29be3f6553c5140fa99e44eaba6744f9d8\nREVIEWED_HEAD_SHA: 19110a7bf4a826e9c14e3d1ada772eda9a7465a0\n\nVERDICT goal: pass \u2014 section 9 asks that each judgment which falls short become a measured seat; the node removes the unmeasured generative near-duplicate path plus ten exempted generators and one removal, and wires seven seats whose every acceptance route is a calibrated decision (name domain, cascade docs, cascade name, whole-rule name reading, family consistency, family break, name acceptance), each guarded by a calibration object that refuses a model/bar/min-score trio no committed measurement fitted.\nVERDICT done_when: pass \u2014 every seeded judgment is either measured or recorded as deciding nothing; each seat refuses a moved bar, a moved model, a moved question digest or an unmeasured pairing, and the run carries a base/head suite pair showing zero added failures plus a red negative control for the pairing refusal.\nVERDICT write_paths: pass \u2014 the 88 changed paths sit inside the declared set (standard_names source and tests, pyproject.toml, docs/evidence/fragments, the section's figures), and nothing exclusive to another owner was touched: no plan HTML, no docs/state, no docs/evidence/archive, no uv.lock, no receipt.\nVERDICT manifest: pass \u2014 the manifest names its commits, its gate commands with their exit codes, its logs, its negative controls and its spend; the tests field's replaced-worktree placeholders are the one defect and are filed below as a non-blocking finding.\nVERDICT diff: pass \u2014 the diff removes a duplicate owner (near_duplicates and the generative verdict path) rather than adding beside it, and every new mechanism is the repo's existing measured-seat shape: a pyproject section, a SeatCalibration refusal, a question digest and a carried cutoff read through one accessor.\nCALL_SITES: iter_codex/standard_names/review/cascade.py:967 whole_rule_semantic calls name_reading.whole_rule_seat() and stamps seat+rules_version+threshold+min_score, iter_codex/standard_names/harmonize.py family_break_readings and build_worklist(break_reading=...) admit a family the drift cut drops only when the seat flags it, iter_codex/cli/sn.py sn_harmonize --break-reading (refused without --report), iter_codex/standard_names/domain_decision.py decide_domain/_decide_widened/_decide_bounded/decide_family_domain resolve name_domain_seat(), iter_codex/standard_names/review/jev_review.py check_failed/claim_contradicts read cascade.policy_value from the artifact cutoffs, iter_codex/standard_names/compose_selection.py compose_candidate_selection reads name_reading.adopted_threshold(), iter_codex/standard_names/worker_tasks/worker_review_names.py reads the reader stamp's bar and min_score\n\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: the section's endpoint is reached seat by seat \u2014 every acceptance symbol now resolves through a fitted calibration, the unmeasured generative owner is deleted rather than disabled, and the eleven exempted generators are recorded with the symbol that decides nothing and a test that drives each one to prove it cannot accept.\nOWNER goal_fidelity: worker\nSCORE evidence: 15\nJUSTIFICATION evidence: the run carries a base/head archive suite pair with identical pre-existing failure ids, a whole-suite added-failure comparison, four recorded negative controls and its per-study spend; it loses points because its manifest tests field carries literal replaced-worktree placeholders a later reader must reconstruct, and because the newest seat's digest test is the tautological pair named in the first two findings.\nOWNER evidence: worker\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: all 88 paths are declared; the plan text was left untouched even where it disagreed with the ruling that governs the work, and the discrepancy was recorded as outside scope rather than edited, which is exactly the coordinator-owned boundary the brief names.\nOWNER scope_discipline: worker\nSCORE durability: 15\nJUSTIFICATION durability: the guards bite \u2014 I reproduced the pairing negative control and got the exact eight failures the run claims, and the exemption guard drives every exempted symbol; but the family-break seat's own digest is not pinned to its committed fit record the way the cascade and name-domain seats are, so an edit to the question's instruction text would pass a guard that reads as a pin.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: the new code reads as the surrounding code does \u2014 pyproject sections hold model and bar together, cutoffs are carried in the artifact and a missing key is refused rather than defaulted, the report-only seat cannot write because the CLI refuses --break-reading without --report, and identifiers name mechanisms with no plan labels.\nOWNER fit: worker\nSCORE reuse: 18\nJUSTIFICATION reuse: SeatCalibration, call_decisions and the family reader are reused rather than re-implemented, the per-member question is a thin adapter over the existing decisions endpoint, and the work deletes a duplicate owner instead of adding a second one; one search outside the diff found no existing owner of the per-member probability question.\nOWNER reuse: worker\n\nFINDING tests/standard_names/test_family_break_reading.py:164 non-blocking: test_question_digest_covers_every_dimension_rule asserts a digest equals a second call to the same function, so both sides move together and the test cannot fail on any question-content change; the name it carries promises coverage of every dimension rule and the assertion checks only that the string is 64 characters long and self-consistent.\nFINDING tests/standard_names/test_family_break_reading.py:256 non-blocking: the record digest is compared to fbr.question_sha256() rather than to the committed FAMILY_BREAK_QUESTION_SHA256 constant or to the fit record's question_sha256, so it too compares the function to a record stamped by that same function and no test pins the live question identity to the measurement it belongs to.\nFINDING iter_codex/standard_names/family_break_reading.py:118 non-blocking: the docstring says the digest covers every rule text and the state renderer's own source, but question_sha256() hashes only _RULES, CONTEXT_LEVELS and _GRAMMAR_FIELDS; an edit to QUESTION_PREFIX or to the renderer leaves the digest unchanged, so the drift guard that refuses a fitted question cannot see the half of the question a model is actually instructed with.\nFINDING docs/plans/sn-full-dd-continuation.html:108 non-blocking: section 9's done-when still states two endings (measured, or removed because the judgment duplicates another seat) while the lead's ruling and this node's work apply three, the third being a judgment carried by a seat that already measures it; the node recorded this under outside_scope and correctly left the coordinator-owned plan to the coordinator.\nFINDING manifest.md:15 non-blocking: the tests field is a concatenation of gate commands whose working trees and PYTHONPATHs are written as replaced-worktree placeholders, so the field records what was run but cannot be re-executed as written; the family-break focused gate is the exception and is fully literal.\n\nREDERIVED: FAMILY_BREAK_BARS re-derived by importing family_break_reading and reading docs/evidence/fragments/sn-full-dd-continuation/family-consistency-seat-fit-microsoft.json: quantity 0.8185, spelling 0.1463, template 0.3088 on both sides, and question_sha256() computed as 8ac8a0c89b2a4ed0f18f49526fd9629167fa5da35b4d17b8e8dd3aef19b18497, equal to FAMILY_BREAK_QUESTION_SHA256 and to the fit record's own question_sha256.\nGATE_RERUN: UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=<review worktree> python -m pytest -p no:cacheprovider tests/standard_names/test_family_break_reading.py tests/standard_names/test_family_consistency.py tests/standard_names/test_harmonize.py tests/standard_names/test_harmonize_command.py tests/standard_names/test_source_reads.py tests/config/test_model_seats.py tests/config/test_model_routes.py at 19110a7bf: passed \u2014 504 passed, 6 deselected, EXIT=0 in 14.6s, log /home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T000103712583-review-of-sn-full-dd-continuation-s9-19110a7bf4a8/gate.log.\nCONTROL_CHECK: SeatCalibration.for_pairing's bar comparison in iter_codex/standard_names/name_reading.py disabled (the threshold test replaced with a constant false) and the three seat test files run: reddened \u2014 8 failed, 27 passed, EXIT=1, the exact ids the node claimed across the name-domain, documentation-route and name-route seats; the file was restored byte for byte and its sha256 returned to 6fa7152a257f51e6215cc3d5f70ae6acb1ead39fa4b536ea4a4023ec6091159e.",
+  "rederived_number": "FAMILY_BREAK_BARS re-derived by importing family_break_reading and reading docs/evidence/fragments/sn-full-dd-continuation/family-consistency-seat-fit-microsoft.json: quantity 0.8185, spelling 0.1463, template 0.3088 on both sides, and question_sha256() computed as 8ac8a0c89b2a4ed0f18f49526fd9629167fa5da35b4d17b8e8dd3aef19b18497, equal to FAMILY_BREAK_QUESTION_SHA256 and to the fit record's own question_sha256.",
+  "review_run_id": "r-20261216T000103712583-review-of-sn-full-dd-continuation-s9-19110a7bf4a8",
+  "reviewed_base_sha": "d250ea29be3f6553c5140fa99e44eaba6744f9d8",
+  "reviewed_head_sha": "19110a7bf4a826e9c14e3d1ada772eda9a7465a0",
+  "reviewed_run_id": "r-20261210T062450136594-sn-full-dd-continuation-s9",
+  "scores": {
+    "durability": 15,
+    "evidence": 15,
+    "fit": 18,
+    "goal_fidelity": 18,
+    "reuse": 18,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T00:19:14.706719+00:00",
+  "total": 103
+}
