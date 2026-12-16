@@ -26,6 +26,8 @@ FIG_DIR = (
 
 READER_LABEL = {"chat": "chat", "whole": "whole-rule"}
 READER_COLOUR = {"chat": style.SUBJECT, "whole": "#2e8b57"}
+# Interval text is secondary to the marks but is still text a reader must read.
+INTERVAL_TEXT = "#4a4a4a"
 CAUSE_LABEL = {
     "rules_text": ("settled exception missing from the rules text", "rules text"),
     "detector_allowed_spelling": (
@@ -77,22 +79,24 @@ def draw_shift(axis, arm: dict, title: str) -> None:
             linestyle="none",
             zorder=3,
         )
-        for x, stage, side in (
-            (x_before, before, -10),
-            (x_after, after, 10),
+        # The before count sits above its marker and the after count to the
+        # right of its own, so neither reaches the axis or the other reader.
+        for x, stage, offset, ha, va in (
+            (x_before, before, (0, 9), "center", "bottom"),
+            (x_after, after, (10, -2), "left", "center"),
         ):
             axis.annotate(
                 f"{stage['flagged']}  {stage['flagged'] / stage['names']:.0%}",
                 (x, stage["share"]),
                 textcoords="offset points",
-                xytext=(side, 5),
-                ha="right" if side < 0 else "left",
-                va="center",
+                xytext=offset,
+                ha=ha,
+                va=va,
                 fontsize=14,
                 color=colour,
             )
     axis.set_xticks([0, 1], [READER_LABEL["chat"], READER_LABEL["whole"]])
-    axis.set_xlim(-0.95, 1.75)
+    axis.set_xlim(-0.7, 1.95)
     axis.set_ylim(0, 0.95)
     pieces = []
     for reader in ("chat", "whole"):
@@ -102,18 +106,20 @@ def draw_shift(axis, arm: dict, title: str) -> None:
             f"{READER_LABEL[reader]} {measure['difference']:+.2f} [{lo:+.2f}, {hi:+.2f}]"
         )
     axis.text(
-        0.5,
-        0.93,
+        0.04,
+        0.98,
         "\n".join(pieces),
-        ha="center",
+        transform=axis.transAxes,
+        ha="left",
         va="top",
         fontsize=14,
-        color=style.REFERENCE,
+        color=INTERVAL_TEXT,
         linespacing=1.2,
     )
     axis.set_yticks([0, 0.2, 0.4, 0.6], ["0", "20", "40", "60"])
     axis.set_ylabel("names flagged [%]")
-    axis.set_title(title, fontsize=14, loc="left")
+    read = arm["after"]["chat"]["names"]
+    axis.set_title(title.format(read=read), fontsize=14, loc="left")
 
 
 def main() -> int:
@@ -121,11 +127,15 @@ def main() -> int:
     measured = data["measured"]
     style.use_style()
     figure, (kept, control, causes) = plt.subplots(
-        1, 3, figsize=style.CANVAS, gridspec_kw={"width_ratios": [1.0, 1.0, 1.35]}
+        1,
+        3,
+        figsize=style.CANVAS,
+        gridspec_kw={"width_ratios": [1.0, 1.0, 1.35], "wspace": 0.3},
     )
 
-    draw_shift(kept, measured["stays"], "kept names (110)")
-    draw_shift(control, measured["control"], "held-out control (100)")
+    draw_shift(kept, measured["stays"], "kept names ({read} of 110 read)")
+    draw_shift(control, measured["control"], "held-out control ({read})")
+    control.set_ylabel("")
     handle_before = kept.plot(
         [],
         [],
@@ -173,7 +183,7 @@ def main() -> int:
     causes.set_xlim(0, max(counts[c] for c in order) + 62)
     causes.set_ylim(len(order) - 0.4, -0.6)
     causes.set_yticks([])
-    causes.set_xticks([0, 25, 50, 75], ["0", "25", "50", "75"])
+    causes.set_xticks([0, 25, 50, 75, 100], ["0", "25", "50", "75", "100"])
     causes.set_xlabel("flags raised [count]")
     causes.set_title("every flag, by diagnosed cause", fontsize=14, loc="left")
 
