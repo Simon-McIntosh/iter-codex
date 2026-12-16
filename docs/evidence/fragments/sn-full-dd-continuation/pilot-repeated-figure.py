@@ -30,7 +30,7 @@ PILOT_SCORE = FRAGMENTS / "pilot-score.json"
 SHARES = [
     (0.0, "#1f4e79", "no defects"),
     (0.0227, "#2a6fb0", "first pilot's share"),
-    (0.05, "#7aa8cf", "five per cent"),
+    (0.05, "#4d8bc2", "five per cent"),
 ]
 LIMIT = "#929292"
 BOUND = 0.10
@@ -128,9 +128,9 @@ def draw(svg: Path, png: Path | None) -> dict[str, Any]:
         ax.annotate(
             "first pilot",
             (observed["n"], 100 * observed["wilson_width"]),
-            xytext=(8, 6),
+            xytext=(10, -46),
             textcoords="offset points",
-            va="bottom",
+            va="top",
             color="#b03030",
             fontsize=14,
         )
