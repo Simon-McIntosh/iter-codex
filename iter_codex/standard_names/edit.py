@@ -3588,6 +3588,26 @@ def _reverse_fold_read_holders(
     return {"sources": sources, "backings": backings}
 
 
+def _reverse_fold_holder_ids(
+    receipt: dict[str, Any],
+) -> tuple[list[str], list[str]]:
+    """Every source and backing the survivor held when the fold landed.
+
+    The receipt lists what the fold moved onto the survivor; the survivor also
+    held sources of its own before the fold, and one of those can leave it the
+    same way. Both sets are looked up so a binding the survivor gave up is read
+    from the graph rather than reported as a vanished node.
+    """
+    after_state = receipt["expected_after"]
+    source_ids = set(receipt["source_ids"]) | _reverse_fold_bound_sources(
+        after_state, "target"
+    )
+    backing_ids = set(receipt["backing_ids"]) | _reverse_fold_bound_backings(
+        after_state, "target"
+    )
+    return sorted(source_ids), sorted(backing_ids)
+
+
 def _reverse_fold_live_holders(
     links: list[dict[str, Any]], scalar: Any = None
 ) -> list[str]:
@@ -4178,12 +4198,15 @@ def reverse_fold(
                         f"prior text: {problem} (fold change {fold_change_id}); "
                         "nothing can be restored without guesswork"
                     )
+                holder_source_ids, holder_backing_ids = _reverse_fold_holder_ids(
+                    receipt
+                )
                 holders = _reverse_fold_read_holders(
                     list(
                         transaction.run(
                             _REVERSE_FOLD_HOLDER_QUERY,
-                            source_ids=list(receipt["source_ids"]),
-                            backing_ids=list(receipt["backing_ids"]),
+                            source_ids=holder_source_ids,
+                            backing_ids=holder_backing_ids,
                         )
                     )
                 )
@@ -4272,8 +4295,8 @@ def reverse_fold(
                     list(
                         transaction.run(
                             _REVERSE_FOLD_HOLDER_QUERY,
-                            source_ids=list(receipt["source_ids"]),
-                            backing_ids=list(receipt["backing_ids"]),
+                            source_ids=holder_source_ids,
+                            backing_ids=holder_backing_ids,
                         )
                     )
                 )
