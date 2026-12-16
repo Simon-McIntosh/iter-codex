@@ -66,6 +66,9 @@ _ADOPTED_RESCORE = (
 )
 _BOTH_READERS = _EVIDENCE / "both-readers-calibrated.json"
 _CHAT_SEAT = _EVIDENCE / "chat-seat-moved.json"
+_WHOLE_RULE_FIT = (
+    _REPO / "docs/evidence/fragments/names-follow-the-rules/whole-rule-fit-results.json"
+)
 
 _BOTH_READERS_QUESTION = ("design", "rules")
 _BOTH_READERS_THRESHOLD = ("design", "threshold", "arms", ADOPTED_MODEL, "threshold")
@@ -76,6 +79,7 @@ _BOTH_READERS_THRESHOLD = ("design", "threshold", "arms", ADOPTED_MODEL, "thresh
 #: them, so the configured question and bar are checked against the reading of
 #: that version rather than against an older one.
 _SCORED_READINGS = (
+    (_WHOLE_RULE_FIT, ("forward",), ("forward", "threshold")),
     (
         _HOLDOUT,
         ("design", "rules"),
@@ -976,15 +980,15 @@ class TestTheWholeRuleSeatCarriesItsBarAndMinimum:
             whole_rule_seat()
 
     def test_the_measurement_is_the_live_rules_version(self):
-        measured = json.loads(_BOTH_READERS.read_text())
-        design = measured["design"]
-        assert WHOLE_RULE_SEAT.rules_version == design["rules"]["rules_version"]
+        measured = json.loads(_WHOLE_RULE_FIT.read_text())
+        assert WHOLE_RULE_SEAT.rules_version == measured["rules_version"]
         assert WHOLE_RULE_SEAT.rules_version == rules_version()
-        assert WHOLE_RULE_SEAT.question_sha256 == design["rules"]["question_sha256"]
-        assert (
-            WHOLE_RULE_SEAT.threshold
-            == design["threshold"]["arms"][ADOPTED_MODEL]["threshold"]
-        )
+        assert WHOLE_RULE_SEAT.question_sha256 == measured["question_sha256"]
+        assert WHOLE_RULE_SEAT.threshold == measured["threshold"]
+        assert measured["calibration_count"] == 291
+        assert measured["isolation"]["rows_before"] == 292
+        assert [row["name"] for row in measured["isolation"]["excluded"]] == ["radius"]
+        assert measured["floor"]["floor_met"]
 
 
 class TestTheCatalogRecord:

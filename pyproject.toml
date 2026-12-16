@@ -457,7 +457,7 @@ threshold = 0.63
 # Chat reader (name_reading): puts one name's record to the seat's own
 # seven-rule decomposition prompt and takes the answer's probability that the
 # name breaks a rule, gating that probability with the bar below. The bar was
-# fitted at rules 3.16 on this same prompt over the bake-off's labelled holdout,
+# fitted on this same prompt over the bake-off's labelled holdout,
 # so the model and the bar move together — changing either without refitting
 # answers a question the bar was not measured on, and the reader refuses a
 # pairing it has no measurement for.
@@ -468,11 +468,13 @@ threshold = 0.55
 # Whole-rule reader (name_reading): puts each name's record to a decisions
 # endpoint asking the probability that it breaks at least one naming rule, and
 # turns that probability into a verdict. The seat is the reader the threshold
-# was fixed on over 292 labelled names and then scored once on a held-out set,
+# is fitted on independently labelled names after question-isolation exclusions,
+# then scored once on a held-out set. The measurement and exclusions are in
+# docs/evidence/fragments/names-follow-the-rules/whole-rule-fit-results.json,
 # so the model and the bar move together — changing either without re-measuring
 # answers a question the threshold was not calibrated for.
 model = "perplexity/pplx-decider-v1.2"
-threshold = 0.17218027452442722
+threshold = 0.22309907513036448
 # The acceptance minimum the bar is mapped onto: the reader's probability is
 # turned into the score acceptance reads, and a name the reader flags must land
 # below this minimum. The bar and the minimum are one measurement, so the seat

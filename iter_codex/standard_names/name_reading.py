@@ -63,12 +63,12 @@ MODEL_READS = 1
 ADOPTED_RULES_VERSION = "3.12"
 
 #: The reader measured and adopted, the seat its model is configured under, and
-#: the threshold fixed on the development labels at rules 3.7. The stage's tests
+#: the threshold fitted on independent development labels. The stage's tests
 #: assert the seat's configured model and this threshold against the committed
 #: measurement of the live rules version, so neither can drift from what was
 #: measured without a test failing.
 ADOPTED_MODEL = "perplexity/pplx-decider-v1.2"
-ADOPTED_THRESHOLD = 0.17218027452442722
+ADOPTED_THRESHOLD = 0.22309907513036448
 #: The adopted whole-rule reader's own seat. It holds a decisions-endpoint
 #: model, so it is kept apart from the chat reader's seat rather than sharing
 #: one section across two request shapes.
@@ -177,15 +177,15 @@ def chat_seat(
 
 
 #: The whole-rule reader's calibration at the live rules version: one break
-#: question over each name's whole record, fitted on the final holdout's 295
-#: adjudicated names. Acceptance reads this reader's answer on the score scale
+#: question over each name's whole record, fitted on the original development
+#: labels after question-isolation exclusions. Acceptance reads the score scale
 #: whose minimum is recorded here with it, so a model, a bar or a minimum that
 #: differs from the measured trio is refused rather than run unmeasured.
 WHOLE_RULE_SEAT = SeatCalibration(
     model=ADOPTED_MODEL,
     threshold=ADOPTED_THRESHOLD,
-    rules_version="3.16",
-    question_sha256="7859329265ff7a138a3c1f40cb12d3a50d01e90ab83edf4f64fe9fc6b1a89eca",
+    rules_version="3.17",
+    question_sha256="e582dac968e02126bc3470477fc092bf3f0901385de591527f38ddee18a664d2",
     min_score=DEFAULT_MIN_SCORE,
 )
 
