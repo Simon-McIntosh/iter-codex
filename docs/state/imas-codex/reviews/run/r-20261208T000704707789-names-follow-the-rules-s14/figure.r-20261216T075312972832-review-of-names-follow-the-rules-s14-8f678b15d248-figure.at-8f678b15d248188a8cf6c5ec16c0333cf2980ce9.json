@@ -1,0 +1,64 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "attachments_judged": [
+    "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T075312972832-review-of-names-follow-the-rules-s14-8f678b15d248-figure/image-0.png"
+  ],
+  "completed_at": "2026-12-16T07:59:03.407Z",
+  "dispatched_at": "2026-12-16T07:54:09Z",
+  "figures": {
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s14/break-share-change.svg": {
+      "contrast": "defect (non-blocking) \u2014 the two untouched-control rows are labelled entirely in #929292 on white, measured at 3.11:1 in the render (text pixels are exactly rgb(146,146,146) against rgb(255,255,255)). That is below the 4.5:1 threshold for text at the 14 pt size the drawing script sets, so the control rows' values are the faintest ink on the figure and a reader with reduced contrast sensitivity loses them. The regenerated rows' blue #2878a5 measures 4.86:1 and passes; the axis and row-name text measures 8.12:1 and passes.",
+      "data_ink": "pass \u2014 the ink is the data and its labels: four point-and-interval marks, four two-line direct labels, the row names, the axes and one dotted zero rule. The chart area is otherwise empty white with no gridlines, no fill under the intervals and no box around the plot; no ink is spent on anything a reader does not need.",
+      "decoration": "pass \u2014 no gradient, no background fill, no shading and no drop shadow anywhere on the canvas. The top and right spines are removed and only the left and bottom axes are drawn, so the frame carries a scale rather than a border. The single dotted vertical rule at zero marks the no-change threshold and is a reference, not decoration.",
+      "label_collision": "defect (non-blocking) \u2014 no label is clipped: the ink stops 18 px from the left edge, 19 px from the right, 29 px from the top and 22 px from the bottom of the 1399x720 canvas, and no label overlaps another. Two defects remain and both are recorded below: the dotted zero rule is drawn through the tail of the direct labels on the two regenerated rows, and the whole-rule control row's interval is degenerate and therefore invisible.",
+      "legibility": "pass \u2014 on the attached 1399x720 PNG all four rows read at a glance: each row name is legible, each carries its point estimate, its name count and its before/after shares as a direct label, and the x axis is labelled 'change in share read as breaking a rule [percentage points]' with ticks at -60, -40, -20, 0, 20 and no offset multiplier. The one legibility cost is recorded under label_collision: the dotted zero rule is drawn through the tail of two of the four direct labels.",
+      "table_form": "pass \u2014 the image is not a table rendered as a picture. Four paired estimates with percentile bootstrap intervals against a zero reference are a position-and-extent comparison, and the interval geometry is the reason to draw it. The section carries the same numbers, plus two more groups, in a real HTML table directly below the figure, which is where the tabular form of this information belongs and where it already lives."
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s14/break-share-change.py",
+      "line": 94,
+      "severity": "non-blocking",
+      "summary": "The direct labels for the two untouched-control rows are drawn in the reference grey #929292, the same colour the style gives to data marks that are meant to recede. As text it measures 3.11:1 against the white canvas in the attached PNG (the label pixels are exactly rgb(146,146,146)), below the 4.5:1 threshold for text at the 14 pt size set on line 94. The effect is visible in the render: '+2.5 pp (n=40)', '8% \u2192 10% break', '+0.0 pp (n=40)' and '5% \u2192 5% break' are markedly fainter than the blue values above them and than the row names, so the control values \u2014 the numbers the figure exists to show did not move \u2014 are the hardest thing on the canvas to read. The same four rows appear at full contrast in the section's readings table, so a reader is not left without them, which is why this does not hold the node; a darker neutral for text, keeping #929292 for the whisker and marker, would fix it."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s14/break-share-change.py",
+      "line": 89,
+      "severity": "non-blocking",
+      "summary": "Each direct label is anchored at the upper end of its interval and extends rightwards, so on the two regenerated rows it runs across x=0 where the dotted zero rule is drawn, and the rule is drawn over the glyphs. In the attached PNG the rule (at pixel column 1030) passes through the last characters of '89% \u2192 54% break' on row 1 (label ink ends at column 1056, 26 px past the rule) and through the '5' of '57%' on row 2 (label ink ends at 1135, 105 px past the rule). Every character stays decipherable, so this does not hold the node, but a threshold rule cutting through a value label makes the reader work to separate the digit from the rule; placing the label in the clear space right of the zero rule, or lifting the annotation above it, would remove the crossing."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s14/break-share-change.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The 'untouched names \u00b7 whole-rule seat' row has a degenerate zero-width interval and therefore no visible interval at all: in the attached PNG the row's ink starts at pixel column 1022 and stops at 1195, which is the marker (drawn centred on the zero rule at column 1030) plus the text, and no horizontal whisker extends either side of it. The caption states that each row carries its percentile bootstrap 95% interval, so a reader who expects a whisker cannot tell a genuinely flat interval from one the figure failed to draw; the row is otherwise fully labelled ('+0.0 pp (n=40)', '5% \u2192 5% break'), which is why this does not hold the node. A minimum-width whisker or a one-word note in the caption would make the flatness legible as a measurement."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s14/break-share-change.py",
+      "line": 121,
+      "severity": "non-blocking",
+      "summary": "The two-entry legend above the plot repeats information every row already carries: each row name begins 'regenerated names \u00b7' or 'untouched names \u00b7', so the group-to-colour split is stated twice for all four rows. The house plot style asks for direct labels where they are practical, and here they are, so the legend spends ink on a mapping the labels already give. It costs little and misleads no one, hence non-blocking; dropping the legend and letting the row names and colours carry the grouping would tighten the top of the canvas."
+    }
+  ],
+  "notes": "Read-only figure review of the single PNG named in this review (image-0.png, 1399x720). Only that PNG was opened and measured; every verdict is anchored in what the render shows. No SVG was opened, read, listed, searched, rendered or shown, and no image other than the named PNG was used \u2014 the zoomed views used to confirm the label crossings are crops of that same PNG, not a second image. No file was edited, created, moved, deleted, redrawn, relabelled or reformatted in the repository. The drawing script and the section record were read as text to establish what the figure intends to draw and what it claims in its caption. The caption does not merely repeat the section title: it names the two groups and their sizes, explains the blue/grey split, states that each row carries its point estimate, its 95% interval and the before/after shares, and identifies the dotted line as no change, so no caption finding is recorded. Pixel measurements quoted above: canvas 1399x720; ink margins 18 px left, 19 px right, 29 px top, 22 px bottom, so nothing is clipped; zero rule at column 1030; contrast ratios computed from the exact text pixel colours in the render (control labels rgb(146,146,146) = 3.11:1, regenerated labels rgb(40,120,165) = 4.86:1, axis text rgb(82,81,78) = 8.12:1). No suite ran for this figure review, so added_failure_count is 0 by construction.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261216T075312972832-review-of-names-follow-the-rules-s14-8f678b15d248-figure",
+  "reviewed_base_sha": "811eea526a03c03d9f9bbb9c90deaaf361751718",
+  "reviewed_head_sha": "8f678b15d248188a8cf6c5ec16c0333cf2980ce9",
+  "reviewed_run_id": "r-20261208T000704707789-names-follow-the-rules-s14",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "defect (non-blocking) \u2014 the untouched-control rows' direct labels are #929292 on white, measured at 3.11:1 in the rendered PNG, below the 4.5:1 threshold for 14 pt text; the regenerated rows' #2878a5 measures 4.86:1 and the axis text 8.12:1, both fine.",
+    "data_ink": "pass \u2014 the ink is the data, its labels and one zero rule; no gridlines, no fills under the intervals, no plot border, and nothing drawn that a reader does not need.",
+    "decoration": "pass \u2014 no gradient, background fill, shading or styled theme; top and right spines removed; the only non-data mark is a dotted zero reference line.",
+    "label_collision": "defect (non-blocking) \u2014 no clipping and no label-on-label overlap, but the dotted zero rule is drawn through the tail of the direct labels on the two regenerated rows, and the whole-rule control row's zero-width interval renders as a bare marker with no visible interval.",
+    "legibility": "pass \u2014 the figure is readable at a glance on the attached PNG: four labelled rows, each with its point estimate, name count and before/after shares as a direct label, and an x axis whose unit ([percentage points]) is in the axis label with no offset multiplier.",
+    "table_form": "pass \u2014 a forest-style comparison of four paired estimates with bootstrap intervals and a zero reference is genuinely graphical; the same numbers are already given as a table in the section record."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T07:59:23.472331+00:00",
+  "total": null
+}
