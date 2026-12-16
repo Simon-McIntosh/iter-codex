@@ -56,6 +56,7 @@ def apply_fit(
     rules_version: str,
     question_sha256: str,
     threshold_constant: str | None = None,
+    fallback_accessor: str | None = None,
 ) -> None:
     """Apply fitting output, refusing ambiguous source or configuration targets."""
     root = Path(__file__).resolve().parents[2]
@@ -97,5 +98,23 @@ def apply_fit(
         )
         if count != 1:
             raise ValueError(f"missing threshold constant {threshold_constant}")
+    if fallback_accessor:
+        settings = root / "iter_codex/settings.py"
+        settings_text = settings.read_text()
+        pattern = rf"(^def {re.escape(fallback_accessor)}\(\).*?)(?=\n\ndef |\Z)"
+        found = re.search(pattern, settings_text, flags=re.S | re.M)
+        if found is None:
+            raise ValueError(f"missing settings accessor {fallback_accessor}")
+        block, count = re.subn(
+            r'(section.get\("threshold", )[^)]+(\))',
+            lambda match: match[1] + repr(threshold) + match[2],
+            found[1],
+        )
+        if count != 1:
+            raise ValueError(f"expected one fallback in {fallback_accessor}")
+        block = re.sub(r"→ ``[0-9.]+``", "→ the recorded seat bar", block)
+        settings.write_text(
+            settings_text[: found.start()] + block + settings_text[found.end() :]
+        )
     source.write_text(source_text)
     config.write_text(config_text)

@@ -607,6 +607,7 @@ def main() -> None:
         from iter_codex.standard_names.seat_fitting import apply_fit
 
         apply_fit(
+            fallback_accessor="get_sn_cascade_name_threshold",
             section=result["seat"],
             source=Path(cascade.__file__),
             symbol="NAME_ROUTE_SEAT",

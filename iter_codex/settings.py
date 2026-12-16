@@ -1494,12 +1494,12 @@ def get_sn_cascade_name_threshold() -> float:
     differs from the recorded fit.
 
     Priority: ITER_CODEX_SN_CASCADE_NAME_THRESHOLD env
-              → [sn-cascade-name].threshold → ``0.2298049561943956``.
+              → [sn-cascade-name].threshold → the recorded seat bar.
     """
     if env := os.getenv("ITER_CODEX_SN_CASCADE_NAME_THRESHOLD"):
         return float(env)
     section = _get_section("sn-cascade-name")
-    return float(section.get("threshold", 0.2298049561943956))
+    return float(section.get("threshold", 0.23828543946504863))
 
 
 def get_sn_name_domain_threshold() -> float:
