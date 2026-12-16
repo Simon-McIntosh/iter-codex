@@ -20,18 +20,23 @@ bar fitted on labelled contradictory and sound sources. A pairing of a model
 with a bar from a different fit is refused rather than run.
 
 A contradiction takes more than one shape, and the seat's instructions name
-them: prose that states a unit other than the declared one, two clauses that
-state what cannot both be true of one quantity, and one clause denying another.
-A screen that sent only texts naming a unit would withhold most of them — on
-the labelled population it withheld seventeen of thirty measured contradictions,
-every one of which the seat refuses when it is shown them — so the only text
-not sent is one with no prose at all, where there is nothing to read.
+them: prose that states a quantity the declared unit does not belong to, two
+clauses that state what cannot both be true of one quantity, and one clause
+denying another. The instructions also exclude two readings that are not
+contradictions: a unit restated, and an integrated or averaged form of the
+quantity stated in that form's own unit, which is what a chord integral or a
+flux-surface average of a local quantity looks like. A screen that sent only
+texts naming a unit would withhold most contradictions — on the labelled
+population it withheld seventeen of thirty measured contradictions, every one
+of which the seat refuses when it is shown them — so the only text not sent is
+one with no prose at all, where there is nothing to read.
 """
 
 from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -74,20 +79,46 @@ INSTRUCTIONS = (
     "The state is one Data Dictionary source: the path it is stored at, the "
     "unit it declares, and the description and documentation its author "
     "wrote. Decide whether that text contradicts itself. A text contradicts "
-    "itself when its prose states a unit that is not the unit the source "
-    "declares, when it names two quantities the source cannot be at once, or "
-    "when one clause states something another clause denies. A text that "
-    "merely restates the same unit or the same meaning more than once does "
-    "not contradict itself; repetition is not contradiction. Judge only what "
-    "the text says about itself, not whether the quantity is well chosen, "
+    "itself when its prose states a quantity that is not the quantity the "
+    "declared unit belongs to, when it names two quantities the source cannot "
+    "be at once, or when one clause states something another clause denies. "
+    "A text that merely restates the same unit or the same meaning more than "
+    "once does not contradict itself; repetition is not contradiction. A text "
+    "that states a line-integrated, chord-averaged, flux-surface-averaged or "
+    "otherwise integrated form of the quantity does not contradict itself "
+    "either: such a form carries the unit of the integral or the average, and "
+    "the prose is consistent as long as that unit is the one declared. Read "
+    "the declared unit against what the prose says the quantity is, not "
+    "against a differently scaled statement of the same quantity. Judge only "
+    "what the text says about itself, not whether the quantity is well chosen, "
     "well named, or useful: a poorly written but consistent text is sound."
 )
 
 
+#: What each answer means, shown to the seat beside the instructions. They are
+#: part of the question as surely as the instructions are, so the digest covers
+#: them too: an edited criterion is a different question.
+CRITERIA = {
+    CONTRADICTORY: (
+        "The source's own text contradicts itself: its prose states a quantity "
+        "the declared unit does not belong to, or two clauses state what cannot "
+        "both be true of one quantity."
+    ),
+    SOUND: (
+        "The source's text is consistent with itself: it may be terse, "
+        "repetitive, state its unit more than once, or state an integrated or "
+        "averaged form of the quantity in that form's own unit, but nothing it "
+        "says denies anything else it says."
+    ),
+}
+
+
 @lru_cache(maxsize=1)
 def question_sha256() -> str:
-    """The digest of the question the seat answers: its name and its text."""
-    body = f"{QUESTION}\n{INSTRUCTIONS}"
+    """The digest of the question the seat answers: its name, text and criteria."""
+    body = f"{QUESTION}\n{INSTRUCTIONS}\n" + json.dumps(
+        CRITERIA, sort_keys=True, ensure_ascii=False
+    )
     return hashlib.sha256(body.encode("utf-8")).hexdigest()
 
 
@@ -100,7 +131,7 @@ def question_sha256() -> str:
 #: faulted-seats-measured.json.
 SOURCE_CONTRADICTION_SEAT = SeatCalibration(
     model="typesafe/jev-1.14",
-    threshold=0.21,
+    threshold=0.22,
     rules_version="question-at-" + question_sha256()[:12],
     question_sha256=question_sha256(),
 )
@@ -153,18 +184,7 @@ def build_question() -> dict[str, Any]:
         QUESTION: {
             "type": "choice",
             "instructions": INSTRUCTIONS,
-            "criteria": {
-                CONTRADICTORY: (
-                    "The source's own text contradicts itself: its prose states "
-                    "a unit other than the declared one, or two clauses state "
-                    "what cannot both be true of one quantity."
-                ),
-                SOUND: (
-                    "The source's text is consistent with itself: it may be "
-                    "terse, repetitive, or state its unit more than once, but "
-                    "nothing it says denies anything else it says."
-                ),
-            },
+            "criteria": dict(CRITERIA),
         }
     }
 

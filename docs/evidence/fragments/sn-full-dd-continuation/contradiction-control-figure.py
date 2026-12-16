@@ -109,9 +109,9 @@ def main() -> None:
     ax.axvline(bar, color=INK, linestyle=":", linewidth=1.2, zorder=2)
     labels.append(
         ax.annotate(
-            "bar 0.21",
-            xy=(bar, 1.62),
-            xytext=(bar + 0.03, 1.62),
+            f"bar {bar:.2f}",
+            xy=(bar, -0.48),
+            xytext=(bar + 0.03, -0.48),
             color=INK,
             fontsize=14,
             va="center",
@@ -119,22 +119,22 @@ def main() -> None:
     )
     labels.append(
         ax.text(
-            0.02,
-            1.58,
+            0.30,
+            1.62,
             "filled: refused at the bar · hollow: kept",
             color=INK,
             fontsize=14,
-            va="top",
+            va="center",
         )
     )
     labels.append(
         ax.text(
-            0.02,
-            1.45,
+            0.30,
+            1.46,
             "ringed: the two readings disagree",
-            color=INK,
+            color=FOCUS,
             fontsize=14,
-            va="top",
+            va="center",
         )
     )
     ax.set_yticks([0, 1], ["contradictory", "sound"])
@@ -173,11 +173,14 @@ def main() -> None:
             )
         )
     ax.axhline(0.05, color=FOCUS, linestyle=":", linewidth=1.2, zorder=2)
+    # Beyond the last bar, in the margin, so the bound is named in clear space
+    # rather than sitting on the bar it bounds.
+    ax.set_xlim(-0.6, 2.9)
     labels.append(
         ax.text(
-            -0.55,
-            0.058,
-            "one in twenty",
+            1.62,
+            0.05,
+            "one in twenty = 0.05",
             color=FOCUS,
             fontsize=14,
             va="bottom",
@@ -188,15 +191,22 @@ def main() -> None:
     ax.set_ylim(0, 1.12)
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0])
     ax.set_ylabel("rate on the planted population")
-    ax.set_xlim(-0.6, 1.6)
 
     report = figlib.figure_checks(fig, labels)
     FIGURES.mkdir(parents=True, exist_ok=True)
     svg = FIGURES / "contradiction-control.svg"
     fig.savefig(svg, format="svg")
     figlib.declare_canvas_cm(svg)
-    fig.savefig(FIGURES / "contradiction-control.png", dpi=100)
-    print(json.dumps({**report, "svg": str(svg)}, indent=1))
+    import os
+
+    png_dir = os.environ.get("FIGURE_PNG_DIR")
+    written = {**report, "svg": str(svg)}
+    if png_dir:
+        png = Path(png_dir) / "contradiction-control.png"
+        png.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(png, dpi=200)
+        written["png_for_inspection"] = str(png)
+    print(json.dumps(written, indent=1))
 
 
 if __name__ == "__main__":

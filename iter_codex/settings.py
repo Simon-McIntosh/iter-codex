@@ -1544,7 +1544,7 @@ def get_sn_source_contradiction_threshold() -> float:
     if env := os.getenv("ITER_CODEX_SN_SOURCE_CONTRADICTION_THRESHOLD"):
         return float(env)
     section = _get_section("sn-source-contradiction")
-    return float(section.get("threshold", 0.21))
+    return float(section.get("threshold", 0.22))
 
 
 def get_sn_name_reading_chat_threshold() -> float:

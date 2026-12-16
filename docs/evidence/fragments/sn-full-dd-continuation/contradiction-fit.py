@@ -1,15 +1,22 @@
 """Fit and read the source-text seat's bar on the labelled planted sources.
 
-The population is `contradiction-labelled-sources.json`: thirty sources whose
-own text contradicts itself and thirty whose text is consistent, each labelled
-by construction. The set is split into a calibration half and a validation half
-by ranking a seeded hash of each source's id within its label, so both halves
-hold equal numbers of each label, the split is reproducible, and it cannot be
-tuned by looking at the answers. The bar is fitted on the calibration half
-alone — the lowest probability at which at most one in twenty sound sources is
-refused — and then read once on the validation half, which reports the
-detection rate, the false-alarm rate and the balanced accuracy with its Wilson
-interval at that bar.
+The population is `contradiction-labelled-sources.json`: sources whose own text
+contradicts itself and sources whose text is consistent, labelled by
+construction, with the sound half carrying its own strata — plain consistent
+text, text that restates its unit, and line-integrated or chord-averaged text
+whose declared unit is the unit of the integral. The set is split into a
+calibration half and a validation half by ranking a seeded hash of each
+source's id within its stratum, so both halves hold equal numbers of every
+class, the split is reproducible, and it cannot be tuned by looking at the
+answers. The bar is fitted on the calibration half alone — the lowest
+probability at which at most one in twenty sound sources is refused — and read
+on the held-out half, which reports the detection rate, the false-alarm rate
+and the balanced accuracy with their Wilson intervals at that bar.
+
+The decisions endpoint does not return the same probability twice, so a bar is
+read more than once: the first reading fits, and later readings pass the same
+bar with `--bar` and report the held-out half again. Nothing is refitted on a
+repeat, and no bar is moved after a held-out reading.
 
     UV_PROJECT_ENVIRONMENT=<repo>/.venv PYTHONPATH=<repo> \
         python docs/evidence/fragments/sn-full-dd-continuation/contradiction-fit.py \
@@ -32,18 +39,21 @@ SOUND = "sound"
 
 
 def assign_splits(sources: list[dict]) -> dict[str, str]:
-    """Split each label in half by a seeded hash of the source id.
+    """Split each stratum in half by a seeded hash of the source id.
 
-    Stratified by label, so both halves hold the same number of contradictory
-    and sound sources and the two rates are estimated on comparable halves.
-    The assignment is a function of the id alone and is made before any answer
-    is seen, so no half can be chosen by looking at the probabilities.
+    Stratified on the subclass rather than the label alone, so a class that
+    must be represented in the held-out half — the sound sources that restate
+    their unit, and the line-integrated and chord-averaged sound sources — is
+    split evenly rather than by luck. The assignment is a function of the id
+    alone and is made before any answer is seen, so no half can be chosen by
+    looking at the probabilities.
     """
-    by_label: dict[str, list[str]] = {}
+    by_stratum: dict[str, list[str]] = {}
     for source in sources:
-        by_label.setdefault(source["label"], []).append(source["id"])
+        stratum = source.get("stratum") or source["label"]
+        by_stratum.setdefault(stratum, []).append(source["id"])
     assignment: dict[str, str] = {}
-    for ids in by_label.values():
+    for ids in by_stratum.values():
         ranked = sorted(
             ids,
             key=lambda source_id: hashlib.sha256(
@@ -123,6 +133,13 @@ def read_at(rows: list[dict], bar: float) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="contradiction-fit-results.json")
+    ap.add_argument(
+        "--bar",
+        type=float,
+        default=None,
+        help="read both halves at this bar instead of the one fitted here, which "
+        "is what a repeated reading of the held-out half does",
+    )
     args = ap.parse_args()
 
     from iter_codex.standard_names import source_contradiction as sc
@@ -149,6 +166,7 @@ def main() -> None:
                 "id": source["id"],
                 "path": source["path"],
                 "label": source["label"],
+                "stratum": source.get("stratum") or source["label"],
                 "kind": source["kind"],
                 "split": splits[source["id"]],
                 "probability": decision.probability,
@@ -159,12 +177,19 @@ def main() -> None:
     calibration = [row for row in rows if row["split"] == "calibration"]
     validation = [row for row in rows if row["split"] == "validation"]
     fitted = fit_bar(calibration)
-    bar = fitted.get("bar", 0.5)
+    bar = args.bar if args.bar is not None else fitted.get("bar", 0.5)
+    strata: dict[str, dict] = {}
+    for half, half_rows in (("calibration", calibration), ("validation", validation)):
+        for row in half_rows:
+            stratum = row["stratum"]
+            entry = strata.setdefault(stratum, {"calibration": 0, "validation": 0})
+            entry[half] += 1
     result = {
         "seat": sc.SEAT,
         "model": sc.SOURCE_CONTRADICTION_SEAT.model,
         "question_sha256": sc.question_sha256(),
         "instructions": sc.INSTRUCTIONS,
+        "criteria": sc.CRITERIA,
         "population": {
             "sources": len(rows),
             "contradictory": sum(1 for row in rows if row["label"] == CONTRADICTORY),
@@ -172,10 +197,19 @@ def main() -> None:
             "calibration": len(calibration),
             "validation": len(validation),
             "unreadable": sum(1 for row in rows if row["probability"] is None),
+            "by_stratum": strata,
         },
         "cost_usd": round(cost, 6),
-        "fitted": fitted,
+        # A read at a given bar re-fits the calibration half as a by-product,
+        # and that by-product moves between calls. It is kept under its own
+        # name so it can never be mistaken for the bar this text was fitted to.
+        (
+            "fitted_on_calibration"
+            if args.bar is None
+            else "refit_on_calibration_this_read"
+        ): fitted,
         "bar": bar,
+        "bar_source": "given" if args.bar is not None else "fitted_here",
         "calibration_at_bar": read_at(calibration, bar),
         "validation_at_bar": read_at(validation, bar),
         "rows": rows,
@@ -189,8 +223,8 @@ def main() -> None:
                 k: result[k]
                 for k in (
                     "population",
-                    "fitted",
                     "bar",
+                    "bar_source",
                     "calibration_at_bar",
                     "validation_at_bar",
                     "cost_usd",

@@ -60,7 +60,8 @@ def style() -> None:
 
 
 def figure_checks(fig: Any, labels: list) -> dict:
-    """Refuse a figure whose text runs off the canvas or overlaps."""
+    """Refuse a figure whose text runs off the canvas, overlaps, or sits on a bar."""
+    from matplotlib.patches import Rectangle
     from matplotlib.text import Text
 
     fig.canvas.draw()
@@ -91,15 +92,29 @@ def figure_checks(fig: Any, labels: list) -> dict:
                 continue
             if box.overlaps(boxes[id(other)]):
                 collisions.append((artist.get_text(), other.get_text()))
-    if outside or collisions:
+    bars = []
+    for axis in fig.axes:
+        for patch in axis.patches:
+            if not isinstance(patch, Rectangle) or not patch.get_visible():
+                continue
+            box = patch.get_window_extent(renderer)
+            if box.width > 1 and box.height > 1:
+                bars.append(box)
+    over_bar = [
+        artist.get_text()
+        for artist in labels
+        if id(artist) in boxes and any(boxes[id(artist)].overlaps(bar) for bar in bars)
+    ]
+    if outside or collisions or over_bar:
         raise RuntimeError(
             f"figure rejected: text outside the canvas {outside}; "
-            f"overlapping labels {collisions}"
+            f"overlapping labels {collisions}; text over a bar {over_bar}"
         )
     return {
         "texts_checked": len(boxes),
         "outside_canvas": 0,
         "overlapping_labels": 0,
+        "text_over_bar": 0,
         "canvas_px": f"{width}x{height}",
     }
 
@@ -245,38 +260,44 @@ def draw_text() -> dict:
     labels.append(
         ax.annotate(
             f"bar {bar:.2f}",
-            (bar, 1.02),
-            xytext=(4, 0),
+            (bar, 1.01),
+            xytext=(-4, 0),
             textcoords="offset points",
             color=INK,
             fontsize=14,
             va="bottom",
+            ha="right",
         )
     )
     false_alarms = [
         r for r in rows if r["label"] == "sound" and r["probability"] >= bar
     ]
+    # The false alarms sit next to each other along the sound curve, so one
+    # label names them in the clear strip above it rather than stacking a
+    # label per marker into space that is only just wide enough.
+    false_alarms.sort(key=lambda r: r["probability"])
     for row in false_alarms:
         x, y = anchored["sound"][row["id"]]
         ax.plot([x], [y], marker="o", markersize=9, color=LIMIT, zorder=5)
+    if false_alarms:
+        named = ", ".join(f"{row['probability']:.2f}" for row in false_alarms)
         labels.append(
             ax.annotate(
-                f"false alarm ({row['probability']:.2f})",
-                (x, y),
-                xytext=(10, -14),
-                textcoords="offset points",
+                f"false alarms past the bar: {named}",
+                (0.30, 1.13),
                 color=LIMIT,
                 fontsize=14,
+                ha="left",
                 va="center",
             )
         )
-    ax.set_ylim(0, 1.16)
+    ax.set_ylim(0, 1.20)
     ax.set_yticks([0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"])
     ax.set_ylabel("share of the labelled set")
     ax.set_xlim(0, 1.05)
     ax.set_xticks([0.0, 0.25, 0.5, 0.75, 1.0], ["0", "0.25", "0.5", "0.75", "1"])
     ax.set_xlabel("probability the text contradicts itself")
-    ax.legend(frameon=False, loc="upper right")
+    ax.legend(frameon=False, loc="lower right")
 
     ax = axes[1]
     entries = [
@@ -319,15 +340,17 @@ def draw_text() -> dict:
             )
         )
     ax.axhline(0.05, color=LIMIT, linestyle=":", linewidth=1.2, zorder=1)
+    ax.set_xlim(-0.95, len(entries) - 0.45)
     labels.append(
         ax.annotate(
-            "one in twenty",
-            (3.45, 0.05),
-            xytext=(0, 4),
+            "one in twenty = 0.05",
+            (-0.72, 0.05),
+            xytext=(0, 5),
             textcoords="offset points",
             color=LIMIT,
             fontsize=14,
-            ha="right",
+            ha="left",
+            va="bottom",
         )
     )
     ax.set_xticks(range(len(entries)), [name for name, *_ in entries])
@@ -343,21 +366,31 @@ def draw_text() -> dict:
 
 
 def write(drawn: dict) -> dict:
+    """Write the SVG the page serves, and a PNG for inspection if asked where.
+
+    The page renders the SVG, so no PNG is written beside it: a second copy in
+    the figures directory is a file that drifts. The inspection render goes to
+    ``FIGURE_PNG_DIR`` when it is set, which is where the producer looks at what
+    it made.
+    """
+    import os
+
     import matplotlib.pyplot as plt
 
     FIGURES.mkdir(parents=True, exist_ok=True)
     svg = FIGURES / f"{drawn['name']}.svg"
-    png = FIGURES / f"{drawn['name']}.png"
     check = figure_checks(drawn["figure"], drawn["labels"])
     drawn["figure"].savefig(svg, format="svg")
-    drawn["figure"].savefig(png, dpi=200)
+    png_dir = os.environ.get("FIGURE_PNG_DIR")
+    written = {"svg": str(svg.relative_to(REPO)), **check}
+    if png_dir:
+        png = Path(png_dir) / f"{drawn['name']}.png"
+        png.parent.mkdir(parents=True, exist_ok=True)
+        drawn["figure"].savefig(png, dpi=200)
+        written["png_for_inspection"] = str(png)
     plt.close(drawn["figure"])
     declare_canvas_cm(svg)
-    return {
-        "svg": str(svg.relative_to(REPO)),
-        "png": str(png.relative_to(REPO)),
-        **check,
-    }
+    return written
 
 
 def main() -> None:

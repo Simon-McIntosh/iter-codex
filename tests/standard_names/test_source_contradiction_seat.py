@@ -80,7 +80,7 @@ def test_the_recorded_bar_is_the_one_the_measurement_fitted():
     assert _FIT.exists(), "the fit this bar came from is committed beside it"
     payload = json.loads(_FIT.read_text(encoding="utf-8"))
     assert payload["question_sha256"] == sc.SOURCE_CONTRADICTION_SEAT.question_sha256
-    assert payload["fitted"]["bar"] == pytest.approx(
+    assert payload["fitted_on_calibration"]["bar"] == pytest.approx(
         sc.SOURCE_CONTRADICTION_SEAT.threshold
     )
 
@@ -96,8 +96,10 @@ def test_the_settings_fallback_does_not_drift_from_the_measurement(monkeypatch):
     )
 
 
-def test_the_question_digest_covers_the_instructions():
-    body = f"{sc.QUESTION}\n{sc.INSTRUCTIONS}"
+def test_the_question_digest_covers_the_instructions_and_criteria():
+    body = f"{sc.QUESTION}\n{sc.INSTRUCTIONS}\n" + json.dumps(
+        sc.CRITERIA, sort_keys=True, ensure_ascii=False
+    )
     assert sc.question_sha256() == hashlib.sha256(body.encode("utf-8")).hexdigest()
     assert sc.SOURCE_CONTRADICTION_SEAT.question_sha256 == sc.question_sha256()
     assert sc.SOURCE_CONTRADICTION_SEAT.rules_version.endswith(
@@ -108,6 +110,18 @@ def test_the_question_digest_covers_the_instructions():
 def test_an_edited_question_is_a_different_seat(monkeypatch):
     """The bar was fitted at this text: changing it must not keep the bar."""
     monkeypatch.setattr(sc, "INSTRUCTIONS", sc.INSTRUCTIONS + " Read the number.")
+    sc.question_sha256.cache_clear()
+    try:
+        assert sc.question_sha256() != sc.SOURCE_CONTRADICTION_SEAT.question_sha256
+    finally:
+        sc.question_sha256.cache_clear()
+
+
+def test_an_edited_criterion_is_a_different_seat(monkeypatch):
+    """The criteria are asked of the seat, so editing one changes the question."""
+    monkeypatch.setitem(
+        sc.CRITERIA, sc.SOUND, sc.CRITERIA[sc.SOUND] + " Read the number."
+    )
     sc.question_sha256.cache_clear()
     try:
         assert sc.question_sha256() != sc.SOURCE_CONTRADICTION_SEAT.question_sha256

@@ -5,9 +5,10 @@ Two arms, one instance:
 **The population.** Every labelled source text — thirty that contradict
 themselves and thirty that do not — is planted as a Data Dictionary path with
 its own text, read back out of the graph it was planted in, and put through
-the extraction worker's own refusal gate. Every refused source must end with
-the typed skip reason recorded in the graph and be absent from the batch the
-gate returns; no more than one sound source in twenty may be refused; and the
+the generate-name pool's own batch processor, which is what the orchestrator
+calls for every claimed source. Every refused source must end with the typed
+skip reason recorded in the graph and be absent from what the composer is
+handed; no more than one sound source in twenty may be refused; and the
 gate's verdict on each source must be the verdict the fitted bar gives that
 same source, which is what shows the wiring reproduces the measured seat
 rather than some other judgment.
@@ -17,12 +18,13 @@ its unit twice go through the same gate in a batch of their own, so the
 refusal of a source sitting beside sound ones is demonstrated rather than
 assumed.
 
-The gate is driven directly because the pipeline offers no way to point
-its extraction at a fixed set of already-extracted sources: ``sn run`` seeds
-its focus sources as extracted and starts at composition, so the refusal —
-which lives in the extraction worker, before composition — is never reached
-there. What is exercised here is that worker's function and its production
-skip-record writer, against a graph carrying the planted texts.
+The processor is reached through the spec the orchestrator builds
+(``_build_pool_specs`` → the ``generate_name`` pool's process adapter), so the
+path exercised is the one a run takes. The composer is replaced at its own
+boundary — the module symbol the processor resolves when it calls it — because
+whether a name is composed is a different seat; what is measured here is which
+items reach it, and the production skip writer records the refusals against
+the graph carrying the planted texts.
 
 The instance is a temporary Neo4j loaded from a dump, started on loopback. The
 image is a rootfs unsquashed from the Apptainer SIF, because a compute node has
@@ -197,7 +199,11 @@ def read_back(client, paths: list[str]) -> list[dict]:
     rows = client.query(READ_BACK, paths=paths)
     return [
         {
+            "id": f"dd:{row['path']}",
             "path": row["path"],
+            "source_id": row["path"],
+            "source_type": "dd",
+            "claim_token": "contradiction-control",
             "description": row.get("description") or "",
             "documentation": row.get("documentation") or "",
             "unit": row.get("unit") or "",
@@ -206,30 +212,41 @@ def read_back(client, paths: list[str]) -> list[dict]:
     ]
 
 
-def run_gate(items: list[dict]) -> set[str]:
-    """Run the extraction worker's own refusal gate and return kept paths.
+def run_pool(items: list[dict]) -> tuple[set[str], list[str]]:
+    """Drive the generate-name pool's processor; return what reached the composer.
 
-    ``_refuse_contradicted_sources`` is the function the extraction worker
-    calls on every Data Dictionary batch before composition: it reads the
-    seat, records a typed skip row through the production writer for each
-    refused item, and drops that item from its batch. Writing is switched on
-    here because the disposable graph is the only place these rows land.
+    The spec comes from ``_build_pool_specs``, the same constructor the pool
+    orchestrator uses, and its process adapter is called the way ``pool_loop``
+    calls it. The gate inside that processor reads the seat, records a typed
+    skip row through the production writer for each refused item, and drops it
+    from the batch before composition. The composer is replaced at the module
+    symbol the processor resolves, and its input is what the gate is proved on.
     """
     import asyncio
     import logging
-    from types import SimpleNamespace
 
-    from iter_codex.standard_names.worker_tasks.worker_extraction_and_enrichment import (
-        _refuse_contradicted_sources,
-    )
+    from iter_codex.standard_names import loop
+    from iter_codex.standard_names.worker_tasks import worker_compose_batches
 
-    wlog = logging.getLogger("contradiction-control")
     logging.basicConfig(level=logging.INFO)
-    batches = [SimpleNamespace(items=list(items))]
-    kept = asyncio.run(
-        _refuse_contradicted_sources(batches, write_side_effects=True, wlog=wlog)
+    spec = next(
+        built
+        for built in loop._build_pool_specs(object(), asyncio.Event())
+        if built.name == "generate_name"
     )
-    return {item["path"] for batch in kept for item in batch.items}
+    composed: list[str] = []
+
+    async def _compose(batch, *args, **kwargs):
+        composed.extend(str(item["source_id"]) for item in batch)
+        return len(batch)
+
+    original = worker_compose_batches.compose_batch
+    worker_compose_batches.compose_batch = _compose
+    try:
+        asyncio.run(spec.process({"items": [dict(item) for item in items]}))
+    finally:
+        worker_compose_batches.compose_batch = original
+    return set(composed), composed
 
 
 def main() -> None:
@@ -241,11 +258,13 @@ def main() -> None:
 
     from iter_codex.graph import temp_neo4j
     from iter_codex.graph.client import GraphClient
+    from iter_codex.standard_names import source_contradiction as sc
 
     labels = json.loads(LABELS.read_text(encoding="utf-8"))["sources"]
     record: dict = {
         "started_at": datetime.now(UTC).isoformat(),
         "dump": str(args.dump),
+        "bar": sc.SOURCE_CONTRADICTION_SEAT.threshold,
         "population": {
             "sources": len(labels),
             "contradictory": sum(1 for s in labels if s["label"] == "contradictory"),
@@ -291,7 +310,7 @@ def main() -> None:
         plant(client, labels, dd_version=current_dd)
         population_items = read_back(client, population_paths)
         record["population_arm_read_back"] = len(population_items)
-        population_kept = run_gate(population_items)
+        population_kept, population_composed = run_pool(population_items)
         skips = client.query(SKIPS, paths=population_paths)
         skipped = {row["path"]: row for row in skips}
         by_label: dict[str, dict] = {"contradictory": {}, "sound": {}}
@@ -344,6 +363,8 @@ def main() -> None:
         ]
         record["population_arm"] = {
             "kept_after_gate": len(population_kept),
+            "reached_the_composer": len(population_composed),
+            "gate_path": "generate_name PoolSpec process adapter",
             "skipped_total": len(skipped),
             "contradictory_total": len(by_label["contradictory"]),
             "contradictory_refused": len(refused_contradictory),
@@ -353,6 +374,8 @@ def main() -> None:
                 source["path"] not in population_kept
                 for source in refused_contradictory + sound_refused
             ),
+            "every_kept_source_reached_the_composer": population_kept
+            == set(population_composed),
             "reasons": sorted({row["reason"] for row in skips}),
             "agrees_with_the_measured_seat": {
                 "bar": fit_bar,
@@ -436,12 +459,12 @@ def main() -> None:
         ]
         plant(client, end_to_end, dd_version=current_dd)
         end_items = read_back(client, [item["path"] for item in end_to_end])
-        end_kept = run_gate(end_items)
+        end_kept, end_composed = run_pool(end_items)
         ends = {
             item["path"]: client.query(ENDS, path=item["path"]) for item in end_to_end
         }
         record["end_to_end_arm"] = {
-            "kept_after_gate": sorted(end_kept),
+            "kept_after_gate": sorted(end_composed),
             "paths": ends,
         }
 
@@ -463,10 +486,13 @@ def main() -> None:
         record["end_to_end_arm"]["control"] = {
             "contradictory_ends_refused": refused(contradictory),
             "contradictory_removed_from_batch": contradictory not in end_kept,
-            # No composition runs in this arm, so the absence of an accepted
-            # name follows from the gate rather than being measured against it.
+            # The composer is the recording replacement, so what is measured is
+            # which items reach it; no name is produced in either arm.
             "contradictory_has_no_accepted_name": not accepted(contradictory),
-            "accepted_name_check": "composition not run; the gate precedes it",
+            "accepted_name_check": (
+                "the composer is replaced at its boundary and produces no name; "
+                "the reading is the composer's input"
+            ),
             "sound_was_attempted": sound in end_kept,
             "sound_not_refused": not refused(sound),
             "restated_unit_not_refused": not refused(restated),
