@@ -80,8 +80,9 @@ def load() -> dict[str, Any]:
     }
 
 
-def figure_checks(fig: Any, labels: list) -> dict:
-    """Refuse a figure whose text runs off the canvas or overlaps."""
+def figure_checks(fig: Any, labels: list, structure: dict) -> dict:
+    """Refuse a figure whose text runs off the canvas or overlaps, or whose
+    intervals or marks are drawn where a reader cannot see them."""
     from matplotlib.text import Text
 
     fig.canvas.draw()
@@ -111,16 +112,30 @@ def figure_checks(fig: Any, labels: list) -> dict:
         for other in texts[index + 1 :]:
             if box.overlaps(boxes[id(other)]):
                 collisions.append((artist.get_text(), other.get_text()))
-    if outside or collisions:
+    # A bar and a whisker that occupy the same y are separated only by their
+    # zorder, so a pixel test cannot see whether the whisker was painted over the
+    # bar or beneath it; the zorders are compared instead. A bar covers the
+    # whisker's lower arm wherever that arm lies inside the bar's own extent,
+    # which is every class, because the interval is centred on the bar's end.
+    whiskers = structure.get("whisker_zorders") or []
+    bar_zorder = structure.get("bar_zorder", 0)
+    hidden_arms = [z for z in whiskers if z <= bar_zorder]
+    marks = structure.get("reader_marks") or []
+    coincident = len(marks) - len(set(marks))
+    if outside or collisions or hidden_arms or coincident:
         raise RuntimeError(
             "figure rejected: text outside the canvas "
-            f"{outside}; overlapping labels {collisions}"
+            f"{outside}; overlapping labels {collisions}; intervals drawn below "
+            f"the bar they sit on {len(hidden_arms)}; coincident marks "
+            f"{coincident}"
         )
     return {
         "texts_checked": len(boxes),
         "direct_labels": len(labels),
         "outside_canvas": 0,
         "overlapping_labels": 0,
+        "intervals_below_bar": 0,
+        "coincident_marks": 0,
         "canvas_px": f"{width}x{height}",
     }
 
@@ -167,6 +182,10 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
     score = data["score"]
     arms = data["arms"]["arms"]
     labels: list = []
+    # what the panels drew, for checks a pixel test cannot make: whether an
+    # interval is layered over the bar that would hide it, and whether two
+    # readers' marks landed on the same coordinates.
+    structure: dict[str, Any] = {}
     # the top row carries fifteen and ten category rows against the bottom row's
     # three and six, so it takes the larger share of the height: at an even split
     # the fifteen rows sit 15 px apart under 11 pt labels and touch.
@@ -216,16 +235,43 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
     point = [v["projected_cost_usd"] for _, v in rows]
     low = [v["interval_usd"][0] for _, v in rows]
     high = [v["interval_usd"][1] for _, v in rows]
-    ax.barh(range(len(rows)), point, color=POPULATION, height=0.68, zorder=3)
+    bars = ax.barh(range(len(rows)), point, color=POPULATION, height=0.68, zorder=3)
+    structure["bar_zorder"] = bars[0].get_zorder()
+    structure["whisker_zorders"] = []
     for index in range(len(rows)):
-        ax.plot([low[index], high[index]], [index, index], color=NEUTRAL, linewidth=1.2)
+        # the interval's lower arm lies inside the bar's own extent, so a line
+        # drawn under the bar shows only the part past the bar's end and the
+        # class's lower bound cannot be read. It is drawn over the bar, with a
+        # cap at each end so both bounds are visible even where they coincide
+        # with the bar's edge.
+        (whisker,) = ax.plot(
+            [low[index], high[index]],
+            [index, index],
+            color=NEUTRAL,
+            linewidth=1.6,
+            solid_capstyle="butt",
+            zorder=6,
+        )
+        structure["whisker_zorders"].append(whisker.get_zorder())
+        ax.plot(
+            [low[index], high[index]],
+            [index, index],
+            linestyle="none",
+            marker="|",
+            markersize=9,
+            markeredgewidth=1.6,
+            color=NEUTRAL,
+            zorder=6,
+        )
         labels.append(
             ax.annotate(
                 # a class under ten dollars rounds to "0" at integer precision,
                 # which reads as no spend at all where the run would in fact pay.
                 f"{point[index]:.2f}" if point[index] < 10 else f"{point[index]:.0f}",
-                (point[index], index),
-                xytext=(5, 0),
+                # past the interval's upper cap: written at the bar's end it
+                # lands on the cap and reads as a stray mark beside the number.
+                (high[index], index),
+                xytext=(11, 0),
                 textcoords="offset points",
                 va="center",
                 color=NEUTRAL,
@@ -268,20 +314,36 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
         ("sample_defective", "sample flagged"),
     ]
     handles = []
+    # Both readers caught every planted defect, so their recall is a single
+    # point with a single interval. Drawn on the row's centre they occupy the
+    # same coordinates in the same zorder and the later reader's marks cover the
+    # earlier's completely, which reads as one reader rather than two agreeing.
+    # Each reader is offset from the row centre, and the row label stays centred.
+    offsets = [0.17, -0.17]
+    structure["reader_marks"] = []
     for r_index, reader in enumerate(readers):
         colour = READERS[r_index % len(READERS)]
+        offset = offsets[r_index % len(offsets)]
         for m_index, (key, _label) in enumerate(measures):
             block = score["readers"][reader][key]
             share = block["share"]
             if share is None:
                 continue
             low, high = block["wilson95"]
+            y = m_index + offset
+            ax.plot([low, high], [y, y], color=colour, linewidth=1.4, zorder=4)
             ax.plot(
-                [low, high], [m_index, m_index], color=colour, linewidth=1.4, zorder=2
+                [low, high],
+                [y, y],
+                linestyle="none",
+                marker="|",
+                markersize=7,
+                markeredgewidth=1.4,
+                color=colour,
+                zorder=4,
             )
-            ax.plot(
-                [share], [m_index], marker="o", color=colour, markersize=8, zorder=4
-            )
+            ax.plot([share], [y], marker="o", color=colour, markersize=8, zorder=5)
+            structure["reader_marks"].append((round(share, 6), round(y, 6)))
         handles.append(
             ax.plot([], [], marker="o", linestyle="none", color=colour, markersize=8)[0]
         )
@@ -339,8 +401,10 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
             textcoords="offset points",
             ha="left",
             va="bottom",
-            color=POPULATION,
-            fontsize=11,
+            # text needs 4.5:1 against white; the population grey is 3.1:1 and
+            # this label is the only thing naming what the dotted lines mark.
+            color=NEUTRAL,
+            fontsize=12,
         )
     )
     ax.set_xticks(range(len(rates)), [f"arm {i + 1}" for i in range(len(rates))])
@@ -351,7 +415,7 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
     ax.set_title("d  pace of each arm", loc="left", fontsize=14)
 
     fig.tight_layout(pad=1.4)
-    checks = figure_checks(fig, labels)
+    checks = figure_checks(fig, labels, structure)
     svg.parent.mkdir(parents=True, exist_ok=True)
     # a fixed hash salt and no date stamp: without them every re-render rewrites
     # the committed SVG's ids and its creation date, so the artifact looks
