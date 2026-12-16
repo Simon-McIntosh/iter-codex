@@ -16,6 +16,7 @@ the canvas or two labels overlap.
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -380,41 +381,31 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
         markersize=7,
         zorder=4,
     )
+    # The duration interval's ends are the slowest and the fastest arm. A rule
+    # drawn at either value runs through the markers that sit on it, so the
+    # caption names the two ends and the panel draws only the measured points.
+    low_s, high_s = projection["seconds_per_source_measured"]
     for index, rate in enumerate(rates):
+        # A point the line descends into carries its label below it, where the
+        # incoming segment does not cross the digits.
+        below = index > 0 and rates[index - 1] > rate > 25
         labels.append(
             ax.annotate(
                 f"{rate:.0f}",
                 (index, rate),
-                xytext=(0, 10),
+                xytext=(0, -12 if below else 10),
                 textcoords="offset points",
                 ha="center",
+                va="top" if below else "bottom",
                 color=ACCEPTED,
                 fontsize=12,
             )
         )
-    low_s, high_s = projection["seconds_per_source_measured"]
-    ax.axhline(low_s, color=POPULATION, linewidth=1.2, linestyle=":")
-    ax.axhline(high_s, color=POPULATION, linewidth=1.2, linestyle=":")
-    labels.append(
-        ax.annotate(
-            "duration interval ends",
-            (0.06, high_s),
-            xytext=(0, 4),
-            textcoords="offset points",
-            ha="left",
-            va="bottom",
-            # text needs 4.5:1 against white; the population grey is 3.1:1 and
-            # this label is the only thing naming what the dotted lines mark, so
-            # it takes near-black at the house size for a direct label.
-            color=INK,
-            fontsize=14,
-        )
-    )
     ax.set_xticks(range(len(rates)), [f"arm {i + 1}" for i in range(len(rates))])
     ax.set_xlim(-0.5, len(rates) - 0.5)
     ax.set_ylim(0, high_s * 1.22)
     ax.set_yticks(range(0, int(high_s * 1.22) + 1, 25))
-    ax.set_ylabel("seconds per source advanced")
+    ax.set_ylabel("pace [s per source]")
     ax.set_title("d  pace of each arm", loc="left", fontsize=14)
 
     fig.tight_layout(pad=1.4)
@@ -437,8 +428,7 @@ def main() -> None:
     svg = FIGURES / "pilot.svg"
     # the PNG is the render check and is looked at, not committed: the page
     # renders the SVG and a second copy in the tree would drift from it.
-    png = Path("/tmp/sn-full-dd-continuation-s10/pilot.png")
-    png.parent.mkdir(parents=True, exist_ok=True)
+    png = Path(os.environ.get("TMPDIR", "/tmp")) / "sn-full-dd-continuation-pilot.png"
     checks = draw(data, svg, png)
     print(json.dumps({"svg": str(svg), "png": str(png), **checks}, indent=1))
 
