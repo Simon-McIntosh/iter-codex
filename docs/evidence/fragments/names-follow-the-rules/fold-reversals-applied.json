@@ -14,8 +14,8 @@
     "dry_run_refused": 5,
     "applied": 7,
     "refused": 5,
-    "failed": 1,
-    "pending": 3
+    "failed": 2,
+    "pending": 2
   },
   "pairs": [
     {
@@ -358,8 +358,26 @@
         "exit_code": 0,
         "output": "would restore pfirsch_schlueter_current_density_due_to_diamagnetic_drift at name_stage=accepted (fold change sn-change:c537dfb2-378d-401a-986f-0dbb7b344817)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set source_paths\n  source derived:pfirsch_schlueter_current_density_due_to_diamagnetic_drift: drop parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift, bind pfirsch_schlueter_current_density_due_to_diamagnetic_drift\n  close lineage parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift -[:REFINED_FROM]-> pfirsch_schlueter_current_density_due_to_diamagnetic_drift\n  record change unfold_identity parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift -> pfirsch_schlueter_current_density_due_to_diamagnetic_drift\n  pre-fold text digest: retired d982273d5fe7, surviving 70c229b7b7d5"
       },
-      "application": "not_run_pending_scope_clarification",
-      "read_back": "not_performed_pending_scope_clarification"
+      "application": {
+        "exit_code": 1,
+        "outcome": "failed_by_postflight",
+        "output": "RuntimeError: fold reversal postflight: the retired name's text digest does not equal its pre-fold value",
+        "mutation_committed": false,
+        "reason": "An independent third reader separated this pair and the lead ruled on 2026-12-15 that it be reverted and put to the lead"
+      },
+      "read_back": {
+        "old_name_stage": "superseded",
+        "old_superseded_from_stage": "accepted",
+        "old_sources": [],
+        "survivor_name_stage": "accepted",
+        "survivor_sources": [
+          "dd:edge_profiles/ggd/j_pfirsch_schlueter/diamagnetic",
+          "dd:plasma_profiles/ggd/j_pfirsch_schlueter/diamagnetic",
+          "derived:pfirsch_schlueter_current_density_due_to_diamagnetic_drift"
+        ],
+        "lineage_edges": 1,
+        "unfold_change_count": 0
+      }
     },
     {
       "series": 15,
