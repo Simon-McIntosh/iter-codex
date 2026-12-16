@@ -1281,7 +1281,7 @@ _STATED_OPERATION_CLASSES: dict[str, _re.Pattern[str]] = {
 #: The underscore tokens each class is spelled with when a name carries it.
 _STATED_OPERATION_NAME_TOKENS: dict[str, frozenset[str]] = {
     "average": frozenset({"average", "averaged", "mean"}),
-    "ratio": frozenset({"ratio"}),
+    "ratio": frozenset({"ratio", "fraction"}),
 }
 
 
