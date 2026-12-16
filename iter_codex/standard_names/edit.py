@@ -3909,7 +3909,7 @@ def reverse_fold(
                     docs_stage=old_before.get("docs_stage"),
                     unit=old_before.get("unit"),
                     kind=old_before.get("kind"),
-                    source_paths=old_before.get("source_paths") or [],
+                    source_paths=old_before.get("source_paths"),
                     edit_status=old_before.get("edit_status"),
                     changed_at=changed_at,
                 ).consume()
@@ -3921,7 +3921,7 @@ def reverse_fold(
                     status=target_before.get("status"),
                     documentation=target_before.get("documentation"),
                     docs_stage=target_before.get("docs_stage"),
-                    source_paths=target_before.get("source_paths") or [],
+                    source_paths=target_before.get("source_paths"),
                     changed_at=changed_at,
                 ).consume()
                 source_rows = list(

@@ -295,6 +295,51 @@ def test_round_trip_restores_the_pair_from_the_fold_snapshot(
     assert receipt["lineage_closed"]["properties"]["writer"] == "edit.supersede_into"
 
 
+@pytest.mark.parametrize("missing_paths", [(OLD,), (INTO,), (OLD, INTO)])
+def test_derived_fold_preview_applies_with_absent_source_paths(
+    endpoint, seed_dd_resolutions, missing_paths
+) -> None:
+    _seed(endpoint, seed_dd_resolutions)
+    with endpoint.driver() as driver, driver.session() as session:
+        session.run("MATCH (source:StandardNameSource) DETACH DELETE source").consume()
+        session.run(
+            """
+            MATCH (node:IMASNode)-[projection:HAS_STANDARD_NAME]->(:StandardName)
+            DELETE projection
+            REMOVE node.standard_name_id
+            """
+        ).consume()
+        session.run(
+            """
+            MATCH (old:StandardName {id: $old})
+            SET old.source_paths = []
+            CREATE (source:StandardNameSource {
+              id: 'derived:' + $old, source_type: 'derived', source_id: $old,
+              status: 'composed', produced_sn_id: $old
+            })
+            CREATE (source)-[:PRODUCED_NAME]->(old)
+            """,
+            old=OLD,
+        ).consume()
+        session.run(
+            "MATCH (name:StandardName) WHERE name.id IN $ids REMOVE name.source_paths",
+            ids=list(missing_paths),
+        ).consume()
+    before = _pair(endpoint)
+    _fold(endpoint)
+    preview = _reverse(endpoint, dry_run=True)
+    assert preview["ok"] is True, preview
+    result = _reverse(endpoint)
+    assert result["ok"] is True, result
+    after = _pair(endpoint)
+    for side in ("old", "target"):
+        assert after[side].get("source_paths") == before[side].get("source_paths")
+        assert _digest(after[side]) == _digest(before[side])
+    assert after["bindings"] == [{"source": "derived:" + OLD, "bound": OLD}]
+    assert after["projections"] == []
+    assert _reverse(endpoint)["ok"] is False
+
+
 def test_reversal_refuses_a_pair_that_was_never_folded(
     endpoint, seed_dd_resolutions
 ) -> None:
