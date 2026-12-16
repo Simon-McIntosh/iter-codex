@@ -1,0 +1,192 @@
+<article class="evidence-fragment" id="names-follow-the-rules-s16">
+  <header>
+    <h1 id="names-follow-the-rules-s16-title">A fold reversal keeps a documentation lifecycle and a source another live name took</h1>
+    <p id="names-follow-the-rules-s16-meta">
+      Node <code>names-follow-the-rules-s16</code> · plan
+      <code>names-follow-the-rules</code> §16 · commits
+      <code>eccb2dff3284</code> through <code>663beafa6</code> over base
+      <code>5334c6f7d871</code> · live graph: the first fold reversed, the second
+      refused; nothing else written.
+    </p>
+  </header>
+
+  <section id="names-follow-the-rules-s16-command">
+    <h2 id="names-follow-the-rules-s16-command-heading">What the command now does</h2>
+    <p>
+      <code>sn reverse-fold</code> compares each restored field with both the
+      fold's recorded pre-fold value and its recorded post-fold value. Two kinds
+      of change are kept rather than refused, on the same argument: a change
+      that moved no recorded text and that sanctioned work made after the fold.
+    </p>
+    <p>
+      The documentation stage, the edit status and the three documentation
+      attempt counters are kept at their current values, because a release of
+      unproduced attempts moves them without touching text. A producing source
+      or data-dictionary backing the fold moved onto the survivor, which the
+      survivor no longer holds and which exactly one live name now holds, is
+      also kept: the reversal leaves that binding on the live name that holds
+      it, drops its path from the restored <code>source_paths</code>, and prints
+      each one with its holder. Every source the fold moved that the survivor
+      still holds returns to the retired name. The dry run and the applied
+      output print every kept field with the pre-fold and post-fold values it did
+      not take, every kept source with its holder, and every restored source.
+    </p>
+    <p>
+      Everything else still refuses, naming what moved: any recorded text field,
+      the name stage, the validation status, the unit, the kind, the physics
+      domain, lineage, a source the survivor gained since the fold, and a source
+      that left the survivor and is bound to no live name or to several. The
+      round-trip text digest is taken over text fields only, which is what lets
+      it equal its pre-fold value while the lifecycle fields stay current.
+    </p>
+  </section>
+
+  <section id="names-follow-the-rules-s16-tests">
+    <h2 id="names-follow-the-rules-s16-tests-heading">Tests on a disposable graph</h2>
+    <p id="names-follow-the-rules-s16-tests-head">
+      Head <code>663beafa6</code>: <code>pytest -m graph
+      tests/standard_names/test_fold_reversal.py</code> on <code>all_debug</code>
+      reports <strong>15 passed</strong> against its own disposable Neo4j. Five
+      tests carry this section. One plants a fold and moves only the
+      documentation lifecycle; the reversal succeeds, keeps the current values,
+      and holds the stored text digests to their pre-fold values. One plants a
+      fold whose survivor gives one source to another live accepted name; the
+      reversal succeeds, the source stays on that name and on neither name of
+      the pair, <code>source_paths</code> drops it on both names, and the dry
+      run and the apply both report it as kept with its holder. Three refuse and
+      name what moved: a description that moved as well, a source the survivor
+      gained, and a source no live name holds. Each leaves the graph as it was.
+    </p>
+    <p id="names-follow-the-rules-s16-tests-output">
+      A second, non-graph check drives the command's own printing from a
+      reversal result: in the dry run and in the applied run alike, each kept
+      lifecycle field, kept source and kept path appears with the value it kept
+      and the name that holds it. The lifecycle test moves every member of the
+      lifecycle field tuple, including the three documentation attempt counters,
+      so no member of it is exercised by name alone.
+    </p>
+    <p id="names-follow-the-rules-s16-tests-base">
+      Base <code>5334c6f7d871</code> source with the same test file:
+      <strong>2 failed, 13 passed</strong>. The two that fail are the two
+      reversals that must newly succeed, and they fail for the stated reason:
+      the base command refuses a lifecycle-only move, naming
+      <code>docs_stage</code> and <code>edit_status</code>, and it refuses the
+      survivor that gave a source away. The three refusal tests pass at both
+      revisions, which is what makes them negative controls.
+    </p>
+    <p id="names-follow-the-rules-s16-suite">
+      The whole package ran on <code>all_debug</code>, each arm against its own
+      disposable Neo4j. Base <code>5334c6f7d871</code>: <strong>32 failed,
+      18538 passed</strong>, 147 skipped, 1215 deselected. Head
+      <code>663beafa6</code>: <strong>30 failed, 18541 passed</strong>, 146
+      skipped, 1220 deselected. The head's 30 are a strict subset of the base's
+      32 by test id, so the head adds no failure; the two that fail only at base
+      are offsite-push timer tests. This suite is what caught the two gates the
+      focused arms cannot reach, both recorded below.
+    </p>
+  </section>
+
+  <section id="names-follow-the-rules-s16-live">
+    <h2 id="names-follow-the-rules-s16-live-heading">Live application</h2>
+    <p id="names-follow-the-rules-s16-live-first">
+      The first fold was reversed after a clean dry run. The reversal restored
+      12 producing sources and 12 backings to
+      <code>first_local_tangential_coordinate_of_aperture</code>, closed the
+      fold's lineage edge and recorded change
+      <code>sn-change:a21039c0-62c5-47d2-b501-a4cc4578b305</code>. It kept the
+      retired name's lifecycle at <code>docs_stage</code> pending and
+      <code>edit_status</code> unset, and it kept two sources the survivor had
+      given to live names of their own:
+      <code>dd:spectrometer_uv/channel/detector/outline/x1</code> on
+      <code>first_local_tangential_coordinate_of_detector</code> and
+      <code>dd:spectrometer_uv/channel/grating/outline/x1</code> on
+      <code>first_local_tangential_coordinate_of_grating</code>.
+    </p>
+    <p id="names-follow-the-rules-s16-live-second">
+      The second fold was reversed after the same sequence, once an authorised
+      supersede had unblocked it. Its survivor had given up
+      <code>soft_x_rays/channel/detector/x2_width</code> and the only holder was
+      <code>height_of_soft_xray_detector</code> at <code>name_stage</code>
+      exhausted, so the reversal refused while no live name held the source.
+      After the full-DD pilot finished without giving that path another name,
+      the coordinator authorised
+      <code>sn supersede height_of_soft_xray_detector --into
+      second_local_tangential_width_of_detector</code>: both names denote the
+      same detector width and the exhausted spelling is the defective one. Its
+      dry run printed one source to carry, the apply carried it, and the
+      reversal then printed a clean plan it applied — restoring 11 producing
+      sources and 11 backings to
+      <code>second_local_tangential_width_of_aperture</code> and recording change
+      <code>sn-change:95d88223-880c-4cc1-9b60-bad7bf2f97dd</code>. It kept the
+      two detector sources with the name that holds them,
+      <code>dd:bolometer/camera/channel/detector/x2_width</code> and
+      <code>dd:soft_x_rays/channel/detector/x2_width</code> on
+      <code>second_local_tangential_width_of_detector</code>, and kept both
+      names' lifecycle values.
+    </p>
+    <p id="names-follow-the-rules-s16-live-readback">
+      One correction followed. A reversal restores the pre-fold state
+      faithfully, so a path the fold had incidentally moved onto its correct
+      name comes back to the name it held before the fold.
+      <code>camera_visible/channel/optical_element/geometry/x2_width</code> was
+      in that position; <code>sn detach</code> then <code>sn attach</code>, each
+      after its own dry run, bound it to
+      <code>second_local_tangential_width_of_optical_element</code>. The 32-path
+      read-back is now <strong>32 correct, none blocked</strong>: all 22 aperture
+      paths are on their aperture names, both optical-element names hold no
+      aperture source, and the two paths a survivor gave up are on
+      <code>second_local_tangential_width_of_detector</code> and on neither name
+      of their pair. The record <code>locus-folds-split.json</code> and its page
+      carry all 32 paths, the kept and restored lists, every command receipt and
+      the refusals read before the unblocking move.
+    </p>
+  </section>
+
+  <section id="names-follow-the-rules-s16-fixes">
+    <h2 id="names-follow-the-rules-s16-fixes-heading">Five defects, two of them found only by the whole-package suite</h2>
+    <p>
+      The first two showed only against the live graph. The holder reading was
+      queried with the fold receipt's moved-source list alone, so a source the
+      survivor already held at fold time and later gave away read as a node that
+      no longer exists; it now covers every source the recorded post-fold state
+      binds to the survivor. And the postflight compared the survivor's sources
+      against a properties-only state that carries no source set, so it passed
+      only when both sides were empty; the first live apply was refused by it
+      and rolled back with the graph verified unchanged, and it now compares
+      against the recorded pre-fold state less the kept moves.
+    </p>
+    <p>
+      Widening that lookup made the "the survivor also holds it" refusal
+      reachable for sources the survivor shared before the fold, so it now
+      applies only to items the fold itself moved. The whole-package suite then
+      found two gates the focused arms cannot reach: the holder query read a
+      backing's <code>standard_name_id</code> mirror, which no label declares in
+      the LinkML schema, so the repository-wide Cypher property check refused
+      it — the query now takes a backing's holders from
+      <code>HAS_STANDARD_NAME</code> alone, the edge both the fold and the
+      reversal write — and the two new readers of a name's copied
+      <code>source_paths</code> list were unclassified, so the drift comparison
+      takes the guard role and the expected-properties builder the writer role.
+      All five are fixed at <code>663beafa6</code>, where the test file passes
+      all 15 and the head suite adds no failure over the base.
+    </p>
+  </section>
+
+  <section id="names-follow-the-rules-s16-open">
+    <h2 id="names-follow-the-rules-s16-open-heading">Section 16 is landed</h2>
+    <p>
+      The section's done-when is met: all 32 recorded source paths read back on
+      the name their locus requires, both optical-element survivors hold no
+      aperture source, and every path a survivor gave up stays on the live
+      detector name and on neither name of its pair. Two reversals are recorded
+      on the live graph, and the supersede that unblocked the second is recorded
+      with them.
+    </p>
+    <p>
+      Nothing was touched outside the two pairs and that one detector name. The
+      refusals read before the unblocking move, the supersede's own dry run and
+      the detach and attach receipts are all on the record page, so a later
+      reader can retrace every live write this section made.
+    </p>
+  </section>
+</article>

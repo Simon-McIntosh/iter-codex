@@ -470,3 +470,282 @@ def test_reversing_twice_refuses_the_second_time(endpoint, seed_dd_resolutions) 
         or "is already live" in (second["reason"])
     )
     assert _state(endpoint) == after_first
+
+
+def _move_documentation_lifecycle(
+    endpoint: _Endpoint, *, description: str | None = None
+) -> None:
+    """Move only the documentation lifecycle, as a release of unproduced attempts does."""
+    with endpoint.driver() as driver, driver.session() as session:
+        session.run(
+            "MATCH (name:StandardName {id: $old}) "
+            "SET name.docs_stage = 'pending', "
+            "    name.docs_chain_length = 3, "
+            "    name.docs_generated_at = null, "
+            "    name.edit_status = null, "
+            "    name.generate_docs_count = 4, "
+            "    name.review_docs_count = 2, "
+            "    name.refine_docs_count = 1",
+            old=OLD,
+        ).consume()
+        session.run(
+            "MATCH (name:StandardName {id: $into}) SET name.docs_stage = 'pending'",
+            into=INTO,
+        ).consume()
+        if description is not None:
+            session.run(
+                "MATCH (name:StandardName {id: $old}) SET name.description = $description",
+                old=OLD,
+                description=description,
+            ).consume()
+
+
+def test_reversal_keeps_documentation_lifecycle_moved_after_the_fold(
+    endpoint, seed_dd_resolutions
+) -> None:
+    """A release of unproduced attempts moves lifecycle fields, not recorded text.
+
+    The reversal reads the fold's receipt for every byte of text and keeps the
+    documentation stage and edit status the release left behind, rather than
+    restoring the stage the fold saw and reopening work the release reopened.
+    """
+    _seed(endpoint, seed_dd_resolutions)
+    before = _pair(endpoint)
+    _fold(endpoint)
+    _move_documentation_lifecycle(endpoint)
+    moved = _pair(endpoint)
+    assert moved["old"]["docs_stage"] == "pending"
+    assert "edit_status" not in moved["old"]
+
+    state_before_preview = _state(endpoint)
+    preview = _reverse(endpoint, dry_run=True)
+    assert preview["ok"] is True, preview
+    assert _state(endpoint) == state_before_preview
+    kept = {
+        (item["name"], item["field"]): item
+        for item in preview["documentation_lifecycle_kept"]
+    }
+    assert kept[("retired name", "docs_stage")]["kept"] == "pending"
+    assert (
+        kept[("retired name", "docs_stage")]["pre_fold"] == before["old"]["docs_stage"]
+    )
+    assert kept[("retired name", "edit_status")]["kept"] is None
+    assert kept[("retired name", "docs_chain_length")]["kept"] == 3
+    for field, value in (
+        ("generate_docs_count", 4),
+        ("review_docs_count", 2),
+        ("refine_docs_count", 1),
+    ):
+        assert kept[("retired name", field)]["kept"] == value, field
+    assert kept[("surviving name", "docs_stage")]["kept"] == "pending"
+    assert "docs_stage" not in preview["mutation_plan"]["retired_name"]["set"]
+    assert "edit_status" not in preview["mutation_plan"]["retired_name"]["set"]
+
+    result = _reverse(endpoint, reason="the two loci are distinct")
+    assert result["ok"] is True, result
+    assert (
+        result["documentation_lifecycle_kept"]
+        == preview["documentation_lifecycle_kept"]
+    )
+    after = _pair(endpoint)
+    assert after["old"]["docs_stage"] == "pending"
+    assert "edit_status" not in after["old"]
+    assert after["old"]["docs_chain_length"] == 3
+    assert after["old"]["generate_docs_count"] == 4
+    assert after["old"]["review_docs_count"] == 2
+    assert after["old"]["refine_docs_count"] == 1
+    assert after["target"]["docs_stage"] == "pending"
+    assert _digest(after["old"]) == _digest(before["old"])
+    assert _digest(after["target"]) == _digest(before["target"])
+    for field in ("name_stage", "description", "documentation", "unit", "kind"):
+        assert after["old"][field] == before["old"][field], field
+    assert after["bindings"] == [{"source": "dd:" + DD_PATH, "bound": OLD}]
+    assert after["lineage"] == []
+
+
+def test_reversal_still_refuses_when_the_description_moved_too(
+    endpoint, seed_dd_resolutions
+) -> None:
+    """A lifecycle move does not launder a moved description: the refusal stands."""
+    _seed(endpoint, seed_dd_resolutions)
+    _fold(endpoint)
+    _move_documentation_lifecycle(
+        endpoint, description="Rewritten after the fold by a docs attempt."
+    )
+    state_before = _state(endpoint)
+    result = _reverse(endpoint)
+    assert result["ok"] is False
+    assert _state(endpoint) == state_before
+    assert "retired name 'description' changed since the fold" in result["reason"]
+    assert "Rewritten after the fold by a docs attempt." in result["reason"]
+    # The base revision also names the lifecycle fields it has not yet learned
+    # to keep, so the guard is that the description itself is named, not that
+    # the lifecycle is absent from the refusal.
+    assert "description" in result["reason"]
+
+
+OTHER = "density_at_the_wall_detector"
+
+
+def _give_source_away(endpoint: _Endpoint, *, to: str) -> str:
+    """Move the folded source and its path to another live name, as a split does."""
+    source = "dd:" + DD_PATH
+    with endpoint.driver() as driver, driver.session() as session:
+        session.run(
+            "CREATE (other:StandardName {id: $other, name_stage: 'accepted', "
+            "status: 'active', validation_status: 'valid', unit: 'm^-3', "
+            "source_paths: [$source], claim_token: null, claimed_at: null})",
+            other=to,
+            source=source,
+        ).consume()
+        session.run(
+            """
+            MATCH (source:StandardNameSource {id: $source})
+                  -[binding:PRODUCED_NAME]->(:StandardName {id: $into}),
+                  (node:IMASNode {id: $path})-[projection:HAS_STANDARD_NAME]
+                  ->(:StandardName {id: $into}),
+                  (other:StandardName {id: $other})
+            DELETE binding, projection
+            CREATE (source)-[:PRODUCED_NAME]->(other)
+            CREATE (node)-[:HAS_STANDARD_NAME]->(other)
+            SET source.produced_sn_id = $other,
+                node.standard_name_id = $other,
+                other.source_paths = [$source]
+            """,
+            source=source,
+            path=DD_PATH,
+            into=INTO,
+            other=to,
+        ).consume()
+        session.run(
+            "MATCH (name:StandardName {id: $into}) SET name.source_paths = []",
+            into=INTO,
+        ).consume()
+    return source
+
+
+def _holders(endpoint: _Endpoint) -> set[str | None]:
+    """Every name the folded source and its path point at, by either link."""
+    with endpoint.driver() as driver, driver.session() as session:
+        row = session.run(
+            """
+            MATCH (source:StandardNameSource {id: $source})
+            OPTIONAL MATCH (source)-[:PRODUCED_NAME]->(bound)
+            RETURN [name IN collect(DISTINCT bound.id) | name] AS holders,
+                   source.produced_sn_id AS scalar
+            """,
+            source="dd:" + DD_PATH,
+        ).single(strict=True)
+        node_row = session.run(
+            "MATCH (node:IMASNode {id: $path}) RETURN node.standard_name_id AS scalar",
+            path=DD_PATH,
+        ).single(strict=True)
+    return set(row["holders"]) | {row["scalar"], node_row["scalar"]}
+
+
+def test_reversal_keeps_a_source_the_survivor_gave_to_another_live_name(
+    endpoint, seed_dd_resolutions
+) -> None:
+    """A source split off after the fold keeps the binding the split gave it.
+
+    The reversal restores what the fold moved and leaves the split's own work
+    alone: the source stays on the name that holds it, on neither name of the
+    pair, and the reversal prints it as kept with the name holding it.
+    """
+    _seed(endpoint, seed_dd_resolutions)
+    before = _pair(endpoint)
+    _fold(endpoint)
+    source = _give_source_away(endpoint, to=OTHER)
+    assert _holders(endpoint) == {OTHER}
+
+    state_before_preview = _state(endpoint)
+    preview = _reverse(endpoint, dry_run=True)
+    assert preview["ok"] is True, preview
+    assert _state(endpoint) == state_before_preview
+    assert preview["sources_kept"] == [
+        {"source": source, "held_by": OTHER, "fold_left": INTO}
+    ]
+    assert preview["backings_kept"] == [
+        {"backing": DD_PATH, "held_by": OTHER, "fold_left": INTO}
+    ]
+    assert source not in [
+        item["source"] for item in preview["mutation_plan"]["sources_to_retired"]
+    ]
+    assert DD_PATH not in [
+        item["backing"] for item in preview["mutation_plan"]["backings_to_retired"]
+    ]
+
+    result = _reverse(endpoint, reason="the split moved the detector path")
+    assert result["ok"] is True, result
+    assert result["sources_kept"] == preview["sources_kept"]
+    assert result["backings_kept"] == preview["backings_kept"]
+    after = _pair(endpoint)
+    assert _holders(endpoint) == {OTHER}
+    assert list(after["bindings"]) == []
+    assert list(after["projections"]) == []
+    assert after["old"]["name_stage"] == before["old"]["name_stage"]
+    assert after["old"]["description"] == before["old"]["description"]
+    assert after["old"]["source_paths"] == []
+    assert after["target"]["source_paths"] == []
+
+
+def test_reversal_refuses_a_source_the_survivor_gained_after_the_fold(
+    endpoint, seed_dd_resolutions
+) -> None:
+    """A source the survivor did not hold at the fold is not the fold's to move."""
+    _seed(endpoint, seed_dd_resolutions)
+    _fold(endpoint)
+    with endpoint.driver() as driver, driver.session() as session:
+        session.run(
+            """
+            MATCH (target:StandardName {id: $into})
+            CREATE (source:StandardNameSource {
+              id: 'dd:wall/ggd/temperature', source_type: 'dd',
+              source_id: 'wall/ggd/temperature', status: 'composed',
+              produced_sn_id: $into, claim_token: null, claimed_at: null
+            })
+            CREATE (source)-[:PRODUCED_NAME]->(target)
+            SET target.source_paths = target.source_paths + ['dd:wall/ggd/temperature']
+            """,
+            into=INTO,
+        ).consume()
+    state_before = _state(endpoint)
+    result = _reverse(endpoint)
+    assert result["ok"] is False
+    # Both revisions refuse; the wording differs, so assert only that the
+    # added source is named.
+    assert "dd:wall/ggd/temperature" in result["reason"]
+    assert _state(endpoint) == state_before
+
+
+def test_reversal_refuses_a_source_no_live_name_holds(
+    endpoint, seed_dd_resolutions
+) -> None:
+    """A source released from the survivor and bound to nothing refuses by name."""
+    _seed(endpoint, seed_dd_resolutions)
+    _fold(endpoint)
+    with endpoint.driver() as driver, driver.session() as session:
+        session.run(
+            """
+            MATCH (source:StandardNameSource {id: $source})
+                  -[binding:PRODUCED_NAME]->(:StandardName {id: $into}),
+                  (node:IMASNode {id: $path})-[projection:HAS_STANDARD_NAME]
+                  ->(:StandardName {id: $into}),
+                  (target:StandardName {id: $into})
+            DELETE binding, projection
+            SET source.produced_sn_id = null,
+                node.standard_name_id = null,
+                target.source_paths = []
+            """,
+            source="dd:" + DD_PATH,
+            path=DD_PATH,
+            into=INTO,
+        ).consume()
+    state_before = _state(endpoint)
+    result = _reverse(endpoint)
+    assert result["ok"] is False
+    # Both revisions refuse a source no live name holds; the wording differs,
+    # so assert only that the source is named.
+    assert "dd:wall/ggd/density" in result["reason"]
+    assert _state(endpoint) == state_before
+    assert _holders(endpoint) == {None}

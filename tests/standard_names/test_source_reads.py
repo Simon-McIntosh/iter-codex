@@ -502,6 +502,8 @@ COPIED_LIST_SITES: dict[tuple[str, str], str] = {
     ("standard_names/edit.py", "reverse_fold"): "writer",
     ("standard_names/edit.py", "_reverse_fold_text_digest"): "runtime",
     ("standard_names/edit.py", "_reverse_fold_postflight"): "guard",
+    ("standard_names/edit.py", "_reverse_fold_drift"): "guard",
+    ("standard_names/edit.py", "_reverse_fold_expected_properties"): "writer",
     ("standard_names/error_siblings.py", "mint_error_siblings"): "writer",
     ("standard_names/export.py", "_PROVENANCE_FIELDS"): "published",
     (
