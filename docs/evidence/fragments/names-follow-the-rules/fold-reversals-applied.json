@@ -2,7 +2,7 @@
   "record": "live-fold-reversal-attempts",
   "status": "in_progress",
   "reason": "The lead's recorded answer authorizes reversing all sixteen pairs before individual quantity rulings.",
-  "blocker": "Two accepted pairs remain to be processed with the repaired main checkout command.",
+  "blocker": "One accepted pair remains to be processed with the repaired main checkout command.",
   "scope_ruling": {
     "date": "2026-12-15",
     "text": "Revert the 16 now, then you rule",
@@ -13,10 +13,10 @@
     "pairs": 16,
     "dry_run_reversible": 11,
     "dry_run_refused": 5,
-    "applied": 9,
+    "applied": 10,
     "refused": 5,
     "failed": 0,
-    "pending": 2
+    "pending": 1
   },
   "pairs": [
     {
@@ -410,19 +410,30 @@
         "exit_code": 0,
         "output": "would restore toroidal_runaway_electron_current at name_stage=accepted (fold change sn-change:69544009-5ff2-47a9-b0f7-826193477327)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set source_paths\n  source derived:toroidal_runaway_electron_current: drop toroidal_total_runaway_electron_current, bind toroidal_runaway_electron_current\n  close lineage toroidal_total_runaway_electron_current -[:REFINED_FROM]-> toroidal_runaway_electron_current\n  record change unfold_identity toroidal_total_runaway_electron_current -> toroidal_runaway_electron_current\n  pre-fold text digest: retired 53155610c20f, surviving 3af07223b612"
       },
-      "application": "not_run_due_repeated_postflight_failure_and_missing_scope_extension",
+      "application": {
+        "exit_code": 0,
+        "outcome": "applied",
+        "output": "restored toroidal_runaway_electron_current at name_stage=accepted (fold change sn-change:69544009-5ff2-47a9-b0f7-826193477327)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set source_paths\n  source derived:toroidal_runaway_electron_current: drop toroidal_total_runaway_electron_current, bind toroidal_runaway_electron_current\n  close lineage toroidal_total_runaway_electron_current -[:REFINED_FROM]-> toroidal_runaway_electron_current\n  record change unfold_identity toroidal_total_runaway_electron_current -> toroidal_runaway_electron_current\n  pre-fold text digest: retired 53155610c20f, surviving 3af07223b612\n  reversal change: sn-change:e9423975-5d30-4965-84f0-8ff3b081be19",
+        "mutation_committed": true,
+        "reason": "An independent third reader separated this pair and the lead ruled on 2026-12-15 that it be reverted and put to the lead",
+        "change_id": "sn-change:e9423975-5d30-4965-84f0-8ff3b081be19",
+        "previous_status_before_resume": "not_run_due_repeated_postflight_failure_and_missing_scope_extension"
+      },
       "read_back": {
-        "old_name_stage": "superseded",
-        "old_superseded_from_stage": "accepted",
-        "old_sources": [],
+        "old_name_stage": "accepted",
+        "old_superseded_from_stage": null,
+        "old_source_paths": null,
+        "old_sources": [
+          "derived:toroidal_runaway_electron_current"
+        ],
         "survivor_name_stage": "accepted",
         "survivor_sources": [
-          "dd:summary/runaways/current/value",
-          "derived:toroidal_runaway_electron_current",
-          "dd:runaway_electrons/global_quantities/current_phi"
+          "dd:runaway_electrons/global_quantities/current_phi",
+          "dd:summary/runaways/current/value"
         ],
-        "lineage_edges": 1,
-        "unfold_change_count": 0
+        "lineage_edges": 0,
+        "unfold_change_count": 1,
+        "reversal_receipt_count": 1
       }
     },
     {
@@ -495,7 +506,7 @@
       {"series": 12, "state": "dry_run_refused", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 2, "lineage_edges": 1},
       {"series": 13, "state": "applied", "old_name_stage": "accepted", "old_source_count": 1, "survivor_source_count": 1, "lineage_edges": 0},
       {"series": 14, "state": "applied", "old_name_stage": "accepted", "old_source_count": 1, "survivor_source_count": 2, "lineage_edges": 0},
-      {"series": 15, "state": "accepted_pending_scope_repair", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 3, "lineage_edges": 1},
+      {"series": 15, "state": "applied", "old_name_stage": "accepted", "old_source_count": 1, "survivor_source_count": 2, "lineage_edges": 0},
       {"series": 16, "state": "accepted_pending_scope_repair", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 3, "lineage_edges": 1}
     ]
   },
