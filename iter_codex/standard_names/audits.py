@@ -17,7 +17,7 @@ import hashlib
 import json
 import logging
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from functools import cache, lru_cache
 from typing import Any
@@ -6331,8 +6331,16 @@ ORDER BY sn_id
 """
 
 
-def live_name_rows(gc: Any | None = None) -> list[dict]:
-    """Every live standard name as the rules and adopted readers read it."""
+def live_name_rows(
+    gc: Any | None = None, stages: Iterable[str] | None = None
+) -> list[dict]:
+    """Every live standard name as the rules and adopted readers read it.
+
+    ``stages`` widens the inventory past the live stages. A reading that must
+    report a name at its filed spelling after a rename has superseded it asks
+    for the superseded stage, because the record still carries the definition
+    the name was judged on.
+    """
     from iter_codex.standard_names.domain_audit import LIVE_NAME_STAGES
 
     own = gc is None
@@ -6346,7 +6354,7 @@ def live_name_rows(gc: Any | None = None) -> list[dict]:
         return [
             dict(row)
             for row in client.query(
-                _LIVE_NAMES_FOR_RULES_QUERY, live=sorted(LIVE_NAME_STAGES)
+                _LIVE_NAMES_FOR_RULES_QUERY, live=sorted(stages or LIVE_NAME_STAGES)
             )
         ]
     finally:
