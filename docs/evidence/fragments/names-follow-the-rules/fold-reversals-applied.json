@@ -1,8 +1,8 @@
 {
   "record": "live-fold-reversal-attempts",
-  "status": "blocked",
+  "status": "in_progress",
   "reason": "The lead's recorded answer authorizes reversing all sixteen pairs before individual quantity rulings.",
-  "blocker": "Two accepted pairs remain folded because the apply command rolled back on a retired-name text-digest postflight mismatch. Fixing the command requires product source and regression-test changes outside this task's scope.",
+  "blocker": "Three accepted pairs remain to be processed with the repaired main checkout command.",
   "scope_ruling": {
     "date": "2026-12-15",
     "text": "Revert the 16 now, then you rule",
@@ -13,9 +13,9 @@
     "pairs": 16,
     "dry_run_reversible": 11,
     "dry_run_refused": 5,
-    "applied": 7,
+    "applied": 8,
     "refused": 5,
-    "failed": 2,
+    "failed": 1,
     "pending": 2
   },
   "pairs": [
@@ -332,23 +332,34 @@
         "output": "would restore neutral_species_internal_state_velocity_due_to_e_cross_b_drift at name_stage=accepted (fold change sn-change:09daefee-21e7-478c-9d91-c0bc42116564)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set docs_stage, documentation, source_paths\n  source derived:neutral_species_internal_state_velocity_due_to_e_cross_b_drift: drop effective_neutral_internal_state_velocity_due_to_e_cross_b_drift, bind neutral_species_internal_state_velocity_due_to_e_cross_b_drift\n  close lineage effective_neutral_internal_state_velocity_due_to_e_cross_b_drift -[:REFINED_FROM]-> neutral_species_internal_state_velocity_due_to_e_cross_b_drift\n  record change unfold_identity effective_neutral_internal_state_velocity_due_to_e_cross_b_drift -> neutral_species_internal_state_velocity_due_to_e_cross_b_drift\n  pre-fold text digest: retired 3a11da5a08f9, surviving 192c1b684262"
       },
       "application": {
-        "exit_code": 1,
-        "outcome": "failed_by_postflight",
-        "output": "RuntimeError: fold reversal postflight: the retired name's text digest does not equal its pre-fold value",
-        "mutation_committed": false,
-        "reason": "An independent third reader separated this pair and the lead ruled on 2026-12-15 that it be reverted and put to the lead"
+        "exit_code": 0,
+        "outcome": "applied",
+        "output": "restored neutral_species_internal_state_velocity_due_to_e_cross_b_drift at name_stage=accepted (fold change sn-change:09daefee-21e7-478c-9d91-c0bc42116564)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set docs_stage, documentation, source_paths\n  source derived:neutral_species_internal_state_velocity_due_to_e_cross_b_drift: drop effective_neutral_internal_state_velocity_due_to_e_cross_b_drift, bind neutral_species_internal_state_velocity_due_to_e_cross_b_drift\n  close lineage effective_neutral_internal_state_velocity_due_to_e_cross_b_drift -[:REFINED_FROM]-> neutral_species_internal_state_velocity_due_to_e_cross_b_drift\n  record change unfold_identity effective_neutral_internal_state_velocity_due_to_e_cross_b_drift -> neutral_species_internal_state_velocity_due_to_e_cross_b_drift\n  pre-fold text digest: retired 3a11da5a08f9, surviving 192c1b684262\n  reversal change: sn-change:aa393f68-a80b-44b2-b093-8106dae04e07",
+        "mutation_committed": true,
+        "reason": "An independent third reader separated this pair and the lead ruled on 2026-12-15 that it be reverted and put to the lead",
+        "change_id": "sn-change:aa393f68-a80b-44b2-b093-8106dae04e07",
+        "previous_attempt_failure": {
+          "exit_code": 1,
+          "outcome": "failed_by_postflight",
+          "output": "RuntimeError: fold reversal postflight: the retired name's text digest does not equal its pre-fold value",
+          "mutation_committed": false,
+          "reason": "An independent third reader separated this pair and the lead ruled on 2026-12-15 that it be reverted and put to the lead"
+        }
       },
       "read_back": {
-        "old_name_stage": "superseded",
-        "old_superseded_from_stage": "accepted",
-        "old_sources": [],
-        "survivor_name_stage": "accepted",
-        "survivor_sources": [
-          "dd:plasma_profiles/ggd/neutral/state/velocity_exb/diamagnetic",
+        "old_name_stage": "accepted",
+        "old_superseded_from_stage": null,
+        "old_source_paths": null,
+        "old_sources": [
           "derived:neutral_species_internal_state_velocity_due_to_e_cross_b_drift"
         ],
-        "lineage_edges": 1,
-        "unfold_change_count": 0
+        "survivor_name_stage": "accepted",
+        "survivor_sources": [
+          "dd:plasma_profiles/ggd/neutral/state/velocity_exb/diamagnetic"
+        ],
+        "lineage_edges": 0,
+        "unfold_change_count": 1,
+        "reversal_receipt_count": 1
       }
     },
     {
@@ -471,7 +482,7 @@
       {"series": 10, "state": "dry_run_refused", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 15, "lineage_edges": 1},
       {"series": 11, "state": "applied", "old_name_stage": "reviewed", "old_source_count": 2, "survivor_source_count": 4, "lineage_edges": 0},
       {"series": 12, "state": "dry_run_refused", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 2, "lineage_edges": 1},
-      {"series": 13, "state": "postflight_failed_unchanged", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 2, "lineage_edges": 1},
+      {"series": 13, "state": "applied", "old_name_stage": "accepted", "old_source_count": 1, "survivor_source_count": 1, "lineage_edges": 0},
       {"series": 14, "state": "postflight_failed_unchanged", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 3, "lineage_edges": 1},
       {"series": 15, "state": "accepted_pending_scope_repair", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 3, "lineage_edges": 1},
       {"series": 16, "state": "accepted_pending_scope_repair", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 3, "lineage_edges": 1}
