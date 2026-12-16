@@ -2,7 +2,7 @@
   "record": "live-fold-reversal-attempts",
   "status": "in_progress",
   "reason": "The lead's recorded answer authorizes reversing all sixteen pairs before individual quantity rulings.",
-  "blocker": "Three accepted pairs remain to be processed with the repaired main checkout command.",
+  "blocker": "Two accepted pairs remain to be processed with the repaired main checkout command.",
   "scope_ruling": {
     "date": "2026-12-15",
     "text": "Revert the 16 now, then you rule",
@@ -13,9 +13,9 @@
     "pairs": 16,
     "dry_run_reversible": 11,
     "dry_run_refused": 5,
-    "applied": 8,
+    "applied": 9,
     "refused": 5,
-    "failed": 1,
+    "failed": 0,
     "pending": 2
   },
   "pairs": [
@@ -371,24 +371,35 @@
         "output": "would restore pfirsch_schlueter_current_density_due_to_diamagnetic_drift at name_stage=accepted (fold change sn-change:c537dfb2-378d-401a-986f-0dbb7b344817)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set source_paths\n  source derived:pfirsch_schlueter_current_density_due_to_diamagnetic_drift: drop parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift, bind pfirsch_schlueter_current_density_due_to_diamagnetic_drift\n  close lineage parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift -[:REFINED_FROM]-> pfirsch_schlueter_current_density_due_to_diamagnetic_drift\n  record change unfold_identity parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift -> pfirsch_schlueter_current_density_due_to_diamagnetic_drift\n  pre-fold text digest: retired d982273d5fe7, surviving 70c229b7b7d5"
       },
       "application": {
-        "exit_code": 1,
-        "outcome": "failed_by_postflight",
-        "output": "RuntimeError: fold reversal postflight: the retired name's text digest does not equal its pre-fold value",
-        "mutation_committed": false,
-        "reason": "An independent third reader separated this pair and the lead ruled on 2026-12-15 that it be reverted and put to the lead"
+        "exit_code": 0,
+        "outcome": "applied",
+        "output": "restored pfirsch_schlueter_current_density_due_to_diamagnetic_drift at name_stage=accepted (fold change sn-change:c537dfb2-378d-401a-986f-0dbb7b344817)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set source_paths\n  source derived:pfirsch_schlueter_current_density_due_to_diamagnetic_drift: drop parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift, bind pfirsch_schlueter_current_density_due_to_diamagnetic_drift\n  close lineage parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift -[:REFINED_FROM]-> pfirsch_schlueter_current_density_due_to_diamagnetic_drift\n  record change unfold_identity parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift -> pfirsch_schlueter_current_density_due_to_diamagnetic_drift\n  pre-fold text digest: retired d982273d5fe7, surviving 70c229b7b7d5\n  reversal change: sn-change:ac1648b5-355e-4b9f-86e2-51fd0f632d1c",
+        "mutation_committed": true,
+        "reason": "An independent third reader separated this pair and the lead ruled on 2026-12-15 that it be reverted and put to the lead",
+        "change_id": "sn-change:ac1648b5-355e-4b9f-86e2-51fd0f632d1c",
+        "previous_attempt_failure": {
+          "exit_code": 1,
+          "outcome": "failed_by_postflight",
+          "output": "RuntimeError: fold reversal postflight: the retired name's text digest does not equal its pre-fold value",
+          "mutation_committed": false,
+          "reason": "An independent third reader separated this pair and the lead ruled on 2026-12-15 that it be reverted and put to the lead"
+        }
       },
       "read_back": {
-        "old_name_stage": "superseded",
-        "old_superseded_from_stage": "accepted",
-        "old_sources": [],
+        "old_name_stage": "accepted",
+        "old_superseded_from_stage": null,
+        "old_source_paths": null,
+        "old_sources": [
+          "derived:pfirsch_schlueter_current_density_due_to_diamagnetic_drift"
+        ],
         "survivor_name_stage": "accepted",
         "survivor_sources": [
           "dd:edge_profiles/ggd/j_pfirsch_schlueter/diamagnetic",
-          "dd:plasma_profiles/ggd/j_pfirsch_schlueter/diamagnetic",
-          "derived:pfirsch_schlueter_current_density_due_to_diamagnetic_drift"
+          "dd:plasma_profiles/ggd/j_pfirsch_schlueter/diamagnetic"
         ],
-        "lineage_edges": 1,
-        "unfold_change_count": 0
+        "lineage_edges": 0,
+        "unfold_change_count": 1,
+        "reversal_receipt_count": 1
       }
     },
     {
@@ -483,7 +494,7 @@
       {"series": 11, "state": "applied", "old_name_stage": "reviewed", "old_source_count": 2, "survivor_source_count": 4, "lineage_edges": 0},
       {"series": 12, "state": "dry_run_refused", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 2, "lineage_edges": 1},
       {"series": 13, "state": "applied", "old_name_stage": "accepted", "old_source_count": 1, "survivor_source_count": 1, "lineage_edges": 0},
-      {"series": 14, "state": "postflight_failed_unchanged", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 3, "lineage_edges": 1},
+      {"series": 14, "state": "applied", "old_name_stage": "accepted", "old_source_count": 1, "survivor_source_count": 2, "lineage_edges": 0},
       {"series": 15, "state": "accepted_pending_scope_repair", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 3, "lineage_edges": 1},
       {"series": 16, "state": "accepted_pending_scope_repair", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 3, "lineage_edges": 1}
     ]
