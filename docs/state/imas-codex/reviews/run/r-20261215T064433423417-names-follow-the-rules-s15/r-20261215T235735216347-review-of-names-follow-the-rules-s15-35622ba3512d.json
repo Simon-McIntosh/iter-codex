@@ -1,0 +1,81 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "c08fe05cc5cb2aa631a9ab5dd5c521e16f7a5e44",
+  "call_site_count": 1,
+  "call_sites": [
+    "iter_codex/cli/sn.py:7801 sn_reverse_fold (imports and calls iter_codex.standard_names.edit.reverse_fold)"
+  ],
+  "completed_at": "2026-12-16T00:07:27.804Z",
+  "control_check": {
+    "declared": "a planted fold whose survivor was renamed after the fold is refused with the rename named; a planted pair that was never folded is refused; reversing a planted fold twice refuses the second time",
+    "detail": "No code mutation is declared; the controls are behavioural. The run's committed negative-control.log shows the three named tests passing at head (3 passed EXIT=0), and I re-ran them at 35622ba35 (logs/negative-control-rerun.log, 3 passed EXIT=0): test_reversal_refuses_a_pair_that_was_never_folded, test_reversal_refuses_a_rename_after_the_fold and test_reversing_twice_refuses_the_second_time each assert ok is False with the named reason and a byte-identical full-graph state snapshot.",
+    "result": "reddened (guards fired)"
+  },
+  "dispatched_at": "2026-12-15T23:58:34Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/edit.py",
+      "line": "3230",
+      "severity": "non-blocking",
+      "text": "non-blocking: _REVERSE_FOLD_RESTORED_FIELDS is documented as the fields 'a fold reversal restores on the retired name', but physics_domain is no longer written by the reversal (the mutation at :3305 deliberately omits it) and is only compared; a future maintainer reading the list can conclude the reversal writes the domain, which the single-writer guard forbids. The comparison behaviour is correct; the comment overstates what the list does."
+    }
+  ],
+  "gate_rerun": {
+    "command": "PYTHONPATH=<review worktree> ITER_CODEX_TEST_NEO4J_URI=bolt://127.0.0.1:17687 ITER_CODEX_TEST_NEO4J_EPHEMERAL=1 /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider -m graph tests/standard_names/test_fold_reversal.py",
+    "detail": "7 passed, 2 warnings in 13.70s EXIT=0 against a disposable Neo4j extracted from the 2026.01.4 SIF and run without FUSE (log: logs/gate-rerun.log)",
+    "result": "passed",
+    "revision": "35622ba3512d4bc5edcb4d6ac36024083d55072b"
+  },
+  "head_log_revision": "d85517243aa50121e37ea1632561bad1ba59a48f",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "The only production caller is iter_codex/cli/sn.py:7801 sn_reverse_fold calling iter_codex.standard_names.edit.reverse_fold; the node's tests do not count.",
+    "diff": "Read commit by commit against c15967c61: d85517243 removes the physics_domain SET from _REVERSE_FOLD_MUTATE_RETIRED and its parameter, replaces the tautological plan assertion with a graph-read binding check, and registers seven copied-list sites; 35622ba35 rewrites the suite-evidence paragraph to quote both selections at head and base.",
+    "done_when": "The done_when asks for a test per refusal plus the round trip failing at base and passing at head, zero added suite failures measured on a compute partition, and the changed Cypher executed against a disposable graph; the run records both marker selections at head and base (s15-logs/head_graph_suite.log 52 failed/536 passed, base 60 failed/528 passed) with zero added failures, and my gate rerun at 35622ba35 drove all seven tests on a disposable graph.",
+    "goal": "The goal is one command that reverses a supersede-path fold from the fold's recorded snapshot; the delta leaves that command in iter_codex/standard_names/edit.py:3909 and only narrows what it writes, so the goal still holds.",
+    "manifest": "Read; status complete, four commits, changed_paths naming ten files, tests reported as the focused -m graph command, and the two selections recorded as baseline_suite_DEFAULT/after_suite_DEFAULT and baseline_suite_GRAPH/after_suite_GRAPH with literal commands, revisions and EXIT codes.",
+    "write_paths": "The node declared docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s15.html and the figure topic directory; the delta touches that page plus edit.py and the two test files, which are mergeable source and in scope for a repair commit."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_fold_reversal.py:247-254 now reads the folded source's binding element ids from the graph and asserts the dry-run plan carries exactly them, so a plan that selected no binding or a different one reddens; the refusal tests at :301,:316,:345,:371,:392,:407 keep full-graph state snapshots that redden if any guard writes.",
+    "evidence": "The run's own two selections are recorded at head d85517243 and base c08fe05cc with revision headers, literal command lines and EXIT codes in s15-logs/head_default_suite.log, base_default_suite.log, head_graph_suite.log and base_graph_suite.log; I re-derived the added set from head_graph_fails.txt versus base_graph_fails.txt (empty) and re-ran the gate at 35622ba35 for 7 passed.",
+    "fit": "iter_codex/standard_names/edit.py:3305-3309 states the mechanism in the mutation statement itself and matches supersede_into's Cypher-constant idiom, but the field list's own docstring at :3230 still says the reversal 'restores' physics_domain, which the change removed from the write.",
+    "goal_fidelity": "iter_codex/standard_names/edit.py:3909 removes the physics_domain write from the reversal while the field stays in the drift comparison at :3436, so the command still restores the receipt's recorded identity without touching the value a fold never moves; the done_when's enumerated refusals and round trip are unchanged and pass.",
+    "reuse": "The delta extends the existing fold owner rather than forking it: it removes a write from _REVERSE_FOLD_MUTATE_RETIRED and registers the reversal's copied-list sites in tests/standard_names/test_source_reads.py:494-500, reusing _fold_snapshot, _fold_verification_state and _fold_participant_ids unchanged.",
+    "scope_discipline": "git diff --stat c15967c61..35622ba35 changes only iter_codex/standard_names/edit.py, tests/standard_names/test_fold_reversal.py, tests/standard_names/test_source_reads.py and the declared evidence page, every one inside the worktree and implied by the node's gate repair."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the goal is one command that reverses a supersede-path fold from the fold's recorded snapshot; iter_codex/standard_names/edit.py:3909 keeps that command and narrows only what it writes.\nVERDICT done_when: the done_when asks for a test per refusal plus the round trip failing at base and passing at head, zero added suite failures and the changed Cypher run on a disposable graph; the run records both marker selections at head and base with zero added failures, and my gate rerun at 35622ba35 passed 7 of 7 on a disposable graph.\nVERDICT write_paths: the node declared docs/evidence/fragments/names-follow-the-rules/names-follow-the-rules-s15.html and the figure topic directory; the delta touches that page plus edit.py and the two test files, all mergeable and in scope.\nVERDICT manifest: read; complete, four commits, both selections recorded as suffixed baseline_suite_/after_suite_ JSON with literal commands, revisions and EXIT codes.\nVERDICT diff: read commit by commit against c15967c61: d85517243 removes the physics_domain write, replaces the tautological plan assertion with a graph-read binding check and registers seven copied-list sites; 35622ba35 rewrites the suite-evidence paragraph to quote both selections.\nCALL_SITES: iter_codex/cli/sn.py:7801 sn_reverse_fold (imports and calls iter_codex.standard_names.edit.reverse_fold)\nSCORE goal_fidelity: 19\nJUSTIFICATION goal_fidelity: iter_codex/standard_names/edit.py:3909 removes the physics_domain write while the field remains in the drift comparison at :3436, so the reversal still restores the recorded identity without touching a value a fold never moves.\nOWNER goal_fidelity: worker\nSCORE evidence: 18\nJUSTIFICATION evidence: the run records both selections at head d85517243 and base c08fe05cc with revision headers and EXIT codes (s15-logs/head_graph_suite.log, base_graph_suite.log, head_default_suite.log, base_default_suite.log), and I re-derived the empty added set and re-ran the gate at 35622ba35 for 7 passed.\nOWNER evidence: worker\nSCORE scope_discipline: 19\nJUSTIFICATION scope_discipline: git diff --stat c15967c61..35622ba35 changes only edit.py, the two test files and the declared evidence page.\nOWNER scope_discipline: worker\nSCORE durability: 19\nJUSTIFICATION durability: tests/standard_names/test_fold_reversal.py:247-254 now asserts the dry-run plan against binding element ids read from the graph, so a wrong or empty selection reddens, and the refusal tests keep full-graph state snapshots.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: iter_codex/standard_names/edit.py:3305-3309 states the mechanism in the statement, but the field list's docstring at :3230 still says the reversal restores physics_domain, which it no longer writes.\nOWNER fit: worker\nSCORE reuse: 19\nJUSTIFICATION reuse: the delta removes a write from _REVERSE_FOLD_MUTATE_RETIRED and registers the reversal's copied-list sites at tests/standard_names/test_source_reads.py:494-500, extending the fold owner rather than forking it.\nOWNER reuse: worker\nFINDING iter_codex/standard_names/edit.py:3230 non-blocking: _REVERSE_FOLD_RESTORED_FIELDS is documented as fields the reversal restores, but physics_domain is now verified only and never written, so the comment overstates what the list does and can mislead a maintainer toward a forbidden domain write.\nREDERIVED: added_failure_count 0; comm -13 of s15-logs/base_graph_fails.txt against head_graph_fails.txt is empty (52 head ids vs 60 base ids), and the summary lines in head_graph_suite.log (52 failed, 536 passed) and base_default_suite.log (1 failed, 9509 passed) match the quoted figures.\nGATE_RERUN: PYTHONPATH=<worktree> ITER_CODEX_TEST_NEO4J_URI=bolt://127.0.0.1:17687 ITER_CODEX_TEST_NEO4J_EPHEMERAL=1 python -m pytest -p no:cacheprovider -m graph tests/standard_names/test_fold_reversal.py at 35622ba3512d4bc5edcb4d6ac36024083d55072b: passed \u2014 7 passed, 2 warnings in 13.70s EXIT=0 against a disposable Neo4j.\nCONTROL_CHECK: the three declared controls (renamed survivor, never-folded pair, double reversal): reddened \u2014 no code mutation is declared; the run's negative-control.log and my rerun at 35622ba35 (3 passed, EXIT=0) show each refusal fires with its named reason and leaves the graph byte-identical.",
+  "rederived_number": {
+    "claim": "the suite adds no failure at head in either selection: 52 failed/536 passed at head against 60 failed/528 passed at base on the graph marker, and 9511 passed at head against 1 failed/9509 passed at head on the default marker",
+    "source": "comm -13 of s15-logs/base_graph_fails.txt against head_graph_fails.txt is empty (52 vs 60 ids), and the summary lines in s15-logs/head_graph_suite.log ('52 failed, 536 passed, 20 skipped, 9522 deselected ... EXIT=1') and base_default_suite.log ('1 failed, 9509 passed, 12 skipped ... EXIT=1') match the quoted figures",
+    "value": "added_failure_count 0, added_failure_ids []; head graph failures 52 re-read as 52 lines, base-only failures 8 (the seven reversal tests and test_sourceless_draft_is_reported_and_does_not_block)"
+  },
+  "review_run_id": "r-20261215T235735216347-review-of-names-follow-the-rules-s15-35622ba3512d",
+  "reviewed_base_sha": "c15967c61a753230b11aac09af1ddf9e160b6f88",
+  "reviewed_head_sha": "35622ba3512d4bc5edcb4d6ac36024083d55072b",
+  "reviewed_run_id": "r-20261215T064433423417-names-follow-the-rules-s15",
+  "reviewer": {
+    "backend": "clive",
+    "effort": "high",
+    "model": "deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261215T235735216347-review-of-names-follow-the-rules-s15-35622ba3512d"
+  },
+  "reviewer_run_id": "r-20261215T235735216347-review-of-names-follow-the-rules-s15-35622ba3512d",
+  "revision_note": "This review covers only the two commits the run gained since its previous review (c15967c61 was the reviewed head): d85517243 fixes the fold reversal's source-list and domain-guard violations and replaces the self-comparing dry-run assertion; 35622ba35 records both gate selections at head and base. reviewed_base_sha is the previously reviewed head and reviewed_head_sha is the new head; the gate arm revisions are the revision the run's own logs name.",
+  "scores": {
+    "durability": 19,
+    "evidence": 18,
+    "fit": 18,
+    "goal_fidelity": 19,
+    "reuse": 19,
+    "scope_discipline": 19
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T00:07:39.264920+00:00",
+  "total": 112
+}
