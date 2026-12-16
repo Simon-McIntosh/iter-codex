@@ -161,6 +161,7 @@ class RunSummary:
     #: reports rather than a sentence buried per identity.
     terminal_for_run_detail_by_reason: dict[str, int] = field(default_factory=dict)
     source_text_counts: dict[str, int] = field(default_factory=dict)
+    source_text_readings: list[dict[str, Any]] = field(default_factory=list)
     bypassed_maintenance_passes: list[str] = field(default_factory=list)
 
 
@@ -216,6 +217,7 @@ def summary_table(summary: RunSummary) -> dict[str, Any]:
         "open_edit_holds": summary.open_edit_holds,
         "terminal_for_run_detail_by_reason": summary.terminal_for_run_detail_by_reason,
         "source_text_counts": summary.source_text_counts,
+        "source_text_readings": summary.source_text_readings,
         "bypassed_maintenance_passes": summary.bypassed_maintenance_passes,
     }
 
@@ -528,6 +530,7 @@ def _build_pool_specs(
     only_pool: str | None = None,
     provider_limits: Any = None,
     source_text_counts: dict[str, int] | None = None,
+    source_text_readings: list[dict[str, Any]] | None = None,
 ) -> list[Any]:
     """Construct 7 :class:`PoolSpec` objects wiring claims → batch processors.
 
@@ -904,6 +907,7 @@ def _build_pool_specs(
                 process_kwargs={
                     "compose_model": compose_model,
                     "source_text_counts": source_text_counts,
+                    "source_text_readings": source_text_readings,
                 },
             ),
             release=_make_release_adapter(
@@ -2477,6 +2481,7 @@ async def run_sn_pools(
             only_pool=only_pool,
             provider_limits=ProviderLimits(run_id, effective_budget),
             source_text_counts=summary.source_text_counts,
+            source_text_readings=summary.source_text_readings,
         )
 
         # ── Wire pool health into display state ───────────────────

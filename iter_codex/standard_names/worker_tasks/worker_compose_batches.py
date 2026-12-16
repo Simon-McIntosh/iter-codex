@@ -1368,6 +1368,7 @@ async def refuse_contradicted_sources(
     *,
     wlog: Any,
     source_text_counts: dict[str, int] | None = None,
+    source_text_readings: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Drop claimed DD sources whose own text contradicts itself.
 
@@ -1420,6 +1421,7 @@ async def refuse_contradicted_sources(
         "missing_text": missing_text,
         "screened": 0,
         "refused": 0,
+        "would_refuse": 0,
         "undecided": 0,
     }
 
@@ -1471,18 +1473,44 @@ async def refuse_contradicted_sources(
         for key in unique
     ]
     decisions, cost = await sc.decide_source_texts(states)
-    refused_by_key = {
+    flagged_by_key = {
         key: decision
         for key, decision in zip(unique, decisions, strict=True)
         if decision.contradictory
     }
     counts["screened"] = len(states)
     counts["undecided"] = sum(d.undecided_reason is not None for d in decisions)
-    counts["refused"] = sum(
-        _key(str(item["source_id"])) in refused_by_key for item in dd_items
+    counts["would_refuse"] = sum(
+        _key(str(item["source_id"])) in flagged_by_key for item in dd_items
     )
+    mode = sc.source_contradiction_mode()
+    counts["refused"] = counts["would_refuse"] if mode == "enforce" else 0
+    if source_text_readings is not None:
+        for key, decision in zip(unique, decisions, strict=True):
+            source_text_readings.append(
+                {
+                    "source_ids": [
+                        str(item["source_id"])
+                        for item in dd_items
+                        if _key(str(item["source_id"])) == key
+                    ],
+                    "probability": decision.probability,
+                    "mode": mode,
+                    "would_refuse": decision.contradictory,
+                    "reason": CONTRADICTION_SKIP_REASON
+                    if decision.contradictory
+                    else None,
+                    "undecided_reason": decision.undecided_reason,
+                }
+            )
     report()
-    if not refused_by_key:
+    if mode == "report-only":
+        wlog.warning(
+            "Source-text report-only: would_refuse=%d; refused=0",
+            counts["would_refuse"],
+        )
+        return batch
+    if not flagged_by_key:
         wlog.info(
             "Source-text seat read %d distinct texts (%.4f USD): none refused",
             len(states),
@@ -1498,7 +1526,7 @@ async def refuse_contradicted_sources(
             continue
         path = str(item["source_id"])
         key = _key(path)
-        decision = refused_by_key.get(key)
+        decision = flagged_by_key.get(key)
         if decision is None:
             kept.append(item)
             continue
@@ -1536,6 +1564,7 @@ async def process_generate_name_batch(
     compose_model: str | None = None,
     on_event: Callable[[dict[str, Any]], None] | None = None,
     source_text_counts: dict[str, int] | None = None,
+    source_text_readings: list[dict[str, Any]] | None = None,
 ) -> int:
     """Pool-mode generate-name batch processor.
 
@@ -1552,6 +1581,7 @@ async def process_generate_name_batch(
         batch,
         wlog=WorkerLogAdapter(logger, worker_name="sn_generate_name"),
         source_text_counts=source_text_counts,
+        source_text_readings=source_text_readings,
     )
     if not batch:
         return 0
