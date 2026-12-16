@@ -27,12 +27,14 @@
     <figure id="names-follow-the-rules-s12-figure">
       <img src="/imas-codex/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.svg" alt="Precision against recall for every configuration on the tuning pool, the fresh sample and the third sample, with Wilson 95% intervals.">
       <figcaption>
-        One panel per labelled sample. A circle is a configuration at the fixed
-        0.5 cut; a diamond is the same configuration at the threshold its own
-        tuning row selected, for the three candidates whose tuning curve keeps
-        recall at or above the bar. The published configuration is blue and the
-        candidate closest to the bars is green. Wilson's 95% interval is drawn
-        on recall on every point. Dotted lines are the precision 0.95 and recall
+        One panel per labelled sample. Shape names the cut: a circle is a
+        configuration at the fixed 0.5 cut; a diamond is the same configuration
+        at the threshold its own tuning row selected, for the three candidates
+        whose tuning curve keeps recall at or above the bar. Colour names the
+        configuration: the published one is filled blue, the candidate closest
+        to the bars filled green, and every other is an open grey mark, drawn
+        larger so that one landing on a filled mark shows as a ring around it.
+        Wilson's 95% interval is drawn on recall on every point. Dotted lines are the precision 0.95 and recall
         0.85 bars. Drawn by
         <code>docs/figures/names-follow-the-rules/names-follow-the-rules-s12/detection-iterations.py</code>
         from this fragment's own readings.
@@ -439,10 +441,11 @@
     <figcaption>
       Left: precision against the blind labels (grey circles) and against the
       same labels after the third reader cleaned them (magenta diamonds), with
-      Wilson's 95% interval and a dotted line at the 0.95 bar. Right: how many
-      labels moved in each sample, split by whether the new label agrees with
-      the detector's answer. Cleaning that fitted the labels to the detector
-      would put most moves on the grey bars; most sit on the magenta ones.
+      Wilson's 95% interval and a dotted line at the 0.95 bar, on an axis that
+      starts at zero. Right: how many labels moved in each sample, split by
+      whether the new label agrees with the detector's answer. Cleaning that
+      fitted the labels to the detector would put most moves on the open
+      "toward" bars; most sit on the filled "away" ones.
       Drawn by
       <code>docs/figures/names-follow-the-rules/names-follow-the-rules-s12/label-cleaning.py</code>
       from the fragment's <code>label_cleaning</code> block.
@@ -581,9 +584,11 @@
         The frozen detector, scored by provenance stratum against the cleaned
         labels. Each panel is one labelled sample; circles are precision and
         squares recall, with Wilson's 95% interval; the number above each stratum
-        is how many of its pairs were truly duplicates; the dotted line is the
-        detector's 0.95 precision bar, cleared only in stratum A, whose positives
-        number one or three. Stratum A carries three, one
+        is how many of its pairs were truly duplicates; the short dotted rule
+        behind each precision circle is the detector's 0.95 precision bar, which
+        applies to precision only. The point estimate clears it in stratum A,
+        whose positives number one or three, and in stratum C of the fresh
+        sample (98.6%, interval from 92.2%). Stratum A carries three, one
         and zero positives across the three samples, so its interval spans almost
         the whole range however perfect the point estimate looks, and where it
         found nothing there is no precision point to draw. The signal and the

@@ -9,7 +9,9 @@ was published against, and the roles the colours name.
 A role names the part a series plays, and keeps naming it in every figure:
 ``SUBJECT`` is the thing a figure is about, ``CONTRAST`` the second measured
 arm, ``CHANGED`` the labels a cleaning pass replaced, and ``REFERENCE`` the
-bars and the configurations that are context rather than result.
+bars and the configurations that are context rather than result. Counts that
+belong to no arm, such as how many labels moved, are drawn in ``NEUTRAL_DARK``
+so no arm's colour is spent on them.
 """
 
 from __future__ import annotations
@@ -35,8 +37,14 @@ FRAGMENT = (
     "duplicate-detection-measured.json"
 )
 
+STRATA = FRAGMENT.with_name("duplicate-detection-strata.json")
+
 CONTRAST = "#2e8b57"
 CHANGED = "#b8327e"
+# Text that names a neutral series: darker than the marks it labels, so it
+# reads as body text while the marks stay a receding grey.
+NEUTRAL_TEXT = "#5a5a5a"
+NEUTRAL_DARK = "#4a4a4a"
 
 PRECISION_BAR = 0.95
 RECALL_BAR = 0.85
@@ -53,9 +61,12 @@ def fragment() -> dict:
     return json.loads(FRAGMENT.read_text())
 
 
-def export(figure, path: Path) -> dict:
-    """Write the figure through the house export, which refuses bad text layout."""
-    receipt = save_figure(figure, path)
+def export(figure, path: Path, *, decoration=()) -> dict:
+    """Write the figure through the house export, which refuses bad text layout.
+
+    ``decoration`` names rules a label may sit on, such as a threshold bar.
+    """
+    receipt = save_figure(figure, path, decoration=decoration)
     print(json.dumps(receipt, indent=1))
     return receipt
 
@@ -65,11 +76,14 @@ __all__ = [
     "CHANGED",
     "CONTRAST",
     "FRAGMENT",
+    "NEUTRAL_DARK",
+    "NEUTRAL_TEXT",
     "PRECISION_BAR",
     "RECALL_BAR",
     "REFERENCE",
     "ROOT",
     "SAMPLES",
+    "STRATA",
     "SUBJECT",
     "export",
     "fragment",

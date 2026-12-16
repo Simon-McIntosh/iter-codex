@@ -6,7 +6,8 @@ labels and against the same labels after the third reader cleaned them, with
 Wilson's 95% interval on each. The right panel counts the moves, split by
 whether the new label agrees with the detector's answer. Cleaning that fitted
 the labels to the detector would show most moves on the "toward" side; most sit
-on the other one.
+on the other one. The move counts belong to neither arm of the left panel, so
+they are drawn in a neutral of their own: filled for away, open for toward.
 """
 
 from __future__ import annotations
@@ -17,6 +18,8 @@ import matplotlib.pyplot as plt
 from study import (
     CANVAS,
     CHANGED,
+    NEUTRAL_DARK,
+    NEUTRAL_TEXT,
     PRECISION_BAR,
     REFERENCE,
     SAMPLES,
@@ -39,8 +42,9 @@ figure.subplots_adjust(bottom=0.13, top=0.84, wspace=0.3, left=0.09, right=0.97)
 
 xs = list(range(len(sampled)))
 offset = 0.14
-scores.axhline(PRECISION_BAR, color=REFERENCE, linewidth=1.2, linestyle=":", zorder=1)
-leaders = []
+bar = scores.axhline(
+    PRECISION_BAR, color=REFERENCE, linewidth=1.2, linestyle=":", zorder=1
+)
 for index, (key, _) in enumerate(sampled):
     row = block["samples"][key]
     for arm_key, colour, dx, marker in (
@@ -63,26 +67,26 @@ for index, (key, _) in enumerate(sampled):
         )
         scores.annotate(
             f"{100 * arm['precision']:.1f}%",
-            (index + dx, high),
+            (index + dx, arm["precision"]),
             textcoords="offset points",
-            xytext=(0, 6),
-            ha="center",
+            xytext=(-10 if arm_key == "before" else 10, 0),
+            ha="right" if arm_key == "before" else "left",
+            va="center",
             fontsize=14,
-            color=colour,
+            color=NEUTRAL_TEXT if arm_key == "before" else colour,
         )
-    (leader,) = scores.plot(
+    scores.plot(
         [index - offset, index + offset],
         [row["before"]["precision"], row["after"]["precision"]],
         color=REFERENCE,
         linewidth=1.2,
         zorder=2,
     )
-    leaders.append(leader)
 scores.set_xticks(xs)
 scores.set_xticklabels([label for _, label in sampled])
 scores.set_xlim(-0.5, len(sampled) - 0.5)
-scores.set_ylim(0.65, 1.02)
-scores.set_yticks([0.7, 0.8, 0.9, 1.0])
+scores.set_ylim(0.0, 1.06)
+scores.set_yticks([0.0, 0.2, 0.4, 0.6, 0.8, 1.0])
 scores.set_ylabel("precision")
 scores.set_xlabel("")
 scores.spines[["top", "right"]].set_visible(False)
@@ -92,8 +96,16 @@ for index, (key, _) in enumerate(sampled):
     row = block["samples"][key]
     toward = row["moves_toward_detector"]
     away = row["moves_away_from_detector"]
-    moves.barh(index + height / 2, toward, height=height, color=REFERENCE, zorder=3)
-    moves.barh(index - height / 2, away, height=height, color=CHANGED, zorder=3)
+    moves.barh(
+        index + height / 2,
+        toward,
+        height=height * 0.86,
+        color="white",
+        edgecolor=NEUTRAL_DARK,
+        linewidth=1.6,
+        zorder=3,
+    )
+    moves.barh(index - height / 2, away, height=height, color=NEUTRAL_DARK, zorder=3)
     moves.annotate(
         f"{toward} toward",
         (toward, index + height / 2),
@@ -101,7 +113,7 @@ for index, (key, _) in enumerate(sampled):
         textcoords="offset points",
         va="center",
         fontsize=14,
-        color=REFERENCE,
+        color=NEUTRAL_DARK,
     )
     moves.annotate(
         f"{away} away",
@@ -110,7 +122,7 @@ for index, (key, _) in enumerate(sampled):
         textcoords="offset points",
         va="center",
         fontsize=14,
-        color=CHANGED,
+        color=NEUTRAL_DARK,
     )
 moves.set_yticks(xs)
 moves.set_yticklabels([label for _, label in sampled])
@@ -157,4 +169,4 @@ figure.legend(
     bbox_to_anchor=(0.5, 0.975),
 )
 
-export(figure, OUT)
+export(figure, OUT, decoration=[bar])
