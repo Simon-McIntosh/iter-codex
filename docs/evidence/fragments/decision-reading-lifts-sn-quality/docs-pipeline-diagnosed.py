@@ -38,9 +38,17 @@ from typing import Any
 
 FRAGMENTS = Path(__file__).resolve().parent
 ROOT = FRAGMENTS.parents[3]
-RUN = Path(
-    "/home/ITER/mcintos/.config/reckon/crew/runs/"
-    "r-20261208T011222947765-decision-reading-lifts-sn-quality-s30/docs-pipeline"
+_CREW = Path("/home/ITER/mcintos/.config/reckon/crew")
+_RECORD = "r-20261208T011222947765-decision-reading-lifts-sn-quality-s30/docs-pipeline"
+# The record is read from the archive once the run has been archived, and is
+# created only where neither copy exists.
+RUN = next(
+    (
+        path
+        for path in (_CREW / "runs" / _RECORD, _CREW / "archive/runs" / _RECORD)
+        if path.is_dir()
+    ),
+    _CREW / "runs" / _RECORD,
 )
 RUN.mkdir(parents=True, exist_ok=True)
 
@@ -2691,7 +2699,10 @@ def cmd_figures(_args) -> int:
         for block in analysis["readers"].values()
         for key in ("base_flagged_share", "fixed_flagged_share")
     )
-    left.set_xlim(0, max(45, flag_high * 160))
+    # The limit follows the widest interval, with room for its direct label.
+    flag_limit = 5 * math.ceil(flag_high * 100 * 1.3 / 5)
+    left.set_xlim(0, flag_limit)
+    left.set_xticks(range(0, flag_limit + 1, 5))
     left.set_ylim(len(analysis["readers"]) - 0.35, -0.65)
     if analysis.get("unavailable_readers"):
         # The reader that answered nothing is named on the panel: an absent
@@ -2785,7 +2796,7 @@ def cmd_figures(_args) -> int:
     save_figure(figure, FIGURES / "reader-flags-and-acceptance.svg")
     plt.close(figure)
 
-    figure, axes = plt.subplots(1, 2, figsize=CANVAS)
+    figure, axes = plt.subplots(1, 2, figsize=CANVAS, sharex=True)
     for axis, title, part in (
         (axes[0], "names at the attempt cap", cap),
         (axes[1], "regenerated, still flagged", regen),
@@ -2794,11 +2805,15 @@ def cmd_figures(_args) -> int:
         order = ["a", "b", "c", "d"]
         counts = [causes.get(key, 0) for key in order]
         total = sum(counts)
-        axis.barh(range(len(order)), counts, color=SUBJECT, height=0.6, zorder=2)
-        for index, count in enumerate(counts):
+        # Both strata are drawn as shares of their own traced failures on one
+        # scale, so equal bar lengths mean equal shares; a census of 110 names
+        # beside one of 22 on a shared count scale leaves the smaller invisible.
+        shares = [100 * count / total for count in counts]
+        axis.barh(range(len(order)), shares, color=SUBJECT, height=0.6, zorder=2)
+        for index, (count, share) in enumerate(zip(counts, shares, strict=True)):
             axis.annotate(
-                str(count),
-                (count, index),
+                f"{count} of {total}",
+                (share, index),
                 xytext=(5, 0),
                 textcoords="offset points",
                 va="center",
@@ -2810,14 +2825,9 @@ def cmd_figures(_args) -> int:
         )
         axis.set_title(title, fontsize=16)
         axis.invert_yaxis()
-        axis.set_xlabel(f"traced failures (of {total})")
-        # Each stratum has its own scale: one is a census of 110 names and the
-        # other of 22, and a shared scale leaves three of the four bars
-        # invisible. The panel titles carry both denominators.
-        limit = max(1, max(counts)) * 1.25
-        step = 5 if limit <= 30 else 20
-        axis.set_xlim(0, limit)
-        axis.set_xticks(range(0, int(limit) + 1, step))
+        axis.set_xlabel("share of traced failures [%]")
+        axis.set_xlim(0, 118)
+        axis.set_xticks(range(0, 101, 20))
     figure.tight_layout(w_pad=6.0)
     save_figure(figure, FIGURES / "traced-causes.svg")
     plt.close(figure)
@@ -2825,7 +2835,8 @@ def cmd_figures(_args) -> int:
     # The applied pass, one mark per target. Every name the pass was aimed at
     # is drawn once, so the 691 that no regeneration could reach are as visible
     # as the 3 that were accepted; a bar chart draws those three as invisible
-    # slivers.
+    # slivers. The small categories each take a hue of their own, because a
+    # handful of marks in a pale grey cannot be found among the closed ones.
     disposition = _applied_disposition(read_json(APPLIED))
     segments = [
         ("accepted by this pass", disposition["accepted"], SUBJECT),
@@ -2833,12 +2844,12 @@ def cmd_figures(_args) -> int:
         (
             "quarantined by a validation check",
             disposition["quarantined_by_validation"],
-            "#b9b9b9",
+            "#b8327e",
         ),
         (
             "awaiting an enriched description",
             disposition["awaiting_description_enrichment"],
-            "#d4d4d4",
+            "#7a5cc2",
         ),
         (
             "closed at the admission ceiling",
