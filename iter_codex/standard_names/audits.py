@@ -5367,6 +5367,54 @@ _SPECIES_QUANTITIES = (
 )
 
 
+_EQUIVALENT_ELECTRON_UNIT_RE = re.compile(
+    r"(?:one|1)\s+(?:count\s+unit|equivalent[- ]electron|count)\s+per\s+"
+    r"(?:\w+\s+){0,2}(?:atom|molecule|particle)"
+    r"|contribut(?:es|ing)\s+(?:one|1)\s+equivalent"
+    r"|corresponds\s+to\s+(?:one|1)\s+equivalent"
+    r"|(?:atomic|nuclear)\s+(?:number|charge)\s+(?:number\s+)?(?:one|1)\b"
+    r"|Z_\{?[A-Za-z]\}?\s*=\s*1\b",
+    re.IGNORECASE,
+)
+
+_EQUIVALENT_ELECTRON_NEGATION_RE = re.compile(
+    r"rather than (?:as )?(?:an? )?equivalent[- ]electron"
+    r"|instead of (?:as )?(?:an? )?equivalent[- ]electron"
+    r"|not (?:as )?(?:an? )?equivalent[- ]electron",
+    re.IGNORECASE,
+)
+
+
+#: Species whose nuclei each carry one electron, so that an equivalent-electron
+#: accounting of that species changes no number.
+_ONE_ELECTRON_SPECIES = ("hydrogen", "deuterium", "tritium")
+
+
+def _equivalent_electron_is_particle_count(joined: str, name: str = "") -> bool:
+    """Whether an equivalent-electron accounting changes no number.
+
+    One equivalent electron per particle is the particle count itself, so a
+    name that states the particle count already states the quantity. A
+    definition that denies an equivalent-electron reading makes no claim the
+    name must carry. A species with a different electron content does change
+    the number, and its name keeps the finding.
+
+    A name for one species whose nuclei each carry a single electron states the
+    particle count and the equivalent-electron count with the one number the
+    physics fixes, so the convention's word is not required in the name even
+    where the definition states it and a sibling carries it.
+    """
+    if _EQUIVALENT_ELECTRON_NEGATION_RE.search(joined) or (
+        _EQUIVALENT_ELECTRON_UNIT_RE.search(joined)
+    ):
+        return True
+    name_tokens = set(_name_tokens(name)) if name else set()
+    species = [token for token in _ONE_ELECTRON_SPECIES if token in name_tokens]
+    return len(species) == 1 and not any(
+        other in name_tokens and other not in species for other in _SPECIES_TOKENS
+    )
+
+
 def _species_quantity_findings(
     name: str, tokens: list[str], joined: str
 ) -> list[NamingRuleFinding]:
@@ -5398,6 +5446,10 @@ def _species_quantity_findings(
         for left, right in zip(tokens, tokens[1:], strict=False)
     )
     if pair:
+        # The pair ruling states the class in addition to the pair form, so a
+        # pair whose name already states its class conforms.
+        if any(qualifier in tokens for qualifier in ("ion", "neutral", "atom")):
+            return []
         ion_phrase = re.search(
             r"[^.]*(?:deuterium|tritium|fuel)[^.]*\bions?\b[^.]*",
             joined,
@@ -5420,6 +5472,11 @@ def _species_quantity_findings(
 
     # Every species in a ratio states its class, member by member. The `_to_`
     # connector counts only when it joins the pair, not in `due_to_<process>`.
+    # A breeding ratio counts atoms produced against neutrons consumed, not
+    # two plasma populations, so it states no charge class.
+    if "breeding" in tokens:
+        return []
+
     if "ratio" in tokens or re.search(r"(?<!due)_to_", name):
         findings = []
         for species in species_found:
@@ -5718,6 +5775,7 @@ def _read_identity(
     """NR-1: a word that changes the number the quantity takes must be in the name."""
     findings: list[NamingRuleFinding] = []
     joined = ". ".join([sentence, *source_sentences]).lower()
+    degenerate_accounting = _equivalent_electron_is_particle_count(joined, name)
 
     # The definition says it is expressed as an equivalent-electron count while
     # the name carries no equivalent-electron accounting.
@@ -5726,6 +5784,7 @@ def _read_identity(
             "equivalent_electron" not in name
             and "equivalent" not in tokens
             and "electron_equivalent" not in name
+            and not degenerate_accounting
         ):
             match = re.search(
                 r"[^.]*equivalent[- ]electrons?[^.]*", joined, re.IGNORECASE
@@ -5760,6 +5819,24 @@ def _read_identity(
         for quantity in _RATE_TIME_QUANTITIES:
             if quantity in tokens:
                 continue
+            # The quantity word may exist only inside a degenerate
+            # equivalent-electron accounting, which the name need not carry.
+            if quantity == "electron" and degenerate_accounting:
+                continue
+            # An alignment qualifier states the field a rate belongs to, so a
+            # parallel or toroidal rate names its field without the word.
+            if quantity == "field" and any(
+                alignment in tokens
+                for alignment in (
+                    "parallel",
+                    "perpendicular",
+                    "poloidal",
+                    "toroidal",
+                    "radial",
+                    "vertical",
+                )
+            ):
+                continue
             phrase = re.search(
                 rf"\b{quantity}\s+(?:\w+\s+){{0,2}}rate\b"
                 rf"|\b(?:decrease|decay|reduction)\b[^.]{{0,30}}\bof\b[^.]{{0,40}}\b{quantity}\b"
@@ -5788,7 +5865,13 @@ def _read_specification(
     sentence: str,
     sibling_bases: Mapping[tuple[str, ...], int] | None,
 ) -> list[NamingRuleFinding]:
-    """NR-2: an evaluation locus belongs in the definition unless a sibling needs it."""
+    """NR-2: an evaluation locus belongs in the definition unless a sibling needs it.
+
+    A locus the definition does not state is a documentation remark, not a
+    break: NR-2 governs what belongs in a definition, and a name that carries
+    the locus conforms. The finding is recorded as an edge case so the
+    documentation gap stays visible without counting as a rule break.
+    """
     findings: list[NamingRuleFinding] = []
     name_loci = _maximal_loci(_name_loci(tokens))
     if not name_loci:
@@ -5818,6 +5901,7 @@ def _read_specification(
                 (locus,),
                 re.search(rf"[^.]*\b{locus}\b[^.]*", sentence, re.IGNORECASE)
                 or sentence,
+                verdict=RESULT_EDGE,
             )
         )
     return findings
@@ -5859,24 +5943,18 @@ def _read_parent(
     tokens: list[str],
     children: list[str],
 ) -> list[NamingRuleFinding]:
-    """NR-4: a generic parent name names the general quantity its children specialise."""
+    """NR-4: a generic parent name names the general quantity its children specialise.
+
+    A child specialises the parent by adding its own qualifier, so the test is
+    that a child carries the parent's head quantity rather than every parent
+    word: the rule states that neither the parent nor the child must acquire
+    the other's qualifier.
+    """
     if not children:
         return []
-    covers = []
-    for child in children:
-        child_tokens = _name_tokens(child)
-        position = 0
-        for token in tokens:
-            try:
-                position = child_tokens.index(token, position) + 1
-            except ValueError:
-                break
-        covers.append(
-            position > 0
-            and position <= len(child_tokens)
-            and all(token in child_tokens for token in tokens)
-        )
-    if any(covers):
+    connectors = {"due", "to", "of", "at", "in", "over", "from", "with"}
+    head = next((token for token in reversed(tokens) if token not in connectors), "")
+    if head and any(head in _name_tokens(child) for child in children):
         return []
     return [
         _rule_finding(
@@ -5948,34 +6026,20 @@ def _read_settled_terms(
             )
 
     if "weight" in tokens and (unit or "").strip() == "1":
-        if (
-            re.search(
-                r"\bresidual\b|\bobjective\b|\bscalar factor\b", sentence, re.IGNORECASE
-            )
-            and "residual" not in tokens
+        text = joined([sentence, *source_sentences])
+        # A relative weight in an objective function is a dimensionless
+        # factor, which is what a unit of 1 states; the settled break is a
+        # mass named as a weight.
+        if re.search(r"\bmass\b", text, re.IGNORECASE) and not re.search(
+            r"\bfactor\b|\brelative\b|\bcontribution\b|\bimportance\b",
+            text,
+            re.IGNORECASE,
         ):
             findings.append(
                 _rule_finding(
                     "NR-5",
                     ("weight",),
-                    re.search(
-                        r"[^.]*(?:residual|objective|scalar factor)[^.]*",
-                        sentence,
-                        re.IGNORECASE,
-                    )
-                    or sentence,
-                )
-            )
-
-    if "displacement" in tokens and "flux_coordinate" not in name:
-        text = joined([sentence, *source_sentences])
-        if re.search(r"flux coordinate", text, re.IGNORECASE):
-            findings.append(
-                _rule_finding(
-                    "NR-5",
-                    ("displacement",),
-                    re.search(r"[^.]*flux coordinate[^.]*", text, re.IGNORECASE)
-                    or text,
+                    re.search(r"[^.]*\bmass\b[^.]*", text, re.IGNORECASE) or sentence,
                 )
             )
 

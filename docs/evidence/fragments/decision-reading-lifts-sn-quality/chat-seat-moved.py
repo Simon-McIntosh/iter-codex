@@ -32,12 +32,13 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
+FRAGMENTS = HERE.parent
 SOURCE = HERE / "both-readers-calibrated.py"
 BAKEOFF = HERE / "chat-reader-bakeoff.json"
 PRIOR = HERE / "both-readers-calibrated.json"
 OUTPUT = HERE / "chat-seat-moved.json"
 
-EXPECTED_RULES_VERSION = "3.16"
+EXPECTED_RULES_VERSION = "3.17"
 EXPECTED_WHOLE_RULE_QUESTION = (
     "7859329265ff7a138a3c1f40cb12d3a50d01e90ab83edf4f64fe9fc6b1a89eca"
 )
@@ -294,6 +295,55 @@ def adopted_probabilities() -> dict[str, float | None]:
     return out
 
 
+def replaced_spellings() -> dict[str, str]:
+    """Every rename a later repair recorded, old spelling to new.
+
+    A name the sample scored can be renamed between readings. The repair record
+    beside the reading names which spelling replaced it, so a name that no
+    longer resolves is reported as a recorded replacement rather than read as a
+    vanished name.
+    """
+    path = FRAGMENTS / "names-follow-the-rules/flag-causes-repairs.json"
+    record = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        row["name"]: row["successor"]
+        for row in record.get("repairs") or []
+        if row.get("name") and row.get("successor")
+    }
+
+
+def refined_successors(names: list[str]) -> dict[str, str]:
+    """Every successor the graph records for these names, old name to new.
+
+    A name that is no longer live was either renamed or refined into a
+    successor, and the graph carries a `REFINED_FROM` edge from the successor in
+    the second case. Reading that edge lets a name that stopped resolving be
+    reported as a recorded refinement rather than a vanished name.
+    """
+    if not names:
+        return {}
+    from iter_codex.graph.client import GraphClient
+    from iter_codex.standard_names.domain_audit import (
+        LIVE_NAME_STAGES as LIVE_STAGES,
+    )
+
+    client = GraphClient()
+    try:
+        rows = client.query(
+            """
+            MATCH (sn:StandardName) WHERE sn.id IN $names
+            MATCH (src:StandardName)-[:REFINED_FROM]->(sn)
+            RETURN sn.id AS name, src.id AS successor, src.name_stage AS stage
+            """,
+            names=names,
+        )
+    finally:
+        client.close()
+    return {
+        row["name"]: row["successor"] for row in rows if row["stage"] in LIVE_STAGES
+    }
+
+
 def sample_population(harness: Any) -> tuple[list[dict], dict]:
     """The 314 names the modelled sample scored, resolved as live rows."""
     from iter_codex.standard_names.audits import live_name_rows
@@ -301,11 +351,22 @@ def sample_population(harness: Any) -> tuple[list[dict], dict]:
     project = json.loads(PRIOR.read_text())
     names = set(project["sample"]["probabilities"])
     live = {row["sn_id"]: harness.norm_row(row) for row in live_name_rows()}
+    design = dict(project["sample"]["design"])
+    design["reused_from"] = "the calibrated reference sample"
+    replaced = replaced_spellings()
+    refined = refined_successors(sorted(names - set(live)))
+    dropped = []
+    for name in sorted(names - set(live)):
+        for kind, table in (("renamed_to", replaced), ("refined_into", refined)):
+            successor = table.get(name)
+            if successor and successor in live:
+                names.discard(name)
+                dropped.append({"name": name, kind: successor})
+                break
+    design["replaced_since_the_reference_reading"] = dropped
     missing = sorted(names - set(live))
     if missing:
         raise RuntimeError(f"live sample is missing {len(missing)} names")
-    design = dict(project["sample"]["design"])
-    design["reused_from"] = "the calibrated reference sample"
     return [live[name] for name in sorted(names)], design
 
 

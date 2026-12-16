@@ -1,0 +1,69 @@
+{
+ "subject": "What happened to each name the census traced to a real defect",
+ "rules_version": "3.17",
+ "repairs": [
+  {
+   "name": "flux_surface_normal_non_axisymmetric_vacuum_magnetic_field_fourier_coefficient_at_control_surface",
+   "defect": "the name owns the Fourier coefficient to `flux_surface_normal`, so it reads as the coefficient of a surface normal; the coefficient is of the field, and the normal is the direction it is taken along",
+   "command": "sn edit flux_surface_normal_non_axisymmetric_vacuum_magnetic_field_fourier_coefficient_at_control_surface --rename normal_non_axisymmetric_vacuum_magnetic_field_fourier_coefficient_at_control_surface",
+   "outcome": "accepted",
+   "score": 0.9,
+   "documents_score": 0.955,
+   "spend_usd": 0.1246,
+   "successor": "normal_non_axisymmetric_vacuum_magnetic_field_fourier_coefficient_at_control_surface"
+  },
+  {
+   "name": "ipb98y2_confinement_time",
+   "defect": "the name says `confinement_time` where the quantity is the energy confinement time the scaling predicts, so it is one measurement of a bare base whose sibling quantities are particle and energy confinement times",
+   "command": "sn edit ipb98y2_confinement_time --rename energy_ipb98y2_confinement_time",
+   "outcome": "accepted",
+   "score": 0.96,
+   "spend_usd": 0.1131,
+   "successor": "energy_ipb98y2_confinement_time",
+   "note": "the first spelling proposed for the successor, `ipb98y2_energy_confinement_time`, is not canonical: the grammar puts the energy qualifier before the normalized scaling qualifier, so the admission gate re-quarantined it and the rename was made again in the canonical order"
+  }
+ ],
+ "refusals": [
+  {
+   "name": "deuterium_tritium_density_at_plasma_boundary",
+   "defect": "the definition counts ions, and the bare species pair states no charge class",
+   "command": "sn edit deuterium_tritium_density_at_plasma_boundary --rename deuterium_tritium_ion_density_at_plasma_boundary --scope family",
+   "refusal": "RefinedNamePersistenceRefusal: predecessor has a live descendant existing='deuterium_tritium_density_flux_surface_averaged_at_plasma_boundary'",
+   "why_it_stands": "the descendant's cascaded spelling `deuterium_tritium_ion_density_flux_surface_averaged_at_plasma_boundary` fails the ISN round trip, because the grammar composes that statistic as a prefix (`flux_surface_averaged_...`) and the descendant carries it as a suffix. The rename cannot be made without a spelling the grammar does not compose, so the name keeps its current spelling and the defect stays open on the name."
+  },
+  {
+   "name": "spectral_etendue_of_soft_xray_detector",
+   "defect": "the owner is a spectrometer channel, and the detector is the component that measures the channel rather than the channel the etendue belongs to",
+   "command": "sn edit spectral_etendue_of_soft_xray_detector --rename spectral_etendue_of_spectrometer_channel",
+   "refusal": "RuntimeError: source migration compare-and-set failed: derived:spectral_etendue_of_spectrometer_channel(exists=True, status='composed', claimed=False, bindings=['spectral_etendue_of_soft_xray_detector'], scalar=None)",
+   "why_it_stands": "a derived composition element already holds the only target spelling the grammar composes; the three longer spellings tried (`spectral_etendue_of_soft_xray_spectrometer_channel`, `spectral_etendue_of_xray_spectrometer_channel`, `spectral_etendue_of_soft_xray_detector_channel`) all fail the ISN round trip."
+  },
+  {
+   "name": "linear_thermal_electron_decay_time_volume_averaged_due_to_disruption",
+   "defect": "the name states a linear thermal electron decay time while the definition measures a volume-averaged quantity whose base is an electron temperature time",
+   "command": "sn edit linear_thermal_electron_decay_time_volume_averaged_due_to_disruption --rename <candidate>",
+   "refusal": "no candidate spelling clears the ISN round trip",
+   "why_it_stands": "the grammar composes a decay time on a named quantity base, and the quantity here is an electron-temperature decay rather than a density or a current one; every candidate that states the base either fails to parse and compose back to itself or does not name the quantity at all. This is a grammar gap rather than a spelling choice, and it is recorded here rather than repaired with a name that would not parse."
+  }
+ ],
+ "duplicates": [
+  {
+   "name": "prefill_equivalent_electron_count",
+   "defect": "the same quantity is carried by accumulated_total_prefill_gas_equivalent_electron_count",
+   "route": "the duplicate route the catalog repair pass delivers; the name is listed here rather than renamed, because a second spelling is the defect"
+  }
+ ],
+ "dispositions": {
+  "flux_surface_normal_non_axisymmetric_vacuum_magnetic_field_fourier_coefficient_at_control_surface": "repaired: renamed to normal_non_axisymmetric_vacuum_magnetic_field_fourier_coefficient_at_control_surface, accepted at 0.90",
+  "ipb98y2_confinement_time": "repaired: renamed to energy_ipb98y2_confinement_time, accepted at 0.96",
+  "deuterium_tritium_density_at_plasma_boundary": "refused: a live descendant whose cascaded spelling the grammar does not compose",
+  "spectral_etendue_of_soft_xray_detector": "refused: the only composing target spelling is held by a derived composition element",
+  "linear_thermal_electron_decay_time_volume_averaged_due_to_disruption": "refused: no composing spelling states an electron-temperature decay-time base",
+  "prefill_equivalent_electron_count": "duplicate: listed for the catalog duplicate route",
+  "flux_normalized_due_to_e_cross_b_drift": "stands: the string reader conforms under NR-4's head-quantity test and the only live parent relation is momentum_flux_due_to_e_cross_b_drift; the whole-rule reader reads 0.185, thirteen thousandths above its bar. No name change would move a marginal model read without changing an accepted identity",
+  "normalized_toroidal_displacement_of_pellet_due_to_e_cross_b_drift": "stands: the rules text already carries the settled displacement ruling, so a displacement expressed as a difference in a coordinate keeps its name; the whole-rule reader still reads it as breaking at 0.544 and the string reader conforms",
+  "total_power_at_separatrix": "stands: the name states its evaluation locus, which is what NR-2 requires, and the reader's flag is a model read at 0.211 rather than a missing word",
+  "fluctuating_floating_electrostatic_potential": "stands: the string reader conforms and the chat reader cleared it on re-read; the whole-rule reader names no rule and reads 0.215. The definition measures the standard deviation of the fluctuation, and a rename would make the name a different quantity from the one the source path carries",
+  "power_of_beam_tracing_beam": "stands: the whole-rule reader names no rule and reads 0.448; the beam's power at other stages is named by its children, so the bare parent name states the parent quantity. The chat reader's conformity is a re-read, not an effect of a fix"
+ }
+}

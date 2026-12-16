@@ -1,4 +1,4 @@
-version: "3.16"
+version: "3.17"
 description: >-
   Naming-consistency (NC) rules extracted from the standard-name compose system
   prompt (generate_name_system.md). Each rule corresponds to one NC-N guideline
@@ -768,10 +768,15 @@ composition_rules:
       qualify a named population (`particle`, `ion`, `electron`,
       `ion_charge_state`, for example), never a bare quantity.
 
-      An incumbent example: `accumulated_tritium_prefill_count` names an
-      equivalent-electron count as a tritium count, where the sibling names
-      carry `equivalent_electron`; `surface_temperature` names an apparent
-      infrared temperature as a thermodynamic one.
+      An incumbent example: `surface_temperature` names an apparent infrared
+      temperature as a thermodynamic one. An equivalent-electron accounting is
+      a different number only when the species contributes more than one
+      electron per particle: a hydrogen, deuterium or tritium atom contributes
+      one, so its equivalent-electron count is its particle count and a name
+      that states the particle count conforms. A species with a larger
+      electron content, such as silane, states `equivalent_electron`, and a
+      definition that denies an equivalent-electron reading claims nothing the
+      name must carry.
 
       A name for one species states whether it counts the ions or the
       neutrals; the form that carries the charge class is recorded in the
@@ -783,7 +788,9 @@ composition_rules:
       `ratio_of_tritium_density_to_deuterium_density`, defined over ions, is
       `ratio_of_tritium_ion_density_to_deuterium_ion_density`. A pair of
       species, such as `deuterium_tritium_density`, is not one species and is
-      left open.
+      left open. A breeding ratio counts tritium atoms produced against fusion
+      neutrons consumed rather than two plasma populations, so it states no
+      charge class.
 
       An extent names the full measure between its two sides. A width,
       thickness or length is not one semi-axis, half-width or radius of a
@@ -814,7 +821,6 @@ composition_rules:
       - "accumulated_total_gas_equivalent_electron_count"
       - "beryllium_ion_density"
     examples_bad:
-      - "accumulated_tritium_prefill_count"
       - "beryllium_density_at_magnetic_axis"
       - "nitrogen_density_at_divertor_target"
       - "ethylene_source_rate"
@@ -838,7 +844,10 @@ composition_rules:
 
       Incumbent examples that conform: `thickness_of_breeder_blanket_layer`
       leaves the midplane to the definition; `normalized_collisionality`
-      leaves the species pair to the definition.
+      leaves the species pair to the definition. A name that carries such a
+      locus is not a break: the locus belongs in the definition, so a
+      definition that omits it is repaired in the definition, and the name
+      keeps the locus a sibling or a reader needs.
     examples_good:
       - "thickness_of_breeder_blanket_layer"
       - "normalized_collisionality"
@@ -934,6 +943,13 @@ composition_rules:
       an oblique cross-section is named for that side, not as a minor length:
       `minor_length_of_conductor_cross_section` reads as a minor radius and
       does not say which side it is.
+
+      A `weight` on a constraint is the dimensionless relative importance the
+      constraint carries in an objective function, so a unit of 1 and a
+      definition naming a factor or a relative contribution conform; the term
+      breaks only where the definition measures a mass. A displacement is the
+      difference between two positions, so one expressed as a difference in a
+      coordinate is still a displacement and keeps its name.
 
       A name that agrees with its own definition conforms. This reader judges
       only the name against the supplied definition; disagreement with source
@@ -1395,9 +1411,10 @@ edge_case_rulings:
       the definition counts, so a pair summed over charge states with neutral
       atoms excluded reads
       `deuterium_tritium_ion_density_at_plasma_boundary`. The pair form stays
-      as the pair ruling gives it, and the class is stated in addition. Parent
-      and child describe one population, so a pair is renamed together with its
-      live children and ratios in the same pass. A pair whose definition counts
+      as the pair ruling gives it, and the class is stated in addition, so a
+      pair whose name already states its class conforms. Parent and child
+      describe one population, so a pair is renamed together with its live
+      children and ratios in the same pass. A pair whose definition counts
       ions and neutrals together keeps the bare species.
 
   - date: "2026-12-07"
@@ -1413,6 +1430,76 @@ edge_case_rulings:
       the denominator names the hydrogenic class it sums over. A name that
       keeps the bare element where the definition names one isotope describes a
       population other than the one it defines.
+
+  - date: "2026-12-15"
+    rule: "NR-1"
+    example: "accumulated_tritium_prefill_count"
+    ruling: >-
+      An equivalent-electron accounting changes the number only where the
+      species contributes more than one electron per particle. A hydrogen,
+      deuterium or tritium atom contributes one, so its equivalent-electron
+      count equals its particle count and a name that states the particle
+      count conforms. A species with a larger electron content states
+      `equivalent_electron`, as a silane count does. A definition that denies
+      an equivalent-electron reading, counting particles rather than
+      equivalent electrons, makes no claim the name must carry.
+
+  - date: "2026-12-15"
+    rule: "NR-1"
+    example: "tritium_breeding_ratio"
+    ruling: >-
+      A breeding ratio counts tritium atoms produced against fusion neutrons
+      consumed. Its two members are not plasma populations, so it states no
+      charge class and the ion-class rule does not reach it.
+
+  - date: "2026-12-15"
+    rule: "NR-5"
+    example: "equilibrium_weight_of_interferometer_beam"
+    ruling: >-
+      A weight on a constraint is the dimensionless relative importance the
+      constraint carries in an objective function. A unit of 1 and a
+      definition naming a factor or a relative contribution conform; the term
+      breaks only where the definition measures a mass. A displacement is the
+      difference between two positions, so one expressed as a difference in a
+      coordinate is still a displacement and keeps its name.
+
+  - date: "2026-12-16"
+    rule: "NR-4"
+    example: "decay_time_due_to_disruption"
+    ruling: >-
+      A decay time whose definition states that it spans a total-current decay
+      and a species-current decay, and whose live children each name one of
+      those currents, states the general quantity its children specialise. It
+      conforms as a generic parent; the current each child decays is the
+      child's to state.
+
+  - date: "2026-12-16"
+    rule: "NR-1"
+    example: "deuterium_source_rate_due_to_injection"
+    ruling: >-
+      Counting convention where it is degenerate. A rate of ONE species whose
+      nuclei each carry a single electron — hydrogen, deuterium, tritium —
+      need not say `equivalent_electron`: that species' particle rate and its
+      equivalent-electron rate are the same number, so the name states the
+      quantity once and the definition records the convention. The degeneracy
+      is the whole of the exemption and it reaches no other naming. A count
+      that spans species, a species carrying more than one electron as helium
+      and the hydrocarbons do, and a name that says `electron` each name a
+      different number from the equivalent-electron count of a species, and
+      such a name that carries the equivalent-electron quantity still states
+      it.
+
+  - date: "2026-12-16"
+    rule: "NR-1"
+    example: "methane_source_rate"
+    ruling: >-
+      Molecular source rate. A rate of a molecular species counts molecules
+      unless its definition states that it counts atoms of the species, so a
+      bare molecular species with a rate conforms and the definition records the
+      per-molecule basis. Documentation that also quotes an equivalent-electron
+      figure for comparison does not change the count the name carries; a name
+      whose definition counts equivalent electrons for a species of more than
+      one electron breaks the rule and names that count.
 
 open_edge_cases:
   - date: "2026-12-06"
