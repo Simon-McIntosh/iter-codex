@@ -2858,16 +2858,16 @@ def mark_sources_stale(source_ids: list[str], *, services: Any) -> int:
 
 
 def read_dd_source_texts(paths: list[str], *, services: Any) -> dict[str, dict]:
-    """Read each DD path's own text: its declared unit, description and docs.
+    """Read DD-authored documentation and metadata, with explicit node coverage.
 
     A composition claim carries the source's stored description only. The text
     a source is judged on is the one the Data Dictionary node holds — the
-    description, the documentation and the authoritative unit edge — so it is
+    documentation, value type and authoritative unit edge — so it is
     read here rather than reconstructed from the claim row, which has no
     documentation and no unit.
 
-    A path whose node is absent comes back with empty strings, which the
-    source-text screen then reads as carrying nothing to contradict.
+    A missing node is distinguished from a node with empty documentation so
+    the caller can count unresolved claims as well as texts it cannot screen.
     """
     if not paths:
         return {}
@@ -2880,8 +2880,9 @@ def read_dd_source_texts(paths: list[str], *, services: Any) -> dict[str, dict]:
             WITH path, n, u ORDER BY u.id
             WITH path, n, collect(DISTINCT u.id) AS units
             RETURN path,
-                   coalesce(n.description, '') AS description,
+                   n IS NOT NULL AS resolved,
                    coalesce(n.documentation, '') AS documentation,
+                   coalesce(n.data_type, '') AS value_type,
                    coalesce(
                        n.unit,
                        CASE WHEN size(units) = 1 THEN head(units) ELSE null END,
@@ -2897,8 +2898,9 @@ def read_dd_source_texts(paths: list[str], *, services: Any) -> dict[str, dict]:
             path,
             {
                 "path": path,
-                "description": str(row["description"] or ""),
+                "resolved": bool(row["resolved"]),
                 "documentation": str(row["documentation"] or ""),
+                "value_type": str(row["value_type"] or ""),
                 "unit": str(row["unit"] or ""),
             },
         )

@@ -1367,16 +1367,17 @@ async def refuse_contradicted_sources(
     batch: list[dict[str, Any]],
     *,
     wlog: Any,
+    source_text_counts: dict[str, int] | None = None,
 ) -> list[dict[str, Any]]:
     """Drop claimed DD sources whose own text contradicts itself.
 
     This runs inside the generate-name processor, which is what the pool
     orchestrator calls for every claimed source, so a refused source is skipped
     before any name is composed, reviewed or accepted from it. The text read is
-    the Data Dictionary node's own — its declared unit, description and
-    documentation — because the claim row carries the stored description alone.
+    the Data Dictionary authored — its declared unit, value type and
+    documentation — because the claim row carries generated enrichment alone.
 
-    Texts are read once per (IDS, description, documentation, unit): one DD
+    Texts are read once per (IDS, documentation, unit, value type): one DD
     phrase backs many nodes and the same text at the same IDS is the same
     question. The screen bounds the cost at the point where the text stops
     existing, so every contradiction the seat can read is one it is shown.
@@ -1402,34 +1403,70 @@ async def refuse_contradicted_sources(
         [str(item["source_id"]) for item in dd_items],
         services=get_services(),
     )
+    resolved = sum(
+        bool((texts.get(str(item["source_id"])) or {}).get("resolved"))
+        for item in dd_items
+    )
+    missing_text = sum(
+        not sc.screen(
+            "", (texts.get(str(item["source_id"])) or {}).get("documentation")
+        )
+        for item in dd_items
+    )
+    counts = {
+        "batches": 1,
+        "claimed": len(dd_items),
+        "resolved": resolved,
+        "missing_text": missing_text,
+        "screened": 0,
+        "refused": 0,
+        "undecided": 0,
+    }
+
+    def report() -> None:
+        if source_text_counts is not None:
+            for name, count in counts.items():
+                source_text_counts[name] = source_text_counts.get(name, 0) + count
+        log = wlog.warning if missing_text else wlog.info
+        log(
+            "Source-text census: claimed=%d resolved=%d screened=%d refused=%d "
+            "missing_text=%d undecided=%d",
+            counts["claimed"],
+            counts["resolved"],
+            counts["screened"],
+            counts["refused"],
+            counts["missing_text"],
+            counts["undecided"],
+        )
 
     def _key(path: str) -> tuple[str, str, str, str]:
         text = texts.get(path) or {}
         ids = path.split("/", 1)[0] if path else ""
         return (
             ids,
-            str(text.get("description") or ""),
             str(text.get("documentation") or ""),
             str(text.get("unit") or ""),
+            str(text.get("value_type") or ""),
         )
 
     unique: dict[tuple[str, str, str, str], str] = {}
     for item in dd_items:
         path = str(item["source_id"])
         key = _key(path)
-        if not sc.screen(key[1], key[2], key[3]):
+        if not sc.screen("", key[1]):
             continue
         unique.setdefault(key, path)
 
     if not unique:
+        report()
         return batch
 
     states = [
         {
             "path": unique[key],
-            "description": key[1],
-            "documentation": key[2],
-            "unit": key[3],
+            "documentation": key[1],
+            "unit": key[2],
+            "value_type": key[3],
         }
         for key in unique
     ]
@@ -1439,6 +1476,12 @@ async def refuse_contradicted_sources(
         for key, decision in zip(unique, decisions, strict=True)
         if decision.contradictory
     }
+    counts["screened"] = len(states)
+    counts["undecided"] = sum(d.undecided_reason is not None for d in decisions)
+    counts["refused"] = sum(
+        _key(str(item["source_id"])) in refused_by_key for item in dd_items
+    )
+    report()
     if not refused_by_key:
         wlog.info(
             "Source-text seat read %d distinct texts (%.4f USD): none refused",
@@ -1468,7 +1511,6 @@ async def refuse_contradicted_sources(
                     "the source's own text contradicts itself "
                     f"(probability {decision.probability:.3f} at the fitted bar)"
                 ),
-                "description": key[1] or None,
                 "status": "skipped",
             }
         )
@@ -1493,6 +1535,7 @@ async def process_generate_name_batch(
     *,
     compose_model: str | None = None,
     on_event: Callable[[dict[str, Any]], None] | None = None,
+    source_text_counts: dict[str, int] | None = None,
 ) -> int:
     """Pool-mode generate-name batch processor.
 
@@ -1508,6 +1551,7 @@ async def process_generate_name_batch(
     batch = await refuse_contradicted_sources(
         batch,
         wlog=WorkerLogAdapter(logger, worker_name="sn_generate_name"),
+        source_text_counts=source_text_counts,
     )
     if not batch:
         return 0

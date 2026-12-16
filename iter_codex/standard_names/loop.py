@@ -160,6 +160,7 @@ class RunSummary:
     #: them, so a review the escalator did not resolve is a population the run
     #: reports rather than a sentence buried per identity.
     terminal_for_run_detail_by_reason: dict[str, int] = field(default_factory=dict)
+    source_text_counts: dict[str, int] = field(default_factory=dict)
     bypassed_maintenance_passes: list[str] = field(default_factory=list)
 
 
@@ -214,6 +215,7 @@ def summary_table(summary: RunSummary) -> dict[str, Any]:
         "stranded_ids": summary.stranded_ids,
         "open_edit_holds": summary.open_edit_holds,
         "terminal_for_run_detail_by_reason": summary.terminal_for_run_detail_by_reason,
+        "source_text_counts": summary.source_text_counts,
         "bypassed_maintenance_passes": summary.bypassed_maintenance_passes,
     }
 
@@ -525,6 +527,7 @@ def _build_pool_specs(
     skip_generate: bool = False,
     only_pool: str | None = None,
     provider_limits: Any = None,
+    source_text_counts: dict[str, int] | None = None,
 ) -> list[Any]:
     """Construct 7 :class:`PoolSpec` objects wiring claims → batch processors.
 
@@ -898,7 +901,10 @@ def _build_pool_specs(
             process=_make_process_adapter(
                 process_generate_name_batch,
                 pool_name="generate_name",
-                process_kwargs={"compose_model": compose_model},
+                process_kwargs={
+                    "compose_model": compose_model,
+                    "source_text_counts": source_text_counts,
+                },
             ),
             release=_make_release_adapter(
                 release_generate_name_claims, ids_kwarg="source_ids"
@@ -2470,6 +2476,7 @@ async def run_sn_pools(
             skip_generate=skip_generate,
             only_pool=only_pool,
             provider_limits=ProviderLimits(run_id, effective_budget),
+            source_text_counts=summary.source_text_counts,
         )
 
         # ── Wire pool health into display state ───────────────────

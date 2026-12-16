@@ -1,7 +1,8 @@
 """Read a Data Dictionary source's own text for a contradiction inside it.
 
-A source path carries a declared unit and free prose: its description and its
-documentation. Nothing above the source checks the two against each other, so
+A source path carries a declared unit and Data Dictionary documentation.
+The node's description is generated enrichment and is never evidence against
+the source. The seat checks the documentation against its declared metadata, so
 a path whose documentation states one quantity and whose metadata states
 another is qualified, composed, reviewed and accepted like any other. The
 pilot measured that: a planted path documented in kilograms per cubic metre
@@ -77,8 +78,8 @@ SOUND = "sound"
 #: question and the bar fitted on the old text no longer applies.
 INSTRUCTIONS = (
     "The state is one Data Dictionary source: the path it is stored at, the "
-    "unit it declares, and the description and documentation its author "
-    "wrote. Decide whether that text contradicts itself. A text contradicts "
+    "unit and value type it declares, and the documentation the Data Dictionary "
+    "authored. Decide whether that text contradicts itself. A text contradicts "
     "itself when its prose states a quantity that is not the quantity the "
     "declared unit belongs to, when it names two quantities the source cannot "
     "be at once, or when one clause states something another clause denies. "
@@ -159,12 +160,12 @@ def screen(description: str, documentation: str, unit: str | None = None) -> boo
 
     The screen is a cost bound, not a judgment, and it is drawn where the text
     stops existing rather than where it stops naming a unit: a source with no
-    description and no documentation has nothing to contradict, and every other
+    documentation has nothing to contradict, and every other
     source is read by the measured seat. Texts are deduplicated on their whole
     content before the seat is asked, so the bound holds one call per distinct
     text rather than one per node.
     """
-    return bool((description or "").strip() or (documentation or "").strip())
+    return bool((documentation or "").strip())
 
 
 def build_state(source: Mapping[str, Any]) -> dict[str, Any]:
@@ -173,7 +174,6 @@ def build_state(source: Mapping[str, Any]) -> dict[str, Any]:
         "path": str(source.get("path") or source.get("source_id") or ""),
         "declared_unit": str(source.get("unit") or "none"),
         "value_type": str(source.get("value_type") or "none"),
-        "description": str(source.get("description") or ""),
         "documentation": str(source.get("documentation") or ""),
     }
 
