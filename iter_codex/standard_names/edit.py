@@ -3347,8 +3347,7 @@ CALL {
   UNWIND $backing_ids AS backing_id
   OPTIONAL MATCH (backing:IMASNode|FacilitySignal {id: backing_id})
   OPTIONAL MATCH (backing)-[projection:HAS_STANDARD_NAME]->(projected:StandardName)
-  OPTIONAL MATCH (scalar:StandardName {id: backing.standard_name_id})
-  WITH backing_id, backing, scalar,
+  WITH backing_id, backing,
        collect(DISTINCT {
          element_id: elementId(projection),
          target_id: projected.id,
@@ -3357,11 +3356,7 @@ CALL {
   RETURN collect({
     backing_id: backing_id,
     element_id: elementId(backing),
-    projections: [projection IN projections WHERE projection.target_id IS NOT NULL],
-    scalar: CASE WHEN scalar IS NULL THEN null ELSE {
-      target_id: scalar.id,
-      target_stage: scalar.name_stage
-    } END
+    projections: [projection IN projections WHERE projection.target_id IS NOT NULL]
   }) AS backings
 }
 RETURN sources, backings
