@@ -1,0 +1,84 @@
+{
+  "absent": [],
+  "absent_items": [],
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "base_log_revision": "a4780fb8416efa3a3eda9a8ae53aff7af9a0ccb7",
+  "call_site_count": 0,
+  "call_sites": [],
+  "completed_at": "2026-12-16T11:46:37.034Z",
+  "control_check": "the node declared no code mutation; its declared control is the untouched electron_temperature read-back against both graphs before the first apply and after the last, and it held \u2014 work/control-before.json reads 0 differing property fields of 72 with 104 = 104 equal edges, work/gate.log's control block reads the same after the applies, and the pre-restore probe rejected all three identities as present:false (stream.jsonl:3089), so the read-back discriminates rather than reddening a test.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-16T11:46:11Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/deleted-names-restored.html",
+      "line": "52",
+      "severity": "non-blocking",
+      "text": "non-blocking: the page says the pre-restore extraction with the PRODUCED_NAME edges \"produced 3 refusals, recorded in the JSON\", but deleted-names-restored.json:211-215 carries only the 1-refusal preview, so the done_when's \"command output of every sn restore compose and apply\" is short by that attempt, which only the run transcript holds."
+    },
+    {
+      "file": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T112422615987-restore-deleted-names/work/verify.py",
+      "line": "132",
+      "severity": "non-blocking",
+      "text": "non-blocking: the gate writes and prints its JSON and falls off the end, so an identity reading present:false, a control with differing fields, or a planted id present would all exit 0 and read at promotion as a passing gate receipt."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/deleted-names-restored.json",
+      "line": "60",
+      "severity": "non-blocking",
+      "text": "non-blocking: the control's discriminating claim says \"the same read-back returned present:false for all three deleted identities\", but the pre-restore absence was produced by a different per-id query (work/live-deleted-ids.py) whose output is stored only in the run transcript, not in the run directory or in this record."
+    }
+  ],
+  "gate_rerun": "UV_NO_CACHE=1 UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e9b786c-8f70-45d3-84a7-c3ef3b0fb3f3/review-of-restore-deleted-names-5d1a2396bebb uv run --no-sync python /home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T114523839830-review-of-restore-deleted-names-5d1a2396bebb/gate-rerun/driver.py at 5d1a2396bebb824e13ba8e51f0999fc10ddbd0f0: passed \u2014 3 of 3 identities present, fields_equal true, true, false on origin only, control 0 differing fields of 72 with 104 = 104 edges, StandardName 6026, 0 of 39 planted ids present, 1 archived ReviewHold missing, EXIT=0 in gate-rerun/gate-rerun.log.",
+  "head_log_revision": "5d1a2396bebb824e13ba8e51f0999fc10ddbd0f0",
+  "item_aggregate": 6,
+  "item_verdicts": {
+    "call_sites": "no production call sites found",
+    "diff": "read commit 5d1a2396b against base a4780fb84 \u2014 two added files only, deleted-names-restored.json (incident, checkpoint, live_counts, route, negative_control, three identities with compose/preview/apply stdout and live read-back, history_restored, history_not_restored, unreinstatable_relationships, attach_side_effects, planted_material) and .html (89 lines, an article-rooted fragment).",
+    "done_when": "node.json's done_when asks for 3 of 3 identities with equal name stage, text digest, unit and source count, every unrestored history node listed with a count, and an untouched control reading 0 differing fields; work/verify.py:34-96 measures those against the checkpoint extractions and work/gate.log:1-305 records EXIT=0 with fields_equal true, true, and false only on origin for the superseded name, one unrestored ReviewHold, and control 0 differing fields of 72 with 104 = 104 edges.",
+    "goal": "the reviewed node's goal is that three published standard names a pilot teardown deleted are live again exactly as the 2026-12-16T08:17Z checkpoint holds them, and docs/evidence/fragments/sn-full-dd-continuation/deleted-names-restored.json:1-495 records the checkpoint state, the compose/preview/apply receipts and the live read-back for each; my own bounded read at 5d1a2396b returns all three ids present on StandardName count 6026.",
+    "manifest": "read manifest.md \u2014 status complete, commit 5d1a2396b, the verify.py gate command with work/gate.log, StandardName 6023 -> 6026, one archived ReviewHold and 46 FOR_STANDARD_NAME edges unrestored, 0 of 39 planted ids present; it carries no baseline_suite or after_suite arm because the node landed no test file and its gate is an evidence-producing script rather than a suite.",
+    "write_paths": "the node declared docs/evidence/fragments/sn-full-dd-continuation/deleted-names-restored.json and deleted-names-restored.html as its only exclusive paths, and git show --stat 5d1a2396b names exactly those two files and nothing else (+584, -0)."
+  },
+  "justifications": {
+    "durability": "nothing in deleted-names-restored.json:1-495 or work/verify.py:132-134 fails if a restored identity disappears, so the landed change survives the regression it exists to record.",
+    "evidence": "work/gate.log:5-305 records the gate's own figures, but work/verify.py:132-134 prints its JSON and exits 0 whatever it found, so the recorded EXIT=0 is a report that could not have failed.",
+    "fit": "deleted-names-restored.html:1 is an <article id=\"deleted-names-restored-evidence\"> fragment matching the 95 other article-rooted fragments, and both names describe their content with no plan or sprint identifier.",
+    "goal_fidelity": "deleted-names-restored.json:21-25 records standard_name_before 6023 and after 6026 and my bounded read at 5d1a2396b finds all three ids present with the checkpoint's stage, unit and source paths.",
+    "reuse": "the change adds no code or mechanism, sitting beside docs/evidence/fragments/sn-full-dd-continuation/cascade-docs-seat.json, and a search over iter_codex/ found only writers of their own fragments (judgment_goldens.py:25, review/cascade.py:503) and no reader of this one.",
+    "scope_discipline": "git show --stat 5d1a2396b lists only the two declared paths, and deleted-names-restored.json:26-44 confines the graph's mutation to the recorded sn restore and sn attach commands."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the reviewed node's goal is that three published standard names a pilot teardown deleted are live again exactly as the 2026-12-16T08:17Z checkpoint holds them, and docs/evidence/fragments/sn-full-dd-continuation/deleted-names-restored.json:1-495 records the checkpoint state, the compose/preview/apply receipts and the live read-back for each; my own bounded read at 5d1a2396b returns all three ids present on StandardName count 6026.\nVERDICT done_when: node.json's done_when asks for 3 of 3 identities with equal name stage, text digest, unit and source count, every unrestored history node listed with a count, and an untouched control reading 0 differing fields; work/verify.py:34-96 measures those against the checkpoint extractions and work/gate.log:1-305 records EXIT=0 with fields_equal true, true, and false only on origin for the superseded name, one unrestored ReviewHold, and control 0 differing fields of 72 with 104 = 104 edges.\nVERDICT write_paths: the node declared docs/evidence/fragments/sn-full-dd-continuation/deleted-names-restored.json and deleted-names-restored.html as its only exclusive paths, and git show --stat 5d1a2396b names exactly those two files and nothing else (+584, -0).\nVERDICT manifest: read manifest.md \u2014 status complete, commit 5d1a2396b, the verify.py gate command with work/gate.log, StandardName 6023 -> 6026, one archived ReviewHold and 46 FOR_STANDARD_NAME edges unrestored, 0 of 39 planted ids present; it carries no baseline_suite or after_suite arm because the node landed no test file and its gate is an evidence-producing script rather than a suite.\nVERDICT diff: read commit 5d1a2396b against base a4780fb84 \u2014 two added files only, deleted-names-restored.json (incident, checkpoint, live_counts, route, negative_control, three identities with compose/preview/apply stdout and live read-back, history_restored, history_not_restored, unreinstatable_relationships, attach_side_effects, planted_material) and .html (89 lines, an article-rooted fragment).\nCALL_SITES: none\nSCORE goal_fidelity: 20\nJUSTIFICATION goal_fidelity: deleted-names-restored.json:21-25 records standard_name_before 6023 and after 6026 and my bounded read at 5d1a2396b finds all three ids present with the checkpoint's stage, unit and source paths.\nOWNER goal_fidelity: worker\nSCORE evidence: 14\nJUSTIFICATION evidence: work/gate.log:5-305 records the gate's own figures, but work/verify.py:132-134 prints its JSON and exits 0 whatever it found, so the recorded EXIT=0 is a report that could not have failed.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: git show --stat 5d1a2396b lists only the two declared paths, and deleted-names-restored.json:26-44 confines the graph's mutation to the recorded sn restore and sn attach commands.\nOWNER scope_discipline: worker\nSCORE durability: 8\nJUSTIFICATION durability: nothing in deleted-names-restored.json:1-495 or work/verify.py:132-134 fails if a restored identity disappears, so the landed change survives the regression it exists to record.\nOWNER durability: worker\nSCORE fit: 19\nJUSTIFICATION fit: deleted-names-restored.html:1 is an <article id=\"deleted-names-restored-evidence\"> fragment matching the 95 other article-rooted fragments, and both names describe their content with no plan or sprint identifier.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: the change adds no code or mechanism, sitting beside docs/evidence/fragments/sn-full-dd-continuation/cascade-docs-seat.json, and a search over iter_codex/ found only writers of their own fragments (judgment_goldens.py:25, review/cascade.py:503) and no reader of this one.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/sn-full-dd-continuation/deleted-names-restored.html:52 non-blocking: the page says the pre-restore extraction with the PRODUCED_NAME edges \"produced 3 refusals, recorded in the JSON\", but deleted-names-restored.json:211-215 carries only the 1-refusal preview, so the done_when's \"command output of every sn restore compose and apply\" is short by that attempt, which only the run transcript holds.\nFINDING /home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T112422615987-restore-deleted-names/work/verify.py:132 non-blocking: the gate writes and prints its JSON and falls off the end, so an identity reading present:false, a control with differing fields, or a planted id present would all exit 0 and read at promotion as a passing gate receipt.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/deleted-names-restored.json:60 non-blocking: the control's discriminating claim says \"the same read-back returned present:false for all three deleted identities\", but the pre-restore absence was produced by a different per-id query (work/live-deleted-ids.py) whose output is stored only in the run transcript, not in the run directory or in this record.\nREDERIVED: the run claims 46 unrestored LLMCost FOR_STANDARD_NAME edges (manifest checkpoint and deleted-names-restored.json:443-468); re-derived 23 + 16 + 7 = 46 from the checkpoint edge counts at work/gate.log:50, :147 and :246, equal to the claim, and the record's StandardName-after 6026 also matches work/gate.log:5 and my re-run.\nGATE_RERUN: UV_NO_CACHE=1 UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=/home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e9b786c-8f70-45d3-84a7-c3ef3b0fb3f3/review-of-restore-deleted-names-5d1a2396bebb uv run --no-sync python /home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T114523839830-review-of-restore-deleted-names-5d1a2396bebb/gate-rerun/driver.py at 5d1a2396bebb824e13ba8e51f0999fc10ddbd0f0: passed \u2014 3 of 3 identities present, fields_equal true, true, false on origin only, control 0 differing fields of 72 with 104 = 104 edges, StandardName 6026, 0 of 39 planted ids present, 1 archived ReviewHold missing, EXIT=0 in gate-rerun/gate-rerun.log.\nCONTROL_CHECK: the node declared no code mutation; its declared control is the untouched electron_temperature read-back against both graphs before the first apply and after the last, and it held \u2014 work/control-before.json reads 0 differing property fields of 72 with 104 = 104 equal edges, work/gate.log's control block reads the same after the applies, and the pre-restore probe rejected all three identities as present:false (stream.jsonl:3089), so the read-back discriminates rather than reddening a test.",
+  "rederived_number": "the run claims 46 unrestored LLMCost FOR_STANDARD_NAME edges (manifest checkpoint and deleted-names-restored.json:443-468); re-derived 23 + 16 + 7 = 46 from the checkpoint edge counts at work/gate.log:50, :147 and :246, equal to the claim, and the record's StandardName-after 6026 also matches work/gate.log:5 and my re-run.",
+  "review_run_id": "r-20261216T114523839830-review-of-restore-deleted-names-5d1a2396bebb",
+  "reviewed_base_sha": "a4780fb8416efa3a3eda9a8ae53aff7af9a0ccb7",
+  "reviewed_head_sha": "5d1a2396bebb824e13ba8e51f0999fc10ddbd0f0",
+  "reviewed_run_id": "r-20261216T112422615987-restore-deleted-names",
+  "reviewer": {
+    "backend": "omp-local",
+    "model": "local/deepseek-v4.1-flash",
+    "reviewer_run_id": "r-20261216T114523839830-review-of-restore-deleted-names-5d1a2396bebb"
+  },
+  "reviewer_run_id": "r-20261216T114523839830-review-of-restore-deleted-names-5d1a2396bebb",
+  "scores": {
+    "durability": 8,
+    "evidence": 14,
+    "fit": 19,
+    "goal_fidelity": 20,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T11:54:18.242717+00:00",
+  "total": 101
+}
