@@ -103,26 +103,42 @@
       <code>first_local_tangential_coordinate_of_grating</code>.
     </p>
     <p id="names-follow-the-rules-s16-live-second">
-      The second fold is still refused, on one path. Its survivor gave up
-      <code>soft_x_rays/channel/detector/x2_width</code> after the fold, and the
-      name that holds it, <code>height_of_soft_xray_detector</code>, is at
-      <code>name_stage</code> exhausted, so no live name holds the source. The
-      refusal names the path and the state. The record requires that path on
-      <code>second_local_tangential_width_of_detector</code>, which is accepted
-      and live, but neither sanctioned move accepts it: <code>sn attach</code>
-      refuses because the path already realises the exhausted name, and
-      <code>sn detach</code> refuses because the path is that name's only
-      attachment, calling it a name defect to repair by rename rather than
-      orphan.
+      The second fold was reversed after the same sequence, once an authorised
+      supersede had unblocked it. Its survivor had given up
+      <code>soft_x_rays/channel/detector/x2_width</code> and the only holder was
+      <code>height_of_soft_xray_detector</code> at <code>name_stage</code>
+      exhausted, so the reversal refused while no live name held the source.
+      After the full-DD pilot finished without giving that path another name,
+      the coordinator authorised
+      <code>sn supersede height_of_soft_xray_detector --into
+      second_local_tangential_width_of_detector</code>: both names denote the
+      same detector width and the exhausted spelling is the defective one. Its
+      dry run printed one source to carry, the apply carried it, and the
+      reversal then printed a clean plan it applied — restoring 11 producing
+      sources and 11 backings to
+      <code>second_local_tangential_width_of_aperture</code> and recording change
+      <code>sn-change:95d88223-880c-4cc1-9b60-bad7bf2f97dd</code>. It kept the
+      two detector sources with the name that holds them,
+      <code>dd:bolometer/camera/channel/detector/x2_width</code> and
+      <code>dd:soft_x_rays/channel/detector/x2_width</code> on
+      <code>second_local_tangential_width_of_detector</code>, and kept both
+      names' lifecycle values.
     </p>
     <p id="names-follow-the-rules-s16-live-readback">
-      The 32-path read-back after the reversal is <strong>21 correct, 11
-      blocked</strong>: all 17 outline X1 paths are on their required names, and
-      4 of the 15 second-tangential-width paths are. The 10 remaining aperture
-      paths wait on the one refused fold. Aperture paths still bound to an
-      optical-element identity fell from 22 to 10. The record
-      <code>locus-folds-split.json</code> and its page carry all 32 paths, the
-      kept and restored lists, and every refusal text.
+      One correction followed. A reversal restores the pre-fold state
+      faithfully, so a path the fold had incidentally moved onto its correct
+      name comes back to the name it held before the fold.
+      <code>camera_visible/channel/optical_element/geometry/x2_width</code> was
+      in that position; <code>sn detach</code> then <code>sn attach</code>, each
+      after its own dry run, bound it to
+      <code>second_local_tangential_width_of_optical_element</code>. The 32-path
+      read-back is now <strong>32 correct, none blocked</strong>: all 22 aperture
+      paths are on their aperture names, both optical-element names hold no
+      aperture source, and the two paths a survivor gave up are on
+      <code>second_local_tangential_width_of_detector</code> and on neither name
+      of their pair. The record <code>locus-folds-split.json</code> and its page
+      carry all 32 paths, the kept and restored lists, every command receipt and
+      the refusals read before the unblocking move.
     </p>
   </section>
 
@@ -157,25 +173,20 @@
   </section>
 
   <section id="names-follow-the-rules-s16-open">
-    <h2 id="names-follow-the-rules-s16-open-heading">Section 16 is not landed</h2>
+    <h2 id="names-follow-the-rules-s16-open-heading">Section 16 is landed</h2>
     <p>
-      The section's done-when is unmet and this node cannot close it. Twelve of
-      the 22 aperture source paths read back on their aperture name; the other
-      ten remain on <code>second_local_tangential_width_of_optical_element</code>,
-      which still holds aperture sources, and
-      <code>soft_x_rays/channel/detector/x2_width</code> reads back on
-      <code>height_of_soft_xray_detector</code> at <code>name_stage</code>
-      exhausted. The second fold therefore stays folded, and promotion must not
-      record the section as landed until its reversal and the full 32-path
-      read-back follow.
+      The section's done-when is met: all 32 recorded source paths read back on
+      the name their locus requires, both optical-element survivors hold no
+      aperture source, and every path a survivor gave up stays on the live
+      detector name and on neither name of its pair. Two reversals are recorded
+      on the live graph, and the supersede that unblocked the second is recorded
+      with them.
     </p>
     <p>
-      The blocking path belongs to the cohort of the full-DD pilot running on the
-      same graph, so the coordinator has ruled that no supersede may be run under
-      it: a write there would corrupt the pilot's measurement. The pilot will
-      give that source a name of its own, and the second fold's clean dry run,
-      its reversal and the full read-back follow in one bounded step afterwards.
-      This pass did code, test and figure work only, with no live-graph write.
+      Nothing was touched outside the two pairs and that one detector name. The
+      refusals read before the unblocking move, the supersede's own dry run and
+      the detach and attach receipts are all on the record page, so a later
+      reader can retrace every live write this section made.
     </p>
   </section>
 </article>

@@ -1,11 +1,12 @@
-"""Draw the 32 recorded source paths by whether they read back on their name.
+"""Draw the 32 recorded source paths by how they read back after both reversals.
 
 Each folded pair is one row, named in the vocabulary the names themselves use
 (first and second local tangential). A path counts as correct when every live
-name bound to it is the name the fold split requires. A blocked path is split
-by cause: one still bound to the optical-element survivor, whose reversal was
-refused, and one held by an exhausted name, which no live name claims. The
-counts come from the record's live read-back.
+name bound to it is the name the fold split requires. Two paths of the second
+pair were kept rather than restored: the reversal left them on the detector
+name that a later supersede gave them, so they are drawn apart from the paths
+that returned to the aperture name. The counts come from the record's live
+read-back.
 
     uv run python docs/figures/names-follow-the-rules/\
 names-follow-the-rules-s16/readback_outcome.py --out <svg>
@@ -33,42 +34,38 @@ from iter_codex.plotting.style import (  # noqa: E402
 RECORD = (
     REPO_ROOT / "docs/evidence/fragments/names-follow-the-rules/locus-folds-split.json"
 )
-ON_SURVIVOR = "#c0392b"
-ON_EXHAUSTED = "#7b4fa0"
+KEPT = "#2e8b57"
 TEXT = "#1a1a1a"
 PAIR_LABELS = {
     2: "first local tangential coordinate\nreversal applied",
-    10: "second local tangential width\nreversal refused",
+    10: "second local tangential width\nreversal applied",
 }
-EXHAUSTED_HOLDER = "height_of_soft_xray_detector"
+DETECTOR_NAME = "second_local_tangential_width_of_detector"
 
 
-def _blocked_cause(row: dict) -> str:
-    """Which of the two causes left a path off its required live name."""
-    if EXHAUSTED_HOLDER in (row.get("bound_names") or []):
-        return "exhausted"
-    return "survivor"
+def _segment(row: dict) -> str:
+    """Which bar segment a path belongs to."""
+    if not row["correct"]:
+        return "blocked"
+    if DETECTOR_NAME in (row.get("bound_names") or []):
+        return "kept"
+    return "correct"
 
 
 def draw(rows: list[dict]):
     use_style()
     figure, axes = plt.subplots(figsize=(14, 5.4))
-    figure.subplots_adjust(left=0.24, right=0.97, top=0.78, bottom=0.18)
+    figure.subplots_adjust(left=0.24, right=0.97, top=0.76, bottom=0.18)
     pairs = sorted({row["pair"] for row in rows})
     positions = list(range(len(pairs)))
-    colours = {
-        "correct": REFERENCE,
-        "survivor": ON_SURVIVOR,
-        "exhausted": ON_EXHAUSTED,
-    }
+    colours = {"correct": REFERENCE, "kept": KEPT, "blocked": "#c0392b"}
     for position, pair in zip(positions, pairs, strict=True):
-        counts = {"correct": 0, "survivor": 0, "exhausted": 0}
+        counts = {"correct": 0, "kept": 0, "blocked": 0}
         for row in rows:
-            if row["pair"] != pair:
-                continue
-            counts["correct" if row["correct"] else _blocked_cause(row)] += 1
+            if row["pair"] == pair:
+                counts[_segment(row)] += 1
         left = 0
-        for segment in ("correct", "survivor", "exhausted"):
+        for segment in ("correct", "blocked", "kept"):
             width = counts[segment]
             if not width:
                 continue
@@ -91,16 +88,15 @@ def draw(rows: list[dict]):
     figure.legend(
         handles=[
             plt.Rectangle((0, 0), 1, 1, color=colours[key])
-            for key in ("correct", "survivor", "exhausted")
+            for key in ("correct", "kept")
         ],
         labels=[
             "on its required live name",
-            "still on the optical-element survivor (reversal refused)",
-            "held by an exhausted name (no live holder)",
+            f"kept on {DETECTOR_NAME}",
         ],
         loc="upper center",
-        ncol=3,
-        bbox_to_anchor=(0.5, 1.0),
+        ncol=2,
+        bbox_to_anchor=(0.5, 0.99),
         frameon=False,
         fontsize=13,
     )
