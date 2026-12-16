@@ -266,7 +266,7 @@ def _decided_domain(row: dict[str, Any]) -> tuple[str | None, str | None]:
 
     A recorded correction stands above the stored decision, the order the one
     writer applies. A name with neither — an undecided name, whose call failed
-    or whose probability fell below the floor — has no decided domain and is
+    or whose probability fell below the bar — has no decided domain and is
     reported with the reason it is undecided.
     """
     correction = row.get("correction") or None

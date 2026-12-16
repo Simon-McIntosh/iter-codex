@@ -535,7 +535,20 @@
         "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
         "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
       },
-      "note": "No production caller: only tests import this module; iter_codex/cli/sn.py uses families.harmonize's different worklist. Recorded because it is a live code path able to flag duplicates."
+      "note": "No production caller: only tests import this module; iter_codex/cli/sn.py uses families.harmonize's different worklist. Recorded because it is a live code path able to flag duplicates.",
+      "correction": {
+        "landed_in": "6b73c507b",
+        "landed_subject": "feat(standard_names): one measured duplicate detector for listing, review and folds",
+        "what_landed": "duplicate_detection.py holds one DetectionConfiguration carrying the model, both question texts, both thresholds and the candidate gates, fingerprinted and fitted on labelled pairs; build_worklist and judge_worklist both read it, so the worklist asks the delivered detector's measured question instead of passing a caller's model through.",
+        "properties_now_met": [
+          "own_configuration_section",
+          "bar_fitted_at_live_rules_on_heldout",
+          "production_asks_measured_question",
+          "unmeasured_pairing_refused"
+        ],
+        "why_the_reading_above_stands": "every verdict above was measured at this record's revision and was true then; this note is the forward correction, not a rewrite of the reading",
+        "corrected_at": "2026-12-16"
+      }
     },
     {
       "id": "name-semantic-similarity-gate",
@@ -694,7 +707,12 @@
     {"entry": "generate-docs", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "no bar on the answer"},
     {"entry": "enrich-parent-documentation", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "no bar on the answer"},
     {"entry": "duplicate-vocabulary-reuse", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.85 (and the second 0.82) are configuration constants with no fitted measurement"},
-    {"entry": "duplicate-near-duplicates", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unreadable_answer_abstains", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.95 fixed argument and no model seat; no production caller"},
+    {"entry": "duplicate-near-duplicates", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unreadable_answer_abstains", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.95 fixed argument and no model seat; no production caller", "correction": {
+          "landed_in": "6b73c507b",
+          "now": "a measured seat with its own fitted configuration",
+          "remaining": ["unreadable_answer_abstains"],
+          "note": "verdict() returns False when either probability is unreadable, so an unreadable answer reads as not-a-duplicate rather than abstaining"
+        }},
     {"entry": "name-semantic-similarity-gate", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "SEMANTIC_SIM_CRITICAL 0.55 is a code constant"},
     {"entry": "docs-desc-name-similarity-gate", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.55 configured in [sn] with no fitted measurement"},
     {"entry": "name-rule-attribution", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "RULE_BREAK_THRESHOLD 0.3 is fitted on development names, not a held-out set, and attribution is not acceptance"},
@@ -710,6 +728,8 @@
     "not_applicable_properties": [
       {"entry": "composition-candidate-selection", "property": "unmeasured_pairing_refused", "why": "no bar participates in the selection, so there is no pairing to refuse"}
     ],
+    "landed_since_reading": ["duplicate-near-duplicates"],
+    "landed_since_note": "falling_short 23 counts the reading at this record's revision; one of those shortfalls (duplicate-near-duplicates) has since landed as a measured seat, so the triage's forward count reads 22",
     "negative_control_result": {
       "whole_rule_reader_meets_all_six": true,
       "chat_reader_meets_all_six": true,

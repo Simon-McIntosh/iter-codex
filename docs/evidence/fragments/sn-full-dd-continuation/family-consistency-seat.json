@@ -1,0 +1,195 @@
+{
+ "schema": "standard-name-seat/1",
+ "seat": "sn-family-consistency",
+ "judgment": "whether a pattern family's members measure one quantity in one form, and so whether harmonizing it is needed at all",
+ "decided_quantity": "the largest of the three verdict probabilities (verdict_probability), the value the family route would apply",
+ "question_identity": "family-verdicts-at-8310642528fe",
+ "question_sha256": "8310642528fea739e2f5536d667c67db4fedcac741ddbeebf0c94b18c29e6fd2",
+ "model": "local/deepseek-v4.1-flash",
+ "population": {
+  "rows": 66,
+  "answerable": 66,
+  "labels": "evidence/fragments/decision-reading-lifts-sn-quality/family-verdicts-labels.json",
+  "labels_from": "blind hand read by the node worker on 2026-12-03 from the packet's member names, units and definitions only; documentation was read only where a definition was ambiguous, signed by no arm's output and recorded before either arm ran",
+  "why_held_out": "The labels are a blind hand read of the same families, made before either reader arm ran and signed by no arm's output, so they could not have been produced by the model under test."
+ },
+ "attempted_fit": {
+  "bar": 0.75,
+  "criterion": "cutoff maximising balanced accuracy of the route's flag on the folds it was not fitted on; ties break to the higher fold bar",
+  "calibration": {
+   "n": 66,
+   "labels": {
+    "inconsistent": 41,
+    "consistent": 25
+   },
+   "flagged": 48,
+   "recall": 0.8780487804878049,
+   "recall_interval": [
+    0.7445578847902312,
+    0.9467666353142228
+   ],
+   "specificity": 0.52,
+   "specificity_interval": [
+    0.3349851695035678,
+    0.6996871404588704
+   ],
+   "precision": 0.75,
+   "balanced_accuracy": 0.6990243902439024
+  },
+  "held_out": {
+   "n": 66,
+   "labels": {
+    "inconsistent": 41,
+    "consistent": 25
+   },
+   "flagged": 45,
+   "recall": 0.8048780487804879,
+   "recall_interval": [
+    0.6598641481293658,
+    0.8976556261484198
+   ],
+   "specificity": 0.52,
+   "specificity_interval": [
+    0.3349851695035678,
+    0.6996871404588704
+   ],
+   "precision": 0.7333333333333333,
+   "balanced_accuracy": 0.6624390243902439
+  },
+  "folds": [
+   {
+    "fold": 0,
+    "bar": 0.75,
+    "test": {
+     "n": 21,
+     "labels": {
+      "inconsistent": 14,
+      "consistent": 7
+     },
+     "flagged": 15,
+     "recall": 0.7857142857142857,
+     "recall_interval": [
+      0.524107694133997,
+      0.9242861328730683
+     ],
+     "specificity": 0.42857142857142855,
+     "specificity_interval": [
+      0.15821985525146975,
+      0.7495416354723428
+     ],
+     "precision": 0.7333333333333333,
+     "balanced_accuracy": 0.6071428571428571
+    }
+   },
+   {
+    "fold": 1,
+    "bar": 0.75,
+    "test": {
+     "n": 21,
+     "labels": {
+      "inconsistent": 15,
+      "consistent": 6
+     },
+     "flagged": 17,
+     "recall": 0.9333333333333333,
+     "recall_interval": [
+      0.7018347012621998,
+      0.9881331045067315
+     ],
+     "specificity": 0.5,
+     "specificity_interval": [
+      0.1876163064826506,
+      0.8123836935173494
+     ],
+     "precision": 0.8235294117647058,
+     "balanced_accuracy": 0.7166666666666667
+    }
+   },
+   {
+    "fold": 2,
+    "bar": 0.8,
+    "test": {
+     "n": 24,
+     "labels": {
+      "inconsistent": 12,
+      "consistent": 12
+     },
+     "flagged": 13,
+     "recall": 0.6666666666666666,
+     "recall_interval": [
+      0.39062208887279953,
+      0.8618799089087867
+     ],
+     "specificity": 0.5833333333333334,
+     "specificity_interval": [
+      0.31951131254954973,
+      0.8067396863412435
+     ],
+     "precision": 0.6153846153846154,
+     "balanced_accuracy": 0.625
+    }
+   }
+  ]
+ },
+ "controls": {
+  "label_shuffle": {
+   "draws": 200,
+   "mean_held_out_balanced_accuracy": 0.49959024390243906,
+   "p95_held_out_balanced_accuracy": 0.5995121951219512,
+   "max_held_out_balanced_accuracy": 0.6936585365853658,
+   "seed": 20261215
+  },
+  "planted": {
+   "what": "each family the hand read calls consistent, read unchanged and with one member's description replaced by a different quantity",
+   "sound_arm_flagged": 16,
+   "sound_arm_units": 20,
+   "sound_arm_interval": [
+    0.5839825677481064,
+    0.919342337420202
+   ],
+   "defect_arm_flagged": 20,
+   "defect_arm_units": 20,
+   "defect_arm_interval": [
+    0.8388748419471806,
+    1.0
+   ]
+  },
+  "repeat_stability": {
+   "families": 20,
+   "same_score": 3,
+   "moved_up": 8,
+   "moved_down": 9,
+   "largest_move": 0.65,
+   "original_flagged_at_bar": 12,
+   "reread_flagged_at_bar": 16
+  }
+ },
+ "verdict": "refused: no bar cleared its controls, so no seat is wired",
+ "why_refused": [
+  "The fitted bar's held-out balanced accuracy is 0.662. The label-shuffle floor's 95th percentile is 0.600 and its maximum over 200 draws is 0.694, so the fit sits above the 95th percentile but inside the range chance reaches.",
+  "At the fitted bar the planted-sound arm flags 16 of 20 families the hand read calls consistent and that were read unchanged. A route built on this bar would harmonize four of every five families that need nothing.",
+  "The read is not reproducible at family level across repeats. Reading the same 20 families again moves 8 up and 9 down, only 3 hold their score, and the largest move is 0.65. A bar cannot be applied to a quantity that swings that far between identical reads.",
+  "No cutoff on the measured curve carries both sides: at 0.85 the hand-read population gives recall 0.439 and specificity 0.760; at 0.90 recall 0.122 at specificity 0.920; at the fitted 0.75, recall 0.878 at specificity 0.520. The consistent and inconsistent score sets overlap from 0.0 to 0.9."
+ ],
+ "what_was_not_done": "No configuration section, settings accessor, seat calibration or planner wiring was added. The wiring drafted while the fit ran was reverted before commit; the fit and its controls are the deliverable.",
+ "put_to_the_lead": "The family-consistency entry cannot reach a bar that beats chance at a specificity the pipeline can use. Either a different reader (a stronger model, or a rule-based template detector the current reader lacks) is measured on the same 66 blind-labelled families, or the entry is recorded as exempt because harmonization continues to run on the drift floor alone.",
+ "spend": {
+  "seat_usd": 0.0,
+  "section_ceiling_usd": 20.0,
+  "section_stop_usd": 7.2,
+  "note": "The seat runs on the local lane, so both the 132 base reads and the 40 planted reads were returned at zero metered cost."
+ },
+ "run": {
+  "command": "env -u SLURM_JOB_ID -u SLURM_JOBID sbatch --partition=all_debug --time=00:59:00 --cpus-per-task=2 --mem=8G --output=<run>/logs/family-consistency-full.log --wrap 'export TMPDIR=/tmp; cd <worktree>; UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=<worktree> /home/ITER/mcintos/Code/imas-codex/.venv/bin/python docs/evidence/fragments/sn-full-dd-continuation/family-consistency-fit-run.py; echo EXIT=$?'",
+  "job": 1436003,
+  "exit_status": 0,
+  "log": "logs/family-consistency-full.log",
+  "errors": []
+ },
+ "measurement_file": "family-consistency-fit-results.json",
+ "receipts": [
+  "family-consistency-reads.json",
+  "family-consistency-planted.json"
+ ],
+ "harness": "family-consistency-fit-run.py"
+}

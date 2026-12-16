@@ -15,6 +15,7 @@ judge falls to the one chat reviewer rather than to a quorum.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 import logging
 import math
@@ -27,6 +28,10 @@ from pathlib import Path
 from typing import Any
 
 from iter_codex.standard_names.defaults import DEFAULT_MIN_SCORE
+from iter_codex.standard_names.name_reading import (
+    SeatCalibration,
+    SeatCalibrationMismatch,
+)
 
 logger = logging.getLogger(__name__)
 _THRESHOLDS = Path(__file__).with_name("cascade_thresholds.json")
@@ -179,6 +184,35 @@ def _calibration() -> dict[str, Any]:
     return json.loads(_THRESHOLDS.read_text())
 
 
+@lru_cache(maxsize=1)
+def _carried_cutoffs() -> dict[str, Any]:
+    """The artifact's carried cutoffs, read apart from the fitted thresholds.
+
+    A caller that plants a synthetic calibration replaces the fitted block; the
+    carried cutoffs are not part of that block, so they are read from the
+    committed artifact either way.
+    """
+    cutoffs = json.loads(_THRESHOLDS.read_text()).get("cutoffs", {})
+    if not isinstance(cutoffs, dict):
+        raise ValueError("the review calibration artifact carries no cutoffs block")
+    return cutoffs
+
+
+def policy_value(key: str) -> float:
+    """A cutoff the artifact carries but no labelled set fitted.
+
+    The check-failure and contradiction-veto cutoffs decide a route without a
+    measured bar behind them. They live in the artifact beside the fitted
+    thresholds so one file states every value a route compares against, and a
+    key the artifact does not carry is refused rather than defaulted, so a new
+    cutoff cannot reach a decision without being recorded with its provenance.
+    """
+    entry = _carried_cutoffs().get(key)
+    if not isinstance(entry, Mapping) or "value" not in entry:
+        raise ValueError(f"the review calibration artifact carries no cutoff {key!r}")
+    return float(entry["value"])
+
+
 DECIDING_AXES = ("name", "docs")
 """The review axes the deciding switch may name."""
 
@@ -238,27 +272,23 @@ def _route(
     raw_scores = dict(scores)
     failed = []
     details = {}
-    from iter_codex.standard_names.review.jev_review import CHECK_FAIL_PROBABILITY
+    check_fail_cutoff = policy_value("check_fail_probability")
 
     for check_id, record in judgment.get("checks", {}).items():
         probability_failed = _failure_probability(record)
         if (
             record.get("answered")
             and probability_failed is not None
-            and probability_failed >= CHECK_FAIL_PROBABILITY
+            and probability_failed >= check_fail_cutoff
         ):
             details[check_id] = {
                 "probability": probability_failed,
-                "cutoff": CHECK_FAIL_PROBABILITY,
+                "cutoff": check_fail_cutoff,
                 "evidence": record.get("audit_finding") or record.get("answer"),
                 "criterion": "nonconforming check answer",
             }
     if axis == "docs" and judgment.get("contradiction_veto"):
         failed = tuple(sorted({*failed, "claim_contradicts_source"}))
-        from iter_codex.standard_names.review.jev_review import (
-            CONTRADICTION_VETO_PROBABILITY,
-        )
-
         record = judgment.get("checks", {}).get("claim_contradicts_source", {})
         details["claim_contradicts_source"] = {
             "probability": max(
@@ -269,7 +299,7 @@ def _route(
                 ),
                 default=_failure_probability(record),
             ),
-            "cutoff": CONTRADICTION_VETO_PROBABILITY,
+            "cutoff": policy_value("contradiction_veto_probability"),
             "criterion": "choice=contradicts or probability>=cutoff",
             "evidence": judgment.get("contradiction_reason") or record.get("answer"),
         }
@@ -369,12 +399,84 @@ def route_name(
     probability: float | None = None,
     min_score: float = DEFAULT_MIN_SCORE,
 ) -> CascadeRoute:
+    seat = name_route_seat(min_score=min_score)
+    thresholds = {**_calibration()["name"], "accept_threshold": seat.threshold}
     return _route(
         "name",
         judgment,
         probability if probability is not None else score_name_review(judgment),
         min_score=min_score,
+        thresholds=thresholds,
     )
+
+
+#: The configuration section holding the docs route's model and bar.
+DOCS_ROUTE_SECTION = "sn-cascade-docs"
+
+#: The docs route's measured operating point. The route decides on the rubric
+#: total, and the bar is the value at which its accept predicate (no check
+#: failed and the mapped score clears the consumer minimum) maximises balanced
+#: accuracy on the labelled calibration split: 216 coordinator-labelled
+#: documents, 120 accepted at 0.556, 0.75 balanced accuracy. Read once on 184
+#: held-out documents it settled 102 at 0.692 (recall 0.784, specificity 0.600,
+#: precision 0.569), against 0.583 at the 95th percentile of shuffled-label
+#: refits. The cutoff this replaced, 0.388, accepts 98.9 percent of the same
+#: held-out documents at chance discrimination: it was fitted to a population
+#: whose panel accepted 208 of 210. Sixty planted contradictions all route
+#: refine with the contradiction check failed.
+#:
+#: The question identity is the digest of the review-check taxonomy the
+#: documentation questions come from, so a bar survives only while those
+#: questions do. The model, the bar and the digest are one measurement:
+#: :func:`docs_route_seat` refuses any other pairing, and the section's model
+#: must be the model the deciding pass actually calls.
+DOCS_ROUTE_SEAT = SeatCalibration(
+    model="typesafe/jev-1.14",
+    threshold=0.7718623962205128,
+    rules_version="checks-at-1c334b8688ed",
+    question_sha256="1c334b8688ed31e4980564021f89a09a9d9366308849ceca8c0e2bf5112567e2",
+)
+
+
+@lru_cache(maxsize=1)
+def checks_question_sha256() -> str:
+    """Digest of the check taxonomy the cascade's questions are read from."""
+    from iter_codex.standard_names.review.checks import CHECKS_PATH
+
+    return hashlib.sha256(CHECKS_PATH.read_bytes()).hexdigest()
+
+
+def docs_route_seat(
+    model: str | None = None, threshold: float | None = None
+) -> SeatCalibration:
+    """The docs route's measured model and bar, refusing an unmeasured pair.
+
+    The pair comes from the ``sn-cascade-docs`` section (or its environment
+    override), so a configured change reaches this refusal instead of bypassing
+    it. The judging model is checked too: the bar was fitted on the answers of
+    the model the deciding pass calls, and configuring that pass differently
+    leaves the bar measured against a reader that no longer answers.
+    """
+    from iter_codex.settings import get_model, get_sn_cascade_docs_threshold
+
+    seat = DOCS_ROUTE_SEAT.for_pairing(
+        model if model is not None else get_model(DOCS_ROUTE_SECTION),
+        threshold if threshold is not None else get_sn_cascade_docs_threshold(),
+    )
+    judging = get_model("sn-judge")
+    if seat.model != judging:
+        raise SeatCalibrationMismatch(
+            f"the docs route bar was fitted on {seat.model} and the deciding "
+            f"pass calls {judging}; refit before deciding documentation"
+        )
+    live = checks_question_sha256()
+    if live != seat.question_sha256:
+        raise SeatCalibrationMismatch(
+            "the review-check taxonomy changed since the docs route bar was "
+            f"fitted (question {live[:12]} is not {seat.question_sha256[:12]}); "
+            "refit before deciding documentation"
+        )
+    return seat
 
 
 def route_docs(
@@ -383,7 +485,86 @@ def route_docs(
     probability: float | None = None,
     min_score: float = DEFAULT_MIN_SCORE,
 ) -> CascadeRoute:
-    return _route("docs", judgment, probability, min_score=min_score)
+    seat = docs_route_seat()
+    thresholds = {**_calibration()["docs"], "accept_threshold": seat.threshold}
+    return _route(
+        "docs", judgment, probability, min_score=min_score, thresholds=thresholds
+    )
+
+
+#: The configuration section holding the name route's model and bar.
+NAME_ROUTE_SECTION = "sn-cascade-name"
+
+#: The name route's measured operating point. The route decides on the
+#: calibrated name score (``score_kind`` logistic), and the bar is the value at
+#: which its accept predicate (no check failed, score at or above the bar)
+#: maximises balanced accuracy on the labelled calibration split: 372
+#: coordinator-labelled names, 132 accepted at 0.355, 0.665 balanced accuracy.
+#: Read once on 346 held-out names it settled 139 at 0.659 (recall 0.598,
+#: specificity 0.720, precision 0.568), against 0.557 at the 95th percentile of
+#: shuffled-label refits. The cutoff this replaced, 0.3245, settles 100 of the
+#: same held-out names at 0.615: it buys specificity with recall. Sixty-three
+#: planted names, each a real record judged under a name whose quantity term
+#: contradicts its description, are refused 0 of 63, while the same records
+#: under their own names are accepted 44 of 63.
+#:
+#: The question identity is the check taxonomy digest together with the naming
+#: rules version the route reads at, so a bar survives only while both hold.
+#: The model, the bar and the identity are one measurement:
+#: :func:`name_route_seat` refuses any other pairing, and the section's model
+#: must be the model the deciding pass actually calls.
+NAME_ROUTE_SEAT = SeatCalibration(
+    model="typesafe/jev-1.14",
+    threshold=0.2298049561943956,
+    rules_version="checks-at-1c334b8688ed-rules-3.16",
+    question_sha256="1c334b8688ed31e4980564021f89a09a9d9366308849ceca8c0e2bf5112567e2",
+)
+
+
+def name_question_identity() -> str:
+    """The name route's question: the check taxonomy at the live rules version."""
+    from iter_codex.standard_names.name_reading import rules_version
+
+    return "checks-at-" + checks_question_sha256()[:12] + "-rules-" + rules_version()
+
+
+def name_route_seat(
+    model: str | None = None,
+    threshold: float | None = None,
+    *,
+    min_score: float | None = None,
+) -> SeatCalibration:
+    """The name route's measured model and bar, refusing an unmeasured pair.
+
+    The pair comes from the ``sn-cascade-name`` section (or its environment
+    override), so a configured change reaches this refusal instead of bypassing
+    it. The judging model is checked too: the bar was fitted on the answers of
+    the model the deciding pass calls, and configuring that pass differently
+    leaves the bar measured against a reader that no longer answers. A naming
+    rules version other than the one the bar was fitted at refuses the same
+    way, because the question the route asks changed.
+    """
+    from iter_codex.settings import get_model, get_sn_cascade_name_threshold
+
+    seat = NAME_ROUTE_SEAT.for_pairing(
+        model if model is not None else get_model(NAME_ROUTE_SECTION),
+        threshold if threshold is not None else get_sn_cascade_name_threshold(),
+        min_score,
+    )
+    judging = get_model("sn-judge")
+    if seat.model != judging:
+        raise SeatCalibrationMismatch(
+            "the name route bar was fitted on the answers of "
+            f"{seat.model}, and the deciding pass calls {judging}; refit before "
+            "deciding names"
+        )
+    live = name_question_identity()
+    if live != seat.rules_version:
+        raise SeatCalibrationMismatch(
+            "the name route's question changed since the bar was fitted "
+            f"({live} is not {seat.rules_version}); refit before deciding names"
+        )
+    return seat
 
 
 def _judgment_payload(
@@ -744,11 +925,15 @@ def reader_decision_score(
 ) -> float:
     """Map a break probability onto the score scale acceptance is read on.
 
-    The map is monotone and continuous at the reader's threshold, which lands
-    exactly on ``min_score``: a name the reader does not flag scores at or
-    above the acceptance minimum, and a name it flags scores below it. The
-    ordering survives, so a persisted score still ranks names by how confident
-    the reader is, while acceptance is the reader's own verdict.
+    The map is monotone and leaves a gap at the reader's threshold: a name the
+    reader does not flag scores above ``min_score``, and a name it flags scores
+    strictly below it. The threshold itself is a break, because the reader's
+    own verdict is a break at or above it, so the map caps a flagged name at the
+    float before ``min_score`` rather than landing on the minimum. Landing on it
+    would let acceptance take a name the reader refused, since acceptance reads
+    ``mapped >= min_score``. The ordering survives, so a persisted score still
+    ranks names by how confident the reader is, while acceptance is the
+    reader's own verdict.
     """
     if not 0.0 <= break_probability <= 1.0:
         raise ValueError("a break probability must be in [0, 1]")
@@ -756,11 +941,12 @@ def reader_decision_score(
         raise ValueError("a reader threshold must be in (0, 1)")
     if not 0.0 <= min_score <= 1.0:
         raise ValueError("a minimum score must be in [0, 1]")
-    if break_probability <= threshold:
-        return min_score + (1.0 - min_score) * (1.0 - break_probability / threshold)
-    return min_score - (min_score - 0.5) * (
-        (break_probability - threshold) / (1.0 - threshold)
-    )
+    if break_probability >= threshold:
+        flagged = min_score - (min_score - 0.5) * (
+            (break_probability - threshold) / (1.0 - threshold)
+        )
+        return min(flagged, math.nextafter(min_score, 0.0))
+    return min_score + (1.0 - min_score) * (1.0 - break_probability / threshold)
 
 
 def whole_rule_semantic(
@@ -778,7 +964,8 @@ def whole_rule_semantic(
 
     version = name_reading.rules_version()
     name_reading.refuse_behind_adopted(version)
-    threshold = name_reading.adopted_threshold()
+    seat = name_reading.whole_rule_seat()
+    threshold = seat.threshold
     probability, cost = name_reading.ask_adopted(_reader_row(item))
     if probability is None:
         raise ValueError("the whole-rule reader returned no probability")
@@ -786,6 +973,7 @@ def whole_rule_semantic(
         "seat": name_reading.ADOPTED_SEAT,
         "rules_version": version,
         "threshold": threshold,
+        "min_score": seat.min_score,
     }
     return probability, float(cost or 0.0), stamp
 

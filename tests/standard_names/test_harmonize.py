@@ -602,6 +602,178 @@ class TestBuildWorklist:
         assert worklist[0]["deferred"] is False
 
 
+def _uniform_family(parent_id: str, size: int = 3) -> dict:
+    return _family_row(
+        parent_id,
+        [
+            {
+                "id": f"{parent_id}_m{i}",
+                "description": "radial field of the plasma alpha",
+                "documentation": "",
+                "docs_stage": "accepted",
+                "reviewer_score_docs": 0.9,
+                "operator_kind": "projection",
+                "has_dd_source": True,
+            }
+            for i in range(size)
+        ],
+    )
+
+
+def _verdict(flagged: bool):
+    class _Verdict:
+        def as_record(self):
+            return {
+                "family": "any",
+                "level": "definition",
+                "probabilities": {"quantity": 0.9, "spelling": 0.0, "template": 0.0},
+                "bars": {"quantity": 0.8, "spelling": 0.1, "template": 0.3},
+                "flagged_on": ["quantity"] if flagged else [],
+                "flagged": flagged,
+                "abstained_members": [],
+                "calls": 2,
+                "cost_usd": 0.001,
+                "question_sha256": "digest",
+            }
+
+    return _Verdict()
+
+
+class TestBreakReadingAdmission:
+    """A family the drift cut drops is admitted only on a flag the seat made."""
+
+    def _record(self, monkeypatch):
+        from iter_codex.standard_names import family_break_reading as reading
+
+        monkeypatch.setattr(
+            reading,
+            "family_record",
+            lambda family: {
+                "family": family.parent,
+                "domain": "",
+                "members": [{"id": member.id} for member in family.members],
+            },
+        )
+
+    def test_a_flagged_family_is_admitted_below_the_drift_cut(self, monkeypatch):
+        self._record(monkeypatch)
+        gc = MagicMock()
+        gc.query.return_value = [_uniform_family("uniform_parent")]
+        seen = []
+
+        def judge(record):
+            seen.append(record["family"])
+            return _verdict(True)
+
+        worklist = build_worklist(
+            gc=gc, min_size=3, min_drift=0.5, break_reading=True, judge=judge
+        )
+        assert len(worklist) == 1
+        assert seen, "the seat was never asked about a family the cut dropped"
+        assert worklist[0]["admitted_by"] == "family-break"
+        assert worklist[0]["break_reading"]["flagged_on"] == ["quantity"]
+        assert worklist[0]["drift"] < 0.5
+
+    def test_a_sound_family_stays_out(self, monkeypatch):
+        self._record(monkeypatch)
+        gc = MagicMock()
+        gc.query.return_value = [_uniform_family("uniform_parent")]
+        worklist = build_worklist(
+            gc=gc,
+            min_size=3,
+            min_drift=0.5,
+            break_reading=True,
+            judge=lambda record: _verdict(False),
+        )
+        assert worklist == []
+
+    def test_without_the_opt_in_the_seat_is_never_asked(self):
+        gc = MagicMock()
+        gc.query.return_value = [_uniform_family("uniform_parent")]
+
+        def judge(record):
+            raise AssertionError("the seat was asked without the opt-in")
+
+        worklist = build_worklist(gc=gc, min_size=3, min_drift=0.5, judge=judge)
+        assert worklist == []
+
+    def test_a_family_already_above_the_cut_is_not_read(self):
+        gc = MagicMock()
+        gc.query.return_value = [
+            _family_row(
+                "drifted_parent",
+                [
+                    {
+                        "id": f"d{i}",
+                        "description": description,
+                        "documentation": "",
+                        "docs_stage": "accepted",
+                        "reviewer_score_docs": 0.9,
+                        "operator_kind": "projection",
+                        "has_dd_source": True,
+                    }
+                    for i, description in enumerate(
+                        (
+                            "radial component of field one alpha",
+                            "toroidal component of field two beta",
+                            "vertical component of field three gamma",
+                        )
+                    )
+                ],
+            )
+        ]
+
+        def judge(record):
+            raise AssertionError("a family already in the worklist was read again")
+
+        worklist = build_worklist(
+            gc=gc, min_size=3, min_drift=0.5, break_reading=True, judge=judge
+        )
+        assert len(worklist) == 1
+        assert "admitted_by" not in worklist[0]
+
+
+def test_family_break_readings_judge_every_parent_family_in_scope(monkeypatch):
+    from iter_codex.standard_names import family_break_reading as reading
+    from iter_codex.standard_names.harmonize import family_break_readings
+
+    monkeypatch.setattr(
+        reading,
+        "family_record",
+        lambda family: {
+            "family": family.parent,
+            "domain": family.parent,  # carries the parent through to the judge
+            "members": [{"id": member.id} for member in family.members],
+        },
+    )
+    asked = []
+
+    def judge(record):
+        asked.append(record["family"])
+        return _verdict(record["family"].startswith("flag"))
+
+    gc = MagicMock()
+    gc.query.return_value = [
+        {
+            "parent": "flag_parent",
+            "domain": "",
+            "members": [{"id": "a"}, {"id": "b"}],
+        },
+        {
+            "parent": "sound_parent",
+            "domain": "",
+            "members": [{"id": "c"}, {"id": "d"}],
+        },
+    ]
+    readings = family_break_readings(gc, seeds=["a", "c"], judge=judge)
+    assert asked == ["flag_parent", "sound_parent"]
+    assert [(row["parent"], row["flagged"]) for row in readings] == [
+        ("flag_parent", True),
+        ("sound_parent", False),
+    ]
+    assert [row["n"] for row in readings] == [2, 2]
+
+
 def test_shared_part_census_counts_one_wording_per_family():
     """A rendered family is one wording; a planted divergence is counted as two."""
 

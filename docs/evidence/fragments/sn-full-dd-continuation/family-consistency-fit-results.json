@@ -1,0 +1,158 @@
+{
+ "schema": "family-consistency-bar-fit",
+ "seat": "sn-family-consistency",
+ "model": "local/deepseek-v4.1-flash",
+ "question_identity": "family-verdicts-at-8310642528fe",
+ "question_sha256": "8310642528fea739e2f5536d667c67db4fedcac741ddbeebf0c94b18c29e6fd2",
+ "decided_quantity": "the largest of the three verdict probabilities (verdict_probability), the value the family route would apply",
+ "population": {
+  "labels": "evidence/fragments/decision-reading-lifts-sn-quality/family-verdicts-labels.json",
+  "rows": 66,
+  "answerable": 66,
+  "labels_from": "blind hand read by the node worker on 2026-12-03 from the packet's member names, units and definitions only; documentation was read only where a definition was ambiguous, signed by no arm's output and recorded before either arm ran",
+  "folds": 3,
+  "fold_rule": "sha256(family) mod 3"
+ },
+ "criterion": "cutoff maximising balanced accuracy of the route's flag on the folds it was not fitted on; ties break to the higher fold bar",
+ "fitted": {
+  "bar": 0.75,
+  "whole_population": {
+   "n": 66,
+   "labels": {
+    "inconsistent": 41,
+    "consistent": 25
+   },
+   "flagged": 48,
+   "recall": 0.8780487804878049,
+   "recall_interval": [
+    0.7445578847902312,
+    0.9467666353142228
+   ],
+   "specificity": 0.52,
+   "specificity_interval": [
+    0.3349851695035678,
+    0.6996871404588704
+   ],
+   "precision": 0.75,
+   "balanced_accuracy": 0.6990243902439024
+  },
+  "held_out": {
+   "n": 66,
+   "labels": {
+    "inconsistent": 41,
+    "consistent": 25
+   },
+   "flagged": 45,
+   "recall": 0.8048780487804879,
+   "recall_interval": [
+    0.6598641481293658,
+    0.8976556261484198
+   ],
+   "specificity": 0.52,
+   "specificity_interval": [
+    0.3349851695035678,
+    0.6996871404588704
+   ],
+   "precision": 0.7333333333333333,
+   "balanced_accuracy": 0.6624390243902439
+  },
+  "folds": [
+   {
+    "fold": 0,
+    "bar": 0.75,
+    "test": {
+     "n": 21,
+     "labels": {
+      "inconsistent": 14,
+      "consistent": 7
+     },
+     "flagged": 15,
+     "recall": 0.7857142857142857,
+     "recall_interval": [
+      0.524107694133997,
+      0.9242861328730683
+     ],
+     "specificity": 0.42857142857142855,
+     "specificity_interval": [
+      0.15821985525146975,
+      0.7495416354723428
+     ],
+     "precision": 0.7333333333333333,
+     "balanced_accuracy": 0.6071428571428571
+    }
+   },
+   {
+    "fold": 1,
+    "bar": 0.75,
+    "test": {
+     "n": 21,
+     "labels": {
+      "inconsistent": 15,
+      "consistent": 6
+     },
+     "flagged": 17,
+     "recall": 0.9333333333333333,
+     "recall_interval": [
+      0.7018347012621998,
+      0.9881331045067315
+     ],
+     "specificity": 0.5,
+     "specificity_interval": [
+      0.1876163064826506,
+      0.8123836935173494
+     ],
+     "precision": 0.8235294117647058,
+     "balanced_accuracy": 0.7166666666666667
+    }
+   },
+   {
+    "fold": 2,
+    "bar": 0.8,
+    "test": {
+     "n": 24,
+     "labels": {
+      "inconsistent": 12,
+      "consistent": 12
+     },
+     "flagged": 13,
+     "recall": 0.6666666666666666,
+     "recall_interval": [
+      0.39062208887279953,
+      0.8618799089087867
+     ],
+     "specificity": 0.5833333333333334,
+     "specificity_interval": [
+      0.31951131254954973,
+      0.8067396863412435
+     ],
+     "precision": 0.6153846153846154,
+     "balanced_accuracy": 0.625
+    }
+   }
+  ]
+ },
+ "floor_control": {
+  "draws": 200,
+  "mean_held_out_balanced_accuracy": 0.49959024390243906,
+  "p95_held_out_balanced_accuracy": 0.5995121951219512,
+  "max_held_out_balanced_accuracy": 0.6936585365853658,
+  "seed": 20261215
+ },
+ "cost_usd": 0.0,
+ "errors": [],
+ "planted_floor": {
+  "what": "each family the hand read calls consistent, read unchanged and with one member's description replaced by a different quantity",
+  "sound_arm_flagged": 16,
+  "sound_arm_units": 20,
+  "sound_arm_interval": [
+   0.5839825677481064,
+   0.919342337420202
+  ],
+  "defect_arm_flagged": 20,
+  "defect_arm_units": 20,
+  "defect_arm_interval": [
+   0.8388748419471806,
+   1.0
+  ]
+ }
+}

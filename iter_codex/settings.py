@@ -167,6 +167,9 @@ MODEL_SECTIONS = frozenset(
         "sn-parent-enrich",
         "sn-classifier",
         "sn-domain-tree",
+        "sn-name-domain",
+        "sn-cascade-docs",
+        "sn-cascade-name",
         "sn-prose-adjudicator",
         "sn-release-notes",
         "sn-family-consistency",
@@ -198,6 +201,11 @@ _MODEL_DEFAULTS: dict[str, str] = {
     # seat so the standard-names stage's model changes independently of the
     # discovery and mapping seats.
     "sn-judge": "typesafe/jev-1.14",
+    # The documentation route's own seat. Its bar is fitted on the answers of
+    # the model the deciding pass calls, so it names that model beside the bar
+    # and the route refuses a pair it was not measured on.
+    "sn-cascade-docs": "typesafe/jev-1.14",
+    "sn-cascade-name": "typesafe/jev-1.14",
     "cluster-labels": "openrouter/openai/gpt-6.1-sol",
     "ids-mapping": "local/deepseek-v4.1-flash",
     "agent": "openrouter/anthropic/claude-sonnet-5.5",
@@ -232,6 +240,13 @@ _MODEL_DEFAULTS: dict[str, str] = {
     # independently of one another. Active model in
     # [tool.iter-codex.sn-domain-tree].
     "sn-domain-tree": "typesafe/jev-1.14",
+    # The physics domain a standard name's record measures, offered the domains
+    # its own DD sources supply. A different question of the same model family
+    # as the DD-path tree, and a different population (standard names, not DD
+    # paths), so it holds its own seat and its own bar. Active model in
+    # [tool.iter-codex.sn-name-domain]; the reader refuses a pairing it has no
+    # measurement for.
+    "sn-name-domain": "typesafe/jev-1.14",
     # Adjudicates banned-prose grep flags on refined docs at the campaign
     # convergence gate; quorum-independent. Active model in
     # [tool.iter-codex.sn-prose-adjudicator].
@@ -240,10 +255,11 @@ _MODEL_DEFAULTS: dict[str, str] = {
     # message, the frozen batch artifact, and the per-domain catalog diff to
     # write a concise human summary. Summarisation task — language tier.
     "sn-release-notes": "openrouter/anthropic/claude-sonnet-5.5",
-    # Reads one standard-name family whole and flags inconsistencies within the
-    # closed classes. A local lane seat: the rule detectors pre-filter, and the
-    # model call is the section's only spend.
-    "sn-family-consistency": "local/deepseek-v4.1-flash",
+    # Asks each member of a standard-name family three break questions and
+    # decides the family at the bars fitted for that model. A decisions-endpoint
+    # seat: the answers are typed probabilities, and the bars were fitted on the
+    # model's own answers rather than on a chat completion's prose.
+    "sn-family-consistency": "microsoft/microsoft-decision-1.1",
     # Reads one live standard name against its own definition and the rules,
     # which needs the whole record rather than a family's flags. The fields
     # under [tool.iter-codex.sn-name-reading] hold the model and the bar the
@@ -278,6 +294,9 @@ _MODEL_ENV_VARS: dict[str, str] = {
     "sn-prose-adjudicator": "ITER_CODEX_SN_PROSE_ADJUDICATOR_MODEL",
     "sn-release-notes": "ITER_CODEX_SN_RELEASE_NOTES_MODEL",
     "sn-family-consistency": "ITER_CODEX_SN_FAMILY_CONSISTENCY_MODEL",
+    "sn-name-domain": "ITER_CODEX_SN_NAME_DOMAIN_MODEL",
+    "sn-cascade-docs": "ITER_CODEX_SN_CASCADE_DOCS_MODEL",
+    "sn-cascade-name": "ITER_CODEX_SN_CASCADE_NAME_MODEL",
     "sn-name-reading": "ITER_CODEX_SN_NAME_READING_MODEL",
     "sn-name-reading-whole-rule": "ITER_CODEX_SN_NAME_READING_WHOLE_RULE_MODEL",
 }
@@ -317,7 +336,13 @@ def get_model(section: str) -> str:
 
 def _validate_model_identifier(model: str, owner: str) -> None:
     """Refuse a seat whose model does not identify a supported route."""
-    prefixes = ("openrouter/", "typesafe/", "perplexity/", *_LOCAL_ENDPOINT_PREFIXES)
+    prefixes = (
+        "openrouter/",
+        "typesafe/",
+        "perplexity/",
+        "microsoft/",
+        *_LOCAL_ENDPOINT_PREFIXES,
+    )
     if not isinstance(model, str) or not any(
         model.startswith(prefix) and model.removeprefix(prefix).strip()
         for prefix in prefixes
@@ -1443,6 +1468,58 @@ def get_sn_domain_tree_threshold() -> float:
     return float(section.get("threshold", 0.9))
 
 
+def get_sn_cascade_docs_threshold() -> float:
+    """The documentation probability at which the docs route accepts.
+
+    The bar and the model are one measurement on one labelled population at one
+    question identity, so it lives in the seat's own section rather than as a
+    constant in the route. ``cascade.docs_route_seat`` refuses a pair that
+    differs from the recorded fit.
+
+    Priority: ITER_CODEX_SN_CASCADE_DOCS_THRESHOLD env
+              → [sn-cascade-docs].threshold → ``0.7718623962205128``.
+    """
+    if env := os.getenv("ITER_CODEX_SN_CASCADE_DOCS_THRESHOLD"):
+        return float(env)
+    section = _get_section("sn-cascade-docs")
+    return float(section.get("threshold", 0.7718623962205128))
+
+
+def get_sn_cascade_name_threshold() -> float:
+    """The name score at which the name route accepts.
+
+    The bar and the model are one measurement on one labelled population at one
+    question identity, so it lives in the seat's own section rather than as a
+    constant in the route. ``cascade.name_route_seat`` refuses a pair that
+    differs from the recorded fit.
+
+    Priority: ITER_CODEX_SN_CASCADE_NAME_THRESHOLD env
+              → [sn-cascade-name].threshold → ``0.2298049561943956``.
+    """
+    if env := os.getenv("ITER_CODEX_SN_CASCADE_NAME_THRESHOLD"):
+        return float(env)
+    section = _get_section("sn-cascade-name")
+    return float(section.get("threshold", 0.2298049561943956))
+
+
+def get_sn_name_domain_threshold() -> float:
+    """The bar a standard name's measured domain must clear to be decided.
+
+    The seat answers one question — which domain the quantity belongs to — of
+    one model, so the bar was fitted on labelled standard names for that model
+    and lives in the seat's own section rather than as a classifier constant.
+    The model and the bar are one measurement; ``domain_decision`` refuses a
+    pair that differs from the recorded fit.
+
+    Priority: ITER_CODEX_SN_NAME_DOMAIN_THRESHOLD env
+              → [sn-name-domain].threshold → ``0.63``.
+    """
+    if env := os.getenv("ITER_CODEX_SN_NAME_DOMAIN_THRESHOLD"):
+        return float(env)
+    section = _get_section("sn-name-domain")
+    return float(section.get("threshold", 0.63))
+
+
 def get_sn_name_reading_chat_threshold() -> float:
     """Probability bar above which the chat reader counts an answer as a break.
 
@@ -1474,6 +1551,53 @@ def get_sn_name_reading_threshold() -> float:
         return float(env)
     section = _get_section("sn-name-reading-whole-rule")
     return float(section.get("threshold", 0.17218027452442722))
+
+
+def get_sn_name_reading_acceptance_min_score() -> float:
+    """The acceptance minimum the whole-rule reader's bar was fitted with.
+
+    The reader's probability is mapped onto the score scale acceptance reads,
+    so the bar and the minimum it is mapped against are one measurement. Both
+    live in [tool.iter-codex.sn-name-reading-whole-rule] beside the model, and
+    the reader's seat refuses a minimum it was not fitted with rather than
+    answering a question its measurement does not cover.
+
+    Priority: ITER_CODEX_SN_NAME_READING_ACCEPTANCE_MIN_SCORE env
+              → [sn-name-reading-whole-rule].min-score → ``0.85``.
+    """
+    if env := os.getenv("ITER_CODEX_SN_NAME_READING_ACCEPTANCE_MIN_SCORE"):
+        return float(env)
+    section = _get_section("sn-name-reading-whole-rule")
+    return float(section.get("min-score", 0.85))
+
+
+def get_sn_family_break_threshold(dimension: str) -> float:
+    """The family break bar for one dimension, as fitted for the seat's model.
+
+    The family break seat asks one member at a time whether it breaks its
+    family on a quantity, spelling or template dimension, and each dimension is
+    a different question with its own base rate, so each carries its own bar.
+    The bars were fitted for the seat's model on the blind family sample at the
+    question's measured level, so they live beside the model in
+    [tool.iter-codex.sn-family-consistency] and the seat refuses a threshold it
+    was not fitted with.
+
+    Priority: ITER_CODEX_SN_FAMILY_BREAK_<DIMENSION>_THRESHOLD env
+              → [sn-family-consistency].threshold-<dimension>
+              → the fitted bar.
+    """
+    from iter_codex.standard_names.family_break_reading import (
+        DIMENSIONS,
+        FAMILY_BREAK_BARS,
+    )
+
+    if dimension not in DIMENSIONS:
+        raise ValueError(f"unknown family break dimension {dimension!r}")
+    env = os.getenv(f"ITER_CODEX_SN_FAMILY_BREAK_{dimension.upper()}_THRESHOLD")
+    if env:
+        return float(env)
+    section = _get_section("sn-family-consistency")
+    return float(section.get(f"threshold-{dimension}", FAMILY_BREAK_BARS[dimension]))
 
 
 NAME_SEMANTIC_READERS = ("whole-rule", "incumbent")

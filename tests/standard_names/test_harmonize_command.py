@@ -396,3 +396,55 @@ def test_harmonize_calls_none_of_the_apply_helpers(monkeypatch: Any) -> None:
     assert result.exit_code == 0, result.output
     assert _rows(result.output)
     assert not any("MERGE" in q for q in graph.queries)
+
+
+def test_break_reading_requires_the_report_mode() -> None:
+    from iter_codex.cli.sn import sn
+
+    result = CliRunner().invoke(
+        sn, ["harmonize", "--all", "--apply", "--break-reading"]
+    )
+
+    assert result.exit_code == 2, result.output
+    assert "--break-reading requires --report" in result.output
+
+
+def test_break_reading_lists_the_families_the_seat_flags(monkeypatch: Any) -> None:
+    """The seat's flag is what admits a family into the harmonization report."""
+    from iter_codex.cli.sn import sn
+    from iter_codex.standard_names import harmonize
+
+    _install(monkeypatch)
+    asked: list[list[str] | None] = []
+
+    def _readings(gc: Any, *, seeds: list[str] | None = None, judge: Any = None):
+        asked.append(seeds)
+        return [
+            {
+                "family": "alpha_base",
+                "level": "definition",
+                "probabilities": {"quantity": 0.93, "spelling": 0.0, "template": 0.0},
+                "bars": {"quantity": 0.8185, "spelling": 0.1463, "template": 0.3088},
+                "flagged_on": ["quantity"],
+                "flagged": True,
+                "abstained_members": [],
+                "calls": 4,
+                "cost_usd": 0.002,
+                "question_sha256": "digest",
+                "parent": "alpha_base",
+                "n": 3,
+            }
+        ]
+
+    monkeypatch.setattr(harmonize, "family_break_readings", _readings)
+
+    result = CliRunner().invoke(
+        sn,
+        ["harmonize", "--family", "alpha_base_at_axis", "--report", "--break-reading"],
+    )
+
+    assert result.exit_code == 0, result.output
+    assert asked == [["alpha_base_at_axis"]]
+    assert "break reading: families=1  flagged=1" in result.output
+    assert "flagged alpha_base" in result.output
+    assert "quantity=0.930>=0.819" in result.output

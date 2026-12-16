@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>One proposed ending for each seat that falls short</title>
+</head>
+<body>
+<section id="sn-full-dd-continuation-s9-triage">
+<h2 id="sn-full-dd-continuation-s9-triage-heading">One proposed ending for each seat that falls short</h2>
+
+<p id="sn-full-dd-continuation-s9-triage-record">Section 8 recorded twenty-three
+places in the standard-name pipeline that fall short of the seat shape. This
+triage proposes one ending for each before any seat is fitted and before any
+spend is made. The record is
+<a href="/imas-codex/evidence/fragments/sn-full-dd-continuation/seat-triage.json"><code>seat-triage.json</code></a>;
+this page is its readable summary. No model call is made and nothing is fitted,
+so the section's spend stands at USD 0.00 of its USD 20 ceiling.</p>
+
+<p id="sn-full-dd-continuation-s9-triage-counts">Four entries are fitted as
+their own measured seats, eight merge under a seat that already measures the
+same question, and eleven are removed or exempted because they never accept,
+reject or retry on their own. The distinction that drives the split is what the
+entry does with a model's answer, not whether it calls a model: a generator that
+writes text and an argmin over measured probabilities both call models and
+neither decides anything a bar could gate.</p>
+
+<h3 id="sn-full-dd-continuation-s9-triage-table-heading">The twenty-three entries</h3>
+
+<table id="sn-full-dd-continuation-s9-triage-table">
+<thead>
+<tr><th>Entry</th><th>Ending</th><th>Why</th></tr>
+</thead>
+<tbody>
+<tr><td><code>cascade-name-route</code></td><td>fit</td><td>The name acceptance decision on a Jev per-axis rubric; a question the whole-rule reader does not ask.</td></tr>
+<tr><td><code>cascade-docs-route</code></td><td>fit</td><td>The documentation acceptance decision; the same mechanism against a different object and rubric.</td></tr>
+<tr><td><code>domain-decision</code></td><td>fit</td><td>Decides physics-domain placement on a probability, and the floor in force (0.68) is not the bar its own section configures (0.8).</td></tr>
+<tr><td><code>family-consistency</code></td><td>fit</td><td>Flags diverging family members and already computes a verdict probability that no floor applies.</td></tr>
+<tr><td><code>name-review-acceptance</code></td><td>merge &rarr; whole-rule-reader</td><td>Reads that seat's probability; nothing new is asked. Its 295-item calibration is already committed and fitted at rules 3.16.</td></tr>
+<tr><td><code>composition-candidate-selection</code></td><td>merge &rarr; whole-rule-reader</td><td>An argmin over that seat's probabilities whose recorded bar is never applied.</td></tr>
+<tr><td><code>cascade-quorum-disagreement</code></td><td>merge &rarr; both cascade routes</td><td>A spread over the panel scores those routes already produce.</td></tr>
+<tr><td><code>cascade-per-check-failure</code></td><td>merge &rarr; both cascade routes</td><td>A component of the same classifier; fitted with it.</td></tr>
+<tr><td><code>cascade-contradiction-veto</code></td><td>merge &rarr; cascade-docs-route</td><td>A hard veto inside the docs route, on a probability mass from its own judgment.</td></tr>
+<tr><td><code>docs-name-definition-seat</code></td><td>merge &rarr; cascade-docs-route</td><td>One check inside the docs route's judgment; merged it gains a probability and a floor.</td></tr>
+<tr><td><code>docs-banned-prose-adjudicator</code></td><td>merge &rarr; cascade-docs-route</td><td>Resolves one grep hit; the grep decides the suspicion and this only the verdict.</td></tr>
+<tr><td><code>docs-contradiction-check</code></td><td>merge &rarr; cascade-docs-route</td><td>The call site of the veto's constant; keeping it separate fits one threshold twice.</td></tr>
+<tr><td><code>generate-compose-name</code></td><td>exempt</td><td>A generator; accepted only through deterministic grammar validation.</td></tr>
+<tr><td><code>generate-refine-name</code></td><td>exempt</td><td>A generator; accepted only through deterministic validation.</td></tr>
+<tr><td><code>generate-docs</code></td><td>exempt</td><td>A generator; the shared-part refusal is deterministic.</td></tr>
+<tr><td><code>enrich-parent-documentation</code></td><td>exempt</td><td>A generator whose output <code>generate_docs</code> rewrites.</td></tr>
+<tr><td><code>duplicate-vocabulary-reuse</code></td><td>exempt</td><td>An advisory embedding distance that never rejects.</td></tr>
+<tr><td><code>duplicate-near-duplicates</code></td><td>remove</td><td>No production caller: the module is imported only by its own test.</td></tr>
+<tr><td><code>name-semantic-similarity-gate</code></td><td>exempt</td><td>An embedding distance that gates review away; no model answer and no probability.</td></tr>
+<tr><td><code>docs-desc-name-similarity-gate</code></td><td>exempt</td><td>An embedding distance that routes to refine-docs; rejects nothing.</td></tr>
+<tr><td><code>name-rule-attribution</code></td><td>exempt</td><td>Names which rules a refusal is attributed to; never accepts.</td></tr>
+<tr><td><code>template-anchor-selection</code></td><td>exempt</td><td>An argmax over candidates; accepts nothing.</td></tr>
+<tr><td><code>review-audit-judge</code></td><td>exempt</td><td>Report-only; its findings never cap a score.</td></tr>
+</tbody>
+</table>
+
+<h3 id="sn-full-dd-continuation-s9-triage-calibrated-heading">What needs wiring rather than a labelled set</h3>
+
+<p id="sn-full-dd-continuation-s9-triage-calibrated">Two entries already have a
+committed calibration that supplies exactly their answer: the whole-rule
+reader's 295-item held-out set, fitted at rules 3.16. <code>name-review-acceptance</code>
+and <code>composition-candidate-selection</code> need no new labels at all; they
+need a configuration key that holds the acceptance bar beside the reader's model,
+a pairing refusal, and the boundary fix below. The four fitted seats need 1,043
+labelled items between them, at a ceiling of about USD 2.15 by the repository's
+own measured rate.</p>
+
+<p id="sn-full-dd-continuation-s9-triage-cascade-dead">The two cascade routes are
+a third case. They do hold a committed calibration at n=283 and n=210, with AUC
+and bootstrap precision and recall intervals, so they are not unmeasured. But
+three facts stop it being reusable: it records no rules version, it records no
+question digest, and the <code>source_receipts</code> path it names is a run
+directory that no longer exists. Nothing reads that path either:
+<code>cascade_calibration.py</code> defines <code>ReceiptUnavailable</code> and
+<code>_read_json</code>, and no call site uses either. So the cascade pairing is
+not merely unrefused, it is unverifiable, and a refit needs a fresh population.</p>
+
+<h3 id="sn-full-dd-continuation-s9-triage-boundary-heading">The acceptance boundary</h3>
+
+<p id="sn-full-dd-continuation-s9-triage-boundary">At exactly the reader's bar
+the two rules disagree. <code>reader_refuses</code> refuses at
+<code>p &gt;= threshold</code>, while <code>reader_decision_score</code> maps
+that same probability to exactly <code>min_score</code>, which the acceptance
+path accepts. Reproduced with the repository's own functions at the live bar
+<code>0.17218027452442722</code>: refuses <code>True</code>, score
+<code>0.85</code>, accepted <code>True</code>. The proposed one-line resolution
+is that acceptance is the reader's own verdict: cap the refuse branch at
+<code>math.nextafter(min_score, 0.0)</code>, the cap <code>_route</code> already
+applies to the contradiction veto. With it, the same point reads
+<code>0.8499999999999999</code> and is refined, while the scores either side are
+unchanged. <code>map_decision_score</code>'s inclusive boundary is left alone,
+because that one is fitted as inclusive on the paired calibration and is not
+this defect.</p>
+
+<h3 id="sn-full-dd-continuation-s9-triage-asks-heading">What the lead has to rule on</h3>
+
+<p id="sn-full-dd-continuation-s9-triage-asks">Two questions, both recorded in
+the JSON under <code>decision_required</code>. The first is whether an exemption
+counts as a close. Section 9's done-when admits only two endings, meeting the
+shape or being removed as a duplicate, and eleven entries are neither. Without a
+ruling they must be forced into a shape that does not describe them or removed
+from the pipeline, and removing the generators would remove generation. The
+second is the domain seat's floor: 0.68 in code against a configured 0.8 that
+serves the graph classifier, and whether one fit should serve both populations.</p>
+
+<p id="sn-full-dd-continuation-s9-triage-effort">The estimated effort is 29.5
+hours against the section's 24, and about USD 2.4 of model spend against its
+USD 20 ceiling, rising to roughly USD 7 if every fit has to be run twice. The
+effort overrun is in the two cascade refits and the domain population, not in the
+spend.</p>
+
+</section>
+</body>
+</html>

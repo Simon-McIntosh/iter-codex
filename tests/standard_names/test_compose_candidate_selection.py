@@ -65,6 +65,36 @@ async def test_twenty_paths_select_lowest(monkeypatch, mode, calls):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("probabilities", [[0.9, 0.5], ["bar", "bar"]])
+async def test_no_candidate_below_the_bar_is_not_selected(monkeypatch, probabilities):
+    """The reader's verdict decides the source, not the closest candidate.
+
+    The lowest probability is the closest candidate, and if it is still at or
+    above the bar every candidate is, so persisting the least bad would hand
+    name review a name the same reader refuses there.
+    """
+    monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_SELECTION", "reader")
+    monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_CANDIDATE_COUNT", "2")
+    bar = name_reading.adopted_threshold()
+    scores = [bar if p == "bar" else p for p in probabilities]
+    batches = [Batch(candidates=[Candidate("a", score)]) for score in scores]
+    reads = iter(scores)
+
+    def read(row):
+        return next(reads), 0.0
+
+    monkeypatch.setattr(name_reading, "ask_adopted", read)
+    call = AsyncMock(side_effect=[LLMResult(b, 0.0, 0) for b in batches])
+    result = await compose_candidate_selection(call, [{"path": "a"}])
+
+    assert result.parsed.candidates == []
+    stamp = json.loads(composition_selection_record(result, "a"))
+    assert stamp["outcome"] == "refused_at_reader_bar"
+    assert stamp["probability"] == pytest.approx(min(scores))
+    assert stamp["threshold"] == bar
+
+
+@pytest.mark.asyncio
 async def test_reader_refusal_stops_selection(monkeypatch):
     monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_SELECTION", "reader")
     monkeypatch.setenv("ITER_CODEX_SN_COMPOSE_CANDIDATE_COUNT", "1")
@@ -145,20 +175,20 @@ async def test_invalid_candidate_does_not_discard_valid_alternatives(monkeypatch
     invalid.compose_name = refuse
     candidates = [
         invalid,
-        Candidate("a", 0.7),
-        Candidate("a", 0.2),
-        Candidate("a", 0.5),
+        Candidate("a", 0.07),
+        Candidate("a", 0.02),
+        Candidate("a", 0.05),
     ]
     monkeypatch.setattr(
         name_reading, "ask_adopted", lambda row: (next(probabilities), 0)
     )
-    probabilities = iter([0.7, 0.2, 0.5])
+    probabilities = iter([0.07, 0.02, 0.05])
     call = AsyncMock(
         side_effect=[LLMResult(Batch(candidates=[c]), 0, 0) for c in candidates]
     )
     output = await compose_candidate_selection(call, [{"path": "a"}])
     assert output.parsed.candidates == [candidates[2]]
-    assert output.selections["a"]["candidate_probabilities"] == [None, 0.7, 0.2, 0.5]
+    assert output.selections["a"]["candidate_probabilities"] == [None, 0.07, 0.02, 0.05]
 
 
 def test_production_defaults_are_reader_and_four(monkeypatch):
@@ -179,10 +209,10 @@ async def test_gap_and_skip_passes_do_not_count_as_candidates(monkeypatch):
     batches = [
         Batch(candidates=[], vocab_gaps=[gap], skipped=[]),
         Batch(candidates=[], vocab_gaps=[], skipped=["a"]),
-        Batch(candidates=[Candidate("a", 0.6)], vocab_gaps=[], skipped=[]),
-        Batch(candidates=[Candidate("a", 0.2)], vocab_gaps=[], skipped=[]),
+        Batch(candidates=[Candidate("a", 0.06)], vocab_gaps=[], skipped=[]),
+        Batch(candidates=[Candidate("a", 0.02)], vocab_gaps=[], skipped=[]),
     ]
-    probabilities = iter([0.6, 0.2])
+    probabilities = iter([0.06, 0.02])
     monkeypatch.setattr(
         name_reading, "ask_adopted", lambda row: (next(probabilities), 0)
     )
@@ -192,7 +222,7 @@ async def test_gap_and_skip_passes_do_not_count_as_candidates(monkeypatch):
     assert call.await_count == 4
     assert stamp["passes_made"] == 4
     assert stamp["candidates_produced"] == stamp["candidate_count"] == 2
-    assert stamp["probability"] == 0.2
+    assert stamp["probability"] == 0.02
     assert result.parsed.candidates == [batches[3].candidates[0]]
     assert result.parsed.vocab_gaps == result.parsed.skipped == []
 

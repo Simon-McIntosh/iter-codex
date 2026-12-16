@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The family-break judgment as a measured decision-model seat</title>
+</head>
+<body>
+<section id="sn-full-dd-continuation-s9-family-break-landing">
+<h2 id="sn-full-dd-continuation-s9-family-break-heading">The family-break judgment as a measured decision-model seat</h2>
+
+<figure id="sn-full-dd-continuation-s9-family-break-figure">
+<img src="/imas-codex/figures/sn-full-dd-continuation/sn-full-dd-continuation-s9/family-break-seat.svg"
+     alt="Four panels: held-out balanced accuracy per fitted dimension and for the family OR against their shuffle nulls; bar-free AUC per dimension against its null beside the rejected family-level question; the five measured decision models ranked by mean AUC with re-read stability; the context ladder for the adopted model.">
+<figcaption id="sn-full-dd-continuation-s9-family-break-caption">Top left: held-out balanced accuracy of each fitted dimension and of the family-level OR, whiskers at the observed fold range, dotted grey lines the 95th percentile of the label-shuffle null for the same quantity. Top right: bar-free AUC of each dimension (filled) against its own shuffle null (dotted), and the family-level question (open square), which ranks higher on every dimension and is rejected on calibration. Bottom left: the five decision models measured at the adopted question and context level, with the share of re-reads that returned the identical probability. Bottom right: the context ladder for the adopted model; definitions are the only addition that moves the measure. Drawn from <code>family-consistency-study-member.json</code>, <code>family-consistency-seat-fit-microsoft.json</code> and <code>family-consistency-seat-fit-microsoft-family.json</code> by <code>family-break-seat-figure.py</code>, whose label check refuses a figure with text off the canvas or two labels overlapping; the committed <code>family-break-seat-figure.log</code> is the run that wrote it.</figcaption>
+</figure>
+
+<p id="sn-full-dd-continuation-s9-family-break-why">The judge this replaces asked
+one generative model to read a whole family and return a free verdict per
+dimension, compared with an unfitted 0.75 cut. Its own record
+(<code>family-consistency-seat.json</code>) refused it: held-out balanced
+accuracy 0.662 against a label-shuffle null whose 95th percentile is 0.600 and
+whose maximum over 200 draws is 0.694, so the fit sits inside the range chance
+reaches; 16 of 20 families the hand read calls consistent flagged at the fitted
+bar; and on re-reading the same 20 families only 3 kept their score, 8 moved up
+and 9 down, the largest move 0.65. Instability was the first defect this work
+removed: the seat now asks a question whose answer is a probability in
+<code>[0, 1]</code> rather than a verdict over a set, and 98.3% of re-reads
+return the identical number.</p>
+
+<h3 id="sn-full-dd-continuation-s9-family-break-question">The question</h3>
+
+<p id="sn-full-dd-continuation-s9-family-break-question-candidates">Three shapes
+were written down with their break rules first
+(<code>family-consistency-question.json</code>) and every one was measured.
+<strong>(a) Member:</strong> for one member and one dimension, the probability
+that this member breaks the family on it; the family's probability is the
+largest member probability. <strong>(b) Pair:</strong> for one pair, the
+probability that the two differ. <strong>(c) Family:</strong> for one dimension,
+the probability that at least one member breaks it. The break rules are stated
+with worked examples: a different base quantity
+(<code>time_derivative_of_electron_density</code> is a rate among densities), a
+different unit dimension (<code>radial_momentum</code> is a flux among momenta),
+a spelling that departs from the template, a varying segment used
+inconsistently, and a member of another family (a dimensionless ratio among
+densities). Explicitly not a break, so a reader cannot flag on them: a different
+species, component, location, averaging, population, position, process, real or
+imaginary part or normalization filling the varying segment — an ion-scoped and
+a total power are one quantity at two scopes. A question the endpoint does not
+answer, or answers outside <code>[0, 1]</code>, is dropped for that member; a
+member missing a dimension is listed as abstaining; a family whose every member
+abstained has no probability and is not scored as consistent.</p>
+
+<p id="sn-full-dd-continuation-s9-family-break-question-measured">The family
+question (c) ranks best and is rejected on calibration. Its bar-free AUC is
+0.875 (quantity), 0.838 (spelling) and 0.855 (template), each clearing its own
+shuffle null (0.786, 0.673, 0.619); at its fitted bars (0.1833, 0.25315,
+0.4376) it flags <strong>95% of planted sound families</strong> on quantity. On
+the held-out half it reaches recall 0.821 at specificity 0.487, a balanced
+accuracy of 0.654 — ranking well and discriminating nothing. The record is
+<code>family-consistency-seat-fit-microsoft-family.json</code>. The pair
+question (b) splits its answer the other way: microsoft spelling 0.258 and
+template 0.490, so its dimensions disagree on which way the pair differs. Both
+are recorded as measured failures; the member question is adopted.</p>
+
+<h3 id="sn-full-dd-continuation-s9-family-break-context">The context</h3>
+
+<p id="sn-full-dd-continuation-s9-family-break-context-ladder">Starting from the
+member's name alone, one thing was added at a time and each level measured on
+the adopted arm, mean AUC over the three questions:
+<code>definition</code> 0.825, <code>source_paths</code> 0.792,
+<code>documentation</code> 0.775, <code>ids</code> 0.579, <code>grammar</code>
+0.525, <code>unit_domain</code> 0.495. The definition is the addition that
+moves the measure; a member's own name, its unit and domain, and its parsed
+grammar segments do not — the grammar level sits at chance. The seat therefore
+will not read a member without a definition, and it sends nothing else.
+<code>family-consistency-study-member.json</code> holds all 1,980 readings (five
+arms, six levels).</p>
+
+<h3 id="sn-full-dd-continuation-s9-family-break-model">The model</h3>
+
+<p id="sn-full-dd-continuation-s9-family-break-ranking">Five decision models
+that return a probability were measured on the adopted question at the
+definition level, ranked by mean AUC with the re-read stability beside it:
+<code>microsoft/microsoft-decision-1.1</code> 0.8245 (0.983 identical),
+<code>nace-ai/drex-max</code> 0.8044 (0.324),
+<code>perplexity/pplx-decider-v1.3</code> 0.6424 (1.000),
+<code>jev-1.14</code> 0.4529 (0.185),
+<code>perplexity/pplx-decider-v1.2</code> 0.4428 (1.000). Re-read stability
+removed two arms that ranked well: drex scores within 0.02 of the adopted arm
+and returns a different probability on two of every three identical reads, so
+no bar could be applied to it; jev is both low and unstable. The two perplexity
+deciders answer consistently and carry almost no information: v1.2 is
+near-constant at 0.443, below chance, and v1.3 reaches 0.642. The adopted arm
+also reads consistently within tolerance: 99.2% of re-reads within 0.05, mean
+absolute gap 0.0023. Cost was the last tiebreak; it did not decide anything,
+because the adopted arm is the only one that was both accurate and stable.</p>
+
+<h3 id="sn-full-dd-continuation-s9-family-break-labels">The labels</h3>
+
+<p id="sn-full-dd-continuation-s9-family-break-labels-source">Sixty-six families
+were hand-read blind on 2026-12-03 from member names, units and definitions
+only, before any reader arm ran, by a reader that is not an arm under test
+(<code>decision-reading-lifts-sn-quality/family-verdicts-labels.json</code>).
+One boolean per dimension where true means consistent: quantity 61 true / 5
+false, spelling 58 / 8, template 27 / 39. Fits are repeated over 20 seeded
+half-splits in both directions, so every family is scored on a half it did not
+fit. Planted families are a separate population and stay out of the natural
+counts: 20 families each read once unchanged and once with one member replaced
+by a break of each kind (a different base quantity, a different unit dimension,
+a broken template) — 80 readings, <code>family-consistency-planted.json</code>
+beside <code>family-consistency-study-planted.json</code>.</p>
+
+<h3 id="sn-full-dd-continuation-s9-family-break-bar">The bar</h3>
+
+<p id="sn-full-dd-continuation-s9-family-break-bars">Bars were fitted on the
+tuning half only, at the live rules version, under a 0.20 false-alarm bound, and
+scored once on held-out: quantity 0.8185, spelling 0.1463, template 0.3088. The
+family is flagged when any dimension's family probability — the largest member
+probability on that dimension — reaches that dimension's bar. Held-out balanced
+accuracy is 0.7637, 0.7639 and 0.7726 against shuffle nulls of 0.6845, 0.6150
+and 0.5949; the family-level OR reaches 0.6700 (folds 0.4249 to 0.8278) against
+a null 95th percentile of 0.6071, a margin of +0.0629. The floor controls and
+the committed red negative control are below.</p>
+
+<table id="sn-full-dd-continuation-s9-family-break-sensitivity">
+<caption>False-alarm-bound sensitivity: the bound is set before fitting, so the table shows what each choice buys and costs. Bars fitted per dimension; held-out figures are balanced accuracy over 40 folds; margins are the family OR against its shuffle null.</caption>
+<thead>
+<tr><th>bound</th><th>quantity bar</th><th>spelling bar</th><th>template bar</th><th>held-out (q / s / t)</th><th>family OR held-out</th><th>OR margin</th><th>OR recall / specificity</th></tr>
+</thead>
+<tbody>
+<tr><td>0.10</td><td>0.9813</td><td>0.3140</td><td>0.4248</td><td>0.672 / 0.779 / 0.677</td><td>0.6764</td><td>+0.083</td><td>0.571 / 0.782</td></tr>
+<tr><td><strong>0.20</strong></td><td><strong>0.8185</strong></td><td><strong>0.1463</strong></td><td><strong>0.3088</strong></td><td>0.764 / 0.764 / 0.773</td><td><strong>0.6700</strong></td><td><strong>+0.063</strong></td><td>0.754 / 0.586</td></tr>
+<tr><td>0.30</td><td>0.7082</td><td>0.1189</td><td>0.2524</td><td>0.726 / 0.746 / 0.792</td><td>0.6495</td><td>+0.051</td><td>0.854 / 0.445</td></tr>
+</tbody>
+</table>
+
+<p id="sn-full-dd-continuation-s9-family-break-planted">On the planted
+population at the adopted bars, a sound family is flagged on quantity 35% of the
+time, on spelling 20%, on template 20%. A planted base-quantity break is caught
+on spelling 100% and on template 100%, but on quantity only 30% — the quantity
+question does not separate a definition swapped for another quantity from an
+ordinary definition. A planted unit-dimension break is caught on spelling 25%
+and template 20%; a broken template is caught on template 100%. That
+per-dimension error table is the honest measure of what the seat can and cannot
+see, and it is why its consequence is report-only.</p>
+
+<h3 id="sn-full-dd-continuation-s9-family-break-controls">The controls</h3>
+
+<p id="sn-full-dd-continuation-s9-family-break-controls-shuffle">The shuffle
+control clears its own null by the stated margin: the family OR's held-out
+balanced accuracy of 0.6700 sits above the null's 95th percentile of 0.6071,
++0.0629. The bar-free AUC is where the seat is weakest: quantity reads 0.7091
+against a null 95th percentile of 0.7864, so quantity on its own does not
+separate the labelled positives from chance — only 5 of the 66 families are
+labelled inconsistent on quantity, and four of the five fall in the half a given
+fold scores. Spelling (0.898 vs 0.673) and template (0.866 vs 0.680) do
+separate. This is stated as a caveat, not papered over: the quantity dimension
+is carried by the fit rather than by its ranking, and the floor control is what
+holds it.</p>
+
+<p id="sn-full-dd-continuation-s9-family-break-controls-negative">The red
+negative control is committed and run: fitting with a bar that a held-out half
+attains and no tuning score does exits 1 with
+<code>REFUSED: the planted bar 0.9945 for quantity is attained by a held-out
+half's own score and by no tuning score, so it was fitted on the half it
+scores</code> (<code>family-break-negative-control.log</code>). The fitting code
+therefore refuses a leak rather than reporting a favourable number.</p>
+
+<h3 id="sn-full-dd-continuation-s9-family-break-seat">The seat</h3>
+
+<p id="sn-full-dd-continuation-s9-family-break-seat-shape">One own section,
+<code>[tool.iter-codex.sn-family-consistency]</code>, holds the model and the
+three bars together, and the code refuses every other source of pairing.
+Production asks the measured question under the recorded digest
+<code>8ac8a0c89b2a4ed0f18f49526fd9629167fa5da35b4d17b8e8dd3aef19b18497</code>,
+at the level the study measured (<code>definition</code>), two reads per member,
+per-dimension thresholds, with a family flagged when any dimension reaches its
+bar. A configured model or bar that does not match the fitted pairing raises
+rather than runs; an unreadable probability abstains and is listed; a family
+with fewer than two readable members is refused; a level other than
+<code>definition</code> is refused. The section's default, the settings default
+and the environment override all resolve through the same pairing check.
+<code>tests/standard_names/test_family_break_reading.py</code> holds each of
+those behaviours with a test.</p>
+
+<p id="sn-full-dd-continuation-s9-family-break-consequence">What a flag does is
+deliberately less than the incumbent did. A flagged family is admitted to the
+harmonization worklist at a point where the drift measure alone would not admit
+it, carrying <code>admitted_by: family-break</code> and the reading that
+admitted it — but only when the caller opts in, and the CLI refuses
+<code>--break-reading</code> without <code>--report</code>, so the judgment
+cannot gate an <code>--apply</code> run. Given the planted error table (a
+base-quantity break caught 30% of the time on its own dimension) and held-out
+specificity 0.586 at the family OR, a flag that automatically rewrote names
+would be doing more than the measurement supports. The judgment is wired where
+the old judge decided, in report form; the old free-verdict path, its
+instructions and its 0.75 constant are deleted in the same change. That path
+had no production caller — <code>git grep</code> at the parent revision finds it
+only in the evidence scripts that measured it — so its deletion removes a
+measurement harness, not a running route.</p>
+
+<p id="sn-full-dd-continuation-s9-family-break-spend">Spend on the measurement
+was USD 1.04 (member study 0.517, family study 0.179, pair study 0.055, planted
+study 0.288) against a ceiling of USD 15; the fit itself makes no calls. The
+adopted pairing is committed in
+<code>family-consistency-seat-fit-microsoft.json</code>, the rejected
+family-level candidate in <code>family-consistency-seat-fit-microsoft-family.json</code>,
+and the three sensitivity fits beside them.</p>
+</section>
+</body>
+</html>

@@ -115,7 +115,12 @@ def test_single_candidate_takes_it_without_a_call(
 
     monkeypatch.setattr(dd, "decide_batch", boom)
     decision = dd.decide_domain_for(
-        "solo", "", {"dd:general/x/y": "general"}, {}, model="m"
+        "solo",
+        "",
+        {"dd:general/x/y": "general"},
+        {},
+        model="m",
+        threshold=dd.NAME_DOMAIN_SEAT.threshold,
     )
     assert decision.decided and decision.choice == "general"
     assert calls["n"] == 0
@@ -127,9 +132,11 @@ def test_below_floor_is_undecided_and_keeps_its_domain(
     """A probability below the floor is undecided and never overwrites the scalar."""
     monkeypatch.setattr(dd, "decide_batch", _fake_batch(_answer("equilibrium", 0.5)))
     sources = {"dd:equilibrium/time_slice/profiles_1d/psi": "equilibrium"}
-    decision = dd.decide_domain_for("n", "", sources, IDS_MAP, model="m")
+    decision = dd.decide_domain_for(
+        "n", "", sources, IDS_MAP, model="m", threshold=dd.NAME_DOMAIN_SEAT.threshold
+    )
     assert not decision.decided
-    assert decision.undecided_reason and "below the floor" in decision.undecided_reason
+    assert decision.undecided_reason and "below the bar" in decision.undecided_reason
 
     gc = _StubGraph(_row(physics_domain="transport", own_domains=["equilibrium"]))
     written = dd.write_name_domain(gc, "sn:n", decision)
@@ -141,7 +148,9 @@ def test_failed_call_is_undecided(monkeypatch: pytest.MonkeyPatch) -> None:
     """A call that returns nothing is undecided, with the reason named."""
     monkeypatch.setattr(dd, "decide_batch", _fake_batch(None))
     sources = {"dd:equilibrium/time_slice/profiles_1d/psi": "equilibrium"}
-    decision = dd.decide_domain_for("n", "", sources, IDS_MAP, model="m")
+    decision = dd.decide_domain_for(
+        "n", "", sources, IDS_MAP, model="m", threshold=dd.NAME_DOMAIN_SEAT.threshold
+    )
     assert not decision.decided
     assert "no answer" in (decision.undecided_reason or "")
 
@@ -151,7 +160,9 @@ def test_choice_outside_candidates_is_undecided(
 ) -> None:
     monkeypatch.setattr(dd, "decide_batch", _fake_batch(_answer("not_a_domain", 0.99)))
     sources = {"dd:equilibrium/time_slice/profiles_1d/psi": "equilibrium"}
-    decision = dd.decide_domain_for("n", "", sources, IDS_MAP, model="m")
+    decision = dd.decide_domain_for(
+        "n", "", sources, IDS_MAP, model="m", threshold=dd.NAME_DOMAIN_SEAT.threshold
+    )
     assert not decision.decided
     assert "not one of the candidates" in (decision.undecided_reason or "")
 
@@ -241,6 +252,7 @@ def test_writer_sets_the_three_together_on_a_disposable_graph(graph: Any) -> Non
         choice="plasma_state",
         probability=0.97,
         model="test-model",
+        threshold=dd.NAME_DOMAIN_SEAT.threshold,
         decided_at="2026-10-20T00:00:00+00:00",
     )
     written = dd.write_name_domain(graph, "sn:e_temp", decision)

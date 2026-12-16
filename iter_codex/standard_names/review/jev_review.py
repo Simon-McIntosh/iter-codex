@@ -116,8 +116,29 @@ _CORE_FIELDS: frozenset[str] = frozenset(
 # against — so they are named here rather than derived from the checks.
 _SIBLING_FIELD = "sibling_names"
 
-# The probability at or above which a check is read as failed.
-CHECK_FAIL_PROBABILITY = 0.5
+
+def check_fail_probability() -> float:
+    """The failure probability at or above which a check is read as failed.
+
+    The cutoff is carried by the review calibration artifact with no labelled
+    set behind it, so it is read from there rather than held in this module: one
+    file states every value a route compares an answer against.
+    """
+    from iter_codex.standard_names.review.cascade import policy_value
+
+    return policy_value("check_fail_probability")
+
+
+def contradiction_veto_probability() -> float:
+    """The contradiction mass at which a documentation claim vetoes acceptance.
+
+    Carried by the review calibration artifact, like the check-failure cutoff,
+    and read from there so the value a veto compares against has one home.
+    """
+    from iter_codex.standard_names.review.cascade import policy_value
+
+    return policy_value("contradiction_veto_probability")
+
 
 # Ordered categories per review dimension, best first. The judge places a
 # candidate in one; the decision is derived in code and the categories are not
@@ -431,7 +452,7 @@ def check_failed(
         return False
     return (
         check_failure_probability(check, answer, audit_finding=audit_finding)
-        >= CHECK_FAIL_PROBABILITY
+        >= check_fail_probability()
     )
 
 
@@ -527,7 +548,6 @@ DOCS_SCORE_WEIGHTS: dict[str, float] = {
     "dimension:documentation_quality": 0.15368999988603704,
 }
 DOCS_SCORE_INTERCEPT = -15.142945942036562
-CONTRADICTION_VETO_PROBABILITY = 0.30
 
 # The wording of the source-comparison choice the judge is given. It lives in
 # one place because the precision and recall bar was measured on this text: a
@@ -1320,7 +1340,7 @@ def claim_contradicts(answer: Mapping[str, Any]) -> bool:
         return True
     probabilities = answer.get("probabilities", {})
     contradicts = float(probabilities.get("contradicts", 0.0))
-    if contradicts < CONTRADICTION_VETO_PROBABILITY:
+    if contradicts < contradiction_veto_probability():
         return False
     return contradicts >= float(probabilities.get("says nothing", 0.0))
 

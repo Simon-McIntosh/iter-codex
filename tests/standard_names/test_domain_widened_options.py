@@ -110,7 +110,12 @@ def test_a_single_source_does_not_bound_the_options(
 
     decision = asyncio.run(
         dd.decide_family_domain(
-            "planted-family", PLANTED, {}, model="stub", option_set="widened"
+            "planted-family",
+            PLANTED,
+            {},
+            model="stub",
+            threshold=dd.NAME_DOMAIN_SEAT.threshold,
+            option_set="widened",
         )
     )
     assert decision.decided, decision.undecided_reason
@@ -131,7 +136,12 @@ def test_the_same_name_offered_only_its_sources_does_not(
 
     decision = asyncio.run(
         dd.decide_family_domain(
-            "planted-family", PLANTED, {}, model="stub", option_set="bounded"
+            "planted-family",
+            PLANTED,
+            {},
+            model="stub",
+            threshold=dd.NAME_DOMAIN_SEAT.threshold,
+            option_set="bounded",
         )
     )
     assert decision.decided, decision.undecided_reason
@@ -146,12 +156,17 @@ def test_a_band_below_the_floor_leaves_the_family_undecided(
     monkeypatch.setattr(dd, "decide_batch", _stub(CONCEPT, domain_probability=0.4))
     decision = asyncio.run(
         dd.decide_family_domain(
-            "planted-family", PLANTED, {}, model="stub", option_set="widened"
+            "planted-family",
+            PLANTED,
+            {},
+            model="stub",
+            threshold=dd.NAME_DOMAIN_SEAT.threshold,
+            option_set="widened",
         )
     )
     assert not decision.decided
     assert decision.choice is None
-    assert "below the floor" in decision.undecided_reason
+    assert "below the bar" in decision.undecided_reason
 
 
 def test_the_fallback_set_widens_only_what_the_bounded_answer_cannot_place(
@@ -192,7 +207,12 @@ def test_the_fallback_set_widens_only_what_the_bounded_answer_cannot_place(
 
     decision = asyncio.run(
         dd.decide_family_domain(
-            "planted-family", PLANTED_PAIR, {}, model="stub", option_set="fallback"
+            "planted-family",
+            PLANTED_PAIR,
+            {},
+            model="stub",
+            threshold=dd.NAME_DOMAIN_SEAT.threshold,
+            option_set="fallback",
         )
     )
     assert len(asked) == 2, "the second judgment runs only after the first"
@@ -227,7 +247,12 @@ def test_the_fallback_set_does_not_re_litigate_a_placed_family(
 
     decision = asyncio.run(
         dd.decide_family_domain(
-            "planted-family", PLANTED_PAIR, {}, model="stub", option_set="fallback"
+            "planted-family",
+            PLANTED_PAIR,
+            {},
+            model="stub",
+            threshold=dd.NAME_DOMAIN_SEAT.threshold,
+            option_set="fallback",
         )
     )
     assert len(asked) == 1, "a decided family is not offered the wider options"
@@ -272,6 +297,7 @@ def test_a_single_option_family_is_put_to_the_wider_question(
             SOURCELESS,
             {},
             model="stub",
+            threshold=dd.NAME_DOMAIN_SEAT.threshold,
             option_set="fallback_escalated",
         )
     )
@@ -307,7 +333,13 @@ def test_the_default_option_set_is_the_escalated_fallback(
 
     monkeypatch.setattr(dd, "decide_batch", decide)
     decision = asyncio.run(
-        dd.decide_family_domain("sourceless-family", SOURCELESS, {}, model="stub")
+        dd.decide_family_domain(
+            "sourceless-family",
+            SOURCELESS,
+            {},
+            model="stub",
+            threshold=dd.NAME_DOMAIN_SEAT.threshold,
+        )
     )
     assert len(asked) == 1, (
         "the default set asks the single-option family the wider question, so the "
@@ -344,6 +376,7 @@ def test_a_single_option_family_keeps_its_option_below_the_floor(
             SOURCELESS,
             {},
             model="stub",
+            threshold=dd.NAME_DOMAIN_SEAT.threshold,
             option_set="fallback_escalated",
         )
     )
@@ -366,7 +399,12 @@ def test_the_fallback_set_still_takes_a_single_option_without_a_judgment(
 
     decision = asyncio.run(
         dd.decide_family_domain(
-            "sourceless-family", SOURCELESS, {}, model="stub", option_set="fallback"
+            "sourceless-family",
+            SOURCELESS,
+            {},
+            model="stub",
+            threshold=dd.NAME_DOMAIN_SEAT.threshold,
+            option_set="fallback",
         )
     )
     assert decision.decided

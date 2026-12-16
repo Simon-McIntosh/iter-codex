@@ -114,6 +114,15 @@ async def compose_candidate_selection(
                     i for i, c in enumerate(candidates) if c is first_candidate
                 )
             candidate = candidates[index]
+            threshold = name_reading.adopted_threshold()
+            # The reader's verdict decides the source, exactly as it does at
+            # name review: the lowest probability is the closest candidate, but
+            # if it is still at or above the bar the reader refuses every one of
+            # them, and selecting the least bad would persist a name the same
+            # reader rejects one stage later.
+            refused = probabilities[index] is not None and (
+                probabilities[index] >= threshold
+            )
             selections[source_id] = {
                 "passes_made": len(outputs),
                 "candidates_produced": len(candidates),
@@ -122,13 +131,21 @@ async def compose_candidate_selection(
                 "probability": probabilities[index],
                 "candidate_order": index,
                 "candidate_probabilities": probabilities,
-                "outcome": "selected" if readable else "single_fallback",
+                "outcome": (
+                    "refused_at_reader_bar"
+                    if refused
+                    else "selected"
+                    if readable
+                    else "single_fallback"
+                ),
                 "reader_seat": name_reading.ADOPTED_SEAT,
                 "reader_model": get_model(name_reading.ADOPTED_SEAT),
-                "threshold": name_reading.adopted_threshold(),
+                "threshold": threshold,
                 "rules_version": name_reading.rules_version(),
                 "mode": mode,
             }
+            if refused:
+                continue
             chosen.append(candidate)
         # A produced candidate owns its source's disposition. Sources with no
         # candidate retain the first pass's gap, skip or attachment outcome.

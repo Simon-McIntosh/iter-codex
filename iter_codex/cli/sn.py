@@ -6239,6 +6239,16 @@ def sn_provenance_cleanup(apply: bool, names: tuple[str, ...], force: bool) -> N
     help="With --apply: per-family drain cost cap in USD.",
 )
 @click.option(
+    "--break-reading",
+    "break_reading",
+    is_flag=True,
+    default=False,
+    help=(
+        "With --report: read every family in scope through the measured "
+        "family-break seat and list the families it flags for harmonization."
+    ),
+)
+@click.option(
     "--json",
     "as_json",
     is_flag=True,
@@ -6257,6 +6267,7 @@ def sn_harmonize(
     dry_run: bool,
     force_reason: str | None,
     cost_limit: float,
+    break_reading: bool,
     as_json: bool,
 ) -> None:
     """Pattern-family harmonization: report by default, apply with ``--apply``.
@@ -6318,6 +6329,8 @@ def sn_harmonize(
         raise click.UsageError("--dry-run requires --apply or --finalize")
     if force_reason and not apply_mode:
         raise click.UsageError("--force requires --apply")
+    if break_reading and not report_mode:
+        raise click.UsageError("--break-reading requires --report")
 
     seeds: list[str] | None = None
     family_ids: list[str] | None = None
@@ -6569,11 +6582,23 @@ def sn_harmonize(
             )
         return
 
+    break_rows: list[dict] = []
     with GraphClient() as gc:
         rows = report_family_rows(gc, seeds=seeds, min_size=min_size)
+        if break_reading:
+            from iter_codex.standard_names.harmonize import (
+                family_break_readings,
+            )
+
+            break_rows = family_break_readings(gc, seeds=seeds)
 
     if as_json:
-        console.print(json.dumps(rows, sort_keys=True), soft_wrap=True, markup=False)
+        payload = (
+            rows
+            if not break_reading
+            else {"families": rows, "break_readings": break_rows}
+        )
+        console.print(json.dumps(payload, sort_keys=True), soft_wrap=True, markup=False)
         return
 
     total_members = 0
@@ -6591,6 +6616,24 @@ def sn_harmonize(
     console.print(
         f"scope total: families={len(rows)}  members={total_members}  lint={total_lint}"
     )
+
+    if break_reading:
+        flagged = [row for row in break_rows if row["flagged"]]
+        spent = sum(row["cost_usd"] for row in break_rows)
+        console.print(
+            f"break reading: families={len(break_rows)}  flagged={len(flagged)}  "
+            f"calls={sum(row['calls'] for row in break_rows)}  "
+            f"cost=${spent:.4f}"
+        )
+        for row in flagged:
+            marks = ", ".join(
+                f"{dimension}={row['probabilities'][dimension]:.3f}"
+                f">={row['bars'][dimension]:.3f}"
+                for dimension in row["flagged_on"]
+            )
+            console.print(f"  flagged {row['parent']}  members={row['n']}  {marks}")
+        if not flagged:
+            console.print("  no family clears a bar")
 
 
 @sn.command("review")

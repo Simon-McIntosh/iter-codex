@@ -1,0 +1,114 @@
+{
+  "schema": "seat-exemptions/1",
+  "plan": "sn-full-dd-continuation",
+  "section": "s9",
+  "goal": "Record why each judgment that falls short of the seat shape is exempted from it rather than fitted, name the test that holds each exemption, and name the shortfall that has since landed as a measured seat.",
+  "ruling": "lead, 2026-12-15: a recorded exemption closes an entry that never accepts, rejects or retries on its own; an exemption cites the code showing the entry decides nothing, and a test must fail if an exempted entry comes to gate acceptance.",
+  "base_revision": "a7c83b531",
+  "entries": [
+    {
+      "entry": "generate-compose-name",
+      "kind": "generator",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_compose_batches.py: get_model('sn-compose'); worker_compose_and_validate.py",
+      "decides": "nothing: it writes candidate spellings, and the only refusal on its own output is deterministic grammar validation",
+      "cannot_decide": "the written text accepts or is rejected only where the whole-rule reader and the cascade route read it; the generator module references no acceptance or scoring symbol",
+      "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_a_generator_module_reaches_no_acceptance_symbol"
+    },
+    {
+      "entry": "generate-refine-name",
+      "kind": "generator",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_refine_names.py (refine_model_for_attempt and the candidate call)",
+      "decides": "nothing: it proposes a repaired name, refused only by RefineCandidateValidationError, a deterministic validator",
+      "cannot_decide": "the proposal is measured by the review seats that read it afterwards; the module references no acceptance or scoring symbol",
+      "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_a_generator_module_reaches_no_acceptance_symbol"
+    },
+    {
+      "entry": "generate-docs",
+      "kind": "generator",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_generate_docs.py, worker_refine_docs.py",
+      "decides": "nothing: it writes documentation text; the SharedPartAltered refusal is deterministic",
+      "cannot_decide": "the documentation seats measure the text it writes; the module references no acceptance or scoring symbol",
+      "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_a_generator_module_reaches_no_acceptance_symbol"
+    },
+    {
+      "entry": "enrich-parent-documentation",
+      "kind": "generator",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_enrich_parents.py: get_model('sn-parent-enrich')",
+      "decides": "nothing: it writes a derived parent's description, which generate_docs rewrites and the documentation seats read",
+      "cannot_decide": "the module references no acceptance or scoring symbol",
+      "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_a_generator_module_reaches_no_acceptance_symbol"
+    },
+    {
+      "entry": "duplicate-vocabulary-reuse",
+      "kind": "advisory-flag",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_common.py:_compute_token_reuse_hits",
+      "decides": "nothing: it returns advisory neighbours for a proposed token at or above the dedup similarity, and the helper never raises, so it cannot reject or retry",
+      "cannot_decide": "the hit is attached to the vocabulary gap as information; no candidate is dropped on it",
+      "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_vocabulary_reuse_is_advisory"
+    },
+    {
+      "entry": "name-semantic-similarity-gate",
+      "kind": "deterministic-distance",
+      "call_site": "iter_codex/standard_names/worker_tasks/worker_review_names.py: SEMANTIC_SIM_CRITICAL / SEMANTIC_SIM_SYNTHETIC_SCORE",
+      "decides": "a deterministic embedding distance rejects by persisting a fixed synthetic score that is below the acceptance minimum, and it never accepts",
+      "cannot_decide": "it reads no model answer, so no probability of its own exists to fit a bar on; the seat shape describes a judged answer, and this is a measured distance whose error costs recall rather than admitting a defect",
+      "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_the_similarity_gate_cannot_accept"
+    },
+    {
+      "entry": "docs-desc-name-similarity-gate",
+      "kind": "deterministic-distance",
+      "call_site": "iter_codex/standard_names/desc_name_sim.py:should_route_to_refine_docs",
+      "decides": "nothing: below the distance threshold it routes a derived name's item to documentation refinement instead of review",
+      "cannot_decide": "it returns a bool from an embedding distance, accepts nothing and has no model answer",
+      "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_the_desc_name_gate_routes_rather_than_decides"
+    },
+    {
+      "entry": "name-rule-attribution",
+      "kind": "explanation",
+      "call_site": "iter_codex/standard_names/name_rule_attribution.py: read_rule_probabilities, refusal_documents",
+      "decides": "nothing: it names which rules a refusal is attributed to, so refine is told what to repair; the refusal was already decided by the whole-rule reader",
+      "cannot_decide": "its 0.3 selects which rules to name and is fitted on development names; no name's acceptance is read from it",
+      "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_attribution_names_rules_without_deciding_acceptance"
+    },
+    {
+      "entry": "template-anchor-selection",
+      "kind": "argmax",
+      "call_site": "iter_codex/standard_names/families.py: anchor_score / select_anchor",
+      "decides": "nothing: it returns one member of a pattern family as the template the others should follow",
+      "cannot_decide": "the selected spelling is reviewed by the name seats; an argmax over expected values accepts and rejects nothing",
+      "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_anchor_selection_returns_one_of_the_members"
+    },
+    {
+      "entry": "review-audit-judge",
+      "kind": "report-only",
+      "call_site": "iter_codex/standard_names/review/judge_stage.py:judge_review_stage, called from review/pipeline.py",
+      "decides": "nothing: its findings are attached to the batch and never cap a score",
+      "cannot_decide": "the module references no acceptance or scoring symbol, so a report cannot change a stage",
+      "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_the_review_audit_is_report_only"
+    }
+  ],
+  "measured_seats": [
+    {
+      "entry": "duplicate-near-duplicates",
+      "stage": "duplicate detection (near-duplicate worklist)",
+      "landed_in": "6b73c507b",
+      "landed_subject": "feat(standard_names): one measured duplicate detector for listing, review and folds",
+      "why": "The worklist's own graded question is gone. build_worklist applies the delivered configuration's candidate gates (cosine and lexical), and judge_worklist reads each pair through duplicate_detection.judge_pairs, which is the same measured detector sn listing, sn review and the fold guard use. One model, one pair of fitted bars, one fingerprint: a worklist and a review cannot call the same pair differently.",
+      "configured": "iter_codex/standard_names/duplicate_detection.py DETECTION, whose model and bars are fitted on labelled pairs",
+      "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_the_near_duplicate_worklist_asks_the_measured_detector",
+      "note": "main's detector module is not on this head's base, so the restored worklist cannot be imported here; the guard reads its source and this record rather than importing it, and the merged tree carries duplicate_detection.py and its own configuration test"
+    }
+  ],
+  "hold_note": "The exemption of the similarity gates rests on their being measured distances rather than judged answers; their recall risk is stated in the triage and is for the pilot to measure, not for a seat bar.",
+  "guard_run": {
+    "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_exempted_seats_decide_nothing.py tests/standard_names/test_name_reading.py tests/standard_names/test_review_cascade.py tests/standard_names/test_compose_candidate_selection.py",
+    "result": "186 passed, EXIT=0",
+    "note": "the guard module alone is 14 passed; the other three files are the acceptance and seat work this record relies on",
+    "log": "runs/r-20261210T062450136594-sn-full-dd-continuation-s9/logs/seat-exemptions.log"
+  },
+  "negative_control": {
+    "what": "appending 'persist_reviewed_name = None' to worker_generate_docs.py and re-running the generator guard",
+    "result": "1 failed, 5 passed \u2014 the guard fired; file restored byte-for-byte and the tree is clean at that path",
+    "log": "runs/r-20261210T062450136594-sn-full-dd-continuation-s9/logs/seat-exemptions-negative-control.log"
+  }
+}

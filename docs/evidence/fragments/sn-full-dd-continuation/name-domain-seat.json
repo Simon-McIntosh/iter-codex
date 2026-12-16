@@ -1,0 +1,89 @@
+{
+  "seat": "sn-name-domain",
+  "question": "physics_domain",
+  "shape": "own pyproject section holding model and bar together; the pair is refused when either half differs from the recorded fit, from the section, the settings default or the environment; a measured answer below the bar abstains rather than writing a guessed domain",
+  "config": {
+    "section": "[tool.iter-codex.sn-name-domain]",
+    "model": "typesafe/jev-1.14",
+    "threshold": 0.63,
+    "threshold_provenance": "fitted on 148 labelled standard names at question digest 9e16a144e66d: the highest observed probability at which at most one in twenty of the names the seat got right is refused",
+    "measured_at_this_question": true,
+    "note": "The bar is a fit at the question digest the seat records. The measurement ran once, on the committed labelled sheet, and its result file is committed beside this record."
+  },
+  "question_identity": {
+    "instructions_recorded_in": "iter_codex/standard_names/domain_decision.py::INSTRUCTIONS",
+    "guidance_file": "iter_codex/definitions/physics/domains.yaml",
+    "guidance_sha256_function": "domain_decision.guidance_sha256",
+    "question_sha256_function": "domain_decision.question_sha256",
+    "rules_version_fragment": "guidance-at-question-<first 12 hex of the question digest>"
+  },
+  "code_change": {
+    "before": "CONFIDENCE_FLOOR = 0.68 as a module constant in iter_codex/standard_names/domain_decision.py, applied at three decision sites (one name question, two family questions)",
+    "after": "the bar is resolved from the seat's section through name_domain_seat(model), which returns the recorded calibration or refuses the pair; an explicit threshold argument remains for callers whose subject is not the bar",
+    "sites": [
+      "decide_domain",
+      "decide_family_domain via _decide_bounded",
+      "decide_family_domain via _decide_widened",
+      "decide_domain_for (passes the threshold through)"
+    ]
+  },
+  "dd_path_classifier": {
+    "seat": "sn-domain-tree",
+    "model": "typesafe/jev-1.14",
+    "threshold": 0.8,
+    "kept_under_its_own_key": true,
+    "status": "a judgment still to be measured; the tree re-run that set 0.8 on rule-labelled paths recorded no rules version and no question digest, so it is not a fit at a stated question and is not fitted here",
+    "recorded_in": "pyproject.toml comment on [tool.iter-codex.sn-domain-tree]"
+  },
+  "gate": {
+    "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_name_domain_seat.py tests/standard_names/test_domain_decision.py tests/standard_names/test_domain_widened_options.py tests/standard_names/test_family_domain_decision.py",
+    "result": "35 passed, EXIT=0",
+    "covers": "the section and the seat record agree; an environment model, an environment bar and a bar edited in the section are each refused; the recorded bar is the one the committed measurement fitted; a probability at the bar is decided and one just below it abstains",
+    "log": "runs/r-20261210T062450136594-sn-full-dd-continuation-s9/logs/name-domain-fit-gate.log"
+  },
+  "remaining": "the label population is small and a third of its labels are unreachable from the candidates, so a larger labelled set would tighten the interval; the seat's own bar and question identity are now recorded together, and a refit at an edited guidance is refused until it is measured again",
+  "measurement": {
+    "script": "docs/evidence/fragments/sn-full-dd-continuation/name-domain-fit-run.py",
+    "results": "docs/evidence/fragments/sn-full-dd-continuation/name-domain-fit-results.json",
+    "population": "148 labelled names from docs/evidence/fragments/sn-catalog-grouping/scg-domain-label-sheet.json (62 calibration, 66 validation, 20 lead-approved)",
+    "labels": "the source-domain reference over ids and paths, plus the lead-approved subset; not the seat's own answers",
+    "path_domains": "203 of 203 source paths resolved against the graph, so each name is offered the same candidate set production would give it",
+    "labels_outside_candidates": 46,
+    "answerable": 102,
+    "fitted_bar": 0.63,
+    "fitted_rule": "highest observed probability at which at most one in twenty of the names the seat got right is refused (4 refused of 93 correct across all splits)",
+    "pooled_at_fitted_bar": {
+      "decided": 97,
+      "correct": 89
+    },
+    "calibration_at_fitted_bar": {
+      "decided": 42,
+      "correct": 40,
+      "accuracy": 0.952,
+      "wilson": [
+        0.8421,
+        0.9868
+      ]
+    },
+    "validation_at_fitted_bar": {
+      "decided": 45,
+      "correct": 42,
+      "accuracy": 0.933,
+      "wilson": [
+        0.8214,
+        0.9771
+      ]
+    },
+    "flat_region": {
+      "bars": [
+        0.63,
+        0.68,
+        0.71
+      ],
+      "note": "the same decided names and the same accuracy on both splits, so the choice among them is not distinguishable on this population"
+    },
+    "cost_usd": 0.009848664,
+    "job": "1435975 on all_debug",
+    "log": "runs/r-20261210T062450136594-sn-full-dd-continuation-s9/logs/name-domain-fit.log"
+  }
+}

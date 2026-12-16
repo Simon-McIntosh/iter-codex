@@ -25,12 +25,14 @@ from sklearn.model_selection import GroupKFold
 from iter_codex.standard_names.review.audits import AuditReport
 from iter_codex.standard_names.review.checks import load_review_checks
 from iter_codex.standard_names.review.jev_review import (
-    CONTRADICTION_VETO_PROBABILITY,
     aggregate_docs_review,
     build_docs_audit_report,
+    contradiction_veto_probability,
     docs_score_components,
     score_docs_review,
 )
+
+CONTRADICTION_VETO_PROBABILITY = contradiction_veto_probability()
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]

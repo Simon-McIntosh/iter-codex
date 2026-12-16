@@ -258,6 +258,13 @@ def test_the_declared_seat_list_is_not_vacuous() -> None:
 def test_every_declared_seat_names_a_cataloged_model(owner: str, model: str) -> None:
     """Each seat's model is listed by the lane its prefix routes to."""
     catalog = _catalog()
+    # The decisions lane serves several providers; its membership is the
+    # listing, not one vendor prefix, so a decision seat from another vendor
+    # is checked against the decisions catalog rather than falling through to
+    # the embedding one.
+    decisions = set(catalog["decisions"]["served"]) | set(
+        catalog["decisions"]["refused"]
+    )
     if model.startswith("openrouter/"):
         listed = catalog["openrouter"]["releases"]
         where = catalog["openrouter"]["source"]
@@ -265,7 +272,7 @@ def test_every_declared_seat_names_a_cataloged_model(owner: str, model: str) -> 
         listed = catalog["local"]["served"]
         where = catalog["local"]["source"]
         model = model.removeprefix("local/")
-    elif model.startswith("typesafe/"):
+    elif model in decisions:
         listed = catalog["decisions"]["served"]
         where = catalog["decisions"]["source"]
     else:
@@ -290,13 +297,22 @@ def test_every_seat_names_the_newest_release_of_its_line(
             f"line is {successor!r}; see the snapshot's tier_judgements"
         )
         newest = _newest_release(catalog["openrouter"]["releases"], model)
-    elif model.startswith("typesafe/"):
-        served = catalog["decisions"]["served"]
-
-        def release_number(candidate: str) -> tuple[int, ...]:
-            return tuple(int(part) for part in candidate.rsplit("-", 1)[-1].split("."))
-
-        newest = max(served, key=release_number)
+    elif model in set(catalog["decisions"]["served"]):
+        # The decisions lane serves several providers, so a model's line is its
+        # own provider's numbered releases. A line whose names carry no version
+        # tail has no release order to compare, and the catalog check above is
+        # the whole answer for it.
+        line = model.split("/", 1)[0]
+        releases = {}
+        for candidate in catalog["decisions"]["served"]:
+            if candidate.split("/", 1)[0] != line:
+                continue
+            tail = tuple(candidate.rsplit("-", 1)[-1].split("."))
+            if all(part.isdigit() for part in tail):
+                releases[candidate] = tuple(int(part) for part in tail)
+        if not releases:
+            return
+        newest = max(releases, key=lambda candidate: releases[candidate])
     elif model.startswith("local/"):
         # The lane serves one model per served name; its catalog is the lane's
         # own list, so any served name is the lane's current model and a name

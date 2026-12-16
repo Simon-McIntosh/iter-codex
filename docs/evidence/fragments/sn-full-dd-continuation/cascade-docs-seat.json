@@ -1,0 +1,180 @@
+{
+ "schema": "measured-seat-record",
+ "seat": "sn-cascade-docs",
+ "entry": "cascade-docs-route",
+ "written_at": "2026-12-15",
+ "base_revision": "4a37e990a",
+ "what_it_decides": "whether a standard name's documentation is accepted; the route reads the documentation rubric total against the bar once the per-check failures are removed",
+ "section": {
+  "name": "sn-cascade-docs",
+  "model": "typesafe/jev-1.14",
+  "threshold": 0.7718623962205128,
+  "decided_quantity": "route.selected_score, the documentation rubric total (score_kind rubric), not the calibrated probability"
+ },
+ "question": {
+  "identity": "checks-at-1c334b8688ed",
+  "sha256": "1c334b8688ed31e4980564021f89a09a9d9366308849ceca8c0e2bf5112567e2",
+  "what_is_digested": "the bytes of the review-check taxonomy the documentation questions are read from",
+  "rules_version_recorded_beside_it": "3.16"
+ },
+ "population": {
+  "sheet": "docs/evidence/fragments/sn-judgment-evaluation/golden-documentation-acceptable.json",
+  "rows": {
+   "calibration": 216,
+   "validation": 184
+  },
+  "labels": {
+   "calibration": {
+    "acceptable": 72,
+    "unacceptable": 144
+   },
+   "validation": {
+    "acceptable": 74,
+    "unacceptable": 110
+   }
+  },
+  "label_source": "coordinator-authored sheet; the arm under test labelled none of it",
+  "answerable": {
+   "calibration": 216,
+   "validation": 184
+  },
+  "measurement_arm": "the production judging path itself (cascade._docs_judgment) at the tree's check taxonomy"
+ },
+ "fit": {
+  "criterion": "cutoff maximising balanced accuracy of the production accept predicate on the calibration split; ties break to the higher cutoff",
+  "bar": 0.7718623962205128,
+  "calibration": {
+   "accepted": 120,
+   "accept_rate": 0.5556,
+   "recall": 0.8889,
+   "recall_wilson": [
+    0.7958,
+    0.9426
+   ],
+   "specificity": 0.6111,
+   "specificity_wilson": [
+    0.5296,
+    0.6869
+   ],
+   "precision": 0.5333,
+   "balanced_accuracy": 0.75
+  },
+  "validation": {
+   "accepted": 102,
+   "accept_rate": 0.5543,
+   "recall": 0.7838,
+   "recall_wilson": [
+    0.6773,
+    0.8623
+   ],
+   "specificity": 0.6,
+   "specificity_wilson": [
+    0.5066,
+    0.6867
+   ],
+   "precision": 0.5686,
+   "precision_wilson": [
+    0.4717,
+    0.6605
+   ],
+   "balanced_accuracy": 0.6919
+  }
+ },
+ "controls": {
+  "label_shuffle_floor": {
+   "draws": 200,
+   "mean_balanced_accuracy": 0.54,
+   "p95": 0.5833,
+   "max": 0.6215,
+   "seed": 20261215
+  },
+  "planted_sound_arm": {
+   "units": 60,
+   "accepted": 46,
+   "rate": 0.7667,
+   "wilson": [
+    0.6456,
+    0.8556
+   ]
+  },
+  "planted_defect_arm": {
+   "units": 60,
+   "accepted": 0,
+   "rate": 0.0,
+   "wilson": [
+    0.0,
+    0.0602
+   ]
+  },
+  "red_negative_control": {
+   "planted_contradictions": 60,
+   "routed_refine": 60,
+   "failed_check": "claim_contradicts_source",
+   "max_probability": 0.0,
+   "log": "logs/cascade-docs-route.log in the run directory"
+  },
+  "reading": "the fitted operating point beats the shuffle floor at its 95th percentile on the held-out split (0.6919 against 0.5833); the defect arm is refused entirely while the sound arm is accepted at 0.77"
+ },
+ "carried_bar_re_measured": {
+  "threshold": 0.38828828632095647,
+  "calibration": {
+   "accepted": 208,
+   "accept_rate": 0.963,
+   "specificity": 0.042,
+   "balanced_accuracy": 0.507
+  },
+  "validation": {
+   "accepted": 182,
+   "accept_rate": 0.989,
+   "specificity": 0.009,
+   "precision": 0.401,
+   "balanced_accuracy": 0.498
+  },
+  "source_of_the_carried_value": "cascade_thresholds.json docs.accept_threshold, whose matched_calibration records panel_accepts 208 of 210",
+  "finding": "at the live question on a balanced labelled population the carried cutoff accepts 98.9 percent of held-out documents and discriminates at chance; it did not fail, it replicated a panel that accepted 208 of 210"
+ },
+ "instrument_correction": {
+  "what": "the first run of the fit harness fitted on route.probability",
+  "why_wrong": "the docs route's score_kind is rubric, so it decides on the rubric total; the calibrated probability is recorded beside it and is not the bar's input",
+  "evidence_it_was_wrong": "a stub judgment whose rubric total was 0.95 routed accept at every probability from 0.18 to 0.9",
+  "action": "the run was discarded and re-measured on route.selected_score; population, labels and judging calls unchanged"
+ },
+ "code_change": {
+  "route": "iter_codex/standard_names/review/cascade.py: route_docs resolves cascade.docs_route_seat() and applies its bar; DOCS_ROUTE_SEAT carries the measured model, bar, question digest",
+  "settings": "iter_codex/settings.py: sn-cascade-docs added to the seat tables with get_sn_cascade_docs_threshold() (env ITER_CODEX_SN_CASCADE_DOCS_THRESHOLD)",
+  "configuration": "pyproject.toml: [tool.iter-codex.sn-cascade-docs] holds model and threshold together with the measurement",
+  "refusals": [
+   "a section bar moved without a refit (SeatCalibrationMismatch)",
+   "an environment bar override (SeatCalibrationMismatch)",
+   "an environment or section model that is not the fitted one",
+   "a judging model (sn-judge) that is not the model the bar was fitted on",
+   "a review-check taxonomy whose digest differs from the fitted question",
+   "an unreadable rubric answer (the route refuses to decide)"
+  ]
+ },
+ "kept_purposefully": "cascade_thresholds.json docs.accept_threshold is unchanged: it is the record of the earlier fit, and a test shows the production route now applies the seat's bar rather than that value",
+ "gate": {
+  "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_cascade_docs_seat.py tests/standard_names/test_review_cascade.py tests/standard_names/test_cascade_veto_cap.py tests/standard_names/test_review_holds.py tests/config/test_model_seats.py",
+  "result": "431 passed, 1 failed (pre-existing: sn-name-reading-whole-rule.model is absent from the model catalog snapshot, introduced by a promoted run before this node)",
+  "log": "logs/cascade-docs-seat-gate.log in the run directory"
+ },
+ "spend_usd": {
+  "this_seat": 0.144636,
+  "breakdown": {
+   "measured population": 0.062878,
+   "planted controls": 0.008803,
+   "discarded first run": 0.071681,
+   "pilot": 0.001274
+  },
+  "section_to_date": 0.154486,
+  "section_ceiling": 20.0,
+  "stop_threshold": 7.2
+ },
+ "limits": [
+  "the bar is fitted on a population whose labels are a coordinator sheet, not a blind second reading; precision 0.569 means about 43 percent of accepted held-out documents are labelled unacceptable",
+  "the sound arm accepts 46 of 60 planted-sound documents, so a quarter of documents that should be acceptable are refused",
+  "the held-out balanced accuracy 0.6919 sits 0.109 above the shuffle floor's 95th percentile, so the separation is real but not large"
+ ],
+ "measurement": "docs/evidence/fragments/sn-full-dd-continuation/cascade-docs-fit-results.json",
+ "runner": "docs/evidence/fragments/sn-full-dd-continuation/cascade-docs-fit-run.py"
+}

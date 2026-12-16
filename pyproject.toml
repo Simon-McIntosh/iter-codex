@@ -344,14 +344,18 @@ reasoning-effort = "high"
 model = "openrouter/anthropic/claude-sonnet-5.5"
 
 [tool.iter-codex.sn-family-consistency]
-# Reads one standard-name family whole — every member's name, definition,
-# documentation, unit and source text in one context. The rule detectors stay
-# as the cheap pre-filter; this seat is the section's only spend, and it runs
-# on the local lane.
-model = "local/deepseek-v4.1-flash"
-model-route = "ambix-local"
-api-key-env = "AMBIX_API_KEY"
-endpoint-class = "local-free"
+# Asks each member of a standard-name family whether it breaks the family on
+# one of three dimensions — the quantity it measures, the spelling it shares,
+# the template its definition is built to — as a typed probability, and decides
+# the family at a bar per dimension. The bars were fitted for this model on the
+# blind family sample at the question's measured level, one per dimension
+# because the three base rates differ by a factor of nine. Changing the model,
+# a bar, or the question wording without refitting answers a question nobody
+# measured, and the seat refuses that pairing rather than running it.
+model = "microsoft/microsoft-decision-1.1"
+threshold-quantity = 0.8185
+threshold-spelling = 0.1463
+threshold-template = 0.3088
 
 [tool.iter-codex.sn-parent-enrich]
 # Derived-parent description synthesis. A derived parent (e.g.
@@ -386,11 +390,68 @@ model = "openrouter/openai/gpt-6-luna"
 # the decisions endpoint, which takes its own request shape — so it holds a
 # seat separate from the chat classifier that re-judges low-confidence paths.
 # The threshold is the two-level probability below which a path is handed to
-# the chat classifier; 0.8 is the bar the tree re-run measured on the
-# rule-labelled paths, where it settles 112 of 201 and beats chat in the
-# 0.8–0.9 band.
+# the chat classifier. 0.8 was set from a tree re-run on rule-labelled paths,
+# where it settled 112 of 201 and beat chat in the 0.8-0.9 band; that run
+# recorded no rules version and no question digest, so the bar is still a
+# judgment rather than a fit at a stated question. It is kept as it stands
+# under this key, and its own fit is a separate piece of work.
 model = "typesafe/jev-1.14"
 threshold = 0.8
+
+[tool.iter-codex.sn-cascade-docs]
+# The documentation route that decides whether a name's documentation is
+# accepted: the documentation rubric total, read against the bar below once the
+# per-check failures are removed. The bar is fitted on 216 coordinator-labelled
+# documents at the check taxonomy the tree holds, where the route's own accept
+# predicate maximises balanced accuracy (0.75); read once on 184 held-out
+# documents it settled 102 at 0.692 balanced accuracy (recall 0.784,
+# specificity 0.600, precision 0.569), against 0.583 at the 95th percentile of
+# shuffled-label refits, and 60 planted contradictions all route refine. The
+# cutoff this replaced accepts 98.9 percent of the same held-out documents at
+# chance discrimination, because it was fitted to a population whose panel
+# accepted 208 of 210. `cascade.docs_route_seat` refuses any other model or bar,
+# and refuses when the judging model or the check taxonomy has changed.
+model = "typesafe/jev-1.14"
+threshold = 0.7718623962205128
+
+[tool.iter-codex.sn-cascade-name]
+# The name route that decides whether a candidate name is accepted: the
+# calibrated name score (logistic over the review dimensions and checks), read
+# against the bar below once the per-check failures and the semantic reader's
+# refusal are removed. The bar is fitted on 372 coordinator-labelled names at
+# the check taxonomy and naming rules the tree holds, where the route's own
+# accept predicate maximises balanced accuracy (0.665); read once on 346
+# held-out names it settled 139 at 0.659 balanced accuracy (recall 0.598,
+# specificity 0.720, precision 0.568), against 0.557 at the 95th percentile of
+# shuffled-label refits. The cutoff this replaced, 0.3245, settles 100 of the
+# same held-out names at 0.615, buying specificity with recall; it was fitted on
+# a population of 283 names at a different question. Sixty-three planted names,
+# each a real record judged under a name whose quantity term contradicts its
+# description, are refused 0 of 63 while the same records under their own names
+# are accepted 44 of 63. `cascade.name_route_seat` refuses any other model or
+# bar, and refuses when the judging model or the naming rules version has
+# changed.
+model = "typesafe/jev-1.14"
+threshold = 0.2298049561943956
+
+[tool.iter-codex.sn-name-domain]
+# The physics domain a standard name's record measures: the seat offers the
+# domains the name's own DD sources supply and takes the probability of the
+# domain it chooses. A different question and a different population from the
+# DD-path tree above (standard names, not DD paths), so it holds its own
+# section, and its model and bar move together — the code refuses a pair it
+# has no measurement for. The bar was fitted on 148 labelled standard names at
+# this guidance digest: the highest observed probability at which at most one in
+# twenty of the names the seat got right is refused, which is 0.63. Of those 148,
+# 93 carried a label the seat could choose at all — 46 labels fall outside the
+# domains their own sources supply, and the seat is offered only those — and at
+# 0.63 it decides 97 of the 102 answerable names and is right about 89; on the
+# held-out validation split it is right about 42 of the 45 it decides. 0.63, 0.68 and 0.71 are
+# indistinguishable on this population (the same names, the same accuracy), so
+# the fitted value is the one recorded. The measurement is
+# docs/evidence/fragments/sn-full-dd-continuation/name-domain-fit-results.json.
+model = "typesafe/jev-1.14"
+threshold = 0.63
 
 [tool.iter-codex.sn-name-reading]
 # Chat reader (name_reading): puts one name's record to the seat's own
@@ -412,6 +473,12 @@ threshold = 0.55
 # answers a question the threshold was not calibrated for.
 model = "perplexity/pplx-decider-v1.2"
 threshold = 0.17218027452442722
+# The acceptance minimum the bar is mapped onto: the reader's probability is
+# turned into the score acceptance reads, and a name the reader flags must land
+# below this minimum. The bar and the minimum are one measurement, so the seat
+# refuses a minimum it was not fitted with as it refuses a model it was not
+# fitted for.
+min-score = 0.85
 
 [tool.iter-codex.sn-prose-adjudicator]
 # Adjudicates banned-prose grep flags on refined docs at the campaign

@@ -71,8 +71,8 @@ class TestSettingsFunctions:
     # Sections that intentionally use a LOCAL model (free, served on a
     # dedicated client) and are therefore EXEMPT from the openrouter/ prefix
     # guard: the locally routed compose and parent-enrichment seats, the
-    # four text/vision discovery function seats, IDS mapping, plus the local
-    # embedding model.
+    # four text/vision discovery function seats, IDS mapping, the family
+    # consistency check, plus the local embedding model.
     _LOCAL_MODEL_SECTIONS = frozenset(
         {
             "sn-compose",
@@ -83,12 +83,28 @@ class TestSettingsFunctions:
             "discovery-describe",
             "discovery-vision",
             "ids-mapping",
+            "sn-family-consistency",
         }
     )
 
+    # Sections billed outside OpenRouter, each with the route prefix its seat
+    # is measured on: the review routes answer through the decisions endpoint,
+    # the whole-rule reader through its own provider. The prefix is listed
+    # rather than inferred, so a seat that moves to a different route falls
+    # back under the openrouter/ guard below.
+    _OFF_OPENROUTER_ROUTES = {
+        "sn-cascade-docs": "typesafe/",
+        "sn-cascade-name": "typesafe/",
+        "sn-name-domain": "typesafe/",
+        "sn-name-reading-whole-rule": "perplexity/",
+    }
+
     @pytest.mark.parametrize(
         "section",
-        sorted(set(settings._MODEL_ENV_VARS) - _LOCAL_MODEL_SECTIONS),
+        sorted(
+            (set(settings._MODEL_ENV_VARS) - _LOCAL_MODEL_SECTIONS)
+            - set(_OFF_OPENROUTER_ROUTES)
+        ),
     )
     def test_openrouter_prefix_present(self, monkeypatch, section):
         """OpenRouter-billed sections must carry the 'openrouter/' prefix.
@@ -104,6 +120,24 @@ class TestSettingsFunctions:
         assert result.startswith("openrouter/"), (
             f"[{section}] model='{result}' missing openrouter/ prefix — "
             "the seat must explicitly select its provider route."
+        )
+
+    @pytest.mark.parametrize(
+        "section, route",
+        sorted(_OFF_OPENROUTER_ROUTES.items()),
+    )
+    def test_off_openrouter_seat_keeps_its_measured_route(
+        self, monkeypatch, section, route
+    ):
+        """A seat billed outside OpenRouter keeps the route it was fitted on."""
+        settings._load_pyproject_settings.cache_clear()
+        env_var = settings._MODEL_ENV_VARS[section]
+        monkeypatch.delenv(env_var, raising=False)
+
+        result = settings.get_model(section)
+        assert result.startswith(route), (
+            f"[{section}] model='{result}' does not use the {route} route its "
+            "bar was fitted on"
         )
 
     def test_get_labeling_batch_size_default(self, monkeypatch):

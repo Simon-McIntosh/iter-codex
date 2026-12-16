@@ -15,7 +15,7 @@ routes through it.
 The decision is stored on the name — the candidates offered, the choice, its
 probability, the model and when it was decided — so it is reproducible and the
 audit can check it. A recorded correction sits beside it: the domain and its
-reason. When a name does not clear :data:`CONFIDENCE_FLOOR`, or its call fails,
+reason. When a name does not clear the seat's fitted bar, or its call fails,
 the name is *undecided*: it keeps its current domain and is reported with the
 reason. It never receives a guessed one.
 
@@ -28,6 +28,7 @@ guidance the measurement did.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import json
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -41,10 +42,13 @@ import yaml
 from iter_codex.definitions.physics import DOMAINS_SCHEMA, IDS_DOMAINS_FILE
 from iter_codex.discovery.base.judgment import decide_batch
 from iter_codex.graph.dd_domain_classifier import SERVICE_TAG
+from iter_codex.settings import get_model, get_sn_name_domain_threshold
+from iter_codex.standard_names.name_reading import SeatCalibration
 
 __all__ = [
-    "CONFIDENCE_FLOOR",
     "CONCURRENCY",
+    "INSTRUCTIONS",
+    "NAME_DOMAIN_SEAT",
     "QUESTION",
     "SEAT",
     "DomainCorrection",
@@ -72,24 +76,82 @@ __all__ = [
     "family_candidate_domains",
     "family_path_counts",
     "fan_out_family_decision",
+    "guidance_sha256",
     "ids_domain_map",
+    "name_domain_seat",
     "option_text",
+    "question_sha256",
     "read_family_decision",
     "store_family_decision",
     "undecided",
     "write_name_domain",
 ]
 
-SEAT = "sn-domain-tree"
+SEAT = "sn-name-domain"
 QUESTION = "physics_domain"
 CONCURRENCY = 8
 
-#: The confidence floor a name's chosen probability must clear to be decided.
-#: Derived from the calibration names' measured answers as the highest observed
-#: probability at which at most 5% of the calibration names fall strictly below
-#: it; the derivation and the accuracy above it are recorded in
-#: ``docs/evidence/fragments/sn-catalog-grouping/scg-name-domain-writer.html``.
-CONFIDENCE_FLOOR: float = 0.68
+#: The instructions the seat is asked. They are the question's constant half;
+#: the other half is the criteria text, which the guidance supplies. The
+#: question digest below covers both, so an edited guidance is a different
+#: question and a bar measured on the old text no longer applies.
+INSTRUCTIONS = (
+    "Choose the one physics domain that best describes the standard name "
+    "given in the state, judging what the quantity measures rather than "
+    "which IDS carries it. Every option is a domain the Data Dictionary "
+    "supplies for this name: a stored domain of one of its source paths, "
+    "the domain of one of its source IDSs, a broader band umbrella one of "
+    "those falls under, or general. Prefer the most specific option that "
+    "plainly fits the quantity; choose general only when no narrower "
+    "option fits. The options are listed most specific first."
+)
+
+
+@lru_cache(maxsize=1)
+def guidance_sha256() -> str:
+    """The digest of the guidance text every option's criteria is read from."""
+    return hashlib.sha256(DOMAINS_SCHEMA.read_bytes()).hexdigest()
+
+
+@lru_cache(maxsize=1)
+def question_sha256() -> str:
+    """The digest of the question the seat answers: its text and its guidance."""
+    body = f"{QUESTION}\n{INSTRUCTIONS}\n{guidance_sha256()}"
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()
+
+
+#: The name-domain seat's calibration: the model, and the bar fitted for it on
+#: 148 labelled standard names at this guidance digest — the highest observed
+#: probability at which at most one in twenty of the names it got right is
+#: refused. A bar answers one question of one model, so a pair that differs in
+#: either half from this record is refused rather than run — a different model,
+#: a different bar, or an edited guidance is a pairing nobody measured. The DD-path classifier keeps its own seat
+#: (``sn-domain-tree``) because it answers a different question of a different
+#: model, and its bar has not been measured at a stated question.
+NAME_DOMAIN_SEAT = SeatCalibration(
+    model="typesafe/jev-1.14",
+    threshold=0.63,
+    rules_version="guidance-at-question-" + question_sha256()[:12],
+    question_sha256=question_sha256(),
+)
+
+
+def name_domain_seat(
+    model: str | None = None, threshold: float | None = None
+) -> SeatCalibration:
+    """The name-domain seat's model and bar, refusing a pair nobody measured.
+
+    Both halves come from the seat's configuration: the model from ``get_model``
+    and the bar from ``get_sn_name_domain_threshold``, each of which falls back
+    to the settings default and honours an environment override. A pair that
+    differs from the measured one is refused wherever it was set.
+    """
+    resolved_model = model if model is not None else get_model(SEAT)
+    resolved_threshold = (
+        threshold if threshold is not None else get_sn_name_domain_threshold()
+    )
+    return NAME_DOMAIN_SEAT.for_pairing(resolved_model, resolved_threshold)
+
 
 #: The option sets the one family decision can be offered. ``bounded`` is the
 #: domains the family's sources supply, ``widened`` the whole bands those
@@ -263,16 +325,7 @@ def build_state(
 
 def build_question(options: Sequence[str]) -> dict[str, Any]:
     """The Choice, most specific option first, each carrying its scope text."""
-    instructions = (
-        "Choose the one physics domain that best describes the standard name "
-        "given in the state, judging what the quantity measures rather than "
-        "which IDS carries it. Every option is a domain the Data Dictionary "
-        "supplies for this name: a stored domain of one of its source paths, "
-        "the domain of one of its source IDSs, a broader band umbrella one of "
-        "those falls under, or general. Prefer the most specific option that "
-        "plainly fits the quantity; choose general only when no narrower "
-        "option fits. The options are listed most specific first."
-    )
+    instructions = INSTRUCTIONS
     order = sorted(options, key=lambda d: (band_of(d) != "general", d))
     return {
         QUESTION: {
@@ -333,11 +386,12 @@ async def decide_domain(
     ids_map: Mapping[str, str],
     *,
     model: str,
+    threshold: float | None = None,
 ) -> DomainDecision:
     """Ask Jev one name's domain Choice and return the decision it stored.
 
     A name with a single candidate takes it without a call. A call that fails,
-    or whose choice does not clear :data:`CONFIDENCE_FLOOR`, is undecided and
+    or whose choice does not clear the seat's fitted bar, is undecided and
     named with its reason; the same for a choice outside the candidates.
     """
     options = candidate_domains(sources, ids_map)
@@ -375,12 +429,12 @@ async def decide_domain(
         )
     if probability is None:
         return undecided(name, options, "the answer carried no probability")
-    if probability < CONFIDENCE_FLOOR:
+    bar = threshold if threshold is not None else name_domain_seat(model).threshold
+    if probability < bar:
         return undecided(
             name,
             options,
-            f"chosen probability {probability:.3f} is below the floor "
-            f"{CONFIDENCE_FLOOR:.2f}",
+            f"chosen probability {probability:.3f} is below the bar {bar:.2f}",
         )
     return DomainDecision(
         name=name,
@@ -399,9 +453,14 @@ def decide_domain_for(
     ids_map: Mapping[str, str],
     *,
     model: str,
+    threshold: float | None = None,
 ) -> DomainDecision:
     """Synchronous face of :func:`decide_domain`."""
-    return asyncio.run(decide_domain(name, description, sources, ids_map, model=model))
+    return asyncio.run(
+        decide_domain(
+            name, description, sources, ids_map, model=model, threshold=threshold
+        )
+    )
 
 
 @dataclass(frozen=True)
@@ -837,6 +896,7 @@ async def _decide_widened(
     model: str,
     *,
     prior: str | None = None,
+    threshold: float | None = None,
 ) -> FamilyDomainDecision:
     """One Choice over the band-widened option set.
 
@@ -844,11 +904,11 @@ async def _decide_widened(
     longer offered only that part's domains: the whole band the source sits in
     is offered, so the concept's own domain can be chosen even where no source
     lives. A single call keeps the option list short enough that a decided
-    answer stays above :data:`CONFIDENCE_FLOOR`.
+    answer stays above the seat's fitted bar.
 
     ``prior`` is the domain a family with a single source domain would
     otherwise keep without a judgment. When it is given, an answer that places
-    nothing above the floor, or a call that fails, leaves the family holding
+    nothing above the bar, or a call that fails, leaves the family holding
     ``prior`` rather than undecided: the source domain remains the answer until
     a judgment displaces it.
     """
@@ -909,10 +969,10 @@ async def _decide_widened(
         return held(f"the choice {choice!r} is not one of the candidates", cost)
     if probability is None:
         return held("the answer carried no probability", cost)
-    if probability < CONFIDENCE_FLOOR:
+    bar = threshold if threshold is not None else name_domain_seat(model).threshold
+    if probability < bar:
         return held(
-            f"chosen probability {probability:.3f} is below the floor "
-            + f"{CONFIDENCE_FLOOR:.2f}",
+            f"chosen probability {probability:.3f} is below the bar {bar:.2f}",
             cost,
         )
     return FamilyDomainDecision(
@@ -935,6 +995,7 @@ async def _decide_bounded(
     model: str,
     *,
     ids_map: Mapping[str, str],
+    threshold: float | None = None,
 ) -> FamilyDomainDecision:
     """One Choice over the domains the family's own sources supply."""
     if len(options) <= 1:
@@ -977,11 +1038,9 @@ async def _decide_bounded(
         return held(f"the choice {choice!r} is not one of the candidates")
     if probability is None:
         return held("the answer carried no probability")
-    if probability < CONFIDENCE_FLOOR:
-        return held(
-            f"chosen probability {probability:.3f} is below the floor "
-            + f"{CONFIDENCE_FLOOR:.2f}"
-        )
+    bar = threshold if threshold is not None else name_domain_seat(model).threshold
+    if probability < bar:
+        return held(f"chosen probability {probability:.3f} is below the bar {bar:.2f}")
     return FamilyDomainDecision(
         family_id=family_id,
         members=member_ids,
@@ -1001,6 +1060,7 @@ async def decide_family_domain(
     *,
     model: str,
     option_set: str = "fallback_escalated",
+    threshold: float | None = None,
 ) -> FamilyDomainDecision:
     """Ask Jev one domain Choice for the whole family and return the decision.
 
@@ -1026,14 +1086,14 @@ async def decide_family_domain(
         is the case this decision exists to get right: a name whose only source
         sits in another part of the dictionary can never be placed. The source
         domain is stated in the question as evidence, and the family keeps it
-        when the judgment puts nothing above the floor. This is the opt-in set:
+        when the judgment puts nothing above the bar. This is the opt-in set:
         it is the fallback behaviour with that shortcut removed, and it is what
         a caller asking for a source-independent decision should name.
 
     Under ``bounded``, ``widened`` and ``fallback`` a family whose options
     collapse to one domain takes it without a call. A
     recorded lead correction wins over the Choice and applies to the whole
-    family. A call that fails, or a choice below :data:`CONFIDENCE_FLOOR`,
+    family. A call that fails, or a choice below the seat's fitted bar,
     leaves the family undecided and names the reason: the caller writes none
     of its members.
     """
@@ -1054,22 +1114,38 @@ async def decide_family_domain(
             corrected=True,
         )
     if option_set == "widened":
-        return await _decide_widened(family_id, member_ids, members, ids_map, model)
+        return await _decide_widened(
+            family_id, member_ids, members, ids_map, model, threshold=threshold
+        )
     bounded = await _decide_bounded(
-        family_id, member_ids, members, options, model, ids_map=ids_map
+        family_id,
+        member_ids,
+        members,
+        options,
+        model,
+        ids_map=ids_map,
+        threshold=threshold,
     )
     single_source = options[0] if len(options) == 1 else None
     if option_set == "fallback":
         if bounded.decided:
             return bounded
-        widened = await _decide_widened(family_id, member_ids, members, ids_map, model)
+        widened = await _decide_widened(
+            family_id, member_ids, members, ids_map, model, threshold=threshold
+        )
         return replace(widened, cost=bounded.cost + widened.cost)
     if option_set != "fallback_escalated":
         return bounded
     if bounded.decided and single_source is None:
         return bounded
     widened = await _decide_widened(
-        family_id, member_ids, members, ids_map, model, prior=single_source
+        family_id,
+        member_ids,
+        members,
+        ids_map,
+        model,
+        prior=single_source,
+        threshold=threshold,
     )
     return replace(widened, cost=bounded.cost + widened.cost)
 
@@ -1196,7 +1272,7 @@ def split_undecided_family(
     *,
     model: str,
 ) -> tuple[NameDomainWrite, ...]:
-    """Decide each member of a family below the floor on its own sources.
+    """Decide each member of a family below the bar on its own sources.
 
     The family is held split rather than left unwritten: the per-name form asks
     about each member separately, so a member whose own sources place it still
