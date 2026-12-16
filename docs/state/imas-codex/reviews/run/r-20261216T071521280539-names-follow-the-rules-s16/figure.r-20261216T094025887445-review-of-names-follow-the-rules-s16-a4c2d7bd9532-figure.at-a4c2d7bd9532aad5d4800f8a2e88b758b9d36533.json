@@ -1,0 +1,59 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-16T09:45:02.815Z",
+  "dispatched_at": "2026-12-16T09:41:32Z",
+  "figures_reviewed": [
+    {
+      "caption_source": "docs/evidence/fragments/names-follow-the-rules/locus-folds-split.html:8-9",
+      "drawing_script": "docs/figures/names-follow-the-rules/names-follow-the-rules-s16/readback_outcome.py",
+      "rendered_attachment": "image-0.png",
+      "rendered_pixels": "1398x540",
+      "repository_path": "docs/figures/names-follow-the-rules/names-follow-the-rules-s16/readback-outcome.svg"
+    }
+  ],
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s16/readback_outcome.py",
+      "line": 66,
+      "severity": "non-blocking",
+      "summary": "The in-bar value labels are drawn white on the grey series colour: white on #929292 measures 3.11:1, and the same grey is used for the 'all bound' annotation on white, also 3.11:1. At 14 pt both fall below the 4.5:1 that body-size text needs, so the count and its outcome word are the faintest text in the figure. Selection by hue alone is not the issue here (the label text carries the state); the issue is that the readable state is carried by the least legible ink. The render is still readable, so this does not block."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s16/readback_outcome.py",
+      "line": 43,
+      "severity": "non-blocking",
+      "summary": "The second row is labelled 'reversal refused', which attributes all 11 red paths to the refused fold reversal. The record behind it does not: 10 of the 11 are aperture paths the refused second reversal left on the optical-element survivor, and the eleventh is soft_x_rays/channel/detector/x2_width, blocked for a different reason (its name height_of_soft_xray_detector is exhausted and both sn detach and sn attach refuse the move). A reader taking the row label at face value credits the refusal with one more blocked path than it caused, and the exhausted-name defect the evidence page discusses is invisible in the figure."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s16/readback_outcome.py",
+      "line": 38,
+      "severity": "non-blocking",
+      "summary": "The two row labels state their ordinal in different vocabularies: the first says 'outline X1 coordinate' (the DD axis token) and the second says 'second tangential width' (the ordinal spelled out), for the same first/second local tangential convention. A reader who does not already know X1 means first cannot tell that the rows describe the two coordinates of one locus set, which is the comparison the figure exists to support."
+    }
+  ],
+  "project": "imas-codex",
+  "review_notes": {
+    "caption": "The caption at locus-folds-split.html:9 explains the encoding and the row-label meaning rather than repeating the heading, so it is not recorded as a finding.",
+    "data_reconciliation": "The figure's printed counts reconcile with the record it reads: locus-folds-split.json readback.rows has 32 paths, 17 at pair 2 all correct, and 15 at pair 10 of which 4 are correct and 11 blocked, giving 21 correct and 11 blocked. This matches the evidence page's prose ('21 correct, 11 blocked', 'all 17 outline X1 paths', '4 of the 15 second-tangential-width paths') and the axis total of the bars.",
+    "method": "Judged from the rendered PNG attachment image-0.png only; no SVG was opened, read or rendered. Pixel measurements were taken from that PNG in memory to test the contrast and label-collision verdicts rather than asserting them; no file was written or modified in the repository.",
+    "read_only": true
+  },
+  "review_run_id": "r-20261216T094025887445-review-of-names-follow-the-rules-s16-a4c2d7bd9532-figure",
+  "reviewed_base_sha": "5334c6f7d871aed95f26a328219f4cdff3f26209",
+  "reviewed_head_sha": "a4c2d7bd9532aad5d4800f8a2e88b758b9d36533",
+  "reviewed_run_id": "r-20261216T071521280539-names-follow-the-rules-s16",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "defect (non-blocking): the two in-bar value labels '17' and '4' are white on the grey series colour #929292, which measures 3.11:1, and the grey 'all bound' annotation is #929292 on white at 3.11:1. Both are 14 pt text and sit below the 4.5:1 that body-size text needs. They are legible in the render, so nothing is blocked, but the grey-on-grey pairing is the weakest ink on the page. Recorded as a non-blocking finding.",
+    "data_ink": "pass: the bars carry the visual weight. Measured on the rendered PNG, 113,438 pixels are the grey series (#929292) and 60,474 the red (#c0392b), against 1,685 near-black pixels of text; nothing else competes for attention.",
+    "decoration": "pass: white background, no gridlines, no background fill, no shading, top and right spines absent, legend frameless and outside the axes. Nothing decorative is drawn.",
+    "label_collision": "pass: measured on the rendered PNG, the leftmost text starts at x=34 px inside a 1398 px canvas, so no label is clipped; the 'all bound' annotation ends at x=1301 and '11 blocked' at x=1209, both well inside the canvas; each annotation begins 21-22 px beyond its bar end (bar ends at x=1194 and x=1086) and no two text extents intersect. The in-bar labels sit inside their segments, not on the segment boundary.",
+    "legibility": "pass on readability: two rows, each carrying its own count label ('17' inside the bar, '4' inside the grey segment, '11 blocked' beside the red one), a named axis 'recorded source paths [count]' with ticks at 0/4/8/12/16/20, and a frameless two-entry legend above the plot. One defect is visible but does not stop reading: the two row labels name the same ordinal convention in two different vocabularies ('outline X1 coordinate' uses the DD axis token X1, 'second tangential width' spells the ordinal), so a reader must know X1 means first to compare the rows. Recorded as a non-blocking finding.",
+    "table_form": "pass: four counts across two folds, drawn so the 17-versus-4 bound counts and the 0-versus-11 blocked counts are read at a glance; the bar makes the comparison immediate where a table of four numbers would not."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T09:45:12.993897+00:00",
+  "total": null
+}
