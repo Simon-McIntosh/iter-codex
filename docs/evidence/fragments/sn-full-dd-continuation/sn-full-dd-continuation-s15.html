@@ -261,18 +261,23 @@ reported rather than repaired: the bound is set on the whole sound population, i
 holds in every reading, and moving the bar to separate this stratum would be
 fitting on the half the section reports.</p>
 
-<p id="sn-full-dd-continuation-s15-suite">The two suite arms ran on
+<p id="sn-full-dd-continuation-s15-suite">The suite arms ran on
 <code>all_debug</code>, each over <code>tests/standard_names</code> and
 <code>tests/llm</code>, so the added failures can be counted by delta. At the
 base revision <code>ad9e27a84</code> the arm ended
 <code>2 failed, 9940 passed, 22 skipped, 649 deselected, 47 warnings in
-640.23s (0:10:40)</code>, and at the branch head <code>4875b6b69</code> it ended
-<code>1 failed, 9956 passed, 21 skipped, 649 deselected, 47 warnings in 645.36s
-(0:10:45)</code>. The head failure,
-<code>tests/conftest.py::session_keeps_torch_out_of_the_unit_tier</code>, is one
-of the two the base revision carries, so the change adds none; the other base
-failure is a review-artifact schema test the head tree does not reproduce. Both
-arms reached pytest's summary line, so neither log is a truncated run.</p>
+661.47s (0:11:01)</code>, failing
+<code>tests/standard_names/test_review_artifact_schema.py::test_frozen_artifact_records_provenance_relative_to_the_checkout</code>
+and <code>tests/conftest.py::session_keeps_torch_out_of_the_unit_tier</code>. At
+the branch head <code>864d2728a</code> it ended <code>1 failed, 9957 passed, 21
+skipped, 649 deselected, 47 warnings in 658.96s (0:10:58)</code>, failing only
+the torch guard — one of the two the base revision carries — so the change adds
+none and the review-artifact failure does not reproduce at the head. Both arms
+reached pytest's summary line, so neither log is a truncated run. One earlier
+head arm did add a failure: a closure guard requires every public symbol a store
+module defines to be named in the owner map, and the source-text reader this
+section added was not. The guard is what caught it, the entry is now there, and
+the arm above is the re-run that confirms it.</p>
 
 <p id="sn-full-dd-continuation-s15-spend">Spend on the measurement is
 <strong>USD 1.21</strong> against the section's cap of USD 10 — 0.618 for the
