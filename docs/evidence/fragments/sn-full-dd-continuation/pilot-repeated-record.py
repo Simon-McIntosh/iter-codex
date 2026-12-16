@@ -60,6 +60,16 @@ def main() -> None:
         float(row.get("cost_usd") or 0.0) for row in score["readers"].values()
     )
 
+    control_block = dict(control.get("control") or {})
+    # Both plants decide the control's verdict: a sound plant refused for
+    # contradiction is a false alarm, so the stored flag cannot read alone.
+    control_block["ok"] = bool(
+        control_block.get("contradictory_ends_with_typed_reason")
+        and control_block.get("contradictory_ends_without_accepted_name")
+        and control_block.get("sound_ends_accepted")
+        and control_block.get("plants_bound_to_distinct_names")
+    )
+
     record = {
         "section": "sn-full-dd-continuation-s16",
         "run": "r-20261216T125438344545-sn-full-dd-continuation-s16",
@@ -100,12 +110,17 @@ def main() -> None:
             "cost_usd": round(reading_cost, 4),
         },
         "control": {
-            "verdict": control.get("control"),
+            "verdict": control_block,
+            "record_source": (
+                "pilot-repeated-plant-control.json in the run directory "
+                "(copy of pilot-repeated-plant-control-reads-skip.json)"
+            ),
             "mode": control.get("mode"),
             "graph_uri": control.get("graph_uri"),
             "shared_graph_address": control.get("shared_graph_address"),
             "dd_version": control.get("dd_version"),
             "counts_before_plant": control.get("counts_before_plant"),
+            "counts_after_plant": control.get("counts_after_plant"),
             "counts_after_removal": control.get("counts_after_removal"),
             "removal_restores_counts": control.get("removal_restores_counts"),
             "deleted_count": control.get("deleted_count"),
@@ -139,6 +154,8 @@ def main() -> None:
             "hours": projection["total"]["projected_hours"],
             "seconds_per_source": projection["seconds_per_source_measured"],
             "by_class": projection["by_class"],
+            "population_total": projection["population_total"],
+            "population_total_basis": projection["population_total_basis"],
         },
         "delete_check": {
             "checks_run": len(deleted["checks"]),
@@ -149,7 +166,6 @@ def main() -> None:
         },
     }
     Path(args.out).write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
-    control_block = control.get("control") or {}
     print(
         f"accepted {accepted}/{outcomes['cohort_size']}; "
         f"difference {compare['difference']['point']:+.4f}; "

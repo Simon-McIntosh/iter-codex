@@ -97,8 +97,19 @@ def main() -> None:
     high = sum(
         row["interval_usd"][1] for row in class_rows.values() if row.get("interval_usd")
     )
+    # The census reports no population total, so it is summed from the classes
+    # this projection actually scales; a page quoting a total the record does
+    # not carry would be quoting a number nothing measured.
+    population_total = census.get("population_total") or sum(
+        row["population"] for row in class_rows.values()
+    )
     record = {
-        "population_total": census.get("population_total"),
+        "population_total": population_total,
+        "population_total_basis": (
+            "census-reported"
+            if census.get("population_total")
+            else "sum of by_class populations"
+        ),
         "classes_in_cohort": len(classes),
         "classes_without_cohort_evidence": missing,
         "cohort_size": outcomes["cohort_size"],

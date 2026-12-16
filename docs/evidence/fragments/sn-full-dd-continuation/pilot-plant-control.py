@@ -385,8 +385,12 @@ def read_back(client, record: dict) -> dict:
         "sound_refused_for_contradiction": refusal_of(sound),
         "plants_bound_to_distinct_names": not shared,
         "shared_names": sorted(shared),
+        # Both plants decide the verdict. A control whose contradictory plant is
+        # refused but whose sound plant is also refused has measured a false
+        # alarm, not a pass: the gate would refuse a source it should accept.
         "ok": typed_reason(contradictory)
         and not holds_accepted_name(contradictory)
+        and accepted(sound)
         and not shared,
     }
     return record["control"]
