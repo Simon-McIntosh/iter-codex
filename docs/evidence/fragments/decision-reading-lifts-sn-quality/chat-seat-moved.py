@@ -39,9 +39,6 @@ PRIOR = HERE / "both-readers-calibrated.json"
 OUTPUT = HERE / "chat-seat-moved.json"
 
 EXPECTED_RULES_VERSION = "3.17"
-EXPECTED_WHOLE_RULE_QUESTION = (
-    "7859329265ff7a138a3c1f40cb12d3a50d01e90ab83edf4f64fe9fc6b1a89eca"
-)
 SPEND_CEILING = 5.0
 SPENT_BEFORE_USD = 0.23851903
 WORKERS = 8
@@ -93,6 +90,14 @@ def question_sha256() -> str:
     from iter_codex.standard_names import name_reading
 
     return hashlib.sha256(name_reading._instructions().encode("utf-8")).hexdigest()
+
+
+def whole_rule_question_sha256() -> str:
+    """The hash of the whole-rule question the adopted reader asks."""
+    from iter_codex.standard_names import name_reading
+
+    instructions = name_reading.whole_rule_question()["breaks"]["instructions"]
+    return hashlib.sha256(instructions.encode("utf-8")).hexdigest()
 
 
 def receipts(path: Path) -> dict[str, dict]:
@@ -521,7 +526,7 @@ def main() -> int:
         "model": seat.model,
         "question": "the seat's own decomposition prompt, rules text included",
         "question_sha256": question_sha256(),
-        "whole_rule_question_sha256": EXPECTED_WHOLE_RULE_QUESTION,
+        "whole_rule_question_sha256": whole_rule_question_sha256(),
         "rules_version": version,
         "fitted_bar": bar,
         "bar_fitted_on": {
