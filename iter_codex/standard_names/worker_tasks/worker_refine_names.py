@@ -542,7 +542,11 @@ async def process_refine_name_batch(
                         scope=scope,
                         settings=fanout_settings,
                     )
-                    lease = mgr.reserve(fanout_maximum, phase="refine_name")
+                    from iter_codex.standard_names.budget import reserve_async
+
+                    lease = await reserve_async(
+                        mgr, fanout_maximum, phase="refine_name"
+                    )
                     if lease is None:
                         continue
                     fanout_evidence = await run_fanout(
@@ -617,7 +621,11 @@ async def process_refine_name_batch(
                 response_model=RefinedName,
                 provider_attempts=1,
             )
-            lease = mgr.reserve(maximum_exposure, phase="refine_name")
+            from iter_codex.standard_names.budget import reserve_async
+
+            lease = await reserve_async(
+                mgr, maximum_exposure, phase="refine_name"
+            )
             if lease is None:
                 # The run's own spending ceiling refused the reservation: no
                 # provider was called, so the name is not charged an attempt.

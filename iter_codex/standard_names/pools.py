@@ -432,6 +432,15 @@ def identity_state_expressions() -> dict[str, str | _CategoricalProjection]:
         "has_winning_docs_review": f"EXISTS {{{docs_review_winner_query_body()}}}",
         "has_open_docs_hold": has_open_docs_hold_where(),
         "claim_active": "sn.claim_token IS NOT NULL OR sn.claimed_at IS NOT NULL",
+        # An open edit record holds a name's identity until someone resolves
+        # it. The hold carries no expiry, so the only way it can be accounted
+        # for is by reporting it: how long it has been open, beside its name.
+        "open_edit_age_seconds": (
+            "CASE WHEN coalesce(sn.edit_status, '') = 'open' "
+            "AND sn.edit_requested_at IS NOT NULL "
+            "THEN duration.inSeconds(sn.edit_requested_at, datetime()).seconds "
+            "ELSE null END"
+        ),
     }
 
 
@@ -498,12 +507,20 @@ def standard_name_pool_predicates(
         | _state_is("status", "deprecated")
         | _state_is("status", "superseded")
     )
-    unheld = ~(
-        _terminal_for_run_rules()[0][1]
-        | _terminal_for_run_rules()[1][1]
-        | _state_is("validation_status", "quarantined")
-    )
-    active = live & unheld
+    # A review that reached no verdict, or documents whose review reached none,
+    # is what makes an identity require external action rather than another
+    # attempt, and neither is something a pool can retry its way past.
+    quorum_held = _terminal_for_run_rules()[0][1] | _terminal_for_run_rules()[1][1]
+    # A quarantine is a judgment about the NAME: the spelling, the units, the
+    # structure. It says nothing about whether the identity's documentation is
+    # written, and an accepted name whose documentation stage is pending has
+    # documentation work outstanding that no name-axis quarantine answers.
+    # Holding the docs pools on it left accepted names at a pending
+    # documentation stage that no bucket claimed, so the docs axis reads the
+    # name-axis quorum holds and not the quarantine.
+    quarantined = _state_is("validation_status", "quarantined")
+    active = live & ~(quorum_held | quarantined)
+    docs_active = live & ~quorum_held
     derived = _state_is("origin", "derived")
     # A derived name whose grammar peel is the only thing producing it is a
     # scaffold, and its name is not reviewable. A derived name that a live DD
@@ -561,7 +578,7 @@ def standard_name_pool_predicates(
         )
         & _state_is("has_live_child", True)
     )
-    docs_ready = active & _state_is("name_stage", "accepted") & ~enrich_parents
+    docs_ready = docs_active & _state_is("name_stage", "accepted") & ~enrich_parents
     if not scoped_docs:
         docs_ready = docs_ready & vetted
     generate_docs = (
@@ -713,6 +730,7 @@ def identity_state_groups(
         "has_winning_docs_review",
         "has_open_docs_hold",
         "claim_active",
+        "open_edit_age_seconds",
     )
     projection = ",\n         ".join(
         f"{expressions[field]} AS {field}" for field in derived_fields
@@ -741,7 +759,11 @@ def identity_state_groups(
          sn.review_quorum_shortfall AS name_hold_reason,
          sn.docs_review_quorum_shortfall AS docs_hold_reason,
          claim_active,
-         collect(sn.id) AS identities
+         collect(sn.id) AS identities,
+         [h IN collect(
+              CASE WHEN open_edit_age_seconds IS NOT NULL
+                   THEN {{id: sn.id, age_seconds: open_edit_age_seconds}}
+              END) WHERE h IS NOT NULL] AS open_edit_holds
     RETURN name_stage, docs_stage, validation_status, status, origin,
            description_state, name_score_state, docs_score_state,
            name_attempts_under_cap, docs_attempts_under_cap, edit_mode,
@@ -749,7 +771,7 @@ def identity_state_groups(
            docs_review_quorum_shortfall, has_live_child,
            has_winning_docs_review, has_open_docs_hold,
            name_hold_reason, docs_hold_reason, claim_active, identities,
-           size(identities) AS count
+           open_edit_holds, size(identities) AS count
     ORDER BY name_stage, docs_stage, validation_status, status, origin
     """
     params: dict[str, Any] = {
@@ -815,6 +837,7 @@ def classify_identity_state_groups(
     terminal_for_run_ids: list[str] = []
     terminal_for_run_by_reason: dict[str, int] = {}
     terminal_for_run_reasons: dict[str, str] = {}
+    terminal_for_run_detail_by_reason: dict[str, int] = {}
     claimable_count = 0
     overlap_count = 0
     stranded_count = 0
@@ -822,6 +845,10 @@ def classify_identity_state_groups(
     overlap_ids: list[str] = []
     by_state: dict[str, int] = {}
     seen_ids: set[str] = set()
+    # Open edit holds are not terminal — a held name is legitimately claimed
+    # once its identity admits a pool — so they are reported rather than
+    # classified. Each entry names the hold and how long it has been open.
+    open_edit_holds: list[dict[str, Any]] = []
 
     for state in groups:
         identities = [str(identity) for identity in state.get("identities") or []]
@@ -839,6 +866,17 @@ def classify_identity_state_groups(
             )
         seen_ids.update(identities)
         population_count += count
+        # Reported before any classification: an open hold is worth naming
+        # whether the identity it holds is claimable, parked or stranded.
+        for hold in state.get("open_edit_holds") or []:
+            if not isinstance(hold, Mapping) or not hold.get("id"):
+                continue
+            open_edit_holds.append(
+                {
+                    "id": str(hold["id"]),
+                    "age_seconds": int(hold.get("age_seconds") or 0),
+                }
+            )
 
         name_stage = state.get("name_stage")
         docs_stage = state.get("docs_stage")
@@ -881,6 +919,13 @@ def classify_identity_state_groups(
             terminal_for_run_reasons.update(
                 {identity: str(detail or parked_reason) for identity in identities}
             )
+            # The typed reason an identity is parked under, so a run reports
+            # "what each reviewer returned" as a population count and not only
+            # as a per-identity detail.
+            typed_reason = str(detail or parked_reason)
+            terminal_for_run_detail_by_reason[typed_reason] = (
+                terminal_for_run_detail_by_reason.get(typed_reason, 0) + count
+            )
             continue
 
         stranded_ids.extend(identities)
@@ -902,12 +947,16 @@ def classify_identity_state_groups(
         "terminal_for_run_ids": sorted(terminal_for_run_ids),
         "terminal_for_run_by_reason": dict(sorted(terminal_for_run_by_reason.items())),
         "terminal_for_run_reasons": terminal_for_run_reasons,
+        "terminal_for_run_detail_by_reason": dict(
+            sorted(terminal_for_run_detail_by_reason.items())
+        ),
         "claimable_count": claimable_count,
         "stranded_count": stranded_count,
         "stranded_ids": sorted(stranded_ids),
         "by_state": dict(sorted(by_state.items())),
         "overlap_count": overlap_count,
         "overlap_ids": sorted(overlap_ids),
+        "open_edit_holds": sorted(open_edit_holds, key=lambda hold: hold["id"]),
     }
 
 

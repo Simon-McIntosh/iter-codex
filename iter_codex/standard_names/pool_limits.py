@@ -32,11 +32,14 @@ IDENTITY_POOLS = (
     "enrich_parents",
 )
 
-#: Pools whose attempt produces the candidate another pool then judges.
-#: A review admission buys a verdict, not a candidate, so an unfunded or
-#: refused cycle inside a quorum is not by itself an attempt that produced
-#: nothing and the pools below are the ones a return applies to.
-GENERATION_POOLS = frozenset({"refine_name", "generate_docs", "refine_docs"})
+#: Pools whose claim charges the identity an attempt. Every one of them buys
+#: something the run then consumes — a candidate, a verdict or an enrichment —
+#: and a call the provider refuses before returning anything buys none of it.
+#: The return therefore applies to every pool here, not only to the three that
+#: produce a candidate: a refused review left the name's review ceiling spent
+#: with no verdict to show for it, which closes the name exactly as a refused
+#: generation would.
+ATTEMPT_CHARGING_POOLS = frozenset(IDENTITY_POOLS)
 
 #: The three endings of an attempt that returned no candidate for review.
 PROVIDER_REFUSAL = "provider_refusal"
@@ -113,8 +116,8 @@ def return_unproduced_admission(
     A claim released before this runs leaves the admission in place, because
     the row no longer proves which attempt came back empty.
     """
-    if pool not in GENERATION_POOLS:
-        raise ValueError(f"Pool {pool!r} charges no generation attempt")
+    if pool not in ATTEMPT_CHARGING_POOLS:
+        raise ValueError(f"Pool {pool!r} charges no attempt")
     if ending not in UNPRODUCED_ENDINGS:
         raise ValueError(f"Unknown unproduced ending: {ending!r}")
     reason = f"{pool} unproduced attempt: {ending}"
@@ -144,7 +147,7 @@ def return_unproduced_attempt(
     Never raises: a bookkeeping return must not cost an item its failure path.
     """
     ending = unproduced_attempt_ending(exc)
-    if ending is None or pool not in GENERATION_POOLS:
+    if ending is None or pool not in ATTEMPT_CHARGING_POOLS:
         return None
     try:
         returned = return_unproduced_admission(
@@ -161,6 +164,110 @@ def return_unproduced_attempt(
         )
         return None
     return ending if returned else None
+
+
+#: Outcome a source's refused claim leaves behind. The census reads this
+#: beside ``batch_failed``, and the two answer different questions: a refused
+#: claim was never attempted, while a failed batch was attempted and produced
+#: no verdict.
+SOURCE_REFUSAL_OUTCOME = "refused"
+
+#: Gives back the attempt a compose claim charged, and records why, in one
+#: statement. Fenced on the claim the attempt was charged under, so a claim
+#: that has since been released or re-taken cannot be decremented by a stale
+#: caller. Idempotent on the receipt: a second return for the same claim
+#: writes nothing and decrements nothing.
+_RETURN_UNPRODUCED_SOURCE_ATTEMPTS = """
+UNWIND $items AS item
+MATCH (sns:StandardNameSource {id: item.id})
+WHERE sns.claim_token = item.claim_token
+  AND sns.claim_seq = item.claim_seq
+  AND coalesce(sns.attempt_count, 0) > 0
+OPTIONAL MATCH (existing:StandardNameSourceClaimAttempt {id: item.receipt_id})
+WITH sns, item, existing
+WHERE existing IS NULL
+SET sns.attempt_count = sns.attempt_count - 1
+MERGE (attempt:StandardNameSourceClaimAttempt {id: item.receipt_id})
+ON CREATE SET attempt.source_id = sns.id,
+              attempt.attempt = sns.attempt_count + 1,
+              attempt.outcome = $outcome,
+              attempt.reason = item.reason,
+              attempt.batch_key = item.batch_key,
+              attempt.run_id = item.run_id,
+              attempt.recorded_at = datetime()
+MERGE (sns)-[:HAS_CLAIM_ATTEMPT]->(attempt)
+RETURN sns.id AS id, sns.attempt_count AS attempt_count
+"""
+
+
+def return_unproduced_source_attempts(
+    items: list[dict[str, Any]],
+    *,
+    pool: str,
+    ending: str,
+    detail: str = "",
+    graph: Any = None,
+) -> list[str]:
+    """Return the compose attempt every claimed source in *items* was charged.
+
+    Compose charges ``attempt_count`` in the claim transaction, before the run
+    knows whether the provider will serve the call. A refusal there must leave
+    the budget where it found it, or a provider outage spends the source's
+    whole claim budget and parks it at the cap with nothing attempted — the
+    failure the cap then reports as if the source itself had failed.
+
+    ``detail`` is the provider's own words, recorded on the receipt so the
+    refusal is legible from the source's history rather than only from the
+    run's stop reason. Returns the ids actually given back: a claim that moved
+    on, or a batch already returned, contributes nothing.
+    """
+    if ending not in UNPRODUCED_ENDINGS:
+        raise ValueError(f"Unknown unproduced ending: {ending!r}")
+    reason = f"{pool} attempt returned: {ending}"
+    if detail:
+        reason = f"{reason}: {detail}"
+    entries = []
+    for item in items:
+        token = item.get("claim_token")
+        sequence = item.get("claim_seq")
+        source_id = item.get("id")
+        if not source_id or token is None or sequence is None:
+            continue
+        from iter_codex.standard_names.graph_store.graph_foundation import (
+            claim_attempt_entry,
+        )
+
+        receipt = claim_attempt_entry(
+            source_id,
+            outcome=SOURCE_REFUSAL_OUTCOME,
+            claim_seq=sequence,
+            claim_token=token,
+            reason=reason,
+            batch_key=item.get("batch_key"),
+            run_id=item.get("run_id"),
+        )
+        entries.append(
+            {
+                "id": source_id,
+                "claim_token": token,
+                "claim_seq": sequence,
+                "receipt_id": receipt["id"],
+                "reason": reason,
+                "batch_key": item.get("batch_key"),
+                "run_id": item.get("run_id"),
+            }
+        )
+    if not entries:
+        return []
+    args = {"items": entries, "outcome": SOURCE_REFUSAL_OUTCOME}
+    if graph is not None:
+        rows = list(graph.query(_RETURN_UNPRODUCED_SOURCE_ATTEMPTS, **args))
+    else:
+        from iter_codex.graph.client import GraphClient
+
+        with GraphClient() as gc:
+            rows = list(gc.query(_RETURN_UNPRODUCED_SOURCE_ATTEMPTS, **args))
+    return [str(row["id"]) for row in rows]
 
 
 def admission_limit(rotation_cap: int = DEFAULT_REFINE_ROTATIONS) -> int:
@@ -216,12 +323,27 @@ def admit_claimed_names(
                   WHERE NOT any(r IN returned
                                 WHERE last(split(r.id, ':'))
                                       = last(split(e.id, ':')))] AS remaining
+            // What the last attempt in this pool returned. The ceiling is a fact about
+            // the name's budget; the return is what a reader needs to decide
+            // whether the name is worth a different attempt, so the closing
+            // reason carries both.
+            CALL (sn) {
+                OPTIONAL MATCH (sn)-[:HAS_INTERNAL_CHANGE]->(e:StandardNameChange)
+                WHERE e.origin = $pool
+                  AND e.operation IN ['pool_admission',
+                                      'pool_admission_returned']
+                WITH e ORDER BY e.changed_at DESC LIMIT 1
+                RETURN e.reason AS last_reason, e.operation AS last_operation
+            }
             RETURN size([e IN remaining
                          WHERE coalesce(e.run_id, '') = coalesce(sn.run_id, '')])
                        AS total,
                    size([e IN remaining
                          WHERE e.origin = $pool
-                           AND e.from_name = $fingerprint]) AS unchanged
+                           AND e.from_name = $fingerprint]) AS unchanged,
+                   last_reason, last_operation,
+                   sn.reviewer_score_name AS name_score,
+                   sn.reviewer_score_docs AS docs_score
             """,
                 id=item["id"],
                 token=item.get("claim_token"),
@@ -238,6 +360,23 @@ def admit_claimed_names(
             f"{pool} admission limit: unchanged text {unchanged}/{bound}; "
             f"identity admissions {total}/{len(IDENTITY_POOLS) * bound}"
         )
+        if exhausted:
+            last_reason = rows[0].get("last_reason")
+            last_operation = rows[0].get("last_operation")
+            axis_score = (
+                rows[0].get("docs_score")
+                if pool in {"generate_docs", "review_docs", "refine_docs"}
+                else rows[0].get("name_score")
+            )
+            if last_operation == "pool_admission_returned" and last_reason:
+                # The attempt came back empty, so the ceiling was reached
+                # without ever judging anything: say so before the score,
+                # which belongs to an earlier attempt.
+                reason = f"{reason}; last attempt returned nothing: {last_reason}"
+            elif axis_score is not None:
+                reason = f"{reason}; last attempt produced reviewer score {axis_score}"
+            else:
+                reason = f"{reason}; last attempt recorded no reviewer score"
         axis = (
             "docs"
             if pool in {"generate_docs", "review_docs", "refine_docs"}

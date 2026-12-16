@@ -817,7 +817,9 @@ async def _documentation_contradiction_note(
         )
         or "DD source"
     )
-    lease = mgr.reserve(0.001 * len(sources), phase="review_docs")
+    from iter_codex.standard_names.budget import reserve_async
+
+    lease = await reserve_async(mgr, 0.001 * len(sources), phase="review_docs")
     if lease is None:
         logger.warning("review_docs: claim comparison unfunded for %s", item["id"])
         return "claim comparison unavailable: run budget refused the call"
@@ -1054,6 +1056,7 @@ async def process_review_docs_batch(
                 skip_review_node=True,
                 resolution_method=quorum["resolution_method"],
                 reviewer_chain_size=len(request["models"]),
+                reviewer_returns=quorum["records"],
             )
             if new_stage:
                 source_versions = _review_dd_source_bindings(item)

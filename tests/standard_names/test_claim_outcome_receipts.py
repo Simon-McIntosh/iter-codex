@@ -105,10 +105,13 @@ class _FakeGraphClient:
 
     def dispatch(self, cypher: str, params: dict[str, Any]) -> list[dict[str, Any]]:
         self.queries.append((cypher, params))
-        if "StandardNameSourceClaimAttempt" in cypher:
-            return [{"written": self._append(params.get("entries") or [])}]
+        # The parking statement reads the claim-attempt receipts to compose the
+        # reason it records, so it carries that label too. Identify it by its
+        # own marker first, or the receipt-append branch claims it.
         if "$max_compose_attempts" in cypher:
             return [dict(row) for row in self.parking_rows]
+        if "StandardNameSourceClaimAttempt" in cypher:
+            return [{"written": self._append(params.get("entries") or [])}]
         if "AS binding_kind" in cypher:
             return [dict(row) for row in self.bind_rows]
         if "RETURN old.id AS old_id" in cypher:

@@ -271,7 +271,9 @@ async def process_refine_docs_batch(
             response_model=RefinedDocs,
             provider_attempts=1,
         )
-        lease = mgr.reserve(maximum_exposure, phase="refine_docs")
+        from iter_codex.standard_names.budget import reserve_async
+
+        lease = await reserve_async(mgr, maximum_exposure, phase="refine_docs")
         if lease is None:
             # The run's own spending ceiling refused the reservation: no
             # provider was called, so the name is not charged an attempt.

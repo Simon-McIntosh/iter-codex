@@ -494,7 +494,11 @@ async def _run_rd_quorum_cycles(
                 response_model=response_model,
                 provider_attempts=1,
             )
-            cycle_lease = budget_manager.reserve(maximum_exposure, phase=phase)
+            from iter_codex.standard_names.budget import reserve_async
+
+            cycle_lease = await reserve_async(
+                budget_manager, maximum_exposure, phase=phase
+            )
             if cycle_lease is None:
                 unfunded.append((cycle_idx, model, maximum_exposure))
                 logger.warning(
@@ -1490,6 +1494,7 @@ async def process_review_name_batch(
                 skip_review_node=True,
                 resolution_method=quorum["resolution_method"],
                 reviewer_chain_size=len(review_models),
+                reviewer_returns=quorum["records"],
             )
             if new_stage:
                 source_versions = _review_dd_source_bindings(item)

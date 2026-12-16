@@ -150,7 +150,11 @@ async def process_enrich_parents_batch(
             response_model=EnrichedParentDescription,
             provider_attempts=1,
         )
-        lease = mgr.reserve(maximum_exposure, phase="enrich_parents")
+        from iter_codex.standard_names.budget import reserve_async
+
+        lease = await reserve_async(
+            mgr, maximum_exposure, phase="enrich_parents"
+        )
         if lease is None:
             continue
 
