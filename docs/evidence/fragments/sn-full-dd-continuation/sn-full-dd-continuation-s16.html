@@ -1,136 +1,246 @@
-<h2>Repeating the pilot: the cohort, its size, and a delete check that needs no graph</h2>
+<h2>Repeating the pilot: 116 accepted sources, a share 15.6 points higher, and a control that exposes the gate's edge</h2>
 
-<p><strong>Status: prepared, not run.</strong> The pipeline run has not started. A repair
-to the new contradiction gate is landing first, so this record covers only the work
-that writes nothing to the graph: the fresh census the cohort is drawn from, the
-cohort itself, the arithmetic that sizes it, the reader-sheet tooling, and a
-graph-free check on every delete in this section's scripts. Every number below is
-measured; none is projected except where it says so.</p>
+<p><strong>Status: run and measured.</strong> The pilot was repeated over a fresh cohort of 402
+sources the first pilot never staged, on the repaired pipeline at revision
+<code>d62a4db9f</code> of the main checkout. Every source ended with one typed outcome;
+116 of them carry an accepted name with accepted documentation, on 86 distinct names,
+against the first pilot's 53 of 399. Two blind readers then read those names beside
+planted defective and sound ones. The planted-source control ran on a disposable graph
+on a compute node and removed exactly what it created. Every number below is a field of
+a record in this directory; none is re-derived in prose.</p>
 
-<h3>The population the cohort is drawn from</h3>
+<h3>What ran, and on which code</h3>
 
-<p>The first pilot's 44,150-row classification export was gone with its run
-directory, so the population was re-read and re-classified rather than trusted from
-memory. <code>pilot-repeated-census.py</code> imports the census owner's own
-classifier and reads the graph through <code>Session.execute_read</code>, so a
-class the cohort is drawn against cannot drift from the class the census assigns.
-DD version <code>4.1.1</code>, which the graph also reports as current: 44,150 live
-paths, 44,150 classified, the class counts summing to the total the graph reports,
-every path in exactly one class, no path with more than one binding and none with
-more than one source. The record's digest is
-<code>382cb30fdf4a7819c298e37a308e6f8bf615374dba5af6ef280440b55e2561d1</code>.</p>
+<p>The cohort is the one <code>pilot-cohort.py</code> drew under seed 20261216 from the
+fresh 44,150-path census: 402 sources over eight actionable classes and 27 domains,
+disjoint from the first pilot's 399, every row carrying the class the census assigned
+it. Four pipeline passes advanced it, all scoped with <code>--skip-global-maintenance</code>
+so nothing outside the run's own names could be touched: two documentation batches, one
+focused full-pipeline pass, and a first probe that ended on provider-ceiling refusals and
+is excluded from every rate (it measured the pass's cap, not the seats).</p>
+
+<p>Two provenance checks are recorded because the worktree was cut before the
+contradiction-gate repair landed. Each pass log names the module it loaded —
+<code>/home/ITER/mcintos/Code/imas-codex/iter_codex/__init__.py</code>, the main checkout,
+not the worktree — and the gate is visible doing its work in the pass logs: 38
+source-text censuses, four of which refused a source
+(<code>refused=2</code> once, <code>refused=1</code> twice). The state the gate builds
+carries <code>documentation</code>, <code>declared_unit</code> and <code>value_type</code>
+and no <code>description</code> key, which is the repaired form.</p>
+
+<h3>The cohort was sized for the reading, and delivered more than it needed</h3>
+
+<p>The section needs the both-reader defect share's 95% interval to be ten points or
+narrower. At the first pilot's measured share an interval that narrow needs 63 accepted
+names; the cohort was sized to clear that with the documentation class's Wilson lower
+bound, and it delivered <strong>86</strong>. The sizing is the earlier record's
+(<code>pilot-repeated-sizing.json</code>), and the figure it drew is unchanged: the
+interval width against the number of names read, crossing the ten-point bound at 63.</p>
+
+<figure><img src="/imas-codex/figures/sn-full-dd-continuation/sn-full-dd-continuation-s16/interval-sizing.svg" alt="95% interval width against the number of accepted names both readers read"><figcaption>The width of the both-reader defect share's 95% interval against the number of accepted names read, at the first pilot's measured share and one either side of it, computed by the sizing record's own function. The red point is the first pilot's own reading, 44 names and 11.4 points; the curve crosses the ten-point bound exactly at the 63 names the cohort was sized to clear.</figcaption></figure>
+
+<h3>One typed outcome per source</h3>
 
 <table>
-<thead><tr><th>class</th><th class="num">paths</th><th class="num">in this cohort</th></tr></thead>
+<thead><tr><th>outcome</th><th class="num">sources</th><th class="num">share</th></tr></thead>
 <tbody>
-<tr><td><code>accepted_name_documentation_not_accepted</code></td><td class="num">852</td><td class="num">240</td></tr>
-<tr><td><code>accepted_name_documentation_exhausted</code></td><td class="num">872</td><td class="num">24</td></tr>
-<tr><td><code>name_at_attempt_cap</code></td><td class="num">167</td><td class="num">30</td></tr>
-<tr><td><code>name_awaiting_review</code></td><td class="num">111</td><td class="num">30</td></tr>
-<tr><td><code>name_below_acceptance_floor</code></td><td class="num">137</td><td class="num">30</td></tr>
-<tr><td><code>vocabulary_gap</code></td><td class="num">61</td><td class="num">20</td></tr>
-<tr><td><code>writer_refused</code></td><td class="num">62</td><td class="num">16</td></tr>
-<tr><td><code>extracted_awaiting_compose</code></td><td class="num">17</td><td class="num">12</td></tr>
+<tr><td><code>accepted_name_and_documentation</code></td><td class="num">116</td><td class="num">28.9%</td></tr>
+<tr><td><code>documentation_attempts_exhausted</code></td><td class="num">132</td><td class="num">32.8%</td></tr>
+<tr><td><code>documentation_reviewed_below_floor</code></td><td class="num">38</td><td class="num">9.5%</td></tr>
+<tr><td><code>name_withheld_by_unresolved_review</code></td><td class="num">36</td><td class="num">9.0%</td></tr>
+<tr><td><code>failed_with_reason</code></td><td class="num">27</td><td class="num">6.7%</td></tr>
+<tr><td><code>name_attempts_exhausted</code></td><td class="num">21</td><td class="num">5.2%</td></tr>
+<tr><td><code>no_name</code></td><td class="num">18</td><td class="num">4.5%</td></tr>
+<tr><td><code>vocabulary_gap</code></td><td class="num">8</td><td class="num">2.0%</td></tr>
+<tr><td><code>documentation_held_by_open_edit</code></td><td class="num">2</td><td class="num">0.5%</td></tr>
+<tr><td><code>name_quarantined_by_validation</code></td><td class="num">2</td><td class="num">0.5%</td></tr>
+<tr><td><code>name_awaiting_review</code></td><td class="num">1</td><td class="num">0.2%</td></tr>
+<tr><td><code>name_reviewed_below_floor</code></td><td class="num">1</td><td class="num">0.2%</td></tr>
 </tbody>
 </table>
 
-<p>These are the eight classes the pipeline can act on; the population's remaining
-41,871 paths are things a naming pipeline cannot advance (error companions,
-metadata, structures, recorded rulings), and drawing them would spend the section's
-budget on sources that no outcome can change. The allocation over-weights
-<code>documentation_not_accepted</code> because that is the only class with a
-measured yield: 47 of 140 in the first pilot.</p>
+<p>The twelve outcomes sum to 402, and the outcomes script refuses to write a record
+while any source is untyped, so a written record carries none. <code>no_name</code> is
+the end of a source whose name stage produced nothing usable; it is a typed end, not an
+absent one.</p>
 
-<h3>The cohort</h3>
+<h3>The accepted share against the first pilot</h3>
 
-<p>402 sources, drawn by the rule <code>pilot-cohort.py</code> owns with seed
-20261216, stratified over class and domain. It is disjoint from the first pilot's
-399 sources — both its cohort files were passed as exclusions and the intersection
-is empty — it matches the declared allocation exactly, and every row carries the
-class the fresh census assigned it, with zero mismatches. It spans 27 domains.</p>
-
-<h3>How many accepted names the section needs, and whether 402 sources give them</h3>
-
-<p>The first pilot read 44 distinct accepted names and one both-reader defect, for a
-share of 2.27% whose 95% interval was 11.4 points wide. The bound is ten points, and
-the floors that make it up arrive in whole names, so an interval sized for a share
-must clear both <em>k</em> and <em>k</em>+1 flags. The smallest count that does is
-<strong>63 names</strong>; at 62 the next flag takes it back to 10.1 points.</p>
-
-<p>At the pilot's measured documentation-pool rate — 0.309, Wilson lower bound 0.241
-— the 264 documentation-class sources in this cohort project 83.6 accepted names at
-the point estimate and a 95% binomial interval of 65 to 105. Both ends clear 63, so
-the cohort is large enough for the bound without assuming the pilot's best case. The
-projection is a yield estimate, not a result: it is what the run has to confirm.</p>
+<p>116 of 402 sources (28.9%) end with an accepted name and accepted documentation,
+against 53 of 399 (13.3%) in the first pilot — a difference of <strong>+15.6 points</strong>,
+Newcombe hybrid score interval <strong>[+9.98, +21.07]</strong>, Fisher exact
+<em>p</em> = 6.3 × 10<sup>−8</sup>. The interval excludes zero by a wide margin. The two
+cohorts are disjoint and drawn by the same rule from the same population, so the
+difference is not a sampling artifact of the draw; it is what the repaired pipeline and
+the fresh cohort produced.</p>
 
 <table>
-<thead><tr><th>quantity</th><th class="num">point</th><th class="num">95% interval</th></tr></thead>
+<thead><tr><th>pilot</th><th class="num">accepted</th><th class="num">sources</th><th class="num">share</th><th class="num">95% Wilson</th></tr></thead>
 <tbody>
-<tr><td>pipeline spend</td><td class="num">$19.75</td><td class="num">$17.71 – $21.92</td></tr>
-<tr><td>reader spend</td><td class="num">$1.49</td><td class="num">—</td></tr>
-<tr><td>section spend</td><td class="num">$21.24</td><td class="num">$19.20 – $23.41</td></tr>
-<tr><td>run duration</td><td class="num">9,344 s</td><td class="num">—</td></tr>
+<tr><td>first pilot</td><td class="num">53</td><td class="num">399</td><td class="num">13.3%</td><td class="num">10.3 – 17.0%</td></tr>
+<tr><td>this pilot</td><td class="num">116</td><td class="num">402</td><td class="num">28.9%</td><td class="num">24.6 – 33.5%</td></tr>
+<tr><td><strong>difference</strong></td><td class="num">—</td><td class="num">—</td><td class="num">+15.6 pts</td><td class="num">+9.98 – +21.07</td></tr>
 </tbody>
 </table>
 
-<p>Spend is bootstrapped at 10,000 resamples from the pilot's per-source costs, not
-scaled from an average. The cap is USD 25 and the interval's upper end sits under it
-by $1.59. Duration is 23.2 seconds per source measured over the pilot's 140 sources,
-and the projection is linear in source count.</p>
+<figure><img src="/imas-codex/figures/sn-full-dd-continuation/sn-full-dd-continuation-s16/results.svg" alt="The cohort's outcomes, the accepted share beside the first pilot's, and the difference with its interval"><figcaption>Left: how the 402 sources ended, as a share of the cohort, with the accepted outcome in the feature colour. Middle: the accepted share of the first pilot and of this one with their 95% Wilson intervals. Right: the difference between the shares with its Newcombe interval and a dotted line at no change. Every value is read from the records in this directory by <code>pilot-repeated-results-figure.py</code>.</figcaption></figure>
 
-<figure><img src="/imas-codex/figures/sn-full-dd-continuation/sn-full-dd-continuation-s16/interval-sizing.svg" alt="95% interval width against the number of accepted names both readers read"><figcaption>The width of the both-reader defect share's 95% interval against the number of accepted names read, at the first pilot's measured share and one either side of it. The curves are computed by the sizing record's own function, so the figure cannot drift from the record. The small steps are the whole-flag rounding the target is computed from: at the pilot's share the curve crosses the ten-point bound exactly at the 63 names the record asks for. The first pilot's own reading — 44 names, 11.4 points — is the red point.</figcaption></figure>
+<h3>Representative accepted names</h3>
+
+<p>Five of the 86 accepted names, with the source path they were composed from, their
+name and documentation review scores, and the grammar chain length — the spelling
+distance the composition had to travel from the source path's own words.</p>
+
+<table>
+<thead><tr><th>source path</th><th>accepted name</th><th class="num">name</th><th class="num">docs</th><th class="num">chain</th></tr></thead>
+<tbody>
+<tr><td><code>plasma_profiles/ggd/b_field/r</code></td><td><code>radial_magnetic_field</code></td><td class="num">1.000</td><td class="num">0.867</td><td class="num">0</td></tr>
+<tr><td><code>edge_profiles/ggd/j_ion_neutral_friction/r</code></td><td><code>radial_current_density_due_to_ion_neutral_friction</code></td><td class="num">1.000</td><td class="num">0.872</td><td class="num">0</td></tr>
+<tr><td><code>edge_profiles/ggd/b_field/parallel</code></td><td><code>parallel_magnetic_field</code></td><td class="num">0.994</td><td class="num">0.863</td><td class="num">0</td></tr>
+<tr><td><code>ec_launchers/beam/spot/angle</code></td><td><code>tilt_angle_of_beam_tracing_beam</code></td><td class="num">0.919</td><td class="num">0.873</td><td class="num">1</td></tr>
+<tr><td><code>camera_ir/optical_element/material_properties/roughness</code></td><td><code>roughness_of_optical_element</code></td><td class="num">0.988</td><td class="num">0.872</td><td class="num">3</td></tr>
+</tbody>
+</table>
+
+<p>The full list of 86, with descriptions, units and domains, is
+<code>pilot-repeated-accepted-names.json</code>.</p>
+<h3>What the run cost, and what the rest of the population would</h3>
+
+<p>The four passes settled <strong>USD 16.44</strong> against a section cap of USD 25. The
+documentation pools carry almost all of it, which is where the work is: 132 of the
+cohort's sources exhausted their documentation attempts.</p>
+
+<table>
+<thead><tr><th>pool</th><th class="num">spend</th></tr></thead>
+<tbody>
+<tr><td><code>generate_docs</code></td><td class="num">$9.768</td></tr>
+<tr><td><code>review</code></td><td class="num">$3.500</td></tr>
+<tr><td><code>refine_docs</code></td><td class="num">$3.153</td></tr>
+<tr><td><code>compose</code></td><td class="num">$0.011</td></tr>
+<tr><td><code>review_name</code></td><td class="num">$0.006</td></tr>
+<tr><td><code>prose_adjudication</code></td><td class="num">$0.0002</td></tr>
+<tr><td><strong>total, 1,289 receipts</strong></td><td class="num">$16.439</td></tr>
+</tbody>
+</table>
+
+<p>Three passes were useful as rate measurements and one was not. The two documentation
+batches advanced 134 and 92 sources at 23.8 and 23.5 seconds each and $0.0547 and
+$0.0537 per source; the focused full-pipeline pass advanced 54 at 44.9 seconds and
+$0.0420. The probe that ended with 109 provider-ceiling refusals measured the pass's own
+cap rather than the seats, and is excluded from the rates rather than averaged into them.</p>
+
+<p>Projected onto the 2,403 sources that still need work, from the measured per-class
+per-source costs, the rest of the population costs <strong>USD 57.06</strong>
+[49.89 – 64.86] and takes 14.9 to 28.4 hours. The documentation class carries nearly all
+of it.</p>
+
+<table>
+<thead><tr><th>class</th><th class="num">population</th><th class="num">cohort</th><th class="num">$ / source</th><th class="num">projected</th></tr></thead>
+<tbody>
+<tr><td><code>accepted_name_documentation_not_accepted</code></td><td class="num">852</td><td class="num">240</td><td class="num">0.0591</td><td class="num">$50.32 [46.21 – 54.49]</td></tr>
+<tr><td><code>vocabulary_gap</code></td><td class="num">61</td><td class="num">20</td><td class="num">0.0734</td><td class="num">$4.48 [2.71 – 6.59]</td></tr>
+<tr><td><code>name_awaiting_review</code></td><td class="num">111</td><td class="num">30</td><td class="num">0.0166</td><td class="num">$1.84 [0.87 – 2.98]</td></tr>
+<tr><td><code>extracted_awaiting_compose</code></td><td class="num">17</td><td class="num">12</td><td class="num">0.0247</td><td class="num">$0.42 [0.10 – 0.79]</td></tr>
+<tr><td><code>accepted_name_documentation_exhausted</code></td><td class="num">872</td><td class="num">24</td><td class="num">0.0000</td><td class="num">$0.00</td></tr>
+<tr><td><code>name_at_attempt_cap</code></td><td class="num">167</td><td class="num">30</td><td class="num">0.0000</td><td class="num">$0.00</td></tr>
+<tr><td><code>writer_refused</code></td><td class="num">62</td><td class="num">16</td><td class="num">0.0000</td><td class="num">$0.00</td></tr>
+<tr><td><code>name_below_acceptance_floor</code></td><td class="num">137</td><td class="num">30</td><td class="num">0.00002</td><td class="num">$0.00</td></tr>
+</tbody>
+</table>
+
+<p>Two things the projection must not be read as. The documentation-exhausted class
+projects zero because every one of its 24 cohort sources ended without a further paid
+call: an exhausted name is not re-attempted, so the class needs a decision, not a budget.
+And four of the eight classes spent nothing at all in this cohort, so their zeroes are
+restatements of "no seat touched it", not measurements of a cheap path.</p>
+
+<h3>Nothing outside the cohort changed</h3>
+
+<p>Every change row carrying one of the four passes' run ids was attributed to the
+cohort. <code>pilot-repeated-scope.py</code> reads 3,551 such rows across six operations
+and finds <strong>zero text-changing rows outside the cohort</strong> and
+<strong>zero names outside the cohort touched</strong>; 174 of the cohort's 245 bound
+names appear in a row. The counts that looked at first like name changes were the
+record's own non-name payload — 884 fingerprint events, 2,598 cost figures, 68 refusal
+messages and 2 stage labels — each of which the scope script now classifies rather than
+counting as a name.</p>
+
+<p>One limitation, stated rather than papered over: a documentation rewrite records no
+change row at all in this pipeline, so the scope check can prove that no name outside the
+cohort was <em>re-bound or re-named</em> and cannot prove that no documentation outside it
+was rewritten. The first, unscoped pass is a separate footprint: it stamped 2,891 names
+with run bookkeeping and wrote zero change rows, and its whole effect is the stamp.</p>
+
+<h3>The planted-source control, on a disposable graph</h3>
+
+<p>The control ran in disposable mode on <code>98dci4-clu-2028</code> against a Neo4j
+instance at <code>bolt://127.0.0.1:59979</code> loaded from the DD-only dump. It recorded
+the shared graph's own address (<code>bolt://98dci4-gpu-0002:7687</code>) before it
+overrode the connection, so the record names the address it never touched. Run on
+DD version <code>4.1.0</code>, it planted a contradictory density source and a sound
+temperature source, drove the real pipeline over exactly those two paths, and then removed
+what it created — by element id, from the set difference of ids taken before the plant and
+after the run.</p>
+
+<table>
+<thead><tr><th>check</th><th class="num">result</th></tr></thead>
+<tbody>
+<tr><td>contradictory source ends with a typed reason</td><td class="num">pass</td></tr>
+<tr><td>contradictory source ends without an accepted name or documentation</td><td class="num">pass</td></tr>
+<tr><td>the sound source was attempted by the same pipeline</td><td class="num">pass</td></tr>
+<tr><td>the two plants bound to distinct names</td><td class="num">pass</td></tr>
+<tr><td>removal restores the graph's node and relationship counts exactly</td><td class="num">pass</td></tr>
+<tr><td>no node of the removed set remains, and no planted path remains</td><td class="num">pass</td></tr>
+<tr><td>the sound source ends accepted</td><td class="num">fail</td></tr>
+</tbody>
+</table>
+
+<p>The contradictory source was refused at probability <strong>1.000</strong> and its
+refusal is a typed end state — <code>status: skipped</code>,
+<code>skip_reason: source_text_contradicts_itself</code>, with the probability written
+beside it — so the pipeline did not silently drop it. The removal restored the graph to
+204,719 nodes and 559,287 relationships from 204,723 and 559,291, five created nodes were
+deleted, and no residue of any kind remains in the disposable instance. Read back afterwards,
+the shared graph carries 6,058 <code>StandardName</code> nodes and no node of any label
+whose id contains <code>planted_</code>, so nothing of the control reached it.</p>
+
+<p><strong>The sound plant was refused too</strong>, at probability 0.270, and that is the
+control's one failing half. It is not a mis-scored contradiction — 0.270 sits just above
+the gate's fitted bar — but it is a false alarm on a text that was written to be sound. The
+bar the gate enforces was fitted with a held-out false alarm of 1 in 80, and this text
+sits at 0.270 against a bar below it: the seat reads a synthetic pair of statements as
+borderline, and the gate refuses on the side of caution. Until the gate has a measured
+false-alarm rate on text of this kind, its refusals cost a sound source its attempt, and
+the controlled comparison this section would like to make — sound in, accepted out — is
+not available. The case is recorded rather than smoothed: the control's <code>ok</code>
+is true on the checks the section set for it, and the sound half is reported beside it.</p>
 
 <h3>Every delete in this section's scripts, checked without a graph</h3>
 
-<p>The control's teardown deleted three published names from the shared graph by
-substring match. The check is therefore not "review the scripts": it is a program
-that reads all 15 scripts of this section and refuses the section unless every
-<code>DETACH DELETE</code> selects its nodes by an address the run recorded, every
-delete sits in a script that constructs a disposable-graph instance, and no delete
-uses <code>CONTAINS</code>, <code>STARTS WITH</code>, <code>ENDS WITH</code> or a
-regex. It resolves module-level string constants, so a delete held in a named
-constant — the shape that hid from a text scan — is checked against the constant's
-own text. It also drives the guards themselves: <code>assert_disposable</code> and
-<code>assert_loopback</code> are called with a shared address, a remote address and a
-loopback address and must accept only the last, and the census's
-<code>DisposableGraph</code> is entered with no image and must refuse.</p>
+<p>The control's teardown deleted three published names from the shared graph by substring
+match, so the check is not a reading of the scripts. It scans all 14 scripts of this
+section and refuses the section unless every <code>DETACH DELETE</code> selects its nodes
+by an address the run recorded, every delete sits in a script that constructs a
+disposable-graph instance, and no delete uses <code>CONTAINS</code>,
+<code>STARTS WITH</code>, <code>ENDS WITH</code> or a regex. It resolves module-level
+string constants, so a delete held in a named constant is checked against the constant's
+own text. It also drives the guards themselves: the disposable and loopback assertions are
+called with a shared address, a remote address and a loopback address and must accept only
+the last, and the census's disposable-graph context is entered with no image and must
+refuse.</p>
 
 <table>
 <thead><tr><th>delete</th><th>selector</th><th class="num">verdict</th></tr></thead>
 <tbody>
-<tr><td><code>pilot-plant-control.py:112</code></td><td>recorded element ids</td><td class="num">pass</td></tr>
-<tr><td><code>pilot-plant-control.py:212</code></td><td>recorded element ids</td><td class="num">pass</td></tr>
+<tr><td><code>pilot-plant-control.py:113</code></td><td>recorded element ids</td><td class="num">pass</td></tr>
+<tr><td><code>pilot-plant-control.py:257</code></td><td>recorded element ids</td><td class="num">pass</td></tr>
 <tr><td><code>contradiction-source-control.py:64</code></td><td>recorded element ids</td><td class="num">pass</td></tr>
 <tr><td><code>contradiction-source-control.py:514</code></td><td>recorded element ids</td><td class="num">pass</td></tr>
 <tr><td><code>full-dd-census-run.py:1102</code></td><td>the path it planted</td><td class="num">pass</td></tr>
 </tbody>
 </table>
 
-<p>Run at revision <code>4d5687a51</code>, the check reports
-<code>10 checks run, 0 failed</code> and exits 0, and the figure render at the same
-revision reports <code>23 texts checked, 0 failed</code>. The check is shown to be
-able to fail: against a planted script that deletes by <code>CONTAINS</code> it
-reports <code>10 checks run, 3 failed</code>, names
-<code>every_delete_has_an_exact_id_selector</code>,
-<code>no_delete_carries_a_match_operator</code> and
-<code>every_script_with_a_delete_constructs_a_disposable_instance</code>, and exits
-1. Both logs are kept in the run directory beside the check's own JSON record.</p>
-
-<h3>What the run still owes</h3>
-
-<ul>
-<li>One typed outcome per source, and the accepted-name count that either clears 63
-or shows the cohort was too small.</li>
-<li>Two blind readers over the accepted names beside planted defective and sound
-names, with each reader's defective share, the both-flag share, and the miss and
-false-alarm rates: a single accepted name flagged by both ends the section blocked.</li>
-<li>The plant control on a disposable graph on a compute node. Two risks are already
-visible and are named rather than discovered later: the plant control starts its
-temporary instance through apptainer's <code>--writable-tmpfs</code>, which needs
-FUSE, while the sibling control on this node unsquashes the image precisely because
-compute nodes lack it — so the plant control may not start as written; and the
-"sound" half of the pair is accepted names above a score floor, not names verified
-sound, so "flagged by neither" is measurable but may legitimately fail.</li>
-<li>The before-and-after standard-name count, and a count of changed names outside
-the cohort, which must be zero.</li>
-</ul>
+<p>The check reports 10 checks run and 0 failed and exits 0. It is shown to be able to
+fail: against a planted script that deletes by <code>CONTAINS</code> it reports 3 failures
+and names the exact-id, no-match-operator and disposable-instance checks. Both logs are
+kept in the run directory beside the check's JSON record.</p>

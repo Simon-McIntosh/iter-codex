@@ -80,6 +80,8 @@ OPTIONAL MATCH (sns)-[:PRODUCED_NAME]->(x:StandardName)
 RETURN sns.source_id AS path, sns.status AS status,
        coalesce(sns.attempt_count, 0) AS attempts,
        sns.last_error AS last_error,
+       sns.skip_reason AS skip_reason,
+       sns.skip_reason_detail AS skip_reason_detail,
        x.id AS name, x.name_stage AS name_stage, x.docs_stage AS docs_stage,
        x.reviewer_score_name AS score_name, x.reviewer_score_docs AS score_docs,
        x.reviewer_comments_docs AS comments_docs,
@@ -223,7 +225,11 @@ def plant(client, dd_version: str) -> None:
         )
         client.query(
             "MATCH (n:IMASNode {id: $path}) "
-            "MERGE (s:StandardNameSource {id: $path}) "
+            # A Data Dictionary source is keyed by the prefix and its path, and
+            # the pipeline derives that id from the path it is given; a source
+            # merged under the bare path is invisible to the pinning step, which
+            # then refuses the run because it cannot snapshot the source.
+            "MERGE (s:StandardNameSource {id: $source}) "
             "SET s.source_id = $path, s.dd_path = $path, s.source_type = 'dd', "
             "s.status = 'extracted', s.attempt_count = 0, s.claim_seq = 0, "
             "s.dd_version = $dd_version, s.dd_snapshot_pinned = true, "
@@ -233,6 +239,7 @@ def plant(client, dd_version: str) -> None:
             "s.physics_domain = 'equilibrium', s.created_at = $now "
             "MERGE (s)-[:FROM_DD_PATH]->(n)",
             path=path,
+            source="dd:" + path,
             dd_version=dd_version,
             now=now,
             **shape,
@@ -306,6 +313,8 @@ def read_back(client, record: dict) -> dict:
                 "status": r["status"],
                 "attempts": r["attempts"],
                 "last_error": r["last_error"],
+                "skip_reason": r["skip_reason"],
+                "skip_reason_detail": r["skip_reason_detail"],
                 "name_stage": r["name_stage"],
                 "docs_stage": r["docs_stage"],
                 "score_name": r["score_name"],
@@ -328,12 +337,22 @@ def read_back(client, record: dict) -> dict:
         )
 
     def typed_reason(path: str) -> bool:
+        # A refused source ends skipped WITH a skip_reason: the gate records why
+        # it refused, so that end is as typed as an exhausted attempt. A skip
+        # with no reason would be the untyped end this check is looking for.
         return any(
             r["status"] in {"failed", "exhausted"}
+            or (r["status"] == "skipped" and r["skip_reason"])
             or r["name_stage"] == "exhausted"
             or r["docs_stage"] == "exhausted"
             for r in by_path.get(path, [])
         ) and not accepted(path)
+
+    def refusal_of(path: str) -> str | None:
+        for r in by_path.get(path, []):
+            if r["status"] == "skipped" and r["skip_reason"]:
+                return r["skip_reason"]
+        return None
 
     def holds_accepted_name(path: str) -> bool:
         return any(
@@ -359,6 +378,11 @@ def read_back(client, record: dict) -> dict:
         ),
         "sound_was_attempted_by_the_same_pipeline": bool(by_path.get(sound)),
         "sound_ends_accepted": accepted(sound),
+        # Read separately from ``sound_ends_accepted`` because it is the
+        # outcome that decides whether this control says anything about the
+        # gate: a sound source refused for contradiction is a false alarm on
+        # the planted pair, whatever the gate's held-out rate.
+        "sound_refused_for_contradiction": refusal_of(sound),
         "plants_bound_to_distinct_names": not shared,
         "shared_names": sorted(shared),
         "ok": typed_reason(contradictory)
@@ -451,11 +475,14 @@ def main() -> None:
         uri = f"bolt://127.0.0.1:{bolt}"
         assert_disposable(uri)
         client = GraphClient(uri=uri, username="neo4j", password="")
+        # read before the override below, so the recorded shared address is the
+        # one the guard compared against rather than the instance's own
+        shared_before = shared_address()
         os.environ["NEO4J_URI"] = uri
         record.update(
             graph_uri=uri,
             graph_address=address(uri),
-            shared_graph_address=shared_address(),
+            shared_graph_address=shared_before,
             neo4j_log=str(log_path),
             image=image_report,
         )

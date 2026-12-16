@@ -132,7 +132,7 @@ def stage_read(workdir: Path, readers: list[str], limit: int) -> dict:
 
 
 def stage_score(workdir: Path, readers: list[str], bar: float) -> dict:
-    labels = json.loads((workdir / "pilot-repeated-labels.json").read_text())
+    labels = json.loads((workdir / "pilot-repeated-labels.json").read_text())["labels"]
     verdicts = {
         model: json.loads(
             (workdir / f"pilot-repeated-verdicts-{slug(model)}.json").read_text()
