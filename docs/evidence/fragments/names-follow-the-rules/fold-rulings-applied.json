@@ -1,0 +1,1353 @@
+{
+  "record": "Coordinator rulings for the sixteen disputed folds, applied through sanctioned Standard Name commands and read back from the live graph.",
+  "plan": {
+    "slug": "names-follow-the-rules",
+    "status": "active",
+    "version": 155,
+    "modified": "2026-12-16"
+  },
+  "read_back_scope": {
+    "pair_identity_count": 32,
+    "positive_control": {
+      "id": "effective_electron_diffusivity",
+      "name_stage": "accepted",
+      "source_count": 4,
+      "live_source_count": 4
+    },
+    "source_query_identity_count": 2,
+    "locus_candidate_identity_count": 3,
+    "locus_candidate_identities": [
+      "first_local_tangential_coordinate_of_detector",
+      "first_local_tangential_coordinate_of_grating",
+      "second_local_tangential_width_of_detector"
+    ]
+  },
+  "negative_control": {
+    "series": 6,
+    "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede poloidal_magnetic_flux_of_flux_loop --into poloidal_magnetic_flux --dry-run",
+    "exit_code": 0,
+    "output": "would supersede poloidal_magnetic_flux_of_flux_loop into poloidal_magnetic_flux\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources to carry onto poloidal_magnetic_flux: 3 (3 would have no live name otherwise)",
+    "applied": false,
+    "read_back": {
+      "old": {
+        "id": "poloidal_magnetic_flux_of_flux_loop",
+        "name_stage": "accepted",
+        "source_count": 3,
+        "live_source_count": 3,
+        "dd_source_count": 3,
+        "lineage_edges": [
+          {
+            "start": "poloidal_magnetic_flux_of_flux_loop",
+            "end": "poloidal_magnetic_flux_at_sensor_attachment_point",
+            "type": "REFINED_FROM",
+            "direction": "to_predecessor"
+          }
+        ]
+      },
+      "into": {
+        "id": "poloidal_magnetic_flux",
+        "name_stage": "accepted",
+        "source_count": 23,
+        "live_source_count": 23,
+        "dd_source_count": 23,
+        "lineage_edges": []
+      },
+      "pair_lineage_edges": [],
+      "pair_lineage_edge_present": false
+    }
+  },
+  "pairs": [
+    {
+      "series": 1,
+      "old": "electron_diffusion_coefficient",
+      "into": "effective_electron_diffusivity",
+      "ruling": "one",
+      "reason": "The same electron particle diffusivity on a 1-D and a GGD grid.",
+      "action": "refolded",
+      "read_back": {
+        "old": {
+          "id": "electron_diffusion_coefficient",
+          "name_stage": "superseded",
+          "source_count": 0,
+          "live_source_count": 0,
+          "dd_source_count": 0,
+          "lineage_edges": [
+            {
+              "start": "effective_electron_diffusivity",
+              "end": "electron_diffusion_coefficient",
+              "type": "REFINED_FROM",
+              "direction": "from_successor"
+            }
+          ]
+        },
+        "into": {
+          "id": "effective_electron_diffusivity",
+          "name_stage": "accepted",
+          "source_count": 4,
+          "live_source_count": 4,
+          "dd_source_count": 3,
+          "lineage_edges": [
+            {
+              "start": "effective_electron_diffusivity",
+              "end": "electron_diffusion_coefficient",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [
+          {
+            "start": "effective_electron_diffusivity",
+            "end": "electron_diffusion_coefficient",
+            "type": "REFINED_FROM",
+            "direction": "from_successor"
+          },
+          {
+            "start": "effective_electron_diffusivity",
+            "end": "electron_diffusion_coefficient",
+            "type": "REFINED_FROM",
+            "direction": "to_predecessor"
+          }
+        ],
+        "pair_lineage_edge_present": true
+      },
+      "commands": {
+        "dry_run": {
+          "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede electron_diffusion_coefficient --into effective_electron_diffusivity --dry-run",
+          "exit_code": 0,
+          "output": "would supersede electron_diffusion_coefficient into effective_electron_diffusivity\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources to carry onto effective_electron_diffusivity: 2 (2 would have no live name otherwise)"
+        },
+        "apply": {
+          "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede electron_diffusion_coefficient --into effective_electron_diffusivity",
+          "exit_code": 0,
+          "output": "superseded electron_diffusion_coefficient into effective_electron_diffusivity\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources carried onto effective_electron_diffusivity: 2 (2 would have no live name otherwise)"
+        }
+      }
+    },
+    {
+      "series": 2,
+      "old": "first_local_tangential_coordinate_of_aperture",
+      "into": "first_local_tangential_coordinate_of_optical_element",
+      "ruling": "two",
+      "reason": "Two quantities by locus; their sources mix aperture, detector, and optical_element paths. No graph write; report the loci only.",
+      "action": "report only",
+      "read_back": {
+        "old": {
+          "id": "first_local_tangential_coordinate_of_aperture",
+          "name_stage": "superseded",
+          "source_count": 0,
+          "live_source_count": 0,
+          "dd_source_count": 0,
+          "lineage_edges": [
+            {
+              "start": "first_local_tangential_coordinate_of_aperture",
+              "end": "x1_coordinate_of_aperture",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "first_local_tangential_coordinate_of_optical_element",
+              "end": "first_local_tangential_coordinate_of_aperture",
+              "type": "REFINED_FROM",
+              "direction": "from_successor"
+            }
+          ]
+        },
+        "into": {
+          "id": "first_local_tangential_coordinate_of_optical_element",
+          "name_stage": "accepted",
+          "source_count": 17,
+          "live_source_count": 17,
+          "dd_source_count": 17,
+          "lineage_edges": [
+            {
+              "start": "first_local_tangential_coordinate_of_optical_element",
+              "end": "x1_coordinate_of_optical_element",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "first_local_tangential_coordinate_of_optical_element",
+              "end": "first_local_tangential_coordinate_of_aperture",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [
+          {
+            "start": "first_local_tangential_coordinate_of_optical_element",
+            "end": "first_local_tangential_coordinate_of_aperture",
+            "type": "REFINED_FROM",
+            "direction": "from_successor"
+          },
+          {
+            "start": "first_local_tangential_coordinate_of_optical_element",
+            "end": "first_local_tangential_coordinate_of_aperture",
+            "type": "REFINED_FROM",
+            "direction": "to_predecessor"
+          }
+        ],
+        "pair_lineage_edge_present": true
+      },
+      "commands": null
+    },
+    {
+      "series": 3,
+      "old": "first_local_tangential_coordinate_of_filter",
+      "into": "first_local_tangential_coordinate_of_filter_window",
+      "ruling": "one",
+      "reason": "One quantity, already folded; leave folded: first_local_tangential_coordinate_of_filter.",
+      "action": "left folded",
+      "read_back": {
+        "old": {
+          "id": "first_local_tangential_coordinate_of_filter",
+          "name_stage": "superseded",
+          "source_count": 0,
+          "live_source_count": 0,
+          "dd_source_count": 0,
+          "lineage_edges": [
+            {
+              "start": "first_local_tangential_coordinate_of_filter",
+              "end": "x1_coordinate_of_filter",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "first_local_tangential_coordinate_of_filter_window",
+              "end": "first_local_tangential_coordinate_of_filter",
+              "type": "REFINED_FROM",
+              "direction": "from_successor"
+            }
+          ]
+        },
+        "into": {
+          "id": "first_local_tangential_coordinate_of_filter_window",
+          "name_stage": "accepted",
+          "source_count": 4,
+          "live_source_count": 4,
+          "dd_source_count": 4,
+          "lineage_edges": [
+            {
+              "start": "first_local_tangential_coordinate_of_filter_window",
+              "end": "x1_coordinate_of_filter_window",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "first_local_tangential_coordinate_of_filter_window",
+              "end": "first_local_tangential_coordinate_of_filter",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [
+          {
+            "start": "first_local_tangential_coordinate_of_filter_window",
+            "end": "first_local_tangential_coordinate_of_filter",
+            "type": "REFINED_FROM",
+            "direction": "from_successor"
+          },
+          {
+            "start": "first_local_tangential_coordinate_of_filter_window",
+            "end": "first_local_tangential_coordinate_of_filter",
+            "type": "REFINED_FROM",
+            "direction": "to_predecessor"
+          }
+        ],
+        "pair_lineage_edge_present": true
+      },
+      "commands": null
+    },
+    {
+      "series": 4,
+      "old": "neutral_internal_state_pressure",
+      "into": "total_neutral_internal_state_pressure",
+      "ruling": "one",
+      "reason": "The same DD pressure node of a neutral state in core, edge, and plasma profiles.",
+      "action": "refolded",
+      "read_back": {
+        "old": {
+          "id": "neutral_internal_state_pressure",
+          "name_stage": "superseded",
+          "source_count": 0,
+          "live_source_count": 0,
+          "dd_source_count": 0,
+          "lineage_edges": [
+            {
+              "start": "neutral_internal_state_pressure",
+              "end": "neutral_state_pressure",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "total_neutral_internal_state_pressure",
+              "end": "neutral_internal_state_pressure",
+              "type": "REFINED_FROM",
+              "direction": "from_successor"
+            }
+          ]
+        },
+        "into": {
+          "id": "total_neutral_internal_state_pressure",
+          "name_stage": "accepted",
+          "source_count": 5,
+          "live_source_count": 5,
+          "dd_source_count": 5,
+          "lineage_edges": [
+            {
+              "start": "total_neutral_internal_state_pressure",
+              "end": "neutral_internal_state_pressure",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "total_neutral_internal_state_pressure",
+              "end": "total_neutral_state_pressure",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [
+          {
+            "start": "total_neutral_internal_state_pressure",
+            "end": "neutral_internal_state_pressure",
+            "type": "REFINED_FROM",
+            "direction": "from_successor"
+          },
+          {
+            "start": "total_neutral_internal_state_pressure",
+            "end": "neutral_internal_state_pressure",
+            "type": "REFINED_FROM",
+            "direction": "to_predecessor"
+          }
+        ],
+        "pair_lineage_edge_present": true
+      },
+      "commands": {
+        "dry_run": {
+          "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede neutral_internal_state_pressure --into total_neutral_internal_state_pressure --dry-run",
+          "exit_code": 0,
+          "output": "would supersede neutral_internal_state_pressure into total_neutral_internal_state_pressure\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources to carry onto total_neutral_internal_state_pressure: 4 (4 would have no live name otherwise)"
+        },
+        "apply": {
+          "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede neutral_internal_state_pressure --into total_neutral_internal_state_pressure",
+          "exit_code": 0,
+          "output": "superseded neutral_internal_state_pressure into total_neutral_internal_state_pressure\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources carried onto total_neutral_internal_state_pressure: 4 (4 would have no live name otherwise)"
+        }
+      }
+    },
+    {
+      "series": 5,
+      "old": "normalized_radial_gyrocenter_energy_flux_at_flux_surface_due_to_perturbed_parallel_vector_potential",
+      "into": "energy_flux_normalized_due_to_perturbed_parallel_vector_potential",
+      "ruling": "one",
+      "reason": "One quantity, already folded; leave folded: the normalized energy flux due to perturbed parallel vector potential.",
+      "action": "left folded",
+      "read_back": {
+        "old": {
+          "id": "normalized_radial_gyrocenter_energy_flux_at_flux_surface_due_to_perturbed_parallel_vector_potential",
+          "name_stage": "superseded",
+          "source_count": 0,
+          "live_source_count": 0,
+          "dd_source_count": 0,
+          "lineage_edges": [
+            {
+              "start": "normalized_radial_gyrocenter_energy_flux_at_flux_surface_due_to_perturbed_parallel_vector_potential",
+              "end": "normalized_energy_flux_due_to_perturbed_parallel_vector_potential",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "energy_flux_normalized_due_to_perturbed_parallel_vector_potential",
+              "end": "normalized_radial_gyrocenter_energy_flux_at_flux_surface_due_to_perturbed_parallel_vector_potential",
+              "type": "REFINED_FROM",
+              "direction": "from_successor"
+            }
+          ]
+        },
+        "into": {
+          "id": "energy_flux_normalized_due_to_perturbed_parallel_vector_potential",
+          "name_stage": "accepted",
+          "source_count": 15,
+          "live_source_count": 15,
+          "dd_source_count": 15,
+          "lineage_edges": [
+            {
+              "start": "energy_flux_normalized_due_to_perturbed_parallel_vector_potential",
+              "end": "normalized_radial_gyrocenter_energy_flux_at_flux_surface_due_to_perturbed_parallel_vector_potential",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "energy_flux_normalized_due_to_perturbed_parallel_vector_potential",
+              "end": "normalized_energy_flux_due_to_perturbed_parallel_vector_potential",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [
+          {
+            "start": "energy_flux_normalized_due_to_perturbed_parallel_vector_potential",
+            "end": "normalized_radial_gyrocenter_energy_flux_at_flux_surface_due_to_perturbed_parallel_vector_potential",
+            "type": "REFINED_FROM",
+            "direction": "from_successor"
+          },
+          {
+            "start": "energy_flux_normalized_due_to_perturbed_parallel_vector_potential",
+            "end": "normalized_radial_gyrocenter_energy_flux_at_flux_surface_due_to_perturbed_parallel_vector_potential",
+            "type": "REFINED_FROM",
+            "direction": "to_predecessor"
+          }
+        ],
+        "pair_lineage_edge_present": true
+      },
+      "commands": null
+    },
+    {
+      "series": 6,
+      "old": "poloidal_magnetic_flux_of_flux_loop",
+      "into": "poloidal_magnetic_flux",
+      "ruling": "two",
+      "reason": "Two quantities, already reversed; leave separate: poloidal magnetic flux of a flux loop is a measurement at a device.",
+      "action": "left separate",
+      "read_back": {
+        "old": {
+          "id": "poloidal_magnetic_flux_of_flux_loop",
+          "name_stage": "accepted",
+          "source_count": 3,
+          "live_source_count": 3,
+          "dd_source_count": 3,
+          "lineage_edges": [
+            {
+              "start": "poloidal_magnetic_flux_of_flux_loop",
+              "end": "poloidal_magnetic_flux_at_sensor_attachment_point",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "into": {
+          "id": "poloidal_magnetic_flux",
+          "name_stage": "accepted",
+          "source_count": 23,
+          "live_source_count": 23,
+          "dd_source_count": 23,
+          "lineage_edges": []
+        },
+        "pair_lineage_edges": [],
+        "pair_lineage_edge_present": false
+      },
+      "commands": null
+    },
+    {
+      "series": 7,
+      "old": "poloidal_neutral_internal_state_energy_diffusion_coefficient",
+      "into": "poloidal_neutral_internal_state_energy_diffusivity",
+      "ruling": "one",
+      "reason": "The same d_pol node in two IDSs.",
+      "action": "refolded",
+      "read_back": {
+        "old": {
+          "id": "poloidal_neutral_internal_state_energy_diffusion_coefficient",
+          "name_stage": "superseded",
+          "source_count": 0,
+          "live_source_count": 0,
+          "dd_source_count": 0,
+          "lineage_edges": [
+            {
+              "start": "poloidal_neutral_internal_state_energy_diffusion_coefficient",
+              "end": "poloidal_neutral_state_energy_diffusion_coefficient",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "poloidal_neutral_internal_state_energy_diffusivity",
+              "end": "poloidal_neutral_internal_state_energy_diffusion_coefficient",
+              "type": "REFINED_FROM",
+              "direction": "from_successor"
+            }
+          ]
+        },
+        "into": {
+          "id": "poloidal_neutral_internal_state_energy_diffusivity",
+          "name_stage": "accepted",
+          "source_count": 2,
+          "live_source_count": 2,
+          "dd_source_count": 2,
+          "lineage_edges": [
+            {
+              "start": "poloidal_neutral_internal_state_energy_diffusivity",
+              "end": "poloidal_neutral_internal_state_energy_diffusion_coefficient",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "poloidal_neutral_internal_state_energy_diffusivity",
+              "end": "poloidal_neutral_state_energy_diffusivity",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [
+          {
+            "start": "poloidal_neutral_internal_state_energy_diffusivity",
+            "end": "poloidal_neutral_internal_state_energy_diffusion_coefficient",
+            "type": "REFINED_FROM",
+            "direction": "from_successor"
+          },
+          {
+            "start": "poloidal_neutral_internal_state_energy_diffusivity",
+            "end": "poloidal_neutral_internal_state_energy_diffusion_coefficient",
+            "type": "REFINED_FROM",
+            "direction": "to_predecessor"
+          }
+        ],
+        "pair_lineage_edge_present": true
+      },
+      "commands": {
+        "dry_run": {
+          "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede poloidal_neutral_internal_state_energy_diffusion_coefficient --into poloidal_neutral_internal_state_energy_diffusivity --dry-run",
+          "exit_code": 0,
+          "output": "would supersede poloidal_neutral_internal_state_energy_diffusion_coefficient into poloidal_neutral_internal_state_energy_diffusivity\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources to carry onto poloidal_neutral_internal_state_energy_diffusivity: 1 (1 would have no live name otherwise)"
+        },
+        "apply": {
+          "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede poloidal_neutral_internal_state_energy_diffusion_coefficient --into poloidal_neutral_internal_state_energy_diffusivity",
+          "exit_code": 0,
+          "output": "superseded poloidal_neutral_internal_state_energy_diffusion_coefficient into poloidal_neutral_internal_state_energy_diffusivity\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources carried onto poloidal_neutral_internal_state_energy_diffusivity: 1 (1 would have no live name otherwise)"
+        }
+      }
+    },
+    {
+      "series": 8,
+      "old": "radial_ion_state_energy_convection_velocity",
+      "into": "radial_ion_charge_state_energy_convection_velocity",
+      "ruling": "two",
+      "reason": "Two quantities, already reversed; leave separate: radial_ion_state_energy_convection_velocity.",
+      "action": "left separate",
+      "read_back": {
+        "old": {
+          "id": "radial_ion_state_energy_convection_velocity",
+          "name_stage": "reviewed",
+          "source_count": 2,
+          "live_source_count": 2,
+          "dd_source_count": 2,
+          "lineage_edges": [
+            {
+              "start": "radial_ion_state_energy_convection_velocity",
+              "end": "radial_ion_state_effective_energy_convection_velocity",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "into": {
+          "id": "radial_ion_charge_state_energy_convection_velocity",
+          "name_stage": "accepted",
+          "source_count": 2,
+          "live_source_count": 2,
+          "dd_source_count": 2,
+          "lineage_edges": [
+            {
+              "start": "radial_ion_charge_state_energy_convection_velocity",
+              "end": "radial_effective_thermal_ion_charge_state_energy_velocity_due_to_convection",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [],
+        "pair_lineage_edge_present": false
+      },
+      "commands": null
+    },
+    {
+      "series": 9,
+      "old": "second_local_tangential_coordinate_of_filter",
+      "into": "second_local_tangential_coordinate_of_filter_window",
+      "ruling": "one",
+      "reason": "Every source is a filter_window outline.",
+      "action": "refolded",
+      "read_back": {
+        "old": {
+          "id": "second_local_tangential_coordinate_of_filter",
+          "name_stage": "superseded",
+          "source_count": 0,
+          "live_source_count": 0,
+          "dd_source_count": 0,
+          "lineage_edges": [
+            {
+              "start": "second_local_tangential_coordinate_of_filter",
+              "end": "x2_coordinate_of_filter",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "second_local_tangential_coordinate_of_filter_window",
+              "end": "second_local_tangential_coordinate_of_filter",
+              "type": "REFINED_FROM",
+              "direction": "from_successor"
+            }
+          ]
+        },
+        "into": {
+          "id": "second_local_tangential_coordinate_of_filter_window",
+          "name_stage": "accepted",
+          "source_count": 4,
+          "live_source_count": 4,
+          "dd_source_count": 4,
+          "lineage_edges": [
+            {
+              "start": "second_local_tangential_coordinate_of_filter_window",
+              "end": "x2_coordinate_of_filter_window",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "second_local_tangential_coordinate_of_filter_window",
+              "end": "second_local_tangential_coordinate_of_filter",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [
+          {
+            "start": "second_local_tangential_coordinate_of_filter_window",
+            "end": "second_local_tangential_coordinate_of_filter",
+            "type": "REFINED_FROM",
+            "direction": "from_successor"
+          },
+          {
+            "start": "second_local_tangential_coordinate_of_filter_window",
+            "end": "second_local_tangential_coordinate_of_filter",
+            "type": "REFINED_FROM",
+            "direction": "to_predecessor"
+          }
+        ],
+        "pair_lineage_edge_present": true
+      },
+      "commands": {
+        "dry_run": {
+          "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede second_local_tangential_coordinate_of_filter --into second_local_tangential_coordinate_of_filter_window --dry-run",
+          "exit_code": 0,
+          "output": "would supersede second_local_tangential_coordinate_of_filter into second_local_tangential_coordinate_of_filter_window\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources to carry onto second_local_tangential_coordinate_of_filter_window: 1 (1 would have no live name otherwise)"
+        },
+        "apply": {
+          "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede second_local_tangential_coordinate_of_filter --into second_local_tangential_coordinate_of_filter_window",
+          "exit_code": 0,
+          "output": "superseded second_local_tangential_coordinate_of_filter into second_local_tangential_coordinate_of_filter_window\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources carried onto second_local_tangential_coordinate_of_filter_window: 1 (1 would have no live name otherwise)"
+        }
+      }
+    },
+    {
+      "series": 10,
+      "old": "second_local_tangential_width_of_aperture",
+      "into": "second_local_tangential_width_of_optical_element",
+      "ruling": "two",
+      "reason": "Two quantities by locus; their sources mix aperture, detector, and optical_element paths. No graph write; report the loci only.",
+      "action": "report only",
+      "read_back": {
+        "old": {
+          "id": "second_local_tangential_width_of_aperture",
+          "name_stage": "superseded",
+          "source_count": 0,
+          "live_source_count": 0,
+          "dd_source_count": 0,
+          "lineage_edges": [
+            {
+              "start": "second_local_tangential_width_of_optical_element",
+              "end": "second_local_tangential_width_of_aperture",
+              "type": "REFINED_FROM",
+              "direction": "from_successor"
+            }
+          ]
+        },
+        "into": {
+          "id": "second_local_tangential_width_of_optical_element",
+          "name_stage": "accepted",
+          "source_count": 15,
+          "live_source_count": 15,
+          "dd_source_count": 15,
+          "lineage_edges": [
+            {
+              "start": "second_local_tangential_width_of_optical_element",
+              "end": "second_local_tangential_width_of_aperture",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [
+          {
+            "start": "second_local_tangential_width_of_optical_element",
+            "end": "second_local_tangential_width_of_aperture",
+            "type": "REFINED_FROM",
+            "direction": "from_successor"
+          },
+          {
+            "start": "second_local_tangential_width_of_optical_element",
+            "end": "second_local_tangential_width_of_aperture",
+            "type": "REFINED_FROM",
+            "direction": "to_predecessor"
+          }
+        ],
+        "pair_lineage_edge_present": true
+      },
+      "commands": null
+    },
+    {
+      "series": 11,
+      "old": "toroidal_current_density_flux_surface_averaged_at_constraint_position",
+      "into": "flux_surface_averaged_toroidal_current_density",
+      "ruling": "two",
+      "reason": "Two quantities, already reversed; leave separate: toroidal_current_density_flux_surface_averaged_at_constraint_position.",
+      "action": "left separate",
+      "read_back": {
+        "old": {
+          "id": "toroidal_current_density_flux_surface_averaged_at_constraint_position",
+          "name_stage": "reviewed",
+          "source_count": 2,
+          "live_source_count": 2,
+          "dd_source_count": 2,
+          "lineage_edges": [
+            {
+              "start": "toroidal_current_density_flux_surface_averaged_at_constraint_position",
+              "end": "toroidal_flux_surface_averaged_current_density_at_constraint_position",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "into": {
+          "id": "flux_surface_averaged_toroidal_current_density",
+          "name_stage": "accepted",
+          "source_count": 4,
+          "live_source_count": 4,
+          "dd_source_count": 4,
+          "lineage_edges": [
+            {
+              "start": "flux_surface_averaged_toroidal_current_density",
+              "end": "toroidal_flux_surface_averaged_current_density",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [],
+        "pair_lineage_edge_present": false
+      },
+      "commands": null
+    },
+    {
+      "series": 12,
+      "old": "deuterium_tritium_ion_density_at_separatrix",
+      "into": "deuterium_tritium_density_at_plasma_boundary",
+      "ruling": "one",
+      "reason": "One quantity, already folded; leave folded: deuterium_tritium_ion_density_at_separatrix.",
+      "action": "left folded",
+      "read_back": {
+        "old": {
+          "id": "deuterium_tritium_ion_density_at_separatrix",
+          "name_stage": "superseded",
+          "source_count": 0,
+          "live_source_count": 0,
+          "dd_source_count": 0,
+          "lineage_edges": [
+            {
+              "start": "deuterium_tritium_ion_density_at_separatrix",
+              "end": "deuterium_tritium_density_at_separatrix",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "deuterium_tritium_density_at_plasma_boundary",
+              "end": "deuterium_tritium_ion_density_at_separatrix",
+              "type": "REFINED_FROM",
+              "direction": "from_successor"
+            }
+          ]
+        },
+        "into": {
+          "id": "deuterium_tritium_density_at_plasma_boundary",
+          "name_stage": "accepted",
+          "source_count": 2,
+          "live_source_count": 2,
+          "dd_source_count": 1,
+          "lineage_edges": [
+            {
+              "start": "deuterium_tritium_density_at_plasma_boundary",
+              "end": "deuterium_tritium_ion_density_at_separatrix",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "flux_surface_averaged_deuterium_tritium_density_at_plasma_boundary",
+              "end": "deuterium_tritium_density_at_plasma_boundary",
+              "type": "REFINED_FROM",
+              "direction": "from_successor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [
+          {
+            "start": "deuterium_tritium_density_at_plasma_boundary",
+            "end": "deuterium_tritium_ion_density_at_separatrix",
+            "type": "REFINED_FROM",
+            "direction": "from_successor"
+          },
+          {
+            "start": "deuterium_tritium_density_at_plasma_boundary",
+            "end": "deuterium_tritium_ion_density_at_separatrix",
+            "type": "REFINED_FROM",
+            "direction": "to_predecessor"
+          }
+        ],
+        "pair_lineage_edge_present": true
+      },
+      "commands": null
+    },
+    {
+      "series": 13,
+      "old": "neutral_species_internal_state_velocity_due_to_e_cross_b_drift",
+      "into": "effective_neutral_internal_state_velocity_due_to_e_cross_b_drift",
+      "ruling": "two",
+      "reason": "Two quantities, already reversed; leave separate: neutral_species_internal_state_velocity_due_to_e_cross_b_drift.",
+      "action": "left separate",
+      "read_back": {
+        "old": {
+          "id": "neutral_species_internal_state_velocity_due_to_e_cross_b_drift",
+          "name_stage": "accepted",
+          "source_count": 1,
+          "live_source_count": 1,
+          "dd_source_count": 0,
+          "lineage_edges": []
+        },
+        "into": {
+          "id": "effective_neutral_internal_state_velocity_due_to_e_cross_b_drift",
+          "name_stage": "accepted",
+          "source_count": 1,
+          "live_source_count": 1,
+          "dd_source_count": 1,
+          "lineage_edges": [
+            {
+              "start": "effective_neutral_internal_state_velocity_due_to_e_cross_b_drift",
+              "end": "neutral_internal_state_velocity_due_to_e_cross_b_drift",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [],
+        "pair_lineage_edge_present": false
+      },
+      "commands": null
+    },
+    {
+      "series": 14,
+      "old": "pfirsch_schlueter_current_density_due_to_diamagnetic_drift",
+      "into": "parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift",
+      "ruling": "two",
+      "reason": "Two quantities, already reversed; leave separate: pfirsch_schlueter_current_density_due_to_diamagnetic_drift is the vector parent of a parallel component.",
+      "action": "left separate",
+      "read_back": {
+        "old": {
+          "id": "pfirsch_schlueter_current_density_due_to_diamagnetic_drift",
+          "name_stage": "accepted",
+          "source_count": 1,
+          "live_source_count": 1,
+          "dd_source_count": 0,
+          "lineage_edges": [
+            {
+              "start": "pfirsch_schlueter_current_density_due_to_diamagnetic_drift",
+              "end": "pfirsch_schlueter_diamagnetic_current_density",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "into": {
+          "id": "parallel_pfirsch_schlueter_current_density_due_to_diamagnetic_drift",
+          "name_stage": "accepted",
+          "source_count": 2,
+          "live_source_count": 2,
+          "dd_source_count": 2,
+          "lineage_edges": []
+        },
+        "pair_lineage_edges": [],
+        "pair_lineage_edge_present": false
+      },
+      "commands": null
+    },
+    {
+      "series": 15,
+      "old": "toroidal_runaway_electron_current",
+      "into": "toroidal_total_runaway_electron_current",
+      "ruling": "one",
+      "reason": "No population distinguishes them; the retired name has no source.",
+      "action": "refolded",
+      "read_back": {
+        "old": {
+          "id": "toroidal_runaway_electron_current",
+          "name_stage": "superseded",
+          "source_count": 0,
+          "live_source_count": 0,
+          "dd_source_count": 0,
+          "lineage_edges": [
+            {
+              "start": "toroidal_total_runaway_electron_current",
+              "end": "toroidal_runaway_electron_current",
+              "type": "REFINED_FROM",
+              "direction": "from_successor"
+            }
+          ]
+        },
+        "into": {
+          "id": "toroidal_total_runaway_electron_current",
+          "name_stage": "accepted",
+          "source_count": 3,
+          "live_source_count": 3,
+          "dd_source_count": 2,
+          "lineage_edges": [
+            {
+              "start": "toroidal_total_runaway_electron_current",
+              "end": "runaway_electron_current",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            },
+            {
+              "start": "toroidal_total_runaway_electron_current",
+              "end": "toroidal_runaway_electron_current",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [
+          {
+            "start": "toroidal_total_runaway_electron_current",
+            "end": "toroidal_runaway_electron_current",
+            "type": "REFINED_FROM",
+            "direction": "from_successor"
+          },
+          {
+            "start": "toroidal_total_runaway_electron_current",
+            "end": "toroidal_runaway_electron_current",
+            "type": "REFINED_FROM",
+            "direction": "to_predecessor"
+          }
+        ],
+        "pair_lineage_edge_present": true
+      },
+      "commands": {
+        "dry_run": {
+          "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede toroidal_runaway_electron_current --into toroidal_total_runaway_electron_current --dry-run",
+          "exit_code": 0,
+          "output": "would supersede toroidal_runaway_electron_current into toroidal_total_runaway_electron_current\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources to carry onto toroidal_total_runaway_electron_current: 1 (1 would have no live name otherwise)"
+        },
+        "apply": {
+          "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede toroidal_runaway_electron_current --into toroidal_total_runaway_electron_current",
+          "exit_code": 0,
+          "output": "superseded toroidal_runaway_electron_current into toroidal_total_runaway_electron_current\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources carried onto toroidal_total_runaway_electron_current: 1 (1 would have no live name otherwise)"
+        }
+      }
+    },
+    {
+      "series": 16,
+      "old": "total_ion_energy_flux",
+      "into": "ion_energy_flux",
+      "ruling": "one",
+      "reason": "Both are the flux of all ions; the retired name has no source.",
+      "action": "refolded",
+      "read_back": {
+        "old": {
+          "id": "total_ion_energy_flux",
+          "name_stage": "superseded",
+          "source_count": 0,
+          "live_source_count": 0,
+          "dd_source_count": 0,
+          "lineage_edges": [
+            {
+              "start": "ion_energy_flux",
+              "end": "total_ion_energy_flux",
+              "type": "REFINED_FROM",
+              "direction": "from_successor"
+            }
+          ]
+        },
+        "into": {
+          "id": "ion_energy_flux",
+          "name_stage": "accepted",
+          "source_count": 3,
+          "live_source_count": 3,
+          "dd_source_count": 2,
+          "lineage_edges": [
+            {
+              "start": "ion_energy_flux",
+              "end": "total_ion_energy_flux",
+              "type": "REFINED_FROM",
+              "direction": "to_predecessor"
+            }
+          ]
+        },
+        "pair_lineage_edges": [
+          {
+            "start": "ion_energy_flux",
+            "end": "total_ion_energy_flux",
+            "type": "REFINED_FROM",
+            "direction": "from_successor"
+          },
+          {
+            "start": "ion_energy_flux",
+            "end": "total_ion_energy_flux",
+            "type": "REFINED_FROM",
+            "direction": "to_predecessor"
+          }
+        ],
+        "pair_lineage_edge_present": true
+      },
+      "commands": {
+        "dry_run": {
+          "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede total_ion_energy_flux --into ion_energy_flux --dry-run",
+          "exit_code": 0,
+          "output": "would supersede total_ion_energy_flux into ion_energy_flux\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources to carry onto ion_energy_flux: 1 (1 would have no live name otherwise)"
+        },
+        "apply": {
+          "command": "UV_CACHE_DIR=/tmp/imas-codex-r-apply-fold-e6f3PI/uv-cache UV_NO_SYNC=1 UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD uv run --no-sync iter-codex sn supersede total_ion_energy_flux --into ion_energy_flux",
+          "exit_code": 0,
+          "output": "superseded total_ion_energy_flux into ion_energy_flux\n  old prior stage: accepted → superseded (superseded_from_stage=accepted)\n  sources carried onto ion_energy_flux: 1 (1 would have no live name otherwise)"
+        }
+      }
+    }
+  ],
+  "locus_tables": {
+    "2": [
+      {
+        "path": "bolometer/camera/channel/aperture/outline/x1",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "camera_ir/optical_element/geometry/outline/x1",
+        "source_status": "attached",
+        "locus": "optical_element",
+        "locus_term": "optical_element",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_optical_element",
+        "exists": true,
+        "name_stage": "accepted",
+        "exists_live": true
+      },
+      {
+        "path": "camera_visible/channel/aperture/outline/x1",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "camera_visible/channel/optical_element/geometry/outline/x1",
+        "source_status": "attached",
+        "locus": "optical_element",
+        "locus_term": "optical_element",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_optical_element",
+        "exists": true,
+        "name_stage": "accepted",
+        "exists_live": true
+      },
+      {
+        "path": "camera_x_rays/aperture/outline/x1",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "charge_exchange/aperture/outline/x1",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "charge_exchange/channel/aperture/outline/x1",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "mse/channel/aperture/outline/x1",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "nbi/unit/aperture/outline/x1",
+        "source_status": "composed",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "neutron_diagnostic/detector/aperture/outline/x1",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "soft_x_rays/channel/aperture/outline/x1",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "spectrometer_uv/channel/aperture/outline/x1",
+        "source_status": "composed",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "spectrometer_uv/channel/detector/outline/x1",
+        "source_status": "composed",
+        "locus": "detector",
+        "locus_term": "detector",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_detector",
+        "exists": true,
+        "name_stage": "accepted",
+        "exists_live": true
+      },
+      {
+        "path": "spectrometer_uv/channel/grating/outline/x1",
+        "source_status": "composed",
+        "locus": "other",
+        "locus_term": "grating",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_grating",
+        "exists": false,
+        "name_stage": null,
+        "exists_live": false
+      },
+      {
+        "path": "spectrometer_visible/channel/aperture/outline/x1",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "spectrometer_visible/channel/optical_element/geometry/outline/x1",
+        "source_status": "attached",
+        "locus": "optical_element",
+        "locus_term": "optical_element",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_optical_element",
+        "exists": true,
+        "name_stage": "accepted",
+        "exists_live": true
+      },
+      {
+        "path": "spectrometer_x_ray_crystal/channel/aperture/outline/x1",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "first_local_tangential_coordinate_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      }
+    ],
+    "10": [
+      {
+        "path": "bolometer/camera/channel/aperture/x2_width",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "second_local_tangential_width_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "bolometer/camera/channel/detector/x2_width",
+        "source_status": "attached",
+        "locus": "detector",
+        "locus_term": "detector",
+        "standard_name_called_for": "second_local_tangential_width_of_detector",
+        "exists": true,
+        "name_stage": "accepted",
+        "exists_live": true
+      },
+      {
+        "path": "camera_ir/optical_element/geometry/x2_width",
+        "source_status": "composed",
+        "locus": "optical_element",
+        "locus_term": "optical_element",
+        "standard_name_called_for": "second_local_tangential_width_of_optical_element",
+        "exists": true,
+        "name_stage": "accepted",
+        "exists_live": true
+      },
+      {
+        "path": "camera_visible/channel/optical_element/geometry/x2_width",
+        "source_status": "attached",
+        "locus": "optical_element",
+        "locus_term": "optical_element",
+        "standard_name_called_for": "second_local_tangential_width_of_optical_element",
+        "exists": true,
+        "name_stage": "accepted",
+        "exists_live": true
+      },
+      {
+        "path": "camera_x_rays/aperture/x2_width",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "second_local_tangential_width_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "charge_exchange/aperture/x2_width",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "second_local_tangential_width_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "charge_exchange/channel/aperture/x2_width",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "second_local_tangential_width_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "mse/channel/aperture/x2_width",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "second_local_tangential_width_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "nbi/unit/aperture/x2_width",
+        "source_status": "composed",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "second_local_tangential_width_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "soft_x_rays/channel/aperture/x2_width",
+        "source_status": "composed",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "second_local_tangential_width_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "soft_x_rays/channel/detector/x2_width",
+        "source_status": "attached",
+        "locus": "detector",
+        "locus_term": "detector",
+        "standard_name_called_for": "second_local_tangential_width_of_detector",
+        "exists": true,
+        "name_stage": "accepted",
+        "exists_live": true
+      },
+      {
+        "path": "spectrometer_uv/channel/aperture/x2_width",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "second_local_tangential_width_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "spectrometer_visible/channel/aperture/x2_width",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "second_local_tangential_width_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      },
+      {
+        "path": "spectrometer_visible/channel/optical_element/geometry/x2_width",
+        "source_status": "composed",
+        "locus": "optical_element",
+        "locus_term": "optical_element",
+        "standard_name_called_for": "second_local_tangential_width_of_optical_element",
+        "exists": true,
+        "name_stage": "accepted",
+        "exists_live": true
+      },
+      {
+        "path": "spectrometer_x_ray_crystal/channel/aperture/x2_width",
+        "source_status": "attached",
+        "locus": "aperture",
+        "locus_term": "aperture",
+        "standard_name_called_for": "second_local_tangential_width_of_aperture",
+        "exists": true,
+        "name_stage": "superseded",
+        "exists_live": false
+      }
+    ]
+  }
+}
