@@ -369,17 +369,82 @@ def main():
             "after_sentence": "\n\n".join(changed_sentences),
             "accepted_docs_review_trace": review_trace(before, name),
         }
+    edit_runs = {
+        row["run_id"]
+        for observation in observations
+        for row in observation["names"]
+        if row["id"] in TARGETS.values()
+        and (row.get("run_id") or "").startswith("sn-edit-20261216T22")
+    }
+    changes = {
+        entry["change"]["id"]: entry["change"]
+        for observation in observations
+        for entry in observation["changes"]
+        if entry["change"].get("run_id") in edit_runs
+    }
+    receipts = [
+        row for row in changes.values() if row.get("operation") == "provider_receipt"
+    ]
+    docs_cost = sum(float(row["from_name"]) for row in receipts)
+    domain_reading = load(args.run_dir / "domain-reading.json")
+    assert docs_cost + domain_reading["cost_usd"] <= 6
+    vibrational_rows = (
+        observations[0].get("accepted_vibrational", []) if observations else []
+    )
+    atomic_claims = [
+        row
+        for row in vibrational_rows
+        if phrases["vibrational"] in (row.get("documentation") or "")
+    ]
     record = {
         "base_revision": "9211b50c1658c2546c618f7dfd96d104389fe947",
         "checkpoints": args.snapshot,
         "raw_receipts": str(args.run_dir),
         "observed_before": before["observed_at"],
         "observed_after": observations[-1]["observed_at"] if observations else None,
+        "read_query_receipts": before["query_receipts"],
+        "accepted_property_control": before["property_control"],
         "repairs": repairs,
         "methane_binding_trace": methane_trace(before),
         "ordinary_methane_source": observations[-1]["source_properties"]
         if observations
         else None,
+        "torque_domain_trace": {
+            "admitted_stage": "name-domain decision stored during composition; retained across later source attachment",
+            "recorded_choice": old[TARGETS["torque"]]["domain_decision_choice"],
+            "recorded_at": old[TARGETS["torque"]]["domain_decision_at"],
+            "recorded_candidates": old[TARGETS["torque"]]["domain_decision_candidates"],
+            "inference": "Transport is absent from the stored candidate set, despite two current transport DD sources. The stored source-specific decision was not refreshed for the current general-source binding; this inference is based on the stored decision and current bindings, rather than a retained attach event.",
+            "siblings": [
+                old[name]
+                for name in [
+                    "total_torque",
+                    "toroidal_cumulative_inside_flux_surface_torque",
+                ]
+            ],
+            "current_source_records": observations[-1].get("torque_sources", [])
+            if observations
+            else [],
+        },
+        "atomic_vibration_recurrence": {
+            "rule": "Among accepted names with vibrational in the identity, find the affirmative molecular, partially molecular, or atomic ion applicability sentence; this is a targeted exact-claim census, not a general natural-language physics audit.",
+            "accepted_vibrational_names": len(vibrational_rows),
+            "names_with_claim": [row["id"] for row in atomic_claims],
+            "count": len(atomic_claims),
+            "rows": vibrational_rows,
+        },
+        "spend": {
+            "ceiling_usd": 6,
+            "docs_cost_usd": docs_cost,
+            "domain_cost_usd": domain_reading["cost_usd"],
+            "total_usd": docs_cost + domain_reading["cost_usd"],
+            "edit_runs": sorted(edit_runs),
+            "provider_receipt_count": len(receipts),
+            "provider_receipts": receipts,
+            "stops": [
+                row for row in changes.values() if row.get("origin") == "inline_review"
+            ],
+        },
         "mixed_species": {
             "rule": "Over every name at name_stage=accepted, compare its DD paths after replacing one explicit chemical/isotope segment by a wildcard. Flag two different species in the same remaining path shape when the spelling names at most one recognized species. Chemical segments are derived from summary species containers (gas injection prefill, accumulated, rates, fuelling/fueling and composition), excluding top, bottom, midplane and total; matches are then checked anywhere in every bound DD path. Longest spelling wins, and DD suffix deuterated maps to name prefix deuterated. Identical species at different locations stay clean. This is a conservative explicit-segment detector, not an audit of unlabelled array-index species or simultaneous temporal/locus mismatches.",
             "labels": labels,
@@ -396,12 +461,13 @@ def main():
                 "helium_locations_clean": mixed_species(helium, labels) is None,
             },
         },
-        "domain_reading": load(args.run_dir / "domain-reading.json"),
+        "domain_reading": domain_reading,
         "reader_flags": reader_rows(args.reading_dir),
         "repair_intent": load(args.run_dir / "repair-intent.json"),
         "commands": load(args.run_dir / "repair-commands.json"),
     }
     if args.verify:
+        assert observations[-1].get("accepted")
         methane = current[TARGETS["methane"]]
         ion = current[TARGETS["vibrational"]]
         torque = current[TARGETS["torque"]]
