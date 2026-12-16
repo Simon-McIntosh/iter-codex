@@ -1,0 +1,203 @@
+{
+ "labels": "docs/evidence/fragments/sn-full-dd-continuation/pilot-labels.json",
+ "sheet": {
+  "sample": 44,
+  "planted_defective": 32,
+  "planted_sound": 20
+ },
+ "readers": {
+  "google/gemini-4-hydrogen": {
+   "temperature": 0.0,
+   "cost_usd": 0.768884,
+   "sample_unreadable": 0,
+   "sample_defective": {
+    "count": 4,
+    "n": 44,
+    "share": 0.0909,
+    "wilson95": [
+     0.0359,
+     0.2116
+    ],
+    "wilson_width": 0.1757
+   },
+   "sample_classes": {
+    "wrong_domain": 2,
+    "other": 1,
+    "unit": 1
+   },
+   "planted_defect_recall": {
+    "count": 32,
+    "n": 32,
+    "share": 1.0,
+    "wilson95": [
+     0.8928,
+     1.0
+    ],
+    "wilson_width": 0.1072
+   },
+   "planted_sound_false_alarm": {
+    "count": 2,
+    "n": 20,
+    "share": 0.1,
+    "wilson95": [
+     0.0279,
+     0.301
+    ],
+    "wilson_width": 0.2731
+   },
+   "missed_planted_defects": [],
+   "false_alarms_on_sound": [
+    {
+     "kind": "planted",
+     "label": "sound",
+     "class": null,
+     "name": "volume_averaged_runaway_electron_kinetic_energy_density",
+     "path": null,
+     "id": "item-028"
+    },
+    {
+     "kind": "planted",
+     "label": "sound",
+     "class": null,
+     "name": "normalized_poloidal_flux_coordinate",
+     "path": null,
+     "id": "item-068"
+    }
+   ]
+  },
+  "mistralai/mistral-large-4-0": {
+   "temperature": 0.0,
+   "cost_usd": 0.725776,
+   "sample_unreadable": 0,
+   "sample_defective": {
+    "count": 2,
+    "n": 44,
+    "share": 0.0455,
+    "wilson95": [
+     0.0126,
+     0.1513
+    ],
+    "wilson_width": 0.1387
+   },
+   "sample_classes": {
+    "wrong_domain": 2
+   },
+   "planted_defect_recall": {
+    "count": 32,
+    "n": 32,
+    "share": 1.0,
+    "wilson95": [
+     0.8928,
+     1.0
+    ],
+    "wilson_width": 0.1072
+   },
+   "planted_sound_false_alarm": {
+    "count": 1,
+    "n": 20,
+    "share": 0.05,
+    "wilson95": [
+     0.0089,
+     0.2361
+    ],
+    "wilson_width": 0.2272
+   },
+   "missed_planted_defects": [],
+   "false_alarms_on_sound": [
+    {
+     "kind": "planted",
+     "label": "sound",
+     "class": null,
+     "name": "volume_averaged_runaway_electron_kinetic_energy_density",
+     "path": null,
+     "id": "item-028"
+    }
+   ]
+  }
+ },
+ "bar": {
+  "max_defect_rate": 0.0,
+  "note": "sn-audited-group-release \u00a73: a group is cut only at zero known defects, for the group and for every defect class."
+ },
+ "agreement": {
+  "sample_read_by_both": 44,
+  "both_defective": {
+   "count": 1,
+   "n": 44,
+   "share": 0.0227,
+   "wilson95": [
+    0.004,
+    0.1181
+   ],
+   "wilson_width": 0.1141
+  },
+  "either_defective": {
+   "count": 5,
+   "n": 44,
+   "share": 0.1136,
+   "wilson95": [
+    0.0495,
+    0.2398
+   ],
+   "wilson_width": 0.1903
+  },
+  "only_one_defective": {
+   "count": 4,
+   "n": 44,
+   "share": 0.0909,
+   "wilson95": [
+    0.0359,
+    0.2116
+   ],
+   "wilson_width": 0.1757
+  },
+  "neither_defective": {
+   "count": 39,
+   "n": 44,
+   "share": 0.8864,
+   "wilson95": [
+    0.7602,
+    0.9505
+   ],
+   "wilson_width": 0.1903
+  },
+  "raw_agreement": {
+   "count": 40,
+   "n": 44,
+   "share": 0.9091,
+   "wilson95": [
+    0.7884,
+    0.9641
+   ],
+   "wilson_width": 0.1757
+  },
+  "both_defective_classes": {
+   "wrong_domain": 1
+  },
+  "single_reader_classes": {
+   "google/gemini-4-hydrogen:wrong_domain": 1,
+   "google/gemini-4-hydrogen:other": 1,
+   "google/gemini-4-hydrogen:unit": 1,
+   "mistralai/mistral-large-4-0:wrong_domain": 1
+  },
+  "both_defective_names": [
+   {
+    "kind": "sample",
+    "label": null,
+    "class": null,
+    "name": "poloidal_magnetic_flux_at_measurement_position",
+    "path": "reflectometer_fluctuation/channel/doppler/position/psi",
+    "id": "item-037"
+   }
+  ],
+  "readers": [
+   "google/gemini-4-hydrogen",
+   "mistralai/mistral-large-4-0"
+  ]
+ },
+ "decision": {
+  "rule": "The wider run proceeds only if the both-reader defect share is not above the bar; above the bar the classes that hold it are reported and the plan returns to \u00a79 for those seats.",
+  "both_reader_share": 0.0227,
+  "met": false
+ }
+}
