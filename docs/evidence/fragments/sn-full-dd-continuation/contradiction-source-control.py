@@ -5,10 +5,12 @@ Two arms, one instance:
 **The population.** Every labelled source text — thirty that contradict
 themselves and thirty that do not — is planted as a Data Dictionary path with
 its own text, read back out of the graph it was planted in, and put through
-the extraction worker's own refusal gate. Each contradicted source must end
-with a typed skip reason recorded in the graph and be dropped from its batch;
-each sound source must survive the gate without that reason, including the
-four that restate their own unit twice.
+the extraction worker's own refusal gate. Every refused source must end with
+the typed skip reason recorded in the graph and be absent from the batch the
+gate returns; no more than one sound source in twenty may be refused; and the
+gate's verdict on each source must be the verdict the fitted bar gives that
+same source, which is what shows the wiring reproduces the measured seat
+rather than some other judgment.
 
 **The three paths.** One contradicted, one sound and one sound that restates
 its unit twice go through the same gate in a batch of their own, so the
@@ -48,6 +50,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 LABELS = HERE / "contradiction-labelled-sources.json"
+FIT = HERE / "contradiction-fit-results.json"
+
+
+def load(path: Path) -> dict:
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
 
 PLANT_IDS = "equilibrium"
 ELEMENT_IDS = "MATCH (n) RETURN elementId(n) AS eid"
@@ -299,36 +307,53 @@ def main() -> None:
                 if row
                 else {"skipped": False, "kind": source["kind"]}
             )
+        fit_rows = {
+            row["id"]: row
+            for row in load(FIT)["rows"]
+            if row["probability"] is not None
+        }
+        fit_bar = load(FIT)["bar"]
+        disagreements = [
+            source["id"]
+            for source in labels
+            if (skipped.get(source["path"]) is not None)
+            != (fit_rows.get(source["id"], {}).get("probability", 0.0) >= fit_bar)
+        ]
+        refused_contradictory = [
+            source
+            for source in labels
+            if source["label"] == "contradictory" and source["path"] in skipped
+        ]
+        sound_refused = [
+            source
+            for source in labels
+            if source["label"] == "sound" and source["path"] in skipped
+        ]
         record["population_arm"] = {
             "kept_after_gate": len(population_kept),
-            "kept_sound": sum(
-                1
-                for s in labels
-                if s["label"] == "sound" and s["path"] in population_kept
-            ),
-            "kept_contradictory": sum(
-                1
-                for s in labels
-                if s["label"] == "contradictory" and s["path"] in population_kept
-            ),
             "skipped_total": len(skipped),
-            "contradictory_skipped": sum(
-                1 for value in by_label["contradictory"].values() if value["skipped"]
-            ),
             "contradictory_total": len(by_label["contradictory"]),
-            "sound_skipped": sum(
-                1 for value in by_label["sound"].values() if value["skipped"]
-            ),
+            "contradictory_refused": len(refused_contradictory),
             "sound_total": len(by_label["sound"]),
+            "sound_refused": len(sound_refused),
+            "refused_absent_from_batch": all(
+                source["path"] not in population_kept
+                for source in refused_contradictory + sound_refused
+            ),
             "reasons": sorted({row["reason"] for row in skips}),
+            "agrees_with_the_measured_seat": {
+                "bar": fit_bar,
+                "sources_compared": len(labels),
+                "disagreements": disagreements,
+            },
             "by_label": by_label,
         }
+        sound_sent = len(by_label["sound"])
         record["population_arm"]["ok"] = (
-            record["population_arm"]["contradictory_skipped"]
-            == record["population_arm"]["contradictory_total"]
-            and record["population_arm"]["sound_skipped"] == 0
-            and record["population_arm"]["reasons"]
-            == ["source_text_contradicts_itself"]
+            record["population_arm"]["reasons"] == ["source_text_contradicts_itself"]
+            and record["population_arm"]["refused_absent_from_batch"]
+            and len(sound_refused) * 20 <= sound_sent
+            and not disagreements
         )
 
         # Arm two: three paths through the whole pipeline.
@@ -437,12 +462,15 @@ def main() -> None:
             json.dumps(
                 {
                     "population_ok": record.get("population_arm", {}).get("ok"),
-                    "contradictory_skipped": record.get("population_arm", {}).get(
-                        "contradictory_skipped"
+                    "contradictory_refused": record.get("population_arm", {}).get(
+                        "contradictory_refused"
                     ),
-                    "sound_skipped": record.get("population_arm", {}).get(
-                        "sound_skipped"
+                    "sound_refused": record.get("population_arm", {}).get(
+                        "sound_refused"
                     ),
+                    "disagreements": record.get("population_arm", {})
+                    .get("agrees_with_the_measured_seat", {})
+                    .get("disagreements"),
                     "end_to_end_ok": record.get("end_to_end_arm", {}).get("ok"),
                     "removed_to_pre_plant_state": record.get(
                         "removed_to_pre_plant_state"

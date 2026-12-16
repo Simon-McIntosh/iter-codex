@@ -19,17 +19,19 @@ in ``[tool.iter-codex.sn-source-contradiction]`` and are one record with the
 bar fitted on labelled contradictory and sound sources. A pairing of a model
 with a bar from a different fit is refused rather than run.
 
-A text is screened in only when it states a unit, which is the contradiction
-class this seat owns: prose that names a unit, or two of them, and disagrees
-with the declared unit or with itself. A text that names no unit is not this
-seat's to judge and is not sent.
+A contradiction takes more than one shape, and the seat's instructions name
+them: prose that states a unit other than the declared one, two clauses that
+state what cannot both be true of one quantity, and one clause denying another.
+A screen that sent only texts naming a unit would withhold most of them — on
+the labelled population it withheld seventeen of thirty measured contradictions,
+every one of which the seat refuses when it is shown them — so the only text
+not sent is one with no prose at all, where there is nothing to read.
 """
 
 from __future__ import annotations
 
 import asyncio
 import hashlib
-import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -53,7 +55,6 @@ __all__ = [
     "build_question",
     "build_state",
     "decide_source_texts",
-    "names_a_unit",
     "question_sha256",
     "screen",
     "source_contradiction_seat",
@@ -122,104 +123,17 @@ def source_contradiction_seat(
     return SOURCE_CONTRADICTION_SEAT.for_pairing(resolved_model, resolved_threshold)
 
 
-#: The unit words a documentation string uses when it states a unit in prose.
-#: The screen admits a text that states a unit at all, which is the class of
-#: text this seat judges; a text that names none is not sent.
-_UNIT_WORDS: tuple[str, ...] = (
-    "ampere",
-    "angstrom",
-    "bar",
-    "becquerel",
-    "candela",
-    "coulomb",
-    "cubic metre",
-    "cubic meter",
-    "degree",
-    "electron volt",
-    "farad",
-    "gram",
-    "gray",
-    "henry",
-    "hertz",
-    "joule",
-    "kelvin",
-    "kilogram",
-    "katal",
-    "litre",
-    "liter",
-    "lumen",
-    "lux",
-    "metre",
-    "meter",
-    "mole",
-    "newton",
-    "ohm",
-    "pascal",
-    "percent",
-    "radian",
-    "second",
-    "siemens",
-    "square metre",
-    "square meter",
-    "steradian",
-    "tesla",
-    "volt",
-    "watt",
-    "weber",
-)
-
-#: A compact unit expression as it appears written out, e.g. ``m^-3``,
-#: ``kg.m^-3``, ``Wb``, ``eV``, ``keV``, ``m/s``, ``A.m^-2``. A bare word is
-#: not a unit token, so ordinary prose does not pass the screen; a token needs
-#: an exponent, a division, or an unambiguous unit symbol.
-_UNIT_TOKEN = re.compile(
-    r"[A-Za-z]{1,4}\^-?\d+"  # m^-3, s^-1
-    r"|[A-Za-z]{1,4}/[A-Za-z]{1,4}"  # m/s, Wb/m
-    r"|[A-Za-z]{1,4}\.[A-Za-z]{1,4}"  # A.m, kg.m
-    r"|\b(?:[kMGmunpµ]?eV|[kMGmunpµ]?Hz|[kMGmunpµ]?Wb|Pa|rad|sr|mol|cd)\b"
-)
-
-
-#: A unit word as prose writes it: a whole word, optionally carrying an SI
-#: prefix and a plural. It is matched on word boundaries, because a bare
-#: substring test reads "lux" inside "flux" and "bar" inside "barrier" — and
-#: every text that says "flux" then takes a model call.
-_UNIT_WORD = re.compile(
-    r"\b(?:"
-    r"(?:yocto|zepto|atto|femto|pico|nano|micro|milli|centi|deci|deca|hecto"
-    r"|kilo|mega|giga|tera|peta|exa)?"
-    r"(?:" + "|".join(re.escape(word) for word in _UNIT_WORDS) + r")"
-    r"(?:s|es)?"
-    r")\b",
-    re.IGNORECASE,
-)
-
-
-def names_a_unit(text: str) -> bool:
-    """Whether a source's prose states a unit at all.
-
-    The screen is a cost bound, not a judgment: it decides which texts are
-    sent to the measured seat, and it admits every text that states a unit so
-    the seat, not the screen, decides what is contradictory.
-    """
-    if _UNIT_WORD.search(text):
-        return True
-    return bool(_UNIT_TOKEN.search(text))
-
-
 def screen(description: str, documentation: str, unit: str | None = None) -> bool:
-    """Whether a source's own text is one this seat judges.
+    """Whether a source's own text carries prose for the seat to read.
 
-    A source is judged when its prose states a unit, or when it names the unit
-    it declares, which is the shortest form of the same statement.
+    The screen is a cost bound, not a judgment, and it is drawn where the text
+    stops existing rather than where it stops naming a unit: a source with no
+    description and no documentation has nothing to contradict, and every other
+    source is read by the measured seat. Texts are deduplicated on their whole
+    content before the seat is asked, so the bound holds one call per distinct
+    text rather than one per node.
     """
-    text = f"{description or ''} {documentation or ''}"
-    if names_a_unit(text):
-        return True
-    declared = (unit or "").strip()
-    if not declared or declared == "1":
-        return False
-    return bool(re.search(rf"(?<![\w^]){re.escape(declared)}(?![\w^])", text))
+    return bool((description or "").strip() or (documentation or "").strip())
 
 
 def build_state(source: Mapping[str, Any]) -> dict[str, Any]:

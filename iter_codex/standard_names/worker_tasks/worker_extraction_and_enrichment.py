@@ -39,8 +39,9 @@ async def _refuse_contradicted_sources(
     Texts are read once per (IDS, description, documentation, unit), because
     one Data Dictionary phrase carries many nodes: the seat judges the text,
     and the same text at the same IDS is the same question. The screen bounds
-    the cost — a text that names no unit is not this seat's to judge and is not
-    sent.
+    the cost at the point where the text stops existing — a source with no
+    description and no documentation has nothing to contradict — so every
+    contradiction the seat can read is one it is shown.
     """
     from iter_codex.standard_names import source_contradiction as sc
 

@@ -129,26 +129,20 @@ def test_the_measurement_holds_the_negative_control():
         assert row["probability"] < bar, row["id"]
 
 
-def test_a_text_that_names_no_unit_is_not_sent_to_the_seat():
-    assert not sc.screen("Electron density on the flux surface.", "", "1")
-    assert not sc.screen("Poloidal magnetic flux.", "")
-    # "lux" inside "flux" is not a unit: the screen matches whole words.
-    assert not sc.names_a_unit("The flux through the barrier.")
-    assert not sc.names_a_unit("The magnetic axis lies at the plasma centre.")
+def test_a_text_with_no_prose_is_not_sent_to_the_seat():
+    assert not sc.screen("", "")
+    assert not sc.screen("   ", None)
 
 
-def test_a_unit_word_is_read_with_its_prefix_and_plural():
-    assert sc.names_a_unit("The interval is given in milliseconds.")
-    assert sc.names_a_unit("Both voltages are in kilovolts.")
-    assert sc.names_a_unit("The density is in particles per cubic metre.")
-
-
-def test_a_text_that_states_a_unit_is_sent_to_the_seat():
-    assert sc.screen("Electron density in m^-3.", "")
-    assert sc.screen("Energy expressed in electron volts.", "")
-    # The text names the unit it declares, in the compact form.
-    assert sc.screen("Flux density in T.", "", "T")
-    assert not sc.screen("Density on the axis.", "", "1")
+def test_a_text_that_names_no_unit_is_still_sent_to_the_seat():
+    """A contradiction may be one clause denying another, with no unit in it."""
+    assert sc.screen("Electron density on the flux surface.", "", "1")
+    assert sc.screen("Poloidal magnetic flux.", "")
+    assert sc.screen(
+        "Total plasma pressure.",
+        "The sum of the partial pressures. The quantity is their difference.",
+        "Pa",
+    )
 
 
 class _Batch:
