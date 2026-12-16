@@ -1,7 +1,8 @@
 {
   "record": "live-fold-reversal-attempts",
-  "status": "in_progress",
+  "status": "blocked",
   "reason": "The lead's recorded answer authorizes reversing all sixteen pairs before individual quantity rulings.",
+  "blocker": "Two accepted pairs remain folded because the apply command rolled back on a retired-name text-digest postflight mismatch. Fixing the command requires product source and regression-test changes outside this task's scope.",
   "scope_ruling": {
     "date": "2026-12-15",
     "text": "Revert the 16 now, then you rule",
@@ -59,7 +60,7 @@
         "output": "Error: 'first_local_tangential_coordinate_of_aperture' or 'first_local_tangential_coordinate_of_optical_element' changed since the fold in a way the reversal would overwrite: retired name 'docs_stage' changed since the fold: now 'pending', the fold left 'exhausted', pre-fold was 'exhausted'; retired name 'edit_status' changed since the fold: now None, the fold left 'exhausted', pre-fold was 'exhausted'"
       },
       "application": "refused_by_current_graph_guard",
-      "read_back": "not_performed_pending_scope_clarification"
+      "read_back": {"old_name_stage": "superseded", "old_superseded_from_stage": "accepted", "old_source_count": 0, "survivor_name_stage": "accepted", "survivor_source_count": 17, "lineage_edges": 1}
     },
     {
       "series": 3,
@@ -70,7 +71,7 @@
         "output": "Error: 'first_local_tangential_coordinate_of_filter' or 'first_local_tangential_coordinate_of_filter_window' changed since the fold in a way the reversal would overwrite: retired name 'docs_stage' changed since the fold: now 'pending', the fold left 'exhausted', pre-fold was 'exhausted'; retired name 'edit_status' changed since the fold: now None, the fold left 'exhausted', pre-fold was 'exhausted'; surviving name 'docs_stage' changed since the fold: now 'pending', the fold left 'exhausted', pre-fold was 'exhausted'"
       },
       "application": "refused_by_current_graph_guard",
-      "read_back": "not_performed_pending_scope_clarification"
+      "read_back": {"old_name_stage": "superseded", "old_superseded_from_stage": "accepted", "old_source_count": 0, "survivor_name_stage": "accepted", "survivor_source_count": 4, "lineage_edges": 1}
     },
     {
       "series": 4,
@@ -114,7 +115,7 @@
         "output": "Error: 'normalized_radial_gyrocenter_energy_flux_at_flux_surface_due_to_perturbed_parallel_vector_potential' or 'energy_flux_normalized_due_to_perturbed_parallel_vector_potential' changed since the fold in a way the reversal would overwrite: retired name 'docs_stage' changed since the fold: now 'pending', the fold left 'exhausted', pre-fold was 'exhausted'; retired name 'edit_status' changed since the fold: now None, the fold left 'exhausted', pre-fold was 'exhausted'"
       },
       "application": "refused_by_current_graph_guard",
-      "read_back": "not_performed_pending_scope_clarification"
+      "read_back": {"old_name_stage": "superseded", "old_superseded_from_stage": "accepted", "old_source_count": 0, "survivor_name_stage": "accepted", "survivor_source_count": 15, "lineage_edges": 1}
     },
     {
       "series": 6,
@@ -274,7 +275,7 @@
         "output": "Error: 'second_local_tangential_width_of_aperture' or 'second_local_tangential_width_of_optical_element' changed since the fold in a way the reversal would overwrite: retired name 'docs_stage' changed since the fold: now 'pending', the fold left 'exhausted', pre-fold was 'exhausted'; retired name 'edit_status' changed since the fold: now None, the fold left 'exhausted', pre-fold was 'exhausted'; surviving name 'docs_stage' changed since the fold: now 'pending', the fold left 'exhausted', pre-fold was 'exhausted'"
       },
       "application": "refused_by_current_graph_guard",
-      "read_back": "not_performed_pending_scope_clarification"
+      "read_back": {"old_name_stage": "superseded", "old_superseded_from_stage": "accepted", "old_source_count": 0, "survivor_name_stage": "accepted", "survivor_source_count": 15, "lineage_edges": 1}
     },
     {
       "series": 11,
@@ -320,7 +321,7 @@
         "output": "Error: 'deuterium_tritium_ion_density_at_separatrix' or 'deuterium_tritium_density_at_plasma_boundary' changed since the fold in a way the reversal would overwrite: retired name 'docs_stage' changed since the fold: now 'pending', the fold left 'exhausted', pre-fold was 'exhausted'; retired name 'edit_status' changed since the fold: now None, the fold left 'exhausted', pre-fold was 'exhausted'"
       },
       "application": "refused_by_current_graph_guard",
-      "read_back": "not_performed_pending_scope_clarification"
+      "read_back": {"old_name_stage": "superseded", "old_superseded_from_stage": "accepted", "old_source_count": 0, "survivor_name_stage": "accepted", "survivor_source_count": 2, "lineage_edges": 1}
     },
     {
       "series": 13,
@@ -387,8 +388,20 @@
         "exit_code": 0,
         "output": "would restore toroidal_runaway_electron_current at name_stage=accepted (fold change sn-change:69544009-5ff2-47a9-b0f7-826193477327)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set source_paths\n  source derived:toroidal_runaway_electron_current: drop toroidal_total_runaway_electron_current, bind toroidal_runaway_electron_current\n  close lineage toroidal_total_runaway_electron_current -[:REFINED_FROM]-> toroidal_runaway_electron_current\n  record change unfold_identity toroidal_total_runaway_electron_current -> toroidal_runaway_electron_current\n  pre-fold text digest: retired 53155610c20f, surviving 3af07223b612"
       },
-      "application": "not_run_pending_scope_clarification",
-      "read_back": "not_performed_pending_scope_clarification"
+      "application": "not_run_due_repeated_postflight_failure_and_missing_scope_extension",
+      "read_back": {
+        "old_name_stage": "superseded",
+        "old_superseded_from_stage": "accepted",
+        "old_sources": [],
+        "survivor_name_stage": "accepted",
+        "survivor_sources": [
+          "dd:summary/runaways/current/value",
+          "derived:toroidal_runaway_electron_current",
+          "dd:runaway_electrons/global_quantities/current_phi"
+        ],
+        "lineage_edges": 1,
+        "unfold_change_count": 0
+      }
     },
     {
       "series": 16,
@@ -398,8 +411,20 @@
         "exit_code": 0,
         "output": "would restore total_ion_energy_flux at name_stage=accepted (fold change sn-change:578f095d-8c1f-4e55-ac98-a17966402c7a)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set source_paths\n  source derived:total_ion_energy_flux: drop ion_energy_flux, bind total_ion_energy_flux\n  close lineage ion_energy_flux -[:REFINED_FROM]-> total_ion_energy_flux\n  record change unfold_identity ion_energy_flux -> total_ion_energy_flux\n  pre-fold text digest: retired d176fe6d0c18, surviving ea8367980e2a"
       },
-      "application": "not_run_pending_scope_clarification",
-      "read_back": "not_performed_pending_scope_clarification"
+      "application": "not_run_due_repeated_postflight_failure_and_missing_scope_extension",
+      "read_back": {
+        "old_name_stage": "superseded",
+        "old_superseded_from_stage": "accepted",
+        "old_sources": [],
+        "survivor_name_stage": "accepted",
+        "survivor_sources": [
+          "dd:edge_transport/model/ggd/ion/energy/flux/values",
+          "derived:total_ion_energy_flux",
+          "dd:plasma_transport/model/ggd/ion/energy/flux/values"
+        ],
+        "lineage_edges": 1,
+        "unfold_change_count": 0
+      }
     }
   ],
   "predecision_graph_readback": {
