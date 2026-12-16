@@ -1,0 +1,54 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "caption_check": "The figcaption at docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s10.html is substantive rather than a repeat of the panel titles: it interprets each panel, states the total projection with its interval, defines the red line as the release bar at zero, and explains both dotted grey lines. One clause, 'the whisker its interval', overstates what the render shows, which is recorded in the first blocking finding and not edited.",
+  "completed_at": "2026-12-16T12:05:27.018Z",
+  "dispatched_at": "2026-12-16T11:56:54Z",
+  "drawing_script": "docs/evidence/fragments/sn-full-dd-continuation/pilot-figure.py",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/pilot-figure.py",
+      "line": 221,
+      "severity": "blocking",
+      "summary": "Panel b draws each class's interval as a horizontal line at the bar's row with the default zorder, beneath the barh drawn at zorder=3, so the whole lower arm of every interval is painted over by the bar. For the documentation-not-accepted class (point 102.99 USD, interval [98.85, 107.24]) the rendered bar covers 0 to 103 and only the 4.25 USD upper arm is visible, so the whisker the caption calls 'its interval' shows one end and no class's lower bound can be read in the picture.",
+      "text": "Panel b draws each class's interval as a horizontal line at the bar's row with the default zorder, beneath the barh drawn at zorder=3, so the whole lower arm of every interval is painted over by the bar. For the documentation-not-accepted class (point 102.99 USD, interval [98.85, 107.24]) the rendered bar covers 0 to 103 and only the 4.25 USD upper arm is visible, so the whisker the caption calls 'its interval' shows one end and no class's lower bound can be read in the picture."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/pilot-figure.py",
+      "line": 283,
+      "severity": "blocking",
+      "summary": "Both readers recorded planted-defect recall at share 1.0 with the identical 95% interval [0.8928, 1.0], and panel c draws each reader's marker and interval at the same coordinates in the same zorder, so mistral's mark, drawn after gemini's, covers gemini's completely. The rendered 'defects caught' row shows one dot and one interval; gemini's 1.0 is invisible and a reader cannot learn that both readers caught all 32 planted defects.",
+      "text": "Both readers recorded planted-defect recall at share 1.0 with the identical 95% interval [0.8928, 1.0], and panel c draws each reader's marker and interval at the same coordinates in the same zorder, so mistral's mark, drawn after gemini's, covers gemini's completely. The rendered 'defects caught' row shows one dot and one interval; gemini's 1.0 is invisible and a reader cannot learn that both readers caught all 32 planted defects."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/pilot-figure.py",
+      "line": 342,
+      "severity": "non-blocking",
+      "summary": "The 'duration interval ends' annotation is drawn at 11 pt in the population grey #929292 on white, a contrast of 3.1:1, below the 4.5:1 floor for normal-size text; it is the only label a reader has for what the two dotted lines mark, and it reads faintly at full size.",
+      "text": "The 'duration interval ends' annotation is drawn at 11 pt in the population grey #929292 on white, a contrast of 3.1:1, below the 4.5:1 floor for normal-size text; it is the only label a reader has for what the two dotted lines mark, and it reads faintly at full size."
+    }
+  ],
+  "measurement_method": "The verdicts are read from the rendered PNG only: the attached image-0.png was opened and inspected, and its pixels were sampled for colour, canvas-edge ink, axis tick positions, bar and whisker extents and marker coverage. No SVG and no other image was opened, read, rendered or shown.",
+  "project": "imas-codex",
+  "read_only": "No file was created, edited, moved or deleted in the repository by this review; the only writes are this record and its at-head copy.",
+  "review_run_id": "r-20261216T115559975206-review-of-sn-full-dd-continuation-s10-3abddd078e14-figure",
+  "reviewed_base_sha": "492c0fb6c8f7a3596c9ad4c7caf224f20268a5cc",
+  "reviewed_figure_path": "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s10/pilot.svg",
+  "reviewed_head_sha": "3abddd078e141cde46b6ce9fef108057313b89f1",
+  "reviewed_image": "image-0.png attached to review run r-20261216T115559975206-review-of-sn-full-dd-continuation-s10-3abddd078e14-figure, the rendered PNG of docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s10/pilot.svg (1400x720)",
+  "reviewed_run_id": "r-20261216T085849823557-sn-full-dd-continuation-s10",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass with a non-blocking finding: titles, tick labels and value labels are near-black or the series blue at 5:1 or better, but the 11 pt 'duration interval ends' label is #929292 on white at 3.1:1, below the 4.5:1 floor for text that size.",
+    "data_ink": "pass: flat grey bars, coloured dots and one blue line on white; the ink is the data, with no gradient and no filled band.",
+    "decoration": "pass: no gradient, background fill or styled theme; the only non-data marks are the two dotted grey duration-interval lines, the dotted red release bar at 0.00, and their labels, all of which the caption explains.",
+    "label_collision": "pass: no text is clipped at the canvas edge (the outer two-pixel ring holds no non-white pixel) and no two text artists overlap; the producer's save-time check reports 101 texts checked, 0 outside the canvas and 0 overlapping.",
+    "legibility": "defect: two data are hidden rather than unreadable \u2014 panel c's 'defects caught' row shows a single marker because both readers sit at share 1.0, and panel b's whiskers show only their upper arm; every axis, tick, title and value label otherwise reads cleanly at 1400x720.",
+    "table_form": "pass: no panel depicts information that is naturally a table \u2014 panel a is a ranked bar chart of outcomes, b a ranked bar chart of projected spend, c a forest plot, d a line of pace per arm."
+  },
+  "status": "parsed",
+  "summary": "Read-only figure review of the rendered pilot figure attached to run r-20261216T085849823557-sn-full-dd-continuation-s10 at head 3abddd078e141cde46b6ce9fef108057313b89f1: the four-panel figure is legible, undecorated and free of clipped or overlapping text, but two defects each hide a datum a reader should see \u2014 panel b's interval whiskers are drawn beneath the bars so every class's lower interval end is invisible, and panel c plots both blind readers at share 1.0 on the 'defects caught' row so one reader's marker and interval are completely covered. Both are recorded as blocking; one non-blocking contrast finding records the 11 pt grey annotation at 3.1:1. No file was edited; no suite runs (figure rubric), so added_failure_count is 0 with an empty id list.",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T12:05:39.517254+00:00",
+  "total": null
+}
