@@ -1,0 +1,122 @@
+<article class="evidence-fragment" id="names-follow-the-rules-s16">
+  <header>
+    <h1 id="names-follow-the-rules-s16-title">A fold reversal keeps a documentation lifecycle that moved after the fold</h1>
+    <p id="names-follow-the-rules-s16-meta">
+      Node <code>names-follow-the-rules-s16</code> · plan
+      <code>names-follow-the-rules</code> §16 · commit
+      <code>eccb2dff3284</code> over base
+      <code>5334c6f7d871</code> · live graph: two dry-run reversals, one
+      attach and its revert; nothing else written.
+    </p>
+  </header>
+
+  <section id="names-follow-the-rules-s16-command">
+    <h2 id="names-follow-the-rules-s16-command-heading">What the command now does</h2>
+    <p>
+      <code>sn reverse-fold</code> compares each restored field with both the
+      fold's recorded pre-fold value and its recorded post-fold value. The
+      documentation stage, the edit status and the three documentation attempt
+      counters are no longer compared: a release of unproduced attempts moves
+      them without touching recorded text, so the reversal keeps their current
+      values and prints each one it kept in the dry run and in the applied
+      output, alongside the pre-fold and post-fold values it did not take. Every
+      recorded text field, the name stage, the validation status, the unit, the
+      kind, the physics domain, the sources and the lineage are still compared
+      and still refuse, naming what moved. The round-trip text digest is taken
+      over text fields only, which is what lets it equal its pre-fold value while
+      the lifecycle fields stay current.
+    </p>
+  </section>
+
+  <section id="names-follow-the-rules-s16-tests">
+    <h2 id="names-follow-the-rules-s16-tests-heading">Tests on a disposable graph</h2>
+    <p id="names-follow-the-rules-s16-tests-head">
+      Head <code>eccb2dff3284</code>: <code>pytest -m graph
+      tests/standard_names/test_fold_reversal.py</code> on <code>all_debug</code>
+      reports <strong>12 passed</strong>. Two of the twelve are new. One plants a
+      fold, moves only the documentation lifecycle, and shows the reversal
+      succeed with the current values kept, the retired and surviving names'
+      stored text digests equal to their pre-fold values, the sources and lineage
+      restored, and the kept fields absent from the mutation plan. The other
+      moves the description as well and shows the refusal unchanged, naming
+      <code>retired name 'description' changed since the fold</code> and not
+      naming the lifecycle fields.
+    </p>
+    <p id="names-follow-the-rules-s16-tests-base">
+      Base <code>5334c6f7d871</code> source with the same test file:
+      <strong>2 failed, 10 passed</strong>. Both new tests fail for the stated
+      reason — the base command refuses a lifecycle-only move, naming
+      <code>docs_stage</code> and <code>edit_status</code>, so the first test's
+      <code>assert preview["ok"] is True</code> fails, and the second test asserts the head
+      had removed them from a description refusal, so its
+      <code>assert "docs_stage" not in result["reason"]</code> fails.
+    </p>
+    <p id="names-follow-the-rules-s16-suite">
+      Whole package on <code>all_debug</code>, each arm against its own
+      disposable Neo4j: base <strong>9577 passed, 12 skipped, 0 failed</strong>
+      and head <strong>9578 passed, 11 skipped, 0 failed</strong>, both reaching
+      pytest's summary line and ending <code>EXIT=0</code>. The head adds no
+      failure. Gate logs are named in the node's manifest.
+    </p>
+  </section>
+
+  <section id="names-follow-the-rules-s16-live">
+    <h2 id="names-follow-the-rules-s16-live-heading">Live application: both folds still refuse</h2>
+    <p id="names-follow-the-rules-s16-live-refusals">
+      The command was taken to the live graph and both dry runs refuse. The
+      refusal no longer rests on the lifecycle. Each survivor lost two sources
+      after the fold, when the three path moves of the split run above were
+      applied, so the pair differs from its post-fold record in
+      <code>source_paths</code> as well. The refusal names both:
+    </p>
+    <blockquote>
+      <p>
+        surviving name 'source_paths' changed since the fold: now [15 paths],
+        the fold left [17 paths], pre-fold was [5 paths]; surviving name
+        producing sources changed since the fold: added [], removed
+        ['dd:spectrometer_uv/channel/detector/outline/x1',
+        'dd:spectrometer_uv/channel/grating/outline/x1']
+      </p>
+      <p>
+        surviving name 'source_paths' changed since the fold: now [13 paths],
+        the fold left [15 paths], pre-fold was [2 paths]; … removed
+        ['dd:bolometer/camera/channel/detector/x2_width',
+        'dd:soft_x_rays/channel/detector/x2_width']
+      </p>
+    </blockquote>
+    <p id="names-follow-the-rules-s16-live-reconciliation">
+      The sanctioned way to return a survivor's sources to its recorded
+      post-fold set is a detach of each moved path and an attach back. The
+      detector detach and attach did run and were then reverted. The grating path
+      cannot: <code>sn detach</code> refuses it because it is
+      <code>first_local_tangential_coordinate_of_grating</code>'s only
+      attachment, and <code>soft_x_rays/channel/detector/x2_width</code> meets the
+      same rule for <code>height_of_soft_xray_detector</code>. Reversing without
+      that reconciliation would re-bind a detector and a grating path to the
+      optical-element identity this split exists to separate, and would add the
+      restored binding beside the current one rather than move it. Nothing was
+      forced.
+    </p>
+    <p id="names-follow-the-rules-s16-live-readback">
+      The 32-path read-back, taken after the revert, is unchanged from the
+      record's after state: <strong>9 correct, 23 blocked</strong>. The 22
+      aperture paths still read bound to the optical-element survivors. The
+      record <code>locus-folds-split.json</code> and its page carry the
+      read-back for all 32 paths and both refusal texts.
+    </p>
+  </section>
+
+  <section id="names-follow-the-rules-s16-blocker">
+    <h2 id="names-follow-the-rules-s16-blocker-heading">What is needed</h2>
+    <p>
+      The section's live clause rests on the pair differing only in documentation
+      lifecycle. It differs in sources, and the only sanctioned way to undo that
+      difference orphans two live identities. Either the reversal's keep-rule is
+      extended to a source the survivor no longer holds and that is now bound to
+      another live name — keeping that binding, excluding it from the restored
+      source list, and printing it as kept, on the same argument that keeps the
+      lifecycle — or the two pairs stay folded. That is a change to §16's stated
+      refusal set, so it is put to the coordinator rather than taken.
+    </p>
+  </section>
+</article>
