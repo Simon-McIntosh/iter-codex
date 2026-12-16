@@ -3631,14 +3631,14 @@ def _reverse_fold_kept_moves(
             "producing source",
             _reverse_fold_bound_sources,
             "sources",
-            "source_id",
+            "source",
             "bindings",
         ),
         (
             "data-dictionary backing",
             _reverse_fold_bound_backings,
             "backings",
-            "backing_id",
+            "backing",
             "projections",
         ),
     ):
@@ -3678,8 +3678,8 @@ def _reverse_fold_kept_moves(
                 )
                 if name not in pair
             ]
-            item = {holder_key: item_id, "held_by": live[0], "fold_left": into}
             if len(live) == 1:
+                item = {holder_key: item_id, "held_by": live[0], "fold_left": into}
                 if bound == "sources":
                     kept_sources.append(item)
                 else:
@@ -4205,6 +4205,7 @@ def reverse_fold(
                     )
                 before_state = _fold_verification_state(receipt["before"])
                 kept = _reverse_fold_kept_lifecycle(snapshot, receipt)
+                kept_paths = _reverse_fold_kept_paths(kept_sources, kept_backings)
                 active_writers = _reverse_fold_active_writers(transaction)
                 plan = _reverse_fold_plan(
                     receipt,
@@ -4314,10 +4315,16 @@ def reverse_fold(
                 run_id = f"sn-unfold:{uuid.uuid4()}"
                 changed_at = DateTime.from_native(datetime.now(UTC)).iso_format()
                 old_before = _reverse_fold_expected_properties(
-                    before_state["names"]["old"], kept, "retired name"
+                    before_state["names"]["old"],
+                    kept,
+                    "retired name",
+                    kept_paths=kept_paths,
                 )
                 target_before = _reverse_fold_expected_properties(
-                    before_state["names"]["target"], kept, "surviving name"
+                    before_state["names"]["target"],
+                    kept,
+                    "surviving name",
+                    kept_paths=kept_paths,
                 )
                 transaction.run(
                     _REVERSE_FOLD_MUTATE_RETIRED,
