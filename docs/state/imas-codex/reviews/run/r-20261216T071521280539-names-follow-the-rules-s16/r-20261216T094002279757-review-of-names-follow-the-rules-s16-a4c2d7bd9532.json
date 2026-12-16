@@ -1,0 +1,84 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/cli/sn.py:7850 sn_reverse_fold (imports and calls reverse_fold)"
+  ],
+  "completed_at": "2026-12-16T09:49:37.600Z",
+  "control_check": "Declared control (two halves): a planted fold whose retired name's description was edited after the fold must still be refused with the description named; a planted fold with only a documentation-stage move must be reversed and read back with the current documentation stage. Reddened, as declared, at the base revision: gates/base-arm-fold-reversal.log shows test_reversal_keeps_documentation_lifecycle_moved_after_the_fold failing on \"surviving name 'docs_stage' changed since the fold: now 'pending', the fold left 'accepted', pre-fold was 'accepted'\" and test_reversal_keeps_a_source_the_survivor_gave_to_another_live_name failing on \"surviving name data-dictionary backings changed since the fold: added [], removed ['wall/ggd/density']\" \u2014 the two behaviours the head adds. The description half held rather than reddened at both revisions, which is what the declaration asserts (test_reversal_still_refuses_when_the_description_moved_too passes in both arms and names the moved description). No mutation I applied contradicted the declaration.",
+  "dispatched_at": "2026-12-16T09:41:06Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/locus-folds-split.json",
+      "line": 2,
+      "severity": "blocking",
+      "summary": "The section's done_when outcome is unmet and cannot be closed by this node: the record reads \"status\": \"partially_reversed\" because the second fold refuses on soft_x_rays/channel/detector/x2_width, whose holder height_of_soft_xray_detector is at name_stage exhausted, so 10 aperture paths remain bound to second_local_tangential_width_of_optical_element (12 of 22 aperture paths correct, 21 of 32 overall) and the optical-element survivor still holds aperture sources. The worker escalated correctly: reaching the path needs sn supersede height_of_soft_xray_detector --into second_local_tangential_width_of_detector, which writes a third name pair and lies outside the node's grant to apply the two named folds only. Promotion must not record the section as landed until the coordinator grants that write and the second reversal and full 32-path read-back follow."
+    },
+    {
+      "file": "iter_codex/cli/sn.py",
+      "line": 7887,
+      "severity": "non-blocking",
+      "summary": "The end-user-visible half of the done_when \u2014 that the dry run and the applied output print each kept field, source and path with its value and holder \u2014 is implemented only as three click.echo loops here and has no test anywhere in tests/. A regression deleting or mislaying these loops leaves the whole suite green, and the behaviour is currently evidenced only by the two live logs (gates/fold1-reversal-dry-run2.log and gates/fold1-reversal-apply2.log). A CLI test over the result dict the command already returns would close it."
+    },
+    {
+      "file": "tests/standard_names/test_fold_reversal.py",
+      "line": 475,
+      "severity": "non-blocking",
+      "summary": "_move_documentation_lifecycle moves only docs_stage, docs_chain_length, docs_generated_at and edit_status, so three of the six fields in _REVERSE_FOLD_DOCS_LIFECYCLE_FIELDS (generate_docs_count, review_docs_count, refine_docs_count at iter_codex/standard_names/edit.py:3256-3263) that the done_when explicitly names as 'documentation attempt counters' are never exercised. Deleting them from the tuple would keep every test green, so the tuple's counter members are uncovered."
+    },
+    {
+      "file": "tests/standard_names/test_fold_reversal.py",
+      "line": 739,
+      "severity": "non-blocking",
+      "summary": "test_reversal_refuses_a_source_no_live_name_holds ends with the same assertion twice (lines 738 and 739), a copy-paste artifact that suggests an intended second assertion \u2014 for example that no live name holds the source \u2014 was lost. Harmless to the guard that remains, but it reads as an unfinished test."
+    }
+  ],
+  "gate_rerun": "uv run --no-sync pytest -p no:cacheprovider tests/standard_names/test_fold_reversal.py -m graph at a4c2d7bd9532aad5d4800f8a2e88b758b9d36533: passed \u2014 15 passed, 2 warnings in 14.78s, EXIT=0, log /home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T094002279757-review-of-names-follow-the-rules-s16-a4c2d7bd9532/gate-rerun-fold-reversal.log, whose '# module:' line resolves to this review worktree's iter_codex/standard_names/edit.py and whose disposable Neo4j was its own (bolt 127.0.0.1:49041).",
+  "justifications": {
+    "durability": "gates/base-arm-fold-reversal.log reddens test_reversal_keeps_documentation_lifecycle_moved_after_the_fold and test_reversal_keeps_a_source_the_survivor_gave_to_another_live_name for the stated reasons, so those assertions fail if the keep logic regresses; the gap is that iter_codex/cli/sn.py:7887-7899 has no test and the three attempt counters are never exercised.",
+    "evidence": "The gate at tests/standard_names/test_fold_reversal.py:476-739 is recorded with both arms' summary lines and EXIT codes, the whole-package pair re-derives to 0 added failures, and the changed Cypher ran on a disposable graph at both revisions; the deduction is that the gate measures command behaviour, not the done_when's 22-path outcome, which is a recorded measurement in locus-folds-split.json readback.rows.",
+    "fit": "The additions follow the module's _reverse_fold_* idiom and its _QUERY constant pattern at iter_codex/standard_names/edit.py:3319-3359, name the mechanism rather than a plan item, and carry no plan, ticket or version label.",
+    "goal_fidelity": "iter_codex/standard_names/edit.py:4224-4250 keeps the lifecycle and prints it, but the section's outcome is unmet: docs/evidence/fragments/names-follow-the-rules/locus-folds-split.json:2 reads partially_reversed with 12 of 22 aperture paths correct because the second fold refuses on soft_x_rays/channel/detector/x2_width, held by the exhausted height_of_soft_xray_detector.",
+    "reuse": "The helper reuses _fold_verification_state, _reverse_fold_bound_sources and _reverse_fold_bound_backings; the search over iter_codex/standard_names found no existing owner of 'for these source ids, their live holders' (attachment_audit.py:1065 audits pairings over the whole graph by rule, source_authority.py:133 returns bindings without name_stage for authority protection), so the new _REVERSE_FOLD_HOLDER_QUERY extends the reverse-fold family rather than duplicating an existing capability.",
+    "scope_discipline": "Every diff path is a source, test, declared path or the record the done_when names; locus-folds-split.json:2 and its page are a cumulative evidence record shared with the split-locus-folds peer scope, and the +1123/-1 JSON delta plus 32 surviving rows show it was spliced, not rewritten."
+  },
+  "owners": {
+    "durability": "worker",
+    "evidence": "coordinator",
+    "fit": "worker",
+    "goal_fidelity": "coordinator",
+    "reuse": "worker",
+    "scope_discipline": "coordinator"
+  },
+  "project": "imas-codex",
+  "rederived_number": "The run claims a 32-path read-back of 21 correct and 11 blocked. Re-derived from the committed record docs/evidence/fragments/names-follow-the-rules/locus-folds-split.json: readback.rows has 32 entries with 21 at correct=true and 11 at correct=false (readback.counts agrees: bound_correct 21, blocked 11, total_paths 32), and by locus the 22 aperture rows split 12 correct / 10 blocked. Separately, added_failure_count re-derived from the two committed suite logs by diffing failing ids: gates/suite-base.log has 32 unique FAILED ids, gates/suite-head-663beafa6.log has 30, the head set is a strict subset, so added = 0 and the two base-only ids are tests/core/test_offsite_push.py timer tests. Both figures match the manifest.",
+  "review_notes": {
+    "figure": "The figure at docs/figures/names-follow-the-rules/names-follow-the-rules-s16/readback-outcome.svg already carries its own figure review at this head (review-records/...figure.at-a4c2d7bd9532....json, parsed, three non-blocking findings); I rendered and read it and found nothing that changes this verdict, so I did not duplicate those findings.",
+    "method": "Read the plan section, the source node's done_when, its manifest, its eleven commits, the two gate arms, both suite logs, the record and its page, and the committed figure. Re-ran only the single gate the manifest names, on the reviewed head, with the node's own arm script so the disposable graph was independent. Did not re-derive the implementation or review untouched code.",
+    "read_only": true
+  },
+  "review_run_id": "r-20261216T094002279757-review-of-names-follow-the-rules-s16-a4c2d7bd9532",
+  "reviewed_base_sha": "5334c6f7d871aed95f26a328219f4cdff3f26209",
+  "reviewed_head_sha": "a4c2d7bd9532aad5d4800f8a2e88b758b9d36533",
+  "reviewed_run_id": "r-20261216T071521280539-names-follow-the-rules-s16",
+  "rubric": "landed",
+  "scores": {
+    "durability": 16,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 13,
+    "reuse": 17,
+    "scope_discipline": 16
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T09:49:47.881092+00:00",
+  "total": 96,
+  "verdicts": {
+    "diff": "Read commit by commit from 5334c6f7d to a4c2d7bd9: eleven commits. eccb2dff3 adds the lifecycle keep and its tuple; f1b5ab8f9/3993e22a2/f1b5 089 add the kept-move logic; dd7080cd5 widens the holder lookup to the post-fold source set; 7a2dcb289 fixes the postflight to compare against the recorded pre-fold state; 1b6a497ac narrows the double-holder guard to fold-moved sources; 663beafa6 removes an undeclared standard_name_id mirror read and classifies two source_paths readers; bb0db8eca/7c9418f01/e74b4fd70/a4c2d7bd9 are the evidence commits. The source change is one coherent feature in iter_codex/standard_names/edit.py plus its CLI echo block.",
+    "done_when": "The done_when asserts a measured outcome (every one of the 22 aperture paths on its ..._of_aperture name, the survivors holding no aperture source) AND a command behaviour; the gate the node ran, tests/standard_names/test_fold_reversal.py, asserts only the command behaviour (15 passed at head, 2 failed at base in gates/base-arm-fold-reversal.log), while the outcome is recorded as a measurement in locus-folds-split.json readback.rows rather than gated, and re-derives to 12 of 22 aperture paths correct, not 22 of 22.",
+    "goal": "The node's goal is to make sn reverse-fold reverse a fold whose only post-fold difference is the documentation lifecycle, to keep those current values, to print them, and still to refuse any moved recorded field; the code that does this landed at iter_codex/standard_names/edit.py:3256-3268 (the lifecycle tuple) and iter_codex/cli/sn.py:7887-7899 (the printing), and the live fold-1 apply at gates/fold1-reversal-apply2.log prints 'keep retired name docs_stage at pending (fold left exhausted, pre-fold was exhausted)' and two kept sources with their holders. The goal's outcome clause is short: that log and docs/evidence/fragments/names-follow-the-rules/locus-folds-split.json:2 record status partially_reversed, 21 of 32 paths correct, so the second fold's 10 aperture paths are still on the optical-element survivor.",
+    "manifest": "Read; it states status complete, the gate command and its 15-passed/2-failed arms, the suite pair (base 32 failed, head 30 failed), the live fold-1 reversal change id and the fold-2 refusal, and it declares the shortfall openly (readback 21 correct, 11 blocked) and carries the open authorisation question in blockers rather than claiming the measure met.",
+    "write_paths": "Read the manifest's declared paths (the section fragment under docs/evidence/fragments/names-follow-the-rules/ and the figure directory); every path in the diff is either a source/test file (in scope by the review contract) or one of those declared paths, except docs/evidence/fragments/names-follow-the-rules/locus-folds-split.json and .html, which the plan's done_when explicitly requires updating and which are a cumulative evidence record shared with the split-locus-folds peer scope; the JSON grew +1123/-1 so the record was spliced rather than rewritten, and all 32 path rows survive in both the JSON and the page."
+  }
+}
