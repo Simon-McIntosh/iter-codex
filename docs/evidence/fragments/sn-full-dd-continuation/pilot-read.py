@@ -34,7 +34,7 @@ CLASSES = [
     "other",
 ]
 
-SYSTEM = """You audit standard names for a fusion data dictionary.
+SYSTEM = f"""You audit standard names for a fusion data dictionary.
 
 Each item gives a standard name, its description, its documentation and its \
 unit. Judge whether the four agree with each other and with the quantity the \
@@ -56,11 +56,11 @@ does not belong to.
 - other: a defect of another kind, named in your reason.
 
 Reply with one JSON object and nothing else:
-{"verdict": "sound" | "defective", "class": one of %s or null when sound, \
-"reason": "one sentence"}
+{{"verdict": "sound" | "defective", "class": one of {json.dumps(CLASSES)} or null when sound, \
+"reason": "one sentence"}}
 
 Be strict about real contradictions and silent about style. A terse but correct \
-item is sound.""" % json.dumps(CLASSES)
+item is sound."""
 
 USER = """Item:
 name: {name}

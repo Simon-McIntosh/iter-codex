@@ -46,7 +46,7 @@ RETURN sns.source_id AS path, collect(DISTINCT vg.token) AS gap_tokens,
 
 COST_QUERY = """
 MATCH (c:LLMCost)
-WHERE c.llm_at > $since AND any(id IN c.standard_name_ids WHERE id IN $names)
+WHERE c.llm_at > datetime($since) AND any(id IN c.standard_name_ids WHERE id IN $names)
 RETURN c.llm_at AS at, c.run_id AS run_id, c.pool AS pool, c.llm_model AS model,
        c.llm_cost AS cost, c.standard_name_ids AS names
 """
@@ -80,13 +80,16 @@ def outcome_of(row: dict, gaps: dict) -> tuple[str, str | None]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cohort", required=True)
+    ap.add_argument("--cohort", action="append", required=True)
     ap.add_argument("--since", required=True, help="ISO start of the pilot's spend")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
-    cohort = json.load(open(args.cohort))
-    cls = {s["path"]: s["class"] for s in cohort["sources"]}
+    sources_by_path: dict[str, dict] = {}
+    for name in args.cohort:
+        for source in json.load(open(name))["sources"]:
+            sources_by_path.setdefault(source["path"], source)
+    cls = {path: source["class"] for path, source in sources_by_path.items()}
     paths = list(cls)
     with GraphClient() as client:
         rows = client.query(SOURCE_QUERY, paths=paths)
@@ -137,20 +140,34 @@ def main() -> None:
     with GraphClient() as client:
         cost_rows = client.query(COST_QUERY, since=args.since, names=names)
     name_class = {}
+    name_paths: dict[str, list[str]] = {}
     for s in sources:
         if s["name_id"]:
             name_class.setdefault(s["name_id"], []).append(s["class"])
+            name_paths.setdefault(s["name_id"], []).append(s["path"])
     class_cost, total_cost, by_pool = Counter(), 0.0, Counter()
+    source_cost: dict[str, float] = defaultdict(float)
     for row in cost_rows:
         total_cost += row["cost"] or 0.0
         by_pool[row["pool"]] += row["cost"] or 0.0
-        charged = set(row["names"] or [])
-        share = 1.0 / max(1, len(charged))
-        for name in charged:
-            for klass in name_class.get(name, []):
-                class_cost[klass] += (row["cost"] or 0.0) * share
+        pairs = sorted(
+            {
+                (name, klass)
+                for name in set(row["names"] or [])
+                for klass in name_class.get(name, [])
+            }
+        )
+        share = (row["cost"] or 0.0) / max(1, len(pairs))
+        for _, klass in pairs:
+            class_cost[klass] += share
+        name_share = (row["cost"] or 0.0) / max(1, len(set(row["names"] or [])))
+        for name in set(row["names"] or []):
+            paths_of = name_paths.get(name, [])
+            for path in paths_of:
+                source_cost[path] += name_share / max(1, len(paths_of))
 
     record = {
+        "cohort_files": [str(name) for name in args.cohort],
         "cohort_size": len(paths),
         "since": args.since,
         "outcomes": dict(outcome_counts),
@@ -160,6 +177,9 @@ def main() -> None:
             "by_class": {k: round(v, 6) for k, v in sorted(class_cost.items())},
             "by_pool": {k: round(v, 6) for k, v in sorted(by_pool.items())},
             "rows": len(cost_rows),
+            "per_source": {
+                path: round(source_cost.get(path, 0.0), 6) for path in paths
+            },
         },
         "sources": sources,
     }
