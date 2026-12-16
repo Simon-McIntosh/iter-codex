@@ -4644,18 +4644,20 @@ def _reverse_fold_postflight(
             )
     kept_source_ids = {item["source"] for item in kept_sources or []}
     kept_backing_ids = {item["backing"] for item in kept_backings or []}
+    recorded_before = _fold_verification_state(receipt["before"])
     expected_old_sources = set(receipt["source_ids"]) - kept_source_ids
     if _reverse_fold_bound_sources(post_state, "old") != expected_old_sources:
         raise RuntimeError(
             "fold reversal postflight: the retired name does not hold exactly the "
             "sources the fold moved and the reversal restored"
         )
-    if _reverse_fold_bound_sources(post_state, "target") != (
-        _reverse_fold_bound_sources(before_state, "target")
-    ):
+    expected_target_sources = (
+        _reverse_fold_bound_sources(recorded_before, "target") - kept_source_ids
+    )
+    if _reverse_fold_bound_sources(post_state, "target") != expected_target_sources:
         raise RuntimeError(
             "fold reversal postflight: the surviving name does not hold exactly "
-            "the sources it held before the fold"
+            "the sources it held before the fold, less the ones it gave away"
         )
     expected_old_backings = set(receipt["backing_ids"]) - kept_backing_ids
     if _reverse_fold_bound_backings(post_state, "old") != expected_old_backings:
@@ -4663,12 +4665,13 @@ def _reverse_fold_postflight(
             "fold reversal postflight: the retired name does not hold exactly the "
             "backings the fold moved and the reversal restored"
         )
-    if _reverse_fold_bound_backings(post_state, "target") != (
-        _reverse_fold_bound_backings(before_state, "target")
-    ):
+    expected_target_backings = (
+        _reverse_fold_bound_backings(recorded_before, "target") - kept_backing_ids
+    )
+    if _reverse_fold_bound_backings(post_state, "target") != expected_target_backings:
         raise RuntimeError(
             "fold reversal postflight: the surviving name does not hold exactly "
-            "the backings it held before the fold"
+            "the backings it held before the fold, less the ones it gave away"
         )
     remaining = [
         relationship
