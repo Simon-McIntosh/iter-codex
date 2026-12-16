@@ -491,6 +491,13 @@ COPIED_LIST_SITES: dict[tuple[str, str], str] = {
     ("standard_names/edit.py", "_reclaim_locator_only_case"): "recovery",
     ("standard_names/edit.py", "_RECLAIM_MUTATION_QUERY"): "writer",
     ("standard_names/edit.py", "_archive_history_for_reclaim"): "recovery",
+    ("standard_names/edit.py", "_REVERSE_FOLD_RESTORED_FIELDS"): "writer",
+    ("standard_names/edit.py", "_REVERSE_FOLD_TARGET_FIELDS"): "writer",
+    ("standard_names/edit.py", "_REVERSE_FOLD_MUTATE_RETIRED"): "writer",
+    ("standard_names/edit.py", "_REVERSE_FOLD_MUTATE_SURVIVOR"): "writer",
+    ("standard_names/edit.py", "reverse_fold"): "writer",
+    ("standard_names/edit.py", "_reverse_fold_text_digest"): "runtime",
+    ("standard_names/edit.py", "_reverse_fold_postflight"): "guard",
     ("standard_names/error_siblings.py", "mint_error_siblings"): "writer",
     ("standard_names/export.py", "_PROVENANCE_FIELDS"): "published",
     (

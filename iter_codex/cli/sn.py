@@ -7758,6 +7758,96 @@ def sn_supersede(old_name: str, into_name: str, dry_run: bool) -> None:
         )
 
 
+@sn.command("reverse-fold")
+@click.argument("old_name")
+@click.option(
+    "--into",
+    "into_name",
+    required=True,
+    help=(
+        "Name OLD_NAME was folded into by `sn supersede`. The reversal reads the "
+        "snapshot that fold recorded and restores OLD_NAME's stage, validation "
+        "status, description, documentation and Data Dictionary sources from it."
+    ),
+)
+@click.option(
+    "--reason",
+    "reason",
+    required=True,
+    help="Why the fold is being reversed. Recorded on the reversal change row.",
+)
+@click.option(
+    "--dry-run",
+    is_flag=True,
+    help="Print every change the reversal would make, without writing.",
+)
+def sn_reverse_fold(old_name: str, into_name: str, reason: str, dry_run: bool) -> None:
+    """Reverse a fold: restore OLD_NAME, which `sn supersede` retired.
+
+    \b
+    Every restored value is read from the change the fold itself recorded, not
+    recomposed. The command refuses when the pair was never folded, when that
+    change carries no snapshot of OLD_NAME's prior text, when either name has
+    changed since the fold in a way the reversal would overwrite, and — on a
+    write — when another standard-name writer is active.
+
+    \b
+    Example:
+      iter-codex sn reverse-fold power_density_at_wall --into energy_flux_at_wall \\
+          --reason "the two quantities are distinct, so the fold was wrong"
+    """
+    from iter_codex.standard_names.edit import reverse_fold
+
+    result = reverse_fold(old_name, into_name, reason=reason, dry_run=dry_run)
+
+    if not result.get("ok"):
+        raise click.UsageError(result.get("reason", "fold reversal refused"))
+
+    plan = result["mutation_plan"]
+    verb = "would restore" if dry_run else "restored"
+    click.echo(
+        f"{verb} {result['old_id']} at name_stage="
+        f"{result['predecessor_stage']} (fold change {result['fold_change_id']})"
+    )
+    retired = plan["retired_name"]
+    if retired["set"]:
+        click.echo(f"  retired name: set {', '.join(sorted(retired['set']))}")
+    click.echo(f"  retired name: remove {', '.join(retired['remove'])}")
+    survivor = plan["surviving_name"]
+    if survivor["set"]:
+        click.echo(f"  surviving name: set {', '.join(sorted(survivor['set']))}")
+    for item in plan["sources_to_retired"]:
+        click.echo(
+            f"  source {item['source']}: drop "
+            f"{', '.join(item['remove_bindings_to']) or 'no binding'}, "
+            f"bind {item['bind_to']}"
+        )
+    for item in plan["backings_to_retired"]:
+        click.echo(
+            f"  backing {item['backing']}: drop projections to "
+            f"{', '.join(item['remove_projections_to']) or 'nothing'}, "
+            f"bind {item['bind_to']}"
+        )
+    edge = plan["lineage_removed"]
+    click.echo(f"  close lineage {edge['start']} -[:{edge['type']}]-> {edge['end']}")
+    click.echo(
+        f"  record change {plan['change_row']['operation']} "
+        f"{plan['change_row']['from']} -> {plan['change_row']['to']}"
+    )
+    if plan["active_writers"]:
+        click.echo(
+            "  active writers (a write would refuse): "
+            + "; ".join(plan["active_writers"])
+        )
+    digests = result["text_digest_before_fold"]
+    click.echo(
+        f"  pre-fold text digest: retired {digests['retired'][:12]}, "
+        f"surviving {digests['surviving'][:12]}"
+    )
+    if not dry_run:
+        click.echo(f"  reversal change: {result['change_id']}")
+
+
 @sn.command("recover-terminal-attachments")
 @click.option(
     "--manifest",
