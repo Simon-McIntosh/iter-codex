@@ -61,7 +61,7 @@ def draw(svg: Path, png: Path | None) -> dict[str, Any]:
 
     fig = plt.figure(figsize=(14, 7.2))
     grid = fig.add_gridspec(
-        1, 3, width_ratios=(1.55, 0.85, 0.6), wspace=0.55, left=0.30, right=0.98
+        1, 3, width_ratios=(1.5, 0.8, 0.95), wspace=0.55, left=0.30, right=0.97
     )
     labels = []
 
@@ -75,6 +75,7 @@ def draw(svg: Path, png: Path | None) -> dict[str, Any]:
     ax.set_yticklabels([name.replace("_", " ") for name in order])
     ax.set_xlabel("share of the cohort [%]")
     ax.set_xlim(0, max(heights) * 1.18)
+    ax.set_xticks([t for t in (0, 10, 20, 30) if t <= max(heights) * 1.18])
     for row, (name, height) in enumerate(zip(order, heights, strict=True)):
         if name == "accepted_name_and_documentation":
             labels.append(
@@ -113,6 +114,7 @@ def draw(svg: Path, png: Path | None) -> dict[str, Any]:
     ax.set_ylim(-0.7, len(rows) - 0.3)
     ax.set_xlabel("accepted share [%]")
     ax.set_xlim(0, 38)
+    ax.set_xticks([0, 10, 20, 30])
 
     ax = fig.add_subplot(grid[0, 2])
     difference = compare["difference"]
@@ -144,7 +146,9 @@ def draw(svg: Path, png: Path | None) -> dict[str, Any]:
     ax.set_yticks([])
     ax.set_ylim(-0.6, 0.9)
     ax.set_xlabel("difference [points]")
-    ax.set_xlim(-2, max(100 * high + 2, 4))
+    hi = max(100 * high + 2, 4)
+    ax.set_xlim(-2, hi)
+    ax.set_xticks([t for t in (0, 10, 20, 30) if t <= hi])
 
     saver = load_owner("pilot-figure")
     checks = saver.figure_checks(fig, labels, {})

@@ -149,11 +149,14 @@ def main() -> None:
         },
     }
     Path(args.out).write_text(json.dumps(record, indent=1, sort_keys=True) + "\n")
+    control_block = control.get("control") or {}
     print(
         f"accepted {accepted}/{outcomes['cohort_size']}; "
         f"difference {compare['difference']['point']:+.4f}; "
         f"both-reader {score['agreement']['both_defective']['share']:.4f}; "
-        f"control ok {bool(control.get('control', {}).get('ok'))}; "
+        f"contradictory plant ok "
+        f"{bool(control_block.get('contradictory_ends_with_typed_reason'))}; "
+        f"sound plant accepted {bool(control_block.get('sound_ends_accepted'))}; "
         f"section USD {record['cost']['section_usd']:.2f}"
     )
 

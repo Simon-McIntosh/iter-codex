@@ -1,13 +1,15 @@
 <h2>Repeating the pilot: 116 accepted sources, a share 15.6 points higher, and a control that exposes the gate's edge</h2>
 
-<p><strong>Status: run and measured.</strong> The pilot was repeated over a fresh cohort of 402
-sources the first pilot never staged, on the repaired pipeline at revision
-<code>d62a4db9f</code> of the main checkout. Every source ended with one typed outcome;
-116 of them carry an accepted name with accepted documentation, on 86 distinct names,
-against the first pilot's 53 of 399. Two blind readers then read those names beside
-planted defective and sound ones. The planted-source control ran on a disposable graph
-on a compute node and removed exactly what it created. Every number below is a field of
-a record in this directory; none is re-derived in prose.</p>
+<p><strong>Status: run and measured; the section ends blocked on the reading.</strong> The
+pilot was repeated over a fresh cohort of 402 sources the first pilot never staged, on
+the repaired pipeline at revision <code>d62a4db9f</code> of the main checkout. Every
+source ended with one typed outcome; 116 of them carry an accepted name with accepted
+documentation, on 86 distinct names, against the first pilot's 53 of 399. Two blind
+readers then read those names beside planted defective and sound ones: they caught every
+planted defect, but both flagged three accepted names, which the section's rule ends the
+section on. The planted-source control ran on a disposable graph on a compute node and
+removed exactly what it created. Every number below is a field of a record in this
+directory; none is re-derived in prose.</p>
 
 <h3>What ran, and on which code</h3>
 
@@ -104,11 +106,62 @@ distance the composition had to travel from the source path's own words.</p>
 
 <p>The full list of 86, with descriptions, units and domains, is
 <code>pilot-repeated-accepted-names.json</code>.</p>
+
+<h3>Two blind readers, and the three accepted names they both flagged</h3>
+
+<p>The sheet holds 126 items in shuffled order: the 86 accepted names of this cohort,
+20 planted defective names and 20 planted sound names. Two reader models that are not
+the generation seat read every item blind — <code>google/gemini-4-hydrogen</code> and
+<code>mistralai/mistral-large-4-0</code>, temperature 0 — and neither returned an
+unreadable verdict. The sheet, the labels and both verdict files are in the run
+directory; the score is <code>pilot-repeated-score.json</code>.</p>
+
+<table>
+<thead><tr><th>reader</th><th class="num">accepted flagged</th><th class="num">share</th><th class="num">95% Wilson</th><th class="num">planted defect recall</th><th class="num">planted sound flagged</th></tr></thead>
+<tbody>
+<tr><td><code>google/gemini-4-hydrogen</code></td><td class="num">10 of 86</td><td class="num">11.6%</td><td class="num">6.4 – 20.1%</td><td class="num">20 of 20</td><td class="num">4 of 20</td></tr>
+<tr><td><code>mistralai/mistral-large-4-0</code></td><td class="num">4 of 86</td><td class="num">4.7%</td><td class="num">1.8 – 11.4%</td><td class="num">20 of 20</td><td class="num">3 of 20</td></tr>
+<tr><td><strong>both readers</strong></td><td class="num">3 of 86</td><td class="num">3.5%</td><td class="num">1.2 – 9.8%</td><td class="num">20 of 20</td><td class="num">—</td></tr>
+</tbody>
+</table>
+
+<p>The both-reader share is <strong>3.49%</strong> on a 95% Wilson interval of
+1.19 – 9.76%, a width of 8.6 points, which is inside the ten-point bound the cohort was
+sized for. One reader alone flags 11 of 86 (12.8%); exactly one of the two flags 8
+(9.3%). The three names both readers flagged are:</p>
+
+<table>
+<thead><tr><th>accepted name</th><th>what both readers say</th></tr></thead>
+<tbody>
+<tr><td><code>methane_carbon_13_prefill_equivalent_electron_count</code></td><td>The name says carbon-13-labelled methane, the description and documentation count ordinary and carbon-13 methane together. The name is narrower than the quantity it names.</td></tr>
+<tr><td><code>ion_state_vibrational_level</code></td><td>The documentation ties the label to wave-ion interactions and says it applies to atomic ion species, which have no vibrational levels; one reader also rejects the domain it was filed under.</td></tr>
+<tr><td><code>toroidal_total_torque</code></td><td>The name and documentation define a torque from any specified momentum source, while the name is filed under <code>fast_particles</code>; both readers call that a domain mismatch.</td></tr>
+</tbody>
+</table>
+
+<p>The section's rule is unconditional: if both readers flag any accepted name, the
+section ends blocked. Three were flagged, so it does. The share itself is far below the
+first pilot's own defect reading and its interval is narrow enough to trust, but a rule
+that ends the section on any both-reader flag is not met by a small number.</p>
+
+<p>The planted half cuts both ways. Both readers caught all 20 planted defects — recall
+1.00, Wilson 0.84 – 1.00 — so the pair is not blind to a real defect. But 4 of the 20
+planted sound names were flagged by at least one reader
+(<code>radial_perturbed_vacuum_magnetic_vector_potential_imaginary_part</code>,
+<code>poloidal_neutral_internal_state_momentum_convection_velocity</code>,
+<code>z_direction_unit_vector_of_camera</code>, <code>electron_density_at_pellet_path</code>),
+so the negative control's sound half is <em>not</em> met: the score records
+<code>neither_reader_flags_a_planted_sound: false</code>. The readers over-flag, which
+means the three accepted-name flags are upper bounds on the true defect count until each
+is adjudicated.</p>
+
 <h3>What the run cost, and what the rest of the population would</h3>
 
-<p>The four passes settled <strong>USD 16.44</strong> against a section cap of USD 25. The
-documentation pools carry almost all of it, which is where the work is: 132 of the
-cohort's sources exhausted their documentation attempts.</p>
+<p>The four passes settled <strong>USD 16.44</strong>; the two blind readers added
+<strong>USD 1.88</strong> (0.86 for 126 items from the first, 1.02 from the second), so the
+section spent <strong>USD 18.32</strong> against its cap of USD 25. The documentation pools
+carry almost all of the pipeline's spend, which is where the work is: 132 of the cohort's
+sources exhausted their documentation attempts.</p>
 
 <table>
 <thead><tr><th>pool</th><th class="num">spend</th></tr></thead>
@@ -248,3 +301,17 @@ produced at revision <code>4d5687a51ca662fa50d1ad62d449d2a2cbe00577</code> and e
 records that revision and the command that ran on its first line, so either can be
 re-executed at the merged head; they are kept in the run directory beside the check's
 JSON record.</p>
+
+<h3>What remains</h3>
+
+<p>Three repairs are owed before this section can pass, and none of them is a re-run of
+the cohort. Each flagged accepted name needs adjudication through the pipeline's own
+verbs: <code>methane_carbon_13_prefill_equivalent_electron_count</code> needs its name
+widened or its documentation narrowed (they disagree about whether ordinary methane is
+counted), <code>ion_state_vibrational_level</code> needs the wave-ion tie and the
+atomic-species claim resolved, and <code>toroidal_total_torque</code> needs its domain
+re-examined against a documentation text that names no fast particles. The planted-sound
+false alarms are the fourth item: 4 of 20 sound plants were flagged, so the reader prompt
+over-flags, and the three accepted-name flags are upper bounds until each is read by
+hand. The wider run stays unstarted; it waits on this section's verdict, and this
+section's verdict is blocked.</p>
