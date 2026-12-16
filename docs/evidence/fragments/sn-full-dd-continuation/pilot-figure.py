@@ -353,7 +353,11 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
     fig.tight_layout(pad=1.4)
     checks = figure_checks(fig, labels)
     svg.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(svg)
+    # a fixed hash salt and no date stamp: without them every re-render rewrites
+    # the committed SVG's ids and its creation date, so the artifact looks
+    # changed when nothing was redrawn.
+    plt.rcParams["svg.hashsalt"] = "sn-full-dd-continuation-pilot"
+    fig.savefig(svg, metadata={"Date": None})
     declare_canvas_cm(svg, fig.get_size_inches())
     if png is not None:
         fig.savefig(png, dpi=200)
