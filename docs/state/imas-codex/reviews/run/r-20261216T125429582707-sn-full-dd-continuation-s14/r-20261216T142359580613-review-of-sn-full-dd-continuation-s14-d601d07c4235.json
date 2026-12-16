@@ -1,0 +1,74 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [
+    "iter_codex/standard_names/worker_tasks/worker_compose_batches.py:412 (reserve_async) and :428 (_return_refused_attempts)",
+    "iter_codex/standard_names/worker_tasks/worker_generate_docs.py:909",
+    "iter_codex/standard_names/worker_tasks/worker_refine_docs.py:276 and :286",
+    "iter_codex/standard_names/worker_tasks/worker_refine_names.py:547, :626 and :638",
+    "iter_codex/standard_names/worker_tasks/worker_review_names.py:499 and :1497",
+    "iter_codex/standard_names/worker_tasks/worker_review_docs.py:822 and :1059",
+    "iter_codex/standard_names/worker_tasks/worker_enrich_parents.py:153",
+    "iter_codex/standard_names/loop.py:2733 (classify_identity_state_groups) and :2833 (stop_detail from last_refusal)",
+    "iter_codex/standard_names/orphan_sweep.py:265 (_orphan_sweep_tick)"
+  ],
+  "completed_at": "2026-12-16T14:34:08.168Z",
+  "control_check": "The declared negative control is that a call returning a real provider error after the request was sent is still charged; applied as the mutation at iter_codex/standard_names/pool_limits.py:74, dropping the response_count guard so an answered LLMStructuredCallError is treated as unproduced: reddened \u2014 tests/standard_names/test_refused_call_spends_no_attempt.py::test_a_call_that_answered_keeps_its_attempt_charged failed with 'assert transport_failure is None', 1 failed, EXIT=1, against 40 passed unmutated (gate-logs/mutant-answered-call.log).",
+  "dispatched_at": "2026-12-16T14:24:57Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s14.html",
+      "line": 55,
+      "severity": "non-blocking",
+      "text": "The release paragraph states that all 13 scanned names 'carry an unproduced admission, and none of the 13 was restorable', then at line 60 says 'The other six produced a candidate on every charged attempt'. The receipt it cites (gate-logs/release-unproduced-apply.log) records names_ambiguous 7 and names_closed_with_produced_attempts 6, so six of the 13 carried no unproduced admission at all; the second half of the sentence contradicts the first, and a reader reconciling the prose against the receipt finds a count that is not true."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s14.html",
+      "line": 54,
+      "severity": "non-blocking",
+      "text": "The section's release arm restored nothing: the receipt records names_restored 0 and admissions_restored 0 over 13 scanned names, because seven hold an admission in a pool that did not close the name and six produced a candidate on every charged attempt, so the command declines all 13 by its own rule. The done_when asks that the pilot's wrongly-exhausted names be released through the sanctioned command; that did not happen, and no path currently exists to reopen a name closed by a route that wrote no exhaustion marker."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s14.html",
+      "line": 64,
+      "severity": "non-blocking",
+      "text": "The census arm of the done_when cannot fail: the candidate population is 'names the change itself closes', the change closes no name, so the query returns an empty set and an empty set carries no empty reason by construction. The worker says so honestly, and the substantive guard is the planted cap tests, but the record's census sentence reads as a measurement of the live graph that it is not; the five pre-existing reasonless names it reports are the only live fact there."
+    }
+  ],
+  "gate_rerun": "bash .../gate-logs/run-graph-arm.sh <head tree> <log> d601d07c4-reviewed-head tests/standard_names/test_refused_call_spends_no_attempt.py tests/standard_names/test_unproduced_attempt_admission.py tests/standard_names/test_terminal_reason_states_the_cap.py at d601d07c4235331120f651c0b6383900fa39d8f9: passed \u2014 40 passed, 2 warnings in 57.28s, EXIT=0, module.__file__ resolving to the reviewed-head tree (gate-logs/head-rerun-graph-arm.log).",
+  "owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "coordinator",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "project": "imas-codex",
+  "rederived_number": "The run states in docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s14.html:64-68 that a census read after the change finds 396 identities closed at an attempt cap with five carrying an empty reason, and 194 sources parked at the compose cap with 11 carrying no last_error; re-read from the census receipt it cites, gate-logs/cap-reason-census.log, which reports closed_names 396, closed_names_without_reason 5, sources_at_compose_cap 194 and sources_at_cap_without_last_error 11, and the five and eleven ids it lists match the record's count.",
+  "review_run_id": "r-20261216T142359580613-review-of-sn-full-dd-continuation-s14-d601d07c4235",
+  "review_text": "VERDICT goal: read the node goal against pool_limits.py:47-114, budget.py:243-330 and 1068-1170, pools.py:432-583, graph_review_persistence.py:34-96 and orphan_sweep.py:111-138; every clause of the goal has a landed mechanism and the graph arm executes each one.\nVERDICT done_when: read the done_when against the four new test files and the two gate receipts; the refusal, reservation, cap-reason, docs-pending, open-hold and typed-review measures each have a planted test, and the release measure ran through the sanctioned command and restored zero names.\nVERDICT write_paths: read the declared paths and the 21-path diff; the declared evidence fragment is written, the declared figure directory is empty (figures: none, and the done_when states no measure needing one), and the remaining 20 paths are source and test files, which this rubric treats as in scope.\nVERDICT manifest: read runs/r-20261216T125429582707-sn-full-dd-continuation-s14/manifest.md; its commit list, changed paths, gate-log list and stated results are all present and reconcile with the logs.\nVERDICT diff: read all eight commits against base 0eda1504b; the code change, its tests, the manager-capability fallback and four docs commits are separable, and the post-gate commits ab66d9391..d601d07c4 touch only the two evidence files.\nSCORE goal_fidelity: 17\nJUSTIFICATION goal_fidelity: every goal clause lands (pool_limits.py:114, budget.py:1068, pools.py:583, graph_review_persistence.py:34), but the release of the pilot's names restored none (gate-logs/release-unproduced-apply.log: names_restored 0).\nOWNER goal_fidelity: coordinator\nSCORE evidence: 16\nJUSTIFICATION evidence: the planted cap and refusal tests assert the measure and the base arm reddens 14 of them (gate-logs/graph-arm-base.log), but the census arm over 'names the change itself closes' has an empty population at sn-full-dd-continuation-s14.html:64 and cannot fail.\nOWNER evidence: worker\nSCORE scope_discipline: 18\nJUSTIFICATION scope_discipline: the diff touches 21 paths of which 20 are mergeable source or test files and the one exclusive path it writes is the declared evidence fragment, with the declared figure directory left empty.\nOWNER scope_discipline: worker\nSCORE durability: 18\nJUSTIFICATION durability: reverting ATTEMPT_CHARGING_POOLS to a generation-only set reddens test_refused_call_spends_no_attempt.py:131 for the three review pools, and reinstating the answered-call charge reddens :144, which the review confirmed by mutation.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: the additions follow the surrounding idiom of iter_codex/standard_names/budget.py:1042-1170 and use the lazy in-function imports already present in worker_tasks/worker_compose_batches.py:80-110, with no plan label in any added symbol or comment.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: return_unproduced_source_attempts builds on claim_attempt_entry in iter_codex/standard_names/graph_store/graph_foundation.py rather than re-implementing a receipt, reserve_wait extends BudgetManager itself, and a search of iter_codex/ for an async reservation wrapper, an environment-number reader and a reviewer-return formatter found no owner of any of the three beyond the files the diff extends.\nOWNER reuse: worker\nFINDING docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s14.html:55 non-blocking: the release paragraph says all 13 scanned names carry an unproduced admission and then says six of them produced a candidate on every charged attempt, which the cited receipt contradicts.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s14.html:54 non-blocking: the release restored zero names and the done_when's release clause is therefore unmet, with no existing path to reopen a name closed without an exhaustion marker.\nFINDING docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s14.html:64 non-blocking: the census arm names a population the change closes, which is empty, so that assertion cannot fail and the five reasonless names it reports are pre-existing rather than measured by the change.",
+  "reviewed_base_sha": "0eda1504b62922b2d89dccea3f1819c95d299cba",
+  "reviewed_head_sha": "d601d07c4235331120f651c0b6383900fa39d8f9",
+  "reviewed_run_id": "r-20261216T125429582707-sn-full-dd-continuation-s14",
+  "rubric": "landed",
+  "scores": {
+    "durability": 18,
+    "evidence": 16,
+    "fit": 18,
+    "goal_fidelity": 17,
+    "reuse": 20,
+    "scope_discipline": 18
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T14:34:22.149875+00:00",
+  "total": 107,
+  "verdicts": {
+    "diff": "Read commit by commit over 0eda1504b..d601d07c4: c4f2c3a4a carries the behavioural change across eight source modules, cf005e5e3 and b5354896e carry four new and two amended test files, ab66d9391 carries the manager-capability fallback the shared suite needed, and f87e2b594, 98f959a92, 2af3a8bb4 and d601d07c4 touch only the two evidence files, so the gate at ab66d9391 governs the code it covers.",
+    "done_when": "The done_when asks for a test per pool planting three refusals, a test per cap reading the reason, a planted docs-pending name, a census that reports an open hold with its age, a typed review reason the census counts, and a release of the pilot's names; the first five are asserted at tests/standard_names/test_refused_call_spends_no_attempt.py:131, test_terminal_reason_states_the_cap.py:145, :145 and :101 and test_review_hold_states_each_seat.py:74, the sixth ran through sn release-unproduced-attempts and restored nothing (gate-logs/release-unproduced-apply.log).",
+    "goal": "The node's goal is that a refused call spends no attempt, a short pool waits rather than exhausting names, every cap reason names the cap and the last attempt, an accepted name at pending docs is claimed, an open edit hold is reported with its age, and an unresolved review names each seat: iter_codex/standard_names/pool_limits.py:114 (ATTEMPT_CHARGING_POOLS) and :250 (return_unproduced_source_attempts) deliver the first, budget.py:1068 (reserve_wait) the second, pool_limits.py:363 and orphan_sweep.py:114 the third, pools.py:583 (docs_active) and :435 (open_edit_age_seconds) the fourth and fifth, and graph_review_persistence.py:34 (_reviewer_returns_sentence) the sixth; all are present and executed by the graph arm.",
+    "manifest": "Read at runs/r-20261216T125429582707-sn-full-dd-continuation-s14/manifest.md: it names eight commits, 21 changed paths, all nine gate logs with their revisions, and states 40 passed at head against 14 failed at base for the graph arm plus 9590 passed against 11 base failures for tests/standard_names; every figure it states reconciles with the logs it names.",
+    "write_paths": "The declared exclusive paths are docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s14.html and the figure directory docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s14; the diff writes the declared fragment and no figure, and every other path it touches is a source or test file, which the review rubric reads as in scope."
+  }
+}
