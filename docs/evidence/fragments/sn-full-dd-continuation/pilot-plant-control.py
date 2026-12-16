@@ -6,16 +6,24 @@ and then removes what it planted and reports what it removed. The sound source
 runs beside the contradictory one because a pipeline that refused every planted
 source would otherwise read as having caught the contradiction.
 
-Two placements are supported. ``--mode live`` writes the two planted paths into
-the live graph, runs ``iter-codex sn run --focus`` on exactly those two paths,
-reads back the outcome and deletes everything the plant and its run created; it
-records the graph's node and relationship counts before the plant and after the
-removal, so the exposure is measured rather than asserted. ``--mode disposable``
-loads a graph dump into a temporary Neo4j and does the same there, and is the
-placement that touches no shared graph; it needs FUSE, so it is unavailable on
-the compute partitions of this cluster.
+One placement is supported, and live is refused. ``--mode disposable`` loads a
+graph dump into a temporary Neo4j, plants the two paths there, runs
+``iter-codex sn run --focus`` on exactly those two paths, reads back the outcome
+and removes what the run created. It is the placement that touches no shared
+graph; it needs FUSE, so it is unavailable on the compute partitions of this
+cluster, and it therefore cannot be run here.
 
-    pilot-plant-control.py --mode live --out <record.json>
+Live mode was withdrawn after 2026-12-16T11:14:52Z, when a live run of this
+script deleted 84 nodes from the shared graph, three of them published names.
+Its removal matched ids by substring against the two planted names, and both
+plants are prefixes of published names, so every node whose id contained one of
+those strings went with them. Removal now
+takes element ids recorded before and after the plant on the disposable
+instance, so nothing that was present before the run can enter the removal set
+however its id is spelled, and no code path in this script can reach a shared
+graph.
+
+    pilot-plant-control.py --mode disposable --dump <dump> --out <record.json>
 """
 
 from __future__ import annotations
@@ -88,29 +96,29 @@ CALL { MATCH ()-[r]->() RETURN count(r) AS rels }
 RETURN nodes, rels
 """
 
-# The pipeline writes its own records under ids derived from the candidate name
-# and the source path (``pool-admission:<name>:<n>`` among them), so a removal
-# that matches only the exact planted ids leaves those behind and a later run
-# on the same candidate collides with them. Match the id as a substring of both
-# the planted paths and the names the plants produced, and print every node
-# before deleting it.
-REMOVE = """
-MATCH (n)
-WHERE n.id IN $ids
-   OR (n.id IS :: STRING AND any(p IN $keys WHERE n.id CONTAINS p))
-   OR (n.source_id IS :: STRING AND any(p IN $paths WHERE n.source_id CONTAINS p))
-RETURN elementId(n) AS eid, labels(n) AS labels, n.id AS id
-"""
+# Removal selects a node by its element id and by nothing else. The pipeline
+# writes records under ids derived from the candidate name and the source path
+# (``pool-admission:<name>:<n>`` among them), so their ids are not known in
+# advance and cannot be listed by equality; a substring match finds them, and
+# that is exactly how an earlier run of this script deleted 84 nodes that
+# included three published names, because the two planted names were prefixes of
+# two others. What is used instead is a set difference of element ids taken
+# before the plant and after the run on a disposable instance, so the removal
+# set is what this run created and nothing that was there beforehand can enter
+# it however its id is spelled.
+ELEMENT_IDS = "MATCH (n) RETURN elementId(n) AS eid"
 
 DELETE = "MATCH (n) WHERE elementId(n) IN $eids DETACH DELETE n"
 
 RESIDUE = """
 MATCH (n:StandardNameSource|StandardName|StandardNameChange|VocabGap|IMASNode|StandardNameSourceClaimAttempt)
-WITH n, [k IN keys(n) WHERE n[k] IS :: STRING AND n[k] CONTAINS 'planted_'] AS hit
-WHERE size(hit) > 0
-   OR (n.id IS :: STRING AND any(p IN $keys WHERE n.id CONTAINS p))
-RETURN labels(n) AS labels, n.id AS id, hit AS props
+WHERE elementId(n) IN $eids
+RETURN labels(n) AS labels, elementId(n) AS eid, n.id AS id
 """
+
+# A last check on the decidable half: whatever the removal did, no node may
+# remain whose id is exactly one of the planted paths. Equality, never contains.
+REMAINS = "MATCH (n) WHERE n.id IN $paths RETURN elementId(n) AS eid, n.id AS id"
 
 
 def free_port() -> int:
@@ -153,10 +161,20 @@ def plant(client, dd_version: str) -> None:
         )
 
 
-def remove(client, names: list[str]) -> list[dict]:
-    ids = list(PLANTED.values()) + names
-    keys = list(PLANTED.values()) + names
-    doomed = client.query(REMOVE, ids=ids, keys=keys, paths=list(PLANTED.values()))
+def element_ids(client) -> list[str]:
+    return [row["eid"] for row in client.query(ELEMENT_IDS)]
+
+
+def remove(client, eids: list[str]) -> list[dict]:
+    doomed = (
+        client.query(
+            "MATCH (n) WHERE elementId(n) IN $eids "
+            "RETURN elementId(n) AS eid, labels(n) AS labels, n.id AS id",
+            eids=eids,
+        )
+        if eids
+        else []
+    )
     if doomed:
         client.query(DELETE, eids=[row["eid"] for row in doomed])
     return [{"labels": row["labels"], "id": row["id"]} for row in doomed]
@@ -264,7 +282,18 @@ def read_back(client, record: dict) -> dict:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--mode", choices=("live", "disposable"), default="live")
+    # Live mode is not offered. This script deletes what it planted, and on
+    # 2026-12-16T11:14:52Z a live run of it deleted 84 nodes from the shared
+    # graph, three of them published names, because the removal matched ids by
+    # substring. A control that can only be run where its removal is bounded by
+    # a disposable instance cannot repeat that, and the reading is the same
+    # either way: the pipeline is driven over the same two paths.
+    ap.add_argument(
+        "--mode",
+        choices=("disposable",),
+        default="disposable",
+        help="only a disposable instance loaded from --dump is accepted",
+    )
     ap.add_argument("--dump", help="graph dump or the export's tar.gz")
     ap.add_argument("--out", required=True)
     ap.add_argument("--cost-limit", type=float, default=3.0)
@@ -284,40 +313,38 @@ def main() -> None:
     stop = None
     client = None
     before = after = None
+    # empty until the pre-plant snapshot is taken; the removal only runs once a
+    # non-empty snapshot exists, because with an empty one every node on the
+    # instance would read as created by this run.
+    pre_plant_eids: set[str] = set()
     try:
-        if args.mode == "disposable":
-            from iter_codex.graph.temp_neo4j import (
-                start_temp_neo4j,
-                stop_temp_neo4j,
-            )
+        from iter_codex.graph.temp_neo4j import (
+            start_temp_neo4j,
+            stop_temp_neo4j,
+        )
 
-            if not args.dump:
-                raise SystemExit("--mode disposable needs --dump")
-            scratch = Path(tempfile.mkdtemp(prefix="pilot-plant-", dir="/tmp"))
-            dump = Path(args.dump).resolve()
-            if dump.name.endswith((".tar.gz", ".tgz")):
-                extracted = scratch / "extract"
-                extracted.mkdir()
-                subprocess.run(
-                    ["tar", "-xzf", str(dump), "-C", str(extracted)], check=True
-                )
-                found = sorted(extracted.rglob("*.dump"))
-                if len(found) != 1:
-                    raise SystemExit(f"expected one dump in {dump.name}, found {found}")
-                dump = found[0]
-            place = scratch / "instance"
-            (place / "dumps").mkdir(parents=True)
-            os.link(dump, place / "dumps/neo4j.dump")
-            bolt, http = free_port(), free_port()
-            proc, log_path = start_temp_neo4j(place, bolt, http)
-            stop = stop_temp_neo4j
-            uri = f"bolt://127.0.0.1:{bolt}"
-            client = GraphClient(uri=uri, username="neo4j", password="")
-            os.environ["NEO4J_URI"] = uri
-            record.update(graph_uri=uri, neo4j_log=str(log_path))
-        else:
-            client = GraphClient()
-            record["graph_uri"] = "live"
+        if not args.dump:
+            raise SystemExit("--mode disposable needs --dump")
+        scratch = Path(tempfile.mkdtemp(prefix="pilot-plant-", dir="/tmp"))
+        dump = Path(args.dump).resolve()
+        if dump.name.endswith((".tar.gz", ".tgz")):
+            extracted = scratch / "extract"
+            extracted.mkdir()
+            subprocess.run(["tar", "-xzf", str(dump), "-C", str(extracted)], check=True)
+            found = sorted(extracted.rglob("*.dump"))
+            if len(found) != 1:
+                raise SystemExit(f"expected one dump in {dump.name}, found {found}")
+            dump = found[0]
+        place = scratch / "instance"
+        (place / "dumps").mkdir(parents=True)
+        os.link(dump, place / "dumps/neo4j.dump")
+        bolt, http = free_port(), free_port()
+        proc, log_path = start_temp_neo4j(place, bolt, http)
+        stop = stop_temp_neo4j
+        uri = f"bolt://127.0.0.1:{bolt}"
+        client = GraphClient(uri=uri, username="neo4j", password="")
+        os.environ["NEO4J_URI"] = uri
+        record.update(graph_uri=uri, neo4j_log=str(log_path))
 
         version = client.query(
             "MATCH (v:DDVersion {is_current: true}) RETURN v.id AS id LIMIT 1"
@@ -334,27 +361,38 @@ def main() -> None:
             raise SystemExit("a planted path already exists; refusing to overwrite it")
         before = client.query(COUNTS)[0]
         record["counts_before_plant"] = before
+        # the graph as it was before this run touched it: the removal set is the
+        # difference between this list and the same list taken afterwards.
+        pre_plant_eids = set(element_ids(client))
+        record["nodes_before_plant"] = len(pre_plant_eids)
 
         plant(client, dd_version)
         record["counts_after_plant"] = client.query(COUNTS)[0]
         run_pipeline(client, args, record)
         control = read_back(client, record)
     finally:
-        if client is not None:
+        if client is not None and pre_plant_eids:
             try:
-                names = record.get("produced_names") or []
-                record["deleted_nodes"] = remove(client, names)
+                created = sorted(set(element_ids(client)) - pre_plant_eids)
+                record["created_node_count"] = len(created)
+                record["deleted_nodes"] = remove(client, created)
                 record["deleted_count"] = len(record["deleted_nodes"])
                 after = client.query(COUNTS)[0]
                 record["counts_after_removal"] = after
                 record["removal_restores_counts"] = before == after
-                record["residue"] = client.query(
-                    RESIDUE, keys=list(PLANTED.values()) + names
+                record["residue"] = client.query(RESIDUE, eids=created)
+                record["planted_paths_remaining"] = client.query(
+                    REMAINS, paths=list(PLANTED.values())
                 )
             finally:
                 client.close()
         if proc is not None and stop is not None:
             stop(proc)
+        if "deleted_nodes" not in record:
+            record["removal_skipped"] = (
+                "no pre-plant snapshot of element ids was taken, so nothing "
+                "was removed; the instance is disposed of whole"
+            )
         if scratch is not None:
             shutil.rmtree(scratch, ignore_errors=True)
         record["finished_at"] = datetime.now(UTC).isoformat()
