@@ -1,8 +1,8 @@
 {
   "record": "live-fold-reversal-attempts",
-  "status": "in_progress",
+  "status": "complete",
   "reason": "The lead's recorded answer authorizes reversing all sixteen pairs before individual quantity rulings.",
-  "blocker": "One accepted pair remains to be processed with the repaired main checkout command.",
+  "blocker": null,
   "scope_ruling": {
     "date": "2026-12-15",
     "text": "Revert the 16 now, then you rule",
@@ -13,10 +13,10 @@
     "pairs": 16,
     "dry_run_reversible": 11,
     "dry_run_refused": 5,
-    "applied": 10,
+    "applied": 11,
     "refused": 5,
     "failed": 0,
-    "pending": 1
+    "pending": 0
   },
   "pairs": [
     {
@@ -444,19 +444,30 @@
         "exit_code": 0,
         "output": "would restore total_ion_energy_flux at name_stage=accepted (fold change sn-change:578f095d-8c1f-4e55-ac98-a17966402c7a)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set source_paths\n  source derived:total_ion_energy_flux: drop ion_energy_flux, bind total_ion_energy_flux\n  close lineage ion_energy_flux -[:REFINED_FROM]-> total_ion_energy_flux\n  record change unfold_identity ion_energy_flux -> total_ion_energy_flux\n  pre-fold text digest: retired d176fe6d0c18, surviving ea8367980e2a"
       },
-      "application": "not_run_due_repeated_postflight_failure_and_missing_scope_extension",
+      "application": {
+        "exit_code": 0,
+        "outcome": "applied",
+        "output": "restored total_ion_energy_flux at name_stage=accepted (fold change sn-change:578f095d-8c1f-4e55-ac98-a17966402c7a)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set source_paths\n  source derived:total_ion_energy_flux: drop ion_energy_flux, bind total_ion_energy_flux\n  close lineage ion_energy_flux -[:REFINED_FROM]-> total_ion_energy_flux\n  record change unfold_identity ion_energy_flux -> total_ion_energy_flux\n  pre-fold text digest: retired d176fe6d0c18, surviving ea8367980e2a\n  reversal change: sn-change:82de8ba4-9526-4b24-a509-51712144b403",
+        "mutation_committed": true,
+        "reason": "An independent third reader separated this pair and the lead ruled on 2026-12-15 that it be reverted and put to the lead",
+        "change_id": "sn-change:82de8ba4-9526-4b24-a509-51712144b403",
+        "previous_status_before_resume": "not_run_due_repeated_postflight_failure_and_missing_scope_extension"
+      },
       "read_back": {
-        "old_name_stage": "superseded",
-        "old_superseded_from_stage": "accepted",
-        "old_sources": [],
+        "old_name_stage": "accepted",
+        "old_superseded_from_stage": null,
+        "old_source_paths": null,
+        "old_sources": [
+          "derived:total_ion_energy_flux"
+        ],
         "survivor_name_stage": "accepted",
         "survivor_sources": [
           "dd:edge_transport/model/ggd/ion/energy/flux/values",
-          "derived:total_ion_energy_flux",
           "dd:plasma_transport/model/ggd/ion/energy/flux/values"
         ],
-        "lineage_edges": 1,
-        "unfold_change_count": 0
+        "lineage_edges": 0,
+        "unfold_change_count": 1,
+        "reversal_receipt_count": 1
       }
     }
   ],
@@ -507,7 +518,7 @@
       {"series": 13, "state": "applied", "old_name_stage": "accepted", "old_source_count": 1, "survivor_source_count": 1, "lineage_edges": 0},
       {"series": 14, "state": "applied", "old_name_stage": "accepted", "old_source_count": 1, "survivor_source_count": 2, "lineage_edges": 0},
       {"series": 15, "state": "applied", "old_name_stage": "accepted", "old_source_count": 1, "survivor_source_count": 2, "lineage_edges": 0},
-      {"series": 16, "state": "accepted_pending_scope_repair", "old_name_stage": "superseded", "old_source_count": 0, "survivor_source_count": 3, "lineage_edges": 1}
+      {"series": 16, "state": "applied", "old_name_stage": "accepted", "old_source_count": 1, "survivor_source_count": 2, "lineage_edges": 0}
     ]
   },
   "negative_control": {
